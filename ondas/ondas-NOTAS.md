@@ -1,0 +1,173 @@
+# Suma de ondas — notas de la exposición
+
+Una curva dibujada a mano se reconstruye sumando ondas simples, con una rueda por cada una, y después se mide a saltos para ver cuándo las muestras cuentan una onda que no estaba. Un HTML autocontenido por idioma (unos 100 KB cada uno) generado a partir de los archivos `ondas-*` y de la base compartida (`base/`). Versión 1, de diciembre de 2026. Es la primera exposición que nace bilingüe.
+
+| Idioma | En local | Publicado |
+|---|---|---|
+| Español (original) | `dist/suma-de-ondas.html` | <https://adelrvsrz-code.github.io/laboratorio-digital/suma-de-ondas/> |
+| Inglés | `dist/sum-of-waves.html` | <https://adelrvsrz-code.github.io/laboratorio-digital/en/sum-of-waves/> |
+
+## La idea que organiza todo
+
+- **Una curva y sus armónicos son lo mismo escrito de dos maneras.** El trazo son 1 024 puntos por ciclo y tiene 512 armónicos; con todos encendidos, la suma pasa por los 1 024 puntos sin error. Por eso se puede editar cualquiera de las dos caras: dibujar la curva mueve las barras, y mover una barra cambia la curva.
+- **Cada armónico es una rueda.** Su radio es la amplitud, su giro inicial es la fase y da tantas vueltas por ciclo como su número. Puestas una sobre otra, la altura de la punta de la última es el valor de la suma en ese instante.
+- **Medir a saltos tiene un límite.** Con menos de dos muestras por ciclo, por los mismos puntos pasa otra onda más lenta, y es la que se ve. Lo que no cabe no desaparece: se pliega sobre lo que sí cabe.
+- **Quitar armónicos es filtrar.** El gesto de la sala 1 (quitar barras) es el remedio de la sala 2 (filtrar antes de medir).
+
+Elemento memorable: la cadena de ruedas que dibuja el trazo del visitante. En la sala 2 la misma rueda, vista solo a destellos, parece girar al revés. Los epiciclos son una idea de dominio común; el dibujo, los textos y el código son propios.
+
+## Archivos
+
+| Archivo | Qué es |
+|---|---|
+| `ondas-data.js` | Formas de partida, trazo inicial, límites de los controles, sonido, constante de Gibbs, notas y recorrido. Sin texto |
+| `ondas-mat.js` | Matemáticas: transformada, síntesis, energía, frecuencia aparente, plegado, muestreo y codificación del trazo. Funciones puras, sin DOM |
+| `ondas-textos.es.js`, `ondas-textos.en.js` | Todo lo que se lee, un archivo por idioma con las mismas claves |
+| `ondas-app.js` | Estado, medidas, dibujo, barras, controles, sonido, recorrido, enlace, entrada, arranque. Sin texto visible |
+| `ondas-styles.css`, `ondas-template.html` | Estilos (derivados de `espectro-styles.css`) y esqueleto con los marcadores `{{CSS}} {{BASE}} {{TEXTOS}} {{MAT}} {{DATA}} {{APP}}`, `{{LANG}} {{HREFLANG}} {{IDIOMA}}` y `{{t:clave}}` |
+| `ondas-build.js`, `ondas-check.js` | Ensamblado (un HTML por idioma, con `base/base-build.js`) y comprobaciones sin navegador |
+
+`ondas-mat.js` se carga antes que los datos y no los lee: recibe lo que necesita como argumentos.
+
+## Modelo de datos (`ondas-data.js`)
+
+| Constante | Significado |
+|---|---|
+| `N_PUNTOS` | puntos por ciclo del trazo (1 024, potencia de dos); hay la mitad de armónicos |
+| `AMPLITUD` | altura de las formas de partida (0,8) en una pantalla que va de −1 a 1; deja sitio al pico de Gibbs |
+| `CICLO` | segundos que tarda el cursor en recorrer la pantalla |
+| `VISTAS` | `curva` (sala 1), `tono` y `muestras` (los dos pasos de la sala 2); son también el enlace (`#tono`) |
+| `FORMAS` | formas de partida; cada una se define en `ondas-mat.js` (`FORMA`) y lleva su serie exacta en `ondas-check.js` |
+| `TRAZO` | trazo inicial: pocos puntos `[fracción de ciclo, altura]` que `MAT.desdePuntos` une redondeando las esquinas |
+| `PASOS_N`, `N_INICIAL` | escalones del deslizador de armónicos, de 1 a 512, y el de partida |
+| `BARRAS` | barras visibles en pantalla ancha (32) y estrecha (16), y amplitud que llena una barra |
+| `TONO` | sala 2, un tono: límites, paso y valor inicial de su frecuencia, en veces el ritmo de muestreo; `ventana`, intervalos entre muestras que caben en pantalla |
+| `MUESTRAS` | sala 2, tu trazo: límites y valor inicial de las muestras por ciclo |
+| `SONIDO` | `nota` (veces por segundo que se repite el ciclo al oírlo), `parciales` (armónicos que van al altavoz), `ritmo` (muestras por segundo del tono de la sala 2) y `volumen` |
+| `GIBBS` | sobreimpulso junto a un salto, como fracción del salto: Si(π)/π − 1/2 = 0,0894899 |
+| `NOTAS` | «fuera de la pantalla»: `id`, nivel de certeza `z` (`mat`, `ref`, `conv`, `est`) y `cifras`, las que su texto debe decir en cualquier idioma |
+| `RECORRIDO` | paradas del recorrido: `id`, `vista` y lo que fijen de ella (`forma`, `n`, `r`, `m`, `filtro`) |
+
+Añadir una forma = una función en `FORMA` (`ondas-mat.js`), su `id` en `FORMAS`, su serie en `ondas-check.js` y su nombre en `formas` de cada archivo de textos. Añadir una nota o una parada = una línea en `NOTAS` o `RECORRIDO` y su texto, con el mismo `id`, en los dos idiomas. Después, `node ondas-check.js` y `node ondas-build.js`.
+
+## Textos (`ondas-textos.<idioma>.js`)
+
+Mismo mecanismo que Órdenes de magnitud. Cada archivo define `T`: `lang`; `ui` (textos fijos de la plantilla y de la lógica); `f` (frases con datos, como funciones; las cifras les llegan ya formateadas por `base-fmt.js`); `formas`; `cert` (`[nombre, qué significa]` de cada nivel de certeza); `notas` y `pasos` (`n`, título, y `d`, texto). En inglés, «trazo» es *your curve* y «sala», *room*.
+
+`ondas-check.js` exige las mismas claves en los dos idiomas, que cada frase reciba los mismos datos, que cada par de textos diga las mismas cifras (también las frases, que se prueban con argumentos de ejemplo) y que los textos que citan un dato lo digan de verdad: las notas, sus `cifras`; la ayuda, los 220 Hz, las 2 000 muestras por segundo, los 96 parciales, los 128 puntos del enlace y el 9 %; las paradas, los números de su configuración (64 armónicos, 5 muestras por ciclo, armónicos 1 y 11 con 12 muestras…). Si se cambia un dato y no su texto, falla.
+
+## Matemáticas (`ondas-mat.js`)
+
+Un «espectro» es `{ n, media, A, F }`: la curva vale `media + Σ A[k]·sin(2π·k·x + F[k])` en la fracción de ciclo `x`.
+
+- `analizar(y)` y `sintetizar(esp, on)`: transformada rápida de Fourier propia (radix 2) y su inversa; `on` dice qué armónicos se suman. `valor(esp, on, x, hasta)` evalúa la suma armónico a armónico en cualquier punto.
+- `energia(esp, on)`: parte de la media de los cuadrados (sin el valor medio) que recogen los armónicos encendidos.
+- `aparente(r)` y `sentido(r)`: frecuencia con la que se ve un tono de frecuencia `r` (en veces el ritmo de muestreo) y si la onda aparente avanza o retrocede. `plegar(k, m)`: armónico con el que se confunde el `k` con `m` muestras por ciclo. `tope(m)`: último armónico que `m` muestras distinguen, el mayor por debajo de `m/2`.
+- `muestrear(esp, m, filtrar)`: las `m` muestras y el espectro de la única curva con armónicos hasta `m/2` que pasa por todas (lo que devolvería una reconstrucción ideal). Con `filtrar`, antes se quitan los armónicos desde `m/2`.
+- `forma`, `desdePuntos`, `codificar` y `decodificar` (el trazo en el enlace: 128 puntos, 256 niveles, base64 para URL, 171 caracteres).
+
+Lo que mide `ondas-check.js`:
+
+| Comprobación | Resultado |
+|---|---|
+| Análisis y síntesis son inversos (trazo y las cinco formas) | error menor que 10⁻⁹ |
+| Armónicos 1 a 15 de cada forma contra su serie exacta | error máximo del 0,006 % de la amplitud. No es cero porque la forma está muestreada: sus armónicos altos ya vienen plegados, que es justo lo que enseña la sala 2 |
+| Energía contra la medida punto a punto (Parseval) | coinciden a 10⁻⁹ |
+| `GIBBS` contra Si(π)/π − 1/2 por integración numérica | 0,0894899; el pico de la cuadrada con 64 armónicos sale al 8,82 % del salto (el límite es el 8,95 %) |
+| Un tono y su frecuencia aparente dejan las mismas muestras | sí, en siete frecuencias |
+| La curva reconstruida pasa por las muestras; con filtro es la suma truncada; sin él, cada armónico reconstruido es la suma de los que se pliegan en él | error menor que 10⁻⁹ con tres curvas y todas las muestras por ciclo de 4 a 64 |
+| La forma rizada con 12 muestras | el armónico 1 pasa de 0,60 a 0,36, y con filtro vuelve a 0,60, como cuenta el recorrido |
+| El trazo codificado se reconoce al leerlo | diferencia máxima de 0,02 sobre una altura de 2; las cadenas mal formadas se rechazan |
+
+## Cómo funciona la aplicación (`ondas-app.js`)
+
+- **Estado.** `forma` es la curva en pantalla: `trazo` (el del visitante, `S.mio`) o una de `FORMAS`. Elegir una forma no borra el trazo; dibujar o editar una barra sobre una forma la convierte en el trazo. `on` son los armónicos encendidos: el deslizador los enciende hasta su valor y cada barra se quita o se pone aparte, así que la lectura cuenta los encendidos, no la posición del deslizador.
+- **Dos caras.** Dibujar cambia los puntos y se vuelve a analizar. Arrastrar una barra cambia una amplitud y se vuelve a sintetizar el trazo entero: la línea de trazos también se mueve.
+- **Disposición.** Con sitio (ancho ≥ 900 px y hueco suficiente) las ruedas van a la izquierda y la curva a la derecha, unidas por una línea a la altura de la punta. Si no, las ruedas se dibujan detrás de la curva, a la misma escala, para que la punta siga a su altura. A los lados del ciclo asoman, atenuadas, las copias vecinas: así se ve el salto entre el final y el principio.
+- **Dibujo.** Un único `canvas`, con trazos (no hay imágenes que rasterizar). Con el cursor en marcha se redibuja en cada fotograma; parado, solo cuando algo cambia. Medido a 60 fps con las 512 ruedas en el navegador sin cabeza. Se dibujan como mucho 40 circunferencias (las de radio mayor que 1,5 px); la cadena de radios sí va completa. En las formas con salto y de 9 armónicos en adelante se marca con puntos la altura a la que llega el pico, con su rótulo.
+- **Barras.** Son DOM: un botón con `role="slider"` por armónico (32 o 16). Pulsar quita o pone; arrastrar fija la amplitud, y arrastrando de lado se «pinta» el espectro. Con teclado: flechas para cambiar de barra y de altura, espacio para quitar o poner. En «tu trazo» de la sala 2 son de lectura: hueca, el armónico del trazo; llena, el que cuentan las muestras; una marca señala el límite.
+- **Sala 2, un tono.** La pantalla abarca 16 intervalos entre muestras. El radio gris gira con el tono; el de color salta a la posición de cada muestra y deja la estela de las tres anteriores. El deslizador es el propio eje de frecuencias, de 0 a 2 veces el ritmo: el aro es la frecuencia real; el punto, la aparente, que nunca pasa de la mitad; el arco dice adónde va a parar.
+- **Sala 2, tu trazo.** Se mide el trazo completo (todos sus armónicos, con independencia de lo encendido en la sala 1). La lectura nombra el armónico más fuerte de los que no caben y con cuál se confunde.
+- **Sonido.** Web Audio, un oscilador y una ganancia, creados al pulsar por primera vez. Los nombres de la leyenda son los botones: cada línea del dibujo se oye pulsando el suyo, y solo una a la vez. En la sala 1 y en «tu trazo» suena el ciclo repetido 220 veces por segundo como onda periódica con los mismos armónicos que se ven (los 96 primeros, sin normalizar, para que quitar armónicos también se note en el volumen). En «un tono» suena un seno a la frecuencia real o a la aparente, con un ritmo de 2 000 muestras por segundo. Cambiar de vista o esconder la pestaña lo calla.
+- **Recorrido.** Doce paradas; cada una fija la vista y lo que haga falta. La cartela ocupa su sitio encima del dibujo, que se encoge, y no lo tapa. Cuando con ella no queda alto, la interfaz se aprieta por pasos (ver «Apriete por pasos»): primero se retiran las salas y las formas, porque la cartela ya lleva de una a otra y se avanza con sus botones; después, el cursor y la lectura; después, la leyenda, y al final la cabecera. Si el sonido está encendido, sigue sonando de parada en parada dentro de una vista.
+- **Enlace y memoria.** El estado es una cadena: la vista y, tras `&`, lo que no vale lo de siempre (`#muestras&f=rizada&m=12&filtro=1`). `t` lleva el trazo del visitante. Va en el hash, con medio segundo de retraso, y en `localStorage` (`on:estado`) dentro de `try/catch`. Un enlace mal formado se ignora parte a parte. El enlace de idioma conserva el hash, así que la otra versión abre la misma vista con el mismo trazo.
+- **Teclado.** `1` `2` `3`, vistas; flechas arriba y abajo, el control principal de la vista; izquierda y derecha, el cursor; espacio, marcha o paro; `s`, oír la línea continua; `r`, recorrido (y `Av Pág` y `Re Pág` para sus paradas); `i`, notas; `?`, ayuda; `Esc`, cerrar. Con el foco en un deslizador, las flechas son suyas y el resto de atajos sigue valiendo. Dibujar a mano no se puede hacer con teclado: la alternativa es partir de una forma y editar las barras.
+- **Lectores de pantalla.** La escena es una imagen con descripción; cada barra se llama por su armónico y dice su amplitud y si está quitada; la lectura se anuncia en una región oculta cuando el cambio se asienta. Las barras son una sola parada del tabulador y se recorren con las flechas.
+- **Movimiento reducido.** El cursor empieza parado y se mueve con su deslizador o con las flechas; los destellos no laten.
+- **Pantallas.** Tres disposiciones: en filas (ancho > 760 px); en columna (ancho ≤ 760), con cada control en su renglón; y baja (apaisada y de menos de 560 px de alto, el móvil tumbado, clase `low`), sin título, con las herramientas junto a las salas y la lectura en una línea. La baja manda sobre la de columna: un móvil tumbado de 667×375 va en filas. La cuenta es la misma en `measure` (`ondas-app.js`) y en la consulta de medios de `ondas-styles.css`.
+- **Apriete por pasos.** Colocada la disposición, `measure` mira cuánto alto le queda al dibujo entre la cabecera y el pie y, si es poco, añade las clases `ap1` a `ap4`, una a una, hasta que quepa. `ap1` (con menos de 170 px) junta márgenes, baja las barras y quita el subtítulo; `ap2` (menos de 150) quita las formas de «tu trazo» en la sala 2, que se eligen en la 1; `ap3` (menos de 125) baja más las barras y el eje y deja la lectura en dos líneas; `ap4` quita la leyenda. Con el recorrido abierto, los mismos pasos retiran antes lo que la cartela suple (ver «Recorrido»). Se empieza de cero al cambiar de tamaño, de vista o de parada y cuando cambia el alto de la cabecera (al cerrar el aviso de idioma). Si solo crece o encoge la lectura mientras se mueve un control, se vuelve a medir para recolocar el dibujo, pero sin aflojar, para que la interfaz no baile. De esos cambios avisa un `ResizeObserver` puesto sobre la cabecera y el pie.
+- **Tamaños probados.** Con Syne e Instrument Sans servidas en local, capturas revisadas en español a 1366×820, 2200×1200, 1533×734 a escala 125 %, 1200×609 (el visor de Claude en un portátil), 1366×625, 1024×600, 761×560, 768×1024, 1024×768, 390×780, 390×664 (un iPhone en Safari, con sus barras), 375×548 (un iPhone SE en Safari), 320×568, 844×390, 800×360 y 667×375, y en inglés en seis de ellos; en los dieciséis y en los dos idiomas, una comprobación automática de encaje. Además, un barrido de 306 tamaños (18 anchos de 320 a 1600 px por 17 altos de 320 a 1000) mira en cada uno las tres vistas y tres paradas del recorrido: que al dibujo le queden al menos 100 px de alto, que nada se salga de la pantalla y que ningún control quede tapado. Se cumple en vertical desde 320×460 y en apaisado desde 540×360.
+
+## Decisiones y motivos
+
+- **El trazo es una función de un ciclo, no un contorno.** Una altura por instante, que se repite. Es lo que hace falta para hablar después de muestras y de sonido; las figuras cerradas en 2D quedan fuera.
+- **1 024 puntos y 512 armónicos, con deslizador hasta el final.** Que la suma completa sea exacta, y se pueda comprobar, es la afirmación central. Con un tope de 64 armónicos la exposición solo podría decir «se parece mucho».
+- **Editar una barra cambia el trazo.** La alternativa (que la barra solo cambiara la suma) dejaría dos verdades en pantalla. Así curva y barras son siempre el mismo objeto.
+- **Barras en DOM y a escala lineal.** En DOM, por el teclado y los lectores de pantalla. Lineal, porque la altura de la barra es el radio de su rueda y porque arrastrar debe dar la amplitud que se señala; los armónicos pequeños quedan en un hilo, y es verdad que son pequeños.
+- **El deslizador enciende «hasta k» y las barras son excepciones.** Un único conjunto de armónicos encendidos, sin distinguir «cortados» de «silenciados»: lo que se ve lleno, suma.
+- **Ruedas detrás de la curva cuando no caben al lado.** Reducirlas rompería la igualdad entre la altura de la punta y la de la curva, que es lo que les da sentido.
+- **El cursor recorre una curva quieta.** Lo habitual es dejar la punta fija y hacer correr el dibujo; aquí el ciclo queda quieto para poder dibujar sobre él y ver sus copias vecinas.
+- **Sonido en la leyenda.** Sin panel de sonido: se oye una línea pulsando su nombre. Apagado hasta que se pide, porque nadie espera que una página suene.
+- **La onda aparente de un tono se toca como otro tono.** Las muestras de un seno son exactamente las de su frecuencia aparente, así que una reconstrucción ideal devolvería ese otro seno; no hace falta muestrear audio de verdad ni filtrar imágenes.
+- **Ritmo de 2 000 muestras por segundo para oír la sala 2.** Con un ritmo real (8 000 o 44 100) el tono llegaría a frecuencias molestas o inaudibles; así todo queda entre 100 Hz y 4 kHz, y los agudos suenan más bajos.
+- **La sala 2 mide el trazo entero.** Si midiera lo encendido en la sala 1, con pocos armónicos no pasaría nada y no se sabría por qué. El filtro es un control propio, y el texto dice que es el mismo gesto.
+- **Una forma «rizada» para enseñar el plegado.** Al muestrear una cuadrada o una sierra, la curva que pasa por las muestras resulta incluso más limpia que la suma truncada: el plegado está en las barras, no a la vista. Con una onda lenta y un rizo rápido (armónicos 1 y 11) y 12 muestras, el rizo se convierte en una onda lenta que se resta de la de verdad, y eso sí se ve y se oye.
+- **«9 %» con espacio.** El porcentaje se añadió a la base (`pct`): en español lleva un espacio sin salto normal, como el que separa una cifra de su unidad, y en inglés va pegado. El espacio fino de los miles casi no se ve con Instrument Sans y dejaba «9%».
+- **`fmtFreq` en la base.** Reproduce el formato de frecuencias de El espectro, para que su migración sea un cambio de nombre.
+- **El aviso de Gibbs espera a los 9 armónicos.** Con menos, el pico aún no se distingue de la ondulación general y la frase se adelantaba a la parada del recorrido que lo presenta.
+- **El trazo viaja en el enlace como 128 puntos.** 171 caracteres bastan para reconocer el dibujo, y el enlace sigue cabiendo en un mensaje.
+- **Apretar midiendo, no por umbrales de alto.** La primera versión tenía dos umbrales fijos (pantalla baja con menos de 560 px de alto, vertical corta con menos de 640) y fallaba en tamaños corrientes que no estaban entre los de prueba: con el recorrido abierto, un iPhone en Safari (390×664) dejaba unos 30 px de dibujo, y un móvil tumbado de menos de 761 px de ancho mezclaba la disposición en columna con la baja. Lo encontró el barrido de tamaños. Medir el hueco y apretar por pasos no depende de lo largos que sean los textos ni del idioma, y cada pantalla conserva todo lo que le cabe.
+- **Sin modo claro real**, como en el resto del laboratorio: la escena es una pantalla de osciloscopio. Los tokens existen; los colores del `canvas` van en el código (violeta en la sala 1, naranja en la 2).
+
+## Qué es exacto y qué no
+
+- **Exacto.** La descomposición y la suma (10⁻⁹), la energía, la frecuencia aparente, el plegado y la reconstrucción a partir de las muestras.
+- **«Cualquier curva».** Vale para cualquier curva periódica razonable, y para todo lo que se dibuje aquí, que son 1 024 puntos. En un salto la suma converge, pero se pasa siempre un 9 % del salto (8,95 %); la exposición lo dice en la ayuda, en una nota y en el propio dibujo.
+- **La línea del 9 %** es el límite teórico. Con pocos armónicos el pico la rebasa un poco, y con muchos (más de 256) cae entre dos puntos del trazo y no se ve entero.
+- **La reconstrucción es la ideal:** la curva con armónicos hasta la mitad de las muestras que pasa por todas ellas. Un conversor real se acerca, no la iguala. Con un número par de muestras, el armónico que cae justo en la mitad solo se ve en parte; el filtro lo quita.
+- **El sonido** lleva 96 armónicos, no 512, y lo ajusta además el navegador a lo que el altavoz admite.
+
+**Cifras de las notas.** Contrastadas en diciembre de 2026:
+
+| Nota | Dato | Fuente |
+|---|---|---|
+| Máquina de mareas | Diseñada por William Thomson y construida en 1872; suma diez componentes con poleas y manivelas; dibuja un año de mareas de un puerto en unas cuatro horas | Science Museum Group, ficha del objeto 1876-1129 |
+| Fourier | Memoria leída en el Instituto el 21 de diciembre de 1807; objeciones de Lagrange y Laplace en 1808; *Théorie analytique de la chaleur*, 1822 | MacTutor (Universidad de St Andrews); Encyclopaedia Britannica |
+| Gibbs | Wilbraham lo analizó en 1848 y pasó inadvertido; cartas de Gibbs en *Nature* 59, del 29 de diciembre de 1898 y del 27 de abril de 1899 | H. S. Carslaw, *Bull. Amer. Math. Soc.* 31 (1925); referencias de Hewitt y Hewitt (1979); edición de la correspondencia de Poincaré con Michelson |
+| Gibbs | Un 9 % del salto | Cálculo propio, que `ondas-check.js` repite |
+| Teorema del muestreo | Whittaker, 1915; Kotélnikov, 1933; Shannon, «Communication in the presence of noise», *Proc. IRE* 37 (enero de 1949); Nyquist, 1928, sin enunciarlo como muestreo | Reimpresión del artículo de Shannon; H. D. Lüke, «The origins of the sampling theorem» (1999); Ferreira y Higgins, *Notices of the AMS* |
+| Disco compacto | 44 100 muestras por segundo y 16 bits; norma IEC 60908; la cifra exacta viene de los adaptadores que grababan audio digital en cinta de vídeo | Catálogo de la IEC; Wikipedia («Compact Disc Digital Audio», «44,100 Hz») |
+| Oído | De unos 20 Hz a unos 20 kHz en jóvenes; en adultos, a menudo 15–17 kHz | Purves y otros, *Neuroscience*, 2.ª ed., «The audible spectrum» (NCBI Bookshelf) |
+| Teléfono | 8 000 muestras por segundo | Recomendación UIT-T G.711, apartado 2 |
+| Teléfono | Banda de 300 a 3 400 Hz | Wikipedia («G.711»). Fuente secundaria: la banda la fijan otras recomendaciones de la serie G, sin contrastar una a una |
+| Cine | 24 fotogramas por segundo; las ruedas que parecen girar al revés son un efecto del muestreo | Wikipedia («Stroboscopic effect», «Wagon-wheel effect»). Fuente secundaria |
+
+La nota de Fourier dice que Lagrange y Laplace «pusieron objeciones»: es lo que recogen las fuentes; a propósito no afirma que rechazaran la memoria ni por qué tardó el libro.
+
+## Límites conocidos
+
+- Las fases no se editan: una barra que sube desde cero entra con fase cero.
+- Solo los 32 primeros armónicos (16 en pantallas estrechas) tienen barra; el resto se enciende o se apaga con el deslizador.
+- El enlace guarda una copia del trazo, no el trazo, y no guarda barras quitadas más allá de la 32.
+- No hay botón para volver al trazo inicial: hay que abrir la página sin hash y sin memoria.
+- La marca del límite y la lectura de «tu trazo» tratan aparte el armónico que cae justo en la mitad de las muestras; la frase de la lectura puede nombrarlo como destino de un plegado.
+- En el iPhone, el interruptor de silencio calla también este sonido.
+- En los móviles más pequeños (375×548, un iPhone SE en Safari) al dibujo le quedan entre 130 y 200 px de alto, «tu trazo» de la sala 2 no enseña las formas de partida (se eligen en la sala 1) y, con el aviso de idioma a la vista, la lectura se corta en dos líneas. Por debajo de 460 px de alto en vertical, o de 540×360 en apaisado, el recorrido deja menos de 100 px de dibujo.
+- En pantallas bajas (el móvil tumbado) la lectura se corta en una línea.
+- Mientras se mueve un control la interfaz no se afloja: si la lectura se acorta, el apriete se queda como estaba hasta que se cambia de vista o de tamaño.
+- En móvil la fila de formas y la leyenda se desplazan de lado, sin indicio de que hay más.
+- El espacio fino de los miles (`1 024`, `44 100`) casi no separa con Instrument Sans: mide una décima de eme. Es de la base y afecta igual a Órdenes de magnitud.
+- Las portadas del sitio siguen escritas a mano.
+- Sin red se usa la tipografía del sistema.
+- Probada en Chrome sin cabeza (escritorio y móvil emulado, con ratón, tacto y teclado). En Firefox y en Safari no se ha visto: el código evita lo que alguno de los dos no tiene o tuvo tarde (nada de `roundRect`, `:has()`, anidado CSS ni expresiones regulares con mirada atrás) y los deslizadores llevan sus reglas `-moz-`, pero falta la prueba. El sonido se ha comprobado en la interfaz de audio del navegador (qué onda y qué frecuencia se piden), no de oído.
+
+## Ideas pendientes
+
+- Botón para copiar el enlace del trazo y otro para empezar de cero.
+- Girar una rueda para cambiar su fase, y ver que el sonido apenas cambia aunque la curva sí.
+- Tercera sala: cuantización. Pocos bits, el ruido que añaden y por qué un poco de ruido previo ayuda.
+- Oír el plegado con un trazo cuyo ritmo no sea múltiplo del de muestreo: los armónicos plegados dejan de ser armónicos y suena desafinado.
+- Ritmos reales en la sala 2: el tono a 8 000 y a 44 100 muestras por segundo, con las notas del teléfono y del disco compacto al lado.
+- Enseñar la máquina de mareas de Thomson como una cadena de diez ruedas con sus periodos reales.
+- Señales que no se repiten: de la serie a la transformada, estirando el ciclo.
+- Figuras cerradas en 2D con epiciclos, como exposición aparte.

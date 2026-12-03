@@ -48,6 +48,21 @@ const CASES = [
   ['fmtTime', [31557600], '1 año', '1 year'],
   ['fmtTime', [31557600 * 2.5e6], '2,5 millones de años', '2.5 million years'],
   ['fmtTime', [31557600 * 1.38e10], '13_800 millones de años', '13.8 billion years'],
+  /* frecuencias: prefijos del SI hasta el terahercio, notación científica desde 10¹⁵ Hz y por debajo de 1 Hz */
+  ['fmtFreq', [220], '220 Hz', '220 Hz'],
+  ['fmtFreq', [999.4], '999 Hz', '999 Hz'],
+  ['fmtFreq', [999.6], '1 kHz', '1 kHz'],
+  ['fmtFreq', [8000], '8 kHz', '8 kHz'],
+  ['fmtFreq', [44100], '44,1 kHz', '44.1 kHz'],
+  ['fmtFreq', [1420405751.768, 6], '1,42041 GHz', '1.42041 GHz'],
+  ['fmtFreq', [5.45e14], '545 THz', '545 THz'],
+  ['fmtFreq', [2.5e17], '2,5 × 10¹⁷ Hz', '2.5 × 10¹⁷ Hz'],
+  ['fmtFreq', [.5], '5 × 10⁻¹ Hz', '5 × 10⁻¹ Hz'],
+  /* porcentajes a partir de una fracción: en español el signo va separado por un espacio sin salto (U+00A0); en inglés, pegado */
+  ['pct', [0.0894899], '9\u00A0%', '9%'],
+  ['pct', [0.973, 1], '97,3\u00A0%', '97.3%'],
+  ['pct', [1], '100\u00A0%', '100%'],
+  ['pct', [-0.004], '0\u00A0%', '0%'],
   /* escala larga en español, corta en inglés: la misma cantidad cambia de palabra. En español, con cifras,
      «2 500 millones» y no «2,5 mil millones»; ante palabra de escala, tres cifras significativas como mucho */
   ['fmtCount', [999999], '999_999', '999_999'],
@@ -82,7 +97,7 @@ const ref = REG[LANGS[0]];
 for (const lang of LANGS) {
   const L = REG[lang];
   if (!L) { fail('falta la configuración regional de', lang); continue; }
-  for (const k of ['dec', 'mil', 'of']) if (typeof L[k] !== 'string' || !L[k]) fail(lang + ': falta', k);
+  for (const k of ['dec', 'mil', 'of', 'pct']) if (typeof L[k] !== 'string' || !L[k]) fail(lang + ': falta', k);
   if (!Array.isArray(L.times) || L.times.length !== 2) fail(lang + ': times debe ser [singular, plural]');
   for (let i = 0; i < L.scale.length; i++) {
     const r = L.scale[i];

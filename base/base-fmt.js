@@ -11,6 +11,8 @@ const sup = n => String(n).split('').map(c => SUP[c] || c).join('');
 /* dec, mil   signo decimal y separador de miles
    scale      nombres de las potencias, de mayor a menor: [valor, texto completo cuando la cifra es 1, palabra tras la cifra]
    of         lo que va entre la palabra de escala y lo que se cuenta: «5 millones de km», «5 million km»
+   pct        el signo de porcentaje con su separación: «9 %» en español, con un espacio sin salto como el que separa
+              una cifra de su unidad; «9%» en inglés
    times      «vez» y «veces»
    u          unidades que se escriben con palabra o cambian con el idioma: [singular, plural]
    El español usa la escala larga (billón = 10¹²) y el inglés la corta (billion = 10⁹). En español no hay escalón de
@@ -18,7 +20,7 @@ const sup = n => String(n).split('').map(c => SUP[c] || c).join('');
    con sustantivos como millón o billón, no con «mil». */
 const REG = {
   es: {
-    dec: ',', mil: NB, of: ' de ', times: ['vez', 'veces'],
+    dec: ',', mil: NB, of: ' de ', pct: '\u00A0%', times: ['vez', 'veces'],
     scale: [[1e24, '1 cuatrillón', 'cuatrillones'], [1e18, '1 trillón', 'trillones'], [1e12, '1 billón', 'billones'], [1e6, '1 millón', 'millones']],
     u: {
       ly: ['año luz', 'años luz'], au: ['UA', 'UA'], km: ['km', 'km'],
@@ -28,7 +30,7 @@ const REG = {
     },
   },
   en: {
-    dec: '.', mil: NB, of: ' ', times: ['time', 'times'],
+    dec: '.', mil: NB, of: ' ', pct: '%', times: ['time', 'times'],
     scale: [[1e27, '1 octillion', 'octillion'], [1e24, '1 septillion', 'septillion'], [1e21, '1 sextillion', 'sextillion'], [1e18, '1 quintillion', 'quintillion'],
       [1e15, '1 quadrillion', 'quadrillion'], [1e12, '1 trillion', 'trillion'], [1e9, '1 billion', 'billion'], [1e6, '1 million', 'million']],
     u: {
@@ -43,6 +45,8 @@ const REG = {
 const SI_LEN = [[1, 1, 'm'], [1e-2, 100, 'cm'], [1e-3, 1e3, 'mm'], [1e-6, 1e6, 'µm'], [1e-9, 1e9, 'nm'], [1e-12, 1e12, 'pm'], [1e-15, 1e15, 'fm'], [1e-18, 1e18, 'am']];
 /* tiempos por debajo del día: [hasta, factor, divisor, unidad] */
 const TIMES = [[1e-15, 1e18, 1, 'as'], [1e-12, 1e15, 1, 'fs'], [1e-9, 1e12, 1, 'ps'], [1e-6, 1e9, 1, 'ns'], [1e-3, 1e6, 1, 'us'], [1, 1e3, 1, 'ms'], [60, 1, 1, 's'], [3600, 1, 60, 'min'], [86400, 1, 3600, 'h']];
+/* frecuencias: [desde, símbolo]; por encima de 10¹⁵ Hz nadie usa los prefijos (PHz, EHz) y se da en notación científica */
+const FREQ = [[1e12, 'THz'], [1e9, 'GHz'], [1e6, 'MHz'], [1e3, 'kHz'], [1, 'Hz']], FREQ_SCI = 1e15;
 const SCI_FROM = 1e30;                    /* a partir de aquí no hay palabra de uso corriente: notación científica */
 
 function make(lang) {
@@ -127,11 +131,21 @@ function make(lang) {
     return y < .999 ? withWord(s / 86400, 'd') : withWord(y, 'y');
   }
 
+  /* frecuencia en hercios con el prefijo más legible y n cifras significativas (El espectro, Suma de ondas):
+     «220 Hz», «44,1 kHz», «1,42 GHz»; desde 10¹⁵ Hz y por debajo de 1 Hz, notación científica */
+  function fmtFreq(f, n = 3) {
+    if (f >= FREQ_SCI * .9995) return sci(f, n) + ' Hz';
+    for (const [k, u] of FREQ) if (f >= k * .9995) return sig(f / k, n) + ' ' + u;
+    return sci(f) + ' Hz';
+  }
+  /* porcentaje a partir de una fracción, con d decimales: pct(0.0895) → «9 %» en español, «9%» en inglés */
+  const pct = (x, d = 0) => fixed(x * 100, d) + L.pct;
+
   /* cifras escritas a mano dentro de un texto: el espacio de los miles («13 800 millones») pasa a ser fino y sin salto,
      para que la cifra no se parta entre dos líneas. En las fuentes se escribe con espacio normal. */
   const prose = s => s.replace(/(\d) (?=\d{3}(?!\d))/g, '$1' + L.mil);
 
-  return { lang, num, sci, sup, auto, fixed, sig, fmtCount, fmtMult: fmtCount, fmtTimes, withWord, fmtLen, fmtTime, prose };
+  return { lang, num, sci, sup, auto, fixed, sig, fmtCount, fmtMult: fmtCount, fmtTimes, withWord, fmtLen, fmtTime, fmtFreq, pct, prose };
 }
 make.REG = REG;                          /* a la vista para las comprobaciones */
 return make;

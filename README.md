@@ -1,6 +1,6 @@
 # Laboratorio digital
 
-Colección de exposiciones interactivas sobre ciencia y conocimiento: pequeñas aplicaciones web originales, autocontenidas y pensadas para explorar una idea de forma directa. La primera es **Órdenes de magnitud**, un zoom continuo de la longitud de Planck al universo observable con más de cien objetos a escala. La segunda, **La misma Luna**, muestra por qué todo el planeta ve la misma fase y cada lugar la ve girada de una manera. La tercera, **El espectro**, recorre toda la luz, de la radio a los rayos gamma, y enseña qué parte consigue atravesar la atmósfera.
+Colección de exposiciones interactivas sobre ciencia y conocimiento: pequeñas aplicaciones web originales, autocontenidas y pensadas para explorar una idea de forma directa. La primera es **Órdenes de magnitud**, un zoom continuo de la longitud de Planck al universo observable con más de cien objetos a escala. La segunda, **La misma Luna**, muestra por qué todo el planeta ve la misma fase y cada lugar la ve girada de una manera. La tercera, **El espectro**, recorre toda la luz, de la radio a los rayos gamma, y enseña qué parte consigue atravesar la atmósfera. La cuarta, **Suma de ondas**, deja dibujar una curva a mano y la reconstruye sumando ondas simples, con una rueda por cada una; después la mide a saltos y enseña cuándo las muestras cuentan una onda que no estaba.
 
 ## Índice de exposiciones
 
@@ -9,6 +9,7 @@ Colección de exposiciones interactivas sobre ciencia y conocimiento: pequeñas 
 | `escalas-` | Órdenes de magnitud | v1, funcional; español e inglés | [`/ordenes-de-magnitud/`](https://adelrvsrz-code.github.io/laboratorio-digital/ordenes-de-magnitud/) · [`/en/orders-of-magnitude/`](https://adelrvsrz-code.github.io/laboratorio-digital/en/orders-of-magnitude/) |
 | `luna-` | La misma Luna | v1, funcional | [`/la-misma-luna/`](https://adelrvsrz-code.github.io/laboratorio-digital/la-misma-luna/) |
 | `espectro-` | El espectro | v1, funcional | [`/el-espectro/`](https://adelrvsrz-code.github.io/laboratorio-digital/el-espectro/) |
+| `ondas-` | Suma de ondas | v1, funcional; español e inglés | [`/suma-de-ondas/`](https://adelrvsrz-code.github.io/laboratorio-digital/suma-de-ondas/) · [`/en/sum-of-waves/`](https://adelrvsrz-code.github.io/laboratorio-digital/en/sum-of-waves/) |
 
 El sitio se publica en GitHub Pages, en <https://adelrvsrz-code.github.io/laboratorio-digital/>, desde la rama `main`. Cada exposición vive en su propia ruta y la raíz es la portada del laboratorio, con una entrada por exposición: así los enlaces a una exposición no cambian cuando llega la siguiente. El español es el original y conserva sus rutas; las versiones en inglés van bajo `/en/`, con su portada en `/en/`. Los enlaces antiguos a la raíz con un objeto de Órdenes de magnitud (`…/#tierra`) se redirigen a su exposición.
 
@@ -66,6 +67,17 @@ espectro/                    exposición «El espectro»
   espectro-check.js          comprobaciones sin navegador (catálogo, tablas y física, incluido el perfil contra su generador)
   espectro-atm-gen.js        herramienta de desarrollo: calcula el tramo de rayos X y gamma del perfil de la atmósfera
   espectro-NOTAS.md          decisiones de diseño y guía para ampliar
+ondas/                       exposición «Suma de ondas»
+  ondas-data.js              formas de partida, trazo inicial, límites de los controles, notas y recorrido; sin texto
+  ondas-mat.js               matemáticas: transformada, síntesis, energía, muestreo y plegado (funciones puras)
+  ondas-textos.es.js         textos en español, el original: interfaz, frases, notas y paradas del recorrido
+  ondas-textos.en.js         su adaptación al inglés, con las mismas claves y las mismas cifras
+  ondas-app.js               lógica: estado, dibujo, barras, controles, sonido, recorrido, enlace
+  ondas-styles.css           estilos y tokens
+  ondas-template.html        esqueleto HTML con marcadores {{CSS}} {{BASE}} {{TEXTOS}} {{MAT}} {{DATA}} {{APP}}, {{LANG}} {{HREFLANG}} {{IDIOMA}} y {{t:clave}}
+  ondas-build.js             ensambla un HTML por idioma
+  ondas-check.js             comprobaciones sin navegador: matemáticas contra resultados exactos, datos, textos, plantilla y cifras entre idiomas
+  ondas-NOTAS.md             decisiones de diseño, fuentes de las cifras y guía para ampliar
 voto/                        prueba de formato «¿Qué habrías votado?» (Chile, 1988); ajena a la colección, ver «Pruebas»
   voto-data.js               el escenario (cifras, dilemas, fichas, fuentes) y los textos de interfaz
   voto-app.js                formato de números y puntuación (funciones puras) y pintado
@@ -118,6 +130,7 @@ Texto: frase corta, sin relleno. Nombres propios sin artículo en etiquetas; com
 |---|---|---|
 | Decimales | coma: `3,8` | punto: `3.8` |
 | Miles | espacio fino sin salto (U+202F): `12 742` | igual |
+| Porcentaje | con espacio sin salto (U+00A0), como una unidad: `9 %` | pegado: `9%` |
 | Escala | larga: millón, billón = 10¹², trillón = 10¹⁸ | corta: million, billion = 10⁹, trillion = 10¹² |
 | Cifra con palabra | `93 000 millones`, nunca `93 mil millones` | `93 billion` |
 | Ortografía | — | británica: metre, colour, centre |
@@ -126,20 +139,22 @@ Las cifras calculadas las escribe `base/base-fmt.js` con esas reglas. En los tex
 
 ## Arquitectura común de una exposición
 
-1. **Plantilla** (`*-template.html`): esqueleto con `<meta viewport … viewport-fit=cover>`, enlace a Google Fonts y un marcador por archivo fuente: `{{CSS}}`, `{{BASE}}`, `{{TEXTOS}}`, `{{DATA}}`, `{{ICONS}}`, `{{APP}}` en Órdenes de magnitud; `{{CSS}}`, `{{DATA}}`, `{{MAPA}}`, `{{ASTRO}}`, `{{RENDER}}`, `{{APP}}` en La misma Luna; `{{CSS}}`, `{{FIS}}`, `{{DATA}}`, `{{APP}}` en El espectro. En las exposiciones con textos separados, la plantilla no lleva texto: el idioma va en `{{LANG}}`, cada texto fijo en un marcador `{{t:clave}}`, las direcciones de las otras versiones en `{{HREFLANG}}` y el enlace de cambio de idioma en `{{IDIOMA}}`.
+1. **Plantilla** (`*-template.html`): esqueleto con `<meta viewport … viewport-fit=cover>`, enlace a Google Fonts y un marcador por archivo fuente: `{{CSS}}`, `{{BASE}}`, `{{TEXTOS}}`, `{{DATA}}`, `{{ICONS}}`, `{{APP}}` en Órdenes de magnitud; `{{CSS}}`, `{{DATA}}`, `{{MAPA}}`, `{{ASTRO}}`, `{{RENDER}}`, `{{APP}}` en La misma Luna; `{{CSS}}`, `{{FIS}}`, `{{DATA}}`, `{{APP}}` en El espectro; `{{CSS}}`, `{{BASE}}`, `{{TEXTOS}}`, `{{MAT}}`, `{{DATA}}`, `{{APP}}` en Suma de ondas. En las exposiciones con textos separados, la plantilla no lleva texto: el idioma va en `{{LANG}}`, cada texto fijo en un marcador `{{t:clave}}`, las direcciones de las otras versiones en `{{HREFLANG}}` y el enlace de cambio de idioma en `{{IDIOMA}}`.
 2. **Datos** (`*-data.js`): contenido como estructuras JS simples, separadas de la lógica. Es el archivo que más se edita.
 3. **Iconos** (`*-icons.js`): generadores SVG propios con un `viewBox` fijo de `0 0 100 100`; incluyen un tipo genérico `image` para incrustar imágenes propias como data URI.
 4. **Lógica** (`*-app.js`): un IIFE con las secciones formato, datos, estado, distribución, dibujo, HUD, entrada, paneles, arranque.
 5. **Estilos** (`*-styles.css`): tokens arriba, luego escenario, cabecera, pie, paneles, diálogos, varios, media queries.
 6. **Build** (`*-build.js`): solo sustituye marcadores; no hay transpilación ni minificado. Salida por defecto en `dist/`; el despliegue le pasa como argumento la ruta pública (`_site/<ruta>/index.html`). Con textos separados, el build usa `base/base-build.js` y ensambla un HTML por idioma: `node <prefijo>-build.js` los deja en `dist/` enlazados entre sí; `--sitio <dir>`, en su ruta pública con `hreflang` (es lo que usa el despliegue); `--suelto [dir]`, sin enlace de idioma, para publicarlos como artefacto de prueba.
 7. **Comprobaciones** (`*-check.js`): validaciones del contenido ejecutables con Node sin navegador y sin instalar nada.
-8. **Textos** (`*-textos.<idioma>.js`), en las exposiciones ya migradas (hoy, Órdenes de magnitud): todo lo que se lee —interfaz, frases y contenido— en un archivo por idioma, con las mismas claves en todos. Los datos quedan sin texto y la lógica sin cadenas visibles. Las frases con datos dentro son funciones, porque el orden de las palabras cambia con el idioma. El español es el original; cada traducción debe decir las mismas cifras, y la comprobación de la exposición lo exige con `base/base-cifras.js`.
-9. **Base compartida** (`base/`): `base-fmt.js` da los formateadores (`fmtLen`, `fmtTime`, `fmtCount`…) con la configuración regional de cada idioma: signo decimal, separador de miles, escala larga o corta, nombres de unidades, singular y plural. Incluye los tres redondeos que usan las exposiciones (`auto`, `fixed`, `sig`). `base-idioma.js` pone el enlace a las otras versiones, que conserva el hash, y lo convierte en aviso cuando el idioma preferido del visitante no es el de la página; no redirige. `base-check.js` comprueba el formato y el extractor de cifras con casos en cada idioma.
-10. **Cálculo y rasterizado**, cuando la exposición los necesita (`luna-astro.js`, `luna-render.js`, `espectro-fis.js`): funciones puras, sin DOM, en archivos propios para poder comprobarlas en Node. Si hay un resultado de referencia contra el que medirlas, se guarda como tabla en el repositorio (`luna-ref.json`) y la herramienta que la generó queda fuera de la exposición; si el cálculo de referencia no necesita nada externo, la comprobación lo repite directamente (`espectro-atm-gen.js`).
+8. **Textos** (`*-textos.<idioma>.js`), en las exposiciones con textos separados (Órdenes de magnitud, que se migró, y Suma de ondas, que nació así): todo lo que se lee —interfaz, frases y contenido— en un archivo por idioma, con las mismas claves en todos. Los datos quedan sin texto y la lógica sin cadenas visibles. Las frases con datos dentro son funciones, porque el orden de las palabras cambia con el idioma. El español es el original; cada traducción debe decir las mismas cifras, y la comprobación de la exposición lo exige con `base/base-cifras.js`.
+9. **Base compartida** (`base/`): `base-fmt.js` da los formateadores (`fmtLen`, `fmtTime`, `fmtCount`, `fmtFreq`, `pct`…) con la configuración regional de cada idioma: signo decimal, separador de miles, escala larga o corta, nombres de unidades, singular y plural. Incluye los tres redondeos que usan las exposiciones (`auto`, `fixed`, `sig`). `base-idioma.js` pone el enlace a las otras versiones, que conserva el hash, y lo convierte en aviso cuando el idioma preferido del visitante no es el de la página; no redirige. `base-check.js` comprueba el formato y el extractor de cifras con casos en cada idioma.
+10. **Cálculo y rasterizado**, cuando la exposición los necesita (`luna-astro.js`, `luna-render.js`, `espectro-fis.js`, `ondas-mat.js`): funciones puras, sin DOM, en archivos propios para poder comprobarlas en Node. Si hay un resultado de referencia contra el que medirlas, se guarda como tabla en el repositorio (`luna-ref.json`) y la herramienta que la generó queda fuera de la exposición; si el cálculo de referencia no necesita nada externo, la comprobación lo repite directamente (`espectro-atm-gen.js`), y si hay un resultado exacto conocido, la comprobación mide el cálculo contra él (las series de las formas y la constante de Gibbs en `ondas-check.js`).
 
-Rendimiento: lo que se anima de forma continua se dibuja en un único `canvas` con mapas de bits pre-rasterizados (ver `escalas-NOTAS.md`). El DOM queda para la interfaz. Nada de `will-change` en muchos elementos, filtros CSS animados, `backdrop-filter` o `mix-blend-mode` a pantalla completa: en entornos con GPU compartida (el visor de artefactos de Claude, portátiles modestos) dejan mosaicos sin pintar.
+Rendimiento: lo que se anima de forma continua se dibuja en un único `canvas`, con mapas de bits pre-rasterizados cuando hay imágenes (ver `escalas-NOTAS.md`) o con trazos cuando son solo líneas (Suma de ondas). El DOM queda para la interfaz. Nada de `will-change` en muchos elementos, filtros CSS animados, `backdrop-filter` o `mix-blend-mode` a pantalla completa: en entornos con GPU compartida (el visor de artefactos de Claude, portátiles modestos) dejan mosaicos sin pintar.
 
-Estado y enlaces: el objeto o posición actual va en el hash de la URL (`#tierra`) y la última posición se guarda en `localStorage` dentro de `try/catch`.
+Estado y enlaces: el objeto o posición actual va en el hash de la URL (`#tierra`) y la última posición se guarda en `localStorage` dentro de `try/catch`. Cuando el estado es más que un objeto, el hash es la vista seguida de lo que no vale lo de siempre (`#muestras&m=12`), y lo que dibuja el visitante viaja codificado en él.
+
+Sonido, cuando lo hay: Web Audio, sin dependencias; apagado hasta que el visitante lo pide y siempre ligado a algo que se ve.
 
 ## Flujo de trabajo
 
@@ -147,7 +162,7 @@ Estado y enlaces: el objeto o posición actual va en el hash de la URL (`#tierra
 2. Editar los archivos fuente; `node --check` en cada JS; `node <prefijo>-check.js` y, si se toca la base, `node base/base-check.js`.
 3. `node <prefijo>-build.js` → `dist/<nombre>.html` (un HTML por idioma en las exposiciones con textos separados).
    Con varios idiomas, la prueba en navegador se hace en todos, y el cambio de idioma y el aviso se prueban sirviendo el sitio en local (`--sitio`).
-4. Prueba en navegador sin cabeza (Playwright) a 1366×820 y 390×780: capturas, interacción básica, cero errores de consola, fps aproximados.
+4. Prueba en navegador sin cabeza (Playwright) a 1366×820 y 390×780, y en apaisado (844×390): capturas, interacción básica, cero errores de consola, fps aproximados. Para dar por buena la disposición no bastan tres tamaños: un barrido de anchos y altos, con el recorrido y los paneles abiertos, encuentra lo que se rompe entre medias, y hay que contar con que un móvil deja menos alto que su pantalla (390×664 en un iPhone con las barras de Safari, 375×548 en un iPhone SE). Suma de ondas lo tiene hecho (ver sus NOTAS); las otras tres, no.
 5. Publicar como artefacto de Claude para probar en otros dispositivos. La versión pública no se sube a mano: en cada push a `main`, GitHub Actions (`.github/workflows/pages.yml`) repite `node --check` y `<prefijo>-check.js`, ensambla cada exposición en `_site/<ruta>/index.html` (las que tienen varios idiomas, con `--sitio _site`), copia `site/` como raíz y despliega en GitHub Pages. Si una comprobación falla, no se publica nada. Al añadir una exposición: una línea más de build en el workflow y su entrada en las dos portadas.
 6. Actualizar el índice de este README y las NOTAS de la exposición.
 
@@ -175,11 +190,12 @@ Sin red, el navegador sin cabeza cae en la tipografía de respaldo y los rótulo
 
 - **Historia universal.** Candidata natural tras Escalas: una línea de tiempo logarítmica del Big Bang a hoy, con la misma mecánica de zoom (el tiempo también abarca decenas de órdenes de magnitud) y «reinos» (cosmológico, geológico, biológico, humano).
 - **Relatividad.** Pequeños experimentos: dilatación del tiempo y contracción de longitudes con un deslizador de velocidad, diagramas de Minkowski, el reloj de luz, la paradoja de los gemelos. Elemento memorable por decidir.
-- **Bilingüe: español original e inglés.** Un HTML por idioma, generado en el build; el español conserva sus rutas y el inglés va en `/en/…`. Sin selector en caliente ni redirección automática: un enlace que conserva el hash y un aviso discreto cuando el idioma preferido no es el de la página. Hecho: Órdenes de magnitud en los dos idiomas, con portada inglesa en `/en/` y comprobación de que las cifras coinciden. Siguiente: La misma Luna y El espectro con el mismo mecanismo; hasta entonces, la portada inglesa las enlaza en español y lo dice. Cuando haya más exposiciones traducidas convendrá ensamblar también las portadas a partir de una plantilla y sus textos, para que lleven el aviso y no haya que mantenerlas a mano.
+- **Bilingüe: español original e inglés.** Un HTML por idioma, generado en el build; el español conserva sus rutas y el inglés va en `/en/…`. Sin selector en caliente ni redirección automática: un enlace que conserva el hash y un aviso discreto cuando el idioma preferido no es el de la página. Hecho: Órdenes de magnitud en los dos idiomas, con portada inglesa en `/en/` y comprobación de que las cifras coinciden; Suma de ondas, que es la primera que nace bilingüe. Siguiente: La misma Luna y El espectro con el mismo mecanismo; hasta entonces, la portada inglesa las enlaza en español y lo dice. Cuando haya más exposiciones traducidas convendrá ensamblar también las portadas a partir de una plantilla y sus textos, para que lleven el aviso y no haya que mantenerlas a mano.
 - **Mejoras de Escalas.** Más objetos (ver NOTAS), imágenes reales en objetos concretos con el tipo `image`.
 - **Mejoras de La misma Luna.** Usar la ubicación del visitante, comparar dos lugares cada uno en su anochecer, el Sol y los eclipses en el cielo del observador (ver NOTAS).
+- **Mejoras de Suma de ondas.** Botón para compartir el enlace del trazo, editar la fase de cada armónico, cuantización en bits como tercera sala, oír el plegado con un tono que no sea múltiplo del ritmo (ver NOTAS).
 - **Mejoras de El espectro.** Sustituir el tramo infrarrojo del perfil, que es un esquema, por uno derivado de un modelo de transmisión; siglas de la UIT en el dial; la radiación que sale de la Tierra; curvas de cuerpo negro con deslizador de temperatura (ver NOTAS).
-- **Base compartida.** Los formateadores de números ya están en `base/base-fmt.js` y los usa Órdenes de magnitud; `fixed` y `sig` reproducen los de La misma Luna y El espectro, que siguen con su copia hasta que migren. Quedan por extraer los tokens y la plantilla de cabecera y pie, duplicados en `escalas-*`, `luna-*` y `espectro-*`.
+- **Base compartida.** Los formateadores de números ya están en `base/base-fmt.js` y los usan Órdenes de magnitud y Suma de ondas; `fixed`, `sig` y `fmtFreq` reproducen los de La misma Luna y El espectro, que siguen con su copia hasta que migren. Quedan por extraer los tokens y la plantilla de cabecera y pie, duplicados en `escalas-*`, `luna-*`, `espectro-*` y `ondas-*`.
 
 ## Licencia
 

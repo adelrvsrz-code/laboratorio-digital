@@ -49,6 +49,12 @@ jobs:
           node --check espectro/espectro-app.js
           node --check espectro/espectro-atm-gen.js
           node espectro/espectro-check.js
+          node --check ondas/ondas-mat.js
+          node --check ondas/ondas-data.js
+          node --check ondas/ondas-textos.es.js
+          node --check ondas/ondas-textos.en.js
+          node --check ondas/ondas-app.js
+          node ondas/ondas-check.js
           node --check voto/voto-data.js
           node --check voto/voto-app.js
           node voto/voto-check.js		
@@ -62,6 +68,7 @@ jobs:
           node escalas/escalas-build.js --sitio _site
           node luna/luna-build.js _site/la-misma-luna/index.html
           node espectro/espectro-build.js _site/el-espectro/index.html
+          node ondas/ondas-build.js --sitio _site
           # Prueba de formato, ajena a la colección: se publica sin entrada en las portadas (ver voto/voto-NOTAS.md).
           node voto/voto-build.js _site/pruebas/chile-1988/index.html
 
