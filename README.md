@@ -17,11 +17,12 @@ Próximas candidatas (ver «Hoja de ruta»): historia universal, relatividad.
 
 ### Pruebas
 
-Fuera de la colección hay una prueba de formato. Usa la misma arquitectura y el mismo despliegue, pero no el sistema de diseño ni la temática del laboratorio; no tiene entrada en las portadas y lleva `noindex`. Se publica solo para poder probarla con un enlace.
+Fuera de la colección hay dos pruebas de formato. Usan la misma arquitectura y el mismo despliegue, pero no el sistema de diseño ni la temática del laboratorio; no tienen entrada en las portadas y llevan `noindex`. Se publican solo para poder probarlas con un enlace.
 
 | Prefijo | Prueba | Estado | Ruta pública |
 |---|---|---|---|
 | `voto-` | ¿Qué habrías votado? (Chile, 1988) | prueba; parte de sus cifras está pendiente de cotejo (ver `voto-NOTAS.md`) | [`/pruebas/chile-1988/`](https://adelrvsrz-code.github.io/laboratorio-digital/pruebas/chile-1988/) |
+| `precio-` | ¿A qué precio sueltas un principio? | prueba; sus cifras están pendientes de cotejo a mano (ver `precio-NOTAS.md`) | [`/pruebas/a-que-precio/`](https://adelrvsrz-code.github.io/laboratorio-digital/pruebas/a-que-precio/) |
 
 ## Estructura del repositorio
 
@@ -86,6 +87,14 @@ voto/                        prueba de formato «¿Qué habrías votado?» (Chil
   voto-build.js              ensambla todo en un único HTML
   voto-check.js              comprobaciones sin navegador: escrutinio, textos, fuentes, puntuación y plantilla
   voto-NOTAS.md              decisiones, estado de las cifras y cómo retirarla
+precio/                      prueba de formato «¿A qué precio sueltas un principio?»; ajena a la colección, ver «Pruebas»
+  precio-data.js             las escaleras (principios, precios, cartas, cifras, fuentes) y los textos de interfaz
+  precio-app.js              formato de números, estado y navegación (funciones puras) y pintado
+  precio-styles.css          estilos y tokens propios (no usa el sistema de diseño compartido)
+  precio-template.html       esqueleto HTML con marcadores {{CSS}} {{DATA}} {{APP}}; lleva noindex
+  precio-build.js            ensambla todo en un único HTML
+  precio-check.js            comprobaciones sin navegador: cifras derivadas, textos, fuentes, recorridos y plantilla
+  precio-NOTAS.md            decisiones, estado de las cifras y cómo retirarla
 site/                        raíz del sitio publicado: portada en español (index.html) y en inglés (en/index.html)
 .github/workflows/pages.yml  comprueba, ensambla y despliega en GitHub Pages en cada push a main
 dist/                        HTML ensamblados en local (ignorado por git: el despliegue los regenera)
