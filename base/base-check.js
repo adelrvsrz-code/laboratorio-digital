@@ -58,6 +58,14 @@ const CASES = [
   ['fmtFreq', [5.45e14], '545 THz', '545 THz'],
   ['fmtFreq', [2.5e17], '2,5 × 10¹⁷ Hz', '2.5 × 10¹⁷ Hz'],
   ['fmtFreq', [.5], '5 × 10⁻¹ Hz', '5 × 10⁻¹ Hz'],
+  /* hercios con decimales y sin prefijos, y cents con y sin signo (Por qué doce notas) */
+  ['fmtHz', [659.2551], '659,3 Hz', '659.3 Hz'],
+  ['fmtHz', [1308.13, 2], '1_308,13 Hz', '1_308.13 Hz'],
+  ['fmtCents', [701.955], '702,0 cents', '702.0 cents'],
+  ['fmtCents', [23.46, 2, true], '+23,46 cents', '+23.46 cents'],
+  ['fmtCents', [-5.3766, 2, true], '−5,38 cents', '−5.38 cents'],
+  ['fmtCents', [1, 0], '1 cent', '1 cent'],
+  ['fmtCents', [0.004, 2, true], '0,00 cents', '0.00 cents'],
   /* porcentajes a partir de una fracción: en español el signo va separado por un espacio sin salto (U+00A0); en inglés, pegado */
   ['pct', [0.0894899], '9\u00A0%', '9%'],
   ['pct', [0.973, 1], '97,3\u00A0%', '97.3%'],

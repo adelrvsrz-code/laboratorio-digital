@@ -26,7 +26,7 @@ const REG = {
       ly: ['año luz', 'años luz'], au: ['UA', 'UA'], km: ['km', 'km'],
       as: ['attosegundo', 'attosegundos'], fs: ['femtosegundo', 'femtosegundos'], ps: ['picosegundo', 'picosegundos'], ns: ['nanosegundo', 'nanosegundos'],
       us: ['microsegundo', 'microsegundos'], ms: ['milisegundo', 'milisegundos'], s: ['segundo', 'segundos'], min: ['minuto', 'minutos'], h: ['hora', 'horas'],
-      d: ['día', 'días'], y: ['año', 'años'],
+      d: ['día', 'días'], y: ['año', 'años'], cent: ['cent', 'cents'],
     },
   },
   en: {
@@ -37,7 +37,7 @@ const REG = {
       ly: ['light-year', 'light-years'], au: ['AU', 'AU'], km: ['km', 'km'],
       as: ['attosecond', 'attoseconds'], fs: ['femtosecond', 'femtoseconds'], ps: ['picosecond', 'picoseconds'], ns: ['nanosecond', 'nanoseconds'],
       us: ['microsecond', 'microseconds'], ms: ['millisecond', 'milliseconds'], s: ['second', 'seconds'], min: ['minute', 'minutes'], h: ['hour', 'hours'],
-      d: ['day', 'days'], y: ['year', 'years'],
+      d: ['day', 'days'], y: ['year', 'years'], cent: ['cent', 'cents'],
     },
   },
 };
@@ -140,12 +140,21 @@ function make(lang) {
   }
   /* porcentaje a partir de una fracción, con d decimales: pct(0.0895) → «9 %» en español, «9%» en inglés */
   const pct = (x, d = 0) => fixed(x * 100, d) + L.pct;
+  /* frecuencia en hercios con d decimales y sin prefijos, para comparar dos notas cercanas (Por qué doce notas):
+     «659,3 Hz» junto a «660,0 Hz» */
+  const fmtHz = (f, d = 1) => fixed(f, d) + ' Hz';
+  /* intervalo musical en cents con d decimales; con sign, el signo también cuando es positivo: «702,0 cents»,
+     «+23,46 cents», «−5,38 cents». Si al redondear queda en cero, no lleva signo */
+  function fmtCents(c, d = 1, sign = false) {
+    const s = fixed(c, d), u = unitOf('cent');
+    return (sign && c > 0 && Number(Math.abs(c).toFixed(d)) !== 0 ? '+' : '') + s + ' ' + (s === '1' ? u[0] : u[1]);
+  }
 
   /* cifras escritas a mano dentro de un texto: el espacio de los miles («13 800 millones») pasa a ser fino y sin salto,
      para que la cifra no se parta entre dos líneas. En las fuentes se escribe con espacio normal. */
   const prose = s => s.replace(/(\d) (?=\d{3}(?!\d))/g, '$1' + L.mil);
 
-  return { lang, num, sci, sup, auto, fixed, sig, fmtCount, fmtMult: fmtCount, fmtTimes, withWord, fmtLen, fmtTime, fmtFreq, pct, prose };
+  return { lang, num, sci, sup, auto, fixed, sig, fmtCount, fmtMult: fmtCount, fmtTimes, withWord, fmtLen, fmtTime, fmtFreq, fmtHz, fmtCents, pct, prose };
 }
 make.REG = REG;                          /* a la vista para las comprobaciones */
 return make;

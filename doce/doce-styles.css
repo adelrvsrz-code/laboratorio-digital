@@ -1,0 +1,279 @@
+:root{
+  color-scheme:dark;
+  --void:#070b1c;--void2:#0d1330;
+  --ink:#eef0ff;--dust:#99a2cc;--line:rgba(255,255,255,.12);
+  --glass:rgba(10,14,36,.78);--glass2:rgba(13,18,46,.94);
+  --tint:#7ee8a2;             /* acento de la sala: verde en la 1, cian en la 2, violeta en la 3 (lo pone doce-app.js) */
+  --mal:#ff9a6a;              /* lo que no encaja: un batido, el hueco, una quinta que se pasa */
+  --corta:#5fb3ff;            /* una quinta o una tercera que se queda corta */
+  --f-display:"Syne",ui-sans-serif,system-ui,sans-serif;
+  --f-text:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--void:#05081a;--void2:#0a0f2a;--glass:rgba(6,9,26,.8);--glass2:rgba(8,12,34,.95)}}
+:root[data-theme="dark"]{--void:#05081a;--void2:#0a0f2a;--glass:rgba(6,9,26,.8);--glass2:rgba(8,12,34,.95)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0}
+body{background:var(--void);color:var(--ink);font-family:var(--f-text);font-size:15px;line-height:1.45;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
+
+/* escenario */
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block}
+#stage{position:fixed;inset:0;overflow:hidden;touch-action:none}
+#stage.mano{cursor:ew-resize}
+#stage.dedo{cursor:pointer}
+
+/* cabecera, salas, sonido y cartela: una columna fija arriba; doce-app.js mide dónde acaba */
+.arriba{position:fixed;left:0;right:0;top:0;padding:calc(14px + env(safe-area-inset-top,0px)) calc(18px + env(safe-area-inset-right,0px)) 0 calc(18px + env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:10px;pointer-events:none;z-index:5}
+.arriba>*{pointer-events:auto}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+.top>*{pointer-events:auto}
+.brand h1{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.brand .sub{margin:2px 0 0;font-size:12.5px;color:var(--dust);max-width:70ch}
+.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.ib{width:40px;height:40px;flex:none;border-radius:999px;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center;cursor:pointer;transition:background .15s,transform .15s}
+.ib:hover{background:rgba(255,255,255,.1)}
+.ib:active{transform:scale(.95)}
+.ib[aria-pressed="true"]{background:var(--tint);color:#071020;border-color:transparent}
+.ib svg{width:18px;height:18px}
+
+.banda{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;pointer-events:none}
+.banda>*{pointer-events:auto}
+.salas,.seg{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--glass)}
+.salas button,.seg button{border:0;background:transparent;border-radius:999px;padding:7px 15px 7px 9px;cursor:pointer;font-weight:600;font-size:14px;color:var(--dust);display:flex;align-items:center;gap:8px;white-space:nowrap;transition:background .2s,color .2s}
+.salas b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid currentColor;font-family:var(--f-display);font-size:12px;font-weight:700;line-height:1}
+.salas button:hover,.seg button:hover{color:var(--ink)}
+.salas button[aria-selected="true"]{background:var(--tint);color:#071020}
+.seg button{padding:6px 13px;font-size:13.5px}
+.seg button[aria-pressed="true"]{background:rgba(255,255,255,.14);color:var(--ink)}
+.seg.sm{background:transparent;flex:none}
+.seg.sm button{padding:5px 11px;font-size:13px;font-weight:500}
+body:not([data-vista="quintas"]):not([data-vista="partes"]) #paso2{display:none}
+/* el sonido: apagado hasta que se pide */
+.oir{display:inline-flex;align-items:center;gap:8px;margin-left:auto;padding:7px 14px 7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--glass);cursor:pointer;font-size:13.5px;font-weight:600;white-space:nowrap;transition:background .15s,border-color .15s}
+.oir:hover{background:rgba(255,255,255,.1)}
+.oir svg{width:18px;height:18px;flex:none;color:var(--dust)}
+.oir .w{opacity:.25}
+.oir[aria-pressed="true"]{background:var(--tint);color:#071020;border-color:transparent}
+.oir[aria-pressed="true"] svg{color:#071020}
+.oir[aria-pressed="true"] .w{opacity:1}
+
+/* el aviso de idioma de la base, en una línea aunque el título sea estrecho */
+.idioma.aviso{white-space:nowrap}
+
+/* cartela del recorrido: ocupa su sitio encima del dibujo, no lo tapa */
+#cartela{display:none;align-self:flex-start;width:min(820px,100%);background:var(--glass2);border:1px solid var(--line);border-radius:16px;padding:12px 12px 12px 16px;-webkit-user-select:text;user-select:text}
+#cartela.open{display:grid;grid-template-columns:1fr auto;grid-template-areas:"cab nav" "txt nav";gap:3px 18px}
+.c-cab{grid-area:cab;min-width:0}
+.c-num{margin:0;font-size:12px;color:var(--tint);font-weight:600;font-variant-numeric:tabular-nums}
+#c-tit{font-size:17px;line-height:1.2;margin-top:1px}
+#c-txt{grid-area:txt;margin:0;font-size:14px;line-height:1.45;color:var(--ink)}
+.c-nav{grid-area:nav;align-self:end;display:flex;align-items:center;gap:8px}
+#cartela .x{width:32px;height:32px;flex:none;border-radius:999px;border:0;background:transparent;color:var(--dust);font-size:22px;line-height:1;cursor:pointer}
+#cartela .x:hover{background:rgba(255,255,255,.1);color:var(--ink)}
+.btn{border-radius:999px;padding:8px 16px;border:1px solid transparent;background:var(--tint);color:#071020;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .3s}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn.ghost:hover{background:rgba(255,255,255,.08)}
+.btn:disabled{opacity:.35;cursor:default}
+
+/* pie: barras o teclado, controles de la sala y lectura */
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px calc(18px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px));background:var(--void);border-top:1px solid var(--line);z-index:5;display:flex;flex-direction:column;gap:8px}
+.dock>*{width:100%;max-width:1180px;margin-left:auto;margin-right:auto}
+
+/* sala 2: una barra por cada número de quintas o de partes. i, la barra llena; u, la hueca (la tercera, en «partes») */
+.barras{position:relative;display:flex;align-items:stretch;gap:2px;height:74px;padding-bottom:16px;touch-action:none}
+.barra{position:relative;flex:1 1 0;min-width:0;border:0;padding:0;background:transparent;border-radius:3px;cursor:pointer}
+@media (hover:hover){.barra:hover{background:rgba(255,255,255,.06)}}
+.barra::before{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line)}
+.barra i,.barra u{position:absolute;left:0;right:0;bottom:0;border-radius:2px 2px 0 0;pointer-events:none}
+.barra i{height:var(--h,0%);background:rgba(153,162,204,.6)}
+.barra u{height:var(--g,0%);box-shadow:inset 0 0 0 1px rgba(153,162,204,.55);display:none}
+.barra.rec i{background:var(--tint)}
+.barra[aria-pressed="true"]{background:rgba(255,255,255,.13)}
+.barra[aria-pressed="true"] i{background:var(--mal)}
+.barra.rot::after,.barra[aria-pressed="true"]::after{content:attr(data-k);position:absolute;left:-8px;right:-8px;bottom:-16px;font-size:10.5px;line-height:14px;color:var(--dust);text-align:center;font-variant-numeric:tabular-nums}
+.barra[aria-pressed="true"]::after{color:var(--ink);font-weight:600;background:var(--void);left:-6px;right:-6px;z-index:1}
+.barra:focus-visible{outline-offset:1px;z-index:2}
+body[data-vista="partes"] .barra u{display:block}
+
+/* sala 3: un teclado de una octava */
+.teclas{position:relative;display:flex;gap:2px;height:66px;max-width:540px;touch-action:manipulation}
+.tecla{position:relative;flex:1 1 0;min-width:0;border:1px solid rgba(255,255,255,.2);background:rgba(238,240,255,.1);border-radius:0 0 7px 7px;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding:0 0 5px;font-size:12px;line-height:1;color:var(--dust);transition:background .12s}
+.tecla.negra{position:absolute;top:0;left:calc((100% + 2px)/7*var(--b) - 1px - (100% - 12px)/7*.3);width:calc((100% - 12px)/7*.6);height:60%;background:var(--void2);border-color:rgba(255,255,255,.26);border-radius:0 0 5px 5px;z-index:1;font-size:10.5px;padding-bottom:4px}
+@media (hover:hover){.tecla:hover{background:rgba(238,240,255,.2)}.tecla.negra:hover{background:#1b2452}}
+.tecla.miembro{box-shadow:inset 0 -5px 0 var(--tint);color:var(--ink)}
+.tecla[aria-pressed="true"],.tecla.negra[aria-pressed="true"]{background:var(--tint);color:#071020;border-color:transparent;font-weight:700}
+.tecla:focus-visible{z-index:2}
+
+.fila{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.campo{display:flex;align-items:center;gap:10px;flex:1 1 300px;min-width:0}
+.campo.corto{flex:0 1 250px}
+.campo label{font-size:12.5px;color:var(--dust);white-space:nowrap}
+.campo output{font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:9.5ch;text-align:right}
+#o-parciales,#o-n{min-width:2.5ch}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:28px;margin:0;min-width:60px;flex:1;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--tint);border:2px solid var(--void);margin-top:-7px}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--tint);border:2px solid var(--void)}
+input[type=range]:focus-visible{outline-offset:0;border-radius:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chipb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--dust);transition:background .15s,color .15s}
+.chipb small{font-size:11.5px;font-variant-numeric:tabular-nums;opacity:.8}
+.chipb svg{width:26px;height:14px;flex:none}
+.chipb:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+.chipb[aria-pressed="true"]{color:var(--ink);border-color:var(--tint);background:rgba(255,255,255,.1)}
+.pie{display:flex;align-items:center}
+.lectura{flex:1;min-width:0;margin:0;font-size:13.5px;line-height:1.45;color:var(--dust);min-height:2.9em;display:flex;align-items:center;-webkit-user-select:text;user-select:text}
+
+/* qué se ve en cada vista */
+body[data-vista="cuerda"] #barras,body[data-vista="cuerda"] #teclas,body[data-vista="cuerda"] #f-quintas,body[data-vista="cuerda"] #f-teclado{display:none}
+body[data-vista="quintas"] #teclas,body[data-vista="quintas"] #f-cuerda,body[data-vista="quintas"] #f-teclado,body[data-vista="quintas"] #s-oye{display:none}
+body[data-vista="partes"] #teclas,body[data-vista="partes"] #f-cuerda,body[data-vista="partes"] #f-teclado{display:none}
+body[data-vista="teclado"] #barras,body[data-vista="teclado"] #f-cuerda,body[data-vista="teclado"] #f-quintas{display:none}
+
+/* diálogos */
+dialog{background:var(--glass2);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:20px;width:min(580px,calc(100vw - 32px));max-height:min(84vh,760px);box-shadow:0 30px 80px rgba(0,0,0,.5);-webkit-user-select:text;user-select:text}
+dialog::backdrop{background:rgba(3,5,16,.55)}
+dialog h2{font-size:18px;margin-bottom:12px;padding-right:36px}
+dialog .x{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:999px;border:0;background:transparent;color:var(--dust);font-size:22px;line-height:1;cursor:pointer}
+dialog .x:hover{background:rgba(255,255,255,.1);color:var(--ink)}
+dialog p{margin:0 0 10px;color:var(--dust);font-size:14px}
+.help dl{margin:4px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+.help dt{color:var(--dust)}
+.help dd{margin:0}
+kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;border:1px solid var(--line);background:rgba(255,255,255,.06)}
+.nota{padding:12px 0 4px;border-top:1px solid var(--line)}
+.nota h3{font-size:15.5px;line-height:1.25}
+.nota .cz{display:inline-block;margin:6px 0 7px;font-size:12.5px;color:var(--dust)}
+.nota .cz b{display:inline-block;margin-right:6px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink);font-weight:600}
+.nota p{color:var(--ink);font-size:14.5px;line-height:1.5}
+
+/* varios */
+#hint{position:fixed;left:50%;top:40%;transform:translate(-50%,0);background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13.5px;pointer-events:none;z-index:4;transition:opacity .6s;white-space:nowrap}
+#hint.off{opacity:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* en columna: pantalla estrecha, salvo la apaisada y baja, que es de las de abajo (la misma cuenta que hace doce-app.js) */
+@media (max-width:760px) and (min-height:560px),(max-width:760px) and (orientation:portrait){
+  body{font-size:14px}
+  .arriba{padding-left:calc(12px + env(safe-area-inset-left,0px));padding-right:calc(12px + env(safe-area-inset-right,0px));gap:8px}
+  .brand .sub{display:none}
+  .brand h1{font-size:16px;line-height:1.15}
+  .tools{flex-wrap:nowrap;gap:6px}
+  .ib{width:36px;height:36px}
+  .ib svg{width:16px;height:16px}
+  .salas button{padding:6px 11px 6px 7px;font-size:13px;gap:6px}
+  .salas b{width:20px;height:20px;font-size:11px}
+  .seg button{padding:5px 11px;font-size:13px}
+  .oir{padding:6px 11px 6px 9px;font-size:13px}
+  .oir svg{width:16px;height:16px}
+  #cartela{padding:8px 6px 10px 12px}
+  #cartela.open{grid-template-areas:"cab nav" "txt txt";gap:4px 8px}
+  #c-tit{font-size:15.5px}
+  #c-txt{font-size:13.5px;padding-right:6px}
+  .c-nav{align-self:start;gap:4px}
+  .c-nav .btn{padding:6px 11px;font-size:13px}
+  .dock{padding:8px calc(12px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));gap:6px}
+  .barras{height:64px;gap:1px}
+  .teclas{height:58px}
+  .fila{gap:6px 10px}
+  .campo,.campo.corto{flex:1 1 100%}
+  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-12px;padding-right:12px;flex:1 1 100%}
+  .chips::-webkit-scrollbar{display:none}
+  .seg.sm button{padding:5px 9px;font-size:12.5px}
+  .lectura{font-size:13px;min-height:4.3em;align-items:flex-start}
+  #hint{white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 48px);border-radius:16px}
+}
+@media (max-width:380px){
+  .brand h1{font-size:15px}
+  .tools{gap:5px}
+  .ib{width:32px;height:32px}
+  .salas button{padding:6px 8px 6px 6px;font-size:12.5px;gap:5px}
+  .oir span{display:none}
+  .oir{padding:7px 9px}
+}
+/* y en las más estrechas (320 px) las salas van sin número, que si no no caben */
+@media (max-width:350px){
+  .salas b{display:none}
+  .salas button{padding:6px 10px}
+}
+/* Cuando el dibujo se queda sin alto, doce-app.js aprieta la interfaz por pasos hasta que quepa (APRIETO dice con
+   cuántos píxeles salta cada uno); cada clase se suma a las anteriores. Con el recorrido abierto se retira antes lo
+   que la cartela ya explica. Los controles marcados .sec son los que una sala puede perder sin quedarse sin manejo. */
+/* paso 1: todo más prieto y sin subtítulo; con el recorrido, sin salas (la cartela ya lleva de una a otra) */
+.ap1 .arriba{gap:6px}
+.ap1 .dock{gap:4px}
+.ap1 .barras{height:56px}
+.ap1 .teclas{height:50px}
+.ap1 .brand .sub{display:none}
+.ap1 .lectura{min-height:0;font-size:12.5px;line-height:1.4}
+.ap1 #c-txt{font-size:13px;line-height:1.4}
+.ap1.con-cartela:not(.low) .salas,.ap1.con-cartela:not(.low) #paso2{display:none}
+/* paso 2: con el recorrido, sin lectura */
+.ap2 .lectura{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.ap2.con-cartela .pie{display:none}
+/* paso 3: barras y teclado más bajos y la lectura en dos líneas; con el recorrido, sin controles secundarios */
+.ap3 .barras{height:46px}
+.ap3 .teclas{height:44px}
+.ap3 .lectura{-webkit-line-clamp:2}
+.ap3.con-cartela .sec{display:none}
+/* paso 4, el último: sin controles secundarios; con el recorrido, sin cabecera (la cartela tiene su propio botón de cerrar) */
+.ap4 .sec{display:none}
+.ap4.con-cartela .top{display:none}
+/* pantallas bajas (móvil apaisado): cabecera y pie mínimos para que quede dibujo */
+.low .arriba{padding-top:calc(8px + env(safe-area-inset-top,0px));gap:6px}
+.low .top{position:absolute;right:calc(18px + env(safe-area-inset-right,0px));top:calc(8px + env(safe-area-inset-top,0px));left:auto}
+.low .brand{display:none}
+.low .tools{flex-wrap:nowrap}
+.low .ib{width:34px;height:34px}
+.low .banda{padding-right:130px;gap:6px 8px}
+.low .oir{margin-left:0}
+.low .salas button{padding:5px 12px 5px 6px}
+.low .seg button{padding:5px 10px}
+.low .dock{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px));gap:4px}
+.low .barras{height:44px}
+.low .teclas{height:40px;max-width:420px}
+.low .campo{flex-basis:240px}
+.low .campo.corto{flex-basis:190px}
+.low .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:1 1 200px}
+.low .lectura{display:block;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* si además es estrecha, de las salas que no se están viendo queda solo el número (el nombre sigue ahí para quien no
+   mira la pantalla) y el botón del sonido se queda en su icono: así salas, paso y sonido caben en una fila */
+@media (max-width:899px){
+  .low .salas button[aria-selected="false"]{padding:5px 6px}
+  .low .salas button[aria-selected="false"] span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+}
+@media (max-width:759px){
+  .low .oir span{display:none}
+  .low .oir{padding:7px 9px}
+}
+/* Con el recorrido se retiran las salas, que la cartela ya lleva de una a otra, y la lectura; el sonido recupera su
+   nombre. Y si hay ancho (560 px, la misma cuenta que hace doce-app.js), la cartela se pone de lado: una columna a la
+   derecha, bajo las herramientas y hasta el pie (--pie lo mide doce-app.js), y el dibujo se queda con el resto. El
+   texto, si no cabe, se desplaza dentro de la cartela. La columna se ajusta a su texto donde el navegador aplica
+   align-self a una caja de posición fija (la cartela lo trae puesto); donde no, ocupa todo el alto, que también vale. */
+.low.con-cartela .salas,.low.con-cartela #paso2,.low.con-cartela .pie{display:none}
+.low.con-cartela .oir span{display:inline}
+.low.con-cartela .oir{padding:7px 14px 7px 11px}
+.low #cartela.open{grid-template-areas:"cab nav" "txt txt";padding:8px 8px 8px 12px}
+.low #c-tit{font-size:15.5px}
+.low #c-txt{font-size:13px;line-height:1.4}
+.low .c-nav{align-self:start;gap:4px}
+.low .c-nav .btn{padding:5px 10px;font-size:13px}
+.low #cartela .x{width:28px;height:28px}
+@media (min-width:560px){
+  .low #cartela.open{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));top:calc(50px + env(safe-area-inset-top,0px));bottom:var(--pie,120px);width:clamp(270px,42%,360px);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"num nav" "tit tit" "txt txt";gap:2px 8px}
+  .low .c-cab{display:contents}
+  .low .c-num{grid-area:num;align-self:center}
+  .low #c-tit{grid-area:tit}
+  .low #c-txt{overflow-y:auto;padding-right:4px;overscroll-behavior:contain}
+}
+@media (prefers-reduced-motion:reduce){
+  .ib,.btn,.oir,.chipb,.tecla,.salas button,.seg button,#hint{transition:none}
+}
