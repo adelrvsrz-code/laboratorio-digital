@@ -164,7 +164,7 @@ const T = {
     'o': 'El tercer elemento más abundante del universo y el de origen más claro: lo hacen las estrellas grandes en vida y lo reparten al estallar.',
     'f': 'Su origen sigue sin aclararse. Hay tres candidatos: estrellas pequeñas al apagarse, vientos de estrellas muy grandes y neutrinos en las explosiones. El reparto a medias es el de un modelo.',
     'ar': 'En el Sol es el que hicieron las estrellas. En el aire es otra cosa: casi todo es argón-40, que nace en las rocas cuando se desintegra el potasio-40.',
-    'fe': 'Se hace en explosiones. El 60 %, en las de enanas blancas, según el modelo que se sigue aquí; otros lo dejan entre la mitad y dos tercios. El resto, en las de estrellas grandes.',
+    'fe': 'Se hace en explosiones. El 60 %, en las de enanas blancas, según el modelo que se sigue aquí; otros dan desde un tercio hasta el 70 %. El resto, en las de estrellas grandes.',
     'zona': 'Del galio al circonio las cuentas no cierran. Aquí las capturas lentas se han puesto en estrellas grandes hasta el rubidio y en pequeñas desde el estroncio, y eso es una regla, no un resultado. Hay modelos que atribuyen un tercio del estroncio a las supernovas de las estrellas grandes más ligeras.',
     'tc': 'No tiene isótopos estables: el más duradero vive unos 4 millones de años. Las estrellas lo hacen, y en 1952 se vio en su luz: fue la prueba de que fabrican elementos. Pero no dura, y el que hay en la Tierra se ha fabricado aquí.',
     'eu': 'Casi todo de capturas rápidas. Por eso sirve para seguirles la pista: si una estrella vieja tiene europio, hubo capturas rápidas antes de que naciera.',

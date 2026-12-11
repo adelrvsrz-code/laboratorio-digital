@@ -152,7 +152,7 @@ const T = {
     'o': 'The third most abundant element in the universe and the one with the clearest origin: big stars make it while alive and scatter it when they explode.',
     'f': 'Its origin is still unsettled. There are three candidates: small stars as they fade, winds from very big stars, and neutrinos in explosions. The even split is one model’s.',
     'ar': 'In the Sun it is the argon stars made. In the air it is something else: nearly all of it is argon-40, born in rocks when potassium-40 decays.',
-    'fe': 'It is made in explosions. 60% in those of white dwarfs, according to the model followed here; others put it between a half and two thirds. The rest, in those of big stars.',
+    'fe': 'It is made in explosions. 60% in those of white dwarfs, according to the model followed here; others give anything from a third to 70%. The rest, in those of big stars.',
     'zona': 'From gallium to zirconium the sums do not add up. Here slow captures have been put in big stars up to rubidium and in small ones from strontium on, and that is a rule, not a result. Some models credit a third of the strontium to the supernovae of the lightest big stars.',
     'tc': 'It has no stable isotopes: the longest-lived lasts about 4 million years. Stars make it, and in 1952 it was seen in their light: that was the proof that they make elements. But it does not last, and what there is on Earth was made here.',
     'eu': 'Nearly all from rapid captures. That makes it a good tracer: if an old star has europium, rapid captures happened before it was born.',
