@@ -47,6 +47,7 @@ const T = {
     'espectro': 'El espectro',
     'ondas': 'Suma de ondas',
     'doce': 'Por qué doce notas',
+    'reloj': 'El reloj que adelanta',
   },
 
   cert: {
@@ -58,6 +59,52 @@ const T = {
   },
 
   notas: {
+    'gps': {
+      titulo: 'Por qué los relojes del GPS adelantan 38 microsegundos al día',
+      descripcion: c => `Un reloj en un satélite GPS adelanta ${c.neto} microsegundos al día: la altura lo adelanta ${c.gana} y la velocidad lo atrasa ${c.pierde}. Los satélites salen de fábrica ya corregidos.`,
+      entrada: c => `Un reloj marcha más deprisa cuanto más arriba está y más despacio cuanto más rápido se mueve. En un satélite GPS gana la altura: adelanta ${c.neto} microsegundos al día respecto a uno en tierra.`,
+      cuerpo: c => [
+        ['h', 'Dos efectos, uno contra otro'],
+        ['p', 'Un receptor GPS sabe dónde está porque mide cuánto tarda en llegarle la señal de varios satélites. Cada satélite lleva relojes atómicos y dice a qué hora emite, y la luz recorre unos 30 cm en un nanosegundo, la milmillonésima parte de un segundo. Todo el sistema depende de que esos relojes vayan a la par con los de tierra.'],
+        ['p', `No van. Un satélite GPS está a ${c.altura} km de altura, se mueve a ${c.v} km por segundo y da dos vueltas por cada giro de la Tierra. Según la relatividad, eso cambia el ritmo de su reloj por dos motivos que tiran en sentidos contrarios. Por moverse, atrasa ${c.pierde} microsegundos al día; un microsegundo es la millonésima parte de un segundo. Por estar más arriba en la gravedad de la Tierra, adelanta ${c.gana}. La resta deja ${c.neto} microsegundos de adelanto cada día.`],
+        ['fig', 'ritmo'],
+        ['p', `Que gane la altura depende de la órbita. Cerca del suelo hay que ir mucho más deprisa para no caer, y manda la velocidad: un reloj en [la Estación Espacial](#iss), a unos ${c.hIss} km, atrasa ${c.iss} microsegundos al día. A [${c.cruce} km de altura](#cruce) los dos efectos se anulan y el reloj marcharía como uno en tierra. De ahí hacia arriba, adelanta.`],
+        ['h', 'Un interruptor, por si acaso'],
+        ['p', `En proporción es muy poco: ${c.partes} partes en un billón. Un reloj que adelantara así tardaría ${c.anos} años en ganar un segundo. Cuando en 1977 se lanzó NTS-2, el satélite que puso en órbita el primer reloj atómico de cesio, había quien dudaba de que hiciera falta corregir nada. La solución fue prudente: el reloj llevaba un corrector de frecuencia apagado, que se podía encender desde tierra si la relatividad tenía razón.`],
+        ['p', `Durante unos 20 días el reloj funcionó sin él. Adelantaba 442,5 partes en un billón, y la predicción era ${c.partes}. El corrector se encendió. Hoy la corrección va de fábrica: los relojes de los satélites se ajustan en tierra a ${c.fabrica} MHz para que, ya en órbita, desde el suelo se vean a ${c.nominal} MHz justos.`],
+        ['h', '¿Once kilómetros de error al día?'],
+        ['p', `Suele decirse que sin esa corrección el GPS fallaría 11 km más cada día. La cuenta es multiplicar el adelanto por la velocidad de la luz: ${c.neto} microsegundos son ${c.km} km. Y es verdad que cada distancia medida saldría ${c.km} km más corta por cada día sin corregir. En ${c.segundos} segundos el fallo ya superaría los ${c.movil} m con que suele acertar un móvil a cielo abierto.`],
+        ['p', `Pero una distancia no es una posición. Con [un reloj perfecto en el receptor](#perfecto), en el modelo plano de la exposición, la posición se iría unos ${c.perfecto} km en un día, casi todo hacia arriba. Un móvil no tiene ese reloj: calcula la hora a la vez que el sitio, y por eso necesita un satélite más. Como todos los satélites adelantarían lo mismo, [un receptor real](#real) cargaría el adelanto a su propio reloj. Acertaría el sitio, con unos ${c.real} cm de error, y daría mal la hora.`],
+        ['p', `Eso no hace la corrección menos necesaria. Las estaciones de tierra que vigilan los satélites sí tienen relojes atómicos: para ellas el adelanto no tiene dónde esconderse, y la hora que el GPS reparte al mundo se iría con él. Además, ninguna órbita es un círculo perfecto. Con una excentricidad de 0,01, el reloj de un satélite adelanta y atrasa ${c.vaiven} nanosegundos en cada vuelta, que son ${c.vaivenM} m de distancia. Esa parte cambia de un satélite a otro, y la corrige el propio receptor con una fórmula de la especificación del sistema.`],
+        ['p', 'En la exposición se puede subir y bajar la órbita, ver a qué altura cambia de signo la cuenta y dejar pasar el tiempo sin corregir, con un receptor de cada clase.'],
+      ],
+      figs: {
+        'ritmo': {
+          alt: c => `Gráfica de lo que adelanta o atrasa cada día un reloj en órbita según su altura, de 0 a 37 000 km. Lo que gana por la altura crece desde casi cero; lo que pierde por la velocidad va por debajo de cero y se le acerca. La suma empieza negativa, cruza el cero a ${c.cruce} km y vale +${c.neto} microsegundos en la órbita del GPS, donde los dos efectos son +${c.gana} y −${c.pierde}.`,
+          pie: c => `Microsegundos que adelanta (por encima de cero) o atrasa (por debajo) cada día un reloj en órbita circular, según su altura. Las líneas finas son los dos efectos por separado y la gruesa, su suma, que cruza el cero a ${c.cruce} km.`,
+          r: () => ({ gana: 'por la altura', pierde: 'por la velocidad', suma: 'suma', iss: 'Estación Espacial', cruce: 'equilibrio', sistema: 'GPS', km: 'km de altura', unidad: 'microsegundos al día' }),
+        },
+      },
+      boton: 'Los dos relojes y la gráfica del ritmo, en la órbita del GPS.',
+      cifras: c => [
+        [`${c.neto} microsegundos al día`, `Adelanto de un reloj en la órbita nominal del GPS respecto a uno al nivel del mar: ${c.gana} por la altura menos ${c.pierde} por la velocidad. Cálculo con constantes de referencia; coincide con la proporción que da la especificación del sistema, ${c.partes} partes en un billón.`, 'ref'],
+        [`${c.altura} km y ${c.v} km/s`, 'Altura sobre el ecuador y velocidad de una órbita circular que da dos vueltas por cada giro de la Tierra. Las órbitas reales se apartan algo de ella.', 'ref'],
+        [`${c.iss} microsegundos al día`, `Atraso de un reloj en la Estación Espacial, a ${c.hIss} km. La altura de la estación cambia, y la cifra con ella.`, 'est'],
+        [`${c.cruce} km`, 'Altura a la que los dos efectos se anulan en una órbita circular.', 'ref'],
+        ['442,5 partes en un billón', `Adelanto medido en 1977 en el reloj de cesio de NTS-2, durante unos 20 días sin corrector. La predicción era ${c.partes}; la diferencia cabía en la precisión del reloj.`, 'ref'],
+        [`${c.fabrica} MHz`, `Frecuencia a la que se ajustan en tierra los relojes de los satélites para que en órbita se vean a ${c.nominal} MHz. La fija la especificación de la señal.`, 'conv'],
+        [`${c.km} km al día`, `Lo que se acortaría cada distancia medida: el adelanto de un día por la velocidad de la luz. No es un error de posición. Supera los ${c.movil} m de un móvil en ${c.segundos} segundos.`, 'ref'],
+        [`${c.perfecto} km y ${c.real} cm`, 'Error de posición tras un día sin corregir, con un receptor de reloj perfecto y con uno real, en el modelo plano de la exposición, que tiene tres satélites. Vale el orden de magnitud, no la cifra.', 'est'],
+        [`${c.vaiven} nanosegundos`, `Lo que adelanta y atrasa en cada vuelta el reloj de un satélite GPS con una excentricidad de 0,01. Equivale a ${c.vaivenM} m.`, 'ref'],
+      ],
+      fuentes: [
+        'N. Ashby, «Relativity in the Global Positioning System», _Living Reviews in Relativity_ 6, 1 (2003): los dos efectos, la altura a la que se anulan, la prueba de NTS-2 y la corrección por excentricidad.',
+        'N. Ashby, «Relativity and the Global Positioning System», _Physics Today_, mayo de 2002: los errores de más de 11 km en un día.',
+        'IS-GPS-200N (2022), el documento que define la señal del GPS: la proporción del ajuste y la frecuencia de fábrica.',
+        'GPS.gov, «GPS Accuracy»: la precisión de un móvil a cielo abierto.',
+        'Las cifras son cálculo propio con las funciones de la exposición, y la comprobación del laboratorio las repite por otro camino. Los errores de posición salen de su modelo plano.',
+      ],
+    },
     'universo': {
       titulo: 'Por qué el universo mide 93 000 millones de años luz',
       descripcion: c => `El universo tiene ${c.edad}, pero lo observable mide ${c.expo} de lado a lado. La luz no corrió de más: el espacio creció a su paso.`,

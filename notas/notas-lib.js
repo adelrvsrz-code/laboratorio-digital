@@ -97,6 +97,10 @@ function linea(s, lang, enlace) {
   if (/\]\(/.test(h)) throw new Error('enlace mal escrito en: ' + s);
   return h.replace(/(^|[\s(«“])_([^_]+)_/g, '$1<em>$2</em>');
 }
+/* Un título con una palabra muy larga («microsegundos») no cabe en un móvil estrecho al tamaño de los demás: lleva una
+   clase que lo encoge solo ahí (notas-styles.css). */
+const PALABRA_LARGA = 12;
+const h1 = titulo => `<h1${titulo.split(/[\s-]+/).some(p => p.length >= PALABRA_LARGA) ? ' class="largo"' : ''}>${escHtml(titulo)}</h1>`;
 const fechaTxt = (T, f) => { const [a, m, d] = f.split('-').map(Number); return T.ui.fecha(d, m, a); };
 const instante = f => f + 'T12:00:00Z';
 
@@ -152,7 +156,7 @@ function paginaNota(nota, lang, mode) {
   const contenido = `${migas(mode, lang, aqui, T, true)}
 <article>
 <header>
-<h1>${escHtml(t.titulo)}</h1>
+${h1(t.titulo)}
 <p class="lede">${L(t.entrada(c))}</p>
 {{IDIOMA}}
 <p class="dato"><time datetime="${nota.fecha}">${escHtml(fechaTxt(T, nota.fecha))}</time> <i aria-hidden="true">·</i> ${L(T.ui['nota.de'](nombre))}</p>
@@ -197,7 +201,7 @@ function paginaIndice(lang, mode) {
   }).join('\n');
   const contenido = `${migas(mode, lang, aqui, T, false)}
 <header>
-<h1>${escHtml(T.ui['indice.titulo'])}</h1>
+${h1(T.ui['indice.titulo'])}
 <p class="lede">${linea(T.ui['indice.entrada'], lang)}</p>
 {{IDIOMA}}
 </header>

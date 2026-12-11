@@ -26,13 +26,14 @@ Que el sitio se encuentre y se comparta. Una exposición interactiva apenas tien
 - **Feed Atom por idioma**, con título, fecha y descripción de cada nota, no el texto entero: las figuras son SVG con estilos de la página y un lector de feeds no las pintaría bien.
 - **Autoría.** Los datos estructurados y el feed firman con el nombre del laboratorio, no con el de una persona.
 - **Bilingüe siempre.** Una nota se escribe en los dos idiomas aunque su exposición esté solo en español; la versión inglesa enlaza entonces a la exposición española y lo avisa (`cta.soloEs`). Decisión del autor, 11 de diciembre de 2026.
-- **El enlace desde la exposición** va en su diálogo de información o de ayuda. La plantilla de la exposición lleva el marcador `{{NOTAS}}` y su build, la opción `notas` con su id (Órdenes de magnitud, Suma de ondas, Por qué doce notas); La misma Luna y El espectro, que aún no usan `base-build.js`, llaman a `enlacesExpo` desde su propio build. Las cinco exposiciones lo tienen.
+- **El enlace desde la exposición** va en su diálogo de información o de ayuda. La plantilla de la exposición lleva el marcador `{{NOTAS}}` y su build, la opción `notas` con su id (Órdenes de magnitud, Suma de ondas, Por qué doce notas, El reloj que adelanta); La misma Luna y El espectro, que aún no usan `base-build.js`, llaman a `enlacesExpo` desde su propio build. Las seis exposiciones lo tienen.
 - **Una nota por exposición antes de la segunda de ninguna.** Las cinco primeras reparten la atención y prueban el mecanismo con matemáticas muy distintas (cents, efemérides, atenuación, plegado, cosmología).
 - **Un enlace puede calcularse.** `enlaces` puede ser una función de lo que da la exposición: la nota de la Luna abre la exposición en el instante que ella misma calcula (el paso por el meridiano), no en uno tecleado. `EXPOS.<id>.vale` dice si un hash es un estado que la exposición entiende, y la comprobación lo exige de cada enlace y de que el texto los use todos.
 - **Formatos de cifra en un solo sitio** (`FORMATOS` en `notas-lib.js`): número, porcentaje, cents, años y años luz con su palabra de escala, y hora local en una zona. Los títulos pasan también por el formato de miles.
 - **Herramientas de desarrollo como fuente.** `EXPOS.<id>.modulos` carga módulos de Node de la exposición: la nota de los rayos X calcula con `espectro-atm-gen.js`, no con una copia.
 - **El cálculo que la exposición no tiene vive en `notas-data.js`.** Órdenes de magnitud solo guarda el tamaño del universo observable; la nota integra el modelo cosmológico (`COSMO`, `simpson`) y enseña al lado la cifra de la exposición, con la diferencia explicada.
 - **La comprobación admite tres clases de valor sabido:** exacto, con tolerancia, o una función que mira si la cifra cuadra con las demás (para lo que no se puede recalcular sin repetir el código, como unas efemérides).
+- **Un título con una palabra muy larga se encoge en los móviles estrechos.** «Microsegundos», a 31 píxeles y con la tipografía de los títulos, no cabe en una pantalla de 390 de ancho. `notas-lib.js` pone la clase `largo` al título que tiene una palabra de 12 letras o más, y solo ese baja de tamaño por debajo de 430 píxeles; los demás títulos no cambian. Como último recurso, un título puede partir una palabra antes que salirse de la página.
 - **Marcado mínimo en los textos:** `_énfasis_`, `[enlace](#clave)` a la exposición y `[enlace](https://…)`. No hay un intérprete de Markdown: sería una dependencia o un trozo de código mayor que lo que ahorra.
 
 ## Rigor: qué es exacto y qué no, por nota
@@ -99,6 +100,28 @@ El ejemplo supone una llanta con cinco radios iguales y un obturador muy rápido
 
 No se ha contrastado nada nuevo para esta nota: todas sus cifras y referencias estaban ya en la exposición y en `doce-NOTAS.md`. Dos frases son apreciaciones y no datos: que la quinta «suena tan áspera» y que al temblor de la tercera «estamos tan hechos que pasa por ser el sonido normal de un acorde». La primera frase del cuerpo evita decir que los intervalos puros «suenan bien»: por qué suena bien un intervalo sigue en debate (ver la nota «Por qué suena bien» de la exposición).
 
+### Por qué los relojes del GPS adelantan 38 microsegundos al día (`gps`, de El reloj que adelanta)
+
+| Dato | Nivel | Fuente |
+|---|---|---|
+| +45,8 por la altura, −7,2 por la velocidad, +38,6 microsegundos al día; 446,5 partes en un billón | Referencia | Cálculo con `reloj-fis.js` para una órbita circular de medio día sidéreo. Coincide con el 4,4647 × 10⁻¹⁰ de IS-GPS-200N y de Ashby (2003), contrastados (ver `reloj-NOTAS.md`) |
+| 20 184 km y 3,87 km/s; dos vueltas por cada giro de la Tierra | Referencia | Mismo cálculo. «Por cada giro de la Tierra» es el día sidéreo |
+| Estación Espacial, a 400 km: −24,6 microsegundos al día | Estimación | Cálculo; la altura es la que da la NASA, redondeada, y cambia |
+| Equilibrio a 3 167 km | Referencia | Cálculo: 3GM/(2c²·LG) menos el radio ecuatorial |
+| Un segundo cada 71 años | Referencia | Aritmética: el inverso del ritmo, en años julianos |
+| NTS-2, 1977: primer reloj de cesio en órbita, corrector apagado, unos 20 días, +442,5 medido y +446,5 predicho; había quien dudaba | Referencia | Ashby (2003), sección 5. Contrastado otra vez el 11 de diciembre de 2026, con la cita literal |
+| 10,22999999543 MHz en vez de 10,23 | Convenio (norma) | IS-GPS-200N, 3.3.1.1; la nota lo calcula como 10,23 MHz por (1 − ritmo) y da lo mismo |
+| 11,6 km al día; «más de 11 km» | Referencia | c por el adelanto de un día. La frase, de Ashby (*Physics Today*, mayo de 2002) |
+| 4,9 m de un móvil; superados en 37 segundos | Referencia | GPS.gov, «GPS Accuracy» (el dato es de `reloj-data.js`); la división es de la nota |
+| 16 km con reloj perfecto y 6 cm con receptor real, tras un día | Estimación: resultado de un modelo | `FIS.medir` y `FIS.fijar` con los tres satélites del corte plano de la exposición, con las mismas llamadas que hace ella. Vale el orden de magnitud |
+| Excentricidad 0,01: 22,9 nanosegundos y 6,9 m; la corrige el receptor | Referencia | Cálculo; Ashby (2003) da «about 23 ns» y dice «this correction must be made by the receiver», contrastado el 11 de diciembre de 2026 |
+| Las estaciones de tierra tienen relojes atómicos; el GPS reparte la hora | Referencia | Observatorio Naval de EE. UU., «Global Positioning System Overview»: la hora del GPS es un reloj «de papel» que «consists of all operational Monitor Station and satellite frequency standards», y va referida al reloj patrón del Observatorio. Que esos patrones son relojes atómicos lo dice Navipedia (ESA), «GPS Ground Segment»: estaciones «equipped with atomic clocks standards». Ashby (2003): relojes atómicos «in satellites and on the ground» y «world-wide position and time determination». Contrastado el 11 de diciembre de 2026 |
+| La luz recorre unos 30 cm en un nanosegundo | Exacto, redondeado | 29,98 cm |
+
+`notas-check.js` escribe las fórmulas otra vez con las constantes tecleadas allí y saca la velocidad del contorno y el periodo; donde hay valor publicado usa ese (la proporción 4,4647 × 10⁻¹⁰, la frecuencia de fábrica y los 23 ns), así que la suma, las partes en un billón, los kilómetros al día y los segundos se comparan con la cifra de la especificación y no con la propia. Los dos errores de posición no tienen otro camino: se acotan con el error de cada distancia (más que él y menos que 2,1 veces él con reloj perfecto; menos de una milésima con receptor real), igual que en `reloj-check.js`.
+
+Tres frases son interpretación y no dato: que la solución de 1977 «fue prudente», que para las estaciones de tierra el adelanto «no tiene dónde esconderse» y que la hora del GPS «se iría con él». Las tres valen bajo el supuesto de la exposición, que nadie descuenta el adelanto; el sistema real podría absorber un ritmo constante en las correcciones de reloj que emite cada satélite, y la nota no entra en eso. «No van», al principio del segundo párrafo, habla de los relojes sin corregir.
+
 ## Cómo escribir una nota nueva
 
 1. En `notas-data.js`, una entrada al principio de `NOTAS` (van de la más reciente a la más antigua): `id`, `expo`, `fecha`, `slug` en cada idioma, `enlaces` (al menos `expo`, el del botón final), `figuras` y `cifras`. Si la exposición no declara aún `fuentes` y `da` en `EXPOS`, se añaden: son sus archivos de matemáticas y datos, y los nombres que definen.
@@ -119,3 +142,4 @@ Al revisar una nota ya publicada se le pone `cambio` con la fecha: va al mapa de
 - Las notas de La misma Luna y El espectro enlazan, también en inglés, a exposiciones que solo están en español.
 - La nota de la Luna habla de una fecha concreta (15 de marzo de 2027): no caduca, pero pasada la fecha conviene cambiar los tiempos verbales o el ejemplo.
 - El índice no pagina ni agrupa por exposición: con pocas notas no hace falta.
+- La nota del GPS da dos errores de posición que salen del modelo plano de su exposición; lo dice en el texto y en la tabla, pero quien solo lea la cifra puede tomarla por más de lo que es.
