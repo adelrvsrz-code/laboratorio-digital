@@ -25,7 +25,7 @@ Elemento memorable: la estrella de doce quintas que no cierra, con el principio 
 | `doce-son.js` | El grafo de Web Audio, aparte de la aplicación para poder medirlo. No toca el DOM ni lee los datos |
 | `doce-textos.es.js`, `doce-textos.en.js` | Todo lo que se lee, un archivo por idioma con las mismas claves |
 | `doce-app.js` | Estado, medidas, dibujo, barras, teclado, controles, sonido, recorrido, enlace, entrada, arranque. Sin texto visible |
-| `doce-styles.css`, `doce-template.html` | Estilos (derivados de `ondas-styles.css`) y esqueleto con los marcadores `{{CSS}} {{BASE}} {{TEXTOS}} {{MAT}} {{SON}} {{DATA}} {{APP}}`, `{{LANG}} {{HREFLANG}} {{IDIOMA}}` y `{{t:clave}}` |
+| `doce-styles.css`, `doce-template.html` | Estilos (derivados de `ondas-styles.css`) y esqueleto con los marcadores `{{CSS}} {{BASE}} {{TEXTOS}} {{MAT}} {{SON}} {{DATA}} {{APP}}`, `{{LANG}} {{SITIO}} {{CABECERA}} {{IDIOMA}}` y `{{t:clave}}` |
 | `doce-build.js`, `doce-check.js` | Ensamblado (un HTML por idioma, con `base/base-build.js`) y comprobaciones sin navegador |
 
 `doce-mat.js` y `doce-son.js` se cargan antes que los datos y no los leen: reciben lo que necesitan como argumentos. Esta exposición añadió a la base `fmtHz` y `fmtCents` (`base/base-fmt.js`), con sus casos en `base/base-check.js`.

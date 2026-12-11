@@ -24,7 +24,7 @@ Elemento memorable: la cadena de ruedas que dibuja el trazo del visitante. En la
 | `ondas-mat.js` | Matemáticas: transformada, síntesis, energía, frecuencia aparente, plegado, muestreo y codificación del trazo. Funciones puras, sin DOM |
 | `ondas-textos.es.js`, `ondas-textos.en.js` | Todo lo que se lee, un archivo por idioma con las mismas claves |
 | `ondas-app.js` | Estado, medidas, dibujo, barras, controles, sonido, recorrido, enlace, entrada, arranque. Sin texto visible |
-| `ondas-styles.css`, `ondas-template.html` | Estilos (derivados de `espectro-styles.css`) y esqueleto con los marcadores `{{CSS}} {{BASE}} {{TEXTOS}} {{MAT}} {{DATA}} {{APP}}`, `{{LANG}} {{HREFLANG}} {{IDIOMA}}` y `{{t:clave}}` |
+| `ondas-styles.css`, `ondas-template.html` | Estilos (derivados de `espectro-styles.css`) y esqueleto con los marcadores `{{CSS}} {{BASE}} {{TEXTOS}} {{MAT}} {{DATA}} {{APP}}`, `{{LANG}} {{SITIO}} {{CABECERA}} {{IDIOMA}}` y `{{t:clave}}` |
 | `ondas-build.js`, `ondas-check.js` | Ensamblado (un HTML por idioma, con `base/base-build.js`) y comprobaciones sin navegador |
 
 `ondas-mat.js` se carga antes que los datos y no los lee: recibe lo que necesita como argumentos.

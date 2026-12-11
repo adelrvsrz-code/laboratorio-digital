@@ -1,17 +1,16 @@
 <!doctype html>
 <!-- Raíz del sitio (site/index.html): portada del laboratorio en español. La inglesa es site/en/index.html.
      Al añadir una exposición, una entrada más en la lista de las dos.
-     Los enlaces antiguos a la raíz con un objeto de Órdenes de magnitud (…/#tierra) se siguen atendiendo. -->
+     Los enlaces antiguos a la raíz con un objeto de Órdenes de magnitud (…/#tierra) se siguen atendiendo.
+     Es una plantilla: base/base-sitio.js --sitio pone en sus marcadores el nombre del laboratorio y la cabecera (canonical, hreflang,
+     Open Graph y analítica). No se abre tal cual: se ve en el sitio ensamblado. -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Laboratorio digital</title>
+<title>{{SITIO}}</title>
 <meta name="description" content="Exposiciones interactivas sobre ciencia y conocimiento: pequeñas aplicaciones web originales para explorar una idea de forma directa.">
-<link rel="canonical" href="https://adelrvsrz-code.github.io/laboratorio-digital/">
-<link rel="alternate" hreflang="en" href="https://adelrvsrz-code.github.io/laboratorio-digital/en/">
-<link rel="alternate" hreflang="es" href="https://adelrvsrz-code.github.io/laboratorio-digital/">
-<link rel="alternate" hreflang="x-default" href="https://adelrvsrz-code.github.io/laboratorio-digital/en/">
+{{CABECERA}}
 <script>if (location.hash.length > 1) location.replace('ordenes-de-magnitud/' + location.hash);</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -59,7 +58,7 @@ footer a{color:var(--ink)}
 </head>
 <body>
 <main>
-  <h1>Laboratorio digital</h1>
+  <h1>{{SITIO}}</h1>
   <p class="lede">Exposiciones interactivas para explorar una idea de forma directa. Cada una es un único archivo, sin dependencias, con textos, dibujos y código propios.</p>
   <p class="idioma"><a href="en/" hreflang="en" lang="en">English</a></p>
   <ul class="expos">

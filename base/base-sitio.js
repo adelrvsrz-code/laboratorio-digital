@@ -1,0 +1,221 @@
+/* Base compartida del laboratorio: lo que el sitio publicado necesita para buscadores y redes.
+   - CONFIG: la dirección pública, el nombre del laboratorio y la analítica. Es el único sitio donde están: cambiar de
+     dominio es cambiar CONFIG.url (o dar la variable de entorno LAB_URL al ensamblar) y volver a ensamblar.
+   - cabecera(): el bloque de <head> de cada página del sitio: canonical, hreflang, Open Graph, tarjeta de Twitter y,
+     si está configurada, la analítica.
+   - rellenar(): sustituye en una plantilla ya con sus textos los marcadores {{SITIO}} (nombre del laboratorio) y
+     {{CABECERA}} (ese bloque). Lo usan base-build.js, los builds de las exposiciones sin textos separados y las portadas.
+   - Como programa, completa un sitio ya ensamblado:
+       node base/base-sitio.js --sitio <dir>
+     ensambla las portadas (site/index.html y site/en/index.html) en <dir>, copia el resto de site/ (las imágenes para
+     compartir, en site/compartir/), escribe sitemap.xml y robots.txt a partir de las páginas que encuentra en <dir> y
+     comprueba que cada página indexable tiene canonical, hreflang coherente e imagen. Si algo falla, sale con error y el
+     despliegue no publica nada. */
+const fs = require('fs'), path = require('path');
+
+const CONFIG = {
+  /* dirección pública de la raíz del sitio, acabada en «/». Por defecto, la de GitHub Pages. */
+  url: process.env.LAB_URL || 'https://adelrvsrz-code.github.io/laboratorio-digital/',
+  /* nombre del laboratorio: va en el título de cada página, en og:site_name y en las imágenes para compartir.
+     Es una marca y no se traduce. Si cambia, hay que regenerar las imágenes (base-compartir-gen.js). */
+  nombre: process.env.LAB_NOMBRE || 'Laboratorio digital',
+  /* código de GoatCounter (lo que va antes de .goatcounter.com). Vacío: sin analítica. */
+  goatcounter: process.env.LAB_GOATCOUNTER || '',
+};
+if (!/^https:\/\/[^/]+\/(.*\/)?$/.test(CONFIG.url)) throw new Error('CONFIG.url debe ser https y acabar en «/»: ' + CONFIG.url);
+if (CONFIG.goatcounter && !/^[a-z0-9-]+$/.test(CONFIG.goatcounter)) throw new Error('el código de GoatCounter solo lleva letras, cifras y guiones: ' + CONFIG.goatcounter);
+
+/* Idiomas del laboratorio. name: cómo se llama a sí mismo; also y close: el aviso que invita a cambiar a ese idioma,
+   escrito en ese idioma porque se dirige a quien lo lee; locale: el de Open Graph; imagen e imagenPortada: el texto
+   alternativo de la imagen para compartir, en el idioma de la página. XDEFAULT: la versión para quien no habla ninguno. */
+const LANGS = {
+  es: { name: 'Español', also: 'También en español', close: 'Cerrar el aviso', locale: 'es_ES', imagen: t => t + ': título e icono de la exposición', imagenPortada: t => t + ': nombre e iconos de las exposiciones' },
+  en: { name: 'English', also: 'Also available in English', close: 'Dismiss', locale: 'en_GB', imagen: t => t + ': title and icon of the exhibit', imagenPortada: t => t + ': name and icons of the exhibits' },
+};
+const XDEFAULT = 'en';
+const IMG = { w: 1200, h: 630 };
+/* portadas del laboratorio: archivo en site/ y ruta pública por idioma */
+const PORTADAS = { es: { file: 'index.html', route: '' }, en: { file: 'en/index.html', route: 'en/' } };
+
+const esPortada = route => Object.values(PORTADAS).some(p => p.route === route);
+const escHtml = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const unescHtml = s => String(s).replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (m, k) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' }[k]));
+
+/* imagen para compartir de una ruta: compartir/<ruta con guiones>.jpg; las portadas, compartir/[<idioma>-]portada.jpg */
+function imagen(route) {
+  const s = route.replace(/\/$/, '').replace(/\//g, '-');
+  return 'compartir/' + (s === '' ? 'portada' : LANGS[s] ? s + '-portada' : s) + '.jpg';
+}
+
+/* Analítica: un píxel de GoatCounter pedido con código propio (no se carga el suyo). Sin cookies ni almacenamiento.
+   Solo cuenta en la dirección pública (no en local ni en un artefacto de prueba) y no cuenta a navegadores
+   automatizados ni a quien guarde lab:nocontar en localStorage (para que el autor no se cuente a sí mismo). */
+function analitica() {
+  if (!CONFIG.goatcounter) return '';
+  const js = `(function(){var u=${JSON.stringify(CONFIG.url)};if(location.href.indexOf(u)!==0||navigator.webdriver)return;try{if(localStorage.getItem('lab:nocontar'))return}catch(e){}`
+    + `var e=encodeURIComponent,q='p='+e(location.pathname)+'&t='+e(document.title)+'&r='+e(document.referrer)+'&s='+e([screen.width,screen.height,window.devicePixelRatio||1].join(','))+'&rnd='+Math.random().toString(36).slice(2);`
+    + `new Image().src='https://${CONFIG.goatcounter}.goatcounter.com/count?'+q})();`;
+  return '<script>' + js + '</script>';
+}
+
+/* Bloque de cabecera de una página publicada. title y description llegan ya escapados para HTML (salen de la plantilla);
+   route: su ruta pública; alt: las otras versiones, [{ lang, route }]. */
+function cabecera({ lang, route, alt = [], title, description }) {
+  if (!LANGS[lang]) throw new Error('base-sitio.js no conoce el idioma «' + lang + '»');
+  const U = r => escHtml(CONFIG.url + r), self = U(route), all = [{ lang, route }].concat(alt).sort((a, b) => a.lang.localeCompare(b.lang));
+  const out = [`<link rel="canonical" href="${self}">`];
+  if (alt.length) {
+    for (const a of all) out.push(`<link rel="alternate" hreflang="${a.lang}" href="${U(a.route)}">`);
+    out.push(`<link rel="alternate" hreflang="x-default" href="${U((all.find(a => a.lang === XDEFAULT) || { route }).route)}">`);
+  }
+  const img = U(imagen(route)), og = (p, c) => out.push(`<meta property="${p}" content="${c}">`);
+  og('og:type', 'website'); og('og:site_name', escHtml(CONFIG.nombre)); og('og:title', title); og('og:description', description);
+  og('og:url', self); og('og:locale', LANGS[lang].locale);
+  for (const a of alt) og('og:locale:alternate', LANGS[a.lang].locale);
+  og('og:image', img); og('og:image:width', IMG.w); og('og:image:height', IMG.h); og('og:image:alt', escHtml(LANGS[lang][esPortada(route) ? 'imagenPortada' : 'imagen'](unescHtml(title))));
+  out.push('<meta name="twitter:card" content="summary_large_image">');
+  const a = analitica(); if (a) out.push(a);
+  return out.join('\n');
+}
+
+/* Sustituye {{SITIO}} y {{CABECERA}} en un HTML cuyos textos ya están puestos. Con route, la cabecera completa; sin
+   route (HTML suelto o de prueba), vacía. El título para redes es el de <title> sin el nombre del laboratorio. */
+function rellenar(html, { lang, route, alt = [] } = {}) {
+  for (const k of ['SITIO', 'CABECERA']) if (!html.includes('{{' + k + '}}')) throw new Error('la plantilla no tiene el marcador {{' + k + '}}');
+  if (html.split('{{CABECERA}}').length !== 2) throw new Error('la plantilla debe tener una vez el marcador {{CABECERA}}');
+  let cab = '';
+  if (route !== undefined) {
+    const t = (html.match(/<title>([^<]*)<\/title>/) || [])[1], d = (html.match(/<meta name="description" content="([^"]*)">/) || [])[1];
+    if (!t || !t.includes('{{SITIO}}')) throw new Error('el <title> de la plantilla debe llevar {{SITIO}}');
+    if (!d) throw new Error('la plantilla no tiene <meta name="description">');
+    const title = t.replace(/\s*·\s*\{\{SITIO\}\}|\{\{SITIO\}\}\s*·\s*/, '').replace(/\{\{SITIO\}\}/g, () => escHtml(CONFIG.nombre)).trim();
+    cab = cabecera({ lang, route, alt, title, description: d });
+  }
+  return html.replace(/\{\{SITIO\}\}/g, () => escHtml(CONFIG.nombre)).replace('{{CABECERA}}', () => cab);
+}
+
+/* ---------- el sitio ensamblado ---------- */
+
+/* lee lo que interesa de una página publicada */
+function leerPagina(html) {
+  const attr = (re) => (html.match(re) || [])[1];
+  const metas = {};
+  for (const m of html.matchAll(/<meta property="(og:[\w:]+)" content="([^"]*)">/g)) (metas[m[1]] = metas[m[1]] || []).push(unescHtml(m[2]));
+  return {
+    lang: attr(/<html lang="([^"]+)"/),
+    noindex: /<meta name="robots" content="[^"]*noindex/.test(html),
+    canonical: attr(/<link rel="canonical" href="([^"]+)">/),
+    alternates: [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)].map(m => ({ lang: m[1], url: unescHtml(m[2]) })),
+    og: metas,
+    title: unescHtml(attr(/<title>([^<]*)<\/title>/) || ''),
+    sub: unescHtml(((attr(/<p class="(?:sub|lede)">([\s\S]*?)<\/p>/) || '').replace(/<[^>]+>/g, '')).trim()),
+  };
+}
+
+/* todas las páginas (index.html) de un sitio ensamblado, con su ruta pública */
+function paginas(dir) {
+  const out = [];
+  (function walk(d) {
+    for (const e of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const f = path.join(d, e.name);
+      if (e.isDirectory()) walk(f);
+      else if (e.name === 'index.html') {
+        const route = path.relative(dir, d).split(path.sep).join('/');
+        out.push(Object.assign({ route: route ? route + '/' : '', file: f }, leerPagina(fs.readFileSync(f, 'utf8'))));
+      }
+    }
+  })(dir);
+  return out;
+}
+
+/* comprueba las páginas de un sitio ensamblado; devuelve la lista de errores */
+function comprobar(dir, pags) {
+  const errs = [], idx = pags.filter(p => !p.noindex), byUrl = new Map(idx.map(p => [CONFIG.url + p.route, p]));
+  for (const p of idx) {
+    const where = '/' + p.route + ': ', self = CONFIG.url + p.route;
+    if (!LANGS[p.lang]) errs.push(where + 'idioma desconocido «' + p.lang + '»');
+    if (p.canonical !== self) { errs.push(where + 'canonical «' + p.canonical + '» y se esperaba «' + self + '»'); continue; }
+    if ((p.og['og:url'] || [])[0] !== self) errs.push(where + 'og:url no coincide con canonical');
+    for (const k of ['og:title', 'og:description', 'og:image', 'og:site_name']) if (!(p.og[k] || [''])[0]) errs.push(where + 'falta ' + k);
+    const img = (p.og['og:image'] || [''])[0];
+    if (img && (!img.startsWith(CONFIG.url) || !fs.existsSync(path.join(dir, img.slice(CONFIG.url.length))))) errs.push(where + 'la imagen para compartir no está en el sitio: ' + img);
+    if (p.alternates.length) {
+      const own = p.alternates.find(a => a.lang === p.lang);
+      if (!own || own.url !== self) errs.push(where + 'hreflang no se incluye a sí misma');
+      if (!p.alternates.some(a => a.lang === 'x-default')) errs.push(where + 'falta hreflang x-default');
+      for (const a of p.alternates) {
+        const q = byUrl.get(a.url);
+        if (!q) { errs.push(where + 'hreflang ' + a.lang + ' apunta a una página que no está en el sitio: ' + a.url); continue; }
+        if (a.lang !== 'x-default' && q.lang !== a.lang) errs.push(where + 'hreflang ' + a.lang + ' apunta a una página en «' + q.lang + '»');
+        if (!q.alternates.some(b => b.url === self)) errs.push(where + 'la versión ' + a.url + ' no enlaza de vuelta');
+      }
+    }
+  }
+  return errs;
+}
+
+function sitemap(pags) {
+  const idx = pags.filter(p => !p.noindex);
+  const urls = idx.map(p => {
+    const alts = p.alternates.map(a => `    <xhtml:link rel="alternate" hreflang="${a.lang}" href="${escHtml(a.url)}"/>`);
+    return ['  <url>', `    <loc>${escHtml(CONFIG.url + p.route)}</loc>`].concat(alts, '  </url>').join('\n');
+  });
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + urls.join('\n') + '\n</urlset>\n';
+}
+
+const robots = () => 'User-agent: *\nAllow: /\n\nSitemap: ' + CONFIG.url + 'sitemap.xml\n';
+
+/* textos con los que se generó cada imagen (base-compartir-gen.js); sirve para avisar de las que se han quedado viejas */
+const COMPARTIR_JSON = path.join(__dirname, 'base-compartir.json');
+function imagenesViejas(pags) {
+  let hechas = {}; try { hechas = JSON.parse(fs.readFileSync(COMPARTIR_JSON, 'utf8')); } catch (e) {}
+  const out = [];
+  for (const p of pags.filter(q => !q.noindex)) {
+    const k = imagen(p.route), h = hechas[k], quiere = tarjeta(p);
+    if (!h || h.titulo !== quiere.titulo || h.sub !== quiere.sub || h.nombre !== quiere.nombre) out.push(k);
+  }
+  return out;
+}
+/* lo que lleva escrito la imagen de una página */
+const tarjeta = p => ({ titulo: (p.og['og:title'] || [''])[0], sub: p.sub, nombre: CONFIG.nombre });
+
+function sitio(dir) {
+  const site = path.join(__dirname, '..', 'site');
+  /* 1. portadas, como plantillas; el resto de site/, tal cual */
+  (function copy(from, to) {
+    for (const e of fs.readdirSync(from, { withFileTypes: true })) {
+      const f = path.join(from, e.name), t = path.join(to, e.name);
+      if (e.isDirectory()) { fs.mkdirSync(t, { recursive: true }); copy(f, t); }
+      else if (!e.name.endsWith('.html')) fs.copyFileSync(f, t);
+    }
+  })(site, (fs.mkdirSync(dir, { recursive: true }), dir));
+  for (const [lang, p] of Object.entries(PORTADAS)) {
+    const alt = Object.entries(PORTADAS).filter(([l]) => l !== lang).map(([l, q]) => ({ lang: l, route: q.route }));
+    const out = path.join(dir, p.route, 'index.html');
+    fs.mkdirSync(path.dirname(out), { recursive: true });
+    fs.writeFileSync(out, rellenar(fs.readFileSync(path.join(site, p.file), 'utf8'), { lang, route: p.route, alt }));
+    console.log('escrito', out);
+  }
+  /* 2. mapa del sitio y robots */
+  const pags = paginas(dir);
+  fs.writeFileSync(path.join(dir, 'sitemap.xml'), sitemap(pags));
+  fs.writeFileSync(path.join(dir, 'robots.txt'), robots());
+  const n = pags.filter(p => !p.noindex).length;
+  console.log('escrito', path.join(dir, 'sitemap.xml'), n, 'páginas;', pags.length - n, 'fuera por noindex');
+  /* 3. comprobaciones */
+  const errs = comprobar(dir, pags);
+  for (const e of errs) console.log('ERROR:', e);
+  const viejas = imagenesViejas(pags);
+  /* en GitHub Actions, el aviso sale en el resumen del despliegue; no lo para, porque regenerarlas pide un navegador */
+  for (const k of viejas) console.log((process.env.GITHUB_ACTIONS ? '::warning::' : 'AVISO: ') + 'la imagen ' + k + ' no tiene el título, el subtítulo o el nombre actuales: regenérala con node base/base-compartir-gen.js');
+  console.log('sitio en', CONFIG.url, errs.length ? 'PROBLEMAS: ' + errs.length : 'sin problemas');
+  if (errs.length) process.exit(1);
+}
+
+module.exports = { CONFIG, LANGS, XDEFAULT, IMG, PORTADAS, esPortada, escHtml, unescHtml, imagen, cabecera, rellenar, leerPagina, paginas, comprobar, sitemap, robots, tarjeta, imagenesViejas, COMPARTIR_JSON };
+
+if (require.main === module) {
+  const argv = process.argv.slice(2);
+  if (argv[0] !== '--sitio' || !argv[1]) { console.log('uso: node base/base-sitio.js --sitio <dir>'); process.exit(2); }
+  sitio(path.resolve(argv[1]));
+}
