@@ -220,7 +220,9 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
    nombre. Y si hay ancho (560 px, la misma cuenta que hace reloj-app.js), la cartela se pone de lado: una columna a la
    derecha, bajo las herramientas y hasta el pie (--pie lo mide reloj-app.js), y el dibujo se queda con el resto. El
    texto, si no cabe, se desplaza dentro de la cartela. La columna se ajusta a su texto donde el navegador aplica
-   align-self a una caja de posición fija (la cartela lo trae puesto); donde no, ocupa todo el alto, que también vale. */
+   align-self a una caja de posición fija (la cartela lo trae puesto); donde no, ocupa todo el alto, que también vale.
+   Ajustada a su texto, la caja no se encoge sola hasta el hueco que hay (su alto mínimo es el del texto entero): el
+   tope de alto es lo que la detiene antes del pie y hace que el texto se desplace. */
 .low.con-cartela .salas,.low.con-cartela .pie{display:none}
 .low.con-cartela .oir span{display:inline}
 .low.con-cartela .oir{padding:7px 14px 7px 11px}
@@ -231,7 +233,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .low .c-nav .btn{padding:5px 10px;font-size:13px}
 .low #cartela .x{width:28px;height:28px}
 @media (min-width:560px){
-  .low #cartela.open{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));top:calc(50px + env(safe-area-inset-top,0px));bottom:var(--pie,120px);width:clamp(270px,42%,360px);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"num nav" "tit tit" "txt txt";gap:2px 8px}
+  .low #cartela.open{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));top:calc(50px + env(safe-area-inset-top,0px));bottom:var(--pie,120px);max-height:calc(100% - 50px - env(safe-area-inset-top,0px) - var(--pie,120px));width:clamp(270px,42%,360px);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"num nav" "tit tit" "txt txt";gap:2px 8px}
   .low .c-cab{display:contents}
   .low .c-num{grid-area:num;align-self:center}
   .low #c-tit{grid-area:tit}

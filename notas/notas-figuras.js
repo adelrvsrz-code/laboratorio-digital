@@ -1,7 +1,9 @@
 /* Figuras de las notas: SVG estáticos, dibujados al ensamblar con las matemáticas de la exposición de cada nota.
    Funciones puras. Cada una recibe lo que da la exposición (MAT, REF…), sus rótulos ya escritos en el idioma de la
    página, el formato de números de ese idioma (base-fmt.js), los valores de las cifras de la nota y la nota, y devuelve { w, h, svg }: el tamaño del lienzo y lo que
-   va dentro. No llevan texto propio. Los colores son tokens de notas-styles.css (clases f-…), no valores fijos. */
+   va dentro. No llevan texto propio. Los colores son tokens de notas-styles.css (clases f-…), no valores fijos; los de
+   las fraguas de «Dónde se forjó cada elemento» son los de sus datos (FRAGUAS), para que la figura y la exposición
+   pinten lo mismo. */
 const FIGURAS = (() => {
 'use strict';
 const n = x => Number(x.toFixed(1));
@@ -195,5 +197,31 @@ function ritmo({ FIS }, r, F, v) {
   return { w: W, h: H, svg: s };
 }
 
-return { circulo, reparto, muestras, plegado, discos, altitud, distancias, ritmo };
+/* De qué fragua salió un cuerpo, dos veces: por peso y contando átomos. Dos barras a la misma escala, con las fraguas
+   en el orden y con los colores de la exposición; el tanto por ciento va dentro de su tramo si cabe. Las cifras son
+   las de la nota, que las da con el nombre de la fragua y «Masa» o «Atomos». Una fragua que no pone nada no sale.
+   Rótulos: peso, atomos (las barras) y uno por fragua, con su id. */
+function cuerpo({ FRAGUAS }, r, F, v) {
+  const W = 560, H = 268, x0 = 14, x1 = 546, alto = 46, hueco = 1.5;
+  const fr = FRAGUAS.filter(f => v[f.id + 'Masa'] > 0 || v[f.id + 'Atomos'] > 0);
+  let s = '';
+  [['peso', 'Masa', 36], ['atomos', 'Atomos', 132]].forEach(([id, que, y]) => {
+    s += texto(x0, y - 11, r[id], 'f-rot');
+    let x = x0;
+    for (const f of fr) {
+      const q = v[f.id + que] || 0, w = (x1 - x0) * q, t = F.pct(q, 0);
+      if (!(q > 0)) continue;
+      s += `<rect x="${n(x)}" y="${y}" width="${n(Math.max(w - hueco, .6))}" height="${alto}" rx="2" fill="${f.color}"/>`;
+      if (w - hueco > 9.6 * t.length + 5) s += texto(x + (w - hueco) / 2, y + alto / 2 + 6, t, 'f-sobre', 'middle');
+      x += w;
+    }
+  });
+  fr.forEach((f, i) => {
+    const x = x0 + (i % 2) * 262, y = 220 + Math.floor(i / 2) * 30;
+    s += `<rect x="${x}" y="${y - 13}" width="14" height="14" rx="3" fill="${f.color}"/>` + texto(x + 23, y, r[f.id], 'f-num');
+  });
+  return { w: W, h: H, svg: s };
+}
+
+return { circulo, reparto, muestras, plegado, discos, altitud, distancias, ritmo, cuerpo };
 })();

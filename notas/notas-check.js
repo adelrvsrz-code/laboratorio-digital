@@ -114,8 +114,36 @@ const GPS = (() => {
     vaiven: [23, .5], vaivenM: (x, o) => Math.abs(x - c * o.vaiven[0] * 1e-9) < 1e-6,
   };
 })();
+/* átomos: la cuenta del cuerpo hecha otra vez, sin las funciones ni los datos de la exposición. De cada elemento del
+   adulto de referencia de la ICRP 23 se teclean aquí los gramos, la masa atómica y su reparto entre las fraguas en
+   veinteavos (el 5 % al que redondea la exposición): de Kobayashi, Karakas y Lugaro (2020), 49 % del carbono y 74 %
+   del nitrógeno de estrellas pequeñas, y 39 % del calcio, 29 % del azufre y 60 % del hierro de enanas blancas. El
+   yodo, de la fracción r de Prantzos et al. (2020), 0,968. La edad del sistema solar, la de Connelly et al. (2012). */
+const CUERPO = (() => {
+  const v = x => Math.round(x * 20);
+  const E = {
+    O: [43000, 15.999, { gra: 20 }], C: [16000, 12.011, { peq: v(.49), gra: 20 - v(.49) }], H: [7000, 1.008, { bb: 20 }], N: [1800, 14.007, { peq: v(.74), gra: 20 - v(.74) }],
+    Ca: [1000, 40.078, { ena: v(.39), gra: 20 - v(.39) }], P: [780, 30.974, { gra: 20 }], S: [140, 32.06, { ena: v(.29), gra: 20 - v(.29) }], K: [140, 39.098, { gra: 20 }],
+    Na: [100, 22.990, { gra: 20 }], Cl: [95, 35.45, { gra: 20 }], Mg: [19, 24.305, { gra: 20 }], Fe: [4.2, 55.845, { ena: v(.60), gra: 20 - v(.60) }],
+  };
+  const todos = Object.values(E), suma = f => todos.reduce((s, e) => s + f(e), 0), g = suma(e => e[0]), moles = suma(e => e[0] / e[1]);
+  const masa = fr => suma(e => e[0] * (e[2][fr] || 0) / 20) / g, num = fr => suma(e => e[0] / e[1] * (e[2][fr] || 0) / 20) / moles, t = 1e-9;
+  return {
+    kilos: [70, .1], elementos: 12, oKg: 43, cKg: 16, hKg: 7, nKg: 1.8, cuatro: [(43 + 16 + 7 + 1.8) * 1e3 / g, t],
+    feG: 4.2, feEna: .6, feEnaG: [4.2 * .6, t], nPeq: .75,
+    graMasa: [masa('gra'), t], peqMasa: [masa('peq'), t], bbMasa: [7000 / g, t], enaMasa: [masa('ena'), t],
+    graAtomos: [num('gra'), t], peqAtomos: [num('peq'), t], bbAtomos: [7000 / 1.008 / moles, t], enaAtomos: [num('ena'), t],
+    graKg: [masa('gra') * g / 1e3, 1e-6], oMasa: [43000 / g, t], cMasa: [16000 / g, t], veces: [15.999 / 1.008, t],
+    /* los extremos: las estrellas grandes sin nada de carbono y con todo */
+    graMin: [masa('gra') - 16000 / g * E.C[2].gra / 20, t], graMax: [masa('gra') + 16000 / g * E.C[2].peq / 20, t],
+    paso: 1 / 20, yRap: [v(.968) / 20, t], sistema: [4567.30, .5],
+    /* y que las cuatro partes cierran: no hay fragua que la nota no cuente */
+    cierra: Math.abs(masa('gra') + masa('peq') + masa('bb') + masa('ena') - 1) < t && Math.abs(num('gra') + num('peq') + num('bb') + num('ena') - 1) < t,
+  };
+})();
+ok(CUERPO.cierra, 'la cuenta del cuerpo recalculada no suma 1'); delete CUERPO.cierra;
 const SABIDO = {
-  gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
+  atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
   piano: {
     quintas: 12 * cents(1.5), octavas: 8400, coma, tres: Number(3n ** 12n), dos: Number(2n ** 19n), igual: coma / 12, raiz: Math.pow(2, 1 / 12),
     meso: sintonica / 4, loboMeso: 8400 - 11 * (cents(1.5) - sintonica / 4) - cents(1.5), pura: cents(5 / 4), tercera: 400 - cents(5 / 4), doHz: DO,

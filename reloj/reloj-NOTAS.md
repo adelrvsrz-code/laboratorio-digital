@@ -79,7 +79,7 @@ Un corte plano: el centro de la Tierra en el origen, el receptor en lo alto y tr
 - **Los relojes** corren a un día cada 40 s. El de tierra marca días y horas; el de órbita, lo mismo más lo que lleva de adelanto o de atraso, que se integra fotograma a fotograma con el ritmo de la altura de ese momento. Con `prefers-reduced-motion` no corre nada y se enseña lo que marcan al cabo de un día.
 - **Enlace**: `#relojes&h=400`, `#posicion&t=3600&rx=real`. Solo se escribe lo que no vale lo de siempre. Se guarda igual en `localStorage` (`reloj:estado`).
 - **Teclado**: 1 y 2, salas; ↑ ↓, el mando principal de la sala; ← →, la órbita o el tiempo con nombre de al lado; espacio, pausa (sala 1) o cambio de receptor (sala 2); 0, poner en hora; r, i, ?, Esc.
-- **Apriete por pasos** y cartela al lado del dibujo en el móvil tumbado: lo mismo que en Por qué doce notas.
+- **Apriete por pasos** y cartela al lado del dibujo en el móvil tumbado: lo mismo que en Por qué doce notas. La cartela de lado lleva un tope de alto (`max-height`) desde el 11 de diciembre de 2026: sin él, ajustada a su texto, pisaba el pie en móviles tumbados pequeños (a 640 × 360, en las paradas 6, 7, 10 y 11 en inglés). Lo cuenta `doce-NOTAS.md`; comprobado en las once paradas, en doce tamaños bajos y en los dos idiomas.
 
 ## Decisiones y motivos
 

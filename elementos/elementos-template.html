@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{t:titulo}} · {{SITIO}}</title>
+<meta name="description" content="{{t:descripcion}}">
+{{CABECERA}}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+{{CSS}}
+</style>
+</head>
+<body data-vista="tabla">
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="stage" role="img" aria-label="{{t:escena}}"></div>
+
+<div class="arriba">
+  <header class="top">
+    <div class="brand">
+      <h1>{{t:titulo}}</h1>
+      <p class="sub">{{t:subtitulo}}</p>
+      {{IDIOMA}}
+    </div>
+    <nav class="tools" aria-label="{{t:herramientas}}">
+      <button class="ib" id="b-tour" title="{{t:recorrido.tip}}" aria-label="{{t:recorrido}}" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="5.5" r="2"/><path d="M8 18.5h6.5a3.25 3.25 0 0 0 0-6.5h-5a3.25 3.25 0 0 1 0-6.5H16"/></svg></button>
+      <button class="ib" id="b-notas" title="{{t:fuera.tip}}" aria-label="{{t:fuera}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg></button>
+      <button class="ib" id="b-help" title="{{t:ayuda.tip}}" aria-label="{{t:ayuda}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button>
+    </nav>
+  </header>
+
+  <div class="banda">
+    <div class="salas" role="tablist" aria-label="{{t:salas}}">
+      <button role="tab" id="t-tabla" aria-selected="true" aria-controls="dock"><b>1</b><span>{{t:sala.tabla}}</span></button>
+      <button role="tab" id="t-balanza" aria-selected="false" aria-controls="dock" tabindex="-1"><b>2</b><span>{{t:sala.balanza}}</span></button>
+    </div>
+  </div>
+
+  <aside id="cartela" aria-label="{{t:recorrido}}" aria-live="polite">
+    <div class="c-cab"><p class="c-num" id="c-num"></p><h2 id="c-tit"></h2></div>
+    <p id="c-txt"></p>
+    <div class="c-nav"><button class="btn ghost" id="c-prev">{{t:anterior}}</button><button class="btn" id="c-next">{{t:siguiente}}</button><button class="x" id="c-close" aria-label="{{t:recorrido.cerrar}}">×</button></div>
+  </aside>
+</div>
+
+<section class="dock" id="dock" role="tabpanel" aria-labelledby="t-tabla">
+  <div class="fila" id="f-tabla">
+    <div class="chips" id="fraguas" role="group" aria-label="{{t:fraguas}}"></div>
+    <div class="seg sm sec" id="s-capa" role="group" aria-label="{{t:capa}}">
+      <button data-v="origen" aria-pressed="true">{{t:capa.origen}}</button>
+      <button data-v="certeza" aria-pressed="false">{{t:capa.certeza}}</button>
+    </div>
+  </div>
+  <div class="fila" id="f-balanza">
+    <div class="chips" id="cosas" role="group" aria-label="{{t:cosas}}"></div>
+    <div class="seg sm" id="s-modo" role="group" aria-label="{{t:modo}}">
+      <button data-v="masa" aria-pressed="true">{{t:modo.masa}}</button>
+      <button data-v="atomos" aria-pressed="false">{{t:modo.atomos}}</button>
+    </div>
+  </div>
+  <div class="pie">
+    <p class="lectura" id="lectura"></p>
+    <button class="btn ghost" id="b-ficha" type="button" title="{{t:ficha.tip}}" hidden>{{t:ficha}}</button>
+  </div>
+</section>
+
+<div id="hint">{{t:pista}}</div>
+<div id="live" class="sr" role="status" aria-live="polite"></div>
+
+<dialog id="d-help" class="help" aria-label="{{t:ayuda}}">
+  <button class="x" aria-label="{{t:cerrar}}">×</button>
+  <h2>{{t:ayuda.titulo}}</h2>
+  <p>{{t:ayuda.tabla}}</p>
+  <p>{{t:ayuda.balanza}}</p>
+  <dl>
+    <dt>{{t:ayuda.tocar}}</dt><dd>{{t:ayuda.tocar.que}}</dd>
+    <dt><kbd>1</kbd> <kbd>2</kbd></dt><dd>{{t:ayuda.vistas}}</dd>
+    <dt><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>{{t:ayuda.flechas}}</dd>
+    <dt><kbd>f</kbd></dt><dd>{{t:ayuda.f}}</dd>
+    <dt><kbd>{{t:tecla.espacio}}</kbd></dt><dd>{{t:ayuda.espacio}}</dd>
+    <dt><kbd>{{t:tecla.intro}}</kbd></dt><dd>{{t:ayuda.intro}}</dd>
+    <dt><kbd>0</kbd></dt><dd>{{t:ayuda.cero}}</dd>
+    <dt><kbd>r</kbd> <kbd>i</kbd></dt><dd>{{t:ayuda.ri}}</dd>
+    <dt><kbd>Esc</kbd></dt><dd>{{t:ayuda.cerrar}}</dd>
+  </dl>
+  <p style="margin-top:14px">{{t:ayuda.rigor}}</p>
+</dialog>
+
+<dialog id="d-notas" aria-label="{{t:fuera}}">
+  <button class="x" aria-label="{{t:cerrar}}">×</button>
+  <h2>{{t:fuera.titulo}}</h2>
+  <p>{{t:fuera.texto}}</p>
+  {{NOTAS}}
+  <div class="notas" id="notas"></div>
+</dialog>
+
+<dialog id="d-ficha" class="ficha" aria-labelledby="fi-tit">
+  <button class="x" aria-label="{{t:cerrar}}">×</button>
+  <div class="fi-cab"><span class="fi-sim" id="fi-sim"></span><div><h2 id="fi-tit"></h2><p id="fi-sub"></p></div></div>
+  <div id="fi-cuerpo"></div>
+</dialog>
+
+<script>
+{{BASE}}
+</script>
+<script>
+{{TEXTOS}}
+</script>
+<script>
+{{MAT}}
+</script>
+<script>
+{{DATA}}
+</script>
+<script>
+{{APP}}
+</script>
+</body>
+</html>

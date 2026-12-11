@@ -48,6 +48,7 @@ const T = {
     'ondas': 'Suma de ondas',
     'doce': 'Por qué doce notas',
     'reloj': 'El reloj que adelanta',
+    'elementos': 'Dónde se forjó cada elemento',
   },
 
   cert: {
@@ -59,6 +60,55 @@ const T = {
   },
 
   notas: {
+    'atomos': {
+      titulo: 'De dónde vienen los átomos de tu cuerpo',
+      descripcion: c => `El ${c.bbAtomos} de los átomos de un cuerpo es hidrógeno del Big Bang, pero por peso el ${c.graMasa} salió de estrellas grandes que estallaron. La cuenta, elemento a elemento.`,
+      entrada: c => `Depende de si se pesan o se cuentan. Por peso, el ${c.graMasa} de un cuerpo salió de estrellas grandes que estallaron; por número de átomos, el ${c.bbAtomos} es hidrógeno del Big Bang.`,
+      cuerpo: c => [
+        ['h', 'De qué está hecho un cuerpo'],
+        ['p', `El adulto de referencia de la protección radiológica, un cuerpo modelo con el que se calculan dosis, pesa ${c.kilos} kg. De ellos, ${c.oKg} son de oxígeno, ${c.cKg} de carbono, ${c.hKg} de hidrógeno y ${c.nKg} de nitrógeno: entre los cuatro, el ${c.cuatro} del peso. Del resto, la mayor parte es calcio y fósforo, que están sobre todo en los huesos; lo demás son cantidades cada vez menores de azufre, potasio, sodio, cloro, magnesio y hierro. De hierro hay ${c.feG} gramos.`],
+        ['p', 'Salvo trazas, ninguno de esos átomos se formó en la Tierra. Un elemento se distingue de otro por el número de protones de su núcleo, y cambiarlo pide energías que solo se dan en sitios contados: los primeros minutos del universo, el interior de las estrellas, sus explosiones. La exposición los llama fraguas y reparte entre seis los elementos de la tabla periódica. Al cuerpo le bastan cuatro.'],
+        ['p', `El hidrógeno es [del Big Bang](#bigbang): las estrellas lo gastan, no lo fabrican. El oxígeno lo hicieron [estrellas grandes](#oxigeno), de más de unas ocho veces la masa del Sol, y lo repartieron al estallar. El [carbono](#carbono) viene a medias de ellas y de estrellas pequeñas como el Sol, que no estallan: al apagarse sueltan sus capas de fuera. Del nitrógeno, las pequeñas pusieron el ${c.nPeq}. La cuarta fragua son las enanas blancas, lo que queda de una estrella pequeña, cuando estallan: de ellas salió el ${c.feEna} del [hierro](#hierro), ${c.feEnaG} de esos ${c.feG} gramos.`],
+        ['h', 'Pesar o contar'],
+        ['p', `Con ese reparto se puede hacer la cuenta, y sale distinta según se pese o se cuente. Por peso, el ${c.graMasa} del cuerpo salió de estrellas grandes: ${c.graKg} kg de los ${c.kilos}. Las estrellas pequeñas pusieron el ${c.peqMasa}, el Big Bang el ${c.bbMasa} y las enanas blancas, el ${c.enaMasa}. Manda el oxígeno, que es el ${c.oMasa} del peso: el cuerpo es en buena parte agua, y en el agua casi todo el peso es del oxígeno.`],
+        ['fig', 'cuerpo'],
+        ['p', `[Contando átomos](#atomos), la cuenta se da la vuelta. Un átomo de hidrógeno pesa ${c.veces} veces menos que uno de oxígeno, así que esos ${c.hKg} kg de hidrógeno, el ${c.bbMasa} del peso, son el ${c.bbAtomos} de los átomos. Las estrellas grandes se quedan en el ${c.graAtomos}, las pequeñas en el ${c.peqAtomos} y las enanas blancas, en el ${c.enaAtomos}.`],
+        ['p', `Las dos cuentas son ciertas y dicen cosas distintas. Que somos polvo de estrellas vale para el peso. Por número, la mayor parte de un cuerpo no se hizo en ninguna estrella: los núcleos de su hidrógeno tienen la edad del universo, unos 13 800 millones de años. Todo lo demás, salvo trazas, salió de estrellas anteriores al sistema solar, que se formó hace ${c.sistema} millones de años.`],
+        ['h', 'Cuánto de esto es seguro'],
+        ['p', `No todo por igual. Que el hidrógeno es del Big Bang y el oxígeno de estrellas grandes está establecido, y con eso el ${c.bbAtomos} de los átomos queda firme para ese cuerpo de referencia; uno real se aparta algo de él. El reparto del carbono y del nitrógeno sale, en cambio, de un modelo de cómo se ha ido enriqueciendo la galaxia, y otros modelos lo mueven: [la exposición lo marca](#certeza) como estimación y lo redondea al ${c.paso}.`],
+        ['p', `El carbono es el ${c.cMasa} del peso, así que su reparto cuenta. Si todo él fuera de estrellas pequeñas, las grandes bajarían del ${c.graMasa} al ${c.graMin}; si fuera todo suyo, subirían al ${c.graMax}. En ningún caso dejan de ser la mayoría.`],
+        ['p', `Y la lista se queda en ${c.elementos} elementos. Faltan los que el cuerpo lleva en trazas, y alguno sale de una fragua que aquí no ha aparecido: el [yodo](#yodo) que necesita la tiroides viene casi todo, el ${c.yRap}, de capturas rápidas de neutrones, como el oro. Dónde ocurren esas capturas, si en choques de estrellas de neutrones o también en supernovas raras, sigue en debate.`],
+        ['p', 'En la exposición el cuerpo está en la balanza: se puede pasar de pesar a contar, tocar un elemento para ver qué parte pone y cambiar el cuerpo por el mar, el aire, la Tierra entera o un anillo de oro.'],
+      ],
+      figs: {
+        'cuerpo': {
+          alt: c => `Dos barras del mismo largo, cada una partida en cuatro tramos. Por peso: Big Bang, ${c.bbMasa}; estrellas pequeñas, ${c.peqMasa}; estrellas grandes, ${c.graMasa}; enanas blancas, ${c.enaMasa}. Contando átomos: Big Bang, ${c.bbAtomos}; estrellas pequeñas, ${c.peqAtomos}; estrellas grandes, ${c.graAtomos}; enanas blancas, ${c.enaAtomos}.`,
+          pie: c => `De qué fragua salió un cuerpo de ${c.kilos} kg, según se pese o se cuenten sus átomos. Las dos barras son el mismo cuerpo. La parte de las enanas blancas es tan pequeña que apenas se ve.`,
+          r: c => ({ peso: 'Por peso', atomos: 'Contando átomos', bb: 'Big Bang', peq: 'estrellas pequeñas', gra: 'estrellas grandes', ena: `enanas blancas: ${c.enaMasa} y ${c.enaAtomos}` }),
+        },
+      },
+      boton: 'El cuerpo en la balanza, por peso: cada elemento ocupa lo que pesa y, debajo, la cuenta por fraguas.',
+      cifras: c => [
+        [`${c.kilos} kg`, `El adulto de referencia de la Comisión Internacional de Protección Radiológica: ${c.oKg} kg de oxígeno, ${c.cKg} de carbono, ${c.hKg} de hidrógeno y ${c.nKg} de nitrógeno, que suman el ${c.cuatro} del peso, y así hasta los ${c.feG} gramos de hierro. La lista que se usa tiene ${c.elementos} elementos. Es un cuerpo convenido; uno real se aparta de él.`, 'conv'],
+        [`${c.graMasa}, ${c.peqMasa}, ${c.bbMasa} y ${c.enaMasa}`, 'Parte del peso de ese cuerpo que salió de estrellas grandes, de estrellas pequeñas, del Big Bang y de enanas blancas. Es la cuenta de la exposición: lo que hay de cada elemento, por su reparto entre las fraguas. Hereda la incertidumbre de ese reparto.', 'est'],
+        [`${c.bbAtomos} de los átomos`, `Los que son de hidrógeno, y por tanto del Big Bang. Solo depende de la composición del cuerpo y de que un átomo de oxígeno pesa ${c.veces} veces lo que uno de hidrógeno.`, 'ref'],
+        [`${c.graAtomos}, ${c.peqAtomos} y ${c.enaAtomos}`, 'Parte de los átomos que salió de estrellas grandes, de estrellas pequeñas y de enanas blancas.', 'est'],
+        [`Carbono a medias; ${c.nPeq} y ${c.feEna}`, `Parte del carbono y del nitrógeno que pusieron las estrellas pequeñas, y parte del hierro que pusieron las enanas blancas. Salen de un modelo de la historia química de la galaxia, que da 49 %, 74 % y 60 %, y van redondeadas al ${c.paso}. Otros modelos dan otras.`, 'est'],
+        [`${c.graMin} y ${c.graMax}`, `Lo que sería la parte de las estrellas grandes en el peso si todo el carbono, que es el ${c.cMasa}, se cargara a las estrellas pequeñas o a las grandes. No es un margen de error: son los dos casos extremos.`, 'est'],
+        [`${c.yRap} del yodo`, 'Parte que hicieron las capturas rápidas de neutrones, deducida de las abundancias del sistema solar. Dónde ocurren esas capturas sigue en debate.', 'deb'],
+        ['13 800 millones de años', 'Edad del universo, medida en el fondo cósmico de microondas.', 'ref'],
+        [`${c.sistema} millones de años`, 'Edad del sistema solar: la de los sólidos más antiguos que guardan los meteoritos.', 'ref'],
+        ['Unas ocho veces la masa del Sol', 'Por encima, una estrella acaba estallando; por debajo, se apaga. La frontera no es nítida.', 'est'],
+      ],
+      fuentes: [
+        'Comisión Internacional de Protección Radiológica, _Report of the Task Group on Reference Man_, publicación 23 (1975): la composición del adulto de referencia.',
+        'C. Kobayashi, A. I. Karakas y M. Lugaro, «The Origin of Elements from Carbon to Uranium», _The Astrophysical Journal_ 900, 179 (2020): el reparto del carbono, el nitrógeno, el azufre, el calcio y el hierro.',
+        'N. Prantzos y otros, «Chemical evolution with rotating massive star yields II», _Monthly Notices of the Royal Astronomical Society_ 491, 1832 (2020): la parte del yodo que hicieron las capturas rápidas.',
+        'Planck Collaboration, «Planck 2018 results. VI. Cosmological parameters», _Astronomy & Astrophysics_ 641, A6 (2020): la edad del universo.',
+        'J. N. Connelly y otros, «The Absolute Chronology and Thermal Processing of Solids in the Solar Protoplanetary Disk», _Science_ 338, 651 (2012): la edad del sistema solar.',
+        'Las cifras son cálculo propio con las funciones y los datos de la exposición, y la comprobación del laboratorio las repite por otro camino.',
+      ],
+    },
     'gps': {
       titulo: 'Por qué los relojes del GPS adelantan 38 microsegundos al día',
       descripcion: c => `Un reloj en un satélite GPS adelanta ${c.neto} microsegundos al día: la altura lo adelanta ${c.gana} y la velocidad lo atrasa ${c.pierde}. Los satélites salen de fábrica ya corregidos.`,

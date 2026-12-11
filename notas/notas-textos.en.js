@@ -32,6 +32,7 @@ const T = {
     'ondas': 'A sum of waves',
     'doce': 'Why twelve notes',
     'reloj': 'The clock that runs fast',
+    'elementos': 'Where each element was forged',
   },
 
   cert: {
@@ -43,6 +44,55 @@ const T = {
   },
 
   notas: {
+    'atomos': {
+      titulo: 'Where the atoms in your body came from',
+      descripcion: c => `By number, ${c.bbAtomos} of the atoms in a body are hydrogen from the Big Bang; by weight, ${c.graMasa} came from big stars that exploded. The sums, element by element.`,
+      entrada: c => `It depends on whether you weigh them or count them. By weight, ${c.graMasa} of a body came from big stars that exploded; by number of atoms, ${c.bbAtomos} is hydrogen from the Big Bang.`,
+      cuerpo: c => [
+        ['h', 'What a body is made of'],
+        ['p', `The reference adult used in radiation protection, a model body for working out doses, weighs ${c.kilos} kg. Of those, ${c.oKg} are oxygen, ${c.cKg} carbon, ${c.hKg} hydrogen and ${c.nKg} nitrogen: between the four of them, ${c.cuatro} of the weight. Most of the rest is calcium and phosphorus, found mainly in the bones; what remains is ever smaller amounts of sulphur, potassium, sodium, chlorine, magnesium and iron. Of iron there are ${c.feG} grams.`],
+        ['p', 'Apart from traces, none of those atoms was made on Earth. What sets one element apart from another is the number of protons in its nucleus, and changing it takes energies found in very few places: the first minutes of the universe, the insides of stars, their explosions. The exhibit calls them furnaces and shares out the elements of the periodic table among six. The body needs only four.'],
+        ['p', `Hydrogen is [from the Big Bang](#bigbang): stars use it up, they do not make it. Oxygen was made by [big stars](#oxigeno), of more than about eight times the mass of the Sun, which scattered it when they exploded. [Carbon](#carbono) comes half and half from them and from small stars like the Sun, which do not explode: as they fade they shed their outer layers. Of the nitrogen, small stars supplied ${c.nPeq}. The fourth furnace is white dwarfs, what is left of a small star, when they explode: they made ${c.feEna} of the [iron](#hierro), ${c.feEnaG} of those ${c.feG} grams.`],
+        ['h', 'Weigh or count'],
+        ['p', `With that split the sums can be done, and they come out differently depending on whether you weigh or count. By weight, ${c.graMasa} of the body came from big stars: ${c.graKg} kg out of the ${c.kilos}. Small stars supplied ${c.peqMasa}, the Big Bang ${c.bbMasa} and white dwarfs ${c.enaMasa}. Oxygen dominates, at ${c.oMasa} of the weight: much of the body is water, and nearly all the weight of water is oxygen.`],
+        ['fig', 'cuerpo'],
+        ['p', `[Count the atoms](#atomos) and the picture flips. A hydrogen atom weighs ${c.veces} times less than an oxygen atom, so those ${c.hKg} kg of hydrogen, ${c.bbMasa} of the weight, are ${c.bbAtomos} of the atoms. Big stars drop to ${c.graAtomos}, small ones to ${c.peqAtomos} and white dwarfs to ${c.enaAtomos}.`],
+        ['p', `The two counts are both true, and they say different things. That we are stardust holds for the weight. By number, most of a body was not made in any star: the nuclei of its hydrogen are as old as the universe, about 13.8 billion years. Everything else, apart from traces, came from stars older than the solar system, which formed ${c.sistema} million years ago.`],
+        ['h', 'How sure is all this'],
+        ['p', `Not all of it equally. That hydrogen is from the Big Bang and oxygen from big stars is established, and that makes the ${c.bbAtomos} of atoms firm for that reference body; a real one differs a little. The split of carbon and nitrogen, by contrast, comes from a model of how the galaxy has been enriched over time, and other models shift it: [the exhibit marks it](#certeza) as an estimate and rounds it to ${c.paso}.`],
+        ['p', `Carbon is ${c.cMasa} of the weight, so its split matters. If all of it came from small stars, big stars would fall from ${c.graMasa} to ${c.graMin}; if all of it were theirs, they would rise to ${c.graMax}. Either way they remain the majority.`],
+        ['p', `And the list stops at ${c.elementos} elements. Missing are those the body carries in traces, and some come from a furnace that has not appeared here: the [iodine](#yodo) the thyroid needs came almost entirely, ${c.yRap} of it, from rapid neutron captures, like gold. Where those captures happen, whether in collisions of neutron stars or in rare supernovae too, is still debated.`],
+        ['p', 'In the exhibit the body is on the scales: you can switch from weighing to counting, tap an element to see how much it contributes and swap the body for the sea, the air, the whole Earth or a gold ring.'],
+      ],
+      figs: {
+        'cuerpo': {
+          alt: c => `Two bars of the same length, each split into four segments. By weight: Big Bang, ${c.bbMasa}; small stars, ${c.peqMasa}; big stars, ${c.graMasa}; white dwarfs, ${c.enaMasa}. Counting atoms: Big Bang, ${c.bbAtomos}; small stars, ${c.peqAtomos}; big stars, ${c.graAtomos}; white dwarfs, ${c.enaAtomos}.`,
+          pie: c => `Which furnace a ${c.kilos} kg body came from, depending on whether you weigh it or count its atoms. The two bars are the same body. The share of white dwarfs is so small it can barely be seen.`,
+          r: c => ({ peso: 'By weight', atomos: 'Counting atoms', bb: 'Big Bang', peq: 'small stars', gra: 'big stars', ena: `white dwarfs: ${c.enaMasa} and ${c.enaAtomos}` }),
+        },
+      },
+      boton: 'The body on the scales, by weight: each element takes up what it weighs, with the tally by furnace underneath.',
+      cifras: c => [
+        [`${c.kilos} kg`, `The reference adult of the International Commission on Radiological Protection: ${c.oKg} kg of oxygen, ${c.cKg} of carbon, ${c.hKg} of hydrogen and ${c.nKg} of nitrogen, which add up to ${c.cuatro} of the weight, and so on down to ${c.feG} grams of iron. The list used here has ${c.elementos} elements. It is an agreed body; a real one differs from it.`, 'conv'],
+        [`${c.graMasa}, ${c.peqMasa}, ${c.bbMasa} and ${c.enaMasa}`, 'Share of that body\'s weight that came from big stars, small stars, the Big Bang and white dwarfs. It is the exhibit\'s tally: how much there is of each element, times its split among the furnaces. It inherits the uncertainty of that split.', 'est'],
+        [`${c.bbAtomos} of the atoms`, `Those that are hydrogen, and so from the Big Bang. It depends only on the body's composition and on an oxygen atom weighing ${c.veces} times as much as a hydrogen atom.`, 'ref'],
+        [`${c.graAtomos}, ${c.peqAtomos} and ${c.enaAtomos}`, 'Share of the atoms that came from big stars, small stars and white dwarfs.', 'est'],
+        [`Carbon half and half; ${c.nPeq} and ${c.feEna}`, `Share of the carbon and of the nitrogen supplied by small stars, and share of the iron supplied by white dwarfs. They come from a model of the galaxy's chemical history, which gives 49%, 74% and 60%, and are rounded to ${c.paso}. Other models give others.`, 'est'],
+        [`${c.graMin} and ${c.graMax}`, `What the share of big stars in the weight would be if all the carbon, which is ${c.cMasa}, were put down to small stars or to big ones. It is not a margin of error: these are the two extreme cases.`, 'est'],
+        [`${c.yRap} of the iodine`, 'Share made by rapid neutron captures, worked out from the abundances of the solar system. Where those captures happen is still debated.', 'deb'],
+        ['13.8 billion years', 'Age of the universe, measured in the cosmic microwave background.', 'ref'],
+        [`${c.sistema} million years`, 'Age of the solar system: that of the oldest solids preserved in meteorites.', 'ref'],
+        ['About eight times the mass of the Sun', 'Above it, a star ends up exploding; below it, it fades. The boundary is not sharp.', 'est'],
+      ],
+      fuentes: [
+        'International Commission on Radiological Protection, _Report of the Task Group on Reference Man_, Publication 23 (1975): the composition of the reference adult.',
+        'C. Kobayashi, A. I. Karakas and M. Lugaro, “The Origin of Elements from Carbon to Uranium”, _The Astrophysical Journal_ 900, 179 (2020): the split of carbon, nitrogen, sulphur, calcium and iron.',
+        'N. Prantzos and others, “Chemical evolution with rotating massive star yields II”, _Monthly Notices of the Royal Astronomical Society_ 491, 1832 (2020): the share of iodine made by rapid captures.',
+        'Planck Collaboration, “Planck 2018 results. VI. Cosmological parameters”, _Astronomy & Astrophysics_ 641, A6 (2020): the age of the universe.',
+        'J. N. Connelly and others, “The Absolute Chronology and Thermal Processing of Solids in the Solar Protoplanetary Disk”, _Science_ 338, 651 (2012): the age of the solar system.',
+        'The figures are our own calculation with the exhibit\'s functions and data, and the laboratory\'s checks repeat them by another route.',
+      ],
+    },
     'gps': {
       titulo: 'Why GPS clocks gain 38 microseconds a day',
       descripcion: c => `A clock on a GPS satellite gains ${c.neto} microseconds a day: altitude speeds it up by ${c.gana} and speed slows it down by ${c.pierde}. Satellites leave the factory already corrected.`,

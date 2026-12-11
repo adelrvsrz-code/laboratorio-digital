@@ -1,4 +1,9 @@
 {
+  "compartir/donde-se-forjo-cada-elemento.jpg": {
+    "titulo": "Dónde se forjó cada elemento",
+    "sub": "La tabla periódica como mapa de procedencias: qué parte de cada elemento salió del Big Bang o de estrellas que se apagan o estallan, y cuánto de seguro es lo que se sabe.",
+    "nombre": "Escalario"
+  },
   "compartir/el-espectro.jpg": {
     "titulo": "El espectro",
     "sub": "Toda la luz, de la radio a los rayos gamma, y la poca que llega al suelo.",
@@ -12,6 +17,11 @@
   "compartir/en-notes-how-the-universe-can-be-93-billion-light-years-across.jpg": {
     "titulo": "Why the universe is 93 billion light-years across",
     "sub": "The oldest light has been travelling for 13.8 billion years, but whatever emitted it is now much further away: while the light was on its way, the space behind it kept growing.",
+    "nombre": "Escalario"
+  },
+  "compartir/en-notes-where-the-atoms-in-your-body-came-from.jpg": {
+    "titulo": "Where the atoms in your body came from",
+    "sub": "It depends on whether you weigh them or count them. By weight, 76% of a body came from big stars that exploded; by number of atoms, 62% is hydrogen from the Big Bang.",
     "nombre": "Escalario"
   },
   "compartir/en-notes-why-a-piano-is-never-in-tune.jpg": {
@@ -64,6 +74,11 @@
     "sub": "Speed slows a clock down and altitude speeds it up. On a GPS satellite altitude wins, and satellite navigation has to allow for it.",
     "nombre": "Escalario"
   },
+  "compartir/en-where-each-element-was-forged.jpg": {
+    "titulo": "Where each element was forged",
+    "sub": "The periodic table as a map of origins: how much of each element came from the Big Bang or from stars that fade or explode, and how sure anyone is of it.",
+    "nombre": "Escalario"
+  },
   "compartir/en-why-twelve-notes.jpg": {
     "titulo": "Why twelve notes",
     "sub": "Intervals come from the harmonics of a string, pure fifths never get back to where they started, and every tuning hides the gap in its own way.",
@@ -77,6 +92,11 @@
   "compartir/notas-como-puede-medir-93000-millones-de-anos-luz-el-universo.jpg": {
     "titulo": "Por qué el universo mide 93 000 millones de años luz",
     "sub": "La luz más antigua lleva 13 800 millones de años de viaje, pero lo que la emitió está hoy mucho más lejos: mientras viajaba, el espacio que dejaba atrás siguió creciendo.",
+    "nombre": "Escalario"
+  },
+  "compartir/notas-de-donde-vienen-los-atomos-de-tu-cuerpo.jpg": {
+    "titulo": "De dónde vienen los átomos de tu cuerpo",
+    "sub": "Depende de si se pesan o se cuentan. Por peso, el 76 % de un cuerpo salió de estrellas grandes que estallaron; por número de átomos, el 62 % es hidrógeno del Big Bang.",
     "nombre": "Escalario"
   },
   "compartir/notas-por-que-la-luna-se-ve-del-reves-en-el-hemisferio-sur.jpg": {

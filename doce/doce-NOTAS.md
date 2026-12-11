@@ -143,6 +143,7 @@ Lo que mide `doce-check.js`:
 - **El enlace lleva el estado de las tres salas.** Quien comparte una sala comparte también cómo dejó las otras; cuesta unos caracteres y evita sorpresas al cambiar de sala.
 - **La primera parada de la sala 2 devuelve los ocho armónicos.** La anterior deja la sala 1 con uno solo, y quien volviera a ella se la encontraría casi muda.
 - **La cartela, de lado en un móvil tumbado.** Encima del dibujo le dejaba 60 px. Lo encontró el barrido de tamaños. De lado, el dibujo conserva todo el alto.
+- **La cartela de lado lleva un tope de alto.** Ajustada a su texto, en Chrome la caja no se encogía hasta el hueco que hay (su alto mínimo es el del texto entero) y, con las paradas de texto más largo, pisaba el pie hasta 40 px en pantallas de 560 a 667 px de ancho y de 320 a 375 de alto. Lo encontró el 11 de diciembre de 2026 el barrido de Dónde se forjó cada elemento, que mira ese solape y el de aquí no. Con el tope (`max-height`) el texto se desplaza dentro de la cartela, que era la intención. Comprobado en las quince paradas, en doce tamaños bajos y en los dos idiomas.
 - **«La quinta de un piano» es un atajo.** Las paradas de la sala 1 llaman así a la del temperamento igual, que todavía no se ha presentado, porque es donde el visitante la ha oído. La ayuda dice que un piano real se afina con las octavas algo abiertas.
 - **Sin modo claro real**, como en el resto del laboratorio. Los tokens existen; los colores del `canvas` van en el código (verde en la sala 1, cian en la 2, violeta en la 3 y naranja para lo que bate o se pasa).
 
