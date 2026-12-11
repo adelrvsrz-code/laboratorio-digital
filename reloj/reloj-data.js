@@ -4,11 +4,12 @@
 /* vistas: la sala 1 es «relojes» y la sala 2, «posicion». Son también el enlace (#posicion). */
 const VISTAS = ['relojes', 'posicion'];
 
-/* Órbitas con nombre, de la más baja a la más alta. Las de navegación se definen por su periodo, que es una fracción
-   exacta del día sidéreo para que el recorrido sobre el suelo se repita: `vueltas` vueltas cada `dias` días sidéreos;
-   de ahí sale el radio (FIS.radioDe). La geoestacionaria da una vuelta al día. La Estación Espacial se define por su
-   altura, `h` en km, que es aproximada porque cambia con el tiempo. `cruce` es la órbita en la que los dos efectos se
-   anulan (FIS.CRUCE). */
+/* Órbitas con nombre, de la más baja a la más alta. Las de navegación se definen por el ciclo con el que cada sistema
+   hace que su recorrido sobre el suelo se repita, tal como lo publica: `vueltas` vueltas cada `dias` días sidéreos.
+   Aquí el periodo es esa fracción exacta del día sidéreo y de él sale el radio (FIS.radioDe); la órbita de verdad va
+   1 o 2 km más baja, porque su ciclo dura entre 10 s y un minuto menos (reloj-NOTAS.md lo cuenta y reloj-check.js
+   lo acota). La geoestacionaria da una vuelta al día. La Estación Espacial se define por su altura, `h` en km, que
+   es aproximada porque cambia con el tiempo. `cruce` es la órbita en la que los dos efectos se anulan (FIS.CRUCE). */
 const ORBITAS = [
   { id: 'iss', h: 400 },
   { id: 'cruce', cruce: true },

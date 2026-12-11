@@ -51,8 +51,9 @@ if (!gps || !iss || !cruce || !geo) fail('ORBITAS debe tener gps, iss, cruce y g
 /* contra lo publicado. Ashby (Living Reviews in Relativity 6, 2003) e IS-GPS-200 dan 4,4647 × 10⁻¹⁰ para GPS; el
    segundo, además, la frecuencia de fábrica, 10,2299999954326 MHz; Ashby, el equilibrio en a ≈ 9545 km, los 23 ns de
    una órbita con excentricidad 0,01 y los 207,4 ns del efecto Sagnac alrededor del ecuador; la constante F de
-   IS-GPS-200 es 4,442807633 × 10⁻¹⁰ s/√m, calculada con el GM de 1984 (3,986005 × 10¹⁴), que difiere del de aquí en
-   la séptima cifra */
+   IS-GPS-200 (20.3.3.3.3.1) es −4,442807633 × 10⁻¹⁰ s/√m: lleva signo menos porque la corrección F·e·√A·sen E se
+   resta de la hora que emite el satélite, y aquí se usa su valor absoluto, que es la amplitud del vaivén; está
+   calculada con el GM de 1984 (3,986005 × 10¹⁴), que difiere del de aquí en la séptima cifra */
 if (!igual(NETO, 4.4647e-10, 5e-15)) fail('el ritmo del reloj de GPS no es el publicado (4,4647e-10):', NETO);
 if (!igual(FABRICA * (1 - NETO), 10229999.9954326, 2e-6)) fail('la frecuencia de fábrica no es la de IS-GPS-200:', FABRICA * (1 - NETO));
 if (!igual(FIS.CRUCE, 9.545e6, 1e3)) fail('el equilibrio no está donde dice Ashby (a ≈ 9545 km):', FIS.CRUCE);
@@ -61,6 +62,49 @@ if (!igual(FIS.excentrica(1, 1), 4.442807633e-10, 1e-16) || !igual(2 * Math.sqrt
 if (!igual(FIS.sagnac(Math.PI * RE * RE), 207.4e-9, .05e-9)) fail('el efecto Sagnac alrededor del ecuador no da los 207,4 ns de Ashby:', FIS.sagnac(Math.PI * RE * RE));
 if (!rel(geo.per, DIA_SID) || !igual(geo.h, 35786, 1)) fail('la órbita geoestacionaria no está a 35 786 km:', geo.h);
 if (!igual(gps.per, DIA_SID / 2, 1e-6)) fail('GPS debe dar dos vueltas por día sidéreo');
+/* y esa órbita es la que usa Ashby para GPS: a = 2,656175 × 10⁷ m */
+if (!igual(gps.a, 2.656175e7, 50)) fail('la órbita de GPS no es la de Ashby (26 561,75 km):', gps.a);
+
+/* las órbitas de navegación, contra lo que publica cada sistema (contrastado el 11 de diciembre de 2026). Sus
+   documentos dan el ciclo con el que se repite el recorrido sobre el suelo, que es lo que hay en ORBITAS, y además un
+   periodo, un semieje o una altura, que aquí no se teclean en los datos y deben salir del ciclo:
+   - GLONASS, documento de interfaz, edición 5.1 (2008), 5.2: periodo de 11 h 15 min 44 s; el recorrido se repite cada
+     17 periodos, 7 d 23 h 27 min 28 s; inclinación de 64,8°; altura nominal, 19 100 km;
+   - GPS, IS-GPS-200N, 30.3.3.1.3: semieje de referencia, 26 559 710 m, y giro de referencia del plano de la órbita,
+     −2,6 × 10⁻⁹ semicírculos por segundo;
+   - BeiDou, BDS-OS-PS-1.0 (2013), 4.1: 13 vueltas en 7 días; 21 528 km de altura;
+   - Galileo, OS SDD, versión 1.3 (2023), 1.6.1 y tabla 1: 17 vueltas en unos 10 días sidéreos; semieje de 29 599 801 m.
+   La órbita de aquí es de Kepler y su periodo, esa fracción exacta del día sidéreo. La de verdad va 1 o 2 km más baja
+   y su ciclo dura algo menos (10 s el de GPS, alrededor de un minuto los otros), porque el plano de la órbita gira
+   despacio y el recorrido se repite respecto a ese plano, no respecto a las estrellas. En el ritmo del reloj eso no
+   llega a 0,002 µs al día (0,03 con la altura nominal de GLONASS, que es una cifra redonda): el decimal que enseña la
+   exposición debe salir igual con la órbita publicada */
+const PUBLICADO = {
+  glonass: { vueltas: 17, dias: 8, per: 11 * 3600 + 15 * 60 + 44, ciclo: 7 * DIA + 23 * 3600 + 27 * 60 + 28, inc: 64.8, nominal: 19100 },
+  gps: { vueltas: 2, dias: 1, a: 26559710, nodo: 2.6e-9 * Math.PI },
+  beidou: { vueltas: 13, dias: 7, h: 21528 },
+  galileo: { vueltas: 17, dias: 10, a: 29599801 },
+};
+for (const [id, p] of Object.entries(PUBLICADO)) {
+  const o = ORBITAS.find(x => x.id === id), q = ORB[id];
+  if (!o || !q) { fail('falta la órbita', id, 'que la comprobación contrasta con lo publicado'); continue; }
+  if (o.vueltas !== p.vueltas || o.dias !== p.dias) fail('la órbita', id, 'no tiene el ciclo que publica su sistema:', o.vueltas, 'vueltas cada', o.dias, 'días');
+  /* la órbita publicada, por su semieje, por su periodo o por su altura; la de aquí queda por encima, a menos de
+     2,5 km. `corto` es lo que le falta al ciclo publicado para durar sus días sidéreos */
+  const aPub = p.a != null ? p.a : p.per != null ? FIS.radioDe(p.per) : RE + p.h * 1e3, sid = o.dias * DIA_SID, corto = sid - (p.ciclo != null ? p.ciclo : o.vueltas * FIS.periodo(aPub));
+  if (!(q.a - aPub > 0 && q.a - aPub < 2.5e3)) fail('la órbita', id, 'debería quedar menos de 2,5 km por encima de la publicada y queda', (q.a - aPub) / 1e3, 'km');
+  if (!(corto > 0 && corto < 90)) fail('el ciclo publicado de', id, 'debería durar menos de minuto y medio menos que sus', o.dias, 'días sidéreos:', corto, 's');
+  if (p.ciclo != null && p.ciclo !== o.vueltas * p.per) fail('el ciclo publicado de', id, 'no es', o.vueltas, 'veces su periodo');
+  for (const a of [aPub].concat(p.nominal != null ? [RE + p.nominal * 1e3] : [])) {
+    const dif = Math.abs(usDia(q.r.neto) - usDia(FIS.ritmo(a).neto));
+    if (r1(usDia(FIS.ritmo(a).neto)) !== r1(usDia(q.r.neto)) || dif > (a === aPub ? .002 : .03)) fail('el ritmo de', id, 'cambia con la órbita publicada:', usDia(q.r.neto), usDia(FIS.ritmo(a).neto));
+  }
+  /* lo que falta sale del giro del plano de la órbita: la Tierra tarda ese poco menos en volver a ponerse igual
+     respecto a él. GPS publica el giro: 9,7 s frente a 10,0. GLONASS publica el ciclo y la inclinación, y el giro
+     que da el achatamiento de la Tierra, 1,5·n·J2·(RE/a)²·cos i, explica 63 s de sus 65 */
+  const nodo = p.nodo != null ? p.nodo : p.inc != null ? 1.5 * (TAU / p.per) * J2 * (RE / aPub) ** 2 * Math.cos(p.inc * DEG) : null;
+  if (nodo != null && !igual(nodo * (sid - corto) / OMEGA, corto, Math.max(1, .05 * corto))) fail('lo que se acorta el ciclo de', id, 'no es lo que da el giro del plano de su órbita:', corto, nodo * (sid - corto) / OMEGA);
+}
 
 /* una órbita ovalada, integrada paso a paso con la ecuación de Kepler: el ritmo medio es el de la órbita circular
    del mismo semieje y lo que el reloj se aparta de él es −excentrica(a, e)·sen E, con E la anomalía excéntrica */

@@ -32,7 +32,7 @@ De la base usa `base-fmt.js` (con tres formateadores nuevos: `fmtMicro`, microse
 
 ## Modelo de datos (`reloj-data.js`)
 
-- `ORBITAS`: las órbitas con nombre, de la más baja a la más alta. Las de navegación se definen por su periodo, una fracción exacta del día sidéreo (`vueltas` vueltas cada `dias` días), y de ahí sale el radio; la Estación Espacial, por su altura (`h`, en km); el equilibrio (`cruce`), por la física. Ninguna altura de un sistema de navegación está tecleada.
+- `ORBITAS`: las órbitas con nombre, de la más baja a la más alta. Las de navegación se definen por el ciclo con el que se repite su recorrido sobre el suelo, tal como lo publica cada sistema (`vueltas` vueltas cada `dias` días sidéreos): el periodo es esa fracción exacta del día sidéreo y de él sale el radio; la Estación Espacial, por su altura (`h`, en km); el equilibrio (`cruce`), por la física. Ninguna altura de un sistema de navegación está tecleada.
 - `ALTURA`, `GRAFICA`, `SIM`: el mando de la sala 1 (200 a 37 000 km sobre el ecuador), lo que abarca la gráfica y cuánto dura un día del dibujo (40 s).
 - `SISTEMA`, `TIEMPO`, `TIEMPOS`, `RECEPTORES`, `SATELITES`, `MOVIL`, `LUPA`: la sala 2. El tiempo sin corregir va de 1 s a un año en escala logarítmica; los tres satélites del corte se dan por su ángulo desde la vertical del receptor y su sentido de giro.
 - `NOTAS`: id, nivel de certeza (`calc`, `ref`, `med`, `est`, `mod`) y las cifras que su texto debe decir. `RECORRIDO`: once paradas; las de la sala 1 fijan la órbita y las de la sala 2, el tiempo y el receptor.
@@ -87,7 +87,7 @@ Un corte plano: el centro de la Tierra en el origen, el receptor en lo alto y tr
 - **El matiz del receptor real, con interruptor.** Aprobado por el autor con el plan (11 de diciembre de 2026). Decir «11 km de error de posición al día» sin más habría sido repetir una simplificación; quitar la cifra habría sido perder el elemento memorable. Se enseñan las dos cosas y la nota «Los 11 km de los libros» dice de quién es la cifra y qué mide.
 - **El reloj de referencia está en el geoide.** Todos los relojes al nivel del mar marchan igual (la nota «Al nivel del mar» lo cuenta), así que «un reloj en tierra» no necesita latitud. Por eso se usa LG y no el potencial en un punto.
 - **Órbitas circulares y alturas sobre el ecuador.** Con órbitas circulares los dos efectos dependen de un solo número y caben en una gráfica. La excentricidad va a una nota, con su cifra.
-- **Las órbitas de navegación salen de su periodo.** GPS da 2 vueltas por día sidéreo; GLONASS, 17 cada 8; Galileo, 17 cada 10; BeiDou, 13 cada 7. Así la comprobación puede recalcular sus alturas y no hay que elegir entre las varias cifras redondeadas que circulan.
+- **Las órbitas de navegación salen de su ciclo.** GPS da 2 vueltas por día sidéreo; GLONASS, 17 cada 8; Galileo, 17 cada 10; BeiDou, 13 cada 7. Así la comprobación puede recalcular sus alturas y no hay que elegir entre las varias cifras redondeadas que circulan. Los cuatro ciclos son los que publica cada sistema (contrastados el 11 de diciembre de 2026). La órbita que sale es de Kepler y queda 1 o 2 km por encima de la real (ver «Por qué las alturas no son exactamente las oficiales»). Se deja así por dos motivos: es la que usa Ashby para GPS (26 561,75 km) y con ella sale la cifra con la que trabaja el sistema, 4,4647 × 10⁻¹⁰, mientras que con el semieje de referencia de GPS saldría 4,4645; y la diferencia no cambia ningún decimal de los que se enseñan.
 - **Colores con significado fijo.** Azul, lo que se gana por la altura; naranja, lo que se pierde por la velocidad; blanco, la suma. El acento de cada sala (amarillo y cian) es el del laboratorio.
 - **El tiempo de la sala 2 llega a un año.** A esa escala la «lupa» abarca la Tierra entera y el receptor de reloj perfecto se sitúa en el espacio; el real sigue acertando a unos metros. Es el contraste más claro entre los dos.
 - **Dos cifras para lo que sale del modelo** («unos 16 km», «unos 6 cm») y un decimal para los microsegundos al día.
@@ -108,17 +108,33 @@ Un corte plano: el centro de la Tierra en el origen, el receptor en lo alto y tr
 | NTS-2, 1977: unos 20 días, +442,5 medido, +446,5 predicho (partes en 10¹²) | Medida | Ashby (2003), sección 5 | Sí |
 | Equilibrio a 3 167 km (a ≈ 9 545 km) | Cálculo | Ashby (2003) | Sí |
 | Excentricidad 0,01: 22,9 ns, 6,9 m | Cálculo | Ashby (2003) da 23 ns. En *Physics Today* (2002) aparece 28 ns; el cálculo y Ashby (2003) coinciden y es lo que se usa | Sí |
-| Constante F = 4,442807633 × 10⁻¹⁰ s/√m | Referencia | IS-GPS-200, 20.3.3.3.3.1 | De memoria; la comprobación la reproduce con el GM de 1984 (3,986005 × 10¹⁴) |
+| Constante F = −4,442807633 × 10⁻¹⁰ s/√m (aquí se usa su valor absoluto) | Referencia | IS-GPS-200N, 20.3.3.3.3.1, leído en el aviso de cambio PCN-IS-200N-RFC544 (2026), que reproduce el párrafo con F, μ = 3,986005 × 10¹⁴ m³/s² y c. Lo mismo, con la fórmula F = −2·√μ/c², en la especificación de la señal SPS (2.ª edición, 1995), 2.5.5.2, y en la nota técnica 1385 del NIST (Ashby y Weiss, 1999), que cita esa sección | Sí (11 de diciembre de 2026). El PDF entero de IS-GPS-200N no se deja leer hasta esa página desde aquí. La comprobación reproduce la constante con ese GM, que es el de 1984 |
 | Sagnac: 207,4 ns alrededor del ecuador; 67 ms de viaje y 31 m de giro | Cálculo | Ashby (2003) para los 207,4 ns | Sí; lo demás es aritmética |
-| GLONASS 17/8, Galileo 17/10, BeiDou 13/7 | Referencia | De memoria. Dan 19 132, 23 223 y 21 529 km, que son las alturas que publica cada sistema (19 100, 23 222 y 21 528 km) | No, con un documento de interfaz |
+| GPS: 2 vueltas por día sidéreo; semieje de 26 561,8 km | Referencia | GPS.gov, «Space Segment»: «Each satellite circles the Earth twice a day», a unos 20 200 km. Ashby (2003): a₀ = 2,656175 × 10⁷ m, que es la órbita de Kepler de medio día sidéreo. IS-GPS-200N, 30.3.3.1.3: semieje de referencia de 26 559 710 m, 2 km menos | Sí (11 de diciembre de 2026) |
+| GLONASS: 17 vueltas cada 8 días sidéreos | Referencia | Documento de interfaz de GLONASS, edición 5.1 (2008), 5.2: periodo de 11 h 15 min 44 s; el recorrido se repite cada 17 periodos, 7 d 23 h 27 min 28 s; 19 100 km de altura nominal | Sí (11 de diciembre de 2026). Aquí salen 19 132 km; con el periodo del documento, 19 130 |
+| BeiDou, órbita media: 13 vueltas cada 7 días sidéreos | Referencia | BDS-OS-PS-1.0 (2013), 4.1: 21 528 km de altura y «13 rotations within 7 days»; la altura, también en su documento de interfaz 2.0 (2013), 3.1 | Sí (11 de diciembre de 2026). Aquí salen 21 529 km. El documento no dice «sidéreos»; con días solares saldrían 21 580 km |
+| Galileo: 17 vueltas cada 10 días sidéreos | Referencia | Galileo OS SDD, versión 1.3 (2023), 1.6.1: «approximately 10 sidereal days (corresponding to 17 orbital revolutions)»; tabla 1: semieje de 29 599 801 m, que son 23 222 km de altura | Sí (11 de diciembre de 2026). Aquí salen 23 223 km |
 | Estación Espacial a unos 400 km | Estimación | NASA: «an average altitude of approximately 250 miles» | Sí (11 de diciembre de 2026) |
 | Un móvil acierta en 4,9 m a cielo abierto | Referencia | GPS.gov, «GPS Accuracy», que cita al ION | Sí (11 de diciembre de 2026) |
-| Hafele y Keating, 1971: −59 ± 10 y +273 ± 7 ns medidos; −40 ± 23 y +275 ± 21 predichos | Medida | *Science* 177, 166–170 (1972) | Por fuente secundaria (Wikipedia, que cita el artículo) |
+| Hafele y Keating, octubre de 1971: cuatro relojes de cesio en vuelos comerciales, comparados con los del Observatorio Naval, en Washington; −59 ± 10 y +273 ± 7 ns medidos; −40 ± 23 y +275 ± 21 predichos | Medida | *Science* 177, 166–168 (lo predicho) y 168–170 (lo medido), 14 de julio de 1972 | Sí (11 de diciembre de 2026), con los resúmenes de los dos artículos, leídos en su ficha bibliográfica (Scilit); los nombres de pila, en la nota de la Marina de EE. UU. por los 50 años (2021) |
 | Reloj óptico subido 33 cm, 2010 | Medida | Chou y otros, *Science* 329, 1630 (2010); nota de prensa del NIST | Sí, la nota del NIST (11 de diciembre de 2026) |
 | Cambio de ritmo dentro de una nube de un milímetro, 2022 | Medida | Bothwell y otros, *Nature* 602, 420 (2022), JILA | Sí, el resumen |
 | Sala 2: 1,4 veces c·dt con reloj perfecto; 6 cm con receptor real tras un día | Modelo | `reloj-fis.js` | La comprobación exige el orden de magnitud y la dirección, no la cifra |
 
 Lo que afirman los textos con palabras y no con cifras también está en la comprobación: que por debajo del equilibrio se atrasa y por encima se adelanta, que en un minuto el error de cada distancia supera el círculo del móvil, que con reloj perfecto el error es casi todo vertical, que el receptor real carga el adelanto a su reloj.
+
+**Por qué las alturas no son exactamente las oficiales.** `ORBITAS` guarda el ciclo de cada sistema, y de él sale una órbita de Kepler cuyo periodo es esa fracción exacta del día sidéreo. La de verdad va algo más baja y su ciclo dura algo menos, porque el plano de la órbita gira despacio (sobre todo por el achatamiento de la Tierra) y el recorrido sobre el suelo se repite respecto a ese plano, no respecto a las estrellas.
+
+| Sistema | Semieje y altura aquí | Publicado | Diferencia |
+|---|---|---|---|
+| GLONASS | 25 509,6 km; 19 132 km | Periodo de 11 h 15 min 44 s, que da 25 508,0 km; altura nominal, 19 100 km | 1,6 km |
+| GPS | 26 561,8 km; 20 184 km | Semieje de referencia, 26 559,71 km | 2,1 km |
+| BeiDou | 27 907,0 km; 21 529 km | 21 528 km de altura | 0,9 km |
+| Galileo | 29 601,3 km; 23 223 km | Semieje de 29 599,801 km | 1,5 km |
+
+El documento de GLONASS da la duración de su ciclo: 8 días sidéreos menos 65 s. Con los semiejes y la altura publicados, los ciclos de GPS, BeiDou y Galileo salen 10, 28 y 66 s más cortos que sus días sidéreos. En el ritmo del reloj la diferencia no pasa de 0,002 µs al día (0,03 con los 19 100 km nominales de GLONASS, que es una cifra redonda): el decimal que enseña la exposición no cambia. `reloj-check.js` lo exige con estos datos tecleados allí, y comprueba que el giro del plano explica lo que falta: el que publica GPS (−2,6 × 10⁻⁹ semicírculos por segundo, IS-GPS-200N, 30.3.3.1.3) da 9,7 s de sus 10, y el que sale del achatamiento con la inclinación de GLONASS (64,8°), 63 s de sus 65.
+
+**Hafele y Keating, antes del análisis final.** Las cifras de la nota son las de los dos artículos de *Science*. El informe previo de Hafele (reunión PTTI, noviembre de 1971) daba, con la media simple de los cuatro relojes, −54 ns hacia el este y +160 hacia el oeste, con desviaciones típicas de 46 y 78 ns, y las mismas predicciones, −40 y +275; avisaba de que el análisis no estaba terminado. Los márgenes de ±10 y ±7 son del análisis definitivo. Está leído de un escaneado con reconocimiento de caracteres: las medias cuadran con las cuatro lecturas de su tabla.
 
 Lo que la exposición calla porque no cabe: el potencial del Sol y de la Luna casi se anula para relojes que caen con la Tierra (Ashby lo discute); el achatamiento cambia el ritmo de un satélite en la decimotercera cifra; el reloj de un satélite real, además, deriva por su cuenta y el sistema lo corrige en el mensaje de navegación.
 
@@ -128,6 +144,7 @@ Lo que la exposición calla porque no cabe: el potencial del Sol y de la Luna ca
 - «Sin corregir» es una suposición doble: que los relojes no salen ajustados de fábrica y que nadie lo arregla después. El sistema real podría absorber un ritmo constante en las correcciones de reloj que emite cada satélite; la exposición no entra en eso.
 - La sala 2 no tiene ruido, ni ionosfera, ni la geometría de una constelación real, y su receptor no se mueve.
 - En la sala 1 las órbitas son circulares y están en el plano del ecuador; el punto blanco gira con la Tierra pero la altura se cuenta siempre desde el radio ecuatorial.
+- Las alturas de las órbitas de navegación son las de una órbita de Kepler: 1 o 2 km más que las que salen de lo que publica cada sistema, y 32 km más que los 19 100 km nominales de GLONASS. No cambia ningún decimal del ritmo.
 - El reloj de la Estación Espacial depende de su altura, que cambia: la cifra es una estimación y la nota lo dice.
 - Los relojes del dibujo se ponen en hora solos al cambiar de órbita en el recorrido; fuera de él, cambiar la altura sigue sumando al ritmo nuevo sobre lo ya acumulado.
 - Los estilos se copian de `doce-styles.css`: sigue pendiente extraer a la base lo que comparten.
