@@ -26,10 +26,63 @@ Que el sitio se encuentre y se comparta. Una exposición interactiva apenas tien
 - **Feed Atom por idioma**, con título, fecha y descripción de cada nota, no el texto entero: las figuras son SVG con estilos de la página y un lector de feeds no las pintaría bien.
 - **Autoría.** Los datos estructurados y el feed firman con el nombre del laboratorio, no con el de una persona.
 - **Bilingüe siempre.** Una nota se escribe en los dos idiomas aunque su exposición esté solo en español; la versión inglesa enlaza entonces a la exposición española y lo avisa (`cta.soloEs`). Decisión del autor, 11 de diciembre de 2026.
-- **El enlace desde la exposición** va en su diálogo de información, tras la frase que lo presenta. La plantilla de la exposición lleva el marcador opcional `{{NOTAS}}` y su build, la opción `notas` con su id. Hoy solo lo tiene Por qué doce notas; cada exposición lo gana cuando llega su nota.
+- **El enlace desde la exposición** va en su diálogo de información o de ayuda. La plantilla de la exposición lleva el marcador `{{NOTAS}}` y su build, la opción `notas` con su id (Órdenes de magnitud, Suma de ondas, Por qué doce notas); La misma Luna y El espectro, que aún no usan `base-build.js`, llaman a `enlacesExpo` desde su propio build. Las cinco exposiciones lo tienen.
+- **Una nota por exposición antes de la segunda de ninguna.** Las cinco primeras reparten la atención y prueban el mecanismo con matemáticas muy distintas (cents, efemérides, atenuación, plegado, cosmología).
+- **Un enlace puede calcularse.** `enlaces` puede ser una función de lo que da la exposición: la nota de la Luna abre la exposición en el instante que ella misma calcula (el paso por el meridiano), no en uno tecleado. `EXPOS.<id>.vale` dice si un hash es un estado que la exposición entiende, y la comprobación lo exige de cada enlace y de que el texto los use todos.
+- **Formatos de cifra en un solo sitio** (`FORMATOS` en `notas-lib.js`): número, porcentaje, cents, años y años luz con su palabra de escala, y hora local en una zona. Los títulos pasan también por el formato de miles.
+- **Herramientas de desarrollo como fuente.** `EXPOS.<id>.modulos` carga módulos de Node de la exposición: la nota de los rayos X calcula con `espectro-atm-gen.js`, no con una copia.
+- **El cálculo que la exposición no tiene vive en `notas-data.js`.** Órdenes de magnitud solo guarda el tamaño del universo observable; la nota integra el modelo cosmológico (`COSMO`, `simpson`) y enseña al lado la cifra de la exposición, con la diferencia explicada.
+- **La comprobación admite tres clases de valor sabido:** exacto, con tolerancia, o una función que mira si la cifra cuadra con las demás (para lo que no se puede recalcular sin repetir el código, como unas efemérides).
 - **Marcado mínimo en los textos:** `_énfasis_`, `[enlace](#clave)` a la exposición y `[enlace](https://…)`. No hay un intérprete de Markdown: sería una dependencia o un trozo de código mayor que lo que ahorra.
 
 ## Rigor: qué es exacto y qué no, por nota
+
+### Por qué el universo mide 93 000 millones de años luz (`universo`, de Órdenes de magnitud)
+
+| Dato | Nivel | Fuente |
+|---|---|---|
+| Constante de Hubble 67,4 km/s/Mpc; densidad de materia 31,5 %; universo plano | Referencia; la constante, en debate | Planck 2018 (A&A 641, A6, 2020), contrastado con el resumen del artículo |
+| Edad, 13 800 millones de años | Referencia | Cálculo propio con esos parámetros (`COSMO` y `simpson` en `notas-data.js`): 13 791 millones |
+| Radio 46 100 y diámetro 92 300 millones de años luz | Estimación: depende del modelo | Cálculo propio: horizonte de partículas de un ΛCDM plano con radiación (fotones a 2,7255 K y tres neutrinos sin masa) |
+| 93 000 millones de años luz | Estimación | El diámetro que usa la exposición (`OBJECTS`, 8,8 × 10²⁶ m); la nota explica por qué no coincide con el calculado |
+| Fondo cósmico: 41,4 millones de años luz al emitirse, 45 200 millones hoy, factor 1 091 | Estimación | Cálculo propio con z = 1 090. **Ese valor no está contrastado** con el artículo de Planck: es el redondeo habitual y la nota lo dice en sus fuentes |
+| Distancia de Hubble 14 500 millones de años luz; el borde se aleja a 3,2 veces la velocidad de la luz | Estimación | Cálculo propio (c/H₀ y radio/distancia de Hubble). La idea, en Davis y Lineweaver (2004), arXiv:astro-ph/0310808, contrastado el resumen |
+
+`notas-check.js` repite las integrales con otra variable (ln a) y otra regla (punto medio) y exige que coincidan en dos millonésimas. La frase «de lo que hay más allá, y de si se acaba, no se sabe nada» es deliberadamente tajante: hay cotas observacionales a la curvatura, pero no una medida del tamaño total.
+
+### Por qué la Luna se ve del revés desde el hemisferio sur (`luna-sur`, de La misma Luna)
+
+| Dato | Nivel | Fuente |
+|---|---|---|
+| Cuarto creciente del 15 de marzo de 2027; pasos por el meridiano a las 19:24 (Madrid) y 18:52 (Ciudad del Cabo); puesta en Quito a las 00:51 | Estimación (un par de minutos) | Cálculo con `luna-astro.js` (`caso` en `notas-data.js`). **La fecha no se ha contrastado con unas efemérides externas**; la exactitud de las series sí la mide `luna-check.js` contra su tabla de referencia |
+| Alturas de 77° y 28°; norte lunar a 3° y a 183° de la vertical; giro de 180° | Estimación (menos de un grado) | Mismo cálculo |
+| Latitud del punto sublunar, 27,6°; tope, 28,6° | Estimación; referencia | Cálculo; el tope es el de la exposición (oblicuidad más inclinación de la órbita) |
+| Mares del dibujo | Esquema | Posiciones aproximadas de seis mares, tecleadas en la figura; no es una fotografía ni un mapa |
+
+`notas-check.js` no tiene otras efemérides: comprueba las cifras con geometría de bolsillo (altura en el meridiano a partir de la latitud, la declinación y la paralaje; diferencia de horas a partir de la diferencia de longitudes; norte lunar cerca de la vertical o cabeza abajo) y con márgenes anchos. Detecta un error de signo o de ciudad, no uno de minutos. El botón final abre las dos ciudades en un mismo instante, y allí el giro que marca la exposición no es 180° (unos 158°), porque cada una tiene la Luna en otro punto de su recorrido; el texto del botón lo avisa.
+
+### Por qué los telescopios de rayos X tienen que estar en el espacio (`rayos-x`, de El espectro)
+
+| Dato | Nivel | Fuente |
+|---|---|---|
+| Los rayos X de 1 y 10 keV se quedan a 101 y 61 km; los de 30 keV bajan a 40 km | Referencia, ± 1 km | `espectro-atm-gen.js`, la herramienta de la exposición: coeficientes de atenuación del aire del NIST y U.S. Standard Atmosphere 1976 (ver `espectro-NOTAS.md`) |
+| 2,3 mm y 1,6 m de aire a nivel del mar | Referencia | Los mismos coeficientes y una densidad de 1,225 kg/m³ |
+| 1,03 kg de aire por cm², 10,3 m de agua; 76 % por encima de 2,3 km y 0,3 % por encima de 40 km | Convenio (atmósfera estándar) | Misma herramienta |
+| Aerobee, 18 de junio de 1962, 350 s, Scorpius X-1; Uhuru, 1970 | Referencia | NASA Goddard, Imagine the Universe!, contrastado |
+| Chandra: 23 de julio de 1999, apogeo de unos 140 000 km | Referencia | Weisskopf y otros (2000), arXiv:astro-ph/0004127, contrastado. Es la órbita inicial; hoy ha cambiado algo |
+
+`notas-check.js` repite el cálculo con tres coeficientes del NIST y siete presiones de la atmósfera estándar tecleados allí, interpolando en logaritmo. Esos valores **están tecleados de memoria y no se han vuelto a contrastar con las tablas**; coinciden con la herramienta de la exposición, que sí parte de las tablas, en menos de 1 km. La figura dibuja el perfil de la exposición (`FIS.atmAlt`), que por debajo de 1 keV es una estimación, y su pie lo dice.
+
+### Por qué las ruedas giran hacia atrás en los vídeos (`ruedas`, de Suma de ondas)
+
+| Dato | Nivel | Fuente |
+|---|---|---|
+| Neumático 205/55 R16: 63 cm de diámetro y 1,99 m de contorno | Estimación | Aritmética con las medidas nominales (`RUEDA` en `notas-data.js`); el radio de rodadura real es algo menor |
+| Con 5 radios y 24 fotogramas por segundo: atrás a 31 km/h, parada a 34 y a 69, adelante a 38; fiel hasta 17 km/h | Estimación (hereda la del neumático) | `MAT.aparente` de `ondas-mat.js`, la misma función de plegado de la exposición |
+| 24 fotogramas por segundo; 44 100 muestras por segundo; 20 000 Hz | Convenio, convenio, estimación | Las de `ondas-NOTAS.md` |
+| Más de dos muestras por ciclo | Exacto | Teorema del muestreo. La cita de Shannon (1949) **no se ha contrastado en esta revisión** |
+
+El ejemplo supone una llanta con cinco radios iguales y un obturador muy rápido; con el desenfoque de movimiento de una cámara real el efecto se ve peor, y con obturador rodante la rueda además se deforma. La nota no entra en eso.
 
 ### Por qué un piano nunca está del todo afinado (`piano`, de Por qué doce notas)
 
@@ -51,7 +104,7 @@ No se ha contrastado nada nuevo para esta nota: todas sus cifras y referencias e
 1. En `notas-data.js`, una entrada al principio de `NOTAS` (van de la más reciente a la más antigua): `id`, `expo`, `fecha`, `slug` en cada idioma, `enlaces` (al menos `expo`, el del botón final), `figuras` y `cifras`. Si la exposición no declara aún `fuentes` y `da` en `EXPOS`, se añaden: son sus archivos de matemáticas y datos, y los nombres que definen.
 2. En `notas-textos.es.js` y `notas-textos.en.js`, la entrada de la nota con las mismas claves. Las cifras calculadas se escriben como `${c.clave}`; los miles tecleados, con espacio normal.
 3. Si lleva figuras nuevas, una función por figura en `notas-figuras.js` y sus clases de color en `notas-styles.css`.
-4. En `notas-check.js`, la entrada de `SABIDO` con cada cifra calculada por otro camino.
+4. En `notas-check.js`, la entrada de `SABIDO` con cada cifra calculada por otro camino. Si no hay otro camino, una función que la acote con las demás, y se dice en la tabla de rigor.
 5. Si es la primera nota de su exposición: el marcador `{{NOTAS}}` en la plantilla de la exposición (y su estilo) y `notas: '<id>'` en su build.
 6. `node notas/notas-check.js`; ensamblar el sitio entero en `_site` y generar las imágenes de las páginas nuevas con `node base/base-compartir-gen.js _site <ruta…>`.
 7. Probar en navegador los dos idiomas, cada enlace a la exposición y el enlace de vuelta; añadir la nota a la tabla del README y su tabla de rigor a este archivo.
@@ -63,4 +116,6 @@ Al revisar una nota ya publicada se le pone `cambio` con la fecha: va al mapa de
 - Probadas en Chrome sin cabeza (escritorio, móvil vertical y apaisado). En Firefox y Safari no se han visto.
 - El feed no se ha pasado por un validador externo; `notas-check.js` solo mira que esté bien formado en lo básico.
 - Las portadas y las notas definen los mismos tokens por separado; no hay todavía una hoja de estilos de la base.
+- Las notas de La misma Luna y El espectro enlazan, también en inglés, a exposiciones que solo están en español.
+- La nota de la Luna habla de una fecha concreta (15 de marzo de 2027): no caduca, pero pasada la fecha conviene cambiar los tiempos verbales o el ejemplo.
 - El índice no pagina ni agrupa por exposición: con pocas notas no hace falta.

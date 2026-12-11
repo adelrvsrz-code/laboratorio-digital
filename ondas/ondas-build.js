@@ -14,4 +14,5 @@ require('../base/base-build.js').buildAll({
   },
   names: { es: 'suma-de-ondas', en: 'sum-of-waves' },                  /* archivo en dist/ */
   routes: { es: 'suma-de-ondas/', en: 'en/sum-of-waves/' },            /* ruta pública */
+  notas: 'ondas',                                                      /* su id en notas/notas-data.js */
 }, process.argv.slice(2));

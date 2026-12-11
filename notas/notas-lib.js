@@ -20,7 +20,11 @@ const datos = () => _d || (_d = Object.assign(cargar(['notas-data.js'], ['EXPOS'
 const idiomas = () => Object.keys(datos().SECCION).filter(l => fs.existsSync(path.resolve(here, 'notas-textos.' + l + '.js')));
 const _t = {};
 function textos(lang) {
-  if (!_t[lang]) { _t[lang] = cargar(['notas-textos.' + lang + '.js'], ['T']).T; if (_t[lang].lang !== lang) throw new Error('notas-textos.' + lang + '.js declara el idioma «' + _t[lang].lang + '»'); }
+  if (!_t[lang]) {
+    _t[lang] = cargar(['notas-textos.' + lang + '.js'], ['T']).T; if (_t[lang].lang !== lang) throw new Error('notas-textos.' + lang + '.js declara el idioma «' + _t[lang].lang + '»');
+    /* los títulos van a muchos sitios sin pasar por linea(): se afinan aquí sus miles */
+    const F = datos().BASEFMT(lang); for (const t of Object.values(_t[lang].notas)) t.titulo = F.prose(t.titulo);
+  }
   return _t[lang];
 }
 
@@ -29,16 +33,35 @@ function textos(lang) {
 const _x = {};
 function expo(id) {
   const e = datos().EXPOS[id]; if (!e) throw new Error('no hay exposición «' + id + '»');
-  return _x[id] || (_x[id] = e.fuentes ? cargar(e.fuentes, e.da) : {});
+  if (!_x[id]) {
+    _x[id] = e.fuentes ? cargar(e.fuentes, e.da) : {};
+    /* herramientas de desarrollo de la exposición que son módulos de Node: nombre → archivo */
+    for (const [k, f] of Object.entries(e.modulos || {})) _x[id][k] = require(path.resolve(here, f));
+  }
+  return _x[id];
 }
+/* los enlaces de una nota a su exposición: clave → hash. Pueden depender de lo que calcula la exposición */
+const enlacesDe = nota => typeof nota.enlaces === 'function' ? nota.enlaces(expo(nota.expo)) : nota.enlaces || {};
+/* Formatos de una cifra: (formato de números del idioma, valor, parámetro) → texto.
+   num y pct, con d decimales; cents, un intervalo con su unidad; cuenta, una cantidad grande con su palabra de escala;
+   ly y anos, años luz y años con su palabra de escala; hora, un instante (ms) como hora local «19:24» en la zona d. */
+const FORMATOS = {
+  num: (F, v, d) => F.fixed(v, d),
+  pct: (F, v, d) => F.pct(v, d),
+  cents: (F, v, d) => F.fmtCents(v, d),
+  cuenta: (F, v) => F.fmtCount(v),
+  ly: (F, v) => F.withWord(v, 'ly'),
+  anos: (F, v) => F.withWord(v, 'y'),
+  hora: (F, v, tz) => new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(v)),
+};
 /* las cifras de una nota: crudas, { clave: [valor, formato, decimales] }, y escritas en un idioma, { clave: texto } */
 const crudas = nota => nota.cifras ? nota.cifras(expo(nota.expo)) : {};
 function cifras(nota, lang) {
   const F = datos().BASEFMT(lang), out = {};
   for (const [k, [v, tipo, d]] of Object.entries(crudas(nota))) {
     if (!Number.isFinite(v)) throw new Error('la cifra «' + k + '» de la nota «' + nota.id + '» no es un número');
-    if (tipo === 'num') out[k] = F.fixed(v, d); else if (tipo === 'cents') out[k] = F.fmtCents(v, d);
-    else throw new Error('formato de cifra desconocido: ' + tipo);
+    if (!FORMATOS[tipo]) throw new Error('formato de cifra desconocido: ' + tipo);
+    out[k] = FORMATOS[tipo](F, v, d);
   }
   return out;
 }
@@ -81,7 +104,8 @@ const instante = f => f + 'T12:00:00Z';
 function figura(nota, id, lang, T, c) {
   const D = datos(), f = D.FIGURAS[id], t = T.notas[nota.id].figs[id];
   if (!f || !t) throw new Error('la nota «' + nota.id + '» pide la figura «' + id + '» y no existe o no tiene textos');
-  const g = f(expo(nota.expo), t.r(c), D.BASEFMT(lang));
+  const valores = Object.fromEntries(Object.entries(crudas(nota)).map(([k, x]) => [k, x[0]]));
+  const g = f(expo(nota.expo), t.r(c), D.BASEFMT(lang), valores, nota);
   return `<figure><svg viewBox="0 0 ${g.w} ${g.h}" role="img" aria-label="${escHtml(t.alt(c))}">${g.svg}</svg><figcaption>${linea(t.pie(c), lang)}</figcaption></figure>`;
 }
 
@@ -119,7 +143,8 @@ function paginaNota(nota, lang, mode) {
   const D = datos(), T = textos(lang), t = T.notas[nota.id], E = D.EXPOS[nota.expo], c = cifras(nota, lang);
   if (!t) throw new Error('notas-textos.' + lang + '.js no tiene la nota «' + nota.id + '»');
   const aqui = lugar.nota(nota, lang), ex = href(mode, aqui, lugar.expo(nota.expo, lang)), nombre = T.expos[nota.expo];
-  const enlace = k => { if (k !== '' && !(k in nota.enlaces)) throw new Error('la nota «' + nota.id + '» no tiene el enlace «' + k + '»'); return ex + (k === '' ? '' : '#' + nota.enlaces[k]); };
+  const en = enlacesDe(nota);
+  const enlace = k => { if (k !== '' && !(k in en)) throw new Error('la nota «' + nota.id + '» no tiene el enlace «' + k + '»'); return ex + (k === '' ? '' : '#' + en[k]); };
   const L = s => linea(s, lang, enlace);
   const cuerpo = t.cuerpo(c).map(([tipo, v]) => tipo === 'h' ? `<h2>${L(v)}</h2>` : tipo === 'p' ? `<p>${L(v)}</p>` : tipo === 'fig' ? figura(nota, v, lang, T, c)
     : (() => { throw new Error('bloque desconocido «' + tipo + '» en la nota «' + nota.id + '»'); })()).join('\n');
@@ -217,4 +242,4 @@ function bloquePortada(lang, cuantas = 3) {
   return `<section class="notas" aria-labelledby="h-notas">\n    <h2 id="h-notas">${escHtml(T.ui['portada.titulo'])}</h2>\n    <ul>\n    ${items}\n    </ul>\n    <p><a href="${escHtml(href('sitio', aqui, lugar.indice(lang)))}">${escHtml(T.ui['portada.todas'])}</a></p>\n  </section>`;
 }
 
-module.exports = { datos, idiomas, textos, expo, crudas, cifras, lugar, href, linea, paginaNota, paginaIndice, feed, enlacesExpo, bloquePortada };
+module.exports = { datos, idiomas, textos, expo, crudas, cifras, enlacesDe, FORMATOS, lugar, href, linea, paginaNota, paginaIndice, feed, enlacesExpo, bloquePortada };

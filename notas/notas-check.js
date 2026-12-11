@@ -41,20 +41,62 @@ D.NOTAS.forEach((nota, i) => {
     ok(typeof s === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(s) && s !== 'feed', w + 'slug en ' + l + ' ausente o mal escrito');
     ok(!(slugs[l] = slugs[l] || new Set()).has(s), w + 'slug repetido en ' + l); slugs[l].add(s);
   }
-  ok(nota.enlaces && typeof nota.enlaces.expo === 'string', w + 'falta el enlace «expo», el del botón final');
-  const vistas = D.EXPOS[nota.expo] && N.expo(nota.expo).VISTAS;
-  for (const [k, h] of Object.entries(nota.enlaces || {})) {
+  const enlaces = D.EXPOS[nota.expo] ? N.enlacesDe(nota) : {}, e = D.EXPOS[nota.expo];
+  ok(typeof enlaces.expo === 'string', w + 'falta el enlace «expo», el del botón final');
+  for (const [k, h] of Object.entries(enlaces)) {
     ok(/^[\w.=&-]*$/.test(h), w + 'el enlace «' + k + '» lleva caracteres que no caben en un hash');
-    if (vistas) ok(vistas.includes(h.split('&')[0]), w + 'el enlace «' + k + '» no empieza por una vista de la exposición: ' + h);
+    ok(typeof e.vale === 'function' && e.vale(N.expo(nota.expo), h), w + 'el enlace «' + k + '» no es un estado que la exposición entienda: ' + h);
   }
   for (const f of nota.figuras || []) ok(typeof D.FIGURAS[f] === 'function', w + 'no existe la figura «' + f + '»');
 });
 
 /* ---------- 2. cifras recalculadas ---------- */
-/* Lo que aquí se sabe por otro camino, por nota: clave → valor. Lo demás solo se exige que sea un número finito. */
+/* Lo que aquí se sabe por otro camino, por nota: clave → valor exacto, [valor, tolerancia] o una función que dice si
+   la cifra (y las demás de la nota) cuadra. Toda cifra de toda nota tiene que estar. */
 const cents = r => 1200 * Math.log2(r);
 const coma = cents(Number(3n ** 12n) / Number(2n ** 19n)), sintonica = cents(81 / 80), DO = 440 / Math.pow(2, 9 / 12);
+const entre = (a, b) => v => v >= a && v <= b;
+/* universo: las mismas integrales con otra variable (u = ln a) y otra regla (punto medio) */
+const COSMOS = (() => {
+  const H0 = 67.4, Om = 0.315, z = 1090, h = H0 / 100, Or = 2.473e-5 * (1 + 0.2271 * 3.046) / (h * h), OL = 1 - Om - Or;
+  const tH = 3.0856775814913673e22 / (H0 * 1e3) / 31557600, E = a => Math.sqrt(Or / a ** 4 + Om / a ** 3 + OL);
+  const medio = (f, u0) => { const n = 400000, d = -u0 / n; let s = 0; for (let i = 0; i < n; i++) s += f(Math.exp(u0 + (i + .5) * d)); return s * d; };
+  const edad = tH * medio(a => 1 / E(a), -40), dist = u0 => tH * medio(a => 1 / (a * E(a)), u0);
+  const radio = dist(-40), fondo = dist(-Math.log(1 + z)), t = 2e-6;
+  return { expo: [8.8e26 / (299792458 * 31557600), 1], edad: [edad, edad * t], viaje: [edad, edad * t], radio: [radio, radio * t], diametro: [2 * radio, radio * 2 * t],
+    hubble: 299792.458 / H0 * 3.0856775814913673e22 / (299792458 * 31557600), veces: [radio / tH, 1e-5], fondo: [fondo, fondo * t], emision: [fondo / 1091, fondo * t / 1091],
+    estira: 1091, h0: H0, materia: Om };
+})();
+/* rayos X: coeficientes de atenuación del aire de las tablas de NIST (cm²/g a 1, 10 y 30 keV) y presiones de la
+   U.S. Standard Atmosphere 1976 a alturas redondas (Pa), interpoladas en logaritmo; la exposición integra su propio perfil */
+const AIRE = (() => {
+  const MU = { 1: 3606, 10: 5.120, 30: 0.3538 }, P = { 0: 101325, 40: 287.14, 45: 149.10, 60: 21.958, 70: 5.2209, 100: 0.032011, 110: 0.0071042 }, G0 = 9.80665, RT = 6356.766, RHO = 1.225e-3;
+  const g = km => G0 * (RT / (RT + km)) ** 2, col = km => P[km] / g(km) * .1;                 /* g/cm² de aire por encima */
+  const alt = (kev, a, b) => a + (b - a) * Math.log(col(a) * MU[kev]) / Math.log(col(a) / col(b));
+  const tropo = km => (1 - 0.0065 * km * 1000 / 288.15) ** (G0 * 0.0289644 / (8.31446 * 0.0065));   /* presión relativa en la troposfera */
+  return { alt1: [alt(1, 100, 110), 1], alt10: [alt(10, 60, 70), 1], altGlobo: [alt(30, 40, 45), 1], aire1: 10 / (MU[1] * RHO), aire10: 1 / (MU[10] * RHO) / 100,
+    columna: [P[0] / G0 / 1e4, 1e-4], agua: [P[0] / G0 / 1e3, 1e-3], gtc: 2.267, sobreGtc: [tropo(2.267), .003], globo: 40, sobreGlobo: [col(40) / col(0), 5e-5] };
+})();
+/* ruedas: aritmética del neumático 205/55 R16, cinco radios y 24 fotogramas por segundo, escrita de otra manera */
+const RUEDAS = (() => {
+  const cm = 16 * 2.54 + 2 * 20.5 * .55, m = Math.PI * cm / 100, kmh = huecos => huecos * 24 / 5 * m * 3.6, t = 1e-9;
+  return { fps: 24, radios: 5, hueco: 72, diam: [cm, t], perim: [m, t], real: [64.8, t], visto: [72 - 64.8, t], vueltas: [4.32, t], vistas: [4.8 - 4.32, t],
+    vAtras: [kmh(.9), t], vQuieta: [kmh(1), t], vAdelante: [kmh(1.1), t], vLimite: [kmh(.5), t], vQuieta2: [2 * kmh(1), t] };
+})();
+/* Luna: geometría de bolsillo. Al pasar por el meridiano la Luna está a 90° − |latitud − declinación| menos la
+   paralaje (0,95°·cos altura); el norte lunar queda cerca de la vertical al norte de ella y cabeza abajo al sur; de
+   un meridiano a otro tarda la diferencia de longitud entre lo que gira la Tierra respecto a la Luna (14,49°/h). */
+const LUNA = (() => {
+  const M = { lat: 40.42, lon: -3.7 }, K = { lat: -33.92, lon: 18.42 }, rad = Math.PI / 180;
+  const alt = c => (v, o) => { const a = 90 - Math.abs(c.lat - o.frontera[0]); return Math.abs(v - (a - .95 * Math.cos(a * rad))) < .3; };
+  const h = 3600e3;
+  return { dia: 15, horaMadrid: (v, o) => Math.abs(v - o.horaCabo[0] - (K.lon - M.lon) / 14.49 * h) < 4 * 60e3 && entre(Date.UTC(2027, 2, 15, 17), Date.UTC(2027, 2, 15, 20))(v),
+    horaCabo: entre(Date.UTC(2027, 2, 15, 15), Date.UTC(2027, 2, 15, 18)), horaQuito: (v, o) => Math.abs(v - o.horaMadrid[0] - ((M.lon + 78.47) / 14.49 + 6.21) * h) < 15 * 60e3,   /* su meridiano, y un cuarto de día lunar hasta el horizonte */
+    altMadrid: alt(M), altCabo: alt(K), norteMadrid: entre(-25, 25), norteCabo: entre(155, 205), giro: entre(177, 183), norteQuito: entre(65, 115),
+    latitudes: [M.lat - K.lat, 1e-9], frontera: (v, o) => v > 18 && v <= o.tope[0], tope: [23.44 + 5.145, .05] };
+})();
 const SABIDO = {
+  universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
   piano: {
     quintas: 12 * cents(1.5), octavas: 8400, coma, tres: Number(3n ** 12n), dos: Number(2n ** 19n), igual: coma / 12, raiz: Math.pow(2, 1 / 12),
     meso: sintonica / 4, loboMeso: 8400 - 11 * (cents(1.5) - sintonica / 4) - cents(1.5), pura: cents(5 / 4), tercera: 400 - cents(5 / 4), doHz: DO,
@@ -66,8 +108,9 @@ for (const nota of D.NOTAS) {
   const c = N.crudas(nota), s = SABIDO[nota.id] || {};
   ok(SABIDO[nota.id] || !Object.keys(c).length, 'nota «' + nota.id + '»: sus cifras no se recalculan en notas-check.js (SABIDO)');
   for (const [k, [v, tipo, d]] of Object.entries(c)) {
-    ok(Number.isFinite(v) && ['num', 'cents'].includes(tipo) && Number.isInteger(d) && d >= 0, 'nota «' + nota.id + '»: cifra «' + k + '» mal definida');
-    ok(k in s && Math.abs(v - s[k]) <= 1e-9 * Math.max(1, Math.abs(s[k])), 'nota «' + nota.id + '»: la cifra «' + k + '» vale ' + v + ' y recalculada, ' + s[k]);
+    ok(Number.isFinite(v) && N.FORMATOS[tipo] && (tipo === 'hora' ? typeof d === 'string' : d === undefined || (Number.isInteger(d) && d >= 0)), 'nota «' + nota.id + '»: cifra «' + k + '» mal definida');
+    const e = s[k], cuadra = typeof e === 'function' ? e(v, c) : Array.isArray(e) ? Math.abs(v - e[0]) <= e[1] : k in s && Math.abs(v - e) <= 1e-9 * Math.max(1, Math.abs(e));
+    ok(cuadra, 'nota «' + nota.id + '»: la cifra «' + k + '» vale ' + v + ' y recalculada, ' + (typeof e === 'function' ? 'no cuadra con las demás' : [].concat(e)[0]));
   }
 }
 
@@ -90,7 +133,7 @@ for (const l of langs) {
 function piezas(nota, l, c) {
   const t = T[l].notas[nota.id], out = [['titulo', t.titulo], ['descripcion', t.descripcion(c)], ['entrada', t.entrada(c)], ['boton', t.boton]];
   t.cuerpo(c).forEach(([tipo, v], i) => out.push(['cuerpo ' + (i + 1) + ' (' + tipo + ')', tipo === 'fig' ? '' : v]));
-  for (const [f, g] of Object.entries(t.figs)) { out.push(['figura ' + f + ', alt', g.alt(c)], ['figura ' + f + ', pie', g.pie(c)]); for (const [k, v] of Object.entries(g.r(c))) out.push(['figura ' + f + ', rótulo ' + k, v]); }
+  for (const [f, g] of Object.entries(t.figs)) { out.push(['figura ' + f + ', alt', g.alt(c)], ['figura ' + f + ', pie', g.pie(c)]); for (const [k, v] of Object.entries(g.r(c))) out.push(['figura ' + f + ', rótulo ' + k, [].concat(v).join(' · ')]); }
   t.cifras(c).forEach(([v, que, z], i) => out.push(['cifras ' + (i + 1), que]));
   t.fuentes.forEach((v, i) => out.push(['fuentes ' + (i + 1), v]));
   return out;
@@ -103,6 +146,7 @@ for (const nota of D.NOTAS) {
     const t = T[l].notas[nota.id], usadas = new Set(), c = N.cifras(nota, l);
     P[l] = piezas(nota, l, new Proxy(c, { get: (o, k) => { if (typeof k === 'string') { if (!(k in o)) fail(w + ', ' + l + ': el texto pide la cifra «' + k + '» y no existe'); usadas.add(k); } return o[k]; } }));
     for (const k of Object.keys(c)) ok(usadas.has(k), w + ', ' + l + ': la cifra «' + k + '» se calcula y el texto no la usa');
+    for (const k of Object.keys(N.enlacesDe(nota))) ok(k === 'expo' || P[l].some(([, v]) => v.includes('](#' + k + ')')), w + ', ' + l + ': el enlace «' + k + '» está en notas-data.js y el texto no lo usa');
     ok(t.titulo && !/[.:]$/.test(t.titulo) && t.titulo.length <= 70, w + ', ' + l + ': título vacío, con punto final o de más de 70 caracteres');
     ok(t.descripcion(c).length <= 170, w + ', ' + l + ': la descripción pasa de 170 caracteres (' + t.descripcion(c).length + ')');
     ok(t.entrada(c).length <= 200, w + ', ' + l + ': la entrada pasa de 200 caracteres y no cabe en la imagen para compartir (' + t.entrada(c).length + ')');
@@ -114,7 +158,7 @@ for (const nota of D.NOTAS) {
     for (const [k, v] of P[l]) {
       if (l === 'es') ok(!/\d\s+mil\s+millones/.test(v), w + ', es, ' + k + ': «mil millones» tras una cifra');
       if (l === 'en') ok(!AMERICANO.test(v), w + ', en, ' + k + ': ortografía no británica');
-      for (const m of v.matchAll(/\]\(#([\w-]*)\)/g)) ok(m[1] === '' || m[1] in nota.enlaces, w + ', ' + l + ', ' + k + ': enlace «' + m[1] + '» desconocido');
+      for (const m of v.matchAll(/\]\(#([\w-]*)\)/g)) ok(m[1] === '' || m[1] in N.enlacesDe(nota), w + ', ' + l + ', ' + k + ': enlace «' + m[1] + '» desconocido');
     }
   }
   for (const l of langs.filter(x => x !== 'es')) {

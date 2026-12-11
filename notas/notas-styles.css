@@ -51,6 +51,14 @@ figcaption{margin-top:10px;padding:0 4px;color:var(--dust);font-size:14.5px;line
 .f-linea{fill:none;stroke:var(--tint);stroke-width:1.6;stroke-linejoin:round;stroke-opacity:.85}
 .f-punto,.f-barra{fill:var(--tint)}
 .f-pura{fill:var(--dust)}
+.f-fina{fill:none;stroke:var(--dust);stroke-width:1.2;stroke-opacity:.75}
+.f-gruesa{stroke-width:3;stroke-opacity:1;stroke-linecap:round}
+.f-raya{stroke:var(--dust);stroke-width:1;stroke-dasharray:3 5;stroke-opacity:.7}
+.f-area{fill:var(--tint);fill-opacity:.12}
+.f-sombra{fill:#1b2247}
+.f-luz{fill:#e9e4d3}
+.f-mar{fill:#070b1c;fill-opacity:.3}
+.f-polo{stroke:var(--aviso);stroke-width:2.5;stroke-linecap:round}
 .f-lobo{fill:var(--aviso)}
 .f-inicio{fill:var(--ink)}
 .f-fin{fill:var(--void);stroke:var(--aviso);stroke-width:2.5}

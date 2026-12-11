@@ -76,6 +76,7 @@ Añadir una ficha = añadir una línea y ejecutar `node espectro-check.js` y `no
 - En móvil las flechas no abren ficha (taparía casi todo el cielo): solo centran, y el nombre queda resaltado.
 - Los rótulos de altitud que caen detrás de la flecha izquierda se apartan a su derecha: la flecha es DOM y va centrada en vertical, así que según el alto de la ventana tapa uno u otro. En pantallas bajas, el rótulo que no cabe bajo el anterior se omite.
 - Sin modo claro real, como en Escalas: la escena es un cielo nocturno. Los tokens existen; los colores del canvas van en el código.
+- **Enlace a las notas del sitio.** El diálogo de ayuda acaba con el enlace a las notas del laboratorio que salen de esta exposición. No es texto de la exposición: lo pone el build en el marcador `{{NOTAS}}` de la plantilla a partir de `notas/notas-data.js` (`espectro-build.js` llama a `enlacesExpo` de `notas/notas-lib.js`), y queda vacío en un HTML suelto.
 
 ## Qué es dato y qué es esquema
 

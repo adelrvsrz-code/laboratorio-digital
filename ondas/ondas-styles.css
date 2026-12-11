@@ -149,6 +149,7 @@ dialog h2{font-size:18px;margin-bottom:12px;padding-right:36px}
 dialog .x{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:999px;border:0;background:transparent;color:var(--dust);font-size:22px;line-height:1;cursor:pointer}
 dialog .x:hover{background:rgba(255,255,255,.1);color:var(--ink)}
 dialog p{margin:0 0 10px;color:var(--dust);font-size:14px}
+dialog .lee a{color:var(--ink);text-decoration-color:var(--tint);text-underline-offset:3px}
 .help dl{margin:4px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
 .help dt{color:var(--dust)}
 .help dd{margin:0}

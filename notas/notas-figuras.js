@@ -1,6 +1,6 @@
 /* Figuras de las notas: SVG estáticos, dibujados al ensamblar con las matemáticas de la exposición de cada nota.
    Funciones puras. Cada una recibe lo que da la exposición (MAT, REF…), sus rótulos ya escritos en el idioma de la
-   página y el formato de números de ese idioma (base-fmt.js), y devuelve { w, h, svg }: el tamaño del lienzo y lo que
+   página, el formato de números de ese idioma (base-fmt.js), los valores de las cifras de la nota y la nota, y devuelve { w, h, svg }: el tamaño del lienzo y lo que
    va dentro. No llevan texto propio. Los colores son tokens de notas-styles.css (clases f-…), no valores fijos. */
 const FIGURAS = (() => {
 'use strict';
@@ -64,5 +64,105 @@ function reparto({ MAT }, r, F) {
   return { w: W, h: H, svg: s };
 }
 
-return { circulo, reparto };
+/* Un tono muestreado casi a su propio ritmo: por los mismos puntos pasan la onda real y otra mucho más lenta, que va
+   al revés. Abarca diez intervalos entre muestras. v.real y v.hueco dan cuánto avanza el tono entre dos muestras.
+   Rótulos: real, alias. */
+function muestras(x, r, F, v) {
+  const W = 560, H = 250, x0 = 30, x1 = 530, y0 = 142, A = 78, N = 10, f = v.real / v.hueco, fa = f - Math.round(f);
+  const X = t => x0 + (x1 - x0) * t / N, onda = k => { let d = ''; for (let i = 0; i <= 400; i++) { const t = N * i / 400; d += (i ? 'L' : 'M') + n(X(t)) + ' ' + n(y0 - A * Math.sin(2 * Math.PI * k * t)); } return d; };
+  let s = `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" class="f-guia"/>`;
+  s += `<path d="${onda(f)}" class="f-fina"/><path d="${onda(fa)}" class="f-linea f-gruesa"/>`;
+  for (let t = 0; t <= N; t++) s += `<circle cx="${n(X(t))}" cy="${n(y0 - A * Math.sin(2 * Math.PI * f * t))}" r="5" class="f-inicio"/>`;
+  s += `<line x1="${x0}" y1="24" x2="${x0 + 30}" y2="24" class="f-fina"/>` + texto(x0 + 38, 30, r.real, 'f-num');
+  s += `<line x1="${x0 + 270}" y1="24" x2="${x0 + 300}" y2="24" class="f-linea f-gruesa"/>` + texto(x0 + 308, 30, r.alias, 'f-num');
+  return { w: W, h: H, svg: s };
+}
+
+/* Lo que parece girar una rueda filmada, según la velocidad del coche: sube con la real hasta que los radios avanzan
+   medio hueco por fotograma, salta a girar hacia atrás, se para cuando avanzan un hueco entero y vuelve a empezar.
+   Rótulos: adelante, atras, unidad, quieta. */
+function plegado({ MAT }, r, F, v) {
+  const W = 560, H = 300, x0 = 46, x1 = 540, y0 = 150, vmax = 80, E = 44;       /* E: píxeles por vuelta por segundo */
+  const X = k => x0 + (x1 - x0) * k / vmax, porHueco = v.fps / v.radios, ap = k => { const q = k / v.vQuieta; return MAT.sentido(q) * MAT.aparente(q) * porHueco; };
+  let s = `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${n(porHueco / 2 * E + 10)}" class="f-area"/>`;
+  s += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" class="f-guia"/>`;
+  for (let k = 0; k <= vmax; k += 20) s += texto(X(k), H - 12, k, 'f-num', 'middle') + `<line x1="${n(X(k))}" y1="${y0 - 4}" x2="${n(X(k))}" y2="${y0 + 4}" class="f-guia"/>`;
+  s += texto(x1, H - 34, r.unidad, 'f-num', 'end');
+  /* un tramo por cada medio hueco: de (j − ½) a (j + ½) veces la velocidad a la que se ve quieta */
+  for (let j = 0; (j - .5) * v.vQuieta < vmax; j++) {
+    const a = Math.max(0, (j - .5) * v.vQuieta + 1e-6), b = Math.min(vmax, (j + .5) * v.vQuieta - 1e-6);
+    s += `<path d="M${n(X(a))} ${n(y0 - ap(a) * E)}L${n(X(b))} ${n(y0 - ap(b) * E)}" class="f-linea f-gruesa"/>`;
+    if (j && j * v.vQuieta < vmax) s += `<circle cx="${n(X(j * v.vQuieta))}" cy="${y0}" r="5.5" class="f-inicio"/>` + texto(X(j * v.vQuieta), y0 - 14, F.fixed(j * v.vQuieta, 0), 'f-num', 'middle');
+  }
+  s += `<circle cx="${n(X(v.vAtras))}" cy="${n(y0 - ap(v.vAtras) * E)}" r="6" class="f-fin"/>`;
+  s += texto(x0 + 6, 28, r.adelante, 'f-rot') + texto(x0 + 6, y0 + porHueco / 2 * E - 2, r.atras, 'f-rot f-acento');
+  s += texto(X(v.vQuieta), y0 - 34, r.quieta, 'f-num', 'middle');
+  return { w: W, h: H, svg: s };
+}
+
+/* El mismo cuarto creciente visto desde tres lugares, cada disco con la vertical del observador hacia arriba: la parte
+   iluminada, el polo norte de la Luna y cuatro mares para reconocerla. La orientación sale de ASTRO.observe: north y
+   limb son ángulos «de reloj» desde el cénit. Los mares son un esquema: centro y radio aproximados, sin libración.
+   Rótulos: norte, y por lugar (madrid, cabo, quito) un nombre y un momento. */
+function discos(x, r, F, v, nota) {
+  const W = 560, H = 290, R = 64, cy = 96, c = nota.caso(x), RAD = Math.PI / 180;
+  const MARES = [[17, 59, 7], [27.5, 18.5, 10], [9, 30.5, 10], [33, -16.5, 15], [-21, -17, 9], [18, -55, 13]];   /* latitud, longitud, radio en grados */
+  let s = '';
+  [['madrid', c.oM], ['quito', c.oQ], ['cabo', c.oK]].forEach(([id, o], i) => {
+    const cx = 96 + i * 184, N = o.north * RAD, L = o.limb * RAD, k = (1 - 2 * o.frac) * R;
+    const dir = a => [Math.sin(a), -Math.cos(a)], nu = dir(N), es = [Math.cos(N), Math.sin(N)];
+    s += `<line x1="${cx - R - 14}" y1="${cy + R + 40}" x2="${cx + R + 14}" y2="${cy + R + 40}" class="f-guia"/>`;
+    s += `<g><circle cx="${cx}" cy="${cy}" r="${R}" class="f-sombra"/>`;
+    /* la parte iluminada, con el limbo brillante hacia +x, y girada después hasta su ángulo */
+    s += `<path d="M0 ${-R}A${R} ${R} 0 0 1 0 ${R}A${n(Math.abs(k))} ${R} 0 0 ${k > 0 ? 0 : 1} 0 ${-R}Z" transform="translate(${cx} ${cy}) rotate(${n(o.limb - 90)})" class="f-luz"/>`;
+    for (const [la, lo, ra] of MARES) {
+      const X = Math.cos(la * RAD) * Math.sin(lo * RAD), Y = Math.sin(la * RAD);
+      s += `<circle cx="${n(cx + R * (X * es[0] + Y * nu[0]))}" cy="${n(cy + R * (X * es[1] + Y * nu[1]))}" r="${n(R * Math.sin(ra * RAD))}" class="f-mar"/>`;
+    }
+    s += `<circle cx="${cx}" cy="${cy}" r="${R}" class="f-guia"/></g>`;
+    s += `<line x1="${n(cx + R * nu[0])}" y1="${n(cy + R * nu[1])}" x2="${n(cx + (R + 12) * nu[0])}" y2="${n(cy + (R + 12) * nu[1])}" class="f-polo"/>`;
+    s += texto(cx + (R + 24) * nu[0], cy + (R + 24) * nu[1] + 6, r.norte, 'f-num f-acento f-fuerte', 'middle');
+    s += texto(cx, cy + R + 68, r[id][0], 'f-rot', 'middle') + texto(cx, cy + R + 90, r[id][1], 'f-num', 'middle');
+  });
+  return { w: W, h: H, svg: s };
+}
+
+/* A qué altitud se queda la luz que llega del espacio, de 0,1 a 100 keV: el perfil de la exposición (FIS.atmAlt), con
+   la banda de un telescopio de rayos X sombreada y tres alturas de referencia. El eje de energía es logarítmico.
+   Rótulos: banda, gtc, globo, borde, kev, km. */
+function altitud({ FIS, ITEMS, ATMOS }, r, F, v) {
+  const W = 560, H = 328, x0 = 52, x1 = 540, yb = 270, yt = 24, e0 = -1, e1 = 2, hmax = 125;
+  const X = lg => x0 + (x1 - x0) * (lg - e0) / (e1 - e0), Y = km => yb - (yb - yt) * km / hmax;
+  const ch = ITEMS.find(o => o.id === 'chandra').f.map(f => Math.log10(FIS.evOf(f) / 1e3)).sort((a, b) => a - b);
+  let s = `<rect x="${n(X(Math.max(e0, ch[0])))}" y="${yt}" width="${n(X(ch[1]) - X(Math.max(e0, ch[0])))}" height="${yb - yt}" class="f-area"/>`;
+  s += texto((X(Math.max(e0, ch[0])) + X(ch[1])) / 2, yt + 20, r.banda, 'f-num', 'middle');
+  s += `<line x1="${x0}" y1="${yb}" x2="${x1}" y2="${yb}" class="f-guia"/>`;
+  for (let lg = e0; lg <= e1; lg++) s += texto(X(lg), yb + 28, F.sig(Math.pow(10, lg), 1), 'f-num', 'middle') + `<line x1="${n(X(lg))}" y1="${yb}" x2="${n(X(lg))}" y2="${yb + 5}" class="f-guia"/>`;
+  s += texto(x1, yb + 50, r.kev, 'f-num', 'end') + texto(x0 - 8, yt + 4, r.km, 'f-num', 'end');
+  /* el rótulo del globo va a la izquierda, bajo la curva: a la derecha la curva pasa por su altura */
+  for (const [km, rot, izq] of [[v.gtc, r.gtc], [v.globo, r.globo, true], [ATMOS.marcas.find(m => m[1])[0], r.borde]]) {
+    s += `<line x1="${x0}" y1="${n(Y(km))}" x2="${x1}" y2="${n(Y(km))}" class="f-raya"/>` + texto(x0 - 8, Y(km) + 5, F.fixed(km, 0), 'f-num', 'end') + (izq ? texto(x0 + 8, Y(km) - 7, rot, 'f-num') : texto(x1 - 4, Y(km) - 7, rot, 'f-num', 'end'));
+  }
+  let d = '';
+  for (let i = 0; i <= 240; i++) { const lg = e0 + (e1 - e0) * i / 240, km = FIS.atmAlt(Math.log10(FIS.lamOf(FIS.keV(Math.pow(10, lg))))); d += (i ? 'L' : 'M') + n(X(lg)) + ' ' + n(Y(km)); }
+  s += `<path d="${d}" class="f-linea f-gruesa"/>`;
+  for (const [e, km] of [[1, v.alt1], [10, v.alt10]]) s += `<circle cx="${n(X(Math.log10(e)))}" cy="${n(Y(km))}" r="5.5" class="f-inicio"/>` + texto(X(Math.log10(e)) + 10, Y(km) - 9, F.fixed(km, 0), 'f-rot');
+  return { w: W, h: H, svg: s };
+}
+
+/* Tres distancias a la materia que emitió el fondo cósmico, a la misma escala: la que había al salir la luz, la que
+   la luz ha recorrido y la que hay hoy. La primera no llega a medir un píxel y se dibuja como un punto.
+   Rótulos: emision, viaje, hoy. */
+function distancias(x, r, F, v) {
+  const W = 560, H = 236, x0 = 14, x1 = 546, max = v.radio, X = d => x0 + (x1 - x0) * d / max;
+  let s = '';
+  [[v.emision, r.emision, 'f-fin', 34], [v.edad, r.viaje, 'f-pura', 108], [v.fondo, r.hoy, 'f-barra', 182]].forEach(([d, rot, cls, y]) => {
+    s += texto(x0, y - 8, rot, 'f-rot');
+    s += `<line x1="${x0}" y1="${y + 16}" x2="${x1}" y2="${y + 16}" class="f-guia"/>`;
+    s += X(d) - x0 < 3 ? `<circle cx="${x0 + 4}" cy="${y + 16}" r="4" class="${cls}"/>` : `<rect x="${x0}" y="${y + 6}" width="${n(X(d) - x0)}" height="20" rx="3" class="${cls}"/>`;
+  });
+  return { w: W, h: H, svg: s };
+}
+
+return { circulo, reparto, muestras, plegado, discos, altitud, distancias };
 })();

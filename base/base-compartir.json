@@ -4,9 +4,29 @@
     "sub": "Toda la luz, de la radio a los rayos gamma, y la poca que llega al suelo.",
     "nombre": "Escalario"
   },
+  "compartir/en-notes-how-the-universe-can-be-93-billion-light-years-across.jpg": {
+    "titulo": "Why the universe is 93 billion light-years across",
+    "sub": "The oldest light has been travelling for 13.8 billion years, but whatever emitted it is now much further away: while the light was on its way, the space behind it kept growing.",
+    "nombre": "Escalario"
+  },
   "compartir/en-notes-why-a-piano-is-never-in-tune.jpg": {
     "titulo": "Why a piano is never perfectly in tune",
     "sub": "On a freshly tuned piano every fifth is slightly narrow and every major third is distinctly wide. Nobody slipped up: it is the price of having twelve keys to the octave.",
+    "nombre": "Escalario"
+  },
+  "compartir/en-notes-why-the-moon-looks-upside-down-in-the-southern-hemisphere.jpg": {
+    "titulo": "Why the Moon looks upside down from the southern hemisphere",
+    "sub": "The Moon does not change: you do. Someone looking at it from the south faces north, with a different vertical, and sees the same disc turned half a circle.",
+    "nombre": "Escalario"
+  },
+  "compartir/en-notes-why-wheels-spin-backwards-on-video.jpg": {
+    "titulo": "Why wheels spin backwards on video",
+    "sub": "A camera does not see motion: it takes separate pictures. If between one picture and the next each spoke almost reaches the place of the spoke ahead, it seems to have slipped back a little.",
+    "nombre": "Escalario"
+  },
+  "compartir/en-notes-why-x-ray-telescopes-have-to-be-in-space.jpg": {
+    "titulo": "Why X-ray telescopes have to be in space",
+    "sub": "X-rays pass through a hand, but not through the atmosphere. Those arriving from the sky fade out tens of kilometres up, far above any mountain.",
     "nombre": "Escalario"
   },
   "compartir/en-notes.jpg": {
@@ -37,6 +57,26 @@
   "compartir/la-misma-luna.jpg": {
     "titulo": "La misma Luna",
     "sub": "Todo el planeta ve la misma fase. Lo que cambia de un lugar a otro es cómo aparece girada.",
+    "nombre": "Escalario"
+  },
+  "compartir/notas-como-puede-medir-93000-millones-de-anos-luz-el-universo.jpg": {
+    "titulo": "Por qué el universo mide 93 000 millones de años luz",
+    "sub": "La luz más antigua lleva 13 800 millones de años de viaje, pero lo que la emitió está hoy mucho más lejos: mientras viajaba, el espacio que dejaba atrás siguió creciendo.",
+    "nombre": "Escalario"
+  },
+  "compartir/notas-por-que-la-luna-se-ve-del-reves-en-el-hemisferio-sur.jpg": {
+    "titulo": "Por qué la Luna se ve del revés desde el hemisferio sur",
+    "sub": "La Luna no cambia: cambias tú. Quien la mira desde el sur lo hace de cara al norte y con otra vertical, y ve el mismo disco girado media vuelta.",
+    "nombre": "Escalario"
+  },
+  "compartir/notas-por-que-las-ruedas-giran-hacia-atras-en-los-videos.jpg": {
+    "titulo": "Por qué las ruedas giran hacia atrás en los vídeos",
+    "sub": "Una cámara no ve el movimiento: toma fotos sueltas. Si entre una foto y la siguiente cada radio llega casi hasta el sitio del radio de delante, parece que ha retrocedido un poco.",
+    "nombre": "Escalario"
+  },
+  "compartir/notas-por-que-los-telescopios-de-rayos-x-estan-en-el-espacio.jpg": {
+    "titulo": "Por qué los telescopios de rayos X tienen que estar en el espacio",
+    "sub": "Los rayos X atraviesan una mano, pero no la atmósfera. Los que llegan del cielo se apagan a decenas de kilómetros de altura, muy por encima de cualquier montaña.",
     "nombre": "Escalario"
   },
   "compartir/notas-por-que-un-piano-nunca-esta-afinado.jpg": {
