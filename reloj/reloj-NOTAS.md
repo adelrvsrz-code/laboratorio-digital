@@ -7,6 +7,8 @@ Un reloj en tierra y otro idéntico en un satélite no marchan a la par: la velo
 | Español (original) | `dist/el-reloj-que-adelanta.html` | <https://escalario.com/el-reloj-que-adelanta/> |
 | Inglés | `dist/the-clock-that-runs-fast.html` | <https://escalario.com/en/the-clock-that-runs-fast/> |
 
+Tiene una nota asociada en la sección de notas, «Por qué los relojes del GPS adelantan 38 microsegundos al día» (`gps` en `notas/notas-data.js`): calcula sus cifras con `reloj-fis.js` y `reloj-data.js`, enlaza a cinco estados de la exposición y esta la enlaza desde el diálogo «Fuera de la pantalla». Su tabla de rigor está en `notas/notas-NOTAS.md`.
+
 ## La idea que organiza todo
 
 - **Dos efectos de signo contrario.** Un reloj que se mueve marcha más despacio (relatividad especial) y uno que está más arriba en un campo gravitatorio marcha más deprisa (relatividad general). En órbita circular los dos dependen solo de la altura, y la suma cambia de signo a 3 167 km: por debajo gana la velocidad (la Estación Espacial atrasa) y por encima, la altura (los satélites de navegación adelantan).

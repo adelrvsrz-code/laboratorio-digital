@@ -19,6 +19,11 @@
     "sub": "On a freshly tuned piano every fifth is slightly narrow and every major third is distinctly wide. Nobody slipped up: it is the price of having twelve keys to the octave.",
     "nombre": "Escalario"
   },
+  "compartir/en-notes-why-gps-clocks-gain-38-microseconds-a-day.jpg": {
+    "titulo": "Why GPS clocks gain 38 microseconds a day",
+    "sub": "A clock runs faster the higher it sits and slower the faster it moves. On a GPS satellite altitude wins: the clock gains 38.6 microseconds a day on one on the ground.",
+    "nombre": "Escalario"
+  },
   "compartir/en-notes-why-the-moon-looks-upside-down-in-the-southern-hemisphere.jpg": {
     "titulo": "Why the Moon looks upside down from the southern hemisphere",
     "sub": "The Moon does not change: you do. Someone looking at it from the south faces north, with a different vertical, and sees the same disc turned half a circle.",
@@ -82,6 +87,11 @@
   "compartir/notas-por-que-las-ruedas-giran-hacia-atras-en-los-videos.jpg": {
     "titulo": "Por qué las ruedas giran hacia atrás en los vídeos",
     "sub": "Una cámara no ve el movimiento: toma fotos sueltas. Si entre una foto y la siguiente cada radio llega casi hasta el sitio del radio de delante, parece que ha retrocedido un poco.",
+    "nombre": "Escalario"
+  },
+  "compartir/notas-por-que-los-relojes-del-gps-adelantan-38-microsegundos-al-dia.jpg": {
+    "titulo": "Por qué los relojes del GPS adelantan 38 microsegundos al día",
+    "sub": "Un reloj marcha más deprisa cuanto más arriba está y más despacio cuanto más rápido se mueve. En un satélite GPS gana la altura: adelanta 38,6 microsegundos al día respecto a uno en tierra.",
     "nombre": "Escalario"
   },
   "compartir/notas-por-que-los-telescopios-de-rayos-x-estan-en-el-espacio.jpg": {

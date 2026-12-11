@@ -27,6 +27,13 @@ const EXPOS = {
   doce: { rutas: { es: 'por-que-doce-notas/', en: 'en/why-twelve-notes/' }, tinte: '#5ee0ff',
     fuentes: ['../doce/doce-mat.js', '../doce/doce-data.js'], da: ['MAT', 'REF', 'LA', 'VISTAS'],
     vale: ({ VISTAS }, h) => VISTAS.includes(h.split('&')[0]) },
+  reloj: { rutas: { es: 'el-reloj-que-adelanta/', en: 'en/the-clock-that-runs-fast/' }, tinte: '#ffd166',
+    fuentes: ['../reloj/reloj-fis.js', '../reloj/reloj-data.js'], da: ['FIS', 'VISTAS', 'ORBITAS', 'ALTURA', 'TIEMPO', 'RECEPTORES', 'SISTEMA', 'SATELITES', 'MOVIL', 'FABRICA'],
+    /* la vista y, tras «&», h (altura en km), t (segundos sin corregir) o rx (el receptor), dentro de sus límites */
+    vale: ({ VISTAS, ALTURA, TIEMPO, RECEPTORES }, h) => {
+      const [v, ...resto] = h.split('&'), entre = (x, l) => x !== '' && +x >= l.min && +x <= l.max;
+      return VISTAS.includes(v) && resto.every(kv => { const i = kv.indexOf('='), k = kv.slice(0, i), x = kv.slice(i + 1); return k === 'h' ? entre(x, ALTURA) : k === 't' ? entre(x, TIEMPO) : k === 'rx' && RECEPTORES.includes(x); });
+    } },
 };
 
 /* Rutas públicas de la sección por idioma: el índice, y cada nota en <índice><slug>/. */
@@ -62,6 +69,38 @@ function simpson(f, a, b, n) { let s = f(a) + f(b); const d = (b - a) / n; for (
 const RUEDA = { ancho: 205, perfil: 55, llanta: 16, radios: 5, fps: 24 };
 
 const NOTAS = [
+  {
+    id: 'gps', expo: 'reloj', fecha: '2026-12-11',
+    slug: { es: 'por-que-los-relojes-del-gps-adelantan-38-microsegundos-al-dia', en: 'why-gps-clocks-gain-38-microseconds-a-day' },
+    /* el caso: la órbita del sistema de la exposición (GPS), la de la Estación Espacial y la del equilibrio, y lo que
+       le pasa a la posición tras un día sin descontar el adelanto, con las mismas llamadas que hace la exposición */
+    caso: ({ FIS, ORBITAS, SISTEMA, SATELITES }) => {
+      const radio = o => o.h != null ? FIS.RE + o.h * 1e3 : o.cruce ? FIS.CRUCE : FIS.radioDe(FIS.DIA_SID * o.dias / o.vueltas);
+      const de = id => radio(ORBITAS.find(o => o.id === id)), a = de(SISTEMA), r = FIS.ritmo(a), DIA = 86400;
+      const sats = SATELITES.map(o => ({ fi: o.fi * Math.PI / 180, s: o.s })), m = FIS.medir(a, sats, r.neto * DIA);
+      const error = real => { const p = FIS.fijar(m.sats, m.rhos, real, m.P).p; return Math.hypot(p[0] - m.P[0], p[1] - m.P[1]); };
+      return { a, r, DIA, iss: de('iss'), perfecto: error(false), real: error(true) };
+    },
+    /* la altura del equilibrio va al enlace con tres decimales, como la escribe la exposición, que así la reconoce */
+    enlaces({ FIS }) { return { expo: 'relojes', iss: 'relojes&h=400', cruce: 'relojes&h=' + String(Math.round((FIS.CRUCE - FIS.RE)) / 1000), perfecto: 'posicion', real: 'posicion&rx=real' }; },
+    figuras: ['ritmo'],
+    cifras(x) {
+      const { FIS, MOVIL, FABRICA } = x, c = this.caso(x), us = v => v * c.DIA * 1e6;   /* de ritmo a microsegundos al día */
+      return {
+        neto: [us(c.r.neto), 'num', 1], gana: [us(c.r.grav), 'num', 1], pierde: [-us(c.r.vel), 'num', 1],   /* la suma, lo que adelanta la altura y lo que atrasa la velocidad */
+        altura: [(c.a - FIS.RE) / 1e3, 'num', 0], v: [FIS.velocidad(c.a) / 1e3, 'num', 2],   /* km sobre el ecuador y km/s */
+        partes: [c.r.neto * 1e12, 'num', 1],                                     /* el mismo adelanto, en partes en 10¹² */
+        anos: [1 / (c.r.neto * 365.25 * c.DIA), 'num', 0],                       /* años que tardaría en adelantar un segundo */
+        fabrica: [FABRICA * (1 - c.r.neto) / 1e6, 'num', 11], nominal: [FABRICA / 1e6, 'num', 2],   /* MHz a los que se ajusta el reloj en tierra, y los que se ven desde ella */
+        iss: [-us(FIS.ritmo(c.iss).neto), 'num', 1], hIss: [(c.iss - FIS.RE) / 1e3, 'num', 0],   /* lo que atrasa un reloj en la Estación Espacial, y su altura */
+        cruce: [(FIS.CRUCE - FIS.RE) / 1e3, 'num', 0],                           /* altura a la que los dos efectos se anulan */
+        km: [FIS.C * c.r.neto * c.DIA / 1e3, 'num', 1],                          /* lo que se acorta cada distancia en un día */
+        movil: [MOVIL, 'num', 1], segundos: [MOVIL / (FIS.C * c.r.neto), 'num', 0],   /* la precisión de un móvil y lo que tarda en superarla el error de cada distancia */
+        perfecto: [c.perfecto / 1e3, 'num', 0], real: [c.real * 100, 'num', 0],  /* error de posición tras un día en el modelo: km con reloj perfecto, cm con receptor real */
+        vaiven: [FIS.excentrica(c.a, .01) * 1e9, 'num', 1], vaivenM: [FIS.C * FIS.excentrica(c.a, .01), 'num', 1],   /* excentricidad 0,01: nanosegundos y metros */
+      };
+    },
+  },
   {
     id: 'universo', expo: 'escalas', fecha: '2026-12-11',
     slug: { es: 'como-puede-medir-93000-millones-de-anos-luz-el-universo', en: 'how-the-universe-can-be-93-billion-light-years-across' },

@@ -164,5 +164,36 @@ function distancias(x, r, F, v) {
   return { w: W, h: H, svg: s };
 }
 
-return { circulo, reparto, muestras, plegado, discos, altitud, distancias };
+/* El ritmo de un reloj en órbita circular respecto a uno en tierra, en microsegundos al día, según la altura: lo que
+   gana por estar más arriba, lo que pierde por moverse y la suma, que cruza el cero en la órbita del equilibrio. Las
+   tres cifras de la órbita del sistema van escritas junto a su vertical.
+   Rótulos: gana, pierde, suma (las curvas), iss, cruce, sistema (las órbitas), km, unidad. */
+function ritmo({ FIS }, r, F, v) {
+  const W = 560, H = 358, x0 = 50, x1 = 544, yt = 30, yb = 300, hmax = 37000, lo = -40, hi = 66, DIA = 86400e6;
+  const X = km => x0 + (x1 - x0) * km / hmax, Y = us => yb - (yb - yt) * (us - lo) / (hi - lo);
+  const en = km => { const q = FIS.ritmo(FIS.RE + km * 1e3); return { gana: q.grav * DIA, pierde: q.vel * DIA, suma: q.neto * DIA }; };
+  const signo = (x, dec) => (x < 0 ? '−' : x > 0 ? '+' : '') + F.fixed(Math.abs(x), dec);
+  let s = `<line x1="${x0}" y1="${n(Y(0))}" x2="${x1}" y2="${n(Y(0))}" class="f-guia"/>`;
+  for (let us = -20; us <= 60; us += 20) s += texto(x0 - 8, Y(us) + 6, signo(us, 0), 'f-num', 'end') + (us ? `<line x1="${x0}" y1="${n(Y(us))}" x2="${x0 + 6}" y2="${n(Y(us))}" class="f-guia"/>` : '');
+  for (let km = 0; km < hmax; km += 10000) s += texto(X(km), yb + 26, F.fixed(km, 0), 'f-num', 'middle') + `<line x1="${n(X(km))}" y1="${n(Y(0) - 4)}" x2="${n(X(km))}" y2="${n(Y(0) + 4)}" class="f-guia"/>`;
+  s += texto(x1, yb + 50, r.km, 'f-num', 'end') + texto(x0, yt - 10, r.unidad, 'f-num');
+  /* las tres curvas, de la superficie a la altura máxima */
+  const curva = (k, cls) => { let d = ''; for (let i = 0; i <= 240; i++) { const km = hmax * i / 240; d += (i ? 'L' : 'M') + n(X(km)) + ' ' + n(Y(en(km)[k])); } return `<path d="${d}" class="${cls}"/>`; };
+  s += curva('gana', 'f-fina') + curva('pierde', 'f-fina') + curva('suma', 'f-linea f-gruesa');
+  const fin = en(hmax);
+  s += texto(x1, Y(fin.gana) - 12, r.gana, 'f-num', 'end') + texto(x1, Y(fin.suma) + 27, r.suma, 'f-rot', 'end') + texto(x1, Y(fin.pierde) + 25, r.pierde, 'f-num', 'end');
+  /* la Estación Espacial y el equilibrio, sobre la suma */
+  const xi = X(v.hIss), yi = Y(-v.iss);
+  s += `<line x1="${n(xi)}" y1="${n(yi + 8)}" x2="${n(xi)}" y2="${yb - 16}" class="f-raya"/><circle cx="${n(xi)}" cy="${n(yi)}" r="5" class="f-inicio"/>` + texto(xi + 8, yb - 8, r.iss, 'f-num');
+  s += `<circle cx="${n(X(v.cruce))}" cy="${n(Y(0))}" r="5" class="f-inicio"/>` + texto(X(v.cruce) + 11, Y(0) + 21, r.cruce, 'f-num');
+  /* la órbita del sistema: su vertical, los dos efectos y la suma, con sus cifras */
+  const xs = X(v.altura), g = Y(v.gana), p = Y(-v.pierde), t = Y(v.neto);
+  s += `<line x1="${n(xs)}" y1="${n(g)}" x2="${n(xs)}" y2="${n(p)}" class="f-raya"/>`;
+  s += `<circle cx="${n(xs)}" cy="${n(g)}" r="4.5" class="f-inicio"/><circle cx="${n(xs)}" cy="${n(p)}" r="4.5" class="f-inicio"/><circle cx="${n(xs)}" cy="${n(t)}" r="6.5" class="f-fin"/>`;
+  s += texto(xs, g - 36, r.sistema, 'f-rot', 'middle') + texto(xs - 10, g - 11, signo(v.gana, 1), 'f-num', 'end');
+  s += texto(xs + 13, t + 27, signo(v.neto, 1), 'f-rot f-acento f-fuerte') + texto(xs + 11, p + 24, signo(-v.pierde, 1), 'f-num');
+  return { w: W, h: H, svg: s };
+}
+
+return { circulo, reparto, muestras, plegado, discos, altitud, distancias, ritmo };
 })();

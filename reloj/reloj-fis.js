@@ -6,7 +6,7 @@
    marcha respecto a uno en reposo sobre el geoide a un ritmo que se aparta de 1 en
        LG − GM/(r·c²) − v²/(2·c²)
    a primer orden en 1/c² (Ashby, «Relativity in the Global Positioning System», Living Reviews in Relativity 6,
-   2003). El segundo término es la gravedad, más débil cuanto más arriba: adelanta. El tercero es la velocidad:
+   2003). El segundo término es la gravedad: cuanto más arriba, menos hondo se está en su pozo, y el reloj adelanta. El tercero es la velocidad:
    atrasa. LG reúne lo que atrasa al reloj de tierra, el potencial de la gravedad en el geoide y el giro de la Tierra,
    que juntos valen lo mismo en todo el nivel del mar. En una órbita circular de radio a, v² = GM/a, y el ritmo queda
    en LG − 3·GM/(2·a·c²): negativo cerca de la Tierra, positivo lejos. */

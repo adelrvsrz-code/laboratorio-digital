@@ -96,8 +96,26 @@ const LUNA = (() => {
     altMadrid: alt(M), altCabo: alt(K), norteMadrid: entre(-25, 25), norteCabo: entre(155, 205), giro: entre(177, 183), norteQuito: entre(65, 115),
     latitudes: [M.lat - K.lat, 1e-9], frontera: (v, o) => v > 18 && v <= o.tope[0], tope: [23.44 + 5.145, .05] };
 })();
+/* reloj: las fórmulas del ritmo escritas otra vez con las constantes tecleadas aquí (WGS 84 y la UAI) y la velocidad
+   sacada del contorno y el periodo; donde hay valor publicado, se usa ese: la proporción y la frecuencia de fábrica de
+   la especificación del GPS (IS-GPS-200) y los 23 ns de Ashby (2003). Los errores de posición salen de un modelo y
+   solo se acotan con el error de cada distancia, como hace reloj-check.js. */
+const GPS = (() => {
+  const c = 299792458, GM = 3.986004418e14, LG = 6.969290134e-10, RE = 6378137, SIDEREO = 86164.0905, DIA = 86400, us = DIA * 1e6, PUB = 4.4647e-10;
+  const T = SIDEREO / 2, a = Math.cbrt(GM * T * T / (4 * Math.PI ** 2)), v = 2 * Math.PI * a / T, iss = RE + 400e3;
+  return {
+    neto: [PUB * us, 1e-3], gana: [(LG - GM / (a * c * c)) * us, 1e-4], pierde: [v * v / (2 * c * c) * us, 1e-4],
+    altura: [(a - RE) / 1e3, .05], v: [v / 1e3, 1e-5], partes: [PUB * 1e12, .01], anos: [1 / (PUB * 31557600), .005],
+    fabrica: [10.22999999543, 5e-12], nominal: 10.23,
+    iss: [(3 * GM / (2 * iss * c * c) - LG) * us, 1e-6], hIss: 400, cruce: [(3 * GM / (2 * c * c * LG) - RE) / 1e3, 1e-6],
+    km: [c * PUB * DIA / 1e3, 5e-4], movil: 4.9, segundos: [4.9 / (c * PUB), .005],
+    perfecto: (x, o) => x > o.km[0] && x < 2.1 * o.km[0],                        /* más que el error de cada distancia y menos que el cruce de arcos más lejano */
+    real: (x, o) => x > 0 && x < o.km[0] * 100,                                  /* en cm: menos de una milésima del error de cada distancia */
+    vaiven: [23, .5], vaivenM: (x, o) => Math.abs(x - c * o.vaiven[0] * 1e-9) < 1e-6,
+  };
+})();
 const SABIDO = {
-  universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
+  gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
   piano: {
     quintas: 12 * cents(1.5), octavas: 8400, coma, tres: Number(3n ** 12n), dos: Number(2n ** 19n), igual: coma / 12, raiz: Math.pow(2, 1 / 12),
     meso: sintonica / 4, loboMeso: 8400 - 11 * (cents(1.5) - sintonica / 4) - cents(1.5), pura: cents(5 / 4), tercera: 400 - cents(5 / 4), doHz: DO,
@@ -190,7 +208,7 @@ for (const [mode, l, lugar, f] of paginas) {
   const w = '/' + lugar.route + ' (' + mode + '): ';
   let html; try { html = f(); } catch (e) { fail(w + e.message); n++; continue; }
   ok(!/\{\{|\bundefined\b|\bNaN\b|\[object |=> /.test(html.replace(/<style>[\s\S]*?<\/style>/, '').replace(/<script>[\s\S]*?<\/script>/g, '')), w + 'quedan marcadores o valores sin escribir');
-  ok(html.includes('<html lang="' + l + '">') && (html.match(/<h1>/g) || []).length === 1, w + 'idioma o título de página');
+  ok(html.includes('<html lang="' + l + '">') && (html.match(/<h1[ >]/g) || []).length === 1, w + 'idioma o título de página');
   ok((mode === 'sitio') === html.includes('rel="canonical"'), w + 'la cabecera para el sitio solo va en el sitio');
   ok(!/\d \d{3}(?!\d)/.test(html.replace(/<(style|script)[^>]*>[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ')), w + 'hay miles separados con un espacio normal');
   for (const m of html.matchAll(/<svg[^>]*>/g)) ok(/role="img" aria-label="[^"]+"/.test(m[0]), w + 'una figura no tiene texto alternativo');
