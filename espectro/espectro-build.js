@@ -14,6 +14,9 @@ for (const [k, v] of Object.entries(parts)) {
   if (!html.includes('{{' + k + '}}')) throw new Error('la plantilla no tiene el marcador {{' + k + '}}');
   html = html.replace('{{' + k + '}}', () => v);
 }
+/* enlace a las notas del laboratorio que salen de la exposición; un HTML con otra salida no tiene vecinos y va sin él */
+if (!html.includes('{{NOTAS}}')) throw new Error('la plantilla no tiene el marcador {{NOTAS}}');
+html = html.replace('{{NOTAS}}', () => require('../notas/notas-lib.js').enlacesExpo('espectro', 'es', sitio ? 'sitio' : argv[0] ? 'suelto' : 'dist', ROUTE));
 if (/\{\{\w+\}\}/.test(html)) throw new Error('queda algún marcador {{...}} sin sustituir');
 const out = sitio ? path.resolve(argv[1], ROUTE, 'index.html') : argv[0] || path.join(here, '..', 'dist', 'el-espectro.html');
 fs.mkdirSync(path.dirname(out), { recursive: true });

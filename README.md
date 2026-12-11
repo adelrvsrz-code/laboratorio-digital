@@ -14,6 +14,16 @@ Colección de exposiciones interactivas sobre ciencia y conocimiento: pequeñas 
 
 El sitio se publica con el nombre **Escalario** en <https://escalario.com/>, un dominio propio (registrado en Cloudflare) servido por GitHub Pages desde la rama `main`. La dirección antigua, `adelrvsrz-code.github.io/laboratorio-digital/`, la redirige GitHub a la nueva con la misma ruta. Cada exposición vive en su propia ruta y la raíz es la portada del laboratorio, con una entrada por exposición: así los enlaces a una exposición no cambian cuando llega la siguiente. El español es el original y conserva sus rutas; las versiones en inglés van bajo `/en/`, con su portada en `/en/`. Los enlaces antiguos a la raíz con un objeto de Órdenes de magnitud (`…/#tierra`) se redirigen a su exposición.
 
+Además de las exposiciones, el sitio tiene una sección de **notas** (`notas/`): textos cortos que salen de una exposición, responden a una pregunta y terminan dentro de ella. Están en [`/notas/`](https://escalario.com/notas/) y [`/en/notes/`](https://escalario.com/en/notes/), cada una con su feed Atom (ver «Notas»).
+
+| Nota | Exposición | Ruta pública |
+|---|---|---|
+| Por qué el universo mide 93 000 millones de años luz | Órdenes de magnitud | [`/notas/como-puede-medir-93000-millones-de-anos-luz-el-universo/`](https://escalario.com/notas/como-puede-medir-93000-millones-de-anos-luz-el-universo/) · [`/en/notes/how-the-universe-can-be-93-billion-light-years-across/`](https://escalario.com/en/notes/how-the-universe-can-be-93-billion-light-years-across/) |
+| Por qué la Luna se ve del revés desde el hemisferio sur | La misma Luna | [`/notas/por-que-la-luna-se-ve-del-reves-en-el-hemisferio-sur/`](https://escalario.com/notas/por-que-la-luna-se-ve-del-reves-en-el-hemisferio-sur/) · [`/en/notes/why-the-moon-looks-upside-down-in-the-southern-hemisphere/`](https://escalario.com/en/notes/why-the-moon-looks-upside-down-in-the-southern-hemisphere/) |
+| Por qué los telescopios de rayos X tienen que estar en el espacio | El espectro | [`/notas/por-que-los-telescopios-de-rayos-x-estan-en-el-espacio/`](https://escalario.com/notas/por-que-los-telescopios-de-rayos-x-estan-en-el-espacio/) · [`/en/notes/why-x-ray-telescopes-have-to-be-in-space/`](https://escalario.com/en/notes/why-x-ray-telescopes-have-to-be-in-space/) |
+| Por qué las ruedas giran hacia atrás en los vídeos | Suma de ondas | [`/notas/por-que-las-ruedas-giran-hacia-atras-en-los-videos/`](https://escalario.com/notas/por-que-las-ruedas-giran-hacia-atras-en-los-videos/) · [`/en/notes/why-wheels-spin-backwards-on-video/`](https://escalario.com/en/notes/why-wheels-spin-backwards-on-video/) |
+| Por qué un piano nunca está del todo afinado | Por qué doce notas | [`/notas/por-que-un-piano-nunca-esta-afinado/`](https://escalario.com/notas/por-que-un-piano-nunca-esta-afinado/) · [`/en/notes/why-a-piano-is-never-in-tune/`](https://escalario.com/en/notes/why-a-piano-is-never-in-tune/) |
+
 Próximas candidatas (ver «Hoja de ruta»): historia universal, relatividad.
 
 ## Estructura del repositorio
@@ -83,10 +93,20 @@ doce/                        exposición «Por qué doce notas»
   doce-textos.en.js          su adaptación al inglés, con las mismas claves y las mismas cifras
   doce-app.js                lógica: estado, dibujo, barras, teclado, controles, sonido, recorrido, enlace
   doce-styles.css            estilos y tokens
-  doce-template.html         esqueleto HTML con marcadores {{CSS}} {{BASE}} {{TEXTOS}} {{MAT}} {{SON}} {{DATA}} {{APP}}, {{LANG}} {{SITIO}} {{CABECERA}} {{IDIOMA}} y {{t:clave}}
+  doce-template.html         esqueleto HTML con marcadores {{CSS}} {{BASE}} {{TEXTOS}} {{MAT}} {{SON}} {{DATA}} {{APP}}, {{LANG}} {{SITIO}} {{CABECERA}} {{IDIOMA}} {{NOTAS}} y {{t:clave}}
   doce-build.js              ensambla un HTML por idioma
   doce-check.js              comprobaciones sin navegador: matemáticas contra resultados exactos, batidos contra el sonido sintetizado, datos, textos, plantilla y cifras entre idiomas
   doce-NOTAS.md              decisiones de diseño, fuentes de las cifras y guía para ampliar
+notas/                       sección de notas: textos cortos que salen de las exposiciones
+  notas-data.js              exposiciones y sus rutas, y las notas: fecha, slugs, enlaces a la exposición, figuras y cifras calculadas; sin texto
+  notas-textos.es.js         textos en español, el original: interfaz de la sección y cada nota
+  notas-textos.en.js         su adaptación al inglés, con las mismas claves y las mismas cifras
+  notas-figuras.js           figuras SVG, dibujadas al ensamblar con las matemáticas de la exposición
+  notas-lib.js               composición: páginas, índices, feed Atom y enlaces desde las portadas y las exposiciones
+  notas-template.html        esqueleto HTML común a notas e índices; notas-styles.css, sus estilos
+  notas-build.js             ensambla una página por nota e idioma, los índices y los feeds
+  notas-check.js             comprobaciones sin navegador: datos, cifras recalculadas, textos, cifras entre idiomas, páginas y enlaces
+  notas-NOTAS.md             decisiones, fuentes de las cifras y guía para escribir una nota
 site/                        raíz del sitio publicado: portadas en español (index.html) y en inglés (en/index.html), que son plantillas,
                              e imágenes para compartir (compartir/*.jpg, generadas)
 .github/workflows/pages.yml  comprueba, ensambla y despliega en GitHub Pages en cada push a main
@@ -188,6 +208,24 @@ const { chromium } = require('playwright');
 
 Sin red, el navegador sin cabeza cae en la tipografía de respaldo y los rótulos miden distinto que en producción. Para que las capturas valgan, se sirven Syne e Instrument Sans en local (paquetes `@fontsource/syne` y `@fontsource/instrument-sans`, solo en el entorno de pruebas) respondiendo con `page.route` a la petición de Google Fonts, y se prueba también a escala 125 % (`deviceScaleFactor: 1.25`), que es la habitual en Windows.
 
+## Notas
+
+Una nota es una página estática de lectura (600 a 900 palabras) que nace de una exposición: el título es una pregunta o una afirmación concreta, la respuesta va en el primer párrafo y el cierre lleva a la exposición con un enlace profundo al estado del que habla el texto. Sirven para que el sitio se encuentre y se comparta; el destino siguen siendo las exposiciones. Los detalles y la guía para escribir una están en `notas/notas-NOTAS.md`.
+
+- **Rutas.** `/notas/<slug>/` y `/en/notes/<slug>/`, con índice en `/notas/` y `/en/notes/` y un feed Atom por idioma (`feed.xml` junto al índice). El slug se escribe en cada idioma.
+- **Sin JavaScript propio.** El HTML se compone al ensamblar; en el navegador solo corre el aviso de idioma de la base. Las figuras son SVG incrustados.
+- **Cifras calculadas, no tecleadas.** `notas-data.js` calcula las cifras de cada nota con los archivos de matemáticas de su exposición, cargados tal cual; los textos son funciones que las reciben ya escritas en su idioma por `base-fmt.js`. `notas-check.js` las recalcula por otro camino y exige que los dos idiomas digan las mismas.
+- **Cada cifra con su nivel de certeza.** La nota acaba con una tabla de sus cifras (resultado exacto, dato de referencia, convenio, estimación, en debate) y con sus fuentes.
+- **Enlaces cruzados.** De la nota a la exposición, por el hash. De la exposición a sus notas, con el marcador opcional `{{NOTAS}}` de su plantilla y la opción `notas` de su build. Las portadas llevan las tres notas más recientes en su marcador `{{NOTAS}}`.
+- **Buscadores y redes.** Las notas son `og:type` «article», con fecha de publicación y de revisión, datos estructurados de artículo e imagen para compartir con el icono de su exposición; en el mapa del sitio llevan `lastmod`.
+- **Idiomas.** Una nota se escribe en los dos idiomas aunque su exposición esté solo en español: en ese caso la versión inglesa enlaza a la exposición española y lo avisa.
+
+```
+node notas/notas-check.js
+node notas/notas-build.js                 → dist/nota-<slug>.html, dist/notas.html, dist/notes.html
+node notas/notas-build.js --sitio _site   (después de las exposiciones y antes de base-sitio.js)
+```
+
 ## Buscadores y redes
 
 Todo lo que depende de dónde y con qué nombre se publica está en `CONFIG`, al principio de `base/base-sitio.js`: la dirección pública (`url`), el nombre del laboratorio (`nombre`) y el token de la analítica (`cfBeacon`, vacío = sin analítica). Cada valor se puede dar también al ensamblar, con las variables de entorno `LAB_URL`, `LAB_NOMBRE` y `LAB_CF_BEACON`; el workflow las toma de las variables del repositorio (Settings → Secrets and variables → Actions → Variables), así que cambiar de dominio no exige tocar código.
@@ -204,7 +242,8 @@ Todo lo que depende de dónde y con qué nombre se publica está en `CONFIG`, al
 ## Hoja de ruta
 
 - **Historia universal.** Candidata natural tras Escalas: una línea de tiempo logarítmica del Big Bang a hoy, con la misma mecánica de zoom (el tiempo también abarca decenas de órdenes de magnitud) y «reinos» (cosmológico, geológico, biológico, humano).
-- **Dominio propio y analítica.** Dominio: `escalario.com` (ver «Buscadores y redes»). Falta dar de alta el sitio en Cloudflare Web Analytics y poner su token. Después: dar el mapa en Search Console y Bing Webmaster Tools, una página 404 propia y datos estructurados por exposición.
+- **Dominio propio y analítica.** Dominio: `escalario.com` (ver «Buscadores y redes»). La analítica (Cloudflare Web Analytics) está encendida y el sitio, verificado en Google Search Console. Después: Bing Webmaster Tools, una página 404 propia y datos estructurados por exposición.
+- **Notas.** Cada exposición tiene ya la suya (ver «Notas»). Siguientes: una segunda nota por exposición, empezando por las que más se buscan; pasar el feed por un validador; avisar de las notas nuevas en algún canal.
 - **Relatividad.** Pequeños experimentos: dilatación del tiempo y contracción de longitudes con un deslizador de velocidad, diagramas de Minkowski, el reloj de luz, la paradoja de los gemelos. Elemento memorable por decidir.
 - **Bilingüe: español original e inglés.** Un HTML por idioma, generado en el build; el español conserva sus rutas y el inglés va en `/en/…`. Sin selector en caliente ni redirección automática: un enlace que conserva el hash y un aviso discreto cuando el idioma preferido no es el de la página. Hecho: Órdenes de magnitud en los dos idiomas, con portada inglesa en `/en/` y comprobación de que las cifras coinciden; Suma de ondas y Por qué doce notas, que ya nacieron bilingües. Siguiente: La misma Luna y El espectro con el mismo mecanismo; hasta entonces, la portada inglesa las enlaza en español y lo dice. Cuando haya más exposiciones traducidas convendrá ensamblar también las portadas a partir de una plantilla y sus textos, para que lleven el aviso y no haya que mantenerlas a mano.
 - **Mejoras de Escalas.** Más objetos (ver NOTAS), imágenes reales en objetos concretos con el tipo `image`.

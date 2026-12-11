@@ -118,6 +118,7 @@ Lo que mide `doce-check.js`:
 ## Decisiones y motivos
 
 - **Tres salas y un hilo.** De dónde salen los intervalos, por qué no cierran y cómo se reparte el hueco. Cada sala contesta la pregunta que deja la anterior, y el recorrido las cose.
+- **Enlace a las notas del sitio.** El diálogo «Fuera de la pantalla» lleva, tras su frase de entrada, el enlace a las notas del laboratorio que salen de esta exposición. No es texto de la exposición: lo pone el build en el marcador `{{NOTAS}}` de la plantilla a partir de `notas/notas-data.js` (opción `notas: 'doce'` de `doce-build.js`), y queda vacío en un HTML suelto.
 - **La cadena empieza en fa.** Con 5 quintas sale una escala pentatónica (fa, do, sol, re, la); con 7, las teclas blancas; con 12, las doce, y la siguiente es mi♯, que en un piano es la misma tecla que el fa. Empezando en do, las siete primeras notas llevarían un fa♯.
 - **Alturas graves a propósito.** La cuerda es el la de 220 Hz, no el de 440: a esa altura la quinta temperada bate una vez cada 1,3 segundos y se puede contar; una octava más arriba iría al doble.
 - **Notas sostenidas, no pulsadas.** Una cuerda de verdad se apaga en un par de segundos y el batido lento no llega a oírse. La cuerda del dibujo es un modelo; el sonido es el de sus armónicos, mantenido.

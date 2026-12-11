@@ -189,6 +189,13 @@ sit(S.comprobar(tmp, pags).length === 0, 'un sitio correcto no pasa la comprobac
 const map = S.sitemap(pags);
 sit((map.match(/<loc>/g) || []).length === 2 && !map.includes('pruebas'), 'el mapa debe tener las dos páginas y no la de noindex');
 sit(S.robots().includes('Sitemap: ' + S.CONFIG.url + 'sitemap.xml'), 'robots.txt debe apuntar al mapa');
+/* una página con fecha (una nota): artículo en Open Graph, exposición de la que sale y fecha en el mapa */
+{ const art = S.rellenar(tpl.replace('{{CABECERA}}', '{{CABECERA}}\n<meta name="lab:expo" content="ab/">'), { lang: 'es', route: 'n/', articulo: { fecha: '2026-01-02T12:00:00Z', cambio: '2026-03-04T12:00:00Z' } });
+  const p = S.leerPagina(art);
+  sit(art.includes('og:type" content="article"') && art.includes('article:published_time" content="2026-01-02T12:00:00Z"'), 'una página con fecha debe ser un artículo con su fecha de publicación');
+  sit(p.expo === 'ab/' && p.cambio === '2026-03-04T12:00:00Z', 'leerPagina no ve la exposición o la fecha de cambio de una nota');
+  sit(S.sitemap([Object.assign({ route: 'n/' }, p)]).includes('<lastmod>2026-03-04</lastmod>') && !map.includes('lastmod'), 'el mapa debe dar la fecha de las páginas que la tienen, y solo de esas');
+  sit(es.includes('og:type" content="website"') && !es.includes('article:'), 'una página sin fecha no es un artículo'); }
 /* y una versión que no enlaza de vuelta debe verse */
 put('en/ab/', S.rellenar(tpl.replace('lang="es"', 'lang="en"'), { lang: 'en', route: 'en/ab/' }));
 sit(S.comprobar(tmp, S.paginas(tmp)).some(e => /no enlaza de vuelta/.test(e)), 'la comprobación no ve un hreflang sin vuelta');

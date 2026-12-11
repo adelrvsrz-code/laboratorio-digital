@@ -118,6 +118,7 @@ Lo que mide `ondas-check.js`:
 - **El trazo viaja en el enlace como 128 puntos.** 171 caracteres bastan para reconocer el dibujo, y el enlace sigue cabiendo en un mensaje.
 - **Apretar midiendo, no por umbrales de alto.** La primera versión tenía dos umbrales fijos (pantalla baja con menos de 560 px de alto, vertical corta con menos de 640) y fallaba en tamaños corrientes que no estaban entre los de prueba: con el recorrido abierto, un iPhone en Safari (390×664) dejaba unos 30 px de dibujo, y un móvil tumbado de menos de 761 px de ancho mezclaba la disposición en columna con la baja. Lo encontró el barrido de tamaños. Medir el hueco y apretar por pasos no depende de lo largos que sean los textos ni del idioma, y cada pantalla conserva todo lo que le cabe.
 - **Sin modo claro real**, como en el resto del laboratorio: la escena es una pantalla de osciloscopio. Los tokens existen; los colores del `canvas` van en el código (violeta en la sala 1, naranja en la 2).
+- **Enlace a las notas del sitio.** El diálogo «Fuera de la pantalla» acaba con el enlace a las notas del laboratorio que salen de esta exposición. No es texto de la exposición: lo pone el build en el marcador `{{NOTAS}}` de la plantilla a partir de `notas/notas-data.js` (opción `notas: 'ondas'` de `ondas-build.js`), y queda vacío en un HTML suelto.
 
 ## Qué es exacto y qué no
 

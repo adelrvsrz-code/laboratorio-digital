@@ -113,6 +113,7 @@ Ejemplos: `#madrid`, `#sidney-t202611130930`, `#madrid-vs-elcabo-t202611141456`.
 - **Sin Three.js.** Una esfera en proyección ortográfica son tres productos escalares por píxel.
 - **Enlaces solo con letras, dígitos y guiones.** Es lo que el visor de artefactos de Claude deja pasar entre su enlace y `location.hash`; así los enlaces de prueba funcionan igual que los públicos.
 - **Sin modo claro real.** Como en Órdenes de magnitud, la escena es oscura por naturaleza; los tokens existen para cumplir con el visor.
+- **Enlace a las notas del sitio.** El diálogo de ayuda acaba con el enlace a las notas del laboratorio que salen de esta exposición. No es texto de la exposición: lo pone el build en el marcador `{{NOTAS}}` de la plantilla a partir de `notas/notas-data.js` (`luna-build.js` llama a `enlacesExpo` de `notas/notas-lib.js`), y queda vacío en un HTML suelto.
 
 ## Límites conocidos
 

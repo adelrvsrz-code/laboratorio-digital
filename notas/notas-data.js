@@ -1,0 +1,190 @@
+/* Datos de las notas del laboratorio. Sin texto: todo lo que se lee está en notas-textos.<idioma>.js.
+   Una nota es una página estática que nace de una exposición: responde a una pregunta, da sus cifras calculadas con
+   las matemáticas de esa exposición y termina con un enlace a ella, en el estado del que habla el texto. */
+
+/* Exposiciones a las que puede pertenecer una nota.
+   rutas: ruta pública por idioma, la misma que declara el build de la exposición (notas-check.js lo comprueba). Si
+          falta un idioma, la nota en ese idioma enlaza a la versión en español y lo avisa.
+   tinte: su color de acento en la portada; es el de la nota.
+   fuentes, da: archivos de la exposición con los que se calculan las cifras y se dibujan las figuras, y los nombres
+          que definen. Se cargan tal cual, sin copiar nada.
+   modulos: herramientas de desarrollo de la exposición que son módulos de Node: nombre → archivo.
+   vale:  dice si un hash es un enlace profundo que la exposición entiende (notas-check.js lo exige de cada enlace). */
+const EXPOS = {
+  escalas: { rutas: { es: 'ordenes-de-magnitud/', en: 'en/orders-of-magnitude/' }, tinte: '#ff9a6a',
+    fuentes: ['../escalas/escalas-data.js'], da: ['OBJECTS'],
+    vale: ({ OBJECTS }, h) => OBJECTS.some(o => o.id === h) },
+  luna: { rutas: { es: 'la-misma-luna/' }, tinte: '#e9e4d3',
+    fuentes: ['../luna/luna-astro.js', '../luna/luna-data.js'], da: ['ASTRO', 'CITIES'],
+    vale: ({ CITIES }, h) => h.split('-').every(t => t === 'vs' || /^t\d{12}$/.test(t) || /^paso[1-9]$/.test(t) || CITIES.some(c => c.id === t)) },
+  espectro: { rutas: { es: 'el-espectro/' }, tinte: '#f58ef5',
+    fuentes: ['../espectro/espectro-fis.js', '../espectro/espectro-data.js'], da: ['FIS', 'ATMOS', 'ITEMS'],
+    modulos: { ATM: '../espectro/espectro-atm-gen.js' },
+    vale: ({ ITEMS }, h) => ITEMS.some(o => o.id === h) },
+  ondas: { rutas: { es: 'suma-de-ondas/', en: 'en/sum-of-waves/' }, tinte: '#b794f6',
+    fuentes: ['../ondas/ondas-mat.js', '../ondas/ondas-data.js'], da: ['MAT', 'VISTAS', 'TONO'],
+    vale: ({ VISTAS }, h) => VISTAS.includes(h.split('&')[0]) },
+  doce: { rutas: { es: 'por-que-doce-notas/', en: 'en/why-twelve-notes/' }, tinte: '#5ee0ff',
+    fuentes: ['../doce/doce-mat.js', '../doce/doce-data.js'], da: ['MAT', 'REF', 'LA', 'VISTAS'],
+    vale: ({ VISTAS }, h) => VISTAS.includes(h.split('&')[0]) },
+};
+
+/* Rutas públicas de la sección por idioma: el índice, y cada nota en <índice><slug>/. */
+const SECCION = { es: 'notas/', en: 'en/notes/' };
+
+/* Niveles de certeza de una cifra: mat, resultado exacto; ref, dato de referencia; conv, convenio o norma;
+   est, estimación; deb, cuestión en debate. Son los mismos de las exposiciones. */
+const CERTEZAS = ['mat', 'ref', 'conv', 'est', 'deb'];
+
+/* Las notas, de la más reciente a la más antigua.
+   id       clave de sus textos
+   expo     exposición a la que pertenece
+   fecha, cambio   publicación y última revisión (AAAA-MM-DD); cambio se omite mientras no se revise
+   slug     último tramo de su ruta, por idioma
+   enlaces  estados de la exposición a los que lleva el texto: clave → hash. «expo» es el del botón final. Puede ser
+            una función de lo que da la exposición, cuando el hash lleva algo calculado (un instante)
+   figuras  las que usa, de notas-figuras.js, en el orden en que aparecen
+   cifras   las que dice el texto, calculadas con lo que da la exposición: clave → [valor, formato, decimales].
+            Formato (notas-lib.js, FORMATOS): num y pct, con sus decimales; cents, intervalo con su unidad; ly y anos,
+            años luz y años con su palabra de escala; hora, un instante como hora local en la zona que va en el tercer
+            lugar. El texto las recibe ya escritas en su idioma. */
+
+/* Parámetros cosmológicos de referencia para la nota del universo observable: modelo ΛCDM plano con los valores de
+   Planck 2018 (Planck Collaboration, A&A 641, A6, 2020: TT,TE,EE+lowE+lensing). H0 en km/s/Mpc; Om, densidad de
+   materia; z, desplazamiento al rojo de la última dispersión; rh2, densidad de radiación (fotones a 2,7255 K y tres
+   neutrinos sin masa, N = 3,046) por h². MPC en metros; ANO, año juliano en segundos; C en m/s. */
+const COSMO = { H0: 67.4, Om: 0.315, z: 1090, rh2: 2.473e-5 * (1 + 0.2271 * 3.046), MPC: 3.0856775814913673e22, ANO: 31557600, C: 299792458 };
+/* integral de f entre a y b por la regla de Simpson con n tramos (n par) */
+function simpson(f, a, b, n) { let s = f(a) + f(b); const d = (b - a) / n; for (let i = 1; i < n; i++) s += f(a + i * d) * (i % 2 ? 4 : 2); return s * d / 3; }
+
+/* Rueda de la nota de las ruedas: un neumático 205/55 R16 (ancho en mm, perfil en % del ancho, llanta en pulgadas)
+   con una llanta de 5 radios, filmada a 24 fotogramas por segundo. */
+const RUEDA = { ancho: 205, perfil: 55, llanta: 16, radios: 5, fps: 24 };
+
+const NOTAS = [
+  {
+    id: 'universo', expo: 'escalas', fecha: '2026-12-11',
+    slug: { es: 'como-puede-medir-93000-millones-de-anos-luz-el-universo', en: 'how-the-universe-can-be-93-billion-light-years-across' },
+    enlaces: { expo: 'universo' },
+    figuras: ['distancias'],
+    cifras: ({ OBJECTS }) => {
+      const K = COSMO, h = K.H0 / 100, Or = K.rh2 / (h * h), OL = 1 - K.Om - Or;
+      const tH = K.MPC / (K.H0 * 1e3) / K.ANO;                                   /* 1/H0 en años; en años luz, c/H0 */
+      /* con a = x², las integrales de dt = da/(aH) y de c·dt/a quedan sin singularidad en el origen */
+      const E2 = a => Or + K.Om * a + OL * a ** 4;                               /* a⁴·H²/H0² */
+      const edad = tH * simpson(x => 2 * x ** 3 / Math.sqrt(E2(x * x)), 0, 1, 20000);
+      const dist = desde => tH * simpson(x => 2 * x / Math.sqrt(E2(x * x)), Math.sqrt(desde), 1, 20000);
+      const radio = dist(0), fondo = dist(1 / (1 + K.z));
+      const LY = K.C * K.ANO;
+      return {
+        expo: [OBJECTS.find(o => o.id === 'universo').s / LY, 'ly'],             /* el diámetro que da la exposición */
+        edad: [edad, 'anos'], viaje: [edad, 'ly'],                                /* la edad, y lo que ha recorrido la luz más antigua */
+        radio: [radio, 'ly'], diametro: [2 * radio, 'ly'],                       /* horizonte de partículas, hoy */
+        hubble: [tH, 'ly'],                                                      /* distancia de Hubble, c/H0 */
+        veces: [radio / tH, 'num', 1],                                           /* velocidad de recesión del borde, en veces c */
+        fondo: [fondo, 'ly'],                                                    /* a qué distancia está hoy lo que emitió el fondo cósmico */
+        emision: [fondo / (1 + K.z), 'ly'],                                      /* y a cuál estaba al emitirlo */
+        estira: [1 + K.z, 'num', 0],                                             /* lo que se ha estirado el espacio desde entonces */
+        h0: [K.H0, 'num', 1], materia: [K.Om, 'pct', 1],
+      };
+    },
+  },
+  {
+    id: 'luna-sur', expo: 'luna', fecha: '2026-12-11',
+    slug: { es: 'por-que-la-luna-se-ve-del-reves-en-el-hemisferio-sur', en: 'why-the-moon-looks-upside-down-in-the-southern-hemisphere' },
+    /* el ejemplo: el cuarto creciente de marzo de 2027, visto desde Madrid y Ciudad del Cabo cuando la Luna pasa por
+       el meridiano de cada una, y desde Quito cuando se pone */
+    caso: ({ ASTRO: A, CITIES }) => {
+      const de = id => CITIES.find(c => c.id === id), cuarto = A.phaseTime(Date.UTC(2027, 2, 1), 90);
+      const paso = c => A.nextTransit(c.lat, c.lon, cuarto - 12 * 3600e3), ve = (c, t) => A.observe(A.frame(t), c.lat, c.lon);
+      const M = de('madrid'), K = de('elcabo'), Q = de('quito'), tM = paso(M), tK = paso(K), tQ = A.nextSet(Q.lat, Q.lon, paso(Q));
+      return { cuarto, M, K, Q, tM, tK, tQ, oM: ve(M, tM), oK: ve(K, tK), oQ: ve(Q, tQ), dec: A.frame(cuarto).moon.dec };
+    },
+    enlaces(x) {
+      const c = this.caso(x), tok = t => { const d = new Date(t), p = (n, l = 2) => String(n).padStart(l, '0'); return 't' + d.getUTCFullYear() + p(d.getUTCMonth() + 1) + p(d.getUTCDate()) + p(d.getUTCHours()) + p(d.getUTCMinutes()); };
+      return { expo: 'madrid-vs-elcabo-' + tok((c.tM + c.tK) / 2), madrid: 'madrid-' + tok(c.tM), cabo: 'elcabo-' + tok(c.tK), quito: 'quito-' + tok(c.tQ), frontera: 'paso5' };
+    },
+    figuras: ['discos'],
+    cifras(x) {
+      const c = this.caso(x), A = x.ASTRO;
+      return {
+        dia: [new Date(c.tM + 3600e3).getUTCDate(), 'num', 0],                   /* el día, en Madrid (UTC+1 en marzo) */
+        horaMadrid: [c.tM, 'hora', c.M.tz], horaCabo: [c.tK, 'hora', c.K.tz], horaQuito: [c.tQ, 'hora', c.Q.tz],
+        altMadrid: [c.oM.alt, 'num', 0], altCabo: [c.oK.alt, 'num', 0],          /* altura de la Luna al pasar por el meridiano */
+        norteMadrid: [A.n180(c.oM.north), 'num', 0], norteCabo: [c.oK.north, 'num', 0],   /* giro del norte lunar desde la vertical */
+        giro: [A.n360(c.oK.north - c.oM.north), 'num', 0],                       /* de una ciudad a la otra */
+        norteQuito: [c.oQ.north, 'num', 0],
+        latitudes: [c.M.lat - c.K.lat, 'num', 0],                                /* grados de latitud entre Madrid y Ciudad del Cabo */
+        frontera: [c.dec, 'num', 1],                                             /* latitud del punto sublunar ese día */
+        tope: [28.6, 'num', 1],                                                  /* lo más que se aleja del ecuador; valor de referencia de la exposición */
+      };
+    },
+  },
+  {
+    id: 'rayos-x', expo: 'espectro', fecha: '2026-12-11',
+    slug: { es: 'por-que-los-telescopios-de-rayos-x-estan-en-el-espacio', en: 'why-x-ray-telescopes-have-to-be-in-space' },
+    enlaces: { expo: 'chandra', globo: 'globo', gtc: 'gtc' },
+    figuras: ['altitud'],
+    cifras: ({ ATM, ITEMS }) => {
+      const RHO = 1.225e-3;                                                      /* densidad del aire a nivel del mar, g/cm³ (U.S. Standard Atmosphere 1976) */
+      const sobre = km => ATM.column(km) / ATM.column(0), gtc = ITEMS.find(o => o.id === 'gtc').alt, globo = ITEMS.find(o => o.id === 'globo').alt;
+      return {
+        alt1: [ATM.tauAlt(1e-3), 'num', 0], alt10: [ATM.tauAlt(1e-2), 'num', 0],   /* km a los que se quedan los rayos X de 1 y de 10 keV */
+        aire1: [10 / (ATM.muRho(1e-3) * RHO), 'num', 1],                         /* mm de aire a nivel del mar que los reducen a 1/e */
+        aire10: [1 / (ATM.muRho(1e-2) * RHO) / 100, 'num', 1],                   /* y metros, para los de 10 keV */
+        columna: [ATM.column(0) / 1000, 'num', 2],                               /* kg de aire sobre cada cm² del suelo */
+        agua: [ATM.column(0) / 100, 'num', 1],                                   /* metros de agua que pesan lo mismo */
+        gtc: [gtc, 'num', 1], sobreGtc: [sobre(gtc), 'pct', 0],                  /* un observatorio de montaña y el aire que le queda encima */
+        globo: [globo, 'num', 0], sobreGlobo: [sobre(globo), 'pct', 1],          /* un globo estratosférico */
+        altGlobo: [ATM.tauAlt(3e-2), 'num', 0],                                  /* km a los que llegan los rayos X de 30 keV */
+      };
+    },
+  },
+  {
+    id: 'ruedas', expo: 'ondas', fecha: '2026-12-11',
+    slug: { es: 'por-que-las-ruedas-giran-hacia-atras-en-los-videos', en: 'why-wheels-spin-backwards-on-video' },
+    enlaces: { expo: 'tono&r=0.9', quieta: 'tono&r=1', limite: 'tono&r=0.5' },
+    figuras: ['muestras', 'plegado'],
+    cifras: ({ MAT }) => {
+      const R = RUEDA, diam = R.llanta * 25.4 + 2 * R.ancho * R.perfil / 100, perim = Math.PI * diam / 1000;   /* mm y m */
+      const kmh = r => r * R.fps / R.radios * perim * 3.6;                       /* velocidad a la que los radios avanzan r huecos por fotograma */
+      const r = 0.9, hueco = 360 / R.radios;
+      return {
+        fps: [R.fps, 'num', 0], radios: [R.radios, 'num', 0], hueco: [hueco, 'num', 0],
+        diam: [diam / 10, 'num', 0], perim: [perim, 'num', 2],                   /* cm y m */
+        real: [r * hueco, 'num', 1],                                             /* grados que gira de verdad entre dos fotogramas */
+        visto: [MAT.aparente(r) * hueco, 'num', 1],                              /* y los que parece girar, hacia atrás */
+        vueltas: [r * R.fps / R.radios, 'num', 1],                               /* vueltas por segundo reales */
+        vistas: [MAT.aparente(r) * R.fps / R.radios, 'num', 1],                  /* y aparentes */
+        vAtras: [kmh(r), 'num', 0], vQuieta: [kmh(1), 'num', 0], vAdelante: [kmh(1.1), 'num', 0],
+        vLimite: [kmh(.5), 'num', 0], vQuieta2: [kmh(2), 'num', 0],
+      };
+    },
+  },
+  {
+    id: 'piano', expo: 'doce', fecha: '2026-12-11',
+    slug: { es: 'por-que-un-piano-nunca-esta-afinado', en: 'why-a-piano-is-never-in-tune' },
+    enlaces: { expo: 'teclado', quintas: 'quintas', lobo: 'teclado&d=0&k=8&m=quinta', mesotonico: 'teclado&d=-5.377&k=8' },
+    figuras: ['circulo', 'reparto'],
+    cifras: ({ MAT, REF }) => {
+      const Q = MAT.QUINTA, igual = -MAT.COMA_PIT / 12, meso = -MAT.COMA_SIN / 4;
+      const DO = REF.teclado, sol = DO * MAT.razon(700), mi = DO * MAT.razon(400);
+      return {
+        quintas: [12 * Q, 'num', 2],                         /* doce quintas puras, en cents */
+        octavas: [7 * MAT.OCTAVA, 'num', 0],                 /* siete octavas */
+        coma: [MAT.COMA_PIT, 'cents', 2],                    /* lo que sobra */
+        tres: [Math.pow(3, 12), 'num', 0],                   /* 3¹² y 2¹⁹: la razón exacta de la coma */
+        dos: [Math.pow(2, 19), 'num', 0],
+        igual: [-igual, 'cents', 2],                         /* lo que se estrecha cada quinta en el temperamento igual */
+        raiz: [MAT.razon(100), 'num', 6],                    /* la raíz duodécima de dos */
+        meso: [-meso, 'cents', 2],                           /* lo que se estrecha en el mesotónico de cuarto de coma */
+        loboMeso: [MAT.lobo(Q + meso) - Q, 'cents', 1],      /* lo que se pasa su lobo */
+        pura: [MAT.TERCERA, 'num', 1],                       /* la tercera mayor pura, en cents */
+        tercera: [400 - MAT.TERCERA, 'cents', 2],            /* lo que se pasa la tercera del piano */
+        doHz: [DO, 'num', 1],                                /* el do central, con la = 440 Hz */
+        batQuinta: [1 / Math.abs(3 * DO - 2 * sol), 'num', 1],   /* segundos entre dos batidos de la quinta do–sol */
+        batTercera: [Math.abs(4 * mi - 5 * DO), 'num', 0],   /* batidos por segundo de la tercera do–mi */
+      };
+    },
+  },
+];
