@@ -4,8 +4,8 @@ Una curva dibujada a mano se reconstruye sumando ondas simples, con una rueda po
 
 | Idioma | En local | Publicado |
 |---|---|---|
-| Español (original) | `dist/suma-de-ondas.html` | <https://adelrvsrz-code.github.io/laboratorio-digital/suma-de-ondas/> |
-| Inglés | `dist/sum-of-waves.html` | <https://adelrvsrz-code.github.io/laboratorio-digital/en/sum-of-waves/> |
+| Español (original) | `dist/suma-de-ondas.html` | <https://escalario.com/suma-de-ondas/> |
+| Inglés | `dist/sum-of-waves.html` | <https://escalario.com/en/sum-of-waves/> |
 
 ## La idea que organiza todo
 

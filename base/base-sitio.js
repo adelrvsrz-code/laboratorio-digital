@@ -14,11 +14,11 @@
 const fs = require('fs'), path = require('path');
 
 const CONFIG = {
-  /* dirección pública de la raíz del sitio, acabada en «/». Por defecto, la de GitHub Pages. */
-  url: process.env.LAB_URL || 'https://adelrvsrz-code.github.io/laboratorio-digital/',
+  /* dirección pública de la raíz del sitio, acabada en «/». El dominio se da también en Settings → Pages (ver README). */
+  url: process.env.LAB_URL || 'https://escalario.com/',
   /* nombre del laboratorio: va en el título de cada página, en og:site_name y en las imágenes para compartir.
      Es una marca y no se traduce. Si cambia, hay que regenerar las imágenes (base-compartir-gen.js). */
-  nombre: process.env.LAB_NOMBRE || 'Laboratorio digital',
+  nombre: process.env.LAB_NOMBRE || 'Escalario',
   /* código de GoatCounter (lo que va antes de .goatcounter.com). Vacío: sin analítica. */
   goatcounter: process.env.LAB_GOATCOUNTER || '',
 };

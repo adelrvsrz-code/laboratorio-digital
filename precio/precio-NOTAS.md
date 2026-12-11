@@ -1,6 +1,6 @@
 # ¿A qué precio sueltas un principio? — notas de la prueba
 
-Tres principios. A cada uno se le sube el precio hasta tres veces y en cada subida se decide entre mantenerlo y soltarlo; soltar cierra la escalera. Cada principio tiene una pesa que crece con cada subida aguantada, y al cerrar una escalera se abre una carta con un caso real colocado en esa misma escalera. El resultado es la fila de tres pesas. Un único HTML (~53 KB) generado a partir de los archivos `precio-*`: en local, `dist/a-que-precio.html`; publicado en <https://adelrvsrz-code.github.io/laboratorio-digital/pruebas/a-que-precio/>.
+Tres principios. A cada uno se le sube el precio hasta tres veces y en cada subida se decide entre mantenerlo y soltarlo; soltar cierra la escalera. Cada principio tiene una pesa que crece con cada subida aguantada, y al cerrar una escalera se abre una carta con un caso real colocado en esa misma escalera. El resultado es la fila de tres pesas. Un único HTML (~53 KB) generado a partir de los archivos `precio-*`: en local, `dist/a-que-precio.html`; publicado en <https://escalario.com/pruebas/a-que-precio/>.
 
 Es una **prueba de formato**, de diciembre de 2026, y no forma parte de la colección del laboratorio. Usa su arquitectura y su despliegue; no usa su sistema de diseño ni su temática. No tiene entrada en las portadas y lleva `noindex`: se publica solo para que alguien más pueda probarla con un enlace. Es la segunda sobre la misma idea de partida; la primera es `voto/`.
 

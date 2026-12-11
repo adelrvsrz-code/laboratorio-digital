@@ -1,6 +1,6 @@
 # ¿Qué habrías votado? — notas de la prueba (Chile, 1988)
 
-Cinco discusiones del plebiscito chileno del 5 de octubre de 1988, cada una con dos voces de entonces, y un resultado que dice a cuál de los dos bandos se parecen las respuestas y separa lo que se sabía de lo que se supo después. Un único HTML (~60 KB) generado a partir de los archivos `voto-*`: en local, `dist/chile-1988.html`; publicado en <https://adelrvsrz-code.github.io/laboratorio-digital/pruebas/chile-1988/>.
+Cinco discusiones del plebiscito chileno del 5 de octubre de 1988, cada una con dos voces de entonces, y un resultado que dice a cuál de los dos bandos se parecen las respuestas y separa lo que se sabía de lo que se supo después. Un único HTML (~60 KB) generado a partir de los archivos `voto-*`: en local, `dist/chile-1988.html`; publicado en <https://escalario.com/pruebas/chile-1988/>.
 
 Es una **prueba de formato**, de diciembre de 2026, y no forma parte de la colección del laboratorio. Usa su arquitectura y su despliegue; no usa su sistema de diseño ni su temática. No tiene entrada en las portadas y lleva `noindex`: se publica solo para que alguien más pueda probarla con un enlace.
 

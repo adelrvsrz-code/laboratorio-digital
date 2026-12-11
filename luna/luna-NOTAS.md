@@ -1,6 +1,6 @@
 # La misma Luna — notas de la exposición
 
-Simulador de por qué la misma fase de la Luna se ve girada de forma distinta según el lugar. A un lado, la Tierra vista desde la Luna con un observador que se arrastra; al otro, el cielo de ese observador. Un único HTML (~128 KB) generado a partir de los archivos `luna-*`: en local, `dist/la-misma-luna.html`; publicado en <https://adelrvsrz-code.github.io/laboratorio-digital/la-misma-luna/>.
+Simulador de por qué la misma fase de la Luna se ve girada de forma distinta según el lugar. A un lado, la Tierra vista desde la Luna con un observador que se arrastra; al otro, el cielo de ese observador. Un único HTML (~128 KB) generado a partir de los archivos `luna-*`: en local, `dist/la-misma-luna.html`; publicado en <https://escalario.com/la-misma-luna/>.
 
 ## La idea que organiza todo
 

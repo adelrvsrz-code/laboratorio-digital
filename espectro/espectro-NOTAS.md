@@ -1,6 +1,6 @@
 # El espectro — notas de la exposición
 
-Todo el espectro electromagnético, de 1 Hz a 10³⁰ Hz, como un dial que se recorre de lado a lado, con la atmósfera encima: la luz cae desde el espacio y cada frecuencia baja hasta la altitud a la que el aire la detiene. Un único HTML (~76 KB) generado a partir de los archivos `espectro-*`: en local, `dist/el-espectro.html`; publicado en <https://adelrvsrz-code.github.io/laboratorio-digital/el-espectro/>. Versión 1, de noviembre de 2026.
+Todo el espectro electromagnético, de 1 Hz a 10³⁰ Hz, como un dial que se recorre de lado a lado, con la atmósfera encima: la luz cae desde el espacio y cada frecuencia baja hasta la altitud a la que el aire la detiene. Un único HTML (~76 KB) generado a partir de los archivos `espectro-*`: en local, `dist/el-espectro.html`; publicado en <https://escalario.com/el-espectro/>. Versión 1, de noviembre de 2026.
 
 ## La idea que organiza todo
 

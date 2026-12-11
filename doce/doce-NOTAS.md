@@ -4,8 +4,8 @@ Una cuerda con un puente enseña de dónde salen los intervalos, una cadena de q
 
 | Idioma | En local | Ruta pública (cuando se despliegue) |
 |---|---|---|
-| Español (original) | `dist/por-que-doce-notas.html` | <https://adelrvsrz-code.github.io/laboratorio-digital/por-que-doce-notas/> |
-| Inglés | `dist/why-twelve-notes.html` | <https://adelrvsrz-code.github.io/laboratorio-digital/en/why-twelve-notes/> |
+| Español (original) | `dist/por-que-doce-notas.html` | <https://escalario.com/por-que-doce-notas/> |
+| Inglés | `dist/why-twelve-notes.html` | <https://escalario.com/en/why-twelve-notes/> |
 
 ## La idea que organiza todo
 
