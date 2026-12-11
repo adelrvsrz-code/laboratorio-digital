@@ -43,6 +43,16 @@ h1{font-weight:800;font-size:clamp(32px,6.4vw,58px);line-height:1.02}
 .expos svg{width:96px;height:96px;display:block}
 .expos h2{font-weight:700;font-size:24px;line-height:1.15}
 .expos p{margin:6px 0 0;color:var(--dust);max-width:58ch}
+.notas{margin-top:clamp(32px,6vh,56px)}
+.notas h2{font-weight:700;font-size:20px}
+.notas ul{list-style:none;margin:10px 0 0;padding:0}
+.notas li a{display:block;padding:10px 14px;margin:0 -14px;border-radius:14px;color:inherit;text-decoration:none;transition:background .15s}
+.notas li a:hover{background:rgba(255,255,255,.05)}
+.notas li a:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+.notas b{display:block;font-weight:600;font-size:17px}
+.notas span{display:block;margin-top:2px;color:var(--dust);font-size:15px;max-width:66ch}
+.notas p{margin:10px 0 0;font-size:14.5px}
+.notas p a{color:var(--ink);text-underline-offset:3px}
 footer{margin-top:28px;color:var(--dust);font-size:13.5px}
 footer a{color:var(--ink)}
 @media (max-width:560px){
@@ -51,7 +61,7 @@ footer a{color:var(--ink)}
   .expos h2{font-size:20px}
   .lede{font-size:16px}
 }
-@media (prefers-reduced-motion:reduce){.expos a{transition:none}}
+@media (prefers-reduced-motion:reduce){.expos a,.notas li a{transition:none}}
 </style>
 </head>
 <body>
@@ -81,6 +91,7 @@ footer a{color:var(--ink)}
       <div><h2>Why twelve notes</h2><p>A string, its harmonics and a sum that never comes out even. Stack pure fifths, see by how much they miss the starting note, and hear how each tuning hides the gap.</p></div>
     </a></li>
   </ul>
+  {{NOTAS}}
   <footer>Code under the MIT licence and content under CC BY-SA 4.0. The sources are in the <a href="https://github.com/adelrvsrz-code/laboratorio-digital">repository</a>.</footer>
 </main>
 </body>

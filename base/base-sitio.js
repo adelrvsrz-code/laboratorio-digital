@@ -7,7 +7,7 @@
      {{CABECERA}} (ese bloque). Lo usan base-build.js, los builds de las exposiciones sin textos separados y las portadas.
    - Como programa, completa un sitio ya ensamblado:
        node base/base-sitio.js --sitio <dir>
-     ensambla las portadas (site/index.html y site/en/index.html) en <dir>, copia el resto de site/ (las imágenes para
+     ensambla las portadas (site/index.html y site/en/index.html) en <dir>, con su bloque de notas (notas/notas-lib.js), copia el resto de site/ (las imágenes para
      compartir, en site/compartir/), escribe sitemap.xml y robots.txt a partir de las páginas que encuentra en <dir> y
      comprueba que cada página indexable tiene canonical, hreflang coherente e imagen. Si algo falla, sale con error y el
      despliegue no publica nada. */
@@ -59,8 +59,9 @@ function analitica() {
 }
 
 /* Bloque de cabecera de una página publicada. title y description llegan ya escapados para HTML (salen de la plantilla);
-   route: su ruta pública; alt: las otras versiones, [{ lang, route }]. */
-function cabecera({ lang, route, alt = [], title, description }) {
+   route: su ruta pública; alt: las otras versiones, [{ lang, route }]; articulo: si la página es un texto con fecha (una
+   nota), { fecha, cambio }, los instantes de publicación y de última revisión en ISO 8601. */
+function cabecera({ lang, route, alt = [], title, description, articulo }) {
   if (!LANGS[lang]) throw new Error('base-sitio.js no conoce el idioma «' + lang + '»');
   const U = r => escHtml(CONFIG.url + r), self = U(route), all = [{ lang, route }].concat(alt).sort((a, b) => a.lang.localeCompare(b.lang));
   const out = [`<link rel="canonical" href="${self}">`];
@@ -69,10 +70,11 @@ function cabecera({ lang, route, alt = [], title, description }) {
     out.push(`<link rel="alternate" hreflang="x-default" href="${U((all.find(a => a.lang === XDEFAULT) || { route }).route)}">`);
   }
   const img = U(imagen(route)), og = (p, c) => out.push(`<meta property="${p}" content="${c}">`);
-  og('og:type', 'website'); og('og:site_name', escHtml(CONFIG.nombre)); og('og:title', title); og('og:description', description);
+  og('og:type', articulo ? 'article' : 'website'); og('og:site_name', escHtml(CONFIG.nombre)); og('og:title', title); og('og:description', description);
   og('og:url', self); og('og:locale', LANGS[lang].locale);
   for (const a of alt) og('og:locale:alternate', LANGS[a.lang].locale);
   og('og:image', img); og('og:image:width', IMG.w); og('og:image:height', IMG.h); og('og:image:alt', escHtml(LANGS[lang][esPortada(route) ? 'imagenPortada' : 'imagen'](unescHtml(title))));
+  if (articulo) { og('article:published_time', escHtml(articulo.fecha)); og('article:modified_time', escHtml(articulo.cambio || articulo.fecha)); }
   out.push('<meta name="twitter:card" content="summary_large_image">');
   const a = analitica(); if (a) out.push(a);
   return out.join('\n');
@@ -80,7 +82,7 @@ function cabecera({ lang, route, alt = [], title, description }) {
 
 /* Sustituye {{SITIO}} y {{CABECERA}} en un HTML cuyos textos ya están puestos. Con route, la cabecera completa; sin
    route (HTML suelto o de prueba), vacía. El título para redes es el de <title> sin el nombre del laboratorio. */
-function rellenar(html, { lang, route, alt = [] } = {}) {
+function rellenar(html, { lang, route, alt = [], articulo } = {}) {
   for (const k of ['SITIO', 'CABECERA']) if (!html.includes('{{' + k + '}}')) throw new Error('la plantilla no tiene el marcador {{' + k + '}}');
   if (html.split('{{CABECERA}}').length !== 2) throw new Error('la plantilla debe tener una vez el marcador {{CABECERA}}');
   let cab = '';
@@ -89,7 +91,7 @@ function rellenar(html, { lang, route, alt = [] } = {}) {
     if (!t || !t.includes('{{SITIO}}')) throw new Error('el <title> de la plantilla debe llevar {{SITIO}}');
     if (!d) throw new Error('la plantilla no tiene <meta name="description">');
     const title = t.replace(/\s*·\s*\{\{SITIO\}\}|\{\{SITIO\}\}\s*·\s*/, '').replace(/\{\{SITIO\}\}/g, () => escHtml(CONFIG.nombre)).trim();
-    cab = cabecera({ lang, route, alt, title, description: d });
+    cab = cabecera({ lang, route, alt, title, description: d, articulo });
   }
   return html.replace(/\{\{SITIO\}\}/g, () => escHtml(CONFIG.nombre)).replace('{{CABECERA}}', () => cab);
 }
@@ -100,13 +102,16 @@ function rellenar(html, { lang, route, alt = [] } = {}) {
 function leerPagina(html) {
   const attr = (re) => (html.match(re) || [])[1];
   const metas = {};
-  for (const m of html.matchAll(/<meta property="(og:[\w:]+)" content="([^"]*)">/g)) (metas[m[1]] = metas[m[1]] || []).push(unescHtml(m[2]));
+  for (const m of html.matchAll(/<meta property="((?:og|article):[\w:]+)" content="([^"]*)">/g)) (metas[m[1]] = metas[m[1]] || []).push(unescHtml(m[2]));
   return {
     lang: attr(/<html lang="([^"]+)"/),
     noindex: /<meta name="robots" content="[^"]*noindex/.test(html),
     canonical: attr(/<link rel="canonical" href="([^"]+)">/),
     alternates: [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)].map(m => ({ lang: m[1], url: unescHtml(m[2]) })),
     og: metas,
+    /* de las notas: la exposición de la que salen (su ruta; «*», todas: el índice) y la fecha de su última revisión */
+    expo: attr(/<meta name="lab:expo" content="([^"]+)">/),
+    cambio: (metas['article:modified_time'] || [])[0],
     title: unescHtml(attr(/<title>([^<]*)<\/title>/) || ''),
     sub: unescHtml(((attr(/<p class="(?:sub|lede)">([\s\S]*?)<\/p>/) || '').replace(/<[^>]+>/g, '')).trim()),
   };
@@ -158,7 +163,8 @@ function sitemap(pags) {
   const idx = pags.filter(p => !p.noindex);
   const urls = idx.map(p => {
     const alts = p.alternates.map(a => `    <xhtml:link rel="alternate" hreflang="${a.lang}" href="${escHtml(a.url)}"/>`);
-    return ['  <url>', `    <loc>${escHtml(CONFIG.url + p.route)}</loc>`].concat(alts, '  </url>').join('\n');
+    const mod = p.cambio ? [`    <lastmod>${escHtml(p.cambio.slice(0, 10))}</lastmod>`] : [];   /* solo las páginas con fecha propia: las notas */
+    return ['  <url>', `    <loc>${escHtml(CONFIG.url + p.route)}</loc>`].concat(mod, alts, '  </url>').join('\n');
   });
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + urls.join('\n') + '\n</urlset>\n';
 }
@@ -193,7 +199,10 @@ function sitio(dir) {
     const alt = Object.entries(PORTADAS).filter(([l]) => l !== lang).map(([l, q]) => ({ lang: l, route: q.route }));
     const out = path.join(dir, p.route, 'index.html');
     fs.mkdirSync(path.dirname(out), { recursive: true });
-    fs.writeFileSync(out, rellenar(fs.readFileSync(path.join(site, p.file), 'utf8'), { lang, route: p.route, alt }));
+    /* {{NOTAS}}: las notas más recientes, si la sección está en ese idioma */
+    const tpl = fs.readFileSync(path.join(site, p.file), 'utf8');
+    if (tpl.split('{{NOTAS}}').length !== 2) throw new Error('la portada ' + p.file + ' debe tener una vez el marcador {{NOTAS}}');
+    fs.writeFileSync(out, rellenar(tpl.replace('{{NOTAS}}', () => require('../notas/notas-lib.js').bloquePortada(lang)), { lang, route: p.route, alt }));
     console.log('escrito', out);
   }
   /* 2. mapa del sitio y robots */

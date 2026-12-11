@@ -14,4 +14,5 @@ require('../base/base-build.js').buildAll({
   },
   names: { es: 'por-que-doce-notas', en: 'why-twelve-notes' },                 /* archivo en dist/ */
   routes: { es: 'por-que-doce-notas/', en: 'en/why-twelve-notes/' },           /* ruta pública */
+  notas: 'doce',                                                               /* su id en notas/notas-data.js */
 }, process.argv.slice(2));

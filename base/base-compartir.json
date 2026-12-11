@@ -4,6 +4,16 @@
     "sub": "Toda la luz, de la radio a los rayos gamma, y la poca que llega al suelo.",
     "nombre": "Escalario"
   },
+  "compartir/en-notes-why-a-piano-is-never-in-tune.jpg": {
+    "titulo": "Why a piano is never perfectly in tune",
+    "sub": "On a freshly tuned piano every fifth is slightly narrow and every major third is distinctly wide. Nobody slipped up: it is the price of having twelve keys to the octave.",
+    "nombre": "Escalario"
+  },
+  "compartir/en-notes.jpg": {
+    "titulo": "Notes",
+    "sub": "Each note answers one question and ends inside an exhibit, where you can check it.",
+    "nombre": "Escalario"
+  },
   "compartir/en-orders-of-magnitude.jpg": {
     "titulo": "Orders of magnitude",
     "sub": "From the Planck length to the observable universe in a single zoom. All objects are shown to scale.",
@@ -27,6 +37,16 @@
   "compartir/la-misma-luna.jpg": {
     "titulo": "La misma Luna",
     "sub": "Todo el planeta ve la misma fase. Lo que cambia de un lugar a otro es cómo aparece girada.",
+    "nombre": "Escalario"
+  },
+  "compartir/notas-por-que-un-piano-nunca-esta-afinado.jpg": {
+    "titulo": "Por qué un piano nunca está del todo afinado",
+    "sub": "Un piano recién afinado tiene todas las quintas algo cortas y todas las terceras mayores bastante largas. No es un descuido: es lo que cuesta tener doce teclas por octava.",
+    "nombre": "Escalario"
+  },
+  "compartir/notas.jpg": {
+    "titulo": "Notas",
+    "sub": "Cada nota responde a una pregunta y acaba dentro de una exposición, donde se puede comprobar.",
     "nombre": "Escalario"
   },
   "compartir/ordenes-de-magnitud.jpg": {

@@ -3,7 +3,8 @@
    repositorio, y base/base-compartir.json apunta con qué textos se hizo cada una para que base-sitio.js avise si alguna
    se queda vieja.
    Cada imagen, de 1200 × 630, lleva el nombre del laboratorio, el título y el subtítulo de la página en su idioma y el
-   icono de la exposición tal como está en la portada; la de cada portada, los iconos de todas. Todo sale del sitio
+   icono de la exposición tal como está en la portada; la de cada portada, los iconos de todas. La de una nota lleva el
+   icono de la exposición de la que sale, y la del índice de notas, los de la portada de su idioma. Todo sale del sitio
    ensamblado, así que no hay una segunda lista que mantener.
    Uso, desde la raíz del repositorio:
      npm i --no-save playwright @fontsource/syne @fontsource/instrument-sans     (una vez; node_modules/ no se sube)
@@ -44,9 +45,10 @@ const esPortada = S.esPortada;
 const big = svg => svg.replace('<svg ', '<svg class="ic" ');
 
 function pagina(p) {
-  const t = S.tarjeta(p), e = S.escHtml, portada = esPortada(p.route);
-  const icon = portada ? '<div class="fila">' + portadaIconos[p.route].map(big).join('') + '</div>' : big(iconos[p.route] || '');
-  if (!portada && !iconos[p.route]) throw new Error('ninguna portada tiene icono para /' + p.route);
+  /* de quién es el icono: de la propia página o, en una nota, de su exposición (p.expo); «*», los de la portada */
+  const t = S.tarjeta(p), e = S.escHtml, portada = esPortada(p.route), todas = portada || p.expo === '*', de = p.expo && p.expo !== '*' ? p.expo : p.route;
+  const icon = todas ? '<div class="fila">' + portadaIconos[portada ? p.route : S.PORTADAS[p.lang].route].map(big).join('') + '</div>' : big(iconos[de] || '');
+  if (!todas && !iconos[de]) throw new Error('ninguna portada tiene icono para /' + de);
   return `<!doctype html><html lang="${p.lang}"><head><meta charset="utf-8"><style>
 ${FONTS}
 html,body{margin:0;width:${S.IMG.w}px;height:${S.IMG.h}px;overflow:hidden}
@@ -57,12 +59,12 @@ body{background:#070b1c;color:#eef0ff;font-family:"Instrument Sans",sans-serif;
 .marca::before{content:"";width:14px;height:14px;border-radius:50%;background:#ffd166}
 h1{margin:auto 0 0;font-family:Syne,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.02;font-size:78px}
 p{margin:22px 0 0;font-size:31px;line-height:1.32;color:#99a2cc}
-.texto{width:${portada ? 1056 : 660}px;display:flex;flex-direction:column;flex:1}
+.texto{width:${todas ? 1056 : 660}px;display:flex;flex-direction:column;flex:1}
 .ic{position:absolute;right:0;top:50%;width:360px;height:360px;transform:translateY(-50%)}
 .fila{display:flex;gap:34px;margin-top:44px}.fila .ic{position:static;transform:none;width:120px;height:120px}
 </style></head><body><div class="c">
-<div class="texto">${portada ? '' : `<div class="marca">${e(t.nombre)}</div>`}<h1>${e(t.titulo)}</h1><p>${e(t.sub)}</p>${portada ? icon : ''}</div>
-${portada ? '' : icon}</div></body></html>`;
+<div class="texto">${portada ? '' : `<div class="marca">${e(t.nombre)}</div>`}<h1>${e(t.titulo)}</h1><p>${e(t.sub)}</p>${todas ? icon : ''}</div>
+${todas ? '' : icon}</div></body></html>`;
 }
 
 (async () => {
