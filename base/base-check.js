@@ -169,12 +169,12 @@ sit(es.includes(`<meta property="og:title" content="A &amp; B">`), 'og:title deb
 sit(es.includes(`<meta property="og:description" content="Una &quot;prueba&quot;">`), 'og:description debe ser la descripción');
 sit(es.includes(`hreflang="x-default" href="${S.CONFIG.url}en/ab/"`), 'x-default debe ir a la versión en ' + S.XDEFAULT);
 sit(es.includes('og:locale:alternate" content="en_GB"') && es.includes('twitter:card'), 'faltan locale alternativo o tarjeta de Twitter');
-sit(!es.includes('goatcounter') || S.CONFIG.goatcounter, 'analítica sin código configurado');
+sit(!es.includes('cloudflareinsights') || S.CONFIG.cfBeacon, 'analítica sin token configurado');
 try { S.rellenar('<title>x</title>{{CABECERA}}'); sit(false, 'rellenar acepta una plantilla sin {{SITIO}}'); } catch (e) { nSitio++; }
-{ const keep = S.CONFIG.goatcounter; S.CONFIG.goatcounter = 'prueba';
+{ const keep = S.CONFIG.cfBeacon; S.CONFIG.cfBeacon = '0123456789abcdef0123456789abcdef';
   const g = S.rellenar(tpl, { lang: 'es', route: 'ab/' });
-  sit(g.includes('https://prueba.goatcounter.com/count?') && g.includes('navigator.webdriver') && !/document\.cookie|localStorage\.setItem/.test(g), 'la analítica debe pedir el píxel sin cookies ni guardar nada');
-  S.CONFIG.goatcounter = keep; }
+  sit(g.includes('https://static.cloudflareinsights.com/beacon.min.js') && g.includes('0123456789abcdef0123456789abcdef') && g.includes('navigator.webdriver') && !/document\.cookie|localStorage\.setItem/.test(g), 'la analítica debe cargar el beacon con el token, sin cookies ni guardar nada');
+  S.CONFIG.cfBeacon = keep; }
 /* un sitio de dos páginas enlazadas y una de prueba con noindex */
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lab-sitio-'));
 const put = (r, html) => { fs.mkdirSync(path.join(tmp, r), { recursive: true }); fs.writeFileSync(path.join(tmp, r, 'index.html'), html); };
