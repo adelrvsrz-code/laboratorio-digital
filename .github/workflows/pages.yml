@@ -64,6 +64,12 @@ jobs:
           node --check doce/doce-textos.en.js
           node --check doce/doce-app.js
           node doce/doce-check.js
+          node --check reloj/reloj-fis.js
+          node --check reloj/reloj-data.js
+          node --check reloj/reloj-textos.es.js
+          node --check reloj/reloj-textos.en.js
+          node --check reloj/reloj-app.js
+          node reloj/reloj-check.js
           node --check notas/notas-data.js
           node --check notas/notas-figuras.js
           node --check notas/notas-textos.es.js
@@ -90,6 +96,7 @@ jobs:
           node espectro/espectro-build.js --sitio _site
           node ondas/ondas-build.js --sitio _site
           node doce/doce-build.js --sitio _site
+          node reloj/reloj-build.js --sitio _site
           node notas/notas-build.js --sitio _site
           node base/base-sitio.js --sitio _site
 

@@ -150,11 +150,26 @@ function make(lang) {
     return (sign && c > 0 && Number(Math.abs(c).toFixed(d)) !== 0 ? '+' : '') + s + ' ' + (s === '1' ? u[0] : u[1]);
   }
 
+  /* tiempo en microsegundos con d decimales (El reloj que adelanta): con su palabra, «38,6 microsegundos»; con sym,
+     con el símbolo, «38,6 µs»; con sign, el signo también cuando es positivo: «+38,6 µs», «−7,2 µs». Si al redondear
+     queda en cero, no lleva signo */
+  function fmtMicro(s, d = 1, sign = false, sym = false) {
+    const x = s * 1e6, t = fixed(x, d), u = unitOf('us');
+    return (sign && x > 0 && Number(Math.abs(x).toFixed(d)) !== 0 ? '+' : '') + t + ' ' + (sym ? 'µs' : t === '1' ? u[0] : u[1]);
+  }
+  /* velocidad en metros por segundo, escrita en km/s con d decimales: «3,87 km/s» */
+  const fmtSpeed = (v, d = 2) => fixed(v / 1e3, d) + ' km/s';
+  /* duración en segundos, escrita en horas y minutos con los símbolos del SI: «11 h 58 min», «24 h», «45 min» */
+  function fmtHM(s) {
+    const m = Math.round(s / 60), h = Math.floor(m / 60), r = m % 60;
+    return h && !r ? num(String(h)) + ' h' : (h ? num(String(h)) + ' h ' : '') + r + ' min';
+  }
+
   /* cifras escritas a mano dentro de un texto: el espacio de los miles («13 800 millones») pasa a ser fino y sin salto,
      para que la cifra no se parta entre dos líneas. En las fuentes se escribe con espacio normal. */
   const prose = s => s.replace(/(\d) (?=\d{3}(?!\d))/g, '$1' + L.mil);
 
-  return { lang, num, sci, sup, auto, fixed, sig, fmtCount, fmtMult: fmtCount, fmtTimes, withWord, fmtLen, fmtTime, fmtFreq, fmtHz, fmtCents, pct, prose };
+  return { lang, num, sci, sup, auto, fixed, sig, fmtCount, fmtMult: fmtCount, fmtTimes, withWord, fmtLen, fmtTime, fmtFreq, fmtHz, fmtCents, fmtMicro, fmtSpeed, fmtHM, pct, prose };
 }
 make.REG = REG;                          /* a la vista para las comprobaciones */
 return make;
