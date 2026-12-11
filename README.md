@@ -16,15 +16,6 @@ El sitio se publica con el nombre **Escalario** en <https://escalario.com/>, un 
 
 Próximas candidatas (ver «Hoja de ruta»): historia universal, relatividad.
 
-### Pruebas
-
-Fuera de la colección hay dos pruebas de formato. Usan la misma arquitectura y el mismo despliegue, pero no el sistema de diseño ni la temática del laboratorio; no tienen entrada en las portadas y llevan `noindex`. Se publican solo para poder probarlas con un enlace.
-
-| Prefijo | Prueba | Estado | Ruta pública |
-|---|---|---|---|
-| `voto-` | ¿Qué habrías votado? (Chile, 1988) | prueba; parte de sus cifras está pendiente de cotejo (ver `voto-NOTAS.md`) | [`/pruebas/chile-1988/`](https://escalario.com/pruebas/chile-1988/) |
-| `precio-` | ¿A qué precio sueltas un principio? | prueba; sus cifras están pendientes de cotejo a mano (ver `precio-NOTAS.md`) | [`/pruebas/a-que-precio/`](https://escalario.com/pruebas/a-que-precio/) |
-
 ## Estructura del repositorio
 
 ```
@@ -96,22 +87,6 @@ doce/                        exposición «Por qué doce notas»
   doce-build.js              ensambla un HTML por idioma
   doce-check.js              comprobaciones sin navegador: matemáticas contra resultados exactos, batidos contra el sonido sintetizado, datos, textos, plantilla y cifras entre idiomas
   doce-NOTAS.md              decisiones de diseño, fuentes de las cifras y guía para ampliar
-voto/                        prueba de formato «¿Qué habrías votado?» (Chile, 1988); ajena a la colección, ver «Pruebas»
-  voto-data.js               el escenario (cifras, dilemas, fichas, fuentes) y los textos de interfaz
-  voto-app.js                formato de números y puntuación (funciones puras) y pintado
-  voto-styles.css            estilos y tokens propios (no usa el sistema de diseño compartido)
-  voto-template.html         esqueleto HTML con marcadores {{CSS}} {{DATA}} {{APP}}; lleva noindex
-  voto-build.js              ensambla todo en un único HTML
-  voto-check.js              comprobaciones sin navegador: escrutinio, textos, fuentes, puntuación y plantilla
-  voto-NOTAS.md              decisiones, estado de las cifras y cómo retirarla
-precio/                      prueba de formato «¿A qué precio sueltas un principio?»; ajena a la colección, ver «Pruebas»
-  precio-data.js             las escaleras (principios, precios, cartas, cifras, fuentes) y los textos de interfaz
-  precio-app.js              formato de números, estado y navegación (funciones puras) y pintado
-  precio-styles.css          estilos y tokens propios (no usa el sistema de diseño compartido)
-  precio-template.html       esqueleto HTML con marcadores {{CSS}} {{DATA}} {{APP}}; lleva noindex
-  precio-build.js            ensambla todo en un único HTML
-  precio-check.js            comprobaciones sin navegador: cifras derivadas, textos, fuentes, recorridos y plantilla
-  precio-NOTAS.md            decisiones, estado de las cifras y cómo retirarla
 site/                        raíz del sitio publicado: portadas en español (index.html) y en inglés (en/index.html), que son plantillas,
                              e imágenes para compartir (compartir/*.jpg, generadas)
 .github/workflows/pages.yml  comprueba, ensambla y despliega en GitHub Pages en cada push a main
@@ -220,7 +195,7 @@ Todo lo que depende de dónde y con qué nombre se publica está en `CONFIG`, al
 - **Cabecera de cada página** (`{{CABECERA}}`, solo al ensamblar con `--sitio`): `canonical`; `hreflang` con todas las versiones y `x-default` en inglés; Open Graph (`og:title` es el título de la página sin el nombre del laboratorio, `og:description` su `meta description`, `og:locale` `es_ES` o `en_GB`) y tarjeta grande de Twitter. Título y descripción salen de la plantilla con sus textos ya puestos, así que no hay una segunda copia que traducir; el único texto propio es el alternativo de la imagen, en `LANGS` de `base-sitio.js`.
 - **Título de la pestaña**: «Exposición · Nombre del laboratorio»; en las portadas, solo el nombre.
 - **Imagen para compartir** (1200 × 630, JPEG): una por página e idioma, en `site/compartir/` (`<ruta con guiones>.jpg`; las portadas, `portada.jpg` y `en-portada.jpg`). Llevan el nombre, el título, el subtítulo y el icono de la portada; la de cada portada, todos los iconos. Las genera `base/base-compartir-gen.js` a partir del sitio ensamblado, con las tipografías reales, y no se dibujan a mano. Si cambia un título, un subtítulo o el nombre, el despliegue avisa de qué imagen se ha quedado vieja (no lo para) y hay que regenerarla y subirla.
-- **sitemap.xml y robots.txt**: se escriben a partir de las páginas que hay en el sitio ensamblado, con sus versiones en otros idiomas; las que llevan `noindex` (las pruebas) quedan fuera. Los buscadores solo leen el `robots.txt` de la raíz del dominio: funciona porque el sitio está en la raíz de `escalario.com`. Aun así conviene dar el mapa en Search Console para ver cómo se indexa.
+- **sitemap.xml y robots.txt**: se escriben a partir de las páginas que hay en el sitio ensamblado, con sus versiones en otros idiomas; las que lleven `noindex` quedan fuera. Los buscadores solo leen el `robots.txt` de la raíz del dominio: funciona porque el sitio está en la raíz de `escalario.com`. Aun así conviene dar el mapa en Search Console para ver cómo se indexa.
 - **Comprobación**: `base-sitio.js --sitio` exige en cada página indexable un `canonical` igual a su dirección, `hreflang` de ida y vuelta entre versiones que existen y una imagen que está en el sitio. `base-check.js` lo prueba con un sitio de juguete.
 - **Analítica**: sin cookies ni nada guardado en el navegador. Si hay código de GoatCounter, cada página pide su píxel con unas líneas propias (no se carga el script de GoatCounter): ruta, título, procedencia y tamaño de pantalla. Solo cuenta en la dirección pública, nunca en local ni en un artefacto de prueba, ni a navegadores automatizados; para no contarse a uno mismo, `localStorage.setItem('lab:nocontar', 1)` en la consola del navegador. Cuenta cargas de página, no cambios de hash.
 - **Dominio** (`escalario.com`, DNS en Cloudflare): registros `A` de la raíz a `185.199.108.153`, `185.199.109.153`, `185.199.110.153` y `185.199.111.153`; `AAAA` a `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153` y `2606:50c0:8003::153`; `CNAME` de `www` a `adelrvsrz-code.github.io`. Todos con el proxy de Cloudflare apagado (nube gris, «DNS only»): con él encendido GitHub no puede emitir el certificado. El dominio se da en Settings → Pages → Custom domain, y luego se marca Enforce HTTPS. Como el sitio se publica con un workflow propio, no hace falta archivo `CNAME`: GitHub lo ignora.

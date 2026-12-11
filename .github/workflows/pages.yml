@@ -64,12 +64,6 @@ jobs:
           node --check doce/doce-textos.en.js
           node --check doce/doce-app.js
           node doce/doce-check.js
-          node --check voto/voto-data.js
-          node --check voto/voto-app.js
-          node voto/voto-check.js
-          node --check precio/precio-data.js
-          node --check precio/precio-app.js
-          node precio/precio-check.js
 
       # Cada exposición en su carpeta con index.html → URL estable: español en /<exposición>/ e inglés en /en/<exhibit>/.
       # Al final, base-sitio.js pone las portadas (site/) en la raíz, copia las imágenes para compartir, escribe
@@ -88,9 +82,6 @@ jobs:
           node espectro/espectro-build.js --sitio _site
           node ondas/ondas-build.js --sitio _site
           node doce/doce-build.js --sitio _site
-          # Prueba de formato, ajena a la colección: se publica sin entrada en las portadas (ver voto/voto-NOTAS.md).
-          node voto/voto-build.js _site/pruebas/chile-1988/index.html
-          node precio/precio-build.js _site/pruebas/a-que-precio/index.html
           node base/base-sitio.js --sitio _site
 
       - uses: actions/upload-pages-artifact@v5
