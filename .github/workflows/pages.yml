@@ -65,9 +65,6 @@ jobs:
           node --check voto/voto-data.js
           node --check voto/voto-app.js
           node voto/voto-check.js
-          node --check precio/precio-data.js
-          node --check precio/precio-app.js
-          node precio/precio-check.js		
 
       # Raíz del sitio = site/ (portada en español y, en site/en/, en inglés); cada exposición en su carpeta con index.html → URL estable.
       # Las exposiciones con varios idiomas se ensamblan con --sitio: español en /<exposición>/ e inglés en /en/<exhibit>/.
@@ -82,7 +79,6 @@ jobs:
           node doce/doce-build.js --sitio _site
           # Prueba de formato, ajena a la colección: se publica sin entrada en las portadas (ver voto/voto-NOTAS.md).
           node voto/voto-build.js _site/pruebas/chile-1988/index.html
-          node precio/precio-build.js _site/pruebas/a-que-precio/index.html
 
       - uses: actions/upload-pages-artifact@v5
         with:
