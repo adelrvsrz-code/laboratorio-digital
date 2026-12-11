@@ -77,7 +77,7 @@ const T = {
         ['The Hubble constant', 'Two families of measurements give values that disagree beyond their margins of error. The Planck value is used here.', 'deb'],
       ],
       fuentes: [
-        'Planck Collaboration, “Planck 2018 results. VI. Cosmological parameters”, _Astronomy & Astrophysics_ 641, A6 (2020): Hubble constant and matter density. The redshift of the cosmic background, about 1 090, is a reference value that has not been checked against the paper in this revision.',
+        'Planck Collaboration, “Planck 2018 results. VI. Cosmological parameters”, _Astronomy & Astrophysics_ 641, A6 (2020): Hubble constant, matter density and redshift of the cosmic background (1 089.92 in its Table 2, rounded here to 1 090). The same table gives an age of 13.797 billion years.',
         'T. M. Davis and C. H. Lineweaver, “Expanding Confusion: Common Misconceptions of Cosmological Horizons and the Superluminal Expansion of the Universe” (2004), arXiv:astro-ph/0310808: horizons and recession velocities greater than that of light.',
         'Age and distances: our own calculation by numerical integration of the model, which the laboratory\'s checks repeat with a different method.',
       ],
@@ -116,7 +116,7 @@ const T = {
         [`${c.tope}°`, 'The furthest that point gets from the equator. A reference value from the exhibit.', 'ref'],
       ],
       fuentes: [
-        'Positions of the Sun and the Moon, orientation of the disc and times: our own calculation with the series in J. Meeus, _Astronomical Algorithms_ (2nd edition), the same ones the exhibit uses, which are checked against a reference table.',
+        'Positions of the Sun and the Moon, orientation of the disc and times: our own calculation with the series in J. Meeus, _Astronomical Algorithms_ (2nd edition), the same ones the exhibit uses, which are checked against a reference table. The time of first quarter and the three local times match those of the U.S. Naval Observatory (Astronomical Applications) to the minute.',
         'Position of the seas in the drawing: IAU nomenclature (Gazetteer of Planetary Nomenclature). The drawing is a sketch.',
       ],
     },
@@ -203,7 +203,7 @@ const T = {
       ],
       fuentes: [
         'The rotations and speeds are our own calculation, with the same sampling functions the exhibit uses.',
-        'C. E. Shannon, “Communication in the presence of noise”, _Proceedings of the IRE_ 37 (1949): the sampling theorem.',
+        'C. E. Shannon, “Communication in the presence of noise”, _Proceedings of the IRE_ 37, no. 1, 10–21 (1949): the sampling theorem.',
         'The cinema frame rate, the CD sample rate and the limit of hearing are those in the exhibit\'s own notes, with their sources in the repository.',
       ],
     },

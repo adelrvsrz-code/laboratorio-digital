@@ -84,14 +84,15 @@ const RUEDAS = (() => {
     vAtras: [kmh(.9), t], vQuieta: [kmh(1), t], vAdelante: [kmh(1.1), t], vLimite: [kmh(.5), t], vQuieta2: [2 * kmh(1), t] };
 })();
 /* Luna: geometría de bolsillo. Al pasar por el meridiano la Luna está a 90° − |latitud − declinación| menos la
-   paralaje (0,95°·cos altura); el norte lunar queda cerca de la vertical al norte de ella y cabeza abajo al sur; de
-   un meridiano a otro tarda la diferencia de longitud entre lo que gira la Tierra respecto a la Luna (14,49°/h). */
+   paralaje (0,95°·cos altura); el norte lunar queda cerca de la vertical al norte de ella y cabeza abajo al sur; las
+   horas se comparan con las de unas efemérides externas. */
 const LUNA = (() => {
   const M = { lat: 40.42, lon: -3.7 }, K = { lat: -33.92, lon: 18.42 }, rad = Math.PI / 180;
   const alt = c => (v, o) => { const a = 90 - Math.abs(c.lat - o.frontera[0]); return Math.abs(v - (a - .95 * Math.cos(a * rad))) < .3; };
-  const h = 3600e3;
-  return { dia: 15, horaMadrid: (v, o) => Math.abs(v - o.horaCabo[0] - (K.lon - M.lon) / 14.49 * h) < 4 * 60e3 && entre(Date.UTC(2027, 2, 15, 17), Date.UTC(2027, 2, 15, 20))(v),
-    horaCabo: entre(Date.UTC(2027, 2, 15, 15), Date.UTC(2027, 2, 15, 18)), horaQuito: (v, o) => Math.abs(v - o.horaMadrid[0] - ((M.lon + 78.47) / 14.49 + 6.21) * h) < 15 * 60e3,   /* su meridiano, y un cuarto de día lunar hasta el horizonte */
+  /* las tres horas, las del U.S. Naval Observatory (aa.usno.navy.mil, datos de un día), que las da al minuto:
+     paso por el meridiano en Madrid a las 19:24 y en Ciudad del Cabo a las 18:52, puesta en Quito a las 00:51 */
+  const usno = (...f) => [Date.UTC(...f, 30), 60e3];
+  return { dia: 15, horaMadrid: usno(2027, 2, 15, 18, 24), horaCabo: usno(2027, 2, 15, 16, 52), horaQuito: usno(2027, 2, 16, 5, 51),
     altMadrid: alt(M), altCabo: alt(K), norteMadrid: entre(-25, 25), norteCabo: entre(155, 205), giro: entre(177, 183), norteQuito: entre(65, 115),
     latitudes: [M.lat - K.lat, 1e-9], frontera: (v, o) => v > 18 && v <= o.tope[0], tope: [23.44 + 5.145, .05] };
 })();

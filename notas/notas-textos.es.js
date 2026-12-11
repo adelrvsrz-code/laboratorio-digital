@@ -93,7 +93,7 @@ const T = {
         ['La constante de Hubble', 'Dos familias de medidas dan valores que no coinciden dentro de sus márgenes. Aquí se usa el de Planck.', 'deb'],
       ],
       fuentes: [
-        'Planck Collaboration, «Planck 2018 results. VI. Cosmological parameters», _Astronomy & Astrophysics_ 641, A6 (2020): constante de Hubble y densidad de materia. El desplazamiento al rojo del fondo cósmico, unos 1 090, es un valor de referencia que no se ha contrastado con el artículo en esta revisión.',
+        'Planck Collaboration, «Planck 2018 results. VI. Cosmological parameters», _Astronomy & Astrophysics_ 641, A6 (2020): constante de Hubble, densidad de materia y desplazamiento al rojo del fondo cósmico (1 089,92 en su tabla 2, aquí redondeado a 1 090). La misma tabla da una edad de 13 797 millones de años.',
         'T. M. Davis y C. H. Lineweaver, «Expanding Confusion: Common Misconceptions of Cosmological Horizons and the Superluminal Expansion of the Universe» (2004), arXiv:astro-ph/0310808: horizontes y velocidades de recesión mayores que la de la luz.',
         'Edad y distancias: cálculo propio por integración numérica del modelo, que la comprobación del laboratorio repite con otro método.',
       ],
@@ -132,7 +132,7 @@ const T = {
         [`${c.tope}°`, 'Lo más que ese punto se aleja del ecuador. Valor de referencia de la exposición.', 'ref'],
       ],
       fuentes: [
-        'Posiciones del Sol y de la Luna, orientación del disco y horas: cálculo propio con las series de J. Meeus, _Astronomical Algorithms_ (2.ª edición), las mismas de la exposición, que se comprueban contra una tabla de referencia.',
+        'Posiciones del Sol y de la Luna, orientación del disco y horas: cálculo propio con las series de J. Meeus, _Astronomical Algorithms_ (2.ª edición), las mismas de la exposición, que se comprueban contra una tabla de referencia. La hora del cuarto creciente y las tres horas locales coinciden al minuto con las del U.S. Naval Observatory (Astronomical Applications).',
         'Posición de los mares del dibujo: nomenclatura de la UAI (Gazetteer of Planetary Nomenclature). El dibujo es un esquema.',
       ],
     },
@@ -219,7 +219,7 @@ const T = {
       ],
       fuentes: [
         'Los giros y las velocidades son cálculo propio, con las mismas funciones de muestreo que usa la exposición.',
-        'C. E. Shannon, «Communication in the presence of noise», _Proceedings of the IRE_ 37 (1949): el teorema del muestreo.',
+        'C. E. Shannon, «Communication in the presence of noise», _Proceedings of the IRE_ 37, n.º 1, 10–21 (1949): el teorema del muestreo.',
         'Los fotogramas del cine, las muestras del CD y el límite del oído son los de las notas de la propia exposición, con sus fuentes en el repositorio.',
       ],
     },

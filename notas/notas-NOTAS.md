@@ -42,10 +42,10 @@ Que el sitio se encuentre y se comparta. Una exposición interactiva apenas tien
 | Dato | Nivel | Fuente |
 |---|---|---|
 | Constante de Hubble 67,4 km/s/Mpc; densidad de materia 31,5 %; universo plano | Referencia; la constante, en debate | Planck 2018 (A&A 641, A6, 2020), contrastado con el resumen del artículo |
-| Edad, 13 800 millones de años | Referencia | Cálculo propio con esos parámetros (`COSMO` y `simpson` en `notas-data.js`): 13 791 millones |
+| Edad, 13 800 millones de años | Referencia | Cálculo propio con esos parámetros (`COSMO` y `simpson` en `notas-data.js`): 13 791 millones. La tabla 2 de Planck 2018 da 13 797 ± 23 millones |
 | Radio 46 100 y diámetro 92 300 millones de años luz | Estimación: depende del modelo | Cálculo propio: horizonte de partículas de un ΛCDM plano con radiación (fotones a 2,7255 K y tres neutrinos sin masa) |
 | 93 000 millones de años luz | Estimación | El diámetro que usa la exposición (`OBJECTS`, 8,8 × 10²⁶ m); la nota explica por qué no coincide con el calculado |
-| Fondo cósmico: 41,4 millones de años luz al emitirse, 45 200 millones hoy, factor 1 091 | Estimación | Cálculo propio con z = 1 090. **Ese valor no está contrastado** con el artículo de Planck: es el redondeo habitual y la nota lo dice en sus fuentes |
+| Fondo cósmico: 41,4 millones de años luz al emitirse, 45 200 millones hoy, factor 1 091 | Estimación | Cálculo propio con z = 1 090, redondeo del z* = 1 089,92 ± 0,25 de la tabla 2 de Planck 2018 (columna TT,TE,EE+lowE+lensing), contrastado el 11 de diciembre de 2026 |
 | Distancia de Hubble 14 500 millones de años luz; el borde se aleja a 3,2 veces la velocidad de la luz | Estimación | Cálculo propio (c/H₀ y radio/distancia de Hubble). La idea, en Davis y Lineweaver (2004), arXiv:astro-ph/0310808, contrastado el resumen |
 
 `notas-check.js` repite las integrales con otra variable (ln a) y otra regla (punto medio) y exige que coincidan en dos millonésimas. La frase «de lo que hay más allá, y de si se acaba, no se sabe nada» es deliberadamente tajante: hay cotas observacionales a la curvatura, pero no una medida del tamaño total.
@@ -54,12 +54,12 @@ Que el sitio se encuentre y se comparta. Una exposición interactiva apenas tien
 
 | Dato | Nivel | Fuente |
 |---|---|---|
-| Cuarto creciente del 15 de marzo de 2027; pasos por el meridiano a las 19:24 (Madrid) y 18:52 (Ciudad del Cabo); puesta en Quito a las 00:51 | Estimación (un par de minutos) | Cálculo con `luna-astro.js` (`caso` en `notas-data.js`). **La fecha no se ha contrastado con unas efemérides externas**; la exactitud de las series sí la mide `luna-check.js` contra su tabla de referencia |
+| Cuarto creciente del 15 de marzo de 2027; pasos por el meridiano a las 19:24 (Madrid) y 18:52 (Ciudad del Cabo); puesta en Quito a las 00:51 | Estimación (un par de minutos) | Cálculo con `luna-astro.js` (`caso` en `notas-data.js`). Contrastado el 11 de diciembre de 2026 con el U.S. Naval Observatory (aa.usno.navy.mil): cuarto creciente a las 16:25 UT (aquí, 16:24:50) y las tres horas locales, idénticas al minuto |
 | Alturas de 77° y 28°; norte lunar a 3° y a 183° de la vertical; giro de 180° | Estimación (menos de un grado) | Mismo cálculo |
 | Latitud del punto sublunar, 27,6°; tope, 28,6° | Estimación; referencia | Cálculo; el tope es el de la exposición (oblicuidad más inclinación de la órbita) |
 | Mares del dibujo | Esquema | Posiciones aproximadas de seis mares, tecleadas en la figura; no es una fotografía ni un mapa |
 
-`notas-check.js` no tiene otras efemérides: comprueba las cifras con geometría de bolsillo (altura en el meridiano a partir de la latitud, la declinación y la paralaje; diferencia de horas a partir de la diferencia de longitudes; norte lunar cerca de la vertical o cabeza abajo) y con márgenes anchos. Detecta un error de signo o de ciudad, no uno de minutos. El botón final abre las dos ciudades en un mismo instante, y allí el giro que marca la exposición no es 180° (unos 158°), porque cada una tiene la Luna en otro punto de su recorrido; el texto del botón lo avisa.
+`notas-check.js` compara las tres horas con las del USNO, tecleadas allí, con un minuto de margen. Las alturas y la orientación del disco no se han contrastado fuera: las comprueba con geometría de bolsillo (altura en el meridiano a partir de la latitud, la declinación y la paralaje; norte lunar cerca de la vertical o cabeza abajo) y con márgenes anchos, que detectan un error de signo o de ciudad, no uno de décimas de grado. El botón final abre las dos ciudades en un mismo instante, y allí el giro que marca la exposición no es 180° (unos 158°), porque cada una tiene la Luna en otro punto de su recorrido; el texto del botón lo avisa.
 
 ### Por qué los telescopios de rayos X tienen que estar en el espacio (`rayos-x`, de El espectro)
 
@@ -80,7 +80,7 @@ Que el sitio se encuentre y se comparta. Una exposición interactiva apenas tien
 | Neumático 205/55 R16: 63 cm de diámetro y 1,99 m de contorno | Estimación | Aritmética con las medidas nominales (`RUEDA` en `notas-data.js`); el radio de rodadura real es algo menor |
 | Con 5 radios y 24 fotogramas por segundo: atrás a 31 km/h, parada a 34 y a 69, adelante a 38; fiel hasta 17 km/h | Estimación (hereda la del neumático) | `MAT.aparente` de `ondas-mat.js`, la misma función de plegado de la exposición |
 | 24 fotogramas por segundo; 44 100 muestras por segundo; 20 000 Hz | Convenio, convenio, estimación | Las de `ondas-NOTAS.md` |
-| Más de dos muestras por ciclo | Exacto | Teorema del muestreo. La cita de Shannon (1949) **no se ha contrastado en esta revisión** |
+| Más de dos muestras por ciclo | Exacto | Teorema del muestreo: C. E. Shannon, *Proc. IRE* 37, n.º 1, 10–21 (enero de 1949), teorema 1. Cita contrastada el 11 de diciembre de 2026 con la reimpresión de *Proc. IEEE* 86 (1998) |
 
 El ejemplo supone una llanta con cinco radios iguales y un obturador muy rápido; con el desenfoque de movimiento de una cámara real el efecto se ve peor, y con obturador rodante la rueda además se deforma. La nota no entra en eso.
 
