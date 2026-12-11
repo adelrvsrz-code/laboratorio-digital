@@ -6,13 +6,13 @@ Colección de exposiciones interactivas sobre ciencia y conocimiento: pequeñas 
 
 | Prefijo | Exposición | Estado | Ruta pública |
 |---|---|---|---|
-| `escalas-` | Órdenes de magnitud | v1, funcional; español e inglés | [`/ordenes-de-magnitud/`](https://adelrvsrz-code.github.io/laboratorio-digital/ordenes-de-magnitud/) · [`/en/orders-of-magnitude/`](https://adelrvsrz-code.github.io/laboratorio-digital/en/orders-of-magnitude/) |
-| `luna-` | La misma Luna | v1, funcional | [`/la-misma-luna/`](https://adelrvsrz-code.github.io/laboratorio-digital/la-misma-luna/) |
-| `espectro-` | El espectro | v1, funcional | [`/el-espectro/`](https://adelrvsrz-code.github.io/laboratorio-digital/el-espectro/) |
-| `ondas-` | Suma de ondas | v1, funcional; español e inglés | [`/suma-de-ondas/`](https://adelrvsrz-code.github.io/laboratorio-digital/suma-de-ondas/) · [`/en/sum-of-waves/`](https://adelrvsrz-code.github.io/laboratorio-digital/en/sum-of-waves/) |
-| `doce-` | Por qué doce notas | v1, funcional; español e inglés; el sonido está medido, no escuchado (ver `doce-NOTAS.md`) | [`/por-que-doce-notas/`](https://adelrvsrz-code.github.io/laboratorio-digital/por-que-doce-notas/) · [`/en/why-twelve-notes/`](https://adelrvsrz-code.github.io/laboratorio-digital/en/why-twelve-notes/) |
+| `escalas-` | Órdenes de magnitud | v1, funcional; español e inglés | [`/ordenes-de-magnitud/`](https://escalario.com/ordenes-de-magnitud/) · [`/en/orders-of-magnitude/`](https://escalario.com/en/orders-of-magnitude/) |
+| `luna-` | La misma Luna | v1, funcional | [`/la-misma-luna/`](https://escalario.com/la-misma-luna/) |
+| `espectro-` | El espectro | v1, funcional | [`/el-espectro/`](https://escalario.com/el-espectro/) |
+| `ondas-` | Suma de ondas | v1, funcional; español e inglés | [`/suma-de-ondas/`](https://escalario.com/suma-de-ondas/) · [`/en/sum-of-waves/`](https://escalario.com/en/sum-of-waves/) |
+| `doce-` | Por qué doce notas | v1, funcional; español e inglés; el sonido está medido, no escuchado (ver `doce-NOTAS.md`) | [`/por-que-doce-notas/`](https://escalario.com/por-que-doce-notas/) · [`/en/why-twelve-notes/`](https://escalario.com/en/why-twelve-notes/) |
 
-El sitio se publica en GitHub Pages, en <https://adelrvsrz-code.github.io/laboratorio-digital/>, desde la rama `main`. Cada exposición vive en su propia ruta y la raíz es la portada del laboratorio, con una entrada por exposición: así los enlaces a una exposición no cambian cuando llega la siguiente. El español es el original y conserva sus rutas; las versiones en inglés van bajo `/en/`, con su portada en `/en/`. Los enlaces antiguos a la raíz con un objeto de Órdenes de magnitud (`…/#tierra`) se redirigen a su exposición.
+El sitio se publica con el nombre **Escalario** en <https://escalario.com/>, un dominio propio (registrado en Cloudflare) servido por GitHub Pages desde la rama `main`. La dirección antigua, `adelrvsrz-code.github.io/laboratorio-digital/`, la redirige GitHub a la nueva con la misma ruta. Cada exposición vive en su propia ruta y la raíz es la portada del laboratorio, con una entrada por exposición: así los enlaces a una exposición no cambian cuando llega la siguiente. El español es el original y conserva sus rutas; las versiones en inglés van bajo `/en/`, con su portada en `/en/`. Los enlaces antiguos a la raíz con un objeto de Órdenes de magnitud (`…/#tierra`) se redirigen a su exposición.
 
 Próximas candidatas (ver «Hoja de ruta»): historia universal, relatividad.
 
@@ -24,9 +24,13 @@ INSTRUCCIONES-PROYECTO.md    texto de las instrucciones del proyecto de Claude
 base/                        lo que comparten las exposiciones
   base-fmt.js                formato de números y unidades según el idioma (funciones puras)
   base-idioma.js             enlace de cambio de idioma y aviso; base-idioma.css, sus estilos
-  base-build.js              ensamblado común: un HTML por idioma, con sus textos, hreflang y enlace de idioma
+  base-build.js              ensamblado común: un HTML por idioma, con sus textos, su cabecera para el sitio y enlace de idioma
+  base-sitio.js              dirección pública, nombre y analítica (CONFIG); cabecera de cada página (canonical, hreflang, Open Graph);
+                             como programa, portadas, sitemap.xml, robots.txt y comprobación del sitio ensamblado
+  base-compartir-gen.js      herramienta de desarrollo: genera las imágenes para compartir (necesita Playwright)
+  base-compartir.json        con qué textos se generó cada imagen (lo escribe base-compartir-gen.js)
   base-cifras.js             extrae las cifras de un texto en cada idioma (solo para las comprobaciones)
-  base-check.js              comprobaciones de la base sin navegador
+  base-check.js              comprobaciones de la base sin navegador (formato, cifras y sitio)
 escalas/                     exposición «Órdenes de magnitud»
   escalas-data.js            catálogo de objetos (tamaños, categorías, iconos) y reinos; sin texto
   escalas-textos.es.js       textos en español, el original: interfaz, frases y fichas
@@ -34,7 +38,7 @@ escalas/                     exposición «Órdenes de magnitud»
   escalas-icons.js           generadores de iconos SVG
   escalas-app.js             lógica: distribución, zoom, canvas, fichas, buscador…
   escalas-styles.css         estilos y tokens
-  escalas-template.html      esqueleto HTML con marcadores {{CSS}} {{BASE}} {{TEXTOS}} {{DATA}} {{ICONS}} {{APP}}, {{LANG}} {{HREFLANG}} {{IDIOMA}} y {{t:clave}}
+  escalas-template.html      esqueleto HTML con marcadores {{CSS}} {{BASE}} {{TEXTOS}} {{DATA}} {{ICONS}} {{APP}}, {{LANG}} {{SITIO}} {{CABECERA}} {{IDIOMA}} y {{t:clave}}
   escalas-build.js           ensambla un HTML por idioma
   escalas-check.js           comprobaciones sin navegador: catálogo, iconos, textos, plantilla y cifras entre idiomas
   escalas-NOTAS.md           decisiones de diseño y guía para ampliar
@@ -45,7 +49,7 @@ luna/                        exposición «La misma Luna»
   luna-render.js             rasterizadores puros: mapa lunar, disco lunar, globo terrestre
   luna-app.js                lógica: estado, dibujo, entrada, recorrido, enlace profundo
   luna-styles.css            estilos y tokens
-  luna-template.html         esqueleto HTML con marcadores {{CSS}} {{DATA}} {{MAPA}} {{ASTRO}} {{RENDER}} {{APP}}
+  luna-template.html         esqueleto HTML con marcadores {{CSS}} {{DATA}} {{MAPA}} {{ASTRO}} {{RENDER}} {{APP}}, {{SITIO}} y {{CABECERA}}
   luna-build.js              ensambla todo en un único HTML
   luna-check.js              comprobaciones sin navegador, incluida la astronomía contra luna-ref.json
   luna-ref.json              tabla de referencia (generada por luna-ref-gen.js; solo para las comprobaciones)
@@ -55,7 +59,7 @@ espectro/                    exposición «El espectro»
   espectro-fis.js            física: conversiones, interpolación del perfil, color (funciones puras)
   espectro-app.js            lógica: formato, estado, dibujo, entrada, ficha, buscador
   espectro-styles.css        estilos y tokens
-  espectro-template.html     esqueleto HTML con marcadores {{CSS}} {{FIS}} {{DATA}} {{APP}}
+  espectro-template.html     esqueleto HTML con marcadores {{CSS}} {{FIS}} {{DATA}} {{APP}}, {{SITIO}} y {{CABECERA}}
   espectro-build.js          ensambla todo en un único HTML
   espectro-check.js          comprobaciones sin navegador (catálogo, tablas y física, incluido el perfil contra su generador)
   espectro-atm-gen.js        herramienta de desarrollo: calcula el tramo de rayos X y gamma del perfil de la atmósfera
@@ -67,7 +71,7 @@ ondas/                       exposición «Suma de ondas»
   ondas-textos.en.js         su adaptación al inglés, con las mismas claves y las mismas cifras
   ondas-app.js               lógica: estado, dibujo, barras, controles, sonido, recorrido, enlace
   ondas-styles.css           estilos y tokens
-  ondas-template.html        esqueleto HTML con marcadores {{CSS}} {{BASE}} {{TEXTOS}} {{MAT}} {{DATA}} {{APP}}, {{LANG}} {{HREFLANG}} {{IDIOMA}} y {{t:clave}}
+  ondas-template.html        esqueleto HTML con marcadores {{CSS}} {{BASE}} {{TEXTOS}} {{MAT}} {{DATA}} {{APP}}, {{LANG}} {{SITIO}} {{CABECERA}} {{IDIOMA}} y {{t:clave}}
   ondas-build.js             ensambla un HTML por idioma
   ondas-check.js             comprobaciones sin navegador: matemáticas contra resultados exactos, datos, textos, plantilla y cifras entre idiomas
   ondas-NOTAS.md             decisiones de diseño, fuentes de las cifras y guía para ampliar
@@ -79,11 +83,12 @@ doce/                        exposición «Por qué doce notas»
   doce-textos.en.js          su adaptación al inglés, con las mismas claves y las mismas cifras
   doce-app.js                lógica: estado, dibujo, barras, teclado, controles, sonido, recorrido, enlace
   doce-styles.css            estilos y tokens
-  doce-template.html         esqueleto HTML con marcadores {{CSS}} {{BASE}} {{TEXTOS}} {{MAT}} {{SON}} {{DATA}} {{APP}}, {{LANG}} {{HREFLANG}} {{IDIOMA}} y {{t:clave}}
+  doce-template.html         esqueleto HTML con marcadores {{CSS}} {{BASE}} {{TEXTOS}} {{MAT}} {{SON}} {{DATA}} {{APP}}, {{LANG}} {{SITIO}} {{CABECERA}} {{IDIOMA}} y {{t:clave}}
   doce-build.js              ensambla un HTML por idioma
   doce-check.js              comprobaciones sin navegador: matemáticas contra resultados exactos, batidos contra el sonido sintetizado, datos, textos, plantilla y cifras entre idiomas
   doce-NOTAS.md              decisiones de diseño, fuentes de las cifras y guía para ampliar
-site/                        raíz del sitio publicado: portada en español (index.html) y en inglés (en/index.html)
+site/                        raíz del sitio publicado: portadas en español (index.html) y en inglés (en/index.html), que son plantillas,
+                             e imágenes para compartir (compartir/*.jpg, generadas)
 .github/workflows/pages.yml  comprueba, ensambla y despliega en GitHub Pages en cada push a main
 dist/                        HTML ensamblados en local (ignorado por git: el despliegue los regenera)
 LICENSE                      licencia del código (MIT)
@@ -136,7 +141,7 @@ Las cifras calculadas las escribe `base/base-fmt.js` con esas reglas. En los tex
 
 ## Arquitectura común de una exposición
 
-1. **Plantilla** (`*-template.html`): esqueleto con `<meta viewport … viewport-fit=cover>`, enlace a Google Fonts y un marcador por archivo fuente: `{{CSS}}`, `{{BASE}}`, `{{TEXTOS}}`, `{{DATA}}`, `{{ICONS}}`, `{{APP}}` en Órdenes de magnitud; `{{CSS}}`, `{{DATA}}`, `{{MAPA}}`, `{{ASTRO}}`, `{{RENDER}}`, `{{APP}}` en La misma Luna; `{{CSS}}`, `{{FIS}}`, `{{DATA}}`, `{{APP}}` en El espectro; `{{CSS}}`, `{{BASE}}`, `{{TEXTOS}}`, `{{MAT}}`, `{{DATA}}`, `{{APP}}` en Suma de ondas, y los mismos más `{{SON}}` en Por qué doce notas. En las exposiciones con textos separados, la plantilla no lleva texto: el idioma va en `{{LANG}}`, cada texto fijo en un marcador `{{t:clave}}`, las direcciones de las otras versiones en `{{HREFLANG}}` y el enlace de cambio de idioma en `{{IDIOMA}}`.
+1. **Plantilla** (`*-template.html`): esqueleto con `<meta viewport … viewport-fit=cover>`, enlace a Google Fonts y un marcador por archivo fuente: `{{CSS}}`, `{{BASE}}`, `{{TEXTOS}}`, `{{DATA}}`, `{{ICONS}}`, `{{APP}}` en Órdenes de magnitud; `{{CSS}}`, `{{DATA}}`, `{{MAPA}}`, `{{ASTRO}}`, `{{RENDER}}`, `{{APP}}` en La misma Luna; `{{CSS}}`, `{{FIS}}`, `{{DATA}}`, `{{APP}}` en El espectro; `{{CSS}}`, `{{BASE}}`, `{{TEXTOS}}`, `{{MAT}}`, `{{DATA}}`, `{{APP}}` en Suma de ondas, y los mismos más `{{SON}}` en Por qué doce notas. En las exposiciones con textos separados, la plantilla no lleva texto: el idioma va en `{{LANG}}`, cada texto fijo en un marcador `{{t:clave}}`, y el enlace de cambio de idioma en `{{IDIOMA}}`. Todas las plantillas, también las de La misma Luna y El espectro, llevan el nombre del laboratorio en `{{SITIO}}` (en el `<title>`, tras «·») y la cabecera para el sitio en `{{CABECERA}}` (ver «Buscadores y redes»).
 2. **Datos** (`*-data.js`): contenido como estructuras JS simples, separadas de la lógica. Es el archivo que más se edita.
 3. **Iconos** (`*-icons.js`): generadores SVG propios con un `viewBox` fijo de `0 0 100 100`; incluyen un tipo genérico `image` para incrustar imágenes propias como data URI.
 4. **Lógica** (`*-app.js`): un IIFE con las secciones formato, datos, estado, distribución, dibujo, HUD, entrada, paneles, arranque.
@@ -160,7 +165,7 @@ Sonido, cuando lo hay: Web Audio, sin dependencias; apagado hasta que el visitan
 3. `node <prefijo>-build.js` → `dist/<nombre>.html` (un HTML por idioma en las exposiciones con textos separados).
    Con varios idiomas, la prueba en navegador se hace en todos, y el cambio de idioma y el aviso se prueban sirviendo el sitio en local (`--sitio`).
 4. Prueba en navegador sin cabeza (Playwright) a 1366×820 y 390×780, y en apaisado (844×390): capturas, interacción básica, cero errores de consola, fps aproximados. Para dar por buena la disposición no bastan tres tamaños: un barrido de anchos y altos, con el recorrido y los paneles abiertos, encuentra lo que se rompe entre medias, y hay que contar con que un móvil deja menos alto que su pantalla (390×664 en un iPhone con las barras de Safari, 375×548 en un iPhone SE). Suma de ondas y Por qué doce notas lo tienen hecho (ver sus NOTAS); las otras tres, no. En el móvil tumbado no cabe una cartela encima del dibujo: en Por qué doce notas va a su lado.
-5. Publicar como artefacto de Claude para probar en otros dispositivos. La versión pública no se sube a mano: en cada push a `main`, GitHub Actions (`.github/workflows/pages.yml`) repite `node --check` y `<prefijo>-check.js`, ensambla cada exposición en `_site/<ruta>/index.html` (las que tienen varios idiomas, con `--sitio _site`), copia `site/` como raíz y despliega en GitHub Pages. Si una comprobación falla, no se publica nada. Al añadir una exposición: una línea más de build en el workflow y su entrada en las dos portadas.
+5. Publicar como artefacto de Claude para probar en otros dispositivos. La versión pública no se sube a mano: en cada push a `main`, GitHub Actions (`.github/workflows/pages.yml`) repite `node --check` y `<prefijo>-check.js`, ensambla cada exposición con `--sitio _site` en `_site/<ruta>/index.html`, completa el sitio con `node base/base-sitio.js --sitio _site` (portadas, imágenes para compartir, `sitemap.xml`, `robots.txt` y su comprobación) y despliega en GitHub Pages. Si una comprobación falla, no se publica nada. Las portadas son plantillas: para verlas en local hay que ensamblar el sitio igual que el workflow. Al añadir una exposición: una línea más de build en el workflow, su entrada en las dos portadas y su imagen para compartir (`node base/base-compartir-gen.js _site <ruta>`).
 6. Actualizar el índice de este README y las NOTAS de la exposición.
 
 Receta de prueba (Node + Playwright):
@@ -183,9 +188,23 @@ const { chromium } = require('playwright');
 
 Sin red, el navegador sin cabeza cae en la tipografía de respaldo y los rótulos miden distinto que en producción. Para que las capturas valgan, se sirven Syne e Instrument Sans en local (paquetes `@fontsource/syne` y `@fontsource/instrument-sans`, solo en el entorno de pruebas) respondiendo con `page.route` a la petición de Google Fonts, y se prueba también a escala 125 % (`deviceScaleFactor: 1.25`), que es la habitual en Windows.
 
+## Buscadores y redes
+
+Todo lo que depende de dónde y con qué nombre se publica está en `CONFIG`, al principio de `base/base-sitio.js`: la dirección pública (`url`, hoy la de GitHub Pages), el nombre del laboratorio (`nombre`) y el código de la analítica (`goatcounter`, vacío = sin analítica). Cada valor se puede dar también al ensamblar, con las variables de entorno `LAB_URL`, `LAB_NOMBRE` y `LAB_GOATCOUNTER`; el workflow las toma de las variables del repositorio (Settings → Secrets and variables → Actions → Variables), así que cambiar de dominio no exige tocar código.
+
+- **Cabecera de cada página** (`{{CABECERA}}`, solo al ensamblar con `--sitio`): `canonical`; `hreflang` con todas las versiones y `x-default` en inglés; Open Graph (`og:title` es el título de la página sin el nombre del laboratorio, `og:description` su `meta description`, `og:locale` `es_ES` o `en_GB`) y tarjeta grande de Twitter. Título y descripción salen de la plantilla con sus textos ya puestos, así que no hay una segunda copia que traducir; el único texto propio es el alternativo de la imagen, en `LANGS` de `base-sitio.js`.
+- **Título de la pestaña**: «Exposición · Nombre del laboratorio»; en las portadas, solo el nombre.
+- **Imagen para compartir** (1200 × 630, JPEG): una por página e idioma, en `site/compartir/` (`<ruta con guiones>.jpg`; las portadas, `portada.jpg` y `en-portada.jpg`). Llevan el nombre, el título, el subtítulo y el icono de la portada; la de cada portada, todos los iconos. Las genera `base/base-compartir-gen.js` a partir del sitio ensamblado, con las tipografías reales, y no se dibujan a mano. Si cambia un título, un subtítulo o el nombre, el despliegue avisa de qué imagen se ha quedado vieja (no lo para) y hay que regenerarla y subirla.
+- **sitemap.xml y robots.txt**: se escriben a partir de las páginas que hay en el sitio ensamblado, con sus versiones en otros idiomas; las que lleven `noindex` quedan fuera. Los buscadores solo leen el `robots.txt` de la raíz del dominio: funciona porque el sitio está en la raíz de `escalario.com`. Aun así conviene dar el mapa en Search Console para ver cómo se indexa.
+- **Comprobación**: `base-sitio.js --sitio` exige en cada página indexable un `canonical` igual a su dirección, `hreflang` de ida y vuelta entre versiones que existen y una imagen que está en el sitio. `base-check.js` lo prueba con un sitio de juguete.
+- **Analítica**: sin cookies ni nada guardado en el navegador. Si hay código de GoatCounter, cada página pide su píxel con unas líneas propias (no se carga el script de GoatCounter): ruta, título, procedencia y tamaño de pantalla. Solo cuenta en la dirección pública, nunca en local ni en un artefacto de prueba, ni a navegadores automatizados; para no contarse a uno mismo, `localStorage.setItem('lab:nocontar', 1)` en la consola del navegador. Cuenta cargas de página, no cambios de hash.
+- **Dominio** (`escalario.com`, DNS en Cloudflare): registros `A` de la raíz a `185.199.108.153`, `185.199.109.153`, `185.199.110.153` y `185.199.111.153`; `AAAA` a `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153` y `2606:50c0:8003::153`; `CNAME` de `www` a `adelrvsrz-code.github.io`. Todos con el proxy de Cloudflare apagado (nube gris, «DNS only»): con él encendido GitHub no puede emitir el certificado. El dominio se da en Settings → Pages → Custom domain, y luego se marca Enforce HTTPS. Como el sitio se publica con un workflow propio, no hace falta archivo `CNAME`: GitHub lo ignora.
+- **Al cambiar otra vez de dominio**: los mismos pasos con el nuevo, y `CONFIG.url` (o la variable `LAB_URL`) con la dirección nueva acabada en «/». Las imágenes no cambian, porque no llevan la dirección; si cambia el nombre, sí.
+
 ## Hoja de ruta
 
 - **Historia universal.** Candidata natural tras Escalas: una línea de tiempo logarítmica del Big Bang a hoy, con la misma mecánica de zoom (el tiempo también abarca decenas de órdenes de magnitud) y «reinos» (cosmológico, geológico, biológico, humano).
+- **Dominio propio y analítica.** Dominio: `escalario.com` (ver «Buscadores y redes»). Falta crear la cuenta de la analítica. Después: dar el mapa en Search Console y Bing Webmaster Tools, una página 404 propia y datos estructurados por exposición.
 - **Relatividad.** Pequeños experimentos: dilatación del tiempo y contracción de longitudes con un deslizador de velocidad, diagramas de Minkowski, el reloj de luz, la paradoja de los gemelos. Elemento memorable por decidir.
 - **Bilingüe: español original e inglés.** Un HTML por idioma, generado en el build; el español conserva sus rutas y el inglés va en `/en/…`. Sin selector en caliente ni redirección automática: un enlace que conserva el hash y un aviso discreto cuando el idioma preferido no es el de la página. Hecho: Órdenes de magnitud en los dos idiomas, con portada inglesa en `/en/` y comprobación de que las cifras coinciden; Suma de ondas y Por qué doce notas, que ya nacieron bilingües. Siguiente: La misma Luna y El espectro con el mismo mecanismo; hasta entonces, la portada inglesa las enlaza en español y lo dice. Cuando haya más exposiciones traducidas convendrá ensamblar también las portadas a partir de una plantilla y sus textos, para que lleven el aviso y no haya que mantenerlas a mano.
 - **Mejoras de Escalas.** Más objetos (ver NOTAS), imágenes reales en objetos concretos con el tipo `image`.

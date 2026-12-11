@@ -1,0 +1,52 @@
+{
+  "compartir/el-espectro.jpg": {
+    "titulo": "El espectro",
+    "sub": "Toda la luz, de la radio a los rayos gamma, y la poca que llega al suelo.",
+    "nombre": "Escalario"
+  },
+  "compartir/en-orders-of-magnitude.jpg": {
+    "titulo": "Orders of magnitude",
+    "sub": "From the Planck length to the observable universe in a single zoom. All objects are shown to scale.",
+    "nombre": "Escalario"
+  },
+  "compartir/en-portada.jpg": {
+    "titulo": "Escalario",
+    "sub": "Interactive exhibits for exploring one idea directly. Each is a single file with no dependencies, and its own text, drawings and code.",
+    "nombre": "Escalario"
+  },
+  "compartir/en-sum-of-waves.jpg": {
+    "titulo": "A sum of waves",
+    "sub": "Any curve that repeats is a sum of simple waves. Draw your own, take harmonics away and measure it in steps.",
+    "nombre": "Escalario"
+  },
+  "compartir/en-why-twelve-notes.jpg": {
+    "titulo": "Why twelve notes",
+    "sub": "Intervals come from the harmonics of a string, pure fifths never get back to where they started, and every tuning hides the gap in its own way.",
+    "nombre": "Escalario"
+  },
+  "compartir/la-misma-luna.jpg": {
+    "titulo": "La misma Luna",
+    "sub": "Todo el planeta ve la misma fase. Lo que cambia de un lugar a otro es cómo aparece girada.",
+    "nombre": "Escalario"
+  },
+  "compartir/ordenes-de-magnitud.jpg": {
+    "titulo": "Órdenes de magnitud",
+    "sub": "De la longitud de Planck al universo observable en un solo zoom. Los objetos se muestran a escala entre sí.",
+    "nombre": "Escalario"
+  },
+  "compartir/por-que-doce-notas.jpg": {
+    "titulo": "Por qué doce notas",
+    "sub": "Los intervalos salen de los armónicos de una cuerda, las quintas puras nunca vuelven al principio y cada afinación esconde el hueco a su manera.",
+    "nombre": "Escalario"
+  },
+  "compartir/portada.jpg": {
+    "titulo": "Escalario",
+    "sub": "Exposiciones interactivas para explorar una idea de forma directa. Cada una es un único archivo, sin dependencias, con textos, dibujos y código propios.",
+    "nombre": "Escalario"
+  },
+  "compartir/suma-de-ondas.jpg": {
+    "titulo": "Suma de ondas",
+    "sub": "Cualquier curva que se repite es una suma de ondas simples. Dibuja la tuya, quítale armónicos y mídela a saltos.",
+    "nombre": "Escalario"
+  }
+}

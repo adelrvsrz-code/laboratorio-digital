@@ -31,6 +31,8 @@ jobs:
           node --check base/base-idioma.js
           node --check base/base-cifras.js
           node --check base/base-build.js
+          node --check base/base-sitio.js
+          node --check base/base-compartir-gen.js
           node base/base-check.js
           node --check escalas/escalas-data.js
           node --check escalas/escalas-textos.es.js
@@ -63,17 +65,24 @@ jobs:
           node --check doce/doce-app.js
           node doce/doce-check.js
 
-      # Raíz del sitio = site/ (portada en español y, en site/en/, en inglés); cada exposición en su carpeta con index.html → URL estable.
-      # Las exposiciones con varios idiomas se ensamblan con --sitio: español en /<exposición>/ e inglés en /en/<exhibit>/.
+      # Cada exposición en su carpeta con index.html → URL estable: español en /<exposición>/ e inglés en /en/<exhibit>/.
+      # Al final, base-sitio.js pone las portadas (site/) en la raíz, copia las imágenes para compartir, escribe
+      # sitemap.xml y robots.txt y comprueba canonical, hreflang e imágenes de todas las páginas.
+      # Dirección pública, nombre y analítica: CONFIG de base/base-sitio.js. Para cambiarlos sin tocar el código, variables
+      # del repositorio (Settings → Secrets and variables → Actions → Variables): LAB_URL, LAB_NOMBRE, LAB_GOATCOUNTER.
       - name: Ensamblar el sitio
+        env:
+          LAB_URL: ${{ vars.LAB_URL }}
+          LAB_NOMBRE: ${{ vars.LAB_NOMBRE }}
+          LAB_GOATCOUNTER: ${{ vars.LAB_GOATCOUNTER }}
         run: |
           mkdir -p _site
-          cp -r site/. _site/
           node escalas/escalas-build.js --sitio _site
-          node luna/luna-build.js _site/la-misma-luna/index.html
-          node espectro/espectro-build.js _site/el-espectro/index.html
+          node luna/luna-build.js --sitio _site
+          node espectro/espectro-build.js --sitio _site
           node ondas/ondas-build.js --sitio _site
           node doce/doce-build.js --sitio _site
+          node base/base-sitio.js --sitio _site
 
       - uses: actions/upload-pages-artifact@v5
         with:

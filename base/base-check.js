@@ -1,5 +1,5 @@
-/* Comprueba la base compartida sin navegador: los formateadores de base-fmt.js en cada idioma y el extractor de
-   cifras de base-cifras.js.
+/* Comprueba la base compartida sin navegador: los formateadores de base-fmt.js en cada idioma, el extractor de
+   cifras de base-cifras.js y la cabecera, la comprobación y el mapa de base-sitio.js.
    Uso: node base-check.js
    Cada caso lleva el resultado esperado en cada idioma, en el orden de LANGS. En esos textos, «_» representa
    el espacio fino de los miles (U+202F). Un idioma nuevo en base-fmt.js necesita su columna aquí. */
@@ -153,5 +153,46 @@ for (const [es, en, want] of SAME) {
 if (!sameFigures('9,46 billones de kilómetros', 'es', '9.46 billion kilometres', 'en')) fail('el extractor no distingue billones de billion');
 if (!sameFigures('3 474 kilómetros', 'es', '3,474 kilometres', 'en')) fail('el extractor acepta la coma de miles en inglés');
 
-console.log('base: formato,', CASES.length, 'casos en', LANGS.join(' y ') + '; cifras,', SAME.length, 'pares', bad ? `PROBLEMAS: ${bad}` : 'sin problemas');
+/* 5. sitio (base-sitio.js): cabecera, nombres de las imágenes, comprobación de un sitio pequeño, mapa del sitio */
+const S = require('./base-sitio.js'), os = require('os');
+let nSitio = 0; const sit = (ok, ...a) => { nSitio++; if (!ok) fail('sitio:', ...a); };
+sit(S.CONFIG.url.endsWith('/'), 'CONFIG.url debe acabar en «/»');
+for (const [r, want] of [['', 'compartir/portada.jpg'], ['en/', 'compartir/en-portada.jpg'], ['el-espectro/', 'compartir/el-espectro.jpg'], ['en/sum-of-waves/', 'compartir/en-sum-of-waves.jpg']])
+  sit(S.imagen(r) === want, 'imagen de «' + r + '»: sale', S.imagen(r), 'y se esperaba', want);
+for (const l of Object.keys(S.LANGS)) for (const k of ['name', 'also', 'close', 'locale']) sit(typeof S.LANGS[l][k] === 'string', 'LANGS.' + l + ' sin ' + k);
+const tpl = '<html lang="es"><head><title>A &amp; B · {{SITIO}}</title>\n<meta name="description" content="Una &quot;prueba&quot;">\n{{CABECERA}}</head><body><h1>A &amp; B</h1><p class="sub">Sub</p></body></html>';
+const suelto = S.rellenar(tpl);
+sit(!/canonical|og:/.test(suelto) && suelto.includes('A &amp; B · ' + S.escHtml(S.CONFIG.nombre)), 'rellenar sin ruta debe dejar la cabecera vacía y poner el nombre');
+const es = S.rellenar(tpl, { lang: 'es', route: 'ab/', alt: [{ lang: 'en', route: 'en/ab/' }] });
+sit(es.includes(`<link rel="canonical" href="${S.CONFIG.url}ab/">`), 'falta canonical');
+sit(es.includes(`<meta property="og:title" content="A &amp; B">`), 'og:title debe ser el título sin el nombre y sin escapar dos veces');
+sit(es.includes(`<meta property="og:description" content="Una &quot;prueba&quot;">`), 'og:description debe ser la descripción');
+sit(es.includes(`hreflang="x-default" href="${S.CONFIG.url}en/ab/"`), 'x-default debe ir a la versión en ' + S.XDEFAULT);
+sit(es.includes('og:locale:alternate" content="en_GB"') && es.includes('twitter:card'), 'faltan locale alternativo o tarjeta de Twitter');
+sit(!es.includes('goatcounter') || S.CONFIG.goatcounter, 'analítica sin código configurado');
+try { S.rellenar('<title>x</title>{{CABECERA}}'); sit(false, 'rellenar acepta una plantilla sin {{SITIO}}'); } catch (e) { nSitio++; }
+{ const keep = S.CONFIG.goatcounter; S.CONFIG.goatcounter = 'prueba';
+  const g = S.rellenar(tpl, { lang: 'es', route: 'ab/' });
+  sit(g.includes('https://prueba.goatcounter.com/count?') && g.includes('navigator.webdriver') && !/document\.cookie|localStorage\.setItem/.test(g), 'la analítica debe pedir el píxel sin cookies ni guardar nada');
+  S.CONFIG.goatcounter = keep; }
+/* un sitio de dos páginas enlazadas y una de prueba con noindex */
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lab-sitio-'));
+const put = (r, html) => { fs.mkdirSync(path.join(tmp, r), { recursive: true }); fs.writeFileSync(path.join(tmp, r, 'index.html'), html); };
+put('ab/', es);
+put('en/ab/', S.rellenar(tpl.replace('lang="es"', 'lang="en"'), { lang: 'en', route: 'en/ab/', alt: [{ lang: 'es', route: 'ab/' }] }));
+put('pruebas/x/', '<html lang="es"><head><meta name="robots" content="noindex"></head></html>');
+fs.mkdirSync(path.join(tmp, 'compartir'));
+const pags = S.paginas(tmp);
+sit(S.comprobar(tmp, pags).length === 2 && S.comprobar(tmp, pags).every(e => /imagen/.test(e)), 'sin imágenes, la comprobación debe quejarse solo de ellas:', S.comprobar(tmp, pags).join('; '));
+for (const r of ['ab/', 'en/ab/']) fs.writeFileSync(path.join(tmp, S.imagen(r)), '');
+sit(S.comprobar(tmp, pags).length === 0, 'un sitio correcto no pasa la comprobación:', S.comprobar(tmp, pags).join('; '));
+const map = S.sitemap(pags);
+sit((map.match(/<loc>/g) || []).length === 2 && !map.includes('pruebas'), 'el mapa debe tener las dos páginas y no la de noindex');
+sit(S.robots().includes('Sitemap: ' + S.CONFIG.url + 'sitemap.xml'), 'robots.txt debe apuntar al mapa');
+/* y una versión que no enlaza de vuelta debe verse */
+put('en/ab/', S.rellenar(tpl.replace('lang="es"', 'lang="en"'), { lang: 'en', route: 'en/ab/' }));
+sit(S.comprobar(tmp, S.paginas(tmp)).some(e => /no enlaza de vuelta/.test(e)), 'la comprobación no ve un hreflang sin vuelta');
+fs.rmSync(tmp, { recursive: true, force: true });
+
+console.log('base: formato,', CASES.length, 'casos en', LANGS.join(' y ') + '; cifras,', SAME.length, 'pares; sitio,', nSitio, 'casos', bad ? `PROBLEMAS: ${bad}` : 'sin problemas');
 process.exit(bad ? 1 : 0);

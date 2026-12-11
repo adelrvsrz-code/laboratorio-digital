@@ -4,8 +4,8 @@ Zoom continuo de 10⁻³⁵ a 10²⁷ metros con 106 objetos dibujados a escala 
 
 | Idioma | En local | Publicado |
 |---|---|---|
-| Español (original) | `dist/ordenes-de-magnitud.html` | <https://adelrvsrz-code.github.io/laboratorio-digital/ordenes-de-magnitud/> |
-| Inglés | `dist/orders-of-magnitude.html` | <https://adelrvsrz-code.github.io/laboratorio-digital/en/orders-of-magnitude/> |
+| Español (original) | `dist/ordenes-de-magnitud.html` | <https://escalario.com/ordenes-de-magnitud/> |
+| Inglés | `dist/orders-of-magnitude.html` | <https://escalario.com/en/orders-of-magnitude/> |
 
 ## Modelo de datos (`escalas-data.js`)
 
