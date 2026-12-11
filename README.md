@@ -16,14 +16,6 @@ El sitio se publica en GitHub Pages, en <https://adelrvsrz-code.github.io/labora
 
 Próximas candidatas (ver «Hoja de ruta»): historia universal, relatividad.
 
-### Pruebas
-
-Fuera de la colección hay una prueba de formato. Usa la misma arquitectura y el mismo despliegue, pero no el sistema de diseño ni la temática del laboratorio; no tiene entrada en las portadas y lleva `noindex`. Se publica solo para poder probarla con un enlace.
-
-| Prefijo | Prueba | Estado | Ruta pública |
-|---|---|---|---|
-| `voto-` | ¿Qué habrías votado? (Chile, 1988) | prueba; parte de sus cifras está pendiente de cotejo (ver `voto-NOTAS.md`) | [`/pruebas/chile-1988/`](https://adelrvsrz-code.github.io/laboratorio-digital/pruebas/chile-1988/) |
-
 ## Estructura del repositorio
 
 ```
@@ -91,14 +83,6 @@ doce/                        exposición «Por qué doce notas»
   doce-build.js              ensambla un HTML por idioma
   doce-check.js              comprobaciones sin navegador: matemáticas contra resultados exactos, batidos contra el sonido sintetizado, datos, textos, plantilla y cifras entre idiomas
   doce-NOTAS.md              decisiones de diseño, fuentes de las cifras y guía para ampliar
-voto/                        prueba de formato «¿Qué habrías votado?» (Chile, 1988); ajena a la colección, ver «Pruebas»
-  voto-data.js               el escenario (cifras, dilemas, fichas, fuentes) y los textos de interfaz
-  voto-app.js                formato de números y puntuación (funciones puras) y pintado
-  voto-styles.css            estilos y tokens propios (no usa el sistema de diseño compartido)
-  voto-template.html         esqueleto HTML con marcadores {{CSS}} {{DATA}} {{APP}}; lleva noindex
-  voto-build.js              ensambla todo en un único HTML
-  voto-check.js              comprobaciones sin navegador: escrutinio, textos, fuentes, puntuación y plantilla
-  voto-NOTAS.md              decisiones, estado de las cifras y cómo retirarla
 site/                        raíz del sitio publicado: portada en español (index.html) y en inglés (en/index.html)
 .github/workflows/pages.yml  comprueba, ensambla y despliega en GitHub Pages en cada push a main
 dist/                        HTML ensamblados en local (ignorado por git: el despliegue los regenera)
