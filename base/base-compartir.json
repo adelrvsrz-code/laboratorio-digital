@@ -1,4 +1,9 @@
 {
+  "compartir/donde-se-forjo-cada-elemento.jpg": {
+    "titulo": "Dónde se forjó cada elemento",
+    "sub": "La tabla periódica como mapa de procedencias: qué parte de cada elemento salió del Big Bang o de estrellas que se apagan o estallan, y cuánto de seguro es lo que se sabe.",
+    "nombre": "Escalario"
+  },
   "compartir/el-espectro.jpg": {
     "titulo": "El espectro",
     "sub": "Toda la luz, de la radio a los rayos gamma, y la poca que llega al suelo.",
@@ -62,6 +67,11 @@
   "compartir/en-the-clock-that-runs-fast.jpg": {
     "titulo": "The clock that runs fast",
     "sub": "Speed slows a clock down and altitude speeds it up. On a GPS satellite altitude wins, and satellite navigation has to allow for it.",
+    "nombre": "Escalario"
+  },
+  "compartir/en-where-each-element-was-forged.jpg": {
+    "titulo": "Where each element was forged",
+    "sub": "The periodic table as a map of origins: how much of each element came from the Big Bang or from stars that fade or explode, and how sure anyone is of it.",
     "nombre": "Escalario"
   },
   "compartir/en-why-twelve-notes.jpg": {

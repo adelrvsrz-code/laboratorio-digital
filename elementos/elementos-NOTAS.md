@@ -1,0 +1,161 @@
+# Dónde se forjó cada elemento — notas de la exposición
+
+La tabla periódica, pintada con otra pregunta: no cómo se comporta cada elemento, sino dónde se hizo. Cada casilla se reparte entre seis fraguas (el Big Bang, los rayos cósmicos, las estrellas pequeñas al apagarse, las grandes al estallar, las enanas blancas que estallan y las capturas rápidas de neutrones), y una segunda sala pone en la balanza el sistema solar, la Tierra, el mar, el aire, un cuerpo humano o un anillo de oro para ver qué parte de cada uno puso cada fragua. Un HTML autocontenido por idioma (unos 122 KB cada uno) generado a partir de los archivos `elementos-*` y de la base compartida (`base/`). Versión 1, de diciembre de 2026. Es la cuarta exposición que nace bilingüe.
+
+| Idioma | En local | Ruta pública (cuando se despliegue) |
+|---|---|---|
+| Español (original) | `dist/donde-se-forjo-cada-elemento.html` | <https://escalario.com/donde-se-forjo-cada-elemento/> |
+| Inglés | `dist/where-each-element-was-forged.html` | <https://escalario.com/en/where-each-element-was-forged/> |
+
+## La idea que organiza todo
+
+- **Un mapa de procedencias.** La tabla es la de siempre, con sus 118 casillas en su sitio, pero el color no dice a qué familia pertenece un elemento sino de dónde vino. Casi ninguno viene de un solo sitio: la casilla se parte en franjas, una por fragua, con el ancho de su parte.
+- **Seis fraguas, nombradas por lo que pasa en ellas.** Cinco tienen lugar conocido. La sexta se nombra por el proceso, «capturas rápidas de neutrones», porque el proceso es seguro y el lugar no: se vio en un choque de estrellas de neutrones en 2017, y sigue en debate si esos choques bastan o hacen falta también supernovas raras. El autor aprobó contarlo así con el plan (11 de diciembre de 2026).
+- **La certeza es parte del mapa.** No hay una tabla oficial de orígenes: los repartos salen de modelos, y de un modelo a otro cambian. La capa «certeza» pinta la tabla en tres niveles (establecido, estimación, en debate) y cada reparto va redondeado al 5 % para no aparentar más de lo que se sabe.
+- **La balanza cambia la pregunta.** Vista en la tabla, cada casilla vale lo mismo. Pesadas, el hidrógeno y el helio son el 98,5 % del sistema solar y todo lo demás cabe en una esquina; contados los átomos de un cuerpo, 62 de cada 100 son hidrógeno del Big Bang.
+
+Elemento memorable: la tabla que se deshace y se recompone en un mosaico a escala cuando se pesa algo, con cada elemento viajando de su casilla a su tesela. Todo es propio: dibujo, textos y código. Los datos son de dominio común y llevan su fuente abajo.
+
+## Archivos
+
+| Archivo | Qué es |
+|---|---|
+| `elementos-data.js` | Fraguas, símbolos, masas atómicas, repartos tecleados de los ligeros, tabla de procesos de los pesados y su regla, elementos sin origen, niveles de certeza, abundancias del sistema solar, recetas de las cosas, notas y recorrido. Sin texto |
+| `elementos-mat.js` | Cuentas: sitio de cada casilla, redondeo por resto mayor, reparto de un elemento, fórmulas, masas, átomos, cuenta por fraguas y mosaico. Funciones puras, sin DOM |
+| `elementos-textos.es.js`, `elementos-textos.en.js` | Todo lo que se lee, un archivo por idioma con las mismas claves, incluidos los 118 nombres |
+| `elementos-app.js` | Estado, medidas, dibujo de las dos salas, controles, ficha, recorrido, enlace, entrada, arranque. Sin texto visible |
+| `elementos-styles.css`, `elementos-template.html` | Estilos (derivados de `reloj-styles.css`) y esqueleto con los marcadores `{{CSS}} {{BASE}} {{TEXTOS}} {{MAT}} {{DATA}} {{APP}}`, `{{LANG}} {{SITIO}} {{CABECERA}} {{IDIOMA}} {{NOTAS}}` y `{{t:clave}}` |
+| `elementos-build.js`, `elementos-check.js` | Ensamblado (un HTML por idioma, con `base/base-build.js`) y comprobaciones sin navegador |
+
+```
+node elementos/elementos-check.js          comprobaciones
+node elementos/elementos-build.js          dist/, los dos idiomas enlazados entre sí
+node elementos/elementos-build.js --sitio _site     en su ruta pública (lo usa el despliegue)
+node elementos/elementos-build.js --suelto [dir]    sin enlace entre idiomas, para probarlos como artefacto
+```
+
+## Modelo de datos (`elementos-data.js`)
+
+- `FRAGUAS`: las seis, en el orden en que se pintan las franjas de izquierda a derecha, con su color. `ACENTO`, el del laboratorio cuando no hay fragua elegida.
+- `SIMBOLOS` (los 118, por número atómico) y `PESOS` (masa atómica de los 83 que tienen reparto).
+- `LIGEROS`: el reparto, en tantos por ciento, del hidrógeno al germanio, tecleado. `HELIO.primordial`, la fracción de helio que dejó el Big Bang, de la que sale la parte del helio.
+- `SRP`: para cada elemento del arsénico al uranio, la fracción que hicieron las capturas lentas (s), las rápidas (r) y el proceso p. `REGLA` dice a qué fragua va cada una y con qué paso se redondea.
+- `SIN`: los 35 elementos sin reparto, en dos grupos: los que solo existen de paso en las cadenas del uranio y el torio (`cadena`) y los que hay que fabricar (`lab`).
+- `NIVEL`: qué elementos son «establecido» y cuáles «en debate»; el resto, «estimación».
+- `APUNTES`: qué apunte lleva la ficha de cada elemento (19 apuntes; uno, `zona`, lo comparten los diez elementos del galio al circonio).
+- `SOLAR`: fracciones X, Y y Z de la nube de la que salió el Sol y abundancias de cada elemento, en la fotosfera y en los meteoritos. `VIDAS`: edad del sistema solar y periodos del uranio-238 y el torio-232.
+- `COSAS`: lo que se pesa en la sala 2. Cada una lleva su receta, en masa o en moles, con elementos o con fórmulas (`H2O`, `SO4`); la del sistema solar sale de `SOLAR`. `origen` permite que un elemento tenga en una cosa un reparto distinto del de la tabla: solo lo usa el argón del aire.
+- `NOTAS` (9, con las cifras que su texto debe decir) y `RECORRIDO` (13 paradas: ocho en la tabla, una en la capa de certeza y cuatro en la balanza).
+
+## Textos (`elementos-textos.<idioma>.js`)
+
+`ui` (interfaz y ayuda), `f` (frases con datos, como funciones), `fraguas` (nombre, nombre corto, «de…» y descripción), `niveles`, `sin`, `cosas`, `elementos` (los 118 nombres, en minúscula), `apuntes`, `cert`, `notas` y `pasos`. En español, los nombres son los de la RAE y la IUPAC en su forma más usada en España (zinc, kriptón, circonio, wolframio, teneso, oganesón). En inglés, los de la IUPAC con ortografía británica (aluminium, caesium) y `sulfur`, que es la grafía que la IUPAC y la Royal Society of Chemistry recomiendan también en el Reino Unido.
+
+La comprobación exige las mismas claves y las mismas cifras en los dos idiomas (315 textos). Para que eso sea posible, las fracciones se dicen con palabras que `base-cifras.js` sabe leer igual en los dos («tres cuartas partes», «tres veces», «partes de 24») y se evitan las que no («el triple», «decenas de telescopios»).
+
+## Cuentas (`elementos-mat.js`)
+
+| Función | Qué hace | Qué mide la comprobación |
+|---|---|---|
+| `posicion(Z)` | Columna y fila de la casilla, con los lantánidos y los actínidos en dos filas aparte | Anclas (H, He, Fe, La, Lu, Og…) y el número de casillas de cada fila |
+| `redondear(partes, paso)` | Reparte 100 en múltiplos del paso por el método del resto mayor | Casos a mano y 2 000 repartos al azar: suman 100 y ninguno se aleja un paso de su proporción |
+| `reparto(símbolo, Z, datos)` | El reparto de un elemento: el tecleado o el que sale de `SRP` con `REGLA` | Que cada fila de `SRP` suma 1 y que el reparto no se aleja un paso de ella |
+| `formula(s)` | `H2O` → dos de hidrógeno y uno de oxígeno | Casos, y error con lo que no sabe leer |
+| `masas(cosa, datos)` | Fracción en masa de cada elemento | Recetas contra sus sumas publicadas; el sistema solar, contra X, Y y Z |
+| `atomos(m, pesos)` | De masa a número de átomos | El agua: dos tercios de hidrógeno |
+| `cuenta(partes, repartoDe)` | Qué parte de una cosa puso cada fragua | Que suma 1 y los casos de una sola fragua |
+| `mosaico(items, x, y, w, h)` | Mosaico en el que cada tesela tiene un área proporcional a su parte y sale lo menos alargada posible | Áreas, que nada se sale ni se pisa, en las seis cosas, los dos modos y tres tamaños |
+
+## De dónde sale el reparto
+
+No hay una fuente que dé el reparto de los 83 elementos con las mismas reglas, así que se compone de tres:
+
+- **Del hidrógeno al germanio**, tecleado en `LIGEROS`. La parte de las estrellas pequeñas en el carbono, el nitrógeno y el flúor, y la de las enanas blancas en el silicio, el azufre, el argón, el calcio y el hierro, son las del modelo de evolución química de la galaxia de Kobayashi, Karakas y Lugaro (2020), redondeadas al 5 %. El litio, el berilio y el boro siguen a Prantzos (2012). El helio sale de un cociente: el helio primordial entre el de la nube de la que salió el Sol. Lo demás va entero a las estrellas grandes.
+- **Del arsénico al uranio**, calculado. `SRP` copia la tabla 4 de Prantzos et al. (2020): qué fracción de cada elemento del sistema solar hicieron las capturas lentas, las rápidas y el proceso p. `REGLA` manda las capturas rápidas a su fragua, el proceso p a las estrellas grandes y las capturas lentas a las estrellas pequeñas, salvo del arsénico al rubidio, donde van a las grandes (el proceso s débil ocurre en ellas).
+- **Redondeo al 5 %** por resto mayor, para que cada casilla sume 100.
+
+Tres cosas de este reparto son decisiones y no datos, y las NOTAS de la exposición, la capa de certeza y los apuntes lo dicen:
+
+- El corte entre el proceso s débil y el principal se ha puesto en el estroncio. Es una regla: en la naturaleza los dos se solapan. Por eso toda la franja del galio al circonio va «en debate».
+- El galio y el germanio van enteros a las estrellas grandes, como en Kobayashi et al., y no con la tabla de Prantzos, que les deja un resto de capturas rápidas.
+- El cromo, el manganeso y el níquel llevan el reparto del hierro. La fuente da el del hierro; para los otros tres es una suposición razonable, no una cifra publicada.
+
+Como segunda opinión, la comprobación compara la tabla con la descomposición de Simmerer et al. (2004, tabla 10), hecha con otros modelos dieciséis años antes. La parte de las capturas rápidas cambia 0,05 de media y 0,37 como mucho (en el arsénico), y el proceso que domina cambia en cinco elementos: arsénico, kriptón, praseodimio, hafnio y tántalo. Es la medida de cuánto vale «estimación».
+
+Niveles: «establecido» son los siete que vienen de una sola fragua sin discusión (H, Be, O, Ne, Mg, Th, U); «en debate», el litio, el flúor y los diez del galio al circonio; los otros 64, «estimación».
+
+## Cómo funciona la aplicación (`elementos-app.js`)
+
+- **Un solo canvas.** Cada elemento es un rectángulo con franjas; en la sala 1 está en su casilla y en la sala 2, en su tesela. Al cambiar de sala, de cosa o de modo, cada uno va de donde estaba a donde le toca en 0,8 s; con movimiento reducido aparece en su sitio. Mientras viajan solo se dibujan los elementos.
+- **Estado**: la sala, el elemento y la fragua elegidos, la capa (origen o certeza), la cosa y el modo (masa o átomos). Va en el hash (`#tabla&e=Au&f=rap`, `#balanza&c=anillo&m=atomos`) y, igual, en `localStorage`.
+- **Sala 1.** Elegir una fragua apaga las franjas de las demás. Elegir un elemento enseña su casilla en grande con su reparto; tocarlo otra vez, o el botón «Ficha», abre su ficha: nivel de certeza, reparto y apunte. La capa «certeza» pinta en claro lo establecido, en gris las estimaciones y rayado lo que está en debate.
+- **Sala 2.** El mosaico es de los elementos que pasan de una parte en cien mil; debajo, una barra con la cuenta por fraguas. La lectura dice la cuenta entera y, con un elemento elegido, su parte (como tanto por ciento o, si es muy poco, como «1 de cada»).
+- **Medidas.** La disposición se decide midiendo: baja (apaisada con poco alto), en columna (estrecha) y en filas, y cuatro pasos de aprieto que retiran lo menos necesario cuando al dibujo le falta alto. El panel de la sala 1 va encima de la tabla si sobra alto y, si no, en el hueco que la tabla deja sobre los metales de transición. La leyenda prueba varias disposiciones y se queda con la primera en la que cabe el rótulo más largo.
+- **Teclado**: 1 y 2 cambian de sala; las flechas recorren la tabla o el mosaico; F y Mayús+F, la fragua; espacio, la capa o el modo; Intro, la ficha; 0 quita la selección; R, el recorrido; I, las notas; ? la ayuda.
+
+## Decisiones y motivos
+
+- **Dos salas: el mapa y la balanza.** Aprobadas por el autor con el plan. La primera responde a «de dónde viene esto»; la segunda, a «y de eso, cuánto hay», que es lo que la tabla sola no deja ver.
+- **Fraguas y no procesos.** Los nombres dicen qué pasa («estrellas pequeñas al apagarse») y no cómo lo llaman los artículos (AGB, proceso s). Los procesos aparecen en las descripciones y en estas notas.
+- **El oro, por su proceso.** Ver «La idea que organiza todo». La ficha del oro y la nota «El choque de 2017» cuentan qué se vio y qué se discute.
+- **Redondeo al 5 %.** Un reparto de «47 % y 53 %» diría una precisión que los modelos no tienen. La comparación con la segunda tabla lo confirma.
+- **La certeza va rayada, no en un tono más.** Un rayado se distingue de un gris sin depender del color.
+- **Colores.** Violeta para el Big Bang, verde para los rayos cósmicos, azul para las estrellas pequeñas, naranja para las grandes, cian para las enanas blancas y amarillo para las capturas rápidas. Ningún par de fraguas que coincidan a menudo en una casilla tiene tonos vecinos, y el texto de cada franja se escribe en oscuro sobre color vivo y en claro sobre color apagado.
+- **El argón del aire lleva otro origen.** El del Sol lo hicieron las estrellas; el del aire es argón-40 que nace del potasio-40 de las rocas. Darle el reparto de la tabla habría sido un error con apariencia de dato, así que en el aire lleva el del potasio y una nota lo cuenta.
+- **El helio a medias.** La parte que no es del Big Bang se reparte por igual entre estrellas grandes y pequeñas: es una aproximación y el apunte lo dice.
+- **Cuerpo, por defecto.** La sala 2 se abre con el cuerpo humano porque es la pregunta que trae la gente.
+- **La ficha es un diálogo.** En un móvil el reparto y el apunte de un elemento no caben junto a la tabla sin encogerla.
+- **Sin sonido** y sin animación continua: no hay nada que se mueva si el visitante no hace algo.
+- **Lo que no entra**: isótopos uno a uno, la historia de la galaxia en el tiempo, abundancias en otras estrellas, novas y vientos como fraguas aparte, y el detalle de cada proceso nuclear.
+
+## Qué es exacto y qué no
+
+| Dato | Nivel | Fuente | Contrastado |
+|---|---|---|---|
+| Fracciones s, r y p del arsénico al uranio | Estimación (modelos) | Prantzos, Abia, Cristallo, Limongi y Chieffi (2020), MNRAS 491, 1832, tabla 4 (arXiv 1911.02545) | Sí, leída el 11 de diciembre de 2026. Dos celdas ilegibles se dedujeron de la suma de su fila (la p del erbio; la s del germanio, que no se usa) |
+| Segunda tabla, solo para comparar | Estimación (modelos) | Simmerer et al. (2004), ApJ 617, 1091, tabla 10 (arXiv astro-ph/0410396) | Sí, mismo día |
+| C 50 %, N 75 % y F 50 % de estrellas pequeñas; Si 20 %, S 30 %, Ar 35 %, Ca 40 % y Fe 60 % de enanas blancas | Estimación (un modelo) | Kobayashi, Karakas y Lugaro (2020), ApJ 900, 179, citado en la revisión de Kobayashi (arXiv 2302.07255): 49, 74, 51, 22, 29, 34, 39 y 60 % | Sí, en la revisión, mismo día. El artículo original no se ha abierto |
+| Cr, Mn y Ni con el reparto del hierro | Suposición | Ninguna para esos tres | No procede |
+| Li: 10 % del Big Bang, 20 % de rayos cósmicos, 70 % de estrellas pequeñas; Be, todo de rayos cósmicos; B, 75 % | En debate (Li), establecido (Be), estimación (B) | Prantzos (2012), A&A 542, A67 (arXiv 1203.5662): 12 % y unos 20 % para el litio; el boro-11 es el 80 % del boro y los rayos cósmicos hacen el 70 % de él | Sí, mismo día |
+| Helio: 90 % del Big Bang | Cálculo | 0,245 (helio primordial) entre 0,2725 (el de la nube protosolar) | El 0,2725, sí (Asplund et al.). El 0,245, de memoria: sin contrastar |
+| Abundancias del sistema solar; X = 0,7121, Y = 0,2725, Z = 0,0154 | Referencia | Asplund, Amarsi y Grevesse (2021), A&A 653, A141, tablas 2 y 4 | Sí, mismo día. La comprobación rehace Y/X y Z/X de hoy con ellas |
+| La Tierra entera | Estimación | McDonough, «Compositional model for the Earth's core» (2003), vía KnowledgeDoor | Sí, en la copia de KnowledgeDoor |
+| El cuerpo: 70 kg, 7 de hidrógeno | Referencia (un adulto convenido) | ICRP 23, «Reference Man» (1975), vía KnowledgeDoor | Sí, en la copia de KnowledgeDoor |
+| El mar | Referencia | Composición de referencia del agua de mar (Millero et al., 2008), con salinidad 35,165 04 g/kg | De memoria. Los iones tecleados suman justo esa salinidad, que es una comprobación fuerte, pero la tabla no se ha vuelto a leer |
+| El aire seco: N₂ 78,084 %, O₂ 20,946 %, Ar 0,934 %, CO₂ 0,042 % | Referencia | Valores habituales; el CO₂ cambia cada año | De memoria: sin contrastar |
+| El anillo: 18 quilates, con plata y cobre a medias | Convención y suposición | Definición del quilate; la mezcla es una de las posibles y la nota lo dice | No procede |
+| Masas atómicas | Referencia | IUPAC, valores abreviados | De memoria: sin contrastar. La comprobación solo acota que cada una es plausible para su número atómico |
+| 83 elementos con origen y 35 sin él | Referencia | Elementos con algún isótopo estable o de vida muy larga | Cuenta propia; coincide con las tablas de isótopos |
+| Uranio-238: queda la mitad; torio-232: se ha gastado una quinta parte | Cálculo | Periodos de 4 468 y 14 050 millones de años y 4 567 millones de años del sistema solar | Los tres valores, de memoria: sin contrastar |
+| Tecnecio: unos 4 millones de años; Merrill, 1952 | Observación | Merrill (1952), ApJ 116, 21 | De memoria: sin contrastar |
+| 17 de agosto de 2017, 130 millones de años luz, estroncio en 2019 | Observación | Abbott et al. (2017), PRL 119, 161101; Watson et al. (2019), Nature 574, 497 | De memoria: sin contrastar |
+| El Big Bang predice unas tres veces más litio | En debate | Revisión de Fields (2011) y posteriores | De memoria: sin contrastar |
+| Hierro: «entre la mitad y dos tercios» según el modelo | Estimación | Intervalo que dan las revisiones de evolución química | De memoria: sin contrastar |
+| Nombres de los cuatro últimos elementos, 2016; un átomo de oganesón dura alrededor de una milésima de segundo | Referencia | IUPAC (2016); Oganessian et al. | De memoria: sin contrastar |
+| Edad del universo en el recorrido: 13 800 millones de años | Referencia | Planck 2018 | Contrastada para «Órdenes de magnitud» |
+
+Lo que sale de una cuenta (la parte de cada fragua en cada cosa, los tantos por ciento de las fichas, «1 parte de cada 4 millones») lo recalcula `elementos-check.js` y exige que los textos lo digan igual en los dos idiomas.
+
+## Límites conocidos
+
+- Probada en Chromium sin cabeza, no en dispositivos reales ni en Firefox o Safari. Barrido de 13 anchos por 9 altos (de 320 × 360 a 1920 × 1080), en los dos idiomas, las dos salas, la capa de certeza, con un elemento elegido y con el recorrido abierto en tres paradas: sin errores de consola ni desbordes, y nada de la cabecera ni del pie se sale de la ventana. Además, capturas revisadas a ojo de 320 × 568 a 1366 × 820, en vertical y apaisado y con movimiento reducido. Por debajo de 400 × 400, con el recorrido abierto, al dibujo le quedan menos de 110 px de alto y se queda sin sitio, como en las otras exposiciones.
+- A 320 px de ancho la leyenda de las fraguas no cabe en el hueco de la tabla y no se dibuja: quedan los botones de abajo, que se desplazan de lado. Con el recorrido abierto a ese ancho las casillas van sin símbolo.
+- El reparto es de un momento y un lugar: el sistema solar, hace 4 567 millones de años. En otra estrella, o hoy, sería otro.
+- La balanza hereda la incertidumbre del reparto. En el cuerpo, el mar, el aire y la Tierra casi todo es de elementos de reparto firme (H, O) o de estimación razonable (C, N, Fe); en el anillo manda el oro, cuya fragua está clara y cuyo lugar no.
+- La Tierra es un modelo de composición (nadie ha pesado el núcleo), y el cuerpo, un adulto convenido de 70 kg.
+- Los estilos se copian de `reloj-styles.css`: sigue pendiente extraer a la base lo que comparten.
+
+## Cómo ampliar
+
+- **Otra cosa que pesar**: una entrada en `COSAS` con su receta (en masa o en moles), su nombre en `cosas` de los dos archivos de textos y su fila en las sumas de la comprobación. Si algún elemento tiene en ella un origen distinto, `origen`.
+- **Otro apunte**: su id en `APUNTES` y su texto en los dos idiomas; si cita cifras, su fila en `DEBE`.
+- **Otra nota u otra parada**: entrada en `NOTAS` o `RECORRIDO`, texto en los dos idiomas y, si sale de una cuenta, su línea `exige` o su fila en `DEBE`.
+- **Otra tabla de repartos**: sustituir `SRP` o `LIGEROS` y mirar qué dice la comprobación; los textos que citan repartos (el hierro, el carbono, el helio) están atados a los datos.
+
+## Ideas pendientes
+
+- Una tercera capa con el proceso (s, r, p) en lugar de la fragua, para quien quiera el detalle.
+- El tiempo: cómo ha ido cambiando el reparto a lo largo de la historia de la galaxia.
+- Más cosas en la balanza: la corteza, un teléfono, la Luna, una estrella vieja.
+- Isótopos: el caso del argón, generalizado.
+- Icono de portada: la tabla en miniatura, con cada casilla del color de la fragua que más puso en ella. Se generó con un guion de un solo uso a partir de `elementos-data.js`; si cambia el reparto, hay que rehacerlo.
