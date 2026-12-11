@@ -19,11 +19,11 @@ const CONFIG = {
   /* nombre del laboratorio: va en el título de cada página, en og:site_name y en las imágenes para compartir.
      Es una marca y no se traduce. Si cambia, hay que regenerar las imágenes (base-compartir-gen.js). */
   nombre: process.env.LAB_NOMBRE || 'Escalario',
-  /* código de GoatCounter (lo que va antes de .goatcounter.com). Vacío: sin analítica. */
-  goatcounter: process.env.LAB_GOATCOUNTER || '',
+  /* token de Cloudflare Web Analytics (32 cifras hexadecimales; ver README). Vacío: sin analítica. */
+  cfBeacon: process.env.LAB_CF_BEACON || '',
 };
 if (!/^https:\/\/[^/]+\/(.*\/)?$/.test(CONFIG.url)) throw new Error('CONFIG.url debe ser https y acabar en «/»: ' + CONFIG.url);
-if (CONFIG.goatcounter && !/^[a-z0-9-]+$/.test(CONFIG.goatcounter)) throw new Error('el código de GoatCounter solo lleva letras, cifras y guiones: ' + CONFIG.goatcounter);
+if (CONFIG.cfBeacon && !/^[0-9a-f]{32}$/.test(CONFIG.cfBeacon)) throw new Error('el token de Cloudflare Web Analytics son 32 cifras hexadecimales: ' + CONFIG.cfBeacon);
 
 /* Idiomas del laboratorio. name: cómo se llama a sí mismo; also y close: el aviso que invita a cambiar a ese idioma,
    escrito en ese idioma porque se dirige a quien lo lee; locale: el de Open Graph; imagen e imagenPortada: el texto
@@ -47,14 +47,14 @@ function imagen(route) {
   return 'compartir/' + (s === '' ? 'portada' : LANGS[s] ? s + '-portada' : s) + '.jpg';
 }
 
-/* Analítica: un píxel de GoatCounter pedido con código propio (no se carga el suyo). Sin cookies ni almacenamiento.
+/* Analítica: Cloudflare Web Analytics. Sin cookies ni almacenamiento. Es la segunda dependencia externa del sitio, con
+   Google Fonts: su script (beacon.min.js) se carga desde Cloudflare, pero lo pide un código propio que decide cuándo.
    Solo cuenta en la dirección pública (no en local ni en un artefacto de prueba) y no cuenta a navegadores
    automatizados ni a quien guarde lab:nocontar en localStorage (para que el autor no se cuente a sí mismo). */
 function analitica() {
-  if (!CONFIG.goatcounter) return '';
+  if (!CONFIG.cfBeacon) return '';
   const js = `(function(){var u=${JSON.stringify(CONFIG.url)};if(location.href.indexOf(u)!==0||navigator.webdriver)return;try{if(localStorage.getItem('lab:nocontar'))return}catch(e){}`
-    + `var e=encodeURIComponent,q='p='+e(location.pathname)+'&t='+e(document.title)+'&r='+e(document.referrer)+'&s='+e([screen.width,screen.height,window.devicePixelRatio||1].join(','))+'&rnd='+Math.random().toString(36).slice(2);`
-    + `new Image().src='https://${CONFIG.goatcounter}.goatcounter.com/count?'+q})();`;
+    + `var s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon',${JSON.stringify(JSON.stringify({ token: CONFIG.cfBeacon }))});document.head.appendChild(s)})();`;
   return '<script>' + js + '</script>';
 }
 

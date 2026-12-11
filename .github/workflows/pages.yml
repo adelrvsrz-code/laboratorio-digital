@@ -69,12 +69,12 @@ jobs:
       # Al final, base-sitio.js pone las portadas (site/) en la raíz, copia las imágenes para compartir, escribe
       # sitemap.xml y robots.txt y comprueba canonical, hreflang e imágenes de todas las páginas.
       # Dirección pública, nombre y analítica: CONFIG de base/base-sitio.js. Para cambiarlos sin tocar el código, variables
-      # del repositorio (Settings → Secrets and variables → Actions → Variables): LAB_URL, LAB_NOMBRE, LAB_GOATCOUNTER.
+      # del repositorio (Settings → Secrets and variables → Actions → Variables): LAB_URL, LAB_NOMBRE, LAB_CF_BEACON.
       - name: Ensamblar el sitio
         env:
           LAB_URL: ${{ vars.LAB_URL }}
           LAB_NOMBRE: ${{ vars.LAB_NOMBRE }}
-          LAB_GOATCOUNTER: ${{ vars.LAB_GOATCOUNTER }}
+          LAB_CF_BEACON: ${{ vars.LAB_CF_BEACON }}
         run: |
           mkdir -p _site
           node escalas/escalas-build.js --sitio _site
