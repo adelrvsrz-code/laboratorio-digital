@@ -34,6 +34,13 @@ const EXPOS = {
       const [v, ...resto] = h.split('&'), entre = (x, l) => x !== '' && +x >= l.min && +x <= l.max;
       return VISTAS.includes(v) && resto.every(kv => { const i = kv.indexOf('='), k = kv.slice(0, i), x = kv.slice(i + 1); return k === 'h' ? entre(x, ALTURA) : k === 't' ? entre(x, TIEMPO) : k === 'rx' && RECEPTORES.includes(x); });
     } },
+  elementos: { rutas: { es: 'donde-se-forjo-cada-elemento/', en: 'en/where-each-element-was-forged/' }, tinte: '#f58ef5',
+    fuentes: ['../elementos/elementos-mat.js', '../elementos/elementos-data.js'], da: ['MAT', 'VISTAS', 'FRAGUAS', 'SIMBOLOS', 'PESOS', 'LIGEROS', 'SRP', 'REGLA', 'SOLAR', 'COSAS', 'MODOS', 'CAPAS', 'VIDAS'],
+    /* la sala y, tras «&», e (un elemento), f (una fragua), capa (lo que enseña la tabla), c (lo que se pesa) o m (por masa o por átomos) */
+    vale: ({ VISTAS, SIMBOLOS, FRAGUAS, CAPAS, COSAS, MODOS }, h) => {
+      const [v, ...resto] = h.split('&'), admite = { e: SIMBOLOS, f: FRAGUAS.map(f => f.id), capa: CAPAS, c: COSAS.map(c => c.id), m: MODOS };
+      return VISTAS.includes(v) && resto.every(kv => { const i = kv.indexOf('='), k = kv.slice(0, i); return Object.keys(admite).includes(k) && admite[k].includes(kv.slice(i + 1)); });
+    } },
 };
 
 /* Rutas públicas de la sección por idioma: el índice, y cada nota en <índice><slug>/. */
@@ -69,6 +76,39 @@ function simpson(f, a, b, n) { let s = f(a) + f(b); const d = (b - a) / n; for (
 const RUEDA = { ancho: 205, perfil: 55, llanta: 16, radios: 5, fps: 24 };
 
 const NOTAS = [
+  {
+    id: 'atomos', expo: 'elementos', fecha: '2026-12-11',
+    slug: { es: 'de-donde-vienen-los-atomos-de-tu-cuerpo', en: 'where-the-atoms-in-your-body-came-from' },
+    /* el caso: el cuerpo de la sala 2 de la exposición, con las mismas llamadas que hace ella. masa y atomos: la parte
+       de cada elemento; porMasa y porAtomos: la de cada fragua; rep: el reparto de un elemento, en % */
+    caso: x => {
+      const { MAT, SIMBOLOS, PESOS, COSAS } = x, cosa = COSAS.find(c => c.id === 'cuerpo'), rep = s => MAT.reparto(s, SIMBOLOS.indexOf(s) + 1, x);
+      const masa = MAT.masas(cosa, x), atomos = MAT.atomos(masa, PESOS);
+      return { cosa, rep, masa, atomos, gramos: Object.fromEntries(cosa.receta), total: cosa.receta.reduce((s, r) => s + r[1], 0), porMasa: MAT.cuenta(masa, rep), porAtomos: MAT.cuenta(atomos, rep) };
+    },
+    enlaces: { expo: 'balanza', bigbang: 'tabla&e=H&f=bb', oxigeno: 'tabla&e=O&f=gra', carbono: 'tabla&e=C', hierro: 'tabla&e=Fe&f=ena', atomos: 'balanza&m=atomos', certeza: 'tabla&capa=certeza', yodo: 'tabla&e=I&f=rap' },
+    figuras: ['cuerpo'],
+    cifras(x) {
+      const { PESOS, REGLA, VIDAS } = x, c = this.caso(x), g = c.gramos, m = c.porMasa, a = c.porAtomos, C = c.rep('C');
+      return {
+        kilos: [c.total / 1e3, 'num', 0], elementos: [c.cosa.receta.length, 'num', 0],                  /* el adulto de referencia y los elementos de su lista */
+        oKg: [g.O / 1e3, 'num', 0], cKg: [g.C / 1e3, 'num', 0], hKg: [g.H / 1e3, 'num', 0], nKg: [g.N / 1e3, 'num', 1],
+        cuatro: [c.masa.O + c.masa.C + c.masa.H + c.masa.N, 'pct', 0],                                    /* lo que suman esos cuatro, en peso */
+        feG: [g.Fe, 'num', 1], feEna: [c.rep('Fe').ena / 100, 'pct', 0], feEnaG: [g.Fe * c.rep('Fe').ena / 100, 'num', 1],   /* el hierro, en gramos, y el de las enanas blancas */
+        nPeq: [c.rep('N').peq / 100, 'pct', 0],                                                           /* el nitrógeno de las estrellas pequeñas */
+        /* la cuenta por fraguas, por peso y por número de átomos (la figura las lee con estos nombres: fragua + Masa o Atomos) */
+        graMasa: [m.gra, 'pct', 0], peqMasa: [m.peq, 'pct', 0], bbMasa: [m.bb, 'pct', 0], enaMasa: [m.ena, 'pct', 1],
+        graAtomos: [a.gra, 'pct', 0], peqAtomos: [a.peq, 'pct', 0], bbAtomos: [a.bb, 'pct', 0], enaAtomos: [a.ena, 'pct', 1],
+        graKg: [m.gra * c.total / 1e3, 'num', 0], oMasa: [c.masa.O, 'pct', 0], cMasa: [c.masa.C, 'pct', 0],
+        veces: [PESOS.O / PESOS.H, 'num', 0],                                                             /* lo que pesa un átomo de oxígeno, en átomos de hidrógeno */
+        /* los dos extremos: todo el carbono a las estrellas pequeñas, o todo a las grandes */
+        graMin: [m.gra - c.masa.C * (C.gra || 0) / 100, 'pct', 0], graMax: [m.gra + c.masa.C * (C.peq || 0) / 100, 'pct', 0],
+        paso: [REGLA.paso / 100, 'pct', 0],                                                               /* a cuánto redondea la exposición */
+        yRap: [c.rep('I').rap / 100, 'pct', 0],                                                           /* el yodo de las capturas rápidas */
+        sistema: [VIDAS.sistema, 'num', 0],                                                               /* edad del sistema solar, en millones de años */
+      };
+    },
+  },
   {
     id: 'gps', expo: 'reloj', fecha: '2026-12-11',
     slug: { es: 'por-que-los-relojes-del-gps-adelantan-38-microsegundos-al-dia', en: 'why-gps-clocks-gain-38-microseconds-a-day' },

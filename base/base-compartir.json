@@ -19,6 +19,11 @@
     "sub": "The oldest light has been travelling for 13.8 billion years, but whatever emitted it is now much further away: while the light was on its way, the space behind it kept growing.",
     "nombre": "Escalario"
   },
+  "compartir/en-notes-where-the-atoms-in-your-body-came-from.jpg": {
+    "titulo": "Where the atoms in your body came from",
+    "sub": "It depends on whether you weigh them or count them. By weight, 76% of a body came from big stars that exploded; by number of atoms, 62% is hydrogen from the Big Bang.",
+    "nombre": "Escalario"
+  },
   "compartir/en-notes-why-a-piano-is-never-in-tune.jpg": {
     "titulo": "Why a piano is never perfectly in tune",
     "sub": "On a freshly tuned piano every fifth is slightly narrow and every major third is distinctly wide. Nobody slipped up: it is the price of having twelve keys to the octave.",
@@ -87,6 +92,11 @@
   "compartir/notas-como-puede-medir-93000-millones-de-anos-luz-el-universo.jpg": {
     "titulo": "Por qué el universo mide 93 000 millones de años luz",
     "sub": "La luz más antigua lleva 13 800 millones de años de viaje, pero lo que la emitió está hoy mucho más lejos: mientras viajaba, el espacio que dejaba atrás siguió creciendo.",
+    "nombre": "Escalario"
+  },
+  "compartir/notas-de-donde-vienen-los-atomos-de-tu-cuerpo.jpg": {
+    "titulo": "De dónde vienen los átomos de tu cuerpo",
+    "sub": "Depende de si se pesan o se cuentan. Por peso, el 76 % de un cuerpo salió de estrellas grandes que estallaron; por número de átomos, el 62 % es hidrógeno del Big Bang.",
     "nombre": "Escalario"
   },
   "compartir/notas-por-que-la-luna-se-ve-del-reves-en-el-hemisferio-sur.jpg": {

@@ -90,7 +90,7 @@ Niveles: «establecido» son los siete que vienen de una sola fragua sin discusi
 - **Estado**: la sala, el elemento y la fragua elegidos, la capa (origen o certeza), la cosa y el modo (masa o átomos). Va en el hash (`#tabla&e=Au&f=rap`, `#balanza&c=anillo&m=atomos`) y, igual, en `localStorage`.
 - **Sala 1.** Elegir una fragua apaga las franjas de las demás. Elegir un elemento enseña su casilla en grande con su reparto; tocarlo otra vez, o el botón «Ficha», abre su ficha: nivel de certeza, reparto y apunte. La capa «certeza» pinta en claro lo establecido, en gris las estimaciones y rayado lo que está en debate.
 - **Sala 2.** El mosaico es de los elementos que pasan de una parte en cien mil; debajo, una barra con la cuenta por fraguas. La lectura dice la cuenta entera y, con un elemento elegido, su parte (como tanto por ciento o, si es muy poco, como «1 de cada»).
-- **Medidas.** La disposición se decide midiendo: baja (apaisada con poco alto), en columna (estrecha) y en filas, y cuatro pasos de aprieto que retiran lo menos necesario cuando al dibujo le falta alto. El panel de la sala 1 va encima de la tabla si sobra alto y, si no, en el hueco que la tabla deja sobre los metales de transición. La leyenda prueba varias disposiciones y se queda con la primera en la que cabe el rótulo más largo.
+- **Medidas.** La disposición se decide midiendo: baja (apaisada con poco alto), en columna (estrecha) y en filas, y cuatro pasos de aprieto que retiran lo menos necesario cuando al dibujo le falta alto. El panel de la sala 1 va encima de la tabla si sobra alto y, si no, en el hueco que la tabla deja sobre los metales de transición. La leyenda prueba varias disposiciones y se queda con la primera en la que cabe el rótulo más largo. En la disposición baja la cartela del recorrido va de lado y lleva un tope de alto: ajustada a su texto, la caja no se encoge sola hasta el hueco que hay (su alto mínimo es el del texto entero) y con las paradas de texto más largo pisaba el pie (a 600 × 360, la parada 6 en español); con el tope, el texto se desplaza dentro de ella.
 - **Teclado**: 1 y 2 cambian de sala; las flechas recorren la tabla o el mosaico; F y Mayús+F, la fragua; espacio, la capa o el modo; Intro, la ficha; 0 quita la selección; R, el recorrido; I, las notas; ? la ayuda.
 
 ## Decisiones y motivos
@@ -105,6 +105,7 @@ Niveles: «establecido» son los siete que vienen de una sola fragua sin discusi
 - **El helio a medias.** La parte que no es del Big Bang se reparte por igual entre estrellas grandes y pequeñas: es una aproximación y el apunte lo dice.
 - **Cuerpo, por defecto.** La sala 2 se abre con el cuerpo humano porque es la pregunta que trae la gente.
 - **La ficha es un diálogo.** En un móvil el reparto y el apunte de un elemento no caben junto a la tabla sin encogerla.
+- **Nota asociada.** «De dónde vienen los átomos de tu cuerpo» (`notas/`, id `atomos`) hace la cuenta del cuerpo con las mismas funciones que la sala 2 y la receta de `COSAS`, y enlaza a siete estados de la exposición. Si cambian `LIGEROS` o la receta, la nota cambia sola, y `notas-check.js`, que rehace la cuenta por su lado, avisa de que hay que revisarla.
 - **Sin sonido** y sin animación continua: no hay nada que se mueva si el visitante no hace algo.
 - **Lo que no entra**: isótopos uno a uno, la historia de la galaxia en el tiempo, abundancias en otras estrellas, novas y vientos como fraguas aparte, y el detalle de cada proceso nuclear.
 
@@ -126,7 +127,7 @@ Niveles: «establecido» son los siete que vienen de una sola fragua sin discusi
 | El anillo: 18 quilates, con plata y cobre a medias | Convención y suposición | Definición del quilate; la mezcla es una de las posibles y la nota lo dice | No procede |
 | Masas atómicas | Referencia | IUPAC, valores abreviados | De memoria: sin contrastar. La comprobación solo acota que cada una es plausible para su número atómico |
 | 83 elementos con origen y 35 sin él | Referencia | Elementos con algún isótopo estable o de vida muy larga | Cuenta propia; coincide con las tablas de isótopos |
-| Uranio-238: queda la mitad; torio-232: se ha gastado una quinta parte | Cálculo | Periodos de 4 468 y 14 050 millones de años y 4 567 millones de años del sistema solar | Los tres valores, de memoria: sin contrastar |
+| Uranio-238: queda la mitad; torio-232: se ha gastado una quinta parte | Cálculo | Periodos de 4 468 y 14 050 millones de años y 4 567 millones de años del sistema solar | La edad del sistema solar, sí: 4 567,30 ± 0,16 millones de años, de Connelly et al. (2012), *Science* 338, 651, vista en la nota de prensa de la AAAS. Los dos periodos, de memoria: sin contrastar |
 | Tecnecio: unos 4 millones de años; Merrill, 1952 | Observación | Merrill (1952), ApJ 116, 21 | De memoria: sin contrastar |
 | 17 de agosto de 2017, 130 millones de años luz, estroncio en 2019 | Observación | Abbott et al. (2017), PRL 119, 161101; Watson et al. (2019), Nature 574, 497 | De memoria: sin contrastar |
 | El Big Bang predice unas tres veces más litio | En debate | Revisión de Fields (2011) y posteriores | De memoria: sin contrastar |
@@ -139,6 +140,7 @@ Lo que sale de una cuenta (la parte de cada fragua en cada cosa, los tantos por 
 ## Límites conocidos
 
 - Probada en Chromium sin cabeza, no en dispositivos reales ni en Firefox o Safari. Barrido de 13 anchos por 9 altos (de 320 × 360 a 1920 × 1080), en los dos idiomas, las dos salas, la capa de certeza, con un elemento elegido y con el recorrido abierto en tres paradas: sin errores de consola ni desbordes, y nada de la cabecera ni del pie se sale de la ventana. Además, capturas revisadas a ojo de 320 × 568 a 1366 × 820, en vertical y apaisado y con movimiento reducido. Por debajo de 400 × 400, con el recorrido abierto, al dibujo le quedan menos de 110 px de alto y se queda sin sitio, como en las otras exposiciones.
+- En el móvil tumbado, con el recorrido abierto, el texto de la cartela puede necesitar desplazarse, cosa que con teclado no se puede hacer (igual que en Por qué doce notas y El reloj que adelanta).
 - A 320 px de ancho la leyenda de las fraguas no cabe en el hueco de la tabla y no se dibuja: quedan los botones de abajo, que se desplazan de lado. Con el recorrido abierto a ese ancho las casillas van sin símbolo.
 - El reparto es de un momento y un lugar: el sistema solar, hace 4 567 millones de años. En otra estrella, o hoy, sería otro.
 - La balanza hereda la incertidumbre del reparto. En el cuerpo, el mar, el aire y la Tierra casi todo es de elementos de reparto firme (H, O) o de estimación razonable (C, N, Fe); en el anillo manda el oro, cuya fragua está clara y cuyo lugar no.

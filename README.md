@@ -26,6 +26,7 @@ Además de las exposiciones, el sitio tiene una sección de **notas** (`notas/`)
 | Por qué las ruedas giran hacia atrás en los vídeos | Suma de ondas | [`/notas/por-que-las-ruedas-giran-hacia-atras-en-los-videos/`](https://escalario.com/notas/por-que-las-ruedas-giran-hacia-atras-en-los-videos/) · [`/en/notes/why-wheels-spin-backwards-on-video/`](https://escalario.com/en/notes/why-wheels-spin-backwards-on-video/) |
 | Por qué un piano nunca está del todo afinado | Por qué doce notas | [`/notas/por-que-un-piano-nunca-esta-afinado/`](https://escalario.com/notas/por-que-un-piano-nunca-esta-afinado/) · [`/en/notes/why-a-piano-is-never-in-tune/`](https://escalario.com/en/notes/why-a-piano-is-never-in-tune/) |
 | Por qué los relojes del GPS adelantan 38 microsegundos al día | El reloj que adelanta | [`/notas/por-que-los-relojes-del-gps-adelantan-38-microsegundos-al-dia/`](https://escalario.com/notas/por-que-los-relojes-del-gps-adelantan-38-microsegundos-al-dia/) · [`/en/notes/why-gps-clocks-gain-38-microseconds-a-day/`](https://escalario.com/en/notes/why-gps-clocks-gain-38-microseconds-a-day/) |
+| De dónde vienen los átomos de tu cuerpo | Dónde se forjó cada elemento | [`/notas/de-donde-vienen-los-atomos-de-tu-cuerpo/`](https://escalario.com/notas/de-donde-vienen-los-atomos-de-tu-cuerpo/) · [`/en/notes/where-the-atoms-in-your-body-came-from/`](https://escalario.com/en/notes/where-the-atoms-in-your-body-came-from/) |
 
 Próximas candidatas (ver «Hoja de ruta»): historia universal, relatividad especial.
 
