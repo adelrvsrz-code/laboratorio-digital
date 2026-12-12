@@ -5,11 +5,12 @@ Guía para generar con una IA de imagen las ilustraciones que sustituirán a par
 - **106 objetos, 63 imágenes.** 45 tienen un aspecto que se puede fotografiar (grupo A); 18 admiten una imagen que es un modelo o una reconstrucción, y conviene decirlo (grupo B); 43 se quedan como están (grupo C).
 - **Los prompts** están en inglés, completos y listos para pegar: en este documento («Los prompts») y en [`escalas-imagenes-prompts.csv`](escalas-imagenes-prompts.csv), con las columnas `id,nombre,prompt`.
 - **Formato.** Se generan en PNG, cuadradas y de 1024 px de lado o algo más, sobre un fondo liso casi negro. Se incrustan a 512 px, con transparencia.
-- **Peso.** La exposición pesa hoy 142 KB (44 KB por la red). Con las 63 imágenes pasaría a entre 1,1 y 1,4 MB por la red, según el formato: de veinticinco a treinta y tres veces más. Es una extrapolación de las treinta y tres imágenes medidas. «Integración prevista» propone cómo hacerlo sin que tarde más en arrancar.
+- **Peso.** La exposición pesa hoy 142 KB (44 KB por la red). Con las 63 imágenes pasaría a entre 1,2 y 1,6 MB por la red, según el formato: de veintiocho a treinta y ocho veces más. Es una extrapolación de las cuarenta y dos imágenes medidas. «Integración prevista» propone cómo hacerlo sin que tarde más en arrancar.
 - **Piloto.** El autor generó cuatro con ChatGPT y se revisaron el 12 de diciembre de 2026. El estilo, el fondo y el recorte funcionan; la torre Eiffel salió ancha y la nebulosa de Orión con una estrella de menos, y a las dos se les ha corregido el prompt. Está en «Lo que enseñó el piloto».
 - **Lote 2.** Nueve más, de un óvulo a un balón, revisadas el mismo día. Valen ocho; el tardígrado salió con cinco patas por lado, diez en vez de ocho, y se repitió en el lote 3. Salieron con más volumen que las del piloto, y el autor eligió seguir con ese aire: los bloques de estilo lo piden ya así. Está en «Lo que enseñó el lote 2».
 - **Lote 3.** Once más, revisadas el mismo día: el tardígrado y el gato, repetidos, y nueve de una persona a la estación espacial. Valen diez, con el aire del lote 2. La secuoya salió con el tronco el doble de grueso de la cuenta y se repitió en el lote 4, con el grosor en cifras. Está en «Lo que enseñó el lote 3».
 - **Lote 4.** Nueve más, revisadas el mismo día: la secuoya, repetida, y ocho lunas y planetas, de Plutón a Júpiter. Valen los ocho discos. La secuoya salió ya con sus proporciones, pero con el tronco asomando roto por encima de la copa, y se repite solo por la punta. Los discos pesan más de lo previsto. Está en «Lo que enseñó el lote 4».
+- **Lote 5.** Nueve más, revisadas el mismo día: la secuoya y la torre Eiffel, repetidas, y siete de geografía y mundos pequeños, de la Gran Pirámide a Ceres. Valen siete, con la secuoya, que sale bien a la tercera, y la torre, ya en formato vertical. El Monte Olimpo, visto desde arriba, no se lee como un volcán, y el Everest salió cortado a plomo por los lados: los dos se repiten con el prompt cambiado. Con este lote, WebP se pasa del tope de peso propuesto y AVIF no. Está en «Lo que enseñó el lote 5».
 
 ## Cómo dibuja la exposición un icono
 
@@ -150,7 +151,7 @@ Los bloques son idénticos en todas las imágenes de su variante, así que se pu
 ### Según el generador
 
 - **Con conversación** (ChatGPT, Gemini y parecidos). Se puede pegar el prompt entero cada vez, o dar los bloques comunes una sola vez al empezar («every image in this conversation must follow these rules») y después solo el primer párrafo de cada prompt. Lo segundo es más cómodo, pero el estilo se va soltando en las conversaciones largas: mejor una conversación por reino.
-- **ChatGPT.** El prompt entero y, delante, una línea para que genere sin preguntar ni adornar: `Create a new, separate image. Square format (1:1). Follow the description below literally: add nothing that it does not mention, and do not ask me anything first.` El formato se puede elegir también en su menú. Donde la ficha pide otro formato, `Square format (1:1).` se cambia por `Tall portrait format (vertical).` o por `Wide landscape format (horizontal).`, y el bloque de composición, por el de ese formato. La imagen se baja con el botón de descarga, no con una captura de pantalla. Es el generador del piloto y de los lotes 2 a 4: devuelve PNG de 1254 × 1254 px en cuadrado y de 1774 × 887 en horizontal, y a cada archivo le pone un nombre que describe la imagen. El aire de la serie lo consigue el párrafo de estilo: el lote 3 se hizo sin adjuntar nada y mantuvo el del lote 2. Si una imagen cambia de aire, se pide otra vez adjuntando una ya dada por buena y, delante del prompt, la línea `The attached picture is a style reference only. Match its kind of rendering, its lighting and its level of detail in the image described below. Do not draw its subject, do not edit it and do not reuse its colours.` Ese remedio está sin probar.
+- **ChatGPT.** El prompt entero y, delante, una línea para que genere sin preguntar ni adornar: `Create a new, separate image. Square format (1:1). Follow the description below literally: add nothing that it does not mention, and do not ask me anything first.` El formato se puede elegir también en su menú. Donde la ficha pide otro formato, `Square format (1:1).` se cambia por `Tall portrait format (vertical).` o por `Wide landscape format (horizontal).`, y el bloque de composición, por el de ese formato. La imagen se baja con el botón de descarga, no con una captura de pantalla. Es el generador del piloto y de los lotes 2 a 5: devuelve PNG de 1254 × 1254 px en cuadrado, de 1774 × 887 en horizontal y de 1024 × 1536 en vertical, y a cada archivo le pone un nombre que describe la imagen. El aire de la serie lo consigue el párrafo de estilo: el lote 3 se hizo sin adjuntar nada y mantuvo el del lote 2. Si una imagen cambia de aire, se pide otra vez adjuntando una ya dada por buena y, delante del prompt, la línea `The attached picture is a style reference only. Match its kind of rendering, its lighting and its level of detail in the image described below. Do not draw its subject, do not edit it and do not reuse its colours.` Ese remedio está sin probar.
 - **Midjourney.** El prompt entero y, al final, `--ar 1:1 --raw --no text, letters, watermark, logo, border, frame`. Para atar el estilo a una imagen de referencia, `--sref <URL>`; su peso se regula con `--sw`, de 0 a 1000, 100 por defecto.
 - **Con prompt negativo aparte** (Stable Diffusion, Flux en algunas interfaces). Los «no…» del prompt pasan al campo negativo: `text, letters, numbers, labels, watermark, signature, logo, border, frame, outline, cartoon, film grain, depth of field, vignette, floor, cast shadow, reflection, background stars`.
 - **Transparencia.** No conviene pedir «fondo transparente» en el prompt: casi todos los generadores pintan entonces un damero o un fondo blanco. En una comparativa de 26 modelos, tres devolvían un canal alfa y solo uno lo bastante limpio para recortar; los otros 23 pintaban el fondo. Hay opciones expresas (ChatGPT dice en su ayuda que sigue la instrucción de dejar el fondo transparente; la API de OpenAI admite `background: "transparent"`, en vista previa para `gpt-image-2`; según TechSpot, el 9 de diciembre de 2026, Nano Banana 3 de Google devuelve PNG transparentes), pero cambian de un mes a otro. Por eso los prompts piden un fondo liso y el recorte se hace después, igual para todas.
@@ -253,20 +254,36 @@ Y sobre las nueve del lote 4 (ver «Lo que enseñó el lote 4»):
 
 Los ocho discos pesan de media 34,7 KB en WebP con alfa 70 y 24,6 en AVIF, bastante más que lo medido hasta entonces. Esta guía decía que los discos de planetas y lunas deberían pesar poco, y era al revés: llenan el cuadro entero (un disco ocupa el 79 % de su cuadrado, y un gato de perfil, menos de la mitad) y han salido con mucho detalle fino. La Tierra, con sus nubes, llega a 60 KB; Neptuno, que es liso, se queda en 11.
 
+Y sobre las nueve del lote 5 (ver «Lo que enseñó el lote 5»):
+
+| Imagen | Píxeles | WebP 75, alfa sin pérdida | WebP 75, alfa 70 | AVIF 50 |
+|---|---|---|---|---|
+| Secuoya gigante, tercera versión | 232 × 512 | 34,7 KB | 24,2 KB | 18,7 KB |
+| Gran Pirámide de Guiza | 512 × 291 | 25,4 KB | 22,4 KB | 16,6 KB |
+| Torre Eiffel, repetida | 231 × 512 | 27,0 KB | 19,2 KB | 14,0 KB |
+| Burj Khalifa | 94 × 512 | 8,9 KB | 6,3 KB | 4,3 KB |
+| Bennu | 512 × 471 | 57,9 KB | 51,1 KB | 35,0 KB |
+| Everest | 819 × 555 | 109,6 KB | 100,5 KB | 61,7 KB |
+| Fobos | 621 × 480 | 53,6 KB | 48,5 KB | 32,8 KB |
+| Monte Olimpo | 510 × 514 | 42,5 KB | 37,7 KB | 27,0 KB |
+| Ceres | 510 × 514 | 59,8 KB | 55,4 KB | 34,3 KB |
+
+La media de las nueve es de 40,6 KB en WebP con alfa 70 y de 27,2 en AVIF, la más alta de todos los lotes. El Everest, que mide 1,6 veces su cuadro de ancho, pesa él solo 100 KB; sin él, las otras ocho dan 33,1 y 22,8. Los tres mundos pequeños (Bennu, Fobos y Ceres) pesan entre 48 y 55 KB en WebP, más que casi todos los discos del lote 4: llenan el cuadro y son todo pedruscos y cráteres. Las tres estructuras altas pesan poco: la torre calada, 19 KB, y el Burj, 6.
+
 | | En el disco | Por la red |
 |---|---|---|
 | Hoy | 142 KB | 44 KB |
-| Con 63 imágenes en WebP con alfa 70 | 2,0 MB | 1,4 MB |
-| Con 63 imágenes en AVIF | 1,5 MB | 1,1 MB |
+| Con 63 imágenes en WebP con alfa 70 | 2,2 MB | 1,6 MB |
+| Con 63 imágenes en AVIF | 1,7 MB | 1,2 MB |
 
-Las dos últimas filas son una extrapolación: las 56 imágenes opacas, con la media de las treinta y dos medidas (23,6 KB en WebP y 17,7 en AVIF), y las 7 difusas, con el peso de la nebulosa sin canal alfa. Quedan por generar más discos (las siete estrellas y tres mundos pequeños), así que la media puede subir. Faltan por medir los modelos moleculares, que tienen mucho borde. El base64 servido con gzip viaja casi con el peso del archivo también con imágenes de verdad: 1,02 veces en la copia de prueba con las cuatro del piloto.
+Las dos últimas filas son una extrapolación: las 56 imágenes opacas, con la media de las cuarenta y una medidas (27,4 KB en WebP y 19,8 en AVIF), y las 7 difusas, con el peso de la nebulosa sin canal alfa. En esa media entran las imágenes que se repiten, también el Everest de 100 KB; sin él baja a 25,5 y 18,8. Quedan por generar las siete estrellas, que también son discos, así que puede subir. Faltan por medir los modelos moleculares, que tienen mucho borde. El base64 servido con gzip viaja casi con el peso del archivo también con imágenes de verdad: 1,02 veces en la copia de prueba con las cuatro del piloto.
 
-Tope que propongo: 25 KB de media y 1,6 MB entre las 63. Con treinta y tres imágenes medidas, WebP con alfa 70 lo cumple por poco (23,6 KB de media y 1,4 MB entre las 63), y AVIF, con holgura (17,7 KB y 1,0 MB). Si los discos que faltan pesan como estos, WebP se pasará de la media: habrá que elegir AVIF o bajar la calidad de los discos, que está sin probar.
+Tope que propongo: 25 KB de media y 1,6 MB entre las 63. Con cuarenta y dos imágenes medidas, WebP con alfa 70 ya no lo cumple: 27,4 KB de media, y 1,6 MB entre las 63, en el filo del total. AVIF cumple los dos, con 19,8 KB y 1,1 MB. Hasta el lote 4 WebP lo cumplía por poco (23,6 KB); lo han sacado los mundos pequeños del lote 5, que pesan como los discos. Para seguir con WebP habría que bajarle la calidad a los discos y a los mundos pequeños, que está sin probar; con AVIF no hace falta tocar nada.
 
 ## Cómo hacer la tanda
 
 1. **Un piloto de cuatro**: `gato`, `eiffel`, `saturno` y `orion`. Son un animal de perfil, una estructura alta y calada, un globo con algo que sobresale y un objeto difuso sobre negro. Está hecho: ver «Lo que enseñó el piloto».
-2. **Una sola herramienta.** Cada generador tiene su mano, y mezclar dos se nota. La del piloto y la de los lotes 2 a 4 fue ChatGPT. El bloque de estilo del principio dio un aire en el piloto y otro en el lote 2. Con el nuevo, que pide una ilustración con volumen, el lote 3 mantuvo el aire del lote 2 sin adjuntar ninguna imagen de referencia.
+2. **Una sola herramienta.** Cada generador tiene su mano, y mezclar dos se nota. La del piloto y la de los lotes 2 a 5 fue ChatGPT. El bloque de estilo del principio dio un aire en el piloto y otro en el lote 2. Con el nuevo, que pide una ilustración con volumen, el lote 3 mantuvo el aire del lote 2 sin adjuntar ninguna imagen de referencia.
 3. **Por lotes de menos de diez**, un reino o medio reino cada uno y cada lote en una conversación, empezando por donde más se nota: escala humana, lunas y planetas, geografía, vida microscópica, moléculas, nebulosas y galaxias y, al final, las estrellas. El primero, de un óvulo a un balón, está hecho: ver «Lo que enseñó el lote 2».
 4. **Revisar cada imagen** antes de darla por buena:
    - el objeto entero, sin cortar y con margen;
@@ -376,6 +393,34 @@ El autor generó con ChatGPT las nueve imágenes del lote 4: la secuoya, que se 
 - **El recorte no ha cambiado.** Los ocho discos van a la tabla sin huecos, y el borde sale limpio, también la línea de atmósfera de la Tierra.
 - **Dentro de la exposición**, en una copia de prueba con veintiocho imágenes (las veintisiete que valen y la secuoya) y sin tocar el repositorio: se abren en Chromium sin errores de consola, a 1200 × 675, a 390 × 664 y a 664 × 390. El base64 de Marte también contiene `NaN`, como el del elefante.
 - **Sin probar todavía**: los cuerpos con luz propia, los modelos moleculares, los objetos difusos con el prompt corregido, el formato vertical y una imagen que haya que voltear.
+
+## Lo que enseñó el lote 5
+
+El autor generó con ChatGPT las nueve imágenes del lote 5: la secuoya y la torre Eiffel, que se repetían, y siete de geografía y mundos pequeños. Se revisaron el 12 de diciembre de 2026. Siete llegaron en PNG de 1254 × 1254 px, y la torre Eiffel y el Burj Khalifa, que se pedían en vertical, de 1024 × 1536. Todas, enteras y con margen (el menor, un 2,8 %, en la pirámide), sobre un fondo liso de entre `#01071d` y `#04081f`. Los prompts del Monte Olimpo y del Everest que hay más abajo son ya los corregidos.
+
+| Imagen | El cuadro, en píxeles del recorte | Bien | Mal | Qué se hace |
+|---|---|---|---|---|
+| Secuoya gigante, tercera versión | El alto: 1130 | Acaba en una cúpula redondeada de follaje, sin tocón ni madera rota. El tronco mide en el suelo el 15,3 % de la altura y a un 22 % de la altura, el 7,3 % (en el General Sherman, el 13,2 y el 6,3 %) | La copa mide de ancho el 45 % de la altura (se pedían dos quintos) y empieza al 63 % de la altura, cuando se pedía a la mitad | Vale: el autor la da por buena |
+| Gran Pirámide de Guiza | El lado de la base, que es el ancho: 1184 | Una sola cara y de frente, con sus hiladas, el contorno escalonado y la punta roma | Es 1,76 veces más ancha que alta, y se pedía 1,67: un 5 % más chata | Vale |
+| Torre Eiffel, repetida | El alto: 1385 | Esbelta, con la celosía calada y sin luces. La base mide 0,45 veces la altura (en el piloto, 0,55), y las plataformas están al 23, al 40 y al 87 % de la altura (en el piloto, al 28, al 48 y al 89 %) | Sigue siendo un 19 % más ancha que la de verdad (0,38), y las dos primeras plataformas, algo altas (las de verdad, al 17 y al 35 %) | Vale: no se repite otra vez |
+| Bennu | El diámetro por el ecuador, que es el ancho: 1156 | La forma de peonza, la superficie de pedruscos y el bloque grande abajo | Es muy oscuro: el lado en sombra tiene casi el color del fondo | Vale |
+| Burj Khalifa | El alto: 1419 | Una aguja 5,5 veces más alta que ancha, con los retranqueos en escalera, sin rótulos ni luces | Nada | Vale |
+| Everest | De la base a la cima: 734 de los 795 px de alto; lo demás es el penacho de nieve | La pirámide de roca con sus aristas, el pico vecino a la derecha y los glaciares al pie | Está cortado a plomo a izquierda y derecha, como un recorte rectangular. Mide 1,6 veces su cuadro de ancho, y lleva un penacho de nieve semitransparente | Se repite, con las laderas bajando hasta la base y sin penacho |
+| Fobos | El diámetro medio: 945, que es el eje largo (1149 px) por 22,2 ÷ 27 | La forma de patata, el gran cráter en el extremo izquierdo y los surcos que salen de él | Nada | Vale |
+| Monte Olimpo | El diámetro: 1110, la media del ancho y el alto | Hace lo que pedía el prompt: visto desde arriba, con la caldera de fosas solapadas y el escarpe alrededor | Dentro de la exposición no se lee como un volcán: parece un disco de roca suelto, como otro asteroide al lado de Ceres. La caldera mide a ojo un 19 % del diámetro, y la de verdad, entre un 11 y un 13 % | Se repite con otra vista: en oblicuo, desde la órbita |
+| Ceres | El diámetro: 1109, la media del ancho y el alto | Un globo lleno de cráteres, con las manchas blancas un poco arriba y a la derecha del centro | Nada | Vale |
+
+- **La secuoya vale a la tercera.** El prompt decía esta vez lo que no se tenía que ver (ni tronco desnudo, ni tocón, ni madera rota por encima de la copa), y no se ve. El tronco se ha quedado limpio hasta más arriba de lo pedido; el autor la da por buena y no se toca más.
+- **El formato vertical funciona.** Con la línea `Tall portrait format (vertical).`, ChatGPT devuelve 1024 × 1536 px, y la torre y el Burj ocupan el 90 y el 92 % del alto: más píxeles de objeto que en cuadrado.
+- **Las cifras acercan, pero no clavan, una proporción que el generador tiende a cambiar.** La torre Eiffel pasó de una base de 0,55 veces la altura a 0,45, y la de verdad mide 0,38. Dentro de la exposición se lee como la torre, y no se repite más. El Burj, que no tiene una silueta tan conocida, salió esbelto a la primera.
+- **El Monte Olimpo no era un fallo del generador, sino de la vista que se le pedía.** Desde el cénit es un disco con un hoyo, y sin nada alrededor que dé la escala no se distingue de un mundo pequeño. De perfil y a escala sería una raya: 22 km de alto por 600 de ancho. El prompt nuevo lo pide en oblicuo desde la órbita, mirando desde el sur y desde lo alto, recortado por el escarpe, con el doble de ancho que de alto y la caldera de un octavo del ancho. El ancho no cambia con la inclinación, así que el cuadro sigue siendo el diámetro. El relieve queda exagerado, y la ficha lo tendrá que decir. Es una decisión del autor: las otras salidas son repetir la vista desde arriba con la caldera más pequeña o dejar esta imagen.
+- **El Everest: decir dónde acaba la montaña.** El prompt no decía cómo se cierra por los lados, y el generador cortó en vertical. El nuevo pide que las laderas bajen por los dos lados hasta un borde inferior recto. Tampoco decía nada del penacho de nieve de la cima, que salió por su cuenta y no se puede recortar como lo opaco; el nuevo lo excluye.
+- **Una imagen mucho más ancha que su cuadro** se sale en la miniatura de la ficha y pisa el título: pasó con el Everest, cuyo cuadro es la altura. Va a la lista de la integración.
+- **Los mundos pequeños pesan como los discos**, o más (ver «Cuánto pesa»). Con este lote, WebP se pasa del tope propuesto, y AVIF no.
+- **El recorte tiene una opción nueva**, para una zona semitransparente dentro de una imagen opaca: un polígono dentro del cual la transparencia sale de cuánto se aparta cada píxel del fondo. Se hizo para ver el penacho del Everest sobre los fondos de la exposición sin que quedara una mancha oscura. Con el prompt nuevo no debería hacer falta.
+- **Bennu, en el límite de lo oscuro.** El 13 % del objeto tiene casi el color del fondo y se queda opaco, como todo lo oscuro encerrado. Sobre los tres fondos de prueba (el de la exposición, el del halo del foco y uno claro) se ve entero y con el contorno limpio.
+- **Dentro de la exposición**, en una copia de prueba con treinta y seis imágenes (las veintisiete que valían y las nueve del lote) y sin tocar el repositorio: se abren en Chromium sin errores de consola, a 1200 × 675, a 390 × 664 y a 664 × 390.
+- **Sin probar todavía**: los cuerpos con luz propia, los modelos moleculares, los objetos difusos con el prompt corregido, la vista en oblicuo del Monte Olimpo y una imagen que haya que voltear.
 
 ## Los prompts
 
@@ -863,10 +908,11 @@ Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) f
 
 #### `everest` · Monte Everest · 8 849 m · grupo A
 
-- **El cuadro es:** altura: el alto de la imagen. El cuadro es la altitud sobre el nivel del mar, no el desnivel que se ve desde el valle.
+- **El cuadro es:** altura, de la base a la cima: el alto de la imagen. El cuadro es la altitud sobre el nivel del mar, no el desnivel que se ve desde el valle.
+- **Comprobar:** las laderas bajan hasta la base por los dos lados: en el lote 5 salió cortado a plomo a izquierda y derecha, como un recorte rectangular. Sin penacho de nieve en la cima.
 
 ```text
-Mount Everest seen from the south-west as a single massive rock pyramid: a dark rocky summit with three great ridges and steep faces streaked with snow and ice, a small plume of windblown snow trailing from the very top towards the right, a lower neighbouring peak joined to it on the right by a high saddle, and glaciers at its foot. Slate blue-grey rock with lighter blue highlights and bright white snow. The mountain alone, ending in a clean, straight, horizontal lower edge: no sky, no clouds, no foreground.
+Mount Everest seen from the south-west as a single massive rock pyramid standing alone: a dark rocky summit with three great ridges and steep faces streaked with snow and ice, a lower neighbouring peak joined to it on the right by a high saddle, and glaciers at its foot. Its flanks run down on both sides and meet a clean, straight, horizontal lower edge at the far left and at the far right, so that the whole silhouette is one broad mountain shape, widest at the bottom, with no vertical cut sides. Slate blue-grey rock with lighter blue highlights and bright white snow. No plume of snow or cloud at the summit, no sky, no clouds, no foreground.
 
 Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
 
@@ -887,10 +933,12 @@ Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) f
 
 #### `olympus` · Monte Olimpo (Marte) · 600 km · grupo A
 
-- **El cuadro es:** diámetro de la base: el ancho de la imagen. Desde arriba, porque de perfil y a escala sería una raya: 22 km de alto por 600 de ancho.
+- **El cuadro es:** diámetro de la base: el ancho de la imagen. En oblicuo y desde el sur: la inclinación no cambia el ancho. De perfil y a escala sería una raya (22 km de alto por 600 de ancho), y desde el cénit, como salió en el lote 5, parece un disco de roca suelto.
+- **Qué es la imagen:** vista en perspectiva desde la órbita. El relieve está exagerado: a escala, el volcán mide 22 km de alto por 600 de ancho y de lado sería casi una raya.
+- **Comprobar:** que se lea como un volcán muy ancho y muy bajo, con la caldera arriba y el escarpe alrededor: ni un cono empinado ni un disco de roca visto desde arriba. La caldera, un octavo del ancho.
 
 ```text
-Olympus Mons, the giant shield volcano on Mars, seen from directly above, as from orbit, and cut out along its base so that none of the surrounding plains is shown: a very broad, almost circular, gently sloping lava shield with fine lava-flow textures radiating from the centre; at the centre, a summit caldera made of several overlapping circular collapse pits; and all around its edge an abrupt cliff, picked out by a thin shadow on its lower-right side. Dusty ochre, tan and rust-orange tones.
+Olympus Mons, the giant shield volcano on Mars, seen obliquely from orbit, looking from the south and from high above, about 30 degrees above the horizon, and cut out along its base so that none of the surrounding plains is shown: an extremely broad, very low, gently domed lava shield, many times wider than it is high, with long, smooth, almost flat flanks marked by fine lava-flow textures running down from the top; on the summit, a caldera of several overlapping circular collapse pits, about one-eighth as wide as the whole volcano; and all around the base an abrupt cliff, low compared with the width of the volcano, which forms the clean lower outline of the image. Seen at this angle the whole volcano is about twice as wide as it is tall in the picture. Not a steep cone, and not a flat disc seen from directly above. Dusty ochre, tan and rust-orange tones.
 
 Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
 
@@ -1288,6 +1336,7 @@ Es una propuesta; nada de esto está hecho.
 - **El rótulo, debajo de la imagen.** Hoy se coloca según el cuadro y se pinta encima de lo que sobresale por debajo: la corona del óvulo, los pelos del ácaro.
 - **Los objetos difusos, sin canal alfa**: se guardan sobre negro y la transparencia se rehace del brillo al cargarlos.
 - **Decir qué es cada imagen.** En las fichas del grupo B, una línea: modelo, reconstrucción o imagen de concepto.
+- **La miniatura de la ficha** tiene que encajar la imagen entera, no su cuadro: una imagen mucho más ancha que su cuadro se sale y pisa el título (el Everest del lote 5).
 - **Comprobaciones**: que cada imagen corresponde a un `id` del catálogo, que no pasa de su tope de peso y que la suma no pasa del total. La que busca `NaN` o `undefined` en el SVG de cada icono tiene que dejar fuera los datos de la imagen: el base64 puede contener esas letras por casualidad, y en el lote 3 pasó.
 - **Documentación**: NOTAS, README y `LICENSE-CONTENIDOS.md` con el origen de las imágenes.
 
@@ -1298,12 +1347,12 @@ Es una propuesta; nada de esto está hecho.
 | Tamaños en pantalla y tope de 931 px | Calculados con las fórmulas de `escalas-app.js` | Exacto para esos tamaños de ventana |
 | Peso de los iconos en WebP y AVIF | Medido aquí con Pillow 13 el 11-12-2026 | Medida |
 | Peso de una ilustración de sombreado suave | Doce ilustraciones de otro estilo, ampliadas de 256 a 512 px | Orientativo |
-| Peso de una imagen generada | Medido aquí con Pillow 13 el 12-12-2026 sobre las cuatro imágenes del piloto, las nueve del lote 2, las once del lote 3 y las nueve del lote 4 | Medida en treinta y tres imágenes; el total de las 63 es una extrapolación |
+| Peso de una imagen generada | Medido aquí con Pillow 13 el 12-12-2026 sobre las cuatro imágenes del piloto, las nueve del lote 2, las once del lote 3 y las nueve de cada uno de los lotes 4 y 5 | Medida en cuarenta y dos imágenes; el total de las 63 es una extrapolación |
 | Base64 con gzip pesa lo que el archivo | Medido aquí sobre los 106 iconos (1,003 veces) y sobre la copia de prueba con las cuatro imágenes del piloto (1,02) | Medida |
-| Recorte del fondo liso | Prototipo en Python sobre las treinta y tres imágenes, revisado a la vista sobre los fondos de la exposición y sobre el color del halo del foco | Probado en treinta y tres imágenes |
-| Lo que devuelve ChatGPT (tamaño, fondo, nombres) | Medido sobre las treinta y tres imágenes del piloto y de los lotes 2 a 4, 12-12-2026 | Medida; puede cambiar con el modelo |
+| Recorte del fondo liso | Prototipo en Python sobre las cuarenta y dos imágenes, revisado a la vista sobre los fondos de la exposición y sobre el color del halo del foco | Probado en cuarenta y dos imágenes |
+| Lo que devuelve ChatGPT (tamaño, fondo, nombres) | Medido sobre las cuarenta y dos imágenes del piloto y de los lotes 2 a 5, 12-12-2026 | Medida; puede cambiar con el modelo |
 | Referencia de estilo en ChatGPT | [Ayuda de ChatGPT](https://learn.chatgpt.com/docs/image-generation.md) y [un aviso en el foro de OpenAI](https://community.openai.com/t/reference-images-not-consistently-respected-during-chatgpt-image-generation/1407680) del 19-10-2026 | Consultado el 12-12-2026; sin probar aquí. El lote 3 mantuvo el aire del lote 2 sin ella |
-| Las imágenes dentro de la exposición | Copia de prueba en Chromium, sin errores de consola: las del piloto, a 1600 × 900 y a 390 × 664; las de los lotes 2 a 4, a 1200 × 675, a 390 × 664 y a 664 × 390 | Sin probar en Firefox, en Safari ni en dispositivos reales |
+| Las imágenes dentro de la exposición | Copia de prueba en Chromium, sin errores de consola: las del piloto, a 1600 × 900 y a 390 × 664; las de los lotes 2 a 5, a 1200 × 675, a 390 × 664 y a 664 × 390 | Sin probar en Firefox, en Safari ni en dispositivos reales |
 | Peso actual del HTML (142 KB, 44 KB con gzip) | Medido aquí tras ensamblar | Medida |
 | Transparencia en los generadores | [Comparativa de img.ly](https://img.ly/ai-benchmarks/findings/transparency/) (de un proveedor, sin fecha), [ayuda de ChatGPT](https://help.openai.com/en/articles/11084440-images-chatgpt), [guía de OpenAI](https://developers.openai.com/api/docs/guides/tools-image-generation), [TechSpot sobre Nano Banana 3](https://www.techspot.com/news/114883-google-launches-nano-banana-3-layers-transparent-png.html) | Consultado el 11-12-2026; cambia deprisa |
 | Parámetros de Midjourney | [Lista de parámetros](https://docs.midjourney.com/docs/parameter-list) y [referencia de estilo](https://docs.midjourney.com/docs/style-reference) | Consultado el 11-12-2026 |
@@ -1312,6 +1361,8 @@ Es una propuesta; nada de esto está hecho.
 | Piel del tiranosaurio | [Bell y otros, 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5493735), Biology Letters | Dato de referencia; si tuvo plumas en alguna parte del cuerpo sigue en discusión |
 | Proporciones de la secuoya | [Medidas del General Sherman](https://www.nps.gov/seki/learn/nature/sherman.htm), del Servicio de Parques Nacionales de EE. UU., en pies: 274,9 de altura, 36,5 de diámetro máximo en la base, 17,5 a 60 pies de altura y 14,0 a 180, la primera rama grande a 130 y 106,5 de copa (83,8, 11,1, 5,3, 4,3, 39,6 y 32,5 m) | Lo que publica el parque; consultado el 12-12-2026 en una copia guardada el 10-12-2026 |
 | Proporciones de un coche compacto y altura de un elefante | — | De memoria |
+| Caldera del Monte Olimpo | [Mapa geológico del USGS](https://pubs.usgs.gov/publication/sim3470) (SIM 3470, Mouginis-Mark, 2021): unos 65 × 80 km, de seis fosas de hundimiento solapadas, en un volcán de unos 600 km de ancho | Dato de referencia; consultado el 12-12-2026. Lo que mide en la imagen del lote 5 es a ojo |
+| Proporciones de la Gran Pirámide, eje largo de Fobos (27 km) y altura del Monte Olimpo (22 km) | — | De memoria |
 | Torre Eiffel, derechos | [Sociedad de explotación de la torre](https://www.toureiffel.paris/en/business/use-image-of-eiffel-tower) | Lo que declara la propia sociedad |
 | Torre Eiffel, proporciones | [Cifras de la sociedad de explotación](https://www.toureiffel.paris/en/the-monument/key-figures), en pies: 1083 de altura, 410 de lado en el suelo y plantas a 187, 377 y 906 (330, 125, 57, 115 y 276 m) | Lo que declara la propia sociedad; consultado el 12-12-2026 |
 | Moneda de euro | [Comisión Europea](https://economy-finance.ec.europa.eu/euro/euro-coins-and-notes/copyright-and-reproduction-rules-euro-coins-and-notes_en) | Fuente primaria |
