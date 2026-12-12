@@ -5,9 +5,10 @@ Guía para generar con una IA de imagen las ilustraciones que sustituirán a par
 - **106 objetos, 63 imágenes.** 45 tienen un aspecto que se puede fotografiar (grupo A); 18 admiten una imagen que es un modelo o una reconstrucción, y conviene decirlo (grupo B); 43 se quedan como están (grupo C).
 - **Los prompts** están en inglés, completos y listos para pegar: en este documento («Los prompts») y en [`escalas-imagenes-prompts.csv`](escalas-imagenes-prompts.csv), con las columnas `id,nombre,prompt`.
 - **Formato.** Se generan en PNG, cuadradas y de 1024 px de lado o algo más, sobre un fondo liso casi negro. Se incrustan a 512 px, con transparencia.
-- **Peso.** La exposición pesa hoy 142 KB (44 KB por la red). Con las 63 imágenes pasaría a entre 1,1 y 1,3 MB por la red, según el formato: de veinticinco a treinta veces más. Es una extrapolación de las trece imágenes medidas. «Integración prevista» propone cómo hacerlo sin que tarde más en arrancar.
+- **Peso.** La exposición pesa hoy 142 KB (44 KB por la red). Con las 63 imágenes pasaría a entre 1,0 y 1,2 MB por la red, según el formato: de veintidós a veintiocho veces más. Es una extrapolación de las veinticuatro imágenes medidas. «Integración prevista» propone cómo hacerlo sin que tarde más en arrancar.
 - **Piloto.** El autor generó cuatro con ChatGPT y se revisaron el 12 de diciembre de 2026. El estilo, el fondo y el recorte funcionan; la torre Eiffel salió ancha y la nebulosa de Orión con una estrella de menos, y a las dos se les ha corregido el prompt. Está en «Lo que enseñó el piloto».
-- **Lote 2.** Nueve más, de un óvulo a un balón, revisadas el mismo día. Valen ocho; el tardígrado salió con cinco patas por lado, diez en vez de ocho, y se repite. Salieron con más volumen que las del piloto, y el autor eligió seguir con ese aire: los bloques de estilo lo piden ya así. Está en «Lo que enseñó el lote 2».
+- **Lote 2.** Nueve más, de un óvulo a un balón, revisadas el mismo día. Valen ocho; el tardígrado salió con cinco patas por lado, diez en vez de ocho, y se repitió en el lote 3. Salieron con más volumen que las del piloto, y el autor eligió seguir con ese aire: los bloques de estilo lo piden ya así. Está en «Lo que enseñó el lote 2».
+- **Lote 3.** Once más, revisadas el mismo día: el tardígrado y el gato, repetidos, y nueve de una persona a la estación espacial. Valen diez, con el aire del lote 2. La secuoya salió con el tronco el doble de grueso de la cuenta y se repite, con el grosor en cifras. Está en «Lo que enseñó el lote 3».
 
 ## Cómo dibuja la exposición un icono
 
@@ -148,7 +149,7 @@ Los bloques son idénticos en todas las imágenes de su variante, así que se pu
 ### Según el generador
 
 - **Con conversación** (ChatGPT, Gemini y parecidos). Se puede pegar el prompt entero cada vez, o dar los bloques comunes una sola vez al empezar («every image in this conversation must follow these rules») y después solo el primer párrafo de cada prompt. Lo segundo es más cómodo, pero el estilo se va soltando en las conversaciones largas: mejor una conversación por reino.
-- **ChatGPT.** El prompt entero y, delante, una línea para que genere sin preguntar ni adornar: `Create a new, separate image. Square format (1:1). Follow the description below literally: add nothing that it does not mention, and do not ask me anything first.` El formato se puede elegir también en su menú. Donde la ficha pide otro formato, `Square format (1:1).` se cambia por `Tall portrait format (vertical).` o por `Wide landscape format (horizontal).`, y el bloque de composición, por el de ese formato. La imagen se baja con el botón de descarga, no con una captura de pantalla. Es el generador del piloto y del lote 2: devuelve PNG de 1254 × 1254 px en cuadrado y de 1774 × 887 en horizontal, y a cada archivo le pone un nombre que describe la imagen. Para atar el estilo, el primer mensaje de cada conversación lleva adjunta una imagen ya dada por buena y, delante del prompt, la línea `The attached picture is a style reference only. Match its kind of rendering, its lighting and its level of detail in the image described below. Do not draw its subject, do not edit it and do not reuse its colours.` Esto está sin probar.
+- **ChatGPT.** El prompt entero y, delante, una línea para que genere sin preguntar ni adornar: `Create a new, separate image. Square format (1:1). Follow the description below literally: add nothing that it does not mention, and do not ask me anything first.` El formato se puede elegir también en su menú. Donde la ficha pide otro formato, `Square format (1:1).` se cambia por `Tall portrait format (vertical).` o por `Wide landscape format (horizontal).`, y el bloque de composición, por el de ese formato. La imagen se baja con el botón de descarga, no con una captura de pantalla. Es el generador del piloto y de los lotes 2 y 3: devuelve PNG de 1254 × 1254 px en cuadrado y de 1774 × 887 en horizontal, y a cada archivo le pone un nombre que describe la imagen. Para atar el estilo, el primer mensaje de cada conversación lleva adjunta una imagen ya dada por buena y, delante del prompt, la línea `The attached picture is a style reference only. Match its kind of rendering, its lighting and its level of detail in the image described below. Do not draw its subject, do not edit it and do not reuse its colours.` El lote 3 mantuvo el aire del lote 2; no consta si fue por la referencia o por el párrafo de estilo nuevo.
 - **Midjourney.** El prompt entero y, al final, `--ar 1:1 --raw --no text, letters, watermark, logo, border, frame`. Para atar el estilo a una imagen de referencia, `--sref <URL>`; su peso se regula con `--sw`, de 0 a 1000, 100 por defecto.
 - **Con prompt negativo aparte** (Stable Diffusion, Flux en algunas interfaces). Los «no…» del prompt pasan al campo negativo: `text, letters, numbers, labels, watermark, signature, logo, border, frame, outline, cartoon, film grain, depth of field, vignette, floor, cast shadow, reflection, background stars`.
 - **Transparencia.** No conviene pedir «fondo transparente» en el prompt: casi todos los generadores pintan entonces un damero o un fondo blanco. En una comparativa de 26 modelos, tres devolvían un canal alfa y solo uno lo bastante limpio para recortar; los otros 23 pintaban el fondo. Hay opciones expresas (ChatGPT dice en su ayuda que sigue la instrucción de dejar el fondo transparente; la API de OpenAI admite `background: "transparent"`, en vista previa para `gpt-image-2`; según TechSpot, el 9 de diciembre de 2026, Nano Banana 3 de Google devuelve PNG transparentes), pero cambian de un mes a otro. Por eso los prompts piden un fondo liso y el recorte se hace después, igual para todas.
@@ -217,20 +218,38 @@ Medido el mismo día sobre las nueve imágenes del lote 2, con el recorte nuevo 
 
 La media de las nueve es de 21,3 KB en WebP con alfa 70 y de 17,8 en AVIF. Van de menos de 5 KB (el arroz y el teléfono, que son lisos) a 39 (el óvulo, que con la corona mide casi vez y media el cuadro). Son ilustraciones con volumen y, de media, no pesan más que el gato, que es plano. Con el recorte nuevo, las tres opacas del piloto pesan algo menos que en la tabla anterior: 20,9, 20,7 y 29,0 KB en WebP con alfa 70, y 17,3, 15,5 y 20,8 en AVIF.
 
+Y sobre las once del lote 3 (ver «Lo que enseñó el lote 3»):
+
+| Imagen | Píxeles | WebP 75, alfa sin pérdida | WebP 75, alfa 70 | AVIF 50 |
+|---|---|---|---|---|
+| Tardígrado, repetido | 512 × 200 | 15,3 KB | 11,5 KB | 10,1 KB |
+| Gato, repetido | 524 × 527 | 39,2 KB | 30,6 KB | 22,3 KB |
+| Ser humano | 179 × 512 | 17,7 KB | 12,6 KB | 9,3 KB |
+| Coche | 512 × 209 | 20,9 KB | 16,2 KB | 10,6 KB |
+| Elefante africano | 512 × 358 | 31,9 KB | 24,6 KB | 18,0 KB |
+| Tiranosaurio rex | 512 × 226 | 18,7 KB | 14,1 KB | 10,9 KB |
+| Ballena azul | 512 × 89 | 12,1 KB | 9,1 KB | 6,2 KB |
+| Airbus A380 | 512 × 165 | 9,3 KB | 7,0 KB | 5,5 KB |
+| Secuoya gigante | 167 × 512 | 30,9 KB | 22,9 KB | 16,8 KB |
+| Estatua de la Libertad | 256 × 512 | 19,5 KB | 15,3 KB | 10,2 KB |
+| Estación Espacial Internacional | 512 × 347 | 41,6 KB | 28,7 KB | 18,8 KB |
+
+La media de las once es de 17,5 KB en WebP con alfa 70 y de 12,6 en AVIF: menos que la del lote 2, porque casi todas son alargadas y llenan poco su cuadro. El gato con volumen pesa 30,6 KB, y el plano del piloto, 20,9.
+
 | | En el disco | Por la red |
 |---|---|---|
 | Hoy | 142 KB | 44 KB |
-| Con 63 imágenes en WebP con alfa 70 | 1,8 MB | 1,3 MB |
-| Con 63 imágenes en AVIF | 1,5 MB | 1,1 MB |
+| Con 63 imágenes en WebP con alfa 70 | 1,7 MB | 1,2 MB |
+| Con 63 imágenes en AVIF | 1,3 MB | 1,0 MB |
 
-Las dos últimas filas son una extrapolación: las 56 imágenes opacas, con la media de las doce medidas (21,9 KB en WebP y 17,8 en AVIF), y las 7 difusas, con el peso de la nebulosa sin canal alfa. Faltan por medir los discos de planetas y lunas, que deberían pesar poco, y los modelos moleculares, que tienen mucho borde. El base64 servido con gzip viaja casi con el peso del archivo también con imágenes de verdad: 1,02 veces en la copia de prueba con las cuatro del piloto.
+Las dos últimas filas son una extrapolación: las 56 imágenes opacas, con la media de las veintitrés medidas (19,8 KB en WebP y 15,3 en AVIF), y las 7 difusas, con el peso de la nebulosa sin canal alfa. Faltan por medir los discos de planetas y lunas, que deberían pesar poco, y los modelos moleculares, que tienen mucho borde. El base64 servido con gzip viaja casi con el peso del archivo también con imágenes de verdad: 1,02 veces en la copia de prueba con las cuatro del piloto.
 
-Tope que propongo: 25 KB de media y 1,6 MB entre las 63. Con trece imágenes medidas, WebP con alfa 70 lo cumple, y AVIF, con holgura.
+Tope que propongo: 25 KB de media y 1,6 MB entre las 63. Con veinticuatro imágenes medidas, WebP con alfa 70 lo cumple, y AVIF, con holgura.
 
 ## Cómo hacer la tanda
 
 1. **Un piloto de cuatro**: `gato`, `eiffel`, `saturno` y `orion`. Son un animal de perfil, una estructura alta y calada, un globo con algo que sobresale y un objeto difuso sobre negro. Está hecho: ver «Lo que enseñó el piloto».
-2. **Una sola herramienta.** Cada generador tiene su mano, y mezclar dos se nota. La del piloto y la del lote 2 fue ChatGPT. El mismo bloque de estilo ha dado un aire en el piloto y otro en el lote 2: para atarlo, cada conversación empieza adjuntando como referencia de estilo una imagen ya dada por buena (sin probar).
+2. **Una sola herramienta.** Cada generador tiene su mano, y mezclar dos se nota. La del piloto y la de los lotes 2 y 3 fue ChatGPT. El mismo bloque de estilo ha dado un aire en el piloto y otro en el lote 2: para atarlo, cada conversación empieza adjuntando como referencia de estilo una imagen ya dada por buena. El lote 3 mantuvo el aire del lote 2.
 3. **Por lotes de menos de diez**, un reino o medio reino cada uno y cada lote en una conversación, empezando por donde más se nota: escala humana, lunas y planetas, geografía, vida microscópica, moléculas, nebulosas y galaxias y, al final, las estrellas. El primero, de un óvulo a un balón, está hecho: ver «Lo que enseñó el lote 2».
 4. **Revisar cada imagen** antes de darla por buena:
    - el objeto entero, sin cortar y con margen;
@@ -245,11 +264,11 @@ Tope que propongo: 25 KB de media y 1,6 MB entre las 63. Con trece imágenes med
 
 ## Lo que enseñó el piloto
 
-El autor generó las cuatro imágenes del piloto con ChatGPT, con los prompts de esta guía y la línea de «Según el generador» delante; Saturno, en formato horizontal. Se revisaron el 12 de diciembre de 2026. Los prompts de la torre Eiffel y de la nebulosa de Orión que hay más abajo son ya los corregidos. El gato vale, pero se repite por estilo (ver «Lo que enseñó el lote 2»).
+El autor generó las cuatro imágenes del piloto con ChatGPT, con los prompts de esta guía y la línea de «Según el generador» delante; Saturno, en formato horizontal. Se revisaron el 12 de diciembre de 2026. Los prompts de la torre Eiffel y de la nebulosa de Orión que hay más abajo son ya los corregidos. El gato valía y se repitió por estilo en el lote 3 (ver «Lo que enseñó el lote 2»).
 
 | Imagen | Lo que devolvió | Bien | Mal | Qué se hace |
 |---|---|---|---|---|
-| Gato | 1254 × 1254 px, fondo `#020517` | De perfil, mirando a la derecha y con la cola levantada; semiplano, con su filo de luz | La cola asoma 41 px por detrás de la grupa y los bigotes 26 por delante de la nariz: el cuadro son 986 de los 1057 px de ancho | Valía. Se repite solo por estilo, desde que la serie sigue el aire del lote 2 |
+| Gato | 1254 × 1254 px, fondo `#020517` | De perfil, mirando a la derecha y con la cola levantada; semiplano, con su filo de luz | La cola asoma 41 px por detrás de la grupa y los bigotes 26 por delante de la nariz: el cuadro son 986 de los 1057 px de ancho | Valía. Se repitió por estilo en el lote 3, desde que la serie sigue el aire del lote 2 |
 | Torre Eiffel | 1254 × 1254 px, fondo `#05081d` | Limpia y legible; el fondo se ve a través de la celosía | La base mide 0,55 veces la altura y debería medir 0,38: es un 46 % más ancha. Las plataformas están al 28, al 48 y al 89 % de la altura, y las de verdad al 17, al 35 y al 84 % | Se repite, con las proporciones en cifras y en formato vertical |
 | Saturno | 1774 × 887 px, fondo `#050818` | Globo de 710 px; anillos de 2,21 veces el globo (2,27 en la realidad), con su división oscura y la sombra del globo | El globo está menos achatado que el de verdad: un 6 % frente a un 9,8 % | Vale |
 | Nebulosa de Orión | 1254 × 1254 px, fondo negro exacto | Corazón brillante, muesca oscura desde arriba a la izquierda, luz que se apaga antes del borde | Tres estrellas en el corazón en vez de las cuatro del Trapecio; nube redonda y arremolinada en vez de un abanico; más pictórica que semiplana | Vale para decidir el estilo. Se repite con el prompt corregido |
@@ -270,7 +289,7 @@ El autor generó con ChatGPT las nueve imágenes del lote 2 (escala humana, de u
 |---|---|---|---|---|
 | Óvulo humano | La célula: 720 de 1042 de ancho | Sin núcleo y sin espermatozoides, con el corpúsculo polar arriba y una sola corona de células | Nada | Vale |
 | Ácaro del polvo | De la boca al final del cuerpo: 823 de 1037 de alto | Ocho patas cortas, sin ojos ni antenas | Nada. Los pelos de atrás, 214 px, quedan fuera del cuadro | Vale |
-| Tardígrado | El largo: 1151 | Cuerpo, hocico y garras | Cuatro patas bajo el cuerpo además de la de atrás: cinco por lado, diez en vez de ocho | Se repite. El prompt dice ahora cuántas patas se ven |
+| Tardígrado | El largo: 1151 | Cuerpo, hocico y garras | Cuatro patas bajo el cuerpo además de la de atrás: cinco por lado, diez en vez de ocho | Se repitió en el lote 3 y vale. El prompt dice ahora cuántas patas se ven |
 | Grano de arena | La dimensión mayor, en diagonal: 936 | Irregular y translúcido | Nada | Vale |
 | Hormiga | De la cabeza al final del abdomen: 934 de 1120 de ancho | Seis patas en el tórax, antenas acodadas, cintura con su nudo | Nada | Vale |
 | Grano de arroz | El largo: 1061 | 3,75 veces más largo que ancho (se pedían 3,5), con su muesca | Nada | Vale |
@@ -278,7 +297,7 @@ El autor generó con ChatGPT las nueve imágenes del lote 2 (escala humana, de u
 | Teléfono móvil | El alto: 1113 | 2,03 veces más alto que ancho (se pedía el doble), sin iconos ni logotipo | Nada | Vale |
 | Balón de fútbol | El diámetro: 1028, la media del ancho y el alto | Cada pentágono negro, rodeado de cinco hexágonos | Está dibujado un 3 % más alto que ancho (1010 × 1045) | Vale: no se aprecia |
 
-- **El aire es otro que el del piloto.** Las nueve son ilustraciones con volumen, de sombreado continuo y brillos, y tres (el grano de arena, la pelota de tenis y el balón) son casi fotográficas, aunque el bloque de estilo con el que se generaron pedía una ilustración semiplana y decía «no 3D-render look». Son coherentes entre sí, y Saturno ya había salido así en el piloto; el gato y la torre Eiffel salieron planos. Con el mismo bloque de estilo, el aire no ha sido el mismo en el piloto que en el lote 2. Dentro de la exposición las nueve quedan bien, y no pesan más que las planas (ver «Cuánto pesa»). El autor eligió el 12 de diciembre de 2026 seguir con este aire. Desde entonces el bloque de estilo de los objetos opacos y el de los cuerpos con luz propia piden una ilustración con volumen, el gato del piloto se repite para que no desentone, y cada conversación empieza adjuntando una imagen del lote 2 como referencia de estilo. Lo de la referencia está sin probar: la ayuda de ChatGPT dice que una imagen adjunta puede marcar el estilo, y hay usuarios que cuentan que no siempre la respeta.
+- **El aire es otro que el del piloto.** Las nueve son ilustraciones con volumen, de sombreado continuo y brillos, y tres (el grano de arena, la pelota de tenis y el balón) son casi fotográficas, aunque el bloque de estilo con el que se generaron pedía una ilustración semiplana y decía «no 3D-render look». Son coherentes entre sí, y Saturno ya había salido así en el piloto; el gato y la torre Eiffel salieron planos. Con el mismo bloque de estilo, el aire no ha sido el mismo en el piloto que en el lote 2. Dentro de la exposición las nueve quedan bien, y no pesan más que las planas (ver «Cuánto pesa»). El autor eligió el 12 de diciembre de 2026 seguir con este aire. Desde entonces el bloque de estilo de los objetos opacos y el de los cuerpos con luz propia piden una ilustración con volumen, el gato del piloto se repitió en el lote 3 para que no desentonara, y cada conversación empieza adjuntando una imagen del lote 2 como referencia de estilo. Lo de la referencia estaba entonces sin probar: la ayuda de ChatGPT dice que una imagen adjunta puede marcar el estilo, y hay usuarios que cuentan que no siempre la respeta.
 - **Las cuentas siguen siendo frágiles**, ahora con patas. El prompt decía «cuatro pares, tres bajo el cuerpo y el cuarto atrás», y salieron cuatro bajo el cuerpo además de la de atrás. El corregido cuenta lo que se ve en la imagen («exactly four legs in the picture: three under the body and one at the rear»), no lo que tiene el animal.
 - **Las proporciones dadas en cifras se cumplen de cerca**: el teléfono, a menos de un 2 %; el arroz, a un 7 %.
 - **El recorte del piloto no valía para todo.** Daba por fondo cualquier píxel del color del marco, y aquí habría dejado transparente el marco del teléfono, que es de ese color exacto, y a medias los pentágonos del balón. Ahora es fondo lo que tiene ese color y además está unido al exterior de la imagen; lo oscuro encerrado dentro del objeto se queda opaco. Las imágenes con huecos de verdad lo dicen en una tabla (la celosía de la torre, el espacio entre el globo y los anillos, lo que encierran las patas de la hormiga), y en ellas también es fondo lo encerrado que tiene exactamente ese color.
@@ -286,7 +305,35 @@ El autor generó con ChatGPT las nueve imágenes del lote 2 (escala humana, de u
 - **En las imágenes del piloto el recorte nuevo cambia poco.** La nebulosa sale idéntica. En Saturno cambia la transparencia del 1,5 % de los píxeles, la mitad porque partes oscuras de dentro pasan a ser opacas. En la torre, que se va a repetir, cambia la del 4,6 %.
 - **Cada imagen necesita su cuadro**, no solo las que tienen algo que sobresale: en el óvulo, el ácaro, el grano de arena y la hormiga, el cuadro no es el lado mayor del recorte. Son tres números por imagen, el centro del cuadro y su lado en píxeles del recorte, que se miden una vez sobre la imagen definitiva. La tabla de arriba da el lado de cada una.
 - **Dentro de la exposición**, en una copia de prueba con las trece imágenes y sin tocar el repositorio: se abren en Chromium sin errores de consola, a 1200 × 675, a 390 × 664 y a 664 × 390. El rótulo de cada objeto se coloca según el cuadro, así que se pinta encima de lo que sobresale por debajo: la corona del óvulo y los pelos del ácaro. Tendrá que bajar hasta donde acaba la imagen.
-- **Sin probar todavía**, además de lo que ya lo estaba: la referencia de estilo, el prompt corregido del tardígrado y los dos bloques de estilo nuevos, con los que no se ha generado todavía ninguna imagen.
+- **Quedaron sin probar**, además de lo que ya lo estaba: la referencia de estilo, el prompt corregido del tardígrado y los dos bloques de estilo nuevos. El tardígrado y el bloque de los objetos opacos se probaron en el lote 3.
+
+## Lo que enseñó el lote 3
+
+El autor generó con ChatGPT las once imágenes del lote 3: el tardígrado y el gato, que se repetían, y nueve de la escala humana, de una persona a la estación espacial. Es el primer lote hecho con el párrafo de estilo que pide una ilustración con volumen. Se revisaron el 12 de diciembre de 2026. Las once llegaron en PNG de 1254 × 1254 px, enteras, sobre un fondo liso de entre `#020519` y `#04081c`; el margen menor, un 1,3 %, está sobre la antorcha de la estatua, que sale entera. El prompt de la secuoya que hay más abajo es ya el corregido.
+
+| Imagen | El cuadro, en píxeles del recorte | Bien | Mal | Qué se hace |
+|---|---|---|---|---|
+| Tardígrado, repetido | El largo: 1070 | Cuatro patas a la vista: tres bajo el cuerpo y la cuarta atrás | Nada | Vale |
+| Gato, repetido | De la nariz a la grupa: 971 de 993 de ancho | Con volumen, como el lote 2; de perfil y con la cola levantada | Nada. Los bigotes asoman 19 px por delante de la nariz y la cola 3 por detrás de la grupa | Vale |
+| Ser humano | El alto: 1104 | De frente, sin cara, sin ropa y de un solo color | Se pedía una figura neutra y tiene complexión de hombre: hombros anchos y pecho marcado | Vale, salvo que el autor la quiera más neutra |
+| Coche | El largo: 1134 | De perfil exacto, cinco puertas, sin insignias ni matrícula | Es 2,55 veces más largo que alto, sin contar la antena. Un compacto anda por 2,8 o 2,9 (de memoria): está dibujado en torno a un 12 % más alto | Vale |
+| Elefante africano | Del colmillo a la cola: 1146 | Orejas muy grandes, dos colmillos y el lomo hundido en el centro | Nada en el dibujo. El cuadro tiene una duda: ver más abajo | Vale |
+| Tiranosaurio rex | Del hocico a la punta de la cola: 1185 | Cuerpo horizontal, cola en el aire, boca cerrada, dos dedos en cada mano, escamas | El lomo queda sobre la cadera a 0,38 veces el largo: 4,6 m en un animal de 12, y la ficha dice 4 | Vale: es un modelo, y la diferencia no se aprecia |
+| Ballena azul | El largo: 1191 | Cuerpo largo y fino, surcos en la garganta, aleta dorsal pequeña y muy atrás | Nada | Vale |
+| Airbus A380 | El largo: 1200 | Dos filas de ventanillas, dos motores a la vista, sin librea ni letras | Nada | Vale |
+| Secuoya gigante | El alto: 1188 | Copa redondeada, punta rota y tronco desnudo en la mitad de abajo; 3,07 veces más alta que ancha, como se pedía | El tronco es el doble de grueso de la cuenta: en el suelo mide el 26,6 % de la altura y a un 22 % de la altura, el 12,9 %; en el General Sherman, el 13,2 % y el 6,3 %. El follaje, en pocas masas grandes | Se repite, con el grosor del tronco en cifras |
+| Estatua de la Libertad | El alto: 1193 | Antorcha en la mano derecha de la estatua, siete rayos, tablilla sin letras; el pedestal con su base es el 48 % de la altura (se pedía la mitad) | Nada | Vale |
+| Estación Espacial Internacional | El ancho: 1059 | Ocho alas solares en cuatro pares, dos en cada extremo de la viga; módulos y radiadores en el centro | Nada | Vale |
+
+- **El aire se mantiene.** Las once tienen el volumen del lote 2, y el gato ya no desentona. El lote se hizo con el párrafo de estilo nuevo; si además se adjuntó la referencia de estilo, no consta, así que no se sabe cuál de las dos cosas lo consigue.
+- **Las dos repetidas valen.** Decir cuántas patas se ven en la imagen, y no cuántas tiene el animal, funcionó a la primera.
+- **Lo que se pide con adjetivos sale exagerado; lo que se pide con cifras, no.** De la secuoya, el prompt daba en cifras la altura frente al ancho de la copa, y se cumplió (3,07 veces, y se pedían 3). El tronco lo describía con palabras, «colossal» y «flaring out at the base», y salió el doble de grueso. El corregido quita los adjetivos y da el grosor en el suelo (un octavo de la altura), a un cuarto de la altura (un dieciseisavo) y el ancho de la copa (dos quintos), con las medidas que publica el parque del General Sherman, y pide el follaje menudo.
+- **Donde no hay cifras, la proporción se va entre un 10 y un 15 %**: el coche y el tiranosaurio, los dos algo altos. No se repiten: dentro de la exposición no se aprecia.
+- **El elefante y su cuadro.** Con la trompa colgando, del colmillo a la cola hay 1,55 veces la altura del lomo. Si esos 1146 px son los 6,5 m del catálogo, el lomo queda a 4,2 m, y un macho grande anda por los 3,2 a 4 m (de memoria). Lo probable es que los 6,5 m cuenten la trompa extendida; está sin contrastar. Se decide en la integración: el cuadro de una imagen puede ser mayor que la imagen.
+- **El recorte no ha cambiado.** Cuatro imágenes van a la tabla con huecos de verdad: el gato (entre las patas de atrás), la estatua (entre el brazo y la corona), la secuoya (entre las ramas) y la estación (la viga y la raya central de cada ala). En el coche, lo que se ve entre los radios de las ruedas tiene el color del fondo y se queda opaco, como debe.
+- **Dentro de la exposición**, en una copia de prueba con veinte imágenes (las diecinueve que valen y la secuoya) y sin tocar el repositorio: se abren en Chromium sin errores de consola, a 1200 × 675, a 390 × 664 y a 664 × 390.
+- **La comprobación tropieza con una imagen.** `escalas-check.js` da por defectuoso un icono cuyo SVG contiene `NaN` o `undefined`, y el base64 de la imagen del elefante contiene `NaN` por casualidad. Con imágenes incrustadas, esa comprobación tiene que mirar el SVG sin los datos de la imagen.
+- **Sin probar todavía**: los cuerpos con luz propia, los modelos moleculares, los objetos difusos con el prompt corregido, el formato vertical y una imagen que haya que voltear.
 
 ## Los prompts
 
@@ -680,10 +727,10 @@ Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) f
 #### `secuoya` · Secuoya gigante · 84 m · grupo A
 
 - **El cuadro es:** altura, del suelo a la copa: el alto de la imagen.
-- **Comprobar:** tronco enorme y copa redondeada; que no salga un abeto de Navidad.
+- **Comprobar:** el tronco, fino para lo alto que es: en el suelo, un octavo de la altura; a un cuarto de altura, la mitad de eso. En el lote 3 salió el doble de grueso. Copa redondeada, de follaje menudo; que no salga un abeto de Navidad.
 
 ```text
-A mature giant sequoia, the whole tree from the ground to the top: a colossal, straight, column-like trunk with thick, deeply furrowed, cinnamon-red bark, flaring out at the base and bare of branches for its lower half; above, a fairly narrow, irregular, rounded crown of stout branches carrying dense clumps of deep blue-green foliage; the top blunt and slightly broken, not a pointed cone. About three times as tall as its crown is wide.
+A mature giant sequoia, the whole tree from the ground to the top, with its true proportions: a very tall tree whose trunk looks slender at this distance. A straight, column-like trunk with thick, deeply furrowed, cinnamon-red bark, bare of branches for its lower half. At the ground, where the trunk flares out a little, it is only about one-eighth as wide as the tree is tall; a quarter of the way up it is about one-sixteenth as wide as the tree is tall, and from there it narrows very slowly up to the top. Above the bare half, an irregular, rounded crown of stout branches carrying many small, dense sprays of deep blue-green foliage, fine in texture, not a few large rounded clumps; the crown is about two-fifths as wide as the tree is tall, about seven times as wide as the trunk it surrounds. The top blunt and slightly broken, not a pointed cone.
 
 Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
 
@@ -1199,7 +1246,7 @@ Es una propuesta; nada de esto está hecho.
 - **El rótulo, debajo de la imagen.** Hoy se coloca según el cuadro y se pinta encima de lo que sobresale por debajo: la corona del óvulo, los pelos del ácaro.
 - **Los objetos difusos, sin canal alfa**: se guardan sobre negro y la transparencia se rehace del brillo al cargarlos.
 - **Decir qué es cada imagen.** En las fichas del grupo B, una línea: modelo, reconstrucción o imagen de concepto.
-- **Comprobaciones**: que cada imagen corresponde a un `id` del catálogo, que no pasa de su tope de peso y que la suma no pasa del total.
+- **Comprobaciones**: que cada imagen corresponde a un `id` del catálogo, que no pasa de su tope de peso y que la suma no pasa del total. La que busca `NaN` o `undefined` en el SVG de cada icono tiene que dejar fuera los datos de la imagen: el base64 puede contener esas letras por casualidad, y en el lote 3 pasó.
 - **Documentación**: NOTAS, README y `LICENSE-CONTENIDOS.md` con el origen de las imágenes.
 
 ## Qué está contrastado y qué no
@@ -1209,18 +1256,20 @@ Es una propuesta; nada de esto está hecho.
 | Tamaños en pantalla y tope de 931 px | Calculados con las fórmulas de `escalas-app.js` | Exacto para esos tamaños de ventana |
 | Peso de los iconos en WebP y AVIF | Medido aquí con Pillow 13 el 11-12-2026 | Medida |
 | Peso de una ilustración de sombreado suave | Doce ilustraciones de otro estilo, ampliadas de 256 a 512 px | Orientativo |
-| Peso de una imagen generada | Medido aquí con Pillow 13 el 12-12-2026 sobre las cuatro imágenes del piloto y las nueve del lote 2 | Medida en trece imágenes; el total de las 63 es una extrapolación |
+| Peso de una imagen generada | Medido aquí con Pillow 13 el 12-12-2026 sobre las cuatro imágenes del piloto, las nueve del lote 2 y las once del lote 3 | Medida en veinticuatro imágenes; el total de las 63 es una extrapolación |
 | Base64 con gzip pesa lo que el archivo | Medido aquí sobre los 106 iconos (1,003 veces) y sobre la copia de prueba con las cuatro imágenes del piloto (1,02) | Medida |
-| Recorte del fondo liso | Prototipo en Python sobre las trece imágenes, revisado a la vista sobre los fondos de la exposición y sobre el color del halo del foco | Probado en trece imágenes |
-| Lo que devuelve ChatGPT (tamaño, fondo, nombres) | Medido sobre las trece imágenes del piloto y del lote 2, 12-12-2026 | Medida; puede cambiar con el modelo |
-| Referencia de estilo en ChatGPT | [Ayuda de ChatGPT](https://learn.chatgpt.com/docs/image-generation.md) y [un aviso en el foro de OpenAI](https://community.openai.com/t/reference-images-not-consistently-respected-during-chatgpt-image-generation/1407680) del 19-10-2026 | Consultado el 12-12-2026; sin probar aquí |
-| Las imágenes dentro de la exposición | Copia de prueba en Chromium, sin errores de consola: las del piloto, a 1600 × 900 y a 390 × 664; las del lote 2, a 1200 × 675, a 390 × 664 y a 664 × 390 | Sin probar en Firefox, en Safari ni en dispositivos reales |
+| Recorte del fondo liso | Prototipo en Python sobre las veinticuatro imágenes, revisado a la vista sobre los fondos de la exposición y sobre el color del halo del foco | Probado en veinticuatro imágenes |
+| Lo que devuelve ChatGPT (tamaño, fondo, nombres) | Medido sobre las veinticuatro imágenes del piloto y de los lotes 2 y 3, 12-12-2026 | Medida; puede cambiar con el modelo |
+| Referencia de estilo en ChatGPT | [Ayuda de ChatGPT](https://learn.chatgpt.com/docs/image-generation.md) y [un aviso en el foro de OpenAI](https://community.openai.com/t/reference-images-not-consistently-respected-during-chatgpt-image-generation/1407680) del 19-10-2026 | Consultado el 12-12-2026. El lote 3 mantuvo el aire del lote 2, sin que conste si fue por la referencia |
+| Las imágenes dentro de la exposición | Copia de prueba en Chromium, sin errores de consola: las del piloto, a 1600 × 900 y a 390 × 664; las de los lotes 2 y 3, a 1200 × 675, a 390 × 664 y a 664 × 390 | Sin probar en Firefox, en Safari ni en dispositivos reales |
 | Peso actual del HTML (142 KB, 44 KB con gzip) | Medido aquí tras ensamblar | Medida |
 | Transparencia en los generadores | [Comparativa de img.ly](https://img.ly/ai-benchmarks/findings/transparency/) (de un proveedor, sin fecha), [ayuda de ChatGPT](https://help.openai.com/en/articles/11084440-images-chatgpt), [guía de OpenAI](https://developers.openai.com/api/docs/guides/tools-image-generation), [TechSpot sobre Nano Banana 3](https://www.techspot.com/news/114883-google-launches-nano-banana-3-layers-transparent-png.html) | Consultado el 11-12-2026; cambia deprisa |
 | Parámetros de Midjourney | [Lista de parámetros](https://docs.midjourney.com/docs/parameter-list) y [referencia de estilo](https://docs.midjourney.com/docs/style-reference) | Consultado el 11-12-2026 |
 | Color de Neptuno | [Irwin y otros, 2024](https://www.ox.ac.uk/news/2024-01-05-new-images-reveal-what-neptune-and-uranus-really-look-0), MNRAS | Dato de referencia |
 | Patas del tardígrado | [Nirody y otros, 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8536314), PNAS: cuatro pares, el cuarto orientado hacia atrás | Dato de referencia |
 | Piel del tiranosaurio | [Bell y otros, 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5493735), Biology Letters | Dato de referencia; si tuvo plumas en alguna parte del cuerpo sigue en discusión |
+| Proporciones de la secuoya | [Medidas del General Sherman](https://www.nps.gov/seki/learn/nature/sherman.htm), del Servicio de Parques Nacionales de EE. UU., en pies: 274,9 de altura, 36,5 de diámetro máximo en la base, 17,5 a 60 pies de altura y 14,0 a 180, la primera rama grande a 130 y 106,5 de copa (83,8, 11,1, 5,3, 4,3, 39,6 y 32,5 m) | Lo que publica el parque; consultado el 12-12-2026 en una copia guardada el 10-12-2026 |
+| Proporciones de un coche compacto y altura de un elefante | — | De memoria |
 | Torre Eiffel, derechos | [Sociedad de explotación de la torre](https://www.toureiffel.paris/en/business/use-image-of-eiffel-tower) | Lo que declara la propia sociedad |
 | Torre Eiffel, proporciones | [Cifras de la sociedad de explotación](https://www.toureiffel.paris/en/the-monument/key-figures), en pies: 1083 de altura, 410 de lado en el suelo y plantas a 187, 377 y 906 (330, 125, 57, 115 y 276 m) | Lo que declara la propia sociedad; consultado el 12-12-2026 |
 | Moneda de euro | [Comisión Europea](https://economy-finance.ec.europa.eu/euro/euro-coins-and-notes/copyright-and-reproduction-rules-euro-coins-and-notes_en) | Fuente primaria |
