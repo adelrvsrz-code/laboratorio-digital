@@ -4,8 +4,9 @@ Guía para generar con una IA de imagen las ilustraciones que sustituirán a par
 
 - **106 objetos, 63 imágenes.** 45 tienen un aspecto que se puede fotografiar (grupo A); 18 admiten una imagen que es un modelo o una reconstrucción, y conviene decirlo (grupo B); 43 se quedan como están (grupo C).
 - **Los prompts** están en inglés, completos y listos para pegar: en este documento («Los prompts») y en [`escalas-imagenes-prompts.csv`](escalas-imagenes-prompts.csv), con las columnas `id,nombre,prompt`.
-- **Formato.** Se generan a 1024 × 1024 px en PNG, sobre un fondo liso casi negro. Se incrustan a 512 px en WebP con transparencia.
-- **Peso.** La exposición pesa hoy 142 KB (44 KB por la red). Con las 63 imágenes pasaría a entre 1 y 1,9 MB por la red: de veinte a cuarenta veces más. «Integración prevista» propone cómo hacerlo sin que tarde más en arrancar.
+- **Formato.** Se generan en PNG, cuadradas y de 1024 px de lado o algo más, sobre un fondo liso casi negro. Se incrustan a 512 px, con transparencia.
+- **Peso.** La exposición pesa hoy 142 KB (44 KB por la red). Con las 63 imágenes pasaría a entre 1,1 y 1,6 MB por la red, según el formato: de veinticinco a cuarenta veces más. Es una extrapolación de las cuatro imágenes del piloto. «Integración prevista» propone cómo hacerlo sin que tarde más en arrancar.
+- **Piloto.** El autor generó cuatro con ChatGPT y se revisaron el 12 de diciembre de 2026. El estilo, el fondo y el recorte funcionan; la torre Eiffel salió ancha y la nebulosa de Orión con una estrella de menos, y a las dos se les ha corregido el prompt. Está en «Lo que enseñó el piloto».
 
 ## Cómo dibuja la exposición un icono
 
@@ -74,7 +75,7 @@ Las siete estrellas son el caso dudoso. El Sol tiene retrato y de Betelgeuse hay
 6. **Animales y vehículos, de perfil y mirando a la derecha**, que es el sentido en que crece la estantería. Edificios y figuras, de frente. Planetas y lunas, como disco completo y nunca en fase.
 7. **Sin texto ni marcas.** Ni letras, ni cifras, ni flechas, ni logotipos, ni marcas de agua. Los rótulos los pone la exposición, y en dos idiomas.
 8. **Legible en pequeño.** Si a 30 px no se sabe qué es, sobra detalle.
-9. **Proporciones reales.** Sin agrandar cabezas ni acortar colas: lo que se enseña está a escala.
+9. **Proporciones reales.** Sin agrandar cabezas ni acortar colas: lo que se enseña está a escala. Donde la silueta es estrecha, el prompt da la proporción en cifras, porque el generador tiende a ensancharla.
 10. **Original.** Los prompts describen cada objeto a partir de lo que se sabe de él. No nombran artistas, estudios ni películas, ni piden «el estilo de» nadie.
 
 ## El prompt
@@ -85,6 +86,18 @@ Composición (igual en todas):
 
 ```text
 Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture.
+```
+
+Composición en formato vertical, donde el generador lo admite (Torre Eiffel, Burj Khalifa):
+
+```text
+Composition: one single subject, complete and uncropped, centred in a tall portrait frame, with an empty margin of about 8% of the frame height above and below it; nothing else in the picture.
+```
+
+Composición en formato horizontal, donde el generador lo admite (Saturno):
+
+```text
+Composition: one single subject, complete and uncropped, centred in a wide landscape frame, with an empty margin of about 8% of the frame width to its left and to its right; nothing else in the picture.
 ```
 
 Estilo S: objeto opaco, iluminado desde fuera (49 imágenes):
@@ -134,7 +147,7 @@ Los bloques son idénticos en todas las imágenes de su variante, así que se pu
 ### Según el generador
 
 - **Con conversación** (ChatGPT, Gemini y parecidos). Se puede pegar el prompt entero cada vez, o dar los bloques comunes una sola vez al empezar («every image in this conversation must follow these rules») y después solo el primer párrafo de cada prompt. Lo segundo es más cómodo, pero el estilo se va soltando en las conversaciones largas: mejor una conversación por reino.
-- **ChatGPT.** El prompt entero y, delante, una línea para que genere sin preguntar ni adornar: `Create a new, separate image. Square format (1:1). Follow the description below literally: add nothing that it does not mention, and do not ask me anything first.` El formato se puede elegir también en su menú. La imagen se baja con el botón de descarga, no con una captura de pantalla.
+- **ChatGPT.** El prompt entero y, delante, una línea para que genere sin preguntar ni adornar: `Create a new, separate image. Square format (1:1). Follow the description below literally: add nothing that it does not mention, and do not ask me anything first.` El formato se puede elegir también en su menú. Donde la ficha pide otro formato, `Square format (1:1).` se cambia por `Tall portrait format (vertical).` o por `Wide landscape format (horizontal).`, y el bloque de composición, por el de ese formato. La imagen se baja con el botón de descarga, no con una captura de pantalla. Es el generador del piloto: devolvió PNG de 1254 × 1254 px en cuadrado y de 1774 × 887 en horizontal, y a cada archivo le puso un nombre que describe la imagen.
 - **Midjourney.** El prompt entero y, al final, `--ar 1:1 --raw --no text, letters, watermark, logo, border, frame`. Para atar el estilo a una imagen de referencia, `--sref <URL>`; su peso se regula con `--sw`, de 0 a 1000, 100 por defecto.
 - **Con prompt negativo aparte** (Stable Diffusion, Flux en algunas interfaces). Los «no…» del prompt pasan al campo negativo: `text, letters, numbers, labels, watermark, signature, logo, border, frame, outline, photorealistic, 3d render, cartoon, vignette, floor, cast shadow, reflection, background stars`.
 - **Transparencia.** No conviene pedir «fondo transparente» en el prompt: casi todos los generadores pintan entonces un damero o un fondo blanco. En una comparativa de 26 modelos, tres devolvían un canal alfa y solo uno lo bastante limpio para recortar; los otros 23 pintaban el fondo. Hay opciones expresas (ChatGPT dice en su ayuda que sigue la instrucción de dejar el fondo transparente; la API de OpenAI admite `background: "transparent"`, en vista previa para `gpt-image-2`; según TechSpot, el 9 de diciembre de 2026, Nano Banana 3 de Google devuelve PNG transparentes), pero cambian de un mes a otro. Por eso los prompts piden un fondo liso y el recorte se hace después, igual para todas.
@@ -143,22 +156,23 @@ Los bloques son idénticos en todas las imágenes de su variante, así que se pu
 
 ### Lo que se genera
 
-- **Cuadrado, 1024 × 1024 px.** Es lo que dan casi todos los generadores. Más no se aprovecha: la exposición nunca dibuja el cuadro de un objeto a más de 931 px. La única que gana con otro formato es Saturno (ver su ficha).
+- **Cuadrado, de 1024 px de lado o algo más.** Es lo que dan casi todos los generadores (ChatGPT, 1254). Más no se aprovecha: la exposición nunca dibuja el cuadro de un objeto a más de 931 px. Tres ganan con otro formato cuando el generador lo admite. Saturno, en horizontal, porque el cuadro es el globo y los anillos mandan en el ancho. Y las dos torres, en vertical, porque en un marco cuadrado el generador tiende a ensancharlas; esto último es una sospecha: en el piloto la torre Eiffel salió ancha en un marco cuadrado, y en vertical no se ha probado.
 - **PNG.** Si el generador solo da JPEG o WebP, a la máxima calidad: la compresión ensucia el fondo liso y complica el recorte.
-- **Fondo, el que pide el prompt.** Azul casi negro `#070b1c` en los objetos opacos; negro puro en nebulosas y galaxias.
+- **Fondo, el que pide el prompt.** Azul casi negro `#070b1c` en los objetos opacos; negro puro en nebulosas y galaxias. No hace falta que el color salga exacto, y en el piloto no salió (`#020517`, `#05081d`, `#050818`): basta con que sea liso, porque el recorte toma como fondo el color del marco de cada imagen.
 - **Sin retocar.** Ni recortar, ni quitar el fondo, ni reescalar. El recorte lo hace una herramienta, igual para todas, y necesita el margen y el fondo tal como salen.
-- **Nombre: `<id>.png`**, con el `id` del catálogo: `gato.png`, `nube-magallanes.png`. Es lo único que dice de qué objeto es cada imagen.
+- **Nombre: `<id>.png`**, con el `id` del catálogo: `gato.png`, `nube-magallanes.png`. Vale también el nombre que pone el generador si describe la imagen, como hace ChatGPT («Saturno entre anillos dorados.png»): se renombran al recibirlas.
 
 ### Por qué fondo liso y no verde croma
 
-El truco habitual es generar sobre verde y quitarlo. Aquí es mejor el color del propio sitio: lo que quede en el borde después de recortar será del color sobre el que se va a ver la imagen, y no se nota; un filo verde sobre azul casi negro sí. Para que el recorte funcione, el objeto no puede tener nada tan oscuro como el fondo, que es la regla 3 de la guía de estilo. En los objetos difusos el fondo es negro puro y la transparencia sale del brillo: lo negro es transparente.
+El truco habitual es generar sobre verde y quitarlo. Aquí es mejor el color del propio sitio: lo que quede en el borde después de recortar será del color sobre el que se va a ver la imagen, y no se nota; un filo verde sobre azul casi negro sí. Para que el recorte funcione, el objeto no puede tener nada tan oscuro como el fondo, que es la regla 3 de la guía de estilo. En los objetos difusos el fondo es negro puro y la transparencia sale del brillo: lo negro es transparente. En el piloto funcionó en las cuatro imágenes, con la celosía de la torre incluida.
 
 ### Lo que se incrusta
 
 - La imagen recortada al objeto, con la dimensión que mide el catálogo ajustada al cuadro.
 - **512 px en la dimensión que mide el catálogo**, que es el lado del cuadro. Cubre el foco sin ampliar en un escritorio corriente (398 px) y en los móviles (437). En una pantalla de alta densidad se amplía 1,2 veces, y en una tableta grande o en el vecino que se sale de la pantalla, hasta 1,8: en una ilustración plana se tolera.
 - Casi siempre esa dimensión es el lado mayor de la imagen recortada. En las que sobresalen del cuadro (el ADN y el cabello, más altos que anchos; el óvulo, por su corona; Saturno, por los anillos) la imagen incrustada mide más de 512 px, hasta donde dé el original: en un marco cuadrado, el globo de Saturno no pasa de unos 380 px.
-- **WebP con transparencia, calidad 75.** Lo abren todos los navegadores desde 2020.
+- **El formato, por decidir entre dos**, medidos los dos en el piloto (ver «Cuánto pesa»). WebP de calidad 75 con el canal alfa comprimido con pérdida (`alpha_quality` 70), que abren todos los navegadores desde 2020 (de memoria). O AVIF de calidad 50, que pesa cerca de un 30 % menos con una fidelidad parecida y que abren Chrome desde 2020, Safari y Firefox desde 2023 y Edge desde enero de 2024; con AVIF, un navegador anterior se quedaría con el icono actual. A cuatro aumentos y sobre el fondo de la exposición, ninguno de los dos se distingue del original.
+- **Los objetos difusos, sin canal alfa.** Se guardan sobre negro y la transparencia se rehace del brillo al cargarlos: en un objeto difuso casi todos los píxeles son semitransparentes, y el canal alfa pesa más que la imagen.
 - Como data URI dentro del HTML. En base64 ocupa un tercio más en el disco, pero servida con gzip, como hace GitHub Pages, viaja por la red con el tamaño del archivo original (medido: 1,003 veces).
 
 ### Cuánto pesa
@@ -172,30 +186,64 @@ Medido el 11 de diciembre de 2026 sobre los 106 iconos actuales, rasterizados y 
 | 512 px | 9,2 KB | 15,0 KB | 1,56 MB |
 | 768 px | 14,4 KB | 24,9 KB | 2,58 MB |
 
-Es el suelo: lo que pesa una ilustración tan plana como las de ahora. Una muestra de doce ilustraciones de sombreado suave, de otro estilo y ampliadas a 512 px, da 20 KB de mediana. Las imágenes generadas traen además un grano fino que el ojo no ve y el compresor sí. Cuento con entre 15 y 30 KB por imagen, que es una estimación y no una medida: el piloto lo dirá.
+Es el suelo: lo que pesa una ilustración tan plana como las de ahora. Antes del piloto contaba con entre 15 y 30 KB por imagen generada. Era una estimación y se quedó corta para la codificación que proponía, WebP con el canal alfa sin pérdida.
+
+Medido el 12 de diciembre de 2026 sobre las cuatro imágenes del piloto, recortadas y reducidas hasta dejar el cuadro en 512 px:
+
+| Imagen | Píxeles | WebP 75, alfa sin pérdida | WebP 75, alfa 70 | AVIF 50 |
+|---|---|---|---|---|
+| Gato | 549 × 546 | 30,3 KB | 23,3 KB | 17,9 KB |
+| Torre Eiffel | 284 × 512 | 35,1 KB | 22,8 KB | 16,9 KB |
+| Saturno, con sus anillos | 1130 × 482 | 45,1 KB | 33,0 KB | 21,4 KB |
+| Nebulosa de Orión | 512 × 483 | 123,8 KB | 68,8 KB | 31,9 KB |
+| Nebulosa de Orión, sin canal alfa | 512 × 483 | 10,3 KB | no lleva | 8,0 KB |
+
+Dos cosas pesan más de lo previsto, y las dos tienen arreglo. Comprimir con pérdida el canal alfa ahorra entre una cuarta parte y un tercio del archivo en los objetos opacos (un tercio en la torre, por la celosía), y no se nota. Y la nebulosa baja de 124 a 10 KB sin canal alfa. Reducir a 384 px ahorra menos que cualquiera de las dos cosas: 21, 23 y 30 KB en el gato, la torre y Saturno, con alfa sin pérdida.
 
 | | En el disco | Por la red |
 |---|---|---|
 | Hoy | 142 KB | 44 KB |
-| Con 63 imágenes de 15 KB | 1,4 MB | 1,0 MB |
-| Con 63 imágenes de 30 KB | 2,6 MB | 1,9 MB |
+| Con 63 imágenes en WebP con alfa 70 | 2,2 MB | 1,6 MB |
+| Con 63 imágenes en AVIF | 1,6 MB | 1,1 MB |
 
-Tope que propongo: 25 KB de media, 1,5 MB entre las 63. Si el piloto sale por encima, antes de bajar a 384 px conviene pedir menos textura, que es lo que más pesa. AVIF ahorraría cerca de un 30 % (medido en los iconos actuales: 1,11 MB frente a 1,56), pero llegó más tarde a todos los navegadores y queda como reserva.
+Las dos últimas filas son una extrapolación: las 56 imágenes opacas, con la media de las tres del piloto (26,4 KB en WebP y 18,7 en AVIF), y las 7 difusas, con el peso de la nebulosa sin canal alfa. Saturno tira de la media hacia arriba, porque con los anillos mide más del doble de ancho que las demás; los discos lisos de planetas y lunas deberían pesar menos que el gato, y eso lo dirá el lote siguiente. El base64 servido con gzip viaja casi con el peso del archivo también con imágenes de verdad: 1,02 veces en la copia de prueba con las cuatro.
+
+Tope que propongo: 25 KB de media y 1,6 MB entre las 63. WebP con alfa 70 lo cumple por poco, y AVIF, con holgura.
 
 ## Cómo hacer la tanda
 
-1. **Un piloto de cuatro**: `gato`, `eiffel`, `saturno` y `orion`. Son un animal de perfil, una estructura alta y calada, un globo con algo que sobresale y un objeto difuso sobre negro. Si las cuatro quedan bien juntas, el resto sale; con ellas se mide además el peso real.
-2. **Una sola herramienta y una referencia de estilo.** Cada generador tiene su mano, y mezclar dos se nota. Elegida la mejor imagen del piloto, se da como referencia de estilo en todas las demás.
-3. **Por reinos**, empezando por donde más se nota: escala humana, lunas y planetas, vida microscópica, geografía y, al final, estrellas y cosmos.
+1. **Un piloto de cuatro**: `gato`, `eiffel`, `saturno` y `orion`. Son un animal de perfil, una estructura alta y calada, un globo con algo que sobresale y un objeto difuso sobre negro. Está hecho: ver «Lo que enseñó el piloto».
+2. **Una sola herramienta.** Cada generador tiene su mano, y mezclar dos se nota. La del piloto fue ChatGPT. Si un lote se aparta del estilo del piloto, se le da el gato como referencia de estilo (sin probar).
+3. **Por lotes de menos de diez**, un reino o medio reino cada uno y cada lote en una conversación, empezando por donde más se nota: escala humana, lunas y planetas, geografía, vida microscópica, moléculas, nebulosas y galaxias y, al final, las estrellas.
 4. **Revisar cada imagen** antes de darla por buena:
    - el objeto entero, sin cortar y con margen;
    - el fondo liso: sin suelo, sin sombra, sin estrellas;
    - sin letras, cifras ni marcas;
    - lo que diga su «Comprobar»;
+   - las proporciones, donde el prompt las da en cifras;
    - en el grupo A, al lado de una foto real: que no haya inventado nada;
    - que no se parezca a una imagen concreta y conocida;
    - reducida a 30 px, que se siga sabiendo qué es.
-5. **Guardar el original** tal como sale, con su nombre, fuera del repositorio: cada uno pesa del orden de 1 o 2 MB. Al repositorio entran las versiones reducidas.
+5. **Guardar el original** tal como sale, con su nombre, fuera del repositorio: cada uno pesa 1,3 MB en el piloto. Al repositorio entran las versiones reducidas.
+
+## Lo que enseñó el piloto
+
+El autor generó las cuatro imágenes del piloto con ChatGPT, con los prompts de esta guía y la línea de «Según el generador» delante; Saturno, en formato horizontal. Se revisaron el 12 de diciembre de 2026. Los prompts de la torre Eiffel y de la nebulosa de Orión que hay más abajo son ya los corregidos.
+
+| Imagen | Lo que devolvió | Bien | Mal | Qué se hace |
+|---|---|---|---|---|
+| Gato | 1254 × 1254 px, fondo `#020517` | De perfil, mirando a la derecha y con la cola levantada; semiplano, con su filo de luz | La cola asoma 41 px por detrás de la grupa y los bigotes 26 por delante de la nariz: el cuadro son 986 de los 1057 px de ancho | Vale |
+| Torre Eiffel | 1254 × 1254 px, fondo `#05081d` | Limpia y legible; el fondo se ve a través de la celosía | La base mide 0,55 veces la altura y debería medir 0,38: es un 46 % más ancha. Las plataformas están al 28, al 48 y al 89 % de la altura, y las de verdad al 17, al 35 y al 84 % | Se repite, con las proporciones en cifras y en formato vertical |
+| Saturno | 1774 × 887 px, fondo `#050818` | Globo de 710 px; anillos de 2,21 veces el globo (2,27 en la realidad), con su división oscura y la sombra del globo | El globo está menos achatado que el de verdad: un 6 % frente a un 9,8 % | Vale |
+| Nebulosa de Orión | 1254 × 1254 px, fondo negro exacto | Corazón brillante, muesca oscura desde arriba a la izquierda, luz que se apaga antes del borde | Tres estrellas en el corazón en vez de las cuatro del Trapecio; nube redonda y arremolinada en vez de un abanico; más pictórica que semiplana | Vale para decidir el estilo. Se repite con el prompt corregido |
+
+- **El fondo sale liso, pero no del color pedido.** En el marco de cada imagen el color varía menos de 2 niveles de media y 8 como mucho, sin viñeta ni degradado. En ninguna es `#070b1c`, y no importa: el recorte toma como fondo el color del marco de cada imagen.
+- **El recorte funciona en las cuatro.** En los objetos opacos, por distancia de color al fondo: transparente por debajo de 14 niveles, opaco por encima de 44 y progresivo entre medias, con el color del borde limpio de fondo. En la nebulosa, la transparencia sale del brillo. Sobre los fondos de la exposición no queda filo ni cerco, y los huecos de la celosía y la división de los anillos quedan transparentes. Es un prototipo en Python (Pillow y numpy) que no está en el repositorio.
+- **Dentro de la exposición**, en una copia de prueba con las cuatro imágenes y sin tocar el repositorio: se abren en Chromium sin errores de consola, a 1600 × 900 y a 390 × 664, y se reconocen en la ficha, a 72 px. Dos cosas solo se ven ahí. El halo del objeto en foco es un disco del color de la categoría, y detrás de la nebulosa se transparenta y la convierte en una bola: los objetos difusos tendrán que ir sin ese disco. Y los anillos de Saturno llegan justo al borde de lo que hoy se rasteriza alrededor del cuadro (1,1 veces el cuadro a cada lado del centro): con los 2,27 de verdad se cortarían un 3 %.
+- **El generador se toma libertades con las proporciones** cuando la silueta es estrecha. Donde importa, el prompt las da en cifras: ya las llevaban la secuoya, la estatua, el teléfono y la pirámide, y ahora las lleva la torre Eiffel.
+- **Las cuentas exactas son frágiles**: tres estrellas en vez de cuatro. Se pide «exactly four» y se comprueba.
+- **El estilo difuso sale más pictórico de lo que pide el bloque**, y funciona. No se ha tocado.
+- **Sin probar todavía**: un cuerpo con luz propia (el Sol), un modelo molecular, el formato vertical y una imagen que haya que voltear.
 
 ## Los prompts
 
@@ -497,7 +545,7 @@ Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) f
 #### `gato` · Gato doméstico · 46 cm · grupo A
 
 - **El cuadro es:** longitud sin cola, de la nariz a la grupa: el ancho de la imagen. Por eso la cola va levantada.
-- **Comprobar:** la cola, hacia arriba y no hacia atrás.
+- **Comprobar:** la cola, hacia arriba y no hacia atrás. Si asoma un poco por detrás de la grupa, o los bigotes por delante de la nariz, no importa: al integrarla se mide de la nariz a la grupa.
 
 ```text
 An adult domestic short-haired cat standing in exact side view, facing right, on all four legs, head up and alert, with its tail raised straight up and curling forwards at the tip, so that nothing extends behind its hindquarters. Natural proportions, not a cartoon. Ginger tabby coat with faint darker stripes, a cream chest and muzzle, and green eyes.
@@ -643,10 +691,11 @@ Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) f
 #### `eiffel` · Torre Eiffel · 330 m · grupo A
 
 - **El cuadro es:** altura con la antena: el alto de la imagen.
-- **Comprobar:** sin ninguna luz encendida: el alumbrado nocturno tiene derechos propios (ver «Derechos y originalidad»).
+- **Formato:** mejor vertical que cuadrado, si el generador lo admite: en el prompt se cambia el bloque de composición por el de formato vertical.
+- **Comprobar:** esbelta: la base mide 0,38 veces la altura (125 m de 330) y las plataformas están a 57, 115 y 276 m, a un sexto, un tercio y cinco sextos de la altura. En el piloto salió con la base a 0,55 veces la altura y las dos primeras plataformas demasiado arriba. Sin ninguna luz encendida: el alumbrado nocturno tiene derechos propios (ver «Derechos y originalidad»).
 
 ```text
-The Eiffel Tower with none of its lighting switched on, seen exactly face-on: four splayed lattice legs joined near the ground by broad arches, three platform levels, the outline narrowing in a smooth curve towards the top, which carries a small cabin and a slender antenna mast; the open wrought-iron lattice simplified into a clean pattern of crossed braces. Warm bronze-brown ironwork with lighter highlights on the left-hand edges. No lights of any kind on the tower: no illumination, no beacon, no sparkles.
+The Eiffel Tower with none of its lighting switched on, seen exactly face-on, with its true proportions: tall and slender, about 2.6 times as tall as it is wide at the ground. Four splayed lattice legs, joined near the ground by broad low arches, lean inwards up to the first platform, which sits low, about one-sixth of the way up; the second platform is about one-third of the way up; above it the legs merge into one single slender shaft that goes on narrowing in a smooth curve and takes up almost two-thirds of the whole height, with the small third platform about five-sixths of the way up, topped by a small cabin and a slender antenna mast. The open wrought-iron lattice simplified into a clean pattern of crossed braces. Warm bronze-brown ironwork with lighter highlights on the left-hand edges. No lights of any kind on the tower: no illumination, no beacon, no sparkles.
 
 Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: semi-flat vector illustration for a science exhibition, with clean simplified shapes, smooth gradient shading and a few crisp highlight and shadow shapes; true-to-life proportions; no outlines, no photographic texture, no 3D-render look, no cartoon exaggeration. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
 
@@ -669,9 +718,11 @@ Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) f
 #### `burj` · Burj Khalifa · 828 m · grupo A
 
 - **El cuadro es:** altura hasta la punta de la aguja: el alto de la imagen.
+- **Formato:** mejor vertical que cuadrado, si el generador lo admite: en el prompt se cambia el bloque de composición por el de formato vertical.
+- **Comprobar:** esbelta como una aguja: si sale rechoncha, se repite. En el piloto, el generador ensanchó la torre Eiffel.
 
 ```text
-A supertall, needle-like skyscraper of the Burj Khalifa type, seen from the side: a slender tower with a three-lobed, Y-shaped footprint whose wings step back one after another in a rising spiral of setbacks, so that it narrows gradually into a very long, thin spire; a glass-and-steel façade suggested by fine vertical lines. Pale silver-blue with brighter highlights on the left-hand edges. The tower alone: no neighbouring buildings, no signs, no logos, no lighting effects.
+A supertall, needle-like skyscraper of the Burj Khalifa type, seen from the side: an extremely slender tower, several times taller than it is wide at the ground, with a three-lobed, Y-shaped footprint whose wings step back one after another in a rising spiral of setbacks, so that it narrows gradually into a very long, thin spire; a glass-and-steel façade suggested by fine vertical lines. Pale silver-blue with brighter highlights on the left-hand edges. The tower alone: no neighbouring buildings, no signs, no logos, no lighting effects.
 
 Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: semi-flat vector illustration for a science exhibition, with clean simplified shapes, smooth gradient shading and a few crisp highlight and shadow shapes; true-to-life proportions; no outlines, no photographic texture, no 3D-render look, no cartoon exaggeration. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
 
@@ -821,7 +872,8 @@ Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) f
 #### `saturno` · Saturno · 120 540 km · grupo A
 
 - **El cuadro es:** diámetro del globo, sin los anillos, que sobresalen: de borde a borde miden 2,27 veces el globo (el icono actual los dibuja más cortos).
-- **Comprobar:** los anillos, enteros dentro de la imagen y con su división oscura; el globo, algo achatado. En un marco cuadrado el globo ocupa poco más de un tercio del ancho (unos 380 px de 1024). Si el generador admite formato apaisado, mejor pedirla así, cambiando en el prompt «square 1:1 frame» por «wide landscape frame»: en 3:2 el globo sale a unos 570 px.
+- **Formato:** mejor horizontal que cuadrado, si el generador lo admite: en el prompt se cambia el bloque de composición por el de formato horizontal.
+- **Comprobar:** los anillos, enteros dentro de la imagen y con su división oscura; el globo, algo achatado (un 10 % en la realidad). En un marco cuadrado el globo ocupa poco más de un tercio del ancho (unos 380 px de 1024): por eso va mejor apaisada. En el piloto, ChatGPT la devolvió de 1774 × 887 px, con el globo a 710 px, los anillos a 2,21 veces el globo y un achatamiento del 6 %.
 
 ```text
 The planet Saturn with its rings: a slightly flattened, pale butterscotch-gold globe with soft, subtle horizontal bands in cream, tan and pale brown, encircled by a broad, flat, paper-thin ring system tilted towards the viewer by about twenty degrees, so that the rings form a wide ellipse passing in front of the lower half of the globe and behind its upper half; the rings in cream and pale tan, made of many fine concentric bands with one clear dark gap about three-quarters of the way out; the globe casts a shadow on the rings behind it. From edge to edge the rings are about 2.3 times as wide as the globe. The globe is lit from the upper left with soft shading towards the lower right, and there is no glow or halo around it.
@@ -955,9 +1007,10 @@ Background: pure black (#000000) filling the whole frame; the subject's light fa
 #### `orion` · Nebulosa de Orión · 24 años luz · grupo A
 
 - **El cuadro es:** dimensión mayor de la nube. Es difusa, así que su borde es un convenio.
+- **Comprobar:** cuatro estrellas juntas en el corazón, las del Trapecio: en el piloto salieron tres. La nube, en abanico abierto hacia abajo: en el piloto salió redonda y arremolinada.
 
 ```text
-The Orion Nebula, a cloud of glowing gas where stars are forming: a broad, fan-shaped, billowing cloud, brightest at its heart, where four tiny, tightly grouped blue-white stars sit in a bright, creamy pink-white hollow; rose-pink and salmon gas spreading outwards in curved wings and folded ridges, fading to dusky mauve and violet at the edges; and a dark lane of dust cutting a deep notch into the bright core from the upper left.
+The Orion Nebula, a cloud of glowing gas where stars are forming. It is neither round nor a spiral: it is shaped like an open fan, or like a bird with its wings spread, opening downwards. The brightest part is a small, creamy pink-white hollow in the upper part of the cloud, and in it sit exactly four tiny blue-white stars, close together at the four corners of a small trapezium. From that bright heart two broad, curved wings of rose-pink and salmon gas sweep outwards and downwards, one to the lower left and one to the lower right, with folded ridges along their edges; between and below the wings the gas thins out into a faint veil of dusky mauve and violet. A dark lane of dust cuts a deep notch into the bright heart from the upper left. No whirlpool pattern and no concentric swirls.
 
 Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, semi-flat astronomical illustration for a science exhibition, with soft luminous shapes and smooth gradients rather than photographic detail; no photographic noise, no lens flare, no diffraction spikes on stars. Bright, slightly saturated colours. Level of detail: still recognisable when shrunk to a 32-pixel icon.
 
@@ -1094,12 +1147,13 @@ Esto no es asesoramiento legal; es lo que he podido contrastar y lo que no.
 
 Es una propuesta; nada de esto está hecho.
 
-- **Una herramienta de desarrollo** (`escalas-imagenes-gen.js`, como `luna-mapa-gen.js`) lee los originales, quita el fondo por distancia al color de la esquina, recorta al objeto, ajusta al cuadro la dimensión que mide el catálogo, reduce a 512 px, codifica en WebP y escribe `escalas-imagenes.js` con los data URI. Las imágenes reducidas se guardan en el repositorio; los originales, no.
-- **Un dato por imagen cuando algo sobresale.** En casi todas, el objeto recortado es el cuadro. En unas pocas (los anillos de Saturno, las antenas de la hormiga, la corona del óvulo, las fibras del bacteriófago, el eje largo de Fobos) hay que decir qué parte del ancho o del alto es la dimensión medida. Se mide una vez sobre la imagen definitiva y se guarda junto a ella.
+- **Una herramienta de desarrollo** (`escalas-imagenes-gen.js`, como `luna-mapa-gen.js`) lee los originales, quita el fondo por distancia al color del marco, recorta al objeto, ajusta al cuadro la dimensión que mide el catálogo, reduce a 512 px, codifica y escribe `escalas-imagenes.js` con los data URI. Las imágenes reducidas se guardan en el repositorio; los originales, no. El prototipo del piloto está en Python. Con qué se codifica en la herramienta definitiva está por decidir: el canvas de Chromium escribe WebP pero no AVIF (probado en Chromium 158).
+- **Un dato por imagen cuando algo sobresale.** En casi todas, el objeto recortado es el cuadro. En unas pocas (los anillos de Saturno, las antenas de la hormiga, la corona del óvulo, las fibras del bacteriófago, el eje largo de Fobos) hay que decir qué parte del ancho o del alto es la dimensión medida. Se mide una vez sobre la imagen definitiva y se guarda junto a ella. En el piloto: 986 de los 1057 px de ancho en el gato, por la cola y los bigotes, y 710 de 1567 en Saturno.
 - **El catálogo no cambia.** Un objeto con imagen la usa; uno sin ella sigue con su icono. Así la tanda puede entrar por reinos.
 - **Las imágenes, al final del HTML.** La exposición arranca con los iconos actuales, como hoy, y cambia cada uno por su imagen según va llegando el resto del archivo. Sigue siendo un único HTML y no tarda más en ser utilizable.
-- **Dibujadas directamente en el canvas**, no con el tipo `image` que existe hoy. Ese tipo mete la imagen dentro de un SVG que después se pinta en el canvas, y WebKit tiene abierto desde 2010 un fallo por el que en ese caso puede no dibujar la imagen incrustada (bug 39059, que seguía abierto el 11 de diciembre de 2026). La exposición rasteriza cada icono una vez y guarda el resultado, así que un primer pintado en blanco se quedaría. Ningún objeto usa hoy ese tipo y no se ha probado en Safari: es un riesgo, no un fallo visto.
-- **Los resplandores y lo que sobresale**, por código: el halo de las estrellas sigue siendo el de ahora, debajo de la imagen.
+- **Dibujadas directamente en el canvas**, no con el tipo `image` que existe hoy. Ese tipo mete la imagen dentro de un SVG que después se pinta en el canvas, y WebKit tiene abierto desde 2010 un fallo por el que en ese caso puede no dibujar la imagen incrustada (bug 39059, que seguía abierto el 11 de diciembre de 2026). La exposición rasteriza cada icono una vez y guarda el resultado, así que un primer pintado en blanco se quedaría. Ningún objeto usa hoy ese tipo y no se ha probado en Safari: es un riesgo, no un fallo visto. Dibujarlas directamente quita además el límite de lo que puede sobresalir del cuadro, que hoy cortaría los anillos de Saturno dibujados a su tamaño.
+- **Los resplandores y lo que sobresale**, por código: el halo de las estrellas sigue siendo el de ahora, debajo de la imagen. Los objetos difusos van sin el disco del halo del foco, que detrás de una nebulosa se transparenta.
+- **Los objetos difusos, sin canal alfa**: se guardan sobre negro y la transparencia se rehace del brillo al cargarlos.
 - **Decir qué es cada imagen.** En las fichas del grupo B, una línea: modelo, reconstrucción o imagen de concepto.
 - **Comprobaciones**: que cada imagen corresponde a un `id` del catálogo, que no pasa de su tope de peso y que la suma no pasa del total.
 - **Documentación**: NOTAS, README y `LICENSE-CONTENIDOS.md` con el origen de las imágenes.
@@ -1111,21 +1165,27 @@ Es una propuesta; nada de esto está hecho.
 | Tamaños en pantalla y tope de 931 px | Calculados con las fórmulas de `escalas-app.js` | Exacto para esos tamaños de ventana |
 | Peso de los iconos en WebP y AVIF | Medido aquí con Pillow 13 el 11-12-2026 | Medida |
 | Peso de una ilustración de sombreado suave | Doce ilustraciones de otro estilo, ampliadas de 256 a 512 px | Orientativo |
-| Peso de una imagen generada (15 a 30 KB) | — | Estimación, sin medir |
-| Base64 con gzip pesa lo que el archivo | Medido aquí sobre los 106 iconos | Medida |
-| Recorte del fondo liso por distancia de color | — | Sin probar: se prueba con el piloto |
+| Peso de una imagen generada | Medido aquí con Pillow 13 el 12-12-2026 sobre las cuatro imágenes del piloto | Medida en cuatro imágenes; el total de las 63 es una extrapolación |
+| Base64 con gzip pesa lo que el archivo | Medido aquí sobre los 106 iconos (1,003 veces) y sobre la copia de prueba con las cuatro imágenes del piloto (1,02) | Medida |
+| Recorte del fondo liso por distancia de color | Prototipo en Python sobre las cuatro imágenes del piloto, revisado a la vista sobre los fondos de la exposición | Probado en cuatro imágenes |
+| Lo que devuelve ChatGPT (tamaño, fondo, nombres) | Medido sobre las cuatro imágenes del piloto, 12-12-2026 | Medida; puede cambiar con el modelo |
+| Las imágenes dentro de la exposición | Copia de prueba en Chromium, a 1600 × 900 y a 390 × 664, sin errores de consola | Sin probar en Firefox, en Safari ni en dispositivos reales |
 | Peso actual del HTML (142 KB, 44 KB con gzip) | Medido aquí tras ensamblar | Medida |
 | Transparencia en los generadores | [Comparativa de img.ly](https://img.ly/ai-benchmarks/findings/transparency/) (de un proveedor, sin fecha), [ayuda de ChatGPT](https://help.openai.com/en/articles/11084440-images-chatgpt), [guía de OpenAI](https://developers.openai.com/api/docs/guides/tools-image-generation), [TechSpot sobre Nano Banana 3](https://www.techspot.com/news/114883-google-launches-nano-banana-3-layers-transparent-png.html) | Consultado el 11-12-2026; cambia deprisa |
 | Parámetros de Midjourney | [Lista de parámetros](https://docs.midjourney.com/docs/parameter-list) y [referencia de estilo](https://docs.midjourney.com/docs/style-reference) | Consultado el 11-12-2026 |
 | Color de Neptuno | [Irwin y otros, 2024](https://www.ox.ac.uk/news/2024-01-05-new-images-reveal-what-neptune-and-uranus-really-look-0), MNRAS | Dato de referencia |
 | Piel del tiranosaurio | [Bell y otros, 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5493735), Biology Letters | Dato de referencia; si tuvo plumas en alguna parte del cuerpo sigue en discusión |
-| Torre Eiffel | [Sociedad de explotación de la torre](https://www.toureiffel.paris/en/business/use-image-of-eiffel-tower) | Lo que declara la propia sociedad |
+| Torre Eiffel, derechos | [Sociedad de explotación de la torre](https://www.toureiffel.paris/en/business/use-image-of-eiffel-tower) | Lo que declara la propia sociedad |
+| Torre Eiffel, proporciones | [Cifras de la sociedad de explotación](https://www.toureiffel.paris/en/the-monument/key-figures), en pies: 1083 de altura, 410 de lado en el suelo y plantas a 187, 377 y 906 (330, 125, 57, 115 y 276 m) | Lo que declara la propia sociedad; consultado el 12-12-2026 |
 | Moneda de euro | [Comisión Europea](https://economy-finance.ec.europa.eu/euro/euro-coins-and-notes/copyright-and-reproduction-rules-euro-coins-and-notes_en) | Fuente primaria |
 | Burj Khalifa | [Política de uso de Emaar](https://www.emaar.com/en/emaar-asset-usage-policy/) | Fuente primaria; no habla de dibujos |
 | Fallo de WebKit con imágenes dentro de un SVG | [Bug 39059](https://bugs.webkit.org/show_bug.cgi?id=39059) | Abierto el 11-12-2026; sin probar aquí en Safari |
 | Autoría de imágenes generadas | [Oficina de Derechos de Autor de EE. UU.](https://www.copyright.gov/newsnet/2025/1060.html), 29-01-2025 | Solo Estados Unidos |
 | Límite de 200 nm para ver con luz | Límite de difracción | Valor de referencia, de memoria |
-| Anillos de Saturno, 2,27 veces el globo | Radio exterior del anillo A entre radio ecuatorial | De memoria, sin contrastar |
+| Anillos de Saturno, 2,27 veces el globo | 136 770 km de radio exterior del anillo A ([nodo de anillos del PDS](https://pds-rings.seti.org/saturn/saturn_rings_table.html)) entre 60 268 km de radio ecuatorial ([hoja de datos de Saturno del NSSDC](https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html)) | Dato de referencia; consultado el 12-12-2026 |
+| Achatamiento de Saturno, 9,8 % | 0,09796 en la misma hoja de datos del NSSDC | Dato de referencia |
 | Sombra de un agujero negro, 2,6 veces el horizonte | √27 ÷ 2, para un agujero negro sin giro | Cálculo |
 | Rasgos de cada objeto en los prompts (dónde está la mancha de Júpiter, cuántas alas solares tiene la estación) | Escritos a partir de datos de referencia conocidos | De memoria: por eso cada imagen del grupo A se revisa junto a una foto real |
-| Navegadores que abren WebP y AVIF | — | De memoria |
+| Navegadores que abren AVIF | [web-features](https://web-platform-dx.github.io/web-features-explorer/features/avif): Chrome 85 (agosto de 2020), Safari 16.4 (marzo de 2023), Firefox 113 (mayo de 2023) y Edge 121 (enero de 2024); «widely available» desde el 25-07-2026 | Consultado el 12-12-2026 |
+| Navegadores que abren WebP | — | De memoria |
+| Forma de la nebulosa de Orión en el prompt corregido | Escrita a partir de su aspecto en las fotografías de larga exposición | De memoria: se revisa junto a una foto real |
