@@ -1,0 +1,1380 @@
+# Órdenes de magnitud — guía de imágenes y prompts
+
+Guía para generar con una IA de imagen las ilustraciones que sustituirán a parte de los iconos de la exposición. Dice qué objetos merecen imagen y cuáles no, fija un estilo común, da un prompt por imagen y explica en qué formato generarlas e incrustarlas. No cambia nada de la exposición: la integración es un paso posterior (ver «Integración prevista»).
+
+- **106 objetos, 63 imágenes.** 45 tienen un aspecto que se puede fotografiar (grupo A); 18 admiten una imagen que es un modelo o una reconstrucción, y conviene decirlo (grupo B); 43 se quedan como están (grupo C).
+- **Los prompts** están en inglés, completos y listos para pegar: en este documento («Los prompts») y en [`escalas-imagenes-prompts.csv`](escalas-imagenes-prompts.csv), con las columnas `id,nombre,prompt`.
+- **Formato.** Se generan en PNG, cuadradas y de 1024 px de lado o algo más, sobre un fondo liso casi negro. Se incrustan a 512 px, con transparencia.
+- **Peso.** La exposición pesa hoy 142 KB (44 KB por la red). Con las 63 imágenes pasaría a entre 1,2 y 1,6 MB por la red, según el formato: de veintiocho a treinta y ocho veces más. Es una extrapolación de las cuarenta y dos imágenes medidas. «Integración prevista» propone cómo hacerlo sin que tarde más en arrancar.
+- **Piloto.** El autor generó cuatro con ChatGPT y se revisaron el 12 de diciembre de 2026. El estilo, el fondo y el recorte funcionan; la torre Eiffel salió ancha y la nebulosa de Orión con una estrella de menos, y a las dos se les ha corregido el prompt. Está en «Lo que enseñó el piloto».
+- **Lote 2.** Nueve más, de un óvulo a un balón, revisadas el mismo día. Valen ocho; el tardígrado salió con cinco patas por lado, diez en vez de ocho, y se repitió en el lote 3. Salieron con más volumen que las del piloto, y el autor eligió seguir con ese aire: los bloques de estilo lo piden ya así. Está en «Lo que enseñó el lote 2».
+- **Lote 3.** Once más, revisadas el mismo día: el tardígrado y el gato, repetidos, y nueve de una persona a la estación espacial. Valen diez, con el aire del lote 2. La secuoya salió con el tronco el doble de grueso de la cuenta y se repitió en el lote 4, con el grosor en cifras. Está en «Lo que enseñó el lote 3».
+- **Lote 4.** Nueve más, revisadas el mismo día: la secuoya, repetida, y ocho lunas y planetas, de Plutón a Júpiter. Valen los ocho discos. La secuoya salió ya con sus proporciones, pero con el tronco asomando roto por encima de la copa, y se repite solo por la punta. Los discos pesan más de lo previsto. Está en «Lo que enseñó el lote 4».
+- **Lote 5.** Nueve más, revisadas el mismo día: la secuoya y la torre Eiffel, repetidas, y siete de geografía y mundos pequeños, de la Gran Pirámide a Ceres. Valen siete, con la secuoya, que sale bien a la tercera, y la torre, ya en formato vertical. El Monte Olimpo, visto desde arriba, no se lee como un volcán, y el Everest salió cortado a plomo por los lados: los dos se repiten con el prompt cambiado. Con este lote, WebP se pasa del tope de peso propuesto y AVIF no. Está en «Lo que enseñó el lote 5».
+
+## Cómo dibuja la exposición un icono
+
+Lo que sigue sale de `escalas-app.js` y `escalas-icons.js`, y es lo que condiciona las imágenes.
+
+- **El cuadro es el tamaño.** Cada icono se dibuja en un cuadro de 100 × 100 unidades, y el cuadro entero representa el tamaño `s` del catálogo: una ballena de 27 m ocupa los 100 de ancho. Con una imagen pasa lo mismo: lo que mide el catálogo (la longitud, la altura, el diámetro) tiene que ir de borde a borde. Un generador no encuadra con esa precisión, así que se le pide el objeto entero con un margen parejo y el recorte exacto se hace después. Cada prompt va acompañado de qué dimensión es el cuadro.
+- **Lo que sobresale es adorno.** Los anillos de Saturno o las fibras de un bacteriófago se salen del cuadro y no cuentan para la escala. La exposición deja un margen del 60 % a cada lado para dibujarlos.
+- **El fondo es casi negro**: `#070b1c` (`#05081a` en el tema oscuro), con estrellas y las esquinas algo más oscuras. Lo oscuro desaparece: el gato gris del icono actual apenas se distingue. De ahí salen dos reglas de estilo: nada en el objeto tan oscuro como el fondo, y un filo de luz en el lado de sombra.
+- **El resplandor lo pone el código.** El objeto en foco lleva detrás un halo del color de su categoría. Las imágenes no deben traer el suyo: se sumaría al otro y además impediría recortarlas.
+- **Un mismo dibujo se ve a tamaños muy distintos:**
+
+| Dónde | Lado del cuadro del objeto |
+|---|---|
+| En foco, en una ventana de escritorio de 1920 × 947 | 398 px (605 físicos en una pantalla de alta densidad) |
+| En foco, en un móvil de 390 × 664 | 437 px físicos |
+| En foco, en una tableta de 810 × 1080 | 907 px físicos |
+| Al lado de otro más pequeño que está en foco | hasta 1,2 veces el alto de la ventana; más allá se vuelve una silueta tenue |
+| Tope del rasterizado | 931 px (mapas de 2048 px para las 220 unidades que se dibujan) |
+| Comparador | hasta 200 px |
+| Ficha | 72 px |
+| Lista del buscador | 30 px |
+| Por debajo de 11 px | un punto de color; el icono no se dibuja |
+
+Dos consecuencias: generar por encima de 1024 px no se aprovecha, y cada imagen tiene que reconocerse también a 30 px.
+
+## Qué generar y qué no
+
+La regla es la del laboratorio: nada finge ser lo que no es. Una imagen generada tiene aspecto de cosa vista, así que solo vale donde hay algo que ver.
+
+| Grupo | Qué es | Cuántos |
+|---|---|---|
+| **A** | Tiene un aspecto que se puede fotografiar, con una cámara, un telescopio o un microscopio. | 45 |
+| **B** | La imagen es un modelo, una reconstrucción o una imagen de concepto. Se puede generar, sabiendo lo que es. | 18 |
+| **C** | No tiene aspecto, o lo que cuenta es una geometría exacta. Se queda como está. | 43 |
+
+Dos fronteras ayudan a decidir:
+
+- **Por debajo de unos 200 nanómetros no hay color.** Es más o menos la mitad de la longitud de onda de la luz violeta, y el límite de un microscopio óptico corriente: de algo más pequeño la luz no enseña la forma. Un virus, una proteína o el ADN se conocen por microscopía electrónica y por difracción de rayos X, que dan la forma pero no el color. Por eso todo lo que lleva imagen entre el ADN y el bacteriófago está en el grupo B: la forma es real y el color es convención. Las micrografías electrónicas de una bacteria o de un grano de polen, que están en el grupo A, también se colorean después.
+- **Hay cosas que solo existen como mapa.** La Vía Láctea vista desde fuera, el universo observable como esfera o un tiranosaurio vivo no los ha fotografiado nadie, pero se pueden dibujar a partir de lo que se ha medido (grupo B). Una nube de Oort o un supercúmulo, ni eso (grupo C).
+
+| Reino | Con referente real (A) | Modelo o reconstrucción (B) | Se queda (C) |
+|---|---|---|---|
+| Mundo cuántico | — | — | Longitud de Planck, Cuerda (hipotética), Quark, Electrón |
+| Núcleos atómicos | — | — | Protón, Núcleo de carbono, Núcleo de uranio, Radiación gamma |
+| Átomos y moléculas | — | Hélice de ADN, Hemoglobina, Anticuerpo, Transistor de un chip, Ribosoma, Rinovirus | Rayos X, Átomo de hidrógeno, Molécula de agua, Átomo de cesio, Fulereno C₆₀, Molécula de glucosa |
+| Vida microscópica | Bacteria E. coli, Glóbulo rojo, Grano de polen, Cabello humano | Coronavirus, Bacteriófago, Mitocondria | Luz ultravioleta, Luz visible, Píxel de un móvil |
+| Escala humana | Óvulo humano, Ácaro del polvo, Tardígrado, Grano de arena, Hormiga, Grano de arroz, Pelota de tenis, Teléfono móvil, Balón de fútbol, Gato doméstico, Ser humano, Coche, Elefante africano, Ballena azul, Airbus A380, Secuoya gigante, Estatua de la Libertad, Estación Espacial Internacional | Tiranosaurio rex | Moneda de 1 euro, Microondas, Onda de radio FM, Campo de fútbol |
+| Geografía y mundos pequeños | Gran Pirámide de Guiza, Torre Eiffel, Asteroide Bennu, Burj Khalifa, Monte Everest, Fobos, Monte Olimpo (Marte), Ceres | — | Onda de radio AM, Fosa de las Marianas, Isla de Manhattan, Península ibérica, Gran Barrera de Coral |
+| Lunas y planetas | Plutón, Luna, Mercurio, Ganímedes, Marte, Tierra, Neptuno, Saturno, Júpiter | — | Distancia Tierra–Luna |
+| Estrellas | Sol | Sirio A, Arturo, Aldebarán, Rigel, Betelgeuse, Stephenson 2-18 | Sagitario A*, Unidad astronómica, Sistema solar, Un día luz, Heliosfera, M87* |
+| Vecindario estelar | Nebulosa del Cangrejo, Nebulosa de Orión | — | Un año luz, Nube de Oort, Distancia a Próxima Centauri, Burbuja Local |
+| Galaxias | Gran Nube de Magallanes, Galaxia de Andrómeda | Vía Láctea | Brazo de Orión, Distancia a Andrómeda |
+| Cosmos | Cúmulo de Virgo | Universo observable | Grupo Local, Vacío de Bootes, Supercúmulo de Laniakea, Gran Muralla de Hércules-Corona Boreal |
+
+Para planetas, lunas y asteroides hay otra vía, que no propongo pero dejo apuntada: las fotografías de las sondas, que en general son de uso libre (sin contrastar caso por caso). Darían la geografía exacta, a cambio de romper la unidad de estilo y de dejar de ser ilustraciones propias.
+
+Las siete estrellas son el caso dudoso. El Sol tiene retrato y de Betelgeuse hay imágenes borrosas; de las otras cinco no hay ninguna, y su icono actual ya dice lo que se sabe de ellas: tamaño y color. Las seis van en el grupo B por si el Sol nuevo las deja en evidencia, con una textura casi lisa para no inventar. Si no desentonan, lo mejor es no tocarlas.
+
+## Guía de estilo
+
+1. **Ilustración con volumen.** Formas limpias y redondeadas, sombreado suave y continuo, brillos discretos y poco detalle. Sin contorno, sin caricatura, sin grano fotográfico y sin desenfoque. Es el aire con el que ChatGPT dibujó el lote 2, y el que el autor eligió el 12 de diciembre de 2026 para toda la serie. Hasta ese día esta regla pedía una ilustración semiplana, que es el lenguaje de los iconos actuales, que seguirán al lado en 43 objetos; el generador no la daba de forma estable, y las imágenes con volumen no pesan más (ver «Lo que enseñó el lote 2»). El piloto y el lote 2 se generaron con el bloque de estilo anterior.
+2. **Colores naturales, luminosos y algo saturados.** El objeto lleva su color (el elefante es gris, Marte es naranja), no el de su categoría: de eso ya se ocupan el halo y las etiquetas. La excepción es la figura humana, que sigue en ámbar.
+3. **Nada tan oscuro como el fondo.** Los tonos más oscuros son colores profundos y saturados, nunca negro. Los cuerpos que de verdad son casi negros (Bennu, Fobos, Ceres) se aclaran a grises medios, que es lo que hacen las fotos de las sondas al exponer.
+4. **Luz desde arriba a la izquierda**, como en las esferas actuales, y un filo de luz fría en el lado de sombra para que la silueta no se funda con el fondo. Los cuerpos con luz propia (el Sol, las estrellas) no llevan ni sombra ni filo.
+5. **Un solo objeto, entero y centrado**, con un margen parejo de alrededor del 8 %. Ni suelo, ni sombra arrojada, ni reflejo, ni paisaje.
+6. **Animales y vehículos, de perfil y mirando a la derecha**, que es el sentido en que crece la estantería. Edificios y figuras, de frente. Planetas y lunas, como disco completo y nunca en fase.
+7. **Sin texto ni marcas.** Ni letras, ni cifras, ni flechas, ni logotipos, ni marcas de agua. Los rótulos los pone la exposición, y en dos idiomas.
+8. **Legible en pequeño.** Si a 30 px no se sabe qué es, sobra detalle.
+9. **Proporciones reales.** Sin agrandar cabezas ni acortar colas: lo que se enseña está a escala. Donde la silueta es estrecha, el prompt da la proporción en cifras, porque el generador tiende a ensancharla.
+10. **Original.** Los prompts describen cada objeto a partir de lo que se sabe de él. No nombran artistas, estudios ni películas, ni piden «el estilo de» nadie.
+
+## El prompt
+
+Cada prompt tiene cinco partes, en este orden: el objeto, la composición, el estilo, el fondo y las exclusiones. El objeto va primero porque es lo único que cambia de verdad. Lo demás son bloques fijos, con tres variantes de estilo y de fondo:
+
+Composición (igual en todas):
+
+```text
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture.
+```
+
+Composición en formato vertical, donde el generador lo admite (Torre Eiffel, Burj Khalifa):
+
+```text
+Composition: one single subject, complete and uncropped, centred in a tall portrait frame, with an empty margin of about 8% of the frame height above and below it; nothing else in the picture.
+```
+
+Composición en formato horizontal, donde el generador lo admite (Saturno):
+
+```text
+Composition: one single subject, complete and uncropped, centred in a wide landscape frame, with an empty margin of about 8% of the frame width to its left and to its right; nothing else in the picture.
+```
+
+Estilo S: objeto opaco, iluminado desde fuera (49 imágenes):
+
+```text
+Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+```
+
+Estilo E: cuerpo con luz propia, el Sol y las estrellas (7):
+
+```text
+Style: clean three-dimensional illustration for a science exhibition: a smooth rounded form with soft gradient shading and simplified detail; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours. The body shines with its own light: no shadow side and no highlights from an outside lamp. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+```
+
+Estilo D: objeto difuso y luminoso, nebulosas y galaxias (7):
+
+```text
+Style: clean, semi-flat astronomical illustration for a science exhibition, with soft luminous shapes and smooth gradients rather than photographic detail; no photographic noise, no lens flare, no diffraction spikes on stars. Bright, slightly saturated colours. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+```
+
+Fondo S:
+
+```text
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection.
+```
+
+Fondo E:
+
+```text
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust or reflection.
+```
+
+Fondo D:
+
+```text
+Background: pure black (#000000) filling the whole frame; the subject's light fades smoothly to black well before the edges of the frame, with no background stars, no other objects and no vignette.
+```
+
+Exclusiones (igual en todas):
+
+```text
+No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+Los bloques son idénticos en todas las imágenes de su variante, así que se pueden cambiar de una vez en el CSV con buscar y reemplazar.
+
+### Según el generador
+
+- **Con conversación** (ChatGPT, Gemini y parecidos). Se puede pegar el prompt entero cada vez, o dar los bloques comunes una sola vez al empezar («every image in this conversation must follow these rules») y después solo el primer párrafo de cada prompt. Lo segundo es más cómodo, pero el estilo se va soltando en las conversaciones largas: mejor una conversación por reino.
+- **ChatGPT.** El prompt entero y, delante, una línea para que genere sin preguntar ni adornar: `Create a new, separate image. Square format (1:1). Follow the description below literally: add nothing that it does not mention, and do not ask me anything first.` El formato se puede elegir también en su menú. Donde la ficha pide otro formato, `Square format (1:1).` se cambia por `Tall portrait format (vertical).` o por `Wide landscape format (horizontal).`, y el bloque de composición, por el de ese formato. La imagen se baja con el botón de descarga, no con una captura de pantalla. Es el generador del piloto y de los lotes 2 a 5: devuelve PNG de 1254 × 1254 px en cuadrado, de 1774 × 887 en horizontal y de 1024 × 1536 en vertical, y a cada archivo le pone un nombre que describe la imagen. El aire de la serie lo consigue el párrafo de estilo: el lote 3 se hizo sin adjuntar nada y mantuvo el del lote 2. Si una imagen cambia de aire, se pide otra vez adjuntando una ya dada por buena y, delante del prompt, la línea `The attached picture is a style reference only. Match its kind of rendering, its lighting and its level of detail in the image described below. Do not draw its subject, do not edit it and do not reuse its colours.` Ese remedio está sin probar.
+- **Midjourney.** El prompt entero y, al final, `--ar 1:1 --raw --no text, letters, watermark, logo, border, frame`. Para atar el estilo a una imagen de referencia, `--sref <URL>`; su peso se regula con `--sw`, de 0 a 1000, 100 por defecto.
+- **Con prompt negativo aparte** (Stable Diffusion, Flux en algunas interfaces). Los «no…» del prompt pasan al campo negativo: `text, letters, numbers, labels, watermark, signature, logo, border, frame, outline, cartoon, film grain, depth of field, vignette, floor, cast shadow, reflection, background stars`.
+- **Transparencia.** No conviene pedir «fondo transparente» en el prompt: casi todos los generadores pintan entonces un damero o un fondo blanco. En una comparativa de 26 modelos, tres devolvían un canal alfa y solo uno lo bastante limpio para recortar; los otros 23 pintaban el fondo. Hay opciones expresas (ChatGPT dice en su ayuda que sigue la instrucción de dejar el fondo transparente; la API de OpenAI admite `background: "transparent"`, en vista previa para `gpt-image-2`; según TechSpot, el 9 de diciembre de 2026, Nano Banana 3 de Google devuelve PNG transparentes), pero cambian de un mes a otro. Por eso los prompts piden un fondo liso y el recorte se hace después, igual para todas.
+
+## Formato y tamaño
+
+### Lo que se genera
+
+- **Cuadrado, de 1024 px de lado o algo más.** Es lo que dan casi todos los generadores (ChatGPT, 1254). Más no se aprovecha: la exposición nunca dibuja el cuadro de un objeto a más de 931 px. Tres ganan con otro formato cuando el generador lo admite. Saturno, en horizontal, porque el cuadro es el globo y los anillos mandan en el ancho. Y las dos torres, en vertical, porque en un marco cuadrado el generador tiende a ensancharlas; esto último es una sospecha: en el piloto la torre Eiffel salió ancha en un marco cuadrado, y en vertical no se ha probado.
+- **PNG.** Si el generador solo da JPEG o WebP, a la máxima calidad: la compresión ensucia el fondo liso y complica el recorte.
+- **Fondo, el que pide el prompt.** Azul casi negro `#070b1c` en los objetos opacos; negro puro en nebulosas y galaxias. No hace falta que el color salga exacto, y en el piloto no salió (`#020517`, `#05081d`, `#050818`): basta con que sea liso, porque el recorte toma como fondo el color del marco de cada imagen.
+- **Sin retocar.** Ni recortar, ni quitar el fondo, ni reescalar. El recorte lo hace una herramienta, igual para todas, y necesita el margen y el fondo tal como salen.
+- **Nombre: `<id>.png`**, con el `id` del catálogo: `gato.png`, `nube-magallanes.png`. Vale también el nombre que pone el generador si describe la imagen, como hace ChatGPT («Saturno entre anillos dorados.png»): se renombran al recibirlas.
+
+### Por qué fondo liso y no verde croma
+
+El truco habitual es generar sobre verde y quitarlo. Aquí es mejor el color del propio sitio: lo que quede en el borde después de recortar será del color sobre el que se va a ver la imagen, y no se nota; un filo verde sobre azul casi negro sí. Para que el recorte funcione, el contorno del objeto no puede ser tan oscuro como el fondo, que es la regla 3 de la guía de estilo; lo oscuro de dentro no estorba, porque solo es fondo lo que está unido al exterior de la imagen. En los objetos difusos el fondo es negro puro y la transparencia sale del brillo: lo negro es transparente. En el piloto funcionó en las cuatro imágenes, con la celosía de la torre incluida.
+
+### Lo que se incrusta
+
+- La imagen recortada al objeto, con la dimensión que mide el catálogo ajustada al cuadro.
+- **512 px en la dimensión que mide el catálogo**, que es el lado del cuadro. Cubre el foco sin ampliar en un escritorio corriente (398 px) y en los móviles (437). En una pantalla de alta densidad se amplía 1,2 veces, y en una tableta grande o en el vecino que se sale de la pantalla, hasta 1,8: en una ilustración de sombreado suave se tolera.
+- Casi siempre esa dimensión es el lado mayor de la imagen recortada. En las que sobresalen del cuadro (el ADN y el cabello, más altos que anchos; el óvulo, por su corona; Saturno, por los anillos) la imagen incrustada mide más de 512 px, hasta donde dé el original: en un marco cuadrado, el globo de Saturno no pasa de unos 380 px.
+- **El formato, por decidir entre dos**, medidos los dos en el piloto (ver «Cuánto pesa»). WebP de calidad 75 con el canal alfa comprimido con pérdida (`alpha_quality` 70), que abren todos los navegadores desde 2020 (de memoria). O AVIF de calidad 50, que pesa cerca de un 30 % menos con una fidelidad parecida y que abren Chrome desde 2020, Safari y Firefox desde 2023 y Edge desde enero de 2024; con AVIF, un navegador anterior se quedaría con el icono actual. A cuatro aumentos y sobre el fondo de la exposición, ninguno de los dos se distingue del original.
+- **Los objetos difusos, sin canal alfa.** Se guardan sobre negro y la transparencia se rehace del brillo al cargarlos: en un objeto difuso casi todos los píxeles son semitransparentes, y el canal alfa pesa más que la imagen.
+- Como data URI dentro del HTML. En base64 ocupa un tercio más en el disco, pero servida con gzip, como hace GitHub Pages, viaja por la red con el tamaño del archivo original (medido: 1,003 veces).
+
+### Cuánto pesa
+
+Medido el 11 de diciembre de 2026 sobre los 106 iconos actuales, rasterizados y codificados en WebP de calidad 75 con transparencia (1 KB = 1 024 bytes):
+
+| Lado | Mediana por icono | Media | Los 106 |
+|---|---|---|---|
+| 256 px | 4,4 KB | 6,5 KB | 0,68 MB |
+| 384 px | 6,7 KB | 10,5 KB | 1,09 MB |
+| 512 px | 9,2 KB | 15,0 KB | 1,56 MB |
+| 768 px | 14,4 KB | 24,9 KB | 2,58 MB |
+
+Es el suelo: lo que pesa una ilustración tan plana como las de ahora. Antes del piloto contaba con entre 15 y 30 KB por imagen generada. Era una estimación y se quedó corta para la codificación que proponía, WebP con el canal alfa sin pérdida.
+
+Medido el 12 de diciembre de 2026 sobre las cuatro imágenes del piloto, recortadas y reducidas hasta dejar el cuadro en 512 px:
+
+| Imagen | Píxeles | WebP 75, alfa sin pérdida | WebP 75, alfa 70 | AVIF 50 |
+|---|---|---|---|---|
+| Gato | 549 × 546 | 30,3 KB | 23,3 KB | 17,9 KB |
+| Torre Eiffel | 284 × 512 | 35,1 KB | 22,8 KB | 16,9 KB |
+| Saturno, con sus anillos | 1130 × 482 | 45,1 KB | 33,0 KB | 21,4 KB |
+| Nebulosa de Orión | 512 × 483 | 123,8 KB | 68,8 KB | 31,9 KB |
+| Nebulosa de Orión, sin canal alfa | 512 × 483 | 10,3 KB | no lleva | 8,0 KB |
+
+Dos cosas pesan más de lo previsto, y las dos tienen arreglo. Comprimir con pérdida el canal alfa ahorra entre una cuarta parte y un tercio del archivo en los objetos opacos (un tercio en la torre, por la celosía), y no se nota. Y la nebulosa baja de 124 a 10 KB sin canal alfa. Reducir a 384 px ahorra menos que cualquiera de las dos cosas: 21, 23 y 30 KB en el gato, la torre y Saturno, con alfa sin pérdida.
+
+Medido el mismo día sobre las nueve imágenes del lote 2, con el recorte nuevo (ver «Lo que enseñó el lote 2»):
+
+| Imagen | Píxeles | WebP 75, alfa sin pérdida | WebP 75, alfa 70 | AVIF 50 |
+|---|---|---|---|---|
+| Óvulo humano, con su corona | 741 × 730 | 46,2 KB | 39,0 KB | 28,2 KB |
+| Ácaro del polvo | 413 × 645 | 41,1 KB | 30,1 KB | 26,5 KB |
+| Tardígrado | 512 × 234 | 18,0 KB | 13,9 KB | 12,2 KB |
+| Grano de arena | 488 × 505 | 22,6 KB | 19,0 KB | 16,9 KB |
+| Hormiga | 614 × 361 | 40,8 KB | 29,1 KB | 22,7 KB |
+| Grano de arroz | 512 × 137 | 6,9 KB | 4,9 KB | 5,2 KB |
+| Pelota de tenis | 508 × 516 | 43,6 KB | 35,0 KB | 29,2 KB |
+| Teléfono móvil | 253 × 512 | 6,2 KB | 4,6 KB | 3,4 KB |
+| Balón de fútbol | 503 × 521 | 20,2 KB | 16,6 KB | 15,5 KB |
+
+La media de las nueve es de 21,3 KB en WebP con alfa 70 y de 17,8 en AVIF. Van de menos de 5 KB (el arroz y el teléfono, que son lisos) a 39 (el óvulo, que con la corona mide casi vez y media el cuadro). Son ilustraciones con volumen y, de media, no pesan más que el gato, que es plano. Con el recorte nuevo, las tres opacas del piloto pesan algo menos que en la tabla anterior: 20,9, 20,7 y 29,0 KB en WebP con alfa 70, y 17,3, 15,5 y 20,8 en AVIF.
+
+Y sobre las once del lote 3 (ver «Lo que enseñó el lote 3»):
+
+| Imagen | Píxeles | WebP 75, alfa sin pérdida | WebP 75, alfa 70 | AVIF 50 |
+|---|---|---|---|---|
+| Tardígrado, repetido | 512 × 200 | 15,3 KB | 11,5 KB | 10,1 KB |
+| Gato, repetido | 524 × 527 | 39,2 KB | 30,6 KB | 22,3 KB |
+| Ser humano | 179 × 512 | 17,7 KB | 12,6 KB | 9,3 KB |
+| Coche | 512 × 209 | 20,9 KB | 16,2 KB | 10,6 KB |
+| Elefante africano | 512 × 358 | 31,9 KB | 24,6 KB | 18,0 KB |
+| Tiranosaurio rex | 512 × 226 | 18,7 KB | 14,1 KB | 10,9 KB |
+| Ballena azul | 512 × 89 | 12,1 KB | 9,1 KB | 6,2 KB |
+| Airbus A380 | 512 × 165 | 9,3 KB | 7,0 KB | 5,5 KB |
+| Secuoya gigante | 167 × 512 | 30,9 KB | 22,9 KB | 16,8 KB |
+| Estatua de la Libertad | 256 × 512 | 19,5 KB | 15,3 KB | 10,2 KB |
+| Estación Espacial Internacional | 512 × 347 | 41,6 KB | 28,7 KB | 18,8 KB |
+
+La media de las once es de 17,5 KB en WebP con alfa 70 y de 12,6 en AVIF: menos que la del lote 2, porque casi todas son alargadas y llenan poco su cuadro. El gato con volumen pesa 30,6 KB, y el plano del piloto, 20,9.
+
+Y sobre las nueve del lote 4 (ver «Lo que enseñó el lote 4»):
+
+| Imagen | Píxeles | WebP 75, alfa sin pérdida | WebP 75, alfa 70 | AVIF 50 |
+|---|---|---|---|---|
+| Secuoya gigante, segunda versión | 213 × 512 | 35,1 KB | 23,9 KB | 19,1 KB |
+| Plutón | 512 × 512 | 37,5 KB | 33,5 KB | 25,0 KB |
+| Luna | 513 × 511 | 32,0 KB | 28,6 KB | 23,5 KB |
+| Mercurio | 513 × 511 | 49,8 KB | 46,0 KB | 32,0 KB |
+| Ganímedes | 514 × 510 | 45,8 KB | 42,2 KB | 29,8 KB |
+| Marte | 513 × 511 | 31,2 KB | 27,7 KB | 21,1 KB |
+| Tierra | 512 × 512 | 64,0 KB | 60,3 KB | 35,1 KB |
+| Neptuno | 512 × 512 | 14,3 KB | 10,9 KB | 9,5 KB |
+| Júpiter | 514 × 510 | 31,9 KB | 28,3 KB | 20,6 KB |
+
+Los ocho discos pesan de media 34,7 KB en WebP con alfa 70 y 24,6 en AVIF, bastante más que lo medido hasta entonces. Esta guía decía que los discos de planetas y lunas deberían pesar poco, y era al revés: llenan el cuadro entero (un disco ocupa el 79 % de su cuadrado, y un gato de perfil, menos de la mitad) y han salido con mucho detalle fino. La Tierra, con sus nubes, llega a 60 KB; Neptuno, que es liso, se queda en 11.
+
+Y sobre las nueve del lote 5 (ver «Lo que enseñó el lote 5»):
+
+| Imagen | Píxeles | WebP 75, alfa sin pérdida | WebP 75, alfa 70 | AVIF 50 |
+|---|---|---|---|---|
+| Secuoya gigante, tercera versión | 232 × 512 | 34,7 KB | 24,2 KB | 18,7 KB |
+| Gran Pirámide de Guiza | 512 × 291 | 25,4 KB | 22,4 KB | 16,6 KB |
+| Torre Eiffel, repetida | 231 × 512 | 27,0 KB | 19,2 KB | 14,0 KB |
+| Burj Khalifa | 94 × 512 | 8,9 KB | 6,3 KB | 4,3 KB |
+| Bennu | 512 × 471 | 57,9 KB | 51,1 KB | 35,0 KB |
+| Everest | 819 × 555 | 109,6 KB | 100,5 KB | 61,7 KB |
+| Fobos | 621 × 480 | 53,6 KB | 48,5 KB | 32,8 KB |
+| Monte Olimpo | 510 × 514 | 42,5 KB | 37,7 KB | 27,0 KB |
+| Ceres | 510 × 514 | 59,8 KB | 55,4 KB | 34,3 KB |
+
+La media de las nueve es de 40,6 KB en WebP con alfa 70 y de 27,2 en AVIF, la más alta de todos los lotes. El Everest, que mide 1,6 veces su cuadro de ancho, pesa él solo 100 KB; sin él, las otras ocho dan 33,1 y 22,8. Los tres mundos pequeños (Bennu, Fobos y Ceres) pesan entre 48 y 55 KB en WebP, más que casi todos los discos del lote 4: llenan el cuadro y son todo pedruscos y cráteres. Las tres estructuras altas pesan poco: la torre calada, 19 KB, y el Burj, 6.
+
+| | En el disco | Por la red |
+|---|---|---|
+| Hoy | 142 KB | 44 KB |
+| Con 63 imágenes en WebP con alfa 70 | 2,2 MB | 1,6 MB |
+| Con 63 imágenes en AVIF | 1,7 MB | 1,2 MB |
+
+Las dos últimas filas son una extrapolación: las 56 imágenes opacas, con la media de las cuarenta y una medidas (27,4 KB en WebP y 19,8 en AVIF), y las 7 difusas, con el peso de la nebulosa sin canal alfa. En esa media entran las imágenes que se repiten, también el Everest de 100 KB; sin él baja a 25,5 y 18,8. Quedan por generar las siete estrellas, que también son discos, así que puede subir. Faltan por medir los modelos moleculares, que tienen mucho borde. El base64 servido con gzip viaja casi con el peso del archivo también con imágenes de verdad: 1,02 veces en la copia de prueba con las cuatro del piloto.
+
+Tope que propongo: 25 KB de media y 1,6 MB entre las 63. Con cuarenta y dos imágenes medidas, WebP con alfa 70 ya no lo cumple: 27,4 KB de media, y 1,6 MB entre las 63, en el filo del total. AVIF cumple los dos, con 19,8 KB y 1,1 MB. Hasta el lote 4 WebP lo cumplía por poco (23,6 KB); lo han sacado los mundos pequeños del lote 5, que pesan como los discos. Para seguir con WebP habría que bajarle la calidad a los discos y a los mundos pequeños, que está sin probar; con AVIF no hace falta tocar nada.
+
+## Cómo hacer la tanda
+
+1. **Un piloto de cuatro**: `gato`, `eiffel`, `saturno` y `orion`. Son un animal de perfil, una estructura alta y calada, un globo con algo que sobresale y un objeto difuso sobre negro. Está hecho: ver «Lo que enseñó el piloto».
+2. **Una sola herramienta.** Cada generador tiene su mano, y mezclar dos se nota. La del piloto y la de los lotes 2 a 5 fue ChatGPT. El bloque de estilo del principio dio un aire en el piloto y otro en el lote 2. Con el nuevo, que pide una ilustración con volumen, el lote 3 mantuvo el aire del lote 2 sin adjuntar ninguna imagen de referencia.
+3. **Por lotes de menos de diez**, un reino o medio reino cada uno y cada lote en una conversación, empezando por donde más se nota: escala humana, lunas y planetas, geografía, vida microscópica, moléculas, nebulosas y galaxias y, al final, las estrellas. El primero, de un óvulo a un balón, está hecho: ver «Lo que enseñó el lote 2».
+4. **Revisar cada imagen** antes de darla por buena:
+   - el objeto entero, sin cortar y con margen;
+   - el fondo liso: sin suelo, sin sombra, sin estrellas;
+   - sin letras, cifras ni marcas;
+   - lo que diga su «Comprobar»;
+   - las proporciones, donde el prompt las da en cifras;
+   - en el grupo A, al lado de una foto real: que no haya inventado nada;
+   - que no se parezca a una imagen concreta y conocida;
+   - reducida a 30 px, que se siga sabiendo qué es.
+5. **Guardar el original** tal como sale, con su nombre, fuera del repositorio: cada uno pesa 1,3 MB en el piloto. Al repositorio entran las versiones reducidas.
+
+## Lo que enseñó el piloto
+
+El autor generó las cuatro imágenes del piloto con ChatGPT, con los prompts de esta guía y la línea de «Según el generador» delante; Saturno, en formato horizontal. Se revisaron el 12 de diciembre de 2026. Los prompts de la torre Eiffel y de la nebulosa de Orión que hay más abajo son ya los corregidos. El gato valía y se repitió por estilo en el lote 3 (ver «Lo que enseñó el lote 2»).
+
+| Imagen | Lo que devolvió | Bien | Mal | Qué se hace |
+|---|---|---|---|---|
+| Gato | 1254 × 1254 px, fondo `#020517` | De perfil, mirando a la derecha y con la cola levantada; semiplano, con su filo de luz | La cola asoma 41 px por detrás de la grupa y los bigotes 26 por delante de la nariz: el cuadro son 986 de los 1057 px de ancho | Valía. Se repitió por estilo en el lote 3, desde que la serie sigue el aire del lote 2 |
+| Torre Eiffel | 1254 × 1254 px, fondo `#05081d` | Limpia y legible; el fondo se ve a través de la celosía | La base mide 0,55 veces la altura y debería medir 0,38: es un 46 % más ancha. Las plataformas están al 28, al 48 y al 89 % de la altura, y las de verdad al 17, al 35 y al 84 % | Se repite, con las proporciones en cifras y en formato vertical |
+| Saturno | 1774 × 887 px, fondo `#050818` | Globo de 710 px; anillos de 2,21 veces el globo (2,27 en la realidad), con su división oscura y la sombra del globo | El globo está menos achatado que el de verdad: un 6 % frente a un 9,8 % | Vale |
+| Nebulosa de Orión | 1254 × 1254 px, fondo negro exacto | Corazón brillante, muesca oscura desde arriba a la izquierda, luz que se apaga antes del borde | Tres estrellas en el corazón en vez de las cuatro del Trapecio; nube redonda y arremolinada en vez de un abanico; más pictórica que semiplana | Vale para decidir el estilo. Se repite con el prompt corregido |
+
+- **El fondo sale liso, pero no del color pedido.** En el marco de cada imagen el color varía menos de 2 niveles de media y 8 como mucho, sin viñeta ni degradado. En ninguna es `#070b1c`, y no importa: el recorte toma como fondo el color del marco de cada imagen.
+- **El recorte funciona en las cuatro.** En los objetos opacos, por distancia de color al fondo: transparente por debajo de 14 niveles, opaco por encima de 44 y progresivo entre medias, con el color del borde limpio de fondo. En la nebulosa, la transparencia sale del brillo. Sobre los fondos de la exposición no queda filo ni cerco, y los huecos de la celosía y la división de los anillos quedan transparentes. Es un prototipo en Python (Pillow y numpy) que no está en el repositorio. El lote 2 obligó a cambiarlo: ver más abajo.
+- **Dentro de la exposición**, en una copia de prueba con las cuatro imágenes y sin tocar el repositorio: se abren en Chromium sin errores de consola, a 1600 × 900 y a 390 × 664, y se reconocen en la ficha, a 72 px. Dos cosas solo se ven ahí. El halo del objeto en foco es un disco del color de la categoría, y detrás de la nebulosa se transparenta y la convierte en una bola: los objetos difusos tendrán que ir sin ese disco. Y los anillos de Saturno llegan justo al borde de lo que hoy se rasteriza alrededor del cuadro (1,1 veces el cuadro a cada lado del centro): con los 2,27 de verdad se cortarían un 3 %.
+- **El generador se toma libertades con las proporciones** cuando la silueta es estrecha. Donde importa, el prompt las da en cifras: ya las llevaban la secuoya, la estatua, el teléfono y la pirámide, y ahora las lleva la torre Eiffel.
+- **Las cuentas exactas son frágiles**: tres estrellas en vez de cuatro. Se pide «exactly four» y se comprueba.
+- **El estilo difuso sale más pictórico de lo que pide el bloque**, y funciona. No se ha tocado.
+- **Sin probar todavía**: un cuerpo con luz propia (el Sol), un modelo molecular, el formato vertical y una imagen que haya que voltear.
+
+## Lo que enseñó el lote 2
+
+El autor generó con ChatGPT las nueve imágenes del lote 2 (escala humana, de un óvulo a un balón), con los prompts de esta guía. Se revisaron el 12 de diciembre de 2026. Las nueve llegaron en PNG de 1254 × 1254 px, enteras y con margen (el menor, un 3,5 %, en las antenas de la hormiga), sobre un fondo liso de entre `#02051c` y `#05091d`. El prompt del tardígrado que hay más abajo es ya el corregido.
+
+| Imagen | El cuadro, en píxeles del recorte | Bien | Mal | Qué se hace |
+|---|---|---|---|---|
+| Óvulo humano | La célula: 720 de 1042 de ancho | Sin núcleo y sin espermatozoides, con el corpúsculo polar arriba y una sola corona de células | Nada | Vale |
+| Ácaro del polvo | De la boca al final del cuerpo: 823 de 1037 de alto | Ocho patas cortas, sin ojos ni antenas | Nada. Los pelos de atrás, 214 px, quedan fuera del cuadro | Vale |
+| Tardígrado | El largo: 1151 | Cuerpo, hocico y garras | Cuatro patas bajo el cuerpo además de la de atrás: cinco por lado, diez en vez de ocho | Se repitió en el lote 3 y vale. El prompt dice ahora cuántas patas se ven |
+| Grano de arena | La dimensión mayor, en diagonal: 936 | Irregular y translúcido | Nada | Vale |
+| Hormiga | De la cabeza al final del abdomen: 934 de 1120 de ancho | Seis patas en el tórax, antenas acodadas, cintura con su nudo | Nada | Vale |
+| Grano de arroz | El largo: 1061 | 3,75 veces más largo que ancho (se pedían 3,5), con su muesca | Nada | Vale |
+| Pelota de tenis | El diámetro: 992 | Fieltro y una costura continua, sin marca | Nada | Vale |
+| Teléfono móvil | El alto: 1113 | 2,03 veces más alto que ancho (se pedía el doble), sin iconos ni logotipo | Nada | Vale |
+| Balón de fútbol | El diámetro: 1028, la media del ancho y el alto | Cada pentágono negro, rodeado de cinco hexágonos | Está dibujado un 3 % más alto que ancho (1010 × 1045) | Vale: no se aprecia |
+
+- **El aire es otro que el del piloto.** Las nueve son ilustraciones con volumen, de sombreado continuo y brillos, y tres (el grano de arena, la pelota de tenis y el balón) son casi fotográficas, aunque el bloque de estilo con el que se generaron pedía una ilustración semiplana y decía «no 3D-render look». Son coherentes entre sí, y Saturno ya había salido así en el piloto; el gato y la torre Eiffel salieron planos. Con el mismo bloque de estilo, el aire no ha sido el mismo en el piloto que en el lote 2. Dentro de la exposición las nueve quedan bien, y no pesan más que las planas (ver «Cuánto pesa»). El autor eligió el 12 de diciembre de 2026 seguir con este aire. Desde entonces el bloque de estilo de los objetos opacos y el de los cuerpos con luz propia piden una ilustración con volumen, el gato del piloto se repitió en el lote 3 para que no desentonara, y se propuso empezar cada conversación adjuntando una imagen del lote 2 como referencia de estilo. No ha hecho falta (ver «Lo que enseñó el lote 3»).
+- **Las cuentas siguen siendo frágiles**, ahora con patas. El prompt decía «cuatro pares, tres bajo el cuerpo y el cuarto atrás», y salieron cuatro bajo el cuerpo además de la de atrás. El corregido cuenta lo que se ve en la imagen («exactly four legs in the picture: three under the body and one at the rear»), no lo que tiene el animal.
+- **Las proporciones dadas en cifras se cumplen de cerca**: el teléfono, a menos de un 2 %; el arroz, a un 7 %.
+- **El recorte del piloto no valía para todo.** Daba por fondo cualquier píxel del color del marco, y aquí habría dejado transparente el marco del teléfono, que es de ese color exacto, y a medias los pentágonos del balón. Ahora es fondo lo que tiene ese color y además está unido al exterior de la imagen; lo oscuro encerrado dentro del objeto se queda opaco. Las imágenes con huecos de verdad lo dicen en una tabla (la celosía de la torre, el espacio entre el globo y los anillos, lo que encierran las patas de la hormiga), y en ellas también es fondo lo encerrado que tiene exactamente ese color.
+- **Entre los pelos de la pelota de tenis** ChatGPT pinta manchas del color del fondo y otras más negras que el fondo. Sobre el halo del objeto en foco se veían como un cerco de motas oscuras. Ahora son fondo las regiones pequeñas (de menos de 400 px en el original) pegadas al exterior que no son más claras que el fondo en ningún canal, y la transparencia del borde se calcula con lo que cada píxel tiene del color del objeto que hay a su lado, no con su distancia al color del fondo. En la pelota quedan menos de 300 píxeles oscuros en todo el contorno, que a su tamaño en pantalla no se ven.
+- **En las imágenes del piloto el recorte nuevo cambia poco.** La nebulosa sale idéntica. En Saturno cambia la transparencia del 1,5 % de los píxeles, la mitad porque partes oscuras de dentro pasan a ser opacas. En la torre, que se va a repetir, cambia la del 4,6 %.
+- **Cada imagen necesita su cuadro**, no solo las que tienen algo que sobresale: en el óvulo, el ácaro, el grano de arena y la hormiga, el cuadro no es el lado mayor del recorte. Son tres números por imagen, el centro del cuadro y su lado en píxeles del recorte, que se miden una vez sobre la imagen definitiva. La tabla de arriba da el lado de cada una.
+- **Dentro de la exposición**, en una copia de prueba con las trece imágenes y sin tocar el repositorio: se abren en Chromium sin errores de consola, a 1200 × 675, a 390 × 664 y a 664 × 390. El rótulo de cada objeto se coloca según el cuadro, así que se pinta encima de lo que sobresale por debajo: la corona del óvulo y los pelos del ácaro. Tendrá que bajar hasta donde acaba la imagen.
+- **Quedaron sin probar**, además de lo que ya lo estaba: la referencia de estilo, el prompt corregido del tardígrado y los dos bloques de estilo nuevos. El tardígrado y el bloque de los objetos opacos se probaron en el lote 3.
+
+## Lo que enseñó el lote 3
+
+El autor generó con ChatGPT las once imágenes del lote 3: el tardígrado y el gato, que se repetían, y nueve de la escala humana, de una persona a la estación espacial. Es el primer lote hecho con el párrafo de estilo que pide una ilustración con volumen. Se revisaron el 12 de diciembre de 2026. Las once llegaron en PNG de 1254 × 1254 px, enteras, sobre un fondo liso de entre `#020519` y `#04081c`; el margen menor, un 1,3 %, está sobre la antorcha de la estatua, que sale entera. El prompt de la secuoya que hay más abajo es ya el corregido.
+
+| Imagen | El cuadro, en píxeles del recorte | Bien | Mal | Qué se hace |
+|---|---|---|---|---|
+| Tardígrado, repetido | El largo: 1070 | Cuatro patas a la vista: tres bajo el cuerpo y la cuarta atrás | Nada | Vale |
+| Gato, repetido | De la nariz a la grupa: 971 de 993 de ancho | Con volumen, como el lote 2; de perfil y con la cola levantada | Nada. Los bigotes asoman 19 px por delante de la nariz y la cola 3 por detrás de la grupa | Vale |
+| Ser humano | El alto: 1104 | De frente, sin cara, sin ropa y de un solo color | Se pedía una figura neutra y tiene complexión de hombre: hombros anchos y pecho marcado | Vale: el autor la da por buena así |
+| Coche | El largo: 1134 | De perfil exacto, cinco puertas, sin insignias ni matrícula | Es 2,55 veces más largo que alto, sin contar la antena. Un compacto anda por 2,8 o 2,9 (de memoria): está dibujado en torno a un 12 % más alto | Vale |
+| Elefante africano | Del colmillo a la cola: 1146 | Orejas muy grandes, dos colmillos y el lomo hundido en el centro | Nada en el dibujo. El cuadro tiene una duda: ver más abajo | Vale |
+| Tiranosaurio rex | Del hocico a la punta de la cola: 1185 | Cuerpo horizontal, cola en el aire, boca cerrada, dos dedos en cada mano, escamas | El lomo queda sobre la cadera a 0,38 veces el largo: 4,6 m en un animal de 12, y la ficha dice 4 | Vale: es un modelo, y la diferencia no se aprecia |
+| Ballena azul | El largo: 1191 | Cuerpo largo y fino, surcos en la garganta, aleta dorsal pequeña y muy atrás | Nada | Vale |
+| Airbus A380 | El largo: 1200 | Dos filas de ventanillas, dos motores a la vista, sin librea ni letras | Nada | Vale |
+| Secuoya gigante | El alto: 1188 | Copa redondeada, punta rota y tronco desnudo en la mitad de abajo; 3,07 veces más alta que ancha, como se pedía | El tronco es el doble de grueso de la cuenta: en el suelo mide el 26,6 % de la altura y a un 22 % de la altura, el 12,9 %; en el General Sherman, el 13,2 % y el 6,3 %. El follaje, en pocas masas grandes | Se repite, con el grosor del tronco en cifras |
+| Estatua de la Libertad | El alto: 1193 | Antorcha en la mano derecha de la estatua, siete rayos, tablilla sin letras; el pedestal con su base es el 48 % de la altura (se pedía la mitad) | Nada | Vale |
+| Estación Espacial Internacional | El ancho: 1059 | Ocho alas solares en cuatro pares, dos en cada extremo de la viga; módulos y radiadores en el centro | Nada | Vale |
+
+- **El aire se mantiene.** Las once tienen el volumen del lote 2, y el gato ya no desentona. El lote se hizo con el párrafo de estilo nuevo y sin adjuntar la imagen de referencia, así que el aire lo consigue el párrafo. La referencia deja de ser un paso y queda como remedio, sin probar, por si una imagen cambia de aire.
+- **Las dos repetidas valen.** Decir cuántas patas se ven en la imagen, y no cuántas tiene el animal, funcionó a la primera.
+- **Lo que se pide con adjetivos sale exagerado; lo que se pide con cifras, no.** De la secuoya, el prompt daba en cifras la altura frente al ancho de la copa, y se cumplió (3,07 veces, y se pedían 3). El tronco lo describía con palabras, «colossal» y «flaring out at the base», y salió el doble de grueso. El corregido quita los adjetivos y da el grosor en el suelo (un octavo de la altura), a un cuarto de la altura (un dieciseisavo) y el ancho de la copa (dos quintos), con las medidas que publica el parque del General Sherman, y pide el follaje menudo.
+- **Donde no hay cifras, la proporción se va entre un 10 y un 15 %**: el coche y el tiranosaurio, los dos algo altos. No se repiten: dentro de la exposición no se aprecia.
+- **El elefante y su cuadro.** Con la trompa colgando, del colmillo a la cola hay 1,55 veces la altura del lomo. Si esos 1146 px son los 6,5 m del catálogo, el lomo queda a 4,2 m, y un macho grande anda por los 3,2 a 4 m (de memoria). Lo probable es que los 6,5 m cuenten la trompa extendida; está sin contrastar. Se decide en la integración: el cuadro de una imagen puede ser mayor que la imagen.
+- **El recorte no ha cambiado.** Cuatro imágenes van a la tabla con huecos de verdad: el gato (entre las patas de atrás), la estatua (entre el brazo y la corona), la secuoya (entre las ramas) y la estación (la viga y la raya central de cada ala). En el coche, lo que se ve entre los radios de las ruedas tiene el color del fondo y se queda opaco, como debe.
+- **Dentro de la exposición**, en una copia de prueba con veinte imágenes (las diecinueve que valen y la secuoya) y sin tocar el repositorio: se abren en Chromium sin errores de consola, a 1200 × 675, a 390 × 664 y a 664 × 390.
+- **La comprobación tropieza con una imagen.** `escalas-check.js` da por defectuoso un icono cuyo SVG contiene `NaN` o `undefined`, y el base64 de la imagen del elefante contiene `NaN` por casualidad. Con imágenes incrustadas, esa comprobación tiene que mirar el SVG sin los datos de la imagen.
+- **Sin probar todavía**: los cuerpos con luz propia, los modelos moleculares, los objetos difusos con el prompt corregido, el formato vertical y una imagen que haya que voltear.
+
+## Lo que enseñó el lote 4
+
+El autor generó con ChatGPT las nueve imágenes del lote 4: la secuoya, que se repetía, y ocho lunas y planetas, de Plutón a Júpiter. Se revisaron el 12 de diciembre de 2026. Las nueve llegaron en PNG de 1254 × 1254 px, enteras y con margen (el menor, un 5,8 %, en la secuoya; en los discos, entre un 6,6 y un 10 %), sobre un fondo liso de entre `#030719` y `#050a1c`. El prompt de la secuoya que hay más abajo es ya el corregido por segunda vez.
+
+| Imagen | El cuadro, en píxeles del recorte | Bien | Mal | Qué se hace |
+|---|---|---|---|---|
+| Secuoya gigante, segunda versión | El alto: 1106 | Las proporciones: el tronco mide en el suelo el 14,8 % de la altura y a un 22 % de la altura, el 6,5 % (en el General Sherman, el 13,2 y el 6,3 %); la copa, el 42 % (se pedían dos quintos), y empieza a media altura | El tronco no se estrecha dentro de la copa y acaba en un tocón astillado que asoma por encima: parece partido | Se repite solo por la punta |
+| Plutón | El diámetro: 1044 | El corazón claro abajo a la derecha, la región oscura y rojiza abajo a la izquierda y el casquete amarillento arriba | Nada | Vale |
+| Luna | El diámetro: 1041 | Mares oscuros a la izquierda y arriba, uno ovalado y suelto arriba a la derecha, el cráter con rayos abajo y otro menor a la izquierda del centro | Se reconoce como la Luna llena, pero no es un mapa: el contorno de los mares es aproximado | Vale como ilustración. «La misma Luna» dibuja un disco exacto, por si se prefiere |
+| Mercurio | El diámetro: 1042 | Sin mares, con cráteres de rayos largos y la gran cuenca arriba a la izquierda | Nada | Vale |
+| Ganímedes | El diámetro: 1042 | El óvalo oscuro arriba a la derecha, bandas claras con surcos, cráteres blancos y el casquete pálido | Nada | Vale |
+| Marte | El diámetro: 1042 | Casquete arriba, el cañón justo bajo el ecuador y tres volcanes en fila a la izquierda, con un cuarto mayor encima | Nada | Vale |
+| Tierra | El diámetro: 1061 | Las costas son las de verdad: África, Arabia, Madagascar, la península ibérica, Italia, las islas británicas y el saliente de Sudamérica | Nada | Vale |
+| Neptuno | El diámetro: 1041 | Azul verdoso pálido, bandas apenas visibles, nubes finas y un óvalo oscuro pequeño | Nada | Vale |
+| Júpiter | El diámetro: 1055, la media del ancho y el alto | Bandas con bordes revueltos y la Gran Mancha Roja bajo el ecuador, a la derecha del centro | Está achatado un 0,7 %, y el de verdad, un 6,5 % | Vale: no se aprecia |
+
+- **La secuoya ya tiene sus proporciones.** Con el grosor en cifras, el tronco salió a menos de un 20 % de lo pedido en el suelo y a un 4 % a un cuarto de la altura. En el lote 3, con adjetivos, salió el doble de grueso.
+- **Lo que el prompt dice, se dibuja, aunque sea un detalle.** El prompt pedía una punta «blunt and slightly broken» para que no saliera un abeto de Navidad, y salió un tocón astillado por encima de la copa. El corregido dice lo que se tiene que ver y lo que no: el tronco se sigue estrechando dentro de la copa, su punta queda escondida y el árbol acaba en una cúpula de follaje, sin madera rota a la vista.
+- **Los ocho discos valen a la primera.** Cada uno tiene los rasgos que pedía su prompt y en su sitio, y la Tierra, las costas de verdad. Son redondos: el contorno se aparta menos de un 1 % de un círculo. Ninguno tiene resplandor por fuera del borde, y todos llevan la sombra suave abajo a la derecha.
+- **Salen casi fotográficos**, con más detalle fino que las imágenes del lote 3. Entre sí son coherentes, y junto al Saturno del piloto no desentonan.
+- **Pesan más de lo previsto** (ver «Cuánto pesa»): 34,7 KB de media en WebP y 24,6 en AVIF.
+- **El recorte no ha cambiado.** Los ocho discos van a la tabla sin huecos, y el borde sale limpio, también la línea de atmósfera de la Tierra.
+- **Dentro de la exposición**, en una copia de prueba con veintiocho imágenes (las veintisiete que valen y la secuoya) y sin tocar el repositorio: se abren en Chromium sin errores de consola, a 1200 × 675, a 390 × 664 y a 664 × 390. El base64 de Marte también contiene `NaN`, como el del elefante.
+- **Sin probar todavía**: los cuerpos con luz propia, los modelos moleculares, los objetos difusos con el prompt corregido, el formato vertical y una imagen que haya que voltear.
+
+## Lo que enseñó el lote 5
+
+El autor generó con ChatGPT las nueve imágenes del lote 5: la secuoya y la torre Eiffel, que se repetían, y siete de geografía y mundos pequeños. Se revisaron el 12 de diciembre de 2026. Siete llegaron en PNG de 1254 × 1254 px, y la torre Eiffel y el Burj Khalifa, que se pedían en vertical, de 1024 × 1536. Todas, enteras y con margen (el menor, un 2,8 %, en la pirámide), sobre un fondo liso de entre `#01071d` y `#04081f`. Los prompts del Monte Olimpo y del Everest que hay más abajo son ya los corregidos.
+
+| Imagen | El cuadro, en píxeles del recorte | Bien | Mal | Qué se hace |
+|---|---|---|---|---|
+| Secuoya gigante, tercera versión | El alto: 1130 | Acaba en una cúpula redondeada de follaje, sin tocón ni madera rota. El tronco mide en el suelo el 15,3 % de la altura y a un 22 % de la altura, el 7,3 % (en el General Sherman, el 13,2 y el 6,3 %) | La copa mide de ancho el 45 % de la altura (se pedían dos quintos) y empieza al 63 % de la altura, cuando se pedía a la mitad | Vale: el autor la da por buena |
+| Gran Pirámide de Guiza | El lado de la base, que es el ancho: 1184 | Una sola cara y de frente, con sus hiladas, el contorno escalonado y la punta roma | Es 1,76 veces más ancha que alta, y se pedía 1,67: un 5 % más chata | Vale |
+| Torre Eiffel, repetida | El alto: 1385 | Esbelta, con la celosía calada y sin luces. La base mide 0,45 veces la altura (en el piloto, 0,55), y las plataformas están al 23, al 40 y al 87 % de la altura (en el piloto, al 28, al 48 y al 89 %) | Sigue siendo un 19 % más ancha que la de verdad (0,38), y las dos primeras plataformas, algo altas (las de verdad, al 17 y al 35 %) | Vale: no se repite otra vez |
+| Bennu | El diámetro por el ecuador, que es el ancho: 1156 | La forma de peonza, la superficie de pedruscos y el bloque grande abajo | Es muy oscuro: el lado en sombra tiene casi el color del fondo | Vale |
+| Burj Khalifa | El alto: 1419 | Una aguja 5,5 veces más alta que ancha, con los retranqueos en escalera, sin rótulos ni luces | Nada | Vale |
+| Everest | De la base a la cima: 734 de los 795 px de alto; lo demás es el penacho de nieve | La pirámide de roca con sus aristas, el pico vecino a la derecha y los glaciares al pie | Está cortado a plomo a izquierda y derecha, como un recorte rectangular. Mide 1,6 veces su cuadro de ancho, y lleva un penacho de nieve semitransparente | Se repite, con las laderas bajando hasta la base y sin penacho |
+| Fobos | El diámetro medio: 945, que es el eje largo (1149 px) por 22,2 ÷ 27 | La forma de patata, el gran cráter en el extremo izquierdo y los surcos que salen de él | Nada | Vale |
+| Monte Olimpo | El diámetro: 1110, la media del ancho y el alto | Hace lo que pedía el prompt: visto desde arriba, con la caldera de fosas solapadas y el escarpe alrededor | Dentro de la exposición no se lee como un volcán: parece un disco de roca suelto, como otro asteroide al lado de Ceres. La caldera mide a ojo un 19 % del diámetro, y la de verdad, entre un 11 y un 13 % | Se repite con otra vista: en oblicuo, desde la órbita |
+| Ceres | El diámetro: 1109, la media del ancho y el alto | Un globo lleno de cráteres, con las manchas blancas un poco arriba y a la derecha del centro | Nada | Vale |
+
+- **La secuoya vale a la tercera.** El prompt decía esta vez lo que no se tenía que ver (ni tronco desnudo, ni tocón, ni madera rota por encima de la copa), y no se ve. El tronco se ha quedado limpio hasta más arriba de lo pedido; el autor la da por buena y no se toca más.
+- **El formato vertical funciona.** Con la línea `Tall portrait format (vertical).`, ChatGPT devuelve 1024 × 1536 px, y la torre y el Burj ocupan el 90 y el 92 % del alto: más píxeles de objeto que en cuadrado.
+- **Las cifras acercan, pero no clavan, una proporción que el generador tiende a cambiar.** La torre Eiffel pasó de una base de 0,55 veces la altura a 0,45, y la de verdad mide 0,38. Dentro de la exposición se lee como la torre, y no se repite más. El Burj, que no tiene una silueta tan conocida, salió esbelto a la primera.
+- **El Monte Olimpo no era un fallo del generador, sino de la vista que se le pedía.** Desde el cénit es un disco con un hoyo, y sin nada alrededor que dé la escala no se distingue de un mundo pequeño. De perfil y a escala sería una raya: 22 km de alto por 600 de ancho. El prompt nuevo lo pide en oblicuo desde la órbita, mirando desde el sur y desde lo alto, recortado por el escarpe, con el doble de ancho que de alto y la caldera de un octavo del ancho. El ancho no cambia con la inclinación, así que el cuadro sigue siendo el diámetro. El relieve queda exagerado, y la ficha lo tendrá que decir. El autor eligió esta vista el 12 de diciembre de 2026, frente a repetir la de arriba con la caldera más pequeña o dejar esta imagen.
+- **El Everest: decir dónde acaba la montaña.** El prompt no decía cómo se cierra por los lados, y el generador cortó en vertical. El nuevo pide que las laderas bajen por los dos lados hasta un borde inferior recto. Tampoco decía nada del penacho de nieve de la cima, que salió por su cuenta y no se puede recortar como lo opaco; el nuevo lo excluye.
+- **Una imagen mucho más ancha que su cuadro** se sale en la miniatura de la ficha y pisa el título: pasó con el Everest, cuyo cuadro es la altura. Va a la lista de la integración.
+- **Los mundos pequeños pesan como los discos**, o más (ver «Cuánto pesa»). Con este lote, WebP se pasa del tope propuesto, y AVIF no.
+- **El recorte tiene una opción nueva**, para una zona semitransparente dentro de una imagen opaca: un polígono dentro del cual la transparencia sale de cuánto se aparta cada píxel del fondo. Se hizo para ver el penacho del Everest sobre los fondos de la exposición sin que quedara una mancha oscura. Con el prompt nuevo no debería hacer falta.
+- **Bennu, en el límite de lo oscuro.** El 13 % del objeto tiene casi el color del fondo y se queda opaco, como todo lo oscuro encerrado. Sobre los tres fondos de prueba (el de la exposición, el del halo del foco y uno claro) se ve entero y con el contorno limpio.
+- **Dentro de la exposición**, en una copia de prueba con treinta y seis imágenes (las veintisiete que valían y las nueve del lote) y sin tocar el repositorio: se abren en Chromium sin errores de consola, a 1200 × 675, a 390 × 664 y a 664 × 390.
+- **Sin probar todavía**: los cuerpos con luz propia, los modelos moleculares, los objetos difusos con el prompt corregido, la vista en oblicuo del Monte Olimpo y una imagen que haya que voltear.
+
+## Los prompts
+
+Por reinos, de menor a mayor. Cada bloque es el prompt completo: el objeto, la composición con el estilo, y el fondo con las exclusiones.
+
+### Átomos y moléculas
+
+#### `adn` · Hélice de ADN · 2 nm · grupo B
+
+- **El cuadro es:** diámetro de la doble hélice: el ancho de la imagen. El trozo es más alto que ancho.
+- **Qué es la imagen:** modelo. La forma está medida (difracción de rayos X); los colores son convención.
+- **Comprobar:** dextrógira: las hebras de delante suben de abajo a la izquierda a arriba a la derecha, como el trazo de una Z. Si sale al revés, basta voltear la imagen en horizontal.
+
+```text
+A short upright piece of a DNA double helix, as a clean molecular model: two smooth ribbon-like backbones, one sky blue and one rose pink, winding around a vertical axis as a right-handed helix (the strands at the front rise from lower left to upper right), joined by evenly spaced, flat, horizontal rungs in pale lavender, about ten rungs for each full turn; the gap between the two strands alternately wide and narrow (major and minor grooves). About one and a quarter turns, roughly twice as tall as it is wide, both ends cut cleanly.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `hemoglobina` · Hemoglobina · 6 nm · grupo B
+
+- **El cuadro es:** diámetro del conjunto.
+- **Qué es la imagen:** modelo de superficie. La estructura se conoce átomo a átomo (cristalografía). El rojo es un guiño: una molécula sola no tiene color, pero en cantidad es la que tiñe la sangre.
+
+```text
+A haemoglobin protein molecule as a smooth, lumpy molecular-surface model: four rounded globular subunits packed tightly into one compact, roughly spherical cluster — two in warm red and two in a deeper coral-orange — each with a small flat pale-gold disc (its haem group) half-sunk into its surface. Gentle rounded bumps, no individual atoms, no ribbons.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `anticuerpo` · Anticuerpo · 12 nm · grupo B
+
+- **El cuadro es:** dimensión mayor de la Y.
+- **Qué es la imagen:** modelo de superficie. La Y es real (cristalografía y microscopía electrónica), pero la molécula es flexible y no está quieta en esa postura.
+
+```text
+An antibody (immunoglobulin G) as a smooth molecular-surface model: a Y-shaped protein built of lumpy rounded lobes, upright, with a vertical stem at the bottom and two arms spreading upwards and outwards at about sixty degrees to each other; the stem and the inner half of each arm in mint green, the two arm tips in teal blue. Symmetrical, with gentle rounded bumps, no individual atoms, no ribbons.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `transistor` · Transistor de un chip · 20 nm · grupo B
+
+- **El cuadro es:** dimensión mayor del dispositivo (el tamaño del catálogo es aproximado).
+- **Qué es la imagen:** esquema. Solo se ve en cortes de microscopio electrónico, sin color, y la forma exacta cambia con cada generación de chips.
+- **Comprobar:** un solo transistor: ni un chip con patillas ni una placa.
+
+```text
+One single nanoscale fin transistor (FinFET) from a computer chip, as a clean isometric technical illustration: a thin, upright, slab-like silicon fin in pale steel blue standing on a flat deep-blue base block, crossed at its middle by a saddle-shaped gate in warm amber that wraps over the top and down both sides of the fin; the two ends of the fin (source and drain) slightly thicker and lighter. Just this one device: no circuit board, no chip package, no pins, no wiring.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `ribosoma` · Ribosoma · 25 nm · grupo B
+
+- **El cuadro es:** diámetro del cuerpo, sin la hebra.
+- **Qué es la imagen:** modelo de superficie. Forma conocida por criomicroscopía electrónica; colores convenidos.
+
+```text
+A ribosome as a smooth, bumpy molecular-surface model: two unequal lumpy subunits fitted together — a larger rounded one in violet below and a smaller, flatter one in pink-magenta sitting on top — with a thin pale-blue strand of messenger RNA threading through the gap between them and emerging only a little way on each side. Compact, about as wide as it is tall, with gentle rounded bumps and no individual atoms.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `rinovirus` · Rinovirus · 30 nm · grupo B
+
+- **El cuadro es:** diámetro.
+- **Qué es la imagen:** modelo de superficie. Forma conocida casi átomo a átomo; color convenido.
+- **Comprobar:** sin espículas: no es un coronavirus.
+
+```text
+A rhinovirus particle (a common-cold virus) as a molecular-surface model: a nearly spherical protein shell with icosahedral symmetry, no envelope and no spikes; its surface a regular mosaic of rounded bumps, with a slightly raised star-shaped plateau at each of its five-fold corners, each plateau ringed by a shallow circular groove. Fresh green with paler green highlights and deep teal in the grooves.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+### Vida microscópica
+
+#### `coronavirus` · Coronavirus · 100 nm · grupo B
+
+- **El cuadro es:** diámetro con las espículas.
+- **Qué es la imagen:** modelo. Forma conocida por criomicroscopía electrónica; los colores son inventados a propósito.
+- **Comprobar:** que no reproduzca la ilustración gris con espículas rojas de los CDC, la más copiada.
+
+```text
+A coronavirus particle as a clean model: a slightly irregular sphere with a softly pebbled membrane surface, studded all over with about thirty separate club-shaped spike proteins standing out like a crown, each one a short stalk ending in a wider three-lobed head; a few tiny pale dots between them. Membrane in dusky teal blue, spikes in warm coral. Not the familiar grey ball with red spikes.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `fago` · Bacteriófago · 200 nm · grupo B
+
+- **El cuadro es:** longitud, de la cabeza a la placa de la base: el alto de la imagen, sin contar lo que bajen las fibras.
+- **Qué es la imagen:** modelo. Forma conocida por microscopía electrónica; colores convenidos.
+- **Comprobar:** seis fibras. Que no parezca un módulo lunar con patas de metal.
+
+```text
+A T4-type bacteriophage, a virus that infects bacteria, standing upright as a clean model: at the top, an elongated icosahedral head with flat triangular facets; below it a short collar and a straight cylindrical tail with fine horizontal ridges; at the bottom a small hexagonal baseplate from which six long, thin, jointed fibres spread outwards and downwards like the legs of a spider. Head in periwinkle blue, tail in indigo, fibres in pale lavender. Taller than it is wide.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `mitocondria` · Mitocondria · 1 µm · grupo B
+
+- **El cuadro es:** longitud: el ancho de la imagen.
+- **Qué es la imagen:** modelo de libro de texto. El interior se conoce por microscopía electrónica y el color es añadido; en la célula viva las mitocondrias forman redes que se funden y se dividen.
+
+```text
+A mitochondrion as a textbook cutaway model: a smooth bean-shaped organelle lying horizontally, with the front of its outer membrane cut away to reveal the inner membrane folded into many deep, wavy, shelf-like folds (cristae) that fill the interior. Outer membrane in warm orange, inner folds in golden yellow, the space between them in deep rust.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `ecoli` · Bacteria E. coli · 2 µm · grupo A
+
+- **El cuadro es:** longitud del cuerpo: el ancho de la imagen. Los flagelos de verdad miden varias veces el cuerpo; aquí van recogidos para no falsear la escala.
+- **Comprobar:** un solo bacilo, no una colonia.
+
+```text
+A single Escherichia coli bacterium lying horizontally: a plump rod-shaped cell with rounded ends, about three and a half times as long as it is wide, its surface covered with a fuzz of very short, fine hairs, and four or five thin, wavy, whip-like flagella that sprout from different points of the body and curl back close alongside it without reaching beyond its two ends. Body in fresh leaf green with a paler green sheen along the top; hairs and flagella in pale mint.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `globulo` · Glóbulo rojo · 7,5 µm · grupo A
+
+- **El cuadro es:** diámetro del disco: el ancho de la imagen.
+- **Comprobar:** con el hoyuelo central y sin núcleo; que no salga una esfera.
+
+```text
+A single human red blood cell: a smooth biconcave disc, like a round cushion pressed in at the centre on both sides, with a thick rounded rim and a shallow central dimple, seen almost face-on and very slightly from above so that it reads as a disc rather than a ball. Rich red, with a soft lighter highlight on the upper-left part of the rim and a deeper crimson in the dimple.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `polen` · Grano de polen · 30 µm · grupo A
+
+- **El cuadro es:** diámetro con las espinas.
+
+```text
+A single spherical pollen grain of the daisy family, as seen under an electron microscope: a ball covered evenly with short, stout, sharply pointed conical spines, the surface between them finely pitted, and one shallow furrow running from top to bottom. Golden yellow with amber shading and pale yellow spine tips.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `cabello` · Cabello humano · 70 µm · grupo A
+
+- **El cuadro es:** grosor del pelo: el ancho de la imagen. El trozo es más alto que ancho.
+- **Comprobar:** un solo pelo, sin piel ni folículo.
+
+```text
+A short straight piece of a single human hair shaft standing upright, greatly magnified as under an electron microscope: a cylinder about one and a half times as tall as it is wide, covered with flat, overlapping cuticle scales like irregular roof tiles whose free edges all point upwards; both ends cut cleanly and flat, the top cut tilted slightly towards the viewer to show concentric layers (a thin outer cuticle, a thick fibrous cortex and a small darker core). Warm chestnut brown with golden highlights.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+### Escala humana
+
+#### `ovulo` · Óvulo humano · 120 µm · grupo A
+
+- **El cuadro es:** diámetro de la célula: la esfera granulosa de dentro. La envoltura transparente y la corona de células sobresalen del cuadro (el icono actual las mete dentro).
+- **Comprobar:** sin espermatozoides alrededor: los generadores tienden a añadirlos. Sin núcleo: en el óvulo maduro no se ve, y sí un corpúsculo polar pequeño pegado a la célula (el icono actual dibuja un núcleo).
+
+```text
+A mature human egg cell (oocyte) as seen under a light microscope: a large, perfectly round cell with finely granular pale-gold cytoplasm and no visible nucleus, enclosed in a thick, clear, glassy shell, with a narrow gap between the cell and the shell in which sits one tiny round bead (the polar body), at the top; around the shell, a single loose ring of much smaller rounded follicle cells in soft pink. No sperm cells.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `acaro` · Ácaro del polvo · 300 µm · grupo A
+
+- **El cuadro es:** longitud del cuerpo, de la boca al extremo trasero: el alto de la imagen.
+- **Comprobar:** ocho patas, sin ojos ni antenas; que no parezca una garrapata ni una araña.
+
+```text
+A house dust mite seen from directly above, head end at the top: a plump, oval, slightly translucent cream-white body with fine fingerprint-like ridges on its skin, no eyes and no antennae, a small pointed mouthpart at the front, a few long hairs at the rear, and eight short, stout, bristly legs — two pairs angled forwards and two pairs angled backwards — that stay close to the body and hardly extend beyond its outline.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `tardigrado` · Tardígrado · 400 µm · grupo A
+
+- **El cuadro es:** longitud, del hocico a las patas traseras: el ancho de la imagen.
+- **Comprobar:** cuatro patas a la vista: tres bajo el cuerpo y la cuarta al final, hacia atrás. En el lote 2 salió con cuatro bajo el cuerpo además de la de atrás: cinco por lado, diez en vez de ocho. Si detrás de alguna asoma su pareja del otro lado, vale.
+
+```text
+A tardigrade (water bear) in exact side view, facing right: a plump, sausage-shaped, softly segmented body with wrinkled skin, and a blunt rounded head with a small tubular snout and one tiny dark eyespot. The animal has eight legs in four pairs, but in this exact side view each leg hides its partner, so only four legs are seen: three short stubby legs evenly spaced under the body, and the fourth at the very rear end, pointing backwards. Exactly four legs in the picture, not five: three under the body and one at the rear. Each leg ends in a tuft of tiny curved claws. Translucent lilac-violet with lighter highlights along the back.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `arena` · Grano de arena · 500 µm · grupo A
+
+- **El cuadro es:** dimensión mayor del grano.
+
+```text
+A single grain of quartz beach sand, greatly magnified: an irregular, rounded, slightly angular pebble-like crystal with worn smooth faces, softened edges and a few shallow pits; translucent honey-amber with pale glassy highlights and a warm glow inside.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `hormiga` · Hormiga · 3 mm · grupo A
+
+- **El cuadro es:** longitud del cuerpo, de la cabeza al final del abdomen: el ancho de la imagen, sin contar antenas ni patas.
+- **Comprobar:** seis patas y las seis en el tórax; antenas acodadas.
+
+```text
+A worker ant in exact side view, facing right, standing on all six legs: three clearly separate body sections — a rounded head with small jaws and two elbowed antennae held up and slightly forwards, a slim humped thorax, then a narrow waist with one small upright node and a large oval abdomen — and six long, thin, jointed legs, all attached to the thorax. Warm reddish-brown body with amber highlights and slightly paler legs.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `arroz` · Grano de arroz · 7 mm · grupo A
+
+- **El cuadro es:** longitud del grano: el ancho de la imagen.
+
+```text
+A single grain of polished white long-grain rice lying exactly horizontally: a slender elongated oval about three and a half times as long as it is wide, with softly rounded ends, a small notch at one end where the germ was, and a faint lengthwise ridge; translucent pearly white with a cool blue-grey shadow side.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `tenis` · Pelota de tenis · 6,7 cm · grupo A
+
+- **El cuadro es:** diámetro.
+
+```text
+A tennis ball: a sphere covered in short, fuzzy, optic-yellow felt, with one smooth white seam curving across it in a continuous S-shaped line. No brand markings.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `movil` · Teléfono móvil · 15 cm · grupo A
+
+- **El cuadro es:** altura del teléfono: el alto de la imagen.
+- **Comprobar:** sin iconos ni hora en la pantalla, y sin logotipo.
+
+```text
+A generic modern smartphone standing upright, seen exactly from the front: a slim rectangle with rounded corners, about twice as tall as it is wide, with a thin dark-slate frame and a screen that fills almost the whole front, showing only a smooth abstract gradient from sky blue to violet; one small round camera hole at the top centre of the screen. An invented design: no brand, no icons, no interface elements.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `balon` · Balón de fútbol · 22 cm · grupo A
+
+- **El cuadro es:** diámetro.
+- **Comprobar:** cada pentágono negro, rodeado de cinco hexágonos blancos.
+
+```text
+A classic football (soccer ball) made of 32 stitched panels: black regular pentagons, each one completely surrounded by five white hexagons, with one black pentagon near the centre facing the viewer. No brand markings.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `gato` · Gato doméstico · 46 cm · grupo A
+
+- **El cuadro es:** longitud sin cola, de la nariz a la grupa: el ancho de la imagen. Por eso la cola va levantada.
+- **Comprobar:** la cola, hacia arriba y no hacia atrás. Si asoma un poco por detrás de la grupa, o los bigotes por delante de la nariz, no importa: al integrarla se mide de la nariz a la grupa.
+
+```text
+An adult domestic short-haired cat standing in exact side view, facing right, on all four legs, head up and alert, with its tail raised straight up and curling forwards at the tip, so that nothing extends behind its hindquarters. Natural proportions, not a cartoon. Ginger tabby coat with faint darker stripes, a cream chest and muzzle, and green eyes.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `humano` · Ser humano · 1,7 m · grupo A
+
+- **El cuadro es:** altura, de los pies a la coronilla: el alto de la imagen.
+- **Comprobar:** figura neutra: sin cara, sin ropa y sin rasgos de una persona concreta.
+
+```text
+A standing adult human figure seen exactly from the front, drawn as a smooth, simple, gender-neutral figure with no individual features: upright relaxed posture, feet slightly apart, arms hanging loosely a little away from the body, head facing forwards; natural adult proportions, about seven and a half heads tall; no face, no hair detail, no clothing details. The whole figure in one warm amber-gold colour, with a soft lighter gradient towards the upper left.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `coche` · Coche · 4,5 m · grupo A
+
+- **El cuadro es:** longitud, de parachoques a parachoques: el ancho de la imagen.
+- **Comprobar:** que no sea un modelo reconocible ni lleve insignias.
+
+```text
+A generic modern five-door family hatchback car in exact side view, facing right: a rounded aerodynamic body, two wheels with simple rims, blue-grey tinted windows, door lines and a small wing mirror. An invented design: no brand, no badges, no number plate. Bright red body with lighter highlights along the shoulder line.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `elefante` · Elefante africano · 6,5 m · grupo A
+
+- **El cuadro es:** longitud, de la trompa y los colmillos a la cola: el ancho de la imagen.
+- **Comprobar:** orejas muy grandes y lomo hundido: el asiático las tiene pequeñas y el lomo arqueado.
+
+```text
+An adult African bush elephant standing in exact side view, facing right: very large fan-shaped ears, a long trunk hanging down and curling slightly at the tip, two curved ivory tusks, a back that dips in the middle, thick column-like legs and a thin tail ending in a tuft. Warm medium-grey skin with lighter grey highlights and a few soft wrinkle lines.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `trex` · Tiranosaurio rex · 12 m · grupo B
+
+- **El cuadro es:** longitud, del hocico a la punta de la cola: el ancho de la imagen.
+- **Qué es la imagen:** reconstrucción. La forma sale de los esqueletos y las impresiones de piel que se conocen son de escamas; el color es inventado: nadie lo sabe.
+- **Comprobar:** postura horizontal, cola en el aire y brazos de dos dedos. Ni la pose erguida de los libros antiguos ni el aspecto de las películas.
+
+```text
+A Tyrannosaurus rex in exact side view, facing right, in a modern scientific reconstruction: the body and tail held horizontal and balanced over two massive hind legs; the long, thick tail stretched straight out behind, well off the ground; a huge deep skull with the mouth closed; a thick muscular neck; and two very small arms, each with two clawed fingers, palms facing inwards. Scaly skin, no feathers. Olive green on the back fading to a pale sandy belly, with faint darker mottling.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `ballena` · Ballena azul · 27 m · grupo A
+
+- **El cuadro es:** longitud, del morro a la cola: el ancho de la imagen.
+- **Comprobar:** aleta dorsal muy pequeña y muy atrás.
+
+```text
+A blue whale in exact side view, facing right, swimming level: an extremely long, slender, streamlined body; a broad, flat head; long parallel throat grooves running along the underside from the chin to the middle of the body; a slim pointed flipper; a very small dorsal fin set far back, three-quarters of the way to the tail; and broad horizontal tail flukes. Mottled blue-grey skin, paler underneath. No water surface, no spout.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `a380` · Airbus A380 · 73 m · grupo A
+
+- **El cuadro es:** longitud, del morro a la cola: el ancho de la imagen. De perfil y no desde arriba, porque la envergadura (80 m) es mayor que la longitud.
+- **Comprobar:** dos filas de ventanillas de punta a punta; sin librea ni matrícula.
+
+```text
+A very large four-engine double-deck passenger airliner of the Airbus A380 type in exact side view, facing right, in level flight with the landing gear retracted: a tall, wide fuselage with two rows of windows, one above the other, running its full length; a short rounded nose; a low-mounted swept wing carrying two large engines on the visible side; and a tall swept tail fin. Plain white fuselage with light-grey shading and a pale blue-grey belly. No airline livery, no lettering, no logos.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `secuoya` · Secuoya gigante · 84 m · grupo A
+
+- **El cuadro es:** altura, del suelo a la copa: el alto de la imagen.
+- **Comprobar:** el tronco, fino para lo alto que es: en el suelo, un octavo de la altura; a un cuarto de altura, la mitad de eso. En el lote 3 salió el doble de grueso y en el lote 4, bien. La punta: una cúpula de follaje, sin tronco pelado asomando; en el lote 4 el tronco acababa en un tocón astillado por encima de la copa. Que no salga un abeto de Navidad.
+
+```text
+A mature giant sequoia, the whole tree from the ground to the top, with its true proportions: a very tall tree whose trunk looks slender at this distance. A straight, column-like trunk with thick, deeply furrowed, cinnamon-red bark, bare of branches for its lower half. At the ground, where the trunk flares out a little, it is only about one-eighth as wide as the tree is tall; a quarter of the way up it is about one-sixteenth as wide as the tree is tall, and from there it narrows very slowly up to the top. Above the bare half, an irregular, rounded crown of stout branches carrying many small, dense sprays of deep blue-green foliage, fine in texture, not a few large rounded clumps; the crown is about two-fifths as wide as the tree is tall, about seven times as wide as the trunk it surrounds. Inside the crown the trunk keeps narrowing and its tip stays hidden among the foliage: the tree is topped by a rounded dome of foliage, with no bare trunk, no stump and no broken or splintered wood sticking out above it. Not a pointed cone.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `libertad` · Estatua de la Libertad · 93 m · grupo A
+
+- **El cuadro es:** altura, del suelo a la punta de la antorcha: el alto de la imagen.
+- **Comprobar:** la antorcha, en la mano derecha de la estatua (a la izquierda de quien mira); el pedestal es la mitad de la altura; la tablilla, sin letras.
+
+```text
+The Statue of Liberty on its pedestal, seen exactly from the front: a robed female figure in weathered green copper, wearing a crown with seven rays, holding a torch with a gilded flame high in her raised right hand (on the viewer's left) and a blank tablet in the crook of her left arm; beneath her a tall, tapering, pale granite pedestal of classical design standing on a low, wide stone base. The pedestal with its base makes up about half of the total height.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `iss` · Estación Espacial Internacional · 109 m · grupo A
+
+- **El cuadro es:** envergadura, el largo de la viga con sus paneles: el ancho de la imagen.
+- **Comprobar:** ocho alas solares en cuatro pares, dos en cada extremo.
+
+```text
+The International Space Station, simplified and seen face-on: one long, straight, horizontal truss beam; near each end of it, two pairs of long rectangular solar-array wings (eight wings in all) set at right angles to the beam, in golden amber with a fine grid; at the centre, crossing the beam at right angles, a short stack of pale cylindrical modules joined end to end; and a few white rectangular radiator panels close to the centre. No Earth behind it, no spacecraft docked.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+### Geografía y mundos pequeños
+
+#### `piramide` · Gran Pirámide de Guiza · 230 m · grupo A
+
+- **El cuadro es:** lado de la base: el ancho de la imagen.
+- **Comprobar:** una sola cara y de frente: en escorzo, la base aparente sería la diagonal y falsearía la escala.
+
+```text
+The Great Pyramid of Giza seen exactly face-on from ground level: one broad triangular face built of many horizontal courses of weathered sandy-yellow limestone blocks, which give its two slanting edges a finely stepped outline; the tip slightly blunted, because the capstone is missing. The base is about one and two-thirds times as wide as the pyramid is tall. Warm sand colours, a little lighter towards the left. No camels, no palm trees, no other pyramids.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `eiffel` · Torre Eiffel · 330 m · grupo A
+
+- **El cuadro es:** altura con la antena: el alto de la imagen.
+- **Formato:** mejor vertical que cuadrado, si el generador lo admite: en el prompt se cambia el bloque de composición por el de formato vertical.
+- **Comprobar:** esbelta: la base mide 0,38 veces la altura (125 m de 330) y las plataformas están a 57, 115 y 276 m, a un sexto, un tercio y cinco sextos de la altura. En el piloto salió con la base a 0,55 veces la altura y las dos primeras plataformas demasiado arriba. Sin ninguna luz encendida: el alumbrado nocturno tiene derechos propios (ver «Derechos y originalidad»).
+
+```text
+The Eiffel Tower with none of its lighting switched on, seen exactly face-on, with its true proportions: tall and slender, about 2.6 times as tall as it is wide at the ground. Four splayed lattice legs, joined near the ground by broad low arches, lean inwards up to the first platform, which sits low, about one-sixth of the way up; the second platform is about one-third of the way up; above it the legs merge into one single slender shaft that goes on narrowing in a smooth curve and takes up almost two-thirds of the whole height, with the small third platform about five-sixths of the way up, topped by a small cabin and a slender antenna mast. The open wrought-iron lattice simplified into a clean pattern of crossed braces. Warm bronze-brown ironwork with lighter highlights on the left-hand edges. No lights of any kind on the tower: no illumination, no beacon, no sparkles.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `bennu` · Asteroide Bennu · 490 m · grupo A
+
+- **El cuadro es:** diámetro por el ecuador: el ancho de la imagen.
+- **Comprobar:** forma de peonza y superficie de pedruscos, sin grandes cráteres de borde limpio.
+
+```text
+The asteroid Bennu: a small rubble-pile asteroid shaped like a spinning top or a rough diamond, with a pronounced ridge bulging around its equator and blunt poles; its whole surface densely strewn with boulders and rocks of every size, with no smooth plains, and one especially large boulder jutting out near the bottom. A very dark body, rendered here in charcoal blue-grey with clear lighter grey highlights on the upper left so that every part stands out from a dark background.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `burj` · Burj Khalifa · 828 m · grupo A
+
+- **El cuadro es:** altura hasta la punta de la aguja: el alto de la imagen.
+- **Formato:** mejor vertical que cuadrado, si el generador lo admite: en el prompt se cambia el bloque de composición por el de formato vertical.
+- **Comprobar:** esbelta como una aguja: si sale rechoncha, se repite. En el piloto, el generador ensanchó la torre Eiffel.
+
+```text
+A supertall, needle-like skyscraper of the Burj Khalifa type, seen from the side: an extremely slender tower, several times taller than it is wide at the ground, with a three-lobed, Y-shaped footprint whose wings step back one after another in a rising spiral of setbacks, so that it narrows gradually into a very long, thin spire; a glass-and-steel façade suggested by fine vertical lines. Pale silver-blue with brighter highlights on the left-hand edges. The tower alone: no neighbouring buildings, no signs, no logos, no lighting effects.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `everest` · Monte Everest · 8 849 m · grupo A
+
+- **El cuadro es:** altura, de la base a la cima: el alto de la imagen. El cuadro es la altitud sobre el nivel del mar, no el desnivel que se ve desde el valle.
+- **Comprobar:** las laderas bajan hasta la base por los dos lados: en el lote 5 salió cortado a plomo a izquierda y derecha, como un recorte rectangular. Sin penacho de nieve en la cima.
+
+```text
+Mount Everest seen from the south-west as a single massive rock pyramid standing alone: a dark rocky summit with three great ridges and steep faces streaked with snow and ice, a lower neighbouring peak joined to it on the right by a high saddle, and glaciers at its foot. Its flanks run down on both sides and meet a clean, straight, horizontal lower edge at the far left and at the far right, so that the whole silhouette is one broad mountain shape, widest at the bottom, with no vertical cut sides. Slate blue-grey rock with lighter blue highlights and bright white snow. No plume of snow or cloud at the summit, no sky, no clouds, no foreground.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `fobos` · Fobos · 22,2 km · grupo A
+
+- **El cuadro es:** diámetro medio (22,2 km). El eje largo mide unos 27 km: al integrarla se escala para que el cuadro sea el diámetro medio.
+
+```text
+Phobos, the larger moon of Mars: a small, irregular, lumpy, potato-shaped body, a little longer than it is tall, heavily cratered, with one very large bowl-shaped crater with a raised rim at its left-hand end, and many long, shallow, roughly parallel grooves and chains of small pits running across the surface away from that crater. A dull, dark body, rendered here in warm mid-grey tones with clear lighter highlights on the upper left so that every part stands out from a dark background. No planet behind it.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `olympus` · Monte Olimpo (Marte) · 600 km · grupo A
+
+- **El cuadro es:** diámetro de la base: el ancho de la imagen. En oblicuo y desde el sur: la inclinación no cambia el ancho. De perfil y a escala sería una raya (22 km de alto por 600 de ancho), y desde el cénit, como salió en el lote 5, parece un disco de roca suelto.
+- **Qué es la imagen:** vista en perspectiva desde la órbita. El relieve está exagerado: a escala, el volcán mide 22 km de alto por 600 de ancho y de lado sería casi una raya.
+- **Comprobar:** que se lea como un volcán muy ancho y muy bajo, con la caldera arriba y el escarpe alrededor: ni un cono empinado ni un disco de roca visto desde arriba. La caldera, un octavo del ancho.
+
+```text
+Olympus Mons, the giant shield volcano on Mars, seen obliquely from orbit, looking from the south and from high above, about 30 degrees above the horizon, and cut out along its base so that none of the surrounding plains is shown: an extremely broad, very low, gently domed lava shield, many times wider than it is high, with long, smooth, almost flat flanks marked by fine lava-flow textures running down from the top; on the summit, a caldera of several overlapping circular collapse pits, about one-eighth as wide as the whole volcano; and all around the base an abrupt cliff, low compared with the width of the volcano, which forms the clean lower outline of the image. Seen at this angle the whole volcano is about twice as wide as it is tall in the picture. Not a steep cone, and not a flat disc seen from directly above. Dusty ochre, tan and rust-orange tones.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `ceres` · Ceres · 940 km · grupo A
+
+- **El cuadro es:** diámetro del disco.
+
+```text
+The dwarf planet Ceres: a dark, heavily cratered globe with craters of all sizes and no large dark plains, and one conspicuous crater a little above and to the right of centre that contains a tight cluster of brilliant white spots (salt deposits). Neutral grey, rendered here in mid-grey tones with a slight warm tint. Shown as a complete, perfectly round disc, fully lit from the front and slightly from the upper left (never a crescent), with soft shading towards the lower-right edge to suggest a sphere, and no glow or halo outside its edge.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+### Lunas y planetas
+
+#### `pluton` · Plutón · 2 377 km · grupo A
+
+- **El cuadro es:** diámetro del disco.
+- **Comprobar:** el corazón claro, abajo a la derecha.
+
+```text
+The dwarf planet Pluto as imaged by a spacecraft flying past: a pale cream and tan icy globe with a very large, smooth, bright heart-shaped plain of ice in the lower right of the disc, a broad dark reddish-brown region along the lower left, a yellowish-tan polar area at the top, and scattered craters and rugged mountains around the edges of the heart. Shown as a complete, perfectly round disc, fully lit from the front and slightly from the upper left (never a crescent), with soft shading towards the lower-right edge to suggest a sphere, and no glow or halo outside its edge.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `luna` · Luna · 3 474 km · grupo A
+
+- **El cuadro es:** diámetro del disco.
+- **Comprobar:** comparar con una foto de la Luna llena: mares oscuros a la izquierda y arriba, cráter con rayos abajo. Si no convence, «La misma Luna» ya dibuja un disco lunar propio y exacto que se puede reutilizar.
+
+```text
+The full Moon as seen from Earth's northern hemisphere, north at the top: a pale grey globe with the familiar pattern of large, smooth, dark-grey lava plains — one big irregular dark expanse over much of the left side and a chain of rounded dark seas across the upper centre and upper right — and bright, heavily cratered highlands filling the lower part; one prominent bright crater near the bottom with long white rays spreading out from it, and a smaller bright rayed crater left of centre. Shown as a complete, perfectly round disc, fully lit from the front and slightly from the upper left (never a crescent), with soft shading towards the lower-right edge to suggest a sphere, and no glow or halo outside its edge.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `mercurio` · Mercurio · 4 879 km · grupo A
+
+- **El cuadro es:** diámetro del disco.
+- **Comprobar:** que se distinga de la Luna: sin mares oscuros y con cráteres de rayos largos.
+
+```text
+The planet Mercury: a rocky, airless, heavily cratered globe resembling the Moon but without large dark seas, in a fairly uniform warm grey-brown, with several bright young craters surrounded by long, fine, pale rays that stretch far across the surface, and one very large, shallow, ringed impact basin with slightly lighter tan plains inside it, towards the upper left. Shown as a complete, perfectly round disc, fully lit from the front and slightly from the upper left (never a crescent), with soft shading towards the lower-right edge to suggest a sphere, and no glow or halo outside its edge.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `ganimedes` · Ganímedes · 5 268 km · grupo A
+
+- **El cuadro es:** diámetro del disco.
+
+```text
+Ganymede, the largest moon of Jupiter: an icy globe showing a patchwork of two kinds of terrain — large rounded regions of dark brownish grey, ancient and densely cratered, the biggest of them a broad dark oval in the upper right — separated by wide, lighter grey-tan bands and swathes marked with fine parallel grooves; plus a few brilliant white impact craters with short bright rays, and a pale frosty cap at the top. Shown as a complete, perfectly round disc, fully lit from the front and slightly from the upper left (never a crescent), with soft shading towards the lower-right edge to suggest a sphere, and no glow or halo outside its edge.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `marte` · Marte · 6 779 km · grupo A
+
+- **El cuadro es:** diámetro del disco.
+- **Comprobar:** casquete arriba, el gran cañón justo bajo el ecuador y tres volcanes en fila a la izquierda.
+
+```text
+The planet Mars: a rust-orange and ochre desert globe with irregular darker grey-brown markings; a small bright white ice cap at the north pole, at the top; an enormous canyon system running as a long, dark, horizontal scar just below the equator; and, near the left-hand edge, three large round volcanoes in a diagonal row. Only a very thin atmosphere: a few faint white clouds near the edge. Shown as a complete, perfectly round disc, fully lit from the front and slightly from the upper left (never a crescent), with soft shading towards the lower-right edge to suggest a sphere, and no glow or halo outside its edge.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `tierra` · Tierra · 12 742 km · grupo A
+
+- **El cuadro es:** diámetro del disco.
+- **Comprobar:** las costas tienen que ser las de verdad (África, la península ibérica): si las inventa, se descarta.
+
+```text
+Planet Earth seen from space, centred on West Africa and the eastern Atlantic: deep blue oceans; Africa large in the centre and right, with the tan Sahara across its northern part and green equatorial forest below it; the Iberian Peninsula and Europe at the upper centre; the eastern bulge of South America at the lower left; white swirling cloud systems scattered over the oceans; and a very thin pale-blue line of atmosphere just inside the edge. Continents simplified but geographically correct. Shown as a complete, perfectly round disc, fully lit from the front and slightly from the upper left (never a crescent), with soft shading towards the lower-right edge to suggest a sphere, and no glow or halo outside its edge.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `neptuno` · Neptuno · 49 240 km · grupo A
+
+- **El cuadro es:** diámetro del disco.
+- **Comprobar:** azul verdoso pálido, no azul marino: el azul intenso de las imágenes de la Voyager 2 es realce de contraste.
+
+```text
+The planet Neptune in its true colours: a smooth, soft, pale greenish-blue globe, only slightly bluer than Uranus, with very faint horizontal bands, a few thin, bright white wispy cloud streaks and, at most, one small faint dark oval storm below the centre. No rings visible. Not deep royal blue. Shown as a complete, perfectly round disc, fully lit from the front and slightly from the upper left (never a crescent), with soft shading towards the lower-right edge to suggest a sphere, and no glow or halo outside its edge.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `saturno` · Saturno · 120 540 km · grupo A
+
+- **El cuadro es:** diámetro del globo, sin los anillos, que sobresalen: de borde a borde miden 2,27 veces el globo (el icono actual los dibuja más cortos).
+- **Formato:** mejor horizontal que cuadrado, si el generador lo admite: en el prompt se cambia el bloque de composición por el de formato horizontal.
+- **Comprobar:** los anillos, enteros dentro de la imagen y con su división oscura; el globo, algo achatado (un 10 % en la realidad). En un marco cuadrado el globo ocupa poco más de un tercio del ancho (unos 380 px de 1024): por eso va mejor apaisada. En el piloto, ChatGPT la devolvió de 1774 × 887 px, con el globo a 710 px, los anillos a 2,21 veces el globo y un achatamiento del 6 %.
+
+```text
+The planet Saturn with its rings: a slightly flattened, pale butterscotch-gold globe with soft, subtle horizontal bands in cream, tan and pale brown, encircled by a broad, flat, paper-thin ring system tilted towards the viewer by about twenty degrees, so that the rings form a wide ellipse passing in front of the lower half of the globe and behind its upper half; the rings in cream and pale tan, made of many fine concentric bands with one clear dark gap about three-quarters of the way out; the globe casts a shadow on the rings behind it. From edge to edge the rings are about 2.3 times as wide as the globe. The globe is lit from the upper left with soft shading towards the lower right, and there is no glow or halo around it.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `jupiter` · Júpiter · 139 820 km · grupo A
+
+- **El cuadro es:** diámetro del disco.
+- **Comprobar:** la Gran Mancha Roja, por debajo del ecuador.
+
+```text
+The planet Jupiter: a slightly flattened globe striped with alternating horizontal cloud bands — pale cream and white zones between darker reddish-brown and tan belts with wavy, turbulent edges and small swirls — and the Great Red Spot, a large brick-red oval storm, in the southern hemisphere, below the equator and to the right of centre; bluish-grey haze at both poles. Shown as a complete disc, fully lit from the front and slightly from the upper left, with soft shading towards the lower-right edge, and no glow or halo outside its edge.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+### Estrellas
+
+#### `sol` · Sol · 1,39 millones de km · grupo A
+
+- **El cuadro es:** diámetro del disco. El resplandor de alrededor lo sigue poniendo el código.
+- **Comprobar:** disco limpio, sin llamas ni rayos. El Sol es blanco visto desde el espacio; el amarillo anaranjado es la convención con la que se dibuja.
+
+```text
+The visible surface of the Sun as a complete, perfectly round disc with a sharp edge: a brilliant yellow-white centre shading to deeper golden orange towards the edge (limb darkening); a very fine grainy texture of convection cells over the whole surface; two or three small groups of dark sunspots, each with a dark core and a lighter grey fringe, lying in two bands either side of the equator; and a few slightly brighter patches near the edge. No prominences. No face, no rays, no flames, no corona, no lens flare.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean three-dimensional illustration for a science exhibition: a smooth rounded form with soft gradient shading and simplified detail; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours. The body shines with its own light: no shadow side and no highlights from an outside lamp. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `sirio` · Sirio A · 2,38 millones de km · grupo B
+
+- **El cuadro es:** diámetro del disco. El resplandor de alrededor lo sigue poniendo el código.
+- **Qué es la imagen:** imaginada. Se conocen su tamaño y su color (por la temperatura), pero no hay imágenes que muestren detalles de su superficie: en un telescopio es un punto, y la interferometría da poco más que el diámetro. La textura es una suposición razonable y por eso va casi lisa.
+
+```text
+The star Sirius A, a hot white star, shown as a complete, perfectly round disc with a sharp edge: a smooth, featureless, brilliant white surface with a faint blue tint, shading to pale sky blue towards the edge (limb darkening). No spots, no grain. No face, no rays, no flames, no corona, no lens flare.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean three-dimensional illustration for a science exhibition: a smooth rounded form with soft gradient shading and simplified detail; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours. The body shines with its own light: no shadow side and no highlights from an outside lamp. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `arturo` · Arturo · 35,3 millones de km · grupo B
+
+- **El cuadro es:** diámetro del disco. El resplandor de alrededor lo sigue poniendo el código.
+- **Qué es la imagen:** imaginada. Se conocen su tamaño y su color (por la temperatura), pero no hay imágenes que muestren detalles de su superficie: en un telescopio es un punto, y la interferometría da poco más que el diámetro. La textura es una suposición razonable y por eso va casi lisa.
+
+```text
+The star Arcturus, an orange giant, shown as a complete, perfectly round disc with a sharp edge: a warm yellow-orange surface shading to deep orange towards the edge (limb darkening), with a very faint, soft, coarse mottling of slightly lighter and darker patches. No face, no rays, no flames, no corona, no lens flare.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean three-dimensional illustration for a science exhibition: a smooth rounded form with soft gradient shading and simplified detail; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours. The body shines with its own light: no shadow side and no highlights from an outside lamp. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `aldebaran` · Aldebarán · 61,2 millones de km · grupo B
+
+- **El cuadro es:** diámetro del disco. El resplandor de alrededor lo sigue poniendo el código.
+- **Qué es la imagen:** imaginada. Se conocen su tamaño y su color (por la temperatura), pero no hay imágenes que muestren detalles de su superficie: en un telescopio es un punto, y la interferometría da poco más que el diámetro. La textura es una suposición razonable y por eso va casi lisa.
+
+```text
+The star Aldebaran, an orange-red giant, shown as a complete, perfectly round disc with a sharp edge: an orange surface shading to red-orange towards the edge (limb darkening), with a very faint, soft, coarse mottling of slightly lighter and darker patches. No face, no rays, no flames, no corona, no lens flare.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean three-dimensional illustration for a science exhibition: a smooth rounded form with soft gradient shading and simplified detail; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours. The body shines with its own light: no shadow side and no highlights from an outside lamp. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `rigel` · Rigel · 110 millones de km · grupo B
+
+- **El cuadro es:** diámetro del disco. El resplandor de alrededor lo sigue poniendo el código.
+- **Qué es la imagen:** imaginada. Se conocen su tamaño y su color (por la temperatura), pero no hay imágenes que muestren detalles de su superficie: en un telescopio es un punto, y la interferometría da poco más que el diámetro. La textura es una suposición razonable y por eso va casi lisa.
+
+```text
+The star Rigel, a blue supergiant, shown as a complete, perfectly round disc with a sharp edge: a smooth, featureless, brilliant blue-white surface shading to clear blue towards the edge (limb darkening). No spots, no grain. No face, no rays, no flames, no corona, no lens flare.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean three-dimensional illustration for a science exhibition: a smooth rounded form with soft gradient shading and simplified detail; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours. The body shines with its own light: no shadow side and no highlights from an outside lamp. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `betelgeuse` · Betelgeuse · 7,35 UA · grupo B
+
+- **El cuadro es:** diámetro del disco. El resplandor de alrededor lo sigue poniendo el código.
+- **Qué es la imagen:** reconstrucción. Es de las pocas estrellas de las que hay imágenes que resuelven el disco: borrosas, con manchas enormes y un contorno que no es redondo del todo. El dibujo parte de ahí; el detalle es supuesto.
+
+```text
+The star Betelgeuse, a red supergiant, shown as a complete disc that is not perfectly round, with a soft, slightly fuzzy edge: an orange-red surface shading to deep red towards the edge, with only a few enormous, soft-edged brighter and darker patches (giant convection cells), and the lower part a little dimmer than the rest. No face, no rays, no flames, no corona, no lens flare.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean three-dimensional illustration for a science exhibition: a smooth rounded form with soft gradient shading and simplified detail; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours. The body shines with its own light: no shadow side and no highlights from an outside lamp. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `stephenson` · Stephenson 2-18 · 20,1 UA · grupo B
+
+- **El cuadro es:** diámetro del disco. El resplandor de alrededor lo sigue poniendo el código.
+- **Qué es la imagen:** imaginada. No hay ninguna imagen de su disco y hasta su tamaño es una estimación en discusión; se dibuja como las supergigantes rojas que sí se han resuelto.
+
+```text
+The star Stephenson 2-18, an extreme red supergiant, shown as a complete disc that is not perfectly round, with a soft, slightly fuzzy edge: a deep red-orange surface shading to dark crimson towards the edge, with only a few enormous, soft-edged brighter patches. No face, no rays, no flames, no corona, no lens flare.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean three-dimensional illustration for a science exhibition: a smooth rounded form with soft gradient shading and simplified detail; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours. The body shines with its own light: no shadow side and no highlights from an outside lamp. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+### Vecindario estelar
+
+#### `cangrejo` · Nebulosa del Cangrejo · 11 años luz · grupo A
+
+- **El cuadro es:** eje mayor de la nube: el ancho de la imagen. Es difusa, así que su borde es un convenio.
+- **Comprobar:** los colores son los de las fotografías de larga exposición con filtros; a ojo, por un telescopio, es una mancha gris.
+
+```text
+The Crab Nebula, the expanding remains of a supernova: an oval cloud, somewhat longer than it is wide, with its long axis horizontal; a smooth, soft, pale blue-white glow filling its interior and, all over and around it, an intricate tangled web of thin bright filaments in orange and coral red with touches of green, like a cage of glowing threads; a ragged, uneven outline; and one tiny white star at the very centre.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, semi-flat astronomical illustration for a science exhibition, with soft luminous shapes and smooth gradients rather than photographic detail; no photographic noise, no lens flare, no diffraction spikes on stars. Bright, slightly saturated colours. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: pure black (#000000) filling the whole frame; the subject's light fades smoothly to black well before the edges of the frame, with no background stars, no other objects and no vignette. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `orion` · Nebulosa de Orión · 24 años luz · grupo A
+
+- **El cuadro es:** dimensión mayor de la nube. Es difusa, así que su borde es un convenio.
+- **Comprobar:** cuatro estrellas juntas en el corazón, las del Trapecio: en el piloto salieron tres. La nube, en abanico abierto hacia abajo: en el piloto salió redonda y arremolinada.
+
+```text
+The Orion Nebula, a cloud of glowing gas where stars are forming. It is neither round nor a spiral: it is shaped like an open fan, or like a bird with its wings spread, opening downwards. The brightest part is a small, creamy pink-white hollow in the upper part of the cloud, and in it sit exactly four tiny blue-white stars, close together at the four corners of a small trapezium. From that bright heart two broad, curved wings of rose-pink and salmon gas sweep outwards and downwards, one to the lower left and one to the lower right, with folded ridges along their edges; between and below the wings the gas thins out into a faint veil of dusky mauve and violet. A dark lane of dust cuts a deep notch into the bright heart from the upper left. No whirlpool pattern and no concentric swirls.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, semi-flat astronomical illustration for a science exhibition, with soft luminous shapes and smooth gradients rather than photographic detail; no photographic noise, no lens flare, no diffraction spikes on stars. Bright, slightly saturated colours. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: pure black (#000000) filling the whole frame; the subject's light fades smoothly to black well before the edges of the frame, with no background stars, no other objects and no vignette. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+### Galaxias
+
+#### `nube-magallanes` · Gran Nube de Magallanes · 31 710 años luz · grupo A
+
+- **El cuadro es:** dimensión mayor.
+
+```text
+The Large Magellanic Cloud, an irregular dwarf galaxy: a soft, patchy, lopsided cloud of countless faint stars with no clear spiral arms, crossed by a thick, elongated, brighter bar of warm cream-yellow starlight slightly off-centre; loose ragged clumps of blue-white young stars around it; and a few small, bright pink glowing nebulae, the largest and brightest of them just above the left-hand end of the bar.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, semi-flat astronomical illustration for a science exhibition, with soft luminous shapes and smooth gradients rather than photographic detail; no photographic noise, no lens flare, no diffraction spikes on stars. Bright, slightly saturated colours. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: pure black (#000000) filling the whole frame; the subject's light fades smoothly to black well before the edges of the frame, with no background stars, no other objects and no vignette. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `via-lactea` · Vía Láctea · 105 700 años luz · grupo B
+
+- **El cuadro es:** diámetro del disco. De frente, para que el cuadro sea el diámetro en las dos direcciones (el icono actual está inclinado).
+- **Qué es la imagen:** reconstrucción. Estamos dentro y nadie la ha visto desde fuera. La barra y la forma espiral están medidas; cuántos brazos principales tiene sigue en discusión.
+- **Comprobar:** que no reproduzca la ilustración de la NASA que sale en todas partes: vale cualquier espiral barrada.
+
+```text
+A barred spiral galaxy like our own Milky Way, seen exactly face-on from above: a bright, elongated, cream-yellow central bar inside a small glowing bulge; two main spiral arms springing from the ends of the bar and winding around the disc, with a few fainter, patchier minor arms and spurs between them; the arms traced by blue-white star clouds, small pink knots of glowing gas and thin dark dust lanes along their inner edges; the disc fading smoothly at its rim. Perfectly circular overall.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, semi-flat astronomical illustration for a science exhibition, with soft luminous shapes and smooth gradients rather than photographic detail; no photographic noise, no lens flare, no diffraction spikes on stars. Bright, slightly saturated colours. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: pure black (#000000) filling the whole frame; the subject's light fades smoothly to black well before the edges of the frame, with no background stars, no other objects and no vignette. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `andromeda` · Galaxia de Andrómeda · 221 971 años luz · grupo A
+
+- **El cuadro es:** eje mayor del disco: el ancho de la imagen.
+
+```text
+The Andromeda Galaxy as seen through a telescope: a large spiral galaxy tilted steeply away from us, so that its disc appears as a long, slender ellipse about three times as long as it is wide, with its long axis horizontal; a small, bright, golden-yellow core; a broad disc of bluish-white spiral arms wound tightly around it; and several thin dark dust lanes curving along its near side. The galaxy alone, without its companion galaxies.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, semi-flat astronomical illustration for a science exhibition, with soft luminous shapes and smooth gradients rather than photographic detail; no photographic noise, no lens flare, no diffraction spikes on stars. Bright, slightly saturated colours. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: pure black (#000000) filling the whole frame; the subject's light fades smoothly to black well before the edges of the frame, with no background stars, no other objects and no vignette. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+### Cosmos
+
+#### `virgo` · Cúmulo de Virgo · 7,19 millones de años luz · grupo A
+
+- **El cuadro es:** diámetro del enjambre. El borde de un cúmulo es un convenio.
+- **Comprobar:** sin arcos de lente gravitatoria, que son de cúmulos mucho más lejanos.
+
+```text
+The Virgo Cluster of galaxies: a loose, roughly round swarm of a few hundred tiny galaxies scattered through empty space, most crowded towards the centre and thinning outwards — mostly small, soft, golden-white elliptical smudges of different sizes, mixed with some tiny bluish spirals and thin edge-on discs lying at random angles; near the centre, one giant, round, softly glowing elliptical galaxy clearly larger than all the others, with a gently curving chain of a few bright galaxies beside it. No gravitational-lensing arcs.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, semi-flat astronomical illustration for a science exhibition, with soft luminous shapes and smooth gradients rather than photographic detail; no photographic noise, no lens flare, no diffraction spikes on stars. Bright, slightly saturated colours. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: pure black (#000000) filling the whole frame; the subject's light fades smoothly to black well before the edges of the frame, with no background stars, no other objects and no vignette. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `universo` · Universo observable · 93 000 millones de años luz · grupo B
+
+- **El cuadro es:** diámetro de la esfera.
+- **Qué es la imagen:** imagen de concepto. Nadie puede mirar el universo observable desde fuera, y su borde no es una pared sino el límite de lo que la luz ha tenido tiempo de traer. La red de filamentos sí es real: sale de los cartografiados de galaxias y de las simulaciones.
+
+```text
+The observable universe pictured as a sphere seen from outside: a perfectly round ball filled with the cosmic web — a delicate three-dimensional foam of fine, glowing violet-blue filaments that meet in tiny bright knots and enclose large dark empty bubbles — the pattern equally fine everywhere and fading towards a soft, thin, pale edge; one tiny warm-yellow point of light at the exact centre.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, semi-flat astronomical illustration for a science exhibition, with soft luminous shapes and smooth gradients rather than photographic detail; no photographic noise, no lens flare, no diffraction spikes on stars. Bright, slightly saturated colours. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: pure black (#000000) filling the whole frame; the subject's light fades smoothly to black well before the edges of the frame, with no background stars, no other objects and no vignette. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+## Lo que se queda como está
+
+Son 43, en siete familias. Ninguna necesita prompt.
+
+### Medidas, no cosas (7)
+
+Longitud de Planck, Distancia Tierra–Luna, Unidad astronómica, Un día luz, Un año luz, Distancia a Próxima Centauri, Distancia a Andrómeda.
+
+Una longitud o una distancia no tiene aspecto. Las distancias se dibujan como una cota entre dos extremos o como un rayo de luz que las recorre, y eso es exactamente lo que se mide. La longitud de Planck lleva un esquema que no pretende ser un retrato; una imagen «bonita» de ella sería una invención.
+
+### Ondas (7)
+
+Radiación gamma, Rayos X, Luz ultravioleta, Luz visible, Microondas, Onda de radio FM, Onda de radio AM.
+
+Lo que el catálogo mide es la longitud de onda, y el icono dibuja un ciclo que ocupa justo el cuadro. Cualquier otra imagen (una antena, un horno) sería un objeto de otro tamaño.
+
+### Partículas y núcleos (6)
+
+Cuerda (hipotética), Quark, Electrón, Protón, Núcleo de carbono, Núcleo de uranio.
+
+Son, como poco, decenas de millones de veces más pequeños que la longitud de onda de la luz visible: no hay nada que fotografiar. La cuerda es una hipótesis; del quark y del electrón solo hay una cota de tamaño; el protón y los núcleos se conocen por cómo desvían otras partículas, no por su aspecto. Un render realista les daría una apariencia de cosa vista que no tienen; el icono actual se lee como lo que es, un esquema.
+
+### Átomos y moléculas pequeñas (5)
+
+Átomo de hidrógeno, Molécula de agua, Átomo de cesio, Fulereno C₆₀, Molécula de glucosa.
+
+Son modelos, y lo que cuentan es geometría exacta: cuántos átomos, cuántas capas, qué ángulo. Un generador no cuenta: no garantiza los 60 átomos del C₆₀ ni los 55 electrones del cesio, y el código sí. Si se quieren mejorar, es por código: una nube de probabilidad en lugar de órbitas en el hidrógeno, el icosaedro truncado de verdad en el fulereno.
+
+### Geometría y cartografía exactas (7)
+
+Píxel de un móvil, Moneda de 1 euro, Campo de fútbol, Fosa de las Marianas, Isla de Manhattan, Península ibérica, Gran Barrera de Coral.
+
+El píxel y el campo de fútbol son geometría que el código ya dibuja exacta: tres subpíxeles en un cuadrado y un rectángulo con sus líneas. La moneda lleva una cifra y un diseño que es de la Unión Europea (ver «Derechos y originalidad»). La fosa es una profundidad y su icono, un corte. Manhattan, la península ibérica y la Gran Barrera son mapas: un generador inventa las costas. Estos tres sí pueden mejorar, pero con datos: las costas de Natural Earth, que son de dominio público y ya se usan en «La misma Luna».
+
+### Agujeros negros (2)
+
+Sagitario A*, M87*.
+
+El tamaño del catálogo es el del horizonte de sucesos, que no emite nada. Las únicas imágenes reales (M87* en 2019 y Sagitario A* en 2022) son anillos borrosos de ondas de radio, unas dos veces y media más anchos que el horizonte. Un generador devuelve el agujero negro del cine. El icono actual es un disco negro del tamaño del horizonte, con un anillo de gas alrededor que sobresale como adorno: en la escala, que es lo que aquí se enseña, es más exacto.
+
+### Estructuras que nadie ha visto enteras (9)
+
+Sistema solar, Heliosfera, Nube de Oort, Burbuja Local, Brazo de Orión, Grupo Local, Vacío de Bootes, Supercúmulo de Laniakea, Gran Muralla de Hércules-Corona Boreal.
+
+Las órbitas son líneas que no existen. La heliosfera es una burbuja magnética invisible cuya forma se sigue discutiendo. La nube de Oort no se ha observado nunca: se deduce de las órbitas de los cometas. La Burbuja Local y el brazo de Orión se cartografían desde dentro. El Grupo Local, el vacío de Bootes y Laniakea son mapas en tres dimensiones (Laniakea se define por cómo se mueven las galaxias, no por cómo se ve), y la Gran Muralla es una agrupación estadística que sigue en debate. Aquí un esquema de puntos dice la verdad y una imagen fotográfica mentiría.
+
+## Derechos y originalidad
+
+Esto no es asesoramiento legal; es lo que he podido contrastar y lo que no.
+
+- **Parecidos.** Hay imágenes tan repetidas que un generador tiende a devolverlas: el coronavirus gris de espículas rojas de los CDC, la Vía Láctea de la NASA, el agujero negro del cine. Si una imagen se parece a una concreta y conocida, se descarta. Los prompts ya lo esquivan donde se puede (otros colores, otra vista).
+- **Marcas.** El coche y el teléfono son diseños inventados; el avión va sin librea; el balón y la pelota, sin marca.
+- **Torre Eiffel.** Según la sociedad que la gestiona, las imágenes de la torre de día son de dominio público, y lo que está protegido es su alumbrado (la iluminación dorada, los destellos, el faro). El prompt la pide sin ninguna luz encendida.
+- **Moneda de 1 euro.** Los derechos del diseño de la cara común son de la Unión Europea, que permite reproducirla en formatos sin relieve, como un dibujo, si no perjudica la imagen del euro. El problema no es legal: un generador no la reproduce, inventa otra con las cifras y las estrellas deformes. Por eso se queda el icono actual, que es un esquema.
+- **Burj Khalifa.** Emaar pide autorización previa para usar imágenes de sus edificios en publicidad, medios y campañas de marca. Su política no habla de un dibujo propio con fin divulgativo; el prompt pide una torre «del tipo de», sin rótulos ni luces.
+- **Autoría y licencia.** `LICENSE-CONTENIDOS.md` dice que las ilustraciones son obra del autor y las publica con CC BY-SA 4.0. Con imágenes generadas hay que comprobar que las condiciones del generador permiten publicarlas y darles otra licencia (depende de la herramienta y del plan), y contar la autoría como es. La Oficina de Derechos de Autor de Estados Unidos concluyó en enero de 2025 que dar el prompt no basta para ser autor de la imagen; en España y en la Unión Europea no conozco un criterio asentado (sin contrastar). Lo honrado es decir en `LICENSE-CONTENIDOS.md` y en las NOTAS qué imágenes son generadas, con qué herramienta y a partir de qué prompts.
+- **El principio de originalidad.** Las instrucciones del proyecto dicen que las ilustraciones son propias. Con esta tanda habría que matizarlo: generadas a partir de descripciones propias.
+
+## Integración prevista
+
+Es una propuesta; nada de esto está hecho.
+
+- **Una herramienta de desarrollo** (`escalas-imagenes-gen.js`, como `luna-mapa-gen.js`) lee los originales, quita el fondo (lo que tiene el color del marco y está unido al exterior), recorta al objeto, ajusta al cuadro la dimensión que mide el catálogo, reduce a 512 px, codifica y escribe `escalas-imagenes.js` con los data URI. Las imágenes reducidas se guardan en el repositorio; los originales, no. El prototipo con el que se han revisado el piloto y el lote 2 está en Python. Con qué se codifica en la herramienta definitiva está por decidir: el canvas de Chromium escribe WebP pero no AVIF (probado en Chromium 158).
+- **Tres números por imagen: su cuadro.** El centro y el lado, en píxeles del recorte, de lo que mide el catálogo. En muchas el cuadro es el lado mayor del recorte, pero no en todas: en el lote 2, en cuatro de nueve (la corona del óvulo, los pelos del ácaro, las antenas de la hormiga y el grano de arena, que se mide en diagonal). Se miden una vez sobre la imagen definitiva y se guardan junto a ella. En el piloto: 986 de los 1057 px de ancho en el gato, por la cola y los bigotes, y 710 de 1567 en Saturno. El recorte necesita dos datos más por imagen: su estilo y si tiene huecos de verdad.
+- **El catálogo no cambia.** Un objeto con imagen la usa; uno sin ella sigue con su icono. Así la tanda puede entrar por reinos.
+- **Las imágenes, al final del HTML.** La exposición arranca con los iconos actuales, como hoy, y cambia cada uno por su imagen según va llegando el resto del archivo. Sigue siendo un único HTML y no tarda más en ser utilizable.
+- **Dibujadas directamente en el canvas**, no con el tipo `image` que existe hoy. Ese tipo mete la imagen dentro de un SVG que después se pinta en el canvas, y WebKit tiene abierto desde 2010 un fallo por el que en ese caso puede no dibujar la imagen incrustada (bug 39059, que seguía abierto el 11 de diciembre de 2026). La exposición rasteriza cada icono una vez y guarda el resultado, así que un primer pintado en blanco se quedaría. Ningún objeto usa hoy ese tipo y no se ha probado en Safari: es un riesgo, no un fallo visto. Dibujarlas directamente quita además el límite de lo que puede sobresalir del cuadro, que hoy cortaría los anillos de Saturno dibujados a su tamaño.
+- **Los resplandores y lo que sobresale**, por código: el halo de las estrellas sigue siendo el de ahora, debajo de la imagen. Los objetos difusos van sin el disco del halo del foco, que detrás de una nebulosa se transparenta.
+- **El rótulo, debajo de la imagen.** Hoy se coloca según el cuadro y se pinta encima de lo que sobresale por debajo: la corona del óvulo, los pelos del ácaro.
+- **Los objetos difusos, sin canal alfa**: se guardan sobre negro y la transparencia se rehace del brillo al cargarlos.
+- **Decir qué es cada imagen.** En las fichas del grupo B, una línea: modelo, reconstrucción o imagen de concepto.
+- **La miniatura de la ficha** tiene que encajar la imagen entera, no su cuadro: una imagen mucho más ancha que su cuadro se sale y pisa el título (el Everest del lote 5).
+- **Comprobaciones**: que cada imagen corresponde a un `id` del catálogo, que no pasa de su tope de peso y que la suma no pasa del total. La que busca `NaN` o `undefined` en el SVG de cada icono tiene que dejar fuera los datos de la imagen: el base64 puede contener esas letras por casualidad, y en el lote 3 pasó.
+- **Documentación**: NOTAS, README y `LICENSE-CONTENIDOS.md` con el origen de las imágenes.
+
+## Qué está contrastado y qué no
+
+| Qué | Cómo | Certeza |
+|---|---|---|
+| Tamaños en pantalla y tope de 931 px | Calculados con las fórmulas de `escalas-app.js` | Exacto para esos tamaños de ventana |
+| Peso de los iconos en WebP y AVIF | Medido aquí con Pillow 13 el 11-12-2026 | Medida |
+| Peso de una ilustración de sombreado suave | Doce ilustraciones de otro estilo, ampliadas de 256 a 512 px | Orientativo |
+| Peso de una imagen generada | Medido aquí con Pillow 13 el 12-12-2026 sobre las cuatro imágenes del piloto, las nueve del lote 2, las once del lote 3 y las nueve de cada uno de los lotes 4 y 5 | Medida en cuarenta y dos imágenes; el total de las 63 es una extrapolación |
+| Base64 con gzip pesa lo que el archivo | Medido aquí sobre los 106 iconos (1,003 veces) y sobre la copia de prueba con las cuatro imágenes del piloto (1,02) | Medida |
+| Recorte del fondo liso | Prototipo en Python sobre las cuarenta y dos imágenes, revisado a la vista sobre los fondos de la exposición y sobre el color del halo del foco | Probado en cuarenta y dos imágenes |
+| Lo que devuelve ChatGPT (tamaño, fondo, nombres) | Medido sobre las cuarenta y dos imágenes del piloto y de los lotes 2 a 5, 12-12-2026 | Medida; puede cambiar con el modelo |
+| Referencia de estilo en ChatGPT | [Ayuda de ChatGPT](https://learn.chatgpt.com/docs/image-generation.md) y [un aviso en el foro de OpenAI](https://community.openai.com/t/reference-images-not-consistently-respected-during-chatgpt-image-generation/1407680) del 19-10-2026 | Consultado el 12-12-2026; sin probar aquí. El lote 3 mantuvo el aire del lote 2 sin ella |
+| Las imágenes dentro de la exposición | Copia de prueba en Chromium, sin errores de consola: las del piloto, a 1600 × 900 y a 390 × 664; las de los lotes 2 a 5, a 1200 × 675, a 390 × 664 y a 664 × 390 | Sin probar en Firefox, en Safari ni en dispositivos reales |
+| Peso actual del HTML (142 KB, 44 KB con gzip) | Medido aquí tras ensamblar | Medida |
+| Transparencia en los generadores | [Comparativa de img.ly](https://img.ly/ai-benchmarks/findings/transparency/) (de un proveedor, sin fecha), [ayuda de ChatGPT](https://help.openai.com/en/articles/11084440-images-chatgpt), [guía de OpenAI](https://developers.openai.com/api/docs/guides/tools-image-generation), [TechSpot sobre Nano Banana 3](https://www.techspot.com/news/114883-google-launches-nano-banana-3-layers-transparent-png.html) | Consultado el 11-12-2026; cambia deprisa |
+| Parámetros de Midjourney | [Lista de parámetros](https://docs.midjourney.com/docs/parameter-list) y [referencia de estilo](https://docs.midjourney.com/docs/style-reference) | Consultado el 11-12-2026 |
+| Color de Neptuno | [Irwin y otros, 2024](https://www.ox.ac.uk/news/2024-01-05-new-images-reveal-what-neptune-and-uranus-really-look-0), MNRAS | Dato de referencia |
+| Patas del tardígrado | [Nirody y otros, 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8536314), PNAS: cuatro pares, el cuarto orientado hacia atrás | Dato de referencia |
+| Piel del tiranosaurio | [Bell y otros, 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5493735), Biology Letters | Dato de referencia; si tuvo plumas en alguna parte del cuerpo sigue en discusión |
+| Proporciones de la secuoya | [Medidas del General Sherman](https://www.nps.gov/seki/learn/nature/sherman.htm), del Servicio de Parques Nacionales de EE. UU., en pies: 274,9 de altura, 36,5 de diámetro máximo en la base, 17,5 a 60 pies de altura y 14,0 a 180, la primera rama grande a 130 y 106,5 de copa (83,8, 11,1, 5,3, 4,3, 39,6 y 32,5 m) | Lo que publica el parque; consultado el 12-12-2026 en una copia guardada el 10-12-2026 |
+| Proporciones de un coche compacto y altura de un elefante | — | De memoria |
+| Caldera del Monte Olimpo | [Mapa geológico del USGS](https://pubs.usgs.gov/publication/sim3470) (SIM 3470, Mouginis-Mark, 2021): unos 65 × 80 km, de seis fosas de hundimiento solapadas, en un volcán de unos 600 km de ancho | Dato de referencia; consultado el 12-12-2026. Lo que mide en la imagen del lote 5 es a ojo |
+| Proporciones de la Gran Pirámide, eje largo de Fobos (27 km) y altura del Monte Olimpo (22 km) | — | De memoria |
+| Torre Eiffel, derechos | [Sociedad de explotación de la torre](https://www.toureiffel.paris/en/business/use-image-of-eiffel-tower) | Lo que declara la propia sociedad |
+| Torre Eiffel, proporciones | [Cifras de la sociedad de explotación](https://www.toureiffel.paris/en/the-monument/key-figures), en pies: 1083 de altura, 410 de lado en el suelo y plantas a 187, 377 y 906 (330, 125, 57, 115 y 276 m) | Lo que declara la propia sociedad; consultado el 12-12-2026 |
+| Moneda de euro | [Comisión Europea](https://economy-finance.ec.europa.eu/euro/euro-coins-and-notes/copyright-and-reproduction-rules-euro-coins-and-notes_en) | Fuente primaria |
+| Burj Khalifa | [Política de uso de Emaar](https://www.emaar.com/en/emaar-asset-usage-policy/) | Fuente primaria; no habla de dibujos |
+| Fallo de WebKit con imágenes dentro de un SVG | [Bug 39059](https://bugs.webkit.org/show_bug.cgi?id=39059) | Abierto el 11-12-2026; sin probar aquí en Safari |
+| Autoría de imágenes generadas | [Oficina de Derechos de Autor de EE. UU.](https://www.copyright.gov/newsnet/2025/1060.html), 29-01-2025 | Solo Estados Unidos |
+| Límite de 200 nm para ver con luz | Límite de difracción | Valor de referencia, de memoria |
+| Anillos de Saturno, 2,27 veces el globo | 136 770 km de radio exterior del anillo A ([nodo de anillos del PDS](https://pds-rings.seti.org/saturn/saturn_rings_table.html)) entre 60 268 km de radio ecuatorial ([hoja de datos de Saturno del NSSDC](https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html)) | Dato de referencia; consultado el 12-12-2026 |
+| Achatamiento de Saturno, 9,8 % | 0,09796 en la misma hoja de datos del NSSDC | Dato de referencia |
+| Achatamiento de Júpiter, 6,5 % | 0,06487 en la [hoja de datos de Júpiter del NSSDC](https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html) | Dato de referencia; consultado el 12-12-2026 en una copia guardada el 11-12-2026 |
+| Sombra de un agujero negro, 2,6 veces el horizonte | √27 ÷ 2, para un agujero negro sin giro | Cálculo |
+| Rasgos de cada objeto en los prompts (dónde está la mancha de Júpiter, cuántas alas solares tiene la estación) | Escritos a partir de datos de referencia conocidos | De memoria: por eso cada imagen del grupo A se revisa junto a una foto real |
+| Navegadores que abren AVIF | [web-features](https://web-platform-dx.github.io/web-features-explorer/features/avif): Chrome 85 (agosto de 2020), Safari 16.4 (marzo de 2023), Firefox 113 (mayo de 2023) y Edge 121 (enero de 2024); «widely available» desde el 25-07-2026 | Consultado el 12-12-2026 |
+| Navegadores que abren WebP | — | De memoria |
+| Forma de la nebulosa de Orión en el prompt corregido | Escrita a partir de su aspecto en las fotografías de larga exposición | De memoria: se revisa junto a una foto real |
