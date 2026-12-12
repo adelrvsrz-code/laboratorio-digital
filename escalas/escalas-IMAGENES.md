@@ -5,8 +5,9 @@ Guía para generar con una IA de imagen las ilustraciones que sustituirán a par
 - **106 objetos, 63 imágenes.** 45 tienen un aspecto que se puede fotografiar (grupo A); 18 admiten una imagen que es un modelo o una reconstrucción, y conviene decirlo (grupo B); 43 se quedan como están (grupo C).
 - **Los prompts** están en inglés, completos y listos para pegar: en este documento («Los prompts») y en [`escalas-imagenes-prompts.csv`](escalas-imagenes-prompts.csv), con las columnas `id,nombre,prompt`.
 - **Formato.** Se generan en PNG, cuadradas y de 1024 px de lado o algo más, sobre un fondo liso casi negro. Se incrustan a 512 px, con transparencia.
-- **Peso.** La exposición pesa hoy 142 KB (44 KB por la red). Con las 63 imágenes pasaría a entre 1,1 y 1,6 MB por la red, según el formato: de veinticinco a cuarenta veces más. Es una extrapolación de las cuatro imágenes del piloto. «Integración prevista» propone cómo hacerlo sin que tarde más en arrancar.
+- **Peso.** La exposición pesa hoy 142 KB (44 KB por la red). Con las 63 imágenes pasaría a entre 1,1 y 1,3 MB por la red, según el formato: de veinticinco a treinta veces más. Es una extrapolación de las trece imágenes medidas. «Integración prevista» propone cómo hacerlo sin que tarde más en arrancar.
 - **Piloto.** El autor generó cuatro con ChatGPT y se revisaron el 12 de diciembre de 2026. El estilo, el fondo y el recorte funcionan; la torre Eiffel salió ancha y la nebulosa de Orión con una estrella de menos, y a las dos se les ha corregido el prompt. Está en «Lo que enseñó el piloto».
+- **Lote 2.** Nueve más, de un óvulo a un balón, revisadas el mismo día. Valen ocho; el tardígrado salió con cinco patas por lado, diez en vez de ocho, y se repite. Salieron con más volumen que las del piloto, y qué aire sigue la serie está por decidir. Está en «Lo que enseñó el lote 2».
 
 ## Cómo dibuja la exposición un icono
 
@@ -67,7 +68,7 @@ Las siete estrellas son el caso dudoso. El Sol tiene retrato y de Betelgeuse hay
 
 ## Guía de estilo
 
-1. **Ilustración semiplana.** Formas limpias y simplificadas, degradados suaves, pocas luces y sombras de borde nítido. Sin contorno, sin textura fotográfica, sin aspecto de render 3D y sin caricatura. Es el lenguaje de los iconos actuales, que seguirán al lado en 43 objetos: con imágenes fotorrealistas la estantería parecería hecha a trozos. Además pesa menos, porque lo plano se comprime mucho mejor.
+1. **Ilustración semiplana.** Formas limpias y simplificadas, degradados suaves, pocas luces y sombras de borde nítido. Sin contorno, sin textura fotográfica, sin aspecto de render 3D y sin caricatura. Es el lenguaje de los iconos actuales, que seguirán al lado en 43 objetos: con imágenes fotorrealistas la estantería parecería hecha a trozos. Además pesa menos, porque lo plano se comprime mucho mejor. El lote 2 salió con volumen pese a esta regla y no pesa más: qué aire sigue la serie está por decidir (ver «Lo que enseñó el lote 2»).
 2. **Colores naturales, luminosos y algo saturados.** El objeto lleva su color (el elefante es gris, Marte es naranja), no el de su categoría: de eso ya se ocupan el halo y las etiquetas. La excepción es la figura humana, que sigue en ámbar.
 3. **Nada tan oscuro como el fondo.** Los tonos más oscuros son colores profundos y saturados, nunca negro. Los cuerpos que de verdad son casi negros (Bennu, Fobos, Ceres) se aclaran a grises medios, que es lo que hacen las fotos de las sondas al exponer.
 4. **Luz desde arriba a la izquierda**, como en las esferas actuales, y un filo de luz fría en el lado de sombra para que la silueta no se funda con el fondo. Los cuerpos con luz propia (el Sol, las estrellas) no llevan ni sombra ni filo.
@@ -164,7 +165,7 @@ Los bloques son idénticos en todas las imágenes de su variante, así que se pu
 
 ### Por qué fondo liso y no verde croma
 
-El truco habitual es generar sobre verde y quitarlo. Aquí es mejor el color del propio sitio: lo que quede en el borde después de recortar será del color sobre el que se va a ver la imagen, y no se nota; un filo verde sobre azul casi negro sí. Para que el recorte funcione, el objeto no puede tener nada tan oscuro como el fondo, que es la regla 3 de la guía de estilo. En los objetos difusos el fondo es negro puro y la transparencia sale del brillo: lo negro es transparente. En el piloto funcionó en las cuatro imágenes, con la celosía de la torre incluida.
+El truco habitual es generar sobre verde y quitarlo. Aquí es mejor el color del propio sitio: lo que quede en el borde después de recortar será del color sobre el que se va a ver la imagen, y no se nota; un filo verde sobre azul casi negro sí. Para que el recorte funcione, el contorno del objeto no puede ser tan oscuro como el fondo, que es la regla 3 de la guía de estilo; lo oscuro de dentro no estorba, porque solo es fondo lo que está unido al exterior de la imagen. En los objetos difusos el fondo es negro puro y la transparencia sale del brillo: lo negro es transparente. En el piloto funcionó en las cuatro imágenes, con la celosía de la torre incluida.
 
 ### Lo que se incrusta
 
@@ -200,21 +201,37 @@ Medido el 12 de diciembre de 2026 sobre las cuatro imágenes del piloto, recorta
 
 Dos cosas pesan más de lo previsto, y las dos tienen arreglo. Comprimir con pérdida el canal alfa ahorra entre una cuarta parte y un tercio del archivo en los objetos opacos (un tercio en la torre, por la celosía), y no se nota. Y la nebulosa baja de 124 a 10 KB sin canal alfa. Reducir a 384 px ahorra menos que cualquiera de las dos cosas: 21, 23 y 30 KB en el gato, la torre y Saturno, con alfa sin pérdida.
 
+Medido el mismo día sobre las nueve imágenes del lote 2, con el recorte nuevo (ver «Lo que enseñó el lote 2»):
+
+| Imagen | Píxeles | WebP 75, alfa sin pérdida | WebP 75, alfa 70 | AVIF 50 |
+|---|---|---|---|---|
+| Óvulo humano, con su corona | 741 × 730 | 46,2 KB | 39,0 KB | 28,2 KB |
+| Ácaro del polvo | 413 × 645 | 41,1 KB | 30,1 KB | 26,5 KB |
+| Tardígrado | 512 × 234 | 18,0 KB | 13,9 KB | 12,2 KB |
+| Grano de arena | 488 × 505 | 22,6 KB | 19,0 KB | 16,9 KB |
+| Hormiga | 614 × 361 | 40,8 KB | 29,1 KB | 22,7 KB |
+| Grano de arroz | 512 × 137 | 6,9 KB | 4,9 KB | 5,2 KB |
+| Pelota de tenis | 508 × 516 | 43,6 KB | 35,0 KB | 29,2 KB |
+| Teléfono móvil | 253 × 512 | 6,2 KB | 4,6 KB | 3,4 KB |
+| Balón de fútbol | 503 × 521 | 20,2 KB | 16,6 KB | 15,5 KB |
+
+La media de las nueve es de 21,3 KB en WebP con alfa 70 y de 17,8 en AVIF. Van de menos de 5 KB (el arroz y el teléfono, que son lisos) a 39 (el óvulo, que con la corona mide casi vez y media el cuadro). Son ilustraciones con volumen y, de media, no pesan más que el gato, que es plano. Con el recorte nuevo, las tres opacas del piloto pesan algo menos que en la tabla anterior: 20,9, 20,7 y 29,0 KB en WebP con alfa 70, y 17,3, 15,5 y 20,8 en AVIF.
+
 | | En el disco | Por la red |
 |---|---|---|
 | Hoy | 142 KB | 44 KB |
-| Con 63 imágenes en WebP con alfa 70 | 2,2 MB | 1,6 MB |
-| Con 63 imágenes en AVIF | 1,6 MB | 1,1 MB |
+| Con 63 imágenes en WebP con alfa 70 | 1,8 MB | 1,3 MB |
+| Con 63 imágenes en AVIF | 1,5 MB | 1,1 MB |
 
-Las dos últimas filas son una extrapolación: las 56 imágenes opacas, con la media de las tres del piloto (26,4 KB en WebP y 18,7 en AVIF), y las 7 difusas, con el peso de la nebulosa sin canal alfa. Saturno tira de la media hacia arriba, porque con los anillos mide más del doble de ancho que las demás; los discos lisos de planetas y lunas deberían pesar menos que el gato, y eso lo dirá el lote siguiente. El base64 servido con gzip viaja casi con el peso del archivo también con imágenes de verdad: 1,02 veces en la copia de prueba con las cuatro.
+Las dos últimas filas son una extrapolación: las 56 imágenes opacas, con la media de las doce medidas (21,9 KB en WebP y 17,8 en AVIF), y las 7 difusas, con el peso de la nebulosa sin canal alfa. Faltan por medir los discos de planetas y lunas, que deberían pesar poco, y los modelos moleculares, que tienen mucho borde. El base64 servido con gzip viaja casi con el peso del archivo también con imágenes de verdad: 1,02 veces en la copia de prueba con las cuatro del piloto.
 
-Tope que propongo: 25 KB de media y 1,6 MB entre las 63. WebP con alfa 70 lo cumple por poco, y AVIF, con holgura.
+Tope que propongo: 25 KB de media y 1,6 MB entre las 63. Con trece imágenes medidas, WebP con alfa 70 lo cumple, y AVIF, con holgura.
 
 ## Cómo hacer la tanda
 
 1. **Un piloto de cuatro**: `gato`, `eiffel`, `saturno` y `orion`. Son un animal de perfil, una estructura alta y calada, un globo con algo que sobresale y un objeto difuso sobre negro. Está hecho: ver «Lo que enseñó el piloto».
-2. **Una sola herramienta.** Cada generador tiene su mano, y mezclar dos se nota. La del piloto fue ChatGPT. Si un lote se aparta del estilo del piloto, se le da el gato como referencia de estilo (sin probar).
-3. **Por lotes de menos de diez**, un reino o medio reino cada uno y cada lote en una conversación, empezando por donde más se nota: escala humana, lunas y planetas, geografía, vida microscópica, moléculas, nebulosas y galaxias y, al final, las estrellas.
+2. **Una sola herramienta.** Cada generador tiene su mano, y mezclar dos se nota. La del piloto y la del lote 2 fue ChatGPT. El mismo bloque de estilo ha dado un aire en el piloto y otro en el lote 2: para atarlo, cada conversación empieza adjuntando como referencia de estilo una imagen ya dada por buena (sin probar).
+3. **Por lotes de menos de diez**, un reino o medio reino cada uno y cada lote en una conversación, empezando por donde más se nota: escala humana, lunas y planetas, geografía, vida microscópica, moléculas, nebulosas y galaxias y, al final, las estrellas. El primero, de un óvulo a un balón, está hecho: ver «Lo que enseñó el lote 2».
 4. **Revisar cada imagen** antes de darla por buena:
    - el objeto entero, sin cortar y con margen;
    - el fondo liso: sin suelo, sin sombra, sin estrellas;
@@ -238,12 +255,38 @@ El autor generó las cuatro imágenes del piloto con ChatGPT, con los prompts de
 | Nebulosa de Orión | 1254 × 1254 px, fondo negro exacto | Corazón brillante, muesca oscura desde arriba a la izquierda, luz que se apaga antes del borde | Tres estrellas en el corazón en vez de las cuatro del Trapecio; nube redonda y arremolinada en vez de un abanico; más pictórica que semiplana | Vale para decidir el estilo. Se repite con el prompt corregido |
 
 - **El fondo sale liso, pero no del color pedido.** En el marco de cada imagen el color varía menos de 2 niveles de media y 8 como mucho, sin viñeta ni degradado. En ninguna es `#070b1c`, y no importa: el recorte toma como fondo el color del marco de cada imagen.
-- **El recorte funciona en las cuatro.** En los objetos opacos, por distancia de color al fondo: transparente por debajo de 14 niveles, opaco por encima de 44 y progresivo entre medias, con el color del borde limpio de fondo. En la nebulosa, la transparencia sale del brillo. Sobre los fondos de la exposición no queda filo ni cerco, y los huecos de la celosía y la división de los anillos quedan transparentes. Es un prototipo en Python (Pillow y numpy) que no está en el repositorio.
+- **El recorte funciona en las cuatro.** En los objetos opacos, por distancia de color al fondo: transparente por debajo de 14 niveles, opaco por encima de 44 y progresivo entre medias, con el color del borde limpio de fondo. En la nebulosa, la transparencia sale del brillo. Sobre los fondos de la exposición no queda filo ni cerco, y los huecos de la celosía y la división de los anillos quedan transparentes. Es un prototipo en Python (Pillow y numpy) que no está en el repositorio. El lote 2 obligó a cambiarlo: ver más abajo.
 - **Dentro de la exposición**, en una copia de prueba con las cuatro imágenes y sin tocar el repositorio: se abren en Chromium sin errores de consola, a 1600 × 900 y a 390 × 664, y se reconocen en la ficha, a 72 px. Dos cosas solo se ven ahí. El halo del objeto en foco es un disco del color de la categoría, y detrás de la nebulosa se transparenta y la convierte en una bola: los objetos difusos tendrán que ir sin ese disco. Y los anillos de Saturno llegan justo al borde de lo que hoy se rasteriza alrededor del cuadro (1,1 veces el cuadro a cada lado del centro): con los 2,27 de verdad se cortarían un 3 %.
 - **El generador se toma libertades con las proporciones** cuando la silueta es estrecha. Donde importa, el prompt las da en cifras: ya las llevaban la secuoya, la estatua, el teléfono y la pirámide, y ahora las lleva la torre Eiffel.
 - **Las cuentas exactas son frágiles**: tres estrellas en vez de cuatro. Se pide «exactly four» y se comprueba.
 - **El estilo difuso sale más pictórico de lo que pide el bloque**, y funciona. No se ha tocado.
 - **Sin probar todavía**: un cuerpo con luz propia (el Sol), un modelo molecular, el formato vertical y una imagen que haya que voltear.
+
+## Lo que enseñó el lote 2
+
+El autor generó con ChatGPT las nueve imágenes del lote 2 (escala humana, de un óvulo a un balón), con los prompts de esta guía. Se revisaron el 12 de diciembre de 2026. Las nueve llegaron en PNG de 1254 × 1254 px, enteras y con margen (el menor, un 3,5 %, en las antenas de la hormiga), sobre un fondo liso de entre `#02051c` y `#05091d`. El prompt del tardígrado que hay más abajo es ya el corregido.
+
+| Imagen | El cuadro, en píxeles del recorte | Bien | Mal | Qué se hace |
+|---|---|---|---|---|
+| Óvulo humano | La célula: 720 de 1042 de ancho | Sin núcleo y sin espermatozoides, con el corpúsculo polar arriba y una sola corona de células | Nada | Vale |
+| Ácaro del polvo | De la boca al final del cuerpo: 823 de 1037 de alto | Ocho patas cortas, sin ojos ni antenas | Nada. Los pelos de atrás, 214 px, quedan fuera del cuadro | Vale |
+| Tardígrado | El largo: 1151 | Cuerpo, hocico y garras | Cuatro patas bajo el cuerpo además de la de atrás: cinco por lado, diez en vez de ocho | Se repite. El prompt dice ahora cuántas patas se ven |
+| Grano de arena | La dimensión mayor, en diagonal: 936 | Irregular y translúcido | Nada | Vale |
+| Hormiga | De la cabeza al final del abdomen: 934 de 1120 de ancho | Seis patas en el tórax, antenas acodadas, cintura con su nudo | Nada | Vale |
+| Grano de arroz | El largo: 1061 | 3,75 veces más largo que ancho (se pedían 3,5), con su muesca | Nada | Vale |
+| Pelota de tenis | El diámetro: 992 | Fieltro y una costura continua, sin marca | Nada | Vale |
+| Teléfono móvil | El alto: 1113 | 2,03 veces más alto que ancho (se pedía el doble), sin iconos ni logotipo | Nada | Vale |
+| Balón de fútbol | El diámetro: 1028, la media del ancho y el alto | Cada pentágono negro, rodeado de cinco hexágonos | Está dibujado un 3 % más alto que ancho (1010 × 1045) | Vale: no se aprecia |
+
+- **El aire es otro que el del piloto.** Las nueve son ilustraciones con volumen, de sombreado continuo y brillos, y tres (el grano de arena, la pelota de tenis y el balón) son casi fotográficas, aunque el bloque de estilo pide una ilustración semiplana y dice «no 3D-render look». Son coherentes entre sí, y Saturno ya había salido así en el piloto; el gato y la torre Eiffel salieron planos. Con el mismo bloque de estilo, el aire no ha sido el mismo en el piloto que en el lote 2. Dentro de la exposición las nueve quedan bien, y no pesan más que las planas (ver «Cuánto pesa»). Qué aire sigue la serie lo decide el autor, y está preguntado; hasta que conteste, los bloques de esta guía no cambian. Mientras tanto, los prompts por lotes que se le han entregado (fuera del repositorio) piden ya una ilustración con volumen, repiten el gato y empiezan cada conversación adjuntando una imagen del lote 2 como referencia de estilo. Esto último está sin probar: la ayuda de ChatGPT dice que una imagen adjunta puede marcar el estilo, y hay usuarios que cuentan que no siempre la respeta.
+- **Las cuentas siguen siendo frágiles**, ahora con patas. El prompt decía «cuatro pares, tres bajo el cuerpo y el cuarto atrás», y salieron cuatro bajo el cuerpo además de la de atrás. El corregido cuenta lo que se ve en la imagen («exactly four legs in the picture: three under the body and one at the rear»), no lo que tiene el animal.
+- **Las proporciones dadas en cifras se cumplen de cerca**: el teléfono, a menos de un 2 %; el arroz, a un 7 %.
+- **El recorte del piloto no valía para todo.** Daba por fondo cualquier píxel del color del marco, y aquí habría dejado transparente el marco del teléfono, que es de ese color exacto, y a medias los pentágonos del balón. Ahora es fondo lo que tiene ese color y además está unido al exterior de la imagen; lo oscuro encerrado dentro del objeto se queda opaco. Las imágenes con huecos de verdad lo dicen en una tabla (la celosía de la torre, el espacio entre el globo y los anillos, lo que encierran las patas de la hormiga), y en ellas también es fondo lo encerrado que tiene exactamente ese color.
+- **Entre los pelos de la pelota de tenis** ChatGPT pinta manchas del color del fondo y otras más negras que el fondo. Sobre el halo del objeto en foco se veían como un cerco de motas oscuras. Ahora son fondo las regiones pequeñas (de menos de 400 px en el original) pegadas al exterior que no son más claras que el fondo en ningún canal, y la transparencia del borde se calcula con lo que cada píxel tiene del color del objeto que hay a su lado, no con su distancia al color del fondo. En la pelota quedan menos de 300 píxeles oscuros en todo el contorno, que a su tamaño en pantalla no se ven.
+- **En las imágenes del piloto el recorte nuevo cambia poco.** La nebulosa sale idéntica. En Saturno cambia la transparencia del 1,5 % de los píxeles, la mitad porque partes oscuras de dentro pasan a ser opacas. En la torre, que se va a repetir, cambia la del 4,6 %.
+- **Cada imagen necesita su cuadro**, no solo las que tienen algo que sobresale: en el óvulo, el ácaro, el grano de arena y la hormiga, el cuadro no es el lado mayor del recorte. Son tres números por imagen, el centro del cuadro y su lado en píxeles del recorte, que se miden una vez sobre la imagen definitiva. La tabla de arriba da el lado de cada una.
+- **Dentro de la exposición**, en una copia de prueba con las trece imágenes y sin tocar el repositorio: se abren en Chromium sin errores de consola, a 1200 × 675, a 390 × 664 y a 664 × 390. El rótulo de cada objeto se coloca según el cuadro, así que se pinta encima de lo que sobresale por debajo: la corona del óvulo y los pelos del ácaro. Tendrá que bajar hasta donde acaba la imagen.
+- **Sin probar todavía**, además de lo que ya lo estaba: la referencia de estilo, el prompt corregido del tardígrado y un lote entero con el párrafo de estilo cambiado.
 
 ## Los prompts
 
@@ -457,10 +500,10 @@ Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) f
 #### `tardigrado` · Tardígrado · 400 µm · grupo A
 
 - **El cuadro es:** longitud, del hocico a las patas traseras: el ancho de la imagen.
-- **Comprobar:** ocho patas en cuatro pares, el último hacia atrás.
+- **Comprobar:** cuatro patas a la vista: tres bajo el cuerpo y la cuarta al final, hacia atrás. En el lote 2 salió con cuatro bajo el cuerpo además de la de atrás: cinco por lado, diez en vez de ocho. Si detrás de alguna asoma su pareja del otro lado, vale.
 
 ```text
-A tardigrade (water bear) in exact side view, facing right: a plump, sausage-shaped, softly segmented body with wrinkled skin; four pairs of short stubby legs, each ending in a tuft of tiny curved claws — three pairs under the body and the fourth pair at the very rear, pointing backwards; a blunt rounded head with a small tubular snout and one tiny dark eyespot. Translucent lilac-violet with lighter highlights along the back.
+A tardigrade (water bear) in exact side view, facing right: a plump, sausage-shaped, softly segmented body with wrinkled skin, and a blunt rounded head with a small tubular snout and one tiny dark eyespot. The animal has eight legs in four pairs, but in this exact side view each leg hides its partner, so only four legs are seen: three short stubby legs evenly spaced under the body, and the fourth at the very rear end, pointing backwards. Exactly four legs in the picture, not five: three under the body and one at the rear. Each leg ends in a tuft of tiny curved claws. Translucent lilac-violet with lighter highlights along the back.
 
 Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: semi-flat vector illustration for a science exhibition, with clean simplified shapes, smooth gradient shading and a few crisp highlight and shadow shapes; true-to-life proportions; no outlines, no photographic texture, no 3D-render look, no cartoon exaggeration. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
 
@@ -1147,12 +1190,13 @@ Esto no es asesoramiento legal; es lo que he podido contrastar y lo que no.
 
 Es una propuesta; nada de esto está hecho.
 
-- **Una herramienta de desarrollo** (`escalas-imagenes-gen.js`, como `luna-mapa-gen.js`) lee los originales, quita el fondo por distancia al color del marco, recorta al objeto, ajusta al cuadro la dimensión que mide el catálogo, reduce a 512 px, codifica y escribe `escalas-imagenes.js` con los data URI. Las imágenes reducidas se guardan en el repositorio; los originales, no. El prototipo del piloto está en Python. Con qué se codifica en la herramienta definitiva está por decidir: el canvas de Chromium escribe WebP pero no AVIF (probado en Chromium 158).
-- **Un dato por imagen cuando algo sobresale.** En casi todas, el objeto recortado es el cuadro. En unas pocas (los anillos de Saturno, las antenas de la hormiga, la corona del óvulo, las fibras del bacteriófago, el eje largo de Fobos) hay que decir qué parte del ancho o del alto es la dimensión medida. Se mide una vez sobre la imagen definitiva y se guarda junto a ella. En el piloto: 986 de los 1057 px de ancho en el gato, por la cola y los bigotes, y 710 de 1567 en Saturno.
+- **Una herramienta de desarrollo** (`escalas-imagenes-gen.js`, como `luna-mapa-gen.js`) lee los originales, quita el fondo (lo que tiene el color del marco y está unido al exterior), recorta al objeto, ajusta al cuadro la dimensión que mide el catálogo, reduce a 512 px, codifica y escribe `escalas-imagenes.js` con los data URI. Las imágenes reducidas se guardan en el repositorio; los originales, no. El prototipo con el que se han revisado el piloto y el lote 2 está en Python. Con qué se codifica en la herramienta definitiva está por decidir: el canvas de Chromium escribe WebP pero no AVIF (probado en Chromium 158).
+- **Tres números por imagen: su cuadro.** El centro y el lado, en píxeles del recorte, de lo que mide el catálogo. En muchas el cuadro es el lado mayor del recorte, pero no en todas: en el lote 2, en cuatro de nueve (la corona del óvulo, los pelos del ácaro, las antenas de la hormiga y el grano de arena, que se mide en diagonal). Se miden una vez sobre la imagen definitiva y se guardan junto a ella. En el piloto: 986 de los 1057 px de ancho en el gato, por la cola y los bigotes, y 710 de 1567 en Saturno. El recorte necesita dos datos más por imagen: su estilo y si tiene huecos de verdad.
 - **El catálogo no cambia.** Un objeto con imagen la usa; uno sin ella sigue con su icono. Así la tanda puede entrar por reinos.
 - **Las imágenes, al final del HTML.** La exposición arranca con los iconos actuales, como hoy, y cambia cada uno por su imagen según va llegando el resto del archivo. Sigue siendo un único HTML y no tarda más en ser utilizable.
 - **Dibujadas directamente en el canvas**, no con el tipo `image` que existe hoy. Ese tipo mete la imagen dentro de un SVG que después se pinta en el canvas, y WebKit tiene abierto desde 2010 un fallo por el que en ese caso puede no dibujar la imagen incrustada (bug 39059, que seguía abierto el 11 de diciembre de 2026). La exposición rasteriza cada icono una vez y guarda el resultado, así que un primer pintado en blanco se quedaría. Ningún objeto usa hoy ese tipo y no se ha probado en Safari: es un riesgo, no un fallo visto. Dibujarlas directamente quita además el límite de lo que puede sobresalir del cuadro, que hoy cortaría los anillos de Saturno dibujados a su tamaño.
 - **Los resplandores y lo que sobresale**, por código: el halo de las estrellas sigue siendo el de ahora, debajo de la imagen. Los objetos difusos van sin el disco del halo del foco, que detrás de una nebulosa se transparenta.
+- **El rótulo, debajo de la imagen.** Hoy se coloca según el cuadro y se pinta encima de lo que sobresale por debajo: la corona del óvulo, los pelos del ácaro.
 - **Los objetos difusos, sin canal alfa**: se guardan sobre negro y la transparencia se rehace del brillo al cargarlos.
 - **Decir qué es cada imagen.** En las fichas del grupo B, una línea: modelo, reconstrucción o imagen de concepto.
 - **Comprobaciones**: que cada imagen corresponde a un `id` del catálogo, que no pasa de su tope de peso y que la suma no pasa del total.
@@ -1165,15 +1209,17 @@ Es una propuesta; nada de esto está hecho.
 | Tamaños en pantalla y tope de 931 px | Calculados con las fórmulas de `escalas-app.js` | Exacto para esos tamaños de ventana |
 | Peso de los iconos en WebP y AVIF | Medido aquí con Pillow 13 el 11-12-2026 | Medida |
 | Peso de una ilustración de sombreado suave | Doce ilustraciones de otro estilo, ampliadas de 256 a 512 px | Orientativo |
-| Peso de una imagen generada | Medido aquí con Pillow 13 el 12-12-2026 sobre las cuatro imágenes del piloto | Medida en cuatro imágenes; el total de las 63 es una extrapolación |
+| Peso de una imagen generada | Medido aquí con Pillow 13 el 12-12-2026 sobre las cuatro imágenes del piloto y las nueve del lote 2 | Medida en trece imágenes; el total de las 63 es una extrapolación |
 | Base64 con gzip pesa lo que el archivo | Medido aquí sobre los 106 iconos (1,003 veces) y sobre la copia de prueba con las cuatro imágenes del piloto (1,02) | Medida |
-| Recorte del fondo liso por distancia de color | Prototipo en Python sobre las cuatro imágenes del piloto, revisado a la vista sobre los fondos de la exposición | Probado en cuatro imágenes |
-| Lo que devuelve ChatGPT (tamaño, fondo, nombres) | Medido sobre las cuatro imágenes del piloto, 12-12-2026 | Medida; puede cambiar con el modelo |
-| Las imágenes dentro de la exposición | Copia de prueba en Chromium, a 1600 × 900 y a 390 × 664, sin errores de consola | Sin probar en Firefox, en Safari ni en dispositivos reales |
+| Recorte del fondo liso | Prototipo en Python sobre las trece imágenes, revisado a la vista sobre los fondos de la exposición y sobre el color del halo del foco | Probado en trece imágenes |
+| Lo que devuelve ChatGPT (tamaño, fondo, nombres) | Medido sobre las trece imágenes del piloto y del lote 2, 12-12-2026 | Medida; puede cambiar con el modelo |
+| Referencia de estilo en ChatGPT | [Ayuda de ChatGPT](https://learn.chatgpt.com/docs/image-generation.md) y [un aviso en el foro de OpenAI](https://community.openai.com/t/reference-images-not-consistently-respected-during-chatgpt-image-generation/1407680) del 19-10-2026 | Consultado el 12-12-2026; sin probar aquí |
+| Las imágenes dentro de la exposición | Copia de prueba en Chromium, sin errores de consola: las del piloto, a 1600 × 900 y a 390 × 664; las del lote 2, a 1200 × 675, a 390 × 664 y a 664 × 390 | Sin probar en Firefox, en Safari ni en dispositivos reales |
 | Peso actual del HTML (142 KB, 44 KB con gzip) | Medido aquí tras ensamblar | Medida |
 | Transparencia en los generadores | [Comparativa de img.ly](https://img.ly/ai-benchmarks/findings/transparency/) (de un proveedor, sin fecha), [ayuda de ChatGPT](https://help.openai.com/en/articles/11084440-images-chatgpt), [guía de OpenAI](https://developers.openai.com/api/docs/guides/tools-image-generation), [TechSpot sobre Nano Banana 3](https://www.techspot.com/news/114883-google-launches-nano-banana-3-layers-transparent-png.html) | Consultado el 11-12-2026; cambia deprisa |
 | Parámetros de Midjourney | [Lista de parámetros](https://docs.midjourney.com/docs/parameter-list) y [referencia de estilo](https://docs.midjourney.com/docs/style-reference) | Consultado el 11-12-2026 |
 | Color de Neptuno | [Irwin y otros, 2024](https://www.ox.ac.uk/news/2024-01-05-new-images-reveal-what-neptune-and-uranus-really-look-0), MNRAS | Dato de referencia |
+| Patas del tardígrado | [Nirody y otros, 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8536314), PNAS: cuatro pares, el cuarto orientado hacia atrás | Dato de referencia |
 | Piel del tiranosaurio | [Bell y otros, 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5493735), Biology Letters | Dato de referencia; si tuvo plumas en alguna parte del cuerpo sigue en discusión |
 | Torre Eiffel, derechos | [Sociedad de explotación de la torre](https://www.toureiffel.paris/en/business/use-image-of-eiffel-tower) | Lo que declara la propia sociedad |
 | Torre Eiffel, proporciones | [Cifras de la sociedad de explotación](https://www.toureiffel.paris/en/the-monument/key-figures), en pies: 1083 de altura, 410 de lado en el suelo y plantas a 187, 377 y 906 (330, 125, 57, 115 y 276 m) | Lo que declara la propia sociedad; consultado el 12-12-2026 |
