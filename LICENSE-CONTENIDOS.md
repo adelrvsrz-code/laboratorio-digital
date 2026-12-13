@@ -1,6 +1,6 @@
 # Licencia de los contenidos
 
-Los textos, los iconos y las ilustraciones de este laboratorio (en particular los textos del catálogo en `*-data.js`, los dibujos de `*-icons.js`, las notas `*-NOTAS.md` y el `README.md`) son obra de Adel Rivas Suárez y se publican bajo la licencia **Creative Commons Reconocimiento-CompartirIgual 4.0 Internacional (CC BY-SA 4.0)**.
+Los textos, los iconos y las ilustraciones de este laboratorio (en particular los textos del catálogo en `*-data.js`, los dibujos de `*-icons.js`, las notas `*-NOTAS.md` y el `README.md`) son obra de Adel Rivas Suárez y se publican bajo la licencia **Creative Commons Reconocimiento-CompartirIgual 4.0 Internacional (CC BY-SA 4.0)**. De las ilustraciones generadas con una IA de imagen se habla aparte, más abajo.
 
 Resumen orientativo (no sustituye al texto legal): puedes copiar, redistribuir y adaptar estos contenidos, incluso con fines comerciales, siempre que cites la autoría («Laboratorio digital, Adel Rivas Suárez», con enlace a este repositorio), indiques si has hecho cambios y publiques las adaptaciones bajo esta misma licencia.
 
@@ -10,3 +10,12 @@ Resumen orientativo (no sustituye al texto legal): puedes copiar, redistribuir y
 Las cifras y los hechos en sí (el diámetro de la Luna, la masa del protón) no están sujetos a esta licencia porque no son obra protegible; sí lo están su redacción, su selección y los dibujos.
 
 El código del laboratorio (lógica, estilos, plantillas, scripts de build y comprobación) tiene su propia licencia: véase `LICENSE` (MIT).
+
+## Ilustraciones generadas
+
+Las 63 imágenes de «Órdenes de magnitud» (`escalas/escalas-imagenes/`) no están dibujadas a mano: se generaron con ChatGPT, de OpenAI, en diciembre de 2026. Cada una salió de una descripción escrita para este laboratorio, que está entera en `escalas/escalas-IMAGENES.md`; después se eligió, se revisó contra lo que se sabe del objeto, se recortó y se redujo aquí. En la exposición, la ficha de cada objeto dice que su imagen es generada.
+
+Se publican con los demás contenidos, bajo CC BY-SA 4.0, en la medida en que haya derechos sobre ellas. Dos cosas que conviene saber antes de reutilizarlas (esto no es asesoramiento legal):
+
+- Las condiciones de uso de OpenAI para Europa (actualizadas el 16 de enero de 2026, consultadas el 13 de diciembre de 2026) dicen que, entre OpenAI y quien usa el servicio y hasta donde la ley lo permita, lo generado es de quien lo usa, y que OpenAI le cede los derechos que pudiera tener sobre ello. Avisan también de que otra persona puede recibir un resultado parecido.
+- No todos los países reconocen derechos de autor sobre una imagen generada a partir de una descripción. La Oficina de Derechos de Autor de Estados Unidos, por ejemplo, concluyó en enero de 2025 que dar la descripción no basta. Donde no los haya, esta licencia no tiene nada que condicionar en las imágenes; las descripciones, que son texto propio, van bajo ella en cualquier caso.

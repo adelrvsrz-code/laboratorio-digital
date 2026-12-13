@@ -245,10 +245,14 @@ const ICON = (() => {
     const glowEl = glow ? `<circle cx="50" cy="50" r="48.5" fill="none" stroke="${glow}" stroke-width="3" opacity=".5"/>` : '';
     return svg(`${back}${glowEl}${sp.fill}<g clip-path="url(#${cp})">${inner}</g>${sp.shade}${front}`, defs);
   };
-  I.star = ({ c1 = '#fff', c2 = '#fbbf24', c3 = '#f97316', rays = 8, seed = 3 } = {}) => {
+  /* El resplandor de una estrella, como degradado radial: [posición, color, opacidad]. Lo dibuja el icono y, si la
+     estrella lleva imagen, va también debajo de ella (ICON.glow, que usa escalas-app.js). */
+  const STAR = { c2: '#fbbf24', c3: '#f97316', disc: 46, glow: 72 };
+  const starGlow = (c2, c3) => [[.6, c2, .55], [.75, c3, .25], [1, c3, 0]];
+  I.star = ({ c1 = '#fff', c2 = STAR.c2, c3 = STAR.c3, rays = 8, seed = 3 } = {}) => {
     const g = uid(), h = uid(); let r = '';
     for (let i = 0; i < rays; i++) { const a = i * 360 / rays + (seed * 7) % 20; r += `<line x1="50" y1="50" x2="50" y2="-22" stroke="${c2}" stroke-width="${i % 2 ? 1 : 2}" opacity="${i % 2 ? .22 : .4}" transform="rotate(${a} 50 50)" stroke-linecap="round"/>`; }
-    return svg(`<circle cx="50" cy="50" r="72" fill="url(#${h})"/>${r}<circle cx="50" cy="50" r="46" fill="url(#${g})"/>`, rg(g, [[0, c1], [.55, c2], [1, c3]], `fx="42%" fy="40%"`) + rg(h, [[.6, c2, .55], [.75, c3, .25], [1, c3, 0]]));
+    return svg(`<circle cx="50" cy="50" r="${STAR.glow}" fill="url(#${h})"/>${r}<circle cx="50" cy="50" r="${STAR.disc}" fill="url(#${g})"/>`, rg(g, [[0, c1], [.55, c2], [1, c3]], `fx="42%" fy="40%"`) + rg(h, starGlow(c2, c3)));
   };
   I.blackhole = ({ col = '#fb923c' } = {}) => {
     const g = uid(), rc = uid(), rr = { rx: 84, ry: 17, w: 12, tilt: -14, col: `url(#${g})` };
@@ -316,5 +320,8 @@ const ICON = (() => {
     return svg(`<image href="${src}" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid ${fit}"${round ? ` clip-path="url(#${cp})"` : ''}/>`, round ? `<clipPath id="${cp}"><circle cx="50" cy="50" r="50"/></clipPath>` : '');
   };
 
-  return { make: spec => { const [name, opts] = spec; return (I[name] || I.particle)(opts || {}); }, names: Object.keys(I) };
+  /* glow(spec): el resplandor que lleva debajo la imagen de un objeto cuyo icono es una estrella, o null. k es el radio
+     del resplandor en radios del disco; stops, el degradado de 0 (el centro) a 1 (ese radio). */
+  const glow = spec => { if (spec[0] !== 'star') return null; const o = spec[1] || {}; return { k: STAR.glow / STAR.disc, stops: starGlow(o.c2 || STAR.c2, o.c3 || STAR.c3) }; };
+  return { make: spec => { const [name, opts] = spec; return (I[name] || I.particle)(opts || {}); }, names: Object.keys(I), glow };
 })();
