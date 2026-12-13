@@ -46,6 +46,8 @@ const SI_LEN = [[1, 1, 'm'], [1e-2, 100, 'cm'], [1e-3, 1e3, 'mm'], [1e-6, 1e6, '
 /* tiempos por debajo del día: [hasta, factor, divisor, unidad] */
 const TIMES = [[1e-15, 1e18, 1, 'as'], [1e-12, 1e15, 1, 'fs'], [1e-9, 1e12, 1, 'ps'], [1e-6, 1e9, 1, 'ns'], [1e-3, 1e6, 1, 'us'], [1, 1e3, 1, 'ms'], [60, 1, 1, 's'], [3600, 1, 60, 'min'], [86400, 1, 3600, 'h']];
 /* frecuencias: [desde, símbolo]; por encima de 10¹⁵ Hz nadie usa los prefijos (PHz, EHz) y se da en notación científica */
+/* tiempos con símbolo: [hasta, factor, símbolo]. Los símbolos no se traducen */
+const TSYM = [[1e-15, 1e18, 'as'], [1e-12, 1e15, 'fs'], [1e-9, 1e12, 'ps'], [1e-6, 1e9, 'ns'], [1e-3, 1e6, 'µs'], [1, 1e3, 'ms'], [60, 1, 's'], [3600, 1 / 60, 'min'], [86400, 1 / 3600, 'h']];
 const FREQ = [[1e12, 'THz'], [1e9, 'GHz'], [1e6, 'MHz'], [1e3, 'kHz'], [1, 'Hz']], FREQ_SCI = 1e15;
 const SCI_FROM = 1e30;                    /* a partir de aquí no hay palabra de uso corriente: notación científica */
 
@@ -165,11 +167,24 @@ function make(lang) {
     return h && !r ? num(String(h)) + ' h' : (h ? num(String(h)) + ' h ' : '') + r + ' min';
   }
 
+  /* velocidad en metros por segundo con la unidad más legible y tres cifras (El gemelo que vuelve más joven):
+     «10 m/s», «250 m/s», «3,87 km/s», «192 km/s» */
+  const fmtVel = v => v < 999.5 ? sig(v, 3) + ' m/s' : sig(v / 1e3, 3) + ' km/s';
+  /* velocidad como fracción de la de la luz, con n cifras significativas: «0,8 c», «0,995 c», «0,338 c» */
+  const fmtC = (beta, n = 3) => sig(beta, n) + ' c';
+  /* duración en segundos con el símbolo más legible y tres cifras, del attosegundo a los días, para donde no cabe la
+     palabra (los ejes de una gráfica): «1 fs», «83,5 ps», «7,21 µs», «1,67 s», «14,4 h». Con sign, lleva «+» */
+  function fmtTimeSym(s, sign = false) {
+    const a = Math.abs(s), pre = s < 0 ? '−' : sign && s > 0 ? '+' : '';
+    for (const [to, k, u] of TSYM) if (a < to * .9995) return pre + sig(a * k, 3) + ' ' + u;
+    return pre + sig(a / 86400, 3) + ' d';
+  }
+
   /* cifras escritas a mano dentro de un texto: el espacio de los miles («13 800 millones») pasa a ser fino y sin salto,
      para que la cifra no se parta entre dos líneas. En las fuentes se escribe con espacio normal. */
   const prose = s => s.replace(/(\d) (?=\d{3}(?!\d))/g, '$1' + L.mil);
 
-  return { lang, num, sci, sup, auto, fixed, sig, fmtCount, fmtMult: fmtCount, fmtTimes, withWord, fmtLen, fmtTime, fmtFreq, fmtHz, fmtCents, fmtMicro, fmtSpeed, fmtHM, pct, prose };
+  return { lang, num, sci, sup, auto, fixed, sig, fmtCount, fmtMult: fmtCount, fmtTimes, withWord, fmtLen, fmtTime, fmtFreq, fmtHz, fmtCents, fmtMicro, fmtSpeed, fmtHM, fmtVel, fmtC, fmtTimeSym, pct, prose };
 }
 make.REG = REG;                          /* a la vista para las comprobaciones */
 return make;

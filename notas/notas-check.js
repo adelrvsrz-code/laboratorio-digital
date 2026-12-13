@@ -142,8 +142,26 @@ const CUERPO = (() => {
   };
 })();
 ok(CUERPO.cierra, 'la cuenta del cuerpo recalculada no suma 1'); delete CUERPO.cierra;
+/* gemelos: el viaje, por el camino de Bondi (todo sale del factor Doppler k, sin la transformación de Lorentz), y la
+   media vuelta a 1 g con logaritmos: la rapidez de β es ln k */
+const GEMELOS = (() => {
+  const b = .8, d = 4, k = Math.sqrt((1 + b) / (1 - b)), T = 2 * d / b, c = 299792458, g = 9.80665, ano = 365.25 * 86400;
+  const tau = T * 2 * k / (k * k + 1);                                            /* γ = (k + 1/k)/2 */
+  /* el «ahora» de casa para la nave que se aleja, por el convenio del radar: un destello que la nave manda cuando
+     marca t/k llega a casa cuando allí es t, y su eco vuelve a la nave cuando marca k·t. Ese instante de casa es
+     simultáneo, para la nave, con la mitad de su espera: (t/k + k·t)/2. En la media vuelta eso vale tau/2 */
+  const antes = tau / (k + 1 / k), vida = 2.1969811;
+  return {
+    v: b, d, casa: T, nave: [tau, 1e-12], medio: T / 2, tramo: [tau / 2, 1e-12], factor: [(k + 1 / k) / 2, 1e-12],
+    regreso: [(k ** 4 - 1) / (k ** 4 + 1), 1e-12],                                /* dos cambios de punto de vista seguidos: el Doppler se multiplica */
+    antes: [antes, 1e-12], despues: [T - antes, 1e-12], salto: [T - 2 * antes, 1e-12],
+    k: [k, 1e-12], ve: [tau / 2 * k, 1e-12],                                      /* la luz de la media vuelta llega a casa k veces más tarde de lo que marca la nave */
+    gamma: 29.33, reposo: vida, anillo: x => Math.abs(x - 64.419) / x < 2e-3 && Math.abs(x - 64.368) / x < 2e-3,   /* contra lo medido (Bailey y otros, 1977) */
+    giro: [2 * c / g * Math.log(k) / ano, 1e-9], giroCasa: [c / g * (k - 1 / k) / ano, 1e-9],
+  };
+})();
 const SABIDO = {
-  atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
+  gemelos: GEMELOS, atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
   piano: {
     quintas: 12 * cents(1.5), octavas: 8400, coma, tres: Number(3n ** 12n), dos: Number(2n ** 19n), igual: coma / 12, raiz: Math.pow(2, 1 / 12),
     meso: sintonica / 4, loboMeso: 8400 - 11 * (cents(1.5) - sintonica / 4) - cents(1.5), pura: cents(5 / 4), tercera: 400 - cents(5 / 4), doHz: DO,

@@ -49,6 +49,7 @@ const T = {
     'doce': 'Por qué doce notas',
     'reloj': 'El reloj que adelanta',
     'elementos': 'Dónde se forjó cada elemento',
+    'gemelos': 'El gemelo que vuelve más joven',
   },
 
   cert: {
@@ -60,6 +61,52 @@ const T = {
   },
 
   notas: {
+    'gemelos': {
+      titulo: 'Por qué el gemelo que viaja vuelve más joven',
+      descripcion: c => `A ${c.v} veces la velocidad de la luz hasta una estrella a ${c.d} años luz y vuelta, en casa pasan ${c.casa} años y a bordo, ${c.nave}. Lo que distingue a los gemelos no es la aceleración.`,
+      entrada: c => `Un gemelo se queda en casa y el otro viaja a ${c.v} veces la velocidad de la luz hasta una estrella a ${c.d} años luz, y vuelve. En casa han pasado ${c.casa} años; a bordo, ${c.nave}.`,
+      cuerpo: c => [
+        ['h', 'La cuenta, vista desde casa'],
+        ['p', `La nave tarda ${c.casa} años en ir y volver: ${c.d} años luz a ${c.v} veces la velocidad de la luz son ${c.medio} años por trayecto. Un reloj que se mueve marcha más despacio, y a esa velocidad el factor es ${c.factor}: por cada año de a bordo pasan ${c.factor} en casa. Así que quien viaja cuenta ${c.tramo} años a la ida y ${c.tramo} a la vuelta. Al reencontrarse, el que se quedó ha cumplido ${c.casa} años más y el que viajó, ${c.nave}.`],
+        ['p', `Hasta aquí no hay paradoja, solo un resultado raro. Y es un resultado medido. En 1977, en el CERN, unos muones que daban vueltas en un anillo a una velocidad con factor ${c.gamma} vivieron ${c.anillo} microsegundos de media. En reposo viven ${c.reposo}.`],
+        ['h', 'La pega'],
+        ['p', `La pega llega al contarlo desde la nave. Para quien va a bordo, la nave está quieta y es la Tierra la que se aleja a ${c.v} veces la velocidad de la luz y luego vuelve. El reloj que se mueve, y que por tanto atrasa, sería el de casa. Si el movimiento es relativo, ¿por qué no acaba más joven el gemelo que se quedó?`],
+        ['p', `Porque las historias de uno y otro no son simétricas. Quien se queda en casa tiene un único punto de vista durante todo el viaje. Quien viaja tiene uno a la ida y otro distinto a la vuelta. Vista desde [la nave que va](#ida), la que vuelve es otra nave, que persigue a la Tierra a ${c.regreso} veces la velocidad de la luz.`],
+        ['fig', 'viaje'],
+        ['h', 'Lo que cambia al dar la vuelta'],
+        ['p', `Lo que cambia de un punto de vista al otro es qué momento de casa cuenta como «ahora». Justo antes de dar la vuelta, cuando a bordo se han cumplido ${c.tramo} años, la nave calcula que en casa van por el año ${c.antes}: en efecto, para ella el reloj de casa atrasa. Justo después, ya de vuelta, calcula que en casa van por el año ${c.despues}. Durante el regreso el reloj de casa vuelve a atrasar y suma otros ${c.antes} años. La cuenta de la nave cuadra: ${c.antes} a la ida, ${c.antes} a la vuelta y los [${c.salto} de en medio](#ahora), que no ve pasar, son los ${c.casa} de casa.`],
+        ['p', `Esos ${c.salto} años no transcurren de golpe para nadie. Son un cambio de contabilidad. «Ahora, en un sitio lejano» no es algo que se vea, sino algo que se calcula, y el cálculo depende de cómo se mueva quien lo hace.`],
+        ['h', 'Lo que ve cada uno'],
+        ['p', `Lo que sí se ve es la luz que llega. Si cada gemelo manda [un destello en cada cumpleaños](#luz), mientras se alejan a cada uno le llega un destello del otro cada ${c.k} años, y mientras se acercan, ${c.k} por año. La diferencia está en cuándo cambia el ritmo. La nave lo nota en cuanto da la vuelta, a mitad de su viaje. Casa no lo nota hasta el año ${c.ve}, cuando le llega la luz de la media vuelta. Por eso, contando el del reencuentro, casa recibe ${c.nave} destellos y la nave, ${c.casa}. Cada uno ve con sus propios ojos cuántos años ha cumplido el otro, y nadie ve nada imposible.`],
+        ['h', 'No es la aceleración'],
+        ['p', 'Suele decirse que el gemelo viajero es más joven porque es el que acelera. La aceleración lo señala, porque es lo que le hace cambiar de punto de vista, pero no es lo que frena su reloj. Los muones del CERN soportaban una aceleración de 10¹⁸ veces la de la gravedad y vivieron lo que decía su velocidad, ni más ni menos. Y la diferencia de edad crece con la longitud del viaje, no con la brusquedad de la media vuelta: con la estrella el doble de lejos, la diferencia sería el doble.'],
+        ['p', `Una media vuelta de verdad no es instantánea. Frenando y acelerando a 1 g, la aceleración que se nota en el suelo, pasar de ir a ${c.v} veces la velocidad de la luz a volver a esa misma velocidad lleva ${c.giro} años de a bordo y ${c.giroCasa} de casa. La esquina del dibujo se redondea y el ahora de la nave barre esos años en lugar de saltarlos. Quién vuelve más joven no cambia.`],
+        ['p', 'En la exposición se puede cambiar la velocidad y la distancia, mirar el viaje desde casa o desde la nave y contar los cumpleaños de cada línea, que son siempre los mismos.'],
+      ],
+      figs: {
+        'viaje': {
+          alt: c => `Diagrama del viaje con el tiempo hacia arriba y la distancia hacia la derecha. La línea de casa es recta y tiene ${c.casa} puntos, uno por año. La de la nave va hasta la estrella y vuelve, con una esquina, y tiene ${c.nave}. De la esquina salen 2 líneas hacia la de casa, que llegan al año ${c.antes} y al año ${c.despues}; entre ellas quedan ${c.salto} años.`,
+          pie: c => `El viaje visto desde casa, con el tiempo hacia arriba. Cada punto es un cumpleaños: ${c.casa} en la línea de casa y ${c.nave} en la de la nave. Las líneas finas son el «ahora» de la nave justo antes y justo después de dar la vuelta.`,
+          r: c => ({ casa: `en casa, ${c.casa} años`, nave: `a bordo, ${c.nave} años`, estrella: 'la estrella', antes: 'ahora, aún de ida', despues: 'ahora, ya de vuelta', salto: `${c.salto} años` }),
+        },
+      },
+      boton: 'El viaje de ida y vuelta, con un punto por cada cumpleaños.',
+      cifras: c => [
+        [`${c.casa} y ${c.nave} años`, `Lo que marcan el reloj de casa y el de a bordo en un viaje a ${c.v} veces la velocidad de la luz hasta una estrella a ${c.d} años luz y vuelta, con una media vuelta instantánea. Resultado exacto de la relatividad especial: ${c.medio} años de casa y ${c.tramo} de a bordo por trayecto, con un factor de ${c.factor}.`, 'mat'],
+        [`${c.antes}, ${c.despues} y ${c.salto} años`, 'El momento de casa que la nave llama «ahora» justo antes y justo después de la media vuelta, y lo que hay entre uno y otro. Resultado exacto; no es algo que nadie vea.', 'mat'],
+        [`${c.k} y ${c.ve}`, 'El factor con el que cada gemelo ve espaciarse o apretarse los cumpleaños del otro, y el año en que llega a casa la luz de la media vuelta. Resultado exacto.', 'mat'],
+        [`${c.regreso} veces la velocidad de la luz`, 'Velocidad de la nave que vuelve, vista desde la que va: la suma relativista de las velocidades de una y otra.', 'mat'],
+        [`${c.anillo} microsegundos`, `Vida media de un muon con factor ${c.gamma}, calculada con su vida media en reposo, ${c.reposo} microsegundos. En el anillo del CERN se midieron 64,419 y 64,368, con muones positivos y negativos: coinciden con el cálculo en 2 partes en 1 000.`, 'ref'],
+        ['10¹⁸ veces la gravedad', 'Aceleración de los muones en ese anillo, de 14 m de diámetro. Cálculo propio; vale el orden de magnitud.', 'est'],
+        [`${c.giro} y ${c.giroCasa} años`, `Lo que dura, a bordo y en casa, una media vuelta con una aceleración constante de 1 g que cambia ${c.v} veces la velocidad de la luz de ida por la misma de vuelta. Cálculo propio.`, 'ref'],
+      ],
+      fuentes: [
+        'J. Bailey y otros, «Measurements of relativistic time dilatation for positive and negative muons in a circular orbit», _Nature_ 268, 301 (1977): las vidas medias medidas en el anillo del CERN y su factor.',
+        'Particle Data Group, _Review of Particle Physics_ (2025): la vida media del muon en reposo.',
+        'F. J. M. Farley, «Muons, gravity and time», arXiv (2015): el tamaño del anillo.',
+        'Las cifras del viaje son resultados exactos de la relatividad especial, calculados con las funciones de la exposición; la comprobación del laboratorio las repite por otro camino.',
+      ],
+    },
     'atomos': {
       titulo: 'De dónde vienen los átomos de tu cuerpo',
       descripcion: c => `El ${c.bbAtomos} de los átomos de un cuerpo es hidrógeno del Big Bang, pero por peso el ${c.graMasa} salió de estrellas grandes que estallaron. La cuenta, elemento a elemento.`,
