@@ -14,13 +14,20 @@ const { sci, sup, fmtLen, fmtTime, fmtCount, fmtTimes, fmtMult, prose } = BASEFM
 
 /* ---------- datos ---------- */
 /* Cada objeto recibe los textos de su idioma: nombre, qué mide el tamaño, descripción (con los miles de sus cifras en
-   espacio fino sin salto) y, si lo hay, rótulo del icono. */
+   espacio fino sin salto) y, si los hay, rótulo del icono y nota sobre su imagen. */
 for (const o of OBJECTS) {
-  const t = T.obj[o.id]; o.n = t.n; o.sub = t.sub; o.d = prose(t.d);
+  const t = T.obj[o.id]; o.n = t.n; o.sub = t.sub; o.d = prose(t.d); o.nota = t.img ? prose(t.img) : '';
   if (t.lab) o.i = [o.i[0], Object.assign({}, o.i[1], { label: t.lab })];
 }
 const ALL = OBJECTS.slice().sort((a, b) => a.s - b.s);
-ALL.forEach((o, i) => { o.idx = i; o.lg = log10(o.s); o.col = CATS[o.c].col; });
+/* ex: lo que la figura de un objeto ocupa a cada lado de su centro, en veces su tamaño. Es medio cuadro, salvo que su
+   imagen sobresalga (los anillos de Saturno, los flagelos de una bacteria): con eso se separan los vecinos y se decide
+   si está en pantalla. viene: tiene una imagen, que llegará al final del HTML. */
+const MEDIO = [.5, .5];
+ALL.forEach((o, i) => {
+  o.idx = i; o.lg = log10(o.s); o.col = CATS[o.c].col;
+  const g = IMAGENES[o.id]; o.viene = !!g; o.ex = g ? [Math.max(.5, (50 - g.r[0]) / 100), Math.max(.5, (g.r[0] + g.r[2] - 50) / 100)] : MEDIO;
+});
 const byId = Object.fromEntries(ALL.map(o => [o.id, o]));
 const LG0 = ALL[0].lg - .5, LG1 = ALL[ALL.length - 1].lg + .5;
 
@@ -59,13 +66,16 @@ for (const o of ALL) {
   stage.appendChild(l); lblEls.set(o.id, l);
 }
 
-/* ---------- iconos rasterizados (mipmaps en canvas) ----------
+/* ---------- iconos e imágenes rasterizados (mipmaps en canvas) ----------
    Cada icono SVG se convierte una sola vez en imagen y se rasteriza en
    mapas de bits de tamaño potencia de dos, que luego se dibujan con
    drawImage. Así el navegador no tiene que recomponer capas ni volver a
-   rasterizar SVG en cada fotograma del zoom. */
+   rasterizar SVG en cada fotograma del zoom.
+   Las ilustraciones (ver «imágenes», más abajo) van por la misma caché. Cada mapa lleva el rectángulo que ocupa, en
+   unidades del icono: el de un icono es siempre el cuadro ampliado; el de una imagen, lo que ocupe ella. */
 const RASTER = { cache: new Map(), bytes: 0, limit: 96 << 20, queue: [], queued: new Set() };
-const MAXL = 2048;
+const MAXL = 2048, AMPLIADO = [-60, -60, 220, 220];
+const lienzo = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 function iconSrc(o) {
   if (!o.src) o.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ICON.make(o.i).replace('viewBox="0 0 100 100"', 'viewBox="-60 -60 220 220" width="220" height="220"'));
   return o.src;
@@ -77,40 +87,175 @@ function loadImage(o) {
   img.onerror = () => { o.failed = true; };
   img.src = iconSrc(o);
 }
-function requestMip(o, L) {
-  const key = o.id + ':' + L;
-  if (RASTER.cache.has(key) || RASTER.queued.has(key) || o.failed) return;
-  if (!o.img) loadImage(o);
-  RASTER.queued.add(key); RASTER.queue.push({ o, L, key });
+/* foto: el mapa es de la ilustración del objeto (o.f) y no de su icono; L es entonces su lado mayor */
+function requestMip(o, L, foto) {
+  const key = o.id + (foto ? ':f:' : ':') + L;
+  if (RASTER.cache.has(key) || RASTER.queued.has(key) || (foto ? !o.f : o.failed)) return;
+  if (!foto && !o.img) loadImage(o);
+  RASTER.queued.add(key); RASTER.queue.push({ o, L, key, foto });
 }
 function processQueue() {
   let budget = 1100 * 1100;
   for (let i = 0; i < RASTER.queue.length && budget > 0;) {
-    const job = RASTER.queue[i];
-    if (job.o.failed) { RASTER.queue.splice(i, 1); RASTER.queued.delete(job.key); continue; }
-    if (!job.o.ready) { i++; continue; }
+    const job = RASTER.queue[i], o = job.o;
+    if (job.foto ? !o.f : o.failed) { RASTER.queue.splice(i, 1); RASTER.queued.delete(job.key); continue; }
+    if (job.foto ? o.f.st < 3 : !o.ready) { i++; continue; }
     RASTER.queue.splice(i, 1); RASTER.queued.delete(job.key);
     try {
-      const c = document.createElement('canvas'); c.width = c.height = job.L;
-      c.getContext('2d').drawImage(job.o.img, 0, 0, job.L, job.L);
-      RASTER.cache.set(job.key, { bmp: c, L: job.L, bytes: job.L * job.L * 4, use: S.frame });
-      RASTER.bytes += job.L * job.L * 4; budget -= job.L * job.L;
-    } catch (e) { job.o.failed = true; }
+      let c, r = AMPLIADO;
+      if (job.foto) { r = o.f.s; const k = job.L / Math.max(r[2], r[3]); c = pintarFoto(o, Math.max(1, Math.round(r[2] * k)), Math.max(1, Math.round(r[3] * k))); estrenar(o); }
+      else { c = lienzo(job.L, job.L); c.getContext('2d').drawImage(o.img, 0, 0, job.L, job.L); }
+      const bytes = c.width * c.height * 4;
+      RASTER.cache.set(job.key, { bmp: c, L: job.L, r, bytes, use: S.frame });
+      RASTER.bytes += bytes; budget -= job.L * job.L;
+    } catch (e) { if (job.foto) sinFoto(o); else o.failed = true; }
   }
   if (RASTER.bytes > RASTER.limit) {
     const entries = [...RASTER.cache.entries()].sort((a, b) => a[1].use - b[1].use);
     for (const [k, v] of entries) { if (RASTER.bytes <= RASTER.limit * .7) break; if (v.use >= S.frame - 2) continue; RASTER.cache.delete(k); RASTER.bytes -= v.bytes; }
   }
 }
-function getMip(o, L) {
-  const want = RASTER.cache.get(o.id + ':' + L); let best = want || null;
-  if (!best) { for (let l = L >> 1; l >= 32; l >>= 1) { const m = RASTER.cache.get(o.id + ':' + l); if (m) { best = m; break; } } }
-  if (!best) { for (let l = L << 1; l <= MAXL; l <<= 1) { const m = RASTER.cache.get(o.id + ':' + l); if (m) { best = m; break; } } }
-  if (!want) requestMip(o, L);
+/* El mapa de tamaño L o, mientras se hace, el más parecido que haya: primero los menores, después los mayores. Los
+   tamaños son potencias de dos y, en una imagen, además su tamaño natural (o.f.top), del que no pasa.
+   soloHecho: no encarga el que falta. */
+function getMip(o, L, foto, soloHecho) {
+  const pre = o.id + (foto ? ':f:' : ':'), top = foto ? o.f.top : MAXL, want = RASTER.cache.get(pre + L); let best = want || null;
+  if (!best) { let l = 32; while (l * 2 < L) l *= 2; for (; l >= 32 && l < L && !best; l >>= 1) best = RASTER.cache.get(pre + l) || null; }
+  if (!best) { let l = 32; while (l <= L) l *= 2; for (; l < top && !best; l *= 2) best = RASTER.cache.get(pre + l) || null; if (!best && top > L) best = RASTER.cache.get(pre + top) || null; }
+  if (!want && !soloHecho) requestMip(o, L, foto);
   if (best) best.use = S.frame;
   return best;
 }
 const mipLevel = px => { let L = 32; while (L < px && L < MAXL) L <<= 1; return L; };
+
+/* ---------- imágenes ----------
+   63 objetos tienen, además de su icono, una ilustración. escalas-imagenes.js dice qué rectángulo ocupa cada una en
+   unidades del icono (de 0 a 100 es lo que mide el catálogo; lo que sobresale, sobresale), y los archivos van al final
+   del HTML, cada uno en su <script>, que llama a FOTO(id, base64). La exposición arranca sin esperarlas y cambia cada
+   icono por su imagen según llega; si el navegador no abre el formato, se queda con el icono. Con una conexión rápida
+   llegan en un instante: por eso, durante el primer medio segundo largo (ESPERA), un objeto que espera imagen no enseña
+   su icono, para que no se vea un momento y cambie. Tampoco lo enseña mientras se abre una imagen que ya ha llegado.
+   Estados de o.f.st: 0 cargando, 1 cargada, 2 en la cola de decodificar, 3 lista. Se decodifican de una en una y solo
+   cuando hacen falta: lo pide el visor al ir a dibujarlas, o la ficha, el buscador y el comparador al enseñarlas.
+   No pasan por un SVG, como los iconos: WebKit puede no pintar una imagen incrustada en un SVG que se dibuja en un
+   canvas (bugs.webkit.org 39059). */
+const FUNDIDO = 400, ESPERA = 600, GANANCIA = 1.15;      /* FUNDIDO: ms que tarda una imagen en aparecer; GANANCIA, ver delBrillo */
+const T0 = performance.now();
+/* ¿Están al llegar las imágenes? Solo al principio: mientras el HTML sigue cargando y no ha pasado la espera */
+const llegan = () => performance.now() < T0 + ESPERA && document.readyState === 'loading';
+/* ¿Hay que esperar a la imagen de o en vez de enseñar su icono? Si ya ha llegado y se está abriendo, o si está al llegar */
+const pendiente = o => o.viene && (o.f ? o.f.st < 3 : o.f === undefined && llegan());
+const fotoCola = []; let decodificando = false;
+window.FOTO = (id, b64) => {
+  const o = byId[id], g = IMAGENES[id];
+  if (!o || !g || o.f) return;
+  /* r: rectángulo de la imagen; s: el del mapa que se dibuja, que crece si lleva resplandor; t0: cuándo se estrenó */
+  const img = new Image(), r = g.r, halo = ICON.glow(o.i), f = o.f = { img, st: 0, r, s: r, dif: !!g.brillo, halo: null, t0: null };
+  if (halo) {       /* una estrella lleva debajo el resplandor de su icono, centrado en el cuadro */
+    const R = 50 * halo.k, x0 = Math.min(r[0], 50 - R), y0 = Math.min(r[1], 50 - R);
+    f.halo = { R, stops: halo.stops }; f.s = [x0, y0, Math.max(r[0] + r[2], 50 + R) - x0, Math.max(r[1] + r[3], 50 + R) - y0];
+  }
+  img.onload = () => { if (o.f !== f) return; f.st = 1; if (S.sel === o || dSearch.open || (dCmp.open && (selA.value === id || selB.value === id))) pedirFoto(o); };
+  img.onerror = () => { if (o.f === f) sinFoto(o); };
+  img.src = 'data:image/avif;base64,' + b64;
+};
+/* La imagen no se puede usar (el navegador no abre el formato, o no se deja decodificar): el objeto se queda con su icono */
+function sinFoto(o) { o.f = null; o.ex = MEDIO; refrescar(o); }
+function pedirFoto(o, ya) {       /* ya: la necesita el visor y pasa delante de las que haya pedido una lista */
+  const f = o.f; if (!f || f.st < 1 || f.st > 2) return;
+  if (f.st === 2) { const i = fotoCola.indexOf(o); if (ya && i > 0) { fotoCola.splice(i, 1); fotoCola.unshift(o); } return; }
+  f.st = 2; if (ya) fotoCola.unshift(o); else fotoCola.push(o);
+  decodificar();
+}
+function decodificar() {
+  if (decodificando) return;
+  let o, f; do { o = fotoCola.shift(); f = o && o.f; } while (o && (!f || f.st !== 2));
+  if (!o) return;
+  decodificando = true;
+  const fin = ok => {
+    decodificando = false;
+    if (o.f === f) { try { if (ok) prepararFoto(o); } catch (e) { ok = false; } if (!ok) sinFoto(o); }
+    decodificar();
+  };
+  if (f.img.decode) f.img.decode().then(() => fin(true), () => fin(f.img.complete && f.img.naturalWidth > 0)); else fin(true);
+}
+function prepararFoto(o) {
+  const f = o.f, img = f.img;
+  f.pw = img.naturalWidth; f.ph = img.naturalHeight;
+  f.src = f.dif ? delBrillo(img) : img;
+  f.top = Math.min(MAXL, Math.ceil(Math.max(f.s[2], f.s[3]) * f.pw / f.r[2]));     /* lado mayor del mapa a tamaño natural */
+  f.st = 3; refrescar(o);
+}
+/* Los objetos difusos (nebulosas, galaxias) vienen sin canal alfa, sobre negro, porque así pesan entre cuatro y cinco
+   veces menos: la transparencia se rehace aquí del brillo, con la misma cuenta que la quitó (escalas-imagenes-gen.py). */
+function delBrillo(img) {
+  const c = lienzo(img.naturalWidth, img.naturalHeight), x = c.getContext('2d', { willReadFrequently: true });
+  x.drawImage(img, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+  for (let i = 0; i < p.length; i += 4) {
+    const m = Math.max(p[i], p[i + 1], p[i + 2]), a = Math.min(255, m * GANANCIA), k = a ? 255 / a : 0;
+    p[i] *= k; p[i + 1] *= k; p[i + 2] *= k; p[i + 3] = a;
+  }
+  x.putImageData(d, 0, 0);
+  return c;
+}
+/* El mapa de una imagen en un lienzo de cw × ch: el resplandor, si lo lleva, y encima la imagen, reducida por mitades
+   para que cada paso sea un promedio y no queden dientes al pintarla pequeña. */
+function pintarFoto(o, cw, ch) {
+  const f = o.f, s = f.s, r = f.r, kx = cw / s[2], ky = ch / s[3], c = lienzo(cw, ch), g = c.getContext('2d');
+  if (f.halo) {
+    const x = (50 - s[0]) * kx, y = (50 - s[1]) * ky, R = f.halo.R * kx, gr = g.createRadialGradient(x, y, 0, x, y, R);
+    for (const [en, col, op] of f.halo.stops) gr.addColorStop(en, col + Math.round(op * 255).toString(16).padStart(2, '0'));
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
+  }
+  const dw = r[2] * kx, dh = r[3] * ky; let src = f.src, w = f.pw, h = f.ph;
+  while (w > dw * 2 && h > dh * 2) {
+    const nw = Math.ceil(w / 2), nh = Math.ceil(h / 2), t = lienzo(nw, nh);
+    t.getContext('2d').drawImage(src, 0, 0, w, h, 0, 0, nw, nh); src = t; w = nw; h = nh;
+  }
+  g.drawImage(src, 0, 0, w, h, (r[0] - s[0]) * kx, (r[1] - s[1]) * ky, dw, dh);
+  return c;
+}
+/* La primera vez que hay un mapa de la imagen, que es cuando el objeto está en pantalla: aparece fundiéndose con lo
+   que hubiera, su icono o el disco de espera */
+function estrenar(o) {
+  const f = o.f; if (f.t0 != null) return;
+  f.t0 = reduced ? -1e9 : S.lastT; S.dirty = true;
+}
+/* El mapa de la imagen para pintarla con px de lado mayor, o null si todavía no hay ninguno */
+function fotoMip(o, px) {
+  const f = o.f;
+  if (f.st < 3) { pedirFoto(o, true); return null; }
+  return getMip(o, Math.min(mipLevel(px), f.top), true);
+}
+/* La imagen en un lienzo suelto, a k píxeles de CSS por unidad del icono: para la ficha, el buscador y el comparador */
+function lienzoFoto(o, k) {
+  const s = o.f.s, q = Math.min(devicePixelRatio || 1, 2), w = s[2] * k, h = s[3] * k;
+  const c = pintarFoto(o, Math.max(1, Math.round(w * q)), Math.max(1, Math.round(h * q)));
+  c.style.width = w.toFixed(1) + 'px'; c.style.height = h.toFixed(1) + 'px'; c.setAttribute('aria-hidden', 'true');
+  return c;
+}
+/* La figura de un objeto fuera del visor (ficha y buscador): su imagen, si está lista, encajada entera en el hueco; si
+   está pendiente, el hueco vacío, que se llena al acabar (refrescar); y si no tiene, su icono.
+   guardar: el lienzo se conserva para la próxima vez (el buscador). */
+function ponFigura(el, o, guardar) {
+  const f = o.f;
+  if (f && f.st === 3) {
+    const k = (el.clientWidth || 30) / Math.max(f.r[2], f.r[3]), c = guardar ? f.mini || (f.mini = lienzoFoto(o, k)) : lienzoFoto(o, k);
+    el.textContent = ''; el.appendChild(c); el.classList.add('foto');
+  } else {
+    if (f) pedirFoto(o);
+    el.classList.remove('foto');
+    if (pendiente(o)) el.textContent = ''; else el.innerHTML = o.mini || (o.mini = ICON.make(o.i));
+  }
+}
+/* La imagen de un objeto acaba de quedar lista, o ha fallado: se pone al día donde se esté viendo su figura */
+function refrescar(o) {
+  S.dirty = true;
+  if (S.sel === o) renderPanel(o);
+  if (dSearch.open) { const b = resList.querySelector('.res[data-id="' + o.id + '"]'); if (b) ponFigura(b.firstChild, o, true); }
+  if (dCmp.open && (selA.value === o.id || selB.value === o.id)) renderCompare();
+}
 
 /* ---------- distribución ---------- */
 function layout() {
@@ -118,13 +263,13 @@ function layout() {
   S.vis = vis; if (!n) return;
   const ds = new Float64Array(n), sw = new Float64Array(n), xs = new Float64Array(n), maxSlot = H * 1.15;
   for (let i = 0; i < n; i++) { ds[i] = list[i].s / mpp; sw[i] = clamp(ds[i], 22, maxSlot); }
-  for (let i = 1; i < n; i++) xs[i] = xs[i - 1] + sw[i - 1] / 2 + 26 + .1 * Math.max(sw[i - 1], sw[i]) + sw[i] / 2;
+  for (let i = 1; i < n; i++) xs[i] = xs[i - 1] + sw[i - 1] * list[i - 1].ex[1] + 26 + .1 * Math.max(sw[i - 1], sw[i]) + sw[i] * list[i].ex[0];
   const r = rankOf(S.logS), i0 = Math.floor(r), i1 = Math.min(n - 1, i0 + 1), fr = r - i0;
   const camX = lerp(xs[i0], xs[i1], fr), cx0 = W * .5, fi = Math.round(r);
   const labelMaxY = H - 168;
   for (let i = 0; i < n; i++) {
     const o = list[i], d = ds[i], sx = cx0 + xs[i] - camX, lb = lblEls.get(o.id), half = d / 2;
-    const on = d >= 2 && d <= 7 * H && sx + Math.max(half, 12) > -240 && sx - Math.max(half, 12) < W + 240;
+    const on = d >= 2 && d <= 7 * H && sx + Math.max(d * o.ex[1], 12) > -240 && sx - Math.max(d * o.ex[0], 12) < W + 240;
     if (!on) { lb.classList.remove('on'); continue; }
     let op = 1;
     if (d < 14) op = .15 + (d - 2) / 12 * .85;
@@ -136,9 +281,10 @@ function layout() {
     }
     vis.push({ o, sx, d, op, focal: i === fi && d <= 1.2 * H, ghost: d > 1.3 * H });
     if (d >= 26 && d <= 1.25 * H) {
-      const above = d < 150 && (i % 2 === 1);
-      const ly = above ? cy - half - 10 : Math.min(cy + half + 10, labelMaxY);
-      lb.className = 'lbl on' + (i === fi ? ' focal' : '');
+      const above = d < 150 && (i % 2 === 1), f = o.f && o.f.t0 != null ? o.f.r : null;     /* con imagen, el rótulo va pegado a ella, no a su cuadro */
+      const top = f ? (f[1] - 50) * d / 100 : -half, bot = f ? (f[1] + f[3] - 50) * d / 100 : half;
+      const ly = above ? cy + top - 10 : Math.min(cy + bot + 10, labelMaxY);
+      lb.className = 'lbl on' + (i === fi ? ' focal' : '') + (!above && ly < cy + bot ? ' sobre' : '');     /* no cabe debajo: va encima de la figura */
       lb.style.opacity = Math.min(1, op);
       lb.style.transform = `translate(${sx.toFixed(1)}px, ${ly.toFixed(1)}px) translate(-50%, ${above ? '-100%' : '0'})`;
     } else lb.classList.remove('on');
@@ -146,7 +292,12 @@ function layout() {
   updateHud(r);
 }
 function hitAt(x, y) {
-  for (const v of S.vis) { if (v.ghost) continue; if (Math.hypot(x - v.sx, y - S.cy) <= Math.max(v.d / 2, 12)) return v.o; }
+  for (const v of S.vis) {
+    if (v.ghost) continue;
+    if (Math.hypot(x - v.sx, y - S.cy) <= Math.max(v.d / 2, 12)) return v.o;
+    const f = v.o.f && v.o.f.t0 != null ? v.o.f.r : null, u = v.d / 100;      /* y lo que la imagen sobresale de su cuadro */
+    if (f && x >= v.sx + (f[0] - 50) * u && x <= v.sx + (f[0] + f[2] - 50) * u && y >= S.cy + (f[1] - 50) * u && y <= S.cy + (f[1] + f[3] - 50) * u) return v.o;
+  }
   return null;
 }
 
@@ -203,18 +354,27 @@ function drawScene(t, vel) {
     const L = len * s.z;
     if (L > 1.5) ctx.fillRect(x - (vel > 0 ? L : 0), s.y, L + s.r, s.r); else ctx.fillRect(x, s.y, s.r * 1.6, s.r * 1.6);
   }
-  const need = Math.min(dpr, 1.6);
+  const need = Math.min(dpr, 1.6), llegando = llegan();
   for (let i = S.vis.length - 1; i >= 0; i--) {
-    const v = S.vis[i], { o, sx, d } = v, size = d * 2.2;
-    if (v.focal) {
+    const v = S.vis[i], { o, sx, d } = v, u = d / 100, f = o.f, lvl = mipLevel(d * 2.2 * need);
+    /* Con imagen: su mapa y, mientras aparece, el icono que ya estuviera hecho (no se encarga uno nuevo). k va de 0 a 1.
+       Sin ella: el icono, salvo que la imagen esté al llegar. */
+    let foto = null, ico = null, k = 0;
+    if (f) {
+      foto = fotoMip(o, Math.max(f.s[2], f.s[3]) * u * need);
+      k = f.t0 == null ? 0 : clamp((t - f.t0) / FUNDIDO, 0, 1);
+      if (k < 1) ico = getMip(o, lvl, false, true);
+    } else ico = getMip(o, lvl, false, llegando && o.viene && f === undefined);
+    const halo = f && f.dif ? 1 - k : 1;      /* detrás de una nebulosa el disco del foco se transparenta: se va con su icono */
+    if (v.focal && halo > 0) {
       const g = ctx.createRadialGradient(sx, cy, d * .5, sx, cy, d * .5 + 34);
       g.addColorStop(0, o.col + '70'); g.addColorStop(1, o.col + '00');
-      ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, cy, d * .5 + 34, 0, TAU); ctx.fill();
+      ctx.globalAlpha = halo; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, cy, d * .5 + 34, 0, TAU); ctx.fill();
     }
-    const m = getMip(o, mipLevel(size * need));
-    ctx.globalAlpha = v.op;
-    if (m) ctx.drawImage(m.bmp, sx - size / 2, cy - size / 2, size, size);
-    else { ctx.fillStyle = o.col; ctx.globalAlpha = v.op * .25; ctx.beginPath(); ctx.arc(sx, cy, d / 2, 0, TAU); ctx.fill(); }
+    const pinta = (m, op) => { ctx.globalAlpha = op; ctx.drawImage(m.bmp, sx + (m.r[0] - 50) * u, cy + (m.r[1] - 50) * u, m.r[2] * u, m.r[3] * u); };
+    if (ico) pinta(ico, v.op * (1 - k));
+    else if (k < 1) { ctx.fillStyle = o.col; ctx.globalAlpha = v.op * .25 * (1 - k); ctx.beginPath(); ctx.arc(sx, cy, d / 2, 0, TAU); ctx.fill(); }      /* disco de espera */
+    if (foto && k > 0) pinta(foto, v.op * k);
   }
   ctx.globalAlpha = 1;
 }
@@ -257,7 +417,9 @@ function select(o, go) {
 }
 function closePanel() { panel.classList.remove('open'); S.sel = null; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
 function renderPanel(o) {
-  $('#p-ico').innerHTML = ICON.make(o.i);
+  const vista = !!o.f && o.f.st === 3, pi = $('#p-img');      /* la ficha enseña la imagen cuando está lista; antes, el icono */
+  ponFigura($('#p-ico'), o);
+  pi.textContent = vista ? (o.nota ? T.ui['ficha.generada'] + ' ' + o.nota : T.ui['ficha.imagen']) : ''; pi.hidden = !vista;   /* toda imagen dice que es generada */
   $('#p-name').textContent = o.n;
   const chip = $('#p-cat'); chip.textContent = T.cats[o.c]; chip.style.setProperty('--c', o.col);
   const size = fmtLen(o.s), ps = $('#p-size'); ps.textContent = size; ps.className = 'big' + (size.length > 21 ? ' l' : '');   /* las cifras largas, en un cuerpo menor */
@@ -368,7 +530,9 @@ function openSearch() { dSearch.showModal(); qIn.value = ''; renderSearch(''); s
 function renderSearch(q) {
   const n = norm(q.trim());
   const hits = n ? ALL.filter(o => norm(o.n).includes(n) || norm(T.cats[o.c]).includes(n) || norm(o.d).includes(n)) : ALL;
-  resList.innerHTML = hits.length ? hits.map(o => { if (!o.mini) o.mini = ICON.make(o.i); return `<button class="res" data-id="${o.id}"><span class="mi">${o.mini}</span><span class="rn">${esc(o.n)}</span><span class="rs">${fmtLen(o.s)}</span></button>`; }).join('') : '<p>' + esc(T.ui['buscar.nada']) + '</p>';
+  resList.innerHTML = hits.length ? hits.map(o => `<button class="res" data-id="${o.id}"><span class="mi"></span><span class="rn">${esc(o.n)}</span><span class="rs">${fmtLen(o.s)}</span></button>`).join('') : '<p>' + esc(T.ui['buscar.nada']) + '</p>';
+  /* cada figura: el icono, o la imagen; las que no estén abiertas se decodifican en el orden de la lista y entran al acabar */
+  for (const b of resList.querySelectorAll('.res')) ponFigura(b.firstChild, byId[b.dataset.id], true);
 }
 qIn.addEventListener('input', () => renderSearch(qIn.value));
 qIn.addEventListener('keydown', e => { if (e.key === 'Enter') { const first = $('.res', resList); if (first) first.click(); e.preventDefault(); } });
@@ -394,15 +558,36 @@ function setHidden(cat, hide) {
 const dCmp = $('#d-compare'), selA = $('#cmp-a'), selB = $('#cmp-b');
 const opts = ALL.map(o => `<option value="${o.id}">${esc(o.n)} (${fmtLen(o.s)})</option>`).join('');
 selA.innerHTML = opts; selB.innerHTML = opts;
-function openCompare() { const a = S.sel || byId.humano; selA.value = a.id; selB.value = a.id === 'tierra' ? 'humano' : a.id === 'humano' ? 'tierra' : 'humano'; renderCompare(); dCmp.showModal(); }
+function openCompare() { const a = S.sel || byId.humano; selA.value = a.id; selB.value = a.id === 'tierra' ? 'humano' : a.id === 'humano' ? 'tierra' : 'humano'; dCmp.showModal(); renderCompare(); }
 function renderCompare() {
   const a = byId[selA.value], b = byId[selB.value], q = a.s / b.s, r = Math.max(q, 1 / q), big = q >= 1 ? a : b, small = q >= 1 ? b : a;
   $('#cmp-text').innerHTML = r < 1.05 ? T.f.igual(esc(a.n), esc(b.n)) : `<b>${esc(big.n)}</b> ÷ <b>${esc(small.n)}</b> = <b>${fmtCount(r)}</b>`;
   $('#cmp-vol').textContent = r < 1.05 ? '' : (a.k || b.k) ? T.f.mayor(fmtTimes(r)) : T.f.mayorVol(fmtTimes(r), fmtTimes(r ** 3));
-  const bigPx = S.W > 760 ? 200 : 150, smallPx = bigPx / r;
-  const cell = (o, px) => px >= 3 ? `<div class="cv"><div style="width:${px}px;height:${px}px">${ICON.make(o.i)}</div><small>${esc(o.n)}</small></div>` : `<div class="cv"><div class="dot"></div><small>${T.f.subpixel(esc(o.n))}</small></div>`;
-  $('#cmp-vis').innerHTML = cell(big, bigPx) + cell(small, smallPx);
-  for (const sv of document.querySelectorAll('#cmp-vis svg')) { sv.style.width = '100%'; sv.style.height = '100%'; }
+  /* Los dos, a escala entre sí. De una imagen cuenta todo lo que ocupa, no solo su cuadro, y el tamaño sale de medir el
+     hueco: así una que sobresale mucho (Saturno con sus anillos, un cabello) no se sale de la ventana. kb: píxeles por
+     unidad del icono en el mayor; el cuadro del mayor mide como mucho 200 px, o 150 en pantallas estrechas. */
+  const vis = $('#cmp-vis'), tope = S.W > 760 ? 200 : 150, hueco = 28;
+  const ocupa = o => {
+    const f = o.f; if (!f || f.st < 3) { if (f) pedirFoto(o, true); return [0, 0, 100, 100]; }
+    const x0 = Math.min(0, f.r[0]), y0 = Math.min(0, f.r[1]); return [x0, y0, Math.max(100, f.r[0] + f.r[2]) - x0, Math.max(100, f.r[1] + f.r[3]) - y0];
+  };
+  const eb = ocupa(big), es = ocupa(small);
+  let kb = Math.min(tope / 100, tope / Math.max(eb[3], es[3] / r), ((vis.clientWidth || 2 * tope + hueco) - hueco) / (eb[2] + es[2] / r));
+  const celda = (o, e, k) => {
+    const cv = document.createElement('div'), foto = !!o.f && o.f.st === 3; cv.className = 'cv';
+    if (100 * k < 3) { cv.innerHTML = `<div class="dot"></div><small>${T.f.subpixel(esc(o.n))}</small>`; return cv; }
+    cv.innerHTML = `<div class="cf" style="width:${(e[2] * k).toFixed(1)}px;height:${(e[3] * k).toFixed(1)}px">${foto || pendiente(o) ? '' : ICON.make(o.i)}</div><small>${esc(o.n)}</small>`;
+    if (foto) { const c = lienzoFoto(o, k); c.style.left = ((o.f.s[0] - e[0]) * k).toFixed(1) + 'px'; c.style.top = ((o.f.s[1] - e[1]) * k).toFixed(1) + 'px'; cv.firstChild.appendChild(c); }
+    return cv;
+  };
+  /* El nombre de debajo puede ser más ancho que su figura: si con ellos no caben, se encoge lo que sobra y se mide otra vez */
+  for (let i = 0; i < 3; i++) {
+    vis.textContent = ''; vis.appendChild(celda(big, eb, kb)); vis.appendChild(celda(small, es, kb / r));
+    const sobra = vis.lastChild.getBoundingClientRect().right - vis.firstChild.getBoundingClientRect().left - vis.clientWidth;
+    if (!(sobra > .5) || !vis.clientWidth) break;
+    kb *= Math.max(.5, 1 - (sobra + 1) / (eb[2] * kb));
+  }
+  for (const sv of vis.querySelectorAll('svg')) { sv.style.width = '100%'; sv.style.height = '100%'; }
 }
 selA.addEventListener('change', renderCompare); selB.addEventListener('change', renderCompare);
 $('#cmp-swap').addEventListener('click', () => { const t = selA.value; selA.value = selB.value; selB.value = t; renderCompare(); });
@@ -414,7 +599,7 @@ setTimeout(hideHint, 9000);
 if (location.hash.length > 1) hideHint();
 
 /* ---------- arranque ---------- */
-addEventListener('resize', () => { measure(); if (dCmp.open) renderCompare(); });
+addEventListener('resize', () => { measure(); if (dCmp.open) renderCompare(); if (S.sel && S.sel.f) ponFigura($('#p-ico'), S.sel); });
 addEventListener('hashchange', () => { const o = byId[location.hash.slice(1)]; if (o) select(o, true); });
 measure();
 (function start() {
@@ -425,4 +610,6 @@ measure();
   else S.logS = S.target = clamp(logFor(byId.humano), S.min, S.max);
 })();
 requestAnimationFrame(frame);
+/* Pasada la espera, lo que siguiera aguardando una imagen que no ha llegado enseña su icono */
+setTimeout(() => { if (S.sel && !S.sel.f) renderPanel(S.sel); if (dSearch.open) renderSearch(qIn.value); if (dCmp.open) renderCompare(); }, ESPERA + 30);
 })();

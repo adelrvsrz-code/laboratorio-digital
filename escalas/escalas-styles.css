@@ -38,6 +38,8 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .lbl b{display:block;font-weight:600;color:var(--ink)}
 .lbl span{display:block;font-size:12px;color:var(--dust);font-variant-numeric:tabular-nums}
 .lbl.focal b{color:#fff;font-size:14px}
+.lbl.sobre{text-shadow:0 0 3px #000,0 1px 8px #000,0 0 14px rgba(0,0,0,.9)}
+.lbl.sobre span{color:var(--ink)}
 .lbl.tiny{width:9px;height:9px;max-width:none;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);pointer-events:auto;cursor:pointer}
 .lbl.tiny b,.lbl.tiny span{display:none}
 
@@ -82,6 +84,9 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .p-head{display:flex;gap:14px;align-items:center;padding-right:28px}
 .p-ico{width:72px;height:72px;flex:none}
 .p-ico svg{width:100%;height:100%;overflow:visible}
+/* un objeto con imagen la enseña entera, centrada en el hueco de su icono; el resplandor de una estrella puede salirse */
+.p-ico.foto,.res .mi.foto{position:relative}
+.p-ico.foto canvas,.res .mi.foto canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 #p-name{font-size:21px;line-height:1.15;letter-spacing:-.02em}
 .chip{display:inline-flex;align-items:center;gap:7px;margin-top:6px;font-size:12.5px;color:var(--dust)}
 .chip::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
@@ -90,6 +95,7 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .p-size .big.l{font-size:22px}
 .p-size .sm{font-size:12.5px;color:var(--dust);margin-top:2px;font-variant-numeric:tabular-nums}
 #p-desc{margin:0 0 10px;font-size:15px;line-height:1.5}
+#p-img{margin:0 0 10px;font-size:13px;color:var(--dust)}
 #p-light{margin:0 0 16px;font-size:13px;color:var(--dust)}
 #panel h3{font-size:13.5px;font-weight:600;color:var(--dust);margin-bottom:6px;font-family:var(--f-text)}
 .cmp-rows{display:grid;gap:4px;margin-bottom:16px}
@@ -127,6 +133,8 @@ select option{background:#0e1330;color:var(--ink)}
 .cmp-vis{height:230px;display:flex;align-items:flex-end;justify-content:center;gap:28px;margin:16px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .cmp-vis .cv{display:flex;flex-direction:column;align-items:center;gap:8px}
 .cmp-vis .cv svg{display:block;overflow:visible}
+.cmp-vis .cf{position:relative}
+.cmp-vis .cf canvas{position:absolute}
 .cmp-vis .cv small{font-size:12px;color:var(--dust);max-width:150px;text-align:center}
 .cmp-vis .dot{width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff}
 #cmp-text{font-size:16px;margin:0 0 4px;color:var(--ink)}

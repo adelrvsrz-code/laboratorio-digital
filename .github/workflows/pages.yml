@@ -35,6 +35,7 @@ jobs:
           node --check base/base-compartir-gen.js
           node base/base-check.js
           node --check escalas/escalas-data.js
+          node --check escalas/escalas-imagenes.js
           node --check escalas/escalas-textos.es.js
           node --check escalas/escalas-textos.en.js
           node --check escalas/escalas-icons.js

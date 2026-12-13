@@ -1,5 +1,5 @@
-/* Comprueba la integridad de «Órdenes de magnitud» sin navegador: catálogo, iconos, textos de cada idioma y plantilla,
-   y que cada texto traducido dice las mismas cifras que el original.
+/* Comprueba la integridad de «Órdenes de magnitud» sin navegador: catálogo, iconos, imágenes, textos de cada idioma y
+   plantilla, y que cada texto traducido dice las mismas cifras que el original.
    Uso: node escalas-check.js */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { loadTexts } = require('../base/base-build.js');
@@ -10,8 +10,8 @@ const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
 
 /* 1. catálogo, reinos e iconos */
 const ctx = {}; vm.createContext(ctx);
-vm.runInContext(read('escalas-data.js') + '\n' + read('escalas-icons.js') + '\nthis.OBJECTS=OBJECTS;this.CATS=CATS;this.REALMS=REALMS;this.ICON=ICON;', ctx);
-const { OBJECTS, CATS, REALMS, ICON } = ctx;
+vm.runInContext(read('escalas-data.js') + '\n' + read('escalas-imagenes.js') + '\n' + read('escalas-icons.js') + '\nthis.OBJECTS=OBJECTS;this.CATS=CATS;this.REALMS=REALMS;this.ICON=ICON;this.IMAGENES=IMAGENES;', ctx);
+const { OBJECTS, CATS, REALMS, ICON, IMAGENES } = ctx;
 const sorted = OBJECTS.slice().sort((a, b) => a.s - b.s);
 const ids = new Set();
 for (const o of OBJECTS) {
@@ -30,9 +30,44 @@ REALMS.forEach((r, i) => {
   if (!/^#[0-9a-f]{6}$/.test(r[2])) fail('tinte no válido en el reino', r[1]);
 });
 
+/* 1b. imágenes: cada fila de escalas-imagenes.js (la escribe escalas-imagenes-gen.py) con su objeto, su archivo y su fila en
+   la tabla de la herramienta; el archivo, AVIF del tamaño que dice la fila y con el cuadro a 512 px; con canal alfa, salvo
+   los que rehacen la transparencia del brillo; y el peso, dentro de los topes. El HTML carga con todas: cada KB cuenta. */
+const LADO = 512, TOPE = { una: 45, media: 25 };       /* KB */
+const dirImg = path.join(here, 'escalas-imagenes'), tablaImg = JSON.parse(read('escalas-imagenes-tabla.json'));
+const pesos = [], salen = [];
+for (const [id, g] of Object.entries(IMAGENES)) {
+  const err = (...a) => fail('imagen', id + ':', ...a);
+  if (!ids.has(id)) err('no hay ningún objeto con ese id en el catálogo');
+  if (!tablaImg[id]) err('no tiene fila en escalas-imagenes-tabla.json');
+  const num = a => Array.isArray(a) && a.every(v => typeof v === 'number' && isFinite(v));
+  if (!num(g.r) || g.r.length !== 4 || !(g.r[2] > 0 && g.r[3] > 0)) { err('rectángulo no válido'); continue; }
+  if (!num(g.px) || g.px.length !== 2 || !g.px.every(v => v > 0 && Number.isInteger(v))) { err('tamaño en píxeles no válido'); continue; }
+  for (const k of Object.keys(g)) if (!['r', 'px', 'brillo'].includes(k)) err('campo desconocido:', k);
+  if ('brillo' in g && g.brillo !== true) err('brillo solo puede ser true');
+  const file = path.join(dirImg, id + '.avif');
+  if (!fs.existsSync(file)) { err('falta escalas-imagenes/' + id + '.avif'); continue; }
+  const buf = fs.readFileSync(file), ispe = buf.indexOf('ispe');
+  if (buf.subarray(4, 12).toString('latin1') !== 'ftypavif' || ispe < 0) { err('el archivo no es AVIF'); continue; }
+  const w = buf.readUInt32BE(ispe + 8), h = buf.readUInt32BE(ispe + 12);
+  if (w !== g.px[0] || h !== g.px[1]) err(`el archivo mide ${w} × ${h} y la fila dice ${g.px.join(' × ')}`);
+  if (Math.abs(g.px[0] / g.r[2] * 100 / LADO - 1) > .01 || Math.abs(g.px[1] / g.r[3] * 100 / LADO - 1) > .01) err('el cuadro no está a', LADO, 'px: rectángulo y tamaño no casan');
+  if (buf.includes('auxiliary:alpha') === !!g.brillo) err(g.brillo ? 'lleva canal alfa y se le rehace la transparencia del brillo' : 'no lleva canal alfa y taparía el fondo');
+  if (buf.length > TOPE.una * 1024) err(`pesa ${(buf.length / 1024).toFixed(1)} KB y el tope por imagen es ${TOPE.una}`);
+  pesos.push([id, buf.length]);
+  const fuera = Math.max(-g.r[0], g.r[0] + g.r[2] - 100, -g.r[1], g.r[1] + g.r[3] - 100);
+  if (fuera > 25) salen.push([id, fuera]);
+}
+for (const id of Object.keys(tablaImg)) if (!IMAGENES[id]) fail('imagen', id + ':', 'está en la tabla de la herramienta y no en escalas-imagenes.js');
+for (const f of fs.existsSync(dirImg) ? fs.readdirSync(dirImg) : []) if (!IMAGENES[f.replace(/\.avif$/, '')]) fail('sobra el archivo escalas-imagenes/' + f);
+const pesoTotal = pesos.reduce((s, p) => s + p[1], 0), pesoMedio = pesos.length ? pesoTotal / pesos.length : 0;
+if (pesoMedio > TOPE.media * 1024) fail(`las imágenes pesan ${(pesoMedio / 1024).toFixed(1)} KB de media y el tope es ${TOPE.media}`);
+for (const o of OBJECTS) if (IMAGENES[o.id] && ICON.glow(o.i) && !(Math.abs(IMAGENES[o.id].r[0] + IMAGENES[o.id].r[2] / 2 - 50) < 2 && Math.abs(IMAGENES[o.id].r[1] + IMAGENES[o.id].r[3] / 2 - 50) < 2)) fail('imagen', o.id + ':', 'lleva resplandor y no está centrada en su cuadro');
+
 /* 2. plantilla y lógica: qué textos piden */
 const tpl = read('escalas-template.html'), app = read('escalas-app.js');
-for (const m of ['CSS', 'BASE', 'TEXTOS', 'DATA', 'ICONS', 'APP']) if (tpl.split('{{' + m + '}}').length !== 2) fail('la plantilla debe tener una vez el marcador', m);
+if (!/window\.FOTO\s*=/.test(app) || !/FOTO\("/.test(read('escalas-build.js'))) fail('el ensamblado entrega cada imagen con FOTO(id, base64) y escalas-app.js tiene que definirla');
+for (const m of ['CSS', 'BASE', 'TEXTOS', 'DATA', 'ICONS', 'APP', 'FOTOS']) if (tpl.split('{{' + m + '}}').length !== 2) fail('la plantilla debe tener una vez el marcador', m);
 if (!tpl.includes('<html lang="{{LANG}}">')) fail('la plantilla debe declarar el idioma con el marcador LANG');
 const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]))];
 const uiApp = [...new Set([...app.matchAll(/T\.ui\[['"]([^'"]+)['"]\]/g)].map(m => m[1]))];
@@ -65,7 +100,8 @@ for (const lang of langs) {
     const t = T.obj[o.id];
     if (!t) { err('falta el objeto', o.id); continue; }
     str(t.n, o.id + '.n'); str(t.sub, o.id + '.sub'); str(t.d, o.id + '.d (descripción)', 40);
-    for (const k of Object.keys(t)) if (!['n', 'sub', 'd', 'lab'].includes(k)) err(o.id, 'tiene un campo desconocido:', k);
+    for (const k of Object.keys(t)) if (!['n', 'sub', 'd', 'lab', 'img'].includes(k)) err(o.id, 'tiene un campo desconocido:', k);
+    if ('img' in t) { str(t.img, o.id + '.img (nota de la imagen)', 20); if (!IMAGENES[o.id]) err(o.id, 'lleva img y no tiene imagen'); }
     if ('lab' in t) { str(t.lab, o.id + '.lab'); if (!ICON.make([o.i[0], Object.assign({}, o.i[1], { label: '§§' })]).includes('§§')) err(o.id, 'lleva lab y su icono no admite rótulo'); }
     const svg = ICON.make('lab' in t ? [o.i[0], Object.assign({}, o.i[1], { label: t.lab })] : o.i);
     if (!svg.startsWith('<svg') || !svg.endsWith('</svg>') || /NaN|undefined/.test(svg)) err('SVG defectuoso en', o.id);
@@ -75,11 +111,11 @@ for (const lang of langs) {
     if (!same(Object.keys(T.ui), Object.keys(ref.ui))) err('ui no tiene las mismas claves que el español:', Object.keys(ref.ui).filter(k => !(k in T.ui)).concat(Object.keys(T.ui).filter(k => !(k in ref.ui))).join(', '));
     if (!same(Object.keys(T.f), Object.keys(ref.f))) err('f no tiene las mismas frases que el español');
     for (const k of Object.keys(ref.f)) if (T.f[k] && T.f[k].length !== ref.f[k].length) err('f.' + k, 'no recibe los mismos datos que en español');
-    for (const o of OBJECTS) if (T.obj[o.id] && ref.obj[o.id] && ('lab' in T.obj[o.id]) !== ('lab' in ref.obj[o.id])) err(o.id, 'lleva lab en un idioma y no en el otro');
+    for (const o of OBJECTS) for (const k of ['lab', 'img']) if (T.obj[o.id] && ref.obj[o.id] && (k in T.obj[o.id]) !== (k in ref.obj[o.id])) err(o.id, 'lleva', k, 'en un idioma y no en el otro');
     /* las cifras de cada texto deben ser las del original, con su formato y su escala (billón = 10¹², billion = 10⁹) */
     const pairs = Object.keys(ref.ui).map(k => ['ui «' + k + '»', ref.ui[k], T.ui[k]]).concat(Object.keys(ref.cats).map(k => ['cats.' + k, ref.cats[k], T.cats[k]]));
     for (const id of realmIds) if (T.realms[id]) pairs.push(['realms.' + id, ref.realms[id].join(' | '), T.realms[id].join(' | ')]);
-    for (const o of OBJECTS) for (const k of ['n', 'sub', 'd', 'lab']) if (ref.obj[o.id] && T.obj[o.id] && k in ref.obj[o.id] && k in T.obj[o.id]) pairs.push([o.id + '.' + k, ref.obj[o.id][k], T.obj[o.id][k]]);
+    for (const o of OBJECTS) for (const k of ['n', 'sub', 'd', 'lab', 'img']) if (ref.obj[o.id] && T.obj[o.id] && k in ref.obj[o.id] && k in T.obj[o.id]) pairs.push([o.id + '.' + k, ref.obj[o.id][k], T.obj[o.id][k]]);
     let figs = 0;
     for (const [what, a, b] of pairs) { if (typeof a !== 'string' || typeof b !== 'string') continue; figs++; const d = sameFigures(a, 'es', b, lang); if (d) err(what, 'no dice las mismas cifras que en español:', JSON.stringify(d[0]), 'frente a', JSON.stringify(d[1])); }
     figSummary.push(`${lang} frente a es en ${figs} textos`);
@@ -89,6 +125,9 @@ for (const lang of langs) {
 
 const cats = {}; for (const o of OBJECTS) cats[o.c] = (cats[o.c] || 0) + 1;
 console.log('objetos:', OBJECTS.length, cats);
+const kb = n => (n / 1024).toFixed(1).replace('.', ','), mayor = pesos.slice().sort((a, b) => b[1] - a[1])[0];
+console.log(`imágenes: ${pesos.length}, ${kb(pesoTotal)} KB (${kb(pesoMedio)} de media; la mayor, ${mayor ? mayor[0] + ', ' + kb(mayor[1]) : '—'})`);
+if (salen.length) console.log('  se salen de su cuadro más de un 25 % del lado:', salen.sort((a, b) => b[1] - a[1]).map(([id, v]) => `${id} ${Math.round(v)} %`).join(', '));
 console.log('textos:', summary.join(', '));
 if (figSummary.length) console.log('cifras:', figSummary.join(', '));
 console.log(bad ? `PROBLEMAS: ${bad}` : 'sin problemas');
