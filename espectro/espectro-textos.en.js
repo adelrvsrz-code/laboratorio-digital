@@ -216,7 +216,7 @@ const T = {
     'radar-lluvia': { n: 'Weather radar',
       d: 'The C-band radars of AEMET, Spain’s weather service, send out pulses at about 5.6 gigahertz and listen for the echo from raindrops: the bigger they are, the more signal they return. They share the band with 5 gigahertz Wi-Fi, which by regulation must fall silent if it detects one.' },
     voyager: { n: 'Voyager 1',
-      d: 'It transmits with about 20 watts from a light-day away, 25.9 billion kilometres: it crosses that mark on 18 November 2026. The signal arrives so faint that it takes 70-metre dishes, such as the one at Robledo de Chavela, near Madrid, to collect it.' },
+      d: 'It transmits with about 20 watts from more than a light-day away: on 18 November 2026 it passed that mark, 25.9 billion kilometres. The signal arrives so faint that it takes 70-metre dishes, such as the one at Robledo de Chavela, near Madrid, to collect it.' },
     'tv-satelite': { n: 'Satellite television',
       d: 'Geostationary satellites broadcast down to household dishes in this band. Heavy rain absorbs part of the signal and can cut it off.' },
     escaner: { n: 'Airport scanner',

@@ -134,6 +134,8 @@ const DEBE = {
   'fichas.cobalto.d': it('cobalto').f.map(f => r(FIS.evOf(f) / 1e6, 2)), 'fichas.yebes.d': it('yebes').f.map(f => f / 1e9),
   'fichas.webb.d': it('webb').f.map(f => r(umOf(f), 1)), 'fichas.alma.d': [it('alma').alt * 1e3], 'fichas.globo.d': [it('globo').alt],
   'fichas.lhaaso.d': [r(it('lhaaso').alt * 1e3), r(FIS.evOf(it('lhaaso').f) / 1e15, 1)],
+  /* un día luz en kilómetros, redondeado a cientos de millones */
+  'fichas.voyager.d': [r(FIS.C * 86400 / 1e3 / 1e8) * 1e8],
 };
 /* argumentos de prueba para las frases, ya escritos como los escribiría la aplicación en cada idioma */
 const ARGS = (T, F) => ({
