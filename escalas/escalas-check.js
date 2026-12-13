@@ -84,8 +84,16 @@ for (const [id, g] of Object.entries(IMAGENES)) {
   const num = a => Array.isArray(a) && a.every(v => typeof v === 'number' && isFinite(v));
   if (!num(g.r) || g.r.length !== 4 || !(g.r[2] > 0 && g.r[3] > 0)) { err('rectángulo no válido'); continue; }
   if (!num(g.px) || g.px.length !== 2 || !g.px.every(v => v > 0 && Number.isInteger(v))) { err('tamaño en píxeles no válido'); continue; }
-  for (const k of Object.keys(g)) if (!['r', 'px', 'brillo'].includes(k)) err('campo desconocido:', k);
+  for (const k of Object.keys(g)) if (!['r', 'px', 'brillo', 'negro'].includes(k)) err('campo desconocido:', k);
   if ('brillo' in g && g.brillo !== true) err('brillo solo puede ser true');
+  /* el disco negro de un agujero negro: lo dice la tabla, va con una imagen que rehace su transparencia del brillo y cabe dentro de ella */
+  const t = tablaImg[id] || {};
+  if (!!g.negro !== !!t.disco_negro || ('negro' in g && g.negro !== true)) err('el disco negro no casa con la tabla');
+  if (g.negro && !(g.brillo && g.r[0] < 0 && g.r[1] < 0 && g.r[0] + g.r[2] > 100 && g.r[1] + g.r[3] > 100)) err('el disco negro pide una imagen difusa que lo rodee');
+  /* un mapa ajustado a su contorno real va a la escala del catálogo: el cuadro es lo que mide el objeto */
+  const obj = OBJECTS.find(o => o.id === id);
+  if (t.contorno && obj && Math.abs(t.contorno.km * 1000 / obj.s - 1) > 1e-9) err('el contorno está a', t.contorno.km, 'km por cuadro y el catálogo dice', obj.s / 1000);
+  if (t.contorno && (g.r[0] < 0 || g.r[1] < 0 || g.r[0] + g.r[2] > 100 || g.r[1] + g.r[3] > 100)) err('el contorno real no cabe en lo que mide el catálogo');
   const file = path.join(dirImg, id + '.avif');
   if (!fs.existsSync(file)) { err('falta escalas-imagenes/' + id + '.avif'); continue; }
   const buf = fs.readFileSync(file), ispe = buf.indexOf('ispe');

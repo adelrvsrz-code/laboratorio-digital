@@ -150,7 +150,7 @@ window.FOTO = (id, b64) => {
   const o = byId[id], g = IMAGENES[id];
   if (!o || !g || o.f) return;
   /* r: rectángulo de la imagen; s: el del mapa que se dibuja, que crece si lleva resplandor; t0: cuándo se estrenó */
-  const img = new Image(), r = g.r, halo = ICON.glow(o.i), f = o.f = { img, st: 0, r, s: r, dif: !!g.brillo, halo: null, t0: null };
+  const img = new Image(), r = g.r, halo = ICON.glow(o.i), f = o.f = { img, st: 0, r, s: r, dif: !!g.brillo, negro: !!g.negro, halo: null, t0: null };
   if (halo) {       /* una estrella lleva debajo el resplandor de su icono, centrado en el cuadro */
     const R = 50 * halo.k, x0 = Math.min(r[0], 50 - R), y0 = Math.min(r[1], 50 - R);
     f.halo = { R, stops: halo.stops }; f.s = [x0, y0, Math.max(r[0] + r[2], 50 + R) - x0, Math.max(r[1] + r[3], 50 + R) - y0];
@@ -207,6 +207,9 @@ function pintarFoto(o, cw, ch) {
     const x = (50 - s[0]) * kx, y = (50 - s[1]) * ky, R = f.halo.R * kx, gr = g.createRadialGradient(x, y, 0, x, y, R);
     for (const [en, col, op] of f.halo.stops) gr.addColorStop(en, col + Math.round(op * 255).toString(16).padStart(2, '0'));
     g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
+  }
+  if (f.negro) {    /* un agujero negro: en la imagen lo negro es transparente, y su disco tiene que tapar lo que haya detrás */
+    g.fillStyle = '#000'; g.beginPath(); g.ellipse((50 - s[0]) * kx, (50 - s[1]) * ky, 50 * kx, 50 * ky, 0, 0, TAU); g.fill();
   }
   const dw = r[2] * kx, dh = r[3] * ky; let src = f.src, w = f.pw, h = f.ph;
   while (w > dw * 2 && h > dh * 2) {

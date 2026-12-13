@@ -2,10 +2,10 @@
 
 Guía con la que se generaron con una IA de imagen las ilustraciones que sustituyen a parte de los iconos de la exposición. Dice qué objetos merecen imagen y cuáles no, fija un estilo común, da un prompt por imagen y explica en qué formato generarlas e incrustarlas. Las imágenes están ya en la exposición: «La integración» dice qué se hizo de lo que aquí se proponía y qué salió distinto.
 
-- **106 objetos, 63 imágenes.** 45 tienen un aspecto que se puede fotografiar (grupo A); 18 admiten una imagen que es un modelo o una reconstrucción, y conviene decirlo (grupo B); 43 se quedan como están (grupo C).
+- **106 objetos, 68 imágenes.** 48 tienen un aspecto que se puede fotografiar (grupo A); 20 admiten una imagen que es un modelo o una reconstrucción, y conviene decirlo (grupo B); 38 se quedan como están (grupo C).
 - **Los prompts** están en inglés, completos y listos para pegar: en este documento («Los prompts») y en [`escalas-imagenes-prompts.csv`](escalas-imagenes-prompts.csv), con las columnas `id,nombre,prompt`.
 - **Formato.** Se generan en PNG, cuadradas y de 1024 px de lado o algo más, sobre un fondo liso casi negro. Se incrustan a 512 px, con transparencia.
-- **Peso.** La exposición pesaba 142 KB (44 KB por la red). Con las 63 imágenes en AVIF, el formato que eligió el autor, pesa 1,65 MB (1,2 MB por la red, veintisiete veces más). Van al final del documento y la exposición arranca sin esperarlas: ver «La integración».
+- **Peso.** La exposición pesaba 142 KB (44 KB por la red). Con las 63 imágenes de los diez primeros lotes en AVIF, el formato que eligió el autor, pesaba 1,65 MB (1,2 MB por la red, veintisiete veces más); con las 68 de ahora y los iconos que se dibujan con datos, 1,76 MB (1,23 MB por la red). Van al final del documento y la exposición arranca sin esperarlas: ver «La integración».
 - **Piloto.** El autor generó cuatro con ChatGPT y se revisaron el 12 de diciembre de 2026. El estilo, el fondo y el recorte funcionan; la torre Eiffel salió ancha y la nebulosa de Orión con una estrella de menos, y a las dos se les ha corregido el prompt. Está en «Lo que enseñó el piloto».
 - **Lote 2.** Nueve más, de un óvulo a un balón, revisadas el mismo día. Valen ocho; el tardígrado salió con cinco patas por lado, diez en vez de ocho, y se repitió en el lote 3. Salieron con más volumen que las del piloto, y el autor eligió seguir con ese aire: los bloques de estilo lo piden ya así. Está en «Lo que enseñó el lote 2».
 - **Lote 3.** Once más, revisadas el mismo día: el tardígrado y el gato, repetidos, y nueve de una persona a la estación espacial. Valen diez, con el aire del lote 2. La secuoya salió con el tronco el doble de grueso de la cuenta y se repitió en el lote 4, con el grosor en cifras. Está en «Lo que enseñó el lote 3».
@@ -14,8 +14,10 @@ Guía con la que se generaron con una IA de imagen las ilustraciones que sustitu
 - **Lote 6.** Nueve más, revisadas el mismo día: el Monte Olimpo y el Everest, repetidos, y siete de vida microscópica, de un coronavirus a un cabello. Es el primer lote de cosas que nadie ha visto con sus ojos, y cada imagen se ha comparado con lo que se ha medido del objeto. Valen cinco: el Monte Olimpo, ya en oblicuo, el bacteriófago, la mitocondria, el glóbulo rojo y el polen. El cabello parece un tronco y se repite. El Everest salió el doble de ancho que su cuadro y se repite otra vez. El coronavirus y la bacteria sirven como modelo, pero se repiten para ajustarlos a lo medido: él lleva más espículas, y más cortas, y ella, los flagelos y las fimbrias mucho más cortos, que es lo que le extrañó al autor al compararla con otras imágenes. Está en «Lo que enseñó el lote 6».
 - **Lote 7.** Diez más, revisadas el mismo día: el cabello, el coronavirus, la bacteria y el Everest, repetidos, y seis de átomos y moléculas, del ADN a un rinovirus. El Everest llegó aparte, después de las otras nueve. Valen ocho. El cabello ya es un pelo, la bacteria lleva los flagelos largos y en un haz, y el Everest es por fin una sola pirámide: más ancha de lo pedido, pero cabe en su sitio. El ADN salió estirado y se encoge en vertical al incrustarlo, hasta la proporción medida. El rinovirus enseña siete vértices donde un icosaedro enseña seis, y se repite. El coronavirus se repite otra vez, y será el tercer intento: lleva las espículas que se han contado, pero las de la cara que mira al espectador apuntan hacia lo alto de la imagen en vez de hacia fuera, y dos nacen del mismo punto. Lo vio el autor: la primera revisión lo había dado por bueno. Las cuentas que se piden salen; las proporciones, no. Con las que valen, WebP queda en la raya del tope de peso y AVIF lo cumple con margen. Está en «Lo que enseñó el lote 7».
 - **Lote 8.** Nueve más, revisadas el 13 de diciembre: el coronavirus y el rinovirus, repetidos, y los siete objetos difusos, de la nebulosa del Cangrejo al universo observable. Valen ocho. El coronavirus sale bien a la tercera: todas las espículas apuntan hacia fuera, la del centro se ve de punta y cada una tiene su pie, aunque siguen cortas. El rinovirus enseña sus seis estrellas. La nebulosa de Orión se repite: la nube salió bien, pero sus cuatro estrellas son cuatro puntos idénticos en las esquinas de un cuadrado perfecto. Lo vio el autor. Una cuenta que se pide sale, pero puede salir dibujada como una figura regular. Los objetos difusos pesan casi el doble de lo que se contaba: con ellos WebP se pasa por poco del tope de peso, y AVIF lo cumple. Está en «Lo que enseñó el lote 8».
-- **Lote 9.** Ocho más, revisadas el 13 de diciembre: la nebulosa de Orión, repetida, y las siete estrellas, del Sol a Stephenson 2-18. La nebulosa sale bien a la tercera: sus cuatro estrellas son distintas y están descolocadas, más o menos como las del Trapecio de verdad. Valen también el Sol, Sirio, Rigel, Betelgeuse y Stephenson 2-18. Arturo y Aldebarán sirven como están, pero se repiten en un lote 10: se les pidió un moteado tenue y grueso, salió bien visible, y las simulaciones de convección dan para una gigante así un grano cuatro o cinco veces más fino. Se propuso repetirlas y el autor lo eligió ese mismo día. Con este lote están medidas las 63 imágenes, y WebP entra ya, por poco, en el tope de peso propuesto. Está en «Lo que enseñó el lote 9».
-- **Lote 10.** Dos más, revisadas el mismo día: Arturo y Aldebarán, repetidas. Valen las dos, y con ellas valen las 63: la serie está completa. Llevan un grano fino y parejo por todo el disco, sin manchas, que es lo que se pedía. Es el mismo grano del Sol, en torno al 1,3 % del diámetro: «very fine» y «fine» dieron el mismo. A Arturo le queda algo fino para lo que estiman las simulaciones, y a Aldebarán, entre dos y cuatro veces fino; la ficha lo dirá. Pesan el doble que las del lote 9, y WebP sigue dentro del tope de peso propuesto, con menos margen. Está en «Lo que enseñó el lote 10».
+- **Lote 9.** Ocho más, revisadas el 13 de diciembre: la nebulosa de Orión, repetida, y las siete estrellas, del Sol a Stephenson 2-18. La nebulosa sale bien a la tercera: sus cuatro estrellas son distintas y están descolocadas, más o menos como las del Trapecio de verdad. Valen también el Sol, Sirio, Rigel, Betelgeuse y Stephenson 2-18. Arturo y Aldebarán sirven como están, pero se repiten en un lote 10: se les pidió un moteado tenue y grueso, salió bien visible, y las simulaciones de convección dan para una gigante así un grano cuatro o cinco veces más fino. Se propuso repetirlas y el autor lo eligió ese mismo día. Con este lote están medidas las 68 imágenes, y WebP entra ya, por poco, en el tope de peso propuesto. Está en «Lo que enseñó el lote 9».
+- **Lote 10.** Dos más, revisadas el mismo día: Arturo y Aldebarán, repetidas. Valen las dos, y con ellas valían las 63 que se habían propuesto: la serie estaba completa. Llevan un grano fino y parejo por todo el disco, sin manchas, que es lo que se pedía. Es el mismo grano del Sol, en torno al 1,3 % del diámetro: «very fine» y «fine» dieron el mismo. A Arturo le queda algo fino para lo que estiman las simulaciones, y a Aldebarán, entre dos y cuatro veces fino; la ficha lo dirá. Pesan el doble que las del lote 9, y WebP sigue dentro del tope de peso propuesto, con menos margen. Está en «Lo que enseñó el lote 10».
+- **Lote 11.** Betelgeuse y Stephenson 2-18, repetidas el 13 de diciembre. En el sitio se veían desenfocadas: el prompt pedía «a soft, slightly fuzzy edge» y el generador desenfocó la imagen entera. Con «a sharp edge» salieron nítidas a la primera. Está en «Lo que enseñaron los lotes 11 y 12».
+- **Lote 12.** Siete objetos que seguían con icono, revisados el mismo día. Valen cinco: el píxel, los dos agujeros negros y, ajustadas al contorno de verdad al incrustarlas, la península ibérica y Manhattan. El campo de fútbol salió estrecho y se dibuja por código. La nube de Oort salió hueca, que es lo que pedía el prompt y no lo que dicen los modelos: se repetirá. Está en «Lo que enseñaron los lotes 11 y 12».
 
 ## Cómo dibuja la exposición un icono
 
@@ -47,9 +49,9 @@ La regla es la del laboratorio: nada finge ser lo que no es. Una imagen generada
 
 | Grupo | Qué es | Cuántos |
 |---|---|---|
-| **A** | Tiene un aspecto que se puede fotografiar, con una cámara, un telescopio o un microscopio. | 45 |
-| **B** | La imagen es un modelo, una reconstrucción o una imagen de concepto. Se puede generar, sabiendo lo que es. | 18 |
-| **C** | No tiene aspecto, o lo que cuenta es una geometría exacta. Se queda como está. | 43 |
+| **A** | Tiene un aspecto que se puede fotografiar, con una cámara, un telescopio o un microscopio. | 48 |
+| **B** | La imagen es un modelo, una reconstrucción o una imagen de concepto. Se puede generar, sabiendo lo que es. | 20 |
+| **C** | No tiene aspecto, o lo que cuenta es una geometría exacta. Se queda como está. | 38 |
 
 Dos fronteras ayudan a decidir:
 
@@ -61,11 +63,11 @@ Dos fronteras ayudan a decidir:
 | Mundo cuántico | — | — | Longitud de Planck, Cuerda (hipotética), Quark, Electrón |
 | Núcleos atómicos | — | — | Protón, Núcleo de carbono, Núcleo de uranio, Radiación gamma |
 | Átomos y moléculas | — | Hélice de ADN, Hemoglobina, Anticuerpo, Transistor de un chip, Ribosoma, Rinovirus | Rayos X, Átomo de hidrógeno, Molécula de agua, Átomo de cesio, Fulereno C₆₀, Molécula de glucosa |
-| Vida microscópica | Bacteria E. coli, Glóbulo rojo, Grano de polen, Cabello humano | Coronavirus, Bacteriófago, Mitocondria | Luz ultravioleta, Luz visible, Píxel de un móvil |
+| Vida microscópica | Bacteria E. coli, Glóbulo rojo, Grano de polen, Píxel de un móvil, Cabello humano | Coronavirus, Bacteriófago, Mitocondria | Luz ultravioleta, Luz visible |
 | Escala humana | Óvulo humano, Ácaro del polvo, Tardígrado, Grano de arena, Hormiga, Grano de arroz, Pelota de tenis, Teléfono móvil, Balón de fútbol, Gato doméstico, Ser humano, Coche, Elefante africano, Ballena azul, Airbus A380, Secuoya gigante, Estatua de la Libertad, Estación Espacial Internacional | Tiranosaurio rex | Moneda de 1 euro, Microondas, Onda de radio FM, Campo de fútbol |
-| Geografía y mundos pequeños | Gran Pirámide de Guiza, Torre Eiffel, Asteroide Bennu, Burj Khalifa, Monte Everest, Fobos, Monte Olimpo (Marte), Ceres | — | Onda de radio AM, Fosa de las Marianas, Isla de Manhattan, Península ibérica, Gran Barrera de Coral |
+| Geografía y mundos pequeños | Gran Pirámide de Guiza, Torre Eiffel, Asteroide Bennu, Burj Khalifa, Monte Everest, Isla de Manhattan, Fobos, Monte Olimpo (Marte), Ceres, Península ibérica | — | Onda de radio AM, Fosa de las Marianas, Gran Barrera de Coral |
 | Lunas y planetas | Plutón, Luna, Mercurio, Ganímedes, Marte, Tierra, Neptuno, Saturno, Júpiter | — | Distancia Tierra–Luna |
-| Estrellas | Sol | Sirio A, Arturo, Aldebarán, Rigel, Betelgeuse, Stephenson 2-18 | Sagitario A*, Unidad astronómica, Sistema solar, Un día luz, Heliosfera, M87* |
+| Estrellas | Sol | Sirio A, Sagitario A*, Arturo, Aldebarán, Rigel, Betelgeuse, Stephenson 2-18, M87* | Unidad astronómica, Sistema solar, Un día luz, Heliosfera |
 | Vecindario estelar | Nebulosa del Cangrejo, Nebulosa de Orión | — | Un año luz, Nube de Oort, Distancia a Próxima Centauri, Burbuja Local |
 | Galaxias | Gran Nube de Magallanes, Galaxia de Andrómeda | Vía Láctea | Brazo de Orión, Distancia a Andrómeda |
 | Cosmos | Cúmulo de Virgo | Universo observable | Grupo Local, Vacío de Bootes, Supercúmulo de Laniakea, Gran Muralla de Hércules-Corona Boreal |
@@ -76,7 +78,7 @@ Las siete estrellas son el caso dudoso. El Sol tiene retrato y de Betelgeuse hay
 
 ## Guía de estilo
 
-1. **Ilustración con volumen.** Formas limpias y redondeadas, sombreado suave y continuo, brillos discretos y poco detalle. Sin contorno, sin caricatura, sin grano fotográfico y sin desenfoque. Es el aire con el que ChatGPT dibujó el lote 2, y el que el autor eligió el 12 de diciembre de 2026 para toda la serie. Hasta ese día esta regla pedía una ilustración semiplana, que es el lenguaje de los iconos actuales, que seguirán al lado en 43 objetos; el generador no la daba de forma estable, y las imágenes con volumen no pesan más (ver «Lo que enseñó el lote 2»). El piloto y el lote 2 se generaron con el bloque de estilo anterior.
+1. **Ilustración con volumen.** Formas limpias y redondeadas, sombreado suave y continuo, brillos discretos y poco detalle. Sin contorno, sin caricatura, sin grano fotográfico y sin desenfoque. Es el aire con el que ChatGPT dibujó el lote 2, y el que el autor eligió el 12 de diciembre de 2026 para toda la serie. Hasta ese día esta regla pedía una ilustración semiplana, que es el lenguaje de los iconos actuales, que seguirán al lado en 38 objetos; el generador no la daba de forma estable, y las imágenes con volumen no pesan más (ver «Lo que enseñó el lote 2»). El piloto y el lote 2 se generaron con el bloque de estilo anterior.
 2. **Colores naturales, luminosos y algo saturados.** El objeto lleva su color (el elefante es gris, Marte es naranja), no el de su categoría: de eso ya se ocupan el halo y las etiquetas. La excepción es la figura humana, que sigue en ámbar.
 3. **Nada tan oscuro como el fondo.** Los tonos más oscuros son colores profundos y saturados, nunca negro. Los cuerpos que de verdad son casi negros (Bennu, Fobos, Ceres) se aclaran a grises medios, que es lo que hacen las fotos de las sondas al exponer.
 4. **Luz desde arriba a la izquierda**, como en las esferas actuales, y un filo de luz fría en el lado de sombra para que la silueta no se funda con el fondo. Los cuerpos con luz propia (el Sol, las estrellas) no llevan ni sombra ni filo.
@@ -97,7 +99,7 @@ Composición (igual en todas):
 Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture.
 ```
 
-Composición en formato vertical, donde el generador lo admite (Torre Eiffel, Burj Khalifa):
+Composición en formato vertical, donde el generador lo admite (Torre Eiffel, Burj Khalifa, Isla de Manhattan):
 
 ```text
 Composition: one single subject, complete and uncropped, centred in a tall portrait frame, with an empty margin of about 8% of the frame height above and below it; nothing else in the picture.
@@ -109,19 +111,19 @@ Composición en formato horizontal, donde el generador lo admite (Saturno):
 Composition: one single subject, complete and uncropped, centred in a wide landscape frame, with an empty margin of about 8% of the frame width to its left and to its right; nothing else in the picture.
 ```
 
-Estilo S: objeto opaco, iluminado desde fuera (49 imágenes):
+Estilo S: objeto opaco, iluminado desde fuera (51 imágenes):
 
 ```text
 Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
 ```
 
-Estilo E: cuerpo con luz propia, el Sol y las estrellas (7):
+Estilo E: cuerpo con luz propia, el Sol y las estrellas (8):
 
 ```text
 Style: clean three-dimensional illustration for a science exhibition: a smooth rounded form with soft gradient shading and simplified detail; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours. The body shines with its own light: no shadow side and no highlights from an outside lamp. Level of detail: still recognisable when shrunk to a 32-pixel icon.
 ```
 
-Estilo D: objeto difuso y luminoso, nebulosas y galaxias (7):
+Estilo D: objeto difuso y luminoso, nebulosas y galaxias (9):
 
 ```text
 Style: clean, semi-flat astronomical illustration for a science exhibition, with soft luminous shapes and smooth gradients rather than photographic detail; no photographic noise, no lens flare, no diffraction spikes on stars. Bright, slightly saturated colours. Level of detail: still recognisable when shrunk to a 32-pixel icon.
@@ -358,8 +360,9 @@ Con el grano pesan el doble que las del lote 9, casi como el Sol. Las siete estr
 | Con 63 imágenes en WebP con alfa 70 | 2,2 MB | 1,6 MB |
 | Con 63 imágenes en AVIF | 1,6 MB | 1,2 MB |
 | Como quedó, con las 63 en AVIF y el código que las dibuja | 1,65 MB | 1,2 MB |
+| Con las 68, tras los lotes 11 y 12, y con los iconos que pasaron a dibujarse con datos | 1,76 MB | 1,23 MB |
 
-Las dos últimas filas no son una extrapolación: están medidas las 63 que valen, con Arturo y Aldebarán como salieron en el lote 10. Las 56 opacas suman 1,40 MB en WebP y 1,02 en AVIF, que son 25,5 y 18,7 KB de media, y las 7 difusas, sin canal alfa, 128 KB en WebP y 94 en AVIF, 18,3 y 13,4 de media. En total, 1,52 MB de archivos en WebP y 1,11 en AVIF; con las dos gigantes del lote 9, que eran casi lisas, eran 1,50 y 1,10. Hasta el lote 8 la cuenta ponía cada estrella con la media de las opacas, 26,6 y 19,6 KB, y pesan menos, 17,8 y 12,3: por eso WebP baja de 1,7 a 1,6 MB por la red. Hasta el lote 7 cada objeto difuso contaba con lo que pesaba sin canal alfa la nebulosa del piloto, 10,3 y 8,0 KB, y los de verdad pesan casi el doble. Hasta el lote 6 se usaba la media de todas las imágenes medidas, también las descartadas, y entre las descartadas están las tres que más pesan, que son los dos primeros Everest y el primer cabello. El base64 servido con gzip viaja casi con el peso del archivo también con imágenes de verdad: 1,02 veces en la copia de prueba con las cuatro del piloto.
+Las dos últimas filas no son una extrapolación: están medidas las 63 que valen, con Arturo y Aldebarán como salieron en el lote 10. Las 59 opacas suman 1,40 MB en WebP y 1,02 en AVIF, que son 25,5 y 18,7 KB de media, y las 9 difusas, sin canal alfa, 128 KB en WebP y 94 en AVIF, 18,3 y 13,4 de media. En total, 1,52 MB de archivos en WebP y 1,11 en AVIF; con las dos gigantes del lote 9, que eran casi lisas, eran 1,50 y 1,10. Hasta el lote 8 la cuenta ponía cada estrella con la media de las opacas, 26,6 y 19,6 KB, y pesan menos, 17,8 y 12,3: por eso WebP baja de 1,7 a 1,6 MB por la red. Hasta el lote 7 cada objeto difuso contaba con lo que pesaba sin canal alfa la nebulosa del piloto, 10,3 y 8,0 KB, y los de verdad pesan casi el doble. Hasta el lote 6 se usaba la media de todas las imágenes medidas, también las descartadas, y entre las descartadas están las tres que más pesan, que son los dos primeros Everest y el primer cabello. El base64 servido con gzip viaja casi con el peso del archivo también con imágenes de verdad: 1,02 veces en la copia de prueba con las cuatro del piloto.
 
 Tope que propongo: 25 KB de media y 1,6 MB entre las 63. Con las 63 medidas, WebP con alfa 70 lo cumple por poco, con 24,7 KB de media y 1,52 MB, y AVIF, con margen: 18,1 KB y 1,11 MB, un 27 % menos. Con el lote 8 la extrapolación le daba a WebP 25,8 KB y 1,58 MB: se pasaba de la media y quedaba en la raya del total. Lo que sube la media son los discos del lote 4, los mundos pequeños del lote 5 y los difusos de filamentos finos; lo que la baja, las estrellas. Arturo y Aldebarán, repetidas con grano en el lote 10, pesan 22 y 26 KB donde las del lote 9 pesaban 12 y 11: se preveía, y a WebP le deja 0,3 KB de margen en la media. Para tener holgura con WebP habría que bajar la calidad a las que más pesan, que está sin probar; con AVIF no hace falta tocar nada. La comprobación de la exposición exige hoy la media, que con 63 imágenes acota también el total, y que ninguna pase de 45 KB (la mayor, el Everest, pesa 36,1).
 
@@ -671,6 +674,32 @@ El autor generó con ChatGPT las dos imágenes del lote 10, Arturo y Aldebarán,
 - **La serie está completa.** Valen las 63. La integración se hizo ese mismo día, en AVIF, en cuanto el autor eligió el formato: ver «La integración».
 - **Sin probar todavía**: todo en Firefox, en Safari y en dispositivos reales. Los objetos difusos sin canal alfa se vieron dentro de la exposición al integrarlos.
 
+## Lo que enseñaron los lotes 11 y 12
+
+El autor repitió las dos supergigantes rojas (lote 11) y generó siete objetos que seguían con icono (lote 12) el 13 de diciembre de 2026, ya con las 63 primeras imágenes publicadas. Se revisaron ese día. Llegaron en PNG de 1254 × 1254 px, salvo Manhattan, de 1024 × 1536.
+
+| Imagen | Qué se midió | Qué se hace |
+|---|---|---|
+| Betelgeuse, segunda versión | Disco de 1034 px de diámetro medio; el borde cae de la mitad del brillo a una décima en 1 px (en el lote 9, en 18 a 20); el contorno se aparta de un círculo un 3 % como mucho; el tercio de abajo, un 19 % más oscuro que el de arriba | Vale |
+| Stephenson 2-18, segunda versión | Disco de 1049,5 px; el mismo borde de 1 px; más roja y más oscura que Betelgeuse, y con otro reparto de luces | Vale. Ya no se voltea |
+| Píxel de un móvil | Una losa de 963 × 964 px, gris pizarra sobre el fondo, con tres barras: roja, verde y azul, en ese orden | Vale |
+| Sagitario A* | Disco negro de 617 px, redondo a un 2,3 %; por dentro, medio nivel de 255 de media; el gas se apaga a 549 px del centro | Vale, con un disco negro pintado debajo |
+| M87* | Disco negro de 605 px, redondo a un 2,8 %; el gas, once veces más brillante por abajo que por arriba | Vale, igual |
+| Península ibérica | Superpuesta a la costa de Natural Earth, las dos siluetas coinciden en un 94,6 % (intersección entre unión); el oeste y el norte, a unos 10 km; la costa este, hasta 53 km metida | Vale, ajustada al contorno de verdad |
+| Isla de Manhattan | Coinciden en un 85,8 %; cinco grados más tumbada y recta donde la isla se curva; Central Park, un 20 % largo y un 17 % ancho | Vale, colocada sobre el contorno de verdad; la ficha dice lo del parque |
+| Campo de fútbol | 1,82 de largo por ancho, donde tocan 1,54; el círculo central, un 13 % grande | Se descarta: se dibuja por código con las medidas de la regla 1 |
+| Nube de Oort | Una cáscara hueca de 568 px de radio, que es lo que pedía el prompt | Se repite con el prompt corregido |
+
+- **«Soft» y «fuzzy» desenfocan la imagen entera, no lo que califican.** A las supergigantes se les pidió un borde «soft, slightly fuzzy» y manchas «soft-edged», y salieron borrosas de lado a lado. En la hoja de revisión, a 300 px, se dieron por buenas; en la exposición se dibujan a 430 y se notaba. Con «a complete disc with a sharp edge» y «the whole star is in focus» salen nítidas, con las mismas manchas grandes. Una imagen se revisa también al mayor tamaño al que se va a dibujar.
+- **El recorte de borde borroso se ha quitado.** Era un camino aparte de la herramienta para esas dos imágenes (`borde_difuso`), y con él se va el volteo de Stephenson 2-18 (`volteada`), que existía para que no repitiera las luces de Betelgeuse: hechas en conversaciones distintas, ya no las repite.
+- **Un mapa generado da el relieve, no la costa.** Las dos siluetas se parecen a las de verdad, y no lo son: al superponerlas, la costa dibujada se aparta decenas de kilómetros en la península y cientos de metros en Manhattan. Un prompt no lo arregla, porque el generador no da proporciones. Lo que se hace es llevar la imagen al contorno real al incrustarla: la silueta sale de un mapa y lo de dentro, de la ilustración. En la península, cada dirección desde el centro se estira o se encoge hasta un 10 %; en Manhattan, la imagen solo se coloca y se gira, porque deformarla ondulaba las avenidas. Lo que el dibujo no cubre junto a la costa (un 3 % de la península y un 10 % de la isla) se rellena con la propia imagen reflejada en su orilla. El autor vio las dos así y las dio por buenas.
+- **Lo que el ajuste no arregla** va en la ficha: en la península, montes y ríos quedan en su sitio solo de forma aproximada; en Manhattan, las calles no son las reales y Central Park sigue grande.
+- **Un agujero negro es un objeto difuso con un disco opaco.** En el estilo D la transparencia sale del brillo, y lo negro es transparente: el disco dejaría ver las estrellas del fondo. La imagen se guarda como las demás difusas y la exposición pinta debajo un disco negro del tamaño del cuadro, que es el horizonte de sucesos. La silueta que se vería de verdad es unas 2,6 veces mayor (√27/2, para un agujero negro sin giro), y la ficha lo dice.
+- **Lo que son medidas se dibuja.** El generador hace un campo de fútbol verosímil y falso: la proporción y el círculo no son los del reglamento, y estirarlo al incrustar volvería óvalos los círculos. Por código sale exacto.
+- **Un prompt puede pedir lo que no es.** El de la nube de Oort pedía una cáscara hueca, como suele ilustrarse, y eso salió. Los modelos la hacen muy concentrada hacia el centro (Duncan y otros, 1987: el 80 % de los cometas, entre 3 000 y 20 000 unidades astronómicas). El fallo fue de la descripción, no del generador: antes de escribir un prompt se contrasta lo que describe, igual que una cifra.
+- **Pesan poco**: 3,7 KB el píxel, de 7,9 a 10,5 los agujeros negros, las supergigantes y Manhattan, y 26,2 la península. Las 68 suman 1,17 MB, 17,7 KB de media.
+- **Dentro de la exposición**: Chromium sin cabeza a 1400 × 1000 y a 390 × 664, en español y en inglés, sin errores de consola. Sin probar en Firefox, en Safari ni en dispositivos reales.
+
 ## Los prompts
 
 Por reinos, de menor a mayor. Cada bloque es el prompt completo: el objeto, la composición con el estilo, y el fondo con las exclusiones.
@@ -841,6 +870,19 @@ A single spherical pollen grain of the daisy family, as seen under an electron m
 Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
 
 Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `pixel` · Píxel de un móvil · 60 µm · grupo A
+
+- **El cuadro es:** lado del cuadrado.
+- **Comprobar:** tres barras y solo tres, en ese orden (roja, verde, azul), dentro de un único cuadrado, que tiene que ser gris oscuro y no negro, para que se distinga del fondo al recortarlo. Si dibuja una rejilla de muchos píxeles, se descarta.
+
+```text
+One single pixel of a phone screen, enormously magnified and seen exactly face-on: a flat square tile of dark slate grey with slightly rounded corners, holding three tall vertical bars side by side, each a rounded rectangle glowing with its own even, saturated light: red on the left, green in the middle and blue on the right. The three bars are the same size, are separated by narrow dark gaps and together almost fill the square. Nothing else: no neighbouring pixels, no grid of other dots, no glass reflections and no glow spilling outside the square.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean three-dimensional illustration for a science exhibition: a smooth rounded form with soft gradient shading and simplified detail; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours. The body shines with its own light: no shadow side and no highlights from an outside lamp. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
 ```
 
 #### `cabello` · Cabello humano · 70 µm · grupo A
@@ -1172,6 +1214,20 @@ Composition: one single subject, complete and uncropped, centred in a square 1:1
 Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
 ```
 
+#### `manhattan` · Isla de Manhattan · 21,6 km · grupo A
+
+- **El cuadro es:** largo de la isla, de la punta sur al extremo norte, medido a lo largo de su eje, que está inclinado.
+- **Formato:** mejor vertical que cuadrado, si el generador lo admite: en el prompt se cambia el bloque de composición por el de formato vertical.
+- **Comprobar:** solo la isla, sin agua ni orillas vecinas. El contorno se comprueba superponiéndolo al de verdad: si no coincide, se descarta y se dibuja con datos. Central Park, un único rectángulo verde hacia el centro; la punta sur, abajo a la izquierda.
+
+```text
+The island of Manhattan in New York, alone, seen from directly above as in a cloudless satellite image with north at the top, cut out exactly along its shoreline: no water around it and no other land (no New Jersey, no Brooklyn, no Queens, no Bronx, no other islands, no bridges). The island is long and narrow, about six times as long as it is wide, and tilted: it runs from its blunt southern tip at the lower left up to its narrow northern end at the upper right. Its surface is a dense grey and beige grid of city blocks, with the straight avenues running along the length of the island; a single long, narrow, dark green rectangle (Central Park) lies along the middle of the island, a little nearer the southern tip than the northern end; and many short piers line the western and southern shores like the teeth of a comb. Geographically correct, simplified.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
 #### `fobos` · Fobos · 22,2 km · grupo A
 
 - **El cuadro es:** diámetro medio (22,2 km). El eje largo mide unos 27 km: al integrarla se escala para que el cuadro sea el diámetro medio.
@@ -1204,6 +1260,19 @@ Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) f
 
 ```text
 The dwarf planet Ceres: a dark, heavily cratered globe with craters of all sizes and no large dark plains, and one conspicuous crater a little above and to the right of centre that contains a tight cluster of brilliant white spots (salt deposits). Neutral grey, rendered here in mid-grey tones with a slight warm tint. Shown as a complete, perfectly round disc, fully lit from the front and slightly from the upper left (never a crescent), with soft shading towards the lower-right edge to suggest a sphere, and no glow or halo outside its edge.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `iberia` · Península ibérica · 1 100 km · grupo A
+
+- **El cuadro es:** ancho de la península, de oeste a este.
+- **Comprobar:** el contorno se comprueba superponiéndolo a la costa de Natural Earth: si no coincide, se descarta y se dibuja con datos. Sin mar, sin Francia, sin África y sin Baleares; sin fronteras ni ciudades.
+
+```text
+The Iberian Peninsula alone, seen from directly above as in a cloudless satellite image with north at the top, cut out exactly along its coastline and, in the north-east, along the crest of the Pyrenees: no sea around it and no other land (no France, no Africa, no Balearic Islands). Its true outline: a broad, roughly square block of land, a little wider than it is tall, with an almost straight northern coast; a squared-off north-western corner cut by narrow inlets (Galicia); a long, nearly straight western coast with one notch at the mouth of the Tagus near Lisbon, ending at the pointed south-western cape; a wide, shallow bay on the south-west side (the Gulf of Cadiz) leading to the southernmost point at the Strait of Gibraltar; a southern coast rising north-eastwards; a blunt cape on the east coast; and a small pointed delta (the Ebro) below the north-eastern corner. Its surface in natural colours: dark green along the northern and north-western strip, dry ochre and tan across the high central plateau, darker wrinkled mountain ranges (the Pyrenees along the north-eastern edge, the Cantabrian range along the north coast, a range across the centre, and the Sierra Nevada near the south-east coast), and paler green river valleys. No borders, no cities, no roads. Geographically correct, simplified.
 
 Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, softly lit three-dimensional illustration for a science exhibition: smooth rounded forms with gentle shading and soft highlights, simplified detail and true-to-life proportions; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours chosen to read on a near-black background: the darkest tones are deep saturated colours, never black. Soft light from the upper left, with a thin, subtle, cool rim light along the shadow side so that the whole silhouette stands out. Level of detail: still recognisable when shrunk to a 32-pixel icon.
 
@@ -1359,6 +1428,20 @@ Composition: one single subject, complete and uncropped, centred in a square 1:1
 Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
 ```
 
+#### `sgra` · Sagitario A* · 24 millones de km · grupo B
+
+- **El cuadro es:** diámetro del disco negro, que se dibuja con el tamaño del horizonte de sucesos. El gas de alrededor sobresale.
+- **Qué es la imagen:** ilustración. El disco negro tiene el tamaño del horizonte de sucesos, que es lo que mide el catálogo. Visto de verdad, la gravedad curva la luz y la silueta negra parecería unas 2,6 veces más ancha. La única imagen real, de 2022, es un anillo borroso de ondas de radio.
+- **Comprobar:** el disco negro, redondo, liso y vacío, visto de frente; alrededor, un anillo fino y el gas, que se apaga hacia fuera. Si sale el agujero negro del cine, con el disco de gas cruzando por delante y doblado por arriba y por abajo, se descarta.
+
+```text
+A black hole seen face-on: in the centre, a perfectly round, perfectly black disc with a sharp edge and nothing at all inside it; tightly around it, a thin, brilliant ring of yellow-white light; and around that ring a broader band of glowing orange gas of uneven brightness, with three slightly brighter patches spaced around it, fading smoothly outwards into the black background. The black disc takes up a little more than half the width of the whole glow. No jet, no flat disc of gas crossing in front of the black disc, no arcs of light bent above and below it, no stars and no lens flare.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, semi-flat astronomical illustration for a science exhibition, with soft luminous shapes and smooth gradients rather than photographic detail; no photographic noise, no lens flare, no diffraction spikes on stars. Bright, slightly saturated colours. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: pure black (#000000) filling the whole frame; the subject's light fades smoothly to black well before the edges of the frame, with no background stars, no other objects and no vignette. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
 #### `arturo` · Arturo · 35,3 millones de km · grupo B
 
 - **El cuadro es:** diámetro del disco. El resplandor de alrededor lo sigue poniendo el código.
@@ -1403,12 +1486,12 @@ Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) f
 
 #### `betelgeuse` · Betelgeuse · 7,35 UA · grupo B
 
-- **El cuadro es:** diámetro del disco, que no tiene un borde nítido: se toma donde el brillo cae a la mitad. El resplandor de alrededor lo sigue poniendo el código.
+- **El cuadro es:** diámetro medio del disco, que no es redondo del todo: el de un círculo con su misma superficie. El resplandor de alrededor lo sigue poniendo el código.
 - **Qué es la imagen:** reconstrucción. Es de las pocas estrellas de las que hay imágenes que resuelven el disco: borrosas, con manchas enormes y un contorno que no es redondo del todo. El dibujo parte de ahí; el detalle es supuesto. La parte de abajo va más oscura, como se la vio a finales de 2019 y principios de 2020, cuando un velo de polvo le tapó el sur; antes y después, el disco era más parejo.
-- **Comprobar:** pocas manchas enormes, el borde difuminado y la parte de abajo algo más oscura; sin llamas. En el lote 9 salió así a la primera, con el borde más borroso de lo pedido (un 5 % del diámetro) y la mitad de abajo bastante más oscura que «a little dimmer».
+- **Comprobar:** el disco, enfocado, con el borde tan nítido como el de las otras estrellas: si sale borroso, se descarta. El contorno, casi redondo, con dos o tres abultamientos. Manchas grandes y desiguales, cuatro o cinco a lo ancho, y la parte de abajo algo más oscura; sin llamas, sin grietas negras y sin aspecto de lava. En el lote 9, con «a soft, slightly fuzzy edge» y manchas «soft-edged», salió desenfocada entera: el borde tardaba unos 19 px, de 1254, en caer de la mitad del brillo a una décima parte, y en las otras cinco estrellas tarda uno.
 
 ```text
-The star Betelgeuse, a red supergiant, shown as a complete disc that is not perfectly round, with a soft, slightly fuzzy edge: an orange-red surface shading to deep red towards the edge, with only a few enormous, soft-edged brighter and darker patches (giant convection cells), and the lower part a little dimmer than the rest. No face, no rays, no flames, no corona, no lens flare.
+The star Betelgeuse, a red supergiant, shown as a complete disc with a sharp edge. The disc is almost round but not a perfect circle: its outline bulges slightly in two or three places. An orange-red surface shading to deep red towards the edge (limb darkening), with a coarse mottling of giant convection cells over the whole surface: large, irregular, brighter orange-yellow patches, four or five of them across the disc, unequal in size and shape, with darker red areas between them. The lower part of the disc is a little dimmer than the rest. The whole star is in focus: its edge and its patches are clearly drawn, not blurred. No face, no rays, no flames, no corona, no lens flare.
 
 Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean three-dimensional illustration for a science exhibition: a smooth rounded form with soft gradient shading and simplified detail; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours. The body shines with its own light: no shadow side and no highlights from an outside lamp. Level of detail: still recognisable when shrunk to a 32-pixel icon.
 
@@ -1417,16 +1500,30 @@ Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) f
 
 #### `stephenson` · Stephenson 2-18 · 20,1 UA · grupo B
 
-- **El cuadro es:** diámetro del disco, que no tiene un borde nítido: se toma donde el brillo cae a la mitad. El resplandor de alrededor lo sigue poniendo el código.
+- **El cuadro es:** diámetro medio del disco, que no es redondo del todo: el de un círculo con su misma superficie. El resplandor de alrededor lo sigue poniendo el código.
 - **Qué es la imagen:** imaginada. No hay ninguna imagen de su disco y hasta su tamaño es una estimación en discusión; se dibuja como las supergigantes rojas que sí se han resuelto.
-- **Comprobar:** pocas manchas enormes y el borde difuminado, sin llamas. En el lote 9 salió así a la primera, con el mismo reparto de luces que Betelgeuse, hecha justo antes en la misma conversación: se propone voltearla en horizontal al incrustarla.
+- **Comprobar:** el disco, enfocado, con el borde tan nítido como el de las otras estrellas: si sale borroso, se descarta. El contorno, casi redondo, con dos o tres abultamientos. Manchas grandes y desiguales, tres o cuatro a lo ancho, más roja y más oscura que Betelgeuse; sin llamas, sin grietas negras y sin aspecto de lava. Que no repita el reparto de luces de Betelgeuse: en el lote 9, hecha justo después en la misma conversación, salió con el mismo, y desenfocada entera como ella.
 
 ```text
-The star Stephenson 2-18, an extreme red supergiant, shown as a complete disc that is not perfectly round, with a soft, slightly fuzzy edge: a deep red-orange surface shading to dark crimson towards the edge, with only a few enormous, soft-edged brighter patches. No face, no rays, no flames, no corona, no lens flare.
+The star Stephenson 2-18, an extreme red supergiant, shown as a complete disc with a sharp edge. The disc is almost round but not a perfect circle: its outline bulges slightly in two or three places. A deep red surface shading to dark red towards the edge (limb darkening), with a coarse mottling of giant convection cells over the whole surface: large, irregular, brighter red-orange patches, three or four of them across the disc, unequal in size and shape, with darker crimson areas between them. The whole star is in focus: its edge and its patches are clearly drawn, not blurred. No face, no rays, no flames, no corona, no lens flare.
 
 Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean three-dimensional illustration for a science exhibition: a smooth rounded form with soft gradient shading and simplified detail; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours. The body shines with its own light: no shadow side and no highlights from an outside lamp. Level of detail: still recognisable when shrunk to a 32-pixel icon.
 
 Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
+#### `m87` · M87* · 254 UA · grupo B
+
+- **El cuadro es:** diámetro del disco negro, que se dibuja con el tamaño del horizonte de sucesos. El gas de alrededor sobresale.
+- **Qué es la imagen:** ilustración. El disco negro tiene el tamaño del horizonte de sucesos, que es lo que mide el catálogo. Visto de verdad, la gravedad curva la luz y la silueta negra parecería unas 2,6 veces más ancha. La imagen real, de 2019, es un anillo borroso de ondas de radio, más brillante por el sur.
+- **Comprobar:** el disco negro, redondo, liso y vacío; el gas, más brillante por abajo, como el anillo de la imagen de 2019. Que no repita a Sagitario A*: una conversación nueva para cada uno. Si sale el agujero negro del cine, se descarta.
+
+```text
+A supermassive black hole seen almost face-on: in the centre, a perfectly round, perfectly black disc with a sharp edge and nothing at all inside it; tightly around it, a thin, brilliant ring of yellow-white light; and around that ring a broader band of glowing golden-orange gas that is clearly brighter and thicker along its lower side and fainter along its upper side, fading smoothly outwards into the black background. The black disc takes up a little more than half the width of the whole glow. No jet, no flat disc of gas crossing in front of the black disc, no arcs of light bent above and below it, no stars and no lens flare.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, semi-flat astronomical illustration for a science exhibition, with soft luminous shapes and smooth gradients rather than photographic detail; no photographic noise, no lens flare, no diffraction spikes on stars. Bright, slightly saturated colours. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: pure black (#000000) filling the whole frame; the subject's light fades smoothly to black well before the edges of the frame, with no background stars, no other objects and no vignette. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
 ```
 
 ### Vecindario estelar
@@ -1531,13 +1628,13 @@ Background: pure black (#000000) filling the whole frame; the subject's light fa
 
 ## Lo que se queda como está
 
-Son 43, en siete familias. Ninguna necesita prompt.
+Son 38, en seis familias. Dos llevaron prompt en el lote 12 y siguen sin imagen: el campo de fútbol, que se dibuja por código, y la nube de Oort, que se repetirá.
 
 ### Medidas, no cosas (7)
 
 Longitud de Planck, Distancia Tierra–Luna, Unidad astronómica, Un día luz, Un año luz, Distancia a Próxima Centauri, Distancia a Andrómeda.
 
-Una longitud o una distancia no tiene aspecto. Las distancias se dibujan como una cota entre dos extremos o como un rayo de luz que las recorre, y eso es exactamente lo que se mide. La longitud de Planck lleva un esquema que no pretende ser un retrato; una imagen «bonita» de ella sería una invención.
+Una longitud o una distancia no tiene aspecto. Las distancias se dibujan como una cota entre dos extremos o como un rayo de luz que las recorre, y eso es exactamente lo que se mide. Desde el 13-12-2026 la cota va de borde a borde del cuadro y lleva en cada extremo su cuerpo, a su tamaño. La longitud de Planck lleva un esquema que no pretende ser un retrato; una imagen «bonita» de ella sería una invención.
 
 ### Ondas (7)
 
@@ -1549,31 +1646,25 @@ Lo que el catálogo mide es la longitud de onda, y el icono dibuja un ciclo que 
 
 Cuerda (hipotética), Quark, Electrón, Protón, Núcleo de carbono, Núcleo de uranio.
 
-Son, como poco, decenas de millones de veces más pequeños que la longitud de onda de la luz visible: no hay nada que fotografiar. La cuerda es una hipótesis; del quark y del electrón solo hay una cota de tamaño; el protón y los núcleos se conocen por cómo desvían otras partículas, no por su aspecto. Un render realista les daría una apariencia de cosa vista que no tienen; el icono actual se lee como lo que es, un esquema.
+Son, como poco, decenas de millones de veces más pequeños que la longitud de onda de la luz visible: no hay nada que fotografiar. La cuerda es una hipótesis; del quark y del electrón solo hay una cota de tamaño; el protón y los núcleos se conocen por cómo desvían otras partículas, no por su aspecto. Un render realista les daría una apariencia de cosa vista que no tienen; el icono actual se lee como lo que es, un esquema. Los dos núcleos se dibujan por código, con sus nucleones contados.
 
 ### Átomos y moléculas pequeñas (5)
 
 Átomo de hidrógeno, Molécula de agua, Átomo de cesio, Fulereno C₆₀, Molécula de glucosa.
 
-Son modelos, y lo que cuentan es geometría exacta: cuántos átomos, cuántas capas, qué ángulo. Un generador no cuenta: no garantiza los 60 átomos del C₆₀ ni los 55 electrones del cesio, y el código sí. Si se quieren mejorar, es por código: una nube de probabilidad en lugar de órbitas en el hidrógeno, el icosaedro truncado de verdad en el fulereno.
+Son modelos, y lo que cuentan es geometría exacta: cuántos átomos, cuántas capas, qué ángulo. Un generador no cuenta: no garantiza los 60 átomos del C₆₀ ni los 55 electrones del cesio, y el código sí. Desde el 13-12-2026 el hidrógeno es una nube de probabilidad, y el agua, el fulereno y la glucosa se dibujan con cada átomo en sus coordenadas.
 
-### Geometría y cartografía exactas (7)
+### Una moneda, un campo, una profundidad y un mapa (4)
 
-Píxel de un móvil, Moneda de 1 euro, Campo de fútbol, Fosa de las Marianas, Isla de Manhattan, Península ibérica, Gran Barrera de Coral.
+Moneda de 1 euro, Campo de fútbol, Fosa de las Marianas, Gran Barrera de Coral.
 
-El píxel y el campo de fútbol son geometría que el código ya dibuja exacta: tres subpíxeles en un cuadrado y un rectángulo con sus líneas. La moneda lleva una cifra y un diseño que es de la Unión Europea (ver «Derechos y originalidad»). La fosa es una profundidad y su icono, un corte. Manhattan, la península ibérica y la Gran Barrera son mapas: un generador inventa las costas. Estos tres sí pueden mejorar, pero con datos: las costas de Natural Earth, que son de dominio público y ya se usan en «La misma Luna».
-
-### Agujeros negros (2)
-
-Sagitario A*, M87*.
-
-El tamaño del catálogo es el del horizonte de sucesos, que no emite nada. Las únicas imágenes reales (M87* en 2019 y Sagitario A* en 2022) son anillos borrosos de ondas de radio, unas dos veces y media más anchos que el horizonte. Un generador devuelve el agujero negro del cine. El icono actual es un disco negro del tamaño del horizonte, con un anillo de gas alrededor que sobresale como adorno: en la escala, que es lo que aquí se enseña, es más exacto.
+La moneda lleva una cifra y un diseño que es de la Unión Europea (ver «Derechos y originalidad»): un generador inventa otra, y lo que cabe es una fotografía propia de la cara común. El campo de fútbol se probó en el lote 12 y salió un 16 % estrecho, con el círculo central grande: lo que cuenta de él son medidas, y se dibuja por código con las de la regla 1. La fosa es una profundidad y su icono, un corte con la escala y las zonas en su sitio. La Gran Barrera es un mapa: un generador inventa las costas, y se dibuja con los datos de Natural Earth.
 
 ### Estructuras que nadie ha visto enteras (9)
 
 Sistema solar, Heliosfera, Nube de Oort, Burbuja Local, Brazo de Orión, Grupo Local, Vacío de Bootes, Supercúmulo de Laniakea, Gran Muralla de Hércules-Corona Boreal.
 
-Las órbitas son líneas que no existen. La heliosfera es una burbuja magnética invisible cuya forma se sigue discutiendo. La nube de Oort no se ha observado nunca: se deduce de las órbitas de los cometas. La Burbuja Local y el brazo de Orión se cartografían desde dentro. El Grupo Local, el vacío de Bootes y Laniakea son mapas en tres dimensiones (Laniakea se define por cómo se mueven las galaxias, no por cómo se ve), y la Gran Muralla es una agrupación estadística que sigue en debate. Aquí un esquema de puntos dice la verdad y una imagen fotográfica mentiría.
+Las órbitas son líneas que no existen. La heliosfera es una burbuja magnética invisible cuya forma se sigue discutiendo. La nube de Oort se probó en el lote 12: salió como una cáscara hueca, que es lo que pedía el prompt y lo contrario de lo que dicen los modelos; se repetirá con el prompt corregido y, hasta que valga, sigue con su icono. La Burbuja Local y el brazo de Orión se cartografían desde dentro. El Grupo Local se dibuja con datos, cada galaxia conocida en su sitio. El vacío de Bootes y Laniakea son mapas en tres dimensiones (Laniakea se define por cómo se mueven las galaxias, no por cómo se ve), y la Gran Muralla es una agrupación estadística que sigue en debate. Aquí un esquema de puntos dice la verdad y una imagen fotográfica mentiría.
 
 ## Derechos y originalidad
 
@@ -1609,6 +1700,12 @@ Distinto de lo propuesto:
 - **Todas las fichas dicen que la imagen es generada**, no solo las del grupo B. Veintitrés dicen además qué es y en qué se aparta de lo que se sabe: las dieciocho del grupo B y cinco del A, que son la bacteria, el Monte Olimpo, el Sol, la nebulosa de Orión y el cúmulo de Virgo. La ayuda de la exposición lo dice de todas a la vez.
 - **El peso tiene dos topes en la comprobación**, 45 KB por imagen y 25 de media; la suma no tiene uno propio.
 
+Después, con los lotes 11 y 12 (ver «Lo que enseñaron los lotes 11 y 12»):
+
+- **La herramienta lleva un mapa a su contorno de verdad.** Una fila de la tabla con `contorno` no se recorta por el color del fondo: su transparencia es la silueta real, que sale de [`escalas-imagenes-contornos.json`](escalas-imagenes-contornos.json) (lo escribe [`escalas-contornos-gen.py`](escalas-contornos-gen.py) con datos de Natural Earth y del Departamento de Urbanismo de Nueva York), y el cuadro es lo que mide el catálogo a la escala del ajuste. La comprobación exige que esa medida sea la del catálogo.
+- **Un disco negro debajo de los agujeros negros**, que pinta la exposición: la fila lleva `disco_negro` en la tabla y `negro` en `escalas-imagenes.js`.
+- **Fuera el recorte de borde borroso y el volteo**, que solo usaban las dos supergigantes del lote 9.
+
 Lo que queda está en «Límites conocidos» de las NOTAS: verlas en Firefox, en Safari y en dispositivos reales; las imágenes que no caben en su sitio (el cabello y el ADN, con el rótulo pintado encima; el Everest y los anillos de Saturno, más anchos que la pantalla de un móvil); las seis cifras del catálogo que la revisión puso en duda, que no se han tocado, y el cuadro del elefante.
 
 ## Qué está contrastado y qué no
@@ -1618,7 +1715,7 @@ Lo que queda está en «Límites conocidos» de las NOTAS: verlas en Firefox, en
 | Tamaños en pantalla y tope de 931 px | Calculados con las fórmulas de `escalas-app.js` | Exacto para esos tamaños de ventana |
 | Peso de los iconos en WebP y AVIF | Medido aquí con Pillow 13 el 11-12-2026 | Medida |
 | Peso de una ilustración de sombreado suave | Doce ilustraciones de otro estilo, ampliadas de 256 a 512 px | Orientativo |
-| Peso de una imagen generada | Medido aquí con Pillow 13 el 12-12-2026 sobre las cuatro imágenes del piloto, las nueve del lote 2, las once del lote 3, las nueve de cada uno de los lotes 4, 5 y 6 y las diez del lote 7, y el 13-12-2026 sobre las nueve del lote 8, las ocho del lote 9 y las dos del lote 10 | Medida en ochenta imágenes; el total es la suma de las 63 que valen |
+| Peso de una imagen generada | Medido aquí con Pillow 13 el 12-12-2026 sobre las cuatro imágenes del piloto, las nueve del lote 2, las once del lote 3, las nueve de cada uno de los lotes 4, 5 y 6 y las diez del lote 7, y el 13-12-2026 sobre las nueve del lote 8, las ocho del lote 9 y las dos del lote 10 | Medida en ochenta imágenes; el total es la suma de las 68 que valen |
 | Base64 con gzip pesa lo que el archivo | Medido aquí sobre los 106 iconos (1,003 veces) y sobre la copia de prueba con las cuatro imágenes del piloto (1,02) | Medida |
 | Recorte del fondo liso | Prototipo en Python sobre las ochenta imágenes, revisado a la vista sobre los fondos de la exposición y sobre el color del halo del foco; en las dos de borde difuso, sobre tres fondos | Probado en ochenta imágenes |
 | Lo que devuelve ChatGPT (tamaño, fondo, nombres) | Medido sobre las ochenta imágenes del piloto y de los lotes 2 a 10, 12 y 13-12-2026 | Medida; puede cambiar con el modelo |
