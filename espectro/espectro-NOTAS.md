@@ -92,6 +92,7 @@ El nombre de una causa (`causas.<id>.n`) se escribe tal como va en el rótulo de
 - **Los ids no se traducen.** Los de las fichas (`#horno`, `#fondo-cosmico`) y las letras de los atajos son los mismos en los dos idiomas: un enlace sigue valiendo al cambiar de idioma.
 - **El inglés conserva los ejemplos del original.** Las fichas que hablan de España (la TDT, la telefonía móvil, los radares de AEMET, Yebes, Robledo de Chavela) lo dicen expresamente en inglés («In Spain…», «AEMET, Spain’s weather service») en lugar de cambiarse por equivalentes británicos, y las comparaciones de tamaño siguen siendo la península ibérica, Madrid–Valencia, Mallorca o la moneda de un euro: mismas cifras y mismas fuentes en los dos idiomas, y nada nuevo que contrastar.
 - **Cabecera en móvil.** Los cuatro botones no se parten en dos filas: si falta sitio, cede el título (16 px; 15 por debajo de 380 px de ancho, donde «The spectrum» no cabía) y, en último caso, ocupa dos líneas. Los botones pasan de 36 a 34 px y el margen lateral de 18 a 12, como en La misma Luna. Antes, en 320 px, se partían a la vez el título y los botones.
+- **Una ficha con fecha se escribe para después de la fecha.** La de Voyager 1 se redactó antes del 18 de noviembre de 2026 y decía «cruza esa marca»; desde diciembre dice «desde más de un día luz» y que ese día «pasó esa marca», que sigue siendo verdad cuando la sonda se aleje más. `espectro-check.js` recalcula el día luz en kilómetros (c × 86 400 s) y exige que la ficha lo diga.
 
 ## Qué es dato y qué es esquema
 
@@ -115,7 +116,7 @@ No se dibuja la banda del ozono de 9,6 µm: su profundidad óptica ronda 1 y con
 
 | Ficha | Resultado | Fuente |
 |---|---|---|
-| Voyager 1 | Un día luz (25 900 millones de km) el 18 de noviembre de 2026 | NASA/JPL, recogido por EarthSky y ScienceDaily |
+| Voyager 1 | Pasó de un día luz (c × 86 400 s = 25 902 millones de km) el 18 de noviembre de 2026, a las 2:16 de California (10:16 UTC). Recontrastado en diciembre de 2026, ya ocurrido: la distancia a la Tierra baja unos meses cada año, pero no vuelve a quedar por debajo (mínimo de 173,31 ua a finales de abril de 2027; un día luz son 173,14 ua) | Comunicado de NASA/JPL del 19 de noviembre de 2026; efemérides de JPL Horizons (distancia geocéntrica cada diez días hasta julio de 2027) |
 | Yebes, 40 m | 2–90 GHz (antes ponía 116) y 980 m de altitud | Observatorio de Yebes, IGN |
 | Fotón récord | 2,5 PeV, publicado en 2024 (antes 1,4 PeV, de 2021) | Colaboración LHAASO, IHEP |
 | Hubble | 115 nm–1,7 µm con los instrumentos en servicio; unos 480 km de altura | STScI |
@@ -147,7 +148,6 @@ Caducan con el tiempo y habrá que tocarlas: la altura de Hubble, que baja cada 
 - Sin red se usa la tipografía del sistema y el reparto de rótulos cambia ligeramente.
 - Los rótulos del dial son más largos o más cortos según el idioma, así que el reparto en filas no es el mismo en español que en inglés: en los dos se resuelve midiendo.
 - La versión inglesa y el enlace de idioma están probados en Chromium sin cabeza (1366×820, 844×390, 390×780, 390×664, 375×548, 360×640 y 320×568), no en Firefox, Safari ni dispositivos reales. El inglés no lo ha revisado todavía el autor.
-- La ficha de Voyager 1 habla en presente de una fecha que ya ha pasado («cruza esa marca el 18 de noviembre de 2026»), en los dos idiomas.
 
 ## Ideas pendientes
 

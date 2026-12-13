@@ -227,7 +227,7 @@ const T = {
     'radar-lluvia': { n: 'Radar meteorológico',
       d: 'Los radares de la red de AEMET, de banda C, emiten pulsos a unos 5,6 gigahercios y escuchan el eco de las gotas: cuanto mayores son, más señal devuelven. Comparten banda con el wifi de 5 gigahercios, que por norma debe callar si detecta uno.' },
     voyager: { n: 'Voyager 1',
-      d: 'Emite con unos 20 vatios desde un día luz de distancia, 25 900 millones de kilómetros: cruza esa marca el 18 de noviembre de 2026. Llega tan débil que hacen falta antenas de 70 metros, como la de Robledo de Chavela, para recogerla.' },
+      d: 'Emite con unos 20 vatios desde más de un día luz de distancia: el 18 de noviembre de 2026 pasó esa marca, 25 900 millones de kilómetros. Llega tan débil que hacen falta antenas de 70 metros, como la de Robledo de Chavela, para recogerla.' },
     'tv-satelite': { n: 'Televisión por satélite',
       d: 'Los satélites geoestacionarios emiten hacia las parabólicas domésticas en esta banda. Una lluvia intensa absorbe parte de la señal y puede cortarla.' },
     escaner: { n: 'Escáner de aeropuerto',
