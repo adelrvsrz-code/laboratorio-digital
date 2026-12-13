@@ -33,6 +33,7 @@ const T = {
     'doce': 'Why twelve notes',
     'reloj': 'The clock that runs fast',
     'elementos': 'Where each element was forged',
+    'gemelos': 'The twin who comes back younger',
   },
 
   cert: {
@@ -44,6 +45,52 @@ const T = {
   },
 
   notas: {
+    'gemelos': {
+      titulo: 'Why the travelling twin comes back younger',
+      descripcion: c => `At ${c.v} times the speed of light to a star ${c.d} light-years away and back, ${c.casa} years go by at home and ${c.nave} on board. What sets the twins apart is not the acceleration.`,
+      entrada: c => `A twin stays at home and the other travels at ${c.v} times the speed of light to a star ${c.d} light-years away, and comes back. At home ${c.casa} years have gone by; on board, ${c.nave}.`,
+      cuerpo: c => [
+        ['h', 'The sum, seen from home'],
+        ['p', `The ship takes ${c.casa} years to go and come back: ${c.d} light-years at ${c.v} times the speed of light is ${c.medio} years each way. A moving clock runs slow, and at that speed the factor is ${c.factor}: for every year on board, ${c.factor} go by at home. So the traveller counts ${c.tramo} years on the way out and ${c.tramo} on the way back. When they meet again, the twin who stayed is ${c.casa} years older and the twin who travelled, ${c.nave}.`],
+        ['p', `So far there is no paradox, only an odd result. And it is a measured result. In 1977, at CERN, muons circling in a ring at a speed with a factor of ${c.gamma} lived ${c.anillo} microseconds on average. At rest they live ${c.reposo}.`],
+        ['h', 'The catch'],
+        ['p', `The catch comes when the story is told from the ship. For whoever is on board, the ship is at rest and it is the Earth that recedes at ${c.v} times the speed of light and then returns. The moving clock, the slow one, would be the clock at home. If motion is relative, why does the twin who stayed not end up the younger?`],
+        ['p', `Because their stories are not symmetrical. Whoever stays at home has a single point of view for the whole trip. Whoever travels has a point of view on the way out and a different point of view on the way back. Seen from [the outbound ship](#ida), the returning one is another ship, chasing the Earth at ${c.regreso} times the speed of light.`],
+        ['fig', 'viaje'],
+        ['h', 'What changes at the turnaround'],
+        ['p', `What changes between those points of view is which moment at home counts as “now”. Just before turning round, when ${c.tramo} years have gone by on board, the ship works out that home is at year ${c.antes}: for the ship, sure enough, the clock at home runs slow. Just after, already homebound, it works out that home is at year ${c.despues}. During the return the clock at home runs slow again and adds another ${c.antes} years. The ship’s sum works out: ${c.antes} on the way out, ${c.antes} on the way back and the [${c.salto} in between](#ahora), which it never sees go by, make the ${c.casa} at home.`],
+        ['p', `Those ${c.salto} years do not go by all at once for anyone. They are a change of bookkeeping. “Now, somewhere far away” is not something anyone sees but something worked out, and the working depends on how whoever does it is moving.`],
+        ['h', 'What each one sees'],
+        ['p', `What is seen is the light that arrives. If each twin sends [a flash on every birthday](#luz), then while they move apart a flash from the other reaches each of them every ${c.k} years, and while they close in, ${c.k} a year. The difference lies in when the rhythm changes. The ship notices as soon as it turns round, halfway through its trip. Home does not notice until year ${c.ve}, when the light from the turnaround arrives. That is why, counting the flash at the reunion, home receives ${c.nave} flashes and the ship, ${c.casa}. Each sees with their own eyes how many birthdays the other has had, and nobody sees anything impossible.`],
+        ['h', 'It is not the acceleration'],
+        ['p', 'It is often said that the travelling twin is younger because that twin is the one who accelerates. Acceleration marks the traveller out, because it is what makes the point of view change, but it is not what slows the clock. The muons at CERN endured an acceleration 10¹⁸ times that of gravity and lived as long as their speed said, no more and no less. And the age gap grows with the length of the trip, not with how sharp the turnaround is: with the star twice as far away, the gap would be twice as large.'],
+        ['p', `A real turnaround is not instantaneous. Braking and accelerating at 1 g, the acceleration felt on the ground, going from ${c.v} times the speed of light outbound to that same speed homebound takes ${c.giro} years of ship time and ${c.giroCasa} of home time. The corner in the drawing becomes rounded and the ship’s now sweeps across those years instead of skipping them. Who comes back younger does not change.`],
+        ['p', 'In the exhibit you can change the speed and the distance, look at the trip from home or from the ship, and count the birthdays on each line, which are always the same.'],
+      ],
+      figs: {
+        'viaje': {
+          alt: c => `Diagram of the trip with time running upwards and distance to the right. The home line is straight and has ${c.casa} dots, a dot per year. The ship’s line goes out to the star and back, with a corner, and has ${c.nave}. From the corner, 2 lines run to the home line, reaching it at year ${c.antes} and at year ${c.despues}; between them lie ${c.salto} years.`,
+          pie: c => `The trip seen from home, with time running upwards. Each dot is a birthday: ${c.casa} on the home line and ${c.nave} on the ship’s. The thin lines are the ship’s “now” just before and just after turning round.`,
+          r: c => ({ casa: `at home, ${c.casa} years`, nave: `on board, ${c.nave} years`, estrella: 'the star', antes: 'now, still outbound', despues: 'now, homebound', salto: `${c.salto} years` }),
+        },
+      },
+      boton: 'The trip out and back, with a dot for every birthday.',
+      cifras: c => [
+        [`${c.casa} and ${c.nave} years`, `What the clock at home and the clock on board count on a trip at ${c.v} times the speed of light to a star ${c.d} light-years away and back, with an instantaneous turnaround. An exact result of special relativity: ${c.medio} years of home time and ${c.tramo} of ship time each way, with a factor of ${c.factor}.`, 'mat'],
+        [`${c.antes}, ${c.despues} and ${c.salto} years`, 'The moment at home that the ship calls “now” just before and just after the turnaround, and what lies between them. An exact result; it is not something anyone sees.', 'mat'],
+        [`${c.k} and ${c.ve}`, 'The factor by which each twin sees the other’s birthdays spread out or bunch up, and the year in which the light from the turnaround reaches home. An exact result.', 'mat'],
+        [`${c.regreso} times the speed of light`, 'Speed of the returning ship as seen from the outbound one: the relativistic sum of their speeds.', 'mat'],
+        [`${c.anillo} microseconds`, `Mean life of a muon with a factor of ${c.gamma}, worked out from its mean life at rest, ${c.reposo} microseconds. In the CERN ring 64.419 and 64.368 were measured, with positive and negative muons: they agree with the calculation to within 2 parts in 1 000.`, 'ref'],
+        ['10¹⁸ times gravity', 'Acceleration of the muons in that ring, 14 m across. Our own calculation; trust the order of magnitude.', 'est'],
+        [`${c.giro} and ${c.giroCasa} years`, `How long a turnaround lasts, on board and at home, with a constant acceleration of 1 g that swaps ${c.v} times the speed of light outbound for the same speed homebound. Our own calculation.`, 'ref'],
+      ],
+      fuentes: [
+        'J. Bailey and others, “Measurements of relativistic time dilatation for positive and negative muons in a circular orbit”, _Nature_ 268, 301 (1977): the mean lives measured in the CERN ring and their factor.',
+        'Particle Data Group, _Review of Particle Physics_ (2025): the mean life of the muon at rest.',
+        'F. J. M. Farley, “Muons, gravity and time”, arXiv (2015): the size of the ring.',
+        'The figures for the trip are exact results of special relativity, worked out with the exhibit’s own functions; the laboratory’s check repeats them by another route.',
+      ],
+    },
     'atomos': {
       titulo: 'Where the atoms in your body came from',
       descripcion: c => `By number, ${c.bbAtomos} of the atoms in a body are hydrogen from the Big Bang; by weight, ${c.graMasa} came from big stars that exploded. The sums, element by element.`,

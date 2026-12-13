@@ -161,4 +161,4 @@ Lo que la exposición calla porque no cabe: el potencial del Sol y de la Luna ca
 - Órbitas ovaladas en la sala 1, con el vaivén de la nota a la vista.
 - Lo que vería la estación de control: los satélites descolocándose en su propio mapa.
 - Otros relojes: un avión (Hafele y Keating), la Luna, una sonda.
-- Relatividad especial sola, como exposición aparte: el reloj de luz y los gemelos.
+- Relatividad especial sola, como exposición aparte: hecha, es «El gemelo que vuelve más joven» (`gemelos-*`), que carga `reloj-fis.js` para las velocidades de las dos órbitas. Falta enlazar una con otra.

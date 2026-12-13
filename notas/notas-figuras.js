@@ -223,5 +223,28 @@ function cuerpo({ FRAGUAS }, r, F, v) {
   return { w: W, h: H, svg: s };
 }
 
-return { circulo, reparto, muestras, plegado, discos, altitud, distancias, ritmo, cuerpo };
+/* El viaje de ida y vuelta de «El gemelo que vuelve más joven», visto desde casa, con el tiempo hacia arriba y la
+   distancia hacia la derecha a la misma escala: la línea de casa, recta; la de la nave, con su esquina; un punto por
+   cumpleaños en cada una (REL.marcas, como en la exposición); y el «ahora» de la nave justo antes y justo después de la
+   media vuelta, con los años de casa que quedan entre uno y otro.
+   Rótulos: casa, nave (las dos cuentas), estrella, antes, despues (los dos ahoras), salto. */
+function viaje({ REL }, r, F, v) {
+  const W = 560, H = 450, x0 = 250, y0 = 410, vj = REL.viaje(v.v, v.d), k = 360 / vj.T;
+  const X = d => x0 + k * d, Y = t => y0 - k * t, P = e => n(X(e[1])) + ' ' + n(Y(e[0]));
+  const mk = REL.marcas(vj, 1), xb = X(vj.d), yb = Y(vj.T / 2);
+  let s = `<line x1="${n(xb)}" y1="${y0}" x2="${n(xb)}" y2="${n(Y(vj.T))}" class="f-raya"/>` + texto(xb, Y(vj.T) - 18, r.estrella, 'f-num', 'middle');
+  /* el ahora de la nave en la media vuelta, y lo que se salta en la línea de casa */
+  s += `<path d="M${n(x0)} ${n(Y(vj.antes))}L${n(xb)} ${n(yb)}L${n(x0)} ${n(Y(vj.despues))}" class="f-ahora"/>`;
+  s += `<line x1="${x0}" y1="${y0}" x2="${x0}" y2="${n(Y(vj.T))}" class="f-casa"/><line x1="${x0}" y1="${n(Y(vj.antes))}" x2="${x0}" y2="${n(Y(vj.despues))}" class="f-salto"/>`;
+  s += `<path d="M${P(vj.A)}L${P(vj.B)}L${P(vj.C)}" class="f-linea f-gruesa"/>`;
+  for (const e of mk.casa) s += `<circle cx="${n(X(e[1]))}" cy="${n(Y(e[0]))}" r="4" class="f-inicio"/>`;
+  for (const q of mk.nave) s += `<circle cx="${n(X(q.e[1]))}" cy="${n(Y(q.e[0]))}" r="5" class="f-punto"/>`;
+  s += `<circle cx="${x0}" cy="${y0}" r="6" class="f-extremo"/><circle cx="${x0}" cy="${n(Y(vj.T))}" r="6" class="f-extremo"/>`;
+  s += texto(x0 - 16, Y(vj.T) + 6, r.casa, 'f-rot', 'end') + texto(xb + 14, yb + 6, r.nave, 'f-rot');
+  s += texto(x0 - 16, Y(vj.despues) + 6, r.despues, 'f-num', 'end') + texto(x0 - 16, Y(vj.antes) + 6, r.antes, 'f-num', 'end');
+  s += texto(x0 - 16, Y(vj.T / 2) + 7, r.salto, 'f-rot f-acento f-fuerte', 'end');
+  return { w: W, h: H, svg: s };
+}
+
+return { circulo, reparto, muestras, plegado, discos, altitud, distancias, ritmo, cuerpo, viaje };
 })();
