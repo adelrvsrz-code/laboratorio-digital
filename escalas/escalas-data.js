@@ -25,22 +25,35 @@ const REALMS = [
   [99, 'cosmos', '#c4b5fd'],
 ];
 
-const GLUCOSE = (() => {
-  const atoms = [], bonds = [];
-  for (let k = 0; k < 6; k++) {
-    const a = -Math.PI / 2 + k * Math.PI / 3, ox = k === 0;
-    atoms.push([+(50 + 22 * Math.cos(a)).toFixed(1), +(50 + 22 * Math.sin(a)).toFixed(1), 9, ox ? '#fca5a5' : '#cbd5e1', ox ? '#991b1b' : '#334155']);
-    bonds.push([k, (k + 1) % 6]);
-  }
-  for (let k = 1; k < 6; k++) {
-    const a = -Math.PI / 2 + k * Math.PI / 3, c = k === 5;
-    atoms.push([+(50 + 42 * Math.cos(a)).toFixed(1), +(50 + 42 * Math.sin(a)).toFixed(1), 6.5, c ? '#cbd5e1' : '#fca5a5', c ? '#334155' : '#991b1b']);
-    bonds.push([k, atoms.length - 1]);
-  }
-  return { atoms, bonds };
+/* Moléculas con su geometría de verdad, en ángstroms: [elemento, x, y, z] y pares de átomos enlazados. El icono
+   (`balls`) las gira y las proyecta; `lado` es lo que mide el cuadro, el tamaño del catálogo en ángstroms.
+   Agua: enlace O–H de 0,9572 Å y ángulo de 104,5° (valores experimentales de la molécula aislada). */
+const AGUA = (() => {
+  const d = .9572, a = 104.5 / 2 * Math.PI / 180, x = +(d * Math.sin(a)).toFixed(4), y = +(d * Math.cos(a)).toFixed(4);
+  return { atomos: [['O', 0, 0, 0], ['H', -x, y, 0], ['H', x, y, 0]], enlaces: [[0, 1], [0, 2]] };
 })();
-
-
+/* Fulereno C₆₀: un icosaedro truncado con los dos enlaces que midió la difracción de electrones en fase gas (Hedberg
+   et al., 1991): 1,455 Å en los lados de los pentágonos y 1,398 Å entre dos hexágonos. Cada átomo está sobre una
+   arista del icosaedro, a un enlace largo de su vértice; con esas dos medidas la jaula mide 7,11 Å de núcleo a
+   núcleo, que es el tamaño del catálogo. */
+const FULERENO = (() => {
+  const p = 1.455, h = 1.398, L = h + 2 * p, f = (1 + Math.sqrt(5)) / 2, V = [], atomos = [], enlaces = [];
+  for (const a of [-1, 1]) for (const b of [-f, f]) V.push([0, a, b], [a, b, 0], [b, 0, a]);
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  for (const v of V) for (const w of V) if (Math.abs(dist(v, w) - 2) < 1e-9) atomos.push(['C', ...[0, 1, 2].map(k => +((v[k] + (w[k] - v[k]) * p / L) * L / 2).toFixed(4))]);
+  for (let i = 0; i < atomos.length; i++) for (let j = i + 1; j < atomos.length; j++) { const d = dist(atomos[i].slice(1), atomos[j].slice(1)); if (Math.abs(d - p) < .01 || Math.abs(d - h) < .01) enlaces.push([i, j]); }
+  return { atomos, enlaces };
+})();
+/* Glucosa: β-D-glucopiranosa, la forma más abundante en disolución, en silla y con los cinco sustituyentes
+   ecuatoriales. Es una geometría calculada (confórmero de menor energía con el campo de fuerzas MMFF94, RDKit), no
+   medida: escalas-NOTAS.md dice cómo se rehace. El anillo está en el plano xy. */
+const GLUCOSA = {
+  atomos: [
+    ['C', -1.443, 2.209, 0.297], ['C', -0.681, 0.991, -0.239], ['C', 0.785, 1.007, 0.214], ['C', 1.483, -0.278, -0.238], ['C', 0.698, -1.502, 0.222], ['C', -0.759, -1.381, -0.251],
+    ['O', -1.359, -0.191, 0.239], ['O', -1.478, -2.491, 0.268], ['O', 1.321, -2.684, -0.300], ['O', 2.814, -0.304, 0.301], ['O', 1.480, 2.131, -0.328], ['O', -2.810, 2.134, -0.114],
+    ['H', -1.434, 2.230, 1.392], ['H', -1.023, 3.146, -0.079], ['H', -0.753, 1.004, -1.335], ['H', 0.845, 1.085, 1.307], ['H', 1.605, -0.284, -1.328], ['H', 0.743, -1.584, 1.316], ['H', -0.826, -1.426, -1.345], ['H', -2.375, -2.402, -0.098], ['H', 0.717, -3.416, -0.058], ['H', 3.140, -1.211, 0.133], ['H', 2.426, 1.969, -0.132], ['H', -3.114, 1.247, 0.156]],
+  enlaces: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [5, 7], [4, 8], [3, 9], [2, 10], [0, 11], [6, 1], [0, 12], [0, 13], [1, 14], [2, 15], [3, 16], [4, 17], [5, 18], [7, 19], [8, 20], [9, 21], [10, 22], [11, 23]],
+};
 /* s = tamaño en metros. k: 'd' = distancia, 'w' = longitud de onda; sin k = objeto. i = icono: [nombre, opciones]. */
 const OBJECTS = [
   { id: 'planck', s: 1.616e-35, c: 'fis', i: ['planck'] },
@@ -53,10 +66,10 @@ const OBJECTS = [
   { id: 'gamma', s: 1e-12, c: 'fis', k: 'w', i: ['wave', { col: '#c084fc' }] },
   { id: 'rayosx', s: 1e-10, c: 'fis', k: 'w', i: ['wave', { col: '#a5b4fc' }] },
   { id: 'hidrogeno', s: 1.06e-10, c: 'qui', i: ['cloud', { col: '#5ee0ff' }] },
-  { id: 'agua', s: 2.75e-10, c: 'qui', i: ['molecule', { atoms: [[50, 58, 24, '#ff8a8a', '#b91c1c'], [20, 30, 14, '#ffffff', '#94a3b8'], [80, 30, 14, '#ffffff', '#94a3b8']], bonds: [[0, 1], [0, 2]] }] },
+  { id: 'agua', s: 2.75e-10, c: 'qui', i: ['balls', { ...AGUA, lado: 2.75, giro: [0, 0], bola: .8 }] },
   { id: 'cesio', s: 5.3e-10, c: 'qui', i: ['atom', { col: '#fbbf24', shells: [2, 8, 18, 18, 8, 1], nucR: 4 }] },
-  { id: 'fulereno', s: 7.1e-10, c: 'qui', i: ['cage', { c1: '#9ca3af', c2: '#1f2937', col: '#e5e7eb', n: 60 }] },
-  { id: 'glucosa', s: 9e-10, c: 'qui', i: ['molecule', GLUCOSE] },
+  { id: 'fulereno', s: 7.1e-10, c: 'qui', i: ['balls', { ...FULERENO, lado: 7.1, giro: [14, 9], bola: .42 }] },
+  { id: 'glucosa', s: 9e-10, c: 'qui', i: ['balls', { ...GLUCOSA, lado: 9, giro: [-22, 8], bola: .8 }] },
   { id: 'adn', s: 2e-9, c: 'bio', i: ['dna'] },
   { id: 'hemoglobina', s: 6e-9, c: 'bio', i: ['hemo'] },
   { id: 'anticuerpo', s: 1.2e-8, c: 'bio', i: ['antibody'] },

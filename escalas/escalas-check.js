@@ -24,6 +24,30 @@ for (const o of OBJECTS) {
   for (const [icono, k] of [['mariana', 'm'], ['field', 'largo']]) if (o.i[0] === icono && !(o.i[1] && o.i[1][k] === o.s)) fail('el icono de', o.id, 'no lleva en', k, 'el tamaño del catálogo');
   for (const k of ['n', 'sub', 'd']) if (k in o) fail('texto dentro del catálogo:', o.id + '.' + k, '(va en escalas-textos.<idioma>.js)');
 }
+/* Las moléculas dibujadas con su geometría: el cuadro es el tamaño del catálogo y los átomos están donde dicen las notas */
+{
+  const mol = id => OBJECTS.find(o => o.id === id).i[1], d = (m, i, j) => Math.hypot(...[1, 2, 3].map(k => m.atomos[i][k] - m.atomos[j][k]));
+  const cuenta = (m, el) => m.atomos.filter(a => a[0] === el).length, enl = (m, i) => m.enlaces.filter(e => e.includes(i)).length;
+  for (const o of OBJECTS) if (o.i[0] === 'balls') {
+    if (Math.abs(o.i[1].lado * 1e-10 / o.s - 1) > 1e-9) fail('la molécula', o.id, 'no lleva en lado el tamaño del catálogo');
+    for (const [i, j] of o.i[1].enlaces) if (!o.i[1].atomos[i] || !o.i[1].atomos[j] || i === j) fail('enlace imposible en', o.id);
+  }
+  const ag = mol('agua'), v = k => [ag.atomos[k][1] - ag.atomos[0][1], ag.atomos[k][2] - ag.atomos[0][2]];
+  const ang = Math.acos((v(1)[0] * v(2)[0] + v(1)[1] * v(2)[1]) / (d(ag, 0, 1) * d(ag, 0, 2))) * 180 / Math.PI;
+  if (ag.atomos.map(a => a[0]).join('') !== 'OHH' || Math.abs(d(ag, 0, 1) - .9572) > 1e-3 || Math.abs(d(ag, 0, 2) - .9572) > 1e-3 || Math.abs(ang - 104.5) > .05) fail('agua: no son dos enlaces de 0,9572 Å a 104,5°');
+  const fu = mol('fulereno'), largos = fu.enlaces.map(([i, j]) => d(fu, i, j)); let diam = 0;
+  for (let i = 0; i < fu.atomos.length; i++) for (let j = 0; j < i; j++) diam = Math.max(diam, d(fu, i, j));
+  if (cuenta(fu, 'C') !== 60 || fu.atomos.length !== 60 || fu.enlaces.length !== 90 || fu.atomos.some((_, i) => enl(fu, i) !== 3)) fail('fulereno: no son 60 carbonos con tres enlaces cada uno');
+  if (largos.filter(l => Math.abs(l - 1.455) < 2e-3).length !== 60 || largos.filter(l => Math.abs(l - 1.398) < 2e-3).length !== 30) fail('fulereno: no son 60 enlaces de 1,455 Å y 30 de 1,398 Å');
+  if (Math.abs(diam / fu.lado - 1) > .01) fail('fulereno: la jaula mide', diam.toFixed(3), 'Å y el catálogo dice', fu.lado);
+  const gl = mol('glucosa'), RANGO = { CC: [1.50, 1.56], CO: [1.39, 1.46], CH: [1.07, 1.12], HO: [.94, 1.00] }, VAL = { C: 4, O: 2, H: 1 };
+  if (cuenta(gl, 'C') !== 6 || cuenta(gl, 'H') !== 12 || cuenta(gl, 'O') !== 6 || gl.atomos.length !== 24) fail('glucosa: no es C6H12O6');
+  gl.atomos.forEach((a, i) => { if (enl(gl, i) !== VAL[a[0]]) fail('glucosa: el átomo', i, '(' + a[0] + ') tiene', enl(gl, i), 'enlaces'); });
+  for (const [i, j] of gl.enlaces) { const k = [gl.atomos[i][0], gl.atomos[j][0]].sort().join(''), r = RANGO[k], l = d(gl, i, j); if (!r || l < r[0] || l > r[1]) fail('glucosa: enlace', k, 'de', l.toFixed(3), 'Å, fuera de lo normal'); }
+  /* seis miembros en el anillo: cinco carbonos y un oxígeno, cada uno enlazado a dos del anillo */
+  const anillo = gl.atomos.map((a, i) => i).filter(i => gl.atomos[i][0] !== 'H' && gl.enlaces.filter(e => e.includes(i)).map(e => e[0] === i ? e[1] : e[0]).filter(j => gl.atomos[j][0] !== 'H').length >= 2);
+  if (cuenta(gl, 'O') - gl.atomos.filter((a, i) => a[0] === 'O' && gl.enlaces.some(e => e.includes(i) && e.some(j => gl.atomos[j][0] === 'H'))).length !== 1) fail('glucosa: tiene que haber un solo oxígeno sin hidrógeno, el del anillo');
+}
 for (let i = 1; i < sorted.length; i++) if (sorted[i].s / sorted[i - 1].s < 1.03) console.log('aviso: tamaños casi iguales,', sorted[i - 1].id, 'y', sorted[i].id);
 const realmIds = REALMS.map(r => r[1]);
 REALMS.forEach((r, i) => {

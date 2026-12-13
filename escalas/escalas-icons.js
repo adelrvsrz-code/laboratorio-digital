@@ -142,11 +142,21 @@ const ICON = (() => {
     }
     return svg(`<circle cx="50" cy="50" r="${50 * FIN}" fill="url(#${g})"/><g fill="#e6fbff" opacity=".6">${p}</g><circle cx="50" cy="50" r="50" fill="none" stroke="${col}" stroke-width=".6" stroke-dasharray="1.6 2.4" opacity=".85"/><circle cx="50" cy="50" r=".9" fill="#fff"/>`, rg(g, st));
   };
-  I.molecule = ({ atoms = [], bonds = [] } = {}) => {
-    let defs = '', body = '', b = '';
-    for (const [i, j] of bonds) b += `<line x1="${atoms[i][0]}" y1="${atoms[i][1]}" x2="${atoms[j][0]}" y2="${atoms[j][1]}" stroke="#dfe6ff" stroke-width="5" stroke-linecap="round" opacity=".85"/>`;
-    for (const [x, y, r, c1, c2] of atoms) { const s = sphere(c1, c2, r, x, y); defs += s.defs; body += s.fill + s.shade; }
-    return svg(b + body, defs);
+  /* Molécula en bolas y varillas con su geometría de verdad. atomos: [elemento, x, y, z] en ángstroms; enlaces: pares
+     de índices; lado: lo que mide el cuadro en ángstroms (el tamaño del catálogo); giro: [en x, en y], en grados, para
+     elegir desde dónde se mira. Los núcleos están a escala del cuadro, a la distancia y con el ángulo que les toca.
+     Las bolas no: miden una fracción fija (`bola`) del radio covalente de cada elemento (Cordero et al., 2008), un
+     convenio para que se vean los enlaces. Se pinta de atrás adelante, cada varilla justo antes del más lejano de
+     sus dos átomos, y lo de atrás, más oscuro. */
+  const ELEM = { H: [.31, '#ffffff', '#e2e8f0', '#64748b'], C: [.76, '#f1f5f9', '#a8b3c4', '#334155'], O: [.66, '#fecaca', '#f87171', '#991b1b'] };
+  I.balls = ({ atomos = [], enlaces = [], lado = 1, giro = [0, 0], bola = .6 } = {}) => {
+    const k = 100 / lado, [ax, ay] = giro.map(g => g * Math.PI / 180), cx = Math.cos(ax), sx = Math.sin(ax), cy = Math.cos(ay), sy = Math.sin(ay);
+    const P = atomos.map(([el, x, y, z]) => { const x1 = x * cy + z * sy, z1 = -x * sy + z * cy; return [el, x1 * k, -(y * cx - z1 * sx) * k, (y * sx + z1 * cx) * k]; });
+    const lim = c => { const v = P.map(p => p[c]); return [Math.min(...v), Math.max(...v)]; }, [x0, x1] = lim(1), [y0, y1] = lim(2), [z0, z1] = lim(3);
+    const dx = 50 - (x0 + x1) / 2, dy = 50 - (y0 + y1) / 2, hondo = z => z1 - z0 < 1e-6 ? 0 : .5 * (1 - (z - z0) / (z1 - z0)), id = {}, cosas = [];
+    for (const [i, j] of enlaces) { const a = P[i], b = P[j], g = Math.round(223 - 150 * hondo((a[3] + b[3]) / 2)); cosas.push([Math.min(a[3], b[3]) - .01, `<line x1="${f2(a[1] + dx)}" y1="${f2(a[2] + dy)}" x2="${f2(b[1] + dx)}" y2="${f2(b[2] + dy)}" stroke="rgb(${g},${g + 7},${Math.min(255, g + 32)})" stroke-width="${f2(.16 * k)}" stroke-linecap="round"/>`]); }
+    for (const [el, x, y, z] of P) { const q = `cx="${f2(x + dx)}" cy="${f2(y + dy)}" r="${f2(ELEM[el][0] * bola * k)}"`, h = f2(hondo(z)); id[el] = id[el] || uid(); cosas.push([z, `<circle ${q} fill="url(#${id[el]})"/>${h > .02 ? `<circle ${q} fill="#050816" opacity="${h}"/>` : ''}`]); }
+    return svg(cosas.sort((a, b) => a[0] - b[0]).map(c => c[1]).join(''), Object.keys(id).map(el => rg(id[el], [[0, ELEM[el][1]], [.4, ELEM[el][2]], [1, ELEM[el][3]]], `cx="50%" cy="50%" r="56%" fx="34%" fy="30%"`)).join(''));
   };
   I.cage = ({ c1 = '#94a3b8', c2 = '#334155', n = 60, col = '#e2e8f0' } = {}) => {
     const sp = sphere(c1, c2, 46), P = [], ga = Math.PI * (3 - Math.sqrt(5));

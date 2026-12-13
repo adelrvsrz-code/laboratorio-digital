@@ -57,6 +57,8 @@ escalas/                     exposición «Órdenes de magnitud»
   escalas-imagenes-tabla.json  lo que hay que saber de cada original para recortarlo: estilo, huecos y dónde está lo que mide el catálogo
   escalas-imagenes-gen.py    herramienta de desarrollo: recorta los originales, los reduce y escribe escalas-imagenes/ y
                              escalas-imagenes.js (necesita Python con numpy y Pillow; los originales no están en el repositorio)
+  escalas-glucosa-gen.py     herramienta de desarrollo: calcula la geometría de la glucosa que guarda el catálogo
+                             (necesita Python con RDKit y numpy)
   escalas-app.js             lógica: distribución, zoom, canvas, imágenes, fichas, buscador…
   escalas-styles.css         estilos y tokens
   escalas-template.html      esqueleto HTML con marcadores {{CSS}} {{BASE}} {{TEXTOS}} {{DATA}} {{ICONS}} {{APP}} {{FOTOS}}, {{LANG}} {{SITIO}} {{CABECERA}} {{IDIOMA}} y {{t:clave}}
