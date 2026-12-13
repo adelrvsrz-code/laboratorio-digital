@@ -5,35 +5,20 @@ const TAU = Math.PI * 2;
 const $ = (s, r) => (r || document).querySelector(s);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const log10 = Math.log10;
-const NB = '\u202F';
-const SUP = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
-const sup = n => String(n).split('').map(c => SUP[c] || c).join('');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ---------- formato ---------- */
-function sci(x, sig = 2) {
-  if (!x) return '0';
-  let e = Math.floor(log10(Math.abs(x))), m = Number((x / 10 ** e).toPrecision(sig));
-  if (Math.abs(m) >= 10) { m /= 10; e += 1; }
-  const ms = m.toString().replace('.', ',');
-  return (ms === '1' ? '' : ms + ' × ') + '10' + sup(e);
-}
-function fmt(x, sig = 3) {
-  const s = Number(x.toPrecision(sig)).toString();
-  if (s.includes('e')) return sci(x, sig);
-  let [i, f] = s.split('.');
-  i = i.replace(/\B(?=(\d{3})+(?!\d))/g, NB);
-  return f ? i + ',' + f : i;
-}
+/* números y frecuencias, de la base, en el idioma de la página; las tablas de longitud y de energía son de esta
+   exposición (attómetros, femtoelectronvoltios) y usan sus mismas cifras significativas */
+const F = BASEFMT(T.lang), prose = F.prose, sci = F.sci, fmt = F.sig;
 function unit(x, table, sig) {
   for (const [k, u] of table) if (x >= k * .9995) return fmt(x / k, sig) + ' ' + u;
   return null;
 }
-const U_F = [[1e12, 'THz'], [1e9, 'GHz'], [1e6, 'MHz'], [1e3, 'kHz'], [1, 'Hz']];
 const U_L = [[1e3, 'km'], [1, 'm'], [1e-2, 'cm'], [1e-3, 'mm'], [1e-6, 'µm'], [1e-9, 'nm'], [1e-12, 'pm'], [1e-15, 'fm'], [1e-18, 'am']];
 const U_E = [[1e15, 'PeV'], [1e12, 'TeV'], [1e9, 'GeV'], [1e6, 'MeV'], [1e3, 'keV'], [1, 'eV'], [1e-3, 'meV'], [1e-6, 'µeV'], [1e-9, 'neV'], [1e-12, 'peV'], [1e-15, 'feV']];
-const fmtFreq = (f, sig) => f >= .9995e15 ? sci(f, sig || 3) + ' Hz' : unit(f, U_F, sig) || sci(f) + ' Hz';
+const fmtFreq = F.fmtFreq;
 const fmtLen = (m, sig) => unit(m, U_L, sig) || sci(m) + ' m';
 const fmtEnergy = (e, sig) => e >= .1 && e < 1 ? fmt(e, sig) + ' eV' : unit(e, U_E, sig) || sci(e) + ' eV';   // 0,8 eV mejor que 800 meV
 /* intervalo «de A a B unidad», sin repetir la unidad si coincide */
@@ -45,8 +30,9 @@ function sizeLike(lam) {
   let best = SIZES[0], bd = Infinity;
   for (const s of SIZES) { const d = Math.abs(log10(lam / s[0])); if (d < bd) { bd = d; best = s; } }
   const r = lam / best[0];
-  if (r > .87 && r < 1.15) return '≈ ' + best[1];
-  return r >= 1 ? `${best[1]} × ${fmtMult(r)}` : `${best[1]} ÷ ${fmtMult(1 / r)}`;
+  const name = T.tallas[best[1]];
+  if (r > .87 && r < 1.15) return '≈ ' + name;
+  return r >= 1 ? `${name} × ${fmtMult(r)}` : `${name} ÷ ${fmtMult(1 / r)}`;
 }
 const fmtMult = q => q < 1e4 ? fmt(q, 2) : sci(q, 1);
 const fmtKm = km => km < 10 ? fmt(Math.round(km), 1) : km < 100 ? fmt(Math.round(km / 5) * 5) : fmt(Math.round(km / 10) * 10);
@@ -55,12 +41,13 @@ const fmtKm = km => km < 10 ? fmt(Math.round(km), 1) : km < 100 ? fmt(Math.round
 const F0 = 0, F1 = 30;   // límites del dial: de 1 Hz a 10³⁰ Hz, en log10
 const ALL = ITEMS.map(o => {
   const r = Array.isArray(o.f), lo = r ? Math.min(o.f[0], o.f[1]) : o.f, hi = r ? Math.max(o.f[0], o.f[1]) : o.f;
-  return Object.assign({}, o, { lo, hi, rng: r, l0: log10(lo), l1: log10(hi), lg: (log10(lo) + log10(hi)) / 2, col: CATS[o.c].col, obs: o.alt != null });
+  const tx = T.fichas[o.id];
+  return Object.assign({}, o, { n: tx.n, d: prose(tx.d), lo, hi, rng: r, l0: log10(lo), l1: log10(hi), lg: (log10(lo) + log10(hi)) / 2, col: CATS[o.c].col, obs: o.alt != null });
 }).sort((a, b) => a.lg - b.lg);
 const byId = Object.fromEntries(ALL.map(o => [o.id, o]));
 const SKY = ALL.filter(o => o.obs);
 const ORDER = ALL.slice().sort((a, b) => a.p - b.p || a.lg - b.lg);   // orden estable para repartir rótulos
-BANDS.forEach((b, i) => { b.l0 = i ? log10(BANDS[i - 1].hasta) : F0; b.l1 = isFinite(b.hasta) ? log10(b.hasta) : F1; });
+BANDS.forEach((b, i) => { b.n = T.bandas[b.id].n; b.sub = T.bandas[b.id].sub; b.l0 = i ? log10(BANDS[i - 1].hasta) : F0; b.l1 = isFinite(b.hasta) ? log10(b.hasta) : F1; });
 
 /* Perfil promediado. Una columna de la pantalla abarca un tramo de frecuencias: se pinta
    la media del perfil en ese tramo (tabla fina en lg λ con sumas acumuladas) para que los
@@ -88,13 +75,17 @@ const FT = '"Instrument Sans",ui-sans-serif,system-ui,sans-serif';
 const wCache = new Map();
 function tw(text, font) { const k = font + '|' + text; let w = wCache.get(k); if (w == null) { ctx.font = font; w = ctx.measureText(text).width; wCache.set(k, w); } return w; }
 
+let topH = 0;
 function measure() {
   S.W = innerWidth; S.H = innerHeight; S.mob = S.W <= 760; S.low = S.H < 560; S.rows = S.low ? 1 : 2;
   document.documentElement.classList.toggle('low', S.low);          // antes de medir el pie: cambia su altura
   S.slim = S.mob || S.low;                                           // dial de una sola escala
   const bottom = $('.bottom').offsetHeight || 80, lanes = 14 + 20 * S.rows, dial = S.slim ? 40 : 54;
   S.yDial = S.H - bottom - dial; S.yGround = S.yDial - lanes;
-  S.yTop = (S.slim ? 58 : 80) + (parseFloat(getComputedStyle(document.documentElement).paddingTop) || 0);
+  /* el dibujo empieza bajo la cabecera, que se mide porque no siempre mide lo mismo: lleva el enlace de idioma, que
+     puede ser un aviso más alto, y en pantallas estrechas el título puede ocupar dos líneas */
+  topH = $('.top').offsetHeight;
+  S.yTop = Math.max((S.slim ? 58 : 80) + (parseFloat(getComputedStyle(document.documentElement).paddingTop) || 0), topH + (S.slim ? 4 : 18));
   S.y500 = S.yTop + (S.low ? 36 : 46);
   S.pmin = S.W / (F1 - F0 + 1); S.pmax = 1600;
   S.tppd = clamp(S.tppd, S.pmin, S.pmax); S.ppd = clamp(S.ppd, S.pmin, S.pmax);
@@ -194,13 +185,13 @@ function draw(t) {
   ctx.font = `500 11.5px ${FT}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
   const arrowH = S.mob ? 37 : 42, arrowX = S.mob ? 46 : 64;      // la flecha izquierda (DOM) tapa una franja a media altura
   ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fillRect(0, y500, W, 1);
-  ctx.fillStyle = 'rgba(153,162,204,.85)'; ctx.fillText('espacio', 10, y500 - 9);
+  ctx.fillStyle = 'rgba(153,162,204,.85)'; ctx.fillText(T.ui['eje.espacio'], 10, y500 - 9);
   let lastY = y500 - 9;                                           // de arriba abajo; el rótulo que no cabe bajo el anterior se omite
   for (let i = ATMOS.marcas.length - 1; i >= 0; i--) {
     const [km, name] = ATMOS.marcas[i], y = yOf(km), ly = y - 8;
     ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fillRect(0, y, W, 1);
     if (ly - lastY < 13) continue; lastY = ly;
-    ctx.fillStyle = 'rgba(153,162,204,.85)'; ctx.fillText(fmt(km) + ' km' + (name && !S.slim ? ' · ' + name : ''), Math.abs(ly - S.H / 2) < arrowH ? arrowX : 10, ly);
+    ctx.fillStyle = 'rgba(153,162,204,.85)'; ctx.fillText(fmt(km) + ' km' + (name && !S.slim ? ' · ' + T.marcas[name] : ''), Math.abs(ly - S.H / 2) < arrowH ? arrowX : 10, ly);
   }
 
   /* suelo */
@@ -278,7 +269,8 @@ function draw(t) {
   ctx.fillStyle = 'rgba(255,255,255,.34)'; ctx.fillRect(cx - .5, yTop - 6, 1, yDial + strip - yTop + 6);
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(cx - 6, yDial + strip + 9); ctx.lineTo(cx + 6, yDial + strip + 9); ctx.lineTo(cx, yDial + strip + 1); ctx.fill();
   ctx.beginPath(); ctx.arc(cx, yS, 4.5, 0, TAU); ctx.fillStyle = rgb(colorOf(S.c), 1); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
-  const txt = km < .5 ? 'llega al suelo' + (cause.fin === 'suelo' ? ' · ' + cause.n : '') : cause.fin === 'rebote' ? (km < 280 ? 'según la hora, rebota en ' : 'rebota en ') + cause.n : (km >= ATMOS.techo ? 'no pasa de' : 'se queda a unos') + ` ${fmtKm(km)} km · ${cause.n}`;
+  const cn = T.causas[cause.id].n;
+  const txt = km < .5 ? T.f.agujaSuelo(cause.fin === 'suelo' ? cn : '') : cause.fin === 'rebote' ? T.f.agujaRebote(cn, km < 280) : T.f.agujaAltura(fmtKm(km) + ' km', cn, km >= ATMOS.techo);
   ctx.font = `600 12.5px ${FT}`; const wt = tw(txt, ctx.font) + 20;
   let bx = S.mob ? cx - wt / 2 : cx + 12, byy = clamp(yS - (S.mob ? 34 : 13), yTop + 2, yGround - 30);
   bx = clamp(bx, 6, W - wt - 6);
@@ -291,8 +283,8 @@ function draw(t) {
 function updateHud() {
   const f = 10 ** S.c, lam = C / f, bi = bandOf(f);
   $('#sc-big').textContent = fmtFreq(f);
-  $('#sc-lam').textContent = 'Onda de ' + fmtLen(lam); $('#sc-like').textContent = ' · ' + sizeLike(lam);
-  $('#sc-ev').textContent = fmtEnergy(evOf(f)) + ' por fotón';
+  $('#sc-lam').textContent = T.f.hudOnda(fmtLen(lam)); $('#sc-like').textContent = ' · ' + sizeLike(lam);
+  $('#sc-ev').textContent = T.f.hudFoton(fmtEnergy(evOf(f)));
   if (bi !== S.band) {
     S.band = bi; const B = BANDS[bi];
     $('#realm-name').textContent = B.n; $('#realm-sub').textContent = B.sub;
@@ -350,10 +342,10 @@ function select(o, go, keepTour) {
 }
 function closePanel() { panel.classList.remove('open'); S.sel = null; S.dirty = true; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
 function atmText(o) {
-  if (o.obs) return o.alt === 'esp' ? 'Está en el espacio, por encima de toda la atmósfera.' : o.alt >= 10 ? `Trabaja a unos ${fmt(o.alt)} kilómetros de altitud.` : `Está a ${fmt(o.alt * 1000, 4)} metros de altitud.`;
+  if (o.obs) return o.alt === 'esp' ? T.ui['atm.espacio'] : o.alt >= 10 ? T.f.atmTrabaja(fmt(o.alt)) : T.f.atmEsta(fmt(o.alt * 1000, 4));
   const f = 10 ** o.lg, km = atmAlt(LGC - o.lg), c = atmCause(C / f);
-  const head = km < .5 ? 'Atraviesa la atmósfera' : c.fin === 'rebote' ? 'No atraviesa la atmósfera' : `Desde el espacio se queda a unos ${fmtKm(km)} km de altura`;
-  return `${head}. ${c.d}`;
+  const head = km < .5 ? T.ui['atm.pasa'] : c.fin === 'rebote' ? T.ui['atm.rebota'] : T.f.atmQueda(fmtKm(km) + ' km');
+  return `${head}. ${prose(T.causas[c.id].d)}`;
 }
 function renderPanel(o) {
   const c = colorOf(o.lg);
@@ -362,15 +354,15 @@ function renderPanel(o) {
   for (let i = 0; i <= 96; i++) pts.push(`${(8 + i * 56 / 96).toFixed(1)} ${(36 - 13 * Math.sin(i / 96 * cyc * TAU)).toFixed(1)}`);
   $('#p-ico').innerHTML = `<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="${rgb(c, .16)}" stroke="${rgb(c, .7)}" stroke-width="1.5"/><path d="M${pts.join('L')}" fill="none" stroke="${rgb(c, 1)}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   $('#p-name').textContent = o.n;
-  const chip = $('#p-cat'); chip.textContent = CATS[o.c].n; chip.style.setProperty('--c', o.col);
+  const chip = $('#p-cat'); chip.textContent = T.cats[o.c]; chip.style.setProperty('--c', o.col);
   $('#p-size').textContent = freqOf(o);
   const sg = o.sig && Math.min(o.sig, 5);      // las magnitudes derivadas, con cinco cifras como mucho
-  $('#p-lam').textContent = 'Longitud de onda: ' + (o.rng ? fmtRange(C / o.hi, C / o.lo, fmtLen, sg) : fmtLen(C / o.lo, sg));
-  $('#p-ev').textContent = 'Energía de cada fotón: ' + (o.rng ? fmtRange(evOf(o.lo), evOf(o.hi), fmtEnergy, sg) : fmtEnergy(evOf(o.lo), sg));
-  const z = CERT[o.z]; $('#p-cert').innerHTML = `<b>${esc(z.n)}</b> ${esc(z.d)}`;
+  $('#p-lam').textContent = T.f.lam(o.rng ? fmtRange(C / o.hi, C / o.lo, fmtLen, sg) : fmtLen(C / o.lo, sg));
+  $('#p-ev').textContent = T.f.foton(o.rng ? fmtRange(evOf(o.lo), evOf(o.hi), fmtEnergy, sg) : fmtEnergy(evOf(o.lo), sg));
+  const z = T.cert[o.z]; $('#p-cert').innerHTML = `<b>${esc(z.n)}</b> ${esc(z.d)}`;
   $('#p-desc').textContent = o.d;
   $('#p-atm').textContent = atmText(o);
-  const like = $('#p-like'); like.hidden = o.obs; like.textContent = (o.rng ? 'Tamaño de la onda hacia la mitad del intervalo: ' : 'Tamaño de la onda: ') + sizeLike(C / 10 ** o.lg) + '.';
+  const like = $('#p-like'); like.hidden = o.obs; like.textContent = T.f.talla(sizeLike(C / 10 ** o.lg), o.rng);
 }
 
 /* ---------- entrada ---------- */
@@ -466,8 +458,8 @@ const dSearch = $('#d-search'), qIn = $('#q'), resList = $('#res');
 function openSearch() { stopTour(); dSearch.showModal(); qIn.value = ''; renderSearch(''); setTimeout(() => qIn.focus(), 30); }
 function renderSearch(q) {
   const n = norm(q.trim());
-  const hits = n ? ALL.filter(o => norm(o.n).includes(n) || norm(CATS[o.c].n).includes(n) || norm(BANDS[bandOf(10 ** o.lg)].n).includes(n) || norm(o.d).includes(n)) : ALL;
-  resList.innerHTML = hits.length ? hits.map(o => `<button class="res" data-id="${o.id}"><span class="mi" style="background:${rgb(colorOf(o.lg), 1)}"></span><span class="rn">${esc(o.n)}</span><span class="rs">${freqOf(o)}</span></button>`).join('') : '<p>No hay ninguna ficha con ese texto. Borra la búsqueda para ver la lista completa.</p>';
+  const hits = n ? ALL.filter(o => norm(o.n).includes(n) || norm(T.cats[o.c]).includes(n) || norm(BANDS[bandOf(10 ** o.lg)].n).includes(n) || norm(o.d).includes(n)) : ALL;
+  resList.innerHTML = hits.length ? hits.map(o => `<button class="res" data-id="${o.id}"><span class="mi" style="background:${rgb(colorOf(o.lg), 1)}"></span><span class="rn">${esc(o.n)}</span><span class="rs">${freqOf(o)}</span></button>`).join('') : `<p>${esc(T.ui['buscar.nada'])}</p>`;
 }
 qIn.addEventListener('input', () => renderSearch(qIn.value));
 qIn.addEventListener('keydown', e => { if (e.key === 'Enter') { const first = $('.res', resList); if (first) first.click(); e.preventDefault(); } });
@@ -481,6 +473,8 @@ if (location.hash.length > 1) hideHint();
 
 /* ---------- arranque ---------- */
 addEventListener('resize', measure);
+/* la cabecera cambia de alto sin que cambie la ventana cuando se cierra el aviso de idioma o llegan las tipografías */
+if (window.ResizeObserver) new ResizeObserver(() => { if ($('.top').offsetHeight !== topH) measure(); }).observe($('.top'));
 addEventListener('hashchange', () => { const o = byId[location.hash.slice(1)]; if (o) select(o, true); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { wCache.clear(); S.dirty = true; });
 measure();

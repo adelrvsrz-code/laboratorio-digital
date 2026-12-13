@@ -1,6 +1,6 @@
 # La misma Luna — notas de la exposición
 
-Simulador de por qué la misma fase de la Luna se ve girada de forma distinta según el lugar. A un lado, la Tierra vista desde la Luna con un observador que se arrastra; al otro, el cielo de ese observador. Un único HTML (~128 KB) generado a partir de los archivos `luna-*`: en local, `dist/la-misma-luna.html`; publicado en <https://escalario.com/la-misma-luna/>.
+Simulador de por qué la misma fase de la Luna se ve girada de forma distinta según el lugar. A un lado, la Tierra vista desde la Luna con un observador que se arrastra; al otro, el cielo de ese observador. Un HTML autocontenido por idioma (~155 KB cada uno) generado a partir de los archivos `luna-*`: en local, `dist/la-misma-luna.html` y `dist/the-same-moon.html`; publicados en <https://escalario.com/la-misma-luna/> y <https://escalario.com/en/the-same-moon/>. Bilingüe desde diciembre de 2026: el español es el original y el inglés, «The same Moon», una adaptación.
 
 ## La idea que organiza todo
 
@@ -15,34 +15,41 @@ Elemento memorable: la Tierra vista desde la Luna sembrada de lunas pequeñas, c
 
 | Archivo | Qué es |
 |---|---|
-| `luna-data.js` | Lugares, catálogo para dibujar la Luna, nombres de fases y rumbos, pasos del recorrido. El que más se edita |
+| `luna-data.js` | Lugares, catálogo para dibujar la Luna, tramos de las fases, pasos del recorrido. Sin texto |
+| `luna-textos.es.js`, `luna-textos.en.js` | Todo lo que se lee, por idioma: interfaz, frases con datos, nombres de lugares, fases y rumbos, y el recorrido. Los que más se editan |
 | `luna-mapa.js` | Costas de la Tierra. Generado, no se edita a mano |
 | `luna-astro.js` | Astronomía: funciones puras, sin DOM |
 | `luna-render.js` | Rasterizadores puros: máscara de tierra, mapa lunar, disco lunar, globo terrestre |
 | `luna-app.js` | Estado, disposición, dibujo, HUD, entrada, recorrido, enlace profundo |
-| `luna-styles.css`, `luna-template.html` | Estilos y esqueleto con los marcadores `{{CSS}} {{DATA}} {{MAPA}} {{ASTRO}} {{RENDER}} {{APP}}` |
-| `luna-build.js`, `luna-check.js` | Ensamblado y comprobaciones sin navegador |
+| `luna-styles.css`, `luna-template.html` | Estilos y esqueleto con los marcadores `{{CSS}} {{BASE}} {{TEXTOS}} {{DATA}} {{MAPA}} {{ASTRO}} {{RENDER}} {{APP}}`, los del sitio (`{{LANG}}`, `{{SITIO}}`, `{{CABECERA}}`, `{{IDIOMA}}`, `{{NOTAS}}`) y un `{{t:clave}}` por cada texto fijo |
+| `luna-build.js` | Ensamblado con `base/base-build.js`: un HTML por cada `luna-textos.<idioma>.js` (`--sitio <dir>` para el despliegue, `--suelto [dir]` para probarlo sin enlace de idioma) |
+| `luna-check.js` | Comprobaciones sin navegador: datos, mapa, astronomía contra la tabla de referencia, y los textos de cada idioma (mismas claves y mismas cifras que el español) |
 | `luna-ref.json` | Tabla de referencia para las comprobaciones. Generada |
 | `luna-mapa-gen.js`, `luna-ref-gen.js` | Generadores de los dos archivos anteriores. Solo para desarrollo |
 
 ## Modelo de datos (`luna-data.js`)
 
 ```js
-{ id: 'madrid', n: 'Madrid', lat: 40.42, lon: -3.70, tz: 'Europe/Madrid' }
+{ id: 'madrid', lat: 40.42, lon: -3.70, tz: 'Europe/Madrid' }
 ```
 
 | Campo | Significado |
 |---|---|
-| `id` | único, solo minúsculas y dígitos (sin guiones: el guion separa partes del enlace); es el enlace profundo (`#madrid`) |
-| `n` | nombre tal como se muestra |
+| `id` | único, solo minúsculas y dígitos (sin guiones: el guion separa partes del enlace); es el enlace profundo (`#madrid`) y la clave de su nombre en `T.lugares`. No se traduce: `#londres` abre Londres en cualquier idioma |
 | `lat`, `lon` | grados, norte y este positivos, redondeados a la centésima |
 | `tz` | zona horaria IANA; la hora oficial la calcula el navegador con `Intl` |
 
-El primer lugar del array es el inicial. Añadir un lugar = añadir una línea y ejecutar `node luna-check.js` y `node luna-build.js`. `madrid` y `elcabo` no pueden quitarse: los usa el último paso del recorrido.
+El primer lugar del array es el inicial. Añadir un lugar = añadir una línea aquí, su nombre en `lugares` de cada `luna-textos.<idioma>.js`, y ejecutar `node luna-check.js` y `node luna-build.js`. `madrid` y `elcabo` no pueden quitarse: los usa el último paso del recorrido.
 
-`MOON` es el catálogo con el que se dibuja la cara visible: `seas` (casquetes `[latitud, longitud, radio, brillo]` cuya unión suave forma los mares), `floors` (cráteres de fondo oscuro), `spots` (manchas brillantes), `rays` (sistemas de rayos) y `labels` (los tres accidentes que se rotulan). Es un dibujo esquemático propio: los centros de mares, lagos y bahías son los de la nomenclatura de la UAI; radios y brillos están ajustados a ojo. Los cráteres están colocados con coordenadas redondeadas al grado y pendientes de contrastar una a una con el Gazetteer.
+`MOON` es el catálogo con el que se dibuja la cara visible: `seas` (casquetes `[latitud, longitud, radio, brillo]` cuya unión suave forma los mares), `floors` (cráteres de fondo oscuro), `spots` (manchas brillantes), `rays` (sistemas de rayos) y `labels` (los tres accidentes que se rotulan, por `id`; su nombre está en `T.luna`). Es un dibujo esquemático propio: los centros de mares, lagos y bahías son los de la nomenclatura de la UAI; radios y brillos están ajustados a ojo. Los cráteres están colocados con coordenadas redondeadas al grado y pendientes de contrastar una a una con el Gazetteer.
 
-`TOUR` son los pasos del recorrido: título, texto y `go`, el nombre de la acción de `GO` en `luna-app.js` que prepara la escena. Los textos no hablan de «izquierda» y «derecha» porque en pantallas estrechas los discos van uno sobre otro.
+`PHASES` reparte la elongación en las ocho fases (`[hasta, id]`) y `JUMPS` son los cuatro botones que saltan a una fase; los nombres están en `T.fases`.
+
+`TOUR` son los pasos del recorrido: `id`, `go` (el nombre de la acción de `GO` en `luna-app.js` que prepara la escena) y `demo` si el paso tiene una animación que se puede repetir. El título, el texto y el rótulo de ese botón están en `T.pasos`. Los textos no hablan de «izquierda» y «derecha» porque en pantallas estrechas los discos van uno sobre otro.
+
+## Textos (`luna-textos.<idioma>.js`)
+
+Cada archivo define `T`: `lang`, `locale` (con qué convenio escribe `Intl` las fechas y las horas: `es-ES`, `en-GB`), `ui` (textos fijos, los de la plantilla y los que pide la lógica), `f` (frases con datos, como funciones, porque el orden de las palabras cambia con el idioma), `lugares`, `luna`, `fases`, `rumbos`, `cielo` y `pasos`. La lógica y la plantilla no llevan ningún texto, y `luna-check.js` lo vigila: exige las mismas claves en todos los idiomas, que cada frase reciba los mismos datos y que cada texto diga las mismas cifras que el español (con `base/base-cifras.js`, que también cuenta los números escritos con letra). Además, las cifras que salen de la lógica o de las tolerancias (los 2° y 10° de las flechas, los 10″ y la décima de grado de la ayuda, los años de la tabla de referencia, los 28,6° del último paso) se comparan con su origen.
 
 ## Astronomía (`luna-astro.js`)
 
@@ -82,7 +89,7 @@ Son cifras de cálculo contra cálculo. Frente al cielo real hay que añadir la 
 - **Cielo del observador.** La Luna se compone en modo `screen` sobre un color plano que depende de la altura del Sol, así que de día la parte oscura se funde con el azul. Su tamaño sigue al diámetro aparente real. El horizonte se dibuja a escala del disco lunar: solo aparece durante la salida y la puesta.
 - **Regla de tiempo.** Una cinta que se desliza bajo una marca fija, con barras para el Sol y la Luna sobre el horizonte del observador. Va en un segundo canvas pequeño dentro del pie.
 - **Entrada.** Arrastre y toque sobre el globo, flechas, rueda, regla arrastrable y con teclado, botones de hora y día, reproducción a una hora por segundo.
-- **Formato.** `fmt`, `fmtDeg`, `fmtPct`, `fmtLat`, `fmtLon`, `fmtKm`, `clockOf` y las funciones de fecha sobre `Intl` con `es-ES`.
+- **Formato.** Los números salen de `base/base-fmt.js` en el idioma de la página (`FMT = BASEFMT(T.lang)`; se llama `FMT` y no `F` porque aquí `F` es el estado de un instante): `fmt` es su `fixed` y `fmtPct` su `pct`. `fmtDeg`, `fmtLat`, `fmtLon`, `fmtKm` y `clockOf` se apoyan en ellos y en los textos, y las fechas, en `Intl` con `T.locale`.
 - **Tinte.** `--tint` sigue al cielo del observador activo: violeta de noche, naranja en el crepúsculo, ámbar de día.
 
 ### Enlace profundo
@@ -113,7 +120,14 @@ Ejemplos: `#madrid`, `#sidney-t202611130930`, `#madrid-vs-elcabo-t202611141456`.
 - **Sin Three.js.** Una esfera en proyección ortográfica son tres productos escalares por píxel.
 - **Enlaces solo con letras, dígitos y guiones.** Es lo que el visor de artefactos de Claude deja pasar entre su enlace y `location.hash`; así los enlaces de prueba funcionan igual que los públicos.
 - **Sin modo claro real.** Como en Órdenes de magnitud, la escena es oscura por naturaleza; los tokens existen para cumplir con el visor.
-- **Enlace a las notas del sitio.** El diálogo de ayuda acaba con el enlace a las notas del laboratorio que salen de esta exposición. No es texto de la exposición: lo pone el build en el marcador `{{NOTAS}}` de la plantilla a partir de `notas/notas-data.js` (`luna-build.js` llama a `enlacesExpo` de `notas/notas-lib.js`), y queda vacío en un HTML suelto.
+- **Enlace a las notas del sitio.** El diálogo de ayuda acaba con el enlace a las notas del laboratorio que salen de esta exposición. No es texto de la exposición: lo pone el build en el marcador `{{NOTAS}}` de la plantilla a partir de `notas/notas-data.js` (opción `notas: 'luna'` de `base-build.js`), en el idioma de la página, y queda vacío en un HTML suelto.
+- **Bilingüe con el mecanismo común (diciembre de 2026).** Textos fuera de los datos y de la lógica, un HTML por idioma y enlace de cambio de idioma que conserva el hash, como en las demás exposiciones. La migración se hizo comparando el HTML español de antes con el nuevo en un navegador sin cabeza: mismo texto y mismos píxeles en doce casos (escritorio, móvil y apaisado; fichas, recorrido y diálogos) antes de tocar la disposición.
+- **Título inglés: «The same Moon», en `/en/the-same-moon/`.** Traducción directa del original; decisión propia, pendiente de que el autor la confirme.
+- **Los ids no se traducen.** Los de los lugares (`#sidney`, `#elcabo`), `-vs-`, `-pasoN` y las letras de los atajos de teclado (`l`, `c`, `d`, `r`) son los mismos en los dos idiomas: un enlace sigue valiendo al cambiar de idioma y la ayuda no tiene dos juegos de teclas.
+- **Nombres en inglés.** Los lugares llevan su exónimo inglés cuando lo tienen (London, Cape Town, Mexico City) y el mar rotulado, su nombre latino de la UAI (Mare Crisium), que es el que usa la bibliografía en inglés; en español se queda «Mar de las Crisis».
+- **Fechas con `Intl` y el convenio de cada idioma** (`es-ES`: «sáb 14 nov»; `en-GB`: «Sat 14 Nov»), sin tablas propias de días y meses.
+- **El nombre de la fase, en dos líneas en móvil.** «Waxing crescent» no cabe junto al reloj en 390 px, y «Gibosa menguante» ya se cortaba con puntos suspensivos. Como la disposición mide el pie, los discos ceden esos 16 px.
+- **Cabecera en pantallas pequeñas.** El enlace de idioma no añade alto en móvil (los seis botones ya ocupan dos filas). En 320 px el título y los botones encogen para que estos vayan de tres en tres (dos filas en vez de tres), y con menos de 480 px de alto se retira el subtítulo. De paso se corrigieron dos defectos que ya estaban: en ventanas de 800 a 900 px de ancho la hora se salía por la derecha (la columna del reloj ya no baja de lo que ocupa), y el pie de un disco pequeño cortaba su rótulo aunque hubiera sitio a los lados.
 
 ## Límites conocidos
 
@@ -124,6 +138,8 @@ Ejemplos: `#madrid`, `#sidney-t202611130930`, `#madrid-vs-elcabo-t202611141456`.
 - La libración se calcula y se aplica al dibujo, pero no se explica.
 - La hora oficial de las ciudades depende de la base de zonas horarias del navegador.
 - En pantallas apaisadas muy bajas (móvil tumbado) los discos quedan pequeños.
+- En 320 px de ancho, con dos lugares a la vez, los pies de los dos cielos pisan el borde del globo; ya pasaba antes de la versión inglesa.
+- La versión inglesa y el enlace de idioma están probados en Chromium sin cabeza (1366×820, 1024×700, 844×390, 780×600, 390×780, 390×664, 375×548 y 320×568), no en Firefox, Safari ni dispositivos reales. El inglés no lo ha revisado todavía el autor.
 - Hasta que el mapa lunar termina de generarse (menos de un segundo en un portátil, más en un móvil modesto), la Luna se ve sin relieve.
 
 ## Ideas pendientes
@@ -134,7 +150,6 @@ Ejemplos: `#madrid`, `#sidney-t202611130930`, `#madrid-vs-elcabo-t202611141456`.
 - El Sol en el cielo del observador y, con él, los eclipses.
 - Textura fotográfica opcional (las de la NASA son de dominio público).
 - Explicar la libración: por qué a lo largo del mes se ve algo más de media Luna.
-- Modo bilingüe: los textos largos están en `luna-data.js`, los de interfaz en la plantilla y en `luna-app.js`.
 
 ## Regenerar los archivos derivados
 

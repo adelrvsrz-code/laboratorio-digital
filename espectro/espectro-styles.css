@@ -33,7 +33,11 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .top>*{pointer-events:auto}
 .brand h1{font-size:19px;font-weight:800;letter-spacing:-.02em}
 .brand .sub{margin:2px 0 0;font-size:12.5px;color:var(--dust);max-width:60ch}
-.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+/* la marca cede antes que los botones, que no se parten en dos filas: si el título no cabe, es él quien ocupa dos líneas */
+.brand{min-width:0}
+.tools{display:flex;gap:8px;flex:none;justify-content:flex-end}
+/* el aviso de idioma de la base, en una línea; si es más ancho que la marca, sigue por debajo de los botones */
+.idioma.aviso{white-space:nowrap}
 .ib{width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center;cursor:pointer;transition:background .15s,transform .15s}
 .ib:hover{background:rgba(255,255,255,.1)}
 .ib:active{transform:scale(.95)}
@@ -120,8 +124,11 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 @media (max-width:760px){
   body{font-size:14px}
   .brand .sub{display:none}
-  .brand h1{font-size:17px}
-  .ib{width:36px;height:36px}
+  .brand h1{font-size:16px}
+  .top{padding-left:12px;padding-right:12px;gap:8px}
+  .tools{gap:6px}
+  .ib{width:34px;height:34px}
+  .brand .idioma.aviso{margin-top:13px}          /* por debajo de la fila de botones, por si sigue bajo ellos */
   .ib svg{width:16px;height:16px}
   .arrow{width:34px;height:54px;border-radius:12px}
   .arrow.left{left:6px}.arrow.right{right:6px}
@@ -138,7 +145,12 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   #p-name{font-size:18px}
   #hint{white-space:normal;text-align:center;max-width:calc(100vw - 40px);border-radius:16px}
   }
-/* pantallas bajas (móvil apaisado): menos cabecera y pie, ficha más alta */
+/* en móviles estrechos el título cede para caber junto a los cuatro botones («The spectrum» no cabía en 360 px) */
+@media (max-width:379px){.brand h1{font-size:15px}}
+/* pantallas bajas (móvil apaisado): menos cabecera y pie, ficha más alta; el enlace de idioma va junto al título para no
+   quitarle alto al dibujo */
+.low .brand{display:flex;flex-wrap:wrap;align-items:center;column-gap:14px}
+.low .idioma,.low .brand .idioma.aviso{margin-top:0}
 .low .brand .sub,.low .realm-sub,.low #sc-ev{display:none}
 .low .readout{height:44px}
 .low .bottom{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
