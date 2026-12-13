@@ -62,6 +62,13 @@ const BARRERA = {
 };
 
 /* s = tamaño en metros. k: 'd' = distancia, 'w' = longitud de onda; sin k = objeto. i = icono: [nombre, opciones]. */
+const GRUPO = {
+  mw: [37.3, 50],
+  m31: [62.7, 50],
+  m33: [64.5, 51.7],
+  enanas: '28.3,76.3 32.5,35.8 32.6,48.9 33.6,37.7 33.6,37.2 33.6,49.8 33.7,45.8 33.7,24.4 33.9,42.5 33.9,46.4 34.1,48.2 34.2,49 34.8,43.6 35,79 35.4,51.1 35.8,44.6 35.8,50.6 35.8,47.8 36.2,46.5 36.2,45.5 36.3,48.6 36.4,49.5 36.5,51.7 36.6,50.3 36.6,50.7 36.6,56 36.6,51.4 36.7,51.6 36.7,50.1 36.7,49.1 36.7,47.7 36.8,47.3 36.9,50.3 36.9,50.1 36.9,48.7 36.9,48.8 37,51.5 37,50.5 37,51.6 37.1,51.6 37.1,51.2 37.1,53.9 37.1,52.4 37.2,49.2 37.2,50.5 37.2,50.5 37.3,51.6 37.6,48.6 37.7,49.4 37.8,63.8 37.9,46.7 37.9,49.7 37.9,48.8 38.1,60 38.2,52.1 38.2,52.7 38.3,48.3 38.3,49.8 38.5,50 38.6,48.7 39.3,52.8 39.4,51.8 39.8,50.9 41.8,53.8 42.1,54.6 44.6,76.5 46.8,85.8 47.4,11.5 52.3,67.9 54,51.7 54.6,76 55.4,47.8 55.8,62.1 55.9,54.9 57,47.3 57.9,48.1 58.1,43.7 58.4,47.8 58.7,57 58.8,51.2 59.9,55.3 60,56.4 60.2,52.6 60.2,49 60.6,52.3 60.7,55.6 60.8,52 61.1,52.7 61.1,47.6 61.2,43.7 61.2,53.5 61.4,48.9 61.6,49.8 61.7,52.7 61.7,48.3 61.9,46.6 62,54.1 62,64.7 62.1,49 62.2,51.1 62.4,46.2 62.6,50.2 62.6,51.1 62.8,48 62.8,59 63.1,46.1 63.1,48.2 63.6,53.5 63.8,53 64.3,48.5 64.6,49.9 65,61 66.4,54.5 67.4,51.3 75.4,49.8',
+};
+
 const OBJECTS = [
   { id: 'planck', s: 1.616e-35, c: 'fis', i: ['planck'] },
   { id: 'cuerda', s: 1e-34, c: 'fis', i: ['string', {}] },
@@ -164,7 +171,7 @@ const OBJECTS = [
   { id: 'andromeda', s: 2.1e21, c: 'cos', i: ['galaxy', { tilt: .38, rot: -32, seed: 6, c2: '#93c5fd', c3: '#fde68a' }] },
   { id: 'dist-andromeda', s: 2.37e22, c: 'cos', k: 'd', i: ['distance', { a: ['galaxia', 'via-lactea', -25], b: ['galaxia', 'andromeda', 20] }] },
   { id: 'virgo', s: 6.8e22, c: 'cos', i: ['cluster'] },
-  { id: 'grupo-local', s: 9.5e22, c: 'cos', i: ['group'] },
+  { id: 'grupo-local', s: 9.5e22, c: 'cos', i: ['group', { ...GRUPO, r: { mw: 'via-lactea', m31: 'andromeda', m33: .29 } }] },
   { id: 'bootes', s: 3.1e24, c: 'cos', i: ['voidf'] },
   { id: 'laniakea', s: 4.9e24, c: 'cos', i: ['laniakea'] },
   { id: 'muralla', s: 9.5e25, c: 'cos', i: ['wall'] },
@@ -177,4 +184,10 @@ const OBJECTS = [
 for (const o of OBJECTS) if (o.i[0] === 'distance') for (const k of ['a', 'b']) {
   const e = o.i[1][k];
   if (e[1]) e[1] = OBJECTS.find(p => p.id === e[1]).s / o.s * 50;
+}
+/* Lo mismo en el mapa del Grupo Local: el radio de la Vía Láctea y el de Andrómeda salen de sus filas. El del
+   Triángulo, que no tiene fila, va en unidades del cuadro. */
+for (const o of OBJECTS) if (o.i[0] === 'group') for (const k in o.i[1].r) {
+  const r = o.i[1].r;
+  if (typeof r[k] === 'string') r[k] = OBJECTS.find(p => p.id === r[k]).s / o.s * 50;
 }

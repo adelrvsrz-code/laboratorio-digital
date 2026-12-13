@@ -58,6 +58,7 @@ escalas/                     exposición «Órdenes de magnitud»
   escalas-imagenes-gen.py    herramienta de desarrollo: recorta los originales, los reduce y escribe escalas-imagenes/ y
                              escalas-imagenes.js (necesita Python con numpy y Pillow; los originales no están en el repositorio)
   escalas-barrera-gen.py     herramienta de desarrollo: hace con datos de Natural Earth el mapa de la Gran Barrera
+  escalas-grupo-local-gen.py herramienta de desarrollo: hace con la Local Volume Database el mapa del Grupo Local
                              que guarda el catálogo (Python, sin dependencias)
   escalas-glucosa-gen.py     herramienta de desarrollo: calcula la geometría de la glucosa que guarda el catálogo
                              (necesita Python con RDKit y numpy)

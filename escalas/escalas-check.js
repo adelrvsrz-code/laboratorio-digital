@@ -30,6 +30,15 @@ for (const o of OBJECTS) if (o.i[0] === 'reef') for (const k of ['tierra', 'arre
   if (nums.length < 200 || /[^MLZ\d. -]/.test(c)) fail('el mapa de', o.id, 'no trae el camino', k);
   if (nums.some(v => v < 0 || v > 100)) fail('el mapa de', o.id, 'se sale del cuadro en', k);
 }
+/* El mapa del Grupo Local: la Vía Láctea y Andrómeda están a la distancia que da el catálogo, cada una con el radio de su fila, y las enanas caben en el diámetro */
+for (const o of OBJECTS) if (o.i[0] === 'group') {
+  const g = o.i[1], fila = id => OBJECTS.find(p => p.id === id).s, pts = g.enanas.split(' ').map(e => e.split(',').map(Number));
+  if (g.mw[1] !== 50 || g.m31[1] !== 50 || Math.abs(g.mw[0] + g.m31[0] - 100) > .11) fail('el mapa de', o.id, 'no está centrado entre la Vía Láctea y Andrómeda');
+  if (Math.abs((g.m31[0] - g.mw[0]) * o.s / 100 / fila('dist-andromeda') - 1) > .03) fail('en el mapa de', o.id, 'la Vía Láctea y Andrómeda no están a la distancia del catálogo');
+  if (Math.abs(g.r.mw * o.s / 50 / fila('via-lactea') - 1) > 1e-9 || Math.abs(g.r.m31 * o.s / 50 / fila('andromeda') - 1) > 1e-9) fail('en el mapa de', o.id, 'las dos grandes no llevan el tamaño de su fila');
+  if (pts.length <= 100 || pts.some(p => p.length !== 2 || !p.every(isFinite))) fail('el mapa de', o.id, 'no trae más de cien enanas, que es lo que dice su ficha');
+  if (pts.some(p => Math.hypot(p[0] - 50, p[1] - 50) > 50)) fail('el mapa de', o.id, 'tiene galaxias fuera del diámetro');
+}
 /* Las moléculas dibujadas con su geometría: el cuadro es el tamaño del catálogo y los átomos están donde dicen las notas */
 {
   const mol = id => OBJECTS.find(o => o.id === id).i[1], d = (m, i, j) => Math.hypot(...[1, 2, 3].map(k => m.atomos[i][k] - m.atomos[j][k]));

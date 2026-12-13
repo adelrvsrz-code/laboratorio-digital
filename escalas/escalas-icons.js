@@ -388,7 +388,14 @@ const ICON = (() => {
     const barEl = bar ? `<ellipse cx="50" cy="50" rx="${bar}" ry="${bar * .32}" fill="${c3}" opacity=".7" transform="rotate(57 50 50)"/>` : '';
     return svg(`<g transform="translate(50 50) rotate(${rot}) scale(1 ${tilt}) translate(-50 -50)"><circle cx="50" cy="50" r="49" fill="url(#${halo})"/>${paths}${barEl}${pts}<circle cx="50" cy="50" r="14" fill="url(#${core})"/></g>`, rg(core, [[0, '#fff'], [.4, c3], [1, c3, 0]]) + rg(halo, [[0, c2, .35], [1, c2, 0]]));
   };
-  I.group = () => { const R = rnd(101); const mini = (x, y, s, rot) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><ellipse rx="12" ry="4" fill="#c7d2fe" opacity=".85"/><ellipse rx="4" ry="2.5" fill="#fff"/></g>`; return svg(`${dots(R, 50, 'disc', '#fff', '#a5b4fc', .5, 1.6)}${mini(34, 44, 1.2, -25)}${mini(68, 58, 1, 20)}${mini(50, 76, .5, 0)}${mini(28, 70, .4, 40)}${mini(74, 30, .45, -10)}`); };
+  /* Grupo Local: cada galaxia conocida, en su sitio (escalas-grupo-local-gen.py). El cuadro es el diámetro del catálogo. Las tres espirales, discos de
+     su diámetro; las enanas, que no llegarían a verse, motas todas iguales. */
+  I.group = ({ mw, m31, m33, enanas = '', r = {} } = {}) => {
+    const g = uid();
+    const disco = (p, q) => p ? `<circle cx="${p[0]}" cy="${p[1]}" r="${f2(q * 2.6)}" fill="url(#${g})"/><circle cx="${p[0]}" cy="${p[1]}" r="${f2(q)}" fill="#fff"/>` : '';
+    return svg(`<g fill="#a5b4fc">${enanas.split(' ').filter(Boolean).map(e => { const [x, y] = e.split(','); return `<circle cx="${x}" cy="${y}" r=".36"/>`; }).join('')}</g>${disco(mw, r.mw)}${disco(m31, r.m31)}${disco(m33, r.m33)}`,
+      `<radialGradient id="${g}"><stop offset=".38" stop-color="#e0e7ff" stop-opacity=".5"/><stop offset="1" stop-color="#e0e7ff" stop-opacity="0"/></radialGradient>`);
+  };
   I.cluster = () => {
     const R = rnd(111), h = uid(); let g = '';
     for (let i = 0; i < 18; i++) { const a = R() * TAU, d = Math.sqrt(R()) * 42, x = f1(50 + d * Math.cos(a)), y = f1(50 + d * Math.sin(a)); g += `<ellipse cx="${x}" cy="${y}" rx="${f1(2 + R() * 4)}" ry="${f1(1 + R() * 2)}" fill="#e0e7ff" opacity="${f1(.5 + R() * .5)}" transform="rotate(${f1(R() * 180)} ${x} ${y})"/>`; }
