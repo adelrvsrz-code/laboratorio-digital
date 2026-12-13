@@ -92,7 +92,7 @@ Contrastado el 13 de diciembre de 2026 salvo donde se dice.
 | Iones de litio a 0,338 c en el anillo ESR de Darmstadt; ± 2,3 × 10⁻⁹ | Medida | Botermann y otros, *Physical Review Letters* 113, 120405 (2014); arXiv:1409.7951 | Sí, en arXiv |
 | Vida media del muon: 2,1969811(22) µs | Medida | Particle Data Group, revisión de 2025 | Sí |
 | Anillo del CERN, 1977: γ = 29,33; 64,419(58) y 64,368(29) µs; acuerdo de 2 × 10⁻³ | Medida | Bailey y otros, *Nature* 268, 301 (1977) | Sí, el resumen, en el registro del CERN |
-| El imán del anillo, 14 m de diámetro | Referencia | F. J. M. Farley, arXiv:1508.02339 | Sí |
+| El imán del anillo, 14 m de diámetro | Referencia | F. J. M. Farley, «Muons, gravity and time», arXiv:1508.02339 (2015) | Sí |
 | 10¹⁸ g en el anillo | Cálculo propio | γ²v²/r con r = 7 m: 1,1 × 10¹⁸ g | La comprobación lo acota |
 | Frisch y Smith, 1963: monte Washington, 1 917 m; 0,995 c; 563 y 412 muones por hora | Medida | *American Journal of Physics* 31, 342 (1963) | **No**: leído en Wikipedia; el artículo no se ha podido leer |
 | «Habrían llegado unos 30» | Cálculo propio | 563·exp(−t/τ), con t = 1 917 m a 0,995 c | La comprobación lo repite; la fuente secundaria atribuye 27 al artículo |

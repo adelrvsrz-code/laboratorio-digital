@@ -34,6 +34,14 @@ const EXPOS = {
       const [v, ...resto] = h.split('&'), entre = (x, l) => x !== '' && +x >= l.min && +x <= l.max;
       return VISTAS.includes(v) && resto.every(kv => { const i = kv.indexOf('='), k = kv.slice(0, i), x = kv.slice(i + 1); return k === 'h' ? entre(x, ALTURA) : k === 't' ? entre(x, TIEMPO) : k === 'rx' && RECEPTORES.includes(x); });
     } },
+  gemelos: { rutas: { es: 'el-gemelo-que-vuelve-mas-joven/', en: 'en/the-twin-who-comes-back-younger/' }, tinte: '#5ee0ff',
+    fuentes: ['../reloj/reloj-fis.js', '../gemelos/gemelos-fis.js', '../gemelos/gemelos-data.js'], da: ['REL', 'VISTAS', 'VELOCIDADES', 'VEL', 'V', 'D', 'DESDE', 'CAPAS', 'MUON', 'ANILLO'],
+    /* la sala y, tras «&», vel (una velocidad con nombre), w (log₁₀(γ − 1)), v y d (el viaje), desde (el punto de vista) o capa */
+    vale: ({ VISTAS, VELOCIDADES, VEL, V, D, DESDE, CAPAS }, h) => {
+      const [v, ...resto] = h.split('&'), entre = (x, l) => x !== '' && +x >= l.min && +x <= l.max;
+      return VISTAS.includes(v) && resto.every(kv => { const i = kv.indexOf('='), k = kv.slice(0, i), x = kv.slice(i + 1);
+        return k === 'vel' ? VELOCIDADES.some(o => o.id === x) : k === 'w' ? entre(x, VEL) : k === 'v' ? entre(x, V) : k === 'd' ? entre(x, D) : k === 'desde' ? DESDE.includes(x) : k === 'capa' && CAPAS.includes(x); });
+    } },
   elementos: { rutas: { es: 'donde-se-forjo-cada-elemento/', en: 'en/where-each-element-was-forged/' }, tinte: '#f58ef5',
     fuentes: ['../elementos/elementos-mat.js', '../elementos/elementos-data.js'], da: ['MAT', 'VISTAS', 'FRAGUAS', 'SIMBOLOS', 'PESOS', 'LIGEROS', 'SRP', 'REGLA', 'SOLAR', 'COSAS', 'MODOS', 'CAPAS', 'VIDAS'],
     /* la sala y, tras «&», e (un elemento), f (una fragua), capa (lo que enseña la tabla), c (lo que se pesa) o m (por masa o por átomos) */
@@ -76,6 +84,28 @@ function simpson(f, a, b, n) { let s = f(a) + f(b); const d = (b - a) / n; for (
 const RUEDA = { ancho: 205, perfil: 55, llanta: 16, radios: 5, fps: 24 };
 
 const NOTAS = [
+  {
+    id: 'gemelos', expo: 'gemelos', fecha: '2026-12-13',
+    slug: { es: 'por-que-el-gemelo-que-viaja-vuelve-mas-joven', en: 'why-the-travelling-twin-comes-back-younger' },
+    /* el caso: el viaje de partida de la exposición, con las mismas llamadas que hace ella, y los muones del anillo del CERN */
+    caso: ({ REL, V, D, VELOCIDADES }) => ({ vj: REL.viaje(V.inicial, D.inicial), giro: REL.giro(V.inicial, REL.G0), anillo: REL.deGamma(VELOCIDADES.find(o => o.id === 'anillo').gamma) }),
+    enlaces: { expo: 'viaje', ida: 'viaje&desde=ida', ahora: 'viaje&capa=ahora', luz: 'viaje&capa=luz' },
+    figuras: ['viaje'],
+    cifras(x) {
+      const { REL, MUON } = x, { vj, giro, anillo } = this.caso(x);
+      return {
+        v: [vj.beta, 'num', 1], d: [vj.d, 'num', 0],                             /* la velocidad, en unidades de c, y los años luz hasta la estrella */
+        casa: [vj.T, 'num', 0], nave: [vj.tau, 'num', 0],                        /* años que pasan en casa y a bordo */
+        medio: [vj.T / 2, 'num', 0], tramo: [vj.tau / 2, 'num', 0],              /* lo que dura cada trayecto, en casa y a bordo */
+        factor: [vj.gamma, 'num', 3],                                            /* cuánto más dura un año del reloj que se mueve */
+        regreso: [vj.regreso, 'num', 3],                                         /* la velocidad de la nave que vuelve, vista desde la que va */
+        antes: [vj.antes, 'num', 1], despues: [vj.despues, 'num', 1], salto: [vj.salto, 'num', 1],   /* el «ahora» de la nave en casa antes y después de la media vuelta, y lo que hay en medio */
+        k: [vj.k, 'num', 0], ve: [vj.T / 2 + vj.d, 'num', 0],                    /* el factor Doppler, y el año en que llega a casa la luz de la media vuelta */
+        gamma: [anillo.gamma, 'num', 2], reposo: [MUON.vida * 1e6, 'num', 1], anillo: [anillo.gamma * MUON.vida * 1e6, 'num', 1],   /* el anillo del CERN: factor, y vida media en reposo y en el anillo, en microsegundos */
+        giro: [giro.tau / REL.ANO, 'num', 1], giroCasa: [giro.t / REL.ANO, 'num', 1],   /* una media vuelta a 1 g: años de a bordo y de casa */
+      };
+    },
+  },
   {
     id: 'atomos', expo: 'elementos', fecha: '2026-12-11',
     slug: { es: 'de-donde-vienen-los-atomos-de-tu-cuerpo', en: 'where-the-atoms-in-your-body-came-from' },

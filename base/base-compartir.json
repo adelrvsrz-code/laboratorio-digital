@@ -44,6 +44,11 @@
     "sub": "The Moon does not change: you do. Someone looking at it from the south faces north, with a different vertical, and sees the same disc turned half a circle.",
     "nombre": "Escalario"
   },
+  "compartir/en-notes-why-the-travelling-twin-comes-back-younger.jpg": {
+    "titulo": "Why the travelling twin comes back younger",
+    "sub": "A twin stays at home and the other travels at 0.8 times the speed of light to a star 4 light-years away, and comes back. At home 10 years have gone by; on board, 6.",
+    "nombre": "Escalario"
+  },
   "compartir/en-notes-why-wheels-spin-backwards-on-video.jpg": {
     "titulo": "Why wheels spin backwards on video",
     "sub": "A camera does not see motion: it takes separate pictures. If between one picture and the next each spoke almost reaches the place of the spoke ahead, it seems to have slipped back a little.",
@@ -117,6 +122,11 @@
   "compartir/notas-de-donde-vienen-los-atomos-de-tu-cuerpo.jpg": {
     "titulo": "De dónde vienen los átomos de tu cuerpo",
     "sub": "Depende de si se pesan o se cuentan. Por peso, el 76 % de un cuerpo salió de estrellas grandes que estallaron; por número de átomos, el 62 % es hidrógeno del Big Bang.",
+    "nombre": "Escalario"
+  },
+  "compartir/notas-por-que-el-gemelo-que-viaja-vuelve-mas-joven.jpg": {
+    "titulo": "Por qué el gemelo que viaja vuelve más joven",
+    "sub": "Un gemelo se queda en casa y el otro viaja a 0,8 veces la velocidad de la luz hasta una estrella a 4 años luz, y vuelve. En casa han pasado 10 años; a bordo, 6.",
     "nombre": "Escalario"
   },
   "compartir/notas-por-que-la-luna-se-ve-del-reves-en-el-hemisferio-sur.jpg": {

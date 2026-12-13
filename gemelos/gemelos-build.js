@@ -15,4 +15,5 @@ require('../base/base-build.js').buildAll({
   },
   names: { es: 'el-gemelo-que-vuelve-mas-joven', en: 'the-twin-who-comes-back-younger' },             /* archivo en dist/ */
   routes: { es: 'el-gemelo-que-vuelve-mas-joven/', en: 'en/the-twin-who-comes-back-younger/' },       /* ruta pública */
+  notas: 'gemelos',
 }, process.argv.slice(2));

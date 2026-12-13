@@ -28,6 +28,7 @@ Además de las exposiciones, el sitio tiene una sección de **notas** (`notas/`)
 | Por qué un piano nunca está del todo afinado | Por qué doce notas | [`/notas/por-que-un-piano-nunca-esta-afinado/`](https://escalario.com/notas/por-que-un-piano-nunca-esta-afinado/) · [`/en/notes/why-a-piano-is-never-in-tune/`](https://escalario.com/en/notes/why-a-piano-is-never-in-tune/) |
 | Por qué los relojes del GPS adelantan 38 microsegundos al día | El reloj que adelanta | [`/notas/por-que-los-relojes-del-gps-adelantan-38-microsegundos-al-dia/`](https://escalario.com/notas/por-que-los-relojes-del-gps-adelantan-38-microsegundos-al-dia/) · [`/en/notes/why-gps-clocks-gain-38-microseconds-a-day/`](https://escalario.com/en/notes/why-gps-clocks-gain-38-microseconds-a-day/) |
 | De dónde vienen los átomos de tu cuerpo | Dónde se forjó cada elemento | [`/notas/de-donde-vienen-los-atomos-de-tu-cuerpo/`](https://escalario.com/notas/de-donde-vienen-los-atomos-de-tu-cuerpo/) · [`/en/notes/where-the-atoms-in-your-body-came-from/`](https://escalario.com/en/notes/where-the-atoms-in-your-body-came-from/) |
+| Por qué el gemelo que viaja vuelve más joven | El gemelo que vuelve más joven | [`/notas/por-que-el-gemelo-que-viaja-vuelve-mas-joven/`](https://escalario.com/notas/por-que-el-gemelo-que-viaja-vuelve-mas-joven/) · [`/en/notes/why-the-travelling-twin-comes-back-younger/`](https://escalario.com/en/notes/why-the-travelling-twin-comes-back-younger/) |
 
 Próximas candidatas (ver «Hoja de ruta»): historia universal.
 

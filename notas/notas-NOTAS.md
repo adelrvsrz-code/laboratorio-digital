@@ -26,7 +26,7 @@ Que el sitio se encuentre y se comparta. Una exposición interactiva apenas tien
 - **Feed Atom por idioma**, con título, fecha y descripción de cada nota, no el texto entero: las figuras son SVG con estilos de la página y un lector de feeds no las pintaría bien.
 - **Autoría.** Los datos estructurados y el feed firman con el nombre del laboratorio, no con el de una persona.
 - **Bilingüe siempre.** Una nota se escribe en los dos idiomas aunque su exposición esté solo en español; la versión inglesa enlaza entonces a la exposición española y lo avisa (`cta.soloEs`). Decisión del autor, 11 de diciembre de 2026. Desde que La misma Luna y El espectro tienen versión inglesa ninguna nota está en ese caso; el mecanismo se queda para la próxima exposición que nazca en un solo idioma.
-- **El enlace desde la exposición** va en su diálogo de información o de ayuda. La plantilla de la exposición lleva el marcador `{{NOTAS}}` y su build, la opción `notas` con su id. Las siete exposiciones lo tienen.
+- **El enlace desde la exposición** va en su diálogo de información o de ayuda. La plantilla de la exposición lleva el marcador `{{NOTAS}}` y su build, la opción `notas` con su id. Las ocho exposiciones lo tienen.
 - **Una nota por exposición antes de la segunda de ninguna.** Las cinco primeras reparten la atención y prueban el mecanismo con matemáticas muy distintas (cents, efemérides, atenuación, plegado, cosmología).
 - **Un enlace puede calcularse.** `enlaces` puede ser una función de lo que da la exposición: la nota de la Luna abre la exposición en el instante que ella misma calcula (el paso por el meridiano), no en uno tecleado. `EXPOS.<id>.vale` dice si un hash es un estado que la exposición entiende, y la comprobación lo exige de cada enlace y de que el texto los use todos.
 - **Formatos de cifra en un solo sitio** (`FORMATOS` en `notas-lib.js`): número, porcentaje, cents, años y años luz con su palabra de escala, y hora local en una zona. Los títulos pasan también por el formato de miles.
@@ -142,6 +142,25 @@ Tres frases son interpretación y no dato: que la solución de 1977 «fue pruden
 
 Tres frases simplifican a sabiendas. «Salvo trazas, ninguno de esos átomos se formó en la Tierra» y «todo lo demás, salvo trazas, salió de estrellas anteriores al sistema solar» dejan fuera el carbono-14, que se forma en el aire y es más o menos un átomo de cada billón de los de carbono, y los núcleos que nacen de una desintegración radiactiva; «estrellas» incluye ahí las enanas blancas que estallan. «El cuerpo es en buena parte agua» no da cifra: el adulto de referencia lleva unos 42 litros, dato de memoria y sin contrastar. La nota no dice que el hidrógeno no haya pasado nunca por una estrella, sino que ninguna lo fabricó. «Que somos polvo de estrellas vale para el peso» es una lectura, no un dato.
 
+### Por qué el gemelo que viaja vuelve más joven (`gemelos`, de El gemelo que vuelve más joven)
+
+| Dato | Nivel | Fuente |
+|---|---|---|
+| Viaje a 0,8 veces la velocidad de la luz hasta una estrella a 4 años luz y vuelta: 10 años en casa y 6 a bordo; 5 y 3 por trayecto; factor 1,667 | Resultado exacto | `REL.viaje` de `gemelos-fis.js` con la velocidad y la distancia de partida de la exposición (`caso` en `notas-data.js`). La media vuelta es instantánea y la nota lo dice |
+| El «ahora» de la nave en casa: año 1,8 antes de la media vuelta y 8,2 después; 6,4 entre uno y otro | Resultado exacto | El mismo cálculo. No es algo que nadie vea, y la nota lo dice |
+| Un destello cada 3 años al alejarse y 3 por año al acercarse; la luz de la media vuelta llega a casa el año 9; casa recibe 6 destellos y la nave, 10 | Resultado exacto | El mismo cálculo; el recuento de destellos, contando el del reencuentro, es el de la capa «luz» de la exposición |
+| La nave que vuelve, vista desde la que va: 0,976 veces la velocidad de la luz | Resultado exacto | Suma relativista de las dos velocidades |
+| Muones del CERN, 1977: factor 29,33; 64,4 microsegundos frente a 2,2 en reposo; medidos 64,419 y 64,368 | Referencia | Bailey y otros, *Nature* 268, 301 (1977), y Particle Data Group (2025), contrastados para la exposición (ver `gemelos-NOTAS.md`). El 64,4 de la nota es el cálculo, factor por vida media en reposo (64,44), que redondeado coincide con las dos medidas |
+| Anillo de 14 m de diámetro; 10¹⁸ veces la gravedad | Referencia el diámetro; estimación la aceleración | Farley, «Muons, gravity and time», arXiv:1508.02339 (2015), leído el 13 de diciembre de 2026: «a ring magnet 14 m diameter». La aceleración es cálculo propio, γ²v²/r: 1,1 × 10¹⁸ g, que `gemelos-check.js` acota |
+| Media vuelta a 1 g: 2,1 años de a bordo y 2,6 de casa | Referencia | `REL.giro` con g = 9,80665 m/s²: 2(c/g)·ln k a bordo y (c/g)(k − 1/k) en casa. Cálculo propio a partir de constantes exactas |
+| «Con la estrella el doble de lejos, la diferencia sería el doble» | Resultado exacto | La diferencia es 2d/v · (1 − 1/factor), proporcional a la distancia |
+
+No se ha contrastado nada nuevo para esta nota salvo el título del artículo de Farley, que en un borrador estaba mal: todo lo demás estaba ya en la exposición y en `gemelos-NOTAS.md`.
+
+`notas-check.js` rehace las cifras del viaje sin las funciones de la exposición y por otro camino, el del factor Doppler: k = √((1 + v)/(1 − v)), el tiempo de a bordo como 2k/(k² + 1) del de casa, la nave que vuelve como (k⁴ − 1)/(k⁴ + 1), y el «ahora» de la nave por el convenio del radar, la media entre cuando sale un destello y cuando vuelve su eco. La vida de los muones se compara con las dos medidas, no con el cálculo. Las dos cifras de la media vuelta a 1 g se escriben otra vez con las constantes tecleadas allí, pero la fórmula es la misma: es otro camino para la aritmética, no para la física, que `gemelos-check.js` sí integra paso a paso.
+
+Tres frases son interpretación y no dato: que los años de en medio son «un cambio de contabilidad», que la aceleración «señala» al gemelo viajero pero «no es lo que frena su reloj», y que «nadie ve nada imposible». La segunda es la lectura habitual de la medida del CERN (la llamada hipótesis del reloj) y vale hasta donde llega esa medida. La nota no explica la versión de los tres relojes, sin aceleración ninguna, que sí está en la exposición.
+
 ## Cómo escribir una nota nueva
 
 1. En `notas-data.js`, una entrada al principio de `NOTAS` (van de la más reciente a la más antigua): `id`, `expo`, `fecha`, `slug` en cada idioma, `enlaces` (al menos `expo`, el del botón final), `figuras` y `cifras`. Si la exposición no declara aún `fuentes` y `da` en `EXPOS`, se añaden: son sus archivos de matemáticas y datos, y los nombres que definen.
@@ -163,3 +182,4 @@ Al revisar una nota ya publicada se le pone `cambio` con la fecha: va al mapa de
 - El índice no pagina ni agrupa por exposición: con pocas notas no hace falta.
 - La nota del GPS da dos errores de posición que salen del modelo plano de su exposición; lo dice en el texto y en la tabla, pero quien solo lea la cifra puede tomarla por más de lo que es.
 - La nota de los átomos da un reparto por fraguas que hereda la incertidumbre de un modelo. Lo dice, y da los dos casos extremos del carbono, pero la entrada, que es también el texto de la imagen para compartir, da el 76 % sin ese matiz.
+- La figura de la nota de los gemelos lleva el tiempo hacia arriba siempre; el diagrama de la exposición lo lleva hacia la derecha en pantallas anchas. El pie de la figura dice hacia dónde va el tiempo.
