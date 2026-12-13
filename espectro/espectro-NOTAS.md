@@ -1,6 +1,6 @@
 # El espectro — notas de la exposición
 
-Todo el espectro electromagnético, de 1 Hz a 10³⁰ Hz, como un dial que se recorre de lado a lado, con la atmósfera encima: la luz cae desde el espacio y cada frecuencia baja hasta la altitud a la que el aire la detiene. Un único HTML (~76 KB) generado a partir de los archivos `espectro-*`: en local, `dist/el-espectro.html`; publicado en <https://escalario.com/el-espectro/>. Versión 1, de noviembre de 2026.
+Todo el espectro electromagnético, de 1 Hz a 10³⁰ Hz, como un dial que se recorre de lado a lado, con la atmósfera encima: la luz cae desde el espacio y cada frecuencia baja hasta la altitud a la que el aire la detiene. Un HTML autocontenido por idioma (~100 KB cada uno) generado a partir de los archivos `espectro-*`: en local, `dist/el-espectro.html` y `dist/the-spectrum.html`; publicados en <https://escalario.com/el-espectro/> y <https://escalario.com/en/the-spectrum/>. Versión 1, de noviembre de 2026; bilingüe desde diciembre de 2026: el español es el original y el inglés, «The spectrum», una adaptación.
 
 ## La idea que organiza todo
 
@@ -14,11 +14,13 @@ Elemento memorable: la lluvia de luz. Columnas de color que caen desde el espaci
 
 | Archivo | Qué es |
 |---|---|
-| `espectro-data.js` | Bandas, perfil y causas de la atmósfera, categorías, niveles de certeza, catálogo, comparaciones de tamaño, recorrido. El que más se edita |
+| `espectro-data.js` | Bandas, perfil y causas de la atmósfera, categorías, niveles de certeza, catálogo, comparaciones de tamaño, recorrido. Sin texto |
+| `espectro-textos.es.js`, `espectro-textos.en.js` | Todo lo que se lee, por idioma: interfaz, frases con datos, y el nombre y el texto de bandas, causas, categorías, niveles de certeza, comparaciones y fichas. Los que más se editan |
 | `espectro-fis.js` | Física: conversiones entre frecuencia, longitud de onda y energía, ley de Wien, interpolación del perfil, color de cada frecuencia. Funciones puras, sin DOM |
 | `espectro-app.js` | Formato, estado, dibujo, HUD, entrada, ficha, buscador, arranque |
-| `espectro-styles.css`, `espectro-template.html` | Estilos (derivados de `escalas-styles.css`) y esqueleto con los marcadores `{{CSS}} {{FIS}} {{DATA}} {{APP}}` |
-| `espectro-build.js`, `espectro-check.js` | Ensamblado y comprobaciones sin navegador |
+| `espectro-styles.css`, `espectro-template.html` | Estilos (derivados de `escalas-styles.css`) y esqueleto con los marcadores `{{CSS}} {{BASE}} {{TEXTOS}} {{FIS}} {{DATA}} {{APP}}`, los del sitio (`{{LANG}}`, `{{SITIO}}`, `{{CABECERA}}`, `{{IDIOMA}}`, `{{NOTAS}}`) y un `{{t:clave}}` por cada texto fijo |
+| `espectro-build.js` | Ensamblado con `base/base-build.js`: un HTML por cada `espectro-textos.<idioma>.js` (`--sitio <dir>` para el despliegue, `--suelto [dir]` para probarlo sin enlace de idioma) |
+| `espectro-check.js` | Comprobaciones sin navegador: plantilla, catálogo, tablas, física, y los textos de cada idioma (mismas claves y mismas cifras que el español) |
 | `espectro-atm-gen.js` | Herramienta de desarrollo: calcula el tramo de rayos X y gamma del perfil. No entra en el HTML; `espectro-check.js` la usa para comparar |
 
 `espectro-fis.js` se carga antes que los datos porque el catálogo usa sus conversores; sus funciones leen las tablas `ATMOS` y `BANDS` al llamarlas, no al cargar.
@@ -26,25 +28,32 @@ Elemento memorable: la lluvia de luz. Columnas de color que caen desde el espaci
 ## Modelo de datos (`espectro-data.js`)
 
 ```js
-{ id: 'radio-fm', n: 'Radio FM', f: [87.5e6, 108e6], c: 'com', z: 'conv', p: 1,
-  d: 'Ondas de unos tres metros que ya no rebotan en la ionosfera: llegan hasta donde alcanza la vista desde la antena y poco más.' }
+{ id: 'radio-fm', f: [87.5e6, 108e6], c: 'com', z: 'conv', p: 1 }                       // espectro-data.js
+'radio-fm': { n: 'Radio FM', d: 'Ondas de unos tres metros que ya no rebotan…' },        // fichas, en espectro-textos.es.js
+'radio-fm': { n: 'FM radio', d: 'Waves about three metres long that no longer bounce…' } // fichas, en espectro-textos.en.js
 ```
 
 | Campo | Significado |
 |---|---|
-| `id` | único, minúsculas, dígitos y guiones; es el enlace profundo (`#radio-fm`) |
-| `n` | nombre tal como se muestra |
+| `id` | único, minúsculas, dígitos y guiones; es el enlace profundo (`#radio-fm`) y la clave de su texto en `T.fichas`. No se traduce: `#horno` abre el horno en cualquier idioma |
 | `f` | frecuencia en hercios, o intervalo `[a, b]` en cualquier orden. Se escribe en la unidad natural de cada zona con los conversores: `_nm(1550)`, `_um(15)`, `_keV(511)`, `_m(_wien(310))`… |
-| `c` | categoría: `com`, `cot`, `nat`, `med`, `obs` (colores en `CATS`) |
-| `z` | certeza: `ref` valor de referencia, `conv` convenio o banda asignada, `est` estimación, `rec` récord en movimiento |
+| `c` | categoría: `com`, `cot`, `nat`, `med`, `obs` (colores en `CATS`, nombres en `T.cats`) |
+| `z` | certeza: `ref` valor de referencia, `conv` convenio o banda asignada, `est` estimación, `rec` récord en movimiento (lista en `CERT`, nombre y explicación en `T.cert`) |
 | `p` | prioridad del rótulo, 1 a 3: cuando no caben todos, se ven antes los de prioridad 1 |
 | `sig` | opcional: cifras significativas con las que se muestra la frecuencia (por defecto 3); longitud de onda y energía usan las mismas, con un máximo de 5 |
 | `alt`, `g` | solo observatorios: altitud en km o `'esp'` (en el espacio) y dibujo (`dish`, `dome`, `plane`, `balloon`, `sat`, `array`) |
-| `d` | descripción propia, una a tres frases |
 
-Añadir una ficha = añadir una línea y ejecutar `node espectro-check.js` y `node espectro-build.js`. Las fichas de `TOUR` no pueden quitarse sin actualizar esa lista (la comprobación lo avisa).
+En `T.fichas`, `n` es el nombre tal como se muestra y `d`, la descripción propia, de una a tres frases.
 
-`BANDS` define cada banda por su frontera superior (`hasta`, en Hz). `SIZES` son los objetos con los que se compara la longitud de onda, de mayor a menor; conviene que no haya más de media década entre dos consecutivos. `ATMOS.perfil` es la tabla de pares `[longitud de onda en m, altitud en km]` que dibuja la silueta, y `ATMOS.causas` dice qué la detiene en cada tramo.
+Añadir una ficha = añadir una línea aquí, su nombre y su texto en `fichas` de cada `espectro-textos.<idioma>.js`, y ejecutar `node espectro-check.js` y `node espectro-build.js`. Las fichas de `TOUR` no pueden quitarse sin actualizar esa lista (la comprobación lo avisa).
+
+`BANDS` define cada banda por su frontera superior (`hasta`, en Hz); su nombre y su lema están en `T.bandas`. `SIZES` son los objetos con los que se compara la longitud de onda, de mayor a menor, cada uno con el `id` de su nombre en `T.tallas`; conviene que no haya más de media década entre dos consecutivos. `ATMOS.perfil` es la tabla de pares `[longitud de onda en m, altitud en km]` que dibuja la silueta, `ATMOS.causas` dice qué la detiene en cada tramo (`id`, con su nombre y su explicación en `T.causas`) y `ATMOS.marcas`, qué altitudes se rotulan (las que tienen nombre, en `T.marcas`).
+
+## Textos (`espectro-textos.<idioma>.js`)
+
+Cada archivo define `T`: `lang`, `ui` (textos fijos, los de la plantilla y los que pide la lógica), `f` (frases con datos, como funciones) y un grupo por cada tabla de los datos: `bandas`, `causas`, `marcas`, `cats`, `cert`, `tallas` y `fichas`. La lógica y la plantilla no llevan ningún texto, y `espectro-check.js` lo vigila: exige que cada grupo tenga justo los ids de los datos, las mismas claves en todos los idiomas, que cada frase reciba los mismos datos y que cada texto diga las mismas cifras que el español (con `base/base-cifras.js`, que también cuenta los números escritos con letra: «Sesenta y seis antenas» frente a «Sixty-six antennas»). Además, en una treintena de fichas la cifra que el texto cita (su frecuencia, su longitud de onda, su energía o su altitud) se vuelve a calcular a partir de los datos y se exige en los dos idiomas.
+
+El nombre de una causa (`causas.<id>.n`) se escribe tal como va en el rótulo de la aguja: detrás de «rebota en» o de «se queda a unos 35 km ·». Las comparaciones (`tallas`) van detrás de «≈» y delante de «× n» o «÷ n». Las cifras de miles se teclean con espacio normal («20 200») y la aplicación lo cambia por el espacio fino sin salto (`prose`, de la base).
 
 ## Cómo funciona la aplicación (`espectro-app.js`)
 
@@ -56,10 +65,11 @@ Añadir una ficha = añadir una línea y ejecutar `node espectro-check.js` y `no
 - **Rótulos.** Las fichas del suelo se reparten en dos filas (una en pantallas bajas) con un orden estable (prioridad y luego frecuencia) para que no bailen al desplazar; la que no cabe queda como punto sobre el dial, con tooltip. Los intervalos se ven como una barra sobre el dial; los observatorios, como una barra con topes a su altitud. Las barras también se pueden pulsar: si coinciden un punto y una barra gana el punto, y entre barras, la más estrecha. Los rótulos se dibujan de menor a mayor prioridad para que, si dos puntos se solapan (GPS cae casi en el centro de la telefonía móvil), el clic vaya al más importante.
 - **Interfaz en DOM.** Cabecera, lectura inferior, ficha, buscador y ayuda. La zona activa (`#stage`) es un `div` transparente sobre el canvas; los clics se resuelven contra la lista de rectángulos `S.hits` que deja cada dibujo.
 - **Pantallas.** Tres disposiciones: escritorio, móvil vertical (`S.mob`, ancho ≤ 760) y pantalla baja (`S.low`, alto < 560, la del móvil apaisado), que pone la clase `low` en la raíz y encoge cabecera, pie y filas de rótulos. Probado a 1366×820, 2200×1200, 1533×734 a escala 125 %, 390×780, 320×568 y 844×390.
+- **La cabecera se mide.** El dibujo empieza bajo la cabecera (`S.yTop`), y su alto ya no es fijo: lleva el enlace de idioma, que para quien llega con el navegador en el otro idioma es un aviso más alto, y en móviles estrechos el título puede ocupar dos líneas. `measure()` lee el alto de `.top` y un `ResizeObserver` la repite cuando cambia sin que cambie la ventana (al cerrar el aviso). Los mínimos son los 80 y 58 px de antes, así que un HTML suelto, sin enlace, queda igual. En pantalla baja el enlace va en la misma línea que el título para no quitarle alto al dibujo.
 - **Pruebas con las fuentes reales.** Sin red, el navegador sin cabeza usa la tipografía de respaldo y los rótulos miden distinto: así se escaparon tres solapes que solo se vieron al abrir el build en un navegador con Syne e Instrument Sans (un satélite dibujado sobre el nombre de otro, la luz cortando en seco bajo el subtítulo y un rótulo de altitud tras la flecha). Desde entonces las capturas se hacen sirviendo en local las dos familias (paquetes `@fontsource/syne` y `@fontsource/instrument-sans`) en lugar de la hoja de Google Fonts.
 - **Teclado y lectores de pantalla.** Flechas para pasar de ficha, Intro para abrir la que está bajo la aguja, y el resto de atajos de la ayuda. En escritorio la ficha es una región `aria-live`; en móvil, donde las flechas no abren ficha, el nombre, la frecuencia y lo que hace la atmósfera se anuncian en una región oculta (`#live`). El catálogo completo es accesible desde el buscador.
 - **Recorrido.** Quince fichas de `TOUR`; cada parada dura según lo que haya que leer (entre 7 y 15 segundos).
-- **Formato.** `fmt` (cifras significativas, coma decimal, espacio fino), `fmtFreq`, `fmtLen`, `fmtEnergy`, `fmtRange` y `sizeLike`, que compara con `≈`, `×` y `÷`. Por encima de 10¹⁵ Hz la frecuencia se da en notación científica: los prefijos PHz o EHz no los usa casi nadie. Entre 0,1 y 1 eV se escribe «0,8 eV», no «800 meV».
+- **Formato.** Los números salen de `base/base-fmt.js` en el idioma de la página (`F = BASEFMT(T.lang)`): `fmt` es su `sig` (cifras significativas, signo decimal del idioma, espacio fino), y `sci` y `fmtFreq`, los suyos. `fmtLen` y `fmtEnergy` siguen aquí, con tablas propias que llegan a los attómetros y a los femtoelectronvoltios, igual que `fmtRange` y `sizeLike`, que compara con `≈`, `×` y `÷`. Por encima de 10¹⁵ Hz la frecuencia se da en notación científica: los prefijos PHz o EHz no los usa casi nadie. Entre 0,1 y 1 eV se escribe «0,8 eV», no «800 meV».
 - **Estado.** La ficha abierta va en el hash (`#fibra`); la vista, en `localStorage` (`es:vista`) dentro de `try/catch`.
 
 ## Decisiones y motivos
@@ -76,7 +86,12 @@ Añadir una ficha = añadir una línea y ejecutar `node espectro-check.js` y `no
 - En móvil las flechas no abren ficha (taparía casi todo el cielo): solo centran, y el nombre queda resaltado.
 - Los rótulos de altitud que caen detrás de la flecha izquierda se apartan a su derecha: la flecha es DOM y va centrada en vertical, así que según el alto de la ventana tapa uno u otro. En pantallas bajas, el rótulo que no cabe bajo el anterior se omite.
 - Sin modo claro real, como en Escalas: la escena es un cielo nocturno. Los tokens existen; los colores del canvas van en el código.
-- **Enlace a las notas del sitio.** El diálogo de ayuda acaba con el enlace a las notas del laboratorio que salen de esta exposición. No es texto de la exposición: lo pone el build en el marcador `{{NOTAS}}` de la plantilla a partir de `notas/notas-data.js` (`espectro-build.js` llama a `enlacesExpo` de `notas/notas-lib.js`), y queda vacío en un HTML suelto.
+- **Enlace a las notas del sitio.** El diálogo de ayuda acaba con el enlace a las notas del laboratorio que salen de esta exposición. No es texto de la exposición: lo pone el build en el marcador `{{NOTAS}}` de la plantilla a partir de `notas/notas-data.js` (opción `notas: 'espectro'` de `base-build.js`), en el idioma de la página, y queda vacío en un HTML suelto.
+- **Bilingüe con el mecanismo común (diciembre de 2026).** Textos fuera de los datos y de la lógica, un HTML por idioma y enlace de cambio de idioma que conserva el hash, como en las demás exposiciones. La migración se hizo comparando el HTML español de antes con el nuevo en un navegador sin cabeza, en diecisiete casos (escritorio, móvil y apaisado; fichas, buscador y ayuda): mismos píxeles en escritorio y apaisado, y el mismo texto en todos salvo el espacio de los miles de las fichas, que antes era un espacio normal y ahora es fino y sin salto («20 200 kilómetros» ya no puede partirse entre dos líneas).
+- **Título inglés: «The spectrum», en `/en/the-spectrum/`.** Traducción directa del original; decisión propia, pendiente de que el autor la confirme.
+- **Los ids no se traducen.** Los de las fichas (`#horno`, `#fondo-cosmico`) y las letras de los atajos son los mismos en los dos idiomas: un enlace sigue valiendo al cambiar de idioma.
+- **El inglés conserva los ejemplos del original.** Las fichas que hablan de España (la TDT, la telefonía móvil, los radares de AEMET, Yebes, Robledo de Chavela) lo dicen expresamente en inglés («In Spain…», «AEMET, Spain’s weather service») en lugar de cambiarse por equivalentes británicos, y las comparaciones de tamaño siguen siendo la península ibérica, Madrid–Valencia, Mallorca o la moneda de un euro: mismas cifras y mismas fuentes en los dos idiomas, y nada nuevo que contrastar.
+- **Cabecera en móvil.** Los cuatro botones no se parten en dos filas: si falta sitio, cede el título (16 px; 15 por debajo de 380 px de ancho, donde «The spectrum» no cabía) y, en último caso, ocupa dos líneas. Los botones pasan de 36 a 34 px y el margen lateral de 18 a 12, como en La misma Luna. Antes, en 320 px, se partían a la vez el título y los botones.
 
 ## Qué es dato y qué es esquema
 
@@ -130,6 +145,9 @@ Caducan con el tiempo y habrá que tocarlas: la altura de Hubble, que baja cada 
 - La ficha describe la atmósfera en el centro del intervalo; en intervalos anchos (telefonía móvil, terahercios) hay de todo.
 - No hay filtro por categoría ni comparador.
 - Sin red se usa la tipografía del sistema y el reparto de rótulos cambia ligeramente.
+- Los rótulos del dial son más largos o más cortos según el idioma, así que el reparto en filas no es el mismo en español que en inglés: en los dos se resuelve midiendo.
+- La versión inglesa y el enlace de idioma están probados en Chromium sin cabeza (1366×820, 844×390, 390×780, 390×664, 375×548, 360×640 y 320×568), no en Firefox, Safari ni dispositivos reales. El inglés no lo ha revisado todavía el autor.
+- La ficha de Voyager 1 habla en presente de una fecha que ya ha pasado («cruza esa marca el 18 de noviembre de 2026»), en los dos idiomas.
 
 ## Ideas pendientes
 

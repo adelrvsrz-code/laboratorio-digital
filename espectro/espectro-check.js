@@ -1,11 +1,26 @@
-/* Comprueba el catálogo, las tablas y la física sin navegador.
+/* Comprueba «El espectro» sin navegador: archivos y plantilla, el catálogo, las tablas y la física, los textos de cada
+   idioma y que cada texto traducido diga las mismas cifras que el original.
    Uso: node espectro-check.js */
 const fs = require('fs'), path = require('path'), vm = require('vm');
+const { loadTexts } = require('../base/base-build.js');
+const { figures, sameFigures } = require('../base/base-cifras.js');
 const here = __dirname, read = f => fs.readFileSync(path.join(here, f), 'utf8');
+
+/* archivos y marcadores de la plantilla */
+{
+  const FILES = ['espectro-template.html', 'espectro-styles.css', 'espectro-fis.js', 'espectro-data.js', 'espectro-app.js', 'espectro-textos.es.js', 'espectro-build.js', 'espectro-atm-gen.js', 'espectro-NOTAS.md'];
+  const faltan = FILES.filter(f => !fs.existsSync(path.join(here, f)));
+  if (faltan.length) { console.log('faltan archivos:', faltan.join(', ')); process.exit(1); }
+}
 const ctx = {}; vm.createContext(ctx);
 vm.runInContext(read('espectro-fis.js') + '\n' + read('espectro-data.js') + '\nthis.X={FIS,BANDS,ATMOS,CATS,CERT,ITEMS,SIZES,TOUR};', ctx);
 const { FIS, BANDS, ATMOS, CATS, CERT, ITEMS, SIZES, TOUR } = ctx.X;
-let bad = 0; const fail = (...a) => { console.log(...a); bad++; };
+let bad = 0; const fail = (...a) => { console.log('ERROR:', ...a); bad++; };
+const tpl = read('espectro-template.html'), app = read('espectro-app.js');
+for (const m of ['CSS', 'BASE', 'TEXTOS', 'FIS', 'DATA', 'APP', 'NOTAS', 'CABECERA', 'IDIOMA']) if (tpl.split('{{' + m + '}}').length !== 2) fail('la plantilla debe tener una vez el marcador', m);
+if (!tpl.includes('<html lang="{{LANG}}">')) fail('la plantilla debe declarar el idioma con el marcador LANG');
+{ const orden = ['BASE', 'TEXTOS', 'FIS', 'DATA', 'APP'].map(m => tpl.indexOf('{{' + m + '}}')); if (orden.some((x, i) => i && x < orden[i - 1])) fail('la plantilla debe cargar BASE, TEXTOS, FIS, DATA y APP en ese orden'); }
+for (const id of new Set((app.match(/\$\('#[a-z][\w-]*'/g) || []).map(x => x.slice(4, -1)))) if (!tpl.includes('id="' + id + '"')) fail('espectro-app.js usa #' + id + ' y la plantilla no lo tiene');
 const near = (a, b, tol) => Math.abs(a / b - 1) <= tol;
 
 /* física: valores de referencia conocidos */
@@ -16,6 +31,11 @@ if (!near(FIS.wien(5772), 502e-9, 5e-3)) fail('wien: el Sol no da ~502 nm');
 
 /* bandas: fronteras crecientes */
 for (let i = 1; i < BANDS.length; i++) if (!(BANDS[i].hasta > BANDS[i - 1].hasta)) fail('bandas desordenadas en', BANDS[i].id);
+/* los datos no llevan texto: nombres y descripciones van en espectro-textos.<idioma>.js */
+const IDRE = /^[a-z0-9-]+$/, uniq = (list, what) => { const seen = new Set(); for (const id of list) { if (!IDRE.test(id)) fail('id de', what, 'no válido:', id); if (seen.has(id)) fail('id de', what, 'repetido:', id); seen.add(id); } return [...seen]; };
+const bandIds = uniq(BANDS.map(b => b.id), 'banda'), causaIds = uniq(ATMOS.causas.map(c => c.id), 'causa'), marcaIds = uniq(ATMOS.marcas.map(m => m[1]).filter(Boolean), 'marca'), tallaIds = uniq(SIZES.map(x => x[1]), 'talla');
+for (const [what, list] of [['BANDS', BANDS], ['ATMOS.causas', ATMOS.causas], ['CATS', Object.values(CATS)], ['ITEMS', ITEMS]]) for (const o of list) for (const k of ['n', 'd', 'sub']) if (k in o) fail(what, 'lleva texto en los datos (' + k + '): va en espectro-textos.<idioma>.js');
+if (!Array.isArray(CERT) || new Set(CERT).size !== CERT.length) fail('CERT debe ser la lista de niveles de certeza');
 
 /* atmósfera: perfil ordenado, dentro de límites, y ventanas donde deben estar */
 const P = ATMOS.perfil;
@@ -33,8 +53,8 @@ for (const [lam, name] of [[1e-10, 'rayos X'], [250e-9, 'UV-C'], [15e-6, 'CO2'],
   for (const c of ATMOS.causas) {
     const top = Math.min(c.hasta, P[P.length - 1][0]); let max = 0, min = Infinity;
     for (let l = Math.log10(prev) + 1e-6; l < Math.log10(top) - 1e-6; l += .002) { const a = FIS.atmAlt(l); if (a > max) max = a; if (a < min) min = a; }
-    if (c.fin === 'suelo' && max > .5) fail('la causa', c.n, 'se anuncia como ventana pero el perfil sube a', max.toFixed(1), 'km');
-    if (c.fin === 'abs' && max < 1) fail('la causa', c.n, 'se anuncia como absorción pero el perfil no se levanta del suelo');
+    if (c.fin === 'suelo' && max > .5) fail('la causa', c.id, 'se anuncia como ventana pero el perfil sube a', max.toFixed(1), 'km');
+    if (c.fin === 'abs' && max < 1) fail('la causa', c.id, 'se anuncia como absorción pero el perfil no se levanta del suelo');
     prev = top;
   }
 }
@@ -57,12 +77,11 @@ for (const o of ITEMS) {
   if (ids.has(o.id)) fail('id repetido:', o.id); ids.add(o.id);
   if (!/^[a-z0-9-]+$/.test(o.id)) fail('id con caracteres no válidos:', o.id);
   if (!CATS[o.c]) fail('categoría desconocida en', o.id);
-  if (!CERT[o.z]) fail('certeza desconocida en', o.id);
+  if (!CERT.includes(o.z)) fail('certeza desconocida en', o.id);
   if (![1, 2, 3].includes(o.p)) fail('prioridad no válida en', o.id);
   const fs_ = Array.isArray(o.f) ? o.f : [o.f];
   if (Array.isArray(o.f) && (o.f.length !== 2 || o.f[0] === o.f[1])) fail('intervalo no válido en', o.id);
   for (const f of fs_) if (!(f >= 1 && f <= 1e30)) fail('frecuencia fuera del dial en', o.id, f);
-  if (!o.d || o.d.length < 40) fail('descripción demasiado corta en', o.id);
   if ((o.c === 'obs') !== (o.alt != null)) fail('los observatorios, y solo ellos, llevan alt:', o.id);
   if (o.alt != null && !(o.alt === 'esp' || (o.alt >= 0 && o.alt <= ATMOS.techo))) fail('altitud no válida en', o.id);
   if (o.alt != null && !['dish', 'dome', 'plane', 'balloon', 'sat', 'array'].includes(o.g)) fail('dibujo desconocido en', o.id);
@@ -77,5 +96,114 @@ for (const o of ITEMS) if (typeof o.alt === 'number' && Array.isArray(o.f)) {
   for (let l = lo; l <= hi; l += .01) if (FIS.atmAlt(FIS.LGC - l) <= o.alt + .5) { ok = true; break; }
   if (!ok && o.id !== 'magic') console.log('aviso: según el perfil,', o.id, 'no vería nada a', o.alt, 'km');
 }
+
+/* lógica y plantilla: qué textos piden, y que no lleven ninguno */
+const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]))];
+const uiApp = [...new Set([...app.matchAll(/T\.ui\[['"]([^'"]+)['"]\]/g)].map(m => m[1]))];
+const fApp = [...new Set([...app.matchAll(/T\.f\.(\w+)/g)].map(m => m[1]))];
+if (/T\.(ui|f)\[[^'"\]]/.test(app)) fail('espectro-app.js pide un texto con una clave calculada: la comprobación no puede seguirla');
+for (const f of ['espectro-app.js', 'espectro-data.js', 'espectro-fis.js']) {
+  if (/[áéíóúñ¿¡]/i.test(read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, ''))) fail(f, 'parece llevar texto en español fuera de los comentarios (va en espectro-textos.<idioma>.js)');
+}
+if (/[áéíóúñ]/i.test(tpl.replace(/\{\{t:[^{}]*\}\}/g, '').replace(/<!--[\s\S]*?-->/g, ''))) fail('la plantilla parece llevar texto en español fuera de los marcadores');
+
+/* textos: un archivo por idioma; el español es la referencia */
+const base = {}; vm.createContext(base);
+vm.runInContext(fs.readFileSync(path.join(here, '..', 'base', 'base-fmt.js'), 'utf8') + '\nthis.BASEFMT = BASEFMT;', base);
+const langs = fs.readdirSync(here).map(f => (f.match(/^espectro-textos\.([a-z]{2})\.js$/) || [])[1]).filter(Boolean).sort((a, b) => (b === 'es') - (a === 'es') || a.localeCompare(b));
+const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+/* cifras que ciertos textos deben decir porque salen de los datos: la frecuencia, la longitud de onda, la energía o la
+   altitud de la propia ficha, en la unidad en que el texto la cuenta */
+const it = id => ITEMS.find(o => o.id === id), r = (x, d = 0) => Math.round(x * 10 ** d) / 10 ** d;
+const nmOf = f => FIS.lamOf(f) * 1e9, umOf = f => FIS.lamOf(f) * 1e6;
+const DIAL = (/const F0 = (\d+), F1 = (\d+);/.exec(app) || []).slice(1).map(Number);
+if (DIAL.length !== 2) fail('no encuentro en espectro-app.js los límites del dial');
+const VIR = ATMOS.causas.findIndex(c => c.id === 'ventana-ir');
+const DEBE = {
+  'ui «ayuda.que»': [DIAL[1] - DIAL[0]],
+  'causas.ventana-ir.d': [r(ATMOS.causas[VIR - 1].hasta * 1e6), Math.floor(ATMOS.causas[VIR].hasta * 1e6)],
+  'causas.co2.d': [r(umOf(it('co2').f))],
+  'fichas.schumann.d': [it('schumann').f], 'fichas.red-electrica.d': [it('red-electrica').f], 'fichas.hora-dcf77.d': [it('hora-dcf77').f / 1e3],
+  'fichas.corte-ionosfera.d': [it('corte-ionosfera').f / 1e6], 'fichas.hidrogeno-21.d': [r(FIS.lamOf(it('hidrogeno-21').f) * 100)],
+  'fichas.radar-lluvia.d': [it('radar-lluvia').f / 1e9], 'fichas.escaner.d': it('escaner').f.map(f => f / 1e9), 'fichas.oxigeno-60.d': [it('oxigeno-60').f / 1e9],
+  'fichas.fondo-cosmico.d': [2.725, r(FIS.wien(2.725) * 1e3, 2)], 'fichas.cuerpo.d': [r(2.897771955e-3 / FIS.lamOf(it('cuerpo').f) - 273.15), r(umOf(it('cuerpo').f))],
+  'fichas.fibra.d': [r(nmOf(it('fibra').f))], 'fichas.mando.d': [r(nmOf(it('mando').f))], 'fichas.h-alfa.d': [r(nmOf(it('h-alfa').f), 1)],
+  'fichas.ojo.d': [it('ojo').f, r(nmOf(it('ojo').f))], 'fichas.sol.d': [r(2.897771955e-3 / FIS.lamOf(it('sol').f))],
+  'fichas.ionizante.d': [r(FIS.evOf(it('ionizante').f), 1)], 'fichas.litografia.d': [r(nmOf(it('litografia').f), 1)],
+  'fichas.cristalografia.d': [r(nmOf(it('cristalografia').f), 3)], 'fichas.aniquilacion.d': [r(FIS.evOf(it('aniquilacion').f) / 1e3)],
+  'fichas.cobalto.d': it('cobalto').f.map(f => r(FIS.evOf(f) / 1e6, 2)), 'fichas.yebes.d': it('yebes').f.map(f => f / 1e9),
+  'fichas.webb.d': it('webb').f.map(f => r(umOf(f), 1)), 'fichas.alma.d': [it('alma').alt * 1e3], 'fichas.globo.d': [it('globo').alt],
+  'fichas.lhaaso.d': [r(it('lhaaso').alt * 1e3), r(FIS.evOf(it('lhaaso').f) / 1e15, 1)],
+};
+/* argumentos de prueba para las frases, ya escritos como los escribiría la aplicación en cada idioma */
+const ARGS = (T, F) => ({
+  agujaSuelo: [[''], [T.causas.optica.n]], agujaRebote: [[T.causas.ionosfera.n, true], [T.causas.ionosfera.n, false]],
+  agujaAltura: [[F.sig(45) + ' km', T.causas.ozono.n, false], [F.sig(500) + ' km', T.causas.ionosfera.n, true]],
+  hudOnda: [[F.sig(21.1) + ' cm']], hudFoton: [[F.sig(5.87) + ' µeV']], lam: [[F.sig(21.106, 5) + ' cm']], foton: [[F.sig(2.48) + ' eV']],
+  talla: [['≈ ' + T.tallas.dedo, false], [T.tallas.dedo + ' × ' + F.sig(3, 2), true]],
+  atmTrabaja: [[F.sig(13)]], atmEsta: [[F.sig(2267, 4)]], atmQueda: [[F.sig(45) + ' km']],
+});
+/* grupos de textos: [nombre, ids que deben tener, campos de cada uno (null: es una cadena), largo mínimo de d] */
+const GRUPOS = [['bandas', bandIds, ['n', 'sub']], ['causas', causaIds, ['n', 'd'], 40], ['marcas', marcaIds, null], ['cats', Object.keys(CATS), null], ['cert', CERT, ['n', 'd']], ['tallas', tallaIds, null], ['fichas', ITEMS.map(o => o.id), ['n', 'd'], 40]];
+const texts = {}, summary = [], figSummary = [];
+if (langs[0] !== 'es') fail('falta espectro-textos.es.js');
+for (const lang of langs) {
+  const file = 'espectro-textos.' + lang + '.js', T = texts[lang] = loadTexts(path.join(here, file)), tref = texts.es, before = bad;
+  const err = (...a) => fail(file + ':', ...a);
+  if (T.lang !== lang) err('declara el idioma', T.lang);
+  if (!base.BASEFMT.REG[lang]) { err('base-fmt.js no tiene configuración regional para', lang); continue; }
+  const F = base.BASEFMT(lang);
+  const str = (v, what, min = 1) => { if (typeof v !== 'string' || v.trim().length < min) err(what, min > 1 ? 'falta o es demasiado corto' : 'falta'); else if (v !== v.trim() || / {2}/.test(v)) err(what, 'tiene espacios de más'); };
+  for (const [k, v] of Object.entries(T.ui || {})) str(v, 'ui «' + k + '»');
+  for (const [k, v] of Object.entries(T.f || {})) if (typeof v !== 'function') err('f.' + k, 'debe ser una función');
+  for (const k of uiTpl) if (!(k in T.ui)) err('la plantilla pide el texto «' + k + '»');
+  for (const k of uiApp) if (!(k in T.ui)) err('espectro-app.js pide el texto «' + k + '»');
+  for (const k of fApp) if (!(k in T.f)) err('espectro-app.js pide la frase', k);
+  for (const k of Object.keys(T.ui)) if (!uiTpl.includes(k) && !uiApp.includes(k)) console.log('aviso:', file, 'tiene un texto que nadie usa:', k);
+  for (const k of Object.keys(T.f)) if (!fApp.includes(k)) console.log('aviso:', file, 'tiene una frase que nadie usa:', k);
+  const todos = Object.keys(T.ui).map(k => ['ui «' + k + '»', T.ui[k]]);
+  for (const [grupo, ids, campos, min] of GRUPOS) {
+    const g = T[grupo] || {};
+    if (!same(Object.keys(g), ids)) { err(grupo, 'no coincide con los datos:', ids.filter(i => !(i in g)).concat(Object.keys(g).filter(i => !ids.includes(i))).join(', ')); continue; }
+    for (const id of ids) {
+      if (!campos) { str(g[id], grupo + '.' + id); todos.push([grupo + '.' + id, g[id]]); continue; }
+      if (!g[id] || !same(Object.keys(g[id]), campos)) { err(grupo + '.' + id, 'debe tener los campos', campos.join(' y ')); continue; }
+      for (const c of campos) { str(g[id][c], `${grupo}.${id}.${c}`, c === 'd' && min ? min : 1); todos.push([`${grupo}.${id}.${c}`, g[id][c]]); }
+    }
+  }
+  if (bad > before) continue;
+  /* dos fichas con el mismo nombre no se distinguirían en el dial ni en el buscador */
+  { const seen = new Set(); for (const o of ITEMS) { const n = T.fichas[o.id].n; if (seen.has(n)) err('hay dos fichas que se llaman', n); seen.add(n); } }
+  const args = ARGS(T, F);
+  for (const k of Object.keys(T.f)) {
+    if (typeof T.f[k] !== 'function') continue;
+    if (!args[k]) { err('espectro-check.js no tiene argumentos de prueba para la frase', k); continue; }
+    args[k].forEach((a, i) => { const x = T.f[k](...a); if (typeof x !== 'string' || !x.trim() || /undefined|NaN|\[object/.test(x)) err('f.' + k, 'no da un texto válido:', x); todos.push([`f.${k} (caso ${i + 1})`, x]); });
+  }
+  T.todos = Object.fromEntries(todos);
+  /* cada texto que cita un dato debe decir su cifra */
+  for (const [what, nums] of Object.entries(DEBE)) {
+    const x = T.todos[what]; if (typeof x !== 'string') { err('no existe el texto', what); continue; }
+    const figs = figures(x, lang);
+    for (const n of nums) if (!figs.some(v => typeof v === 'number' && Math.abs(v - n) <= 1e-9 * Math.max(1, Math.abs(n)))) err(what, 'debería decir la cifra', n, 'y dice', JSON.stringify(figs));
+  }
+  /* ninguna cifra con más de cuatro dígitos seguidos sin el espacio de los miles (los años no llegan) */
+  for (const [what, x] of todos) if (typeof x === 'string' && /\d{5,}/.test(x.replace(/\d[.,]\d+/g, ''))) err(what, 'tiene una cifra larga sin separar los miles');
+  if (tref && T !== tref && tref.todos) {
+    for (const g of ['ui', 'f']) if (!same(Object.keys(T[g]), Object.keys(tref[g]))) err(g, 'no tiene las mismas claves que el español:', Object.keys(tref[g]).filter(k => !(k in T[g])).concat(Object.keys(T[g]).filter(k => !(k in tref[g]))).join(', '));
+    for (const k of Object.keys(tref.f)) if (T.f[k] && T.f[k].length !== tref.f[k].length) err('f.' + k, 'no recibe los mismos datos que en español');
+    /* las cifras de cada texto deben ser las del original, con su formato y su escala */
+    let figs = 0;
+    for (const [what, a] of Object.entries(tref.todos)) {
+      const b = T.todos[what]; if (typeof a !== 'string' || typeof b !== 'string') continue;
+      figs++; const d = sameFigures(a, 'es', b, lang);
+      if (d) err(what, 'no dice las mismas cifras que en español:', JSON.stringify(d[0]), 'frente a', JSON.stringify(d[1]));
+    }
+    figSummary.push(`${lang} frente a es en ${figs} textos`);
+  }
+  summary.push(`${lang} (${Object.keys(T.ui).length} de interfaz, ${Object.keys(T.f).length} frases, ${Object.keys(T.fichas).length} fichas, ${Object.keys(T.causas).length} causas, ${Object.keys(T.tallas).length} tallas)`);
+}
+console.log('textos:', summary.join(', '));
+if (figSummary.length) console.log('cifras:', figSummary.join(', '));
 console.log('fichas:', ITEMS.length, JSON.stringify(cats), bad ? `PROBLEMAS: ${bad}` : 'sin problemas');
 process.exit(bad ? 1 : 0);

@@ -25,8 +25,8 @@ Que el sitio se encuentre y se comparta. Una exposición interactiva apenas tien
 - **Rutas con slug por idioma** (`/notas/<slug>/`, `/en/notes/<slug>/`), como las exposiciones. Un slug no se cambia una vez publicado: es la dirección que se comparte.
 - **Feed Atom por idioma**, con título, fecha y descripción de cada nota, no el texto entero: las figuras son SVG con estilos de la página y un lector de feeds no las pintaría bien.
 - **Autoría.** Los datos estructurados y el feed firman con el nombre del laboratorio, no con el de una persona.
-- **Bilingüe siempre.** Una nota se escribe en los dos idiomas aunque su exposición esté solo en español; la versión inglesa enlaza entonces a la exposición española y lo avisa (`cta.soloEs`). Decisión del autor, 11 de diciembre de 2026.
-- **El enlace desde la exposición** va en su diálogo de información o de ayuda. La plantilla de la exposición lleva el marcador `{{NOTAS}}` y su build, la opción `notas` con su id (Órdenes de magnitud, Suma de ondas, Por qué doce notas, El reloj que adelanta, Dónde se forjó cada elemento); La misma Luna y El espectro, que aún no usan `base-build.js`, llaman a `enlacesExpo` desde su propio build. Las siete exposiciones lo tienen.
+- **Bilingüe siempre.** Una nota se escribe en los dos idiomas aunque su exposición esté solo en español; la versión inglesa enlaza entonces a la exposición española y lo avisa (`cta.soloEs`). Decisión del autor, 11 de diciembre de 2026. Desde que La misma Luna y El espectro tienen versión inglesa ninguna nota está en ese caso; el mecanismo se queda para la próxima exposición que nazca en un solo idioma.
+- **El enlace desde la exposición** va en su diálogo de información o de ayuda. La plantilla de la exposición lleva el marcador `{{NOTAS}}` y su build, la opción `notas` con su id. Las siete exposiciones lo tienen.
 - **Una nota por exposición antes de la segunda de ninguna.** Las cinco primeras reparten la atención y prueban el mecanismo con matemáticas muy distintas (cents, efemérides, atenuación, plegado, cosmología).
 - **Un enlace puede calcularse.** `enlaces` puede ser una función de lo que da la exposición: la nota de la Luna abre la exposición en el instante que ella misma calcula (el paso por el meridiano), no en uno tecleado. `EXPOS.<id>.vale` dice si un hash es un estado que la exposición entiende, y la comprobación lo exige de cada enlace y de que el texto los use todos.
 - **Formatos de cifra en un solo sitio** (`FORMATOS` en `notas-lib.js`): número, porcentaje, cents, años y años luz con su palabra de escala, y hora local en una zona. Los títulos pasan también por el formato de miles.
@@ -159,7 +159,6 @@ Al revisar una nota ya publicada se le pone `cambio` con la fecha: va al mapa de
 - Probadas en Chrome sin cabeza (escritorio, móvil vertical y apaisado). En Firefox y Safari no se han visto.
 - El feed no se ha pasado por un validador externo; `notas-check.js` solo mira que esté bien formado en lo básico.
 - Las portadas y las notas definen los mismos tokens por separado; no hay todavía una hoja de estilos de la base.
-- Las notas de La misma Luna y El espectro enlazan, también en inglés, a exposiciones que solo están en español.
 - La nota de la Luna habla de una fecha concreta (15 de marzo de 2027): no caduca, pero pasada la fecha conviene cambiar los tiempos verbales o el ejemplo.
 - El índice no pagina ni agrupa por exposición: con pocas notas no hace falta.
 - La nota del GPS da dos errores de posición que salen del modelo plano de su exposición; lo dice en el texto y en la tabla, pero quien solo lea la cifra puede tomarla por más de lo que es.

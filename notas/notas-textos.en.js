@@ -27,8 +27,8 @@ const T = {
 
   expos: {
     'escalas': 'Orders of magnitude',
-    'luna': 'La misma Luna',
-    'espectro': 'El espectro',
+    'luna': 'The same Moon',
+    'espectro': 'The spectrum',
     'ondas': 'A sum of waves',
     'doce': 'Why twelve notes',
     'reloj': 'The clock that runs fast',

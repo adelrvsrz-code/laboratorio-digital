@@ -41,6 +41,8 @@ jobs:
           node --check escalas/escalas-app.js
           node escalas/escalas-check.js
           node --check luna/luna-data.js
+          node --check luna/luna-textos.es.js
+          node --check luna/luna-textos.en.js
           node --check luna/luna-mapa.js
           node --check luna/luna-astro.js
           node --check luna/luna-render.js
@@ -48,6 +50,8 @@ jobs:
           node luna/luna-check.js
           node --check espectro/espectro-fis.js
           node --check espectro/espectro-data.js
+          node --check espectro/espectro-textos.es.js
+          node --check espectro/espectro-textos.en.js
           node --check espectro/espectro-app.js
           node --check espectro/espectro-atm-gen.js
           node espectro/espectro-check.js

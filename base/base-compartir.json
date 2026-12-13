@@ -74,6 +74,16 @@
     "sub": "Speed slows a clock down and altitude speeds it up. On a GPS satellite altitude wins, and satellite navigation has to allow for it.",
     "nombre": "Escalario"
   },
+  "compartir/en-the-same-moon.jpg": {
+    "titulo": "The same Moon",
+    "sub": "The whole planet sees the same phase. What changes from place to place is which way up it appears.",
+    "nombre": "Escalario"
+  },
+  "compartir/en-the-spectrum.jpg": {
+    "titulo": "The spectrum",
+    "sub": "All of light, from radio to gamma rays, and the little that reaches the ground.",
+    "nombre": "Escalario"
+  },
   "compartir/en-where-each-element-was-forged.jpg": {
     "titulo": "Where each element was forged",
     "sub": "The periodic table as a map of origins: how much of each element came from the Big Bang or from stars that fade or explode, and how sure anyone is of it.",

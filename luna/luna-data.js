@@ -1,37 +1,39 @@
-/* Contenido de «La misma Luna»: lugares, catálogo para dibujar la Luna y textos. Es el archivo que más se edita. */
+/* Contenido de «La misma Luna»: lugares, catálogo para dibujar la Luna, fases y recorrido. Sin texto: los nombres y
+   todo lo que se lee están en luna-textos.<idioma>.js, con el mismo id. */
 
-/* Lugares: id (enlace profundo, solo minúsculas y dígitos), nombre, latitud, longitud (este positivo) y zona horaria IANA.
-   Coordenadas del centro urbano redondeadas a la centésima de grado. El primero es el lugar inicial. */
+/* Lugares: id (enlace profundo, solo minúsculas y dígitos; el mismo en todos los idiomas), latitud, longitud (este
+   positivo) y zona horaria IANA. Su nombre está en `lugares` de los textos. Coordenadas del centro urbano redondeadas
+   a la centésima de grado. El primero es el lugar inicial. */
 const CITIES = [
-  { id: 'madrid', n: 'Madrid', lat: 40.42, lon: -3.70, tz: 'Europe/Madrid' },
-  { id: 'santiago', n: 'Santiago de Compostela', lat: 42.88, lon: -8.54, tz: 'Europe/Madrid' },
-  { id: 'laspalmas', n: 'Las Palmas de Gran Canaria', lat: 28.12, lon: -15.43, tz: 'Atlantic/Canary' },
-  { id: 'londres', n: 'Londres', lat: 51.51, lon: -0.13, tz: 'Europe/London' },
-  { id: 'reikiavik', n: 'Reikiavik', lat: 64.15, lon: -21.94, tz: 'Atlantic/Reykjavik' },
-  { id: 'tromso', n: 'Tromsø', lat: 69.65, lon: 18.96, tz: 'Europe/Oslo' },
-  { id: 'moscu', n: 'Moscú', lat: 55.76, lon: 37.62, tz: 'Europe/Moscow' },
-  { id: 'elcairo', n: 'El Cairo', lat: 30.04, lon: 31.24, tz: 'Africa/Cairo' },
-  { id: 'dakar', n: 'Dakar', lat: 14.69, lon: -17.45, tz: 'Africa/Dakar' },
-  { id: 'nairobi', n: 'Nairobi', lat: -1.29, lon: 36.82, tz: 'Africa/Nairobi' },
-  { id: 'elcabo', n: 'Ciudad del Cabo', lat: -33.92, lon: 18.42, tz: 'Africa/Johannesburg' },
-  { id: 'nuevayork', n: 'Nueva York', lat: 40.71, lon: -74.01, tz: 'America/New_York' },
-  { id: 'mexico', n: 'Ciudad de México', lat: 19.43, lon: -99.13, tz: 'America/Mexico_City' },
-  { id: 'quito', n: 'Quito', lat: -0.18, lon: -78.47, tz: 'America/Guayaquil' },
-  { id: 'lima', n: 'Lima', lat: -12.05, lon: -77.04, tz: 'America/Lima' },
-  { id: 'rio', n: 'Río de Janeiro', lat: -22.91, lon: -43.17, tz: 'America/Sao_Paulo' },
-  { id: 'buenosaires', n: 'Buenos Aires', lat: -34.60, lon: -58.38, tz: 'America/Argentina/Buenos_Aires' },
-  { id: 'ushuaia', n: 'Ushuaia', lat: -54.80, lon: -68.30, tz: 'America/Argentina/Ushuaia' },
-  { id: 'losangeles', n: 'Los Ángeles', lat: 34.05, lon: -118.24, tz: 'America/Los_Angeles' },
-  { id: 'anchorage', n: 'Anchorage', lat: 61.22, lon: -149.90, tz: 'America/Anchorage' },
-  { id: 'honolulu', n: 'Honolulu', lat: 21.31, lon: -157.86, tz: 'Pacific/Honolulu' },
-  { id: 'tokio', n: 'Tokio', lat: 35.68, lon: 139.69, tz: 'Asia/Tokyo' },
-  { id: 'pekin', n: 'Pekín', lat: 39.90, lon: 116.40, tz: 'Asia/Shanghai' },
-  { id: 'bombay', n: 'Bombay', lat: 19.08, lon: 72.88, tz: 'Asia/Kolkata' },
-  { id: 'singapur', n: 'Singapur', lat: 1.35, lon: 103.82, tz: 'Asia/Singapore' },
-  { id: 'darwin', n: 'Darwin', lat: -12.46, lon: 130.84, tz: 'Australia/Darwin' },
-  { id: 'sidney', n: 'Sídney', lat: -33.87, lon: 151.21, tz: 'Australia/Sydney' },
-  { id: 'auckland', n: 'Auckland', lat: -36.85, lon: 174.76, tz: 'Pacific/Auckland' },
-  { id: 'mcmurdo', n: 'Base McMurdo', lat: -77.85, lon: 166.67, tz: 'Antarctica/McMurdo' }
+  { id: 'madrid', lat: 40.42, lon: -3.70, tz: 'Europe/Madrid' },
+  { id: 'santiago', lat: 42.88, lon: -8.54, tz: 'Europe/Madrid' },
+  { id: 'laspalmas', lat: 28.12, lon: -15.43, tz: 'Atlantic/Canary' },
+  { id: 'londres', lat: 51.51, lon: -0.13, tz: 'Europe/London' },
+  { id: 'reikiavik', lat: 64.15, lon: -21.94, tz: 'Atlantic/Reykjavik' },
+  { id: 'tromso', lat: 69.65, lon: 18.96, tz: 'Europe/Oslo' },
+  { id: 'moscu', lat: 55.76, lon: 37.62, tz: 'Europe/Moscow' },
+  { id: 'elcairo', lat: 30.04, lon: 31.24, tz: 'Africa/Cairo' },
+  { id: 'dakar', lat: 14.69, lon: -17.45, tz: 'Africa/Dakar' },
+  { id: 'nairobi', lat: -1.29, lon: 36.82, tz: 'Africa/Nairobi' },
+  { id: 'elcabo', lat: -33.92, lon: 18.42, tz: 'Africa/Johannesburg' },
+  { id: 'nuevayork', lat: 40.71, lon: -74.01, tz: 'America/New_York' },
+  { id: 'mexico', lat: 19.43, lon: -99.13, tz: 'America/Mexico_City' },
+  { id: 'quito', lat: -0.18, lon: -78.47, tz: 'America/Guayaquil' },
+  { id: 'lima', lat: -12.05, lon: -77.04, tz: 'America/Lima' },
+  { id: 'rio', lat: -22.91, lon: -43.17, tz: 'America/Sao_Paulo' },
+  { id: 'buenosaires', lat: -34.60, lon: -58.38, tz: 'America/Argentina/Buenos_Aires' },
+  { id: 'ushuaia', lat: -54.80, lon: -68.30, tz: 'America/Argentina/Ushuaia' },
+  { id: 'losangeles', lat: 34.05, lon: -118.24, tz: 'America/Los_Angeles' },
+  { id: 'anchorage', lat: 61.22, lon: -149.90, tz: 'America/Anchorage' },
+  { id: 'honolulu', lat: 21.31, lon: -157.86, tz: 'Pacific/Honolulu' },
+  { id: 'tokio', lat: 35.68, lon: 139.69, tz: 'Asia/Tokyo' },
+  { id: 'pekin', lat: 39.90, lon: 116.40, tz: 'Asia/Shanghai' },
+  { id: 'bombay', lat: 19.08, lon: 72.88, tz: 'Asia/Kolkata' },
+  { id: 'singapur', lat: 1.35, lon: 103.82, tz: 'Asia/Singapore' },
+  { id: 'darwin', lat: -12.46, lon: 130.84, tz: 'Australia/Darwin' },
+  { id: 'sidney', lat: -33.87, lon: 151.21, tz: 'Australia/Sydney' },
+  { id: 'auckland', lat: -36.85, lon: 174.76, tz: 'Pacific/Auckland' },
+  { id: 'mcmurdo', lat: -77.85, lon: 166.67, tz: 'Antarctica/McMurdo' }
 ];
 
 /* Catálogo para dibujar la cara visible de la Luna. Es un dibujo esquemático propio: cada mar se compone
@@ -71,38 +73,31 @@ const MOON = {
   spots: [[23.7, -47.5, 1.3, .38], [16.1, 46.8, 1, .3], [-8.9, 61.1, 2, .18], [16.3, 16, .8, .25], [-.4, 32.7, .7, .3], [2.8, 17.3, .7, .22], [-32.5, 54.2, 1.2, .2], [61.8, 50.3, 1, .2], [14.5, -11.3, 1, .12], [29.7, -4, 1.3, .1]],
   /* sistemas de rayos: [latitud, longitud, halo, alcance, brazos, semilla, ganancia]. Tycho, Copérnico, Kepler, Byrgius, Anaxágoras y Furnerius */
   rays: [[-43.3, -11.4, 1.5, 42, 13, 7, .26], [9.6, -20.1, 1.7, 13, 10, 3, .22], [8.1, -38, 1.0, 7, 8, 5, .2], [-24.5, -63.7, .9, 8, 6, 9, .18], [73.5, -10.2, 1.0, 11, 7, 2, .18], [-33.5, 59, .9, 8, 6, 4, .16]],
-  /* accidentes que se rotulan junto al disco cuando están iluminados: uno al este, uno al sur y uno al oeste */
+  /* accidentes que se rotulan junto al disco cuando están iluminados: uno al este (el Mar de las Crisis), uno al sur
+     y uno al oeste. Su nombre está en `luna` de los textos */
   labels: [
-    { n: 'Mar de las Crisis', lat: 17, lon: 59.1 },
-    { n: 'Tycho', lat: -43.3, lon: -11.4 },
-    { n: 'Grimaldi', lat: -5.4, lon: -68.4 }
+    { id: 'crisis', lat: 17, lon: 59.1 },
+    { id: 'tycho', lat: -43.3, lon: -11.4 },
+    { id: 'grimaldi', lat: -5.4, lon: -68.4 }
   ]
 };
 
-/* Fases: nombre según la elongación (diferencia de longitud eclíptica Luna − Sol, en grados).
-   Las cuatro fases principales ocupan ±6°, medio día a cada lado del instante exacto. */
+/* Fases: cuál es según la elongación (diferencia de longitud eclíptica Luna − Sol, en grados); su nombre está en
+   `fases` de los textos. Las cuatro fases principales ocupan ±6°, medio día a cada lado del instante exacto. */
 const PHASES = [
-  [6, 'Luna nueva'], [84, 'Creciente'], [96, 'Cuarto creciente'], [174, 'Gibosa creciente'],
-  [186, 'Luna llena'], [264, 'Gibosa menguante'], [276, 'Cuarto menguante'], [354, 'Menguante'], [360, 'Luna nueva']
+  [6, 'nueva'], [84, 'creciente'], [96, 'cuartoC'], [174, 'gibosaC'],
+  [186, 'llena'], [264, 'gibosaM'], [276, 'cuartoM'], [354, 'menguante'], [360, 'nueva']
 ];
-const WINDS = ['norte', 'noreste', 'este', 'sureste', 'sur', 'suroeste', 'oeste', 'noroeste'];
+/* Fases a las que se puede saltar desde el panel de datos: [elongación, fase] */
+const JUMPS = [[0, 'nueva'], [90, 'cuartoC'], [180, 'llena'], [270, 'cuartoM']];
 
-/* Recorrido guiado. `go` es la acción que prepara la escena (definidas en luna-app.js);
-   `demo` es el texto del botón que repite la animación del paso, si la tiene. */
+/* Recorrido guiado. `id` es la clave de su título y su texto en `pasos` de los textos; `go`, la acción que prepara la
+   escena (definidas en luna-app.js); `demo` dice si el paso tiene una animación que se puede repetir con un botón,
+   cuyo texto está también en `pasos`. */
 const TOUR = [
-  { t: 'La misma fase',
-    d: 'El globo es la Tierra tal como se ve desde la Luna en este instante. Todos los lugares de ese disco tienen la Luna en su cielo, y todos la ven con la misma parte iluminada: la fase depende de cómo se colocan el Sol, la Tierra y la Luna, no de dónde estés.',
-    go: 'intro' },
-  { t: 'Cada cual con su vertical',
-    d: 'Cada persona llama «arriba» a la dirección que se aleja del centro de la Tierra. Vistas desde la Luna, esas verticales salen del globo como las púas de un erizo. La otra ventana es el cielo del observador, con su vertical apuntando a lo alto.',
-    go: 'vertical' },
-  { t: 'Gira, pero no cambia',
-    d: 'Si el observador da una vuelta alrededor del centro del globo, la Luna da una vuelta completa en su cielo y la fase no se mueve. Si se aleja del centro, la Luna baja hacia el horizonte sin girar. La distancia al centro decide la altura; la dirección, el giro.',
-    go: 'orbit', demo: 'Repetir la vuelta' },
-  { t: 'También gira con las horas',
-    d: 'La Tierra rota bajo la Luna. Un lugar entra por la izquierda del globo cuando la Luna sale, lo cruza y se va por la derecha cuando se pone. Por el camino cambia su posición respecto al centro, así que la Luna va girando mientras cruza el cielo.',
-    go: 'night', demo: 'Repetir desde la salida' },
-  { t: 'La frontera no es el ecuador',
-    d: 'El centro del globo es el punto sublunar: el lugar que tiene la Luna en el cénit. Quien queda a un lado de él y quien queda al otro la ven girada media vuelta entre sí, como aquí Madrid y Ciudad del Cabo. Ese punto nunca se aleja más de unos 28,6° del ecuador, así que entre los trópicos la Luna se ve de una manera o de la otra según el día.',
-    go: 'border' }
+  { id: 'fase', go: 'intro' },
+  { id: 'vertical', go: 'vertical' },
+  { id: 'vuelta', go: 'orbit', demo: true },
+  { id: 'horas', go: 'night', demo: true },
+  { id: 'frontera', go: 'border' }
 ];
