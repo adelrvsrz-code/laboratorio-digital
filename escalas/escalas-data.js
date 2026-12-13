@@ -105,7 +105,7 @@ const OBJECTS = [
   { id: 'bennu', s: 490, c: 'ast', i: ['asteroid', { seed: 17 }] },
   { id: 'burj', s: 828, c: 'hum', i: ['burj'] },
   { id: 'everest', s: 8849, c: 'geo', i: ['everest'] },
-  { id: 'marianas', s: 1.09e4, c: 'geo', i: ['mariana'] },
+  { id: 'marianas', s: 1.09e4, c: 'geo', i: ['mariana', { m: 1.09e4 }] },
   { id: 'manhattan', s: 2.16e4, c: 'geo', i: ['manhattan'] },
   { id: 'fobos', s: 2.22e4, c: 'ast', i: ['asteroid', { seed: 27, craters: 7, c1: '#9a8f86', c2: '#2f2824' }] },
   { id: 'olympus', s: 6e5, c: 'ast', i: ['olympus'] },
