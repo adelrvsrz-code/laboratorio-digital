@@ -4,6 +4,7 @@ const ICON = (() => {
   const uid = () => 'k' + (_u++).toString(36);
   const TAU = Math.PI * 2;
   const f1 = n => Math.round(n * 10) / 10;
+  const f2 = n => Math.round(n * 100) / 100;
   const rnd = seed => { let t = (seed * 2654435761 + 1) >>> 0; return () => { t += 0x6D2B79F5; let r = Math.imul(t ^ (t >>> 15), 1 | t); r ^= r + Math.imul(r ^ (r >>> 7), 61 | r); return ((r ^ (r >>> 14)) >>> 0) / 4294967296; }; };
   const svg = (body, defs = '') => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${defs ? '<defs>' + defs + '</defs>' : ''}${body}</svg>`;
   const stops = s => s.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a != null ? ` stop-opacity="${a}"` : ''}/>`).join('');
@@ -218,7 +219,7 @@ const ICON = (() => {
      cuarto de círculo de 1 m en cada esquina. Las líneas van más gruesas que los 12 cm que admite el reglamento,
      para que se vean, y por dentro del borde, como en un campo de verdad. Las franjas del césped son un adorno. */
   I.field = ({ largo = 105, ancho = 68, franjas = 20 } = {}) => {
-    const u = 100 / largo, f2 = v => +v.toFixed(2), H = ancho * u, y0 = 50 - H / 2, t = .5, R = 9.15, P = 7.32;
+    const u = 100 / largo, H = ancho * u, y0 = 50 - H / 2, t = .5, R = 9.15, P = 7.32;
     const Y = m => f2(y0 + m * u), a = (ancho - P) / 2 - 16.5, b = (ancho - P) / 2 - 5.5, dy = Math.sqrt(R * R - 5.5 * 5.5);
     let c = '';
     for (let k = 0; k < franjas; k++) c += `<rect x="${f2(k * 100 / franjas)}" y="${f2(y0)}" width="${f2(100 / franjas + (k < franjas - 1 ? .05 : 0))}" height="${f2(H)}" fill="${k % 2 ? '#2a9140' : '#1f7a33'}"/>`;
@@ -287,7 +288,23 @@ const ICON = (() => {
     const g = uid(), rc = uid(), rr = { rx: 84, ry: 17, w: 12, tilt: -14, col: `url(#${g})` };
     return svg(`${ring(rr)}<circle cx="50" cy="50" r="48" fill="${col}" opacity=".45"/><circle cx="50" cy="50" r="45" fill="#000"/><circle cx="50" cy="50" r="46" fill="none" stroke="${col}" stroke-width="2.5"/><circle cx="50" cy="50" r="46" fill="none" stroke="#fff" stroke-width="1" opacity=".7"/>${ring(rr, rc)}`, lg(g, [[0, col, .1], [.45, '#fff'], [.6, col], [1, col, .1]], 0, 0, 1, 0) + `<clipPath id="${rc}"><rect x="-60" y="50" width="220" height="120"/></clipPath>`);
   };
-  I.distance = ({ a = '', b = '', col = '#e2e8f0' } = {}) => svg(`<line x1="12" y1="50" x2="88" y2="50" stroke="${col}" stroke-width="1.5" stroke-dasharray="4 4" opacity=".7"/><path d="M12 42 V58 M88 42 V58" stroke="${col}" stroke-width="1.5" opacity=".8"/>${a}${b}`);
+  /* Distancia: la cota va de borde a borde del cuadro, que es la distancia del catálogo, y los dos cuerpos tienen el
+     centro en x = 0 y en x = 100. a y b son [tipo, radio, giro]: el radio, en unidades del cuadro, sale del catálogo
+     (escalas-data.js). Un cuerpo se dibuja a su tamaño si se llega a ver; si no, queda una mota de un tamaño fijo,
+     menor que cualquier cuerpo dibujado a escala, que solo dice dónde está. Las marcas de los extremos dejan libre
+     el centro para no tapar el cuerpo. */
+  const MOTA = .3, CUERPO = {
+    tierra: (x, r, m) => `<circle cx="${x}" cy="50" r="${r}" fill="#3b82f6"/>${m ? '' : `<circle cx="${f2(x - r * .25)}" cy="${f2(50 - r * .2)}" r="${f2(r * .42)}" fill="#4ade80"/><circle cx="${x}" cy="50" r="${r}" fill="none" stroke="#bfdbfe" stroke-width="${f2(r * .12)}" opacity=".7"/>`}`,
+    luna: (x, r) => `<circle cx="${x}" cy="50" r="${r}" fill="#d4d4d8"/>`,
+    sol: (x, r) => `<circle cx="${x}" cy="50" r="${f2(r * 2.4)}" fill="#fde047" opacity=".28"/><circle cx="${x}" cy="50" r="${r}" fill="#fde047"/>`,
+    enana: (x, r) => `<circle cx="${x}" cy="50" r="${f2(r * 2.4)}" fill="#f87171" opacity=".28"/><circle cx="${x}" cy="50" r="${r}" fill="#f87171"/>`,
+    galaxia: (x, r, m, giro) => `<g transform="translate(${x} 50) rotate(${giro})"><ellipse rx="${r}" ry="${f2(r * .36)}" fill="#c7d2fe" opacity=".9"/><ellipse rx="${f2(r * .33)}" ry="${f2(r * .22)}" fill="#fff"/></g>`,
+  };
+  I.distance = ({ a = ['luna'], b = ['luna'], col = '#e2e8f0' } = {}) => {
+    const cuerpo = (x, [tipo, r, giro = 0]) => { const m = !(r >= MOTA), q = m ? MOTA : f2(r); return [CUERPO[tipo](x, q, m, giro), q]; };
+    const [ca, ra] = cuerpo(0, a), [cb, rb] = cuerpo(100, b), marca = (x, r) => { const h = f2(Math.max(3, r + 2)); return `M${x} ${f2(50 - h - 6)} V${f2(50 - h)} M${x} ${f2(50 + h)} V${f2(50 + h + 6)}`; };
+    return svg(`<line x1="${f2(ra + 1)}" y1="50" x2="${f2(100 - rb - 1)}" y2="50" stroke="${col}" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/><path d="${marca(0, ra)} ${marca(100, rb)}" stroke="${col}" stroke-width="1.2" opacity=".8"/>${ca}${cb}`);
+  };
   I.solarsystem = () => {
     const rs = [6, 9, 12, 15, 24, 31, 39, 46], cols = ['#9ca3af', '#fcd34d', '#60a5fa', '#f87171', '#fbbf24', '#fde68a', '#67e8f9', '#60a5fa']; let orb = '';
     rs.forEach((r, i) => { const a = i * 1.3; orb += `<circle cx="50" cy="50" r="${r}" fill="none" stroke="#94a3b8" stroke-width=".6" opacity=".55"/><circle cx="${f1(50 + r * Math.cos(a))}" cy="${f1(50 + r * Math.sin(a))}" r="${i === 4 ? 2.6 : i === 5 ? 2.2 : 1.4}" fill="${cols[i]}"/>`; });

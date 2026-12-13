@@ -40,9 +40,6 @@ const GLUCOSE = (() => {
   return { atoms, bonds };
 })();
 
-const sunDot = (x, r) => `<circle cx="${x}" cy="50" r="${r}" fill="#fde047"/><circle cx="${x}" cy="50" r="${r * 1.8}" fill="#fde047" opacity=".3"/>`;
-const earthDot = (x, r) => `<circle cx="${x}" cy="50" r="${r}" fill="#3b82f6"/><circle cx="${x - r * .3}" cy="${50 - r * .3}" r="${r * .45}" fill="#4ade80"/>`;
-const miniGal = (x, rot) => `<g transform="translate(${x} 50) rotate(${rot})"><ellipse rx="9" ry="3.2" fill="#c7d2fe" opacity=".9"/><ellipse rx="3" ry="2" fill="#fff"/></g>`;
 
 /* s = tamaño en metros. k: 'd' = distancia, 'w' = longitud de onda; sin k = objeto. i = icono: [nombre, opciones]. */
 const OBJECTS = [
@@ -121,14 +118,14 @@ const OBJECTS = [
   { id: 'neptuno', s: 4.924e7, c: 'ast', i: ['planet', { c1: '#60a5fa', c2: '#1e3a8a', bands: [[30, 6, '#93c5fd', .25], [58, 8, '#1d4ed8', .35]], spots: [[60, 42, 10, 6, '#1e3a8a', .6, 0]] }] },
   { id: 'saturno', s: 1.2054e8, c: 'ast', i: ['planet', { c1: '#f5deb3', c2: '#8a6a34', bands: [[20, 6, '#d4b483', .5], [34, 4, '#fff', .25], [48, 10, '#c99a5b', .4], [66, 6, '#d4b483', .45], [80, 6, '#b08650', .4]], ring: { col: '#e7d3a8', rx: 78, ry: 20, w: 11, tilt: -20 } }] },
   { id: 'jupiter', s: 1.3982e8, c: 'ast', i: ['planet', { c1: '#f6e2c0', c2: '#8a5a2b', bands: [[18, 7, '#c88a4a', .5], [32, 5, '#fff', .3], [42, 9, '#b5703a', .55], [58, 5, '#fff', .25], [66, 8, '#c88a4a', .5], [80, 6, '#a85f2f', .4]], spots: [[62, 58, 10, 6, '#c2410c', .9, 0]] }] },
-  { id: 'tierra-luna', s: 3.844e8, c: 'ast', k: 'd', i: ['distance', { a: earthDot(12, 7), b: '<circle cx="88" cy="50" r="2.2" fill="#d4d4d8"/>' }] },
+  { id: 'tierra-luna', s: 3.844e8, c: 'ast', k: 'd', i: ['distance', { a: ['tierra', 'tierra'], b: ['luna', 'luna'] }] },
   { id: 'sol', s: 1.3914e9, c: 'ast', i: ['star', { c1: '#fff7cc', c2: '#fbbf24', c3: '#f97316' }] },
   { id: 'sirio', s: 2.38e9, c: 'ast', i: ['star', { c1: '#ffffff', c2: '#bfdbfe', c3: '#60a5fa', seed: 5 }] },
   { id: 'sgra', s: 2.4e10, c: 'ast', i: ['blackhole', { col: '#fb923c' }] },
   { id: 'arturo', s: 3.53e10, c: 'ast', i: ['star', { c1: '#fff3d6', c2: '#fb923c', c3: '#c2410c', seed: 7 }] },
   { id: 'aldebaran', s: 6.12e10, c: 'ast', i: ['star', { c1: '#ffe9d6', c2: '#f97316', c3: '#9a3412', seed: 11 }] },
   { id: 'rigel', s: 1.1e11, c: 'ast', i: ['star', { c1: '#ffffff', c2: '#93c5fd', c3: '#2563eb', seed: 13 }] },
-  { id: 'ua', s: 1.495978707e11, c: 'ast', k: 'd', i: ['distance', { a: sunDot(12, 7), b: earthDot(88, 2.4) }] },
+  { id: 'ua', s: 1.495978707e11, c: 'ast', k: 'd', i: ['distance', { a: ['sol', 'sol'], b: ['tierra', 'tierra'] }] },
   { id: 'betelgeuse', s: 1.1e12, c: 'ast', i: ['star', { c1: '#ffd6c2', c2: '#ef4444', c3: '#7f1d1d', seed: 17 }] },
   { id: 'stephenson', s: 3e12, c: 'ast', i: ['star', { c1: '#fcbfa8', c2: '#dc2626', c3: '#450a0a', seed: 19 }] },
   { id: 'sistema-solar', s: 9e12, c: 'ast', i: ['solarsystem'] },
@@ -137,7 +134,7 @@ const OBJECTS = [
   { id: 'm87', s: 3.8e13, c: 'cos', i: ['blackhole', { col: '#f59e0b' }] },
   { id: 'anio-luz', s: 9.4607e15, c: 'ast', k: 'd', i: ['beam', {}] },
   { id: 'oort', s: 3e16, c: 'ast', i: ['oort'] },
-  { id: 'proxima', s: 4.02e16, c: 'ast', k: 'd', i: ['distance', { a: sunDot(12, 5), b: '<circle cx="88" cy="50" r="2.4" fill="#f87171"/>' }] },
+  { id: 'proxima', s: 4.02e16, c: 'ast', k: 'd', i: ['distance', { a: ['sol', 'sol'], b: ['enana'] }] },
   { id: 'cangrejo', s: 1.04e17, c: 'cos', i: ['nebula', { blobs: [[50, 50, 36, 30, '#fb923c', .5, 20], [50, 50, 24, 20, '#c084fc', .5, -30], [48, 52, 12, 10, '#fff', .35, 0]], fil: [['M20 30 Q40 50 30 70', '#fdba74', 1.6, .7], ['M70 24 Q56 50 74 74', '#fdba74', 1.6, .7], ['M30 22 Q50 40 72 30', '#fca5a5', 1.2, .6], ['M28 76 Q50 60 70 78', '#fca5a5', 1.2, .6]], stars: 18, seed: 51 }] },
   { id: 'orion', s: 2.27e17, c: 'cos', i: ['nebula', { blobs: [[50, 52, 40, 32, '#f472b6', .55, 15], [40, 40, 24, 20, '#a78bfa', .5, 0], [62, 60, 22, 18, '#38bdf8', .45, -20], [50, 46, 10, 8, '#fff', .55, 0]], stars: 30, seed: 53, extra: '<circle cx="48" cy="44" r="1.6" fill="#fff"/><circle cx="53" cy="47" r="1.4" fill="#fff"/><circle cx="51" cy="42" r="1.2" fill="#fff"/><circle cx="47" cy="49" r="1.2" fill="#fff"/>' }] },
   { id: 'burbuja', s: 2.84e18, c: 'cos', i: ['bubble'] },
@@ -145,7 +142,7 @@ const OBJECTS = [
   { id: 'nube-magallanes', s: 3e20, c: 'cos', i: ['irregular'] },
   { id: 'via-lactea', s: 1e21, c: 'cos', i: ['galaxy', { bar: 16, rot: -20, tilt: .55, seed: 5 }] },
   { id: 'andromeda', s: 2.1e21, c: 'cos', i: ['galaxy', { tilt: .38, rot: -32, seed: 6, c2: '#93c5fd', c3: '#fde68a' }] },
-  { id: 'dist-andromeda', s: 2.37e22, c: 'cos', k: 'd', i: ['distance', { a: miniGal(12, -25), b: miniGal(88, 20) }] },
+  { id: 'dist-andromeda', s: 2.37e22, c: 'cos', k: 'd', i: ['distance', { a: ['galaxia', 'via-lactea', -25], b: ['galaxia', 'andromeda', 20] }] },
   { id: 'virgo', s: 6.8e22, c: 'cos', i: ['cluster'] },
   { id: 'grupo-local', s: 9.5e22, c: 'cos', i: ['group'] },
   { id: 'bootes', s: 3.1e24, c: 'cos', i: ['voidf'] },
@@ -153,3 +150,11 @@ const OBJECTS = [
   { id: 'muralla', s: 9.5e25, c: 'cos', i: ['wall'] },
   { id: 'universo', s: 8.8e26, c: 'cos', i: ['universe'] },
 ];
+
+/* Las distancias llevan en cada extremo [tipo de cuerpo, id de su fila en este catálogo, giro]. Aquí el id se cambia
+   por el radio del cuerpo en unidades del cuadro (el cuadro mide 100 y es la distancia), para que el icono lo dibuje
+   a su tamaño. Sin id (Próxima no tiene fila), queda sin radio y el icono pone una mota. */
+for (const o of OBJECTS) if (o.i[0] === 'distance') for (const k of ['a', 'b']) {
+  const e = o.i[1][k];
+  if (e[1]) e[1] = OBJECTS.find(p => p.id === e[1]).s / o.s * 50;
+}
