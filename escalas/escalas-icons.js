@@ -303,11 +303,11 @@ const ICON = (() => {
   I.manhattan = () => svg(`<rect x="0" y="0" width="100" height="100" fill="#0c4a6e" opacity=".55"/><g transform="rotate(-62 50 50)"><rect x="8" y="40" width="84" height="20" rx="9" fill="#a3a3a3"/><path d="M16 40 V60 M24 40 V60 M32 40 V60 M40 40 V60 M48 40 V60 M56 40 V60 M64 40 V60 M72 40 V60 M80 40 V60 M8 47 H92 M8 53 H92" stroke="#525252" stroke-width=".8"/><rect x="40" y="43" width="18" height="14" rx="1" fill="#4ade80" opacity=".9"/></g>`);
   I.olympus = () => { const g = uid(); return svg(`<circle cx="50" cy="50" r="48" fill="url(#${g})"/><circle cx="50" cy="50" r="48" fill="none" stroke="#fca5a5" stroke-width="1" opacity=".5"/><circle cx="50" cy="50" r="34" fill="none" stroke="#fecaca" stroke-width=".8" opacity=".3"/><circle cx="50" cy="50" r="20" fill="none" stroke="#fecaca" stroke-width=".8" opacity=".3"/><ellipse cx="50" cy="48" rx="9" ry="7" fill="#7f1d1d"/><ellipse cx="54" cy="52" rx="5" ry="4" fill="#450a0a"/>`, rg(g, [[0, '#f97316'], [.6, '#c2410c'], [1, '#7c2d12']])); };
   I.iberia = () => { const p = 'M8 18 L22 12 L40 10 L58 11 L72 12 L80 24 L76 40 L72 52 L74 60 L66 70 L58 76 L46 78 L36 80 L28 74 L18 70 L6 66 L4 50 L6 34 Z'; return svg(`<rect x="0" y="0" width="100" height="100" fill="#0c4a6e" opacity=".5"/><path d="${p}" fill="#84cc16"/><path d="${p}" fill="none" stroke="#ecfccb" stroke-width=".8" opacity=".7"/><path d="M30 30 L46 28 L62 32" fill="none" stroke="#a16207" stroke-width="1.5" opacity=".6"/><path d="M20 64 L36 60 L50 62" fill="none" stroke="#a16207" stroke-width="1.5" opacity=".5"/>`); };
-  I.reef = () => {
-    const R = rnd(23); let s = '';
-    for (let i = 0; i < 70; i++) { const y = R() * 100, x = 44 + Math.sin(y / 18) * 6 + (R() + R() - 1) * 10; s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(1 + R() * 2.4)}" fill="${R() > .5 ? '#5eead4' : '#99f6e4'}" opacity="${f1(.5 + R() * .5)}"/>`; }
-    return svg(`<rect x="0" y="0" width="100" height="100" fill="#0369a1"/><path d="M0 0 L34 0 Q40 30 30 60 Q22 84 36 100 L0 100 Z" fill="#a3e635" opacity=".9"/><path d="M34 0 Q40 30 30 60 Q22 84 36 100" fill="none" stroke="#fef3c7" stroke-width="2"/>${s}`);
-  };
+  /* Gran Barrera de Coral: un mapa con el norte arriba, a la escala del cuadro (el lado son los 2 300 km del catálogo).
+     tierra y arrecifes son caminos SVG ya proyectados, que vienen del catálogo (datos de Natural Earth). La tierra es
+     Queensland, con el sur de Nueva Guinea arriba; los arrecifes van con un trazo más grueso que su anchura real, que
+     a esta escala no se vería. */
+  I.reef = ({ tierra = '', arrecifes = '' } = {}) => svg(`<rect x="0" y="0" width="100" height="100" fill="#075985"/><path d="${tierra}" fill="#7d9a4b"/><path d="${arrecifes}" fill="none" stroke="#5eead4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".28"/><path d="${arrecifes}" fill="none" stroke="#99f6e4" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round"/>`);
 
   /* ---- planetas, estrellas y distancias ---- */
   I.planet = ({ c1 = '#9ca3af', c2 = '#374151', bands = [], ring: rg_ = null, spots = [], craters = 0, cap = false, seed = 1, glow = null, extra = '' } = {}) => {

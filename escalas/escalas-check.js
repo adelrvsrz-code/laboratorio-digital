@@ -24,6 +24,12 @@ for (const o of OBJECTS) {
   for (const [icono, k] of [['mariana', 'm'], ['field', 'largo']]) if (o.i[0] === icono && !(o.i[1] && o.i[1][k] === o.s)) fail('el icono de', o.id, 'no lleva en', k, 'el tamaño del catálogo');
   for (const k of ['n', 'sub', 'd']) if (k in o) fail('texto dentro del catálogo:', o.id + '.' + k, '(va en escalas-textos.<idioma>.js)');
 }
+/* El mapa de la Gran Barrera: los dos caminos existen y no se salen del cuadro */
+for (const o of OBJECTS) if (o.i[0] === 'reef') for (const k of ['tierra', 'arrecifes']) {
+  const c = (o.i[1] || {})[k] || '', nums = (c.match(/-?\d+(\.\d+)?/g) || []).map(Number);
+  if (nums.length < 200 || /[^MLZ\d. -]/.test(c)) fail('el mapa de', o.id, 'no trae el camino', k);
+  if (nums.some(v => v < 0 || v > 100)) fail('el mapa de', o.id, 'se sale del cuadro en', k);
+}
 /* Las moléculas dibujadas con su geometría: el cuadro es el tamaño del catálogo y los átomos están donde dicen las notas */
 {
   const mol = id => OBJECTS.find(o => o.id === id).i[1], d = (m, i, j) => Math.hypot(...[1, 2, 3].map(k => m.atomos[i][k] - m.atomos[j][k]));
