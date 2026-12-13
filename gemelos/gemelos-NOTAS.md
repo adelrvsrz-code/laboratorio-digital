@@ -1,0 +1,131 @@
+# El gemelo que vuelve más joven — notas de diseño
+
+Octava exposición del laboratorio (prefijo `gemelos-`). Relatividad especial sola y exacta: continúa «El reloj que adelanta», que la usa de primer orden y mezclada con la general. Dos salas: un reloj de luz que se ve pasar, con un mando de velocidad que va de un ciclista a un protón del LHC, y un viaje de ida y vuelta en un diagrama de espacio-tiempo que cambia de punto de vista.
+
+## La idea que organiza todo
+
+Un reloj que se mueve marcha más despacio, y eso solo choca cuando se pregunta «¿más despacio que cuál, si desde el otro el que se mueve soy yo?». La exposición contesta en dos pasos.
+
+- **Sala 1, «El reloj de luz».** De dónde sale el factor: un destello entre dos espejos, visto pasar, recorre un zigzag más largo, y la luz no va más deprisa para compensar. El mando recorre veinte órdenes de magnitud de γ − 1 y la gráfica enseña qué velocidad hace falta para cada uno: la línea de verdad se pega a la velocidad de la luz y la fórmula corta de los satélites la cruza.
+- **Sala 2, «Ida y vuelta».** Por qué no es una contradicción: en un diagrama con el tiempo y la distancia a la misma escala, el punto de vista deforma el dibujo entero pero no el número de cumpleaños de cada línea. La de casa es recta desde todos; la de la nave tiene una esquina desde todos.
+
+El elemento memorable es el cambio de punto de vista de la sala 2: se pulsa «nave, a la ida» y el triángulo se inclina y se estira sin que se mueva un solo punto de su línea.
+
+## Archivos
+
+- `gemelos-data.js`: lo que la exposición elige enseñar, sin texto.
+- `gemelos-fis.js` (`REL`): la física, funciones puras. En el HTML va detrás de `../reloj/reloj-fis.js` (`FIS`), que se carga tal cual y del que solo se usan `velocidad`, `radioDe`, `RE` y `DIA_SID` para las velocidades del satélite GPS y de la Estación.
+- `gemelos-textos.es.js`, `gemelos-textos.en.js`: todo lo que se lee.
+- `gemelos-app.js`, `gemelos-styles.css`, `gemelos-template.html`, `gemelos-build.js`, `gemelos-check.js`.
+- `base/base-fmt.js` ganó con esta exposición `fmtVel` (m/s o km/s), `fmtC` («0,8 c») y `fmtTimeSym` (un tiempo con símbolo: «+1 fs», «1,2 µs»), con sus casos en `base/base-check.js`.
+
+## Modelo de datos (`gemelos-data.js`)
+
+- `VELOCIDADES`: las velocidades con nombre, cada una como la publica su fuente (m/s, millas por hora, una órbita, v/c, el factor, o energía y masa). El estado de cada una lo deducen igual `gemelos-app.js` y `gemelos-check.js`.
+- `VEL`: el mando de la sala 1, lineal en log₁₀(γ − 1), de 10⁻¹⁶ a 10⁴. `LENTO`: el γ − 1 por debajo del cual la lectura habla de lo que el reloj atrasa al día y por encima, de lo que dura su segundo.
+- `GRAFICA`, `RELOJ`: el dibujo de la sala 1.
+- `V`, `D`, `DESDE`, `CAPAS`, `MARCAS`, `CAMBIO`: la sala 2.
+- `MUON`, `ANILLO`, `MONTE`: lo medido que citan las notas; la comprobación hace con ello sus cuentas.
+- `NOTAS`: id, nivel de certeza y `cifras`, las que el texto debe decir en cualquier idioma.
+- `RECORRIDO`: cada parada fija la sala y su estado. `foco: 'relojes'` marca las paradas de la sala 1 que hablan de los relojes y no de la gráfica: cuando no caben los dos dibujos, se queda el suyo.
+
+## Textos (`gemelos-textos.<idioma>.js`)
+
+Grupos: `ui`, `f` (frases con datos), `velocidades`, `desde`, `cert`, `notas`, `pasos`. Dos avisos propios de esta exposición, que la comprobación vigila:
+
+- Los números escritos con letra cuentan como cifras («dos», «two»): se escriben igual en los dos idiomas o se evitan.
+- En la sala 2 el tiempo corre hacia arriba en las pantallas altas y hacia la derecha en las anchas. Ningún texto que se lea junto al diagrama dice «arriba», «abajo», «horizontal» ni «vertical»: habla de «una dirección» y «la otra», de la línea blanca y de la de color.
+
+## Física (`gemelos-fis.js`)
+
+- **El estado de una velocidad es g1 = γ − 1**, no v/c. A 10 m/s, γ − 1 vale 6 × 10⁻¹⁶ y se pierde al restar de 1 en doble precisión; junto a c pasa lo mismo con 1 − v/c. De g1 salen sin restas que cancelen: β = √(g1·(2 + g1))/γ, lo que falta para c, 1/(γ²·(1 + β)), y lo que el reloj deja de marcar, g1/γ. `g1DeBeta` hace el camino inverso con β²/(q·(1 + q)), q = √((1 − β)(1 + β)).
+- `lento`, `betaLenta`: la fórmula de primer orden, v²/(2c²), y la velocidad que pediría para un γ − 1 dado. Es la de `reloj-fis.js`; la comprobación exige que coincidan.
+- `zigzag`: el reloj de luz, con el teorema de Pitágoras.
+- `boost`, `suma`, `rapidez`, `intervalo`, `propio`: el cambio de punto de vista. Un suceso es `[t, x]` en años y años luz.
+- `viaje`, `enNave`, `marcas`, `ahora`, `destellos`: la ida y vuelta, contada desde casa. El dibujo lo pasa a cualquier punto de vista con `boost`.
+- `giro`, `centripeta`: una media vuelta con aceleración constante y la aceleración de algo que da vueltas, para dos notas.
+
+## Cómo funciona la aplicación (`gemelos-app.js`)
+
+Mismo esqueleto que `reloj-app.js`: estado `S`, lo deducido `Q`, medida con apriete por pasos, un `canvas`, interfaz en DOM, recorrido, enlace y memoria.
+
+- **Sala 1.** Dos relojes (`dibLuz`) y la gráfica (`dibGrafica`). En pantalla ancha, los relojes a la izquierda, uno encima de otro; en una franja baja, uno al lado del otro, el quieto en una columna estrecha. El reloj que pasa cruza su calle y vuelve a entrar; su zigzag es el camino ya recorrido, de rebote en rebote. La gráfica es también un mando: se arrastra, y cerca de una velocidad con nombre se queda en ella.
+- **Sala 2.** `dibDiagrama` calcula todo desde casa y aplica `REL.boost` con la rapidez del fotograma. Al cambiar de punto de vista se interpola la rapidez, que es lo que se suma al encadenar cambios: todos los fotogramas intermedios son puntos de vista de verdad. La escala se ajusta para que quepa el viaje entero y los rótulos de las dos cuentas prueban varios sitios hasta no pisarse.
+- **Enlace.** `#luz&vel=gps`, `#luz&w=-3.25` (log₁₀(γ − 1)), `#viaje&v=0.6&d=8&desde=ida&capa=ahora`. El estado guarda las dos salas; la clave de `localStorage` es `gemelos:estado`.
+- **Teclado.** 1 y 2, salas; ↑ ↓, la velocidad; ← →, la velocidad con nombre de al lado o, en la sala 2, la distancia; espacio, pausa o siguiente punto de vista; c, la capa; 0, relojes a cero; r, i, ?, Esc; AvPág y RePág en el recorrido.
+- **Sin movimiento** (`prefers-reduced-motion`): los relojes no corren y enseñan lo que marcan tras cien tics del quieto; el punto de vista cambia de golpe.
+
+## Decisiones y motivos
+
+Las tomó quien construyó la exposición; el autor aprobó el enfoque («Los gemelos», 13 de diciembre de 2026) y el plan, no cada una de ellas.
+
+1. **Título, prefijo y rutas**: «El gemelo que vuelve más joven» / «The twin who comes back younger», `gemelos-`, `/el-gemelo-que-vuelve-mas-joven/` y `/en/the-twin-who-comes-back-younger/`. Propuestos, sin confirmar por el autor. El título dice el resultado, como «El reloj que adelanta».
+2. **Física propia y exacta.** `reloj-fis.js` no sirve a 0,8 c. De él solo salen las dos órbitas, para que la cifra del satélite sea la misma en las dos exposiciones (7,2 µs al día).
+3. **El mando es γ − 1 en escala logarítmica**, no la velocidad: con la velocidad, todo lo interesante cabría en el último milímetro del mando. Así un ciclista y un protón del LHC están en el mismo eje, y la gráfica puede enseñar la velocidad como resultado.
+4. **La línea naranja es «la fórmula de los satélites».** Une esta exposición con la anterior sin escribir una fórmula: coincide con la de verdad hasta muy cerca del techo y luego lo cruza. La pastilla naranja dice la velocidad imposible que pediría.
+5. **El reloj de luz se dibuja enorme y lento** (un tic cada 1,2 s). Uno de verdad con esos espejos tendría el tamaño de la órbita de la Luna; la ayuda lo dice. Las proporciones sí son las reales, incluido el estrechamiento de los espejos del que pasa (la contracción, que tiene su nota).
+6. **Por debajo de lo que el dibujo distingue se dice**: «a esta velocidad el dibujo no lo distingue». El efecto está en las cifras y en la gráfica, no en un zigzag falseado.
+7. **Tiempo y distancia a la misma escala, luz a 45°.** Es lo que hace legible el cambio de punto de vista. La orientación la decide la pantalla (tiempo hacia la derecha si el hueco es ancho, hacia arriba si es alto o en un móvil vertical) y por eso los textos no nombran direcciones.
+8. **Tres puntos de vista con nombre**, no un mando continuo: casa, la nave a la ida, la nave a la vuelta. Son los tres que tienen a alguien quieto.
+9. **Un punto por cumpleaños.** Contar puntos es la demostración: no hace falta creerse una cifra. Si no caben de año en año van de 2, 5, 10… y el dibujo lo dice.
+10. **Capas en vez de todo a la vez.** «El ahora» (líneas de simultaneidad de la nave y, en naranja, los años de casa que se salta al dar la vuelta) y «destellos» (lo que cada uno ve) contestan a dos preguntas distintas y se pisan si se dibujan juntas.
+11. **La media vuelta es instantánea** y se dice. La nota «Una esquina imposible» da lo que tardaría a 1 g, y «No es la aceleración» explica por qué no cambia el argumento, con los muones del CERN y la versión de los tres relojes.
+12. **El recorrido acaba en un experimento hecho** (el anillo de muones del CERN), para que la paradoja no quede como juego mental.
+13. **Los muones de Frisch y Smith: «unos 30»**, cálculo propio con los datos de la nota (563 por hora arriba, 1 917 m a 0,995 c, vida media de 2,2 µs: 30,2). La fuente secundaria consultada dice que el artículo da 27; no se ha podido leer el artículo, y la exposición da la cifra que la comprobación sabe reproducir.
+14. **Apriete por sala.** La sala 1 necesita alto para dos dibujos y la 2, para un diagrama que no se puede achatar: cada una tiene su lista de mínimos. Con el recorrido abierto y poco alto, la sala 2 retira sus dos mandos (la parada ya fija el viaje) y deja el punto de vista y la capa.
+15. **Sin sonido.** Nada de lo que se afirma se oye.
+
+## Qué es exacto y qué no
+
+Contrastado el 13 de diciembre de 2026 salvo donde se dice.
+
+| Dato | Nivel | Fuente | Contrastado |
+|---|---|---|---|
+| c = 299 792 458 m/s; g = 9,80665 m/s²; año juliano; milla | Exacto | Definiciones (CGPM, UAI) | — |
+| Factor a 0,6 c y 0,8 c (1,25 y 1,667); 3 tics por cada 5 | Exacto | Fórmula; `gemelos-check.js` lo mide con ternas pitagóricas | — |
+| Viaje a 0,8 c y 4 años luz: 10 y 6 años; 2,4 años luz; Doppler 3; ahora en 1,8 y 8,2; destellos 6 y 10 | Exacto | Fórmula; la comprobación lo repite desde cuatro puntos de vista | — |
+| Satélite GPS: 3,87 km/s, 7,2 µs al día, un tic de cada 12 000 millones | Cálculo | La órbita de «El reloj que adelanta» (ver sus NOTAS) | Sí, allí |
+| Las dos fórmulas coinciden hasta la décima cifra en el satélite y se separan un 1 % a 0,115 c | Cálculo propio | — | La comprobación lo exige |
+| Relojes ópticos, 2010: «menos de 10 m/s» | Medida | Chou, Hume, Rosenband y Wineland, *Science* 329, 1630 (2010) | Sí, el resumen del artículo y la nota del NIST |
+| Parker Solar Probe: 430 000 millas por hora (192 km/s) el 24-12-2024, lo más rápido hecho por el ser humano | Referencia | NASA | Sí |
+| 17,8 ms al día a esa velocidad | Cálculo propio | — | La comprobación lo repite |
+| Iones de litio a 0,338 c en el anillo ESR de Darmstadt; ± 2,3 × 10⁻⁹ | Medida | Botermann y otros, *Physical Review Letters* 113, 120405 (2014); arXiv:1409.7951 | Sí, en arXiv |
+| Vida media del muon: 2,1969811(22) µs | Medida | Particle Data Group, revisión de 2025 | Sí |
+| Anillo del CERN, 1977: γ = 29,33; 64,419(58) y 64,368(29) µs; acuerdo de 2 × 10⁻³ | Medida | Bailey y otros, *Nature* 268, 301 (1977) | Sí, el resumen, en el registro del CERN |
+| El imán del anillo, 14 m de diámetro | Referencia | F. J. M. Farley, arXiv:1508.02339 | Sí |
+| 10¹⁸ g en el anillo | Cálculo propio | γ²v²/r con r = 7 m: 1,1 × 10¹⁸ g | La comprobación lo acota |
+| Frisch y Smith, 1963: monte Washington, 1 917 m; 0,995 c; 563 y 412 muones por hora | Medida | *American Journal of Physics* 31, 342 (1963) | **No**: leído en Wikipedia; el artículo no se ha podido leer |
+| «Habrían llegado unos 30» | Cálculo propio | 563·exp(−t/τ), con t = 1 917 m a 0,995 c | La comprobación lo repite; la fuente secundaria atribuye 27 al artículo |
+| LHC: 6,8 TeV por protón | Referencia | CERN (home.cern), energía de los haces desde 2022 | Sí |
+| Masa del protón: 0,93827208816 GeV | Referencia | CODATA 2018 | **No**, de memoria; un cambio en la décima cifra no mueve nada de lo que se enseña |
+| Factor 7 250; le faltan 2,85 m/s; un segundo dura 2 horas; 120 veces c con la fórmula corta | Cálculo | Con los dos datos anteriores | La comprobación lo repite |
+| Media vuelta a 1 g desde 0,8 c: 2,1 años de a bordo y 2,6 de casa | Cálculo propio | Aceleración propia constante | La comprobación lo integra paso a paso |
+| Michelson y Morley, 1887; el metro, 1983 | Referencia | Hechos documentados | **No**, de memoria |
+| Avión a 250 m/s; Estación Espacial a 400 km | Estimación | Valores típicos; la altura de la Estación cambia | — |
+
+## Límites conocidos
+
+- **Sin probar en dispositivos reales, ni en Firefox ni en Safari.** Probada en Chromium sin cabeza: 1366×820, 1024×768, 390×780, 390×664 y 844×390, los dos idiomas, las dos salas, el recorrido entero, teclado, arrastre, enlaces y movimiento reducido, con cero errores de consola, y un barrido de 756 combinaciones de tamaño y estado. El autor puede probar en Android; iPhone e iOS quedan pendientes.
+- En el barrido, con el recorrido abierto no cabe todo por debajo de unos 360×560 (o de 640×360 en apaisado): la cartela pisa el pie. Les pasa igual a las exposiciones anteriores.
+- En un móvil apaisado, los puntos de vista de la nave dejan el diagrama pequeño: el viaje mide casi lo mismo de largo que de ancho y el hueco es una franja.
+- La velocidad fluida (fps) no se ha medido; el dibujo son líneas y puntos en un `canvas`.
+- No hay enlace entre esta exposición y «El reloj que adelanta»: la base solo sabe enlazar una exposición con sus notas. Se nombran una a otra en los textos.
+- No se ha probado con lector de pantalla. La lectura bajo el dibujo dice todo lo que este enseña y se anuncia al cambiar.
+- El viaje es ideal (sin aceleración) y de una sola dimensión. La relatividad general no aparece.
+
+## Cómo ampliar
+
+- **Otra velocidad con nombre**: una entrada en `VELOCIDADES`, en su sitio por orden, como la dé su fuente; su nombre en `velocidades` de los dos idiomas; su turno en `GRAFICA.rotulos`; si lleva nota, la nota y su fila en la tabla de arriba.
+- **Otra nota**: entrada en `NOTAS` con sus `cifras`; texto en los dos idiomas; en `gemelos-check.js`, su línea `exige(...)` si alguna cifra sale de la física.
+- **Otra parada**: entrada en `RECORRIDO` y texto en `pasos`; si cita cifras, su línea en `DEBE`.
+- **Otra capa en la sala 2**: id en `CAPAS`, botón en la plantilla, su rama en `dibDiagrama` y en `lectura`, y su texto.
+- Siempre: `node --check`, `node gemelos/gemelos-check.js`, `node base/base-check.js` si se toca la base, build, y navegador.
+
+## Ideas pendientes
+
+- El enlace de ida y vuelta con «El reloj que adelanta» (pide un marcador nuevo en `base/base-build.js`).
+- La media vuelta con aceleración, dibujada: la esquina redondeada y el «ahora» barriendo en vez de saltar.
+- El reloj de luz visto desde el que pasa: el mismo dibujo con los papeles cambiados.
+- Las hipérbolas de tiempo propio constante en el diagrama, para ver por dónde se mueven los cumpleaños al cambiar de punto de vista.
+- Los muones de la atmósfera como sala propia, y un viaje a 1 g con dos calendarios: los otros dos enfoques que se propusieron.
+- Extraer a `base/` el recorrido y el apriete por pasos, que ya van copiados cuatro veces.

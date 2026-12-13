@@ -9,6 +9,11 @@
     "sub": "Toda la luz, de la radio a los rayos gamma, y la poca que llega al suelo.",
     "nombre": "Escalario"
   },
+  "compartir/el-gemelo-que-vuelve-mas-joven.jpg": {
+    "titulo": "El gemelo que vuelve más joven",
+    "sub": "Un reloj que se mueve marcha más despacio. Si se va y vuelve, la diferencia se queda: quien viaja regresa más joven que quien lo esperaba.",
+    "nombre": "Escalario"
+  },
   "compartir/el-reloj-que-adelanta.jpg": {
     "titulo": "El reloj que adelanta",
     "sub": "La velocidad atrasa un reloj y la altura lo adelanta. En un satélite GPS gana la altura, y la navegación por satélite tiene que contar con ello.",
@@ -82,6 +87,11 @@
   "compartir/en-the-spectrum.jpg": {
     "titulo": "The spectrum",
     "sub": "All of light, from radio to gamma rays, and the little that reaches the ground.",
+    "nombre": "Escalario"
+  },
+  "compartir/en-the-twin-who-comes-back-younger.jpg": {
+    "titulo": "The twin who comes back younger",
+    "sub": "A moving clock runs slow. If it leaves and comes back, the difference stays: the traveller returns younger than whoever waited.",
     "nombre": "Escalario"
   },
   "compartir/en-where-each-element-was-forged.jpg": {
