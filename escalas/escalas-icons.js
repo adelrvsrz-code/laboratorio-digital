@@ -81,13 +81,33 @@ const ICON = (() => {
     const q = (x, y, c, l) => `<circle cx="${x}" cy="${y}" r="10" fill="${c}"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="700" font-family="system-ui,sans-serif" fill="#1a0a05">${l}</text>`;
     return svg(`<circle cx="50" cy="50" r="46" fill="url(#${g})"/><path d="M38 40 Q50 48 62 40 M38 40 Q40 56 50 64 M62 40 Q60 56 50 64" fill="none" stroke="#fff" stroke-width="1.5" opacity=".5" stroke-dasharray="3 2"/>${q(38, 40, '#fdba74', 'u')}${q(62, 40, '#fdba74', 'u')}${q(50, 64, '#93c5fd', 'd')}`, rg(g, [[0, '#fb923c', .9], [.8, '#9a3412', .85], [1, '#9a3412', .4]]));
   };
-  I.nucleus = ({ n = 12, seed = 2 } = {}) => {
-    const r = 46 / Math.sqrt(1.12 * n), cand = [], dx = r * 1.95, dy = dx * .866;
-    for (let j = -40; j <= 40; j++) for (let i = -40; i <= 40; i++) { const x = i * dx + (j & 1 ? dx / 2 : 0), y = j * dy; if (Math.hypot(x, y) <= 46 - r) cand.push([x, y]); }
-    cand.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
-    const R = rnd(seed); let s = '';
-    cand.slice(0, n).forEach(([x, y]) => { const c = R() > .5 ? '#fb7185' : '#60a5fa'; s += `<circle cx="${f1(50 + x)}" cy="${f1(50 + y)}" r="${f1(r)}" fill="${c}"/><circle cx="${f1(50 + x - r * .3)}" cy="${f1(50 + y - r * .3)}" r="${f1(r * .4)}" fill="#fff" opacity=".3"/>`; });
-    return svg(s);
+  /* Núcleo: z protones (rojos) y n − z neutrones (azules), cada uno una esfera, apretados en una bola que ocupa el
+     cuadro. Las posiciones salen de un empaquetamiento al azar con semilla fija: se reparten por la bola, se separan
+     las esferas que se pisan y se recogen las que se salen, así que el dibujo es siempre el mismo. Se dibujan de
+     atrás adelante y solo las que pueden verse. El radio de cada esfera se elige para que quepan sin pisarse: en
+     una bola caben más apretadas cuantas más son. Es una maqueta: los nucleones no están quietos ni tienen borde.
+     El resultado se guarda, porque repartir las 238 del uranio cuesta unas décimas de segundo. */
+  const NUCLEOS = {};
+  I.nucleus = ({ n = 12, z = 6, seed = 2 } = {}) => {
+    const clave = n + ' ' + z + ' ' + seed; if (NUCLEOS[clave]) return NUCLEOS[clave];
+    const R = rnd(seed), r = 50 * Math.cbrt(.64 * (1 - 1 / Math.cbrt(n)) / n), Rc = 50 - r, D = 2 * r, P = [];
+    while (P.length < n) { const p = [R() * 2 - 1, R() * 2 - 1, R() * 2 - 1]; if (Math.hypot(p[0], p[1], p[2]) <= 1) P.push([p[0] * Rc, p[1] * Rc, p[2] * Rc, P.length < z]); }
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)), t = P[i][3]; P[i][3] = P[j][3]; P[j][3] = t; }
+    for (let it = 0; it < 80; it++) {
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+        const a = P[i], b = P[j], dx = b[0] - a[0]; if (dx > D || dx < -D) continue;
+        const dy = b[1] - a[1]; if (dy > D || dy < -D) continue;
+        const dz = b[2] - a[2], d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6;
+        if (d < D) { const k = (2 * r - d) / d / 2; a[0] -= dx * k; a[1] -= dy * k; a[2] -= dz * k; b[0] += dx * k; b[1] += dy * k; b[2] += dz * k; }
+      }
+      for (const p of P) { const d = Math.hypot(p[0], p[1], p[2]); if (d > Rc) { const k = Rc / d; p[0] *= k; p[1] *= k; p[2] *= k; } }
+    }
+    const gp = uid(), gn = uid(), luz = `cx="50%" cy="50%" r="56%" fx="34%" fy="30%"`; let c = '';
+    for (const [x, y, zz, prot] of P.filter(p => p[2] > -r || Math.hypot(p[0], p[1]) > Rc - 2 * r).sort((a, b) => a[2] - b[2])) {
+      const q = `cx="${f2(50 + x)}" cy="${f2(50 + y)}" r="${f2(r)}"`, som = f2(.5 * (1 - (zz + Rc) / (2 * Rc)));
+      c += `<circle ${q} fill="url(#${prot ? gp : gn})"/>${som > .02 ? `<circle ${q} fill="#050816" opacity="${som}"/>` : ''}`;
+    }
+    return NUCLEOS[clave] = svg(c, rg(gp, [[0, '#ffe4e6'], [.35, '#fb7185'], [1, '#9f1239']], luz) + rg(gn, [[0, '#e0f2fe'], [.35, '#60a5fa'], [1, '#1e3a8a']], luz));
   };
   I.wave = ({ col = '#fff', amp = 20 } = {}) => {
     const mk = (x0, x1) => { let d = ''; for (let x = x0; x <= x1; x += 2.5) d += (d ? 'L' : 'M') + x + ' ' + f1(50 - amp * Math.sin(x / 100 * TAU)); return d; };
@@ -104,6 +124,23 @@ const ICON = (() => {
       for (let i = 0; i < cnt; i++) { const a = i / cnt * TAU + s * .7; b += `<circle cx="${f1(50 + r * Math.cos(a))}" cy="${f1(50 + r * Math.sin(a))}" r="${n === 1 ? 3.2 : 1.5}" fill="${col}"/>`; }
     });
     return svg(`<circle cx="50" cy="50" r="48" fill="url(#${g})"/>${b}<circle cx="50" cy="50" r="${nucR + 3}" fill="${col}" opacity=".35"/><circle cx="50" cy="50" r="${nucR}" fill="#fff"/>`, rg(g, [[0, col, .45], [.6, col, .1], [1, col, 0]]));
+  };
+  /* Átomo de hidrógeno en su estado fundamental: la nube de probabilidad del electrón, vista desde fuera. El cuadro es
+     el diámetro del catálogo, dos radios de Bohr (a₀), así que el círculo de trazos, de radio a₀, toca sus bordes: es
+     la distancia al núcleo a la que es más probable encontrar el electrón. El brillo sigue la densidad de probabilidad,
+     que va como e^(−2r/a₀), sumada a lo largo de la línea de visión, y cada punto es una posición sorteada con esa
+     misma densidad (semilla fija). La nube no tiene borde: el dibujo se apaga entre 1,8 y 2,2 a₀, donde el brillo ya
+     es menos del 8 % del del centro. El protón, unas 60 000 veces menor que el cuadro, no se puede dibujar a escala:
+     el punto del centro solo dice dónde está. */
+  I.cloud = ({ col = '#5ee0ff', seed = 7, n = 700 } = {}) => {
+    const g = uid(), R = rnd(seed), FIN = 2.2, st = []; let p = '';
+    const columna = q => { let t = 0; for (let z = .01; z < 14; z += .02) t += Math.exp(-2 * Math.hypot(q, z)); return t * .04; };   /* vale 1 en el centro */
+    for (let k = 0; k <= 11; k++) { const q = k / 11 * FIN; st.push([f2(k / 11), col, f2(.62 * columna(q) * Math.min(1, (FIN - q) / .4))]); }
+    for (let i = 0; i < n; i++) {
+      const d = -.5 * Math.log((1 - R()) * (1 - R()) * (1 - R())), ct = 2 * R() - 1, fi = TAU * R(), h = d * Math.sqrt(1 - ct * ct);
+      if (h < FIN - .05) p += `<circle cx="${f2(50 + 50 * h * Math.cos(fi))}" cy="${f2(50 + 50 * h * Math.sin(fi))}" r=".45"/>`;
+    }
+    return svg(`<circle cx="50" cy="50" r="${50 * FIN}" fill="url(#${g})"/><g fill="#e6fbff" opacity=".6">${p}</g><circle cx="50" cy="50" r="50" fill="none" stroke="${col}" stroke-width=".6" stroke-dasharray="1.6 2.4" opacity=".85"/><circle cx="50" cy="50" r=".9" fill="#fff"/>`, rg(g, st));
   };
   I.molecule = ({ atoms = [], bonds = [] } = {}) => {
     let defs = '', body = '', b = '';
