@@ -162,7 +162,7 @@ const T = {
     'a380': { n: 'Airbus A380', sub: 'longitud', d: 'El avión de pasajeros más grande: 73 metros de largo y 80 de envergadura, con capacidad para más de 500 personas.' },
     'secuoya': { n: 'Secuoya gigante', sub: 'altura', d: 'El General Sherman mide 84 metros y es el ser vivo con más volumen del planeta. Algunos ejemplares superan los 3 000 años.' },
     'libertad': { n: 'Estatua de la Libertad', sub: 'altura con pedestal', d: '93 metros desde el suelo hasta la antorcha. La estatua en sí mide 46; el resto es el pedestal.' },
-    'campo': { n: 'Campo de fútbol', sub: 'longitud', d: 'Las medidas recomendadas para partidos internacionales son 105 por 68 metros.' },
+    'campo': { n: 'Campo de fútbol', sub: 'longitud', d: 'Las medidas recomendadas para partidos internacionales son 105 por 68 metros. Las líneas del dibujo están donde manda el reglamento: el círculo central tiene 9,15 metros de radio, la misma distancia que guarda la barrera en una falta, y el punto de penalti está a 11 metros de la portería.' },
     'iss': { n: 'Estación Espacial Internacional', sub: 'envergadura', d: 'Casi tan larga como un campo de fútbol, da una vuelta a la Tierra cada 90 minutos a 400 kilómetros de altura.' },
     'piramide': { n: 'Gran Pirámide de Guiza', sub: 'lado de la base', d: '230 metros de base y 146 de altura original. Fue la construcción más alta del mundo durante casi 4 000 años.' },
     'am': { n: 'Onda de radio AM', sub: 'longitud de onda (1 MHz)', d: 'Ondas de cientos de metros que rebotan en la ionosfera. Por eso de noche se oyen emisoras de otros países.' },

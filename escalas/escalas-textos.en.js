@@ -163,7 +163,7 @@ const T = {
     'a380': { n: 'Airbus A380', sub: 'length', d: 'The largest passenger aircraft: 73 metres long with a wingspan of 80, and room for more than 500 people.' },
     'secuoya': { n: 'Giant sequoia', sub: 'height', d: 'General Sherman stands 84 metres tall and is the largest living thing on the planet by volume. Some specimens are more than 3 000 years old.' },
     'libertad': { n: 'Statue of Liberty', sub: 'height with pedestal', d: '93 metres from the ground to the torch. The statue itself is 46; the rest is the pedestal.' },
-    'campo': { n: 'Football pitch', sub: 'length', d: 'The recommended dimensions for international matches are 105 by 68 metres.' },
+    'campo': { n: 'Football pitch', sub: 'length', d: 'The recommended dimensions for international matches are 105 by 68 metres. The lines in the drawing are where the Laws of the Game put them: the centre circle has a radius of 9.15 metres, the same distance a wall must keep at a free kick, and the penalty mark is 11 metres from the goal.' },
     'iss': { n: 'International Space Station', sub: 'span', d: 'Almost as long as a football pitch, it circles the Earth every 90 minutes at an altitude of 400 kilometres.' },
     'piramide': { n: 'Great Pyramid of Giza', sub: 'side of the base', d: '230 metres along the base and originally 146 tall. It was the tallest structure in the world for almost 4 000 years.' },
     'am': { n: 'AM radio wave', sub: 'wavelength (1 MHz)', d: 'Waves hundreds of metres long that bounce off the ionosphere. That is why stations from other countries can be heard at night.' },

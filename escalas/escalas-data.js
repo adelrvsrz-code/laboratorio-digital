@@ -97,7 +97,7 @@ const OBJECTS = [
   { id: 'a380', s: 73, c: 'hum', i: ['plane'] },
   { id: 'secuoya', s: 84, c: 'bio', i: ['sequoia'] },
   { id: 'libertad', s: 93, c: 'hum', i: ['liberty'] },
-  { id: 'campo', s: 105, c: 'hum', i: ['field'] },
+  { id: 'campo', s: 105, c: 'hum', i: ['field', { largo: 105, ancho: 68 }] },
   { id: 'iss', s: 109, c: 'hum', i: ['iss'] },
   { id: 'piramide', s: 230, c: 'hum', i: ['pyramid'] },
   { id: 'am', s: 300, c: 'fis', k: 'w', i: ['wave', { col: '#f97316' }] },

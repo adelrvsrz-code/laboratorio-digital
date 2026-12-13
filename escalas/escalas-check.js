@@ -20,6 +20,8 @@ for (const o of OBJECTS) {
   if (!CATS[o.c]) fail('categoría desconocida en', o.id);
   if (!(o.s > 0) || !isFinite(o.s)) fail('tamaño no válido en', o.id);
   if (!ICON.names.includes(o.i[0])) fail('icono inexistente', o.i[0], 'en', o.id);
+  /* los iconos que se dibujan a escala llevan la medida del catálogo: tiene que ser la misma cifra que s */
+  for (const [icono, k] of [['mariana', 'm'], ['field', 'largo']]) if (o.i[0] === icono && !(o.i[1] && o.i[1][k] === o.s)) fail('el icono de', o.id, 'no lleva en', k, 'el tamaño del catálogo');
   for (const k of ['n', 'sub', 'd']) if (k in o) fail('texto dentro del catálogo:', o.id + '.' + k, '(va en escalas-textos.<idioma>.js)');
 }
 for (let i = 1; i < sorted.length; i++) if (sorted[i].s / sorted[i - 1].s < 1.03) console.log('aviso: tamaños casi iguales,', sorted[i - 1].id, 'y', sorted[i].id);
