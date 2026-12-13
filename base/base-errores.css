@@ -1,0 +1,4 @@
+/* Base compartida: aviso para comunicar un error (.errores), al final de un diálogo o de un pie.
+   Usa los tokens de la exposición: --ink, --line y --tint; el color y el tamaño del texto son los del sitio donde está. */
+.errores a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--tint);text-underline-offset:3px;overflow-wrap:anywhere}
+dialog .errores{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)}

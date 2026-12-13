@@ -54,6 +54,8 @@ h1{font-weight:800;font-size:clamp(32px,6.4vw,58px);line-height:1.02}
 .notas p a{color:var(--ink);text-underline-offset:3px}
 footer{margin-top:28px;color:var(--dust);font-size:13.5px}
 footer a{color:var(--ink)}
+.errores{margin:8px 0 0}
+.errores a{text-underline-offset:3px;overflow-wrap:anywhere}
 @media (max-width:560px){
   .expos a{grid-template-columns:64px 1fr;gap:16px;padding:12px 8px}
   .expos svg{width:64px;height:64px}
@@ -103,7 +105,7 @@ footer a{color:var(--ink)}
     </a></li>
   </ul>
   {{NOTAS}}
-  <footer>Code under the MIT licence and content under CC BY-SA 4.0. The sources are in the <a href="https://github.com/adelrvsrz-code/laboratorio-digital">repository</a>.</footer>
+  <footer>Code under the MIT licence and content under CC BY-SA 4.0. The sources are in the <a href="https://github.com/adelrvsrz-code/laboratorio-digital">repository</a>.{{ERRORES}}</footer>
 </main>
 </body>
 </html>

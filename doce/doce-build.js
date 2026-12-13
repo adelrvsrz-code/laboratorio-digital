@@ -8,8 +8,8 @@ require('../base/base-build.js').buildAll({
   template: 'doce-template.html',
   texts: lang => 'doce-textos.' + lang + '.js',
   parts: {
-    CSS: ['doce-styles.css', '../base/base-idioma.css'],
-    BASE: ['../base/base-fmt.js', '../base/base-idioma.js'],
+    CSS: ['doce-styles.css', '../base/base-idioma.css', '../base/base-errores.css'],
+    BASE: ['../base/base-fmt.js', '../base/base-idioma.js', '../base/base-errores.js'],
     MAT: 'doce-mat.js', SON: 'doce-son.js', DATA: 'doce-data.js', APP: 'doce-app.js',
   },
   names: { es: 'por-que-doce-notas', en: 'why-twelve-notes' },                 /* archivo en dist/ */

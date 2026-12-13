@@ -21,7 +21,7 @@ Elemento memorable: la Tierra vista desde la Luna sembrada de lunas pequeñas, c
 | `luna-astro.js` | Astronomía: funciones puras, sin DOM |
 | `luna-render.js` | Rasterizadores puros: máscara de tierra, mapa lunar, disco lunar, globo terrestre |
 | `luna-app.js` | Estado, disposición, dibujo, HUD, entrada, recorrido, enlace profundo |
-| `luna-styles.css`, `luna-template.html` | Estilos y esqueleto con los marcadores `{{CSS}} {{BASE}} {{TEXTOS}} {{DATA}} {{MAPA}} {{ASTRO}} {{RENDER}} {{APP}}`, los del sitio (`{{LANG}}`, `{{SITIO}}`, `{{CABECERA}}`, `{{IDIOMA}}`, `{{NOTAS}}`) y un `{{t:clave}}` por cada texto fijo |
+| `luna-styles.css`, `luna-template.html` | Estilos y esqueleto con los marcadores `{{CSS}} {{BASE}} {{TEXTOS}} {{DATA}} {{MAPA}} {{ASTRO}} {{RENDER}} {{APP}}`, los del sitio (`{{LANG}}`, `{{SITIO}}`, `{{CABECERA}}`, `{{IDIOMA}}`, `{{ERRORES}}`, `{{NOTAS}}`) y un `{{t:clave}}` por cada texto fijo |
 | `luna-build.js` | Ensamblado con `base/base-build.js`: un HTML por cada `luna-textos.<idioma>.js` (`--sitio <dir>` para el despliegue, `--suelto [dir]` para probarlo sin enlace de idioma) |
 | `luna-check.js` | Comprobaciones sin navegador: datos, mapa, astronomía contra la tabla de referencia, y los textos de cada idioma (mismas claves y mismas cifras que el español) |
 | `luna-ref.json` | Tabla de referencia para las comprobaciones. Generada |

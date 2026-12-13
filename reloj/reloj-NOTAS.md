@@ -25,7 +25,7 @@ Elemento memorable: los dos relojes que se separan mientras el satélite da vuel
 | `reloj-fis.js` | Física: constantes, órbitas circulares, ritmo de un reloj, excentricidad, Sagnac y el cálculo de la posición en un corte plano. Funciones puras, sin DOM |
 | `reloj-textos.es.js`, `reloj-textos.en.js` | Todo lo que se lee, un archivo por idioma con las mismas claves |
 | `reloj-app.js` | Estado, medidas, dibujo de las dos salas, controles, recorrido, enlace, entrada, arranque. Sin texto visible |
-| `reloj-styles.css`, `reloj-template.html` | Estilos (derivados de `doce-styles.css`) y esqueleto con los marcadores `{{CSS}} {{BASE}} {{TEXTOS}} {{FIS}} {{DATA}} {{APP}}`, `{{LANG}} {{SITIO}} {{CABECERA}} {{IDIOMA}} {{NOTAS}}` y `{{t:clave}}` |
+| `reloj-styles.css`, `reloj-template.html` | Estilos (derivados de `doce-styles.css`) y esqueleto con los marcadores `{{CSS}} {{BASE}} {{TEXTOS}} {{FIS}} {{DATA}} {{APP}}`, `{{LANG}} {{SITIO}} {{CABECERA}} {{IDIOMA}} {{ERRORES}} {{NOTAS}}` y `{{t:clave}}` |
 | `reloj-build.js`, `reloj-check.js` | Ensamblado (un HTML por idioma, con `base/base-build.js`) y comprobaciones sin navegador |
 
 De la base usa `base-fmt.js` (con tres formateadores nuevos: `fmtMicro`, microsegundos con signo y decimales fijos; `fmtSpeed`, km/s; `fmtHM`, horas y minutos), `base-idioma.js` y `base-idioma.css`.

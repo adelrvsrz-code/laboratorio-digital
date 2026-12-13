@@ -1,16 +1,19 @@
 /* Base compartida del laboratorio: lo que el sitio publicado necesita para buscadores y redes.
-   - CONFIG: la dirección pública, el nombre del laboratorio y la analítica. Es el único sitio donde están: cambiar de
-     dominio es cambiar CONFIG.url (o dar la variable de entorno LAB_URL al ensamblar) y volver a ensamblar.
+   - CONFIG: la dirección pública, el nombre del laboratorio, la analítica y el correo para comunicar errores. Es el único
+     sitio donde están: cambiar de dominio es cambiar CONFIG.url (o dar la variable de entorno LAB_URL al ensamblar) y
+     volver a ensamblar.
    - cabecera(): el bloque de <head> de cada página del sitio: canonical, hreflang, Open Graph, tarjeta de Twitter y,
      si está configurada, la analítica.
-   - rellenar(): sustituye en una plantilla ya con sus textos los marcadores {{SITIO}} (nombre del laboratorio) y
-     {{CABECERA}} (ese bloque). Lo usan base-build.js, los builds de las exposiciones sin textos separados y las portadas.
+   - avisoErrores(): el aviso que llevan todas las páginas para que quien vea un error lo comunique por correo.
+   - rellenar(): sustituye en una plantilla ya con sus textos los marcadores {{SITIO}} (nombre del laboratorio),
+     {{CABECERA}} (ese bloque) y, donde esté, {{ERRORES}} (ese aviso). Lo usan base-build.js y las portadas; las notas
+     llaman a avisoErrores() al componer su pie.
    - Como programa, completa un sitio ya ensamblado:
        node base/base-sitio.js --sitio <dir>
      ensambla las portadas (site/index.html y site/en/index.html) en <dir>, con su bloque de notas (notas/notas-lib.js), copia el resto de site/ (las imágenes para
      compartir, en site/compartir/), escribe sitemap.xml y robots.txt a partir de las páginas que encuentra en <dir> y
-     comprueba que cada página indexable tiene canonical, hreflang coherente e imagen. Si algo falla, sale con error y el
-     despliegue no publica nada. */
+     comprueba que cada página indexable tiene canonical, hreflang coherente, imagen y el aviso de
+     errores. Si algo falla, sale con error y el despliegue no publica nada. */
 const fs = require('fs'), path = require('path');
 
 const CONFIG = {
@@ -21,16 +24,24 @@ const CONFIG = {
   nombre: process.env.LAB_NOMBRE || 'Escalario',
   /* token de Cloudflare Web Analytics (32 cifras hexadecimales; ver README). Vacío: sin analítica. */
   cfBeacon: process.env.LAB_CF_BEACON || '',
+  /* correo al que se comunican los errores: sale en el aviso de todas las páginas (avisoErrores). Es un alias del dominio
+     que se reenvía a un buzón (ver README), nunca un buzón personal. Vacío: sin aviso. */
+  correo: process.env.LAB_CORREO || 'errores@escalario.com',
 };
 if (!/^https:\/\/[^/]+\/(.*\/)?$/.test(CONFIG.url)) throw new Error('CONFIG.url debe ser https y acabar en «/»: ' + CONFIG.url);
+if (CONFIG.correo && !/^[a-z0-9._+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(CONFIG.correo)) throw new Error('CONFIG.correo no es una dirección de correo en minúsculas: ' + CONFIG.correo);
 if (CONFIG.cfBeacon && !/^[0-9a-f]{32}$/.test(CONFIG.cfBeacon)) throw new Error('el token de Cloudflare Web Analytics son 32 cifras hexadecimales: ' + CONFIG.cfBeacon);
 
 /* Idiomas del laboratorio. name: cómo se llama a sí mismo; also y close: el aviso que invita a cambiar a ese idioma,
    escrito en ese idioma porque se dirige a quien lo lee; locale: el de Open Graph; imagen e imagenPortada: el texto
-   alternativo de la imagen para compartir, en el idioma de la página. XDEFAULT: la versión para quien no habla ninguno. */
+   alternativo de la imagen para compartir, en el idioma de la página; errores: el aviso para comunicar un error (recibe
+   el enlace al correo, ya en HTML) y asunto: el asunto con el que nace ese correo (recibe el título de la página).
+   XDEFAULT: la versión para quien no habla ninguno. */
 const LANGS = {
-  es: { name: 'Español', also: 'También en español', close: 'Cerrar el aviso', locale: 'es_ES', imagen: t => t + ': título e icono de la exposición', imagenPortada: t => t + ': nombre e iconos de las exposiciones' },
-  en: { name: 'English', also: 'Also available in English', close: 'Dismiss', locale: 'en_GB', imagen: t => t + ': title and icon of the exhibit', imagenPortada: t => t + ': name and icons of the exhibits' },
+  es: { name: 'Español', also: 'También en español', close: 'Cerrar el aviso', locale: 'es_ES', imagen: t => t + ': título e icono de la exposición', imagenPortada: t => t + ': nombre e iconos de las exposiciones',
+    errores: a => '¿Ves un error en una cifra, un texto o un dibujo? Escribe a ' + a + '.', asunto: t => 'Error en «' + t + '»' },
+  en: { name: 'English', also: 'Also available in English', close: 'Dismiss', locale: 'en_GB', imagen: t => t + ': title and icon of the exhibit', imagenPortada: t => t + ': name and icons of the exhibits',
+    errores: a => 'Spotted a mistake in a number, a sentence or a drawing? Write to ' + a + '.', asunto: t => 'Mistake in “' + t + '”' },
 };
 const XDEFAULT = 'en';
 const IMG = { w: 1200, h: 630 };
@@ -58,6 +69,22 @@ function analitica() {
   return '<script>' + js + '</script>';
 }
 
+/* Aviso para comunicar un error: <p class="errores"> con un enlace mailto al correo de CONFIG, igual en todas las páginas.
+   titulo: el de la página, sin escapar; va en el asunto para saber de cuál se habla sin que nadie tenga que decirlo.
+   Funciona sin JavaScript; con él, base-errores.js añade al cuerpo del correo la dirección de la vista (con su hash).
+   La dirección y el enlace se escriben enteros como referencias de carácter (&#101;&#x72;…): el navegador las lee igual
+   y quien usa un lector de pantalla o copia el texto no nota nada, pero la dirección no está tal cual en el HTML, que es
+   lo que buscan casi todos los programas que recogen correos para enviar basura. No protege de los que interpretan el
+   HTML: para esos, el remedio es que la dirección es un alias que se puede cambiar. Sin CONFIG.correo, cadena vacía. */
+const entidades = s => [...String(s)].map((c, i) => i % 3 === 1 ? '&#x' + c.codePointAt(0).toString(16) + ';' : '&#' + c.codePointAt(0) + ';').join('');
+const desEntidades = s => String(s).replace(/&#(x[0-9a-f]+|\d+);/gi, (m, n) => String.fromCodePoint(n[0] === 'x' || n[0] === 'X' ? parseInt(n.slice(1), 16) : +n));
+function avisoErrores(lang, titulo) {
+  if (!LANGS[lang]) throw new Error('base-sitio.js no conoce el idioma «' + lang + '»');
+  if (!CONFIG.correo) return '';
+  const href = 'mailto:' + CONFIG.correo + '?subject=' + encodeURIComponent(LANGS[lang].asunto(titulo));
+  return '<p class="errores">' + LANGS[lang].errores('\u0000').split('\u0000').map(escHtml).join(`<a href="${entidades(href)}">${entidades(CONFIG.correo)}</a>`) + '</p>';
+}
+
 /* Bloque de cabecera de una página publicada. title y description llegan ya escapados para HTML (salen de la plantilla);
    route: su ruta pública; alt: las otras versiones, [{ lang, route }]; articulo: si la página es un texto con fecha (una
    nota), { fecha, cambio }, los instantes de publicación y de última revisión en ISO 8601. */
@@ -80,18 +107,24 @@ function cabecera({ lang, route, alt = [], title, description, articulo }) {
   return out.join('\n');
 }
 
-/* Sustituye {{SITIO}} y {{CABECERA}} en un HTML cuyos textos ya están puestos. Con route, la cabecera completa; sin
-   route (HTML suelto o de prueba), vacía. El título para redes es el de <title> sin el nombre del laboratorio. */
+/* Sustituye {{SITIO}}, {{CABECERA}} y, donde esté, {{ERRORES}} en un HTML cuyos textos ya están puestos. Con route, la
+   cabecera completa; sin route (HTML suelto o de prueba), vacía. El título para redes y para el asunto del aviso de
+   errores es el de <title> sin el nombre del laboratorio. El aviso necesita el idioma: el que se da o el de <html lang>. */
 function rellenar(html, { lang, route, alt = [], articulo } = {}) {
   for (const k of ['SITIO', 'CABECERA']) if (!html.includes('{{' + k + '}}')) throw new Error('la plantilla no tiene el marcador {{' + k + '}}');
   if (html.split('{{CABECERA}}').length !== 2) throw new Error('la plantilla debe tener una vez el marcador {{CABECERA}}');
+  const t = (html.match(/<title>([^<]*)<\/title>/) || [])[1], d = (html.match(/<meta name="description" content="([^"]*)">/) || [])[1];
+  const title = (t || '').replace(/\s*·\s*\{\{SITIO\}\}|\{\{SITIO\}\}\s*·\s*/, '').replace(/\{\{SITIO\}\}/g, () => escHtml(CONFIG.nombre)).trim();
   let cab = '';
   if (route !== undefined) {
-    const t = (html.match(/<title>([^<]*)<\/title>/) || [])[1], d = (html.match(/<meta name="description" content="([^"]*)">/) || [])[1];
     if (!t || !t.includes('{{SITIO}}')) throw new Error('el <title> de la plantilla debe llevar {{SITIO}}');
     if (!d) throw new Error('la plantilla no tiene <meta name="description">');
-    const title = t.replace(/\s*·\s*\{\{SITIO\}\}|\{\{SITIO\}\}\s*·\s*/, '').replace(/\{\{SITIO\}\}/g, () => escHtml(CONFIG.nombre)).trim();
     cab = cabecera({ lang, route, alt, title, description: d, articulo });
+  }
+  if (html.includes('{{ERRORES}}')) {
+    const l = lang || (html.match(/<html lang="([a-z-]+)"/) || [])[1];
+    if (!title) throw new Error('el aviso de errores necesita el título de la página en <title>');
+    html = html.replace(/\{\{ERRORES\}\}/g, () => avisoErrores(l, unescHtml(title)));
   }
   return html.replace(/\{\{SITIO\}\}/g, () => escHtml(CONFIG.nombre)).replace('{{CABECERA}}', () => cab);
 }
@@ -113,6 +146,9 @@ function leerPagina(html) {
     expo: attr(/<meta name="lab:expo" content="([^"]+)">/),
     cambio: (metas['article:modified_time'] || [])[0],
     title: unescHtml(attr(/<title>([^<]*)<\/title>/) || ''),
+    /* del aviso de errores: la dirección que se lee, la del enlace y si la dirección está tal cual en el HTML */
+    errores: [...html.matchAll(/<p class="errores">[^<]*<a href="([^"]*)">([^<]*)<\/a>/g)].map(m => ({ href: desEntidades(m[1]), texto: desEntidades(m[2]) })),
+    correoALaVista: !!CONFIG.correo && html.includes(CONFIG.correo),
     sub: unescHtml(((attr(/<p class="(?:sub|lede)">([\s\S]*?)<\/p>/) || '').replace(/<[^>]+>/g, '')).trim()),
   };
 }
@@ -136,6 +172,13 @@ function paginas(dir) {
 /* comprueba las páginas de un sitio ensamblado; devuelve la lista de errores */
 function comprobar(dir, pags) {
   const errs = [], idx = pags.filter(p => !p.noindex), byUrl = new Map(idx.map(p => [CONFIG.url + p.route, p]));
+  /* el aviso de errores, en todas las páginas que se indexan (las de prueba, con noindex, pueden no llevarlo) */
+  if (CONFIG.correo) for (const p of idx) {
+    const where = '/' + p.route + ': ';
+    if (!p.errores.length) errs.push(where + 'falta el aviso de errores');
+    else if (p.errores.some(e => e.texto !== CONFIG.correo || !e.href.startsWith('mailto:' + CONFIG.correo + '?subject='))) errs.push(where + 'el aviso de errores no lleva a ' + CONFIG.correo);
+    if (p.correoALaVista) errs.push(where + 'el correo está escrito tal cual en el HTML');
+  }
   for (const p of idx) {
     const where = '/' + p.route + ': ', self = CONFIG.url + p.route;
     if (!LANGS[p.lang]) errs.push(where + 'idioma desconocido «' + p.lang + '»');
@@ -201,7 +244,7 @@ function sitio(dir) {
     fs.mkdirSync(path.dirname(out), { recursive: true });
     /* {{NOTAS}}: las notas más recientes, si la sección está en ese idioma */
     const tpl = fs.readFileSync(path.join(site, p.file), 'utf8');
-    if (tpl.split('{{NOTAS}}').length !== 2) throw new Error('la portada ' + p.file + ' debe tener una vez el marcador {{NOTAS}}');
+    for (const k of ['NOTAS', 'ERRORES']) if (tpl.split('{{' + k + '}}').length !== 2) throw new Error('la portada ' + p.file + ' debe tener una vez el marcador {{' + k + '}}');
     fs.writeFileSync(out, rellenar(tpl.replace('{{NOTAS}}', () => require('../notas/notas-lib.js').bloquePortada(lang)), { lang, route: p.route, alt }));
     console.log('escrito', out);
   }
@@ -221,7 +264,7 @@ function sitio(dir) {
   if (errs.length) process.exit(1);
 }
 
-module.exports = { CONFIG, LANGS, XDEFAULT, IMG, PORTADAS, esPortada, escHtml, unescHtml, imagen, cabecera, rellenar, leerPagina, paginas, comprobar, sitemap, robots, tarjeta, imagenesViejas, COMPARTIR_JSON };
+module.exports = { CONFIG, LANGS, XDEFAULT, IMG, PORTADAS, esPortada, escHtml, unescHtml, imagen, cabecera, avisoErrores, rellenar, leerPagina, paginas, comprobar, sitemap, robots, tarjeta, imagenesViejas, COMPARTIR_JSON };
 
 if (require.main === module) {
   const argv = process.argv.slice(2);

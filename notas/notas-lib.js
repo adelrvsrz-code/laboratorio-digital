@@ -2,8 +2,8 @@
    notas-build.js (las páginas y el feed), notas-check.js (las comprobaciones), base/base-build.js (el enlace de cada
    exposición a sus notas) y base/base-sitio.js (el bloque de notas de las portadas).
    Una nota es una página estática: su HTML se compone aquí, al ensamblar, con los textos del idioma, las cifras
-   calculadas con las matemáticas de su exposición y las figuras dibujadas con ellas. En el navegador solo corre el
-   aviso de idioma de la base. */
+   calculadas con las matemáticas de su exposición y las figuras dibujadas con ellas. En el navegador solo corre lo de
+   la base: el aviso de idioma y lo que añade al correo del aviso de errores la dirección de la página. */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const S = require('../base/base-sitio.js');
 const { CONFIG, LANGS, PORTADAS, escHtml } = S;
@@ -113,19 +113,20 @@ function figura(nota, id, lang, T, c) {
   return `<figure><svg viewBox="0 0 ${g.w} ${g.h}" role="img" aria-label="${escHtml(t.alt(c))}">${g.svg}</svg><figcaption>${linea(t.pie(c), lang)}</figcaption></figure>`;
 }
 
-/* el esqueleto común: plantilla, estilos, aviso de idioma y cabecera para el sitio */
+/* el esqueleto común: plantilla, estilos, aviso de idioma, aviso de errores (el marcador ERRORES del pie) y cabecera para el sitio */
 function pagina({ lang, mode, aqui, alt, titulo, descripcion, tinte, meta, contenido, articulo }) {
   const sitio = mode === 'sitio';
   const idioma = mode === 'suelto' || !alt.length ? '' : '<p class="idioma">' + alt.map(a => `<a href="${escHtml(a.href)}" hreflang="${a.lang}" lang="${a.lang}" data-largo="${escHtml(LANGS[a.lang].also)}" data-cerrar="${escHtml(LANGS[a.lang].close)}">${escHtml(LANGS[a.lang].name)}</a>`).join(' · ') + '</p>';
   const partes = {
     LANG: lang, TITULO: escHtml(titulo), DESCRIPCION: escHtml(descripcion), TINTE: tinte, META: sitio ? meta : '',
-    CONTENIDO: contenido.replace('{{IDIOMA}}', () => idioma),
+    CONTENIDO: contenido.replace('{{IDIOMA}}', () => idioma).replace('{{ERRORES}}', () => S.avisoErrores(lang, titulo)),
   };
   let html = read('notas-template.html');
   for (const k of Object.keys(partes)) if (!html.includes('{{' + k + '}}')) throw new Error('la plantilla no tiene el marcador {{' + k + '}}');
   html = html.replace(/\{\{(LANG|TITULO|DESCRIPCION|TINTE|META)\}\}/g, (m, k) => partes[k]);
   html = S.rellenar(html, sitio ? { lang, route: aqui.route, alt: alt.map(a => ({ lang: a.lang, route: a.route })), articulo } : {});
-  const codigo = { CSS: read('notas-styles.css') + '\n' + read('../base/base-idioma.css'), BASE: idioma ? read('../base/base-idioma.js') : '' };
+  if (partes.CONTENIDO.includes('{{ERRORES}}') || contenido.split('{{ERRORES}}').length !== 2) throw new Error('el contenido de una página de notas debe tener una vez el marcador {{ERRORES}}');
+  const codigo = { CSS: read('notas-styles.css') + '\n' + read('../base/base-idioma.css') + '\n' + read('../base/base-errores.css'), BASE: (idioma ? read('../base/base-idioma.js') + '\n' : '') + read('../base/base-errores.js') };
   return html.replace(/\{\{(CSS|BASE|CONTENIDO)\}\}/g, (m, k) => k === 'CONTENIDO' ? partes.CONTENIDO : codigo[k]);
 }
 const otras = (mode, lang, aqui, sitioDe) => idiomas().filter(l => l !== lang).map(l => ({ lang: l, route: sitioDe(l).route, href: href(mode, aqui, sitioDe(l)) }));
@@ -138,7 +139,7 @@ const pie = (mode, lang, aqui, T, conIndice) => {
   const i = href(mode, aqui, lugar.indice(lang)), f = mode === 'dist' ? null : href(mode, aqui, lugar.feed(lang)), l = [];
   if (conIndice && i) l.push(`<a href="${escHtml(i)}">${escHtml(T.ui.todas)}</a>`);
   if (f) l.push(`<a href="${escHtml(f)}">${escHtml(T.ui['feed.enlace'])}</a>`);
-  return `<footer>${l.length ? '<p>' + l.join(' · ') + '</p>' : ''}<p>${linea(T.ui.pie, lang)}</p></footer>`;
+  return `<footer>${l.length ? '<p>' + l.join(' · ') + '</p>' : ''}<p>${linea(T.ui.pie, lang)}</p>{{ERRORES}}</footer>`;
 };
 const metaFeed = (lang, T) => `<link rel="alternate" type="application/atom+xml" title="${escHtml(T.ui['feed.titulo'](CONFIG.nombre))}" href="${escHtml(CONFIG.url + lugar.feed(lang).route)}">`;
 
