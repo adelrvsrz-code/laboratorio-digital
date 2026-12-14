@@ -13,9 +13,17 @@ El código del laboratorio (lógica, estilos, plantillas, scripts de build y com
 
 ## Ilustraciones generadas
 
-Las 63 imágenes de «Órdenes de magnitud» (`escalas/escalas-imagenes/`) no están dibujadas a mano: se generaron con ChatGPT, de OpenAI, en diciembre de 2026. Cada una salió de una descripción escrita para este laboratorio, que está entera en `escalas/escalas-IMAGENES.md`; después se eligió, se revisó contra lo que se sabe del objeto, se recortó y se redujo aquí. En la exposición, la ficha de cada objeto dice que su imagen es generada.
+Las 69 imágenes de «Órdenes de magnitud» (`escalas/escalas-imagenes/`) no están dibujadas a mano: se generaron con ChatGPT, de OpenAI, en diciembre de 2026. Cada una salió de una descripción escrita para este laboratorio, que está entera en `escalas/escalas-IMAGENES.md`; después se eligió, se revisó contra lo que se sabe del objeto, se recortó y se redujo aquí. En la exposición, la ficha de cada objeto dice que su imagen es generada.
 
 Se publican con los demás contenidos, bajo CC BY-SA 4.0, en la medida en que haya derechos sobre ellas. Dos cosas que conviene saber antes de reutilizarlas (esto no es asesoramiento legal):
 
 - Las condiciones de uso de OpenAI para Europa (actualizadas el 16 de enero de 2026, consultadas el 13 de diciembre de 2026) dicen que, entre OpenAI y quien usa el servicio y hasta donde la ley lo permita, lo generado es de quien lo usa, y que OpenAI le cede los derechos que pudiera tener sobre ello. Avisan también de que otra persona puede recibir un resultado parecido.
 - No todos los países reconocen derechos de autor sobre una imagen generada a partir de una descripción. La Oficina de Derechos de Autor de Estados Unidos, por ejemplo, concluyó en enero de 2025 que dar la descripción no basta. Donde no los haya, esta licencia no tiene nada que condicionar en las imágenes; las descripciones, que son texto propio, van bajo ella en cualquier caso.
+
+## Datos de terceros
+
+Algunos dibujos de «Órdenes de magnitud» se hacen con datos ajenos, que no son obra de este laboratorio y conservan sus condiciones:
+
+- La costa de Queensland y los arrecifes del mapa de la Gran Barrera, y la silueta de la península ibérica: Natural Earth, dominio público.
+- La silueta de Manhattan: límites de distritos del Departamento de Urbanismo de la ciudad de Nueva York, tomados de la copia que publica el proyecto click_that_hood.
+- Las posiciones de las galaxias del Grupo Local: Local Volume Database, de A. B. Pace (2025), publicada con CC0.

@@ -20,7 +20,48 @@ for (const o of OBJECTS) {
   if (!CATS[o.c]) fail('categoría desconocida en', o.id);
   if (!(o.s > 0) || !isFinite(o.s)) fail('tamaño no válido en', o.id);
   if (!ICON.names.includes(o.i[0])) fail('icono inexistente', o.i[0], 'en', o.id);
+  /* los iconos que se dibujan a escala llevan la medida del catálogo: tiene que ser la misma cifra que s */
+  for (const [icono, k] of [['mariana', 'm'], ['field', 'largo']]) if (o.i[0] === icono && !(o.i[1] && o.i[1][k] === o.s)) fail('el icono de', o.id, 'no lleva en', k, 'el tamaño del catálogo');
   for (const k of ['n', 'sub', 'd']) if (k in o) fail('texto dentro del catálogo:', o.id + '.' + k, '(va en escalas-textos.<idioma>.js)');
+}
+/* El mapa de la Gran Barrera: los dos caminos existen y no se salen del cuadro */
+for (const o of OBJECTS) if (o.i[0] === 'reef') for (const k of ['tierra', 'arrecifes']) {
+  const c = (o.i[1] || {})[k] || '', nums = (c.match(/-?\d+(\.\d+)?/g) || []).map(Number);
+  if (nums.length < 200 || /[^MLZ\d. -]/.test(c)) fail('el mapa de', o.id, 'no trae el camino', k);
+  if (nums.some(v => v < 0 || v > 100)) fail('el mapa de', o.id, 'se sale del cuadro en', k);
+}
+/* El mapa del Grupo Local: la Vía Láctea y Andrómeda están a la distancia que da el catálogo, cada una con el radio de su fila, y las enanas caben en el diámetro */
+for (const o of OBJECTS) if (o.i[0] === 'group') {
+  const g = o.i[1], fila = id => OBJECTS.find(p => p.id === id).s, pts = g.enanas.split(' ').map(e => e.split(',').map(Number));
+  if (g.mw[1] !== 50 || g.m31[1] !== 50 || Math.abs(g.mw[0] + g.m31[0] - 100) > .11) fail('el mapa de', o.id, 'no está centrado entre la Vía Láctea y Andrómeda');
+  if (Math.abs((g.m31[0] - g.mw[0]) * o.s / 100 / fila('dist-andromeda') - 1) > .03) fail('en el mapa de', o.id, 'la Vía Láctea y Andrómeda no están a la distancia del catálogo');
+  if (Math.abs(g.r.mw * o.s / 50 / fila('via-lactea') - 1) > 1e-9 || Math.abs(g.r.m31 * o.s / 50 / fila('andromeda') - 1) > 1e-9) fail('en el mapa de', o.id, 'las dos grandes no llevan el tamaño de su fila');
+  if (pts.length <= 100 || pts.some(p => p.length !== 2 || !p.every(isFinite))) fail('el mapa de', o.id, 'no trae más de cien enanas, que es lo que dice su ficha');
+  if (pts.some(p => Math.hypot(p[0] - 50, p[1] - 50) > 50)) fail('el mapa de', o.id, 'tiene galaxias fuera del diámetro');
+}
+/* Las moléculas dibujadas con su geometría: el cuadro es el tamaño del catálogo y los átomos están donde dicen las notas */
+{
+  const mol = id => OBJECTS.find(o => o.id === id).i[1], d = (m, i, j) => Math.hypot(...[1, 2, 3].map(k => m.atomos[i][k] - m.atomos[j][k]));
+  const cuenta = (m, el) => m.atomos.filter(a => a[0] === el).length, enl = (m, i) => m.enlaces.filter(e => e.includes(i)).length;
+  for (const o of OBJECTS) if (o.i[0] === 'balls') {
+    if (Math.abs(o.i[1].lado * 1e-10 / o.s - 1) > 1e-9) fail('la molécula', o.id, 'no lleva en lado el tamaño del catálogo');
+    for (const [i, j] of o.i[1].enlaces) if (!o.i[1].atomos[i] || !o.i[1].atomos[j] || i === j) fail('enlace imposible en', o.id);
+  }
+  const ag = mol('agua'), v = k => [ag.atomos[k][1] - ag.atomos[0][1], ag.atomos[k][2] - ag.atomos[0][2]];
+  const ang = Math.acos((v(1)[0] * v(2)[0] + v(1)[1] * v(2)[1]) / (d(ag, 0, 1) * d(ag, 0, 2))) * 180 / Math.PI;
+  if (ag.atomos.map(a => a[0]).join('') !== 'OHH' || Math.abs(d(ag, 0, 1) - .9572) > 1e-3 || Math.abs(d(ag, 0, 2) - .9572) > 1e-3 || Math.abs(ang - 104.5) > .05) fail('agua: no son dos enlaces de 0,9572 Å a 104,5°');
+  const fu = mol('fulereno'), largos = fu.enlaces.map(([i, j]) => d(fu, i, j)); let diam = 0;
+  for (let i = 0; i < fu.atomos.length; i++) for (let j = 0; j < i; j++) diam = Math.max(diam, d(fu, i, j));
+  if (cuenta(fu, 'C') !== 60 || fu.atomos.length !== 60 || fu.enlaces.length !== 90 || fu.atomos.some((_, i) => enl(fu, i) !== 3)) fail('fulereno: no son 60 carbonos con tres enlaces cada uno');
+  if (largos.filter(l => Math.abs(l - 1.455) < 2e-3).length !== 60 || largos.filter(l => Math.abs(l - 1.398) < 2e-3).length !== 30) fail('fulereno: no son 60 enlaces de 1,455 Å y 30 de 1,398 Å');
+  if (Math.abs(diam / fu.lado - 1) > .01) fail('fulereno: la jaula mide', diam.toFixed(3), 'Å y el catálogo dice', fu.lado);
+  const gl = mol('glucosa'), RANGO = { CC: [1.50, 1.56], CO: [1.39, 1.46], CH: [1.07, 1.12], HO: [.94, 1.00] }, VAL = { C: 4, O: 2, H: 1 };
+  if (cuenta(gl, 'C') !== 6 || cuenta(gl, 'H') !== 12 || cuenta(gl, 'O') !== 6 || gl.atomos.length !== 24) fail('glucosa: no es C6H12O6');
+  gl.atomos.forEach((a, i) => { if (enl(gl, i) !== VAL[a[0]]) fail('glucosa: el átomo', i, '(' + a[0] + ') tiene', enl(gl, i), 'enlaces'); });
+  for (const [i, j] of gl.enlaces) { const k = [gl.atomos[i][0], gl.atomos[j][0]].sort().join(''), r = RANGO[k], l = d(gl, i, j); if (!r || l < r[0] || l > r[1]) fail('glucosa: enlace', k, 'de', l.toFixed(3), 'Å, fuera de lo normal'); }
+  /* seis miembros en el anillo: cinco carbonos y un oxígeno, cada uno enlazado a dos del anillo */
+  const anillo = gl.atomos.map((a, i) => i).filter(i => gl.atomos[i][0] !== 'H' && gl.enlaces.filter(e => e.includes(i)).map(e => e[0] === i ? e[1] : e[0]).filter(j => gl.atomos[j][0] !== 'H').length >= 2);
+  if (cuenta(gl, 'O') - gl.atomos.filter((a, i) => a[0] === 'O' && gl.enlaces.some(e => e.includes(i) && e.some(j => gl.atomos[j][0] === 'H'))).length !== 1) fail('glucosa: tiene que haber un solo oxígeno sin hidrógeno, el del anillo');
 }
 for (let i = 1; i < sorted.length; i++) if (sorted[i].s / sorted[i - 1].s < 1.03) console.log('aviso: tamaños casi iguales,', sorted[i - 1].id, 'y', sorted[i].id);
 const realmIds = REALMS.map(r => r[1]);
@@ -43,8 +84,16 @@ for (const [id, g] of Object.entries(IMAGENES)) {
   const num = a => Array.isArray(a) && a.every(v => typeof v === 'number' && isFinite(v));
   if (!num(g.r) || g.r.length !== 4 || !(g.r[2] > 0 && g.r[3] > 0)) { err('rectángulo no válido'); continue; }
   if (!num(g.px) || g.px.length !== 2 || !g.px.every(v => v > 0 && Number.isInteger(v))) { err('tamaño en píxeles no válido'); continue; }
-  for (const k of Object.keys(g)) if (!['r', 'px', 'brillo'].includes(k)) err('campo desconocido:', k);
+  for (const k of Object.keys(g)) if (!['r', 'px', 'brillo', 'negro'].includes(k)) err('campo desconocido:', k);
   if ('brillo' in g && g.brillo !== true) err('brillo solo puede ser true');
+  /* el disco negro de un agujero negro: lo dice la tabla, va con una imagen que rehace su transparencia del brillo y cabe dentro de ella */
+  const t = tablaImg[id] || {};
+  if (!!g.negro !== !!t.disco_negro || ('negro' in g && g.negro !== true)) err('el disco negro no casa con la tabla');
+  if (g.negro && !(g.brillo && g.r[0] < 0 && g.r[1] < 0 && g.r[0] + g.r[2] > 100 && g.r[1] + g.r[3] > 100)) err('el disco negro pide una imagen difusa que lo rodee');
+  /* un mapa ajustado a su contorno real va a la escala del catálogo: el cuadro es lo que mide el objeto */
+  const obj = OBJECTS.find(o => o.id === id);
+  if (t.contorno && obj && Math.abs(t.contorno.km * 1000 / obj.s - 1) > 1e-9) err('el contorno está a', t.contorno.km, 'km por cuadro y el catálogo dice', obj.s / 1000);
+  if (t.contorno && (g.r[0] < 0 || g.r[1] < 0 || g.r[0] + g.r[2] > 100 || g.r[1] + g.r[3] > 100)) err('el contorno real no cabe en lo que mide el catálogo');
   const file = path.join(dirImg, id + '.avif');
   if (!fs.existsSync(file)) { err('falta escalas-imagenes/' + id + '.avif'); continue; }
   const buf = fs.readFileSync(file), ispe = buf.indexOf('ispe');

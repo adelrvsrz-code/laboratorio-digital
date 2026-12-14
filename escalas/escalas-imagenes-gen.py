@@ -21,14 +21,21 @@
 #   estilo      'S' objeto opaco sobre fondo liso, 'E' estrella (se recorta igual que S), 'D' objeto difuso
 #   huecos      true si la imagen tiene huecos de verdad por los que se ve el fondo (una celosía, el espacio entre los
 #               anillos y el globo): entonces también es fondo lo encerrado que tiene exactamente el color del marco
-#   borde_difuso  true en un disco que se pidió con el borde borroso (las dos supergigantes rojas)
 #   cuadro      qué parte de la imagen es lo que mide el catálogo. 'ancho', 'alto' o 'media': el recorte entero, con el
 #               lado igual a su ancho, a su alto o a la media de los dos (un disco). O tres números, [cx, cy, lado], en
 #               píxeles del original, cuando el cuadro se ha medido sobre la imagen: el globo de Saturno sin los
 #               anillos, el cuerpo de un ácaro sin los pelos, la envoltura de un virus sin las espículas, o hasta
 #               dónde llega una nebulosa (donde su brillo cae al 5 % del máximo)
 #   sy          factor por el que la imagen se encoge en vertical para que tenga la proporción medida (el ADN)
-#   volteada    true si se incrusta volteada en horizontal
+#   disco_negro true en un agujero negro: el cuadro es su disco negro. La imagen es de estilo D, donde lo negro es
+#               transparente, así que la exposición pinta debajo un disco negro del tamaño del cuadro
+#   contorno    en vez de cuadro, en un mapa cuya silueta se lleva a la de verdad (escalas-imagenes-contornos.json, que
+#               escribe escalas-contornos-gen.py): {modo, ajuste, km}. ajuste es [cx, cy, píxeles por km, giro en
+#               grados]: dónde cae en el original el centro de la proyección del contorno, a qué escala y cuánto está
+#               girado el dibujo respecto al norte; se midió buscando la mayor coincidencia de las dos siluetas. km es
+#               lo que mide el catálogo: con la escala, da el lado del cuadro. modo 'rigido' solo coloca y gira la
+#               imagen; 'radial' además estira cada dirección desde el centro lo que haga falta para que la costa
+#               dibujada caiga sobre la real
 #
 # El recorte (estilos S y E). Es fondo lo que tiene el color del marco Y está unido al exterior. Lo oscuro encerrado
 # dentro del objeto (los pentágonos negros de un balón, el marco de un teléfono) se queda opaco, salvo que la imagen
@@ -39,16 +46,17 @@
 # Estilo D: la transparencia sale del brillo; lo negro es transparente. Estas imágenes se guardan sin canal alfa, sobre
 # negro, y la exposición rehace la transparencia al cargarlas con la misma cuenta (pesan entre cuatro y cinco veces
 # menos). La caja no cuenta las motas sueltas del fondo.
-# Borde difuso: el disco se funde con el fondo a lo largo de decenas de píxeles, y el recorte opaco dejaba esa franja
-# opaca y casi negra: un cerco oscuro en cuanto detrás hay algo más claro que el fondo. Fuera de 0,8 radios, la opacidad
-# es lo que el píxel se aparta del fondo dividido por lo que se apartan los tramos más oscuros del borde del disco.
+# Contorno: la transparencia es el contorno de verdad, sin más. Lo que el dibujo tenía fuera de él se pierde y lo que
+# le faltaba junto a la costa se rellena con la propia imagen, reflejada en su orilla: textura suya, no un color corrido.
 # Los umbrales en píxeles valen para originales de unos 1254 px de lado, que es lo que devuelve ChatGPT.
 import sys, os, json
+import math
 import numpy as np
-from PIL import Image, ImageDraw, features
+from PIL import Image, ImageDraw, ImageFilter, features
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 TABLA = os.path.join(AQUI, 'escalas-imagenes-tabla.json')
+CONTORNOS = os.path.join(AQUI, 'escalas-imagenes-contornos.json')
 SALIDA = os.path.join(AQUI, 'escalas-imagenes')
 DATOS = os.path.join(AQUI, 'escalas-imagenes.js')
 LADO = 512                      # píxeles del cuadro en la imagen reducida
@@ -56,7 +64,6 @@ CALIDAD, VELOCIDAD = 50, 4      # del codificador AVIF
 GANANCIA = 1.15                 # estilo D: opacidad = canal más brillante × 1,15; la misma cuenta está en escalas-app.js
 
 T0, TN, T1, FUERTE, BANDA = 14.0, 20.0, 44.0, 60.0, 3
-RUIDO = 8.0
 BOLSA_AREA, BOLSA_DIST, BOLSA_PASADAS = 400, 4, 3   # una bolsa es del borde si mide menos que esto y está a esta distancia del exterior
 
 CABECERA = '''/* Generado por escalas-imagenes-gen.py a partir de escalas-imagenes-tabla.json: no se edita a mano.
@@ -64,7 +71,8 @@ CABECERA = '''/* Generado por escalas-imagenes-gen.py a partir de escalas-imagen
      r       el rectángulo que ocupa, [x, y, ancho, alto], en unidades del icono: de 0 a 100 es lo que mide el catálogo
      px      [ancho, alto] del archivo, en píxeles
      brillo  true si el archivo no lleva canal alfa (objetos difusos, guardados sobre negro): la transparencia se
-             rehace del brillo al cargarlo */
+             rehace del brillo al cargarlo
+     negro   true si debajo va un disco negro del tamaño del cuadro (los agujeros negros) */
 const IMAGENES = '''
 
 
@@ -179,34 +187,73 @@ def recortar_difuso(a):
     return B, alfa, color
 
 
-def borde_difuso(a, B):
-    """Franja borrosa alrededor de un disco: la transparencia sale de lo que el píxel se aparta del fondo."""
-    h, w = a.shape[:2]
-    d = np.sqrt((np.clip(a - B, 0, None) ** 2).sum(axis=2))
-    m = d > 40; ys, xs = np.where(m); cx, cy = float(xs.mean()), float(ys.mean()); R0 = float(np.sqrt(m.sum() / np.pi))
-    # lo que se aparta del fondo el borde del disco, en cada dirección: la mediana entre 0,78 y 0,88 radios
-    NA = 360; angs = np.arange(NA) * 2 * np.pi / NA; rr = np.arange(int(0.78 * R0), int(0.88 * R0), 0.5); P = np.zeros(NA)
-    for k, t in enumerate(angs):
-        x = np.clip(np.round(cx + rr * np.cos(t)).astype(int), 0, w - 1); y = np.clip(np.round(cy + rr * np.sin(t)).astype(int), 0, h - 1)
-        P[k] = np.median(d[y, x])
-    # una sola referencia para todo el contorno, la de sus tramos más oscuros: así no quedan rayas radiales donde el
-    # borde cambia de brillo, y lo que es más claro que ella se queda opaco
-    ref = 0.9 * float(np.percentile(P, 10))
-    yy, xx = np.mgrid[0:h, 0:w]; fuera = np.hypot(xx - cx, yy - cy) > 0.8 * R0      # dentro del disco no se toca nada
-    af = np.clip((d - RUIDO) / (ref - RUIDO), 0, 1)                                 # el fondo no es liso del todo: hasta 6 niveles
-    cf = np.clip(B + (a - B) / np.maximum(af[..., None], 0.06), 0, 255)
-    fuera &= unido_al_exterior(fuera & (af < 1))                                    # una mancha oscura encerrada en el disco no es franja
-    return np.where(fuera, af, 1.0), np.where(fuera[..., None], cf, a)
+def encajar(a, forma, anillos):
+    """Lleva un mapa dibujado al contorno de verdad. Devuelve el recorte RGBA, el centro y el lado del cuadro en sus
+    píxeles, y el color del fondo."""
+    cx, cy, s, giro = forma['ajuste']; giro = math.radians(giro); SS, N, SIGMA = 3, 720, 4
+    B = fondo_del_marco(a); a8 = a.astype(np.uint8)
+    # margen: puesto en su sitio y sin giro, el contorno puede salirse del marco del original
+    xs = [x for r in anillos for x, _ in r]; ys = [y for r in anillos for _, y in r]
+    M = int(max(0, -(cx + s * min(xs)), cx + s * max(xs) - a.shape[1], -(cy - s * max(ys)), cy - s * min(ys) - a.shape[0])) + 24
+    a8 = np.pad(a8, ((M, M), (M, M), (0, 0)), mode='edge'); cx += M; cy += M; H, W = a8.shape[:2]
+    d = np.sqrt(((a8.astype(np.float32) - B) ** 2).sum(axis=2))
+    dibujo = ~unido_al_exterior(d < TN)                                            # la silueta que dibujó el generador
+    lienzo = Image.new('L', (W * SS, H * SS), 0); pinta = ImageDraw.Draw(lienzo)
+    for r in anillos:
+        pts = [((cx + s * x) * SS, (cy - s * y) * SS) for x, y in r]; pinta.polygon(pts, fill=255)
+        if len(anillos) > 1: pinta.line(pts + pts[:1], fill=255, width=3)          # cierra la rendija entre dos países vecinos
+    alfa = np.asarray(lienzo.resize((W, H), Image.LANCZOS)).astype(np.float32) / 255; real = alfa > .5
+    yy, xx = np.mgrid[:H, :W].astype(np.float32); c, sn = math.cos(-giro), math.sin(-giro)
+    if forma['modo'] == 'radial':
+        ry, rx = np.nonzero(real); ox, oy = float(rx.mean()), float(ry.mean()); ang = np.arange(N) / N * 2 * np.pi
+        nucleo = np.exp(-.5 * (np.arange(-3 * SIGMA, 3 * SIGMA + 1) / SIGMA) ** 2); nucleo /= nucleo.sum(); mitad = len(nucleo) // 2
+
+        def radios(m, g):       # hasta dónde llega la silueta en cada dirección, suavizado
+            r = np.arange(0, int(math.hypot(W, H)), .5); sal = []
+            for t in ang:
+                x = np.round(ox + r * math.cos(t + g)).astype(int); y = np.round(oy + r * math.sin(t + g)).astype(int)
+                ok = (x >= 0) & (x < W) & (y >= 0) & (y < H); den = np.zeros(len(r), bool); den[ok] = m[y[ok], x[ok]]
+                sal.append(r[np.nonzero(den)[0].max()])
+            v = np.array(sal); return np.convolve(np.concatenate([v[-mitad:], v, v[:mitad]]), nucleo, 'valid')
+        k = radios(dibujo, -giro) / radios(real, 0)
+        dx, dy = xx - ox, yy - oy; f = (np.arctan2(dy, dx) % (2 * np.pi)) / (2 * np.pi) * N; i0 = np.floor(f).astype(int) % N; fr = f - np.floor(f)
+        kk = k[i0] * (1 - fr) + k[(i0 + 1) % N] * fr
+        sx = ox + kk * (dx * c - dy * sn); sy = oy + kk * (dx * sn + dy * c); nota = 'estirado de %.2f a %.2f' % (k.min(), k.max())
+    else:
+        dx, dy = xx - cx, yy - cy; sx = cx + dx * c - dy * sn; sy = cy + dx * sn + dy * c; nota = 'sin estirar'
+    # Donde el punto de origen cae fuera de la tierra del dibujo, o en su filo (que lleva fondo mezclado), se toma el
+    # punto de tierra reflejado en la orilla: el de tierra más cercano, y otro tanto hacia dentro.
+    tierra = np.asarray(Image.fromarray((dibujo * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(9))) > 0
+    ny, nx = np.mgrid[:H, :W].astype(np.float32); gy, gx = ny.copy(), nx.copy(); v = tierra.copy()
+    for _ in range(71):         # el punto de tierra más cercano a cada píxel, propagado de vecino en vecino
+        if v.all(): break
+        by, bx = ny.copy(), nx.copy(); bd = np.full((H, W), np.inf, np.float32)
+        for q in vecinos(1):
+            vv = np.roll(v, q, (0, 1)); qy = np.roll(ny, q, (0, 1)); qx = np.roll(nx, q, (0, 1))
+            dd = np.where(vv, (qy - gy) ** 2 + (qx - gx) ** 2, np.inf); mej = dd < bd; bd[mej] = dd[mej]; by[mej] = qy[mej]; bx[mej] = qx[mej]
+        nuevo = ~v & np.isfinite(bd); ny[nuevo] = by[nuevo]; nx[nuevo] = bx[nuevo]; v |= nuevo
+    en = lambda x, y: (np.clip(np.round(y).astype(int), 0, H - 1), np.clip(np.round(x).astype(int), 0, W - 1))
+    iy, ix = en(sx, sy); fuera = ~tierra[iy, ix] | (sx < 0) | (sx > W - 1) | (sy < 0) | (sy > H - 1)
+    px, py = nx[iy, ix], ny[iy, ix]
+    qx, qy = np.where(fuera, 2 * px - sx, sx), np.where(fuera, 2 * py - sy, sy)
+    mal = fuera & ~tierra[en(qx, qy)]; qx, qy = np.where(mal, px, qx), np.where(mal, py, qy)   # un cabo fino: el reflejo vuelve a caer fuera
+    x0 = np.clip(np.floor(qx).astype(int), 0, W - 2); y0 = np.clip(np.floor(qy).astype(int), 0, H - 2)
+    fx = np.clip(qx - x0, 0, 1)[..., None]; fy = np.clip(qy - y0, 0, 1)[..., None]; af = a8.astype(np.float32)
+    color = (af[y0, x0] * (1 - fx) + af[y0, x0 + 1] * fx) * (1 - fy) + (af[y0 + 1, x0] * (1 - fx) + af[y0 + 1, x0 + 1] * fx) * fy
+    ys_, xs_ = np.nonzero(alfa > 0); bx0, bx1, by0, by1 = int(xs_.min()), int(xs_.max()) + 1, int(ys_.min()), int(ys_.max()) + 1
+    rgba = np.dstack([np.clip(color, 0, 255), alfa * 255]).round().astype(np.uint8)[by0:by1, bx0:bx1]
+    ry, rx = np.nonzero(real)
+    print('%-16s contorno %s: %s; dentro, el %.1f %% sale del dibujo y el %.1f %% se rellena con su reflejo' % (
+        '', forma['modo'], nota, 100 * (real & ~fuera).sum() / real.sum(), 100 * (real & fuera).sum() / real.sum()))
+    # el cuadro, centrado en la caja del contorno; su lado, lo que mide el catálogo a la escala del ajuste
+    return Image.fromarray(rgba, 'RGBA'), (float(rx.min() + rx.max() + 1) / 2 - bx0, float(ry.min() + ry.max() + 1) / 2 - by0, forma['km'] * s), B
 
 
 def recortar(a, fila):
     """Devuelve el recorte RGBA a tamaño original y su caja [x0, y0, x1, y1] en píxeles del original."""
     difuso = fila['estilo'] == 'D'
     B, alfa, color = recortar_difuso(a) if difuso else recortar_opaco(a, bool(fila.get('huecos')))
-    zona = np.zeros(alfa.shape, bool)
-    if fila.get('borde_difuso'):
-        alfa, color = borde_difuso(a, B); zona = alfa < 1
-    dentro = (alfa > (0.012 if difuso else 0.5)) | (zona & (alfa > 0.05))
+    dentro = alfa > (0.012 if difuso else 0.5)
     if difuso:
         # una mota suelta del fondo no es parte de la nube (un píxel de brillo 3 en una esquina llevaba la caja hasta
         # el borde del original): cuenta lo que tiene vecinos
@@ -234,13 +281,16 @@ def hacer(ident, fila, origen, png):
     orig = Image.open(ruta).convert('RGB')
     if list(orig.size) != fila['original']:
         sys.exit('%s mide %d × %d y la tabla dice %d × %d: no es el original con el que se midió su cuadro' % ((ruta,) + orig.size + tuple(fila['original'])))
-    rec, caja, fondo = recortar(np.asarray(orig).astype(np.float32), fila)
-    cx, cy, lado = cuadro_de(fila, caja); k = LADO / lado; sy = fila.get('sy', 1)
+    if 'contorno' in fila:
+        rec, (cx, cy, lado), fondo = encajar(np.asarray(orig).astype(np.float32), fila['contorno'], json.load(open(CONTORNOS, encoding='utf8'))[ident]['anillos'])
+        caja = 'al contorno real'
+    else:
+        rec, caja, fondo = recortar(np.asarray(orig).astype(np.float32), fila)
+        cx, cy, lado = cuadro_de(fila, caja)
+    k = LADO / lado; sy = fila.get('sy', 1)
     red = rec.resize((max(1, round(rec.width * k)), max(1, round(rec.height * k * sy))), Image.LANCZOS)
     u = 100 / lado
     x, y, w, h = 50 - cx * u, 50 - cy * sy * u, rec.width * u, rec.height * sy * u      # en unidades del icono
-    if fila.get('volteada'):
-        red = red.transpose(Image.FLIP_LEFT_RIGHT); x = 100 - (x + w)
     difuso = fila['estilo'] == 'D'
     if difuso:      # sin canal alfa: sobre negro
         negro = Image.new('RGBA', red.size, (0, 0, 0, 255)); negro.alpha_composite(red); final = negro.convert('RGB')
@@ -252,6 +302,9 @@ def hacer(ident, fila, origen, png):
         rec.save(os.path.join(png, ident + '-recorte.png')); red.save(os.path.join(png, ident + '-%d.png' % LADO))
     dato = {'r': [round(v, 2) for v in (x, y, w, h)], 'px': list(final.size)}
     if difuso: dato['brillo'] = True
+    if fila.get('disco_negro'):
+        if not difuso or isinstance(fila['cuadro'], str): sys.exit('«%s»: el disco negro pide estilo D y un cuadro medido' % ident)
+        dato['negro'] = True
     print('%-16s fondo #%02x%02x%02x  caja %-22s cuadro %6.1f px  →  %4d × %-4d  %5.1f KB   r %s' % (
         (ident,) + tuple(int(v) for v in fondo) + (str(caja), lado, final.width, final.height, os.path.getsize(destino) / 1024, dato['r'])))
     return dato

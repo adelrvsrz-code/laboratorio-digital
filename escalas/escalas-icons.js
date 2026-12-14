@@ -4,6 +4,7 @@ const ICON = (() => {
   const uid = () => 'k' + (_u++).toString(36);
   const TAU = Math.PI * 2;
   const f1 = n => Math.round(n * 10) / 10;
+  const f2 = n => Math.round(n * 100) / 100;
   const rnd = seed => { let t = (seed * 2654435761 + 1) >>> 0; return () => { t += 0x6D2B79F5; let r = Math.imul(t ^ (t >>> 15), 1 | t); r ^= r + Math.imul(r ^ (r >>> 7), 61 | r); return ((r ^ (r >>> 14)) >>> 0) / 4294967296; }; };
   const svg = (body, defs = '') => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${defs ? '<defs>' + defs + '</defs>' : ''}${body}</svg>`;
   const stops = s => s.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a != null ? ` stop-opacity="${a}"` : ''}/>`).join('');
@@ -80,13 +81,33 @@ const ICON = (() => {
     const q = (x, y, c, l) => `<circle cx="${x}" cy="${y}" r="10" fill="${c}"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="700" font-family="system-ui,sans-serif" fill="#1a0a05">${l}</text>`;
     return svg(`<circle cx="50" cy="50" r="46" fill="url(#${g})"/><path d="M38 40 Q50 48 62 40 M38 40 Q40 56 50 64 M62 40 Q60 56 50 64" fill="none" stroke="#fff" stroke-width="1.5" opacity=".5" stroke-dasharray="3 2"/>${q(38, 40, '#fdba74', 'u')}${q(62, 40, '#fdba74', 'u')}${q(50, 64, '#93c5fd', 'd')}`, rg(g, [[0, '#fb923c', .9], [.8, '#9a3412', .85], [1, '#9a3412', .4]]));
   };
-  I.nucleus = ({ n = 12, seed = 2 } = {}) => {
-    const r = 46 / Math.sqrt(1.12 * n), cand = [], dx = r * 1.95, dy = dx * .866;
-    for (let j = -40; j <= 40; j++) for (let i = -40; i <= 40; i++) { const x = i * dx + (j & 1 ? dx / 2 : 0), y = j * dy; if (Math.hypot(x, y) <= 46 - r) cand.push([x, y]); }
-    cand.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
-    const R = rnd(seed); let s = '';
-    cand.slice(0, n).forEach(([x, y]) => { const c = R() > .5 ? '#fb7185' : '#60a5fa'; s += `<circle cx="${f1(50 + x)}" cy="${f1(50 + y)}" r="${f1(r)}" fill="${c}"/><circle cx="${f1(50 + x - r * .3)}" cy="${f1(50 + y - r * .3)}" r="${f1(r * .4)}" fill="#fff" opacity=".3"/>`; });
-    return svg(s);
+  /* Núcleo: z protones (rojos) y n − z neutrones (azules), cada uno una esfera, apretados en una bola que ocupa el
+     cuadro. Las posiciones salen de un empaquetamiento al azar con semilla fija: se reparten por la bola, se separan
+     las esferas que se pisan y se recogen las que se salen, así que el dibujo es siempre el mismo. Se dibujan de
+     atrás adelante y solo las que pueden verse. El radio de cada esfera se elige para que quepan sin pisarse: en
+     una bola caben más apretadas cuantas más son. Es una maqueta: los nucleones no están quietos ni tienen borde.
+     El resultado se guarda, porque repartir las 238 del uranio cuesta unas décimas de segundo. */
+  const NUCLEOS = {};
+  I.nucleus = ({ n = 12, z = 6, seed = 2 } = {}) => {
+    const clave = n + ' ' + z + ' ' + seed; if (NUCLEOS[clave]) return NUCLEOS[clave];
+    const R = rnd(seed), r = 50 * Math.cbrt(.64 * (1 - 1 / Math.cbrt(n)) / n), Rc = 50 - r, D = 2 * r, P = [];
+    while (P.length < n) { const p = [R() * 2 - 1, R() * 2 - 1, R() * 2 - 1]; if (Math.hypot(p[0], p[1], p[2]) <= 1) P.push([p[0] * Rc, p[1] * Rc, p[2] * Rc, P.length < z]); }
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)), t = P[i][3]; P[i][3] = P[j][3]; P[j][3] = t; }
+    for (let it = 0; it < 80; it++) {
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+        const a = P[i], b = P[j], dx = b[0] - a[0]; if (dx > D || dx < -D) continue;
+        const dy = b[1] - a[1]; if (dy > D || dy < -D) continue;
+        const dz = b[2] - a[2], d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6;
+        if (d < D) { const k = (2 * r - d) / d / 2; a[0] -= dx * k; a[1] -= dy * k; a[2] -= dz * k; b[0] += dx * k; b[1] += dy * k; b[2] += dz * k; }
+      }
+      for (const p of P) { const d = Math.hypot(p[0], p[1], p[2]); if (d > Rc) { const k = Rc / d; p[0] *= k; p[1] *= k; p[2] *= k; } }
+    }
+    const gp = uid(), gn = uid(), luz = `cx="50%" cy="50%" r="56%" fx="34%" fy="30%"`; let c = '';
+    for (const [x, y, zz, prot] of P.filter(p => p[2] > -r || Math.hypot(p[0], p[1]) > Rc - 2 * r).sort((a, b) => a[2] - b[2])) {
+      const q = `cx="${f2(50 + x)}" cy="${f2(50 + y)}" r="${f2(r)}"`, som = f2(.5 * (1 - (zz + Rc) / (2 * Rc)));
+      c += `<circle ${q} fill="url(#${prot ? gp : gn})"/>${som > .02 ? `<circle ${q} fill="#050816" opacity="${som}"/>` : ''}`;
+    }
+    return NUCLEOS[clave] = svg(c, rg(gp, [[0, '#ffe4e6'], [.35, '#fb7185'], [1, '#9f1239']], luz) + rg(gn, [[0, '#e0f2fe'], [.35, '#60a5fa'], [1, '#1e3a8a']], luz));
   };
   I.wave = ({ col = '#fff', amp = 20 } = {}) => {
     const mk = (x0, x1) => { let d = ''; for (let x = x0; x <= x1; x += 2.5) d += (d ? 'L' : 'M') + x + ' ' + f1(50 - amp * Math.sin(x / 100 * TAU)); return d; };
@@ -104,11 +125,38 @@ const ICON = (() => {
     });
     return svg(`<circle cx="50" cy="50" r="48" fill="url(#${g})"/>${b}<circle cx="50" cy="50" r="${nucR + 3}" fill="${col}" opacity=".35"/><circle cx="50" cy="50" r="${nucR}" fill="#fff"/>`, rg(g, [[0, col, .45], [.6, col, .1], [1, col, 0]]));
   };
-  I.molecule = ({ atoms = [], bonds = [] } = {}) => {
-    let defs = '', body = '', b = '';
-    for (const [i, j] of bonds) b += `<line x1="${atoms[i][0]}" y1="${atoms[i][1]}" x2="${atoms[j][0]}" y2="${atoms[j][1]}" stroke="#dfe6ff" stroke-width="5" stroke-linecap="round" opacity=".85"/>`;
-    for (const [x, y, r, c1, c2] of atoms) { const s = sphere(c1, c2, r, x, y); defs += s.defs; body += s.fill + s.shade; }
-    return svg(b + body, defs);
+  /* Átomo de hidrógeno en su estado fundamental: la nube de probabilidad del electrón, vista desde fuera. El cuadro es
+     el diámetro del catálogo, dos radios de Bohr (a₀), así que el círculo de trazos, de radio a₀, toca sus bordes: es
+     la distancia al núcleo a la que es más probable encontrar el electrón. El brillo sigue la densidad de probabilidad,
+     que va como e^(−2r/a₀), sumada a lo largo de la línea de visión, y cada punto es una posición sorteada con esa
+     misma densidad (semilla fija). La nube no tiene borde: el dibujo se apaga entre 1,8 y 2,2 a₀, donde el brillo ya
+     es menos del 8 % del del centro. El protón, unas 60 000 veces menor que el cuadro, no se puede dibujar a escala:
+     el punto del centro solo dice dónde está. */
+  I.cloud = ({ col = '#5ee0ff', seed = 7, n = 700 } = {}) => {
+    const g = uid(), R = rnd(seed), FIN = 2.2, st = []; let p = '';
+    const columna = q => { let t = 0; for (let z = .01; z < 14; z += .02) t += Math.exp(-2 * Math.hypot(q, z)); return t * .04; };   /* vale 1 en el centro */
+    for (let k = 0; k <= 11; k++) { const q = k / 11 * FIN; st.push([f2(k / 11), col, f2(.62 * columna(q) * Math.min(1, (FIN - q) / .4))]); }
+    for (let i = 0; i < n; i++) {
+      const d = -.5 * Math.log((1 - R()) * (1 - R()) * (1 - R())), ct = 2 * R() - 1, fi = TAU * R(), h = d * Math.sqrt(1 - ct * ct);
+      if (h < FIN - .05) p += `<circle cx="${f2(50 + 50 * h * Math.cos(fi))}" cy="${f2(50 + 50 * h * Math.sin(fi))}" r=".45"/>`;
+    }
+    return svg(`<circle cx="50" cy="50" r="${50 * FIN}" fill="url(#${g})"/><g fill="#e6fbff" opacity=".6">${p}</g><circle cx="50" cy="50" r="50" fill="none" stroke="${col}" stroke-width=".6" stroke-dasharray="1.6 2.4" opacity=".85"/><circle cx="50" cy="50" r=".9" fill="#fff"/>`, rg(g, st));
+  };
+  /* Molécula en bolas y varillas con su geometría de verdad. atomos: [elemento, x, y, z] en ángstroms; enlaces: pares
+     de índices; lado: lo que mide el cuadro en ángstroms (el tamaño del catálogo); giro: [en x, en y], en grados, para
+     elegir desde dónde se mira. Los núcleos están a escala del cuadro, a la distancia y con el ángulo que les toca.
+     Las bolas no: miden una fracción fija (`bola`) del radio covalente de cada elemento (Cordero et al., 2008), un
+     convenio para que se vean los enlaces. Se pinta de atrás adelante, cada varilla justo antes del más lejano de
+     sus dos átomos, y lo de atrás, más oscuro. */
+  const ELEM = { H: [.31, '#ffffff', '#e2e8f0', '#64748b'], C: [.76, '#f1f5f9', '#a8b3c4', '#334155'], O: [.66, '#fecaca', '#f87171', '#991b1b'] };
+  I.balls = ({ atomos = [], enlaces = [], lado = 1, giro = [0, 0], bola = .6 } = {}) => {
+    const k = 100 / lado, [ax, ay] = giro.map(g => g * Math.PI / 180), cx = Math.cos(ax), sx = Math.sin(ax), cy = Math.cos(ay), sy = Math.sin(ay);
+    const P = atomos.map(([el, x, y, z]) => { const x1 = x * cy + z * sy, z1 = -x * sy + z * cy; return [el, x1 * k, -(y * cx - z1 * sx) * k, (y * sx + z1 * cx) * k]; });
+    const lim = c => { const v = P.map(p => p[c]); return [Math.min(...v), Math.max(...v)]; }, [x0, x1] = lim(1), [y0, y1] = lim(2), [z0, z1] = lim(3);
+    const dx = 50 - (x0 + x1) / 2, dy = 50 - (y0 + y1) / 2, hondo = z => z1 - z0 < 1e-6 ? 0 : .5 * (1 - (z - z0) / (z1 - z0)), id = {}, cosas = [];
+    for (const [i, j] of enlaces) { const a = P[i], b = P[j], g = Math.round(223 - 150 * hondo((a[3] + b[3]) / 2)); cosas.push([Math.min(a[3], b[3]) - .01, `<line x1="${f2(a[1] + dx)}" y1="${f2(a[2] + dy)}" x2="${f2(b[1] + dx)}" y2="${f2(b[2] + dy)}" stroke="rgb(${g},${g + 7},${Math.min(255, g + 32)})" stroke-width="${f2(.16 * k)}" stroke-linecap="round"/>`]); }
+    for (const [el, x, y, z] of P) { const q = `cx="${f2(x + dx)}" cy="${f2(y + dy)}" r="${f2(ELEM[el][0] * bola * k)}"`, h = f2(hondo(z)); id[el] = id[el] || uid(); cosas.push([z, `<circle ${q} fill="url(#${id[el]})"/>${h > .02 ? `<circle ${q} fill="#050816" opacity="${h}"/>` : ''}`]); }
+    return svg(cosas.sort((a, b) => a[0] - b[0]).map(c => c[1]).join(''), Object.keys(id).map(el => rg(id[el], [[0, ELEM[el][1]], [.4, ELEM[el][2]], [1, ELEM[el][3]]], `cx="50%" cy="50%" r="56%" fx="34%" fy="30%"`)).join(''));
   };
   I.cage = ({ c1 = '#94a3b8', c2 = '#334155', n = 60, col = '#e2e8f0' } = {}) => {
     const sp = sphere(c1, c2, 46), P = [], ga = Math.PI * (3 - Math.sqrt(5));
@@ -212,7 +260,23 @@ const ICON = (() => {
   I.sequoia = () => { const g = uid(); return svg(`<rect x="45" y="60" width="10" height="40" rx="2" fill="#7c3f12"/><path d="M50 0 L68 32 L32 32 Z" fill="url(#${g})"/><path d="M50 14 L74 50 L26 50 Z" fill="url(#${g})"/><path d="M50 30 L80 70 L20 70 Z" fill="url(#${g})"/>`, lg(g, [[0, '#4ade80'], [1, '#14532d']], 0, 0, 0, 1)); };
   I.liberty = () => svg(`<rect x="34" y="72" width="32" height="28" fill="#94a3b8"/><rect x="30" y="68" width="40" height="6" fill="#cbd5e1"/><path d="M40 68 L60 68 L62 36 L38 36 Z" fill="#5eead4"/><circle cx="50" cy="29" r="6" fill="#5eead4"/><path d="M44 24 L42 14 M48 22 L48 12 M52 22 L52 12 M56 24 L58 14" stroke="#5eead4" stroke-width="2" stroke-linecap="round"/><path d="M60 42 L74 14" stroke="#5eead4" stroke-width="4" stroke-linecap="round"/><circle cx="75" cy="11" r="4" fill="#fbbf24"/><rect x="38" y="46" width="12" height="10" rx="2" fill="#2dd4bf" opacity=".9"/>`);
   I.iss = () => svg(`<g fill="#fbbf24" opacity=".9"><rect x="2" y="30" width="20" height="40"/><rect x="24" y="30" width="20" height="40"/><rect x="56" y="30" width="20" height="40"/><rect x="78" y="30" width="20" height="40"/></g><path d="M2 40 H44 M2 50 H44 M2 60 H44 M56 40 H98 M56 50 H98 M56 60 H98" stroke="#92400e" stroke-width=".7" opacity=".6"/><rect x="2" y="48" width="96" height="4" fill="#e5e7eb"/><rect x="44" y="24" width="12" height="52" rx="2" fill="#cbd5e1"/><rect x="40" y="38" width="20" height="8" rx="3" fill="#f8fafc"/><rect x="40" y="54" width="20" height="8" rx="3" fill="#f8fafc"/>`);
-  I.field = () => svg(`<rect x="2" y="20" width="96" height="60" fill="#166534"/><g fill="#22c55e" opacity=".35"><rect x="2" y="20" width="16" height="60"/><rect x="34" y="20" width="16" height="60"/><rect x="66" y="20" width="16" height="60"/></g><g fill="none" stroke="#f8fafc" stroke-width="1.4"><rect x="4" y="22" width="92" height="56"/><path d="M50 22 V78"/><circle cx="50" cy="50" r="9"/><rect x="4" y="36" width="14" height="28"/><rect x="82" y="36" width="14" height="28"/></g>`);
+  /* Campo de fútbol visto desde arriba. El cuadro es el largo. El largo y el ancho, en metros, vienen del catálogo; lo
+     demás lo fijan las Reglas de Juego (IFAB, regla 1): círculo central y arcos de 9,15 m de radio, área de penalti a
+     16,5 m de cada poste y 16,5 m de fondo, área de meta a 5,5 m, punto de penalti a 11 m, portería de 7,32 m y un
+     cuarto de círculo de 1 m en cada esquina. Las líneas van más gruesas que los 12 cm que admite el reglamento,
+     para que se vean, y por dentro del borde, como en un campo de verdad. Las franjas del césped son un adorno. */
+  I.field = ({ largo = 105, ancho = 68, franjas = 20 } = {}) => {
+    const u = 100 / largo, H = ancho * u, y0 = 50 - H / 2, t = .5, R = 9.15, P = 7.32;
+    const Y = m => f2(y0 + m * u), a = (ancho - P) / 2 - 16.5, b = (ancho - P) / 2 - 5.5, dy = Math.sqrt(R * R - 5.5 * 5.5);
+    let c = '';
+    for (let k = 0; k < franjas; k++) c += `<rect x="${f2(k * 100 / franjas)}" y="${f2(y0)}" width="${f2(100 / franjas + (k < franjas - 1 ? .05 : 0))}" height="${f2(H)}" fill="${k % 2 ? '#2a9140' : '#1f7a33'}"/>`;
+    const lado = d => {
+      const X = m => f2(d ? 100 - m * u : m * u), x0 = d ? 100 - t / 2 : t / 2;
+      return `<path d="M${x0} ${Y(a)} H${X(16.5)} V${Y(ancho - a)} H${x0} M${x0} ${Y(b)} H${X(5.5)} V${Y(ancho - b)} H${x0} M${X(16.5)} ${Y(ancho / 2 - dy)} A${f2(R * u)} ${f2(R * u)} 0 0 ${d ? 0 : 1} ${X(16.5)} ${Y(ancho / 2 + dy)}"/><circle cx="${X(11)}" cy="50" r=".45" fill="#f8fafc" stroke="none"/>`
+        + [0, 1].map(s => `<path d="M${X(1)} ${f2(s ? y0 + H - t / 2 : y0 + t / 2)} A${f2(u)} ${f2(u)} 0 0 ${d === s ? 0 : 1} ${x0} ${Y(s ? ancho - 1 : 1)}"/>`).join('');
+    };
+    return svg(`${c}<g fill="none" stroke="#f8fafc" stroke-width="${t}"><rect x="${t / 2}" y="${f2(y0 + t / 2)}" width="${100 - t}" height="${f2(H - t)}"/><path d="M50 ${f2(y0)} V${f2(y0 + H)}"/><circle cx="50" cy="50" r="${f2(R * u)}"/><circle cx="50" cy="50" r=".45" fill="#f8fafc" stroke="none"/>${lado(0)}${lado(1)}</g>`);
+  };
   I.pyramid = () => svg(`<path d="M50 14 L6 82 L54 82 Z" fill="#e8c27a"/><path d="M50 14 L54 82 L94 82 Z" fill="#a8762b"/><path d="M6 82 L94 82 L92 88 L8 88 Z" fill="#7c5a1e" opacity=".6"/>`);
   I.eiffel = () => svg(`<path d="M50 2 L52 18 L55 18 L59 52 L64 52 L74 98 L62 98 L58 82 L42 82 L38 98 L26 98 L36 52 L41 52 L45 18 L48 18 Z" fill="#4b3a2f"/><rect x="36" y="50" width="28" height="4" fill="#6b5344"/><rect x="40" y="80" width="20" height="4" fill="#6b5344"/><path d="M44 30 L56 44 M56 30 L44 44 M40 58 L60 78 M60 58 L40 78" stroke="#8a6d5a" stroke-width="1" opacity=".7"/><path d="M42 82 Q50 72 58 82" fill="none" stroke="#2b2119" stroke-width="2"/>`);
   I.burj = () => { const g = uid(); return svg(`<path d="M50 0 L52 22 L55 46 L59 72 L62 100 L38 100 L41 72 L45 46 L48 22 Z" fill="url(#${g})"/><path d="M38 100 L32 78 L41 68 Z M62 100 L68 78 L59 68 Z" fill="#475569"/><path d="M50 10 V100" stroke="#e2e8f0" stroke-width=".6" opacity=".4"/><path d="M46 40 H54 M44 56 H56 M43 72 H57 M41 88 H59" stroke="#cbd5e1" stroke-width=".8" opacity=".5"/>`, lg(g, [[0, '#e2e8f0'], [1, '#64748b']], 0, 0, 0, 1)); };
@@ -222,15 +286,28 @@ const ICON = (() => {
     return svg(`<path d="${blobPath(50, 50, 40, R, .14, 11)}" fill="url(#${g})"/>${cr}`, rg(g, [[0, c1], [1, c2]], `cx="40%" cy="35%" r="70%"`));
   };
   I.everest = () => svg(`<path d="M0 96 L22 56 L36 74 L56 24 L76 58 L100 96 Z" fill="#475569"/><path d="M56 24 L46 44 L52 42 L58 48 L64 44 L70 48 Z" fill="#f8fafc"/><path d="M22 56 L16 66 L22 64 L28 68 L30 66 Z" fill="#e2e8f0"/><path d="M56 24 L76 58 L100 96 L60 96 Z" fill="#334155" opacity=".6"/><path d="M0 96 L100 96" stroke="#1e293b" stroke-width="3"/>`);
-  I.mariana = () => { const g = uid(); return svg(`<rect x="0" y="12" width="100" height="88" fill="url(#${g})"/><path d="M0 46 L36 48 L46 94 L54 94 L64 48 L100 46 L100 100 L0 100 Z" fill="#3b2a1e"/><path d="M36 48 L46 94 L54 94 L64 48 Z" fill="#1a110b"/><path d="M0 14 Q25 10 50 14 T100 14" fill="none" stroke="#bae6fd" stroke-width="2" opacity=".8"/>`, lg(g, [[0, '#38bdf8'], [1, '#082f49']], 0, 0, 0, 1)); };
+  /* Fosa de las Marianas: un corte del océano. El cuadro es la profundidad: la superficie del mar está en y = 0 y el
+     punto más hondo, en y = 100. Las franjas son las zonas del océano, cada una a su profundidad (200, 1 000, 4 000 y
+     6 000 m), y las marcas de la izquierda van cada 2 km. El perfil del fondo es un esquema comprimido a lo ancho: la
+     fosa de verdad es mucho más ancha que honda. La roca sigue un poco por debajo del cuadro, para que la fosa no
+     parta el dibujo en dos. m: la profundidad del catálogo, en metros. */
+  I.mariana = ({ m = 10900 } = {}) => {
+    const y = d => +(d / m * 100).toFixed(2), g = uid(), y0 = y(m - 600), yc = +((800 - 2 * y0) / 6).toFixed(2);
+    const Z = [[0, '#6fd3f5'], [200, '#3d9ddd'], [1000, '#2168b3'], [4000, '#16448c'], [6000, '#0e2d69']];
+    const bandas = Z.map(([d, col], k) => `<rect x="0" y="${y(d)}" width="100" height="${+(y(k + 1 < Z.length ? Z[k + 1][0] : m) - y(d) + .1).toFixed(2)}" fill="${col}"/>`).join('');
+    const lineas = Z.slice(1).map(([d]) => `M0 ${y(d)} H100`).join(' ');
+    const perfil = `M0 ${y(3300)} C14 ${y(3400)} 26 ${y(3800)} 34 ${y(5000)} C40 ${y(5900)} 44 ${y(9000)} 47 ${y0} C48.5 ${yc} 51.5 ${yc} 53 ${y0} C56 ${y(9000)} 60 ${y(6900)} 68 ${y(6100)} C76 ${y(5500)} 88 ${y(5600)} 100 ${y(5900)}`;
+    const marcas = [2, 4, 6, 8, 10].map(k => `<path d="M0 ${y(k * 1000)} h3.2" stroke="#f1f5f9" stroke-width=".7"/><text x="4.4" y="${+(y(k * 1000) + 1.5).toFixed(2)}" font-size="4.2" font-weight="600" font-family="system-ui,sans-serif" fill="#f1f5f9">${k}${k === 2 ? ' km' : ''}</text>`).join('');
+    return svg(`${bandas}<path d="${lineas}" fill="none" stroke="#e0f2fe" stroke-width=".45" stroke-dasharray="1.6 1.6" opacity=".55"/><path d="${perfil} V102.5 H0 Z" fill="url(#${g})"/><path d="${perfil}" fill="none" stroke="#e7c9a0" stroke-width=".8" opacity=".75"/><path d="M0 .5 H100" stroke="#e0f7ff" stroke-width="1" opacity=".9"/>${marcas}`, lg(g, [[0, '#a07a52'], [.45, '#6b4a31'], [1, '#33231a']], 0, 0, 0, 1));
+  };
   I.manhattan = () => svg(`<rect x="0" y="0" width="100" height="100" fill="#0c4a6e" opacity=".55"/><g transform="rotate(-62 50 50)"><rect x="8" y="40" width="84" height="20" rx="9" fill="#a3a3a3"/><path d="M16 40 V60 M24 40 V60 M32 40 V60 M40 40 V60 M48 40 V60 M56 40 V60 M64 40 V60 M72 40 V60 M80 40 V60 M8 47 H92 M8 53 H92" stroke="#525252" stroke-width=".8"/><rect x="40" y="43" width="18" height="14" rx="1" fill="#4ade80" opacity=".9"/></g>`);
   I.olympus = () => { const g = uid(); return svg(`<circle cx="50" cy="50" r="48" fill="url(#${g})"/><circle cx="50" cy="50" r="48" fill="none" stroke="#fca5a5" stroke-width="1" opacity=".5"/><circle cx="50" cy="50" r="34" fill="none" stroke="#fecaca" stroke-width=".8" opacity=".3"/><circle cx="50" cy="50" r="20" fill="none" stroke="#fecaca" stroke-width=".8" opacity=".3"/><ellipse cx="50" cy="48" rx="9" ry="7" fill="#7f1d1d"/><ellipse cx="54" cy="52" rx="5" ry="4" fill="#450a0a"/>`, rg(g, [[0, '#f97316'], [.6, '#c2410c'], [1, '#7c2d12']])); };
   I.iberia = () => { const p = 'M8 18 L22 12 L40 10 L58 11 L72 12 L80 24 L76 40 L72 52 L74 60 L66 70 L58 76 L46 78 L36 80 L28 74 L18 70 L6 66 L4 50 L6 34 Z'; return svg(`<rect x="0" y="0" width="100" height="100" fill="#0c4a6e" opacity=".5"/><path d="${p}" fill="#84cc16"/><path d="${p}" fill="none" stroke="#ecfccb" stroke-width=".8" opacity=".7"/><path d="M30 30 L46 28 L62 32" fill="none" stroke="#a16207" stroke-width="1.5" opacity=".6"/><path d="M20 64 L36 60 L50 62" fill="none" stroke="#a16207" stroke-width="1.5" opacity=".5"/>`); };
-  I.reef = () => {
-    const R = rnd(23); let s = '';
-    for (let i = 0; i < 70; i++) { const y = R() * 100, x = 44 + Math.sin(y / 18) * 6 + (R() + R() - 1) * 10; s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(1 + R() * 2.4)}" fill="${R() > .5 ? '#5eead4' : '#99f6e4'}" opacity="${f1(.5 + R() * .5)}"/>`; }
-    return svg(`<rect x="0" y="0" width="100" height="100" fill="#0369a1"/><path d="M0 0 L34 0 Q40 30 30 60 Q22 84 36 100 L0 100 Z" fill="#a3e635" opacity=".9"/><path d="M34 0 Q40 30 30 60 Q22 84 36 100" fill="none" stroke="#fef3c7" stroke-width="2"/>${s}`);
-  };
+  /* Gran Barrera de Coral: un mapa con el norte arriba, a la escala del cuadro (el lado son los 2 300 km del catálogo).
+     tierra y arrecifes son caminos SVG ya proyectados, que vienen del catálogo (datos de Natural Earth). La tierra es
+     Queensland, con el sur de Nueva Guinea arriba; los arrecifes van con un trazo más grueso que su anchura real, que
+     a esta escala no se vería. */
+  I.reef = ({ tierra = '', arrecifes = '' } = {}) => svg(`<rect x="0" y="0" width="100" height="100" fill="#075985"/><path d="${tierra}" fill="#7d9a4b"/><path d="${arrecifes}" fill="none" stroke="#5eead4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".28"/><path d="${arrecifes}" fill="none" stroke="#99f6e4" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round"/>`);
 
   /* ---- planetas, estrellas y distancias ---- */
   I.planet = ({ c1 = '#9ca3af', c2 = '#374151', bands = [], ring: rg_ = null, spots = [], craters = 0, cap = false, seed = 1, glow = null, extra = '' } = {}) => {
@@ -258,7 +335,23 @@ const ICON = (() => {
     const g = uid(), rc = uid(), rr = { rx: 84, ry: 17, w: 12, tilt: -14, col: `url(#${g})` };
     return svg(`${ring(rr)}<circle cx="50" cy="50" r="48" fill="${col}" opacity=".45"/><circle cx="50" cy="50" r="45" fill="#000"/><circle cx="50" cy="50" r="46" fill="none" stroke="${col}" stroke-width="2.5"/><circle cx="50" cy="50" r="46" fill="none" stroke="#fff" stroke-width="1" opacity=".7"/>${ring(rr, rc)}`, lg(g, [[0, col, .1], [.45, '#fff'], [.6, col], [1, col, .1]], 0, 0, 1, 0) + `<clipPath id="${rc}"><rect x="-60" y="50" width="220" height="120"/></clipPath>`);
   };
-  I.distance = ({ a = '', b = '', col = '#e2e8f0' } = {}) => svg(`<line x1="12" y1="50" x2="88" y2="50" stroke="${col}" stroke-width="1.5" stroke-dasharray="4 4" opacity=".7"/><path d="M12 42 V58 M88 42 V58" stroke="${col}" stroke-width="1.5" opacity=".8"/>${a}${b}`);
+  /* Distancia: la cota va de borde a borde del cuadro, que es la distancia del catálogo, y los dos cuerpos tienen el
+     centro en x = 0 y en x = 100. a y b son [tipo, radio, giro]: el radio, en unidades del cuadro, sale del catálogo
+     (escalas-data.js). Un cuerpo se dibuja a su tamaño si se llega a ver; si no, queda una mota de un tamaño fijo,
+     menor que cualquier cuerpo dibujado a escala, que solo dice dónde está. Las marcas de los extremos dejan libre
+     el centro para no tapar el cuerpo. */
+  const MOTA = .3, CUERPO = {
+    tierra: (x, r, m) => `<circle cx="${x}" cy="50" r="${r}" fill="#3b82f6"/>${m ? '' : `<circle cx="${f2(x - r * .25)}" cy="${f2(50 - r * .2)}" r="${f2(r * .42)}" fill="#4ade80"/><circle cx="${x}" cy="50" r="${r}" fill="none" stroke="#bfdbfe" stroke-width="${f2(r * .12)}" opacity=".7"/>`}`,
+    luna: (x, r) => `<circle cx="${x}" cy="50" r="${r}" fill="#d4d4d8"/>`,
+    sol: (x, r) => `<circle cx="${x}" cy="50" r="${f2(r * 2.4)}" fill="#fde047" opacity=".28"/><circle cx="${x}" cy="50" r="${r}" fill="#fde047"/>`,
+    enana: (x, r) => `<circle cx="${x}" cy="50" r="${f2(r * 2.4)}" fill="#f87171" opacity=".28"/><circle cx="${x}" cy="50" r="${r}" fill="#f87171"/>`,
+    galaxia: (x, r, m, giro) => `<g transform="translate(${x} 50) rotate(${giro})"><ellipse rx="${r}" ry="${f2(r * .36)}" fill="#c7d2fe" opacity=".9"/><ellipse rx="${f2(r * .33)}" ry="${f2(r * .22)}" fill="#fff"/></g>`,
+  };
+  I.distance = ({ a = ['luna'], b = ['luna'], col = '#e2e8f0' } = {}) => {
+    const cuerpo = (x, [tipo, r, giro = 0]) => { const m = !(r >= MOTA), q = m ? MOTA : f2(r); return [CUERPO[tipo](x, q, m, giro), q]; };
+    const [ca, ra] = cuerpo(0, a), [cb, rb] = cuerpo(100, b), marca = (x, r) => { const h = f2(Math.max(3, r + 2)); return `M${x} ${f2(50 - h - 6)} V${f2(50 - h)} M${x} ${f2(50 + h)} V${f2(50 + h + 6)}`; };
+    return svg(`<line x1="${f2(ra + 1)}" y1="50" x2="${f2(100 - rb - 1)}" y2="50" stroke="${col}" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/><path d="${marca(0, ra)} ${marca(100, rb)}" stroke="${col}" stroke-width="1.2" opacity=".8"/>${ca}${cb}`);
+  };
   I.solarsystem = () => {
     const rs = [6, 9, 12, 15, 24, 31, 39, 46], cols = ['#9ca3af', '#fcd34d', '#60a5fa', '#f87171', '#fbbf24', '#fde68a', '#67e8f9', '#60a5fa']; let orb = '';
     rs.forEach((r, i) => { const a = i * 1.3; orb += `<circle cx="50" cy="50" r="${r}" fill="none" stroke="#94a3b8" stroke-width=".6" opacity=".55"/><circle cx="${f1(50 + r * Math.cos(a))}" cy="${f1(50 + r * Math.sin(a))}" r="${i === 4 ? 2.6 : i === 5 ? 2.2 : 1.4}" fill="${cols[i]}"/>`; });
@@ -270,7 +363,8 @@ const ICON = (() => {
     return svg(`<line x1="4" y1="50" x2="96" y2="50" stroke="url(#${g})" stroke-width="10" opacity=".25"/><line x1="4" y1="50" x2="96" y2="50" stroke="url(#${g})" stroke-width="3"/><circle cx="6" cy="50" r="6" fill="url(#${h})"/><path d="M89 43 L97 50 L89 57" fill="none" stroke="${col}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="50" y="72" text-anchor="middle" font-size="11" font-family="system-ui,sans-serif" font-weight="600" fill="${col}" opacity=".9">${label}</text>`, lg(g, [[0, '#fff'], [1, col, .35]], 0, 0, 1, 0) + rg(h, [[0, '#fff'], [.6, '#fde047'], [1, '#f97316', 0]]));
   };
   I.helio = () => { const g = uid(); return svg(`<path d="M10 50 Q10 10 50 10 Q84 10 100 50 Q84 90 50 90 Q10 90 10 50 Z" fill="url(#${g})"/><path d="M12 50 Q14 22 46 20 Q74 20 92 50 Q74 80 46 80 Q14 78 12 50 Z" fill="none" stroke="#fde68a" stroke-width="1" opacity=".5"/><path d="M98 36 L112 30 M100 50 L116 50 M98 64 L112 70" stroke="#fde68a" stroke-width="1.5" opacity=".6"/><circle cx="46" cy="50" r="3" fill="#fff"/><circle cx="46" cy="50" r="7" fill="#fde047" opacity=".5"/><path d="M0 30 L8 34 M0 50 L8 50 M0 70 L8 66" stroke="#60a5fa" stroke-width="2" opacity=".7" stroke-linecap="round"/>`, rg(g, [[0, '#fde68a', .35], [.7, '#f59e0b', .12], [1, '#f59e0b', .03]])); };
-  I.oort = () => svg(`<circle cx="50" cy="50" r="2" fill="#fde047"/>${dots(rnd(61), 320, 'ring', '#e2e8f0', '#93c5fd', .35, 1, { inner: 24 })}`);
+  /* Nube de Oort: una esfera de motas más poblada hacia el centro, sin hueco, que es lo que dicen los modelos (el reparto, uniforme en el radio, es un esquema) */
+  I.oort = () => svg(`${dots(rnd(23), 420, 'ring', '#e2e8f0', '#93c5fd', .3, .9, { inner: 1.5, rad: 50 })}<circle cx="50" cy="50" r="1.3" fill="#fde047"/>`);
   I.nebula = ({ blobs = [], stars = 20, seed = 9, blur = 5, fil = [], extra = '' } = {}) => {
     const f = uid(), R = rnd(seed); let b = '', fl = '';
     for (const [x, y, rx, ry, col, op, rot = 0] of blobs) b += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${col}" opacity="${op}" transform="rotate(${rot} ${x} ${y})"/>`;
@@ -295,7 +389,14 @@ const ICON = (() => {
     const barEl = bar ? `<ellipse cx="50" cy="50" rx="${bar}" ry="${bar * .32}" fill="${c3}" opacity=".7" transform="rotate(57 50 50)"/>` : '';
     return svg(`<g transform="translate(50 50) rotate(${rot}) scale(1 ${tilt}) translate(-50 -50)"><circle cx="50" cy="50" r="49" fill="url(#${halo})"/>${paths}${barEl}${pts}<circle cx="50" cy="50" r="14" fill="url(#${core})"/></g>`, rg(core, [[0, '#fff'], [.4, c3], [1, c3, 0]]) + rg(halo, [[0, c2, .35], [1, c2, 0]]));
   };
-  I.group = () => { const R = rnd(101); const mini = (x, y, s, rot) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><ellipse rx="12" ry="4" fill="#c7d2fe" opacity=".85"/><ellipse rx="4" ry="2.5" fill="#fff"/></g>`; return svg(`${dots(R, 50, 'disc', '#fff', '#a5b4fc', .5, 1.6)}${mini(34, 44, 1.2, -25)}${mini(68, 58, 1, 20)}${mini(50, 76, .5, 0)}${mini(28, 70, .4, 40)}${mini(74, 30, .45, -10)}`); };
+  /* Grupo Local: cada galaxia conocida, en su sitio (escalas-grupo-local-gen.py). El cuadro es el diámetro del catálogo. Las tres espirales, discos de
+     su diámetro; las enanas, que no llegarían a verse, motas todas iguales. */
+  I.group = ({ mw, m31, m33, enanas = '', r = {} } = {}) => {
+    const g = uid();
+    const disco = (p, q) => p ? `<circle cx="${p[0]}" cy="${p[1]}" r="${f2(q * 2.6)}" fill="url(#${g})"/><circle cx="${p[0]}" cy="${p[1]}" r="${f2(q)}" fill="#fff"/>` : '';
+    return svg(`<g fill="#a5b4fc">${enanas.split(' ').filter(Boolean).map(e => { const [x, y] = e.split(','); return `<circle cx="${x}" cy="${y}" r=".36"/>`; }).join('')}</g>${disco(mw, r.mw)}${disco(m31, r.m31)}${disco(m33, r.m33)}`,
+      `<radialGradient id="${g}"><stop offset=".38" stop-color="#e0e7ff" stop-opacity=".5"/><stop offset="1" stop-color="#e0e7ff" stop-opacity="0"/></radialGradient>`);
+  };
   I.cluster = () => {
     const R = rnd(111), h = uid(); let g = '';
     for (let i = 0; i < 18; i++) { const a = R() * TAU, d = Math.sqrt(R()) * 42, x = f1(50 + d * Math.cos(a)), y = f1(50 + d * Math.sin(a)); g += `<ellipse cx="${x}" cy="${y}" rx="${f1(2 + R() * 4)}" ry="${f1(1 + R() * 2)}" fill="#e0e7ff" opacity="${f1(.5 + R() * .5)}" transform="rotate(${f1(R() * 180)} ${x} ${y})"/>`; }
