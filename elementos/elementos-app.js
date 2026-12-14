@@ -338,7 +338,7 @@ function montarControles() {
   $('#cosas').innerHTML = COSAS.map(c => `<button type="button" class="chipb" data-v="${c.id}" aria-pressed="false">${esc(T.cosas[c.id].n)}</button>`).join('');
   CH_F = $$('#fraguas .chipb'); CH_C = $$('#cosas .chipb');
   $('#notas').innerHTML = NOTAS.map(o => { const t = T.notas[o.id], z = T.cert[o.z]; return `<article class="nota"><h3>${esc(prose(t.n))}</h3><span class="cz"><b>${esc(z[0])}</b>${esc(z[1])}</span><p>${esc(prose(t.d))}</p></article>`; }).join('');
-  for (const el of $$('#d-help p, #d-help dd')) el.textContent = prose(el.textContent);
+  for (const el of $$('#d-help p:not(.errores), #d-help dd')) el.textContent = prose(el.textContent);   /* el aviso de errores lleva un enlace y lo escribe la base */
 }
 /* en las filas de fichas que se desplazan de lado, deja a la vista la elegida */
 function aLaVista(c) {

@@ -18,7 +18,7 @@ Elemento memorable: la lluvia de luz. Columnas de color que caen desde el espaci
 | `espectro-textos.es.js`, `espectro-textos.en.js` | Todo lo que se lee, por idioma: interfaz, frases con datos, y el nombre y el texto de bandas, causas, categorías, niveles de certeza, comparaciones y fichas. Los que más se editan |
 | `espectro-fis.js` | Física: conversiones entre frecuencia, longitud de onda y energía, ley de Wien, interpolación del perfil, color de cada frecuencia. Funciones puras, sin DOM |
 | `espectro-app.js` | Formato, estado, dibujo, HUD, entrada, ficha, buscador, arranque |
-| `espectro-styles.css`, `espectro-template.html` | Estilos (derivados de `escalas-styles.css`) y esqueleto con los marcadores `{{CSS}} {{BASE}} {{TEXTOS}} {{FIS}} {{DATA}} {{APP}}`, los del sitio (`{{LANG}}`, `{{SITIO}}`, `{{CABECERA}}`, `{{IDIOMA}}`, `{{NOTAS}}`) y un `{{t:clave}}` por cada texto fijo |
+| `espectro-styles.css`, `espectro-template.html` | Estilos (derivados de `escalas-styles.css`) y esqueleto con los marcadores `{{CSS}} {{BASE}} {{TEXTOS}} {{FIS}} {{DATA}} {{APP}}`, los del sitio (`{{LANG}}`, `{{SITIO}}`, `{{CABECERA}}`, `{{IDIOMA}}`, `{{ERRORES}}`, `{{NOTAS}}`) y un `{{t:clave}}` por cada texto fijo |
 | `espectro-build.js` | Ensamblado con `base/base-build.js`: un HTML por cada `espectro-textos.<idioma>.js` (`--sitio <dir>` para el despliegue, `--suelto [dir]` para probarlo sin enlace de idioma) |
 | `espectro-check.js` | Comprobaciones sin navegador: plantilla, catálogo, tablas, física, y los textos de cada idioma (mismas claves y mismas cifras que el español) |
 | `espectro-atm-gen.js` | Herramienta de desarrollo: calcula el tramo de rayos X y gamma del perfil. No entra en el HTML; `espectro-check.js` la usa para comparar |

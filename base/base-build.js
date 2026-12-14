@@ -8,6 +8,7 @@
      {{SITIO}}      nombre del laboratorio (base-sitio.js), p. ej. en el <title>
      {{CABECERA}}   en <head>: canonical, hreflang, Open Graph y analítica (base-sitio.js; solo al ensamblar el sitio)
      {{IDIOMA}}     enlace a la misma exposición en los otros idiomas (vacío si se ensambla un HTML suelto)
+     {{ERRORES}}    aviso con el correo para comunicar un error (base-sitio.js); al menos una vez, y en todos los modos
      {{NOTAS}}      opcional: enlace a las notas del laboratorio que salen de la exposición (notas/notas-lib.js); vacío si
                     no tiene ninguna o si se ensambla un HTML suelto. La exposición da su id con la opción notas
    Uso desde <prefijo>-build.js: require('../base/base-build.js').buildAll({ dir, template, parts, texts, names, routes, notas }, process.argv.slice(2))
@@ -40,12 +41,12 @@ function build({ dir, template, parts, texts, lang, out, alt = [], route, notas 
   const idioma = !alt.length ? '' : '<p class="idioma">' + alt.map(a => `<a href="${escHtml(a.href)}" hreflang="${a.lang}" lang="${a.lang}" data-largo="${escHtml(LANGS[a.lang].also)}" data-cerrar="${escHtml(LANGS[a.lang].close)}">${escHtml(LANGS[a.lang].name)}</a>`).join(' · ') + '</p>';
   const fixed = { LANG: lang, IDIOMA: idioma };
   let html = read(template);
-  for (const k of Object.keys(fixed)) if (!html.includes('{{' + k + '}}')) throw new Error('la plantilla no tiene el marcador {{' + k + '}}');
+  for (const k of Object.keys(fixed).concat('ERRORES')) if (!html.includes('{{' + k + '}}')) throw new Error('la plantilla no tiene el marcador {{' + k + '}}');
   html = html.replace(/\{\{t:([^{}]*)\}\}/g, (m, k) => {
     if (typeof T.ui[k] !== 'string') throw new Error('la plantilla pide el texto «' + k + '» y ' + texts + ' no lo tiene');
     return escHtml(T.ui[k]);
   }).replace(/\{\{(LANG|IDIOMA)\}\}/g, (m, k) => fixed[k]).replace(/\{\{NOTAS\}\}/g, () => notas);
-  html = rellenar(html, route === undefined ? {} : { lang, route, alt: alt.map(a => ({ lang: a.lang, route: a.route })) });
+  html = rellenar(html, route === undefined ? { lang } : { lang, route, alt: alt.map(a => ({ lang: a.lang, route: a.route })) });
 
   /* 2. archivos: cada marcador que queda debe tener su archivo, y cada archivo su marcador */
   const content = {};

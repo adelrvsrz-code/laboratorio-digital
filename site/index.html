@@ -3,7 +3,7 @@
      Al añadir una exposición, una entrada más en la lista de las dos.
      Los enlaces antiguos a la raíz con un objeto de Órdenes de magnitud (…/#tierra) se siguen atendiendo.
      Es una plantilla: base/base-sitio.js --sitio pone en sus marcadores el nombre del laboratorio y la cabecera (canonical, hreflang,
-     Open Graph y analítica) y, en el marcador NOTAS, las notas más recientes (notas/notas-lib.js). No se abre tal cual: se ve en el sitio ensamblado. -->
+     Open Graph y analítica) y, en el marcador NOTAS, las notas más recientes (notas/notas-lib.js) y, en el marcador ERRORES, el aviso con el correo para comunicar un error. No se abre tal cual: se ve en el sitio ensamblado. -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -57,6 +57,8 @@ h1{font-weight:800;font-size:clamp(32px,6.4vw,58px);line-height:1.02}
 .notas p a{color:var(--ink);text-underline-offset:3px}
 footer{margin-top:28px;color:var(--dust);font-size:13.5px}
 footer a{color:var(--ink)}
+.errores{margin:8px 0 0}
+.errores a{text-underline-offset:3px;overflow-wrap:anywhere}
 @media (max-width:560px){
   .expos a{grid-template-columns:64px 1fr;gap:16px;padding:12px 8px}
   .expos svg{width:64px;height:64px}
@@ -106,7 +108,7 @@ footer a{color:var(--ink)}
     </a></li>
   </ul>
   {{NOTAS}}
-  <footer>Código con licencia MIT y contenidos con licencia CC BY-SA 4.0. Las fuentes están en el <a href="https://github.com/adelrvsrz-code/laboratorio-digital">repositorio</a>.</footer>
+  <footer>Código con licencia MIT y contenidos con licencia CC BY-SA 4.0. Las fuentes están en el <a href="https://github.com/adelrvsrz-code/laboratorio-digital">repositorio</a>.{{ERRORES}}</footer>
 </main>
 </body>
 </html>
