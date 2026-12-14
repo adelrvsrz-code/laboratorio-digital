@@ -39,6 +39,73 @@ for (const o of OBJECTS) if (o.i[0] === 'group') {
   if (pts.length <= 100 || pts.some(p => p.length !== 2 || !p.every(isFinite))) fail('el mapa de', o.id, 'no trae más de cien enanas, que es lo que dice su ficha');
   if (pts.some(p => Math.hypot(p[0] - 50, p[1] - 50) > 50)) fail('el mapa de', o.id, 'tiene galaxias fuera del diámetro');
 }
+/* Los siete mapas dibujados con datos (sistema solar, heliosfera, Burbuja Local, brazo de Orión, Bootes, Laniakea y la
+   Gran Muralla): que los datos sean los que escribieron las herramientas y que digan lo que dicen las fichas. */
+{
+  const { PLANETAS, HELIO, BURBUJA, BRAZO, BOOTES, LANIAKEA, ESTALLIDOS, UA, PC, DCOM } = vm.runInContext('({ PLANETAS, HELIO, BURBUJA, BRAZO, BOOTES, LANIAKEA, ESTALLIDOS, UA, PC, DCOM })', ctx);
+  const fila = id => OBJECTS.find(p => p.id === id), D = Math.PI / 180;
+  const fnv = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
+  /* Sistema solar: el cuadro es la órbita de Neptuno, y la Tierra está donde la pone una fórmula independiente del Sol
+     (longitud aparente de baja precisión del Astronomical Almanac), a menos de una décima de grado */
+  {
+    const o = fila('sistema-solar'), n = Date.parse(PLANETAS.fecha + 'T00:00:00Z') / 864e5 + 2440587.5 - 2451545, T = n / 36525, [a, e, L, w, dL] = PLANETAS.el[2];
+    if (PLANETAS.el.length !== 8 || Math.abs(2 * PLANETAS.el[7][0] / (o.s / UA) - 1) > .002) fail('el cuadro del sistema solar no es el diámetro de la órbita de Neptuno');
+    const M = (L + dL * T - w) % 360 * D; let E = M; for (let k = 0; k < 12; k++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+    const tierra = ((Math.atan2(Math.sqrt(1 - e * e) * Math.sin(E), Math.cos(E) - e) / D + w) % 360 + 360) % 360;
+    const g = (357.528 + .9856003 * n) * D, sol = (280.46 + .9856474 * n + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g) - 1.39697 * T) % 360;   // menos la precesión: la fórmula da la longitud para el equinoccio de la fecha y los elementos son de J2000
+    if (Math.abs(((tierra - sol - 180) % 360 + 540) % 360 - 180) > .05) fail('la Tierra del sistema solar no está donde toca el', PLANETAS.fecha, '(', tierra.toFixed(2), 'frente a', ((sol + 180) % 360).toFixed(2), ')');
+  }
+  /* Heliosfera: las distancias de los cuatro cruces son las publicadas (94 y 121,6 UA la Voyager 1; 83,7 y 119 la 2) y la
+     ficha dice «unas 120»; el cuadro es dos veces eso */
+  {
+    const o = fila('heliosfera'), r = p => Math.hypot(...p), [v1, v2] = HELIO.sondas;
+    for (const [p, d] of [[v1.choque, 94.0], [v1.pausa, 121.6], [v2.choque, 83.7], [v2.pausa, 119.0]]) if (Math.abs(r(p) - d) > .15) fail('un cruce de la heliosfera no está a la distancia publicada:', r(p).toFixed(2), 'frente a', d);
+    if (Math.abs(o.s / UA / (r(v1.pausa) + r(v2.pausa)) - 1) > .02) fail('el cuadro de la heliosfera no es dos veces la distancia a la heliopausa');
+    if (!(r(v1.hoy) > r(v1.pausa) && r(v2.hoy) > r(v2.pausa))) fail('las Voyager de la heliosfera no están hoy más allá de la heliopausa');
+  }
+  /* Burbuja Local: 180 direcciones, la cáscara ordenada (dentro < pico < fuera) y el diámetro medio en el plano, el del catálogo */
+  {
+    const o = fila('burbuja'), n = BURBUJA.pico.length;
+    if (n !== 180 || BURBUJA.dentro.length !== n || BURBUJA.fuera.length !== n) fail('la Burbuja Local no trae 180 direcciones');
+    if (BURBUJA.pico.some((p, i) => !(BURBUJA.dentro[i] <= p && p <= BURBUJA.fuera[i]))) fail('la cáscara de la Burbuja Local no está ordenada');
+    const diam = BURBUJA.pico.reduce((s, p) => s + p, 0) / n * 2;
+    if (Math.abs(diam / (o.s / PC) - 1) > .12) fail('el diámetro medio de la Burbuja Local en el plano (', diam.toFixed(0), 'pc ) no es el del catálogo');
+    if (fnv(JSON.stringify([BURBUJA.pico, BURBUJA.dentro, BURBUJA.fuera])) !== 'ae18ccb8') fail('los datos de la Burbuja Local no son los que escribió escalas-burbuja-gen.js');
+  }
+  /* Brazo de Orión: el Sol queda por dentro del eje, a más de una anchura (lo que dice la ficha), y la ficha da la anchura del catálogo */
+  {
+    const { R0, Rk, bk, psi, ancho } = BRAZO.ajuste, eje = Rk * Math.exp(bk * D * Math.tan(psi * D));
+    if (BRAZO.fuentes.length !== 21 || BRAZO.fuentes.some(f => f.length !== 3 || !(f[2] > .45))) fail('el brazo de Orión no trae sus 21 fuentes a menos de 2,2 kpc');
+    if (!(eje - R0 > ancho && eje - R0 < fila('brazo').s / PC / 2e3)) fail('el Sol no queda entre el eje y el borde interior del brazo de Orión');
+  }
+  /* Bootes: la cadena es la de la herramienta, y cerca del centro hay tres veces menos galaxias que alrededor, como dice la ficha */
+  {
+    const P = []; for (let i = 0; i < BOOTES.gal.length; i += 4) P.push(Math.hypot(parseInt(BOOTES.gal.substr(i, 2), 36) / 2 - 66, 66 - parseInt(BOOTES.gal.substr(i + 2, 2), 36) / 2));
+    if (fnv(BOOTES.gal) !== '0ecec7f1' || P.length !== 688) fail('las galaxias de Bootes no son las que escribió escalas-bootes-gen.js');
+    if (P.some(d => d > BOOTES.campo + .8)) fail('hay galaxias de Bootes fuera del campo');
+    const dens = (a, b) => P.filter(d => d >= a && d < b).length / (b * b - a * a), razon = dens(50, BOOTES.campo) / dens(0, 30);
+    if (!(razon > 2.6 && razon < 3.4)) fail('en Bootes la densidad de alrededor no es 3 veces la del centro, que es lo que dice la ficha:', razon.toFixed(2));
+    if (Math.abs(fila('bootes').s / 3.0857e22 - 100.46) > .05) fail('el tamaño de Bootes ha cambiado: hay que rehacer el mapa con escalas-bootes-gen.js');
+  }
+  /* Laniakea: la cadena es la de la herramienta y todas las líneas acaban junto al atractor */
+  {
+    const L = LANIAKEA.lineas.split(' '), fin = l => [parseInt(l.substr(l.length - 4, 2), 36) / 2 - 60, parseInt(l.substr(l.length - 2, 2), 36) / 2 - 60];
+    if (fnv(LANIAKEA.lineas) !== 'e0d0413e' || L.length !== 89) fail('las líneas de Laniakea no son las que escribió escalas-laniakea-gen.js');
+    const lejos = L.filter(l => Math.hypot(fin(l)[0] - LANIAKEA.atractor[0], fin(l)[1] - LANIAKEA.atractor[1]) > 5).length;
+    if (lejos) fail(lejos, 'líneas de Laniakea no acaban en el atractor');
+    if (Math.abs(fila('laniakea').s / 3.0857e22 - 158.8) > .1) fail('el tamaño de Laniakea ha cambiado: hay que rehacer las líneas con escalas-laniakea-gen.js');
+  }
+  /* Gran Muralla: 50 estallidos entre z = 1,6 y 2,1, y el centro del mapa es el del círculo de 45° que más reúne */
+  {
+    const o = fila('muralla'), v = ESTALLIDOS.map(([a, d]) => [Math.cos(d * D) * Math.cos(a * D), Math.cos(d * D) * Math.sin(a * D), Math.sin(d * D)]);
+    if (ESTALLIDOS.length !== 50 || ESTALLIDOS.some(e => !(e[2] >= 1.6 && e[2] <= 2.1))) fail('los estallidos de la Gran Muralla no son 50 entre 1,6 y 2,1');
+    const cuenta = (a, d) => { const u = [Math.cos(d * D) * Math.cos(a * D), Math.cos(d * D) * Math.sin(a * D), Math.sin(d * D)]; return v.filter(w => u[0] * w[0] + u[1] * w[1] + u[2] * w[2] > Math.cos(45 * D)).length; };
+    let mejor = [0]; for (let d = -90; d <= 90; d++) for (let a = 0; a < 360; a++) { const n = cuenta(a, d); if (n > mejor[0]) mejor = [n, a, d]; }
+    if (mejor[1] !== o.i[1].centro[0] || mejor[2] !== o.i[1].centro[1] || mejor[0] !== 16) fail('el centro del mapa de la Gran Muralla no es el del círculo con más estallidos:', mejor.join(' '));
+    if (!(o.i[1].pts.length >= 8 && o.i[1].pts.length <= 20)) fail('el mapa de la Gran Muralla no trae sus estallidos');
+    if (Math.abs(DCOM(1) / 3395 - 1) > .01) fail('la distancia comóvil no sale: a z = 1 son unos 3 395 Mpc con H₀ = 67,7 y Ωm = 0,31');
+  }
+}
 /* Las moléculas dibujadas con su geometría: el cuadro es el tamaño del catálogo y los átomos están donde dicen las notas */
 {
   const mol = id => OBJECTS.find(o => o.id === id).i[1], d = (m, i, j) => Math.hypot(...[1, 2, 3].map(k => m.atomos[i][k] - m.atomos[j][k]));
