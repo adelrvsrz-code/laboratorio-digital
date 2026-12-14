@@ -65,6 +65,11 @@ escalas/                     exposición «Órdenes de magnitud»
                              que guarda el catálogo (Python, sin dependencias)
   escalas-grupo-local-gen.py herramienta de desarrollo: hace con la Local Volume Database el mapa del Grupo Local
                              que guarda el catálogo (Python, sin dependencias)
+  escalas-bootes-gen.js      herramienta de desarrollo: pide a SDSS las galaxias del mapa del vacío de Bootes (Node, sin dependencias)
+  escalas-laniakea-gen.js    herramienta de desarrollo: calcula con el campo de velocidades de Cosmicflows-4 las líneas
+                             de corriente de Laniakea (Node, sin dependencias)
+  escalas-burbuja-gen.js     herramienta de desarrollo: saca del modelo de O'Neill et al. (2024) el corte de la Burbuja Local
+                             (Node, sin dependencias)
   escalas-glucosa-gen.py     herramienta de desarrollo: calcula la geometría de la glucosa que guarda el catálogo
                              (necesita Python con RDKit y numpy)
   escalas-app.js             lógica: distribución, zoom, canvas, imágenes, fichas, buscador…

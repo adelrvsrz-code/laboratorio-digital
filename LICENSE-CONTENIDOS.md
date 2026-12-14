@@ -27,3 +27,9 @@ Algunos dibujos de «Órdenes de magnitud» se hacen con datos ajenos, que no so
 - La costa de Queensland y los arrecifes del mapa de la Gran Barrera, y la silueta de la península ibérica: Natural Earth, dominio público.
 - La silueta de Manhattan: límites de distritos del Departamento de Urbanismo de la ciudad de Nueva York, tomados de la copia que publica el proyecto click_that_hood.
 - Las posiciones de las galaxias del Grupo Local: Local Volume Database, de A. B. Pace (2025), publicada con CC0.
+- Las órbitas de los planetas y las posiciones de las sondas Voyager: elementos orbitales y efemérides del Jet Propulsion Laboratory (NASA).
+- La cáscara de la Burbuja Local: modelo de O'Neill, Zucker, Goodman y Edenhofer (2024), publicado con CC0 en Harvard Dataverse.
+- Las regiones de formación estelar del brazo de Orión y la espiral ajustada: Reid et al. (2019), *The Astrophysical Journal* 885, 131.
+- Las galaxias del mapa del vacío de Bootes: Sloan Digital Sky Survey, DR17.
+- Las líneas de corriente de Laniakea: campo de velocidades y cuencas de atracción de Cosmicflows-4 (Courtois et al., 2023; Dupuy y Courtois, 2023), que piden que se cite el artículo.
+- Los estallidos de rayos gamma de la Gran Muralla: tabla de estallidos de la misión Swift (NASA).

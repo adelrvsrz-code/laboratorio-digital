@@ -352,17 +352,59 @@ const ICON = (() => {
     const [ca, ra] = cuerpo(0, a), [cb, rb] = cuerpo(100, b), marca = (x, r) => { const h = f2(Math.max(3, r + 2)); return `M${x} ${f2(50 - h - 6)} V${f2(50 - h)} M${x} ${f2(50 + h)} V${f2(50 + h + 6)}`; };
     return svg(`<line x1="${f2(ra + 1)}" y1="50" x2="${f2(100 - rb - 1)}" y2="50" stroke="${col}" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/><path d="${marca(0, ra)} ${marca(100, rb)}" stroke="${col}" stroke-width="1.2" opacity=".8"/>${ca}${cb}`);
   };
-  I.solarsystem = () => {
-    const rs = [6, 9, 12, 15, 24, 31, 39, 46], cols = ['#9ca3af', '#fcd34d', '#60a5fa', '#f87171', '#fbbf24', '#fde68a', '#67e8f9', '#60a5fa']; let orb = '';
-    rs.forEach((r, i) => { const a = i * 1.3; orb += `<circle cx="50" cy="50" r="${r}" fill="none" stroke="#94a3b8" stroke-width=".6" opacity=".55"/><circle cx="${f1(50 + r * Math.cos(a))}" cy="${f1(50 + r * Math.sin(a))}" r="${i === 4 ? 2.6 : i === 5 ? 2.2 : 1.4}" fill="${cols[i]}"/>`; });
+  /* Sistema solar a escala: el cuadro es el diámetro de la órbita de Neptuno (`ua`, en unidades astronómicas). Cada
+     órbita es su elipse, con el Sol en el foco y el perihelio donde toca, vista desde el norte de la eclíptica (las
+     inclinaciones, de 7° como mucho, no se dibujan), y cada planeta está donde estaba en `fecha`: longitud media de
+     J2000 más lo que avanza por siglo, y la ecuación de Kepler. Los planetas y el Sol son motas: a esta escala el Sol
+     mediría 0,015 unidades y Júpiter, diez veces menos. */
+  I.solarsystem = ({ el = [], fecha = '2000-01-01', ua = 60.14 } = {}) => {
+    const D = Math.PI / 180, u = 100 / ua, T = (Date.parse(fecha + 'T00:00:00Z') / 864e5 + 2440587.5 - 2451545) / 36525;
+    const cols = ['#9ca3af', '#fcd34d', '#60a5fa', '#f87171', '#fbbf24', '#fde68a', '#67e8f9', '#60a5fa'], rp = [.3, .34, .34, .32, 2.2, 1.9, 1.5, 1.5];
+    let orb = '', pl = '';
+    el.forEach(([a, e, L, w, dL], i) => {
+      const b = a * Math.sqrt(1 - e * e), cw = Math.cos(w * D), sw = Math.sin(w * D), cx = 50 - a * e * cw * u, cy = 50 + a * e * sw * u;
+      orb += `<ellipse cx="${f2(cx)}" cy="${f2(cy)}" rx="${f2(a * u)}" ry="${f2(b * u)}" transform="rotate(${f2(-w)} ${f2(cx)} ${f2(cy)})" fill="none" stroke="#94a3b8" stroke-width="${i < 4 ? .14 : .5}" opacity="${i < 4 ? .8 : .55}"/>`;
+      const M = (((L + dL * T - w) % 360) + 360) % 360 * D; let E = M;
+      for (let k = 0; k < 12; k++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+      const x = a * (Math.cos(E) - e), y = b * Math.sin(E);
+      pl += `<circle cx="${f2(50 + (x * cw - y * sw) * u)}" cy="${f2(50 - (x * sw + y * cw) * u)}" r="${rp[i]}" fill="${cols[i]}"/>`;
+    });
     const g = uid();
-    return svg(`${orb}<circle cx="50" cy="50" r="4" fill="url(#${g})"/>`, rg(g, [[0, '#fff'], [.5, '#fde047'], [1, '#f97316']]));
+    return svg(`${orb}<circle cx="50" cy="50" r="1.6" fill="url(#${g})"/>${pl}<circle cx="50" cy="50" r=".3" fill="#fff"/>`, rg(g, [[0, '#fde047', .7], [1, '#f97316', 0]]));
   };
   I.beam = ({ col = '#e0f2fe', label = '' } = {}) => {
     const g = uid(), h = uid();
     return svg(`<line x1="4" y1="50" x2="96" y2="50" stroke="url(#${g})" stroke-width="10" opacity=".25"/><line x1="4" y1="50" x2="96" y2="50" stroke="url(#${g})" stroke-width="3"/><circle cx="6" cy="50" r="6" fill="url(#${h})"/><path d="M89 43 L97 50 L89 57" fill="none" stroke="${col}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="50" y="72" text-anchor="middle" font-size="11" font-family="system-ui,sans-serif" font-weight="600" fill="${col}" opacity=".9">${label}</text>`, lg(g, [[0, '#fff'], [1, col, .35]], 0, 0, 1, 0) + rg(h, [[0, '#fff'], [.6, '#fde047'], [1, '#f97316', 0]]));
   };
-  I.helio = () => { const g = uid(); return svg(`<path d="M10 50 Q10 10 50 10 Q84 10 100 50 Q84 90 50 90 Q10 90 10 50 Z" fill="url(#${g})"/><path d="M12 50 Q14 22 46 20 Q74 20 92 50 Q74 80 46 80 Q14 78 12 50 Z" fill="none" stroke="#fde68a" stroke-width="1" opacity=".5"/><path d="M98 36 L112 30 M100 50 L116 50 M98 64 L112 70" stroke="#fde68a" stroke-width="1.5" opacity=".6"/><circle cx="46" cy="50" r="3" fill="#fff"/><circle cx="46" cy="50" r="7" fill="#fde047" opacity=".5"/><path d="M0 30 L8 34 M0 50 L8 50 M0 70 L8 66" stroke="#60a5fa" stroke-width="2" opacity=".7" stroke-linecap="round"/>`, rg(g, [[0, '#fde68a', .35], [.7, '#f59e0b', .12], [1, '#f59e0b', .03]])); };
+  /* Heliosfera, con lo único que se ha medido de ella: los dos sitios por los que la han atravesado las Voyager. El
+     cuadro es el diámetro del catálogo (`ua`) con el Sol en el centro, y el gas interestelar llega desde la izquierda.
+     Cada sonda está a su distancia del Sol y a su ángulo con la dirección de la que viene ese gas (`nariz`), la
+     Voyager 1 hacia arriba y la 2 hacia abajo: no es un plano del espacio, porque las dos sondas no viajan en el mismo.
+     Los dos arcos pasan por los cruces de cada frontera, el choque de terminación (dentro) y la heliopausa (fuera):
+     entre las dos sondas la distancia al Sol pasa de la de un cruce a la del otro de manera uniforme, y más allá siguen a trazos, porque ahí nadie ha
+     medido nada. Por detrás del Sol no hay borde dibujado: cómo se cierra la heliosfera, si se cierra, no se sabe.
+     El círculo pequeño es la órbita de Neptuno (`nep`, en UA) y las marcas del final de cada trayectoria, las sondas
+     en `hoy`, ya fuera del cuadro. */
+  I.helio = ({ sondas = [], nariz = [0, 0], ua = 241, nep = 30 } = {}) => {
+    const D = Math.PI / 180, u = 100 / ua, g = uid();
+    const n = [Math.cos(nariz[1] * D) * Math.cos(nariz[0] * D), Math.cos(nariz[1] * D) * Math.sin(nariz[0] * D), Math.sin(nariz[1] * D)];
+    const polar = (p, s) => { const r = Math.hypot(p[0], p[1], p[2]); return [r, s * Math.acos((p[0] * n[0] + p[1] * n[1] + p[2] * n[2]) / r)]; };   // distancia y ángulo con la nariz, con signo: +, arriba
+    const xy = ([r, a]) => [50 - r * Math.cos(a) * u, 50 - r * Math.sin(a) * u], P = q => { const [x, y] = xy(q); return f1(x) + ' ' + f1(y); };
+    const S = sondas.map((s, i) => ({ choque: polar(s.choque, i ? -1 : 1), pausa: polar(s.pausa, i ? -1 : 1), hoy: polar(s.hoy, i ? -1 : 1) }));
+    let b = '';
+    if (S.length === 2) for (const [k, col, w] of [['choque', '#fde68a', .7], ['pausa', '#fde68a', 1.2]]) {
+      const A = S[0][k], B = S[1][k], ext = 42 * D;
+      const arco = (r, a0, a1) => { let d = ''; for (let i = 0; i <= 12; i++) d += (i ? 'L' : 'M') + P([r, a0 + (a1 - a0) * i / 12]); return d; };
+      let d = ''; for (let i = 0; i <= 24; i++) d += (i ? 'L' : 'M') + P([A[0] + (B[0] - A[0]) * i / 24, A[1] + (B[1] - A[1]) * i / 24]);
+      b += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" opacity=".85" stroke-linecap="round"/>`;
+      b += `<path d="${arco(A[0], A[1], A[1] + ext)}${arco(B[0], B[1], B[1] - ext)}" fill="none" stroke="${col}" stroke-width="${w * .8}" opacity=".4" stroke-dasharray="1.5 2"/>`;
+    }
+    for (const s of S) {
+      const h = xy(s.hoy);
+      b += `<path d="M50 50L${f1(h[0])} ${f1(h[1])}" fill="none" stroke="#e2e8f0" stroke-width=".4" opacity=".6"/><circle cx="${P(s.choque).replace(' ', '" cy="')}" r="1.3" fill="#fff"/><circle cx="${P(s.pausa).replace(' ', '" cy="')}" r="1.6" fill="#fff"/><path d="M${f1(h[0])} ${f1(h[1] - 1.8)}l1.8 1.8l-1.8 1.8l-1.8 -1.8Z" fill="#e2e8f0"/>`;
+    }
+    return svg(`<circle cx="50" cy="50" r="50" fill="url(#${g})"/><circle cx="50" cy="50" r="${f1(nep * u)}" fill="none" stroke="#94a3b8" stroke-width=".4" opacity=".7"/>${b}<path d="M-50 30h9M-50 50h9M-50 70h9" stroke="#60a5fa" stroke-width="1.6" opacity=".7" stroke-linecap="round"/><circle cx="50" cy="50" r="3.2" fill="#fde047" opacity=".4"/><circle cx="50" cy="50" r="1.3" fill="#fff"/>`, rg(g, [[0, '#fde68a', .3], [.7, '#f59e0b', .1], [1, '#f59e0b', 0]]));
+  };
   /* Nube de Oort: una esfera de motas más poblada hacia el centro, sin hueco, que es lo que dicen los modelos (el reparto, uniforme en el radio, es un esquema) */
   I.oort = () => svg(`${dots(rnd(23), 420, 'ring', '#e2e8f0', '#93c5fd', .3, .9, { inner: 1.5, rad: 50 })}<circle cx="50" cy="50" r="1.3" fill="#fde047"/>`);
   I.nebula = ({ blobs = [], stars = 20, seed = 9, blur = 5, fil = [], extra = '' } = {}) => {
@@ -371,11 +413,30 @@ const ICON = (() => {
     for (const [d, col, w, op] of fil) fl += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" opacity="${op}" stroke-linecap="round"/>`;
     return svg(`<g filter="url(#${f})">${b}</g>${fl}${dots(R, stars, 'sq', '#fff', null, .4, 1.3)}${extra}`, `<filter id="${f}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${blur}"/></filter>`);
   };
-  I.bubble = () => { const g = uid(); return svg(`<ellipse cx="50" cy="50" rx="46" ry="40" fill="url(#${g})"/><ellipse cx="50" cy="50" rx="46" ry="40" fill="none" stroke="#a5b4fc" stroke-width="1.2" opacity=".5" stroke-dasharray="2 3"/>${dots(rnd(71), 40, 'disc', '#fff', '#fde68a', .4, 1.4)}<circle cx="54" cy="52" r="2.4" fill="#fde047"/><circle cx="54" cy="52" r="5" fill="#fde047" opacity=".3"/>`, rg(g, [[0, '#6366f1', .05], [.8, '#6366f1', .14], [1, '#6366f1', .02]])); };
-  I.arm = () => {
-    const R = rnd(81); let s = '';
-    for (let i = 0; i < 280; i++) { const x = R() * 100, yc = 50 - .012 * (x - 50) ** 2, y = yc + (R() + R() + R() - 1.5) * 14; if (y < 0 || y > 100) continue; s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(.4 + R() * 1.3)}" fill="${R() > .8 ? '#fde68a' : '#fff'}" opacity="${f1(.3 + R() * .7)}"/>`; }
-    return svg(`<path d="M-10 6 Q50 68 110 6" fill="none" stroke="#818cf8" stroke-width="42" opacity=".16"/>${s}<circle cx="50" cy="48" r="2.5" fill="#fde047"/><circle cx="50" cy="48" r="6" fill="none" stroke="#fde047" stroke-width="1" opacity=".7"/>`);
+  /* Burbuja Local: corte de la cáscara de polvo por el plano de la Galaxia, con el Sol en el centro del cuadro y el
+     centro galáctico hacia abajo (longitud 90° a la derecha). `pico`, `dentro` y `fuera` son distancias al Sol en
+     pársecs cada 2° de longitud; `pc`, lo que mide el cuadro. La banda es la cáscara, de su borde interior al exterior,
+     y la línea, donde el polvo es más denso. El corte no dice nada de lo que pasa por encima y por debajo del plano,
+     donde la burbuja está abierta. */
+  I.bubble = ({ pico = [], dentro = [], fuera = [], pc = 307 } = {}) => {
+    const D = Math.PI / 180, u = 100 / pc, g = uid(), n = pico.length;
+    const anillo = a => a.map((d, i) => { const l = (i + .5) * 360 / n * D; return (i ? 'L' : 'M') + f1(50 + d * Math.sin(l) * u) + ' ' + f1(50 + d * Math.cos(l) * u); }).join('') + 'Z';
+    return svg(`<path d="${anillo(dentro)}" fill="url(#${g})"/><path d="${anillo(fuera)}${anillo(dentro)}" fill="#a5b4fc" fill-rule="evenodd" opacity=".3"/><path d="${anillo(pico)}" fill="none" stroke="#c7d2fe" stroke-width=".7" opacity=".85" stroke-linejoin="round"/><circle cx="50" cy="50" r="4" fill="#fde047" opacity=".3"/><circle cx="50" cy="50" r="1.6" fill="#fde047"/>`, rg(g, [[0, '#6366f1', .04], [1, '#6366f1', .12]], 'cx="50" cy="50" r="60" gradientUnits="userSpaceOnUse"'));
+  };
+  /* Brazo de Orión, visto desde el norte de la Galaxia: el centro galáctico queda hacia abajo y la Galaxia gira hacia
+     la derecha. El cuadro (`kpc`) es la anchura del catálogo, centrado en el eje del brazo a la altura del Sol. La
+     línea es la espiral ajustada al brazo y la banda difusa, su anchura medida (una desviación típica a cada lado).
+     Cada punto es una región de formación estelar del brazo con la distancia medida por paralaje, en su sitio; el
+     punto amarillo es el Sol, más cerca del borde interior que del eje. */
+  I.arm = ({ fuentes = [], ajuste = { R0: 8.15, Rk: 8.26, bk: 9, psi: 11.4, ancho: .31 }, kpc = 1.07 } = {}) => {
+    const D = Math.PI / 180, u = 100 / kpc, f = uid(), g = uid(), m = uid(), { R0, Rk, bk, psi, ancho } = ajuste;
+    const R = b => Rk * Math.exp(-(b - bk) * D * Math.tan(psi * D)), Rc = R(0), X = x => f1(50 + x * u), Y = y => f1(50 - (y - Rc) * u);
+    let eje = '', s = '';
+    for (let b = -14; b <= 14; b += 1) eje += (eje ? 'L' : 'M') + X(R(b) * Math.sin(b * D)) + ' ' + Y(R(b) * Math.cos(b * D));
+    for (const [l, lat, par] of fuentes) { const d = Math.cos(lat * D) / par; s += `<circle cx="${X(d * Math.sin(l * D))}" cy="${Y(R0 - d * Math.cos(l * D))}" r="1.5" fill="#e0e7ff"/>`; }
+    return svg(`<g mask="url(#${m})"><path d="${eje}" fill="none" stroke="#818cf8" stroke-width="${f1(2 * ancho * u)}" opacity=".3" filter="url(#${f})"/><path d="${eje}" fill="none" stroke="#a5b4fc" stroke-width=".6" opacity=".7"/></g>${s}<circle cx="50" cy="${Y(R0)}" r="2.2" fill="#fde047"/><circle cx="50" cy="${Y(R0)}" r="5" fill="none" stroke="#fde047" stroke-width=".8" opacity=".7"/>`,
+      `<filter id="${f}" x="-60" y="-60" width="220" height="220" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="${f1(ancho * u * .45)}"/></filter>` +
+      rg(g, [[0, '#fff'], [.62, '#fff'], [1, '#000']], 'cx="50" cy="50" r="108" gradientUnits="userSpaceOnUse"') + `<mask id="${m}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="220" height="220"><rect x="-60" y="-60" width="220" height="220" fill="url(#${g})"/></mask>`);   // el brazo sigue más allá de lo que se dibuja: se desvanece en vez de cortarse
   };
   I.irregular = ({ c1 = '#dbeafe', c2 = '#60a5fa', seed = 91 } = {}) => { const R = rnd(seed), g = uid(); return svg(`<path d="${blobPath(50, 50, 40, R, .2, 10)}" fill="url(#${g})"/><ellipse cx="50" cy="50" rx="28" ry="7" fill="#fff" opacity=".35" transform="rotate(-20 50 50)"/>${dots(R, 160, 'disc', '#fff', c1, .4, 1.3, { rad: 40 })}`, rg(g, [[0, c2, .6], [1, c2, 0]])); };
   I.galaxy = ({ c2 = '#9ab4ff', c3 = '#ffd9a0', arms = 2, tilt = .55, rot = -25, bar = 0, seed = 5, dots: nd = 110 } = {}) => {
@@ -402,16 +463,32 @@ const ICON = (() => {
     for (let i = 0; i < 18; i++) { const a = R() * TAU, d = Math.sqrt(R()) * 42, x = f1(50 + d * Math.cos(a)), y = f1(50 + d * Math.sin(a)); g += `<ellipse cx="${x}" cy="${y}" rx="${f1(2 + R() * 4)}" ry="${f1(1 + R() * 2)}" fill="#e0e7ff" opacity="${f1(.5 + R() * .5)}" transform="rotate(${f1(R() * 180)} ${x} ${y})"/>`; }
     return svg(`<circle cx="50" cy="50" r="48" fill="url(#${h})"/>${dots(R, 180, 'disc', '#fff', '#c7d2fe', .4, 1.3)}${g}<ellipse cx="46" cy="48" rx="7" ry="5" fill="#fff" opacity=".9"/>`, rg(h, [[0, '#818cf8', .35], [1, '#818cf8', 0]]));
   };
-  I.voidf = () => svg(`${dots(rnd(121), 260, 'ring', '#e0e7ff', '#a5b4fc', .4, 1.4, { inner: 36 })}<circle cx="50" cy="50" r="34" fill="#02040c" opacity=".6"/>${dots(rnd(3), 8, 'disc', '#c7d2fe', null, .6, 1.2, { rad: 30 })}`);
-  I.laniakea = () => {
-    const R = rnd(161); let f = '';
-    for (let i = 0; i < 14; i++) { const a = R() * TAU, r = 30 + R() * 20, x = 50 + r * Math.cos(a), y = 50 + r * Math.sin(a), cx = 50 + (R() - .5) * 30, cy = 50 + (R() - .5) * 30; f += `<path d="M${f1(x)} ${f1(y)} Q${f1(cx)} ${f1(cy)} 46 52" fill="none" stroke="#818cf8" stroke-width="${f1(1 + R() * 2)}" opacity=".45" stroke-linecap="round"/>`; }
-    return svg(`${f}${dots(R, 200, 'disc', '#fff', '#c7d2fe', .35, 1.2)}<circle cx="46" cy="52" r="4" fill="#fff" opacity=".9"/><circle cx="46" cy="52" r="9" fill="#818cf8" opacity=".3"/>`);
+  /* Pares de caracteres en base 36 → coordenada en medias unidades (los mapas que escriben las herramientas *-gen.js) */
+  const b36 = (s, i, d) => parseInt(s.substr(i, 2), 36) / 2 - d;
+  /* Vacío de Bootes: cada punto es una galaxia de SDSS de una rebanada fina centrada en el vacío (escalas-bootes-gen.js),
+     en su sitio en el cielo, con el norte arriba. El cuadro es el diámetro del catálogo. Solo hay galaxias dentro de un
+     círculo algo mayor que el cuadro, hasta donde el catálogo cubre el cielo entero: fuera de él no hay nada dibujado
+     porque no hay datos, no porque no haya galaxias, y por eso los puntos se apagan al acercarse a ese límite (`campo`).
+     No se dibuja ningún borde: el vacío no lo tiene. */
+  I.voidf = ({ gal = '', campo = 61.5 } = {}) => {
+    let s = '';
+    for (let i = 0; i + 4 <= gal.length; i += 4) { const x = b36(gal, i, 16), y = b36(gal, i + 2, 16), d = Math.hypot(x - 50, y - 50); s += `<circle cx="${x}" cy="${y}" r=".62"${d > campo - 7 ? ` opacity="${f2(Math.max(.15, (campo - d) / 7))}"` : ''}/>`; }
+    return svg(`<g fill="#e0e7ff" opacity=".9">${s}</g>`);
   };
-  I.wall = () => {
-    const R = rnd(141); let s = '';
-    for (let i = 0; i < 360; i++) { const x = R() * 100, yc = 50 - 8 * Math.sin(x / 100 * Math.PI), y = yc + (R() + R() + R() - 1.5) * 12; s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(.35 + R() * 1.1)}" fill="${R() > .75 ? '#c7d2fe' : '#fff'}" opacity="${f1(.3 + R() * .7)}"/>`; }
-    return svg(`<path d="M-10 50 Q50 30 110 50" fill="none" stroke="#818cf8" stroke-width="34" opacity=".15"/>${s}`);
+  /* Laniakea: líneas de corriente del campo de velocidades de las galaxias (escalas-laniakea-gen.js), proyectadas sobre
+     el plano supergaláctico. Cada línea sale de un punto de la cuenca y sigue el flujo hasta donde acaba, y todas acaban
+     en el mismo sitio: eso es el supercúmulo. El punto amarillo es la Vía Láctea. */
+  I.laniakea = ({ lineas = '', mw = [50, 50], atractor = [50, 50] } = {}) => {
+    let f = '';
+    for (const l of lineas.split(' ')) { if (!l) continue; let d = ''; for (let i = 0; i + 4 <= l.length; i += 4) d += (i ? 'L' : 'M') + b36(l, i, 60) + ' ' + b36(l, i + 2, 60); f += d; }
+    return svg(`<path d="${f}" fill="none" stroke="#818cf8" stroke-width=".55" opacity=".55" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${atractor[0]}" cy="${atractor[1]}" r="5" fill="#c7d2fe" opacity=".25"/><circle cx="${atractor[0]}" cy="${atractor[1]}" r="1.8" fill="#fff" opacity=".9"/><circle cx="${mw[0]}" cy="${mw[1]}" r="1.7" fill="#fde047"/><circle cx="${mw[0]}" cy="${mw[1]}" r="4" fill="none" stroke="#fde047" stroke-width=".7" opacity=".7"/>`);
+  };
+  /* Gran Muralla de Hércules-Corona Boreal: no hay mapa de ella. Lo que hay son estallidos de rayos gamma, y cada punto
+     es uno, puesto donde está (`pts`, ya en unidades del cuadro: ver escalas-data.js). El cuadro es la longitud del
+     catálogo. */
+  I.bursts = ({ pts = [] } = {}) => {
+    const g = uid();
+    return svg(pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="url(#${g})"/><circle cx="${x}" cy="${y}" r="1.3" fill="#fff"/>`).join(''), rg(g, [[0, '#c7d2fe', .6], [1, '#818cf8', 0]]));
   };
   I.universe = () => { const g = uid(); return svg(`<circle cx="50" cy="50" r="48" fill="url(#${g})"/>${webLines(151, 44, '#a5b4fc', 44)}<circle cx="50" cy="50" r="48" fill="none" stroke="#c7d2fe" stroke-width="1.2" opacity=".7"/><circle cx="50" cy="50" r="2.2" fill="#fde047"/>`, rg(g, [[0, '#1e1b4b', .9], [.85, '#312e81', .6], [1, '#6366f1', .1]])); };
 
