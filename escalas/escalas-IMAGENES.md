@@ -2,10 +2,10 @@
 
 Guía con la que se generaron con una IA de imagen las ilustraciones que sustituyen a parte de los iconos de la exposición. Dice qué objetos merecen imagen y cuáles no, fija un estilo común, da un prompt por imagen y explica en qué formato generarlas e incrustarlas. Las imágenes están ya en la exposición: «La integración» dice qué se hizo de lo que aquí se proponía y qué salió distinto.
 
-- **106 objetos, 68 imágenes.** 48 tienen un aspecto que se puede fotografiar (grupo A); 20 admiten una imagen que es un modelo o una reconstrucción, y conviene decirlo (grupo B); 38 se quedan como están (grupo C).
+- **106 objetos, 69 imágenes.** 48 tienen un aspecto que se puede fotografiar (grupo A); 21 admiten una imagen que es un modelo o una reconstrucción, y conviene decirlo (grupo B); 37 se quedan como están (grupo C).
 - **Los prompts** están en inglés, completos y listos para pegar: en este documento («Los prompts») y en [`escalas-imagenes-prompts.csv`](escalas-imagenes-prompts.csv), con las columnas `id,nombre,prompt`.
 - **Formato.** Se generan en PNG, cuadradas y de 1024 px de lado o algo más, sobre un fondo liso casi negro. Se incrustan a 512 px, con transparencia.
-- **Peso.** La exposición pesaba 142 KB (44 KB por la red). Con las 63 imágenes de los diez primeros lotes en AVIF, el formato que eligió el autor, pesaba 1,65 MB (1,2 MB por la red, veintisiete veces más); con las 68 de ahora y los iconos que se dibujan con datos, 1,76 MB (1,23 MB por la red). Van al final del documento y la exposición arranca sin esperarlas: ver «La integración».
+- **Peso.** La exposición pesaba 142 KB (44 KB por la red). Con las 63 imágenes de los diez primeros lotes en AVIF, el formato que eligió el autor, pesaba 1,65 MB (1,2 MB por la red, veintisiete veces más); con las 69 de ahora y los iconos que se dibujan con datos, 1,81 MB (1,26 MB por la red). Van al final del documento y la exposición arranca sin esperarlas: ver «La integración».
 - **Piloto.** El autor generó cuatro con ChatGPT y se revisaron el 12 de diciembre de 2026. El estilo, el fondo y el recorte funcionan; la torre Eiffel salió ancha y la nebulosa de Orión con una estrella de menos, y a las dos se les ha corregido el prompt. Está en «Lo que enseñó el piloto».
 - **Lote 2.** Nueve más, de un óvulo a un balón, revisadas el mismo día. Valen ocho; el tardígrado salió con cinco patas por lado, diez en vez de ocho, y se repitió en el lote 3. Salieron con más volumen que las del piloto, y el autor eligió seguir con ese aire: los bloques de estilo lo piden ya así. Está en «Lo que enseñó el lote 2».
 - **Lote 3.** Once más, revisadas el mismo día: el tardígrado y el gato, repetidos, y nueve de una persona a la estación espacial. Valen diez, con el aire del lote 2. La secuoya salió con el tronco el doble de grueso de la cuenta y se repitió en el lote 4, con el grosor en cifras. Está en «Lo que enseñó el lote 3».
@@ -14,10 +14,11 @@ Guía con la que se generaron con una IA de imagen las ilustraciones que sustitu
 - **Lote 6.** Nueve más, revisadas el mismo día: el Monte Olimpo y el Everest, repetidos, y siete de vida microscópica, de un coronavirus a un cabello. Es el primer lote de cosas que nadie ha visto con sus ojos, y cada imagen se ha comparado con lo que se ha medido del objeto. Valen cinco: el Monte Olimpo, ya en oblicuo, el bacteriófago, la mitocondria, el glóbulo rojo y el polen. El cabello parece un tronco y se repite. El Everest salió el doble de ancho que su cuadro y se repite otra vez. El coronavirus y la bacteria sirven como modelo, pero se repiten para ajustarlos a lo medido: él lleva más espículas, y más cortas, y ella, los flagelos y las fimbrias mucho más cortos, que es lo que le extrañó al autor al compararla con otras imágenes. Está en «Lo que enseñó el lote 6».
 - **Lote 7.** Diez más, revisadas el mismo día: el cabello, el coronavirus, la bacteria y el Everest, repetidos, y seis de átomos y moléculas, del ADN a un rinovirus. El Everest llegó aparte, después de las otras nueve. Valen ocho. El cabello ya es un pelo, la bacteria lleva los flagelos largos y en un haz, y el Everest es por fin una sola pirámide: más ancha de lo pedido, pero cabe en su sitio. El ADN salió estirado y se encoge en vertical al incrustarlo, hasta la proporción medida. El rinovirus enseña siete vértices donde un icosaedro enseña seis, y se repite. El coronavirus se repite otra vez, y será el tercer intento: lleva las espículas que se han contado, pero las de la cara que mira al espectador apuntan hacia lo alto de la imagen en vez de hacia fuera, y dos nacen del mismo punto. Lo vio el autor: la primera revisión lo había dado por bueno. Las cuentas que se piden salen; las proporciones, no. Con las que valen, WebP queda en la raya del tope de peso y AVIF lo cumple con margen. Está en «Lo que enseñó el lote 7».
 - **Lote 8.** Nueve más, revisadas el 13 de diciembre: el coronavirus y el rinovirus, repetidos, y los siete objetos difusos, de la nebulosa del Cangrejo al universo observable. Valen ocho. El coronavirus sale bien a la tercera: todas las espículas apuntan hacia fuera, la del centro se ve de punta y cada una tiene su pie, aunque siguen cortas. El rinovirus enseña sus seis estrellas. La nebulosa de Orión se repite: la nube salió bien, pero sus cuatro estrellas son cuatro puntos idénticos en las esquinas de un cuadrado perfecto. Lo vio el autor. Una cuenta que se pide sale, pero puede salir dibujada como una figura regular. Los objetos difusos pesan casi el doble de lo que se contaba: con ellos WebP se pasa por poco del tope de peso, y AVIF lo cumple. Está en «Lo que enseñó el lote 8».
-- **Lote 9.** Ocho más, revisadas el 13 de diciembre: la nebulosa de Orión, repetida, y las siete estrellas, del Sol a Stephenson 2-18. La nebulosa sale bien a la tercera: sus cuatro estrellas son distintas y están descolocadas, más o menos como las del Trapecio de verdad. Valen también el Sol, Sirio, Rigel, Betelgeuse y Stephenson 2-18. Arturo y Aldebarán sirven como están, pero se repiten en un lote 10: se les pidió un moteado tenue y grueso, salió bien visible, y las simulaciones de convección dan para una gigante así un grano cuatro o cinco veces más fino. Se propuso repetirlas y el autor lo eligió ese mismo día. Con este lote están medidas las 68 imágenes, y WebP entra ya, por poco, en el tope de peso propuesto. Está en «Lo que enseñó el lote 9».
+- **Lote 9.** Ocho más, revisadas el 13 de diciembre: la nebulosa de Orión, repetida, y las siete estrellas, del Sol a Stephenson 2-18. La nebulosa sale bien a la tercera: sus cuatro estrellas son distintas y están descolocadas, más o menos como las del Trapecio de verdad. Valen también el Sol, Sirio, Rigel, Betelgeuse y Stephenson 2-18. Arturo y Aldebarán sirven como están, pero se repiten en un lote 10: se les pidió un moteado tenue y grueso, salió bien visible, y las simulaciones de convección dan para una gigante así un grano cuatro o cinco veces más fino. Se propuso repetirlas y el autor lo eligió ese mismo día. Con este lote están medidas las 69 imágenes, y WebP entra ya, por poco, en el tope de peso propuesto. Está en «Lo que enseñó el lote 9».
 - **Lote 10.** Dos más, revisadas el mismo día: Arturo y Aldebarán, repetidas. Valen las dos, y con ellas valían las 63 que se habían propuesto: la serie estaba completa. Llevan un grano fino y parejo por todo el disco, sin manchas, que es lo que se pedía. Es el mismo grano del Sol, en torno al 1,3 % del diámetro: «very fine» y «fine» dieron el mismo. A Arturo le queda algo fino para lo que estiman las simulaciones, y a Aldebarán, entre dos y cuatro veces fino; la ficha lo dirá. Pesan el doble que las del lote 9, y WebP sigue dentro del tope de peso propuesto, con menos margen. Está en «Lo que enseñó el lote 10».
 - **Lote 11.** Betelgeuse y Stephenson 2-18, repetidas el 13 de diciembre. En el sitio se veían desenfocadas: el prompt pedía «a soft, slightly fuzzy edge» y el generador desenfocó la imagen entera. Con «a sharp edge» salieron nítidas a la primera. Está en «Lo que enseñaron los lotes 11 y 12».
-- **Lote 12.** Siete objetos que seguían con icono, revisados el mismo día. Valen cinco: el píxel, los dos agujeros negros y, ajustadas al contorno de verdad al incrustarlas, la península ibérica y Manhattan. El campo de fútbol salió estrecho y se dibuja por código. La nube de Oort salió hueca, que es lo que pedía el prompt y no lo que dicen los modelos: se repetirá. Está en «Lo que enseñaron los lotes 11 y 12».
+- **Lote 12.** Siete objetos que seguían con icono, revisados el mismo día. Valen cinco: el píxel, los dos agujeros negros y, ajustadas al contorno de verdad al incrustarlas, la península ibérica y Manhattan. El campo de fútbol salió estrecho y se dibuja por código. La nube de Oort salió hueca, que es lo que pedía el prompt y no lo que dicen los modelos, y se repitió en el lote 13. Está en «Lo que enseñaron los lotes 11 y 12».
+- **Lote 13.** La nube de Oort, repetida el 14 de diciembre con el prompt corregido. Vale: una esfera de motas más poblada hacia el centro, con el contorno a la vista y el Sol en medio. Se queda corta frente a los modelos, y la ficha lo dice. Está en «Lo que enseñó el lote 13».
 
 ## Cómo dibuja la exposición un icono
 
@@ -50,8 +51,8 @@ La regla es la del laboratorio: nada finge ser lo que no es. Una imagen generada
 | Grupo | Qué es | Cuántos |
 |---|---|---|
 | **A** | Tiene un aspecto que se puede fotografiar, con una cámara, un telescopio o un microscopio. | 48 |
-| **B** | La imagen es un modelo, una reconstrucción o una imagen de concepto. Se puede generar, sabiendo lo que es. | 20 |
-| **C** | No tiene aspecto, o lo que cuenta es una geometría exacta. Se queda como está. | 38 |
+| **B** | La imagen es un modelo, una reconstrucción o una imagen de concepto. Se puede generar, sabiendo lo que es. | 21 |
+| **C** | No tiene aspecto, o lo que cuenta es una geometría exacta. Se queda como está. | 37 |
 
 Dos fronteras ayudan a decidir:
 
@@ -68,7 +69,7 @@ Dos fronteras ayudan a decidir:
 | Geografía y mundos pequeños | Gran Pirámide de Guiza, Torre Eiffel, Asteroide Bennu, Burj Khalifa, Monte Everest, Isla de Manhattan, Fobos, Monte Olimpo (Marte), Ceres, Península ibérica | — | Onda de radio AM, Fosa de las Marianas, Gran Barrera de Coral |
 | Lunas y planetas | Plutón, Luna, Mercurio, Ganímedes, Marte, Tierra, Neptuno, Saturno, Júpiter | — | Distancia Tierra–Luna |
 | Estrellas | Sol | Sirio A, Sagitario A*, Arturo, Aldebarán, Rigel, Betelgeuse, Stephenson 2-18, M87* | Unidad astronómica, Sistema solar, Un día luz, Heliosfera |
-| Vecindario estelar | Nebulosa del Cangrejo, Nebulosa de Orión | — | Un año luz, Nube de Oort, Distancia a Próxima Centauri, Burbuja Local |
+| Vecindario estelar | Nebulosa del Cangrejo, Nebulosa de Orión | Nube de Oort | Un año luz, Distancia a Próxima Centauri, Burbuja Local |
 | Galaxias | Gran Nube de Magallanes, Galaxia de Andrómeda | Vía Láctea | Brazo de Orión, Distancia a Andrómeda |
 | Cosmos | Cúmulo de Virgo | Universo observable | Grupo Local, Vacío de Bootes, Supercúmulo de Laniakea, Gran Muralla de Hércules-Corona Boreal |
 
@@ -78,7 +79,7 @@ Las siete estrellas son el caso dudoso. El Sol tiene retrato y de Betelgeuse hay
 
 ## Guía de estilo
 
-1. **Ilustración con volumen.** Formas limpias y redondeadas, sombreado suave y continuo, brillos discretos y poco detalle. Sin contorno, sin caricatura, sin grano fotográfico y sin desenfoque. Es el aire con el que ChatGPT dibujó el lote 2, y el que el autor eligió el 12 de diciembre de 2026 para toda la serie. Hasta ese día esta regla pedía una ilustración semiplana, que es el lenguaje de los iconos actuales, que seguirán al lado en 38 objetos; el generador no la daba de forma estable, y las imágenes con volumen no pesan más (ver «Lo que enseñó el lote 2»). El piloto y el lote 2 se generaron con el bloque de estilo anterior.
+1. **Ilustración con volumen.** Formas limpias y redondeadas, sombreado suave y continuo, brillos discretos y poco detalle. Sin contorno, sin caricatura, sin grano fotográfico y sin desenfoque. Es el aire con el que ChatGPT dibujó el lote 2, y el que el autor eligió el 12 de diciembre de 2026 para toda la serie. Hasta ese día esta regla pedía una ilustración semiplana, que es el lenguaje de los iconos actuales, que seguirán al lado en 37 objetos; el generador no la daba de forma estable, y las imágenes con volumen no pesan más (ver «Lo que enseñó el lote 2»). El piloto y el lote 2 se generaron con el bloque de estilo anterior.
 2. **Colores naturales, luminosos y algo saturados.** El objeto lleva su color (el elefante es gris, Marte es naranja), no el de su categoría: de eso ya se ocupan el halo y las etiquetas. La excepción es la figura humana, que sigue en ámbar.
 3. **Nada tan oscuro como el fondo.** Los tonos más oscuros son colores profundos y saturados, nunca negro. Los cuerpos que de verdad son casi negros (Bennu, Fobos, Ceres) se aclaran a grises medios, que es lo que hacen las fotos de las sondas al exponer.
 4. **Luz desde arriba a la izquierda**, como en las esferas actuales, y un filo de luz fría en el lado de sombra para que la silueta no se funda con el fondo. Los cuerpos con luz propia (el Sol, las estrellas) no llevan ni sombra ni filo.
@@ -123,7 +124,7 @@ Estilo E: cuerpo con luz propia, el Sol y las estrellas (8):
 Style: clean three-dimensional illustration for a science exhibition: a smooth rounded form with soft gradient shading and simplified detail; no outlines, no cartoon exaggeration, no photographic grain and no depth-of-field blur. Bright, slightly saturated colours. The body shines with its own light: no shadow side and no highlights from an outside lamp. Level of detail: still recognisable when shrunk to a 32-pixel icon.
 ```
 
-Estilo D: objeto difuso y luminoso, nebulosas y galaxias (9):
+Estilo D: objeto difuso y luminoso, nebulosas y galaxias (10):
 
 ```text
 Style: clean, semi-flat astronomical illustration for a science exhibition, with soft luminous shapes and smooth gradients rather than photographic detail; no photographic noise, no lens flare, no diffraction spikes on stars. Bright, slightly saturated colours. Level of detail: still recognisable when shrunk to a 32-pixel icon.
@@ -361,8 +362,9 @@ Con el grano pesan el doble que las del lote 9, casi como el Sol. Las siete estr
 | Con 63 imágenes en AVIF | 1,6 MB | 1,2 MB |
 | Como quedó, con las 63 en AVIF y el código que las dibuja | 1,65 MB | 1,2 MB |
 | Con las 68, tras los lotes 11 y 12, y con los iconos que pasaron a dibujarse con datos | 1,76 MB | 1,23 MB |
+| Con las 69, tras el lote 13 | 1,81 MB | 1,26 MB |
 
-Las dos últimas filas no son una extrapolación: están medidas las 63 que valen, con Arturo y Aldebarán como salieron en el lote 10. Las 59 opacas suman 1,40 MB en WebP y 1,02 en AVIF, que son 25,5 y 18,7 KB de media, y las 9 difusas, sin canal alfa, 128 KB en WebP y 94 en AVIF, 18,3 y 13,4 de media. En total, 1,52 MB de archivos en WebP y 1,11 en AVIF; con las dos gigantes del lote 9, que eran casi lisas, eran 1,50 y 1,10. Hasta el lote 8 la cuenta ponía cada estrella con la media de las opacas, 26,6 y 19,6 KB, y pesan menos, 17,8 y 12,3: por eso WebP baja de 1,7 a 1,6 MB por la red. Hasta el lote 7 cada objeto difuso contaba con lo que pesaba sin canal alfa la nebulosa del piloto, 10,3 y 8,0 KB, y los de verdad pesan casi el doble. Hasta el lote 6 se usaba la media de todas las imágenes medidas, también las descartadas, y entre las descartadas están las tres que más pesan, que son los dos primeros Everest y el primer cabello. El base64 servido con gzip viaja casi con el peso del archivo también con imágenes de verdad: 1,02 veces en la copia de prueba con las cuatro del piloto.
+Las dos últimas filas no son una extrapolación: están medidas las 63 que valen, con Arturo y Aldebarán como salieron en el lote 10. Las 59 opacas suman 1,40 MB en WebP y 1,02 en AVIF, que son 25,5 y 18,7 KB de media, y las 10 difusas, sin canal alfa, 128 KB en WebP y 94 en AVIF, 18,3 y 13,4 de media. En total, 1,52 MB de archivos en WebP y 1,11 en AVIF; con las dos gigantes del lote 9, que eran casi lisas, eran 1,50 y 1,10. Hasta el lote 8 la cuenta ponía cada estrella con la media de las opacas, 26,6 y 19,6 KB, y pesan menos, 17,8 y 12,3: por eso WebP baja de 1,7 a 1,6 MB por la red. Hasta el lote 7 cada objeto difuso contaba con lo que pesaba sin canal alfa la nebulosa del piloto, 10,3 y 8,0 KB, y los de verdad pesan casi el doble. Hasta el lote 6 se usaba la media de todas las imágenes medidas, también las descartadas, y entre las descartadas están las tres que más pesan, que son los dos primeros Everest y el primer cabello. El base64 servido con gzip viaja casi con el peso del archivo también con imágenes de verdad: 1,02 veces en la copia de prueba con las cuatro del piloto.
 
 Tope que propongo: 25 KB de media y 1,6 MB entre las 63. Con las 63 medidas, WebP con alfa 70 lo cumple por poco, con 24,7 KB de media y 1,52 MB, y AVIF, con margen: 18,1 KB y 1,11 MB, un 27 % menos. Con el lote 8 la extrapolación le daba a WebP 25,8 KB y 1,58 MB: se pasaba de la media y quedaba en la raya del total. Lo que sube la media son los discos del lote 4, los mundos pequeños del lote 5 y los difusos de filamentos finos; lo que la baja, las estrellas. Arturo y Aldebarán, repetidas con grano en el lote 10, pesan 22 y 26 KB donde las del lote 9 pesaban 12 y 11: se preveía, y a WebP le deja 0,3 KB de margen en la media. Para tener holgura con WebP habría que bajar la calidad a las que más pesan, que está sin probar; con AVIF no hace falta tocar nada. La comprobación de la exposición exige hoy la media, que con 63 imágenes acota también el total, y que ninguna pase de 45 KB (la mayor, el Everest, pesa 36,1).
 
@@ -699,6 +701,21 @@ El autor repitió las dos supergigantes rojas (lote 11) y generó siete objetos 
 - **Un prompt puede pedir lo que no es.** El de la nube de Oort pedía una cáscara hueca, como suele ilustrarse, y eso salió. Los modelos la hacen muy concentrada hacia el centro (Duncan y otros, 1987: el 80 % de los cometas, entre 3 000 y 20 000 unidades astronómicas). El fallo fue de la descripción, no del generador: antes de escribir un prompt se contrasta lo que describe, igual que una cifra.
 - **Pesan poco**: 3,7 KB el píxel, de 7,9 a 10,5 los agujeros negros, las supergigantes y Manhattan, y 26,2 la península. Las 68 suman 1,17 MB, 17,7 KB de media.
 - **Dentro de la exposición**: Chromium sin cabeza a 1400 × 1000 y a 390 × 664, en español y en inglés, sin errores de consola. Sin probar en Firefox, en Safari ni en dispositivos reales.
+
+## Lo que enseñó el lote 13
+
+El autor repitió la nube de Oort con el prompt corregido y la subió el 14 de diciembre de 2026. Se revisó ese día, entera y contra lo que se pedía. Llegó en PNG de 1254 × 1254 px, sobre negro, entera y con un margen del 5 %.
+
+| Imagen | El cuadro, en píxeles del original | Bien | Mal | Qué se hace |
+|---|---|---|---|---|
+| Nube de Oort, segunda versión | El diámetro: 1074, donde el brillo medio cae al 5 % del que tiene junto al centro; centro en (618,5, 618,6) | Una esfera de motas, sin cáscara ni hueco: el brillo baja sin parar del centro hacia fuera, de 244 niveles de 255 a 45 a nueve décimas del radio, cinco veces y media menos. Redonda: el contorno se aparta de un círculo un 1,5 % como mucho. Un único punto amarillo, de unos 10 px, a 4 px del centro del contorno | Se queda corta: la quinta parte interior del radio tiene el 10 % de la luz, y la mitad interior, el 49 %; en una bola uniforme serían el 6 y el 35 %, y según los modelos ahí dentro estaría al menos la mitad de los cometas. Junto al borde el brillo repunta un 16 % antes de caer, un asomo del cerco que se pedía evitar; no se ve a su tamaño. El borde cae en unos 40 px, más nítido que el «ragged edge» pedido | Vale. La ficha dice que el dibujo se queda corto |
+
+- **Salió lo que se describió, y esta vez la descripción era la buena.** «Crowded most closely around the centre», «thin out steadily towards the outside» y «no shell, no bright rim and no empty hollow inside» dieron, a la primera, una bola más densa en el centro. La del lote 12, con un prompt que pedía una cáscara, era una cáscara.
+- **El sentido sale; la proporción, no.** Pedir «más poblada hacia el centro» da un degradado suave, no la concentración de los modelos, que pondría casi todo en una mancha central y dejaría el contorno sin motas. La frase que pedía que el contorno siguiera viéndose tira en contra, y es la que hace que la imagen diga su tamaño. Entre las dos cosas, se queda con una esfera legible y la ficha da la cifra.
+- **No se repite.** Un tercer intento sería a ciegas: los adjetivos no mueven una proporción (lección de los lotes 3 y 10).
+- **El icono se ha corregido también.** Dibujaba un anillo de motas con un hueco en medio; ahora las reparte más juntas hacia el centro. Es lo que se ve si la imagen tarda o el navegador no abre AVIF.
+- **Pesa 33,6 KB**, de las que más de la serie, por las motas: es grano fino de lado a lado. Las 69 suman 1,21 MB, 17,9 KB de media, dentro de los topes (45 por imagen y 25 de media).
+- **Dentro de la exposición**: Chromium sin cabeza a 1400 × 1000 (español) y a 390 × 664 (inglés), sin errores de consola. Sin probar en Firefox, en Safari ni en dispositivos reales.
 
 ## Los prompts
 
@@ -1528,6 +1545,20 @@ Background: pure black (#000000) filling the whole frame; the subject's light fa
 
 ### Vecindario estelar
 
+#### `oort` · Nube de Oort · 3,17 años luz · grupo B
+
+- **El cuadro es:** diámetro de la esfera. Es difusa, así que su borde es un convenio: donde el brillo cae al 5 % del máximo.
+- **Qué es la imagen:** imaginada. Nadie ha observado la nube de Oort: se deduce de las órbitas de los cometas de período largo. Las motas van muchísimo mayores y más juntas de lo que les toca, para que se vean. Está más poblada hacia el centro, como dicen los modelos, pero el dibujo se queda corto: según ellos, al menos la mitad de los cometas estaría en la quinta parte interior del radio, y en la imagen esa parte tiene una décima parte de la luz.
+- **Comprobar:** una esfera de motas, redonda, más poblada hacia el centro y cada vez más vacía hacia fuera, sin cáscara ni hueco; el contorno redondo se tiene que seguir viendo entero. Un único punto amarillo en el centro. Si sale una cáscara hueca, un disco, un anillo o una galaxia, se descarta. En el lote 13 salió así a la primera, con el centro cinco veces más brillante que la zona de fuera y un borde algo más nítido de lo pedido.
+
+```text
+The Oort cloud, pictured from far outside: an enormous, perfectly round ball of countless tiny, faint, blue-white specks of ice, like a spherical haze of fine dust. The specks are crowded most closely around the centre and thin out steadily towards the outside, so that the ball is brightest in its middle and grows fainter outwards: there is no shell, no bright rim and no empty hollow inside. Even near the outside there are still plenty of specks, so that the round outline of the ball, with its ragged edge, can be made out all the way round. At its exact centre there is one single, very small, bright yellow-white point of light (the Sun), clearly visible against the haze. It is a sphere: not a flat disc, not a ring, not a spiral and not a galaxy. No comet tails, no planets, no orbits drawn as lines and no other stars.
+
+Composition: one single subject, complete and uncropped, centred in a square 1:1 frame, with an even empty margin of about 8% of the frame on every side; nothing else in the picture. Style: clean, semi-flat astronomical illustration for a science exhibition, with soft luminous shapes and smooth gradients rather than photographic detail; no photographic noise, no lens flare, no diffraction spikes on stars. Bright, slightly saturated colours. Level of detail: still recognisable when shrunk to a 32-pixel icon.
+
+Background: pure black (#000000) filling the whole frame; the subject's light fades smoothly to black well before the edges of the frame, with no background stars, no other objects and no vignette. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
+```
+
 #### `cangrejo` · Nebulosa del Cangrejo · 11 años luz · grupo A
 
 - **El cuadro es:** eje mayor de la nube. Es difusa, así que su borde es un convenio: donde el brillo cae al 5 % del máximo. En la imagen que vale el eje mayor está inclinado 16° y el cuadro se mide a lo largo de él.
@@ -1628,7 +1659,7 @@ Background: pure black (#000000) filling the whole frame; the subject's light fa
 
 ## Lo que se queda como está
 
-Son 38, en seis familias. Dos llevaron prompt en el lote 12 y siguen sin imagen: el campo de fútbol, que se dibuja por código, y la nube de Oort, que se repetirá.
+Son 37, en seis familias. Uno llevó prompt en el lote 12 y sigue sin imagen: el campo de fútbol, que se dibuja por código.
 
 ### Medidas, no cosas (7)
 
@@ -1660,11 +1691,11 @@ Moneda de 1 euro, Campo de fútbol, Fosa de las Marianas, Gran Barrera de Coral.
 
 La moneda lleva una cifra y un diseño que es de la Unión Europea (ver «Derechos y originalidad»): un generador inventa otra, y lo que cabe es una fotografía propia de la cara común. El campo de fútbol se probó en el lote 12 y salió un 16 % estrecho, con el círculo central grande: lo que cuenta de él son medidas, y se dibuja por código con las de la regla 1. La fosa es una profundidad y su icono, un corte con la escala y las zonas en su sitio. La Gran Barrera es un mapa: un generador inventa las costas, y se dibuja con los datos de Natural Earth.
 
-### Estructuras que nadie ha visto enteras (9)
+### Estructuras que nadie ha visto enteras (8)
 
-Sistema solar, Heliosfera, Nube de Oort, Burbuja Local, Brazo de Orión, Grupo Local, Vacío de Bootes, Supercúmulo de Laniakea, Gran Muralla de Hércules-Corona Boreal.
+Sistema solar, Heliosfera, Burbuja Local, Brazo de Orión, Grupo Local, Vacío de Bootes, Supercúmulo de Laniakea, Gran Muralla de Hércules-Corona Boreal.
 
-Las órbitas son líneas que no existen. La heliosfera es una burbuja magnética invisible cuya forma se sigue discutiendo. La nube de Oort se probó en el lote 12: salió como una cáscara hueca, que es lo que pedía el prompt y lo contrario de lo que dicen los modelos; se repetirá con el prompt corregido y, hasta que valga, sigue con su icono. La Burbuja Local y el brazo de Orión se cartografían desde dentro. El Grupo Local se dibuja con datos, cada galaxia conocida en su sitio. El vacío de Bootes y Laniakea son mapas en tres dimensiones (Laniakea se define por cómo se mueven las galaxias, no por cómo se ve), y la Gran Muralla es una agrupación estadística que sigue en debate. Aquí un esquema de puntos dice la verdad y una imagen fotográfica mentiría.
+Las órbitas son líneas que no existen. La heliosfera es una burbuja magnética invisible cuya forma se sigue discutiendo. La Burbuja Local y el brazo de Orión se cartografían desde dentro. El Grupo Local se dibuja con datos, cada galaxia conocida en su sitio. El vacío de Bootes y Laniakea son mapas en tres dimensiones (Laniakea se define por cómo se mueven las galaxias, no por cómo se ve), y la Gran Muralla es una agrupación estadística que sigue en debate. Aquí un esquema de puntos dice la verdad y una imagen fotográfica mentiría.
 
 ## Derechos y originalidad
 
@@ -1715,7 +1746,7 @@ Lo que queda está en «Límites conocidos» de las NOTAS: verlas en Firefox, en
 | Tamaños en pantalla y tope de 931 px | Calculados con las fórmulas de `escalas-app.js` | Exacto para esos tamaños de ventana |
 | Peso de los iconos en WebP y AVIF | Medido aquí con Pillow 13 el 11-12-2026 | Medida |
 | Peso de una ilustración de sombreado suave | Doce ilustraciones de otro estilo, ampliadas de 256 a 512 px | Orientativo |
-| Peso de una imagen generada | Medido aquí con Pillow 13 el 12-12-2026 sobre las cuatro imágenes del piloto, las nueve del lote 2, las once del lote 3, las nueve de cada uno de los lotes 4, 5 y 6 y las diez del lote 7, y el 13-12-2026 sobre las nueve del lote 8, las ocho del lote 9 y las dos del lote 10 | Medida en ochenta imágenes; el total es la suma de las 68 que valen |
+| Peso de una imagen generada | Medido aquí con Pillow 13 el 12-12-2026 sobre las cuatro imágenes del piloto, las nueve del lote 2, las once del lote 3, las nueve de cada uno de los lotes 4, 5 y 6 y las diez del lote 7, y el 13-12-2026 sobre las nueve del lote 8, las ocho del lote 9 y las dos del lote 10 | Medida en ochenta imágenes; el total es la suma de las 69 que valen |
 | Base64 con gzip pesa lo que el archivo | Medido aquí sobre los 106 iconos (1,003 veces) y sobre la copia de prueba con las cuatro imágenes del piloto (1,02) | Medida |
 | Recorte del fondo liso | Prototipo en Python sobre las ochenta imágenes, revisado a la vista sobre los fondos de la exposición y sobre el color del halo del foco; en las dos de borde difuso, sobre tres fondos | Probado en ochenta imágenes |
 | Lo que devuelve ChatGPT (tamaño, fondo, nombres) | Medido sobre las ochenta imágenes del piloto y de los lotes 2 a 10, 12 y 13-12-2026 | Medida; puede cambiar con el modelo |
