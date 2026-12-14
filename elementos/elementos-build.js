@@ -8,8 +8,8 @@ require('../base/base-build.js').buildAll({
   template: 'elementos-template.html',
   texts: lang => 'elementos-textos.' + lang + '.js',
   parts: {
-    CSS: ['elementos-styles.css', '../base/base-idioma.css'],
-    BASE: ['../base/base-fmt.js', '../base/base-idioma.js'],
+    CSS: ['elementos-styles.css', '../base/base-idioma.css', '../base/base-errores.css'],
+    BASE: ['../base/base-fmt.js', '../base/base-idioma.js', '../base/base-errores.js'],
     MAT: 'elementos-mat.js', DATA: 'elementos-data.js', APP: 'elementos-app.js',
   },
   names: { es: 'donde-se-forjo-cada-elemento', en: 'where-each-element-was-forged' },              /* archivo en dist/ */

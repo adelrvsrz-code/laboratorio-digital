@@ -24,7 +24,7 @@ Elemento memorable: la tabla que se deshace y se recompone en un mosaico a escal
 | `elementos-mat.js` | Cuentas: sitio de cada casilla, redondeo por resto mayor, reparto de un elemento, fórmulas, masas, átomos, cuenta por fraguas y mosaico. Funciones puras, sin DOM |
 | `elementos-textos.es.js`, `elementos-textos.en.js` | Todo lo que se lee, un archivo por idioma con las mismas claves, incluidos los 118 nombres |
 | `elementos-app.js` | Estado, medidas, dibujo de las dos salas, controles, ficha, recorrido, enlace, entrada, arranque. Sin texto visible |
-| `elementos-styles.css`, `elementos-template.html` | Estilos (derivados de `reloj-styles.css`) y esqueleto con los marcadores `{{CSS}} {{BASE}} {{TEXTOS}} {{MAT}} {{DATA}} {{APP}}`, `{{LANG}} {{SITIO}} {{CABECERA}} {{IDIOMA}} {{NOTAS}}` y `{{t:clave}}` |
+| `elementos-styles.css`, `elementos-template.html` | Estilos (derivados de `reloj-styles.css`) y esqueleto con los marcadores `{{CSS}} {{BASE}} {{TEXTOS}} {{MAT}} {{DATA}} {{APP}}`, `{{LANG}} {{SITIO}} {{CABECERA}} {{IDIOMA}} {{ERRORES}} {{NOTAS}}` y `{{t:clave}}` |
 | `elementos-build.js`, `elementos-check.js` | Ensamblado (un HTML por idioma, con `base/base-build.js`) y comprobaciones sin navegador |
 
 ```

@@ -332,7 +332,7 @@ function montarControles() {
   for (const c of CHIPS) c.addEventListener('click', () => { ponerForma(c.dataset.f); recalc(); });
   rN.max = PASOS_N.length - 1; rM.min = MUESTRAS.min; rM.max = MUESTRAS.max;
   $('#notas').innerHTML = NOTAS.map(o => { const t = T.notas[o.id], z = T.cert[o.z]; return `<article class="nota"><h3>${esc(t.n)}</h3><span class="cz"><b>${esc(z[0])}</b>${esc(z[1])}</span><p>${esc(prose(t.d))}</p></article>`; }).join('');
-  for (const el of $$('#d-help p, #d-help dd')) el.textContent = prose(el.textContent);
+  for (const el of $$('#d-help p:not(.errores), #d-help dd')) el.textContent = prose(el.textContent);   /* el aviso de errores lleva un enlace y lo escribe la base */
 }
 /* pone en los controles lo que dice el estado */
 function sincronizar() {

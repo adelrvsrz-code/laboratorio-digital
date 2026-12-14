@@ -8,8 +8,8 @@ require('../base/base-build.js').buildAll({
   template: 'luna-template.html',
   texts: lang => 'luna-textos.' + lang + '.js',
   parts: {
-    CSS: ['luna-styles.css', '../base/base-idioma.css'],
-    BASE: ['../base/base-fmt.js', '../base/base-idioma.js'],
+    CSS: ['luna-styles.css', '../base/base-idioma.css', '../base/base-errores.css'],
+    BASE: ['../base/base-fmt.js', '../base/base-idioma.js', '../base/base-errores.js'],
     DATA: 'luna-data.js', MAPA: 'luna-mapa.js', ASTRO: 'luna-astro.js', RENDER: 'luna-render.js', APP: 'luna-app.js',
   },
   names: { es: 'la-misma-luna', en: 'the-same-moon' },                 /* archivo en dist/ */

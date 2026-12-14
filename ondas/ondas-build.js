@@ -8,8 +8,8 @@ require('../base/base-build.js').buildAll({
   template: 'ondas-template.html',
   texts: lang => 'ondas-textos.' + lang + '.js',
   parts: {
-    CSS: ['ondas-styles.css', '../base/base-idioma.css'],
-    BASE: ['../base/base-fmt.js', '../base/base-idioma.js'],
+    CSS: ['ondas-styles.css', '../base/base-idioma.css', '../base/base-errores.css'],
+    BASE: ['../base/base-fmt.js', '../base/base-idioma.js', '../base/base-errores.js'],
     MAT: 'ondas-mat.js', DATA: 'ondas-data.js', APP: 'ondas-app.js',
   },
   names: { es: 'suma-de-ondas', en: 'sum-of-waves' },                  /* archivo en dist/ */

@@ -16,7 +16,7 @@ Que el sitio se encuentre y se comparta. Una exposición interactiva apenas tien
 
 ## Decisiones
 
-- **Páginas estáticas, sin JavaScript propio.** Una nota es para leer. Todo el HTML se compone al ensamblar; en el navegador solo corre el aviso de idioma de la base. Cumple lo del laboratorio: un HTML autocontenido, que abre desde el disco, sin más dependencia que Google Fonts.
+- **Páginas estáticas, sin JavaScript propio.** Una nota es para leer. Todo el HTML se compone al ensamblar; en el navegador solo corre lo de la base: el aviso de idioma y lo que añade al correo del aviso de errores la dirección de la página (el aviso va al final del pie y funciona sin ello; ver «Aviso de errores» en el README). Cumple lo del laboratorio: un HTML autocontenido, que abre desde el disco, sin más dependencia que Google Fonts.
 - **Las cifras se calculan con el código de la exposición.** `notas-data.js` declara qué archivos de la exposición necesita (`fuentes`) y calcula con ellos cada cifra; los textos son funciones de esas cifras, ya escritas en el idioma por `base-fmt.js`. Así una nota no puede decir otra cosa que su exposición, y si las matemáticas cambian, la nota cambia con ellas. Lo que no se calcula (un año, un nombre) sí se teclea, y va a la tabla de fuentes de este archivo.
 - **La comprobación recalcula por otro camino.** `notas-check.js` tiene, por nota, los valores esperados obtenidos sin pasar por el código de la exposición (`SABIDO`). Una nota con cifras y sin esa entrada no pasa.
 - **Niveles de certeza a la vista.** En un texto corrido no cabe una etiqueta junto a cada número, así que cada nota acaba con la tabla «Las cifras de esta nota»: cifra, qué es y nivel (los mismos cinco de las exposiciones).

@@ -194,7 +194,8 @@ sit(S.CONFIG.url.endsWith('/'), 'CONFIG.url debe acabar en «/»');
 for (const [r, want] of [['', 'compartir/portada.jpg'], ['en/', 'compartir/en-portada.jpg'], ['el-espectro/', 'compartir/el-espectro.jpg'], ['en/sum-of-waves/', 'compartir/en-sum-of-waves.jpg']])
   sit(S.imagen(r) === want, 'imagen de «' + r + '»: sale', S.imagen(r), 'y se esperaba', want);
 for (const l of Object.keys(S.LANGS)) for (const k of ['name', 'also', 'close', 'locale']) sit(typeof S.LANGS[l][k] === 'string', 'LANGS.' + l + ' sin ' + k);
-const tpl = '<html lang="es"><head><title>A &amp; B · {{SITIO}}</title>\n<meta name="description" content="Una &quot;prueba&quot;">\n{{CABECERA}}</head><body><h1>A &amp; B</h1><p class="sub">Sub</p></body></html>';
+for (const l of Object.keys(S.LANGS)) for (const k of ['imagen', 'imagenPortada', 'errores', 'asunto']) sit(typeof S.LANGS[l][k] === 'function' && typeof S.LANGS[l][k]('x') === 'string', 'LANGS.' + l + ' sin ' + k);
+const tpl = '<html lang="es"><head><title>A &amp; B · {{SITIO}}</title>\n<meta name="description" content="Una &quot;prueba&quot;">\n{{CABECERA}}</head><body><h1>A &amp; B</h1><p class="sub">Sub</p>{{ERRORES}}</body></html>';
 const suelto = S.rellenar(tpl);
 sit(!/canonical|og:/.test(suelto) && suelto.includes('A &amp; B · ' + S.escHtml(S.CONFIG.nombre)), 'rellenar sin ruta debe dejar la cabecera vacía y poner el nombre');
 const es = S.rellenar(tpl, { lang: 'es', route: 'ab/', alt: [{ lang: 'en', route: 'en/ab/' }] });
@@ -209,6 +210,34 @@ try { S.rellenar('<title>x</title>{{CABECERA}}'); sit(false, 'rellenar acepta un
   const g = S.rellenar(tpl, { lang: 'es', route: 'ab/' });
   sit(g.includes('https://static.cloudflareinsights.com/beacon.min.js') && g.includes('0123456789abcdef0123456789abcdef') && g.includes('navigator.webdriver') && !/document\.cookie|localStorage\.setItem/.test(g), 'la analítica debe cargar el beacon con el token, sin cookies ni guardar nada');
   S.CONFIG.cfBeacon = keep; }
+/* aviso de errores: un mailto al correo de CONFIG con el título en el asunto, en el idioma de la página, escrito sin
+   que la dirección esté tal cual en el HTML; el mismo en una página suelta y en el sitio; y nada si no hay correo */
+{ const dec = h => h.replace(/&#(x[0-9a-f]+|\d+);/gi, (m, n) => String.fromCodePoint(n[0] === 'x' ? parseInt(n.slice(1), 16) : +n));
+  const keep = S.CONFIG.correo; S.CONFIG.correo = 'avisos@example.org';
+  for (const [l, asunto] of [['es', 'Error en «A & B»'], ['en', 'Mistake in “A & B”']]) {
+    const a = S.avisoErrores(l, 'A & B'), m = a.match(/^<p class="errores">([^<]+)<a href="([^"]+)">([^<]+)<\/a>([^<]*)<\/p>$/);
+    sit(m && dec(m[3]) === 'avisos@example.org' && dec(m[2]) === 'mailto:avisos@example.org?subject=' + encodeURIComponent(asunto), 'aviso de errores en', l + ':', a);
+    sit(!a.includes('example.org') && !a.includes('mailto') && !/avisos/.test(a), 'el aviso de errores lleva la dirección tal cual:', a);
+    sit(m && S.LANGS[l].errores('\u0000') === m[1] + '\u0000' + m[4], 'el aviso de errores no dice el texto de LANGS.' + l);
+  }
+  const g = S.rellenar(tpl.replace('{{ERRORES}}', '{{ERRORES}}<dialog>{{ERRORES}}</dialog>')), p = S.leerPagina(g);
+  sit(!g.includes('{{') && p.errores.length === 2 && p.errores.every(e => e.texto === 'avisos@example.org' && e.href === 'mailto:avisos@example.org?subject=' + encodeURIComponent('Error en «A & B»')) && !p.correoALaVista, 'rellenar debe poner el aviso en cada marcador ERRORES, con el título sin el nombre:', JSON.stringify(p.errores));
+  sit(S.leerPagina(S.rellenar(tpl.replace('lang="es"', 'lang="en"'), { lang: 'en', route: 'en/ab/' })).errores[0].href.includes(encodeURIComponent('Mistake in')), 'el aviso de errores debe ir en el idioma de la página');
+  sit(S.leerPagina(g.replace('</body>', 'avisos@example.org</body>')).correoALaVista, 'leerPagina no ve un correo escrito tal cual');
+  S.CONFIG.correo = '';
+  sit(S.avisoErrores('es', 'x') === '' && !/errores|\{\{/.test(S.rellenar(tpl)), 'sin correo configurado no debe haber aviso');
+  S.CONFIG.correo = keep; }
+/* y lo que le añade base-errores.js en el navegador: la dirección de la vista, solo si la página está servida */
+{ const vm = require('vm'), src = fs.readFileSync(path.join(__dirname, 'base-errores.js'), 'utf8');
+  const probar = href => {
+    const on = {}, a = { href: 'mailto:a@b.c?subject=x', getAttribute() { return this.href; }, setAttribute(k, v) { this.href = v; }, addEventListener(ev, f) { on[ev] = f; } };
+    vm.runInNewContext(src, { location: { href, protocol: href.split('/')[0] }, document: { querySelectorAll: () => [a] }, encodeURIComponent });
+    for (const ev of ['pointerdown', 'click']) if (on[ev]) on[ev]();   /* dos veces: no debe acumular */
+    return a.href;
+  };
+  sit(probar('https://x.org/ab/#tierra') === 'mailto:a@b.c?subject=x&body=' + encodeURIComponent('\n\nhttps://x.org/ab/#tierra'), 'base-errores.js debe añadir la dirección con su hash:', probar('https://x.org/ab/#tierra'));
+  sit(probar('https://x.org/ab/#' + 'z'.repeat(700)) === 'mailto:a@b.c?subject=x&body=' + encodeURIComponent('\n\nhttps://x.org/ab/'), 'base-errores.js debe quitar un hash muy largo');
+  sit(probar('file:///home/alguien/ab.html#tierra') === 'mailto:a@b.c?subject=x', 'base-errores.js no debe enviar la ruta de un archivo abierto desde el disco'); }
 /* un sitio de dos páginas enlazadas y una de prueba con noindex */
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lab-sitio-'));
 const put = (r, html) => { fs.mkdirSync(path.join(tmp, r), { recursive: true }); fs.writeFileSync(path.join(tmp, r, 'index.html'), html); };
@@ -230,6 +259,14 @@ sit(S.robots().includes('Sitemap: ' + S.CONFIG.url + 'sitemap.xml'), 'robots.txt
   sit(p.expo === 'ab/' && p.cambio === '2026-03-04T12:00:00Z', 'leerPagina no ve la exposición o la fecha de cambio de una nota');
   sit(S.sitemap([Object.assign({ route: 'n/' }, p)]).includes('<lastmod>2026-03-04</lastmod>') && !map.includes('lastmod'), 'el mapa debe dar la fecha de las páginas que la tienen, y solo de esas');
   sit(es.includes('og:type" content="website"') && !es.includes('article:'), 'una página sin fecha no es un artículo'); }
+/* una página sin el aviso de errores, o con el correo a la vista, debe verse */
+if (S.CONFIG.correo) {
+  put('ab/', es.replace(/<p class="errores">[\s\S]*?<\/p>/, ''));
+  sit(S.comprobar(tmp, S.paginas(tmp)).some(e => /falta el aviso de errores/.test(e)), 'la comprobación no ve una página sin aviso de errores');
+  put('ab/', es.replace('</body>', S.CONFIG.correo + '</body>'));
+  sit(S.comprobar(tmp, S.paginas(tmp)).some(e => /tal cual/.test(e)), 'la comprobación no ve un correo escrito tal cual');
+  put('ab/', es);
+}
 /* y una versión que no enlaza de vuelta debe verse */
 put('en/ab/', S.rellenar(tpl.replace('lang="es"', 'lang="en"'), { lang: 'en', route: 'en/ab/' }));
 sit(S.comprobar(tmp, S.paginas(tmp)).some(e => /no enlaza de vuelta/.test(e)), 'la comprobación no ve un hreflang sin vuelta');

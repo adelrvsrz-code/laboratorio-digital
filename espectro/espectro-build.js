@@ -8,8 +8,8 @@ require('../base/base-build.js').buildAll({
   template: 'espectro-template.html',
   texts: lang => 'espectro-textos.' + lang + '.js',
   parts: {
-    CSS: ['espectro-styles.css', '../base/base-idioma.css'],
-    BASE: ['../base/base-fmt.js', '../base/base-idioma.js'],
+    CSS: ['espectro-styles.css', '../base/base-idioma.css', '../base/base-errores.css'],
+    BASE: ['../base/base-fmt.js', '../base/base-idioma.js', '../base/base-errores.js'],
     FIS: 'espectro-fis.js', DATA: 'espectro-data.js', APP: 'espectro-app.js',
   },
   names: { es: 'el-espectro', en: 'the-spectrum' },                    /* archivo en dist/ */

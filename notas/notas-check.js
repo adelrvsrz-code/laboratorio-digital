@@ -258,11 +258,13 @@ for (const [mode, l, lugar, f] of paginas) {
   ok((mode === 'sitio') === html.includes('rel="canonical"'), w + 'la cabecera para el sitio solo va en el sitio');
   ok(!/\d \d{3}(?!\d)/.test(html.replace(/<(style|script)[^>]*>[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ')), w + 'hay miles separados con un espacio normal');
   for (const m of html.matchAll(/<svg[^>]*>/g)) ok(/role="img" aria-label="[^"]+"/.test(m[0]), w + 'una figura no tiene texto alternativo');
-  if (mode !== 'sitio') continue;
+  /* el aviso de errores de la base: una vez, en el pie, en todos los modos (si hay correo configurado) */
   const p = S.leerPagina(html);
+  if (S.CONFIG.correo) ok(p.errores.length === 1 && p.errores[0].texto === S.CONFIG.correo && /<p class="errores">[^]*?<\/p><\/footer>/.test(html) && !p.correoALaVista, w + 'falta el aviso de errores al final del pie, o lleva la dirección tal cual');
+  if (mode !== 'sitio') continue;
   ok(p.canonical === S.CONFIG.url + lugar.route && p.alternates.length === langs.length + 1, w + 'canonical o hreflang');
   for (const m of html.matchAll(/<a [^>]*href="([^"]+)"/g)) {
-    const u = S.unescHtml(m[1]); if (/^https:/.test(u)) continue;
+    const u = S.unescHtml(m[1]); if (/^https:/.test(u) || (p.errores.length && m[1] === html.match(/<p class="errores">[^<]*<a href="([^"]*)"/)[1])) continue;   /* fuera del sitio, o el correo del aviso de errores */
     const dest = path.posix.join('/', lugar.route, u.split('#')[0]).slice(1);
     ok(rutas.has(dest), w + 'el enlace «' + u + '» lleva a /' + dest + ', que no existe');
   }
