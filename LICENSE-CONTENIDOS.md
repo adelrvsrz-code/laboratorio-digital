@@ -15,6 +15,8 @@ El código del laboratorio (lógica, estilos, plantillas, scripts de build y com
 
 Las 69 imágenes de «Órdenes de magnitud» (`escalas/escalas-imagenes/`) no están dibujadas a mano: se generaron con ChatGPT, de OpenAI, en diciembre de 2026. Cada una salió de una descripción escrita para este laboratorio, que está entera en `escalas/escalas-IMAGENES.md`; después se eligió, se revisó contra lo que se sabe del objeto, se recortó y se redujo aquí. En la exposición, la ficha de cada objeto dice que su imagen es generada.
 
+«Todos somos primos» usa diez de esas imágenes para sus seres vivos y tendrá las suyas, hechas de la misma manera a partir de las descripciones de `primos/primos-IMAGENES.md`; su ayuda dice que son ilustraciones generadas y no fotografías.
+
 Se publican con los demás contenidos, bajo CC BY-SA 4.0, en la medida en que haya derechos sobre ellas. Dos cosas que conviene saber antes de reutilizarlas (esto no es asesoramiento legal):
 
 - Las condiciones de uso de OpenAI para Europa (actualizadas el 16 de enero de 2026, consultadas el 13 de diciembre de 2026) dicen que, entre OpenAI y quien usa el servicio y hasta donde la ley lo permita, lo generado es de quien lo usa, y que OpenAI le cede los derechos que pudiera tener sobre ello. Avisan también de que otra persona puede recibir un resultado parecido.
@@ -33,3 +35,5 @@ Algunos dibujos de «Órdenes de magnitud» se hacen con datos ajenos, que no so
 - Las galaxias del mapa del vacío de Bootes: Sloan Digital Sky Survey, DR17.
 - Las líneas de corriente de Laniakea: campo de velocidades y cuencas de atracción de Cosmicflows-4 (Courtois et al., 2023; Dupuy y Courtois, 2023), que piden que se cite el artículo.
 - Los estallidos de rayos gamma de la Gran Muralla: tabla de estallidos de la misión Swift (NASA).
+
+Las fechas de «Todos somos primos» son las que publican los estudios que cita `primos/primos-NOTAS.md`, tecleadas de sus artículos. Las trece de mamíferos se han calculado con el árbol fechado que Álvarez-Carretero y otros (*Nature*, 2022) depositaron con su artículo (doi:10.6084/m9.figshare.14885691); el árbol no está en este repositorio y su depósito no indica licencia. Las fechas son datos; la selección de seres vivos, el árbol reducido a ellos y las cotas son de este laboratorio.
