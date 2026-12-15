@@ -34,6 +34,7 @@ const T = {
     'reloj': 'The clock that runs fast',
     'elementos': 'Where each element was forged',
     'gemelos': 'The twin who comes back younger',
+    'tiempo': 'How long ago',
   },
 
   cert: {
@@ -45,6 +46,43 @@ const T = {
   },
 
   notas: {
+    'fechas': {
+      titulo: 'Why the solar system is better dated than our own species',
+      descripcion: c => `The solar system was born ${c.sol} million years ago, with a margin of ${c.solPct}; our species, ${c.sap} ago, with ${c.sapPct}. What counts is the clock each left.`,
+      entrada: c => `The solar system was born ${c.sol} million years ago, with a margin of ${c.solPct}. Our species appeared ${c.sap} ago and the margin is ${c.sapPct}: in proportion, some ${c.veces} times more.`,
+      cuerpo: c => [
+        ['h', 'Two dates, two margins'],
+        ['p', `The first solids of the solar system, grains that ended up inside certain meteorites, formed ${c.sol} million years ago, with a margin of ${c.solM}. The oldest fossils of our species, those of Jebel Irhoud, in Morocco, are ${c.sap} old, with a margin of ${c.sapM}.`],
+        ['p', `Counted in years, the recent date has the smaller margin. But ${c.solM} out of ${c.sol} million years is ${c.solPct}, and ${c.sapM} out of ${c.sap} is ${c.sapPct}. In proportion to what is being measured, the date of the [solar system](#sol) is some ${c.veces} times finer than that of [our species](#sap).`],
+        ['h', 'Every event leaves its own clock'],
+        ['p', 'The difference lies not in how far back each thing is, but in the clock it left behind. Those grains carried uranium, which turns into lead at a rate that depends on nothing that happens to the rock. And there are two kinds of uranium giving two kinds of lead, each at its own rate: two clocks inside the same sample, each checking the other.'],
+        ['p', 'Jebel Irhoud has nothing like that. The fossils are too old for carbon 14, so what was dated were some worked flints that had been through a fire. Ever since they were heated they have been soaking up radiation from the ground, and that dose can be measured. But turning it into years means knowing how much they received each year for hundreds of thousands of years, and that can only be estimated. That is where the margin comes from.'],
+        ['h', 'Dates that are a smear'],
+        ['p', `Some events are known worse. Of the [first traces of life](#vida) all that can be said is that they lie between ${c.vidaA} and ${c.vidaB} million years ago: the oldest sign is disputed and the convincing ones come much later. The interval is ${c.vidaAncho} million years wide, longer than the time since the Cambrian began.`],
+        ['p', `And some dates only say “at least”. The [oldest painted scene](#pin) known, in a cave on the island of Sulawesi, is at least ${c.pin} old: what was dated is the crust of calcite that grew over it, when the painting was already there.`],
+        ['h', 'The margin gets squeezed too'],
+        ['p', `If the whole history of the universe, ${c.bb} million years, is put into a year, each second is worth ${c.porSeg} years. The solar system is born on ${c.solDia} September and its margin is ${c.solMin} minutes. [Our species](#ano) appears on ${c.sapDia} December at ${c.sapH}:${c.sapMin}, with ${c.faltan} minutes to go, and its margin is ${c.sapSeg} seconds.`],
+        ['p', 'In that year margins are counted in time again, and that of our species is once more the smaller. The two ways of looking are both true. The line in the exhibit shows the first: every event is as wide as the doubt about it, in proportion to its age. And the year can [start wherever you like](#aqui): with our species as the start, everything earlier is left out and the Moon landing falls on the last day.'],
+      ],
+      figs: {},
+      boton: 'The whole line, from the Big Bang to today, with every event as wide as the doubt about it.',
+      cifras: c => [
+        [`${c.sol} million years`, `Age of the first solids of the solar system, measured with uranium and lead in inclusions in meteorites, with a margin of ${c.solM}. Published measurement.`, 'ref'],
+        [`${c.sap}`, `Age of the burnt flints found with the Jebel Irhoud fossils, by thermoluminescence, with a margin of ${c.sapM}. Published measurement; another dating of the same site, by another method, gives a somewhat younger, compatible age.`, 'ref'],
+        [`${c.solPct} and ${c.sapPct}`, `The margin of each date divided by the date; the one is some ${c.veces} times the other. Own calculation.`, 'mat'],
+        [`${c.vidaA} and ${c.vidaB} million years`, 'A zircon holding graphite that might be of biological origin, and the oldest convincing signs, those of the Dresser Formation, in Australia. The first date is under debate.', 'deb'],
+        [`${c.pin}`, 'Minimum age of the painted scene in Sulawesi: that of the calcite covering it, less its margin. Published measurement.', 'ref'],
+        [`${c.solDia} September and ${c.sapH}:${c.sapMin}`, `Rule of three with the age of the universe, ${c.bb} million years, which is that of the standard cosmological model fitted to the measurements of the Planck satellite. Own calculation.`, 'mat'],
+      ],
+      fuentes: [
+        'Connelly and others, _Science_ (2012): the age of the first solids of the solar system.',
+        'Richter and others, _Nature_ (2017): the age of the burnt flints of Jebel Irhoud.',
+        'Bell and others, _PNAS_ (2015), and Djokic and others, _Nature Communications_ (2017): the oldest traces of life.',
+        'Oktaviana and others, _Nature_ (2024): the painting in Sulawesi.',
+        'Planck Collaboration, “Planck 2018 results. VI” (2020): the age of the universe.',
+        'The dates are those of the exhibit’s catalogue, and the sums are its own; the laboratory’s check repeats them with the figures typed in again.',
+      ],
+    },
     'gemelos': {
       titulo: 'Why the travelling twin comes back younger',
       descripcion: c => `At ${c.v} times the speed of light to a star ${c.d} light-years away and back, ${c.casa} years go by at home and ${c.nave} on board. What sets the twins apart is not the acceleration.`,

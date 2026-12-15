@@ -50,6 +50,7 @@ const T = {
     'reloj': 'El reloj que adelanta',
     'elementos': 'Dónde se forjó cada elemento',
     'gemelos': 'El gemelo que vuelve más joven',
+    'tiempo': 'Hace cuánto',
   },
 
   cert: {
@@ -61,6 +62,43 @@ const T = {
   },
 
   notas: {
+    'fechas': {
+      titulo: 'Por qué el sistema solar está mejor fechado que nuestra especie',
+      descripcion: c => `El sistema solar nació hace ${c.sol} millones de años, con un margen del ${c.solPct}; nuestra especie, hace ${c.sap}, con uno del ${c.sapPct}. Cuenta el reloj que dejó cada uno.`,
+      entrada: c => `El sistema solar nació hace ${c.sol} millones de años, con un margen del ${c.solPct}. Nuestra especie apareció hace ${c.sap} y el margen es del ${c.sapPct}: en proporción, unas ${c.veces} veces más.`,
+      cuerpo: c => [
+        ['h', 'Dos fechas, dos márgenes'],
+        ['p', `Los primeros sólidos del sistema solar, unos granos que quedaron dentro de ciertos meteoritos, se formaron hace ${c.sol} millones de años, con un margen de ${c.solM}. Los fósiles más antiguos de nuestra especie, los de Jebel Irhoud, en Marruecos, tienen ${c.sap}, con un margen de ${c.sapM}.`],
+        ['p', `Contado en años, el margen de la fecha reciente es el menor. Pero ${c.solM} sobre ${c.sol} millones de años son un ${c.solPct}, y ${c.sapM} sobre ${c.sap} son un ${c.sapPct}. En proporción a lo que se mide, la fecha del [sistema solar](#sol) es unas ${c.veces} veces más fina que la de [nuestra especie](#sap).`],
+        ['h', 'Cada suceso deja su reloj'],
+        ['p', 'La diferencia no está en lo lejos que queda cada cosa, sino en el reloj que dejó. Aquellos granos llevaban uranio, que se convierte en plomo a un ritmo que no depende de nada de lo que le pase a la roca. Y hay dos clases de uranio que dan dos clases de plomo, cada una a su ritmo: son dos relojes dentro de la misma muestra, y cada uno comprueba al otro.'],
+        ['p', 'En Jebel Irhoud no hay nada parecido. Los fósiles son demasiado antiguos para el carbono 14, así que lo que se fechó fueron unas piedras talladas que habían pasado por el fuego. Desde que se calentaron han ido acumulando la radiación del terreno, y esa dosis se puede medir. Pero para convertirla en años hay que saber cuánta recibieron cada año durante cientos de miles de años, y eso solo se puede estimar. De ahí sale el margen.'],
+        ['h', 'Fechas que son una mancha'],
+        ['p', `Hay sucesos que se conocen peor. De las [primeras huellas de vida](#vida) solo se puede decir que están entre hace ${c.vidaA} y ${c.vidaB} millones de años: la señal más antigua se discute y las convincentes son muy posteriores. El intervalo mide ${c.vidaAncho} millones de años, más de lo que ha pasado desde que empezó el Cámbrico.`],
+        ['p', `Y hay fechas que solo dicen «al menos». La [escena pintada más antigua](#pin) que se conoce, en una cueva de la isla de Célebes, tiene como mínimo ${c.pin}: lo que se fechó es la costra de calcita que creció encima, cuando la pintura ya estaba allí.`],
+        ['h', 'El margen también se comprime'],
+        ['p', `Si toda la historia del universo, ${c.bb} millones de años, se mete en un año, cada segundo vale ${c.porSeg} años. El sistema solar nace el ${c.solDia} de septiembre y su margen son ${c.solMin} minutos. [Nuestra especie](#ano) aparece el ${c.sapDia} de diciembre a las ${c.sapH}:${c.sapMin}, cuando faltan ${c.faltan} minutos para acabar, y su margen son ${c.sapSeg} segundos.`],
+        ['p', 'En ese año los márgenes vuelven a contarse en tiempo, y el de nuestra especie es otra vez el menor. Las dos maneras de mirar son ciertas. La línea de la exposición enseña la primera: cada suceso ocupa el ancho de su duda, en proporción a su edad. Y el año se puede [empezar donde se quiera](#aqui): con nuestra especie como principio, todo lo anterior se queda fuera y la llegada a la Luna cae en el último día.'],
+      ],
+      figs: {},
+      boton: 'La línea entera, del Big Bang a hoy, con cada suceso en el ancho de su duda.',
+      cifras: c => [
+        [`${c.sol} millones de años`, `Edad de los primeros sólidos del sistema solar, medida con uranio y plomo en inclusiones de meteoritos, con un margen de ${c.solM}. Medida publicada.`, 'ref'],
+        [`${c.sap}`, `Edad de las piedras quemadas halladas junto a los fósiles de Jebel Irhoud, por termoluminiscencia, con un margen de ${c.sapM}. Medida publicada; otra datación del mismo yacimiento, con otro método, da una edad algo menor y compatible.`, 'ref'],
+        [`${c.solPct} y ${c.sapPct}`, `El margen de cada fecha dividido por la fecha; entre uno y otro hay unas ${c.veces} veces. Cálculo propio.`, 'mat'],
+        [`${c.vidaA} y ${c.vidaB} millones de años`, 'Un circón con grafito que podría ser de origen biológico, y las señales convincentes más antiguas, las de la formación Dresser, en Australia. La primera fecha está en debate.', 'deb'],
+        [`${c.pin}`, 'Edad mínima de la escena pintada de Célebes: la de la calcita que la cubre, menos su margen. Medida publicada.', 'ref'],
+        [`${c.solDia} de septiembre y ${c.sapH}:${c.sapMin}`, `Regla de tres con la edad del universo, ${c.bb} millones de años, que es la del modelo cosmológico estándar ajustado a las medidas del satélite Planck. Cálculo propio.`, 'mat'],
+      ],
+      fuentes: [
+        'Connelly y otros, _Science_ (2012): la edad de los primeros sólidos del sistema solar.',
+        'Richter y otros, _Nature_ (2017): la edad de las piedras quemadas de Jebel Irhoud.',
+        'Bell y otros, _PNAS_ (2015), y Djokic y otros, _Nature Communications_ (2017): las huellas de vida más antiguas.',
+        'Oktaviana y otros, _Nature_ (2024): la pintura de Célebes.',
+        'Planck Collaboration, «Planck 2018 results. VI» (2020): la edad del universo.',
+        'Las fechas son las del catálogo de la exposición, y las cuentas, las suyas; la comprobación del laboratorio las repite con las cifras tecleadas de nuevo.',
+      ],
+    },
     'gemelos': {
       titulo: 'Por qué el gemelo que viaja vuelve más joven',
       descripcion: c => `A ${c.v} veces la velocidad de la luz hasta una estrella a ${c.d} años luz y vuelta, en casa pasan ${c.casa} años y a bordo, ${c.nave}. Lo que distingue a los gemelos no es la aceleración.`,
