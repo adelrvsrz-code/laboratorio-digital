@@ -411,6 +411,7 @@ function ponTira(d) { S.n0 = clamp(S.n0 + d, 0, Math.max(0, Q.niv.length - Q.n))
 
 /* ---------- ficha y buscador ---------- */
 const dFicha = $('#d-ficha'), dBuscar = $('#d-buscar'), q = $('#q'), res = $('#res');
+const PRIMOS_BASE = $('#fi-primos').getAttribute('href');                    /* la dirección de «Todos somos primos», que pone el ensamblado */
 const abrir = sel => { const d = $(sel); if (!d.open) d.showModal(); };
 function cerrar() { for (const d of $$('dialog[open]')) d.close(); }
 function pintarFicha() {
@@ -425,6 +426,9 @@ function pintarFicha() {
   $('#fi-fuente-t').hidden = $('#fi-fuente').hidden = !t.f; txt($('#fi-fuente'), t.f || '');
   txt($('#fi-comp'), !c ? T.f.fichaAntes(o) : c.principio ? T.f.lecPrincipio(t.n) : c.uno ? T.f.fichaComp(o, UNI[S.u], c.uno, c.faltan) : T.f.fichaCompEntre(o, UNI[S.u], c.de, c.a));
   $('#fi-prev').disabled = e.i === 0; $('#fi-next').disabled = e.i === EV.length - 1; $('#fi-aqui').disabled = e.id === S.o;
+  /* lo que «Todos somos primos» enseña de ese momento, si hay algo */
+  const p = Object.prototype.hasOwnProperty.call(PRIMOS, e.id) ? PRIMOS[e.id] : '';
+  $('#fi-otra').hidden = !p; if (p) $('#fi-primos').href = PRIMOS_BASE + '#' + p;
 }
 function abrirFicha() { if (!S.sel) return; pintarFicha(); abrir('#d-ficha'); }
 const llano = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();

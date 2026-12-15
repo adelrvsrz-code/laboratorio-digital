@@ -127,6 +127,9 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .ficha dd small{display:block;font-size:13px;color:var(--dust);margin-top:2px}
 .fi-nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
 .fi-nav #fi-ver{margin-left:auto}
+.fi-otra{display:flex;margin:10px 0 0}
+.fi-otra[hidden]{display:none}
+a.chipb{text-decoration:none}
 .buscar input{width:100%;font:inherit;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
 .buscar ul{list-style:none;margin:10px 0 0;padding:0;max-height:min(50vh,420px);overflow-y:auto}
 .buscar li button{display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:100%;text-align:left;border:0;background:transparent;border-radius:10px;padding:7px 10px;cursor:pointer}

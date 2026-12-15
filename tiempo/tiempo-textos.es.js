@@ -67,6 +67,7 @@ const T = {
     'ficha.fuente': 'Fuente',
     'ficha.comprimido': 'Comprimido',
     'ficha.ver': 'Ver en la línea',
+    'ficha.primos': 'Ver en «Todos somos primos»',
     'ficha.anterior': 'Suceso anterior',
     'ficha.siguiente': 'Suceso siguiente',
     'ficha.red': 'La fuente da una cifra redonda, sin margen: el que se dibuja es el de su redondeo.',
