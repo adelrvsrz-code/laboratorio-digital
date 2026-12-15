@@ -34,6 +34,11 @@
     "sub": "It depends on whether you weigh them or count them. By weight, 76% of a body came from big stars that exploded; by number of atoms, 62% is hydrogen from the Big Bang.",
     "nombre": "Escalario"
   },
+  "compartir/en-notes-why-a-mushroom-is-more-closely-related-to-you-than-to-an-oak.jpg": {
+    "titulo": "Why a mushroom is more closely related to you than to an oak",
+    "sub": "A mushroom grows out of the ground and does not move, but it is not a plant. Its common ancestor with you lived between 1 707 and 1 125 million years ago; the one it shares with an oak is older.",
+    "nombre": "Escalario"
+  },
   "compartir/en-notes-why-a-piano-is-never-in-tune.jpg": {
     "titulo": "Why a piano is never perfectly in tune",
     "sub": "On a freshly tuned piano every fifth is slightly narrow and every major third is distinctly wide. Nobody slipped up: it is the price of having twelve keys to the octave.",
@@ -109,6 +114,11 @@
     "sub": "A moving clock runs slow. If it leaves and comes back, the difference stays: the traveller returns younger than whoever waited.",
     "nombre": "Escalario"
   },
+  "compartir/en-we-are-all-cousins.jpg": {
+    "titulo": "We are all cousins",
+    "sub": "Pick two living things and travel back to their common ancestor",
+    "nombre": "Escalario"
+  },
   "compartir/en-where-each-element-was-forged.jpg": {
     "titulo": "Where each element was forged",
     "sub": "The periodic table as a map of origins: how much of each element came from the Big Bang or from stars that fade or explode, and how sure anyone is of it.",
@@ -169,6 +179,11 @@
     "sub": "Los rayos X atraviesan una mano, pero no la atmósfera. Los que llegan del cielo se apagan a decenas de kilómetros de altura, muy por encima de cualquier montaña.",
     "nombre": "Escalario"
   },
+  "compartir/notas-por-que-un-champinon-es-mas-pariente-tuyo-que-de-un-roble.jpg": {
+    "titulo": "Por qué un champiñón es más pariente tuyo que de un roble",
+    "sub": "Un champiñón crece del suelo y no se mueve, pero no es una planta. Su antepasado común contigo vivió hace entre 1 707 y 1 125 millones de años; el que comparte con un roble es anterior.",
+    "nombre": "Escalario"
+  },
   "compartir/notas-por-que-un-piano-nunca-esta-afinado.jpg": {
     "titulo": "Por qué un piano nunca está del todo afinado",
     "sub": "Un piano recién afinado tiene todas las quintas algo cortas y todas las terceras mayores bastante largas. No es un descuido: es lo que cuesta tener doce teclas por octava.",
@@ -197,6 +212,11 @@
   "compartir/suma-de-ondas.jpg": {
     "titulo": "Suma de ondas",
     "sub": "Cualquier curva que se repite es una suma de ondas simples. Dibuja la tuya, quítale armónicos y mídela a saltos.",
+    "nombre": "Escalario"
+  },
+  "compartir/todos-somos-primos.jpg": {
+    "titulo": "Todos somos primos",
+    "sub": "Elige dos seres vivos y viaja hasta su antepasado común",
     "nombre": "Escalario"
   }
 }

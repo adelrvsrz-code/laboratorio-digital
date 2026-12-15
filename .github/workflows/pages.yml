@@ -94,6 +94,15 @@ jobs:
           node --check tiempo/tiempo-textos.en.js
           node --check tiempo/tiempo-app.js
           node tiempo/tiempo-check.js
+          node --check primos/primos-mat.js
+          node --check primos/primos-data.js
+          node --check primos/primos-iconos.js
+          node --check primos/primos-textos.es.js
+          node --check primos/primos-textos.en.js
+          node --check primos/primos-app.js
+          node --check primos/primos-partes.js
+          node --check primos/primos-mamiferos.js
+          node primos/primos-check.js
           node --check notas/notas-data.js
           node --check notas/notas-figuras.js
           node --check notas/notas-textos.es.js
@@ -125,6 +134,7 @@ jobs:
           node elementos/elementos-build.js --sitio _site
           node gemelos/gemelos-build.js --sitio _site
           node tiempo/tiempo-build.js --sitio _site
+          node primos/primos-build.js --sitio _site
           node notas/notas-build.js --sitio _site
           node base/base-sitio.js --sitio _site
 

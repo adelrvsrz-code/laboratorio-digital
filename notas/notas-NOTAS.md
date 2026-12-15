@@ -26,7 +26,7 @@ Que el sitio se encuentre y se comparta. Una exposición interactiva apenas tien
 - **Feed Atom por idioma**, con título, fecha y descripción de cada nota, no el texto entero: las figuras son SVG con estilos de la página y un lector de feeds no las pintaría bien.
 - **Autoría.** Los datos estructurados y el feed firman con el nombre del laboratorio, no con el de una persona.
 - **Bilingüe siempre.** Una nota se escribe en los dos idiomas aunque su exposición esté solo en español; la versión inglesa enlaza entonces a la exposición española y lo avisa (`cta.soloEs`). Decisión del autor, 11 de diciembre de 2026. Desde que La misma Luna y El espectro tienen versión inglesa ninguna nota está en ese caso; el mecanismo se queda para la próxima exposición que nazca en un solo idioma.
-- **El enlace desde la exposición** va en su diálogo de información o de ayuda. La plantilla de la exposición lleva el marcador `{{NOTAS}}` y su build, la opción `notas` con su id. Las ocho exposiciones lo tienen.
+- **El enlace desde la exposición** va en su diálogo de información o de ayuda. La plantilla de la exposición lleva el marcador `{{NOTAS}}` y su build, la opción `notas` con su id. Las diez exposiciones lo tienen.
 - **Una nota por exposición antes de la segunda de ninguna.** Las cinco primeras reparten la atención y prueban el mecanismo con matemáticas muy distintas (cents, efemérides, atenuación, plegado, cosmología).
 - **Un enlace puede calcularse.** `enlaces` puede ser una función de lo que da la exposición: la nota de la Luna abre la exposición en el instante que ella misma calcula (el paso por el meridiano), no en uno tecleado. `EXPOS.<id>.vale` dice si un hash es un estado que la exposición entiende, y la comprobación lo exige de cada enlace y de que el texto los use todos.
 - **Formatos de cifra en un solo sitio** (`FORMATOS` en `notas-lib.js`): número, porcentaje, cents, años y años luz con su palabra de escala, y hora local en una zona. Los títulos pasan también por el formato de miles.
@@ -176,6 +176,26 @@ Sin contrastar para esta nota: lo que cuenta de los métodos (dos clases de uran
 
 `notas-check.js` vuelve a teclear las dataciones y rehace el año comprimido contando días desde su comienzo, no segundos hasta su final, que es como lo cuenta la exposición. La nota no tiene figura.
 
+### Por qué un champiñón es más pariente tuyo que de un roble (`hongos`, de Todos somos primos)
+
+| Dato | Nivel | Fuente |
+|---|---|---|
+| Antepasado común de animales y hongos: hace entre 1 707 y 1 125 millones de años | Estimación | Betts y otros, *Nature Ecology & Evolution*, 2018, leído el 15 de diciembre de 2026 para la exposición (ver `primos-NOTAS.md`) |
+| 582 millones de años de ancho | Resultado exacto | Resta de los dos extremos |
+| Antepasado común de los seres vivos con núcleo: entre 2 386 y 1 958 millones de años; otros tres estudios, entre 1 954 y 1 601, entre 1 930 y 1 840 y entre 1 842 y 1 210 | En debate | Strassert y otros (2021), Parfrey y otros (2011), Mahendrarajah y otros (2023) y Betts y otros (2018), leídos ese día para la exposición |
+| Antepasado común con un tiburón: entre 465 y 438 millones de años | Estimación | Irisarri y otros, *Nature Ecology & Evolution*, 2017, leído ese día |
+| Cuatro proteínas dan la misma rama; un tramo de 12 aminoácidos en una de ellas, que falta en plantas, en los demás seres con núcleo comparados y en bacterias | Referencia | Baldauf y Palmer, *PNAS* 90, 11558–11562 (1993), leído ese día en su resumen (PMC48023): actina, las dos tubulinas y el factor de elongación 1 alfa, que es la del tramo |
+| Un único flagelo trasero como rasgo de los opistocontos | Referencia | Tikhonenkov y otros, *BMC Biology*, 2020 (PMC7147346), leído ese día: «A single, posterior flagellum is the defining characteristic of opisthokonts» |
+| Los cuerpos de muchas células, por separado en animales y en hongos | Referencia | Medina y otros, *International Journal of Astrobiology* 2 (3), 2003, leído ese día: la multicelularidad apareció dos veces en los opistocontos |
+
+Sin contrastar para esta nota, y correcto hasta donde sé: que así nadan los espermatozoides y las esporas de los hongos que aún las tienen nadadoras, y que los hongos que hacen setas perdieron el flagelo; que los cuerpos de muchas células aparecieron aparte también en las plantas; que un hongo no fabrica su alimento; y que aquel antepasado era una sola célula, que se deduce de lo anterior. «Después se han comparado genomas enteros y la rama se mantiene» se apoya en que los cuatro estudios fechados que se leyeron para la exposición la recuperan, no en una revisión leída para la nota.
+
+`notas-check.js` vuelve a teclear las trece cifras y comprueba además cuatro cosas que el texto afirma sin dar la cuenta: que en el trío del humano, el champiñón y el roble el que queda fuera es el roble, y sin depender de una rama en debate; que el extremo reciente del estudio dibujado queda por encima de los extremos antiguos de los otros tres (por eso «no todos esos márgenes se tocan»); que el último de ellos cubre más de cuatro quintos del margen del champiñón y el humano («se solapa casi entero»), y que los 465 millones de años del tiburón caben en los 582 del margen.
+
+Dos frases son interpretación y no dato: que «el orden es lo firme y las fechas no», y que lo que se solapa «es la duda sobre cada fecha, no el orden». La segunda es cierta en el estudio que fecha los dos antepasados sobre un mismo árbol, y la nota lo dice así.
+
+La figura (`ramas`) es nueva: tres ramas y dos manchas sobre una regla uniforme de 0 a 2 500 millones de años. En la exposición la regla es logarítmica; aquí se quiso que el margen de 582 millones de años se viera con su tamaño de verdad al lado de las ramas.
+
 ## Cómo escribir una nota nueva
 
 1. En `notas-data.js`, una entrada al principio de `NOTAS` (van de la más reciente a la más antigua): `id`, `expo`, `fecha`, `slug` en cada idioma, `enlaces` (al menos `expo`, el del botón final), `figuras` y `cifras`. Si la exposición no declara aún `fuentes` y `da` en `EXPOS`, se añaden: son sus archivos de matemáticas y datos, y los nombres que definen.
@@ -197,4 +217,5 @@ Al revisar una nota ya publicada se le pone `cambio` con la fecha: va al mapa de
 - El índice no pagina ni agrupa por exposición: con pocas notas no hace falta.
 - La nota del GPS da dos errores de posición que salen del modelo plano de su exposición; lo dice en el texto y en la tabla, pero quien solo lea la cifra puede tomarla por más de lo que es.
 - La nota de los átomos da un reparto por fraguas que hereda la incertidumbre de un modelo. Lo dice, y da los dos casos extremos del carbono, pero la entrada, que es también el texto de la imagen para compartir, da el 76 % sin ese matiz.
+- La figura de la nota del champiñón lleva el tiempo en una regla uniforme y la exposición, en una logarítmica: una misma mancha no mide lo mismo en una y en otra, y el pie de la figura no lo avisa.
 - La figura de la nota de los gemelos lleva el tiempo hacia arriba siempre; el diagrama de la exposición lo lleva hacia la derecha en pantallas anchas. El pie de la figura dice hacia dónde va el tiempo.
