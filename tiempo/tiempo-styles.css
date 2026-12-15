@@ -32,6 +32,9 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
 .top>*{pointer-events:auto}
 .brand h1{font-size:19px;font-weight:800;letter-spacing:-.02em}
+/* la marca cede antes que las herramientas: a 360 px el aviso de idioma, que no se parte, sacaba de la pantalla el
+   último botón. Lo que al aviso le falta lo toma del hueco que hay entre la marca y los botones */
+.brand{min-width:0}
 .brand .sub{margin:2px 0 0;font-size:12.5px;color:var(--dust);max-width:70ch}
 .tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .ib{width:40px;height:40px;flex:none;border-radius:999px;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center;cursor:pointer;transition:background .15s,transform .15s}
@@ -72,24 +75,9 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 /* pie: controles de la sala y lectura */
 .dock{position:fixed;left:0;right:0;bottom:0;padding:10px calc(18px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px));background:var(--void);border-top:1px solid var(--line);z-index:5;display:flex;flex-direction:column;gap:8px}
 .dock>*{width:100%;max-width:1180px;margin-left:auto;margin-right:auto}
-
-
-
 .fila{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
-.campo{display:flex;align-items:center;gap:10px;flex:1 1 300px;min-width:0}
-.campo.corto{flex:0 1 250px}
-.campo label{font-size:12.5px;color:var(--dust);white-space:nowrap}
-.campo output{font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:9ch;text-align:right}
-input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:28px;margin:0;min-width:60px;flex:1;cursor:pointer}
-input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--tint);border:2px solid var(--void);margin-top:-7px}
-input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}
-input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--tint);border:2px solid var(--void)}
-input[type=range]:focus-visible{outline-offset:0;border-radius:8px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chipb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--dust);transition:background .15s,color .15s}
-.chipb small{font-size:11.5px;font-variant-numeric:tabular-nums;opacity:.8}
-.chipb svg{width:26px;height:14px;flex:none}
 .chipb:hover{color:var(--ink);background:rgba(255,255,255,.06)}
 .chipb[aria-pressed="true"]{color:var(--ink);border-color:var(--tint);background:rgba(255,255,255,.1)}
 /* la lectura y, con un suceso elegido, sus botones: si no caben en una fila, los botones bajan */
@@ -174,7 +162,6 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .c-nav .btn{padding:6px 11px;font-size:13px}
   .dock{padding:8px calc(12px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));gap:6px}
   .fila{gap:6px 10px}
-  .campo,.campo.corto{flex:1 1 100%}
   .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-12px;padding-right:12px;flex:1 1 100%}
   .chips::-webkit-scrollbar{display:none}
   .seg.sm button{padding:5px 9px;font-size:12.5px}
@@ -222,8 +209,6 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .low .salas button{padding:5px 12px 5px 6px}
 .low .seg button{padding:5px 10px}
 .low .dock{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px));gap:4px}
-.low .campo{flex-basis:200px}
-.low .campo.corto{flex-basis:236px}
 .low .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:1 1 200px}
 .low .pie{flex-wrap:nowrap}
 .low .lectura{display:block;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

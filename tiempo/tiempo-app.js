@@ -57,7 +57,8 @@ EV.forEach((e, i) => {
   if (e.dec == null) e.dec = e.ma != null ? Math.max(...[].concat(e.ma).map(decimales)) : 0;
   if (e.paso == null) e.paso = 1;
 });
-const DE = Object.fromEntries(EV.map(e => [e.id, e]));
+/* por id; sin prototipo, para que un enlace con s=constructor o o=toString no pase por suceso */
+const DE = Object.assign(Object.create(null), Object.fromEntries(EV.map(e => [e.id, e])));
 const reinoDe = t => [...REINOS].reverse().find(r => t <= r.desde) || REINOS[0];
 const PER = PERIODOS.map(p => { const de = p.ma ? p.ma[0] * 1e6 : DE[p.de].t, a = p.ma ? p.ma[1] * 1e6 : p.a ? DE[p.a].t : 0; return { id: p.id, de, a, tinte: reinoDe(de).tinte }; });
 const UNI = { ano: T.ui['unidad.ano'], dia: T.ui['unidad.dia'], hora: T.ui['unidad.hora'] };
@@ -456,7 +457,7 @@ function estado() {
 function leer(str) {
   if (!str) return null;
   const [v, ...resto] = str.split('&'); if (!VISTAS.includes(v)) return null;
-  const o = { vista: v };
+  const o = Object.assign(Object.create(null), { vista: v });
   for (const kv of resto) { const i = kv.indexOf('='); if (i > 0) o[kv.slice(0, i)] = kv.slice(i + 1); }
   return o;
 }
