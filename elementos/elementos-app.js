@@ -602,7 +602,15 @@ if (window.ResizeObserver) {
   });
   ro.observe(arriba); ro.observe(dock);
 }
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(true); });
+/* Las tipografías. El lienzo se dibuja solo cuando algo cambia, y un peso que solo usa el lienzo (el 700 de los símbolos)
+   no se pide hasta el primer dibujo: si para entonces las del DOM ya estaban cargadas (una pestaña abierta en segundo
+   plano, que no dibuja hasta que se mira), ese dibujo sale con la tipografía de reserva y `fonts.ready` ya ha pasado.
+   Por eso se vuelve a medir y a dibujar cada vez que termina de cargarse alguna, no solo la primera vez. */
+if (document.fonts) {
+  const alCargar = () => { measure(true); };
+  if (document.fonts.ready) document.fonts.ready.then(alCargar);
+  if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', alCargar);
+}
 (function start() {
   montarControles();
   let o = leer(location.hash.slice(1));

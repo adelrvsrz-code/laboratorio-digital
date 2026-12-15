@@ -283,6 +283,8 @@ for (const [nombre, src] of [['elementos-app.js', app], ['elementos-mat.js', rea
 }
 if (/[áéíóúñ]/i.test(tpl.replace(/\{\{t:[^{}]*\}\}/g, '').replace(/<!--[\s\S]*?-->/g, ''))) fail('la plantilla parece llevar texto en español fuera de los marcadores');
 if (!app.includes("CLAVE = 'elementos:estado'")) fail('la clave de localStorage debe ser elementos:estado');
+/* el lienzo solo se dibuja cuando algo cambia: si no se entera de que ha llegado una tipografía, se queda con la de reserva */
+if (!/document\.fonts\.addEventListener\('loadingdone'/.test(app)) fail('elementos-app.js debe volver a dibujar cuando termina de cargarse una tipografía (loadingdone), no solo con fonts.ready');
 
 /* ---------- 4. textos: un archivo por idioma; el español es la referencia ---------- */
 const base = {}; vm.createContext(base);
