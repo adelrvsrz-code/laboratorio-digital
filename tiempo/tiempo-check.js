@@ -30,14 +30,14 @@ if (!igual(TMP.anoDecimal([-3300]), -3298.5)) fail('anoDecimal: el 3300 a. C. es
 /* cada forma de dar una fecha, contra la cuenta hecha a mano */
 const H = 2026.5;
 const forma = (s, t, viejo, joven, centro) => { const r = TMP.aAnos(s, H); if (!rel(r.t, t) || !rel(r.viejo, viejo) || !rel(r.joven, joven) || r.centro !== centro) fail('aAnos', JSON.stringify(s), 'da', JSON.stringify(r)); };
-forma({ ma: 66, e: .05 }, 66e6, 66.05e6, 65.95e6, true);
+forma({ ma: 66, e: .005 }, 66e6, 66.005e6, 65.995e6, true);
 forma({ ma: 1047, mas: 13, menos: 17 }, 1047e6, 1060e6, 1030e6, true);
 forma({ ma: [4510, 4350] }, 4430e6, 4510e6, 4350e6, false);
 forma({ ka: 315, e: 34 }, 315000, 349000, 281000, true);
 forma({ bp: [41030, 39260] }, 40221.5, 41106.5, 39336.5, false);
 forma({ b2k: 11700, e: 99 }, 11726.5, 11825.5, 11627.5, true);
 forma({ ano: 1455, e: 1 }, 571, 572, 570, true);
-forma({ ano: [-3400, -3200] }, 5325, 5425, 5225, false);
+forma({ ano: [-3350, -3200] }, 5300, 5375, 5225, false);
 forma({ fecha: [1969, 7, 2] }, 57, 57, 57, true);
 try { TMP.aAnos({ id: 'x' }, H); fail('aAnos debe rechazar un suceso sin fecha'); } catch (e) {}
 
@@ -102,11 +102,26 @@ const FUENTE = {
   ediacara: ['ma', 574.17, .66], cambrico: ['ma', 538.8, .6], ordovicico: ['ma', 443.1, .9], devonico: ['ma', 372.15, .46], permico: ['ma', 251.902, .024],
   dinosaurios: ['ma', 233.23, .73], triasico: ['ma', 201.4, .2], sapiens: ['ka', 315, 34], holoceno: ['b2k', 11700, 99],
 };
-const INTERVALO = { luna: ['ma', 4510, 4350], vida: ['ma', 4100, 3480], oxigeno: ['ma', 2460, 2426], sahel: ['ma', 7.2, 6.8], homo: ['ma', 2.8, 2.75], neandertal: ['bp', 41030, 39260], piramide: ['ano', -2691, -2625], pintura: ['ka', 53.5 + 2.3, 53.5 - 2.3] };
+const INTERVALO = { luna: ['ma', 4510, 4350], vida: ['ma', 4100, 3480], oxigeno: ['ma', 2460, 2426], sahel: ['ma', 7.2, 6.8], homo: ['ma', 2.8, 2.75], neandertal: ['bp', 41030, 39260], escritura: ['ano', -3350, -3200], piramide: ['ano', -2691, -2625], pintura: ['ka', 53.5 + 2.3, 53.5 - 2.3] };
+/* las cifras redondas, con los decimales con los que las escribe su fuente: [unidad, valor, decimales] */
+const REDONDA = { kpg: ['ma', 66, 2], herramientas: ['ma', 3.3, 1], fuego: ['ma', 1, 1], mamut: ['ka', 4, 0] };
+/* las fechas documentadas, cotejadas una a una con su fuente (tiempo-NOTAS.md dice cuál) */
+const FECHA = {
+  america: [1492, 10, 12], copernico: [1543], galileo: [1610], principia: [1687, 7, 5], vapor: [1769], vacuna: [1796, 5, 14], origen: [1859, 11, 24],
+  tabla: [1869], vuelo: [1903, 12, 17], relatividad: [1915, 11, 25], penicilina: [1928], trinity: [1945, 7, 16], adn: [1953, 4, 25], sputnik: [1957, 10, 4],
+  luna69: [1969, 7, 20], web: [1989], genoma: [2003], ondasg: [2015, 9, 14], agujero: [2019, 4, 10],
+};
 for (const [id, [u, v, mas, menos = mas]] of Object.entries(FUENTE)) { const s = SUCESOS.find(x => x.id === id); if (!s || s[u] !== v || (s.mas != null ? s.mas : s.e) !== mas || (s.menos != null ? s.menos : s.e) !== menos) fail('la fecha de', id, 'no es la de su fuente'); }
 for (const [id, [u, a, b]] of Object.entries(INTERVALO)) { const s = SUCESOS.find(x => x.id === id); if (!s || !Array.isArray(s[u]) || !igual(s[u][0], a) || !igual(s[u][1], b)) fail('el intervalo de', id, 'no es el de su fuente'); }
-/* una cifra redonda lleva de margen medio paso de su última cifra */
-for (const s of SUCESOS.filter(x => x.red)) { const v = s.ma != null ? s.ma : s.ka, dec = (String(v).split('.')[1] || '').length, d = s.dec != null ? s.dec : dec; if (!igual(s.e, .5 * 10 ** -d)) fail(s.id, 'no lleva de margen el de su redondeo'); }
+/* una cifra redonda lleva de margen medio paso de su última cifra, y sus cifras son las de la fuente */
+for (const s of SUCESOS.filter(x => x.red)) {
+  const v = s.ma != null ? s.ma : s.ka, dec = (String(v).split('.')[1] || '').length, d = s.dec != null ? s.dec : dec, r = REDONDA[s.id];
+  if (!igual(s.e, .5 * 10 ** -d)) fail(s.id, 'no lleva de margen el de su redondeo');
+  if (!r || s[r[0]] !== r[1] || d !== r[2]) fail('la cifra redonda de', s.id, 'no es la de su fuente, con sus decimales');
+}
+for (const id of Object.keys(REDONDA)) if (!(SUCESOS.find(x => x.id === id) || {}).red) fail(id, 'debería ser una cifra redonda');
+for (const s of SUCESOS.filter(x => x.fecha)) if (!FECHA[s.id] || FECHA[s.id].join() !== s.fecha.join()) fail('la fecha de', s.id, 'no es la cotejada con su fuente');
+for (const id of Object.keys(FECHA)) if (!(SUCESOS.find(x => x.id === id) || {}).fecha) fail(id, 'debería tener una fecha documentada');
 /* galaxias ya formadas: 300 millones de años después del Big Bang (resta propia, dicha en las NOTAS) */
 if (EV.galaxias.ma !== EV.bigbang.ma - 297) fail('la fecha de las primeras galaxias no sale de la del Big Bang');
 const perIds = PERIODOS.map(p => p.id);
@@ -158,7 +173,7 @@ const DEBE = {
   'notas.modelo.d': [bb.t, bb.e * 1e6, 13797e6, 23e6],
   'notas.vida.d': [vida.joven, vida.viejo, vida.viejo - vida.joven],
   'notas.luna.d': [EV.luna.viejo, EV.luna.joven, 4420e6],
-  'notas.minimo.d': [53500, 2300, pin.joven - (hoy - hoy)].map(Math.round),
+  'notas.minimo.d': [53500, 2300, Math.round(pin.joven)],
   'notas.presente.d': [TMP.BP, TMP.B2K],
   'notas.redondo.d': [kpg.t, kpg.e * 1e6, 32000],
 };
@@ -281,7 +296,7 @@ for (const lang of langs) {
 }
 
 const d2 = n => String(n).padStart(2, '0'), hm = p => `${p.h}:${d2(p.min)}:${d2(p.s)}`;
-console.log(`catálogo: ${SUCESOS.length} sucesos (${REINOS.map(r => r.id + ' ' + SUCESOS.filter(s => s.reino === r.id).length).join(', ')}); ${Object.keys(FUENTE).length + Object.keys(INTERVALO).length} fechas vueltas a teclear de su fuente`);
+console.log(`catálogo: ${SUCESOS.length} sucesos (${REINOS.map(r => r.id + ' ' + SUCESOS.filter(s => s.reino === r.id).length).join(', ')}); ${Object.keys(FUENTE).length + Object.keys(INTERVALO).length + Object.keys(REDONDA).length + Object.keys(FECHA).length} fechas vueltas a teclear de su fuente`);
 console.log(`año desde el Big Bang: un día, ${(porDia / 1e6).toFixed(2)} Ma; un segundo, ${porSeg.toFixed(1)} años; nuestra especie, 31 dic ${hm(sapBB)} (faltan ${faltanSap.toFixed(1)} min; margen ${margenSap.toFixed(0)} s)`);
 console.log(`año desde nuestra especie: escritura, ${escSap.dia} dic ${hm(escSap)}; llegada a la Luna, ${lunaSap.dia} dic ${hm(lunaSap)}. Día desde el sistema solar: fin de los dinosaurios, ${hm(kpgSol)}; historia escrita, ${escritaSol.toFixed(3)} s`);
 console.log('textos:', summary.join(', '));

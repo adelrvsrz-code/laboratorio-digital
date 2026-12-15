@@ -39,19 +39,19 @@ const SUCESOS = [
   { id: 'sol', reino: 'tierra', ma: 4567.3, e: 0.16, dec: 2, z: 'med', prio: 1 },          /* Connelly y otros, 2012 */
   { id: 'luna', reino: 'tierra', ma: [4510, 4350], z: 'deb', prio: 2 },                    /* Barboni y otros, 2017, frente a las edades tardías */
   { id: 'circon', reino: 'tierra', ma: 4404, e: 8, z: 'med', prio: 4 },                    /* Wilde y otros, 2001 */
-  { id: 'roca', reino: 'tierra', ma: 4031, e: 3, z: 'ref', prio: 5 },                      /* base del Arcaico, tabla de la ICS 2024/12 */
+  { id: 'roca', reino: 'tierra', ma: 4031, e: 3, z: 'ref', prio: 5 },                      /* base del Arcaico, tabla de la ICS 2026/06 */
   { id: 'vida', reino: 'tierra', ma: [4100, 3480], z: 'deb', prio: 1 },                    /* Bell y otros, 2015; formación Dresser */
   { id: 'oxigeno', reino: 'tierra', ma: [2460, 2426], z: 'med', prio: 2 },                 /* Gumsley y otros, 2017 */
   { id: 'alga', reino: 'tierra', ma: 1047, mas: 13, menos: 17, z: 'med', prio: 3 },        /* Bangiomorpha: Gibson y otros, 2018 */
   { id: 'ediacara', reino: 'tierra', ma: 574.17, e: 0.66, dec: 2, z: 'med', prio: 3 },     /* Matthews y otros, 2021 */
   /* la vida a la vista */
-  { id: 'cambrico', reino: 'vida', ma: 538.8, e: 0.6, dec: 1, z: 'ref', prio: 1 },         /* ICS 2024/12, como los cuatro siguientes de la tabla */
+  { id: 'cambrico', reino: 'vida', ma: 538.8, e: 0.6, dec: 1, z: 'ref', prio: 1 },         /* ICS 2026/06, como los cuatro siguientes de la tabla */
   { id: 'ordovicico', reino: 'vida', ma: 443.1, e: 0.9, dec: 1, z: 'ref', prio: 4 },
   { id: 'devonico', reino: 'vida', ma: 372.15, e: 0.46, dec: 2, z: 'ref', prio: 5 },
   { id: 'permico', reino: 'vida', ma: 251.902, e: 0.024, dec: 3, z: 'ref', prio: 2 },
   { id: 'dinosaurios', reino: 'vida', ma: 233.23, e: 0.73, dec: 2, z: 'med', prio: 2 },    /* Langer y otros, 2018 */
   { id: 'triasico', reino: 'vida', ma: 201.4, e: 0.2, dec: 1, z: 'ref', prio: 5 },
-  { id: 'kpg', reino: 'vida', ma: 66, e: 0.05, dec: 1, red: true, z: 'ref', prio: 1 },      /* ICS 2024/12: 66,0, sin margen */
+  { id: 'kpg', reino: 'vida', ma: 66, e: 0.005, dec: 2, red: true, z: 'ref', prio: 1 },    /* ICS 2026/06: 66,00, sin margen (era 66,0 antes de la tabla de 2024/12) */
   /* los humanos */
   { id: 'sahel', reino: 'humanos', ma: [7.2, 6.8], dec: 1, z: 'med', prio: 3 },            /* Lebatard y otros, 2008 */
   { id: 'herramientas', reino: 'humanos', ma: 3.3, e: 0.05, dec: 1, red: true, z: 'med', prio: 3 },   /* Harmand y otros, 2015 */
@@ -61,13 +61,13 @@ const SUCESOS = [
   { id: 'pintura', reino: 'humanos', ka: [55.8, 51.2], paso: 100, min: true, z: 'med', prio: 2 },   /* Oktaviana y otros, 2024: 53,5 ± 2,3 ka como mínimo */
   { id: 'neandertal', reino: 'humanos', bp: [41030, 39260], paso: 10, z: 'med', prio: 2 }, /* Higham y otros, 2014 */
   { id: 'holoceno', reino: 'humanos', b2k: 11700, e: 99, paso: 10, z: 'med', prio: 3 },    /* Walker y otros, 2009 */
-  { id: 'agricultura', reino: 'humanos', ka: [11.5, 10], paso: 100, z: 'est', prio: 2 },
+  { id: 'agricultura', reino: 'humanos', ka: [11.5, 10], paso: 100, z: 'est', prio: 2 },   /* del cultivo de cereales silvestres a los domésticos: Arranz-Otaegui y otros, 2016 */
   /* la historia escrita */
-  { id: 'escritura', reino: 'historia', ano: [-3400, -3200], paso: 10, z: 'est', prio: 1 },
+  { id: 'escritura', reino: 'historia', ano: [-3350, -3200], paso: 10, z: 'est', prio: 1 },   /* periodo Uruk IV: «ca. 3350-3200 BC» en la CDLI */
   { id: 'piramide', reino: 'historia', ano: [-2691, -2625], paso: 10, z: 'med', prio: 2 }, /* comienzo del reinado de Zoser: Bronk Ramsey y otros, 2010 */
   { id: 'mamut', reino: 'historia', ka: 4, e: 0.5, paso: 100, red: true, z: 'est', prio: 3 },      /* Dehasque y otros, 2021: «hace unos 4 000 años» */
-  { id: 'eratostenes', reino: 'historia', ano: -240, e: 20, paso: 10, z: 'est', prio: 4 },
-  { id: 'imprenta', reino: 'historia', ano: 1455, e: 1, z: 'est', prio: 2 },
+  { id: 'eratostenes', reino: 'historia', ano: -240, e: 20, paso: 10, z: 'est', prio: 4 },   /* fecha convencional, «ca. 240 B.C.»; el margen es orientativo */
+  { id: 'imprenta', reino: 'historia', ano: 1455, e: 1, z: 'est', prio: 2 },                /* «ca. 1454-55»; la carta de Piccolomini es de marzo de 1455 */
   { id: 'america', reino: 'historia', fecha: [1492, 10, 12], z: 'doc', prio: 3 },
   { id: 'copernico', reino: 'historia', fecha: [1543], z: 'doc', prio: 4 },
   { id: 'galileo', reino: 'historia', fecha: [1610], z: 'doc', prio: 4 },
@@ -119,7 +119,7 @@ const NOTAS = [
   { id: 'luna', z: 'deb', cifras: [4510e6, 4350e6, 4420e6] },
   { id: 'minimo', z: 'med', cifras: [53500, 2300, 51200] },
   { id: 'presente', z: 'ref', cifras: [1950, 2000] },
-  { id: 'redondo', z: 'ref', cifras: [66e6, 50000, 32000] },
+  { id: 'redondo', z: 'ref', cifras: [66e6, 5000, 32000] },
   { id: 'idea', z: 'ref', cifras: [1977] },
   { id: 'faltan', z: 'ref', cifras: [] },
 ];
