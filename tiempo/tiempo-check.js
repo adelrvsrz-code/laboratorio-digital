@@ -213,13 +213,13 @@ const ARGS = F => {
   const a = x => F.withWord(x, 'y'), n = 'x';
   return {
     paso: [[3, 11]], hace: [[F.num(315000), 'x']], entre: [[F.num(4100), F.num(3480), 'x']], minimo: [['x']],
-    cvEntre: [[F.num(4510), F.num(4350), 'x']], cvUno: [[F.num(13787), 'x']], margen: [[a(34000), F.pct(.11)]],
+    cvEntre: [[F.num(4510), F.num(4350), 'x']], cvUno: [[F.num(13787), 'x']], margen: [[a(34000), F.pct(.11)]], redondeo: [[a(5000)]],
     conFecha: [['x', 'y']], fechaLarga: [[20, 'x', 1969]], abarca: [[a(37.8e6)]],
     lecVista: [[a(1.5e10), a(1)]], lecSuceso: [[n, 'x', 'y']],
     lecAno: [[n, 'x', a(37.8e6), a(1.57e6), a(437)]], lecDia: [[n, 'x', a(190e6), a(3.2e6), a(52900)]], lecHora: [[n, 'x', a(5250), a(87.5)]],
     lecCae: [[n, 'x', F.fmtTime(720)]], lecMargen: [[F.fmtTime(78)]], lecCaeEntre: [[n, 'x', 'y']], lecAntes: [[n]], lecPrincipio: [[n]],
     enAno: [[31, 'x', '23:47']], enDia: [['23:39']], enHora: [[59, 59]],
-    fichaComp: [[n, 'x', 'y']], fichaCompEntre: [[n, 'x', 'y', 'z']], fichaAntes: [[n]],
+    fichaComp: [[n, 'x', 'y', F.fmtTime(720)]], fichaCompEntre: [[n, 'x', 'y', 'z']], fichaAntes: [[n]],
   };
 };
 const texts = {}, summary = [], figSummary = [];

@@ -24,13 +24,16 @@ const redondo = (x, n) => Number(x.toPrecision(n));
 function parte(x) { const p = x * 100; return F.pct(x, p >= 9.5 ? 0 : Math.max(1, 1 - Math.floor(L10(p)))); }
 const hace = (e, t) => T.f.hace(cifra(e, t), unidad(e));
 const fechaDe = e => e.fecha.length === 3 ? T.f.fechaLarga(e.fecha[2], T.meses[e.fecha[1] - 1], e.fecha[0]) : String(e.fecha[0]);
-/* cuándo fue un suceso, con todo lo que se sabe de su fecha */
+/* cuándo fue un suceso, con todo lo que se sabe de su fecha. Un margen que no es simétrico se dice con sus dos
+   extremos (la comparación deja pasar el último decimal de la suma y la resta). El de una cifra redonda no es de la
+   fuente sino de su redondeo, y se dice así. */
 function cuando(e) {
   if (e.fecha) return T.f.conFecha(hace(e, e.t), fechaDe(e));
   if (e.min) return T.f.minimo(hace(e, e.joven));
   if (!e.centro) return T.f.entre(cifra(e, e.viejo), cifra(e, e.joven), unidad(e));
-  if (e.viejo - e.t !== e.t - e.joven) return hace(e, e.t) + ', ' + T.f.entre(cifra(e, e.viejo), cifra(e, e.joven), unidad(e));
-  const m = (e.viejo - e.joven) / 2;
+  const mas = e.viejo - e.t, menos = e.t - e.joven, m = (mas + menos) / 2;
+  if (Math.abs(mas - menos) > 1e-9 * e.t) return hace(e, e.t) + ', ' + T.f.entre(cifra(e, e.viejo), cifra(e, e.joven), unidad(e));
+  if (e.red) return hace(e, e.t) + ', ' + T.f.redondeo(tramo(m));
   return m > 0 ? hace(e, e.t) + ', ' + T.f.margen(tramo(m), parte(m / e.t)) : hace(e, e.t);
 }
 /* lo mismo en corto, para el rótulo de la línea y el buscador */
@@ -50,10 +53,12 @@ const FT = '"Instrument Sans",ui-sans-serif,system-ui,sans-serif', FD = '"Syne",
 const CLAVE = 'tiempo:estado';
 const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
 const decimales = v => (String(v).split('.')[1] || '').length;
-/* los sucesos, del más antiguo al más reciente, con lo que hace de cada uno y su sitio en la línea (en log₁₀ de años) */
+/* los sucesos, del más antiguo al más reciente, con lo que hace de cada uno y su sitio en la línea (en log₁₀ de años):
+   lv y lj, los extremos de su barra; lt, adonde apunta su guía: el valor central o, si la fuente no da uno, el medio
+   de la barra */
 const EV = SUCESOS.map(s => Object.assign({}, s, TMP.aAnos(s, AHORA))).sort((a, b) => b.t - a.t);
 EV.forEach((e, i) => {
-  e.i = i; e.lv = L10(e.viejo); e.lj = L10(e.joven); e.lt = (e.lv + e.lj) / 2;
+  e.i = i; e.lv = L10(e.viejo); e.lj = L10(e.joven); e.lt = e.centro ? L10(e.t) : (e.lv + e.lj) / 2;
   if (e.dec == null) e.dec = e.ma != null ? Math.max(...[].concat(e.ma).map(decimales)) : 0;
   if (e.paso == null) e.paso = 1;
 });
@@ -184,7 +189,7 @@ function dibLinea() {
   const alto = prieto ? 31 : 36, carriles = Math.max(1, Math.floor((yR - 8 - y0) / alto));
   const vis = EV.filter(e => e.lj <= Lg + .02 * S.z && e.lv >= Lg - S.z * 1.02).map(e => {
     const xa = X(e.lv), xb = Math.max(X(e.lj), xa + 3), n = T.sucesos[e.id].n, sub = prieto && e.id !== S.sel ? '' : corto(e);
-    const wn = ancho(n, 12.5, 600), wl = wn + (sub ? 9 + ancho(sub, 11.5, 400) : 0), lx = clamp(xa, o.x + 4, Math.max(o.x + 4, o.x + w - wl - 4));
+    const wn = ancho(n, 12.5, 600), wl = wn + (sub ? 9 + ancho(sub, 11.5, 400) : 0), lx = clamp(xa, o.x + 7, Math.max(o.x + 7, o.x + w - wl - 7));   /* 7 px: lo que sobresale la caja del suceso elegido */
     return { e, id: e.id, xa, xb, n, sub, wn, wl, lx, a: Math.min(xa, lx) - 3, b: Math.max(xb, lx + wl) + 3 };
   }).sort(porPreferencia);
   const donde = TMP.colocar(vis, carriles, 7);
@@ -331,14 +336,19 @@ function caeEn(e) {
   if (e.id === S.o) return { principio: true };
   if (e.t > Q.T0) return null;
   const total = Q.niv[0].L, rv = Math.min(resto(e.viejo), total), rj = resto(e.joven), rt = resto(e.t);
-  return e.centro && !e.min ? { uno: comprimido(rt), faltan: F.fmtTime(rt), margen: (rv - rj) / 2 } : { de: comprimido(rv), a: comprimido(rj) };
+  /* un momento y lo que falta para el final; el margen de una cifra redonda no es de la fuente y no se dice */
+  if (e.centro && !e.min) return { uno: comprimido(rt), faltan: F.fmtTime(rt), margen: e.red ? 0 : (rv - rj) / 2 };
+  /* un intervalo: sus dos momentos, salvo que comprimidos se escriban igual */
+  const de = comprimido(rv), a = comprimido(rj);
+  return de === a ? { uno: de, faltan: F.fmtTime(rt), margen: 0 } : { de, a };
 }
 function lectura() {
   const e = S.sel ? DE[S.sel] : null, n = e ? T.sucesos[e.id].n : '';
   if (S.vista === 'linea') {
     if (e) return T.f.lecSuceso(n, cuando(e), T.cert[e.z][0]);
-    const Lg = S.c + S.z / 2;
-    return T.f.lecVista(F.withWord(redondo(Math.min(10 ** Lg, EJE.max), 2), 'y'), F.withWord(redondo(Math.max(10 ** (Lg - S.z), EJE.min), 2), 'y'));
+    /* la regla sigue un poco más allá del suceso más antiguo, pero antes de él no hay nada que leer */
+    const Lg = S.c + S.z / 2, viejo = 10 ** Lg, a = EV[0];
+    return T.f.lecVista(viejo >= a.t ? T.f.cvUno(cifra(a, a.t), unidad(a)) : F.withWord(redondo(viejo, 2), 'y'), F.withWord(redondo(Math.max(10 ** (Lg - S.z), EJE.min), 2), 'y'));
   }
   if (e) {
     const c = caeEn(e);
@@ -413,7 +423,7 @@ function pintarFicha() {
   $('#fi-cuando').innerHTML = esc(mayus(cuando(e))) + '.' + (nota ? `<small>${esc(nota)}</small>` : '');
   txt($('#fi-como'), prose(t.d));
   $('#fi-fuente-t').hidden = $('#fi-fuente').hidden = !t.f; txt($('#fi-fuente'), t.f || '');
-  txt($('#fi-comp'), !c ? T.f.fichaAntes(o) : c.principio ? T.f.lecPrincipio(t.n) : c.uno ? T.f.fichaComp(o, UNI[S.u], c.uno) : T.f.fichaCompEntre(o, UNI[S.u], c.de, c.a));
+  txt($('#fi-comp'), !c ? T.f.fichaAntes(o) : c.principio ? T.f.lecPrincipio(t.n) : c.uno ? T.f.fichaComp(o, UNI[S.u], c.uno, c.faltan) : T.f.fichaCompEntre(o, UNI[S.u], c.de, c.a));
   $('#fi-prev').disabled = e.i === 0; $('#fi-next').disabled = e.i === EV.length - 1; $('#fi-aqui').disabled = e.id === S.o;
 }
 function abrirFicha() { if (!S.sel) return; pintarFicha(); abrir('#d-ficha'); }
