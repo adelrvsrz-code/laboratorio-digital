@@ -1,0 +1,639 @@
+(function () {
+'use strict';
+const TAU = Math.PI * 2, L10 = Math.log10, ANO_S = 31557600;
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const txt = (el, s) => { if (el.textContent !== s) el.textContent = s; };
+const root = document.documentElement, body = document.body;
+
+/* ---------- formato ---------- */
+/* Los formateadores son los de la base compartida (base-fmt.js), en el idioma del archivo de textos. Una fecha se
+   escribe con la precisión con la que la publica su fuente: los millones de años, con sus decimales (dec); los años,
+   redondeados a su paso. Un margen y un tramo de tiempo, con la unidad más legible (fmtTime, que cuenta en segundos). */
+const F = BASEFMT(T.lang), prose = F.prose;
+const mayus = s => s.charAt(0).toUpperCase() + s.slice(1);
+const dos = n => String(n).padStart(2, '0');
+const cifra = (e, t) => e.ma != null ? F.num((t / 1e6).toFixed(e.dec)) : F.num(String(Math.round(t / e.paso) * e.paso));
+const unidad = e => T.ui[e.ma != null ? 'u.ma' : 'u.a'];
+const tramo = anos => F.fmtTime(anos * ANO_S);
+const redondo = (x, n) => Number(x.toPrecision(n));
+/* un margen como parte de la fecha, con dos cifras que digan algo: «0,0035 %», «11 %» */
+function parte(x) { const p = x * 100; return F.pct(x, p >= 9.5 ? 0 : Math.max(1, 1 - Math.floor(L10(p)))); }
+const hace = (e, t) => T.f.hace(cifra(e, t), unidad(e));
+const fechaDe = e => e.fecha.length === 3 ? T.f.fechaLarga(e.fecha[2], T.meses[e.fecha[1] - 1], e.fecha[0]) : String(e.fecha[0]);
+/* cuándo fue un suceso, con todo lo que se sabe de su fecha */
+function cuando(e) {
+  if (e.fecha) return T.f.conFecha(hace(e, e.t), fechaDe(e));
+  if (e.min) return T.f.minimo(hace(e, e.joven));
+  if (!e.centro) return T.f.entre(cifra(e, e.viejo), cifra(e, e.joven), unidad(e));
+  if (e.viejo - e.t !== e.t - e.joven) return hace(e, e.t) + ', ' + T.f.entre(cifra(e, e.viejo), cifra(e, e.joven), unidad(e));
+  const m = (e.viejo - e.joven) / 2;
+  return m > 0 ? hace(e, e.t) + ', ' + T.f.margen(tramo(m), parte(m / e.t)) : hace(e, e.t);
+}
+/* lo mismo en corto, para el rótulo de la línea y el buscador */
+function corto(e) {
+  if (e.fecha) return String(e.fecha[0]);
+  if (e.min) return T.f.minimo(T.f.cvUno(cifra(e, e.joven), unidad(e)));
+  if (!e.centro) return T.f.cvEntre(cifra(e, e.viejo), cifra(e, e.joven), unidad(e));
+  return T.f.cvUno(cifra(e, e.t), unidad(e));
+}
+
+/* ---------- datos ---------- */
+/* «Hace» se cuenta desde hoy: el día en que se abre la página, o el del catálogo si el reloj del equipo va atrasado. */
+const AHORA = (() => { const d = new Date(); return Math.max(TMP.anoDecimal(HOY), TMP.anoDecimal([d.getFullYear(), d.getMonth() + 1, d.getDate()])); })();
+const TINTE = Object.fromEntries(REINOS.map(r => [r.id, r.tinte]));
+const TINTA = 'rgba(238,240,255,.92)', TENUE = 'rgba(153,162,204,.95)', FONDO = '#05081a';
+const FT = '"Instrument Sans",ui-sans-serif,system-ui,sans-serif', FD = '"Syne",ui-sans-serif,system-ui,sans-serif';
+const CLAVE = 'tiempo:estado';
+const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
+const decimales = v => (String(v).split('.')[1] || '').length;
+/* los sucesos, del más antiguo al más reciente, con lo que hace de cada uno y su sitio en la línea (en log₁₀ de años) */
+const EV = SUCESOS.map(s => Object.assign({}, s, TMP.aAnos(s, AHORA))).sort((a, b) => b.t - a.t);
+EV.forEach((e, i) => {
+  e.i = i; e.lv = L10(e.viejo); e.lj = L10(e.joven); e.lt = (e.lv + e.lj) / 2;
+  if (e.dec == null) e.dec = e.ma != null ? Math.max(...[].concat(e.ma).map(decimales)) : 0;
+  if (e.paso == null) e.paso = 1;
+});
+const DE = Object.fromEntries(EV.map(e => [e.id, e]));
+const reinoDe = t => [...REINOS].reverse().find(r => t <= r.desde) || REINOS[0];
+const PER = PERIODOS.map(p => { const de = p.ma ? p.ma[0] * 1e6 : DE[p.de].t, a = p.ma ? p.ma[1] * 1e6 : p.a ? DE[p.a].t : 0; return { id: p.id, de, a, tinte: reinoDe(de).tinte }; });
+const UNI = { ano: T.ui['unidad.ano'], dia: T.ui['unidad.dia'], hora: T.ui['unidad.hora'] };
+const TODO = TMP.limitar(0, 99, EJE);                          /* la línea entera */
+
+/* ---------- estado ---------- */
+/* Sala 1: c y z, el centro de lo que se ve y las décadas que abarca (en log₁₀ de años). Sala 2: o, el suceso que
+   hace de principio; u, la unidad en la que cabe todo; n0, la primera tira a la vista. sel: el suceso elegido. */
+const S = {
+  W: 1, H: 1, mob: false, low: false, vista: VISTAS[0],
+  c: TODO.c, z: TODO.z, sel: null, o: ORIGENES[0], u: UNIDADES[0], n0: 0, asoma: false,
+  paso: -1, dirty: true, guardar: 0, listo: false, hash: null, voz2: 0,
+  cajas: [0, 0], remide: 0,                 /* dónde acababa la cabecera y empezaba el pie en la última medida */
+};
+const A = { on: false, c0: 0, z0: 0, c1: 0, z1: 0, t0: 0 };     /* el viaje de una vista de la línea a otra */
+/* lo que se deduce del estado en la sala 2: T0, los años que hace del principio; niv, las tiras; n, las que caben */
+const Q = { T0: 1, niv: [], n: 1 };
+const G = { top: 0, bot: 1, xL: 0, xR: 1 };          /* el hueco entre la cabecera y el pie */
+const L = { d: null };                               /* dónde va el dibujo */
+let HIT = [];                                        /* dónde está en pantalla cada suceso, para tocarlo */
+
+/* ---------- modelo ---------- */
+function derivar() {
+  if (!DE[S.o]) S.o = ORIGENES[0];
+  Q.T0 = DE[S.o].t; Q.niv = TMP.niveles(S.u);
+}
+function recalc() { derivar(); S.dirty = true; pintar(); guardarLuego(); }
+/* lo que falta para el final, en segundos comprimidos, cuando ocurre algo de hace t años */
+const resto = t => TMP.comprimir(t, Q.T0, Q.niv[0].L);
+/* lleva la línea a otra vista; con `suave`, pasando por las intermedias */
+function irA(c, z, suave) {
+  const v = TMP.limitar(c, z, EJE);
+  if (suave && !reduced && S.vista === 'linea' && S.listo) { A.c0 = S.c; A.z0 = S.z; A.c1 = v.c; A.z1 = v.z; A.t0 = performance.now(); A.on = true; }
+  else { S.c = v.c; S.z = v.z; A.on = false; }
+  recalc();
+}
+const verSuceso = (e, z) => irA(e.lt, Math.max(z || Math.min(S.z, EJE.ir), (e.lv - e.lj) * 2.5), true);
+
+/* ---------- medidas ---------- */
+/* Tres disposiciones, las mismas que en tiempo-styles.css: baja (apaisada y con poco alto), en columna (estrecha) y
+   en filas. Si aun así el dibujo se queda sin alto, la interfaz se aprieta por pasos: cada clase de APRIETO retira
+   algo más (tiempo-styles.css dice qué) y se aplica cuando al dibujo le quedan menos píxeles de los que la
+   acompañan en la lista de su sala. Al cambiar de tamaño, de vista o de parada se empieza de cero; si solo ha
+   cambiado el alto del pie, que es la lectura (apretar === true), no se afloja, para que la interfaz no baile.
+   En la disposición baja la cartela del recorrido no va encima del dibujo sino a su derecha, en una columna que
+   llega hasta el pie (--pie), y el dibujo acaba donde ella empieza. */
+const cv = $('#scene'), ctx = cv.getContext('2d'), stage = $('#stage'), dock = $('#dock'), arriba = $('.arriba'), cartela = $('#cartela');
+const APRIETO = ['ap1', 'ap2', 'ap3', 'ap4'], MINIMO = { linea: [230, 215, 200, 170], ano: [240, 225, 205, 170] };
+let dpr = 1;
+function measure(apretar) {
+  S.W = innerWidth; S.H = innerHeight; S.low = S.H < 560 && S.W > S.H; S.mob = S.W <= 760 && !S.low;
+  root.classList.toggle('low', S.low); if (apretar !== true) root.classList.remove(...APRIETO);
+  APRIETO.some((c, i) => { if (dock.getBoundingClientRect().top - arriba.getBoundingClientRect().bottom >= MINIMO[S.vista][i]) return true; root.classList.add(c); });
+  const top = arriba.getBoundingClientRect().bottom, bot = dock.getBoundingClientRect().top;
+  const cs = getComputedStyle(arriba), lado = S.low && S.W >= 560 && S.paso >= 0;
+  S.cajas = [Math.round(top), Math.round(bot)];
+  root.style.setProperty('--pie', Math.round(S.H - bot + 8) + 'px');
+  G.top = top + 8; G.bot = Math.max(G.top + 60, bot - 6); G.xL = parseFloat(cs.paddingLeft) || 0;
+  G.xR = lado ? cartela.getBoundingClientRect().left - 16 : S.W - (parseFloat(cs.paddingRight) || 0);
+  dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (S.W * S.H)));
+  const cw = Math.round(S.W * dpr), ch = Math.round(S.H * dpr);
+  if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  L.d = { x: G.xL, y: G.top, w: G.xR - G.xL, h: G.bot - G.top };
+  if (hint) hint.style.top = Math.max(G.top + 4, (G.top + G.bot) / 2 - 18) + 'px';
+  S.dirty = true;
+}
+
+/* ---------- dibujo ---------- */
+const fuente = (px, peso, fam) => { ctx.font = `${peso || 500} ${px}px ${fam || FT}`; };
+function rotulo(s, x, y, col, al, base) { ctx.fillStyle = col; ctx.textAlign = al || 'left'; ctx.textBaseline = base || 'alphabetic'; ctx.fillText(s, x, y); }
+function linea(x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+function punto(x, y, r, col, aro) {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = col; ctx.fill();
+  if (aro) { ctx.strokeStyle = aro; ctx.lineWidth = 1.5; ctx.stroke(); }
+}
+function caja(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
+/* el ancho de un texto con una fuente, medido una sola vez (hasta que llegan las tipografías de verdad) */
+let ANCHOS = new Map();
+function ancho(s, px, peso) { const k = px + '|' + peso + '|' + s; let w = ANCHOS.get(k); if (w === undefined) { fuente(px, peso); w = ctx.measureText(s).width; ANCHOS.set(k, w); } return w; }
+/* los sucesos en el orden en que se rotulan: el elegido, luego por preferencia y, a igualdad, el más antiguo */
+const porPreferencia = (a, b) => (b.e.id === S.sel) - (a.e.id === S.sel) || a.e.prio - b.e.prio || a.e.i - b.e.i;
+
+/* Sala 1, la línea. El eje es el logaritmo de los años que hace: lo antiguo a la izquierda, y cada marca de la regla
+   queda diez veces más atrás que la siguiente. Los fondos de color son los reinos. Cada suceso es una barra que va
+   del extremo más antiguo de su fecha al más reciente, con su nombre encima; si su margen no llega a tres píxeles es
+   un trazo. Los rótulos se reparten en carriles por orden de preferencia (TMP.colocar) y el que no cabe se queda en
+   un punto sobre la regla. Una edad mínima se desvanece hacia lo antiguo. */
+function dibLinea() {
+  const o = L.d, w = o.w, Lg = S.c + S.z / 2, X = l => o.x + (Lg - l) / S.z * w, px = w / S.z;
+  const yR = o.y + o.h - 24, y0 = o.y + 26, prieto = S.mob || o.h < 230;
+  ctx.setLineDash([]); ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
+  /* los reinos */
+  REINOS.forEach((r, i) => {
+    const x0 = Math.max(o.x, X(L10(r.desde))), x1 = Math.min(o.x + w, i + 1 < REINOS.length ? X(L10(REINOS[i + 1].desde)) : 1e9);
+    if (x1 <= x0) return;
+    ctx.fillStyle = hexA(r.tinte, .06); ctx.fillRect(x0, o.y, x1 - x0, yR - o.y);
+    if (x0 > o.x + 1) { ctx.strokeStyle = hexA(r.tinte, .28); ctx.lineWidth = 1; linea(Math.round(x0) + .5, o.y, Math.round(x0) + .5, yR); }
+    fuente(13, 700, FD); const s = T.reinos[r.id];
+    if (x1 - x0 >= ctx.measureText(s).width + 18) rotulo(s, x0 + 9, o.y + 16, hexA(r.tinte, .95));
+  });
+  /* la regla: una marca por década y, entre ellas, las de 2 a 9; las cifras, cada tantas décadas como haga falta
+     para que no se pisen, y si hay sitio también en el 2 y en el 5 */
+  fuente(11);
+  const e0 = Math.floor(Lg - S.z) - 1, e1 = Math.ceil(Lg);
+  const wMax = Math.max(...[e0 + 1, e1 - 1, Math.round(S.c)].map(e => ctx.measureText(F.withWord(10 ** clamp(e, 0, 10), 'y')).width)) + 16;
+  const cada = Math.max(1, Math.ceil(wMax / px));
+  ctx.lineWidth = 1;
+  for (let e = e0; e <= e1; e++) for (let m = 1; m <= 9; m++) {
+    const x = X(e + L10(m)); if (x < o.x - 1 || x > o.x + w + 1) continue;
+    const xr = Math.round(x) + .5;
+    if (m === 1) { ctx.strokeStyle = 'rgba(255,255,255,.07)'; linea(xr, y0 - 4, xr, yR); }
+    ctx.strokeStyle = m === 1 ? 'rgba(255,255,255,.4)' : 'rgba(255,255,255,.16)'; linea(xr, yR, xr, yR + (m === 1 ? 6 : 3));
+    const cifraAqui = m === 1 ? ((e % cada) + cada) % cada === 0 : cada === 1 && ((m === 2 || m === 5) && px * .3 > wMax || m === 3 && px * .17 > wMax);
+    if (cifraAqui && e >= 0) { const s = F.withWord(m * 10 ** e, 'y'), ws = ctx.measureText(s).width; rotulo(s, clamp(x - ws / 2, o.x, o.x + w - ws), yR + 19, TENUE); }
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,.3)'; linea(o.x, yR + .5, o.x + w, yR + .5);
+  /* una vida humana, para comparar */
+  { const x = X(L10(VIDA)); if (x > o.x + 4 && x < o.x + w - 4) {
+      ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(238,240,255,.3)'; linea(Math.round(x) + .5, y0 + 4, Math.round(x) + .5, yR); ctx.setLineDash([]);
+      fuente(10.5); const s = T.ui['cv.vida'], ws = ctx.measureText(s).width; rotulo(s, x + 5 + ws > o.x + w ? x - 5 - ws : x + 5, yR - 6, 'rgba(238,240,255,.6)'); } }
+  /* los sucesos a la vista, y sus carriles */
+  const alto = prieto ? 31 : 36, carriles = Math.max(1, Math.floor((yR - 8 - y0) / alto));
+  const vis = EV.filter(e => e.lj <= Lg + .02 * S.z && e.lv >= Lg - S.z * 1.02).map(e => {
+    const xa = X(e.lv), xb = Math.max(X(e.lj), xa + 3), n = T.sucesos[e.id].n, sub = prieto && e.id !== S.sel ? '' : corto(e);
+    const wn = ancho(n, 12.5, 600), wl = wn + (sub ? 9 + ancho(sub, 11.5, 400) : 0), lx = clamp(xa, o.x + 4, Math.max(o.x + 4, o.x + w - wl - 4));
+    return { e, id: e.id, xa, xb, n, sub, wn, wl, lx, a: Math.min(xa, lx) - 3, b: Math.max(xb, lx + wl) + 3 };
+  }).sort(porPreferencia);
+  const donde = TMP.colocar(vis, carriles, 7);
+  HIT = [];
+  ctx.save(); ctx.beginPath(); ctx.rect(o.x, o.y, w, o.h); ctx.clip();
+  for (const v of vis) {                                        /* primero las guías y los puntos de la regla */
+    const k = donde[v.id], col = TINTE[v.e.reino], xt = X(v.e.lt), sel = v.id === S.sel;
+    if (k >= 0) { ctx.strokeStyle = hexA(col, sel ? .5 : .16); ctx.lineWidth = 1; linea(Math.round(xt) + .5, y0 + k * alto + 27, Math.round(xt) + .5, yR - 3); }
+    punto(xt, yR + .5, k >= 0 ? 2.5 : 3.2, k >= 0 ? col : hexA(col, .85), FONDO);
+    HIT.push({ id: v.id, x0: xt - 9, y0: yR - 10, x1: xt + 9, y1: yR + 12 });
+  }
+  for (const v of vis) {
+    const k = donde[v.id]; if (k < 0) continue;
+    const e = v.e, col = TINTE[e.reino], y = y0 + k * alto, sel = v.id === S.sel, bw = v.xb - v.xa;
+    if (sel) { caja(v.a - 3, y - 2, v.b - v.a + 6, alto - 3, 8); ctx.fillStyle = hexA(col, .12); ctx.fill(); ctx.strokeStyle = hexA(col, .7); ctx.lineWidth = 1.2; ctx.stroke(); }
+    if (e.min) { const cola = Math.min(70, Math.max(24, bw)), g = ctx.createLinearGradient(v.xa - cola, 0, v.xa, 0); g.addColorStop(0, hexA(col, 0)); g.addColorStop(1, hexA(col, .5)); ctx.fillStyle = g; ctx.fillRect(v.xa - cola, y + 18, cola, 8); }
+    if (bw <= 3.5) { ctx.fillStyle = col; ctx.fillRect(v.xa, y + 16, 2.4, 12); }
+    else {
+      caja(v.xa, y + 18, bw, 8, 4); ctx.fillStyle = hexA(col, .5); ctx.fill(); ctx.strokeStyle = hexA(col, .95); ctx.lineWidth = 1; ctx.stroke();
+      if (e.centro && bw > 9) { ctx.fillStyle = '#eef0ff'; ctx.fillRect(X(L10(e.t)) - 1, y + 16, 2, 12); }
+    }
+    fuente(12.5, 600); rotulo(v.n, v.lx, y + 12, sel ? '#fff' : TINTA);
+    if (v.sub) { fuente(11.5, 400); rotulo(v.sub, v.lx + v.wn + 9, y + 12, TENUE); }
+    HIT.push({ id: v.id, x0: v.a, y0: y - 2, x1: v.b, y1: y + alto - 3 });
+  }
+  ctx.restore();
+}
+
+/* Sala 2, las tiras. Todo lo que va del principio a hoy, en una regla uniforme. La primera tira es la unidad entera
+   (un año, un día o una hora); cada una de las siguientes amplía el último trozo de la anterior, y un abanico las
+   une. En cada tira, lo que falta para el final va de su largo, a la izquierda, a cero, a la derecha. Cada suceso se
+   marca en todas las tiras en las que cae y se rotula en la más fina que lo contiene de las que están a la vista.
+   Sobre cada tira, las duraciones. Si no caben todas las tiras, n0 dice cuál es la primera. */
+function dibAno() {
+  const o = L.d, niv = Q.niv, total = niv[0].L, w = o.w, prieto = S.mob || S.low;
+  const n = clamp(Math.floor(o.h / (prieto ? 92 : 112)), 1, niv.length); Q.n = n;
+  const sel = S.sel ? DE[S.sel] : null;
+  if (S.asoma) {                                               /* que la tira del suceso elegido quede a la vista */
+    S.asoma = false; const dj = sel && sel.t <= Q.T0 ? TMP.nivelDe(resto(sel.t), niv) : -1;
+    if (dj >= 0) S.n0 = dj < S.n0 ? dj : dj > S.n0 + n - 1 ? dj - n + 1 : S.n0;
+  }
+  const n0 = S.n0 = clamp(S.n0, 0, niv.length - n), bh = Math.min(o.h / n, 200), cab = 66;
+  const carriles = Math.max(1, Math.floor((bh - cab - 4) / 18));
+  ctx.setLineDash([]); ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
+  HIT = [];
+  const dentro = EV.filter(e => e.t <= Q.T0 * (1 + 1e-12)).map(e => ({ e, rv: Math.min(resto(e.viejo), total), rj: resto(e.joven), rt: resto(e.t) }));
+  for (const d of dentro) d.tira = clamp(TMP.nivelDe(d.rt, niv), n0, n0 + n - 1);
+  for (let j = 0; j < n; j++) {
+    const nv = niv[n0 + j], yb = o.y + j * bh, ys = yb + 36, hs = 12, X = r => o.x + w * (1 - r / nv.L);
+    /* el abanico hacia la tira siguiente */
+    if (j < n - 1) {
+      const xt = Math.min(X(niv[n0 + j + 1].L), o.x + w - 2);
+      ctx.beginPath(); ctx.moveTo(xt, ys + hs); ctx.lineTo(o.x + w, ys + hs); ctx.lineTo(o.x + w, yb + bh + 36); ctx.lineTo(o.x, yb + bh + 36); ctx.closePath();
+      ctx.fillStyle = 'rgba(255,255,255,.03)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.1)'; ctx.lineWidth = 1; linea(xt, ys + hs, o.x, yb + bh + 36);
+    }
+    /* título, y el tiempo de verdad que abarca */
+    fuente(13, 700, FD); const tit = n0 + j === 0 ? T.niveles.todo[nv.id] : T.niveles.ultimo[nv.id]; rotulo(tit, o.x, yb + 13, TINTA);
+    { const xt = o.x + ctx.measureText(tit).width + 14; fuente(11.5); const s = T.f.abarca(tramo(Q.T0 * nv.L / total)); if (xt + ctx.measureText(s).width <= o.x + w) rotulo(s, o.x + w, yb + 13, TENUE, 'right'); }
+    /* la tira y su regla */
+    caja(o.x, ys, w, hs, 4); ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fill();
+    fuente(10.5); ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 1;
+    const marca = (r, s, medio) => {
+      const x = X(r), xr = Math.round(x) + .5; if (!medio) linea(xr, ys + hs, xr, ys + hs + 4);
+      if (s) { const ws = ctx.measureText(s).width, xc = medio != null ? X(medio) : x; rotulo(s, clamp(xc - ws / 2, o.x, o.x + w - ws), ys + hs + 15, TENUE); }
+    };
+    if (nv.id === 'ano') { let dias = 0; TMP.MESES.forEach((dm, m) => { const r = nv.L - dias * TMP.DIA; dias += dm; marca(r, T.meses[m].slice(0, w / 12 >= 30 ? 3 : 1), r - dm * TMP.DIA / 2); const xr = Math.round(X(r)) + .5; linea(xr, ys + hs, xr, ys + hs + 4); }); }
+    else {
+      /* el paso de la regla es el más fino con el que sus rótulos no se pisan */
+      const [n, pasos, rot] = nv.id === 'dia' ? [24, [2, 3, 6, 12], h => h + ' h'] : nv.id === 's' ? [10, [1, 2, 5], d => F.num((d / 10).toFixed(1)) + ' s'] : [60, [5, 10, 15, 30], m => m + (nv.id === 'hora' ? ' min' : ' s')];
+      const k = pasos.find(p => w * p / n >= ctx.measureText(rot(n)).width * 1.5 + 8) || n;   /* el último rótulo no sobresale: se corre medio ancho */
+      for (let i = 0; i <= n; i += k) marca(nv.L - i * nv.L / n, rot(i));
+    }
+    /* las duraciones */
+    fuente(10.5, 500);
+    const puestos = [];
+    for (const p of PER) {
+      const ra = Math.min(resto(Math.min(p.de, Q.T0)), nv.L), rb = resto(p.a); if (p.a >= Q.T0 || rb >= nv.L) continue;
+      const xa = X(ra), xb = X(rb); if (xb - xa < 3) continue;
+      ctx.fillStyle = hexA(p.tinte, .95); ctx.fillRect(xa, ys - 6, xb - xa, 3);
+      const s = T.periodos[p.id], ws = ctx.measureText(s).width; if (xb - xa < ws + 6) continue;
+      /* el rótulo, centrado en su tramo; si ahí pisa a otro, a un lado */
+      const va = Math.max(xa, o.x), vb = Math.min(xb, o.x + w), sitio = [(va + vb) / 2 - ws / 2, vb - ws - 4, va + 4].find(x => puestos.every(q => x + ws + 8 < q[0] || x > q[1] + 8));
+      if (sitio == null) continue;
+      puestos.push([sitio, sitio + ws]); rotulo(s, sitio, ys - 10, hexA(p.tinte, .95));
+    }
+    /* los sucesos de esta tira: su marca y, si es la suya, su rótulo */
+    const aqui = dentro.filter(d => d.rj <= nv.L), rot = [];
+    for (const d of aqui) {
+      const e = d.e, col = TINTE[e.reino], xa = X(Math.min(d.rv, nv.L)), xb = Math.max(X(d.rj), xa + 2), es = e.id === S.sel;
+      ctx.fillStyle = xb - xa > 3.5 ? hexA(col, .6) : col; ctx.fillRect(xa, ys - 2, xb - xa, hs + 4);
+      if (e.centro && xb - xa > 9) { ctx.fillStyle = '#eef0ff'; ctx.fillRect(X(d.rt) - 1, ys - 2, 2, hs + 4); }
+      if (es) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.strokeRect(xa - 2, ys - 4, xb - xa + 4, hs + 8); }
+      HIT.push({ id: e.id, x0: xa - 6, y0: ys - 8, x1: xb + 6, y1: ys + hs + 8 });
+      if (d.tira === n0 + j && d.rt <= nv.L * (1 + 1e-9)) { const s = T.sucesos[e.id].n, ws = ancho(s, 12, es ? 700 : 500), xt = X(d.rt), lx = clamp(xt - 6, o.x, o.x + w - ws); rot.push({ e, id: e.id, s, ws, xt, lx, a: lx - 2, b: lx + ws + 2 }); }
+    }
+    rot.sort(porPreferencia);
+    const donde = TMP.colocar(rot, carriles, 8);
+    for (const r of rot) {
+      const k = donde[r.id]; if (k < 0) continue;
+      const y = yb + cab + k * 18, es = r.id === S.sel, col = TINTE[r.e.reino], xg = clamp(r.xt, r.lx + 3, r.lx + r.ws - 3);
+      ctx.strokeStyle = hexA(col, es ? .9 : .45); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(r.xt, ys + hs + 3); ctx.lineTo(r.xt, ys + hs + 6); ctx.lineTo(xg, y - 1); ctx.stroke();
+      fuente(12, es ? 700 : 500); rotulo(r.s, r.lx, y + 12, es ? '#fff' : TINTA);
+      HIT.push({ id: r.id, x0: r.a, y0: y - 1, x1: r.b, y1: y + 16 });
+    }
+  }
+  if (botonesTiras() ) pintarTiras();
+}
+
+function draw() {
+  ctx.clearRect(0, 0, S.W, S.H);
+  if (S.vista === 'linea') dibLinea(); else dibAno();
+}
+
+/* ---------- interfaz: controles y lectura ---------- */
+const lecturaEl = $('#lectura'), acciones = $('#acciones');
+let tirasVistas = '';
+/* si ha cambiado lo que hay que decir en los botones de las tiras */
+function botonesTiras() { const s = S.n0 + '/' + Q.n + '/' + Q.niv.length; if (s === tirasVistas) return false; tirasVistas = s; return true; }
+function pintarTiras() {
+  $('#tiras').hidden = Q.n >= Q.niv.length;
+  $('#b-lejos').disabled = S.n0 <= 0; $('#b-cerca').disabled = S.n0 >= Q.niv.length - Q.n;
+}
+const ficha = id => `<i style="background:${TINTE[DE[id].reino]}"></i>${esc(T.sucesos[id].n)}`;
+function montarControles() {
+  $('#reinos').innerHTML = REINOS.map(r => `<button type="button" class="chipb" data-v="${r.id}" aria-pressed="false"><i style="background:${r.tinte}"></i>${esc(T.reinos[r.id])}</button>`).join('');
+  $('#notas').innerHTML = NOTAS.map(o => { const t = T.notas[o.id], z = T.cert[o.z]; return `<article class="nota"><h3>${esc(t.n)}</h3><span class="cz"><b>${esc(z[0])}</b>${esc(z[1])}</span><p>${esc(prose(t.d))}</p></article>`; }).join('');
+  for (const el of $$('#d-help p:not(.errores), #d-help dd')) el.textContent = prose(el.textContent);   /* el aviso de errores lleva un enlace y lo escribe la base */
+}
+let origenVisto = '';
+function pintarOrigenes() {
+  const ids = ORIGENES.includes(S.o) ? ORIGENES : ORIGENES.concat(S.o).sort((a, b) => DE[a].i - DE[b].i), s = ids.join() + '|' + S.o;
+  if (s === origenVisto) return; origenVisto = s;
+  $('#origenes').innerHTML = ids.map(id => `<button type="button" class="chipb" data-v="${id}" aria-pressed="${id === S.o}">${ficha(id)}</button>`).join('');
+}
+const seg = (sel, v) => { for (const b of $$(sel + ' button')) b.setAttribute('aria-pressed', b.dataset.v === v); };
+
+/* la fecha comprimida de un instante al que le faltan r segundos para el final */
+function comprimido(r) {
+  const p = TMP.partes(r, S.u), hora = fino => (p.h + ':' + dos(p.min)) + (fino ? ':' + dos(p.s) : '');
+  return S.u === 'ano' ? T.f.enAno(p.dia, T.meses[p.mes], hora(r < TMP.DIA)) : S.u === 'dia' ? T.f.enDia(hora(r < 3600)) : T.f.enHora(p.min, p.s);
+}
+/* dónde cae un suceso en la unidad comprimida: null si pasó antes del principio */
+function caeEn(e) {
+  if (e.id === S.o) return { principio: true };
+  if (e.t > Q.T0) return null;
+  const total = Q.niv[0].L, rv = Math.min(resto(e.viejo), total), rj = resto(e.joven), rt = resto(e.t);
+  return e.centro && !e.min ? { uno: comprimido(rt), faltan: F.fmtTime(rt), margen: (rv - rj) / 2 } : { de: comprimido(rv), a: comprimido(rj) };
+}
+function lectura() {
+  const e = S.sel ? DE[S.sel] : null, n = e ? T.sucesos[e.id].n : '';
+  if (S.vista === 'linea') {
+    if (e) return T.f.lecSuceso(n, cuando(e), T.cert[e.z][0]);
+    const Lg = S.c + S.z / 2;
+    return T.f.lecVista(F.withWord(redondo(Math.min(10 ** Lg, EJE.max), 2), 'y'), F.withWord(redondo(Math.max(10 ** (Lg - S.z), EJE.min), 2), 'y'));
+  }
+  if (e) {
+    const c = caeEn(e);
+    if (!c) return T.f.lecAntes(n);
+    if (c.principio) return T.f.lecPrincipio(n);
+    if (c.uno) return T.f.lecCae(n, c.uno, c.faltan) + (c.margen > 0 ? ' ' + T.f.lecMargen(F.fmtTime(c.margen)) : '');
+    return T.f.lecCaeEntre(n, c.de, c.a);
+  }
+  const o = DE[S.o], no = T.sucesos[o.id].n, ho = hace(o, o.t), eq = s => tramo(Q.T0 * s / Q.niv[0].L);
+  return S.u === 'ano' ? T.f.lecAno(no, ho, eq(TMP.DIA), eq(3600), eq(1)) : S.u === 'dia' ? T.f.lecDia(no, ho, eq(3600), eq(60), eq(1)) : T.f.lecHora(no, ho, eq(60), eq(1));
+}
+
+function pintar() {
+  const e = S.sel ? DE[S.sel] : null;
+  if (S.vista === 'linea') {
+    const r = reinoDe(10 ** S.c), entera = Math.abs(S.z - TODO.z) < 1e-6;   /* con la línea entera a la vista no se está en ningún tramo */
+    for (const c of $$('#reinos .chipb')) c.setAttribute('aria-pressed', !entera && c.dataset.v === r.id);
+    root.style.setProperty('--tint', e ? TINTE[e.reino] : r.tinte);
+    $('#b-todo').disabled = Math.abs(S.z - TODO.z) < 1e-6; $('#b-mas').disabled = S.z <= EJE.zMin + 1e-9; $('#b-menos').disabled = $('#b-todo').disabled;
+  } else {
+    pintarOrigenes(); seg('#s-unidad', S.u); pintarTiras();
+    root.style.setProperty('--tint', TINTE[DE[S.o].reino]);
+  }
+  acciones.hidden = !e;
+  $('#b-aqui').disabled = !e || e.id === S.o;
+  const s = lectura(); txt(lecturaEl, s);
+  clearTimeout(S.voz2); S.voz2 = setTimeout(() => txt($('#live'), s), 700);        /* se anuncia cuando el cambio se asienta */
+}
+
+function setVista(v) {
+  S.vista = v; body.dataset.vista = v;
+  for (const t of $$('.salas [role=tab]')) { const on = t.id === 't-' + v; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; }
+  dock.setAttribute('aria-labelledby', 't-' + v);
+  stage.className = v === 'linea' ? 'mano' : '';
+  if (v === 'ano') { S.asoma = true; A.on = false; }
+  derivar(); pintar(); measure(); recalc();
+}
+/* elige un suceso (o ninguno); con `ver`, lo trae a la vista */
+function elegir(id, ver) {
+  S.sel = id && DE[id] ? id : null;
+  if (S.sel && ver) { if (S.vista === 'linea') return verSuceso(DE[S.sel]); S.asoma = true; }
+  recalc();
+}
+/* el suceso anterior o el siguiente en el tiempo; sin ninguno elegido, el más cercano al centro de lo que se ve */
+function vecino(d) {
+  let e = S.sel ? EV[DE[S.sel].i + d] : null;
+  if (!S.sel) e = S.vista === 'linea' ? EV.reduce((m, x) => Math.abs(x.lt - S.c) < Math.abs(m.lt - S.c) ? x : m) : DE[S.o];
+  if (!e) return;
+  S.sel = e.id;
+  if (S.vista === 'ano') { S.asoma = true; return recalc(); }
+  const Lg = S.c + S.z / 2;
+  if (e.lt > Lg - S.z * .08 || e.lt < Lg - S.z * .92) irA(e.lt, S.z, true); else recalc();
+}
+function empezarAqui() { if (!S.sel) return; S.o = S.sel; S.n0 = 0; S.sel = null; cerrar(); if (S.vista === 'ano') recalc(); else setVista('ano'); }
+function acercar(f, ancla) {
+  const o = L.d, Lg = S.c + S.z / 2, a = ancla == null ? .5 : clamp((ancla - o.x) / o.w, 0, 1), l = Lg - a * S.z, z = TMP.limitar(S.c, S.z * f, EJE).z;
+  irA(l + a * z - z / 2, z, ancla == null);
+}
+function ponTira(d) { S.n0 = clamp(S.n0 + d, 0, Math.max(0, Q.niv.length - Q.n)); recalc(); }
+
+/* ---------- ficha y buscador ---------- */
+const dFicha = $('#d-ficha'), dBuscar = $('#d-buscar'), q = $('#q'), res = $('#res');
+const abrir = sel => { const d = $(sel); if (!d.open) d.showModal(); };
+function cerrar() { for (const d of $$('dialog[open]')) d.close(); }
+function pintarFicha() {
+  const e = DE[S.sel]; if (!e) return dFicha.close();
+  const t = T.sucesos[e.id], z = T.cert[e.z], c = caeEn(e), o = T.sucesos[S.o].n;
+  dFicha.style.setProperty('--tint', TINTE[e.reino]);
+  txt($('#fi-reino'), T.reinos[e.reino]); txt($('#fi-tit'), t.n);
+  $('#fi-cz').innerHTML = `<b>${esc(z[0])}</b>${esc(z[1])}`;
+  const nota = e.red ? T.ui['ficha.red'] : e.min ? T.ui['ficha.min'] : !e.centro ? T.ui['ficha.sincentro'] : '';
+  $('#fi-cuando').innerHTML = esc(mayus(cuando(e))) + '.' + (nota ? `<small>${esc(nota)}</small>` : '');
+  txt($('#fi-como'), prose(t.d));
+  $('#fi-fuente-t').hidden = $('#fi-fuente').hidden = !t.f; txt($('#fi-fuente'), t.f || '');
+  txt($('#fi-comp'), !c ? T.f.fichaAntes(o) : c.principio ? T.f.lecPrincipio(t.n) : c.uno ? T.f.fichaComp(o, UNI[S.u], c.uno) : T.f.fichaCompEntre(o, UNI[S.u], c.de, c.a));
+  $('#fi-prev').disabled = e.i === 0; $('#fi-next').disabled = e.i === EV.length - 1; $('#fi-aqui').disabled = e.id === S.o;
+}
+function abrirFicha() { if (!S.sel) return; pintarFicha(); abrir('#d-ficha'); }
+const llano = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+function buscar() {
+  const k = llano(q.value.trim()), lista = EV.filter(e => !k || llano(T.sucesos[e.id].n).includes(k));
+  res.innerHTML = lista.length ? lista.map(e => `<li><button type="button" data-v="${e.id}"><span>${ficha(e.id)}</span><small>${esc(corto(e))}</small></button></li>`).join('') : `<li class="nada">${esc(T.ui['buscar.nada'])}</li>`;
+}
+
+/* ---------- recorrido guiado ---------- */
+function irPaso(i) {
+  const p = RECORRIDO[i], t = T.pasos[p.id]; S.paso = i;
+  txt($('#c-num'), T.f.paso(i + 1, RECORRIDO.length)); txt($('#c-tit'), t.n); txt($('#c-txt'), prose(t.d));
+  $('#c-prev').disabled = i === 0; txt($('#c-next'), i === RECORRIDO.length - 1 ? T.ui['fin'] : T.ui['siguiente']);
+  cartela.classList.add('open'); root.classList.add('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'true');
+  quitarPista(); cerrar();
+  S.sel = p.sel || null;
+  if (p.vista === 'ano') { S.o = p.o; S.u = p.u; S.n0 = 0; setVista('ano'); return; }
+  const antes = S.vista === 'linea';
+  if (!antes) setVista('linea'); else { measure(); }
+  const e = p.sel && DE[p.sel];
+  if (e) irA(e.lt, p.z, antes); else irA(TODO.c, TODO.z, antes);
+}
+function cerrarRecorrido() { if (S.paso < 0) return; S.paso = -1; cartela.classList.remove('open'); root.classList.remove('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'false'); measure(); }
+const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irPaso(S.paso + 1);
+
+/* ---------- enlace y memoria ---------- */
+/* El estado es una cadena: la vista y, tras «&», lo que no vale lo de siempre. Va en el hash (#ano&o=sapiens&s=escritura)
+   y, igual, en localStorage. s: el suceso elegido. Sala 1: c y z, el centro y el ancho de lo que se ve. Sala 2: o, el
+   principio; u, la unidad; n, la primera tira. Los identificadores no se traducen. */
+const mil = x => String(Math.round(x * 1000) / 1000);
+function estado() {
+  const p = [S.vista], v = A.on ? { c: A.c1, z: A.z1 } : S;
+  if (S.sel) p.push('s=' + S.sel);
+  if (Math.abs(v.z - TODO.z) > 1e-6 || Math.abs(v.c - TODO.c) > 1e-6) p.push('c=' + mil(v.c), 'z=' + mil(v.z));
+  if (S.o !== ORIGENES[0]) p.push('o=' + S.o);
+  if (S.u !== UNIDADES[0]) p.push('u=' + S.u);
+  if (S.n0) p.push('n=' + S.n0);
+  return p.join('&');
+}
+function leer(str) {
+  if (!str) return null;
+  const [v, ...resto] = str.split('&'); if (!VISTAS.includes(v)) return null;
+  const o = { vista: v };
+  for (const kv of resto) { const i = kv.indexOf('='); if (i > 0) o[kv.slice(0, i)] = kv.slice(i + 1); }
+  return o;
+}
+function aplicar(o) {
+  const z = +o.z, c = o.c != null ? +o.c : DE[o.s] ? DE[o.s].lt : NaN, v = o.z != null && isFinite(c) && isFinite(z) ? TMP.limitar(c, z, EJE) : TODO;   /* sin centro, el del suceso elegido */
+  S.c = v.c; S.z = v.z; A.on = false;
+  S.sel = DE[o.s] ? o.s : null;
+  S.o = DE[o.o] ? o.o : ORIGENES[0];
+  S.u = UNIDADES.includes(o.u) ? o.u : UNIDADES[0];
+  S.n0 = o.n != null && +o.n >= 0 && +o.n < 5 ? Math.round(+o.n) : 0;
+  S.vista = o.vista;
+}
+function guardarLuego() { if (S.listo) S.guardar = performance.now() + 500; }
+function guardar() {
+  S.guardar = 0; const s = estado(); if (s === S.hash) return; S.hash = s;
+  try { history.replaceState(null, '', '#' + s); } catch (e) {}
+  try { localStorage.setItem(CLAVE, s); } catch (e) {}
+}
+addEventListener('hashchange', () => { const s = location.hash.slice(1), o = leer(s); if (!o || s === S.hash) return; S.hash = s; aplicar(o); setVista(S.vista); });
+/* el enlace de idioma toma el hash de la página al pulsarlo: que esté al día */
+for (const ev of ['pointerdown', 'focusin']) document.addEventListener(ev, e => { if (S.guardar && e.target.closest && e.target.closest('.idioma')) guardar(); }, true);
+
+/* ---------- bucle ---------- */
+/* Se redibuja cuando algo cambia y mientras la línea viaja de una vista a otra. Con movimiento reducido no viaja: salta. */
+const suave = s => s * s * (3 - 2 * s);
+function frame(t) {
+  if (A.on) {
+    const s = (t - A.t0) / EJE.ms;
+    if (s >= 1) { S.c = A.c1; S.z = A.z1; A.on = false; pintar(); }
+    else { const k = suave(Math.max(0, s)); S.c = A.c0 + (A.c1 - A.c0) * k; S.z = A.z0 * (A.z1 / A.z0) ** k; }
+    S.dirty = true;
+  }
+  if (S.dirty) { draw(); S.dirty = false; }
+  if (S.guardar && t > S.guardar) guardar();
+  requestAnimationFrame(frame);
+}
+
+/* ---------- entrada ---------- */
+/* Un dedo o el ratón arrastran la línea; dos dedos la acercan o la alejan sin soltar lo que hay entre ellos; un toque
+   sin arrastre elige el suceso que hay debajo, y si ya estaba elegido abre su ficha. */
+const dedos = new Map(); let gesto = null;
+const tocado = (x, y) => { for (let i = HIT.length - 1; i >= 0; i--) { const h = HIT[i]; if (x >= h.x0 && x <= h.x1 && y >= h.y0 && y <= h.y1) return h.id; } return null; };
+function empezarGesto() {
+  const p = [...dedos.values()];
+  if (p.length === 1) gesto = { x: p[0].x, y: p[0].y, c: S.c, z: S.z, movido: gesto ? gesto.movido : false };
+  else if (p.length >= 2) { const mx = (p[0].x + p[1].x) / 2; gesto = { dos: true, d: Math.max(20, Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y)), z: S.z, a: (mx - L.d.x) / L.d.w, l: S.c + S.z / 2 - (mx - L.d.x) / L.d.w * S.z, movido: true }; }
+}
+stage.addEventListener('pointerdown', e => {
+  if (e.button > 0) return;
+  stage.setPointerCapture(e.pointerId); dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (dedos.size === 1) gesto = null;
+  empezarGesto(); quitarPista();
+});
+stage.addEventListener('pointermove', e => {
+  if (!dedos.has(e.pointerId) || !gesto) return;
+  dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const p = [...dedos.values()];
+  if (gesto.dos && p.length >= 2) {
+    if (S.vista !== 'linea') return;
+    const z = TMP.limitar(S.c, gesto.z * gesto.d / Math.max(20, Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y)), EJE).z, a = ((p[0].x + p[1].x) / 2 - L.d.x) / L.d.w;
+    irA(gesto.l + a * z - z / 2, z);
+  } else if (!gesto.dos) {
+    const dx = e.clientX - gesto.x;
+    if (!gesto.movido && Math.hypot(dx, e.clientY - gesto.y) < 6) return;
+    gesto.movido = true;
+    if (S.vista === 'linea') { stage.classList.add('tira'); irA(gesto.c + dx / L.d.w * gesto.z, gesto.z); }
+  }
+});
+function finGesto(e) {
+  if (!dedos.has(e.pointerId)) return;
+  dedos.delete(e.pointerId); stage.classList.remove('tira');
+  if (dedos.size) return empezarGesto();
+  const g = gesto; gesto = null;
+  if (!g || g.movido || e.type === 'pointercancel') return;
+  const id = tocado(e.clientX, e.clientY);
+  if (id && id === S.sel) abrirFicha(); else elegir(id);
+}
+stage.addEventListener('pointerup', finGesto); stage.addEventListener('pointercancel', finGesto);
+let rueda = 0;
+stage.addEventListener('wheel', e => {
+  e.preventDefault(); quitarPista();
+  if (S.vista === 'linea') { const o = L.d, Lg = S.c + S.z / 2, a = clamp((e.clientX - o.x) / o.w, 0, 1), l = Lg - a * S.z, z = TMP.limitar(S.c, S.z * Math.exp(clamp(e.deltaY, -120, 120) * .0022), EJE).z; irA(l + a * z - z / 2, z); }
+  else if (Math.abs(e.deltaY) > 4 && performance.now() - rueda > 260) { rueda = performance.now(); ponTira(e.deltaY > 0 ? 1 : -1); }
+}, { passive: false });
+
+const VISTA_TECLA = { 1: 'linea', 2: 'ano' };
+addEventListener('keydown', e => {
+  const tag = (e.target.tagName || '').toLowerCase(), k = e.key;
+  if (k === 'Escape') { if ($('dialog[open]')) cerrar(); else if (S.paso >= 0) cerrarRecorrido(); else elegir(null); return; }
+  if (dFicha.open && (k === 'ArrowLeft' || k === 'ArrowRight') && !e.ctrlKey && !e.metaKey && !e.altKey) { vecino(k === 'ArrowRight' ? 1 : -1); pintarFicha(); e.preventDefault(); return; }
+  if ($('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey || tag === 'input') return;
+  if ((k === ' ' || k === 'Enter') && (tag === 'button' || tag === 'a')) return;
+  if (VISTA_TECLA[k]) setVista(VISTA_TECLA[k]);
+  else if (k === 'ArrowLeft' || k === 'ArrowRight') vecino(k === 'ArrowRight' ? 1 : -1);
+  else if (k === 'ArrowUp' || k === 'ArrowDown') { if (S.vista === 'linea') acercar(k === 'ArrowUp' ? 1 / 1.5 : 1.5); else ponTira(k === 'ArrowDown' ? 1 : -1); }
+  else if (k === '+' || k === '-') { if (S.vista === 'linea') acercar(k === '+' ? 1 / 1.5 : 1.5); }
+  else if (k === 'Enter') abrirFicha();
+  else if (k === 'o') empezarAqui();
+  else if (k === 'u') { S.u = UNIDADES[(UNIDADES.indexOf(S.u) + 1) % UNIDADES.length]; S.n0 = 0; S.asoma = true; if (S.vista === 'ano') recalc(); else setVista('ano'); }
+  else if (k === 't') { if (S.vista === 'linea') irA(TODO.c, TODO.z, true); else setVista('linea'); }
+  else if (k === 'b' || k === '/') abrirBuscador();
+  else if (k === 'r') { if (S.paso >= 0) cerrarRecorrido(); else irPaso(0); }
+  else if (k === 'i') abrir('#d-notas');
+  else if (k === '?' || k === 'h') abrir('#d-help');
+  else if (k === 'PageDown' && S.paso >= 0) siguiente();
+  else if (k === 'PageUp' && S.paso > 0) irPaso(S.paso - 1);
+  else return;
+  e.preventDefault(); quitarPista();
+});
+
+$('.salas').addEventListener('keydown', e => {              /* pestañas: las flechas cambian de sala */
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const v = VISTAS[(VISTAS.indexOf(S.vista) + (e.key === 'ArrowRight' ? 1 : VISTAS.length - 1)) % VISTAS.length];
+  setVista(v); $('#t-' + v).focus();
+  e.preventDefault(); e.stopPropagation();
+});
+for (const v of VISTAS) $('#t-' + v).addEventListener('click', () => setVista(v));
+function alPulsar(sel, f) { $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.v) f(b.dataset.v); }); }
+alPulsar('#reinos', id => { const i = REINOS.findIndex(r => r.id === id), a = L10(Math.min(REINOS[i].desde, EJE.max)), b = i + 1 < REINOS.length ? L10(REINOS[i + 1].desde) : L10(EJE.min); irA((a + b) / 2, (a - b) * 1.12, true); });
+alPulsar('#origenes', id => { S.o = id; S.n0 = 0; S.asoma = true; recalc(); });
+alPulsar('#s-unidad', v => { S.u = v; S.n0 = 0; S.asoma = true; recalc(); });
+alPulsar('#res', id => { cerrar(); elegir(id, true); });
+function abrirBuscador() { q.value = ''; buscar(); abrir('#d-buscar'); q.focus(); }
+q.addEventListener('input', buscar);
+q.addEventListener('keydown', e => { if (e.key === 'Enter') { const b = $('button', res); if (b) b.click(); e.preventDefault(); } });
+$('#b-todo').addEventListener('click', () => irA(TODO.c, TODO.z, true));
+$('#b-mas').addEventListener('click', () => acercar(1 / 1.6));
+$('#b-menos').addEventListener('click', () => acercar(1.6));
+$('#b-lejos').addEventListener('click', () => ponTira(-1));
+$('#b-cerca').addEventListener('click', () => ponTira(1));
+$('#b-ficha').addEventListener('click', abrirFicha);
+$('#b-aqui').addEventListener('click', empezarAqui);
+$('#b-quitar').addEventListener('click', () => elegir(null));
+$('#fi-prev').addEventListener('click', () => { vecino(-1); pintarFicha(); });
+$('#fi-next').addEventListener('click', () => { vecino(1); pintarFicha(); });
+$('#fi-aqui').addEventListener('click', empezarAqui);
+$('#fi-ver').addEventListener('click', () => { cerrar(); if (S.vista !== 'linea') setVista('linea'); verSuceso(DE[S.sel], EJE.ir); });
+$('#b-buscar').addEventListener('click', abrirBuscador);
+$('#b-tour').addEventListener('click', () => { if (S.paso >= 0) cerrarRecorrido(); else irPaso(0); });
+$('#b-notas').addEventListener('click', () => abrir('#d-notas'));
+$('#b-help').addEventListener('click', () => abrir('#d-help'));
+$('#c-prev').addEventListener('click', () => { if (S.paso > 0) irPaso(S.paso - 1); });
+$('#c-next').addEventListener('click', siguiente);
+$('#c-close').addEventListener('click', cerrarRecorrido);
+for (const b of $$('dialog .x')) b.addEventListener('click', () => b.closest('dialog').close());
+for (const d of $$('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });
+
+/* ---------- pista inicial ---------- */
+let hint = $('#hint');
+function quitarPista() { if (!hint) return; const h = hint; hint = null; h.classList.add('off'); setTimeout(() => h.remove(), 800); }
+setTimeout(quitarPista, 12000);
+
+/* ---------- arranque ---------- */
+addEventListener('resize', measure);
+/* la cabecera y el pie cambian de alto sin que cambie la ventana (la lectura, los botones del suceso elegido, el
+   aviso de idioma al cerrarlo): cuando pasa, se vuelve a medir */
+if (window.ResizeObserver) {
+  const ro = new ResizeObserver(() => {
+    if (S.remide) return;
+    S.remide = requestAnimationFrame(() => {
+      S.remide = 0;
+      if (Math.round(arriba.getBoundingClientRect().bottom) !== S.cajas[0]) measure();
+      else if (Math.round(dock.getBoundingClientRect().top) !== S.cajas[1]) measure(true);
+    });
+  });
+  ro.observe(arriba); ro.observe(dock);
+}
+/* cuando llegan las tipografías de verdad, los anchos medidos con las de respaldo ya no valen */
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { ANCHOS = new Map(); measure(); });
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { ANCHOS = new Map(); S.dirty = true; });
+(function start() {
+  montarControles();
+  let o = leer(location.hash.slice(1));
+  if (o) quitarPista(); else { try { o = leer(localStorage.getItem(CLAVE)); } catch (e) {} }
+  if (o) aplicar(o);
+  setVista(S.vista);
+  S.hash = location.hash.slice(1) || null; S.listo = true;
+})();
+requestAnimationFrame(frame);
+})();

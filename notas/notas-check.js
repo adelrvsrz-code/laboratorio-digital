@@ -160,8 +160,25 @@ const GEMELOS = (() => {
     giro: [2 * c / g * Math.log(k) / ano, 1e-9], giroCasa: [c / g * (k - 1 / k) / ano, 1e-9],
   };
 })();
+/* fechas: las dataciones tecleadas otra vez como las dan sus fuentes, y el año comprimido contado en días desde su
+   comienzo en lugar de en segundos hasta su final (el otro extremo de la misma regla de tres) */
+const FECHAS = (() => {
+  const bb = 13787e6, sol = 4567.3e6, solM = .16e6, sap = 315e3, sapM = 34e3, dias = t => 365 * (1 - t / bb);   /* días transcurridos del año */
+  const dSol = dias(sol), dSap = dias(sap), hSap = (dSap - Math.floor(dSap)) * 24;
+  const hastaSeptiembre = 31 + 28 + 31 + 30 + 31 + 30 + 31 + 31, hastaDiciembre = hastaSeptiembre + 30 + 31 + 30;
+  return {
+    sol: 4567.3, solM, solPct: [solM / sol, 1e-12], sap, sapM, sapPct: [sapM / sap, 1e-12],
+    veces: v => v === Number(((sapM / sap) / (solM / sol)).toPrecision(2)) && v > 3000 && v < 3200,
+    bb: 13787, porSeg: [bb / (365 * 86400), 1e-9],
+    solDia: Math.floor(dSol) - hastaSeptiembre + 1, solMin: [solM / bb * 365 * 1440, 1e-9],
+    sapDia: Math.floor(dSap) - hastaDiciembre + 1, sapH: Math.floor(hSap), sapMin: Math.floor((hSap - Math.floor(hSap)) * 60),
+    faltan: [(365 - dSap) * 1440, 1e-6], sapSeg: [sapM / bb * 365 * 86400, 1e-9],
+    vidaA: 4100, vidaB: 3480, vidaAncho: 620, pin: [53500 - 2300, 1e-6],
+  };
+})();
+ok(FECHAS.solDia >= 1 && FECHAS.solDia <= 30 && FECHAS.sapDia === 31, 'fechas: el sistema solar ya no nace en septiembre, o nuestra especie no aparece el 31 de diciembre');
 const SABIDO = {
-  gemelos: GEMELOS, atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
+  fechas: FECHAS, gemelos: GEMELOS, atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
   piano: {
     quintas: 12 * cents(1.5), octavas: 8400, coma, tres: Number(3n ** 12n), dos: Number(2n ** 19n), igual: coma / 12, raiz: Math.pow(2, 1 / 12),
     meso: sintonica / 4, loboMeso: 8400 - 11 * (cents(1.5) - sintonica / 4) - cents(1.5), pura: cents(5 / 4), tercera: 400 - cents(5 / 4), doHz: DO,

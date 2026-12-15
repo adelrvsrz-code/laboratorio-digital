@@ -19,6 +19,11 @@
     "sub": "La velocidad atrasa un reloj y la altura lo adelanta. En un satélite GPS gana la altura, y la navegación por satélite tiene que contar con ello.",
     "nombre": "Escalario"
   },
+  "compartir/en-how-long-ago.jpg": {
+    "titulo": "How long ago",
+    "sub": "From the Big Bang to today on a single line, where every event is as wide as the doubt about it. And all of it squeezed into a year, starting wherever you choose.",
+    "nombre": "Escalario"
+  },
   "compartir/en-notes-how-the-universe-can-be-93-billion-light-years-across.jpg": {
     "titulo": "Why the universe is 93 billion light-years across",
     "sub": "The oldest light has been travelling for 13.8 billion years, but whatever emitted it is now much further away: while the light was on its way, the space behind it kept growing.",
@@ -42,6 +47,11 @@
   "compartir/en-notes-why-the-moon-looks-upside-down-in-the-southern-hemisphere.jpg": {
     "titulo": "Why the Moon looks upside down from the southern hemisphere",
     "sub": "The Moon does not change: you do. Someone looking at it from the south faces north, with a different vertical, and sees the same disc turned half a circle.",
+    "nombre": "Escalario"
+  },
+  "compartir/en-notes-why-the-solar-system-is-better-dated-than-our-own-species.jpg": {
+    "titulo": "Why the solar system is better dated than our own species",
+    "sub": "The solar system was born 4 567.3 million years ago, with a margin of 0.0035%. Our species appeared 315 000 years ago and the margin is 11%: in proportion, some 3 100 times more.",
     "nombre": "Escalario"
   },
   "compartir/en-notes-why-the-travelling-twin-comes-back-younger.jpg": {
@@ -109,6 +119,11 @@
     "sub": "Intervals come from the harmonics of a string, pure fifths never get back to where they started, and every tuning hides the gap in its own way.",
     "nombre": "Escalario"
   },
+  "compartir/hace-cuanto.jpg": {
+    "titulo": "Hace cuánto",
+    "sub": "Del Big Bang a hoy en una sola línea, donde cada suceso ocupa el ancho de su duda. Y todo ello comprimido en un año, desde el principio que elijas.",
+    "nombre": "Escalario"
+  },
   "compartir/la-misma-luna.jpg": {
     "titulo": "La misma Luna",
     "sub": "Todo el planeta ve la misma fase. Lo que cambia de un lugar a otro es cómo aparece girada.",
@@ -127,6 +142,11 @@
   "compartir/notas-por-que-el-gemelo-que-viaja-vuelve-mas-joven.jpg": {
     "titulo": "Por qué el gemelo que viaja vuelve más joven",
     "sub": "Un gemelo se queda en casa y el otro viaja a 0,8 veces la velocidad de la luz hasta una estrella a 4 años luz, y vuelve. En casa han pasado 10 años; a bordo, 6.",
+    "nombre": "Escalario"
+  },
+  "compartir/notas-por-que-el-sistema-solar-esta-mejor-fechado-que-nuestra-especie.jpg": {
+    "titulo": "Por qué el sistema solar está mejor fechado que nuestra especie",
+    "sub": "El sistema solar nació hace 4 567,3 millones de años, con un margen del 0,0035 %. Nuestra especie apareció hace 315 000 años y el margen es del 11 %: en proporción, unas 3 100 veces más.",
     "nombre": "Escalario"
   },
   "compartir/notas-por-que-la-luna-se-ve-del-reves-en-el-hemisferio-sur.jpg": {

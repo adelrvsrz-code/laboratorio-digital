@@ -1,0 +1,18 @@
+/* Ensambla la exposición «Hace cuánto»: un HTML autocontenido por idioma.
+   Uso: node tiempo-build.js                  todos los idiomas en ../dist/ (se enlazan entre sí)
+        node tiempo-build.js --sitio <dir>    todos los idiomas en su ruta pública dentro de <dir> (lo usa el despliegue)
+        node tiempo-build.js --suelto [dir]   todos los idiomas sin enlace entre ellos, para probarlos como artefacto
+   Hay un idioma por cada tiempo-textos.<idioma>.js. */
+require('../base/base-build.js').buildAll({
+  dir: __dirname,
+  template: 'tiempo-template.html',
+  texts: lang => 'tiempo-textos.' + lang + '.js',
+  parts: {
+    CSS: ['tiempo-styles.css', '../base/base-idioma.css', '../base/base-errores.css'],
+    BASE: ['../base/base-fmt.js', '../base/base-idioma.js', '../base/base-errores.js'],
+    MAT: 'tiempo-mat.js', DATA: 'tiempo-data.js', APP: 'tiempo-app.js',
+  },
+  names: { es: 'hace-cuanto', en: 'how-long-ago' },             /* archivo en dist/ */
+  routes: { es: 'hace-cuanto/', en: 'en/how-long-ago/' },       /* ruta pública */
+  notas: 'tiempo',
+}, process.argv.slice(2));

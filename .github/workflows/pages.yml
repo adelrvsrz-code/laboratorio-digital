@@ -88,6 +88,12 @@ jobs:
           node --check gemelos/gemelos-textos.en.js
           node --check gemelos/gemelos-app.js
           node gemelos/gemelos-check.js
+          node --check tiempo/tiempo-mat.js
+          node --check tiempo/tiempo-data.js
+          node --check tiempo/tiempo-textos.es.js
+          node --check tiempo/tiempo-textos.en.js
+          node --check tiempo/tiempo-app.js
+          node tiempo/tiempo-check.js
           node --check notas/notas-data.js
           node --check notas/notas-figuras.js
           node --check notas/notas-textos.es.js
@@ -118,6 +124,7 @@ jobs:
           node reloj/reloj-build.js --sitio _site
           node elementos/elementos-build.js --sitio _site
           node gemelos/gemelos-build.js --sitio _site
+          node tiempo/tiempo-build.js --sitio _site
           node notas/notas-build.js --sitio _site
           node base/base-sitio.js --sitio _site
 
