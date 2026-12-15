@@ -30,7 +30,7 @@ if (!igual(TMP.anoDecimal([-3300]), -3298.5)) fail('anoDecimal: el 3300 a. C. es
 /* cada forma de dar una fecha, contra la cuenta hecha a mano */
 const H = 2026.5;
 const forma = (s, t, viejo, joven, centro) => { const r = TMP.aAnos(s, H); if (!rel(r.t, t) || !rel(r.viejo, viejo) || !rel(r.joven, joven) || r.centro !== centro) fail('aAnos', JSON.stringify(s), 'da', JSON.stringify(r)); };
-forma({ ma: 66, e: .005 }, 66e6, 66.005e6, 65.995e6, true);
+forma({ ma: 66.052, e: .043 }, 66.052e6, 66.095e6, 66.009e6, true);
 forma({ ma: 1047, mas: 13, menos: 17 }, 1047e6, 1060e6, 1030e6, true);
 forma({ ma: [4510, 4350] }, 4430e6, 4510e6, 4350e6, false);
 forma({ ka: 315, e: 34 }, 315000, 349000, 281000, true);
@@ -100,11 +100,13 @@ for (const s of SUCESOS) {
 const FUENTE = {
   bigbang: ['ma', 13787, 20], sol: ['ma', 4567.3, .16], circon: ['ma', 4404, 8], roca: ['ma', 4031, 3], alga: ['ma', 1047, 13, 17],
   ediacara: ['ma', 574.17, .66], cambrico: ['ma', 538.8, .6], ordovicico: ['ma', 443.1, .9], devonico: ['ma', 372.15, .46], permico: ['ma', 251.902, .024],
-  dinosaurios: ['ma', 233.23, .73], triasico: ['ma', 201.4, .2], sapiens: ['ka', 315, 34], holoceno: ['b2k', 11700, 99],
+  dinosaurios: ['ma', 233.23, .73], triasico: ['ma', 201.4, .2], kpg: ['ma', 66.052, .043], sapiens: ['ka', 315, 34], holoceno: ['b2k', 11700, 99],
 };
 const INTERVALO = { luna: ['ma', 4510, 4350], vida: ['ma', 4100, 3480], oxigeno: ['ma', 2460, 2426], sahel: ['ma', 7.2, 6.8], homo: ['ma', 2.8, 2.75], neandertal: ['bp', 41030, 39260], escritura: ['ano', -3350, -3200], piramide: ['ano', -2691, -2625], pintura: ['ka', 53.5 + 2.3, 53.5 - 2.3] };
 /* las cifras redondas, con los decimales con los que las escribe su fuente: [unidad, valor, decimales] */
-const REDONDA = { kpg: ['ma', 66, 2], herramientas: ['ma', 3.3, 1], fuego: ['ma', 1, 1], mamut: ['ka', 4, 0] };
+const REDONDA = { herramientas: ['ma', 3.3, 1], fuego: ['ma', 1, 1], mamut: ['ka', 4, 0] };
+/* el final del Cretácico en la tabla de la ICS (v2026/06): 66,00 Ma, sin margen. No se dibuja: se dibuja la datación directa */
+const TABLA_KPG = ['ma', 66, 2];
 /* las fechas documentadas, cotejadas una a una con su fuente (tiempo-NOTAS.md dice cuál) */
 const FECHA = {
   america: [1492, 10, 12], copernico: [1543], galileo: [1610], principia: [1687, 7, 5], vapor: [1769], vacuna: [1796, 5, 14], origen: [1859, 11, 24],
@@ -152,6 +154,9 @@ const faltanSap = comp('sapiens', 'bigbang', 'ano') / 60, faltanKpg = comp('kpg'
 const margenSap = (sap.viejo - sap.joven) / 2 / bb.t * TOTAL.ano;                    /* el margen de nuestra especie, en segundos del año */
 const escritaSol = esc.viejo / sol.t * TOTAL.dia;                                    /* toda la historia escrita, en segundos del día */
 const pctSol = sig((sol.viejo - sol.t) / sol.t * 100, 2), pctSap = Math.round((sap.viejo - sap.t) / sap.t * 100), dinos = Math.round((EV.dinosaurios.t - kpg.t) / 1e6);
+const herr = EV.herramientas, pctKpg = sig((kpg.viejo - kpg.t) / kpg.t * 100, 2);
+/* la nota «Cifras redondas» dice que la datación directa del final del Cretácico no cabe en el redondeo de la cifra de la tabla */
+if (!(kpg.joven > (TABLA_KPG[1] + .5 * 10 ** -TABLA_KPG[2]) * 1e6)) fail('la datación del final del Cretácico ya cabe en el redondeo de la cifra de la tabla: revisar la nota «Cifras redondas» y la decisión de las NOTAS');
 if (!(margenSap > 60 && margenSap < 90)) fail('el margen de nuestra especie ya no es «poco más de un minuto» del año:', margenSap);
 if (!(escritaSol > .09 && escritaSol < .11)) fail('la historia escrita ya no dura «una décima de segundo» del día:', escritaSol);
 if (EV.galaxias.t >= bb.t || lunaSap.mes !== 11 || lunaSap.dia !== 31 || escSap.mes !== 11 || sapBB.mes !== 11 || sapBB.dia !== 31) fail('los ejemplos del recorrido ya no caen donde dice su texto');
@@ -161,7 +166,7 @@ const DEBE = {
   'pasos.diez.d': [10, 100, 1000],
   'pasos.fino.d': [sol.t, sol.e * 1e6, pctSol],
   'pasos.mancha.d': [vida.viejo, vida.joven, vida.viejo - vida.joven],
-  'pasos.kpg.d': [kpg.t, 32000, dinos * 1e6],
+  'pasos.kpg.d': [kpg.t, kpg.e * 1e6, pctKpg, dinos * 1e6],
   'pasos.sapiens.d': [sap.t, sap.e * 1e3, pctSap],
   'pasos.exacto.d': [EV.luna69.fecha[2], EV.luna69.fecha[0]],
   'pasos.ano.d': [1, 31, r1(porDia / 1e6) * 1e6, Math.round(porSeg)],
@@ -175,7 +180,8 @@ const DEBE = {
   'notas.luna.d': [EV.luna.viejo, EV.luna.joven, 4420e6],
   'notas.minimo.d': [53500, 2300, Math.round(pin.joven)],
   'notas.presente.d': [TMP.BP, TMP.B2K],
-  'notas.redondo.d': [kpg.t, kpg.e * 1e6, 32000],
+  'notas.redondo.d': [herr.t, herr.e * 1e6, TABLA_KPG[1] * 1e6, kpg.t, kpg.e * 1e6],
+  'sucesos.kpg.d': [32000, TABLA_KPG[1] * 1e6],                                        /* impacto y extinción, a la vez dentro de ese margen (Renne y otros, 2013); la cifra de la tabla */
 };
 if (pin.ka[1] * 1e3 !== 51200 || !igual(pin.ka[0], 55.8)) fail('la edad mínima de la pintura no es 53,5 − 2,3 miles de años');
 /* «Hace» se cuenta desde el día en que se abre la página, pero los textos del recorrido y de las notas son fijos: lo
@@ -296,6 +302,8 @@ for (const lang of langs) {
     const figs = figures(s, lang);
     for (const n of nums) if (!figs.some(x => typeof x === 'number' && Math.abs(x - n) <= 1e-9 * Math.max(1, Math.abs(n)))) err(what, 'debería decir la cifra', n, 'y dice', JSON.stringify(figs));
   }
+  /* la cifra de la tabla para el final del Cretácico se escribe con sus decimales: de ellos depende lo que redondea */
+  { const tabla = F.fixed(TABLA_KPG[1], TABLA_KPG[2]); for (const what of ['sucesos.kpg.d', 'notas.redondo.d']) if (!new RegExp('(^|\\D)' + tabla.replace(/[.,]/, '\\$&') + '(\\D|$)').test(T.todos[what] || '')) err(what, 'debería escribir la cifra de la tabla con sus decimales:', tabla); }
   /* ninguna cifra con más de cuatro dígitos seguidos sin el espacio de los miles (los años no llegan) */
   for (const [what, s] of todos) if (typeof s === 'string' && /\d{5,}/.test(s.replace(/\d[.,]\d+/g, ''))) err(what, 'tiene una cifra larga sin separar los miles');
   if (ref && T !== ref) {

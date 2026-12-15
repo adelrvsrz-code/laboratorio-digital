@@ -1,6 +1,6 @@
 # Hace cuánto — notas de diseño
 
-Novena exposición del laboratorio. Prefijo `tiempo-`, rutas `/hace-cuanto/` y `/en/how-long-ago/`. Versión 1, del 15 de diciembre de 2026, con una revisión general hecha ese mismo día, antes de publicarla: se cotejaron las 50 fechas y se probaron enlaces, teclado, puntero y tamaños de pantalla.
+Novena exposición del laboratorio. Prefijo `tiempo-`, rutas `/hace-cuanto/` y `/en/how-long-ago/`. Versión 1, del 15 de diciembre de 2026, con una revisión general hecha ese mismo día, antes de publicarla: se cotejaron las 50 fechas y se probaron enlaces, teclado, puntero y tamaños de pantalla. De esa revisión sale también que el fin de los dinosaurios lleve su datación directa (decisión 13).
 
 ## La idea que organiza todo
 
@@ -42,7 +42,7 @@ La sala 2 deshace el truco del logaritmo: una regla uniforme, con todo comprimid
 
 1. **La fecha se guarda como la da la fuente.** Así la comprobación puede volver a teclearla y compararla, y la conversión (1950, 2000, el año cero) está en un solo sitio.
 2. **El ancho es el margen, sin adornos.** No hay ancho mínimo «para que se vea»: un trazo fino es la información. La única concesión es que el trazo mide siempre al menos un par de píxeles.
-3. **Cifras redondas.** Cuando la fuente da una cifra sin margen (el final del Cretácico, 66,00 Ma en la tabla de la ICS), el margen dibujado es medio paso de su última cifra. La lectura y la ficha lo llaman por su nombre («cifra redonda, 5 000 años de redondeo a cada lado»), sin porcentaje, y la lectura de la sala 2 no lo da comprimido como da los márgenes medidos: se dibuja, pero no es un margen de la fuente. No se inventa un margen mejor. La cifra lleva los decimales con los que la escribe su fuente (`dec`), y la comprobación los vuelve a teclear (`REDONDA`), porque de ellos depende el margen: la tabla escribía 66,0 y desde su versión de 2024/12 escribe 66,00, y el redondeo pasa de 50 000 años a 5 000.
+3. **Cifras redondas.** Cuando la fuente da una cifra sin margen (las primeras herramientas de piedra, 3,3 Ma), el margen dibujado es medio paso de su última cifra. La lectura y la ficha lo llaman por su nombre («cifra redonda (50 000 años de redondeo a cada lado)»), sin porcentaje, y la lectura de la sala 2 no lo da comprimido como da los márgenes medidos: se dibuja, pero no es un margen de la fuente. No se inventa un margen mejor. La cifra lleva los decimales con los que la escribe su fuente (`dec`), y la comprobación los vuelve a teclear (`REDONDA`), porque de ellos depende el margen: con un decimal más, el redondeo es diez veces menor. Si hay una datación directa con su margen, se dibuja esa y no la cifra redonda (decisión 13).
 4. **Edades mínimas.** La pintura de Célebes tiene «al menos» 51 200 años: la barra va del mínimo al valor central más su margen y se desvanece hacia lo antiguo. No se le pone un extremo antiguo que nadie ha medido.
 5. **Intervalos sin centro.** Cuando la fuente da un intervalo (la Luna, la vida, el Gran Evento de Oxidación), no se marca valor central y los textos dicen «entre».
 6. **La compresión con principio a elegir.** La idea de comprimir la historia en un año es antigua y conocida (la nota «La idea de comprimir no es nueva» lo dice). Lo propio aquí es que cualquier suceso puede ser el principio, que el margen se comprime con la fecha y que las tiras amplían el final. No se usa una espiral ni un reloj circular, ni el nombre de ninguna versión ajena.
@@ -52,10 +52,12 @@ La sala 2 deshace el truco del logaritmo: una regla uniforme, con todo comprimid
 10. **El icono de la portada** es la propia idea: una regla con un trazo, una mancha y varios trazos apretados al final.
 11. **Un intervalo que comprimido cabe en un instante se dice como un instante.** En el año que empieza con el Big Bang, los dos extremos de la primera pirámide caen en el mismo segundo: la ficha da ese momento y lo que falta para el final (10,7 segundos), en vez de un «entre» con la misma hora dos veces. Con un solo momento, la ficha dice siempre lo que falta, que es lo que distingue a los sucesos del último segundo.
 12. **Una estimación también lleva de dónde sale.** Los primeros cultivos, la escritura, Eratóstenes y la imprenta no tienen una datación con su margen, pero su ficha dice en qué se apoya cada una (tabla de abajo), y el intervalo de la escritura es el que da la CDLI para el periodo Uruk IV, no uno de memoria.
+13. **El fin de los dinosaurios lleva su datación directa, no la cifra de la tabla.** La tabla de la ICS da 66,00 Ma, sin margen. Dibujada con su redondeo, la barra iría de 66,005 a 65,995 Ma y dejaría fuera la mejor medida del límite, 66,052 Ma (Sprain y otros, 2018), que queda 52 000 años más atrás: sería más estrecha que lo que de verdad se sabe. Se dibuja la datación directa, como medida, con el margen que incluye los errores sistemáticos del método (43 000 años) y no solo el analítico (8 000 años, que queda en el comentario de los datos): en esta línea conviven fechas de relojes distintos, y para compararlas cuenta también lo que se duda de cada reloj. La cifra de la tabla se dice en la ficha, y la nota «Cifras redondas» cuenta por qué no se dibuja; el ejemplo de esa nota pasa a ser el de las primeras herramientas. Lo decidió el autor el 15 de diciembre de 2026, a propuesta de la revisión; la primera versión dibujaba la cifra de la tabla. La comprobación guarda la cifra de la tabla (`TABLA_KPG`), exige que la ficha y la nota la escriban con sus dos decimales, que son los que dicen cuánto redondea, y falla si la datación dibujada llega a tocar ese redondeo, porque entonces la nota dejaría de ser cierta.
+14. **Título y rutas.** «Hace cuánto» / «How long ago», `/hace-cuanto/` y `/en/how-long-ago/`, y el título de la nota asociada («Por qué el sistema solar está mejor fechado que nuestra especie» / «Why the solar system is better dated than our own species»): propuestos al construirla y dados por buenos por el autor el 15 de diciembre de 2026.
 
 ## Qué está contrastado y qué no
 
-Contrastado el 15 de diciembre de 2026, leyendo la cifra en la fuente o en su resumen publicado. `tiempo-check.js` vuelve a teclear estas fechas (`FUENTE`, `INTERVALO`, `REDONDA`).
+Contrastado el 15 de diciembre de 2026, leyendo la cifra en la fuente o en su resumen publicado. `tiempo-check.js` vuelve a teclear estas fechas (`FUENTE`, `INTERVALO`, `REDONDA`) y la cifra de la tabla para el final del Cretácico (`TABLA_KPG`).
 
 | Suceso | Cifra | Fuente | Leído en |
 |---|---|---|---|
@@ -71,7 +73,7 @@ Contrastado el 15 de diciembre de 2026, leyendo la cifra en la fuente o en su re
 | Alga (*Bangiomorpha*) | 1,047 +0,013/−0,017 Ga | Gibson y otros, *Geology*, 2018 | resumen |
 | Primeros seres grandes | 574,17 ± 0,66 Ma (Mistaken Point) | Matthews y otros, *GSA Bulletin*, 133, 2021 | resumen |
 | Primeros dinosaurios | 233,23 ± 0,73 Ma (formación Santa Maria) | Langer y otros, *Gondwana Research*, 57, 2018 | resumen |
-| Fin de los dinosaurios | 66,00 Ma, sin margen; impacto y límite, síncronos dentro de 32 000 años | ICS v2026/06; Renne y otros, *Science*, 2013 | PDF; resumen |
+| Fin de los dinosaurios | 66,052 ± 0,008 Ma, y ± 0,043 con los errores sistemáticos (los dos, de 1σ): la edad de la ceniza del carbón IrZ, que queda a 1 cm por encima de la arcilla del impacto, en la región de Hell Creek (Montana). Impacto y límite, síncronos dentro de 32 000 años. En la tabla, 66,00 Ma, sin margen | Sprain y otros, *GSA Bulletin*, 130, 2018; Renne y otros, *Science*, 2013; ICS v2026/06 | artículo, en su copia de eScholarship (los primeros 100 000 caracteres); resumen; PDF |
 | Primeros homininos | 6,8 a 7,2 Ma | Lebatard y otros, *PNAS*, 2008 | resumen |
 | Primeras herramientas | 3,3 Ma (Lomekwi 3) | Harmand y otros, *Nature*, 2015 | revisión de Lewis y Harmand, 2016 |
 | Género *Homo* | 2,80 a 2,75 Ma | Villmoare y otros, *Science*, 2015 | resumen |
@@ -84,7 +86,7 @@ Contrastado el 15 de diciembre de 2026, leyendo la cifra en la fuente o en su re
 | Últimos mamuts | «hace unos 4 000 años» | Dehasque y otros, *Quaternary Science Reviews*, 2021 | resumen |
 | Carbonífero (periodo) | 358,86 a 298,9 Ma | ICS v2026/06 | PDF |
 
-**La tabla de la ICS.** La vigente es la v2026/06; respecto de la v2024/12 solo cambian tres pisos del Triásico y del Pérmico que aquí no se usan, y todas las cifras de arriba se leyeron en ella. El final del Cretácico es 66,00 Ma desde la v2024/12 (su registro de cambios: «66.00 Ma (was: 66.0 Ma)»); la primera versión de esta exposición decía 66,0 y citaba la v2024/12.
+**La tabla de la ICS.** La vigente es la v2026/06; respecto de la v2024/12 solo cambian tres pisos del Triásico y del Pérmico que aquí no se usan, y todas las cifras de arriba se leyeron en ella. El final del Cretácico es 66,00 Ma desde la v2024/12 (su registro de cambios: «66.00 Ma (was: 66.0 Ma)»); la primera versión de esta exposición decía 66,0 y citaba la v2024/12. Esa cifra ya no se dibuja (decisión 13): la citan la ficha y la nota «Cifras redondas».
 
 **Las cuatro estimaciones.** No son dataciones con su margen, pero su ficha dice en qué se apoya cada una:
 
@@ -132,15 +134,15 @@ Contrastado el 15 de diciembre de 2026, leyendo la cifra en la fuente o en su re
 - La fecha de las primeras galaxias (13 490 Ma) es una resta propia, 13 787 − 297, a partir de «unos 300 millones de años después»; el margen de 20 Ma es el del Big Bang, y su nivel es «estimación».
 - El calendario cósmico de Sagan es de *Los dragones del Edén* (1977): comprobado en fuentes secundarias, no en el libro.
 
-**Márgenes que son de redondeo** y no de la fuente: fin de los dinosaurios (±0,005 Ma), primeras herramientas (±0,05 Ma), fuego (±0,05 Ma) y últimos mamuts (±500 años). La lectura y la ficha los llaman «de redondeo».
+**Márgenes que son de redondeo** y no de la fuente: primeras herramientas (±0,05 Ma), fuego (±0,05 Ma) y últimos mamuts (±500 años). La lectura y la ficha los llaman «de redondeo».
 
-**Cálculo propio**, que `tiempo-check.js` repite: los porcentajes (0,0035 % y 11 %), los 620 millones de años de la mancha de la vida, los 167 millones de años de los dinosaurios y todas las fechas comprimidas de los textos.
+**Cálculo propio**, que `tiempo-check.js` repite: los porcentajes (0,0035 %, 0,065 % y 11 %), los 620 millones de años de la mancha de la vida, los 167 millones de años de los dinosaurios y todas las fechas comprimidas de los textos.
 
 ## Límites conocidos
 
 - Faltan sucesos importantes porque su datación no se pudo leer en una fuente: las primeras células con núcleo, las plantas en tierra firme (se cita a menudo unos 470 Ma), Lucy (3,18 Ma), la llegada a Australia (la fuente leída dice «alrededor de 65 000 años», sin margen en el resumen).
 - La edad del universo depende del modelo cosmológico. El margen es el de dentro del modelo.
-- **El final del Cretácico lleva la cifra de la tabla, y las dataciones directas no caben en su redondeo.** La tabla da 66,00 Ma sin margen, y con el redondeo la barra va de 66,005 a 65,995 Ma. La datación directa más precisa del límite es de 66,052 Ma, con un margen de 8 000 años (43 000 contando los errores sistemáticos del método): Sprain y otros, *GSA Bulletin*, 130, 2018, leído en el resumen. Queda 52 000 años más atrás que la cifra de la tabla. La lectura y la ficha dicen que el margen dibujado es de redondeo, no medido, pero la barra es más estrecha que lo que de verdad se sabe. La alternativa es dibujar la datación directa, como medida, y dejar la cifra de la tabla en la ficha; cambiaría el ejemplo de la nota «Cifras redondas». Pendiente de decidir.
+- **Los márgenes son los que publica cada fuente, y no todos son del mismo nivel de confianza.** El del fin de los dinosaurios es de una desviación típica (1σ; lo dicen los métodos de Sprain y otros), los de la edad del universo son del 68 % y el intervalo de los últimos neandertales es del 95,4 %. El nivel de los demás no se ha comprobado uno a uno. La exposición no los lleva a un nivel común: dibuja el que da la fuente.
 - «Hace N años» redondea al entero más cercano: la imagen del agujero negro (10 de abril de 2019) está «hace 8 años» en diciembre de 2026, con siete años y ocho meses cumplidos. Es una medida redondeada, no un aniversario, y la fecha va al lado.
 - Las horas de la sala 2 se dicen como en un reloj, sin redondear: nuestra especie cae a las 23:47 (son las 23:47:59) y a la vez «faltan 12 minutos».
 - Un margen simétrico se dibuja simétrico en años, que en la regla logarítmica no es exactamente simétrico en píxeles. Es lo correcto, pero en las barras muy anchas el valor central no queda en el medio.

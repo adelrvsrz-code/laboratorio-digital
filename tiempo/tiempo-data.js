@@ -51,7 +51,7 @@ const SUCESOS = [
   { id: 'permico', reino: 'vida', ma: 251.902, e: 0.024, dec: 3, z: 'ref', prio: 2 },
   { id: 'dinosaurios', reino: 'vida', ma: 233.23, e: 0.73, dec: 2, z: 'med', prio: 2 },    /* Langer y otros, 2018 */
   { id: 'triasico', reino: 'vida', ma: 201.4, e: 0.2, dec: 1, z: 'ref', prio: 5 },
-  { id: 'kpg', reino: 'vida', ma: 66, e: 0.005, dec: 2, red: true, z: 'ref', prio: 1 },    /* ICS 2026/06: 66,00, sin margen (era 66,0 antes de la tabla de 2024/12) */
+  { id: 'kpg', reino: 'vida', ma: 66.052, e: 0.043, dec: 3, z: 'med', prio: 1 },           /* Sprain y otros, 2018: ± 0,008 sin los errores sistemáticos. La tabla de la ICS da 66,00, sin margen */
   /* los humanos */
   { id: 'sahel', reino: 'humanos', ma: [7.2, 6.8], dec: 1, z: 'med', prio: 3 },            /* Lebatard y otros, 2008 */
   { id: 'herramientas', reino: 'humanos', ma: 3.3, e: 0.05, dec: 1, red: true, z: 'med', prio: 3 },   /* Harmand y otros, 2015 */
@@ -119,7 +119,7 @@ const NOTAS = [
   { id: 'luna', z: 'deb', cifras: [4510e6, 4350e6, 4420e6] },
   { id: 'minimo', z: 'med', cifras: [53500, 2300, 51200] },
   { id: 'presente', z: 'ref', cifras: [1950, 2000] },
-  { id: 'redondo', z: 'ref', cifras: [66e6, 5000, 32000] },
+  { id: 'redondo', z: 'med', cifras: [3.3e6, 50000, 66e6, 66.052e6, 43000] },   /* las herramientas y su redondeo; la tabla de la ICS frente a la datación directa */
   { id: 'idea', z: 'ref', cifras: [1977] },
   { id: 'faltan', z: 'ref', cifras: [] },
 ];
