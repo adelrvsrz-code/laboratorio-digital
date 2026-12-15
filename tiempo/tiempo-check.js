@@ -166,7 +166,7 @@ const DEBE = {
   'pasos.exacto.d': [EV.luna69.fecha[2], EV.luna69.fecha[0]],
   'pasos.ano.d': [1, 31, r1(porDia / 1e6) * 1e6, Math.round(porSeg)],
   'pasos.medianoche.d': [sapBB.dia, sapBB.h, sapBB.min, Math.round(faltanSap), sap.e * 1e3],
-  'pasos.principio.d': [1, escSap.dia, lunaSap.dia, lunaSap.h, lunaSap.min],
+  'pasos.principio.d': [1, escSap.dia, lunaSap.dia, lunaSap.h - 12],                  /* «pasadas las diez de la noche»: la hora, sin minutos (ver más abajo) */
   'pasos.dia.d': [0, 24, kpgSol.h, kpgSol.min, Math.round(faltanKpg)],
   'notas.log.d': [10, bb.t, sig(esc.t, 2), ratio * 1, 1000],
   'notas.ancho.d': [sol.t, sol.e * 1e6, pctSol, sap.t, sap.e * 1e3, pctSap],
@@ -178,6 +178,25 @@ const DEBE = {
   'notas.redondo.d': [kpg.t, kpg.e * 1e6, 32000],
 };
 if (pin.ka[1] * 1e3 !== 51200 || !igual(pin.ka[0], 55.8)) fail('la edad mínima de la pintura no es 53,5 − 2,3 miles de años');
+/* «Hace» se cuenta desde el día en que se abre la página, pero los textos del recorrido y de las notas son fijos: lo
+   que dicen tiene que seguir siendo verdad diez años después de cerrar el catálogo. En el año que empieza con nuestra
+   especie, la llegada a la Luna se adelanta 100 segundos por cada año que pasa: por eso su texto no da los minutos. */
+{
+  const fijas = h => {
+    const E = Object.fromEntries(SUCESOS.map(s => [s.id, TMP.aAnos(s, h)])), c = (id, o, u) => TMP.comprimir(E[id].t, E[o].t, TOTAL[u]), p = (id, o, u) => TMP.partes(c(id, o, u), u);
+    const a = p('sapiens', 'bigbang', 'ano'), b = p('escritura', 'sapiens', 'ano'), l = p('luna69', 'sapiens', 'ano'), k = p('kpg', 'sol', 'dia'), seg = E.escritura.viejo / E.sol.t * TOTAL.dia;
+    return {
+      'nuestra especie en el año que empieza con el Big Bang': [a.mes, a.dia, a.h, a.min, Math.round(c('sapiens', 'bigbang', 'ano') / 60)],
+      'la escritura en el año que empieza con nuestra especie': [b.mes, b.dia],
+      'la llegada a la Luna en ese mismo año': [l.mes, l.dia, l.h],
+      'el fin de los dinosaurios en el día que empieza con el sistema solar': [k.h, k.min, Math.round(c('kpg', 'sol', 'dia') / 60)],
+      'los años que hace de la primera escritura': [sig(E.escritura.t, 2), sig(E.bigbang.t / sig(E.escritura.t, 2), 2)],
+      'la décima de segundo de la historia escrita': [seg > .09 && seg < .11],
+    };
+  };
+  const hoyDia = fijas(hoy), luego = fijas(hoy + 10);
+  for (const k of Object.keys(hoyDia)) if (hoyDia[k].join() !== luego[k].join()) fail('lo que dicen los textos de', k, 'dejaría de ser verdad antes de diez años:', hoyDia[k].join(' '), 'frente a', luego[k].join(' '));
+}
 /* cada nota declara las cifras que dice: las recalculadas aquí deben estar entre ellas */
 for (const o of NOTAS) { const d = DEBE['notas.' + o.id + '.d'] || []; for (const c of d) if (!o.cifras.some(x => rel(x, c, 1e-9) || x === c)) fail('la nota', o.id, 'debería declarar la cifra', c, 'y declara', o.cifras.join(' ')); DEBE['notas.' + o.id + '.d'] = o.cifras; }
 

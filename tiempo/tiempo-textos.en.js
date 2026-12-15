@@ -226,7 +226,7 @@ const T = {
     'exacto': { n: 'Lines with no width', d: 'Written history has dates, not datings: the Moon landing was on 20 July 1969, and there is no margin to draw. Even so, what is old is not always what is doubtful: it depends on the clock each event left behind.' },
     'ano': { n: 'Everything in a year', d: 'Now the ruler is even, and it shows. If the Big Bang is 1 January and today is midnight on 31 December, each day is 37.8 million years and each second, 437 years. Nearly everything is crammed at the end, so each strip magnifies the end of the one before: the last day, its last hour, its last minute.' },
     'medianoche': { n: 'Twelve minutes to midnight', d: 'In that year, our species appears on 31 December at 23:47, with 12 minutes to go. And its margin of 34 000 years shrinks to little more than a minute.' },
-    'principio': { n: 'A different start', d: 'Nothing forces us to start at the Big Bang. If 1 January is the appearance of our species, writing arrives on 25 December and the Moon landing on 31 December at 22:24. Any event can be the start: it is in its details.' },
+    'principio': { n: 'A different start', d: 'Nothing forces us to start at the Big Bang. If 1 January is the appearance of our species, writing arrives on 25 December and the Moon landing on 31 December, after ten at night. Any event can be the start: it is in its details.' },
     'dia': { n: 'The Earth in a day', d: 'With the birth of the solar system at 0:00 and today at 24:00, the dinosaurs die out at 23:39, with 21 minutes to go. The whole of written history lasts a tenth of a second.' },
   },
 };

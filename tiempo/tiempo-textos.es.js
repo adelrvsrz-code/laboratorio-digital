@@ -238,7 +238,7 @@ const T = {
     'exacto': { n: 'Trazos sin ancho', d: 'La historia escrita tiene fechas, no dataciones: la llegada a la Luna fue el 20 de julio de 1969, y no hay margen que dibujar. Aun así, lo antiguo no siempre es lo dudoso: depende del reloj que haya dejado cada suceso.' },
     'ano': { n: 'Todo en un año', d: 'Ahora la regla es uniforme, y se nota. Si el Big Bang es el 1 de enero y hoy es la medianoche del 31 de diciembre, cada día son 37,8 millones de años y cada segundo, 437 años. Casi todo se aprieta al final, así que cada tira amplía el final de la anterior: el último día, su última hora, su último minuto.' },
     'medianoche': { n: 'Doce minutos antes de medianoche', d: 'En ese año, nuestra especie aparece el 31 de diciembre a las 23:47, cuando faltan 12 minutos para acabar. Y su margen de 34 000 años se queda en poco más de un minuto.' },
-    'principio': { n: 'Otro principio', d: 'Nada obliga a empezar en el Big Bang. Si el 1 de enero es la aparición de nuestra especie, la escritura llega el 25 de diciembre y la llegada a la Luna, el 31 de diciembre a las 22:24. Cualquier suceso puede ser el principio: está en su ficha.' },
+    'principio': { n: 'Otro principio', d: 'Nada obliga a empezar en el Big Bang. Si el 1 de enero es la aparición de nuestra especie, la escritura llega el 25 de diciembre y la llegada a la Luna, el 31 de diciembre, pasadas las diez de la noche. Cualquier suceso puede ser el principio: está en su ficha.' },
     'dia': { n: 'La Tierra en un día', d: 'Con el nacimiento del sistema solar a las 0:00 y hoy a las 24:00, los dinosaurios se extinguen a las 23:39, cuando faltan 21 minutos. Toda la historia escrita dura una décima de segundo.' },
   },
 };
