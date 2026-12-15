@@ -1,5 +1,6 @@
 /* Comprueba la base compartida sin navegador: los formateadores de base-fmt.js en cada idioma, el extractor de
-   cifras de base-cifras.js y la cabecera, la comprobación y el mapa de base-sitio.js.
+   cifras de base-cifras.js, la cabecera, la comprobación y el mapa de base-sitio.js y el enlace entre exposiciones
+   de base-build.js.
    Uso: node base-check.js
    Cada caso lleva el resultado esperado en cada idioma, en el orden de LANGS. En esos textos, «_» representa
    el espacio fino de los miles (U+202F). Un idioma nuevo en base-fmt.js necesita su columna aquí. */
@@ -272,5 +273,34 @@ put('en/ab/', S.rellenar(tpl.replace('lang="es"', 'lang="en"'), { lang: 'en', ro
 sit(S.comprobar(tmp, S.paginas(tmp)).some(e => /no enlaza de vuelta/.test(e)), 'la comprobación no ve un hreflang sin vuelta');
 fs.rmSync(tmp, { recursive: true, force: true });
 
-console.log('base: formato,', CASES.length, 'casos en', LANGS.join(' y ') + '; cifras,', SAME.length, 'pares; sitio,', nSitio, 'casos', bad ? `PROBLEMAS: ${bad}` : 'sin problemas');
+/* ---------- ensamblado: el enlace de una exposición a otra ({{EXPO:id}} y la opción vecinas de base-build.js) ---------- */
+let nBuild = 0; const bld = (ok, ...a) => { nBuild++; if (!ok) fail('ensamblado:', ...a); };
+{
+  const B = require('./base-build.js'), raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'lab-build-')), d = path.join(raiz, 'expo');
+  fs.mkdirSync(d);
+  fs.writeFileSync(path.join(d, 't.es.js'), "const T = { lang: 'es', ui: { x: 'y' } };");
+  const plantilla = cuerpo => fs.writeFileSync(path.join(d, 'p.html'), '<html lang="{{LANG}}"><head><title>x · {{SITIO}}</title><meta name="description" content="d">{{CABECERA}}</head><body>{{IDIOMA}}' + cuerpo + '{{ERRORES}}<script>{{TEXTOS}}</script></body></html>');
+  const callado = f => { const log = console.log; console.log = () => {}; try { return f(); } finally { console.log = log; } };
+  const opciones = vecinas => ({ dir: d, template: 'p.html', parts: {}, texts: () => 't.es.js', names: { es: 'ab' }, routes: { es: 'ab/' }, vecinas });
+  const href = f => (fs.readFileSync(f, 'utf8').match(/<a id="v" href="([^"]*)"/) || [])[1];
+  plantilla('<a id="v" href="{{EXPO:tiempo}}">{{t:x}}</a>');
+  /* la dirección de la vecina depende de cómo se ensambla: ruta relativa en el sitio, archivo vecino en dist/ y dirección pública en un HTML suelto */
+  callado(() => B.buildAll(opciones(['tiempo']), ['--sitio', path.join(raiz, 'sitio')]));
+  bld(href(path.join(raiz, 'sitio', 'ab', 'index.html')) === '../hace-cuanto/', 'en el sitio, la vecina es una ruta relativa:', href(path.join(raiz, 'sitio', 'ab', 'index.html')));
+  callado(() => B.buildAll(opciones(['tiempo']), []));
+  bld(href(path.join(raiz, 'dist', 'ab.html')) === 'hace-cuanto.html', 'en dist/, la vecina es el archivo de al lado:', href(path.join(raiz, 'dist', 'ab.html')));
+  callado(() => B.buildAll(opciones(['tiempo']), ['--suelto', path.join(raiz, 'sueltos')]));
+  bld(href(path.join(raiz, 'sueltos', 'ab.html')) === S.CONFIG.url + 'hace-cuanto/', 'en un HTML suelto, la vecina es su dirección pública:', href(path.join(raiz, 'sueltos', 'ab.html')));
+  /* lo que no cuadra entre la plantilla y el build se para al ensamblar */
+  const falla = (f, que) => { try { callado(f); bld(false, que); } catch (e) { nBuild++; } };
+  falla(() => B.buildAll(opciones(undefined), []), 'se ensambla una plantilla que enlaza una exposición que el build no declara');
+  falla(() => B.buildAll(opciones(['tiempo', 'luna']), []), 'se ensambla un build que declara una vecina que la plantilla no enlaza');
+  falla(() => B.buildAll(opciones(['nohay']), []), 'se ensambla un build que declara una vecina que no existe');
+  plantilla('<a id="v" href="#">{{t:x}}</a>');
+  callado(() => B.buildAll(opciones(undefined), []));
+  bld(href(path.join(raiz, 'dist', 'ab.html')) === '#', 'una plantilla sin vecinas se ensambla como siempre');
+  fs.rmSync(raiz, { recursive: true, force: true });
+}
+
+console.log('base: formato,', CASES.length, 'casos en', LANGS.join(' y ') + '; cifras,', SAME.length, 'pares; sitio,', nSitio, 'casos; ensamblado,', nBuild, 'casos', bad ? `PROBLEMAS: ${bad}` : 'sin problemas');
 process.exit(bad ? 1 : 0);
