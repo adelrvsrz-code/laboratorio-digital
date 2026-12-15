@@ -348,7 +348,7 @@ function lectura() {
     if (e) return T.f.lecSuceso(n, cuando(e), T.cert[e.z][0]);
     /* la regla sigue un poco más allá del suceso más antiguo, pero antes de él no hay nada que leer */
     const Lg = S.c + S.z / 2, viejo = 10 ** Lg, a = EV[0];
-    return T.f.lecVista(viejo >= a.t ? T.f.cvUno(cifra(a, a.t), unidad(a)) : F.withWord(redondo(viejo, 2), 'y'), F.withWord(redondo(Math.max(10 ** (Lg - S.z), EJE.min), 2), 'y'));
+    return T.f.lecVista(F.withWord(viejo >= a.t ? a.t : redondo(viejo, 2), 'y'), F.withWord(redondo(Math.max(10 ** (Lg - S.z), EJE.min), 2), 'y'));
   }
   if (e) {
     const c = caeEn(e);
