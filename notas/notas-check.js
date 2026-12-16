@@ -177,8 +177,19 @@ const FECHAS = (() => {
   };
 })();
 ok(FECHAS.solDia >= 1 && FECHAS.solDia <= 30 && FECHAS.sapDia === 31, 'fechas: el sistema solar ya no nace en septiembre, o nuestra especie no aparece el 31 de diciembre');
+/* hongos: las fechas tecleadas otra vez como las dan sus estudios (animales y hongos, Betts 2018; los seres vivos con
+   núcleo, Strassert 2021, Parfrey 2011, Mahendrarajah 2023 y Betts 2018; los vertebrados con mandíbula, Irisarri
+   2017), y lo que el texto dice de ellas */
+const HONGOS = { opA: 1707, opB: 1125, opAncho: 582, eucA: 2386, eucB: 1958, parA: 1954, parB: 1601, mahA: 1930, mahB: 1840, betA: 1842, betB: 1210, tibA: 465, tibB: 438 };
+{
+  const h = HONGOS, x = N.expo('primos'), A = x.PRI.arbol(x.SERES, x.CRUCES), t = A.trio('humano', 'champinon', 'roble');
+  ok(t.solo === 'roble' && t.firme, 'hongos: en la exposición el que queda fuera ya no es el roble, o la respuesta depende de una rama en debate');
+  ok(h.eucB > h.parA && h.eucB > h.mahA && h.eucB > h.betA, 'hongos: el texto dice que no todos los márgenes del antepasado de los seres vivos con núcleo se tocan');
+  ok((Math.min(h.opA, h.betA) - Math.max(h.opB, h.betB)) / (h.opA - h.opB) > .8, 'hongos: el texto dice que el último margen se solapa casi entero con el de animales y hongos');
+  ok(h.tibA < h.opAncho, 'hongos: el texto dice que todo lo que va del antepasado común con el tiburón a hoy cabe en el margen del otro');
+}
 const SABIDO = {
-  fechas: FECHAS, gemelos: GEMELOS, atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
+  hongos: HONGOS, fechas: FECHAS, gemelos: GEMELOS, atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
   piano: {
     quintas: 12 * cents(1.5), octavas: 8400, coma, tres: Number(3n ** 12n), dos: Number(2n ** 19n), igual: coma / 12, raiz: Math.pow(2, 1 / 12),
     meso: sintonica / 4, loboMeso: 8400 - 11 * (cents(1.5) - sintonica / 4) - cents(1.5), pura: cents(5 / 4), tercera: 400 - cents(5 / 4), doHz: DO,

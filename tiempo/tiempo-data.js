@@ -139,3 +139,16 @@ const RECORRIDO = [
   { id: 'principio', vista: 'ano', o: 'sapiens', u: 'ano', sel: 'escritura' },
   { id: 'dia', vista: 'ano', o: 'sol', u: 'dia', sel: 'kpg' },
 ];
+
+/* Sucesos que tienen algo que mirar en «Todos somos primos»: su id → el estado de aquella exposición (la sala del
+   encuentro y dos seres vivos cuyo antepasado común es de entonces o anterior). Sin texto; tiempo-check.js comprueba
+   que aquella exposición entiende cada enlace y que ese antepasado no es posterior al suceso. */
+const PRIMOS = {
+  vida: 'encuentro&a=humano&b=ecoli',
+  alga: 'encuentro&a=algaroja&b=roble',
+  ediacara: 'encuentro&a=pulpo&b=hormiga',
+  cambrico: 'encuentro&a=pulpo&b=caracol',
+  dinosaurios: 'encuentro&a=gallina&b=cocodrilo',
+  kpg: 'encuentro&a=humano&b=raton',
+  sahel: 'encuentro&a=humano&b=chimpance',
+};

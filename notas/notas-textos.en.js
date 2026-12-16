@@ -35,6 +35,7 @@ const T = {
     'elementos': 'Where each element was forged',
     'gemelos': 'The twin who comes back younger',
     'tiempo': 'How long ago',
+    'primos': 'We are all cousins',
   },
 
   cert: {
@@ -46,6 +47,51 @@ const T = {
   },
 
   notas: {
+    'hongos': {
+      titulo: 'Why a mushroom is more closely related to you than to an oak',
+      descripcion: c => `Animals and fungi share an ancestor that plants do not: it lived between ${c.opA} and ${c.opB} million years ago. Kinship is not measured by looks.`,
+      entrada: c => `A mushroom grows out of the ground and does not move, but it is not a plant. Its common ancestor with you lived between ${c.opA} and ${c.opB} million years ago; the one it shares with an oak is older.`,
+      cuerpo: c => [
+        ['h', 'What “more closely related” means'],
+        ['p', 'Two first cousins are closer kin to each other than to a second cousin because they share grandparents, and with the second cousin only great-grandparents. Species are counted the same way: of three, the two closest relatives are the ones with the most recent common ancestor. How alike they look does not come into it.'],
+        ['p', `The [common ancestor of the mushroom and you](#par) lived between ${c.opA} and ${c.opB} million years ago. To reach the one you share [with an oak](#roble) you have to go further back: to between ${c.eucA} and ${c.eucB} million years ago, according to the study the exhibit draws. Of the three, the one left out is the oak.`],
+        ['fig', 'ramas'],
+        ['h', 'How we know'],
+        ['p', 'Not from fossils, of which there are hardly any from that time, but by comparing molecules of living things today. In 1993, Baldauf and Palmer compared four proteins found in every cell with a nucleus, and all four said the same: animals and fungi on one branch and plants on another. They also found a coincidence hard to put down to chance: in one of those proteins, animals and fungi carry the same inserted stretch of 12 amino acids, which is missing in plants, in the other nucleated organisms they looked at and in bacteria.'],
+        ['p', 'Whole genomes have been compared since, and the branch holds. It has a name, opisthokonts, and a feature that can be seen under a microscope: when one of its cells swims, it is pushed by a single flagellum at the rear. That is how animal sperm swim, and the spores of the few fungi that still have swimming ones. The fungi that make mushrooms no longer have it.'],
+        ['h', 'Why it does not show'],
+        ['p', 'Because that ancestor was a single cell and looked like neither a mushroom nor you. Bodies made of many cells came later and separately: once in animals, again in fungi and again, independently, in plants. That a mushroom grows out of the ground and does not move says as little about its kinship with an oak as the fins of [a dolphin](#aletas) say about its kinship with a shark.'],
+        ['p', 'There is a deep difference that is in plain sight. A plant makes its food with light. A fungus cannot: it takes it from other living things or their remains, as an animal does. That does not prove the kinship, but it makes it less odd.'],
+        ['h', 'What is firm and what is not'],
+        ['p', `The order in which the branches split is the firm part. The dates are not. Between ${c.opA} and ${c.opB} million years lie ${c.opAncho} million. Your common ancestor [with a shark](#tiburon) lived between ${c.tibA} and ${c.tibB} million years ago: the whole story from that fish to you fits inside that margin. It is so wide because hardly any fossils are left from that time, and the clock of the molecules is set by fossils.`],
+        ['p', `The other ancestor, that of the three, is the ancestor of every living thing with a nucleus, and it fares worse. The study the exhibit draws puts it between ${c.eucA} and ${c.eucB} million years ago; three others, between ${c.parA} and ${c.parB}, between ${c.mahA} and ${c.mahB} and between ${c.betA} and ${c.betB}. Not all those margins touch, and the last overlaps almost entirely with that of the mushroom and you.`],
+        ['p', 'From the dates alone, then, it could not be said which of the two ancestors is the older. There is no need: the order comes not from the dates but from the tree. The study with the overlapping margins dates the two ancestors on a single tree, in which one descends from the other. What overlaps is the doubt about each date, not the order.'],
+      ],
+      figs: {
+        'ramas': {
+          alt: c => `A tree of three branches with time running to the left, from today into the past. Yours and the mushroom’s join in a blot: between ${c.opA} and ${c.opB} million years ago. The branch that leaves from there joins the oak’s further back, in another blot: between ${c.eucA} and ${c.eucB}.`,
+          pie: c => `The mushroom, the oak and you. Each blot is a common ancestor and is as wide as its margin; the one nearest to today spans ${c.opAncho} million years.`,
+          r: c => ({ a: 'you', b: 'mushroom', c: 'oak', hoy: 'today', eje: 'millions of years ago', dentro: `${c.opA}–${c.opB}`, fuera: `${c.eucA}–${c.eucB}` }),
+        },
+      },
+      boton: 'The mushroom, the oak and you in the room of trios: answer and see where each branch joins.',
+      cifras: c => [
+        [`${c.opA} and ${c.opB} million years`, 'Common ancestor of animals and fungi: credibility interval of a molecular clock calibrated with fossils (Betts and others, 2018).', 'est'],
+        [`${c.eucA} and ${c.eucB} million years`, `Common ancestor of living things with a nucleus, according to Strassert and others (2021). Three other studies give between ${c.parA} and ${c.parB}, between ${c.mahA} and ${c.mahB} and between ${c.betA} and ${c.betB} million years, and it also depends on where the tree is rooted.`, 'deb'],
+        [`${c.opAncho} million years`, 'The width of the first of those margins. Own calculation.', 'mat'],
+        [`${c.tibA} and ${c.tibB} million years`, 'Common ancestor of the jawed vertebrates, a shark and you among them: the interval spanning every analysis in Irisarri and others (2017).', 'est'],
+        ['12 amino acids', 'The length of the inserted stretch that animals and fungi share in the protein called elongation factor 1 alpha (Baldauf and Palmer, 1993). Published fact.', 'ref'],
+      ],
+      fuentes: [
+        'Baldauf and Palmer, _PNAS_ (1993): animals and fungi are each other’s closest relatives.',
+        'Medina and others, _International Journal of Astrobiology_ (2003): bodies made of many cells arose separately in animals and in fungi.',
+        'Tikhonenkov and others, _BMC Biology_ (2020): the rear flagellum of the opisthokonts.',
+        'Betts and others, _Nature Ecology & Evolution_ (2018): the common ancestor of animals and fungi.',
+        'Strassert and others, _Nature Communications_ (2021); Parfrey and others, _PNAS_ (2011), and Mahendrarajah and others, _Nature Communications_ (2023): that of living things with a nucleus.',
+        'Irisarri and others, _Nature Ecology & Evolution_ (2017): that of the jawed vertebrates.',
+        'The dates are those of the exhibit’s catalogue; the laboratory’s check repeats them with the figures typed in again.',
+      ],
+    },
     'fechas': {
       titulo: 'Why the solar system is better dated than our own species',
       descripcion: c => `The solar system was born ${c.sol} million years ago, with a margin of ${c.solPct}; our species, ${c.sap} ago, with ${c.sapPct}. What counts is the clock each left.`,

@@ -15,4 +15,5 @@ require('../base/base-build.js').buildAll({
   names: { es: 'hace-cuanto', en: 'how-long-ago' },             /* archivo en dist/ */
   routes: { es: 'hace-cuanto/', en: 'en/how-long-ago/' },       /* ruta pública */
   notas: 'tiempo',
+  vecinas: ['primos'],                                         /* la ficha de algunos sucesos enlaza con «Todos somos primos» (PRIMOS, en tiempo-data.js) */
 }, process.argv.slice(2));

@@ -51,6 +51,7 @@ const T = {
     'elementos': 'Dónde se forjó cada elemento',
     'gemelos': 'El gemelo que vuelve más joven',
     'tiempo': 'Hace cuánto',
+    'primos': 'Todos somos primos',
   },
 
   cert: {
@@ -62,6 +63,51 @@ const T = {
   },
 
   notas: {
+    'hongos': {
+      titulo: 'Por qué un champiñón es más pariente tuyo que de un roble',
+      descripcion: c => `Animales y hongos comparten un antepasado que las plantas no tienen: vivió hace entre ${c.opA} y ${c.opB} millones de años. El parentesco no se mide por el aspecto.`,
+      entrada: c => `Un champiñón crece del suelo y no se mueve, pero no es una planta. Su antepasado común contigo vivió hace entre ${c.opA} y ${c.opB} millones de años; el que comparte con un roble es anterior.`,
+      cuerpo: c => [
+        ['h', 'Qué quiere decir «más pariente»'],
+        ['p', 'Dos primos hermanos son más parientes entre sí que de un primo segundo porque comparten abuelos, y con el primo segundo solo bisabuelos. Entre especies se cuenta igual: de tres, las dos más parientes son las que tienen el antepasado común más reciente. Lo que se parezcan no entra en la cuenta.'],
+        ['p', `El [antepasado común del champiñón y de ti](#par) vivió hace entre ${c.opA} y ${c.opB} millones de años. Para llegar al que compartís [con un roble](#roble) hay que retroceder más: hasta hace entre ${c.eucA} y ${c.eucB} millones de años, según el estudio que dibuja la exposición. De los tres, el que queda fuera es el roble.`],
+        ['fig', 'ramas'],
+        ['h', 'Cómo se sabe'],
+        ['p', 'No se sabe por los fósiles, que de entonces apenas hay, sino comparando moléculas de los seres vivos de hoy. En 1993, Baldauf y Palmer compararon cuatro proteínas que tienen todas las células con núcleo, y con las cuatro salió lo mismo: animales y hongos en una rama y las plantas en otra. Encontraron además una coincidencia difícil de achacar al azar: en una de esas proteínas, animales y hongos llevan intercalado el mismo tramo de 12 aminoácidos, que falta en las plantas, en los demás seres con núcleo que miraron y en las bacterias.'],
+        ['p', 'Después se han comparado genomas enteros y la rama se mantiene. Tiene nombre, opistocontos, y un rasgo que se ve al microscopio: cuando una de sus células nada, la empuja un único flagelo que lleva detrás. Así nadan los espermatozoides de los animales y las esporas de los pocos hongos que aún las tienen nadadoras. Los hongos que hacen setas ya no lo tienen.'],
+        ['h', 'Por qué no se nota'],
+        ['p', 'Porque aquel antepasado era una sola célula y no se parecía ni a un champiñón ni a ti. Los cuerpos de muchas células llegaron después y por separado: una vez en los animales, otra en los hongos y otra, aparte, en las plantas. Que un champiñón crezca del suelo y no se mueva dice tan poco de su parentesco con un roble como las aletas de [un delfín](#aletas) del suyo con un tiburón.'],
+        ['p', 'Hay una diferencia de fondo que sí está a la vista. Una planta fabrica su alimento con luz. Un hongo no puede: lo toma de otros seres vivos o de sus restos, como un animal. Eso no demuestra el parentesco, pero lo hace menos raro.'],
+        ['h', 'Lo firme y lo que no'],
+        ['p', `El orden en que se separan las ramas es lo firme. Las fechas, no. Entre ${c.opA} y ${c.opB} millones de años van ${c.opAncho} millones. Tu antepasado común [con un tiburón](#tiburon) vivió hace entre ${c.tibA} y ${c.tibB} millones de años: toda la historia que va de aquel pez a ti cabe dentro de ese margen. Es tan ancho porque de aquella época casi no quedan fósiles, y el reloj de las moléculas se pone en hora con fósiles.`],
+        ['p', `El otro antepasado, el de los tres, es el de todos los seres vivos con núcleo, y está peor. El estudio que dibuja la exposición lo pone entre hace ${c.eucA} y ${c.eucB} millones de años; otros tres, entre ${c.parA} y ${c.parB}, entre ${c.mahA} y ${c.mahB} y entre ${c.betA} y ${c.betB}. No todos esos márgenes se tocan, y el último se solapa casi entero con el del champiñón y tú.`],
+        ['p', 'Con las fechas solas, entonces, no se podría decir cuál de los dos antepasados es el más antiguo. No hace falta: el orden no sale de las fechas, sino del árbol. El estudio de los márgenes que se solapan fecha los dos antepasados sobre un mismo árbol, en el que uno desciende del otro. Lo que se solapa es la duda sobre cada fecha, no el orden.'],
+      ],
+      figs: {
+        'ramas': {
+          alt: c => `Árbol de tres ramas con el tiempo hacia la izquierda, de hoy hacia el pasado. La tuya y la del champiñón se juntan en una mancha: hace entre ${c.opA} y ${c.opB} millones de años. La rama que sale de ahí se junta con la del roble más atrás, en otra mancha: hace entre ${c.eucA} y ${c.eucB}.`,
+          pie: c => `El champiñón, el roble y tú. Cada mancha es un antepasado común y ocupa el ancho de su margen; la más cercana a hoy mide ${c.opAncho} millones de años.`,
+          r: c => ({ a: 'tú', b: 'champiñón', c: 'roble', hoy: 'hoy', eje: 'millones de años atrás', dentro: `${c.opA}–${c.opB}`, fuera: `${c.eucA}–${c.eucB}` }),
+        },
+      },
+      boton: 'El champiñón, el roble y tú en la sala de los tríos: responde y mira dónde se junta cada rama.',
+      cifras: c => [
+        [`${c.opA} y ${c.opB} millones de años`, 'Antepasado común de los animales y los hongos: intervalo de credibilidad de un reloj molecular calibrado con fósiles (Betts y otros, 2018).', 'est'],
+        [`${c.eucA} y ${c.eucB} millones de años`, `Antepasado común de los seres vivos con núcleo, según Strassert y otros (2021). Otros tres estudios dan entre ${c.parA} y ${c.parB}, entre ${c.mahA} y ${c.mahB} y entre ${c.betA} y ${c.betB} millones de años, y además depende de por dónde se enraíce el árbol.`, 'deb'],
+        [`${c.opAncho} millones de años`, 'Lo que mide el primero de esos márgenes. Cálculo propio.', 'mat'],
+        [`${c.tibA} y ${c.tibB} millones de años`, 'Antepasado común de los vertebrados con mandíbula, entre ellos un tiburón y tú: intervalo que abarca todos los análisis de Irisarri y otros (2017).', 'est'],
+        ['12 aminoácidos', 'Lo que mide el tramo intercalado que animales y hongos comparten en la proteína llamada factor de elongación 1 alfa (Baldauf y Palmer, 1993). Dato publicado.', 'ref'],
+      ],
+      fuentes: [
+        'Baldauf y Palmer, _PNAS_ (1993): animales y hongos son los parientes más cercanos unos de otros.',
+        'Medina y otros, _International Journal of Astrobiology_ (2003): los cuerpos de muchas células aparecieron por separado en los animales y en los hongos.',
+        'Tikhonenkov y otros, _BMC Biology_ (2020): el flagelo trasero de los opistocontos.',
+        'Betts y otros, _Nature Ecology & Evolution_ (2018): el antepasado común de animales y hongos.',
+        'Strassert y otros, _Nature Communications_ (2021); Parfrey y otros, _PNAS_ (2011), y Mahendrarajah y otros, _Nature Communications_ (2023): el de los seres vivos con núcleo.',
+        'Irisarri y otros, _Nature Ecology & Evolution_ (2017): el de los vertebrados con mandíbula.',
+        'Las fechas son las del catálogo de la exposición; la comprobación del laboratorio las repite con las cifras tecleadas de nuevo.',
+      ],
+    },
     'fechas': {
       titulo: 'Por qué el sistema solar está mejor fechado que nuestra especie',
       descripcion: c => `El sistema solar nació hace ${c.sol} millones de años, con un margen del ${c.solPct}; nuestra especie, hace ${c.sap}, con uno del ${c.sapPct}. Cuenta el reloj que dejó cada uno.`,

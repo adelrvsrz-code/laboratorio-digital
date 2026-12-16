@@ -55,6 +55,7 @@ const T = {
     'ficha.fuente': 'Source',
     'ficha.comprimido': 'Squeezed',
     'ficha.ver': 'See on the line',
+    'ficha.primos': 'See in “We are all cousins”',
     'ficha.anterior': 'Previous event',
     'ficha.siguiente': 'Next event',
     'ficha.red': 'The source gives a round figure and no margin: the one drawn is that of its rounding.',

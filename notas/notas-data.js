@@ -57,6 +57,14 @@ const EXPOS = {
       return VISTAS.includes(v) && resto.every(kv => { const i = kv.indexOf('='), k = kv.slice(0, i), x = kv.slice(i + 1);
         return k === 's' || k === 'o' ? es(x) : k === 'u' ? UNIDADES.includes(x) : k === 'n' ? /^[0-4]$/.test(x) : k === 'z' ? x !== '' && +x >= EJE.zMin && +x <= 12 : k === 'c' && x !== '' && +x >= -3 && +x <= 11; });
     } },
+  primos: { rutas: { es: 'todos-somos-primos/', en: 'en/we-are-all-cousins/' }, tinte: '#7ee8a2',
+    fuentes: ['../primos/primos-mat.js', '../primos/primos-data.js'], da: ['PRI', 'VISTAS', 'SERES', 'CRUCES', 'FUENTES'],
+    /* la sala y, tras «&», a, b y (en la sala de los tríos) c: los seres vivos elegidos, todos distintos */
+    vale: ({ VISTAS, SERES }, h) => {
+      const [v, ...resto] = h.split('&'), claves = v === 'trio' ? 'abc' : 'ab', ids = resto.map(kv => kv.slice(2));
+      return VISTAS.includes(v) && (!resto.length || (resto.map(kv => kv.slice(0, 2)).join('') === [...claves].map(k => k + '=').join('')
+        && ids.every(id => SERES.some(s => s.id === id)) && new Set(ids).size === ids.length));
+    } },
 };
 
 /* Rutas públicas de la sección por idioma: el índice, y cada nota en <índice><slug>/. */
@@ -92,6 +100,29 @@ function simpson(f, a, b, n) { let s = f(a) + f(b); const d = (b - a) / n; for (
 const RUEDA = { ancho: 205, perfil: 55, llanta: 16, radios: 5, fps: 24 };
 
 const NOTAS = [
+  {
+    id: 'hongos', expo: 'primos', fecha: '2026-12-15',
+    slug: { es: 'por-que-un-champinon-es-mas-pariente-tuyo-que-de-un-roble', en: 'why-a-mushroom-is-more-closely-related-to-you-than-to-an-oak' },
+    /* el caso: el trío de la exposición (el champiñón, el roble y una persona) con sus mismas cuentas: quién queda
+       fuera, el cruce de los dos parientes y el de los tres, y cada fecha como la da el catálogo. de(cruce, estudio):
+       el intervalo que un estudio da para un cruce, [lo más antiguo, lo más reciente], en millones de años */
+    caso: ({ PRI, SERES, CRUCES }) => {
+      const A = PRI.arbol(SERES, CRUCES), t = A.trio('humano', 'champinon', 'roble');
+      const de = (cruce, f) => { const n = A.nodo[cruce], e = [n.e].concat(n.o || []).find(q => !f || q.f === f); return e.r; };
+      return { A, t, de, tib: A.comun('humano', 'tiburon') };
+    },
+    enlaces: { expo: 'trio&a=humano&b=champinon&c=roble', par: 'encuentro&a=humano&b=champinon', aletas: 'trio&a=delfin&b=tiburon&c=hipopotamo', tiburon: 'encuentro&a=humano&b=tiburon', roble: 'encuentro&a=champinon&b=roble' },
+    figuras: ['ramas'],
+    cifras(x) {
+      const { t, de, tib } = this.caso(x), op = de(t.dentro), euc = de(t.fuera), par = de(t.fuera, 'parfrey11'), mah = de(t.fuera, 'mah23'), bet = de(t.fuera, 'betts18'), ti = de(tib);
+      return {
+        opA: [op[0], 'num', 0], opB: [op[1], 'num', 0], opAncho: [op[0] - op[1], 'num', 0],            /* el antepasado común del champiñón y de una persona, y lo que mide su margen */
+        eucA: [euc[0], 'num', 0], eucB: [euc[1], 'num', 0],                                             /* el de los dos con el roble, según el estudio que dibuja la exposición */
+        parA: [par[0], 'num', 0], parB: [par[1], 'num', 0], mahA: [mah[0], 'num', 0], mahB: [mah[1], 'num', 0], betA: [bet[0], 'num', 0], betB: [bet[1], 'num', 0],   /* y según otros tres */
+        tibA: [ti[0], 'num', 0], tibB: [ti[1], 'num', 0],                                               /* el de una persona y un tiburón */
+      };
+    },
+  },
   {
     id: 'fechas', expo: 'tiempo', fecha: '2026-12-15',
     slug: { es: 'por-que-el-sistema-solar-esta-mejor-fechado-que-nuestra-especie', en: 'why-the-solar-system-is-better-dated-than-our-own-species' },

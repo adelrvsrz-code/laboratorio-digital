@@ -411,6 +411,7 @@ function ponTira(d) { S.n0 = clamp(S.n0 + d, 0, Math.max(0, Q.niv.length - Q.n))
 
 /* ---------- ficha y buscador ---------- */
 const dFicha = $('#d-ficha'), dBuscar = $('#d-buscar'), q = $('#q'), res = $('#res');
+const PRIMOS_BASE = $('#fi-primos').getAttribute('href');                    /* la dirección de «Todos somos primos», que pone el ensamblado */
 const abrir = sel => { const d = $(sel); if (!d.open) d.showModal(); };
 function cerrar() { for (const d of $$('dialog[open]')) d.close(); }
 function pintarFicha() {
@@ -425,6 +426,9 @@ function pintarFicha() {
   $('#fi-fuente-t').hidden = $('#fi-fuente').hidden = !t.f; txt($('#fi-fuente'), t.f || '');
   txt($('#fi-comp'), !c ? T.f.fichaAntes(o) : c.principio ? T.f.lecPrincipio(t.n) : c.uno ? T.f.fichaComp(o, UNI[S.u], c.uno, c.faltan) : T.f.fichaCompEntre(o, UNI[S.u], c.de, c.a));
   $('#fi-prev').disabled = e.i === 0; $('#fi-next').disabled = e.i === EV.length - 1; $('#fi-aqui').disabled = e.id === S.o;
+  /* lo que «Todos somos primos» enseña de ese momento, si hay algo */
+  const p = Object.prototype.hasOwnProperty.call(PRIMOS, e.id) ? PRIMOS[e.id] : '';
+  $('#fi-otra').hidden = !p; if (p) $('#fi-primos').href = PRIMOS_BASE + '#' + p;
 }
 function abrirFicha() { if (!S.sel) return; pintarFicha(); abrir('#d-ficha'); }
 const llano = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -507,8 +511,10 @@ function frame(t) {
 
 /* ---------- entrada ---------- */
 /* Un dedo o el ratón arrastran la línea; dos dedos la acercan o la alejan sin soltar lo que hay entre ellos; un toque
-   sin arrastre elige el suceso que hay debajo, y si ya estaba elegido abre su ficha. */
-const dedos = new Map(); let gesto = null;
+   sin arrastre elige el suceso que hay debajo, y si ya estaba elegido abre su ficha. El toque se atiende en el
+   «click» y no al levantar el dedo: en una pantalla táctil el «click» llega después y, con la ficha ya abierta,
+   caería en ella (la cerraría, si el dedo queda fuera de su caja, o pulsaría el botón que quedara debajo). */
+const dedos = new Map(); let gesto = null, toque = 0;                         /* toque: cuándo se levantó un dedo que no había arrastrado */
 const tocado = (x, y) => { for (let i = HIT.length - 1; i >= 0; i--) { const h = HIT[i]; if (x >= h.x0 && x <= h.x1 && y >= h.y0 && y <= h.y1) return h.id; } return null; };
 function empezarGesto() {
   const p = [...dedos.values()];
@@ -517,7 +523,7 @@ function empezarGesto() {
 }
 stage.addEventListener('pointerdown', e => {
   if (e.button > 0) return;
-  stage.setPointerCapture(e.pointerId); dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  stage.setPointerCapture(e.pointerId); dedos.set(e.pointerId, { x: e.clientX, y: e.clientY }); toque = 0;
   if (dedos.size === 1) gesto = null;
   empezarGesto(); quitarPista();
 });
@@ -541,11 +547,14 @@ function finGesto(e) {
   dedos.delete(e.pointerId); stage.classList.remove('tira');
   if (dedos.size) return empezarGesto();
   const g = gesto; gesto = null;
-  if (!g || g.movido || e.type === 'pointercancel') return;
-  const id = tocado(e.clientX, e.clientY);
-  if (id && id === S.sel) abrirFicha(); else elegir(id);
+  toque = !g || g.movido || e.type === 'pointercancel' ? 0 : performance.now();
 }
 stage.addEventListener('pointerup', finGesto); stage.addEventListener('pointercancel', finGesto);
+stage.addEventListener('click', e => {
+  const t = toque; toque = 0; if (!t || performance.now() - t > 700) return;
+  const id = tocado(e.clientX, e.clientY);
+  if (id && id === S.sel) abrirFicha(); else elegir(id);
+});
 let rueda = 0;
 stage.addEventListener('wheel', e => {
   e.preventDefault(); quitarPista();
