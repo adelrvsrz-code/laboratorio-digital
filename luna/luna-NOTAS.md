@@ -140,6 +140,7 @@ Ejemplos: `#madrid`, `#sidney-t202611130930`, `#madrid-vs-elcabo-t202611141456`.
 - En pantallas apaisadas muy bajas (móvil tumbado) los discos quedan pequeños.
 - En 320 px de ancho, con dos lugares a la vez, los pies de los dos cielos pisan el borde del globo; ya pasaba antes de la versión inglesa.
 - La versión inglesa y el enlace de idioma están probados en Chromium sin cabeza (1366×820, 1024×700, 844×390, 780×600, 390×780, 390×664, 375×548 y 320×568), no en Firefox, Safari ni dispositivos reales. El inglés no lo ha revisado todavía el autor.
+- **Toque con el dedo** (16-12-2026). Se buscó aquí el fallo que tenía Hace cuánto: un toque abre una ventana al levantar el dedo, y el `click` que el navegador manda después cae en ella. No lo tiene: al levantar el dedo sin arrastre lo único que pasa es que el observador se queda en la ciudad más cercana, si la hay a menos de 16 px, y las ventanas (lugares, ayuda) se abren con el `click` de su botón. Medido con dedos emulados en Chromium sin cabeza, un toque en cada punto de una rejilla, con la página recargada cada vez que un toque pulsa un control: 2 668 toques en un móvil vertical (390 × 664, en tres estados: un lugar, dos y una parada del recorrido), en apaisado (844 × 390), en una tableta (1180 × 820, con un lugar y con dos) y en la versión inglesa, y ninguno abre nada al levantar el dedo. Sin probar con un dedo de verdad.
 - Hasta que el mapa lunar termina de generarse (menos de un segundo en un portátil, más en un móvil modesto), la Luna se ve sin relieve.
 
 ## Ideas pendientes
