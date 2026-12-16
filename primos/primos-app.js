@@ -15,11 +15,14 @@ const root = document.documentElement, body = document.body;
    fuente, con dos cifras. */
 const F = BASEFMT(T.lang), prose = F.prose;
 const mayus = s => s.charAt(0).toUpperCase() + s.slice(1);
-const ma = x => F.num(String(x));
+const ma = (x, d) => F.num(d == null ? String(x) : x.toFixed(d));
 const redondo = (x, n) => Number(x.toPrecision(n));
-const cuando = e => e.r ? T.f.entre(ma(e.r[0]), ma(e.r[1])) : T.f.hacia(ma(e.v));
-const cuandoCorto = e => e.r ? T.f.entreCorto(ma(e.r[0]), ma(e.r[1])) : T.f.haciaCorto(ma(e.v));
-const corto = e => e.r ? T.f.cvEntre(ma(e.r[0]), ma(e.r[1])) : T.f.cvUno(ma(e.v));
+/* con cuántos decimales da sus fechas el estudio de una estimación, si los datos lo dicen: el cero final también es
+   una cifra («48,10» y no «48,1») */
+const dec = e => FUENTES[e.f].d;
+const cuando = e => e.r ? T.f.entre(ma(e.r[0], dec(e)), ma(e.r[1], dec(e))) : T.f.hacia(ma(e.v, dec(e)));
+const cuandoCorto = e => e.r ? T.f.entreCorto(ma(e.r[0], dec(e)), ma(e.r[1], dec(e))) : T.f.haciaCorto(ma(e.v, dec(e)));
+const corto = e => e.r ? T.f.cvEntre(ma(e.r[0], dec(e)), ma(e.r[1], dec(e))) : T.f.cvUno(ma(e.v, dec(e)));
 const fuente = k => { const f = FUENTES[k]; return T.f.fuente(f.a, f.rev, f.ano); };
 
 /* ---------- datos ---------- */
@@ -62,13 +65,15 @@ window.FOTO = (id, b64) => {
 /* enc y trio: los seres vivos elegidos en cada sala (en la 1, de dos a TOPE). resp: en la sala 2, la pareja
    respondida ([i, j], posiciones en trio), «ver» si se enseña sin preguntar, o null si aún no se ha respondido. c y z:
    el centro de lo que se ve de la regla y las décadas que abarca. p: cuánto se ha viajado, de 0 (hoy) a 1 (el
-   antepasado). red: se dibuja además el hilo de la mitocondria (solo en el recorrido). */
+   antepasado). red: se dibuja además el hilo de la mitocondria (solo en el recorrido). lec: lo que puede decir la
+   lectura, de más largo a más corto. */
 const S = {
   W: 1, H: 1, mob: false, low: false, vista: VISTAS[0],
   enc: INICIO.encuentro.slice(), trio: INICIO.trio.slice(), resp: null, nTrio: 0,
   c: TODO.c, z: TODO.z, p: 1, red: false,
   paso: -1, dirty: true, guardar: 0, listo: false, hash: null, voz2: 0,
   cajas: [0, 0], remide: 0,                 /* dónde acababa la cabecera y empezaba el pie en la última medida */
+  lec: null,
 };
 const AN = { on: false, c0: 0, z0: 0, c1: 0, z1: 0, t0: 0 };    /* el paso de un encuadre a otro */
 const VJ = { on: false, t0: 0, p0: 0, ms: 1 };                  /* el viaje en marcha */
@@ -149,7 +154,9 @@ let dpr = 1;
 function measure(apretar) {
   S.W = innerWidth; S.H = innerHeight; S.low = S.H < 560 && S.W > S.H; S.mob = S.W <= 760 && !S.low;
   root.classList.toggle('low', S.low); if (apretar !== true) root.classList.remove(...APRIETO);
+  if (S.lec) txt(lecturaEl, S.lec[0]);                                         /* el apuro se decide con la lectura entera, y después se ajusta */
   APRIETO.some((c, i) => { if (dock.getBoundingClientRect().top - arriba.getBoundingClientRect().bottom >= minimo(i)) return true; root.classList.add(c); });
+  ajustarLectura();
   const top = arriba.getBoundingClientRect().bottom, bot = dock.getBoundingClientRect().top;
   const cs = getComputedStyle(arriba), lado = S.low && S.W >= 560 && S.paso >= 0;
   S.cajas = [Math.round(top), Math.round(bot)];
@@ -456,19 +463,29 @@ function montarControles() {
 }
 /* la fecha de un cruce para la lectura, y la lectura entera */
 const cuandoCruce = id => cuando(ARB.nodo[id].e);
-function lectura() {
+/* Lo que dice la lectura, de más largo a más corto: donde tiene las líneas contadas (primos-styles.css) se pone lo
+   más largo que quepa entero, que una frase cortada por la mitad no dice nada. Con tres o más son tres frases: quiénes
+   son los más cercanos, cuándo vivieron los antepasados y, si lo hay, el aviso de debate. Lo primero que se quita es
+   el cuándo, que ya lo llevan los rótulos del dibujo; el aviso no se quita, que no está en ningún otro sitio a la vista. */
+const frases = (quien, cuando, aviso) => aviso ? [`${quien} ${cuando} ${aviso}`, `${quien} ${aviso}`] : [`${quien} ${cuando}`, quien];
+function lecturas() {
   if (S.vista === 'encuentro') {
-    if (S.p <= 0) return T.ui['lec.hoy'];
-    if (S.p < 1) { const t = Math.pow(10, L0 + S.p * (M.lFin - L0)); let n = 0; for (const r in M.cam) n += PRI.unidos(M.cam[r], t); return T.f.lecViaje(mayus(T.f.hace(ma(redondo(t, 2)))), n); }
-    if (M.hojas.length === 2) return T.f.lecEncuentro(T.f.par(Nombre(S.enc[0]), nombre(S.enc[1])), cuandoCruce(M.fin), T.cert[ARB.nodo[M.fin].z][0]);
+    if (S.p <= 0) return [T.ui['lec.hoy'], T.ui['lec.hoy.corta']];
+    if (S.p < 1) { const t = Math.pow(10, L0 + S.p * (M.lFin - L0)); let n = 0; for (const r in M.cam) n += PRI.unidos(M.cam[r], t); return [T.f.lecViaje(mayus(T.f.hace(ma(redondo(t, 2)))), n)]; }
+    if (M.hojas.length === 2) return [T.f.lecEncuentro(T.f.par(Nombre(S.enc[0]), nombre(S.enc[1])), cuandoCruce(M.fin), T.cert[ARB.nodo[M.fin].z][0])];
     /* con más de dos: los dos más cercanos (los que junta el cruce más reciente) y el antepasado de todos; y, si el
        árbol pequeño depende en algún punto de un grupo en debate, se dice */
     const c = M.cruces[0];
-    return T.f.lecVarios(T.f.par(nombre(c.de[0]), nombre(c.de[1])), cuandoCruce(c.id), M.hojas.length, cuandoCorto(ARB.nodo[M.fin].e)) + (M.cruces.every(x => x.firme) ? '' : ' ' + T.ui['lec.debate.varios']);
+    return frases(T.f.lecCercanos('ver', T.f.par(nombre(c.de[0]), nombre(c.de[1]))), T.f.lecFechas(cuandoCruce(c.id), M.hojas.length, cuandoCorto(ARB.nodo[M.fin].e)), M.cruces.every(x => x.firme) ? '' : T.ui['lec.debate.varios']);
   }
-  if (S.resp == null) return T.f.lecTrioAntes(T.f.tres(Nombre(S.trio[0]), nombre(S.trio[1]), nombre(S.trio[2])));
+  if (S.resp == null) return [T.f.lecTrioAntes(T.f.tres(Nombre(S.trio[0]), nombre(S.trio[1]), nombre(S.trio[2])))];
   const t = M.tr;
-  return T.f.lecTrio(S.resp === 'ver' ? 'ver' : M.acierto ? 'si' : 'no', T.f.par(nombre(t.par[0]), nombre(t.par[1])), cuandoCruce(t.dentro), cuandoCorto(ARB.nodo[t.fuera].e)) + (t.firme ? '' : ' ' + T.ui['lec.debate']);
+  return frases(T.f.lecCercanos(S.resp === 'ver' ? 'ver' : M.acierto ? 'si' : 'no', T.f.par(nombre(t.par[0]), nombre(t.par[1]))), T.f.lecFechas(cuandoCruce(t.dentro), 3, cuandoCorto(ARB.nodo[t.fuera].e)), t.firme ? '' : T.ui['lec.debate']);
+}
+/* pone la lectura más larga que cabe entera; si no cabe ninguna, la más corta, que se corta donde diga la hoja de estilos */
+function ajustarLectura() {
+  const ls = S.lec; if (!ls) return;
+  for (let i = 0; i < ls.length; i++) { txt(lecturaEl, ls[i]); if (i === ls.length - 1 || lecturaEl.scrollHeight <= lecturaEl.clientHeight + 2) break; }
 }
 /* un botón con dos largos de texto, el corto para donde el largo no cabe (lo decide primos-styles.css), y su nombre
    entero para quien no lo ve */
@@ -492,7 +509,10 @@ function pintar() {
   $('#b-todo').disabled = Math.abs(S.z - v.z) < 1e-6 && Math.abs(S.c - v.c) < 1e-6 && !AN.on;
   const zv = destino().z;                                                     /* el tope se mira adonde se va, no por donde se pasa */
   $('#b-mas').disabled = zv <= EJE.zMin + 1e-9; $('#b-menos').disabled = zv >= TODO.z - 1e-9;
-  const s = lectura(); txt(lecturaEl, s); stage.setAttribute('aria-label', s);
+  /* la lectura solo se vuelve a ajustar si dice otra cosa (o si cambia la disposición: measure); a quien no ve el
+     dibujo se le dice entera */
+  const ls = lecturas(), s = ls[0]; if (!S.lec || ls.join('\n') !== S.lec.join('\n')) { S.lec = ls; ajustarLectura(); }
+  stage.setAttribute('aria-label', s);
   clearTimeout(S.voz2); if (!VJ.on) S.voz2 = setTimeout(() => txt($('#live'), s), 700);   /* se anuncia cuando el cambio se asienta */
 }
 function setVista(v) {
@@ -558,7 +578,7 @@ function abrirFicha(id) {
   $('#fi-cz').innerHTML = `<b>${esc(z[0])}</b>${esc(z[1])}`;
   $('#fi-quien').innerHTML = esc(T.f.quien(t.g || T.f.par(nombre(hs[0][0]), nombre(hs[1][0])))) + (t.d ? ' ' + esc(prose(t.d)) : '') + `<small>${esc(T.f.lados(listado(hs[0]), listado(hs[1])))}</small>`;
   const tipo = !e.r ? 'punto' : e.t || FUENTES[e.f].t;
-  $('#fi-cuando').innerHTML = esc(mayus(cuando(e))) + '.' + `<small>${esc(T.ui['tipo.' + tipo])}${e.r && e.v != null ? ' ' + esc(T.f.central(ma(e.v))) : ''}</small>`;
+  $('#fi-cuando').innerHTML = esc(mayus(cuando(e))) + '.' + `<small>${esc(T.ui['tipo.' + tipo])}${e.r && e.v != null ? ' ' + esc(T.f.central(ma(e.v, dec(e)))) : ''}</small>`;
   txt($('#fi-fuente'), fuente(e.f));
   $('#fi-otras-t').hidden = $('#fi-otras').hidden = !c.o;
   $('#fi-otras').innerHTML = c.o ? '<ul>' + c.o.map(x => `<li>${esc(T.f.otra(mayus(cuando(x)), fuente(x.f)))}</li>`).join('') + '</ul>' : '';
@@ -657,8 +677,10 @@ function frame(t) {
 
 /* ---------- entrada ---------- */
 /* Un dedo o el ratón arrastran la regla; dos dedos la acercan o la alejan sin soltar lo que hay entre ellos; un toque
-   sin arrastre abre la ficha de la mancha que hay debajo o cambia el ser vivo tocado. */
-const dedos = new Map(); let gesto = null;
+   sin arrastre abre la ficha de la mancha que hay debajo o cambia el ser vivo tocado. El toque se atiende en el
+   «click» y no al levantar el dedo: en una pantalla táctil el «click» llega después y, con la ventana ya abierta,
+   caería en ella (la cerraría, o pulsaría el botón que quedara debajo del dedo). */
+const dedos = new Map(); let gesto = null, toque = 0;                         /* toque: cuándo se levantó un dedo que no había arrastrado */
 /* de lo que hay bajo el dedo, lo que tiene el centro más cerca (con varias filas, dos manchas pueden quedar juntas) */
 const tocado = (x, y) => { let mejor = null, dm = Infinity; for (const h of HIT) if (x >= h.x0 && x <= h.x1 && y >= h.y0 && y <= h.y1) { const d = Math.hypot(x - (h.x0 + h.x1) / 2, y - (h.y0 + h.y1) / 2); if (d < dm) { dm = d; mejor = h; } } return mejor; };
 function empezarGesto() {
@@ -668,7 +690,7 @@ function empezarGesto() {
 }
 stage.addEventListener('pointerdown', e => {
   if (e.button > 0) return;
-  stage.setPointerCapture(e.pointerId); dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  stage.setPointerCapture(e.pointerId); dedos.set(e.pointerId, { x: e.clientX, y: e.clientY }); toque = 0;
   if (dedos.size === 1) gesto = null;
   empezarGesto(); quitarPista();
 });
@@ -690,11 +712,14 @@ function finGesto(e) {
   dedos.delete(e.pointerId); stage.classList.remove('tira');
   if (dedos.size) return empezarGesto();
   const g = gesto; gesto = null;
-  if (!g || g.movido || e.type === 'pointercancel') return;
-  const h = tocado(e.clientX, e.clientY);
-  if (h && h.cruce) abrirFicha(h.cruce); else if (h) abrirSelector(h.ser);
+  toque = !g || g.movido || e.type === 'pointercancel' ? 0 : performance.now();
 }
 stage.addEventListener('pointerup', finGesto); stage.addEventListener('pointercancel', finGesto);
+stage.addEventListener('click', e => {
+  const t = toque; toque = 0; if (!t || performance.now() - t > 700) return;
+  const h = tocado(e.clientX, e.clientY);
+  if (h && h.cruce) abrirFicha(h.cruce); else if (h) abrirSelector(h.ser);
+});
 stage.addEventListener('wheel', e => {
   e.preventDefault(); quitarPista();
   acercar(Math.exp(clamp(e.deltaY, -120, 120) * .0022), e.clientX);

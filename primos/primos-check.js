@@ -186,6 +186,12 @@ for (const id of Object.keys(FUENTE).concat(Object.keys(COTA), Object.keys(OTRAS
 if (Object.keys(FUENTE).length + Object.keys(COTA).length !== CRUCES.length) fail('no todos los cruces tienen su fecha vuelta a teclear');
 for (const [k, f] of Object.entries(FUENTES)) {
   if (typeof f.a !== 'string' || typeof f.rev !== 'string' || !(f.ano > 2000) || !['ic', 'comp'].includes(f.t)) fail('el estudio', k, 'no está bien declarado');
+  for (const c of Object.keys(f)) if (!['a', 'rev', 'ano', 't', 'd'].includes(c)) fail('el estudio', k, 'tiene un campo desconocido:', c);
+  /* d: con cuántos decimales se escriben sus fechas. Ninguna puede tener más, o se escribiría redondeada */
+  if (f.d !== undefined) {
+    if (!(Number.isInteger(f.d) && f.d >= 1 && f.d <= 3)) fail('el estudio', k, 'declara un número de decimales que no vale:', f.d);
+    for (const c of CRUCES) for (const e of [c.e].concat(c.o || [])) if (e.f === k) for (const v of (e.r || []).concat(e.v != null ? [e.v] : [])) if (Number(v.toFixed(f.d)) !== v) fail('la fecha', v, 'de', c.id, 'tiene más decimales de los que declara su estudio,', k);
+  }
   if (!CRUCES.some(c => [c.e].concat(c.o || []).some(e => e.f === k)) && RED.f !== k && !RED.o.some(o => o.f === k) && RED.cloro.f !== k) fail('el estudio', k, 'no lo cita ningún cruce');
 }
 /* la regla del catálogo: a lo largo de cualquier linaje, ningún cruce sale más reciente que el anterior */
@@ -335,7 +341,7 @@ const ARGS = F => {
   return {
     paso: [[3, 6]], par: [['x', 'z']], tres: [['x', 'z', 'w']], cambiar: [['x']], hace: [[n(36)], [n(1)], [n(1200)]], entre: [[n(4520), n(4320)], [n(9.84), n(8.18)]], hacia: [[n(649)]], entreCorto: [[n(465), n(438)]], haciaCorto: [[n(649)]],
     cvUno: [[n(649)]], cvEntre: [[n(1707), n(1125)]], regla: [[n(2000)]],
-    lecEncuentro: [['x', 'z', 'w']], lecVarios: [['x', 'z', 3, 'w'], ['x', 'z', TOPE, 'w']], lecViaje: [['x', 0], ['x', 1], ['x', 7]], lecTrioAntes: [['x']], lecTrio: [['si', 'x', 'z', 'w'], ['no', 'x', 'z', 'w'], ['ver', 'x', 'z', 'w']],
+    lecEncuentro: [['x', 'z', 'w']], lecCercanos: [['si', 'x'], ['no', 'x'], ['ver', 'x']], lecFechas: [['z', 3, 'w'], ['z', TOPE, 'w']], lecViaje: [['x', 0], ['x', 1], ['x', 7]], lecTrioAntes: [['x']],
     quien: [['x']], lados: [['x', 'z']], yMas: [['x', 19]], central: [[n(458)]], fuente: [['x', 'z', 2017]], otra: [['x', 'z']], fosil: [[n(552.85)]], caminoDe: [['x']], con: [['x', 'z']], caminoJuntos: [['x']], quitar: [['x']], unidos: [[32]],
   };
 };

@@ -285,7 +285,8 @@ a.chipb{text-decoration:none}
 .ap1 .lectura{min-height:0;font-size:12.5px;line-height:1.4}
 .ap1 #c-txt{font-size:13px;line-height:1.4}
 .ap1.con-cartela:not(.low) .salas{display:none}
-/* paso 2: con el recorrido, sin lectura */
+/* paso 2: la lectura, en tres líneas como mucho (primos-app.js pone la más larga que cabe sin cortar una frase); con
+   el recorrido, sin lectura */
 .ap2 .lectura{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .ap2.con-cartela .pie{display:none}
 /* paso 3: la lectura en dos líneas; con el recorrido, sin controles secundarios (la parada ya fija la vista; quedan
@@ -316,7 +317,8 @@ a.chipb{text-decoration:none}
 .low .dock>.pie{grid-column:1 / -1}
 .low .acciones{flex-wrap:nowrap}
 .low .pie{flex-wrap:nowrap}
-/* la lectura, en tres líneas como mucho: lo que no quepa lo dicen los rótulos del dibujo */
+/* la lectura, en tres líneas como mucho: primos-app.js pone la más larga que cabe sin cortar una frase, y lo que
+   quita son las fechas, que ya las llevan los rótulos del dibujo */
 .low .lectura{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;min-height:0;font-size:12.5px;line-height:1.35}
 /* en la sala 2 la pregunta y sus respuestas van sobre el dibujo, en una fila si caben (la pregunta, en dos líneas si
    hace falta) y, si no, la pregunta encima; abajo, los tres seres vivos quedan en su figura (el nombre está en el

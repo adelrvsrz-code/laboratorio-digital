@@ -83,23 +83,25 @@ const SERES = [
 
 /* Los estudios de los que sale cada fecha. a: primer autor; rev: revista; ano: año.
    t: qué es el intervalo que publica. «ic»: el intervalo de credibilidad de su análisis; «comp»: el que abarca todos
-   los análisis del estudio. Lo leído de cada uno, y dónde, está en primos-NOTAS.md. */
+   los análisis del estudio. d: con cuántos decimales se escriben sus fechas, donde alguna acaba en cero y al guardarla
+   como número se perdería («48,10», «514,0»); son los del estudio y, en alv22, los dos con que aquí se redondea su
+   árbol. Lo leído de cada uno, y dónde, está en primos-NOTAS.md. */
 const FUENTES = {
-  alv22: { a: 'Álvarez-Carretero', rev: 'Nature', ano: 2022, t: 'ic' },
-  kud23: { a: 'Kuderna', rev: 'Science', ano: 2023, t: 'ic' },
+  alv22: { a: 'Álvarez-Carretero', rev: 'Nature', ano: 2022, t: 'ic', d: 2 },
+  kud23: { a: 'Kuderna', rev: 'Science', ano: 2023, t: 'ic', d: 1 },
   mcg20: { a: 'McGowen', rev: 'Systematic Biology', ano: 2020, t: 'ic' },
   prum15: { a: 'Prum', rev: 'Nature', ano: 2015, t: 'ic' },
   jones13: { a: 'Jones', rev: 'BMC Evolutionary Biology', ano: 2013, t: 'ic' },
   wang13: { a: 'Wang', rev: 'Nature Genetics', ano: 2013, t: 'ic' },
   iri17: { a: 'Irisarri', rev: 'Nature Ecology & Evolution', ano: 2017, t: 'comp' },
-  dosreis15: { a: 'dos Reis', rev: 'Current Biology', ano: 2015, t: 'comp' },
+  dosreis15: { a: 'dos Reis', rev: 'Current Biology', ano: 2015, t: 'comp', d: 1 },
   howard22: { a: 'Howard', rev: 'Journal of the Geological Society', ano: 2022, t: 'comp' },
   peters17: { a: 'Peters', rev: 'Current Biology', ano: 2017, t: 'ic' },
   lutzoni18: { a: 'Lutzoni', rev: 'Nature Communications', ano: 2018, t: 'ic' },
   betts18: { a: 'Betts', rev: 'Nature Ecology & Evolution', ano: 2018, t: 'ic' },
   parfrey11: { a: 'Parfrey', rev: 'PNAS', ano: 2011, t: 'ic' },
   strassert21: { a: 'Strassert', rev: 'Nature Communications', ano: 2021, t: 'comp' },
-  morris18: { a: 'Morris', rev: 'PNAS', ano: 2018, t: 'ic' },
+  morris18: { a: 'Morris', rev: 'PNAS', ano: 2018, t: 'ic', d: 1 },
   zeng14: { a: 'Zeng', rev: 'Nature Communications', ano: 2014, t: 'comp' },
   mah23: { a: 'Mahendrarajah', rev: 'Nature Communications', ano: 2023, t: 'ic' },
   moody24: { a: 'Moody', rev: 'Nature Ecology & Evolution', ano: 2024, t: 'ic' },
