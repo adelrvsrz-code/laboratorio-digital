@@ -37,3 +37,13 @@ Algunos dibujos de «Órdenes de magnitud» se hacen con datos ajenos, que no so
 - Los estallidos de rayos gamma de la Gran Muralla: tabla de estallidos de la misión Swift (NASA).
 
 Las fechas de «Todos somos primos» son las que publican los estudios que cita `primos/primos-NOTAS.md`, tecleadas de sus artículos. Las trece de mamíferos se han calculado con el árbol fechado que Álvarez-Carretero y otros (*Nature*, 2022) depositaron con su artículo (doi:10.6084/m9.figshare.14885691); el árbol no está en este repositorio y su depósito no indica licencia. Las fechas son datos; la selección de seres vivos, el árbol reducido a ellos y las cotas son de este laboratorio.
+
+«El árbol que no cabe» usa cifras ajenas, tecleadas de sus fuentes:
+
+- La población del mundo hasta 1950: tabla «Historical Estimates of World Population» de la Oficina del Censo de Estados Unidos, que reúne las estimaciones de varios autores.
+- La población desde 1955: Naciones Unidas, *World Population Prospects 2024*, con licencia CC BY 3.0 IGO, leída en Our World in Data.
+- Las personas que han nacido: una cifra de Kaneda y Haub para el Population Reference Bureau (2022).
+- Los padres y las fechas de los antepasados de Carlos II: Wikidata (CC0), cotejada con la Wikipedia en inglés.
+- La longitud genética de cada cromosoma: mapas de Bhérer, Campbell y Auton (*Nature Communications*, 2017). El artículo es CC BY 4.0; el repositorio donde depositaron los mapas no indica licencia. Aquí solo entra la longitud total de cada autosoma en cada sexo, 44 números; los mapas no están en este repositorio.
+
+Las cifras son datos; la selección, las cuentas, los modelos y los dibujos son de este laboratorio.
