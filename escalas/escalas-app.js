@@ -466,17 +466,21 @@ function pointerEnd(e) {
   if (e.type === 'pointerup' && !S.moved && performance.now() - downT < 600) {
     const t = document.elementFromPoint(e.clientX, e.clientY), lab = t && t.closest('.lbl');
     const o = lab ? byId[lab.dataset.id] : hitAt(e.clientX, e.clientY);
-    if (o) { select(o, true); abierta = performance.now(); } else if (!t || !t.closest('.top, .bottom, .arrow')) closePanel();
+    if (o) { suelta(); select(o, true); abierta = performance.now(); } else if (!t || !t.closest('.top, .bottom, .arrow')) closePanel();
   }
 }
 stage.addEventListener('pointerup', pointerEnd); stage.addEventListener('pointercancel', pointerEnd);
 
-/* Con el dedo, detrás del toque el navegador manda un «click» al mismo punto, y ahí ya no está el visor: está la ficha que
-   el toque acaba de abrir. Con las animaciones quitadas la ficha está entera desde el primer instante, y ese click pulsaba
-   lo que tuviera debajo («cerrar», «centrar», «comparar»). Se apunta cuándo abrió la ficha un toque en el visor y se
-   descarta el click que llega después, sin otro toque entre medias, si cae en ella. El toque se sigue atendiendo al
-   levantar el dedo: atenderlo en un «click» del visor quita la ayuda que el navegador da al dedo que cae junto a un botón. */
+/* Con el dedo, detrás del toque el navegador manda un «mousedown» y un «click» al mismo punto, y ahí ya no está el visor:
+   está la ficha que el toque acaba de abrir. Con las animaciones quitadas la ficha está entera desde el primer instante,
+   y ese click pulsaba lo que tuviera debajo («cerrar», «centrar», «comparar»). Se apunta cuándo abrió la ficha un toque en
+   el visor; el visor, que ya lo ha atendido, anula lo que el navegador iba a mandar detrás («preventDefault» en el
+   «touchend») y, por si un navegador no hace caso, se descarta el click que llega después, sin otro toque entre medias,
+   si cae en la ficha. El toque se sigue atendiendo al levantar el dedo: atenderlo en un «click» del visor quita la ayuda
+   que el navegador da al dedo que cae junto a un botón. */
 let abierta = 0;
+const suelta = () => { const f = document.activeElement; if (f && f !== document.body) f.blur(); };   /* lo que haría el «mousedown» que se anula */
+stage.addEventListener('touchend', e => { if (abierta && e.cancelable) e.preventDefault(); }, { passive: false });
 addEventListener('pointerdown', () => { abierta = 0; }, true);
 addEventListener('click', e => {
   const t = abierta; abierta = 0;
