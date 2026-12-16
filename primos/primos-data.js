@@ -1,9 +1,15 @@
 /* Datos de «Todos somos primos». Sin texto: todo lo que se lee está en primos-textos.<idioma>.js. Las cuentas del árbol
    están en primos-mat.js (PRI); aquí va lo que la exposición elige enseñar, cada fecha como la publica su fuente. */
 
-/* vistas: la sala 1 es «encuentro» (dos seres vivos y el viaje hasta su antepasado común) y la sala 2, «trio» (tres, y
-   la pregunta de cuáles dos son parientes más cercanos). Son también el enlace (#trio&a=delfin&b=tiburon&c=hipopotamo). */
+/* vistas: la sala 1 es «encuentro» (dos seres vivos, o más si se añaden, y el viaje hasta su antepasado común) y la
+   sala 2, «trio» (tres, y la pregunta de cuáles dos son parientes más cercanos). Son también el enlace
+   (#trio&a=delfin&b=tiburon&c=hipopotamo). */
 const VISTAS = ['encuentro', 'trio'];
+
+/* Cuántos seres vivos admite la sala 1: se entra con dos y se pueden añadir hasta TOPE. Cada uno es una fila del dibujo
+   con su nombre, y el tope es el de un móvil: con más, las filas ya no se leen. El enlace lleva una letra por cada uno
+   (a, b, c…), así que tampoco puede pasar de diez. */
+const TOPE = 6;
 
 /* La regla del tiempo, en millones de años (Ma) y logarítmica, como la de «Hace cuánto»: de 1 Ma a 4600 Ma.
    margen: lo que la ventana puede pasar del final de la regla, en décadas, para que el último antepasado no quede

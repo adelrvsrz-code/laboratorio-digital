@@ -38,6 +38,11 @@
     </div>
   </div>
 
+  <div class="fila" id="f-trio">
+    <span class="rot" id="l-pregunta">{{t:pregunta}}</span>
+    <div class="chips" id="respuestas" role="group" aria-labelledby="l-pregunta"></div>
+  </div>
+
   <aside id="cartela" aria-label="{{t:recorrido}}" aria-live="polite">
     <div class="c-cab"><p class="c-num" id="c-num"></p><h2 id="c-tit"></h2></div>
     <p id="c-txt"></p>
@@ -48,15 +53,12 @@
 <section class="dock" id="dock" role="tabpanel" aria-labelledby="t-encuentro">
   <div class="fila" id="f-seres">
     <div class="seres" id="seres" role="group" aria-label="{{t:seres}}"></div>
+    <button class="chipb" id="b-anadir" type="button" aria-label="{{t:anadir}}" title="{{t:anadir}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>{{t:anadir.corto}}</span></button>
     <button class="chipb sec" id="b-azar" type="button"></button>
   </div>
   <div class="fila" id="f-encuentro">
     <button class="chipb fuerte" id="b-viajar" type="button">{{t:viajar}}</button>
     <input type="range" id="viaje" min="0" max="1000" step="1" value="1000" aria-label="{{t:viaje}}">
-  </div>
-  <div class="fila" id="f-trio">
-    <span class="rot" id="l-pregunta">{{t:pregunta}}</span>
-    <div class="chips" id="respuestas" role="group" aria-labelledby="l-pregunta"></div>
   </div>
   <div class="pie">
     <p class="lectura" id="lectura"></p>
@@ -76,9 +78,9 @@
 <div id="hint">{{t:pista}}</div>
 <div id="live" class="sr" role="status" aria-live="polite"></div>
 
-<dialog id="d-elegir" class="buscar" aria-label="{{t:elegir}}">
+<dialog id="d-elegir" class="buscar" aria-labelledby="el-tit">
   <button class="x" aria-label="{{t:cerrar}}">×</button>
-  <h2>{{t:elegir}}</h2>
+  <div class="el-cab"><h2 id="el-tit">{{t:elegir}}</h2><button class="chipb" id="b-quitar" type="button" hidden></button></div>
   <input type="search" id="q" placeholder="{{t:elegir.campo}}" aria-label="{{t:elegir.campo}}" autocomplete="off" spellcheck="false">
   <div id="res"></div>
 </dialog>

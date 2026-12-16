@@ -13,10 +13,10 @@ const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
 const rel = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(Math.abs(a), Math.abs(b));
 const lanza = (f, que) => { try { f(); fail(que); } catch (e) {} };
 
-const NOMBRES = ['PRI', 'VISTAS', 'EJE', 'GRUPOS', 'SERES', 'FUENTES', 'CERTEZAS', 'CRUCES', 'RED', 'TRIOS', 'INICIO', 'RECORRIDO', 'NOTAS', 'ICONOS'];
+const NOMBRES = ['PRI', 'VISTAS', 'TOPE', 'EJE', 'GRUPOS', 'SERES', 'FUENTES', 'CERTEZAS', 'CRUCES', 'RED', 'TRIOS', 'INICIO', 'RECORRIDO', 'NOTAS', 'ICONOS'];
 const ctx = {}; vm.createContext(ctx);
 vm.runInContext(['primos-mat.js', 'primos-data.js', 'primos-iconos.js'].map(read).join('\n;') + '\nthis.X = { ' + NOMBRES.join(', ') + ' };', ctx);
-const { PRI, VISTAS, EJE, GRUPOS, SERES, FUENTES, CERTEZAS, CRUCES, RED, TRIOS, INICIO, RECORRIDO, NOTAS, ICONOS } = ctx.X;
+const { PRI, VISTAS, TOPE, EJE, GRUPOS, SERES, FUENTES, CERTEZAS, CRUCES, RED, TRIOS, INICIO, RECORRIDO, NOTAS, ICONOS } = ctx.X;
 const lg = Math.log10;
 
 /* ---------- 1. cuentas: un árbol pequeño, de solución conocida ---------- */
@@ -63,7 +63,14 @@ const P_CRUCES = (dt = []) => [
   lanza(con(c => { c.pop(); }), 'arbol debe rechazar dos raíces');
   lanza(() => PRI.arbol(P_SERES.concat({ id: 'f' }), P_CRUCES()), 'arbol debe rechazar un ser vivo que no cuelga de la raíz');
   if (PRI.unidos([{ c: 10, hojas: ['x'] }, { c: 50, hojas: ['x', 'y', 'z'] }], 9) !== 0 || PRI.unidos([{ c: 10, hojas: ['x'] }, { c: 50, hojas: ['x', 'y', 'z'] }], 10) !== 1 || PRI.unidos([{ c: 10, hojas: ['x'] }, { c: 50, hojas: ['x', 'y', 'z'] }], 60) !== 4 || PRI.unidos([], 5) !== 0) fail('unidos no cuenta los seres vivos que ya se han unido');
-  if (PRI.filas(['a', 'b', 'c'], 'b').join() !== 'a,c,b' || PRI.filas(['a', 'b', 'c'], 'a').join() !== 'a,b,c' || PRI.filas(['a', 'b', 'c'], 'c').join() !== 'a,b,c') fail('filas no deja juntos a los dos parientes');
+  /* el árbol pequeño de unos cuantos: sus cruces, del más reciente al más antiguo, cada uno con las dos ramas que
+     junta (primero la del elegido antes) y el cruce en el que se une él; las filas, sin que ninguna rama cruce a otra */
+  const ind = ids => { const a = A.inducido(ids); return a.cruces.map(c => `${c.id}:${c.de.join('+')}>${c.en || ''}`).join(' ') + ' | ' + a.fin + ' | ' + a.filas.join(''); };
+  if (ind(['a', 'b']) !== 'ab:a+b> | ab | ab' || ind(['e', 'a']) !== 'raiz:e+a> | raiz | ea') fail('inducido: con dos, un solo cruce, y en el orden en que se eligieron');
+  if (ind(['a', 'd', 'c']) !== 'cde:d+c>raiz raiz:a+cde> | raiz | adc' || ind(['c', 'a', 'd']) !== 'cde:c+d>raiz raiz:cde+a> | raiz | cda' || ind(['d', 'a', 'e']) !== 'de:d+e>raiz raiz:de+a> | raiz | dea') fail('inducido: con tres, los dos parientes quedan juntos y el tercero se une después');
+  if (ind(['a', 'c', 'b', 'e', 'd']) !== 'de:e+d>cde ab:a+b>raiz cde:c+de>raiz raiz:ab+cde> | raiz | abced') fail('inducido: con todos, el árbol entero:', ind(['a', 'c', 'b', 'e', 'd']));
+  if (ind(['e', 'c', 'b']) !== 'cde:e+c>raiz raiz:cde+b> | raiz | ecb' || ind(['d', 'e', 'c']) !== 'de:d+e>cde cde:de+c> | cde | dec') fail('inducido: los cruces que no juntan a ningún elegido no salen');
+  if (!A.inducido(['a', 'd', 'c']).cruces.every(c => c.firme) || D1.inducido(['a', 'd', 'c']).cruces.map(c => c.firme).join() !== 'false,true' || D1.inducido(['d', 'e', 'c']).cruces[0].firme !== true || D2.inducido(['d', 'e', 'a']).cruces[0].firme !== false || D2.inducido(['a', 'b', 'c', 'd']).cruces.map(c => c.id + c.firme).join() !== 'abtrue,cdefalse,raiztrue') fail('inducido: «firme» no sigue los grupos en debate');
 }
 /* la regla: la ventana, dentro de sus topes */
 {
@@ -88,6 +95,7 @@ const P_CRUCES = (dt = []) => [
 /* ---------- 2. datos: el catálogo y el árbol ---------- */
 const idOk = id => /^[a-z0-9]+$/.test(id), ids = SERES.map(s => s.id), cruceIds = CRUCES.map(c => c.id), grupoIds = GRUPOS.map(g => g.id);
 if (!same(VISTAS, ['encuentro', 'trio'])) fail('las vistas han cambiado: revisar la plantilla y el enlace');
+if (!(Number.isInteger(TOPE) && TOPE >= 3 && TOPE <= 10)) fail('TOPE debe ser un entero de 3 a 10: de dos se parte, y el enlace lleva una letra por cada ser vivo');
 if (new Set(ids).size !== ids.length || new Set(cruceIds).size !== cruceIds.length || ids.some(id => cruceIds.includes(id))) fail('hay ids repetidos entre seres vivos y cruces');
 for (const s of SERES) {
   if (!idOk(s.id)) fail('id no válido:', s.id);
@@ -198,6 +206,31 @@ if (PRI.viejo(NODO[ARB.raiz].e) > EJE.max) fail('el último antepasado común no
   }
   if (mal) fail('el árbol no responde como la fuerza bruta en', mal, 'casos');
   var RESUMEN_TRIOS = `${trios} tríos posibles, ${firmes} sin grupos en debate`;
+  /* el árbol pequeño de la sala 1, en grupos al azar de 2 a TOPE (y en todos los tríos, contra trio): tiene un cruce
+     menos que seres vivos; el antepasado común de cada pareja está entre ellos; cada cruce junta justo a los suyos,
+     repartidos en sus dos ramas; es más reciente que el cruce en el que se une; sus seres vivos ocupan filas seguidas,
+     con los de la primera rama antes; y la primera fila es el primero que se eligió */
+  let s = 7, malos = 0, grupos = 0; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const mira = el => {
+    const a = ARB.inducido(el), por = Object.fromEntries(a.cruces.map(c => [c.id, c])), suyos = r => ARB.hoja[r] ? [r] : por[r].de.flatMap(suyos); let ok = a.cruces.length === el.length - 1 && same(a.filas, el) && a.filas[0] === el[0] && !por[a.fin].en && a.cruces.filter(c => !c.en).length === 1;
+    for (let i = 0; ok && i < el.length; i++) for (let k = i + 1; k < el.length; k++) if (!por[bruto(el[i], el[k])]) ok = false;
+    a.cruces.forEach((c, i) => {
+      if (!ok) return;
+      const l = c.de.map(suyos), todos = l[0].concat(l[1]), pos = todos.map(h => a.filas.indexOf(h));
+      if (!same(todos, el.filter(h => hojas[c.id].has(h))) || l.some(x => !x.length) || c.de.some(r => !ARB.hoja[r] && !(por[r] && por[r].en === c.id))) ok = false;
+      if (l[0].some(x => l[1].some(y => bruto(x, y) !== c.id))) ok = false;
+      if (pos.some((p, j) => j && p !== pos[j - 1] + 1)) ok = false;
+      if (c.en && !(a.cruces.findIndex(x => x.id === c.en) > i && ARB.fecha(c.id).c < ARB.fecha(c.en).c)) ok = false;
+    });
+    if (!ok) malos++; grupos++; return a;
+  };
+  for (let i = 0; i < 4000; i++) { const el = []; const n = 2 + Math.floor(rnd() * (TOPE - 1)); while (el.length < n) { const id = ids[Math.floor(rnd() * ids.length)]; if (!el.includes(id)) el.push(id); } mira(el); }
+  for (let i = 0; i < ids.length; i++) for (let k = i + 1; k < ids.length; k++) for (let m = k + 1; m < ids.length; m++) {
+    const el = [ids[i], ids[k], ids[m]], t = ARB.trio(el[0], el[1], el[2]), a = mira(el);
+    if (a.cruces[0].id !== t.dentro || !same(a.cruces[0].de, t.par) || a.fin !== t.fuera || a.cruces[0].firme !== t.firme || a.filas.indexOf(t.solo) === 1) malos++;
+  }
+  if (malos) fail('el árbol pequeño de la sala 1 no sale bien en', malos, 'grupos de', grupos);
+  var RESUMEN_GRUPOS = `${grupos} árboles pequeños de 2 a ${TOPE}`;
 }
 /* la red */
 if (RED.r[0] !== RED_ALFA[0] || RED.r[1] !== RED_LECA[1] || RED.f !== 'mah23' || !esEst(estDe('eucariotas', 'mah23'), ['mah23', RED_LECA[0], RED_LECA[1], null])) fail('la cota de la mitocondria no va de la separación de su linaje al antepasado común de los eucariotas');
@@ -231,6 +264,7 @@ if (!(NODO.homininos.o[0].r[1] < e('homininos').r[1])) fail('la otra estimación
 if (NODO.eucariotas.z !== 'deb' || NODO.bacterias.z !== 'deb') fail('la nota del orden de las ramas dice que la raíz de eucariotas y bacterias está en debate');
 const moody = estDe('luca', 'moody24').r;
 const DEBE = {
+  'ui «ayuda.encuentro»': [TOPE],
   'pasos.cerca.d': [M(e('homininos').r[0]), M(e('homininos').r[1]), ESPECIES_ALV, M(NODO.homininos.o[0].r[1])],
   'pasos.aspecto.d': [M(e('whippomorfos').r[0]), M(e('whippomorfos').r[1]), 10, M(e('gnatostomados').r[0]), M(e('gnatostomados').r[1])],
   'pasos.reptiles.d': [M(e('arcosaurios').r[0]), M(e('arcosaurios').r[1])],
@@ -301,8 +335,8 @@ const ARGS = F => {
   return {
     paso: [[3, 6]], par: [['x', 'z']], tres: [['x', 'z', 'w']], cambiar: [['x']], hace: [[n(36)], [n(1)], [n(1200)]], entre: [[n(4520), n(4320)], [n(9.84), n(8.18)]], hacia: [[n(649)]], entreCorto: [[n(465), n(438)]], haciaCorto: [[n(649)]],
     cvUno: [[n(649)]], cvEntre: [[n(1707), n(1125)]], regla: [[n(2000)]],
-    lecEncuentro: [['x', 'z', 'w']], lecViaje: [['x', 0], ['x', 1], ['x', 7]], lecTrioAntes: [['x']], lecTrio: [['si', 'x', 'z', 'w'], ['no', 'x', 'z', 'w'], ['ver', 'x', 'z', 'w']],
-    quien: [['x']], lados: [['x', 'z']], yMas: [['x', 19]], central: [[n(458)]], fuente: [['x', 'z', 2017]], otra: [['x', 'z']], fosil: [[n(552.85)]], caminoDe: [['x']], unidos: [[32]],
+    lecEncuentro: [['x', 'z', 'w']], lecVarios: [['x', 'z', 3, 'w'], ['x', 'z', TOPE, 'w']], lecViaje: [['x', 0], ['x', 1], ['x', 7]], lecTrioAntes: [['x']], lecTrio: [['si', 'x', 'z', 'w'], ['no', 'x', 'z', 'w'], ['ver', 'x', 'z', 'w']],
+    quien: [['x']], lados: [['x', 'z']], yMas: [['x', 19]], central: [[n(458)]], fuente: [['x', 'z', 2017]], otra: [['x', 'z']], fosil: [[n(552.85)]], caminoDe: [['x']], con: [['x', 'z']], caminoJuntos: [['x']], quitar: [['x']], unidos: [[32]],
   };
 };
 const texts = {}, summary = [], figSummary = [];
@@ -390,7 +424,7 @@ for (const lang of langs) {
 
 const porNivel = CERTEZAS.map(z => `${z} ${CRUCES.filter(c => c.z === z).length}`).join(', ');
 console.log(`catálogo: ${SERES.length} seres vivos y ${CRUCES.length} cruces (${porNivel}); ${Object.keys(FUENTE).length + Object.keys(COTA).length} fechas, ${Object.values(OTRAS).reduce((n, o) => n + o.length, 0)} estimaciones más y ${Object.keys(FOSIL).length} edades mínimas vueltas a teclear de ${Object.keys(FUENTES).length} estudios`);
-console.log(`árbol: raíz en ${ARB.raiz}; ${RESUMEN_TRIOS}; ${TRIOS.length} tríos preparados`);
+console.log(`árbol: raíz en ${ARB.raiz}; ${RESUMEN_TRIOS}; ${TRIOS.length} tríos preparados; ${RESUMEN_GRUPOS}`);
 console.log(`ensamblado: ${HITOS_ES.length} sucesos de «Hace cuánto» en la regla; ${RESUMEN_IMG}`);
 console.log('textos:', summary.join(', '));
 if (figSummary.length) console.log('cifras:', figSummary.join(', '));

@@ -28,11 +28,11 @@ const T = {
     'ayuda': 'Help',
     'ayuda.tip': 'Help (?)',
     'ayuda.titulo': 'How to use it',
-    'ayuda.encuentro': 'In “The meeting” you pick two living things. Each is a line running back in time, and where the two join is where their last common ancestor lived: the blot is the margin within which its date is known.',
+    'ayuda.encuentro': 'In “The meeting” you pick two living things. Each is a line running back in time, and where the two join is where their last common ancestor lived: the blot is the margin within which its date is known. You can add more, up to six: each one’s line joins that of its closest relative among those already there.',
     'ayuda.trio': 'In “The trio” you pick three and say which two are the closest relatives, that is, which share an ancestor that the third does not have.',
     'ayuda.ma': 'The ruler is in millions of years ago (Ma), and each mark lies ten times further back than the next. The labels along it are events from “How long ago”.',
     'ayuda.tocar': 'Tap a living thing',
-    'ayuda.tocar.que': 'to swap it for another',
+    'ayuda.tocar.que': 'to swap it for another or, with more than two, remove it',
     'ayuda.mancha': 'Tap a blot',
     'ayuda.mancha.que': 'to open the card of that ancestor',
     'ayuda.arrastrar': 'Drag',
@@ -53,6 +53,8 @@ const T = {
     'ayuda.rigor': 'Each date is the one a study publishes, with its interval. None is a direct measurement: “How we know” explains where they come from and what is still debated.',
     'ayuda.imagenes': 'The pictures of living things are illustrations made with an AI image generator from descriptions written for this site; they are not photographs. Those that do not have one yet show an icon of their kind.',
     'seres': 'Chosen living things',
+    'anadir': 'Add another living thing',
+    'anadir.corto': 'Add',
     'azar': 'At random',
     'azar.trio': 'Another trio',
     'viajar': 'Travel',
@@ -74,6 +76,7 @@ const T = {
     'pista': 'Tap a living thing to change it',
     'cerrar': 'Close',
     'elegir': 'Pick a living thing',
+    'elegir.mas': 'Add a living thing',
     'elegir.campo': 'Search by name',
     'elegir.nada': 'Nothing by that name.',
     'ficha.sobre': 'Common ancestor',
@@ -91,6 +94,7 @@ const T = {
     'camino.titulo': 'Who joins along the way',
     'camino.texto': 'Going back, each lineage keeps joining those of its relatives. Each row is one of those junctions, with its date: tap it to open its card.',
     'camino.encuentro': 'The meeting',
+    'camino.encuentros': 'The meetings',
     'camino.juntos': 'Together from here, back to the origin',
     'camino.nadie': 'Nobody else in the catalogue joins before that.',
     'cv.hoy': 'today',
@@ -98,6 +102,7 @@ const T = {
     'cv.red': 'the mitochondrion',
     'lec.hoy': 'Today. Each line is a lineage: going back, those of its relatives keep joining it, until the lines themselves meet.',
     'lec.debate': 'This kinship is debated.',
+    'lec.debate.varios': 'The order of some of these branches is debated.',
   },
   f: {
     paso: (i, n) => `${i} of ${n}`,
@@ -114,6 +119,8 @@ const T = {
     cvEntre: (a, b) => `${a}–${b} Ma`,
     regla: v => `${v} Ma`,
     lecEncuentro: (par, cuando, nivel) => `${par}: their last common ancestor lived ${cuando}. ${nivel}.`,
+    /* with more than two in room 1: n, how many there are; fuera arrives without the unit, which has just been said */
+    lecVarios: (par, dentro, n, fuera) => `The closest relatives are ${par}. Their common ancestor lived ${dentro}; that of all ${['', '', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || n}, ${fuera}.`,
     lecViaje: (hace, n) => `${hace}. ` + (n === 0 ? 'No other living thing in the catalogue has joined them yet.' : n === 1 ? '1 more living thing from the catalogue has joined them along the way.' : `${n} more living things from the catalogue have joined them along the way.`),
     lecTrioAntes: tres => `${tres}: two of them share an ancestor that the third does not have.`,
     /* r: “si” or “no”, the answer given, or “ver” when it is shown without asking */
@@ -126,6 +133,11 @@ const T = {
     otra: (cuando, fuente) => `${cuando}: ${fuente}.`,
     fosil: v => `The study requires it to be older than ${v} million years: the minimum age it gives to the fossil that calibrates this junction.`,
     caminoDe: n => `From ${n}`,
+    /* in “The way there”, with more than two: who meets at a junction (those on one side with those on the other) and
+       the stretch they travel together afterwards */
+    con: (a, b) => `${a}, with ${b}`,
+    caminoJuntos: l => `Together: ${l}`,
+    quitar: n => `Remove ${n}`,
     unidos: n => `+${n}`,
   },
   grupos: {

@@ -59,13 +59,13 @@ window.FOTO = (id, b64) => {
 };
 
 /* ---------- estado ---------- */
-/* par y trio: los seres vivos elegidos en cada sala. resp: en la sala 2, la pareja respondida ([i, j], posiciones en
-   trio), «ver» si se enseña sin preguntar, o null si aún no se ha respondido. c y z: el centro de lo que se ve de la
-   regla y las décadas que abarca. p: cuánto se ha viajado, de 0 (hoy) a 1 (el antepasado). red: se dibuja además el
-   hilo de la mitocondria (solo en el recorrido). */
+/* enc y trio: los seres vivos elegidos en cada sala (en la 1, de dos a TOPE). resp: en la sala 2, la pareja
+   respondida ([i, j], posiciones en trio), «ver» si se enseña sin preguntar, o null si aún no se ha respondido. c y z:
+   el centro de lo que se ve de la regla y las décadas que abarca. p: cuánto se ha viajado, de 0 (hoy) a 1 (el
+   antepasado). red: se dibuja además el hilo de la mitocondria (solo en el recorrido). */
 const S = {
   W: 1, H: 1, mob: false, low: false, vista: VISTAS[0],
-  par: INICIO.encuentro.slice(), trio: INICIO.trio.slice(), resp: null, nTrio: 0,
+  enc: INICIO.encuentro.slice(), trio: INICIO.trio.slice(), resp: null, nTrio: 0,
   c: TODO.c, z: TODO.z, p: 1, red: false,
   paso: -1, dirty: true, guardar: 0, listo: false, hash: null, voz2: 0,
   cajas: [0, 0], remide: 0,                 /* dónde acababa la cabecera y empezaba el pie en la última medida */
@@ -77,29 +77,21 @@ const L = { d: null };                                          /* dónde va el 
 const FILA = Object.create(null);                               /* la altura a la que se dibuja ahora cada ser vivo */
 let HIT = [];                                                   /* qué hay en cada sitio de la pantalla, para tocarlo */
 /* lo que se deduce del estado: hojas, los seres vivos a la vista; filas, en qué orden van; cruces, los que se dibujan,
-   del más reciente al más antiguo, cada uno con las dos ramas que junta; fin, el último; cam, quién se une a cada rama
-   antes de su cruce; tronco, quién se une después del último */
+   del más reciente al más antiguo, cada uno con las dos ramas que junta (de) y el cruce en el que se une él (en); fin,
+   el último; cam, quién se une a cada rama antes de su cruce; tronco, quién se une después del último */
 let M = null;
 
 /* ---------- modelo ---------- */
 function derivar() {
-  if (S.vista === 'encuentro') {
-    const [a, b] = S.par, n = ARB.comun(a, b);
-    M = { hojas: [a, b], filas: [a, b], cruces: [{ id: n, de: [a, b] }], fin: n, tr: null, cam: Object.create(null) };
-    M.cam[a] = pasos(a, n); M.cam[b] = pasos(b, n);
-  } else {
-    const t = ARB.trio(S.trio[0], S.trio[1], S.trio[2]), visto = S.resp != null;
-    M = { hojas: S.trio.slice(), filas: visto ? PRI.filas(S.trio, t.solo) : S.trio.slice(), cruces: [], fin: null, tr: t, cam: Object.create(null) };
-    if (visto) {
-      M.cruces = [{ id: t.dentro, de: t.par }, { id: t.fuera, de: [t.dentro, t.solo] }]; M.fin = t.fuera;
-      M.cam[t.par[0]] = pasos(t.par[0], t.dentro); M.cam[t.par[1]] = pasos(t.par[1], t.dentro);
-      M.cam[t.dentro] = pasos(t.dentro, t.fuera); M.cam[t.solo] = pasos(t.solo, t.fuera);
-    }
-  }
+  /* el árbol pequeño de los elegidos; el trío sin responder no enseña el suyo */
+  const enc = S.vista === 'encuentro', ids = enc ? S.enc : S.trio, visto = enc || S.resp != null, a = ARB.inducido(ids);
+  M = { hojas: ids.slice(), filas: visto ? a.filas : ids.slice(), cruces: visto ? a.cruces : [], fin: visto ? a.fin : null, tr: enc ? null : ARB.trio(ids[0], ids[1], ids[2]), cam: Object.create(null) };
+  for (const c of M.cruces) for (const r of c.de) M.cam[r] = pasos(r, c.id);
   M.tronco = M.fin ? pasos(M.fin) : [];
   M.lFin = M.fin ? NODO[M.fin].lv + .012 : L0;                  /* hasta dónde llega el viaje: algo más allá de la mancha */
   M.acierto = S.vista === 'trio' && Array.isArray(S.resp) && S.resp.map(i => S.trio[i]).every(id => M.tr.par.includes(id));
-  M.conRed = S.red && S.vista === 'encuentro' && S.par.includes(RED.a) && S.par.includes(RED.de);
+  M.conRed = S.red && enc && ids.length === 2 && ids.includes(RED.a) && ids.includes(RED.de);
+  for (const k in FILA) if (!ids.includes(k.replace('>', ''))) delete FILA[k];    /* quien ya no está no guarda su altura */
 }
 function recalc() { derivar(); S.dirty = true; pintar(); guardarLuego(); }
 /* lleva la regla a otro encuadre; con `suave`, pasando por los intermedios */
@@ -113,8 +105,8 @@ function irA(c, z, suave) {
    último cruce; el trío sin responder, la regla entera, que no dé pistas */
 function encuadre() {
   if (!M.fin) return TODO;
-  const c = ARB.nodo[M.cruces[0].id]; let j = PRI.joven(c.e);
-  for (const q of c.o || []) j = Math.min(j, PRI.joven(q));
+  let j = Infinity;
+  for (const cr of M.cruces) { const c = ARB.nodo[cr.id]; j = Math.min(j, PRI.joven(c.e)); for (const q of c.o || []) j = Math.min(j, PRI.joven(q)); }
   for (const id of M.hojas) if (M.cam[id] && M.cam[id].length) j = Math.min(j, M.cam[id][0].c);
   return PRI.encuadre(j, ARB.fecha(M.fin).v, EJE);
 }
@@ -126,10 +118,16 @@ function viajar(ms) {
   if (reduced || !S.listo || !M.fin) { S.p = 1; VJ.on = false; return; }
   S.p = 0; VJ.on = true; VJ.p0 = 0; VJ.t0 = performance.now(); VJ.ms = ms || EJE.viaje;
 }
-/* cambia los seres vivos de la sala que se ve y empieza de nuevo */
-function poner(ids, resp) {
-  if (S.vista === 'encuentro') S.par = ids.slice(0, 2); else { S.trio = ids.slice(0, 3); S.resp = resp === undefined ? null : resp; }
-  derivar(); encuadrar(true); viajar(S.vista === 'trio' ? EJE.viaje / 2 : 0); recalc();
+/* cambia los seres vivos de la sala que se ve y empieza de nuevo: el viaje sale otra vez de hoy (más deprisa si son
+   más de dos, que ya se ha visto), salvo que se pida llegar sin él (sinViaje: al quitar uno). Con más o menos filas
+   el dibujo pide otro alto: se vuelve a medir */
+function poner(ids, sinViaje) {
+  const antes = M.hojas.length;
+  if (S.vista === 'encuentro') S.enc = ids.slice(0, TOPE); else { S.trio = ids.slice(0, 3); S.resp = null; }
+  derivar(); if (M.hojas.length !== antes) { pintar(); measure(); }
+  encuadrar(true);
+  if (sinViaje) { S.p = 1; VJ.on = false; } else viajar(ids.length > 2 ? EJE.viaje / 2 : 0);
+  recalc();
 }
 function responder(i, j) {
   if (S.vista !== 'trio' || S.resp != null) return;
@@ -140,16 +138,18 @@ function responder(i, j) {
 /* Tres disposiciones, las mismas que en primos-styles.css: baja (apaisada y con poco alto), en columna (estrecha) y
    en filas. Si aun así el dibujo se queda sin alto, la interfaz se aprieta por pasos: cada clase de APRIETO retira
    algo más (primos-styles.css dice qué) y se aplica cuando al dibujo le quedan menos píxeles de los que la acompañan
-   en la lista de su sala. Al cambiar de tamaño, de vista o de parada se empieza de cero; si solo ha cambiado el alto
+   en la lista de su sala, más los de POR_FILA por cada ser vivo que pase de dos en la sala 1 (cada uno es una fila
+   más). Al cambiar de tamaño, de vista, de parada o de número de filas se empieza de cero; si solo ha cambiado el alto
    del pie, que es la lectura (apretar === true), no se afloja, para que la interfaz no baile. En la disposición baja
    la cartela del recorrido no va encima del dibujo sino a su lado, en una columna que llega hasta el pie (--pie). */
 const cv = $('#scene'), ctx = cv.getContext('2d'), stage = $('#stage'), dock = $('#dock'), arriba = $('.arriba'), cartela = $('#cartela');
-const APRIETO = ['ap1', 'ap2', 'ap3', 'ap4'], MINIMO = { encuentro: [230, 215, 200, 170], trio: [250, 232, 212, 176] };
+const APRIETO = ['ap1', 'ap2', 'ap3', 'ap4'], MINIMO = { encuentro: [230, 215, 200, 170], trio: [250, 232, 212, 176] }, POR_FILA = [34, 30, 27, 24];
+const minimo = i => MINIMO[S.vista][i] + (S.vista === 'encuentro' ? Math.max(0, S.enc.length - 2) * POR_FILA[i] : 0);
 let dpr = 1;
 function measure(apretar) {
   S.W = innerWidth; S.H = innerHeight; S.low = S.H < 560 && S.W > S.H; S.mob = S.W <= 760 && !S.low;
   root.classList.toggle('low', S.low); if (apretar !== true) root.classList.remove(...APRIETO);
-  APRIETO.some((c, i) => { if (dock.getBoundingClientRect().top - arriba.getBoundingClientRect().bottom >= MINIMO[S.vista][i]) return true; root.classList.add(c); });
+  APRIETO.some((c, i) => { if (dock.getBoundingClientRect().top - arriba.getBoundingClientRect().bottom >= minimo(i)) return true; root.classList.add(c); });
   const top = arriba.getBoundingClientRect().bottom, bot = dock.getBoundingClientRect().top;
   const cs = getComputedStyle(arriba), lado = S.low && S.W >= 560 && S.paso >= 0;
   S.cajas = [Math.round(top), Math.round(bot)];
@@ -165,6 +165,7 @@ function measure(apretar) {
   d.fig = S.mob || d.h < 250 ? 36 : d.h < 330 ? 46 : 58; d.xa = d.x; d.wa = Math.max(60, d.w - d.fig - 12);
   L.d = d;
   if (hint) hint.style.top = (S.mob || S.low ? G.bot - 46 : G.top + 6) + 'px';   /* donde menos tapa: arriba si hay sitio; si no, sobre la regla */
+  bordes();
   S.dirty = true;
 }
 
@@ -192,12 +193,13 @@ function dibFigura(id, x, y, s) {
   if (o.s) { ctx.lineWidth = o.w || 1.8; ctx.stroke(trazado(o.s)); }
   ctx.restore();
 }
-/* Una rama, de derecha (hoy) a izquierda (lo antiguo): recta a la altura de su fila y, en los últimos k píxeles, una
-   ese que la lleva a la altura del cruce. en(x): a qué altura va la rama en esa x. */
+/* Una rama, de derecha (hoy, xr) a izquierda (lo antiguo, xl): recta a la altura de su fila y, en los últimos k
+   píxeles, una ese que la lleva a la altura del cruce. en(x): a qué altura va la rama en esa x. */
 function rama(xr, yr, xl, yl, k) {
   const xk = Math.min(xr, xl + k), c1 = xk - (xk - xl) * .55, c2 = xl + (xk - xl) * .45;
   const bez = (t, a, b, c, d) => { const u = 1 - t; return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d; };
   return {
+    xl, xr, yl, yr,
     dib() { ctx.beginPath(); ctx.moveTo(xr, yr); ctx.lineTo(xk, yr); ctx.bezierCurveTo(c1, yr, c2, yl, xl, yl); ctx.stroke(); },
     en(x) {
       if (x >= xk) return yr; if (x <= xl) return yl;
@@ -211,9 +213,12 @@ function rama(xr, yr, xl, yl, k) {
    diez veces más atrás que la siguiente. A la derecha, hoy, están los seres vivos elegidos; de cada uno sale su
    linaje. Donde dos se juntan se dibuja la mancha del cruce: va del extremo más antiguo de su fecha al más reciente,
    a escala, y las ramas entran en ella sin tocarse, porque dentro no se sabe dónde se juntan. Un cruce cuya fuente no
-   da margen es un aro; una cota, una mancha hueca de trazos; las otras estimaciones, sombras debajo. Los afluentes
-   son los demás seres vivos del catálogo que se unen por el camino. Los rótulos no se pisan: cada uno apunta su caja
-   y el siguiente solo se escribe si no cae sobre ninguna, así que van por orden de importancia. */
+   da margen es un aro; una cota, una mancha hueca de trazos; las otras estimaciones, sombras debajo. Con más de dos
+   seres vivos el dibujo es el árbol pequeño de los elegidos: cada cruce junta dos ramas, que son un ser vivo o el
+   tronco que sale de un cruce anterior, y su mancha va a media altura entre las dos. Los afluentes son los demás
+   seres vivos del catálogo que se unen por el camino. Los rótulos no se pisan: cada uno apunta su caja y el
+   siguiente solo se escribe si no cae sobre ninguna, así que van por orden de importancia; la fecha de un cruce,
+   además, solo donde no la cruce una rama ni tape otra mancha. */
 function draw() {
   ctx.clearRect(0, 0, S.W, S.H);
   const o = L.d, Lg = S.c + S.z / 2, X = l => o.xa + (Lg - l) / S.z * o.wa, px = o.wa / S.z;
@@ -221,10 +226,11 @@ function draw() {
   HIT = [];
   ctx.setLineDash([]); ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
   const cajas = [], pisa = (x0, y0, x1, y1) => cajas.some(c => x0 < c[2] && x1 > c[0] && y0 < c[3] && y1 > c[1]);
-  /* escribe s con el borde izquierdo en x0 y la línea de base en y, si cabe en el dibujo y no pisa otro rótulo */
+  /* escribe s con el borde izquierdo en x0 y la línea de base en y, si cabe en el dibujo (a lo ancho y por arriba,
+     donde está la cabecera) y no pisa otro rótulo */
   const pone = (s, x0, y, cuerpo, peso, col) => {
     const w = ancho(s, cuerpo, peso);
-    if (x0 < o.xa + 1 || x0 + w > xHoy - 1 || pisa(x0 - 3, y - cuerpo, x0 + w + 3, y + 4)) return false;
+    if (x0 < o.xa + 1 || x0 + w > xHoy - 1 || y - cuerpo < o.y - 4 || pisa(x0 - 3, y - cuerpo, x0 + w + 3, y + 4)) return false;
     fuenteCv(cuerpo, peso); rotulo(s, x0, y, col, 'left', null, true); cajas.push([x0 - 3, y - cuerpo, x0 + w + 3, y + 4]); return true;
   };
 
@@ -256,18 +262,20 @@ function draw() {
     cajas.push([v.lx - v.w / 2 - 3, yH - k * altoH - 14, v.lx + v.w / 2 + 3, yH - k * altoH + 1]);
   });
 
-  /* las filas: cada ser vivo, a su altura, que cambia poco a poco cuando cambia el orden */
-  const yT0 = o.y + 6, yT1 = yH - carriles * altoH - 8, n = M.filas.length, paso = clamp((yT1 - yT0) / n, 30, 104), yC = (yT0 + yT1) / 2;
+  /* las filas: cada ser vivo, a su altura, que cambia poco a poco cuando cambia el orden. Si quedan muy juntas
+     (denso), el nombre va más pequeño y pegado a su línea */
+  const yT0 = o.y + 6, yT1 = yH - carriles * altoH - 8, n = M.filas.length, paso = clamp((yT1 - yT0) / n, 16, 104), yC = (yT0 + yT1) / 2;
+  const denso = paso < 26, cNom = denso ? 11 : 12.5, dNom = denso ? 5 : 7;
   M.filas.forEach((id, i) => { const y = yC + (i - (n - 1) / 2) * paso; if (FILA[id] == null || reduced || !S.listo) FILA[id] = y; FILA[id + '>'] = y; });
   const yDe = id => FILA[id];
   const hB = prieto ? 13 : 16, grosor = prieto ? 2.4 : 3;
   /* hasta dónde ha llegado el viaje: su logaritmo, su sitio en la pantalla y los Ma que son */
   const lh = L0 + S.p * (M.lFin - L0), xh = S.p >= 1 ? -1e6 : X(lh), th = Math.pow(10, lh);
-  /* hoy: el nombre de cada ser vivo y cuántos del catálogo se le han unido ya; se escriben al final, pero su sitio es suyo */
+  /* hoy: el nombre de cada ser vivo y cuántos del catálogo se le han unido ya; se escriben al final, pero su sitio es
+     suyo y se aparta en cuanto se sabe por dónde van las ramas */
   const nombres = M.hojas.map(id => {
-    const y = yDe(id), nom = Nombre(id), wn = ancho(nom, 12.5, 600), u = M.cam[id] ? PRI.unidos(M.cam[id], S.p >= 1 ? 1e9 : th) : 0, su = u > 0 ? T.f.unidos(u) : '', wu = su ? ancho(su, 11, 500) + 7 : 0;
-    cajas.push([xHoy - 5 - wn - wu - 4, y - 21, xHoy + 2, y - 2]);
-    return { id, y, nom, wn, su };
+    const y = yDe(id), nom = Nombre(id), wn = ancho(nom, cNom, 600), u = M.cam[id] ? PRI.unidos(M.cam[id], S.p >= 1 ? 1e9 : th) : 0, su = u > 0 ? T.f.unidos(u) : '', wu = su ? ancho(su, 11, 500) + 7 : 0;
+    return { id, y, nom, wn, su, x0: xHoy - 5 - wn - wu - 4, bajo: false };
   });
   /* dónde queda la mancha de un cruce: de xa a xb, a la altura y; si su margen no llega al alto, un círculo */
   const mancha = (id, y) => { const N = NODO[id]; let xa = X(N.lv), xb = X(N.lj); if (xb - xa < hB) { const xc = X(N.lc); xa = xc - hB / 2; xb = xc + hB / 2; } return { id, N, xa, xb, y, ramas: [] }; };
@@ -277,7 +285,7 @@ function draw() {
   ctx.save(); ctx.beginPath(); ctx.rect(xh, o.y, 2e6, o.h); ctx.clip();
   const sitio = Object.create(null);                                         /* de dónde sale cada rama: x y altura */
   for (const id of M.hojas) sitio[id] = { x: xHoy, y: yDe(id) };
-  const manchas = [], afl = [];
+  const manchas = [], afl = [], ramas = [], porId = Object.create(null);
   if (!M.cruces.length) {
     /* el trío sin responder: tres linajes que se pierden hacia lo antiguo */
     for (const id of M.hojas) {
@@ -286,11 +294,11 @@ function draw() {
     }
   }
   M.cruces.forEach(cr => {
-    const ys = cr.de.map(r => sitio[r].y), y = (ys[0] + ys[1]) / 2, m = mancha(cr.id, y); manchas.push(m);
+    const ys = cr.de.map(r => sitio[r].y), y = (ys[0] + ys[1]) / 2, m = mancha(cr.id, y); manchas.push(m); porId[cr.id] = m; m.en = cr.en;
     cr.de.forEach((r, j) => {
       const s = sitio[r], sep = Math.sign(ys[j] - y) * Math.min(3.5, Math.abs(ys[j] - y)), k = clamp(Math.abs(s.y - y) * 1.25, 22, 96);
       const rm = rama(s.x, s.y, m.xb - 1, y + sep, Math.min(k, Math.max(6, (s.x - m.xb) * .85)));
-      ctx.strokeStyle = SER[r] ? tinteDe(r) : TINTA; ctx.lineWidth = grosor; ctx.lineCap = 'round'; rm.dib(); m.ramas.push(rm);
+      ctx.strokeStyle = SER[r] ? tinteDe(r) : TINTA; ctx.lineWidth = grosor; ctx.lineCap = 'round'; rm.dib(); m.ramas.push(rm); ramas.push(rm);
       /* los afluentes de esta rama: hacia fuera del dibujo, para no cruzar a la vecina */
       const lado = s.y < y ? -1 : s.y > y ? 1 : -1;
       for (const p of M.cam[r] || []) { const x = X(p.lc); if (x > m.xb + 3 && x < s.x - 3) afl.push({ p, x, y: rm.en(x), lado, borde: SER[r] && (M.filas[0] === r ? -1 : M.filas[n - 1] === r ? 1 : 0) }); }
@@ -298,6 +306,20 @@ function draw() {
     sitio[cr.id] = { x: m.xa + 1, y };
   });
   ctx.restore();                                                              /* fin de lo ya recorrido */
+  /* si una rama pasa por una caja. Entre dos cruces de fechas casi iguales la rama no avanza: baja de una mancha a
+     la otra, y entonces cuenta todo lo que hay entre las dos */
+  const cruza = (x0, y0, x1, y1) => ramas.some(r => {
+    if (r.xl >= r.xr) return x0 < r.xl + 2 && x1 > r.xr - 2 && Math.min(r.yl, r.yr) < y1 && Math.max(r.yl, r.yr) > y0;
+    const a = Math.max(x0, r.xl), b = Math.min(x1, r.xr); if (a > b) return false;
+    const ya = r.en(a), yb = r.en(b); return Math.min(ya, yb) < y1 && Math.max(ya, yb) > y0;
+  });
+  /* el nombre va encima de su línea. Si por ahí sube su propia rama (el cruce le queda cerca de hoy y más arriba), o
+     queda pegado al nombre de la fila anterior, que ha ido debajo, y debajo hay sitio, va debajo */
+  for (const q of nombres.slice().sort((a, b) => a.y - b.y)) {
+    const arriba = [q.x0, q.y - dNom - cNom - 1.5, xHoy + 2, q.y - 2], abajo = [q.x0, q.y + 3, xHoy + 2, q.y + cNom + 7];
+    q.bajo = (cruza(...arriba) || pisa(arriba[0], arriba[1] - 7, arriba[2], arriba[3])) && !cruza(...abajo) && !pisa(...abajo) && abajo[3] < yT1 + 8;
+    cajas.push(q.bajo ? abajo : arriba);
+  }
 
   /* más allá del último cruce: el tronco, que sigue hasta el origen, con quienes se le unen; solo al llegar */
   let origen = null, sigue = null;
@@ -307,6 +329,7 @@ function draw() {
     const xi = Math.max(o.xa, origen.xb), g = ctx.createLinearGradient(xi, 0, s.x, 0);
     g.addColorStop(0, 'rgba(238,240,255,' + (origen.xb > o.xa ? .5 : .08) + ')'); g.addColorStop(1, 'rgba(238,240,255,.5)');
     ctx.strokeStyle = g; ctx.lineWidth = grosor; ctx.setLineDash([1, 5]); ctx.lineCap = 'round'; linea(xi, s.y, s.x, s.y); ctx.setLineDash([]);
+    ramas.push({ xl: xi, xr: s.x, yl: s.y, yr: s.y, en: () => s.y });
     for (const p of M.tronco) { const x = X(p.lc); if (x > xi + 3 && x < s.x - 3 && p.cruce !== ARB.raiz) afl.push({ p, x, y: s.y, lado: -1, borde: null, tenue: true }); }
     if (origen.xb <= o.xa + 4) { origen = null; sigue = s; }
   }
@@ -337,19 +360,29 @@ function draw() {
     }
     HIT.push({ cruce: m.id, x0: Math.min(m.xa, (m.xa + m.xb) / 2 - 16), x1: Math.max(m.xb, (m.xa + m.xb) / 2 + 16), y0: m.y - 16, y1: m.y + 16 });
   };
+  /* primero todas las manchas y después sus fechas, para que ninguna mancha tape la fecha de otra */
+  const vistas = manchas.filter(m => m.xb >= xh);                             /* a las demás aún no se ha llegado */
   if (origen) dibMancha(origen, true);
-  manchas.forEach((m, i) => {
-    if (m.xb < xh) return;                                                    /* aún no se ha llegado */
-    dibMancha(m, false);
+  for (const m of vistas) dibMancha(m, false);
+  /* lo que una fecha no puede tapar: las otras manchas, con sus sombras, y los afluentes */
+  const bultos = (origen ? [origen] : []).concat(vistas).map(m => ({ m, x0: Math.min(m.xa, X(m.N.lv)) - 3, x1: m.xb + 3, y0: m.y - hB / 2 - 2, y1: m.y + hB / 2 + 2 + (m.N.c.o || []).length * 9 }));
+  for (const a of afl) if (a.x >= xh) bultos.push({ m: null, x0: a.x - 2, x1: a.x + 10, y0: Math.min(a.y, a.y + a.lado * 10) - 2, y1: Math.max(a.y, a.y + a.lado * 10) + 2 });
+  const libre = (x0, y0, x1, y1, m) => !bultos.some(b => b.m !== m && x0 < b.x1 && x1 > b.x0 && y0 < b.y1 && y1 > b.y0) && !cruza(x0, y0, x1, y1);
+  for (const m of vistas) {
     /* su fecha: en la boca que abren las dos ramas, donde ya se han separado lo bastante (y no la cruza el hilo de
-       la mitocondria); si no, encima del tronco que sale de la mancha; si tampoco, debajo, salvo que la pise una rama */
-    const s = corto(m.N.c.e), w = ancho(s, 11.5, 600), tope = i + 1 < manchas.length ? manchas[i + 1].xb + 8 : o.xa + 2, sombras = (m.N.c.o || []).length;
-    const yBajo = m.y + hB / 2 + 15 + sombras * 9, xBajo = Math.max(o.xa + 2, m.xb + 4 - w);
-    let xBoca = 0; if (!(M.conRed && S.p >= 1)) for (let d = 12; d <= 60 && !xBoca; d += 3) if (m.ramas.every(r => Math.abs(r.en(m.xb + d) - m.y) >= 11)) xBoca = m.xb + d + 2;
-    (xBoca && pone(s, xBoca, m.y + 4, 11.5, 600, TINTA))
-      || (S.p >= 1 && m.xa - 8 - w >= tope && pone(s, m.xa - 8 - w, m.y - 8, 11.5, 600, TINTA))
-      || (m.ramas.every(r => r.en(xBajo + w) < yBajo - 14) && pone(s, xBajo, yBajo, 11.5, 600, TINTA));
-  });
+       la mitocondria); si no, encima del tronco que sale de la mancha, sin llegar al cruce siguiente; si tampoco,
+       debajo de la mancha, encima de ella o a su izquierda (donde hay sitio si el cruce siguiente le queda encima o
+       debajo, y no más atrás) */
+    const s = corto(m.N.c.e), w = ancho(s, 11.5, 600), sup = m.en && porId[m.en], tope = sup ? sup.xb + 8 : o.xa + 2, sombras = (m.N.c.o || []).length;
+    const cabe = (x, y) => libre(x - 2, y - 11.5, x + w + 2, y + 3, m) && pone(s, x, y, 11.5, 600, TINTA);
+    const xFin = Math.max(o.xa + 2, m.xb + 4 - w);
+    let ya = false;
+    if (!(M.conRed && S.p >= 1)) for (let d = 12; d <= 72 && !ya; d += 3) ya = m.ramas.every(r => Math.abs(r.en(m.xb + d) - m.y) >= 11) && cabe(m.xb + d + 2, m.y + 4);
+    ya = ya || (S.p >= 1 && m.xa - 8 - w >= tope && cabe(m.xa - 8 - w, m.y - 8))
+      || cabe(xFin, m.y + hB / 2 + 15 + sombras * 9)
+      || cabe(xFin, m.y - hB / 2 - 6)
+      || cabe(m.xa - 6 - w, m.y + 4);
+  }
   if (sigue) pone('← ' + T.ui['cv.origen'], o.xa + 4, sigue.y + 16, 10.5, 500, 'rgba(153,162,204,.85)');
   /* los nombres de los afluentes, donde caben: solo los de las ramas de los bordes, que tienen sitio hacia fuera */
   if (!prieto || S.z < 1.6) for (const b of [-1, 1]) {
@@ -379,21 +412,31 @@ function draw() {
   /* hoy: cada ser vivo, con su nombre y cuántos del catálogo se le han unido ya */
   const xF = o.x + o.w - o.fig / 2;
   nombres.forEach((q, i) => {
-    dibFigura(q.id, xF, q.y, Math.min(o.fig, paso - 6));
-    fuenteCv(12.5, 600); rotulo(q.nom, xHoy - 5, q.y - 7, tinteDe(q.id), 'right', null, true);
-    if (q.su) { fuenteCv(11, 500); rotulo(q.su, xHoy - 5 - q.wn - 7, q.y - 7, TENUE, 'right', null, true); }
-    HIT.push({ ser: i, x0: xHoy - q.wn - 8, x1: o.x + o.w, y0: q.y - Math.max(22, o.fig / 2), y1: q.y + Math.max(14, o.fig / 2) });
+    dibFigura(q.id, xF, q.y, Math.max(12, Math.min(o.fig, paso - 6)));
+    const yN = q.bajo ? q.y + cNom + 3 : q.y - dNom, lado = q.bajo ? [.38, .62] : [.62, .38];
+    fuenteCv(cNom, 600); rotulo(q.nom, xHoy - 5, yN, tinteDe(q.id), 'right', null, true);
+    if (q.su) { fuenteCv(11, 500); rotulo(q.su, xHoy - 5 - q.wn - 7, yN, TENUE, 'right', null, true); }
+    /* dónde se toca: su franja, que no llega a la de la fila vecina (más ancha por el lado del nombre) */
+    HIT.push({ ser: i, x0: xHoy - q.wn - 8, x1: o.x + o.w, y0: q.y - Math.min(Math.max(22, o.fig / 2), paso * lado[0]), y1: q.y + Math.min(Math.max(22, o.fig / 2), paso * lado[1]) });
   });
 }
 
 /* ---------- interfaz: controles y lectura ---------- */
 const lecturaEl = $('#lectura'), viajeEl = $('#viaje');
-let seresVistos = '', respVistas = '';
+let seresVistos = '', respVistas = '', recien = false;                        /* recien: se acaba de añadir un ser vivo */
 function pintarSeres() {
-  const ids = S.vista === 'encuentro' ? S.par : S.trio, s = ids.join() + '|' + ids.map(id => SRC[id] ? 1 : 0).join('');
+  const enc = S.vista === 'encuentro', ids = enc ? S.enc : S.trio, s = S.vista + '|' + ids.join() + '|' + ids.map(id => SRC[id] ? 1 : 0).join('');
   if (s === seresVistos) return; seresVistos = s;
-  $('#seres').innerHTML = ids.map((id, k) => `<button type="button" class="ser" data-k="${k}" aria-label="${esc(T.f.cambiar(Nombre(id)))}">${figura(id)}<span class="nom">${esc(Nombre(id))}</span></button>`).join('');
+  const caja = $('#seres');
+  caja.innerHTML = ids.map((id, k) => `<button type="button" class="ser" data-k="${k}" aria-label="${esc(T.f.cambiar(Nombre(id)))}">${figura(id)}<span class="nom">${esc(Nombre(id))}</span></button>`).join('');
+  /* con más de dos, cada botón guarda su ancho y la fila se desplaza de lado: que se vea el recién llegado */
+  caja.classList.toggle('varios', enc && ids.length > 2);
+  if (recien) { caja.scrollLeft = caja.scrollWidth; recien = false; }
+  bordes();
+  $('#b-anadir').disabled = ids.length >= TOPE;
 }
+/* la fila de seres vivos se difumina por el lado por el que sigue */
+function bordes() { const c = $('#seres'); c.classList.toggle('ini', c.scrollLeft > 2); c.classList.toggle('fin', c.scrollLeft + c.clientWidth < c.scrollWidth - 2); }
 const PAREJAS = [[0, 1], [0, 2], [1, 2]];
 function pintarRespuestas() {
   const s = S.trio.join() + '|' + JSON.stringify(S.resp);
@@ -416,11 +459,14 @@ const cuandoCruce = id => cuando(ARB.nodo[id].e);
 function lectura() {
   if (S.vista === 'encuentro') {
     if (S.p <= 0) return T.ui['lec.hoy'];
-    if (S.p < 1) { const t = Math.pow(10, L0 + S.p * (M.lFin - L0)); return T.f.lecViaje(mayus(T.f.hace(ma(redondo(t, 2)))), M.hojas.reduce((n, id) => n + PRI.unidos(M.cam[id], t), 0)); }
-    return T.f.lecEncuentro(T.f.par(Nombre(S.par[0]), nombre(S.par[1])), cuandoCruce(M.fin), T.cert[ARB.nodo[M.fin].z][0]);
+    if (S.p < 1) { const t = Math.pow(10, L0 + S.p * (M.lFin - L0)); let n = 0; for (const r in M.cam) n += PRI.unidos(M.cam[r], t); return T.f.lecViaje(mayus(T.f.hace(ma(redondo(t, 2)))), n); }
+    if (M.hojas.length === 2) return T.f.lecEncuentro(T.f.par(Nombre(S.enc[0]), nombre(S.enc[1])), cuandoCruce(M.fin), T.cert[ARB.nodo[M.fin].z][0]);
+    /* con más de dos: los dos más cercanos (los que junta el cruce más reciente) y el antepasado de todos; y, si el
+       árbol pequeño depende en algún punto de un grupo en debate, se dice */
+    const c = M.cruces[0];
+    return T.f.lecVarios(T.f.par(nombre(c.de[0]), nombre(c.de[1])), cuandoCruce(c.id), M.hojas.length, cuandoCorto(ARB.nodo[M.fin].e)) + (M.cruces.every(x => x.firme) ? '' : ' ' + T.ui['lec.debate.varios']);
   }
-  /* en la disposición baja la pregunta no cabe junto a sus respuestas: la hace la lectura */
-  if (S.resp == null) return (S.low ? T.ui['pregunta'] + ' ' : '') + T.f.lecTrioAntes(T.f.tres(Nombre(S.trio[0]), nombre(S.trio[1]), nombre(S.trio[2])));
+  if (S.resp == null) return T.f.lecTrioAntes(T.f.tres(Nombre(S.trio[0]), nombre(S.trio[1]), nombre(S.trio[2])));
   const t = M.tr;
   return T.f.lecTrio(S.resp === 'ver' ? 'ver' : M.acierto ? 'si' : 'no', T.f.par(nombre(t.par[0]), nombre(t.par[1])), cuandoCruce(t.dentro), cuandoCorto(ARB.nodo[t.fuera].e)) + (t.firme ? '' : ' ' + T.ui['lec.debate']);
 }
@@ -467,7 +513,7 @@ function acercar(f, ancla) {
    dependen de una rama en debate */
 function azar() {
   const uno = () => SERES[Math.floor(Math.random() * SERES.length)].id;
-  if (S.vista === 'encuentro') { let a, b; do { a = uno(); b = uno(); } while (a === b || (a === S.par[0] && b === S.par[1])); return poner([a, b]); }
+  if (S.vista === 'encuentro') { let a, b; do { a = uno(); b = uno(); } while (a === b || (a === S.enc[0] && b === S.enc[1])); return poner([a, b]); }
   for (; S.nTrio < TRIOS.length; ) { const t = TRIOS[S.nTrio++]; if (t.join() !== S.trio.join()) return poner(t); }
   for (;;) { const t = [uno(), uno(), uno()]; if (new Set(t).size === 3 && ARB.trio(t[0], t[1], t[2]).firme) return poner(t); }
 }
@@ -477,20 +523,31 @@ const dElegir = $('#d-elegir'), q = $('#q'), res = $('#res');
 const abrir = sel => { const d = $(sel); if (!d.open) d.showModal(); };
 function cerrar() { for (const d of $$('dialog[open]')) d.close(); }
 const llano = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-let hueco = 0;                                                                /* a cuál de los elegidos sustituye el selector */
+let hueco = 0;                                                                /* a cuál de los elegidos sustituye el selector; si es uno más de los que hay, lo añade */
 function buscar() {
-  const k = llano(q.value.trim()), ids = S.vista === 'encuentro' ? S.par : S.trio;
+  const k = llano(q.value.trim()), ids = S.vista === 'encuentro' ? S.enc : S.trio;
   const html = GRUPOS.map(g => {
     const suyos = SERES.filter(s => s.g === g.id && (!k || llano(nombre(s.id)).includes(k) || llano(s.sci).includes(k)));
     return suyos.length ? `<h3>${esc(T.grupos[g.id])}</h3><ul>` + suyos.map(s => `<li><button type="button" data-v="${s.id}"${ids[hueco] === s.id ? ' aria-current="true"' : ids.includes(s.id) ? ' disabled' : ''}>${figura(s.id)}<span>${esc(Nombre(s.id))}<small>${esc(s.sci)}</small></span></button></li>`).join('') + '</ul>' : '';
   }).join('');
   res.innerHTML = html || `<p class="nada">${esc(T.ui['elegir.nada'])}</p>`;
 }
-function abrirSelector(k) { hueco = k; q.value = ''; buscar(); abrir('#d-elegir'); const b = $('button[aria-current]', res); if (b) b.focus(); }
+function abrirSelector(k) {
+  const enc = S.vista === 'encuentro', ids = enc ? S.enc : S.trio; if (k > ids.length || k >= (enc ? TOPE : 3)) return;
+  hueco = k; q.value = ''; buscar();
+  txt($('#el-tit'), T.ui[k === ids.length ? 'elegir.mas' : 'elegir']);
+  /* quitarlo: solo en la sala 1 y mientras queden más de dos */
+  const b = $('#b-quitar'); b.hidden = !(enc && k < ids.length && ids.length > 2); txt(b, b.hidden ? '' : T.f.quitar(nombre(ids[k])));
+  abrir('#d-elegir'); const c = $('button[aria-current]', res); if (c) c.focus();
+}
 function elegirSer(id) {
   if (!SER[id]) return;
-  const ids = (S.vista === 'encuentro' ? S.par : S.trio).slice(); if (ids.includes(id)) return cerrar();
-  ids[hueco] = id; cerrar(); cerrarRecorrido(); poner(ids);
+  const ids = (S.vista === 'encuentro' ? S.enc : S.trio).slice(); if (ids.includes(id)) return cerrar();
+  recien = hueco === ids.length; ids[hueco] = id; cerrar(); cerrarRecorrido(); poner(ids);
+}
+function quitarSer() {
+  if (S.vista !== 'encuentro' || S.enc.length <= 2 || hueco >= S.enc.length) return;
+  const ids = S.enc.slice(); ids.splice(hueco, 1); cerrar(); cerrarRecorrido(); poner(ids, true);
 }
 /* una lista de seres vivos, abreviada si es larga */
 const listado = ids => { const ns = ids.map(nombre); return ns.length === 1 ? ns[0] : ns.length === 2 ? T.f.par(ns[0], ns[1]) : ns.length === 3 ? T.f.tres(ns[0], ns[1], ns[2]) : T.f.yMas(ns.slice(0, 3).join(', '), ns.length - 3); };
@@ -515,9 +572,12 @@ function abrirCamino() {
   if (S.vista !== 'encuentro') return;
   const fila = (p, cls) => `<li><button type="button" data-v="${p.cruce}"${cls ? ` class="${cls}"` : ''}><span>${esc(mayus(p.s))}</span><small>${esc(corto(ARB.nodo[p.cruce].e))}</small></button></li>`;
   const tramo = (tit, ps) => `<h3>${esc(tit)}</h3>` + (ps.length ? '<ol>' + ps.map(p => fila({ cruce: p.cruce, s: quienSeUne(p) })).join('') + '</ol>' : `<p class="nadie">${esc(T.ui['camino.nadie'])}</p>`);
-  const [a, b] = S.par;
-  $('#camino').innerHTML = tramo(T.f.caminoDe(nombre(a)), M.cam[a]) + tramo(T.f.caminoDe(nombre(b)), M.cam[b])
-    + `<h3>${esc(T.ui['camino.encuentro'])}</h3><ol>` + fila({ cruce: M.fin, s: T.f.par(nombre(a), nombre(b)) }, 'encuentro') + '</ol>'
+  /* quiénes del dibujo cuelgan de una rama, y quiénes se encuentran en un cruce: los de un lado con los del otro */
+  const suyos = r => SER[r] ? [r] : M.cruces.find(c => c.id === r).de.reduce((l, x) => l.concat(suyos(x)), []);
+  const quienes = c => c.de.every(r => SER[r]) ? T.f.par(nombre(c.de[0]), nombre(c.de[1])) : T.f.con(listado(suyos(c.de[0])), listado(suyos(c.de[1])));
+  $('#camino').innerHTML = M.hojas.map(id => tramo(T.f.caminoDe(nombre(id)), M.cam[id])).join('')
+    + `<h3>${esc(T.ui[M.cruces.length > 1 ? 'camino.encuentros' : 'camino.encuentro'])}</h3><ol>` + M.cruces.map(c => fila({ cruce: c.id, s: quienes(c) }, 'encuentro')).join('') + '</ol>'
+    + M.cruces.filter(c => c.en).map(c => tramo(T.f.caminoJuntos(listado(suyos(c.id))), M.cam[c.id])).join('')
     + (M.tronco.length ? tramo(T.ui['camino.juntos'], M.tronco) : '');
   abrir('#d-camino');
 }
@@ -531,8 +591,8 @@ function irPaso(i) {
   quitarPista(); cerrar();
   S.red = !!p.red;
   if (S.vista !== p.vista) { S.vista = p.vista; body.dataset.vista = p.vista; for (const b of $$('.salas [role=tab]')) { const on = b.id === 't-' + p.vista; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; } dock.setAttribute('aria-labelledby', 't-' + p.vista); }
-  const antes = (p.vista === 'encuentro' ? S.par : S.trio).join() + '|' + (p.vista === 'trio' ? JSON.stringify(S.resp) : '');
-  if (p.vista === 'encuentro') S.par = p.s.slice(); else { S.trio = p.s.slice(); S.resp = p.ver ? 'ver' : null; }
+  const antes = (p.vista === 'encuentro' ? S.enc : S.trio).join() + '|' + (p.vista === 'trio' ? JSON.stringify(S.resp) : '');
+  if (p.vista === 'encuentro') S.enc = p.s.slice(); else { S.trio = p.s.slice(); S.resp = p.ver ? 'ver' : null; }
   derivar(); pintar(); measure(); encuadrar(true);
   if (antes !== p.s.join() + '|' + (p.vista === 'trio' ? JSON.stringify(S.resp) : '')) viajar(p.vista === 'trio' ? EJE.viaje / 2 : 0); else { S.p = 1; VJ.on = false; }
   recalc();
@@ -541,10 +601,11 @@ function cerrarRecorrido() { if (S.paso < 0) return; S.paso = -1; S.red = false;
 const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irPaso(S.paso + 1);
 
 /* ---------- enlace y memoria ---------- */
-/* El estado es una cadena: la sala y, tras «&», sus seres vivos (#encuentro&a=humano&b=champinon; en la sala 2, también
-   c). Va en el hash y, igual, en localStorage. La respuesta del trío no se guarda: quien recibe el enlace, juega. Los
-   identificadores no se traducen. */
-function estado() { const ids = S.vista === 'encuentro' ? S.par : S.trio; return S.vista + ids.map((id, i) => '&' + 'abc'[i] + '=' + id).join(''); }
+/* El estado es una cadena: la sala y, tras «&», sus seres vivos, cada uno con su letra (#encuentro&a=humano&b=champinon;
+   en la sala 1 puede seguir con c, d… hasta TOPE; en la sala 2 son a, b y c). Va en el hash y, igual, en localStorage.
+   La respuesta del trío no se guarda: quien recibe el enlace, juega. Los identificadores no se traducen. */
+const LETRAS = 'abcdefghij'.slice(0, Math.max(3, TOPE));
+function estado() { const ids = S.vista === 'encuentro' ? S.enc : S.trio; return S.vista + ids.map((id, i) => '&' + LETRAS[i] + '=' + id).join(''); }
 function leer(str) {
   if (!str) return null;
   const [v, ...resto] = str.split('&'); if (!VISTAS.includes(v)) return null;
@@ -553,9 +614,14 @@ function leer(str) {
   return o;
 }
 function aplicar(o) {
-  const ids = [o.a, o.b, o.c].slice(0, o.vista === 'encuentro' ? 2 : 3), vale = ids.every(id => typeof id === 'string' && SER[id]) && new Set(ids).size === ids.length;
+  const enc = o.vista === 'encuentro', es = id => typeof id === 'string' && !!SER[id];
+  /* los dos primeros (los tres, en la sala 2) tienen que valer; de los demás de la sala 1 se ignoran los que no valgan */
+  const ids = [o.a, o.b, o.c].slice(0, enc ? 2 : 3), vale = ids.every(es) && new Set(ids).size === ids.length;
   S.vista = o.vista; S.red = false;
-  if (vale) { if (o.vista === 'encuentro') S.par = ids; else { S.trio = ids; S.resp = null; } }
+  if (!vale) return;
+  if (!enc) { S.trio = ids; S.resp = null; return; }
+  for (const k of LETRAS.slice(2, TOPE)) if (es(o[k]) && !ids.includes(o[k])) ids.push(o[k]);
+  S.enc = ids;
 }
 function guardarLuego() { if (S.listo) S.guardar = performance.now() + 500; }
 function guardar() {
@@ -593,7 +659,8 @@ function frame(t) {
 /* Un dedo o el ratón arrastran la regla; dos dedos la acercan o la alejan sin soltar lo que hay entre ellos; un toque
    sin arrastre abre la ficha de la mancha que hay debajo o cambia el ser vivo tocado. */
 const dedos = new Map(); let gesto = null;
-const tocado = (x, y) => { for (let i = HIT.length - 1; i >= 0; i--) { const h = HIT[i]; if (x >= h.x0 && x <= h.x1 && y >= h.y0 && y <= h.y1) return h; } return null; };
+/* de lo que hay bajo el dedo, lo que tiene el centro más cerca (con varias filas, dos manchas pueden quedar juntas) */
+const tocado = (x, y) => { let mejor = null, dm = Infinity; for (const h of HIT) if (x >= h.x0 && x <= h.x1 && y >= h.y0 && y <= h.y1) { const d = Math.hypot(x - (h.x0 + h.x1) / 2, y - (h.y0 + h.y1) / 2); if (d < dm) { dm = d; mejor = h; } } return mejor; };
 function empezarGesto() {
   const p = [...dedos.values()];
   if (p.length === 1) gesto = { x: p[0].x, y: p[0].y, c: S.c, z: S.z, movido: gesto ? gesto.movido : false };
@@ -634,6 +701,8 @@ stage.addEventListener('wheel', e => {
 }, { passive: false });
 
 const VISTA_TECLA = { 1: 'encuentro', 2: 'trio' };
+/* la ficha que abren el botón principal e Intro: en la sala 1, la del antepasado de todos; en la 2, la del de los dos parientes */
+function fichaPrincipal() { if (M.fin) abrirFicha(S.vista === 'encuentro' ? M.fin : M.cruces[0].id); }
 function alternarViaje() {
   if (S.vista !== 'encuentro') return;
   if (VJ.on) VJ.on = false;
@@ -653,7 +722,7 @@ addEventListener('keydown', e => {
   else if (k === 't' || k === '0') { encuadrar(true); pintar(); }
   else if (k === 'v') alternarViaje();
   else if (k === 'a') { cerrarRecorrido(); azar(); }
-  else if (k === 'Enter') { if (M.fin) abrirFicha(M.cruces[0].id); }
+  else if (k === 'Enter') fichaPrincipal();
   else if (k === 'c') abrirCamino();
   else if (k === 'r') { if (S.paso >= 0) cerrarRecorrido(); else irPaso(0); }
   else if (k === 'i') abrir('#d-notas');
@@ -673,6 +742,9 @@ $('.salas').addEventListener('keydown', e => {              /* pestañas: las fl
 for (const v of VISTAS) $('#t-' + v).addEventListener('click', () => { cerrarRecorrido(); setVista(v); });
 function alPulsar(sel, f) { $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) f(b.dataset); }); }
 alPulsar('#seres', d => { if (d.k != null) abrirSelector(+d.k); });
+$('#seres').addEventListener('scroll', bordes, { passive: true });
+$('#b-anadir').addEventListener('click', () => abrirSelector(S.enc.length));
+$('#b-quitar').addEventListener('click', quitarSer);
 alPulsar('#respuestas', d => { if (d.v) { cerrarRecorrido(); responder(+d.v[0], +d.v[1]); } });
 alPulsar('#res', d => { if (d.v) elegirSer(d.v); });
 alPulsar('#camino', d => { if (d.v) abrirFicha(d.v); });
@@ -684,7 +756,7 @@ viajeEl.addEventListener('input', () => { VJ.on = false; S.p = clamp(+viajeEl.va
 $('#b-todo').addEventListener('click', () => { encuadrar(true); pintar(); });
 $('#b-mas').addEventListener('click', () => acercar(1 / 1.6));
 $('#b-menos').addEventListener('click', () => acercar(1.6));
-$('#b-ficha').addEventListener('click', () => { if (M.fin) abrirFicha(M.cruces[0].id); });
+$('#b-ficha').addEventListener('click', fichaPrincipal);
 $('#b-ficha2').addEventListener('click', () => { if (M.fin) abrirFicha(M.fin); });
 $('#b-camino').addEventListener('click', abrirCamino);
 $('#b-tour').addEventListener('click', () => { if (S.paso >= 0) cerrarRecorrido(); else irPaso(0); });

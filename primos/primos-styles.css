@@ -26,7 +26,7 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 #stage.mano{cursor:grab}
 #stage.mano.tira{cursor:grabbing}
 
-/* cabecera, salas y cartela: una columna fija arriba; primos-app.js mide dónde acaba */
+/* cabecera, salas, pregunta de la sala 2 y cartela: una columna fija arriba; primos-app.js mide dónde acaba */
 .arriba{position:fixed;left:0;right:0;top:0;padding:calc(14px + env(safe-area-inset-top,0px)) calc(18px + env(safe-area-inset-right,0px)) 0 calc(18px + env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:10px;pointer-events:none;z-index:5}
 .arriba>*{pointer-events:auto}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
@@ -102,18 +102,34 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .ser:hover{background:rgba(255,255,255,.08)}
 .ser .nom{min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:anywhere}   /* un nombre largo se parte antes que cortarse */
 .ser::after{content:"";width:6px;height:6px;flex:none;border-right:1.5px solid var(--dust);border-bottom:1.5px solid var(--dust);transform:rotate(45deg) translate(-1px,-1px);margin-left:1px}
+/* en la sala 1 se pueden añadir más: con más de dos, cada botón guarda su ancho y, si no caben, la fila se desplaza de
+   lado (el relleno deja sitio al contorno del foco, que la caja con desplazamiento recortaría) */
+.seres.varios{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;padding:4px;margin:-4px}
+.seres.varios .ser{flex:none}
+/* por el lado por el que la fila sigue (primos-app.js lo marca), se difumina */
+.seres.varios{--fi:0px;--fd:0px;-webkit-mask-image:linear-gradient(to right,transparent,#000 var(--fi),#000 calc(100% - var(--fd)),transparent);mask-image:linear-gradient(to right,transparent,#000 var(--fi),#000 calc(100% - var(--fd)),transparent)}
+.seres.varios.ini{--fi:26px}
+.seres.varios.fin{--fd:26px}
+/* el botón de añadir: un hueco más de la fila, de trazos */
+#b-anadir{flex:none;align-self:stretch;border-style:dashed;border-color:rgba(255,255,255,.28);border-radius:14px;color:var(--ink);padding:5px 14px 5px 11px}
+#b-anadir svg{width:14px;height:14px;flex:none}
 #b-azar{flex:none;margin-left:auto}
 #b-azar svg{width:15px;height:15px;flex:none}
 /* el viaje: un botón y un mando que dice cuánto se ha retrocedido */
 #f-encuentro{flex-wrap:nowrap;gap:12px}
 #viaje{flex:1 1 auto;min-width:0;height:24px;margin:0;accent-color:var(--tint);cursor:pointer}
 #b-viajar{flex:none;min-width:72px;justify-content:center}
-/* la pregunta de la sala 2 y sus tres respuestas */
-#f-trio{gap:6px 12px}
-#respuestas .chipb{color:var(--ink)}
+/* la pregunta de la sala 2 y sus tres respuestas: encima del dibujo, que es donde se mira; solo ocupa lo que mide,
+   para que a su lado se pueda arrastrar la regla */
+#f-trio{align-self:flex-start;max-width:100%;gap:8px 14px;pointer-events:none}
+#f-trio>*{pointer-events:auto}
+#l-pregunta{font-size:15px;font-weight:600;color:var(--ink);white-space:normal}
+#respuestas .chipb{color:var(--ink);background:var(--glass)}
+#respuestas .chipb:hover{background:rgba(255,255,255,.1)}
 #respuestas .chipb[data-r="bien"]{border-color:var(--tint);background:rgba(255,209,102,.16)}
 #respuestas .chipb[data-r="mal"]{opacity:.55;text-decoration:line-through}
-#respuestas .chipb[data-r]{cursor:default}
+#respuestas .chipb[aria-disabled="true"]{cursor:default}
+#respuestas .chipb[aria-disabled="true"]:not([data-r]){background:transparent}
 .acciones{flex-wrap:wrap;align-items:center}
 /* un botón con dos largos de texto: el corto, donde el largo no cabe */
 .corto{display:none}
@@ -121,8 +137,8 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .acciones .zoom{margin-left:6px}
 .chipb.redondo svg{width:15px;height:15px}
 
-/* qué se ve en cada vista */
-body[data-vista="encuentro"] #f-trio,body[data-vista="trio"] #f-encuentro{display:none}
+/* qué se ve en cada vista; con el recorrido abierto la pregunta no se hace: sus paradas enseñan el trío ya resuelto */
+body[data-vista="encuentro"] #f-trio,body[data-vista="trio"] #f-encuentro,body[data-vista="trio"] #b-anadir,.con-cartela #f-trio{display:none}
 
 /* diálogos */
 dialog{background:var(--glass2);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:20px;width:min(580px,calc(100vw - 32px));max-height:min(84vh,760px);box-shadow:0 30px 80px rgba(0,0,0,.5);-webkit-user-select:text;user-select:text}
@@ -164,6 +180,11 @@ a.chipb{text-decoration:none}
 .camino .nadie{color:var(--dust);font-size:14px;padding:6px 10px;margin:0}
 .fuentes{margin:0;padding-left:18px;font-size:14px;line-height:1.5;color:var(--ink)}
 .fi-nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+/* el título del selector y, si se puede, el botón que quita del dibujo al ser vivo que se iba a cambiar */
+.el-cab{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 36px 12px 0}
+.el-cab h2{margin:0;padding:0}
+#b-quitar{color:var(--ink)}
+#b-quitar[hidden]{display:none}
 .buscar input{width:100%;font:inherit;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
 .buscar #res{margin-top:10px;max-height:min(56vh,470px);overflow-y:auto;overscroll-behavior:contain}
 .buscar h3{font-family:var(--f-text);font-size:12.5px;font-weight:600;color:var(--dust);margin:12px 0 4px;letter-spacing:0}
@@ -213,8 +234,12 @@ a.chipb{text-decoration:none}
   .ser .fig img{max-width:25px;max-height:25px}
   .ser .fig svg{width:19px;height:19px}
   .ser::after{display:none}
+  .seres.varios .ser{max-width:46vw}
+  #b-anadir{width:36px;padding:0;justify-content:center;border-radius:12px}
   #b-azar{width:32px;height:32px;padding:0;justify-content:center}
-  #b-azar span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  #b-anadir span,#b-azar span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  #f-trio{gap:6px 10px}
+  #l-pregunta{font-size:14px}
   #respuestas{gap:5px}
   #respuestas .chipb{padding:5px 10px;font-size:12.5px}
   .acciones{flex:1 1 100%;margin-left:0;flex-wrap:nowrap}
@@ -224,10 +249,12 @@ a.chipb{text-decoration:none}
   .lectura{font-size:13px;min-height:4.3em;align-items:flex-start}
   #hint{white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 48px);border-radius:16px}
 }
-/* tres seres vivos con su figura no caben en una fila estrecha: en la sala 2 queda el nombre, que es lo que se lee */
+/* tres seres vivos con su figura no caben en una fila estrecha: en la sala 2, y en la 1 cuando hay más de dos, queda el
+   nombre, que es lo que se lee (la figura está en el dibujo) */
 @media (max-width:480px){
-  body[data-vista="trio"] .ser .fig{display:none}
+  body[data-vista="trio"] .ser .fig,.seres.varios .ser .fig{display:none}
   body[data-vista="trio"] .ser{padding:3px 6px;min-height:36px;justify-content:center;text-align:center}
+  .seres.varios .ser{padding:3px 10px;min-height:36px}
 }
 @media (max-width:350px){
   body[data-vista="trio"] .ser{padding:3px 5px;font-size:11.5px}
@@ -261,12 +288,14 @@ a.chipb{text-decoration:none}
 /* paso 2: con el recorrido, sin lectura */
 .ap2 .lectura{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .ap2.con-cartela .pie{display:none}
-/* paso 3: la lectura en dos líneas; con el recorrido, sin controles secundarios ni los rótulos de los mandos (la
-   parada ya fija la vista; quedan el teclado y los gestos) */
+/* paso 3: la lectura en dos líneas; con el recorrido, sin controles secundarios (la parada ya fija la vista; quedan
+   el teclado y los gestos) */
 .ap3 .lectura{-webkit-line-clamp:2}
-.ap3.con-cartela .sec,.ap3.con-cartela .rot{display:none}
-/* paso 4, el último: sin controles secundarios; con el recorrido, sin cabecera (la cartela tiene su propio botón de cerrar) */
+.ap3.con-cartela .sec{display:none}
+/* paso 4, el último: sin controles secundarios; con el recorrido, sin cabecera (la cartela tiene su propio botón de
+   cerrar). En la sala 2 «Otro trío» no es secundario: es como se sigue jugando, y se queda */
 .ap4 .sec{display:none}
+.ap4:not(.con-cartela) body[data-vista="trio"] #b-azar{display:inline-flex}
 .ap4.con-cartela .top{display:none}
 /* pantallas bajas (móvil apaisado): cabecera y pie mínimos para que quede dibujo */
 .low .arriba{padding-top:calc(8px + env(safe-area-inset-top,0px));gap:6px}
@@ -282,23 +311,33 @@ a.chipb{text-decoration:none}
 .low .ser .fig{width:26px;height:26px;border-radius:8px}
 .low .ser .fig img{max-width:23px;max-height:23px}
 .low .ser .fig svg{width:18px;height:18px}
-.low .dock{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:14px}
+/* dos columnas: los seres vivos, que ceden si son muchos (su fila se desplaza), y los mandos de la sala */
+.low .dock{display:grid;grid-template-columns:minmax(0,auto) minmax(176px,1fr);align-items:center;column-gap:14px}
 .low .dock>.pie{grid-column:1 / -1}
 .low .acciones{flex-wrap:nowrap}
 .low .pie{flex-wrap:nowrap}
 /* la lectura, en tres líneas como mucho: lo que no quepa lo dicen los rótulos del dibujo */
 .low .lectura{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;min-height:0;font-size:12.5px;line-height:1.35}
-/* en la sala 2 los tres seres vivos quedan en su figura (el nombre está en el dibujo y en las respuestas) y la pregunta
-   la hace la lectura: así las tres respuestas caben a su lado */
-.low #l-pregunta{display:none}
-.low body[data-vista="trio"] .ser{padding-right:8px;gap:5px}
-.low body[data-vista="trio"] .ser .nom,.low #b-azar span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* en la sala 2 la pregunta y sus respuestas van sobre el dibujo, en una fila si caben (la pregunta, en dos líneas si
+   hace falta) y, si no, la pregunta encima; abajo, los tres seres vivos quedan en su figura (el nombre está en el
+   dibujo y en las respuestas) y la lectura se pone a su lado, que así el pie no le quita al dibujo el alto que le ha
+   quitado la pregunta */
+.low #f-trio{gap:4px 10px}
+.low #l-pregunta{font-size:12.5px;line-height:1.25;flex:1 1 150px;max-width:max-content}
+.low #respuestas{flex:0 1 auto}
+.low body[data-vista="trio"] .dock>.pie{grid-column:2}
+.low body[data-vista="trio"] .ser{padding-right:3px;gap:5px}
+.low body[data-vista="trio"] .ser::after{display:none}
+.low body[data-vista="trio"] .ser .nom,.low #b-azar span,.low #b-anadir span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .low #b-azar{width:32px;height:32px;padding:0;justify-content:center}
+.low #b-anadir{width:32px;padding:0;justify-content:center;border-radius:12px}
 .low #respuestas .chipb{padding:5px 10px;font-size:12.5px}
-/* si además es estrecha, los botones de la ficha llevan el texto corto, que deja sitio a la lectura */
+/* si además es estrecha, los botones de la ficha llevan el texto corto, que deja sitio a la lectura; y en la sala 2,
+   donde la lectura comparte fila con los seres vivos, se van los botones del encuadre (quedan el pellizco y el teclado) */
 @media (max-width:720px){
   .low .acciones .largo{display:none}
   .low .acciones .corto{display:inline}
+  .low body[data-vista="trio"] .zoom{display:none}
 }
 /* y de las salas que no se están viendo queda solo el número (el nombre sigue ahí para quien no
    mira la pantalla): así caben en una fila */

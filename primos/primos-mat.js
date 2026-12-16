@@ -60,6 +60,29 @@ const PRI = (() => {
       for (let p = dentro; p !== fuera; p = padre[p]) if (!nodo[p].dt) firme = true;
       return { par, solo, dentro, fuera, firme };
     }
+    /* El árbol pequeño que forman unos cuantos seres vivos distintos (dos o más), sin nadie más: solo sus antepasados
+       comunes. cruces: del más reciente al más antiguo, y cada uno con las dos ramas que junta (de: un ser vivo u otro
+       de estos cruces), el cruce en el que se une él a su vez (en: null en el último) y si esa unión es firme (false
+       si todos los grupos que lo separan del siguiente están en debate como rama entera). fin: el último, el de
+       todos. filas: el orden en que hay que dibujarlos para que ninguna rama cruce a otra, moviendo lo menos posible
+       el orden en que llegan: en cada cruce va primero la rama que tiene al que llegó antes. */
+    function inducido(ids) {
+      const pos = Object.create(null); ids.forEach((id, i) => { pos[id] = i; });
+      const suyos = r => hojas(r).filter(h => h in pos), primero = r => Math.min(...suyos(r).map(h => pos[h]));
+      const dentro = new Set();
+      for (let i = 0; i < ids.length; i++) for (let k = i + 1; k < ids.length; k++) dentro.add(comun(ids[i], ids[k]));
+      const de = Object.create(null), en = Object.create(null);
+      for (const c of dentro) {
+        de[c] = nodo[c].h.map(h => { const l = suyos(h); return l.length === 1 ? l[0] : l.reduce((a, b) => comun(a, b)); }).sort((a, b) => primero(a) - primero(b));
+        for (const r of de[c]) en[r] = c;
+      }
+      const fin = [...dentro].find(c => !en[c]);
+      const firme = c => { if (!en[c]) return true; for (let p = c; p !== en[c]; p = padre[p]) if (!nodo[p].dt) return true; return false; };
+      const orden = r => hoja[r] ? [r] : orden(de[r][0]).concat(orden(de[r][1]));
+      /* un cruce es siempre más reciente que el siguiente de su linaje (la regla del catálogo); a igualdad, antes el más hondo */
+      const cruces = [...dentro].sort((a, b) => fecha(a).c - fecha(b).c || linaje(b).length - linaje(a).length).map(c => ({ id: c, de: de[c], en: en[c] || null, firme: firme(c) }));
+      return { cruces, fin, filas: orden(fin) };
+    }
     /* Lo que incumple la regla del catálogo: de cada rama a su cruce, el centro crece y los extremos no decrecen.
        De cada fallo, la rama, su cruce y qué falla: «c», el centro; «v», el extremo antiguo; «j», el reciente. */
     function incoherencias() {
@@ -72,19 +95,12 @@ const PRI = (() => {
       }
       return mal;
     }
-    return { raiz, hoja, nodo, padre, es, hojas, linaje, comun, fecha, otra, camino, trio, incoherencias };
+    return { raiz, hoja, nodo, padre, es, hojas, linaje, comun, fecha, otra, camino, trio, inducido, incoherencias };
   }
 
   /* Cuántos seres vivos se han unido ya a un linaje cuando se ha retrocedido hasta t Ma. pasos: lo que da camino(),
      cada uno con su fecha central en c. */
   const unidos = (pasos, t) => pasos.reduce((n, p) => n + (p.c <= t ? p.hojas.length : 0), 0);
-
-  /* El orden de las tres filas de un trío ya resuelto: los dos parientes juntos y el tercero a un lado, moviendo lo
-     menos posible el orden en que estaban. */
-  function filas(orden, solo) {
-    const i = orden.indexOf(solo);
-    return i === 1 ? [orden[0], orden[2], orden[1]] : orden.slice();
-  }
 
   /* ---------- la regla ---------- */
   /* La ventana es su centro c y su ancho z, en décadas; lo antiguo queda a la izquierda. La regla acaba en eje.max,
@@ -114,5 +130,5 @@ const PRI = (() => {
     });
   }
 
-  return { lg, clamp, centro, viejo, joven, arbol, unidos, filas, limitar, encuadre, colocar };
+  return { lg, clamp, centro, viejo, joven, arbol, unidos, limitar, encuadre, colocar };
 })();

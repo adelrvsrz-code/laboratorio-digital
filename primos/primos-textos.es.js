@@ -28,11 +28,11 @@ const T = {
     'ayuda': 'Ayuda',
     'ayuda.tip': 'Ayuda (?)',
     'ayuda.titulo': 'Cómo se maneja',
-    'ayuda.encuentro': 'En «El encuentro» eliges dos seres vivos. Cada uno es una línea que retrocede en el tiempo, y donde las dos se juntan vivió su último antepasado común: la mancha es el margen con el que se conoce su fecha.',
+    'ayuda.encuentro': 'En «El encuentro» eliges dos seres vivos. Cada uno es una línea que retrocede en el tiempo, y donde las dos se juntan vivió su último antepasado común: la mancha es el margen con el que se conoce su fecha. Puedes añadir más, hasta seis: la línea de cada uno se junta con la de su pariente más cercano entre los que ya están.',
     'ayuda.trio': 'En «El trío» eliges tres y respondes cuáles dos son parientes más cercanos, es decir, cuáles comparten un antepasado que el tercero no tiene.',
     'ayuda.ma': 'La regla va en millones de años (Ma) y cada marca queda diez veces más atrás que la siguiente. Los rótulos que la acompañan son sucesos de «Hace cuánto».',
     'ayuda.tocar': 'Tocar un ser vivo',
-    'ayuda.tocar.que': 'lo cambia por otro',
+    'ayuda.tocar.que': 'lo cambia por otro o, si hay más de dos, lo quita',
     'ayuda.mancha': 'Tocar una mancha',
     'ayuda.mancha.que': 'abre la ficha de ese antepasado',
     'ayuda.arrastrar': 'Arrastrar',
@@ -53,6 +53,8 @@ const T = {
     'ayuda.rigor': 'Cada fecha es la que publica un estudio, con su intervalo. Ninguna es una medida directa: «Cómo se sabe» cuenta de dónde salen y qué está en debate.',
     'ayuda.imagenes': 'Las imágenes de los seres vivos son ilustraciones generadas con una IA de imagen a partir de descripciones propias; no son fotografías. Los que aún no tienen la suya llevan un icono de su tipo.',
     'seres': 'Seres vivos elegidos',
+    'anadir': 'Añadir otro ser vivo',
+    'anadir.corto': 'Añadir',
     'azar': 'Al azar',
     'azar.trio': 'Otro trío',
     'viajar': 'Viajar',
@@ -74,6 +76,7 @@ const T = {
     'pista': 'Toca un ser vivo para cambiarlo',
     'cerrar': 'Cerrar',
     'elegir': 'Elegir un ser vivo',
+    'elegir.mas': 'Añadir un ser vivo',
     'elegir.campo': 'Buscar por nombre',
     'elegir.nada': 'No hay ninguno con ese nombre.',
     'ficha.sobre': 'Antepasado común',
@@ -91,6 +94,7 @@ const T = {
     'camino.titulo': 'Quién se une por el camino',
     'camino.texto': 'Al retroceder, cada linaje se va juntando con los de sus parientes. Cada fila es uno de esos cruces, con su fecha: tócala para abrir su ficha.',
     'camino.encuentro': 'El encuentro',
+    'camino.encuentros': 'Los encuentros',
     'camino.juntos': 'Ya juntos, hasta el origen',
     'camino.nadie': 'Nadie más del catálogo se une antes.',
     'cv.hoy': 'hoy',
@@ -98,6 +102,7 @@ const T = {
     'cv.red': 'la mitocondria',
     'lec.hoy': 'Hoy. Cada línea es un linaje: al retroceder se le van uniendo los de sus parientes, hasta que las líneas se juntan.',
     'lec.debate': 'Este parentesco está en debate.',
+    'lec.debate.varios': 'El orden de alguna de estas ramas está en debate.',
   },
   f: {
     paso: (i, n) => `${i} de ${n}`,
@@ -115,6 +120,8 @@ const T = {
     cvEntre: (a, b) => `${a}–${b} Ma`,
     regla: v => `${v} Ma`,
     lecEncuentro: (par, cuando, nivel) => `${par}: su último antepasado común vivió ${cuando}. ${nivel}.`,
+    /* con más de dos en la sala 1: n, cuántos son; fuera llega sin la unidad, que ya se ha dicho */
+    lecVarios: (par, dentro, n, fuera) => `Los parientes más cercanos son ${par}. Su antepasado común vivió ${dentro}; el de los ${['', '', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'][n] || n}, ${fuera}.`,
     lecViaje: (hace, n) => `${hace}. ` + (n === 0 ? 'Todavía no se les ha unido ningún otro ser vivo del catálogo.' : n === 1 ? 'Por el camino se les ha unido 1 ser vivo más del catálogo.' : `Por el camino se les han unido ${n} seres vivos más del catálogo.`),
     lecTrioAntes: tres => `${tres}: dos de ellos comparten un antepasado que el tercero no tiene.`,
     /* r: «si» o «no», lo que se respondió, o «ver» si se enseña sin preguntar */
@@ -127,6 +134,11 @@ const T = {
     otra: (cuando, fuente) => `${cuando}: ${fuente}.`,
     fosil: v => `El estudio exige que sea anterior a hace ${v} millones de años: es la edad mínima que da al fósil con el que calibra este cruce.`,
     caminoDe: n => `Desde ${n}`,
+    /* en «El camino», con más de dos: quiénes se encuentran en un cruce (los de un lado con los del otro) y el tramo
+       que recorren juntos después */
+    con: (a, b) => `${a}, con ${b}`,
+    caminoJuntos: l => `Ya juntos: ${l}`,
+    quitar: n => `Quitar ${n}`,
     unidos: n => `+${n}`,
   },
   grupos: {
