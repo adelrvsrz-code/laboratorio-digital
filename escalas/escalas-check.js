@@ -185,6 +185,16 @@ const tpl = read('escalas-template.html'), app = read('escalas-app.js');
 if (!/window\.FOTO\s*=/.test(app) || !/FOTO\("/.test(read('escalas-build.js'))) fail('el ensamblado entrega cada imagen con FOTO(id, base64) y escalas-app.js tiene que definirla');
 for (const m of ['CSS', 'BASE', 'TEXTOS', 'DATA', 'ICONS', 'APP', 'FOTOS']) if (tpl.split('{{' + m + '}}').length !== 2) fail('la plantilla debe tener una vez el marcador', m);
 if (!tpl.includes('<html lang="{{LANG}}">')) fail('la plantilla debe declarar el idioma con el marcador LANG');
+/* Un toque en el visor abre la ficha al levantar el dedo, y en una pantalla táctil el navegador manda después un «click» al
+   mismo punto, que cae en la ficha recién abierta. El toque que la abre apunta la hora y ese click se descarta (NOTAS) */
+{
+  const fin = (/\nfunction pointerEnd\(e\) \{\n([\s\S]*?)\n\}\n/.exec(app) || [])[1] || '';
+  const abre = fin.match(/\bselect\(/g) || [], apunta = fin.match(/\bselect\([^;]*\);\s*abierta = performance\.now\(\);/g) || [];
+  if (!abre.length || abre.length !== apunta.length) fail('escalas-app.js: el toque que abre la ficha al levantar el dedo (pointerEnd) debe apuntar la hora en «abierta»');
+  if (!/\naddEventListener\('pointerdown', \(\) => \{\s*abierta = 0;\s*\}, true\)/.test(app)) fail('escalas-app.js: un toque nuevo debe poner «abierta» a cero antes que nada (pointerdown en captura)');
+  const quita = (/\naddEventListener\('click', e => \{([^]*?)\}, true\);/.exec(app) || [])[1] || '';
+  if (!/abierta = 0;/.test(quita) || !/panel\.contains\(e\.target\)/.test(quita) || !/e\.stopPropagation\(\)/.test(quita) || !/e\.preventDefault\(\)/.test(quita)) fail('escalas-app.js: falta el «click» en captura que descarta el que cae en la ficha recién abierta por un toque');
+}
 const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]))];
 const uiApp = [...new Set([...app.matchAll(/T\.ui\[['"]([^'"]+)['"]\]/g)].map(m => m[1]))];
 const fApp = [...new Set([...app.matchAll(/T\.f\.(\w+)/g)].map(m => m[1]))];
