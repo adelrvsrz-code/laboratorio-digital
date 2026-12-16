@@ -21,13 +21,17 @@ for (const m of ['CSS', 'BASE', 'TEXTOS', 'FIS', 'DATA', 'APP', 'NOTAS', 'CABECE
 if (!tpl.includes('<html lang="{{LANG}}">')) fail('la plantilla debe declarar el idioma con el marcador LANG');
 { const orden = ['BASE', 'TEXTOS', 'FIS', 'DATA', 'APP'].map(m => tpl.indexOf('{{' + m + '}}')); if (orden.some((x, i) => i && x < orden[i - 1])) fail('la plantilla debe cargar BASE, TEXTOS, FIS, DATA y APP en ese orden'); }
 for (const id of new Set((app.match(/\$\('#[a-z][\w-]*'/g) || []).map(x => x.slice(4, -1)))) if (!tpl.includes('id="' + id + '"')) fail('espectro-app.js usa #' + id + ' y la plantilla no lo tiene');
-/* Un toque en el visor abre la ficha al levantar el dedo, y en una pantalla táctil el navegador manda después un «click» al
-   mismo punto, que cae en la ficha recién abierta. El toque que la abre apunta la hora y ese click se descarta (NOTAS) */
+/* Un toque en el visor abre la ficha al levantar el dedo, y en una pantalla táctil el navegador manda después un «mousedown»
+   y un «click» al mismo punto, que caen en la ficha recién abierta. El toque que la abre apunta la hora; el visor anula en
+   el «touchend» lo que vendría detrás y, por si llega, ese click se descarta. Y el visor no escucha el «click», que le
+   quitaría al dedo la ayuda del navegador junto a los botones (NOTAS) */
 {
   const fin = (/\nfunction pointerEnd\(e\) \{\n([\s\S]*?)\n\}\n/.exec(app) || [])[1] || '';
   const abre = fin.match(/\bselect\(/g) || [], apunta = fin.match(/\bselect\([^;]*\);\s*abierta = performance\.now\(\);/g) || [];
   if (!abre.length || abre.length !== apunta.length) fail('espectro-app.js: el toque que abre la ficha al levantar el dedo (pointerEnd) debe apuntar la hora en «abierta»');
   if (!/\naddEventListener\('pointerdown', \(\) => \{\s*abierta = 0;\s*\}, true\)/.test(app)) fail('espectro-app.js: un toque nuevo debe poner «abierta» a cero antes que nada (pointerdown en captura)');
+  if (/stage\.addEventListener\('click'/.test(app)) fail('espectro-app.js: el visor no debe escuchar «click»: ocupa toda la ventana, y con ese listener el navegador deja de corregir el toque que cae junto a un botón');
+  if (!/\nstage\.addEventListener\('touchend', e => \{\s*if \(abierta && e\.cancelable\) e\.preventDefault\(\);\s*\}, \{ passive: false \}\);/.test(app)) fail('espectro-app.js: falta el «touchend» del visor que anula lo que el navegador manda detrás del toque que abrió la ficha');
   const quita = (/\naddEventListener\('click', e => \{([^]*?)\}, true\);/.exec(app) || [])[1] || '';
   if (!/abierta = 0;/.test(quita) || !/panel\.contains\(e\.target\)/.test(quita) || !/e\.stopPropagation\(\)/.test(quita) || !/e\.preventDefault\(\)/.test(quita)) fail('espectro-app.js: falta el «click» en captura que descarta el que cae en la ficha recién abierta por un toque');
 }
