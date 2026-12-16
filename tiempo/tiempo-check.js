@@ -228,6 +228,19 @@ if (!/PRIMOS_BASE \+ '#' \+ p\b/.test(app) || !/hasOwnProperty\.call\(PRIMOS, e\
 for (const v of VISTAS) if (!tpl.includes('id="t-' + v + '"') || !tpl.includes('id="f-' + v + '"')) fail('la plantilla debe tener la pestaña y la fila de controles de la sala', v);
 for (const u of UNIDADES) if (!tpl.includes('data-v="' + u + '"')) fail('la plantilla debe tener el botón de la unidad', u);
 for (const m of app.matchAll(/\$\('#([\w-]+)'\)/g)) if (!tpl.includes('id="' + m[1] + '"')) fail('tiempo-app.js busca #' + m[1] + ' y la plantilla no lo tiene');
+/* Un toque en el visor se atiende al levantar el dedo. En una pantalla táctil el navegador manda detrás un «mousedown» y un
+   «click» al mismo punto, que caerían en la ficha recién abierta o en el pie, que crece al elegir un suceso: el visor los
+   anula en el «touchend» y, por si llegan, el click que no cae en él se descarta. Y el visor no escucha el «click», que le
+   quitaría al dedo la ayuda del navegador junto a los botones (NOTAS, decisión 16) */
+{
+  const fin = (/\nfunction finGesto\(e\) \{\n([\s\S]*?)\n\}\n/.exec(app) || [])[1] || '';
+  if (!/abrirFicha\(\); else elegir\(id\);\s*atendido = performance\.now\(\);/.test(fin)) fail('tiempo-app.js: el toque se atiende al levantar el dedo (finGesto) y debe apuntar la hora en «atendido»');
+  if (/stage\.addEventListener\('click'/.test(app)) fail('tiempo-app.js: el visor no debe escuchar «click»: ocupa toda la ventana, y con ese listener el navegador deja de corregir el toque que cae junto a un botón');
+  if (!/\nstage\.addEventListener\('touchend', e => \{\s*if \(atendido && e\.cancelable\) e\.preventDefault\(\);\s*\}, \{ passive: false \}\);/.test(app)) fail('tiempo-app.js: falta el «touchend» del visor que anula lo que el navegador manda detrás de un toque ya atendido');
+  if (!/\naddEventListener\('pointerdown', \(\) => \{\s*atendido = 0;\s*\}, true\)/.test(app)) fail('tiempo-app.js: un toque nuevo debe poner «atendido» a cero antes que nada (pointerdown en captura)');
+  const quita = (/\naddEventListener\('click', e => \{([^]*?)\}, true\);/.exec(app) || [])[1] || '';
+  if (!/atendido = 0;/.test(quita) || !/e\.target !== stage/.test(quita) || !/e\.stopPropagation\(\)/.test(quita) || !/e\.preventDefault\(\)/.test(quita)) fail('tiempo-app.js: falta el «click» en captura que descarta el que llega tras un toque atendido y no cae en el visor');
+}
 const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]))];
 const uiApp = [...new Set([...app.matchAll(/T\.ui\[['"]([^'"]+)['"]\]/g)].map(m => m[1]))];
 const fApp = [...new Set([...app.matchAll(/T\.f\.(\w+)/g)].map(m => m[1]))];

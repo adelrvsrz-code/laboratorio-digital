@@ -677,10 +677,9 @@ function frame(t) {
 
 /* ---------- entrada ---------- */
 /* Un dedo o el ratón arrastran la regla; dos dedos la acercan o la alejan sin soltar lo que hay entre ellos; un toque
-   sin arrastre abre la ficha de la mancha que hay debajo o cambia el ser vivo tocado. El toque se atiende en el
-   «click» y no al levantar el dedo: en una pantalla táctil el «click» llega después y, con la ventana ya abierta,
-   caería en ella (la cerraría, o pulsaría el botón que quedara debajo del dedo). */
-const dedos = new Map(); let gesto = null, toque = 0;                         /* toque: cuándo se levantó un dedo que no había arrastrado */
+   sin arrastre abre la ficha de la mancha que hay debajo o cambia el ser vivo tocado. El toque se atiende al levantar
+   el dedo. */
+const dedos = new Map(); let gesto = null, atendido = 0;                      /* atendido: cuándo abrió una ventana el último toque del visor */
 /* de lo que hay bajo el dedo, lo que tiene el centro más cerca (con varias filas, dos manchas pueden quedar juntas) */
 const tocado = (x, y) => { let mejor = null, dm = Infinity; for (const h of HIT) if (x >= h.x0 && x <= h.x1 && y >= h.y0 && y <= h.y1) { const d = Math.hypot(x - (h.x0 + h.x1) / 2, y - (h.y0 + h.y1) / 2); if (d < dm) { dm = d; mejor = h; } } return mejor; };
 function empezarGesto() {
@@ -690,7 +689,7 @@ function empezarGesto() {
 }
 stage.addEventListener('pointerdown', e => {
   if (e.button > 0) return;
-  stage.setPointerCapture(e.pointerId); dedos.set(e.pointerId, { x: e.clientX, y: e.clientY }); toque = 0;
+  stage.setPointerCapture(e.pointerId); dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (dedos.size === 1) gesto = null;
   empezarGesto(); quitarPista();
 });
@@ -712,14 +711,26 @@ function finGesto(e) {
   dedos.delete(e.pointerId); stage.classList.remove('tira');
   if (dedos.size) return empezarGesto();
   const g = gesto; gesto = null;
-  toque = !g || g.movido || e.type === 'pointercancel' ? 0 : performance.now();
+  if (!g || g.movido || e.type === 'pointercancel') return;
+  const h = tocado(e.clientX, e.clientY); if (!h) return;
+  const f = document.activeElement; if (f && f !== body) f.blur();           /* lo que haría el «mousedown» que se anula más abajo */
+  if (h.cruce) abrirFicha(h.cruce); else abrirSelector(h.ser);
+  atendido = performance.now();
 }
 stage.addEventListener('pointerup', finGesto); stage.addEventListener('pointercancel', finGesto);
-stage.addEventListener('click', e => {
-  const t = toque; toque = 0; if (!t || performance.now() - t > 700) return;
-  const h = tocado(e.clientX, e.clientY);
-  if (h && h.cruce) abrirFicha(h.cruce); else if (h) abrirSelector(h.ser);
-});
+/* Con el dedo, detrás del toque el navegador manda un «mousedown» y un «click» al mismo punto, y ahí ya no está el
+   visor: está la ventana que el toque acaba de abrir. Ese click la cerraría, si cae fuera de su caja, o pulsaría lo que
+   quedara debajo (en el selector, otro ser vivo); el mousedown le quitaría el foco al ser vivo marcado y dejaría
+   resaltado lo que hubiera bajo el dedo. El visor ya ha atendido el toque, así que anula lo que el navegador iba a
+   mandar detrás («preventDefault» en el «touchend»). Por si un navegador no hace caso, el click que llegue sin otro
+   toque de por medio y no caiga en el visor se descarta. Atender el toque en un «click» del visor ahorraría todo esto,
+   pero quita la ayuda que el navegador da al dedo que cae junto a un botón. */
+stage.addEventListener('touchend', e => { if (atendido && e.cancelable) e.preventDefault(); }, { passive: false });
+addEventListener('pointerdown', () => { atendido = 0; }, true);
+addEventListener('click', e => {
+  const t = atendido; atendido = 0;
+  if (t && performance.now() - t < 700 && e.target !== stage) { e.stopPropagation(); e.preventDefault(); }
+}, true);
 stage.addEventListener('wheel', e => {
   e.preventDefault(); quitarPista();
   acercar(Math.exp(clamp(e.deltaY, -120, 120) * .0022), e.clientX);

@@ -293,6 +293,19 @@ if (!tpl.includes('<html lang="{{LANG}}">')) fail('la plantilla debe declarar el
 { const o = ['BASE', 'TEXTOS', 'MAT', 'DATA', 'HITOS', 'APP', 'FOTOS'].map(k => tpl.indexOf('{{' + k + '}}')); if (o.some((x, i) => i && x < o[i - 1])) fail('la plantilla debe cargar BASE, TEXTOS, MAT, DATA, HITOS, APP y FOTOS en ese orden'); }
 for (const v of VISTAS) if (!tpl.includes('id="t-' + v + '"') || !tpl.includes('id="f-' + v + '"') || !tpl.includes(`body[data-vista="${v}"]`) && !read('primos-styles.css').includes(`body[data-vista="${v}"]`)) fail('la plantilla y los estilos deben tener la pestaña y la fila de controles de la sala', v);
 for (const m of app.matchAll(/\$\$?\('#([\w-]*\w)['\s>]/g)) if (!tpl.includes('id="' + m[1] + '"')) fail('primos-app.js busca #' + m[1] + ' y la plantilla no lo tiene');
+/* Un toque en el visor se atiende al levantar el dedo. En una pantalla táctil el navegador manda detrás un «mousedown» y un
+   «click» al mismo punto, que caerían en la ventana recién abierta: el visor los anula en el «touchend» y, por si llegan,
+   el click que no cae en él se descarta. Y el visor no escucha el «click», que le quitaría al dedo la ayuda del navegador
+   junto a los botones (NOTAS, decisión 23) */
+{
+  const fin = (/\nfunction finGesto\(e\) \{\n([\s\S]*?)\n\}\n/.exec(app) || [])[1] || '';
+  if (!/abrirFicha\(h\.cruce\); else abrirSelector\(h\.ser\);\s*atendido = performance\.now\(\);/.test(fin)) fail('primos-app.js: el toque que abre una ventana se atiende al levantar el dedo (finGesto) y debe apuntar la hora en «atendido»');
+  if (/stage\.addEventListener\('click'/.test(app)) fail('primos-app.js: el visor no debe escuchar «click»: ocupa toda la ventana, y con ese listener el navegador deja de corregir el toque que cae junto a un botón');
+  if (!/\nstage\.addEventListener\('touchend', e => \{\s*if \(atendido && e\.cancelable\) e\.preventDefault\(\);\s*\}, \{ passive: false \}\);/.test(app)) fail('primos-app.js: falta el «touchend» del visor que anula lo que el navegador manda detrás de un toque ya atendido');
+  if (!/\naddEventListener\('pointerdown', \(\) => \{\s*atendido = 0;\s*\}, true\)/.test(app)) fail('primos-app.js: un toque nuevo debe poner «atendido» a cero antes que nada (pointerdown en captura)');
+  const quita = (/\naddEventListener\('click', e => \{([^]*?)\}, true\);/.exec(app) || [])[1] || '';
+  if (!/atendido = 0;/.test(quita) || !/e\.target !== stage/.test(quita) || !/e\.stopPropagation\(\)/.test(quita) || !/e\.preventDefault\(\)/.test(quita)) fail('primos-app.js: falta el «click» en captura que descarta el que llega tras un toque atendido y no cae en el visor');
+}
 const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]))];
 /* la aplicación pide un texto con su clave escrita, o eligiendo entre dos escritas; una sola se compone: la clase de
    intervalo de una estimación (tipo.ic, tipo.comp, tipo.cota, tipo.punto) */
