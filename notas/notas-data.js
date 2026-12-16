@@ -65,6 +65,21 @@ const EXPOS = {
       return VISTAS.includes(v) && (!resto.length || (resto.map(kv => kv.slice(0, 2)).join('') === [...claves].map(k => k + '=').join('')
         && ids.every(id => SERES.some(s => s.id === id)) && new Set(ids).size === ids.length));
     } },
+  abuelos: { rutas: { es: 'el-arbol-que-no-cabe/', en: 'en/the-tree-that-doesnt-fit/' }, tinte: '#5fb3ff',
+    fuentes: ['../abuelos/abuelos-mat.js', '../abuelos/abuelos-data.js'], da: ['ABU', 'VISTAS', 'G', 'ANOS', 'NACE', 'EJE', 'CENSO', 'ONU', 'NACIDOS', 'DURA', 'MUNDO', 'REAL', 'PUEBLO', 'CHANG', 'MAPA', 'HERENCIA', 'COOP', 'MEDIA', 'EUROPA'],
+    /* la sala y, tras «&»: g, a, n y z (la generación, los años por generación, el año de nacimiento y los años que
+       abarca el eje, o «lejos»); m=pueblo, k (un puesto del árbol de verdad), t, d y s (el tamaño, el alcance y la
+       tirada del pueblo), p y q (las personas elegidas); h, r y x (la generación, la tirada y el antepasado elegido
+       de la sala de la herencia). Cada cosa, dentro de sus límites */
+    vale: ({ VISTAS, G, ANOS, NACE, EJE, REAL, PUEBLO, HERENCIA }, h) => {
+      const [v, ...resto] = h.split('&'), o = Object.create(null);
+      for (const kv of resto) { const i = kv.indexOf('='); if (i < 1) return false; o[kv.slice(0, i)] = kv.slice(i + 1); }
+      const ent = (x, a, b) => /^\d{1,6}$/.test(x) && +x >= a && +x <= b, tam = PUEBLO.tam.includes(+o.t) ? +o.t : PUEBLO.tamDef, gen = ent(o.h, HERENCIA.min, HERENCIA.max) ? +o.h : HERENCIA.def;
+      const admite = { g: x => ent(x, G.min, G.max), a: x => ent(x, ANOS.min, ANOS.max), n: x => ent(x, NACE.min, NACE.max) && (+x - NACE.min) % NACE.paso === 0, z: x => x === 'lejos' || ent(x, EJE.min, EJE.lejos),
+        m: x => x === 'pueblo', k: x => ent(x, 1, 2 ** (REAL.gen + 1) - 1), t: x => ent(x, 1, 1e5) && PUEBLO.tam.includes(+x), d: x => PUEBLO.alcance.some(q => q.id === x), s: x => ent(x, 1, PUEBLO.semillas), p: x => ent(x, 1, tam), q: x => ent(x, 1, tam),
+        h: x => ent(x, HERENCIA.min, HERENCIA.max), r: x => ent(x, 1, HERENCIA.semillas), x: x => ent(x, 0, 2 ** gen - 1) };
+      return VISTAS.includes(v) && Object.keys(o).every(k => Object.keys(admite).includes(k) && admite[k](o[k]));
+    } },
 };
 
 /* Rutas públicas de la sección por idioma: el índice, y cada nota en <índice><slug>/. */
@@ -83,9 +98,10 @@ const CERTEZAS = ['mat', 'ref', 'conv', 'est', 'deb'];
             una función de lo que da la exposición, cuando el hash lleva algo calculado (un instante)
    figuras  las que usa, de notas-figuras.js, en el orden en que aparecen
    cifras   las que dice el texto, calculadas con lo que da la exposición: clave → [valor, formato, decimales].
-            Formato (notas-lib.js, FORMATOS): num y pct, con sus decimales; cents, intervalo con su unidad; ly y anos,
-            años luz y años con su palabra de escala; hora, un instante como hora local en la zona que va en el tercer
-            lugar. El texto las recibe ya escritas en su idioma. */
+            Formato (notas-lib.js, FORMATOS): num y pct, con sus decimales; cents, intervalo con su unidad; cuenta, una
+            cantidad con su palabra de escala; ly y anos, años luz y años con la suya; ano, un año del calendario, sin
+            separador de miles; hora, un instante como hora local en la zona que va en el tercer lugar. El texto las
+            recibe ya escritas en su idioma. */
 
 /* Parámetros cosmológicos de referencia para la nota del universo observable: modelo ΛCDM plano con los valores de
    Planck 2018 (Planck Collaboration, A&A 641, A6, 2020: TT,TE,EE+lowE+lensing). H0 en km/s/Mpc; Om, densidad de
@@ -100,6 +116,49 @@ function simpson(f, a, b, n) { let s = f(a) + f(b); const d = (b - a) / n; for (
 const RUEDA = { ancho: 205, perfil: 55, llanta: 16, radios: 5, fps: 24 };
 
 const NOTAS = [
+  {
+    id: 'billon', expo: 'abuelos', fecha: '2026-12-16',
+    slug: { es: 'por-que-no-tienes-un-billon-de-antepasados', en: 'why-you-dont-have-a-trillion-ancestors' },
+    /* el caso: la cuenta de la exposición con lo de entrada (cuándo nace quien hace de raíz y cuántos años dura una
+       generación), su árbol de verdad, la tirada de entrada de su pueblo y su modelo de herencia. en(g): la generación
+       g, con su año, sus puestos y la población del mundo en ese año; filas(y): las dos fechas de la tabla de población
+       entre las que cae el año y; morgans: cuántos cortes hacen, de media, un padre y una madre juntos al pasar sus
+       cromosomas */
+    caso: ({ ABU, G, ANOS, NACE, CENSO, ONU, REAL, PUEBLO, MAPA }) => {
+      const tabla = ABU.tabla(CENSO, ONU), suma = l => l.reduce((a, b) => a + b, 0);
+      const en = g => { const y = ABU.ano(NACE.def, ANOS.def, g); return { g, y, p: ABU.puestos(g), pob: ABU.poblacion(tabla, y) }; };
+      const P = ABU.pueblo(PUEBLO.tamDef, PUEBLO.alcance[0].v, PUEBLO.gen, PUEBLO.semilla);
+      const filas = y => { const i = tabla.findIndex(r => r.y > y); return [tabla[i - 1].y, tabla[i].y]; };
+      return { en, filas, cruce: ABU.cruce(tabla, NACE.def, ANOS.def, G.max), arbol: ABU.arbol(REAL), linajes: ABU.linajes(P), morgans: (suma(MAPA.h) + suma(MAPA.m)) / 100 };
+    },
+    enlaces: { expo: 'cuenta&g=40', cruce: 'cuenta', rey: 'pueblo&k=20', pueblo: 'pueblo&m=pueblo', mundo: 'cuenta&g=114&z=lejos', adn: 'herencia' },
+    figuras: [],
+    cifras(x) {
+      const { en, filas, cruce, arbol, linajes, morgans } = this.caso(x), dos = v => Number(v.toPrecision(2)), decena = y => Math.round(y / 10) * 10;
+      const a = en(cruce.nocaben), b = en(40), n = x.NACIDOS.n, g5 = arbol.porGen[x.REAL.gen], [poca, mas] = x.MUNDO, k = x.HERENCIA.def, [tablaA, tablaB] = filas(a.y);
+      let gn = 1; while (x.ABU.puestos(gn) <= n) gn++;                                                 /* la primera generación con más puestos que personas han nacido */
+      return {
+        anos: [x.ANOS.def, 'num', 0], nace: [x.NACE.def, 'ano'], anosMin: [x.ANOS.min, 'num', 0], anosMax: [x.ANOS.max, 'num', 0],   /* lo de entrada: años por generación y año de nacimiento; y entre cuánto y cuánto deja poner lo primero */
+        durMadre: [x.DURA.quebec.madre, 'num', 1], durPadre: [x.DURA.quebec.padre, 'num', 1],          /* lo que dura una generación en las genealogías de Quebec, por las madres y por los padres */
+        p10: [en(10).p, 'cuenta'], p20: [en(20).p, 'cuenta'],                                          /* los puestos de las generaciones 10 y 20 */
+        gCruce: [a.g, 'num', 0], anoCruce: [decena(a.y), 'ano'], pCruceTodo: [a.p, 'num', 0],          /* la primera que no cabe */
+        pobCruceA: [dos(a.pob.lo) / 1e6, 'num', 0], pobCruceB: [dos(a.pob.hi), 'cuenta'],              /* y la gente que había: de tantos a tantos millones */
+        tablaA: [tablaA, 'ano'], tablaB: [tablaB, 'ano'],                                              /* las dos fechas de la tabla entre las que se interpola */
+        g40: [b.g, 'num', 0], ano40: [decena(b.y), 'ano'], p40: [b.p, 'cuenta'], pob40: [dos(b.pob.lo), 'cuenta'],       /* la del título */
+        nacidos: [Number(n.toPrecision(3)), 'cuenta'], gNacidos: [gn, 'num', 0], hasta: [x.NACIDOS.hasta, 'ano'],   /* todos los que han nacido, desde qué generación son menos que los puestos y hasta qué año se cuentan */
+        puestos: [arbol.total, 'num', 0], personas: [arbol.distintas, 'num', 0], genRey: [x.REAL.gen, 'num', 0],         /* el árbol de Carlos II */
+        puestos5: [g5.puestos, 'num', 0], personas5: [g5.personas, 'num', 0], veces: [arbol.veces.fernando1, 'num', 0],
+        tam: [x.PUEBLO.tamDef, 'num', 0], T: [linajes.T, 'num', 0], U: [linajes.U, 'num', 0],          /* el pueblo de entrada: cuándo aparece el primer antepasado de todos y desde cuándo es «todos o nadie» */
+        todos: [linajes.todos[linajes.U], 'num', 0], nadie: [x.PUEBLO.tamDef - linajes.todos[linajes.U], 'num', 0],
+        chang: [x.CHANG.iguales, 'num', 2],
+        comunPoca: [-poca.comun, 'ano'], igualesPoca: [-poca.iguales, 'ano'], comunMas: [mas.comun, 'ano'], igualesMas: [-mas.iguales, 'ano'],   /* el modelo del mundo: años antes de Cristo, salvo comunMas */
+        europeos: [x.EUROPA.n, 'num', 0], milAnos: [x.EUROPA.anos, 'num', 0],
+        gAdn: [k, 'num', 0], antAdn: [x.ABU.puestos(k), 'num', 0], conAdn: [x.MEDIA[k], 'num', 0], coop: [x.ABU.aprox(k, x.COOP.pares, x.COOP.cruces), 'num', 0],   /* cuántos antepasados dejan ADN */
+        pares: [x.COOP.pares, 'num', 0], cortes: [morgans, 'num', 0],                                  /* los pares de cromosomas que cuenta el modelo y los cortes que añade cada generación */
+        trozos40: [dos(2 * x.COOP.pares + morgans * (b.g - 1)), 'num', 0],                             /* en cuántos trozos llega el genoma desde la generación 40 */
+      };
+    },
+  },
   {
     id: 'hongos', expo: 'primos', fecha: '2026-12-15',
     slug: { es: 'por-que-un-champinon-es-mas-pariente-tuyo-que-de-un-roble', en: 'why-a-mushroom-is-more-closely-related-to-you-than-to-an-oak' },
