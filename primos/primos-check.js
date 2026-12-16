@@ -287,7 +287,7 @@ const DEBE = {
 
 /* ---------- 4. plantilla y lógica: qué textos piden ---------- */
 const tpl = read('primos-template.html'), app = read('primos-app.js');
-for (const m of ['CSS', 'BASE', 'TEXTOS', 'MAT', 'DATA', 'HITOS', 'APP', 'FOTOS', 'NOTAS', 'CABECERA', 'IDIOMA', 'EXPO:tiempo']) if (tpl.split('{{' + m + '}}').length !== 2) fail('la plantilla debe tener una vez el marcador', m);
+for (const m of ['CSS', 'BASE', 'TEXTOS', 'MAT', 'DATA', 'HITOS', 'APP', 'FOTOS', 'NOTAS', 'CABECERA', 'IDIOMA', 'EXPO:tiempo', 'EXPO:abuelos']) if (tpl.split('{{' + m + '}}').length !== 2) fail('la plantilla debe tener una vez el marcador', m);
 if (tpl.split('{{ERRORES}}').length !== 3) fail('la plantilla debe llevar el aviso de errores en la ayuda y en el cuaderno');
 if (!tpl.includes('<html lang="{{LANG}}">')) fail('la plantilla debe declarar el idioma con el marcador LANG');
 { const o = ['BASE', 'TEXTOS', 'MAT', 'DATA', 'HITOS', 'APP', 'FOTOS'].map(k => tpl.indexOf('{{' + k + '}}')); if (o.some((x, i) => i && x < o[i - 1])) fail('la plantilla debe cargar BASE, TEXTOS, MAT, DATA, HITOS, APP y FOTOS en ese orden'); }

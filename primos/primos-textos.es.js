@@ -52,6 +52,8 @@ const T = {
     'tecla.intro': 'Intro',
     'ayuda.rigor': 'Cada fecha es la que publica un estudio, con su intervalo. Ninguna es una medida directa: «Cómo se sabe» cuenta de dónde salen y qué está en debate.',
     'ayuda.imagenes': 'Las imágenes de los seres vivos son ilustraciones generadas con una IA de imagen a partir de descripciones propias; no son fotografías. Los que aún no tienen la suya llevan un icono de su tipo.',
+    'ayuda.personas': 'Aquí el parentesco es entre especies. El de unas personas con otras tiene su propia exposición:',
+    'ayuda.personas.ver': 'El árbol que no cabe',
     'seres': 'Seres vivos elegidos',
     'anadir': 'Añadir otro ser vivo',
     'anadir.corto': 'Añadir',

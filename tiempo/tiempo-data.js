@@ -152,3 +152,10 @@ const PRIMOS = {
   kpg: 'encuentro&a=humano&b=raton',
   sahel: 'encuentro&a=humano&b=chimpance',
 };
+
+/* Sucesos que tienen algo que mirar en «El árbol que no cabe»: su id → la generación de aquella exposición que cae en
+   esa fecha, contada como allí se cuenta al entrar (cuándo nace quien hace de raíz del árbol y cuántos años dura una
+   generación). La ficha dice cuántos puestos tiene un árbol genealógico a esa distancia y enlaza con ella. Sin texto;
+   tiempo-check.js comprueba con los datos de aquella exposición que es la generación más cercana al suceso y que el
+   enlace vale. */
+const ABUELOS = { imprenta: 18, piramide: 155, escritura: 176 };

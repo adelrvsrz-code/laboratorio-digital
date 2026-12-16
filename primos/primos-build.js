@@ -18,5 +18,5 @@ require('../base/base-build.js').buildAll({
   names: { es: 'todos-somos-primos', en: 'we-are-all-cousins' },             /* archivo en dist/ */
   routes: { es: 'todos-somos-primos/', en: 'en/we-are-all-cousins/' },       /* ruta pública */
   notas: 'primos',                                                           /* su id en notas/notas-data.js */
-  vecinas: ['tiempo'],                                                       /* la regla y los sucesos son los de «Hace cuánto», y cada ficha enlaza con ella */
+  vecinas: ['tiempo', 'abuelos'],                                            /* la regla y los sucesos son los de «Hace cuánto», y cada ficha enlaza con ella; la ayuda, con «El árbol que no cabe» */
 }, process.argv.slice(2));

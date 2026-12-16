@@ -459,7 +459,7 @@ function montarControles() {
   $('#notas').innerHTML = NOTAS.map(id => { const t = T.notas[id]; return `<article class="nota"><h3>${esc(prose(t.n))}</h3><p>${esc(prose(t.d))}</p></article>`; }).join('');
   $('#fuentes').innerHTML = Object.keys(FUENTES).map(k => `<li>${esc(fuente(k))}</li>`).join('');
   dosLargos($('#b-ficha2'), T.ui['ficha.tres'], T.ui['ficha.tres.corta'], T.ui['ficha.tres.voz']);
-  for (const el of $$('#d-help p:not(.errores), #d-help dd, #d-camino > p, #d-notas > p:not(.errores):not(.lee)')) el.textContent = prose(el.textContent);   /* el aviso de errores y el enlace a las notas llevan enlaces y los escribe la base */
+  for (const el of $$('#d-help p:not(.errores):not(.lee), #d-help dd, #d-camino > p, #d-notas > p:not(.errores):not(.lee)')) el.textContent = prose(el.textContent);   /* el aviso de errores y el enlace a las notas llevan enlaces y los escribe la base */
 }
 /* la fecha de un cruce para la lectura, y la lectura entera */
 const cuandoCruce = id => cuando(ARB.nodo[id].e);
