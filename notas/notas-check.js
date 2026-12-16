@@ -188,8 +188,46 @@ const HONGOS = { opA: 1707, opB: 1125, opAncho: 582, eucA: 2386, eucB: 1958, par
   ok((Math.min(h.opA, h.betA) - Math.max(h.opB, h.betB)) / (h.opA - h.opB) > .8, 'hongos: el texto dice que el último margen se solapa casi entero con el de animales y hongos');
   ok(h.tibA < h.opAncho, 'hongos: el texto dice que todo lo que va del antepasado común con el tiburón a hoy cabe en el margen del otro');
 }
+/* billon: la cuenta de los antepasados, tecleada otra vez. Nacer en 2000 y 30 años por generación (entre 25 y 35);
+   las filas de la tabla de población de la Oficina del Censo de Estados Unidos que hacen falta, en millones y de la
+   estimación más baja a la más alta (800: 220–224; 1100: 301–320; 1200: 360–450), con crecimiento constante entre
+   dos fechas; los nacidos hasta 2022 (Kaneda y Haub); el árbol de Carlos II como lo cuenta abuelos-check.js; el
+   pueblo de 100 con su tirada de entrada; las cuatro fechas de Rohde, Olson y Chang (2004); los 2 257 europeos de
+   Ralph y Coop (2013); la cuenta aproximada de Coop (22 pares y 33 cortes por generación y progenitor) y lo que
+   miden los mapas de Bhérer, Campbell y Auton (2017) en morgans: 26,06 el de los hombres y 40,87 el de las mujeres */
+const BILLON = (() => {
+  const nace = 2000, anos = 30, ano = g => nace - anos * g, dos = v => Number(v.toPrecision(2));
+  const filas = { 800: [220, 224], 1100: [301, 320], 1200: [360, 450] };
+  const entre = (y, a, b, k) => filas[a][k] * (filas[b][k] / filas[a][k]) ** ((y - a) / (b - a)) * 1e6;
+  const nacidos = 117020448575, mapas = 26.06 + 40.87, coop = k => 2 ** k * (1 - Math.exp(-(22 + 33 * (k - 1)) / 2 ** (k - 1)));
+  const cabe = g => 2 ** g < entre(ano(g), 1100, 1200, 0), noCabe = g => 2 ** g > entre(ano(g), 1100, 1200, 1);
+  ok(cabe(28) && noCabe(29) && ano(29) === 1130 && ano(28) === 1160, 'billon: la primera generación que no cabe ya no es la 29, hacia 1130');
+  ok(2 ** 36 < nacidos && 2 ** 37 > nacidos, 'billon: los puestos ya no pasan de los nacidos en la generación 37');
+  ok(ano(40) === 800 && 2 ** 40 > 1e12 && 2 ** 39 < 1e12, 'billon: la generación 40 ya no cae en el año 800, el de la coronación de Carlomagno, o no es la primera con más de un billón de puestos');
+  /* los bisabuelos de quien tiene por padres a dos primos hermanos: los cuatro abuelos de cada uno, con dos en común */
+  ok(new Set(['a', 'b', 'c', 'd', 'a', 'b', 'e', 'f']).size === 6, 'billon: el hijo de dos primos hermanos no tiene 6 bisabuelos');
+  ok(Math.abs(Math.log2(100) - 7) < .5 && 2 ** 7 > 100 && 2 ** 6 < 100, 'billon: log₂ 100 ya no es la generación en que el árbol de un vecino deja de caber en el pueblo');
+  return {
+    anos, nace, anosMin: 25, anosMax: 35, durMadre: 28.9, durPadre: 34.5, p10: 1024, p20: 1048576,
+    gCruce: 29, anoCruce: 1130, pCruceTodo: 536870912, pobCruceA: dos(entre(1130, 1100, 1200, 0)) / 1e6, pobCruceB: dos(entre(1130, 1100, 1200, 1)), tablaA: 1100, tablaB: 1200,
+    g40: 40, ano40: 800, p40: 1099511627776, pob40: filas[800][0] * 1e6, nacidos: 117e9, gNacidos: 37, hasta: 2022,
+    puestos: 2 + 4 + 8 + 16 + 32, personas: 32, genRey: 5, puestos5: 32, personas5: 18, veces: 1 + 4,
+    tam: 100, T: 7, U: 14, todos: 80, nadie: (v, c) => v === 20 && c.todos[0] + v === c.tam[0],
+    chang: 1.77, comunPoca: 1415, igualesPoca: 5353, comunMas: 55, igualesMas: 2158, europeos: 2257, milAnos: 1000,
+    gAdn: 10, antAdn: 1024, conAdn: [436.08, .005], coop: [coop(10), 1e-9], pares: 22, cortes: [mapas, .005],
+    trozos40: v => v === dos(2 * 22 + mapas * 39) && v === 2700,
+  };
+})();
+{
+  /* lo que el texto dice del árbol de Carlos II sin dar la cuenta: que sus padres eran tío y sobrina (la madre de ella
+     es hermana de él) y que el enlace del emperador Fernando I lleva a un puesto que ocupa él */
+  const x = N.expo('abuelos'), de = id => x.REAL.personas.find(p => p.id === id), rey = de(x.REAL.raiz), padre = de(rey.p), abuela = de(de(rey.ma).ma);
+  ok(padre.p === abuela.p && padre.ma === abuela.ma && padre.id !== abuela.id, 'billon: los padres de Carlos II ya no son tío y sobrina');
+  const k = Number(new URLSearchParams(N.enlacesDe(D.NOTAS.find(n => n.id === 'billon')).rey.split('&').slice(1).join('&')).get('k'));
+  ok(x.ABU.arbol(x.REAL).sitios.some(q => q.k === k && q.id === 'fernando1'), 'billon: el enlace «rey» ya no lleva a un puesto del emperador Fernando I');
+}
 const SABIDO = {
-  hongos: HONGOS, fechas: FECHAS, gemelos: GEMELOS, atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
+  billon: BILLON, hongos: HONGOS, fechas: FECHAS, gemelos: GEMELOS, atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
   piano: {
     quintas: 12 * cents(1.5), octavas: 8400, coma, tres: Number(3n ** 12n), dos: Number(2n ** 19n), igual: coma / 12, raiz: Math.pow(2, 1 / 12),
     meso: sintonica / 4, loboMeso: 8400 - 11 * (cents(1.5) - sintonica / 4) - cents(1.5), pura: cents(5 / 4), tercera: 400 - cents(5 / 4), doHz: DO,

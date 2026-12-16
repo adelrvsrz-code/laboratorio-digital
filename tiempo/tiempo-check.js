@@ -12,8 +12,8 @@ const igual = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol;
 const rel = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(Math.abs(a), Math.abs(b));
 
 const ctx = {}; vm.createContext(ctx);
-vm.runInContext(read('tiempo-mat.js') + '\n' + read('tiempo-data.js') + '\nthis.X = { TMP, VISTAS, HOY, REINOS, CERTEZAS, SUCESOS, PERIODOS, EJE, VIDA, ORIGENES, UNIDADES, NOTAS, RECORRIDO, PRIMOS };', ctx);
-const { TMP, VISTAS, HOY, REINOS, CERTEZAS, SUCESOS, PERIODOS, EJE, VIDA, ORIGENES, UNIDADES, NOTAS, RECORRIDO, PRIMOS } = ctx.X;
+vm.runInContext(read('tiempo-mat.js') + '\n' + read('tiempo-data.js') + '\nthis.X = { TMP, VISTAS, HOY, REINOS, CERTEZAS, SUCESOS, PERIODOS, EJE, VIDA, ORIGENES, UNIDADES, NOTAS, RECORRIDO, PRIMOS, ABUELOS };', ctx);
+const { TMP, VISTAS, HOY, REINOS, CERTEZAS, SUCESOS, PERIODOS, EJE, VIDA, ORIGENES, UNIDADES, NOTAS, RECORRIDO, PRIMOS, ABUELOS } = ctx.X;
 const { DIA, TOTAL } = TMP;
 const sig = (x, n) => Number(x.toPrecision(n)), r1 = x => Math.round(x * 10) / 10;
 
@@ -136,6 +136,18 @@ for (const id of Object.keys(FECHA)) if (!(SUCESOS.find(x => x.id === id) || {})
     if (f.v * 1e6 < EV[id].t) fail('el antepasado común al que enlaza', id, 'es posterior al suceso');
   }
 }
+/* los enlaces con «El árbol que no cabe»: cada uno sale de un suceso del catálogo y lleva a la generación de aquella
+   exposición que, contada como allí se cuenta al entrar, cae más cerca de la fecha del suceso */
+{
+  const N = require('../notas/notas-lib.js'), A = N.datos().EXPOS.abuelos, x = N.expo('abuelos'), hoy = TMP.anoDecimal(HOY);
+  if (!Object.keys(ABUELOS).length) fail('ABUELOS está vacío: la ficha ya no enlaza con «El árbol que no cabe»');
+  for (const [id, g] of Object.entries(ABUELOS)) {
+    if (!EV[id]) { fail('ABUELOS enlaza un suceso que no existe:', id); continue; }
+    if (!Number.isInteger(g) || g < 1 || !A.vale(x, 'cuenta&g=' + g)) { fail('el enlace de', id, 'con «El árbol que no cabe» no es una generación que aquella exposición entienda:', g); continue; }
+    const cuando = hoy - EV[id].t, cae = x.ABU.ano(x.NACE.def, x.ANOS.def, g);
+    if (!(Math.abs(cae - cuando) <= x.ANOS.def / 2)) fail('la generación', g, 'de «El árbol que no cabe» cae en', cae, 'y no es la más cercana a', id, '(' + cuando.toFixed(1) + ')');
+  }
+}
 /* galaxias ya formadas: 300 millones de años después del Big Bang (resta propia, dicha en las NOTAS) */
 if (EV.galaxias.ma !== EV.bigbang.ma - 297) fail('la fecha de las primeras galaxias no sale de la del Big Bang');
 const perIds = PERIODOS.map(p => p.id);
@@ -223,7 +235,8 @@ const tpl = read('tiempo-template.html'), app = read('tiempo-app.js');
 for (const m of ['CSS', 'BASE', 'TEXTOS', 'MAT', 'DATA', 'APP', 'NOTAS', 'CABECERA', 'IDIOMA']) if (tpl.split('{{' + m + '}}').length !== 2) fail('la plantilla debe tener una vez el marcador', m);
 if (!tpl.includes('<html lang="{{LANG}}">')) fail('la plantilla debe declarar el idioma con el marcador LANG');
 { const o = ['BASE', 'TEXTOS', 'MAT', 'DATA', 'APP'].map(k => tpl.indexOf('{{' + k + '}}')); if (o.some((x, i) => i && x < o[i - 1])) fail('la plantilla debe cargar BASE, TEXTOS, MAT, DATA y APP en ese orden'); }
-if (tpl.split('{{EXPO:primos}}').length !== 2 || !read('tiempo-build.js').includes("vecinas: ['primos']")) fail('la plantilla debe enlazar una vez con «Todos somos primos» y tiempo-build.js declararla vecina');
+if (tpl.split('{{EXPO:primos}}').length !== 2 || tpl.split('{{EXPO:abuelos}}').length !== 2 || !read('tiempo-build.js').includes("vecinas: ['primos', 'abuelos']")) fail('la plantilla debe enlazar una vez con «Todos somos primos» y otra con «El árbol que no cabe», y tiempo-build.js declararlas vecinas');
+if (!/ABUELOS_BASE \+ '#cuenta&g=' \+ g\b/.test(app) || !/hasOwnProperty\.call\(ABUELOS, e\.id\)/.test(app) || !/T\.f\.fichaArbol\(g, F\.fmtCount\(2 \*\* g\)\)/.test(app)) fail('tiempo-app.js ya no compone el enlace con «El árbol que no cabe» a partir de ABUELOS: revisar esta comprobación');
 if (!/PRIMOS_BASE \+ '#' \+ p\b/.test(app) || !/hasOwnProperty\.call\(PRIMOS, e\.id\)/.test(app)) fail('tiempo-app.js ya no compone el enlace con «Todos somos primos» a partir de PRIMOS: revisar esta comprobación');
 for (const v of VISTAS) if (!tpl.includes('id="t-' + v + '"') || !tpl.includes('id="f-' + v + '"')) fail('la plantilla debe tener la pestaña y la fila de controles de la sala', v);
 for (const u of UNIDADES) if (!tpl.includes('data-v="' + u + '"')) fail('la plantilla debe tener el botón de la unidad', u);
@@ -272,6 +285,7 @@ const ARGS = F => {
     lecCae: [[n, 'x', F.fmtTime(720)]], lecMargen: [[F.fmtTime(78)]], lecCaeEntre: [[n, 'x', 'y']], lecAntes: [[n]], lecPrincipio: [[n]],
     enAno: [[31, 'x', '23:47']], enDia: [['23:39']], enHora: [[59, 59]],
     fichaComp: [[n, 'x', 'y', F.fmtTime(720)]], fichaCompEntre: [[n, 'x', 'y', 'z']], fichaAntes: [[n]],
+    fichaArbol: Object.values(ABUELOS).map(g => [g, F.fmtCount(2 ** g)]),
   };
 };
 const texts = {}, summary = [], figSummary = [];

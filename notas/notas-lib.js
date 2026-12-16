@@ -44,7 +44,8 @@ function expo(id) {
 const enlacesDe = nota => typeof nota.enlaces === 'function' ? nota.enlaces(expo(nota.expo)) : nota.enlaces || {};
 /* Formatos de una cifra: (formato de números del idioma, valor, parámetro) → texto.
    num y pct, con d decimales; cents, un intervalo con su unidad; cuenta, una cantidad grande con su palabra de escala;
-   ly y anos, años luz y años con su palabra de escala; hora, un instante (ms) como hora local «19:24» en la zona d. */
+   ly y anos, años luz y años con su palabra de escala; ano, un año del calendario, que no lleva separador de miles;
+   hora, un instante (ms) como hora local «19:24» en la zona d. */
 const FORMATOS = {
   num: (F, v, d) => F.fixed(v, d),
   pct: (F, v, d) => F.pct(v, d),
@@ -52,6 +53,7 @@ const FORMATOS = {
   cuenta: (F, v) => F.fmtCount(v),
   ly: (F, v) => F.withWord(v, 'ly'),
   anos: (F, v) => F.withWord(v, 'y'),
+  ano: (F, v) => String(Math.round(v)),
   hora: (F, v, tz) => new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(v)),
 };
 /* las cifras de una nota: crudas, { clave: [valor, formato, decimales] }, y escritas en un idioma, { clave: texto } */

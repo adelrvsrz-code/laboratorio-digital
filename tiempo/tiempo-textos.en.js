@@ -56,6 +56,7 @@ const T = {
     'ficha.comprimido': 'Squeezed',
     'ficha.ver': 'See on the line',
     'ficha.primos': 'See in “We are all cousins”',
+    'ficha.abuelos': 'See in “The tree that doesn’t fit”',
     'ficha.anterior': 'Previous event',
     'ficha.siguiente': 'Next event',
     'ficha.red': 'The source gives a round figure and no margin: the one drawn is that of its rounding.',
@@ -118,6 +119,7 @@ const T = {
     fichaComp: (o, unidad, cuando, faltan) => `With "${o}" as the start and everything in ${unidad}: ${cuando}, ${faltan} before the end.`,
     fichaCompEntre: (o, unidad, a, b) => `With "${o}" as the start and everything in ${unidad}, between two moments: ${a} and ${b}.`,
     fichaAntes: o => `It happened before "${o}", the chosen start.`,
+    fichaArbol: (g, places) => `Your tree, ${g} generations back: ${places} places`,
   },
 
   meses: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],

@@ -4,6 +4,11 @@
     "sub": "La tabla periódica como mapa de procedencias: qué parte de cada elemento salió del Big Bang o de estrellas que se apagan o estallan, y cuánto de seguro es lo que se sabe.",
     "nombre": "Escalario"
   },
+  "compartir/el-arbol-que-no-cabe.jpg": {
+    "titulo": "El árbol que no cabe",
+    "sub": "Dos padres, cuatro abuelos, ocho bisabuelos… Sigue doblando y, unos siglos atrás, tu árbol tiene más puestos que gente había en el mundo. Dónde se rompe la cuenta y qué pasa entonces.",
+    "nombre": "Escalario"
+  },
   "compartir/el-espectro.jpg": {
     "titulo": "El espectro",
     "sub": "Toda la luz, de la radio a los rayos gamma, y la poca que llega al suelo.",
@@ -74,6 +79,11 @@
     "sub": "X-rays pass through a hand, but not through the atmosphere. Those arriving from the sky fade out tens of kilometres up, far above any mountain.",
     "nombre": "Escalario"
   },
+  "compartir/en-notes-why-you-dont-have-a-trillion-ancestors.jpg": {
+    "titulo": "Why you don’t have a trillion ancestors",
+    "sub": "Two parents, four grandparents, eight great-grandparents… Go back 40 generations and you get 1.1 trillion ancestors, in a world of about 220 million people. They are places, not people.",
+    "nombre": "Escalario"
+  },
   "compartir/en-notes.jpg": {
     "titulo": "Notes",
     "sub": "Each note answers one question and ends inside an exhibit, where you can check it.",
@@ -107,6 +117,11 @@
   "compartir/en-the-spectrum.jpg": {
     "titulo": "The spectrum",
     "sub": "All of light, from radio to gamma rays, and the little that reaches the ground.",
+    "nombre": "Escalario"
+  },
+  "compartir/en-the-tree-that-doesnt-fit.jpg": {
+    "titulo": "The tree that doesn’t fit",
+    "sub": "Two parents, four grandparents, eight great-grandparents… Keep doubling and, a few centuries back, your tree has more places than there were people in the world. Where the count breaks down, and what happens then.",
     "nombre": "Escalario"
   },
   "compartir/en-the-twin-who-comes-back-younger.jpg": {
@@ -177,6 +192,11 @@
   "compartir/notas-por-que-los-telescopios-de-rayos-x-estan-en-el-espacio.jpg": {
     "titulo": "Por qué los telescopios de rayos X tienen que estar en el espacio",
     "sub": "Los rayos X atraviesan una mano, pero no la atmósfera. Los que llegan del cielo se apagan a decenas de kilómetros de altura, muy por encima de cualquier montaña.",
+    "nombre": "Escalario"
+  },
+  "compartir/notas-por-que-no-tienes-un-billon-de-antepasados.jpg": {
+    "titulo": "Por qué no tienes un billón de antepasados",
+    "sub": "Dos padres, cuatro abuelos, ocho bisabuelos… Hace 40 generaciones te salen 1,1 billones de antepasados, y en el mundo vivían unos 220 millones de personas. Son puestos, no personas.",
     "nombre": "Escalario"
   },
   "compartir/notas-por-que-un-champinon-es-mas-pariente-tuyo-que-de-un-roble.jpg": {

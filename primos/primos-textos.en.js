@@ -52,6 +52,8 @@ const T = {
     'tecla.intro': 'Enter',
     'ayuda.rigor': 'Each date is the one a study publishes, with its interval. None is a direct measurement: “How we know” explains where they come from and what is still debated.',
     'ayuda.imagenes': 'The pictures of living things are illustrations made with an AI image generator from descriptions written for this site; they are not photographs. Those that do not have one yet show an icon of their kind.',
+    'ayuda.personas': 'Here kinship is between species. Kinship between one person and another has an exhibit of its own:',
+    'ayuda.personas.ver': 'The tree that doesn’t fit',
     'seres': 'Chosen living things',
     'anadir': 'Add another living thing',
     'anadir.corto': 'Add',

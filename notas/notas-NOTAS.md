@@ -29,7 +29,7 @@ Que el sitio se encuentre y se comparta. Una exposición interactiva apenas tien
 - **El enlace desde la exposición** va en su diálogo de información o de ayuda. La plantilla de la exposición lleva el marcador `{{NOTAS}}` y su build, la opción `notas` con su id. Las diez exposiciones lo tienen.
 - **Una nota por exposición antes de la segunda de ninguna.** Las cinco primeras reparten la atención y prueban el mecanismo con matemáticas muy distintas (cents, efemérides, atenuación, plegado, cosmología).
 - **Un enlace puede calcularse.** `enlaces` puede ser una función de lo que da la exposición: la nota de la Luna abre la exposición en el instante que ella misma calcula (el paso por el meridiano), no en uno tecleado. `EXPOS.<id>.vale` dice si un hash es un estado que la exposición entiende, y la comprobación lo exige de cada enlace y de que el texto los use todos.
-- **Formatos de cifra en un solo sitio** (`FORMATOS` en `notas-lib.js`): número, porcentaje, cents, años y años luz con su palabra de escala, y hora local en una zona. Los títulos pasan también por el formato de miles.
+- **Formatos de cifra en un solo sitio** (`FORMATOS` en `notas-lib.js`): número, porcentaje, cents, cantidades, años y años luz con su palabra de escala, año del calendario (sin separador de miles) y hora local en una zona. Los títulos pasan también por el formato de miles.
 - **Herramientas de desarrollo como fuente.** `EXPOS.<id>.modulos` carga módulos de Node de la exposición: la nota de los rayos X calcula con `espectro-atm-gen.js`, no con una copia.
 - **El cálculo que la exposición no tiene vive en `notas-data.js`.** Órdenes de magnitud solo guarda el tamaño del universo observable; la nota integra el modelo cosmológico (`COSMO`, `simpson`) y enseña al lado la cifra de la exposición, con la diferencia explicada.
 - **La comprobación admite tres clases de valor sabido:** exacto, con tolerancia, o una función que mira si la cifra cuadra con las demás (para lo que no se puede recalcular sin repetir el código, como unas efemérides).
@@ -195,6 +195,31 @@ Sin contrastar para esta nota, y correcto hasta donde sé: que así nadan los es
 Dos frases son interpretación y no dato: que «el orden es lo firme y las fechas no», y que lo que se solapa «es la duda sobre cada fecha, no el orden». La segunda es cierta en el estudio que fecha los dos antepasados sobre un mismo árbol, y la nota lo dice así.
 
 La figura (`ramas`) es nueva: tres ramas y dos manchas sobre una regla uniforme de 0 a 2 500 millones de años. En la exposición la regla es logarítmica; aquí se quiso que el margen de 582 millones de años se viera con su tamaño de verdad al lado de las ramas.
+
+### Por qué no tienes un billón de antepasados (`billon`, de El árbol que no cabe)
+
+| Dato | Nivel | Fuente |
+|---|---|---|
+| 1,1 billones de puestos en la generación 40; 536 870 912 en la 29; 1 024 y 1,05 millones en la 10 y la 20 | Resultado exacto | 2 elevado al número de la generación |
+| 30 años por generación y nacer en 2000; mando de 25 a 35 | Convenio | El de la exposición. Tremblay y Vézina, *American Journal of Human Genetics*, 2000, leído el 16 de diciembre de 2026 para la exposición: 28,9 años por las madres y 34,5 por los padres en Saguenay |
+| Entre 320 y 350 millones de personas hacia 1130; 220 millones en el año 800 | Estimación | Tabla histórica de la Oficina del Censo de Estados Unidos (revisada el 4-12-2025), leída entera dos veces ese día. Lo de 1130 se interpola entre 1100 (301–320) y 1200 (360–450); la del año 800 es la más baja de las dos que da (220–224) |
+| 117 000 millones de nacidos hasta 2022; más puestos desde la generación 37 | Estimación | Kaneda y Haub, Population Reference Bureau, 2022, leído ese día: 117 020 448 575 |
+| 62 puestos y 32 personas; 32 y 18 en la quinta generación; Fernando I, 5 veces; padres tío y sobrina | Referencia | Recuento propio sobre los padres que da Wikidata, cotejados con la Wikipedia en inglés (ver `abuelos-NOTAS.md`) |
+| log₂ n y 1,77 · log₂ n | Resultado exacto, de un modelo | Chang, *Advances in Applied Probability*, 1999, leído ese día en una versión de 1998 |
+| Generaciones 7 y 14; 80 antepasados de todos y 20 de nadie | Estimación | La tirada de entrada del pueblo de 100 de la exposición |
+| 1415 a. C. y 5353 a. C.; 55 d. C. y 2158 a. C. | Estimación | Rohde, Olson y Chang, *Nature*, 2004, leído ese día |
+| 2 257 europeos; millones de antepasados comunes en 1 000 años | Estimación | Ralph y Coop, *PLoS Biology*, 2013, leído dos veces ese día, la segunda para esta nota: «individuals from opposite ends of Europe are still expected to share millions of common genealogical ancestors» |
+| 436 de 1 024; 475 con la cuenta aproximada | Estimación | El modelo de herencia de la exposición, y Coop (gcbias.org, 2013), leído ese día |
+| 22 pares, unos 67 cortes por generación, unos 2 700 trozos desde la generación 40 | Estimación | Los mapas de Bhérer, Campbell y Auton (2017): 26,06 morgans en los hombres y 40,87 en las mujeres; 44 + 66,93 × 39, con dos cifras |
+| Carlomagno, coronado emperador en el año 800 | Referencia | Fecha histórica. Cotejada solo en una fuente secundaria (History.com: el 25 de diciembre de 800) |
+
+El apartado de Carlomagno es una inferencia y la nota lo dice así. Ningún estudio leído lo nombra: Ralph y Coop no hablan de él ni de ninguna persona. Lo que sí escriben es que sus resultados muestran que «all Europeans are genealogically related over very short time periods» y que dan apoyo a los modelos que predicen una ascendencia común cercana de todos los humanos, que son los de Chang y de Rohde. La nota no afirma que la descendencia de Carlomagno haya llegado hasta hoy: la frase es condicional. Y no da ninguna probabilidad.
+
+Sin contrastar para esta nota, y correcto hasta donde sé: que Joseph Chang es estadístico; que «colapso del árbol» (*pedigree collapse*) es el nombre que le dan los genealogistas. Son cuenta propia: los 8 puestos y 6 bisabuelos del hijo de dos primos hermanos, y que log₂ n es la generación en la que el árbol de cualquiera tiene tantos puestos como gente hay en el pueblo (2 elevado a g igual a n). «De casi todos tus antepasados de entonces no llevas nada» se apoya en que los trozos que llegan de la generación 40 son unos 2 700 y los antepasados de entonces, según la medida de Ralph y Coop, millones.
+
+`notas-check.js` vuelve a teclear las 47 cifras y comprueba además lo que el texto afirma sin dar la cuenta: que la generación 28 cabe y la 29 no; que los puestos pasan de los nacidos justo en la 37; que la generación 40 cae en el año 800 y es la primera con más de un billón de puestos; que el hijo de dos primos hermanos tiene 6 bisabuelos; que log₂ 100 redondea a la generación 7, la misma en que el árbol de un vecino deja de caber en el pueblo; que en los datos de la exposición los padres de Carlos II son tío y sobrina, y que el enlace del emperador Fernando I lleva a un puesto suyo.
+
+No lleva figura: el dibujo de esta nota es la sala 1 de la exposición, y el botón abre en ella la generación 40.
 
 ## Cómo escribir una nota nueva
 
