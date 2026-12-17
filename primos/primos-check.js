@@ -331,8 +331,36 @@ for (const h of HITOS_ES) if (!idOk(h.id) || typeof h.n !== 'string' || !h.n || 
   const img = partes.imagenes();
   for (const [id, f] of Object.entries(img)) { if (id !== 'mitocondria' && !ARB.hoja[id]) fail('hay una imagen de un ser vivo que no está en el catálogo:', id); if (!fs.existsSync(f)) fail('falta la imagen de', id, '(' + path.relative(here, f) + ')'); }
   if (!img.mitocondria) fail('falta la imagen de la mitocondria, que dibuja la última parada del recorrido');
-  for (const f of fs.existsSync(path.join(here, 'primos-imagenes')) ? fs.readdirSync(path.join(here, 'primos-imagenes')) : []) { const id = f.replace(/\.avif$/, ''); if (!/\.avif$/.test(f) || (id !== 'mitocondria' && !ARB.hoja[id])) fail('primos-imagenes/' + f, 'no es la imagen de ningún ser vivo del catálogo'); }
-  var RESUMEN_IMG = `${Object.keys(img).filter(id => ARB.hoja[id]).length} de ${SERES.length} seres vivos con imagen`;
+  const dirImg = path.join(here, 'primos-imagenes'), propias = fs.existsSync(dirImg) ? fs.readdirSync(dirImg) : [];
+  for (const f of propias) { const id = f.replace(/\.avif$/, ''); if (!/\.avif$/.test(f) || (id !== 'mitocondria' && !ARB.hoja[id])) fail('primos-imagenes/' + f, 'no es la imagen de ningún ser vivo del catálogo'); }
+  /* Las propias las escribe primos-imagenes-gen.py a partir de su tabla: cada archivo con su fila y cada fila con su
+     archivo; AVIF con canal alfa (sin él taparía el dibujo con su fondo), con el lado mayor en LADO px, que es a lo que
+     la herramienta reduce un retrato, y dentro de los topes de peso: la página carga con todas. */
+  const LADO = 192, TOPE_KB = { una: 14, media: 7 };
+  const tabla = JSON.parse(read('primos-imagenes-tabla.json')), pesos = [];
+  for (const [id, t] of Object.entries(tabla)) {
+    const err = (...a) => fail('imagen', id + ':', ...a);
+    if (id !== 'mitocondria' && !ARB.hoja[id]) err('está en primos-imagenes-tabla.json y no es un ser vivo del catálogo');
+    for (const k of Object.keys(t)) if (!['lote', 'original', 'huecos'].includes(k)) err('campo desconocido en la tabla:', k);
+    if (!(Number.isInteger(t.lote) && t.lote >= 1)) err('la tabla no dice de qué lote es');
+    if (!(Array.isArray(t.original) && t.original.length === 2 && t.original.every(v => Number.isInteger(v) && v >= 1024))) err('la tabla no dice lo que mide su original, o mide menos de 1 024 px');
+    if ('huecos' in t && t.huecos !== true) err('huecos solo puede ser true');
+    if (!propias.includes(id + '.avif')) { err('tiene fila en la tabla y falta primos-imagenes/' + id + '.avif'); continue; }
+    const buf = fs.readFileSync(path.join(dirImg, id + '.avif')), ispe = buf.indexOf('ispe');
+    if (buf.subarray(4, 12).toString('latin1') !== 'ftypavif' || ispe < 0) { err('el archivo no es AVIF'); continue; }
+    const w = buf.readUInt32BE(ispe + 8), h = buf.readUInt32BE(ispe + 12);
+    if (Math.max(w, h) !== LADO) err(`mide ${w} × ${h} y su lado mayor tendría que medir ${LADO} px`);
+    if (!buf.includes('auxiliary:alpha')) err('no lleva canal alfa y taparía el dibujo');
+    if (buf.length > TOPE_KB.una * 1024) err(`pesa ${(buf.length / 1024).toFixed(1)} KB y el tope por imagen es ${TOPE_KB.una}`);
+    pesos.push(buf.length);
+  }
+  for (const f of propias) if (!tabla[f.replace(/\.avif$/, '')]) fail('primos-imagenes/' + f, 'no tiene fila en primos-imagenes-tabla.json: no se sabe de qué original sale');
+  const pesoTotal = pesos.reduce((a, b) => a + b, 0);
+  if (pesos.length && pesoTotal / pesos.length > TOPE_KB.media * 1024) fail(`las imágenes propias pesan ${(pesoTotal / pesos.length / 1024).toFixed(1)} KB de media y el tope es ${TOPE_KB.media}`);
+  /* las que siguen llegando de «Órdenes de magnitud»: solo las que no tienen aún imagen propia */
+  const ajenas = Object.entries(img).filter(([, f]) => path.dirname(f) !== dirImg).map(([id]) => id);
+  for (const id of ajenas) if (!partes.DE_ESCALAS.includes(id)) fail('la imagen de', id, 'no es propia ni de las que se toman de «Órdenes de magnitud»');
+  var RESUMEN_IMG = `${Object.keys(img).filter(id => ARB.hoja[id]).length} de ${SERES.length} seres vivos con imagen (${pesos.length} propias, ${(pesoTotal / 1024).toFixed(1)} KB; ${ajenas.filter(id => ARB.hoja[id]).length} de «Órdenes de magnitud»)`;
 }
 /* la ficha de un cruce enlaza con la línea de «Hace cuánto» (allí, en log₁₀ de años): que el enlace caiga dentro de ella */
 {

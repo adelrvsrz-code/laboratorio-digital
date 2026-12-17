@@ -1,0 +1,10 @@
+{
+  "hipopotamo": {"lote": 1, "original": [1254, 1254]},
+  "delfin": {"lote": 1, "original": [1254, 1254]},
+  "tiburon": {"lote": 1, "original": [1254, 1254]},
+  "gallina": {"lote": 1, "original": [1254, 1254]},
+  "cocodrilo": {"lote": 1, "original": [1254, 1254]},
+  "lagarto": {"lote": 1, "original": [1254, 1254]},
+  "champinon": {"lote": 1, "original": [1254, 1254]},
+  "roble": {"lote": 1, "original": [1254, 1254], "huecos": true}
+}

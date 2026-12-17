@@ -15,6 +15,9 @@
 # compilarlo con libavif). El resto del laboratorio no necesita nada de esto: las imágenes reducidas están en el
 # repositorio y el ensamblado solo las lee.
 #
+# El recorte tiene otro usuario: ../primos/primos-imagenes-gen.py carga este archivo y llama a recortar(a, fila) con
+# estilo 'S'. Si cambia lo que recibe o lo que devuelve, hay que mirar también allí.
+#
 # La tabla. Una fila por imagen, con su id del catálogo:
 #   lote        de qué tanda es el original que vale (historia en escalas-IMAGENES.md)
 #   original    [ancho, alto] del original en píxeles; si no coincide, la herramienta se para: no es el mismo archivo
@@ -347,4 +350,4 @@ def main():
     print('%d imágenes · %.1f KB en total · %.1f KB de media · la mayor, %.1f KB' % (len(pesos), sum(pesos) / 1024, sum(pesos) / len(pesos) / 1024, max(pesos) / 1024))
 
 
-main()
+if __name__ == '__main__': main()       # primos-imagenes-gen.py carga este archivo para usar su recorte
