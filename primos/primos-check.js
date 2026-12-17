@@ -115,41 +115,55 @@ const NODO = Object.fromEntries(CRUCES.map(c => [c.id, c]));
 /* la fecha de cada cruce como la da su fuente, vuelta a teclear aquí (primos-NOTAS.md dice dónde se leyó cada una):
    [estudio, lo más antiguo, lo más reciente, valor central]; null donde la fuente no lo da */
 const FUENTE = {
-  homininos: ['alv22', 9.84, 8.18, 9.07], euarcontoglires: ['alv22', 71.37, 68.33, 69.81], caniformes: ['alv22', 48.10, 44.26, 46.18], carnivoros: ['alv22', 53.72, 49.72, 51.73],
-  cetaceos: ['alv22', 35.76, 31.39, 33.58], whippomorfos: ['alv22', 48.98, 47.66, 48.13], ferungulados: ['alv22', 67.65, 65.18, 66.66], escrotiferos: ['alv22', 71.80, 68.24, 70.06],
-  boreoeuterios: ['alv22', 77.44, 73.18, 75.14], tetiterios: ['alv22', 62.59, 52.70, 56.76], placentarios: ['alv22', 83.33, 77.63, 80.29], terios: ['alv22', 166.22, 123.28, 141.84],
-  mamiferos: ['alv22', 250.79, 164.88, 202.34],
-  aves: ['prum15', 79.45, 66.96, 72.72], arcosaurios: ['jones13', 252.8, 247, 248.3], arquelosaurios: ['wang13', 267.9, 248.3, 257.4], saurios: ['jones13', 285.2, 259, 271],
-  amniotas: ['iri17', 330, 299, 317], tetrapodos: ['iri17', 351, 333, 346], sarcopterigios: ['iri17', 444, 413, 427], osteictios: ['iri17', 462, 431, 449], gnatostomados: ['iri17', 465, 438, 458],
-  deuterostomos: ['dosreis15', 662.3, 587.2, null], conchiferos: ['dosreis15', 550.3, 538.3, null], abejashormigas: ['peters17', 192, 136, 162], pancrustaceos: ['dosreis15', 522.8, 514, null],
-  artropodos: ['dosreis15', 560.7, 530.8, null], panartropodos: ['howard22', 616, 562, null], protostomos: ['dosreis15', 653.1, 578.1, null], bilaterales: ['dosreis15', 688.3, 595.7, null],
-  eumetazoos: ['dosreis15', 746.2, 625.9, null], animales: ['dosreis15', 833.5, 649.8, null],
-  dicarios: ['lutzoni18', null, null, 649], opistocontos: ['betts18', 1707, 1125, null],
-  mesangiospermas: ['zeng14', 191, 154, null], espermatofitas: ['morris18', 365, 330.9, null], eufilofitas: ['morris18', 437.6, 402.2, null], embriofitas: ['morris18', 514.8, 473.5, null],
-  arqueplastidos: ['strassert21', 2137, 1807, null], eucariotas: ['strassert21', 2386, 1958, null], bacterias: ['mah23', 4490, 4050, null], luca: ['mah23', 4520, 4320, null],
+  homininos: ['alv22', 9.84, 8.18, 9.07], homininae: ['alv22', 12.35, 10.59, 11.58], euarcontoglires: ['alv22', 71.37, 68.33, 69.81], feliformes: ['alv22', 38.90, 32.75, 35.71],
+  caniformes: ['alv22', 48.10, 44.26, 46.18], carnivoros: ['alv22', 53.72, 49.72, 51.73], cetaceos: ['alv22', 35.76, 31.39, 33.58], whippomorfos: ['alv22', 48.98, 47.66, 48.13],
+  cetruminantes: ['alv22', 51.66, 50.22, 50.89], ferungulados: ['alv22', 67.65, 65.18, 66.66], escrotiferos: ['alv22', 71.80, 68.24, 70.06], boreoeuterios: ['alv22', 77.44, 73.18, 75.14],
+  tetiterios: ['alv22', 62.59, 52.70, 56.76], paenungulados: ['alv22', 66.43, 56.33, 60.33], atlantogenatos: ['alv22', 81.62, 76.27, 78.78], placentarios: ['alv22', 83.33, 77.63, 80.29],
+  terios: ['alv22', 166.22, 123.28, 141.84], mamiferos: ['alv22', 250.79, 164.88, 202.34],
+  eufalconimorfos: ['stiller24', 63.8, 61.7, 62.6], telurraves: ['stiller24', 65.0, 63.0, 63.8], neognatas: ['stiller24', 93.2, 83.8, 88.4], aves: ['stiller24', 100.9, 85.8, 93.0],
+  arcosaurios: ['jones13', 252.8, 247, 248.3], arquelosaurios: ['wang13', 267.9, 248.3, 257.4], lepidosaurios: ['jones13', 249.5, 238.0, 242.0], saurios: ['jones13', 285.2, 259, 271],
+  amniotas: ['iri17', 330, 299, 317], batracios: ['iri17', 332, 293, 315], tetrapodos: ['iri17', 351, 333, 346], ripidistios: ['iri17', 419, 408, 412], sarcopterigios: ['iri17', 444, 413, 427],
+  osteictios: ['iri17', 462, 431, 449], gnatostomados: ['iri17', 465, 438, 458],
+  vertebrados: ['dosreis15', 533.8, 459.3, null], olfactores: ['dosreis15', 600.0, 516.3, null], cordados: ['dosreis15', 635.7, 555.4, null], deuterostomos: ['dosreis15', 662.3, 587.2, null],
+  conchiferos: ['dosreis15', 550.3, 538.3, null], anelidosmoluscos: ['dosreis15', 595.1, 552.2, null], abejashormigas: ['peters17', 192, 136, 162], pancrustaceos: ['dosreis15', 522.8, 514, null],
+  mandibulados: ['dosreis15', 536.1, 523.4, null], artropodos: ['dosreis15', 560.7, 530.8, null], panartropodos: ['howard22', 616, 562, null], criptovermes: ['howard22', 620, 571, null],
+  protostomos: ['dosreis15', 653.1, 578.1, null], bilaterales: ['dosreis15', 688.3, 595.7, null], cnidarios: ['dosreis15', 641.8, 531.5, null], eumetazoos: ['dosreis15', 746.2, 625.9, null],
+  animales: ['dosreis15', 833.5, 649.8, null],
+  sacaromicetas: ['lutzoni18', null, null, 558], dicarios: ['lutzoni18', null, null, 649], opistocontos: ['betts18', 1707, 1125, null],
+  mesangiospermas: ['zeng14', 191, 154, null], acrogimnospermas: ['morris18', 337.2, 308.4, null], espermatofitas: ['morris18', 365, 330.9, null], eufilofitas: ['morris18', 437.6, 402.2, null],
+  traqueofitas: ['morris18', 450.8, 431.2, null], embriofitas: ['morris18', 514.8, 473.5, null], viridiplantas: ['morris18', 972.4, 669.9, null],
+  arqueplastidos: ['strassert21', 2137, 1807, null], eucariotas: ['strassert21', 2386, 1958, null], asgardeucariotas: ['mah23', 2670, 2190, null], bacterias: ['mah23', 4490, 4050, null],
+  luca: ['mah23', 4520, 4320, null],
 };
 /* las otras estimaciones de un cruce, en su orden */
 const OTRAS = {
-  homininos: [['kud23', 9, 6.9, null]], cetaceos: [['mcg20', null, null, 36.72]], whippomorfos: [['mcg20', null, null, 53.92]], mesangiospermas: [['morris18', 180.4, 139.5, null]],
+  homininos: [['kud23', 9, 6.9, null]], cetaceos: [['mcg20', null, null, 36.72]], whippomorfos: [['mcg20', null, null, 53.92]], aves: [['prum15', 79.45, 66.96, 72.72]],
+  mesangiospermas: [['morris18', 180.4, 139.5, null]],
   arqueplastidos: [['betts18', 1667, 1118, null]], eucariotas: [['parfrey11', 1954, 1601, null], ['mah23', 1930, 1840, null], ['betts18', 1842, 1210, null]],
   luca: [['betts18', 4519, 4477, null], ['moody24', 4330, 4090, null]],
 };
 /* Las cotas: el estudio no fecha ese cruce y su intervalo va del extremo antiguo de un cruce que sí fecha al extremo
-   reciente de otro. [estudio, de dónde sale lo más antiguo, de dónde lo más reciente]: un cruce del catálogo o, donde
-   las dos fechas son de ramas que no están en él, la cifra vuelta a teclear (el antepasado de las arqueas, 3950–3370
-   Ma, y la separación entre los eucariotas y sus parientes más cercanos entre ellas, 2670–2190 Ma). */
-const COTA = { amorfeos: ['betts18', 'eucariotas', 'opistocontos'], diaforeticos: ['strassert21', 'eucariotas', 'arqueplastidos'], arqueucariotas: ['mah23', 3950, 2190] };
+   reciente de otro. [estudio, de dónde sale lo más antiguo, de dónde lo más reciente]: un cruce del catálogo, que es
+   el anterior o uno de los dos siguientes, o, donde la fecha es de una rama que no está en él, la cifra vuelta a
+   teclear: el antepasado de las arqueas, 3950–3370 Ma; y, para lagartos y serpientes, el de los escamosos, 193,0
+   (213,2–176,0) Ma en la tabla 3 de Jones y otros, y el de serpientes y anguimorfos, 150,3 (156,8–148) en su tabla 2. */
+const COTA = { amorfeos: ['betts18', 'eucariotas', 'opistocontos'], diaforeticos: ['strassert21', 'eucariotas', 'arqueplastidos'], arqueucariotas: ['mah23', 3950, 'asgardeucariotas'], escamosos: ['jones13', 213.2, 148] };
 /* la edad mínima que el estudio de cada cruce toma de los fósiles (su calibración) */
-const FOSIL = { arcosaurios: 247, saurios: 255, deuterostomos: 515.5, conchiferos: 534, pancrustaceos: 514, artropodos: 514, protostomos: 552.85, bilaterales: 552.85, eumetazoos: 552.85, animales: 552.85 };
+const FOSIL = {
+  arcosaurios: 247, lepidosaurios: 238, saurios: 255, vertebrados: 457.5, olfactores: 514, cordados: 514, deuterostomos: 515.5, conchiferos: 534, anelidosmoluscos: 534, pancrustaceos: 514,
+  mandibulados: 514, artropodos: 514, protostomos: 552.85, bilaterales: 552.85, cnidarios: 529, eumetazoos: 552.85, animales: 552.85,
+};
 /* la red (Mahendrarajah y otros): el linaje de la mitocondria se separa de las bacterias de las que salió, el antepasado
    común de los eucariotas, y el linaje del cloroplasto se separa de las cianobacterias libres; y la cota de Betts y otros */
 const RED_ALFA = [2580, 2120], RED_LECA = [1930, 1840], RED_CLORO = [2140, 1730], RED_BETTS = [2053, 1210];
 /* en debate sin otra estimación al lado: su fecha depende de por dónde se enraíce el árbol de las bacterias */
 const POR_LA_RAIZ = ['bacterias'];
 /* los grupos cuya rama entera está en debate */
-const EN_DEBATE = ['ferungulados', 'deuterostomos', 'arqueplastidos'];
+const EN_DEBATE = ['ferungulados', 'tetiterios', 'atlantogenatos', 'deuterostomos', 'panartropodos', 'arqueplastidos'];
 /* especies del árbol fechado de los mamíferos (primos-mamiferos.js las cuenta en el árbol publicado) */
 const ESPECIES_ALV = 4705;
+/* nombres propios con los que puede empezar el nombre de un ser vivo */
+const PROPIOS = ['Asgard'];
 
 const esEst = (e, [f, a, b, v]) => e && e.f === f && (a == null ? e.r === undefined : Array.isArray(e.r) && e.r[0] === a && e.r[1] === b) && (v == null ? e.v === undefined : e.v === v);
 const estDe = (id, f) => [NODO[id].e].concat(NODO[id].o || []).find(e => e.f === f);
@@ -174,7 +188,7 @@ for (const c of CRUCES) {
   if (COTA[c.id]) {
     const [f, a, b] = COTA[c.id], viejo = typeof a === 'number' ? a : (estDe(a, f) || { r: [] }).r[0], joven = typeof b === 'number' ? b : (estDe(b, f) || { r: [] }).r[1];
     if (!esEst(e, [f, viejo, joven, null])) fail('la cota de', c.id, 'no va de un cruce fechado por su estudio al otro');
-    if (typeof a === 'string' && (ARB.padre[c.id] !== a || !c.h.includes(b))) fail('la cota de', c.id, 'debe salir del cruce anterior y del siguiente');
+    if ((typeof a === 'string' && ARB.padre[c.id] !== a) || (typeof b === 'string' && !c.h.includes(b))) fail('la cota de', c.id, 'debe salir del cruce anterior y del siguiente');
   } else if (!FUENTE[c.id] || !esEst(e, FUENTE[c.id])) fail('la fecha de', c.id, 'no es la de su fuente');
   const otras = OTRAS[c.id] || [];
   if ((c.o || []).length !== otras.length || otras.some((o, i) => !esEst(c.o[i], o))) fail('las otras estimaciones de', c.id, 'no son las de sus fuentes');
@@ -448,8 +462,9 @@ for (const lang of langs) {
   }
   /* ninguna cifra con más de cuatro dígitos seguidos sin el espacio de los miles */
   for (const [what, s] of todos) if (typeof s === 'string' && /\d{5,}/.test(s.replace(/\d[.,]\d+/g, ''))) err(what, 'tiene una cifra larga sin separar los miles');
-  /* los nombres de los seres vivos van en minúscula (el código pone la mayúscula), salvo los que son un nombre científico */
-  for (const id of ids) { const n = ((T.seres || {})[id] || {}).n; if (typeof n === 'string' && /^[A-ZÁÉÍÓÚ]/.test(n) && !/^[A-Z]\. /.test(n)) err(`seres.${id}.n`, 'debe ir en minúscula'); }
+  /* los nombres de los seres vivos van en minúscula (el código pone la mayúscula), salvo los que son un nombre científico
+     o empiezan por un nombre propio (en inglés, la arquea de Asgard) */
+  for (const id of ids) { const n = ((T.seres || {})[id] || {}).n; if (typeof n === 'string' && /^[A-ZÁÉÍÓÚ]/.test(n) && !/^[A-Z]\. /.test(n) && !PROPIOS.some(p => n.startsWith(p + ' '))) err(`seres.${id}.n`, 'debe ir en minúscula'); }
   if (ref && T !== ref) {
     for (const g of ['ui', 'f']) if (!same(Object.keys(T[g]), Object.keys(ref[g]))) err(g, 'no tiene las mismas claves que el español:', Object.keys(ref[g]).filter(k => !(k in T[g])).concat(Object.keys(T[g]).filter(k => !(k in ref[g]))).join(', '));
     for (const k of Object.keys(ref.f)) if (T.f[k] && T.f[k].length !== ref.f[k].length) err('f.' + k, 'no recibe los mismos datos que en español');

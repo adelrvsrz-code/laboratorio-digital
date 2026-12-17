@@ -1,5 +1,6 @@
-/* Herramienta de desarrollo de «Todos somos primos»: vuelve a sacar del árbol fechado de los mamíferos las trece fechas
-   que primos-data.js toma de él, y comprueba que el árbol junta a los catorce mamíferos del catálogo en el mismo orden.
+/* Herramienta de desarrollo de «Todos somos primos»: vuelve a sacar del árbol fechado de los mamíferos las dieciocho
+   fechas que primos-data.js toma de él, y comprueba que el árbol junta a los diecinueve mamíferos del catálogo en el
+   mismo orden.
 
    El árbol es el de Álvarez-Carretero y otros (Nature, 2022), 4705 especies, y no está en el repositorio: se baja del
    depósito del artículo (https://doi.org/10.6084/m9.figshare.14885691, archivo Alvarez-Carretero_etal_SI.zip, carpeta
@@ -13,10 +14,12 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 
 /* el nombre de cada mamífero del catálogo en el árbol */
 const EN_EL_ARBOL = {
-  humano: 'homo_sapiens', chimpance: 'pan_troglodytes', raton: 'mus_musculus', murcielago: 'pipistrellus_pipistrellus',
-  gato: 'felis_catus', perro: 'canis_lupus', foca: 'phoca_vitulina', hipopotamo: 'hippopotamus_amphibius',
-  ballena: 'balaenoptera_musculus', delfin: 'tursiops_truncatus', elefante: 'loxodonta_africana',
-  manati: 'trichechus_manatus', canguro: 'macropus_rufus', ornitorrinco: 'ornithorhynchus_anatinus',
+  humano: 'homo_sapiens', chimpance: 'pan_troglodytes', gorila: 'gorilla_gorilla', raton: 'mus_musculus',
+  murcielago: 'pipistrellus_pipistrellus', gato: 'felis_catus', hiena: 'crocuta_crocuta', perro: 'canis_lupus',
+  foca: 'phoca_vitulina', vaca: 'bos_taurus', hipopotamo: 'hippopotamus_amphibius', ballena: 'balaenoptera_musculus',
+  delfin: 'tursiops_truncatus', elefante: 'loxodonta_africana', manati: 'trichechus_manatus',
+  daman: 'procavia_capensis', armadillo: 'dasypus_novemcinctus', canguro: 'macropus_rufus',
+  ornitorrinco: 'ornithorhynchus_anatinus',
 };
 const ESTUDIO = 'alv22', UNIDAD = 100;
 
