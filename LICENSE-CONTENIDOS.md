@@ -36,7 +36,7 @@ Algunos dibujos de «Órdenes de magnitud» se hacen con datos ajenos, que no so
 - Las líneas de corriente de Laniakea: campo de velocidades y cuencas de atracción de Cosmicflows-4 (Courtois et al., 2023; Dupuy y Courtois, 2023), que piden que se cite el artículo.
 - Los estallidos de rayos gamma de la Gran Muralla: tabla de estallidos de la misión Swift (NASA).
 
-Las fechas de «Todos somos primos» son las que publican los estudios que cita `primos/primos-NOTAS.md`, tecleadas de sus artículos. Las trece de mamíferos se han calculado con el árbol fechado que Álvarez-Carretero y otros (*Nature*, 2022) depositaron con su artículo (doi:10.6084/m9.figshare.14885691); el árbol no está en este repositorio y su depósito no indica licencia. Las fechas son datos; la selección de seres vivos, el árbol reducido a ellos y las cotas son de este laboratorio.
+Las fechas de «Todos somos primos» son las que publican los estudios que cita `primos/primos-NOTAS.md`, tecleadas de sus artículos. Las dieciocho de mamíferos se han calculado con el árbol fechado que Álvarez-Carretero y otros (*Nature*, 2022) depositaron con su artículo (doi:10.6084/m9.figshare.14885691); el árbol no está en este repositorio y su depósito no indica licencia. Las cuatro de aves, con el árbol fechado que Stiller y otros (*Nature*, 2024) publicaron en el archivo de datos de su artículo (doi:10.17894/ucph.85624f66-c8e5-4b89-8e8a-fe984ca89e4a), que tampoco está en este repositorio ni indica licencia. Las fechas son datos; la selección de seres vivos, el árbol reducido a ellos y las cotas son de este laboratorio.
 
 «El árbol que no cabe» usa cifras ajenas, tecleadas de sus fuentes:
 
