@@ -102,6 +102,7 @@ jobs:
           node --check primos/primos-app.js
           node --check primos/primos-partes.js
           node --check primos/primos-mamiferos.js
+          node --check primos/primos-aves.js
           node primos/primos-check.js
           node --check abuelos/abuelos-mat.js
           node --check abuelos/abuelos-data.js
