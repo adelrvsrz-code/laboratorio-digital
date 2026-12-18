@@ -2,10 +2,10 @@
 
 Guía para generar con una IA de imagen las ilustraciones de los seres vivos de la exposición. Es la continuación de la de «Órdenes de magnitud» ([`../escalas/escalas-IMAGENES.md`](../escalas/escalas-IMAGENES.md)): el mismo estilo, los mismos bloques fijos en el prompt y la misma forma de trabajar, por lotes pequeños que se revisan uno a uno. Aquí solo está lo que cambia.
 
-- **70 seres vivos, 23 con imagen.** Nueve son las que ya estaban hechas para «Órdenes de magnitud» (lote 0) y catorce, las de los lotes 1 y 2. Faltan 47: el chimpancé, el ratón y el ornitorrinco, que se repiten, los 20 de los lotes 3 a 5 y los 24 de los lotes 6 a 8, que entraron en el catálogo el 17 de diciembre de 2026.
+- **70 seres vivos, 25 con imagen.** Nueve son las que ya estaban hechas para «Órdenes de magnitud» (lote 0) y dieciséis, las de los lotes 1 y 2. Faltan 45: el chimpancé, que se repite, los 20 de los lotes 3 a 5 y los 24 de los lotes 6 a 8, que entraron en el catálogo el 17 de diciembre de 2026.
 - **La exposición funciona sin ellas.** Un ser vivo sin imagen lleva un icono de su tipo (`primos-iconos.js`), y el que la tiene lo usa también mientras la imagen llega o si el navegador no abre AVIF.
 - **Los prompts** están en inglés, completos y listos para pegar, en [`primos-imagenes-prompts.csv`](primos-imagenes-prompts.csv), con las columnas `id,nombre,prompt`: los 61 de los lotes 1 a 8. El CSV sale de esta guía, que es la fuente: cada fila es el bloque del sujeto más los párrafos fijos, y no se edita a mano.
-- **Estado:** lote 1, generado y revisado el 17 de diciembre de 2026. Valen ocho de las nueve y están en `primos-imagenes/`; el chimpancé se repite con el prompt corregido («Lote 1: la revisión»). Lote 2, generado y revisado el 18 de diciembre de 2026: valen seis de las ocho; el ratón y el ornitorrinco se repiten con el prompt corregido, porque el autor lo pidió ese día («Lote 2: la revisión»). Los lotes 3 a 8 tienen los prompts escritos y cotejados con una fuente, y están sin generar; se pasaron para generar el 18 de diciembre de 2026, y el chimpancé con el lote 6; los del ratón y el ornitorrinco, corregidos, ese mismo día y aparte.
+- **Estado:** lote 1, generado y revisado el 17 de diciembre de 2026. Valen ocho de las nueve y están en `primos-imagenes/`; el chimpancé se repite con el prompt corregido («Lote 1: la revisión»). Lote 2, generado y revisado el 18 de diciembre de 2026: valen las ocho, el ratón y el ornitorrinco en un segundo intento, con el prompt corregido, porque el autor pidió repetirlos ese día («Lote 2: la revisión»). Los lotes 3 a 8 tienen los prompts escritos y cotejados con una fuente, y están sin generar; se pasaron para generar el 18 de diciembre de 2026, y el chimpancé con el lote 6.
 
 ## Cómo usa la exposición una imagen
 
@@ -20,7 +20,7 @@ Guía para generar con una IA de imagen las ilustraciones de los seres vivos de 
 |---|---|---|
 | 0 | Las que ya había (hecho) | `humano`, `gato`, `elefante`, `ballena`, `hormiga`, `tardigrado`, `ecoli`, `secuoya`, `arroz` (el grano), y la `mitocondria` de la última parada |
 | 1 | Los del recorrido (hecho, salvo el `chimpance`, que se repite) | `chimpance`, `hipopotamo`, `delfin`, `tiburon`, `gallina`, `cocodrilo`, `lagarto`, `champinon`, `roble` |
-| 2 | Mamíferos y un ave (hecho, salvo el `raton` y el `ornitorrinco`, que se repiten) | `raton`, `murcielago`, `perro`, `foca`, `manati`, `canguro`, `ornitorrinco`, `avestruz` |
+| 2 | Mamíferos y un ave (hecho; el `raton` y el `ornitorrinco`, en un segundo intento) | `raton`, `murcielago`, `perro`, `foca`, `manati`, `canguro`, `ornitorrinco`, `avestruz` |
 | 3 | Vertebrados de agua y animales de mar | `tortuga`, `rana`, `celacanto`, `atun`, `estrella`, `pulpo`, `caracol`, `medusa` |
 | 4 | Artrópodos, una esponja, un hongo y una planta | `abeja`, `cangrejo`, `arana`, `esponja`, `levadura`, `helecho` |
 | 5 | Algas y microbios | `musgo`, `algaroja`, `kelp`, `ameba`, `ciano`, `arquea` |
@@ -43,8 +43,8 @@ Lo que enseñaron aquellos lotes vale aquí: describir lo que se tiene que ver, 
 ## Formato
 
 - **Lo que se genera:** como en «Órdenes de magnitud». PNG, cuadrado, de 1 024 px de lado o algo más, sobre el fondo liso que pide el prompt, sin retocar ni recortar. Nombre: `<id>.png`.
-- **Lo que se incrusta:** la imagen recortada al sujeto, con transparencia, a **192 px** en su lado mayor y en AVIF de calidad 50, en `primos-imagenes/<id>.avif`. Con 192 px sobra: el lienzo se pinta a doble densidad como mucho (116 px para los 58 del dibujo) y el selector la enseña a 30 px (90 en una pantalla de triple densidad). Las ocho del lote 1 pesan entre 2,3 y 9,5 KB: 4,0 de media y 32,3 KB entre todas; las seis del lote 2, entre 2,4 y 4,9 KB: 3,6 de media y 21,9 entre todas. A 192 px la compresión suaviza el detalle más fino (las escamas del cocodrilo); al tamaño al que se ven no se nota.
-- **La herramienta** que recorta y reduce es [`primos-imagenes-gen.py`](primos-imagenes-gen.py). El recorte no es suyo: carga el de la herramienta de «Órdenes de magnitud» (`../escalas/escalas-imagenes-gen.py`), que quita el fondo liso y deja transparencia parcial solo en el filo. Lo que necesita saber de cada original está en [`primos-imagenes-tabla.json`](primos-imagenes-tabla.json): de qué lote es, lo que mide y si tiene huecos de verdad por los que se ve el fondo (los claros de la copa del roble). Los originales se guardan fuera del repositorio.
+- **Lo que se incrusta:** la imagen recortada al sujeto, con transparencia, a **192 px** en su lado mayor y en AVIF de calidad 50, en `primos-imagenes/<id>.avif`. Con 192 px sobra: el lienzo se pinta a doble densidad como mucho (116 px para los 58 del dibujo) y el selector la enseña a 30 px (90 en una pantalla de triple densidad). Las ocho del lote 1 pesan entre 2,3 y 9,5 KB: 4,0 de media y 32,3 KB entre todas; las ocho del lote 2, entre 2,2 y 4,9 KB: 3,4 de media y 27,1 entre todas. A 192 px la compresión suaviza el detalle más fino (las escamas del cocodrilo); al tamaño al que se ven no se nota.
+- **La herramienta** que recorta y reduce es [`primos-imagenes-gen.py`](primos-imagenes-gen.py). El recorte no es suyo: carga el de la herramienta de «Órdenes de magnitud» (`../escalas/escalas-imagenes-gen.py`), que quita el fondo liso y deja transparencia parcial solo en el filo. Lo que necesita saber de cada original está en [`primos-imagenes-tabla.json`](primos-imagenes-tabla.json): de qué lote es, lo que mide y si tiene huecos de verdad por los que se ve el fondo (los claros de la copa del roble, los que quedan entre las patas del ratón). Los originales se guardan fuera del repositorio.
 
 ## Cómo se incorpora un lote
 
@@ -173,7 +173,7 @@ Lo que enseña el lote:
 
 ## Lote 2: la revisión
 
-Las ocho llegaron el 18 de diciembre de 2026, generadas con ChatGPT con los prompts de «Lotes 2 a 5: los prompts» (los del ratón y el ornitorrinco, los primeros): PNG de 1 254 px, fondo liso, sin letras, sin suelo ni sombra, cada una en la postura que se pidió. Se revisaron como las del lote 1, con lo cotejado al escribir los prompts al lado («Qué está contrastado y qué no»). La revisión dio por buenas las ocho, y el autor pidió ese día repetir dos: el ratón, por la cola corta, y el ornitorrinco, por los seis dedos. Valen seis; esas dos están fuera hasta que lleguen las nuevas y, mientras, llevan su icono.
+Las ocho llegaron el 18 de diciembre de 2026, generadas con ChatGPT con los prompts de «Lotes 2 a 5: los prompts» (los del ratón y el ornitorrinco, los primeros): PNG de 1 254 px, fondo liso, sin letras, sin suelo ni sombra, cada una en la postura que se pidió. Se revisaron como las del lote 1, con lo cotejado al escribir los prompts al lado («Qué está contrastado y qué no»). La revisión dio por buenas las ocho, y el autor pidió ese día repetir dos: el ratón, por la cola corta, y el ornitorrinco, por los seis dedos. Los repitió con el prompt corregido y valen («El ratón y el ornitorrinco, otra vez»): están las ocho.
 
 | Imagen | ¿Vale? | Lo que se vio |
 |---|---|---|
@@ -191,6 +191,17 @@ Lo que enseña el lote:
 - **Pedir una cuenta no siempre basta.** El ornitorrinco pedía cinco dedos y sacó seis en una pata. Las demás cuentas salieron: las tres uñas del manatí, los dos dedos del avestruz, los cuatro del ala del murciélago. El prompt corregido dice la cuenta en una frase propia y de dos maneras.
 - **Una proporción dicha con palabras sale de menos.** «Tan larga como la cabeza y el cuerpo» dio dos tercios. Aquí no se puede corregir al incrustar, como en «Órdenes de magnitud»: se pide algo más de lo que mide la especie, sin salir de lo que puede medir, y se dice de dos maneras.
 - **Un fallo de anatomía se repite aunque a 192 px no se vea.** El autor lo pidió con el ratón y el ornitorrinco, y es ahora el criterio de «Qué revisar».
+
+### El ratón y el ornitorrinco, otra vez
+
+Llegaron el mismo día, media hora después de pedirlos, generados con los prompts corregidos: PNG de 1 254 px, fondo liso, sin letras, sin suelo ni sombra. Se revisaron igual, al lado de los descartados. Valen los dos.
+
+| Imagen | ¿Vale? | Lo que se vio |
+|---|---|---|
+| `raton` | Sí | La cola, medida por su curva, es 1,18 veces lo que va de la punta del hocico a su base en línea recta (la descartada, 0,65), y el 54 % del largo entero: lo que pedía el prompt, y dentro de lo que mide la especie. Fina, rosada y con escamas finas. Orejas grandes y redondas, ojo oscuro y saltón, nariz rosa y bigotes. En cada pata se ven tres o cuatro dedos, ninguno de más. El pelo, pardo grisáceo, como se pidió. Con la cola mide 4,1 veces más de largo que de alto, y el cuerpo ocupa algo menos de la mitad del cuadro: a 30 px se sigue leyendo un ratón. Entre las patas de delante y entre las de atrás quedan dos huecos por los que se ve el fondo; la opción de huecos los quita sin tocar el ojo, así que la lleva. |
+| `ornitorrinco` | Sí | Cinco dedos con su uña en las dos patas del lado que se ve; en las del otro lado se ven cuatro, y el quinto queda detrás. La membrana de delante, recogida y con las uñas libres, como al andar por tierra; la de atrás llega cerca de las uñas sin pasarlas. Un espolón en cada tobillo: un macho. Pico blando y gris pizarra, con los orificios cerca de la punta; sin orejas por fuera, con el oído detrás del ojo; cola ancha, plana y con pelo. El pelo sale pardo rojizo, más claro que el pardo oscuro que se pidió, y dentro de lo que da la fuente (de pardo oscuro a rojizo). Sin huecos: el espolón queda abierto. |
+
+Lo que enseña: decir una cuenta en una frase propia y de dos maneras, y pedir de una proporción algo más de lo que se quiere sin salir de lo que mide la especie, funcionó a la primera.
 - **Levantar «un poco» la cabeza y la cola no gana alto.** La foca queda en 2,8 a 1, como el manatí, que va estirado. A 58 px se leen los dos.
 - **Un hueco junto a algo oscuro no se quita con la opción de huecos**, que se lleva también lo que el animal tiene casi del color del fondo. Si es pequeño, se deja.
 
@@ -202,7 +213,7 @@ Siete cambian el encuadre, y su «Comprobar» dice por qué: el murciélago se v
 
 ### Lote 2: mamíferos y un ave
 
-Son los que se usaron, salvo los del ratón y el ornitorrinco, que son los corregidos.
+Son los que se usaron; los del ratón y el ornitorrinco, los del segundo intento.
 
 #### `raton` · Ratón doméstico (*Mus musculus*)
 

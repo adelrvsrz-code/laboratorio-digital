@@ -7,10 +7,12 @@
   "lagarto": {"lote": 1, "original": [1254, 1254]},
   "champinon": {"lote": 1, "original": [1254, 1254]},
   "roble": {"lote": 1, "original": [1254, 1254], "huecos": true},
+  "raton": {"lote": 2, "original": [1254, 1254], "huecos": true},
   "murcielago": {"lote": 2, "original": [1254, 1254]},
   "perro": {"lote": 2, "original": [1254, 1254]},
   "foca": {"lote": 2, "original": [1254, 1254]},
   "manati": {"lote": 2, "original": [1254, 1254]},
   "canguro": {"lote": 2, "original": [1254, 1254]},
+  "ornitorrinco": {"lote": 2, "original": [1254, 1254]},
   "avestruz": {"lote": 2, "original": [1254, 1254]}
 }
