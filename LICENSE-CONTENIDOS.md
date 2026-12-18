@@ -15,7 +15,7 @@ El código del laboratorio (lógica, estilos, plantillas, scripts de build y com
 
 Las 69 imágenes de «Órdenes de magnitud» (`escalas/escalas-imagenes/`) no están dibujadas a mano: se generaron con ChatGPT, de OpenAI, en diciembre de 2026. Cada una salió de una descripción escrita para este laboratorio, que está entera en `escalas/escalas-IMAGENES.md`; después se eligió, se revisó contra lo que se sabe del objeto, se recortó y se redujo aquí. En la exposición, la ficha de cada objeto dice que su imagen es generada.
 
-«Todos somos primos» usa diez de esas imágenes para sus seres vivos y tiene las suyas en `primos/primos-imagenes/` (dieciséis, de diciembre de 2026; las demás llegarán por lotes), hechas de la misma manera a partir de las descripciones de `primos/primos-IMAGENES.md`; su ayuda dice que son ilustraciones generadas y no fotografías.
+«Todos somos primos» usa diez de esas imágenes para sus seres vivos y tiene las suyas en `primos/primos-imagenes/` (veintidós, de diciembre de 2026; las demás llegarán por lotes), hechas de la misma manera a partir de las descripciones de `primos/primos-IMAGENES.md`; su ayuda dice que son ilustraciones generadas y no fotografías.
 
 Se publican con los demás contenidos, bajo CC BY-SA 4.0, en la medida en que haya derechos sobre ellas. Dos cosas que conviene saber antes de reutilizarlas (esto no es asesoramiento legal):
 
