@@ -4,8 +4,8 @@ Guía para generar con una IA de imagen las ilustraciones de los seres vivos de 
 
 - **70 seres vivos, 17 con imagen.** Nueve son las que ya estaban hechas para «Órdenes de magnitud» (lote 0) y ocho, las del lote 1. Faltan 53: el chimpancé, que se repite, los 28 de los lotes 2 a 5 y los 24 de los lotes 6 a 8, que entraron en el catálogo el 17 de diciembre de 2026.
 - **La exposición funciona sin ellas.** Un ser vivo sin imagen lleva un icono de su tipo (`primos-iconos.js`), y el que la tiene lo usa también mientras la imagen llega o si el navegador no abre AVIF.
-- **Los prompts** están en inglés, completos y listos para pegar, en [`primos-imagenes-prompts.csv`](primos-imagenes-prompts.csv), con las columnas `id,nombre,prompt`. Hoy tiene los nueve del lote 1 y los 24 de los lotes 6 a 8; los de los lotes 2 a 5 se escriben cuando le toque a cada uno.
-- **Estado:** lote 1, generado y revisado el 17 de diciembre de 2026. Valen ocho de las nueve y están en `primos-imagenes/`; el chimpancé se repite con el prompt corregido («Lote 1: la revisión»). Los lotes 6 a 8 tienen los prompts escritos y están sin generar.
+- **Los prompts** están en inglés, completos y listos para pegar, en [`primos-imagenes-prompts.csv`](primos-imagenes-prompts.csv), con las columnas `id,nombre,prompt`: los 61 de los lotes 1 a 8. El CSV sale de esta guía, que es la fuente: cada fila es el bloque del sujeto más los párrafos fijos, y no se edita a mano.
+- **Estado:** lote 1, generado y revisado el 17 de diciembre de 2026. Valen ocho de las nueve y están en `primos-imagenes/`; el chimpancé se repite con el prompt corregido («Lote 1: la revisión»). Los lotes 2 a 8 tienen los prompts escritos y cotejados con una fuente, y están sin generar: el 18 de diciembre de 2026 se pasaron para generar los lotes 6 a 8, con el chimpancé.
 
 ## Cómo usa la exposición una imagen
 
@@ -30,7 +30,7 @@ Guía para generar con una IA de imagen las ilustraciones de los seres vivos de 
 
 El orden es el de lo que más se ve: con el lote 1, las seis paradas del recorrido y lo que se ve al entrar quedan sin iconos (hoy falta el chimpancé de la primera parada). El lote 5 es el de lo que nadie ve a simple vista: sus imágenes serán modelos, y habrá que revisarlas contra lo que se ha medido de cada uno, como los virus y la bacteria de «Órdenes de magnitud».
 
-Los lotes 6 a 8 son los 24 seres vivos que entraron en el catálogo el 17 de diciembre de 2026. Ninguno sale en el recorrido ni al entrar, y sus prompts ya están escritos, así que pueden generarse antes que los lotes 2 a 5. En el lote 8, el nematodo y la arquea de Asgard son modelos, como los del lote 5.
+Los lotes 6 a 8 son los 24 seres vivos que entraron en el catálogo el 17 de diciembre de 2026. Ninguno sale en el recorrido ni al entrar; como sus prompts se escribieron antes, se generan antes que los lotes 2 a 5. En el lote 8, el nematodo y la arquea de Asgard son modelos, como la levadura del lote 4 y la ameba, la cianobacteria y la arquea del lote 5.
 
 Cada imagen es de la especie que dice el catálogo (`sci` en `primos-data.js`), que es la que entra en las cuentas: el lagarto es un lagarto ocelado; el delfín, un mular; el tiburón, un tiburón blanco; el cocodrilo, del Nilo. La excepción es la arquea de Asgard: el catálogo pone el grupo cuya fecha se usa, las Hodarchaeales, y la imagen será la de una arquea de Asgard que se ha cultivado y fotografiado, de otra rama. Cuando entre, la exposición tiene que decirlo.
 
@@ -171,19 +171,263 @@ Lo que enseña el lote:
 - **«Adulto» no basta** para que no salga una cría: al hipopótamo le faltó decir cómo es el ojo de un adulto y su piel.
 - **Un animal largo y bajo queda en una tira.** Si en un lote hay otro (la foca, el atún), pedirle una postura que gane alto solo si no cuesta que se lea peor.
 
+## Lotes 2 a 5: los prompts
+
+El principio de cada uno; el prompt entero, con los bloques fijos, está en el CSV. Se escribieron el 18 de diciembre de 2026 con lo que enseñaron el lote 1 y la revisión de los lotes 6 a 8: cada uno describe las manos, los pies y la cara; pide las cuentas que importan; pone un color oscuro donde el ser vivo es negro, por la regla del fondo, y aclara lo que es transparente para que se vea sobre él (las alas de la abeja, la campana de la medusa); y no lleva símiles que el generador pueda dibujar tal cual. Lo que decide si cada imagen vale, lo que dice su «Comprobar», se cotejó con una fuente antes de darlos por buenos («Qué está contrastado y qué no»).
+
+Siete cambian el encuadre, y su «Comprobar» dice por qué: el murciélago se ve de frente y con las alas abiertas; la tortuga, la estrella, el cangrejo y la araña, desde arriba; la foca levanta la cabeza y la cola, y del kelp se dibuja un trozo, como del ginkgo una rama. En el lote 5, la ameba, la cianobacteria y la arquea son modelos; en el lote 4, la levadura también.
+
+### Lote 2: mamíferos y un ave
+
+#### `raton` · Ratón doméstico (*Mus musculus*)
+
+```text
+An adult house mouse standing on all fours in exact side view, facing right: a small, slender body; a pointed snout with long, fine whiskers and a small pink nose; a dark, round, bulging eye; large, rounded, thin ears that stand up from the head; small pink hands and feet, with four fingers on each front foot and five toes on each hind foot; and a long, thin, almost hairless tail, about as long as the head and body together, covered with fine rings of scales, held out behind in a gentle curve. Natural mouse proportions, not a cartoon. Short, soft fur in a greyish brown on the back and the flanks, shading to a pale buff on the belly; ears, feet and tail in a pale pink.
+```
+
+Comprobar: **la cola, tan larga como el cuerpo, fina y con anillos de escamas**; las orejas, grandes y redondas; cuatro dedos delante y cinco detrás. Que no parezca una rata (orejas más pequeñas, cola más gruesa) ni un ratón blanco de laboratorio: el del catálogo es la especie, y su color es este.
+
+#### `murcielago` · Murciélago común (*Pipistrellus pipistrellus*)
+
+```text
+A common pipistrelle bat in flight, seen from the front, with its body upright in the centre, its head at the top looking straight ahead and both wings spread wide open to the sides: each wing is a thin, leathery membrane stretched between four very long, thin fingers, with a short free thumb ending in a small claw on the front edge of the wing, and the membrane reaches down to the ankle; a second membrane stretches between the two hind legs and encloses the tail. A small head with short, triangular ears with rounded tips, a small dark eye and a short, blunt snout. Natural proportions, not a cartoon. Fur in a warm chestnut brown on the body, paler underneath; face, ears and wing membranes in a deep, warm, dark brown, with the long finger bones standing out as fine ridges across each wing.
+```
+
+Comprobar: **las alas, una membrana entre cuatro dedos larguísimos, con el pulgar libre y su uña**; las orejas, cortas y triangulares, con la punta redonda (no las de un orejudo); sin hoja en la nariz; la membrana de la cola, entre las patas. De frente y con las alas abiertas a propósito: de perfil y plegado no se reconocería a 30 px. Es la excepción a que los animales miren a la derecha.
+
+#### `perro` · Perro (*Canis familiaris*)
+
+```text
+An adult medium-sized, short-haired mixed-breed dog standing in exact side view, facing right, with its mouth closed: a lean, athletic body with a deep chest and a slightly tucked-up belly; a medium-length muzzle with a dark brown nose; upright, triangular ears; four toes with short blunt claws touching the ground on each foot; and a medium-length tail held low in a gentle curve. Natural proportions, not a cartoon. A short, smooth coat in a warm tan, paler cream on the throat, the chest, the belly and the inside of the legs, with a slightly darker muzzle.
+```
+
+Comprobar: que se lea «perro» y no lobo, zorro ni hiena; cuatro dedos apoyados en cada pata; la boca cerrada. Un mestizo a propósito: el perro del catálogo es la especie, no una raza. Al lado de la hiena tiene que verse por qué se parecen y en qué no: la exposición cuenta que la hiena no es de la rama del perro.
+
+#### `foca` · Foca común (*Phoca vitulina*)
+
+```text
+An adult harbour seal resting on its belly in exact side view, facing right, with its head raised and its hind flippers lifted, so that the body forms a shallow curve: a plump, spindle-shaped body; a rounded head with a short, blunt muzzle, large dark eyes set halfway between the tip of the muzzle and the ear opening, long pale whiskers and two nostril slits at the tip of the muzzle; no external ears, just a small ear hole behind each eye; short front flippers held along the sides, each with five dark claws; and the hind flippers pointing straight backwards, held together and spread out. Natural proportions, not a cartoon. Short, sleek fur in a silvery grey, darker blue-grey on the back, covered all over with many small dark grey spots and rings. No water, no rock.
+```
+
+Comprobar: **sin orejas por fuera, solo un agujero**, que es lo que la separa de un león marino; las aletas de atrás, hacia atrás y no debajo del cuerpo; las uñas de las de delante; el pelaje, moteado. Levanta la cabeza y la cola, como hacen al descansar en la orilla, para ganar alto: estirada sería una tira, como el cocodrilo.
+
+#### `manati` · Manatí del Caribe (*Trichechus manatus*)
+
+```text
+An adult West Indian manatee swimming level in exact side view, facing right: a large, rounded, torpedo-shaped body that narrows towards the tail; a small head with no visible neck; a broad, square muzzle with a large, fleshy upper lip covered with short, stiff bristles, and two nostrils on top of the muzzle; small eyes; no external ears; two short, flexible front flippers, each with three rounded nails at its tip; no hind legs; and a single broad, flat tail with a rounded outline, held horizontal. Natural proportions, not a cartoon. Thick, wrinkled, grey-brown skin with a few sparse fine hairs, slightly paler underneath. No water surface, no plants.
+```
+
+Comprobar: **la cola, una sola pala redonda y horizontal**, no la del delfín, con dos lóbulos y una muesca; las uñas en las aletas; sin patas traseras; el labio con cerdas. Al lado del elefante, que es su pariente, tiene que verse que no se parecen.
+
+#### `canguro` · Canguro rojo (*Osphranter rufus*)
+
+```text
+An adult male red kangaroo standing upright at rest in exact side view, facing right, balanced on its hind feet and its tail: very long, narrow hind feet resting flat on the ground; powerful hind legs with large thighs; a long, thick, muscular tail that tapers to the tip and rests on the ground behind; short front legs held in front of the chest, each hand with five fingers ending in claws; a long head with a long muzzle and large, upright, pointed ears; and, on each side of the muzzle, a patch of very dark brown and white, with a broad white stripe that runs from the corner of the mouth towards the ear. Natural proportions, not a cartoon. Short, dense fur in a warm reddish brown on the back and the flanks, pale cream on the belly and the inside of the legs.
+```
+
+Comprobar: **las manchas oscuras y blancas del hocico y la raya blanca de la boca a la oreja**, que lo separan de los otros canguros; las patas de atrás, larguísimas, y la cola gruesa apoyada; un macho, rojizo (las hembras suelen ser gris azuladas).
+
+#### `ornitorrinco` · Ornitorrinco (*Ornithorhynchus anatinus*)
+
+```text
+An adult platypus walking on land in exact side view, facing right: a long, low, streamlined body; a broad, flat, soft, leathery bill in a deep slate grey, with two small nostrils near its tip; small eyes and small ear openings in a groove just behind the bill, with no external ears; short legs held out to the sides; front feet with five toes joined by a wide web that reaches beyond the claws; hind feet only partly webbed, with strong claws and a small horny spur on the inside of the ankle; and a broad, flat tail covered with fur. Natural proportions, not a cartoon. Dense, dark brown fur on the back, shading to a warm light brown on the belly. No water.
+```
+
+Comprobar: **el pico, blando y gris oscuro**, no el pico duro y amarillo de un pato; las patas de delante, con la membrana más allá de las uñas; la cola, ancha, plana y con pelo; sin orejas por fuera. El espolón es de los machos: si sale, es un macho y vale.
+
+#### `avestruz` · Avestruz (*Struthio camelus*)
+
+```text
+An adult female ostrich standing in exact side view, facing right: a large, rounded body; a very long, thin neck with almost no feathers; a small head with a large eye framed by long dark eyelashes and a short, broad, flat beak; small wings with soft, loose plumes folded against the body; and very long, strong, bare legs, each ending in a foot with only two toes: a large inner toe with a thick, blunt nail and a much smaller outer toe. Natural proportions, not a cartoon. Soft, loose body plumage in a greyish brown, with paler, whitish-grey plumes at the tips of the wings and the tail; neck, head and legs in a pale pinkish grey.
+```
+
+Comprobar: **dos dedos en cada pata**, uno mucho mayor y con uña: es la única ave con dos; el cuello, largo y casi sin plumas; una hembra, parda grisácea, porque el macho es negro y blanco y el negro no puede ir sobre el fondo. Al lado de la gallina, la otra rama de las aves.
+
+### Lote 3: vertebrados de agua y animales de mar
+
+#### `tortuga` · Tortuga verde (*Chelonia mydas*)
+
+```text
+An adult green sea turtle seen from directly above, swimming, with its head pointing to the right and its four flippers spread: a smooth, flattened, heart-shaped shell with no ridge, covered with large, smooth plates that do not overlap, five along the middle and four on each side of them; two long, flat, curved front flippers, each with a single small claw on its front edge; two short, rounded hind flippers; and a small, rounded head with a short, blunt snout. Natural proportions, not a cartoon. Shell in an olive brown, mottled and streaked with darker brown and amber; head and flippers in a warm olive brown, each scale edged with a thin pale yellow line. No water surface, no sand.
+```
+
+Comprobar: **aletas y no patas**, que no sea una tortuga de tierra; cuatro placas a cada lado del caparazón; una uña en cada aleta; la cabeza, pequeña y de hocico corto. Vista desde arriba a propósito: de perfil sería una tira y no se vería el caparazón.
+
+#### `rana` · Rana común (*Pelophylax perezi*)
+
+```text
+An adult Perez's frog sitting in exact side view, facing right, on its folded hind legs with its front legs straight: smooth, moist skin; a pointed snout; a large, bulging golden eye with a horizontal dark pupil; behind the eye, a round, flat eardrum; a raised pale ridge of skin along each side of the back; slender front legs, each hand with four free fingers without webbing; and long, powerful hind legs folded under the body, each foot with five long toes joined by webbing almost to their tips. Natural proportions, not a cartoon. Green back, shading to olive brown on the flanks, with scattered dark olive-brown spots, darker bars across the hind legs and a whitish belly.
+```
+
+Comprobar: **cuatro dedos delante, sin membrana, y cinco detrás, unidos por ella**; el tímpano detrás del ojo; la pupila, horizontal; la piel, lisa: que no parezca un sapo.
+
+#### `celacanto` · Celacanto (*Latimeria chalumnae*)
+
+```text
+An adult coelacanth swimming level in exact side view, facing right: a large, heavy, deep-bodied fish covered with large, thick, rough scales; a big head with a large eye and a wide mouth; a tall, fan-shaped first dorsal fin with stiff rays in the middle of the back; behind it, a second dorsal fin and, below the body, an anal fin, both set on fleshy, scaly lobes; a pair of pectoral fins behind the head and a pair of pelvic fins on the belly, all four set on thick, fleshy, scaly stalks; and a broad, symmetrical tail with an upper and a lower lobe and, between them, a small extra lobe that sticks out from the middle, so that the tail ends in three points. Natural proportions, not a cartoon. Deep metallic blue all over, with many irregular white spots scattered over the head and the body.
+```
+
+Comprobar: **las aletas sobre un pie de carne con escamas y la cola de tres puntas**: es lo que la exposición cuenta de él, que es más pariente de una rana que de un atún; azul con manchas blancas. Que no parezca un mero.
+
+#### `atun` · Atún rojo (*Thunnus thynnus*)
+
+```text
+An adult Atlantic bluefin tuna swimming level in exact side view, facing right, with its mouth closed: a large, torpedo-shaped body, deepest in the middle and tapering to a very slender tail stalk; a long, pointed head with a small eye; two dorsal fins with a small gap between them, the second taller than the first; short pectoral fins that do not reach the gap between the dorsal fins; behind the second dorsal fin and behind the anal fin, a row of eight small yellow finlets edged with dark grey, above and below; three keels on each side of the tail stalk; and a tall, crescent-shaped tail fin. Natural proportions, not a cartoon. Deep metallic blue on the back, silvery white on the lower flanks and the belly, with rows of faint pale dots on the lower flanks; first dorsal fin yellowish, second dorsal fin reddish brown.
+```
+
+Comprobar: **las pínnulas amarillas en fila**, arriba y abajo; la cola en media luna; las aletas pectorales, cortas; la boca cerrada. Mide unas cuatro veces más de largo que de alto: en su cuadro será una tira, es lo esperado.
+
+#### `estrella` · Estrella de mar común (*Asterias rubens*)
+
+```text
+An adult common starfish seen from directly above: a small central disc and five tapering arms, broad at the base and slightly turned up at the tips, all about the same length; the upper surface rough with small, blunt, pale spines, with a row of them along the middle of each arm. Natural proportions, not a cartoon. Warm orange, with the spines in pale cream and a slight violet tinge towards the tips of the arms. No sand, no rock, no water surface.
+```
+
+Comprobar: **cinco brazos iguales**; la fila de espinas del centro de cada brazo; naranja, que es su color más común. Desde arriba, que es como se reconoce: de lado sería una raya.
+
+#### `pulpo` · Pulpo común (*Octopus vulgaris*)
+
+```text
+An adult common octopus seen from the side, its body facing right, hovering in place: a rounded, baggy body behind the eyes, about as large as the head; two large eyes on top of the head; and exactly eight thick arms of about the same length, curling loosely downwards and outwards around the body, each with two rows of round suckers along its underside, the suckers showing on the arms whose tips curl up. No fins, no shell. Natural proportions, not a cartoon. Warty, mottled skin in reddish brown and ochre, paler on the suckers.
+```
+
+Comprobar: **ocho brazos**, ni más ni menos; dos filas de ventosas en cada uno; sin aletas, que no sea un calamar; la piel, con verrugas.
+
+#### `caracol` · Caracol de jardín (*Cornu aspersum*)
+
+```text
+An adult garden snail crawling in exact side view, facing right, with its body stretched out of the shell: a soft, moist body with wrinkled skin; on the head, two pairs of tentacles: an upper pair, long, with a small dark eye at the tip of each, and a lower pair, short; a rounded shell with four to five whorls, carried on the back, and a thick, whitish, turned-back lip around its opening. Natural proportions, not a cartoon. Shell in golden brown with irregular, broken dark brown bands and fine yellowish flecks; body in brownish grey, paler along the edge of the foot.
+```
+
+Comprobar: **dos pares de tentáculos, con los ojos en la punta de los de arriba**; la concha, parda, con bandas rotas y motas amarillas; el borde blanco y vuelto de la abertura. Que no parezca un caracol de mar.
+
+#### `medusa` · Medusa luna (*Aurelia aurita*)
+
+```text
+A single adult moon jellyfish seen from the side and slightly from above, drifting: a wide, smooth, flattened, saucer-shaped bell, translucent milky white with a faint pale blue sheen; through the top of the bell, four horseshoe-shaped rings in pale violet, arranged in a cross around the centre; a fringe of many short, very fine tentacles all round the edge of the bell; and four short, frilly arms hanging down from the centre underneath, a little shorter than half the width of the bell. Natural proportions, not a cartoon. Bell translucent milky white, the four rings in pale violet, tentacles and arms in translucent white. No water surface.
+```
+
+Comprobar: **los cuatro anillos violetas en forma de herradura**, que dicen qué medusa es; el borde con tentáculos cortos y finos; los cuatro brazos de la boca, más cortos que el radio de la campana; que se vea sobre el fondo: transparente del todo, no se vería.
+
+### Lote 4: artrópodos, una esponja, un hongo y una planta
+
+#### `abeja` · Abeja de la miel (*Apis mellifera*)
+
+```text
+A worker honey bee standing in exact side view, facing right: a head with a large compound eye, two elbowed antennae and short mouthparts; a rounded thorax covered with dense, fluffy hair; two pairs of wings held flat over the back, the front pair larger than the hind pair; six legs, three on each side, each hind leg with a flattened, slightly widened segment carrying a small ball of yellow pollen; and an oval abdomen with a pointed tip, marked with alternating bands of amber and dark brown. Natural proportions, not a cartoon. Thorax hair in a golden tan; wings translucent and slightly milky, with fine brown veins and a faint iridescent sheen, so that they show against the background; legs in dark brown.
+```
+
+Comprobar: **seis patas, cuatro alas y dos antenas acodadas**; el abdomen con bandas; el polen en la pata de atrás. Que no parezca una avispa (más peluda, menos cintura) ni una mosca (dos alas).
+
+#### `cangrejo` · Cangrejo verde (*Carcinus maenas*)
+
+```text
+An adult European green shore crab seen from directly above, with its front facing right: a broad, smooth shell, wider than it is long, with five sharp teeth along each side of its front edge, behind the eyes, and three rounded lobes on the front edge between the two eyes; two eyes on short stalks; two strong claws of about equal size held in front; and four pairs of slender, pointed walking legs spread out to the sides. Natural proportions, not a cartoon. Shell and legs in a dark olive green mottled with yellowish green, the tips of the claws in brown. No sand, no rock, no water surface.
+```
+
+Comprobar: **cinco dientes a cada lado del borde y tres lóbulos entre los ojos**; diez patas: dos pinzas y cuatro pares para andar; verde. Desde arriba a propósito: es como se ven los dientes y se cuentan las patas. Al lado de la araña tiene que verse que él tiene diez patas y ella ocho.
+
+#### `arana` · Araña de jardín (*Araneus diadematus*)
+
+```text
+An adult female European garden spider seen from directly above, with its head facing right: a small, flattened front body section, to which all the legs are attached, and behind it a large, round, swollen abdomen; exactly eight long, slightly hairy legs, four on each side, each banded in pale and dark brown, the two front pairs reaching forwards and the two back pairs backwards; on top of the abdomen, a pattern of white spots and short white streaks that together form a cross. Natural proportions, not a cartoon. Body in a warm orange-brown with darker brown mottling; the cross in bright white. No web.
+```
+
+Comprobar: **ocho patas**, ni más ni menos; la cruz blanca del abdomen; el abdomen, grande y redondo; sin tela. Desde arriba a propósito: de perfil, la cruz no se ve.
+
+#### `esponja` · Esponja de baño (*Spongia officinalis*)
+
+```text
+A single living bath sponge seen from the side: a rounded, lumpy, massive body, a little wider than it is tall, with a surface covered all over with tiny, evenly spaced conical bumps; on the top, a few large, round openings, each about a tenth as wide as the sponge, with a thin raised rim. Natural proportions, not a cartoon. Outer surface in a deep slate grey with a warm brown tint, paler and browner on the lower sides; inside the openings, a pale tan. No rock, no water surface.
+```
+
+Comprobar: **los agujeros grandes de arriba y la superficie con granitos**; oscura por fuera, como la viva, y no amarilla como la que se vende, que es su esqueleto. Que no parezca una piedra ni un coral.
+
+#### `levadura` · Levadura de panadería (*Saccharomyces cerevisiae*)
+
+```text
+A scientific model of a single cell of baker's yeast, drawn as a clean illustration: a smooth, oval cell, slightly longer than it is wide, with a smaller round bud, about half its size, growing from one end and joined to it by a narrow neck; on the surface of the larger cell, three small, round, raised rings, the scars left by earlier buds. Natural proportions for this microbe, not a cartoon. Cell wall in a soft creamy ivory with a pearly sheen; the bud slightly paler.
+```
+
+Comprobar: **una sola célula con su yema**, unidas por un cuello; las cicatrices de las yemas anteriores. Es un modelo: no se ve a simple vista.
+
+#### `helecho` · Helecho común (*Pteridium aquilinum*)
+
+```text
+A single whole frond of bracken fern standing upright, seen from the side and slightly from above: a tall, straight, smooth stalk, shown whole down to its lower end, carrying a broad, triangular blade held almost level; the blade is divided into side branches that alternate along the stalk and get shorter towards the tip; each branch is divided again into small leaflets, and each leaflet into narrow, rounded lobes, so that the blade is finely cut three times over. Natural proportions, not a cartoon. Bright fresh green blade, slightly darker on the upper surface, and a pale green to straw-coloured stalk. No ground, no roots, no flowers, no seeds.
+```
+
+Comprobar: **la hoja, triangular y dividida tres veces**; un solo tallo; sin flores ni semillas. A 30 px tiene que decir «helecho» y no «palmera».
+
+### Lote 5: algas y microbios
+
+#### `musgo` · Musgo (*Bryophyta*)
+
+```text
+A small cushion of moss seen from the side: many tiny, upright, leafy stems packed closely together into a low, rounded cushion, each stem densely covered with very small, narrow, pointed leaves arranged in spirals; from the top of the cushion rise several very thin, reddish-brown stalks, each about three times as tall as the cushion, carrying at its tip a small oval capsule that leans to one side, with a pointed cap on top. Natural proportions, not a cartoon. Leaves in a bright, fresh green with yellow-green tips; stalks in reddish brown; capsules in golden brown. No soil, no stones.
+```
+
+Comprobar: **las cápsulas en lo alto de tallitos finos**; las hojas, diminutas. Al lado del licopodio no tienen que parecerse: el musgo lleva cápsulas pardas y el licopodio, conos amarillos. La exposición cuenta que el licopodio parece un musgo y no lo es.
+
+#### `algaroja` · Alga roja (*Pyropia*)
+
+```text
+A single blade of a living red seaweed of the genus Pyropia, seen from the side as if floating upright: a very thin, broad, translucent sheet, longer than it is wide, with an oval outline and a gently ruffled, wavy edge, with no veins, no midrib and no stalk, attached at the bottom by a tiny disc-shaped holdfast; where the sheet folds over itself it shows lighter and darker tones. Natural proportions, not a cartoon. Translucent rose pink to purplish red, darker and more purple towards the base and paler at the edges. Fresh and alive, not dried. No rock, no water surface.
+```
+
+Comprobar: **una lámina fina y translúcida, rosa o rojo violácea**; sin tallos ni nervios; viva, no la hoja seca y casi negra del sushi. Al lado de la lechuga de mar se parecen de forma y no de color, que es lo que los separa.
+
+#### `kelp` · Kelp gigante (*Macrocystis pyrifera*)
+
+```text
+A short section of a frond of giant kelp, seen from the side as if floating upright: a long, thin, flexible, rounded stem, slightly wavy, from which long, narrow, flat blades with wrinkled surfaces and finely toothed edges grow at intervals, alternately on either side; each blade is joined to the stem by a single small, round, gas-filled bladder at its base. Natural proportions, not a cartoon. Translucent golden brown to olive brown, the bladders slightly lighter and glossy. No holdfast, no rock, no water surface.
+```
+
+Comprobar: **un globo de gas en la base de cada lámina**; pardo dorado y no verde, porque el kelp no es una planta, y eso cuenta la exposición. Es un trozo de una fronda, como del ginkgo una rama: entero mide decenas de metros.
+
+#### `ameba` · Ameba (*Amoeba proteus*)
+
+```text
+A scientific model of a single Amoeba proteus, as seen through a microscope but drawn as a clean illustration, seen from above: one irregular, flowing cell with several blunt, rounded extensions of different lengths reaching out in different directions, one of them clearly larger than the others, and a few low ridges along its surface; at the rear end, a small, wrinkled, knobbly cluster; inside, a granular cytoplasm full of tiny grains, one flat, disc-shaped nucleus about a tenth as wide as the cell is long, one clear, round bubble near the edge and a few small round food bubbles. Natural proportions for this microbe, not a cartoon. Translucent, pale greyish-white cell with a faint bluish tint, the grains in pale amber and the nucleus in a slightly darker grey-blue.
+```
+
+Comprobar: **los seudópodos romos, uno mayor que los demás**; un núcleo en forma de disco, de una décima del largo de la célula; la vacuola contráctil, la burbuja clara; granulosa por dentro. Es un modelo: mide medio milímetro, apenas se ve a simple vista.
+
+#### `ciano` · Espirulina (*Arthrospira platensis*)
+
+```text
+A scientific model of a single filament of the cyanobacterium Arthrospira platensis, as seen through a microscope but drawn as a clean illustration: a long, slender filament made of many short, cylindrical cells joined end to end in a single row, with the boundaries between them showing as fine rings along the filament, coiled into a loose, open, left-handed spiral of several turns; both ends blunt and rounded. Natural proportions for this microbe, not a cartoon. Bright blue-green, slightly translucent, with fine darker rings where the cells meet.
+```
+
+Comprobar: **un filamento de células en fila, enrollado en una espiral abierta**; verde azulado. Es un modelo: el filamento tiene unas diez micras de grosor.
+
+#### `arquea` · Arquea de las salinas (*Halobacterium salinarum*)
+
+```text
+A scientific model of a single cell of the salt-loving archaeon Halobacterium salinarum, drawn as a clean illustration: a smooth, slender, rod-shaped cell with rounded ends, several times as long as it is wide, slightly flattened and gently curved; from one end, a bundle of five to ten very thin, wavy filaments twisted together into a single spiral tail; inside, seen through the slightly translucent cell wall, a few small, pale, spindle-shaped gas bubbles. Natural proportions for this microbe, not a cartoon. Cell in a warm salmon pink to red; the filaments in pale pink; the gas bubbles in pale pinkish white.
+```
+
+Comprobar: **un bastón con un manojo de flagelos en un extremo**; rojo o rosa, el color que da a las salinas; las vesículas de gas. Al lado de la E. coli heredada tiene que verse que es otra: ella lleva los flagelos repartidos por todo el cuerpo. Es un modelo: mide unas micras.
+
 ## Lotes 6 a 8: los prompts
 
 El principio de cada uno; el prompt entero, con los bloques fijos, está en el CSV. Se escribieron con lo que enseñó el lote 1: cada uno describe las manos, los pies y la cara, pide las cuentas que importan (dedos, patas, aletas, agujeros) y pone un color oscuro donde el animal es negro (la salamandra, la bigotera del halcón, el babero del gorrión), por la regla del fondo. Tres cambian el encuadre, y su «Comprobar» dice por qué: la culebra va enroscada, la escolopendra se ve desde arriba y del ginkgo se dibuja una rama.
+
+Se escribieron de memoria el 17 de diciembre de 2026 y el 18, antes de generarlos, se cotejó con una fuente lo que decide si cada imagen vale («Qué está contrastado y qué no»). Cambiaron trece:
+
+- **Dos datos estaban mal.** El coral rojo no crece en un plano, como un abanico, sino que se ramifica hacia todos lados (FAO). El gorila no tiene el hocico poco saliente: sus mandíbulas sobresalen; además, su silla plateada llega a la grupa y a los muslos, y no lleva el gorro rojizo que pedía el prompt, que ninguna fuente leída describe.
+- **Tres se precisaron.** Posado, al halcón peregrino la punta de las alas le llega al final de la cola, no casi; las manchas de la tuátara son blancas, y su cresta va por el cuello y el lomo, con una fila de placas en la cola; las aletas de delante del pez pulmonado son más largas que las de atrás.
+- **Ocho llevaban un símil que el generador podría dibujar tal cual**, como enseñó «Órdenes de magnitud»: las patas del águila «como pantalones», la ascidia «como un jarrón», el anfioxo «como una lanza», la lombriz con una banda «como una silla de montar», la colmenilla «como un panal» (que además saldría regular), los conos del licopodio «como un tenedor», la lechuga de mar «como una hoja de lechuga» (y decía que tiene «dos células de grosor», que podría dibujar las células) y la hoja del ginkgo «como un abanico abierto». Al coral también se le quitó el suyo: sus pólipos ya no son «como una flor». La ascidia cambió además de color, al que da la fuente.
 
 ### Lote 6: mamíferos y aves
 
 #### `gorila` · Gorila occidental (*Gorilla gorilla*)
 
 ```text
-An adult male western gorilla walking on all fours in exact side view, facing right, in the knuckle-walking posture: a massive chest and shoulders, long straight arms with the hands folded so that the knuckles rest on the ground, shorter bent legs, a back that slopes down from the high shoulders to the hips, and no tail. Each foot rests flat on the ground and is shaped like a hand: four toes pointing forwards and a big toe that sticks out to the side like a thumb, with a gap between the big toe and the other four. A large head carried low in front of the shoulders, so that no neck shows, with a tall rounded crest on top of the skull; a heavy, straight brow ridge; a flat, broad nose with large flared nostrils; small ears set close to the head; and a muzzle that juts forward only a little. Natural gorilla proportions, not a cartoon. Coat in a deep warm grey-brown with clearly lighter highlights on the shoulders and arms, a reddish-brown cap on the crown, and a broad silver-grey saddle across the lower back; bare face, hands and feet in dark slate grey.
+An adult male western gorilla walking on all fours in exact side view, facing right, in the knuckle-walking posture: a massive chest and shoulders, long straight arms with the hands folded so that the knuckles rest on the ground, shorter bent legs, a back that slopes down from the high shoulders to the hips, and no tail. Each foot rests flat on the ground and is shaped like a hand: four toes pointing forwards and a big toe that sticks out to the side like a thumb, with a gap between the big toe and the other four. A large head carried low in front of the shoulders, so that no neck shows, with the top of the skull rising into a tall, rounded peak towards the back; a heavy, straight brow ridge; a broad, flat nose with large flared nostrils; below the nose, a broad, heavy muzzle with massive jaws that juts forward; and small ears set close to the head. Natural gorilla proportions, not a cartoon. Coat in a deep warm grey-brown with clearly lighter highlights on the shoulders and arms, and a broad silver-grey saddle across the lower back that extends onto the rump and the thighs; bare face, hands and feet in dark slate grey.
 ```
 
-Comprobar: la cresta de la cabeza y la silla plateada de la espalda (un macho adulto); los nudillos en el suelo; **el dedo gordo del pie, separado como un pulgar**; la nariz, ancha y plana, con las ventanas grandes; sin cuello a la vista; sin cola. Al lado del chimpancé tiene que verse que es otro: más macizo, con cresta y orejas pequeñas.
+Comprobar: la cabeza, alta y en pico por detrás, y la silla plateada, que en el gorila occidental llega a la grupa y a los muslos (un macho adulto); los nudillos en el suelo; **el dedo gordo del pie, separado como un pulgar**; la nariz, ancha y plana, con las ventanas grandes, y debajo el hocico, que sobresale; sin cuello a la vista; sin cola. Al lado del chimpancé tiene que verse que es otro: más macizo, con la cabeza en pico y las orejas pequeñas.
 
 #### `hiena` · Hiena manchada (*Crocuta crocuta*)
 
@@ -228,15 +472,15 @@ Comprobar: un macho (el babero oscuro y la banda castaña); el pico, corto y có
 #### `halcon` · Halcón peregrino (*Falco peregrinus*)
 
 ```text
-An adult peregrine falcon standing upright in exact side view, facing right: a compact, powerful body; a rounded head with a short hooked beak that has a small tooth-like notch on the cutting edge of the upper bill, a yellow fleshy patch at the base of the beak and a yellow ring around the large dark eye; long, pointed wings folded along the body with their tips reaching almost to the end of the tail; a medium-length tail; and strong yellow feet, each with three long toes pointing forwards and one backwards, ending in dark curved claws. Natural proportions, not a cartoon. Dark slate-grey hood over the head and a broad dark slate-grey stripe that hangs down from the eye like a moustache, contrasting with white cheeks and throat; blue-grey back and wings; pale cream underparts finely barred with grey.
+An adult peregrine falcon standing upright in exact side view, facing right: a compact, powerful body; a rounded head with a short hooked beak that has a small tooth-like notch on the cutting edge of the upper bill, a yellow fleshy patch at the base of the beak and a yellow ring around the large dark eye; long, pointed wings folded along the body with their tips reaching the end of the tail; a medium-length tail; and strong yellow feet, each with three long toes pointing forwards and one backwards, ending in dark curved claws. Natural proportions, not a cartoon. Dark slate-grey hood over the head and the nape, and a broad dark slate-grey stripe that drops straight down from below the eye, standing out against the white of the rest of the cheek and of the throat; blue-grey back and wings; pale cream underparts finely barred with grey.
 ```
 
-Comprobar: **la bigotera** oscura bajo el ojo; las alas, largas y en punta; patas y cera amarillas; la cabeza, pequeña. Al lado del águila tiene que verse que es otra ave: más pequeña de cabeza y de pico.
+Comprobar: **la bigotera** oscura bajo el ojo; las alas, largas y en punta, con la punta al final de la cola; patas y cera amarillas; la cabeza, pequeña. Al lado del águila tiene que verse que es otra ave: más pequeña de cabeza y de pico.
 
 #### `aguila` · Águila real (*Aquila chrysaetos*)
 
 ```text
-An adult golden eagle standing upright in exact side view, facing right: a large, heavy body; a strong head with a deep, hooked beak, grey with a darker tip and a yellow fleshy patch at its base, and a fierce brow over the eye; broad, long wings folded along the body; legs covered with feathers all the way down to the toes, like trousers; and big yellow feet, each with three toes pointing forwards and one backwards, ending in long, dark curved talons. Natural proportions, not a cartoon. Deep chocolate-brown plumage with lighter brown edges on the wing feathers, and golden-buff feathers on the back of the head and the nape.
+An adult golden eagle standing upright in exact side view, facing right: a large, heavy body; a strong head with a deep, hooked beak, grey with a darker tip and a yellow fleshy patch at its base, and a fierce brow over the eye; broad, long wings folded along the body; legs covered with feathers all the way down to the toes; and big yellow feet, each with three toes pointing forwards and one backwards, ending in long, dark curved talons. Natural proportions, not a cartoon. Deep chocolate-brown plumage with lighter brown edges on the wing feathers, and golden-buff feathers on the back of the head and the nape.
 ```
 
 Comprobar: **las patas, emplumadas hasta los dedos**, que es lo que distingue a un águila de este género; la nuca dorada; el pico, grande y ganchudo, con la base amarilla. Que no parezca un halcón ni un buitre.
@@ -246,7 +490,7 @@ Comprobar: **las patas, emplumadas hasta los dedos**, que es lo que distingue a 
 #### `tuatara` · Tuátara (*Sphenodon punctatus*)
 
 ```text
-An adult tuatara standing on its four legs in exact side view, facing right, with the body raised just off the ground: a robust, lizard-like body; a large, broad head with a blunt snout and a large dark eye; a crest of soft, pale, triangular spines running from the back of the head along the neck and the back and on down the tail; strong legs, each foot with five toes ending in claws; and a thick tail, as long as the head and body together, tapering to a point. Natural proportions, not a cartoon. Olive-green to grey-green skin covered with small granular scales and scattered small pale yellowish spots; the crest spines in pale cream.
+An adult tuatara standing on its four legs in exact side view, facing right, with the body raised just off the ground: a robust, lizard-like body; a large, broad head with a blunt snout and a large dark eye; a crest of soft, pale, triangular spines that runs along the back of the neck and down the middle of the back, and a row of small spiny plates along the top of the tail; strong legs, each foot with five toes ending in claws; and a thick tail, as long as the head and body together, tapering to a point. Natural proportions, not a cartoon. Olive-green to grey-green skin covered with small granular scales and scattered small white spots; the crest spines in pale cream.
 ```
 
 Comprobar: **la cresta de espinas** del cuello y el lomo; la cabeza, grande; cinco dedos en cada pata. Tiene que parecer un lagarto, que es lo que cuenta la exposición: que lo parece y no lo es.
@@ -270,7 +514,7 @@ Comprobar: **la piel lisa, sin escamas**, que es lo que la separa de un lagarto;
 #### `pezpulmonado` · Pez pulmonado africano (*Protopterus annectens*)
 
 ```text
-An adult West African lungfish in exact side view, facing right, swimming level: a long, eel-like, rounded body; a blunt, rounded head with a small eye; two pairs of long, thin, thread-like fins, one pair just behind the head and one pair near the vent, each like a slender whip; and a single continuous fin that runs along the back, around the pointed tip of the tail and along the underside. Natural proportions, not a cartoon. Smooth skin with small scales, olive-brown on the back and the flanks with scattered darker brown spots, and a paler yellowish belly. No water surface.
+An adult West African lungfish in exact side view, facing right, swimming level: a long, eel-like, rounded body; a blunt, rounded head with a small eye; two pairs of long, thin, thread-like fins, one pair just behind the head and one pair near the vent, the front pair longer than the rear pair; and a single continuous fin that runs along the back, around the pointed tip of the tail and along the underside. Natural proportions, not a cartoon. Smooth skin with small scales, olive-brown on the back and the flanks with scattered darker brown spots on the body and the fins, and a paler yellowish belly. No water surface.
 ```
 
 Comprobar: **las dos parejas de aletas como hilos**, que una anguila no tiene; una sola aleta que rodea la cola; el cuerpo, de anguila.
@@ -286,7 +530,7 @@ Comprobar: **siete agujeros** en fila detrás del ojo; la boca, un embudo redond
 #### `ascidia` · Ascidia (*Ciona intestinalis*)
 
 ```text
-A single adult sea squirt of the species Ciona intestinalis standing upright, seen from the side: a soft, elongated, tube-shaped body like a slender vase, about four times as tall as it is wide, attached at its base by a small, irregular holdfast; at the top, two short tube-shaped openings: one at the very tip, pointing upwards, and the other a little lower on one side, pointing sideways and upwards; the body wall is thin and translucent, so that a faint pale shape of the internal organs shows through. Natural proportions, not a cartoon. Translucent pale yellowish-white body, with bright yellow-orange rims around both openings. No rock.
+A single adult sea squirt of the species Ciona intestinalis standing upright, seen from the side: a soft, elongated, tube-shaped body, about four times as tall as it is wide, attached at its base by a small, irregular holdfast; at the top, two short tube-shaped openings: one at the very tip, pointing upwards, and the other a little lower on one side, pointing sideways and upwards; the body wall is thin and translucent, so that a faint pale shape of the internal organs shows through. Natural proportions, not a cartoon. Translucent, pale greenish-yellow body, with bright yellow-orange rims around both openings. No rock.
 ```
 
 Comprobar: **las dos aberturas**, una en la punta y otra más abajo; el cuerpo, translúcido; derecha y sin roca. Es el adulto: la larva, que es la que nada como un renacuajo, no.
@@ -294,7 +538,7 @@ Comprobar: **las dos aberturas**, una en la punta y otra más abajo; el cuerpo, 
 #### `anfioxo` · Anfioxo (*Branchiostoma lanceolatum*)
 
 ```text
-An adult lancelet in exact side view, facing right: a small, slender, laterally flattened body shaped like a lance, pointed at both ends, with no distinct head, no eyes, no jaws and no paired fins; a low fin ridge along the whole back that continues around the tail and along the rear underside; at the front end, a fringe of short, thin tentacles hanging below the mouth; along the body, a regular series of V-shaped muscle blocks pointing forwards, clearly visible through the skin. Natural proportions, not a cartoon. Translucent, pale pinkish-white body with a slight pearly sheen. No sand, no water surface.
+An adult lancelet in exact side view, facing right: a small, slender, laterally flattened body, long and narrow and pointed at both ends, with no distinct head, no eyes, no jaws and no paired fins; a low fin ridge along the whole back that continues around the tail and along the rear underside; at the front end, a fringe of short, thin tentacles hanging below the mouth; along the body, a regular series of V-shaped muscle blocks pointing forwards, clearly visible through the skin. Natural proportions, not a cartoon. Translucent, pale pinkish-white body with a slight pearly sheen. No sand, no water surface.
 ```
 
 Comprobar: **los bloques de músculo en forma de V** a lo largo del cuerpo; las dos puntas; sin ojos, sin cabeza marcada y sin aletas pares. Que no parezca un pez.
@@ -302,17 +546,17 @@ Comprobar: **los bloques de músculo en forma de V** a lo largo del cuerpo; las 
 #### `coral` · Coral rojo (*Corallium rubrum*)
 
 ```text
-A single small colony of precious red coral standing upright, seen from the side: a short, branching, tree-like skeleton that rises from a small base and divides into several thick, slightly irregular branches and shorter side branches, all in one plane like a small fan; along the branches, many tiny white polyps open, each a small translucent white flower with exactly eight feathery tentacles. Natural proportions, not a cartoon. Branches in a deep, saturated coral red with a smooth surface, and the polyps in translucent white. No rock, no water surface.
+A single small colony of precious red coral standing upright, seen from the side: a short, stiff, branching skeleton that rises from a small base and divides irregularly, in all directions, into several thick branches and shorter side branches; along the branches, many tiny polyps open, each a short translucent white cylinder crowned with exactly eight feathery tentacles spread out in a ring. Natural proportions, not a cartoon. Branches in a deep, saturated coral red with a smooth surface, and the polyps in translucent white. No rock, no water surface.
 ```
 
-Comprobar: **los pólipos blancos de ocho tentáculos plumosos**: es lo que dice que es un animal; las ramas, rojas; sin roca. Que no parezca una planta ni un coral de arrecife.
+Comprobar: **los pólipos blancos de ocho tentáculos plumosos**: es lo que dice que es un animal; las ramas, rojas y abiertas hacia todos lados, no en abanico; sin roca. Que no parezca una planta ni un coral de arrecife.
 
 ### Lote 8: gusanos, un ciempiés, un hongo, plantas, un alga y una arquea
 
 #### `lombriz` · Lombriz de tierra (*Lumbricus terrestris*)
 
 ```text
-A single adult common earthworm lying stretched out in a gentle S-shaped curve, seen from the side: a long, soft, cylindrical body made of many narrow ring-shaped segments; the front end slightly thicker, rounded and pointed; the rear end slightly flattened; about a quarter of the way back from the front, a smooth, thicker band, lighter in colour, that wraps around the body like a saddle. No legs, no eyes. Natural proportions, not a cartoon. Moist, slightly glossy skin in a reddish brown, darker and redder towards the front, paler pinkish underneath, with a faint iridescent sheen. No soil.
+A single adult common earthworm lying stretched out in a gentle S-shaped curve, seen from the side: a long, soft, cylindrical body made of many narrow ring-shaped segments; the front end slightly thicker, rounded and pointed; the rear end slightly flattened; about a quarter of the way back from the front, a smooth, swollen band, lighter in colour, that covers several segments. No legs, no eyes. Natural proportions, not a cartoon. Moist, slightly glossy skin in a reddish brown, darker and redder towards the front, paler pinkish underneath, with a faint iridescent sheen. No soil.
 ```
 
 Comprobar: **los anillos** del cuerpo; la banda más gruesa, hacia un cuarto del largo desde la cabeza; sin patas ni ojos. Al lado del nematodo tiene que verse que este tiene anillos y aquel no.
@@ -336,15 +580,15 @@ Comprobar: **veintiún pares de patas, uno por segmento**; las dos antenas; el �
 #### `colmenilla` · Colmenilla (*Morchella esculenta*)
 
 ```text
-A single fresh yellow morel standing upright, seen from the side: a cap shaped like an elongated egg, about one and a half times as tall as it is wide, covered all over with a honeycomb of irregular deep pits separated by thin ridges; the cap joins the top of the stem directly, with no gap and no skirt; a thick, pale, slightly wrinkled stem, a little wider at the base. Natural proportions, not a cartoon. Cap in a warm yellow-ochre with the pits slightly darker and browner; stem in pale cream. No soil, no grass.
+A single fresh yellow morel standing upright, seen from the side: an egg-shaped cap, about one and a half times as tall as it is wide, covered all over with irregular, rounded, deep pits separated by a network of thin, wavy ridges; the cap joins the top of the stem directly, with no gap and no skirt; a thick, pale, slightly wrinkled stem, a little wider at the base. Natural proportions, not a cartoon. Cap in a warm yellow-ochre, with the ridges paler and the pits darker and browner; stem in pale cream. No soil, no grass.
 ```
 
-Comprobar: **los alvéolos** del sombrero, como un panal; el sombrero, pegado al pie; una sola. Al lado del champiñón tiene que verse que es otra cosa.
+Comprobar: **los alvéolos** del sombrero, irregulares y con las crestas más claras que el fondo; el sombrero, pegado al pie; una sola. Al lado del champiñón tiene que verse que es otra cosa.
 
 #### `ginkgo` · Ginkgo (*Ginkgo biloba*)
 
 ```text
-A short twig of a ginkgo tree, seen from the side and slightly from above: a woody twig with a few short, stubby side shoots, from each of which grows a cluster of four to six leaves on long, slender stalks; every leaf is shaped like an open fan, wider than it is long, with a wavy outer edge divided into two lobes by a notch in the middle, and many fine veins that run from the stalk to the outer edge, forking as they go, with no midrib. Natural proportions, not a cartoon. Leaves in a bright fresh green with yellow-green highlights; twig in grey-brown. No seeds, no ground.
+A short twig of a ginkgo tree, seen from the side and slightly from above: a woody twig with a few short, stubby side shoots, from each of which grows a cluster of four to six leaves on long, slender stalks; every leaf is fan-shaped, wider than it is long, with a wavy outer edge divided into two lobes by a notch in the middle, and many fine veins that run from the stalk to the outer edge, forking as they go, with no midrib. Natural proportions, not a cartoon. Leaves in a bright fresh green with yellow-green highlights; twig in grey-brown. No seeds, no ground.
 ```
 
 Comprobar: **las hojas en abanico, con la muesca** del medio y los nervios que se abren sin nervio central; sin semillas. Es una rama y no el árbol entero, como el arroz es un grano: entero, no se distinguiría de otro árbol.
@@ -352,7 +596,7 @@ Comprobar: **las hojas en abanico, con la muesca** del medio y los nervios que s
 #### `licopodio` · Licopodio (*Lycopodium clavatum*)
 
 ```text
-A small clump of stag's-horn clubmoss seen from the side: a short length of creeping stem from which several upright stems rise and fork into two again and again; every stem densely covered with tiny, narrow, pointed leaves arranged in tight spirals, each leaf ending in a fine pale hair; at the top of some upright stems, a long, thin, bare stalk carrying two slender, pale yellow, cylindrical cones side by side, like a small fork. Natural proportions, not a cartoon. Stems and leaves in a bright yellowish green; cones in pale straw yellow. No soil.
+A small clump of stag's-horn clubmoss seen from the side: a short length of creeping stem from which several upright stems rise and fork into two again and again; every stem densely covered with tiny, narrow, pointed leaves arranged in tight spirals, each leaf ending in a fine pale hair; at the top of some upright stems, a long, thin, almost bare stalk carrying two slender, pale yellow, cylindrical cones side by side at its tip. Natural proportions, not a cartoon. Stems and leaves in a bright yellowish green; cones in pale straw yellow. No soil.
 ```
 
 Comprobar: **los conos amarillos en pareja**, en lo alto de un tallo desnudo; las hojas diminutas que cubren los tallos. Que no parezca un pino pequeño ni un musgo.
@@ -360,7 +604,7 @@ Comprobar: **los conos amarillos en pareja**, en lo alto de un tallo desnudo; la
 #### `lechuga` · Lechuga de mar (*Ulva lactuca*)
 
 ```text
-A single thallus of sea lettuce seen from the side, as if floating upright: a thin, broad, irregular sheet only two cells thick, with strongly ruffled, wavy edges, like a crumpled lettuce leaf, attached at the bottom by a tiny disc-shaped holdfast; the sheet is translucent, so that its folds show as lighter and darker greens where it overlaps itself. Natural proportions, not a cartoon. Vivid, bright emerald green, paler and more translucent at the edges. No rock, no water surface.
+A single thallus of sea lettuce seen from the side, as if floating upright: a very thin, broad, irregular sheet with strongly ruffled, wavy edges, with no veins, no midrib and no stalk, attached at the bottom by a tiny disc-shaped holdfast; the sheet is translucent, so that its folds show as lighter and darker greens where it overlaps itself. Natural proportions, not a cartoon. Vivid, bright emerald green, paler and more translucent at the edges. No rock, no water surface.
 ```
 
 Comprobar: **una lámina fina y translúcida**, ondulada en los bordes; verde vivo; sin tallos ni nervios, que no parezca una hoja de lechuga de verdad ni una planta.
@@ -393,4 +637,59 @@ Las descripciones de los nueve prompts se escribieron de memoria. Al revisar el 
 
 Sin cotejar, porque nada dependía de ello: la cola y el pico del delfín, las láminas y el anillo del champiñón y la forma del roble. No se pudo poner una foto al lado de cada imagen: desde aquí las fuentes se leen como texto.
 
-Las descripciones de los 24 prompts de los lotes 6 a 8 también se escribieron de memoria. Lo que decide si cada imagen vale, lo que dice su «Comprobar», se coteja con una fuente al revisar su lote, como se hizo con el lote 1.
+Los prompts de los lotes 2 a 8 se cotejaron antes de generar las imágenes, el 18 de diciembre de 2026: los de los lotes 6 a 8, que se habían escrito de memoria, y los de los lotes 2 a 5, al escribirlos. Lo que decidía cada «Comprobar»:
+
+| Lote | Qué | Fuente | Qué dice |
+|---|---|---|---|
+| 2 | El ratón doméstico | Animal Diversity Web | Cola de 60 a 105 mm, frente a 65 a 95 de cabeza y cuerpo, casi sin pelo y con anillos de escamas; pelaje de pardo claro a negro, vientre blanco o crema |
+| 2 | El murciélago común | Universidad de Bristol, ficha de los murciélagos británicos | Pelo del lomo de pardo oscuro a castaño, vientre más claro; orejas cortas y triangulares, de punta redonda; membranas de las alas opacas |
+| 2 | La foca común | MarLIN; NOAA | Cabeza redonda, con los ojos a medio camino entre la nariz y la oreja; sin orejas por fuera; gris a pardo grisácea con manchas pequeñas más oscuras; aletas de delante pequeñas, con una uña en cada dedo |
+| 2 | El manatí del Caribe | Servicio de Pesca y Vida Silvestre de Estados Unidos; SeaWorld | Pardo grisáceo, con pelos sueltos y cerdas en el hocico; cola redonda, en forma de pala; tres o cuatro uñas en cada aleta; sin patas traseras; labio de arriba grande y flexible; sin orejas por fuera |
+| 2 | El canguro rojo | Museo Australiano | Los machos, rojizos; las hembras, a menudo gris azuladas; claros por debajo; manchas negras y blancas en las mejillas y una raya blanca ancha de la comisura a la oreja, que lo separan de los otros canguros |
+| 2 | El ornitorrinco | Gobierno de Nueva Gales del Sur; Museo Australiano | Pico blando y flexible; pelaje de pardo oscuro a rojizo; cola ancha y plana; patas de delante palmeadas y las de atrás a medias; espolón en el tobillo de los machos; sin orejas a la vista |
+| 2 | El avestruz | Zoo de San Diego; Animal Diversity Web | Dos dedos en cada pata: es la única ave con dos; los machos, negros y blancos; las hembras y los jóvenes, pardo grisáceos; pestañas largas |
+| 3 | La tortuga verde | Servicio de Pesca y Vida Silvestre de Estados Unidos | Caparazón en forma de corazón, liso y sin quilla, de pardo claro a oscuro con manchas; cuatro pares de placas a los lados; cabeza pequeña; una uña en cada aleta |
+| 3 | La rana común | Colecciones Científicas Zoológicas de la Universidad de Granada | Piel lisa o casi lisa; pupila horizontal u oval; verdosa o parda, con manchas |
+| 3 | El celacanto | Animal Diversity Web; FishBase; Wikipedia en inglés | Siete de sus ocho aletas tienen un lóbulo de carne; la primera dorsal no, y tiene forma de vela; la cola, de tres lóbulos; azul metálico oscuro con manchas blancas irregulares |
+| 3 | El atún rojo | Museo de Florida, ficha de la especie | Aletas pectorales cortas, que no llegan al hueco entre las dorsales; de 7 a 10 pínnulas amarillas con el borde negro; tres quillas a cada lado de la cola; azul metálico arriba y blanco plateado abajo; primera dorsal amarilla o azul y segunda roja o parda |
+| 3 | La estrella de mar común | MarLIN | Cinco brazos (rara vez de 4 a 8), anchos en la base y con la punta algo vuelta; naranja, parda o violeta; espinas en una o más filas a lo largo |
+| 3 | El pulpo común | MarLIN | Brazos de largo y grosor parecidos, con dos filas de ventosas; piel con verrugas; color variable |
+| 3 | El caracol de jardín | Wikipedia en inglés | Concha de cuatro o cinco vueltas, parda con bandas rotas y motas amarillas; labio blanco y vuelto en los adultos; dos pares de tentáculos, con los ojos en los de arriba; cuerpo gris pardo |
+| 3 | La medusa luna | MarLIN | Campana lisa, en forma de platillo e incolora; cuatro gónadas en herradura, violetas o rosas; un fleco de tentáculos cortos en el borde; cuatro brazos de la boca algo más cortos que el radio de la campana |
+| 4 | La abeja de la miel | Universidad Estatal de Míchigan, anatomía de la abeja | Dos pares de alas, enganchadas entre sí; tres pares de patas; la cesta del polen en la pata de atrás; dos ojos compuestos |
+| 4 | El cangrejo verde | MarLIN | Caparazón más ancho que largo, con cinco dientes a cada lado y tres lóbulos entre los ojos; de verde oscuro a naranja y rojo |
+| 4 | La araña de jardín | Wikipedia en inglés | De amarillo muy claro a gris muy oscuro; manchas blancas que forman una cruz en el abdomen |
+| 4 | La esponja de baño | Esponjas del Atlántico nororiental (Naturalis) | Globosa y maciza; por fuera, de negro a blanco según la luz, y clara por dentro; superficie con granitos de 0,2 a 0,5 mm; pocos ósculos, arriba, de hasta 1 cm |
+| 4 | La levadura | Universidad de Kent | La yema crece hasta dos tercios de la célula madre antes de separarse, y deja una cicatriz |
+| 4 | El helecho común | Woodland Trust | Hojas triangulares, divididas tres veces, que salen de un tallo bajo tierra; de hasta 2 m de alto |
+| 5 | El musgo | Universidad de la Columbia Británica, introducción a la morfología de los musgos | Hojas en espiral; el pedúnculo levanta la cápsula por encima de las hojas; la cofia la cubre mientras madura |
+| 5 | El alga roja | FAO, ficha del nori | Láminas de contorno circular a lineal, de pocos centímetros a más de un metro; rosas las que viven sumergidas |
+| 5 | El kelp gigante | Wikipedia en inglés | Una vejiga de gas en la base de cada lámina; las láminas salen a lo largo del estipe; pasa de 45 m |
+| 5 | La ameba | arcella.nl; MicrobeWiki | De 220 a 760 µm; un seudópodo dominante y otros menores, con crestas; núcleo en disco, de 22 a 62 µm; citoplasma granuloso; incolora o transparente |
+| 5 | La espirulina | Wikipedia en inglés; un modelo de su forma publicado en PMC (PMC5945045) | Filamentos de células en una sola fila, en hélice abierta y levógira; de unas 10 µm de grueso |
+| 5 | La arquea de las salinas | Wikipedia en inglés; LibreTexts; Instituto Max Planck de Bioquímica | Bastones de 2 a 5 µm de largo; roja por la bacteriorruberina; vesículas de gas; manojos de 5 a 10 flagelos en uno de los polos o en los dos |
+| 6 | El gorila occidental | Zoo Nacional del Smithsonian, ficha del gorila occidental de llanura; cráneo del gorila en un curso de antropología de la Universidad de Nevada en Las Vegas | Cabeza en pico en los machos, por las crestas del cráneo; silla blanca en la espalda, que en esta subespecie puede llegar a la grupa y a los muslos; orejas pequeñas; brazos más largos que las piernas; anda sobre los nudillos; el dedo gordo del pie, más apartado de los otros cuatro. Las mandíbulas sobresalen y hacen un hocico alargado |
+| 6 | La hiena manchada | Animal Diversity Web | Orejas redondas; cuatro dedos con uñas cortas en cada pata; cola de 30 a 36 cm con la punta negra y tupida; pelaje arena, amarillento o gris con manchas negras o pardas; el lomo baja hacia atrás |
+| 6 | El damán roquero | Animal Diversity Web | Cuatro dedos delante y tres detrás, con uñas como pezuñas salvo el de dentro de atrás, que tiene una garra; cola de 11 a 24 mm; en el lomo, una mancha de pelo de otro color (negro, amarillo o naranja) |
+| 6 | El armadillo de nueve bandas | Animal Diversity Web | Cuatro dedos delante y cinco detrás; nueve bandas (de 8 a 11); cola con 12 a 15 anillos; no se cierra en una bola |
+| 6 | El gorrión común | Departamento de Conservación de Misuri | El macho: píleo gris, franja negra por el ojo, mejilla gris blanquecina, babero negro y una barra blanca en el ala |
+| 6 | El halcón peregrino | USGS, guía de identificación de aves | Bigotera marcada; posado, la punta de las alas llega al final de la cola, y en los otros halcones no |
+| 6 | El águila real | Animal Diversity Web | Patas emplumadas hasta los dedos; dorado en la nuca y los lados del cuello; cera y patas amarillas |
+| 7 | La tuátara | Animal Diversity Web; Wikipedia en inglés | Cresta en la nuca y otra en el lomo, más altas en los machos, de pliegues blandos triangulares; placas espinosas en la cola; verde oliva a gris, con manchas blancas (*punctatus*, «moteado») |
+| 7 | La culebra de escalera | Wikipedia en inglés | La adulta, con dos rayas oscuras a lo largo del lomo; la escalera es de las crías; hocico en punta; vientre pálido |
+| 7 | La salamandra común | Animal Diversity Web; Departamento de Conservación de Misuri | Negra con manchas amarillas o naranjas; glándulas grandes detrás de los ojos; la cola, más corta que el cuerpo; las salamandras no tienen uñas |
+| 7 | El pez pulmonado africano | FishBase; Wikipedia en inglés | Cuerpo de anguila; dos pares de aletas largas como hilos, las de delante hasta tres veces más largas que las de atrás; la dorsal sigue en la caudal, que acaba en punta; oliva o pardo con manchas oscuras en el cuerpo y las aletas, salvo en el vientre |
+| 7 | La lamprea marina | Fishes of Texas | Dos aletas dorsales, la primera algo detrás de la mitad del tronco y la segunda unida a la cola; moteada de tonos más oscuros por encima |
+| 7 | La ascidia | MarLIN | Translúcida, verdosa o amarillenta, con los órganos a la vista; un sifón en la punta y otro algo más abajo; los bordes, amarillos con puntos naranjas o rojos |
+| 7 | El anfioxo | Invertebrate Anatomy OnLine (Lander University) | Agudo por los dos extremos; de 50 a 75 bloques de músculo en V; cirros alrededor de la boca; aleta a lo largo del lomo, alrededor de la cola y por debajo; translúcido en vida |
+| 7 | El coral rojo | FAO, ficha de *Corallium rubrum* | Colonias rígidas que se ramifican en todas direcciones, de hasta 20 cm; pólipos blancos y transparentes, de ocho tentáculos con pínnulas |
+| 8 | La lombriz de tierra | Invertebrate Anatomy OnLine | El clitelo, una banda cerca de la parte de delante; la parte de delante, más gruesa y redonda, y la de atrás, aplanada; sin órganos de los sentidos a la vista |
+| 8 | El nematodo | WormAtlas | Faringe de dos lóbulos; útero lleno de huevos, con la vulva en medio del cuerpo; cola en látigo; la cutícula tiene anillos finos, que a ese tamaño no se ven |
+| 8 | La escolopendra | Wikipedia en inglés (*Scolopendra cingulata* y escolopendromorfos) | Bandas alternas negras y amarillo dorado; 21 pares de patas en su familia, salvo un género |
+| 8 | La colmenilla | Wikipedia en inglés | Sombrero hueco, unido al pie por su borde de abajo; alvéolos redondeados e irregulares, con las crestas más claras; de 2 a 7 cm de ancho por 2 a 10 de alto |
+| 8 | El ginkgo | Museo de Paleontología de la Universidad de California | Hojas en abanico, con una muesca que las divide en dos lóbulos; nervios que se bifurcan desde la base y no se unen; en grupos, en la punta de brotes cortos; pecíolo fino |
+| 8 | El licopodio | Herbario de la Universidad de Wisconsin-Green Bay | Tallos rastreros de los que salen otros erguidos; hojas con la punta en un pelo largo; los conos, al final de un tallito estrecho, más de uno por tallo |
+| 8 | La lechuga de mar | Wikipedia en inglés | Lámina de dos células de grosor, translúcida, con el borde algo ondulado y a menudo roto; disco de fijación pequeño, sin pie |
+| 8 | La arquea de Asgard | Imachi y otros, *Nature*, 2020 (doi:10.1038/s41586-019-1916-6); Rodrigues-Oliveira y otros, *Nature*, 2023 (doi:10.1038/s41586-022-05550-y) | Las dos arqueas de Asgard cultivadas que describen son células redondas de 0,3 a 1 µm con prolongaciones ramificadas y finas, de menos de 0,1 µm, algunas con ensanchamientos; sin orgánulos a la vista |
+
+Sin cotejar, por ser de conocimiento común o porque nada dependía de ello: los cuatro y cinco dedos del ratón; el perro; la forma de la tortuga desde arriba (cinco placas en el centro); la membrana de los dedos de la rana; las bandas y las antenas acodadas de la abeja; que la levadura sea ovalada; las pezuñas, la ubre y la cola de la vaca; el pico y las patas del gorrión; la pupila redonda de la culebra; los cuatro y cinco dedos de la salamandra, y que los conos del licopodio vayan de dos en dos. Tres medidas de los modelos no tienen una fuente leída que las fije: el largo de la arquea de las salinas frente a su ancho y el número de vueltas de la espirulina, que el prompt no pide en cifras, y la yema de la levadura, que pide de la mitad de la célula: la fuente solo dice que crece hasta dos tercios.
