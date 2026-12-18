@@ -29,5 +29,10 @@
   "algaroja": {"lote": 5, "original": [1254, 1254]},
   "ameba": {"lote": 5, "original": [1254, 1254]},
   "ciano": {"lote": 5, "original": [1254, 1254]},
-  "arquea": {"lote": 5, "original": [1254, 1254], "huecos": true}
+  "arquea": {"lote": 5, "original": [1254, 1254], "huecos": true},
+  "hiena": {"lote": 6, "original": [1254, 1254]},
+  "vaca": {"lote": 6, "original": [1254, 1254]},
+  "gorrion": {"lote": 6, "original": [1254, 1254]},
+  "halcon": {"lote": 6, "original": [1254, 1254], "huecos": true},
+  "aguila": {"lote": 6, "original": [1254, 1254]}
 }
