@@ -2,10 +2,10 @@
 
 Guía para generar con una IA de imagen las ilustraciones de los seres vivos de la exposición. Es la continuación de la de «Órdenes de magnitud» ([`../escalas/escalas-IMAGENES.md`](../escalas/escalas-IMAGENES.md)): el mismo estilo, los mismos bloques fijos en el prompt y la misma forma de trabajar, por lotes pequeños que se revisan uno a uno. Aquí solo está lo que cambia.
 
-- **70 seres vivos, 25 con imagen.** Nueve son las que ya estaban hechas para «Órdenes de magnitud» (lote 0) y dieciséis, las de los lotes 1 y 2. Faltan 45: el chimpancé, que se repite, los 20 de los lotes 3 a 5 y los 24 de los lotes 6 a 8, que entraron en el catálogo el 17 de diciembre de 2026.
+- **70 seres vivos, 23 con imagen.** Nueve son las que ya estaban hechas para «Órdenes de magnitud» (lote 0) y catorce, las de los lotes 1 y 2. Faltan 47: el chimpancé, el ratón y el ornitorrinco, que se repiten, los 20 de los lotes 3 a 5 y los 24 de los lotes 6 a 8, que entraron en el catálogo el 17 de diciembre de 2026.
 - **La exposición funciona sin ellas.** Un ser vivo sin imagen lleva un icono de su tipo (`primos-iconos.js`), y el que la tiene lo usa también mientras la imagen llega o si el navegador no abre AVIF.
 - **Los prompts** están en inglés, completos y listos para pegar, en [`primos-imagenes-prompts.csv`](primos-imagenes-prompts.csv), con las columnas `id,nombre,prompt`: los 61 de los lotes 1 a 8. El CSV sale de esta guía, que es la fuente: cada fila es el bloque del sujeto más los párrafos fijos, y no se edita a mano.
-- **Estado:** lote 1, generado y revisado el 17 de diciembre de 2026. Valen ocho de las nueve y están en `primos-imagenes/`; el chimpancé se repite con el prompt corregido («Lote 1: la revisión»). Lote 2, generado y revisado el 18 de diciembre de 2026: valen las ocho («Lote 2: la revisión»). Los lotes 3 a 8 tienen los prompts escritos y cotejados con una fuente, y están sin generar; se pasaron para generar el 18 de diciembre de 2026, y el chimpancé con el lote 6.
+- **Estado:** lote 1, generado y revisado el 17 de diciembre de 2026. Valen ocho de las nueve y están en `primos-imagenes/`; el chimpancé se repite con el prompt corregido («Lote 1: la revisión»). Lote 2, generado y revisado el 18 de diciembre de 2026: valen seis de las ocho; el ratón y el ornitorrinco se repiten con el prompt corregido, porque el autor lo pidió ese día («Lote 2: la revisión»). Los lotes 3 a 8 tienen los prompts escritos y cotejados con una fuente, y están sin generar; se pasaron para generar el 18 de diciembre de 2026, y el chimpancé con el lote 6; los del ratón y el ornitorrinco, corregidos, ese mismo día y aparte.
 
 ## Cómo usa la exposición una imagen
 
@@ -20,7 +20,7 @@ Guía para generar con una IA de imagen las ilustraciones de los seres vivos de 
 |---|---|---|
 | 0 | Las que ya había (hecho) | `humano`, `gato`, `elefante`, `ballena`, `hormiga`, `tardigrado`, `ecoli`, `secuoya`, `arroz` (el grano), y la `mitocondria` de la última parada |
 | 1 | Los del recorrido (hecho, salvo el `chimpance`, que se repite) | `chimpance`, `hipopotamo`, `delfin`, `tiburon`, `gallina`, `cocodrilo`, `lagarto`, `champinon`, `roble` |
-| 2 | Mamíferos y un ave (hecho) | `raton`, `murcielago`, `perro`, `foca`, `manati`, `canguro`, `ornitorrinco`, `avestruz` |
+| 2 | Mamíferos y un ave (hecho, salvo el `raton` y el `ornitorrinco`, que se repiten) | `raton`, `murcielago`, `perro`, `foca`, `manati`, `canguro`, `ornitorrinco`, `avestruz` |
 | 3 | Vertebrados de agua y animales de mar | `tortuga`, `rana`, `celacanto`, `atun`, `estrella`, `pulpo`, `caracol`, `medusa` |
 | 4 | Artrópodos, una esponja, un hongo y una planta | `abeja`, `cangrejo`, `arana`, `esponja`, `levadura`, `helecho` |
 | 5 | Algas y microbios | `musgo`, `algaroja`, `kelp`, `ameba`, `ciano`, `arquea` |
@@ -43,8 +43,8 @@ Lo que enseñaron aquellos lotes vale aquí: describir lo que se tiene que ver, 
 ## Formato
 
 - **Lo que se genera:** como en «Órdenes de magnitud». PNG, cuadrado, de 1 024 px de lado o algo más, sobre el fondo liso que pide el prompt, sin retocar ni recortar. Nombre: `<id>.png`.
-- **Lo que se incrusta:** la imagen recortada al sujeto, con transparencia, a **192 px** en su lado mayor y en AVIF de calidad 50, en `primos-imagenes/<id>.avif`. Con 192 px sobra: el lienzo se pinta a doble densidad como mucho (116 px para los 58 del dibujo) y el selector la enseña a 30 px (90 en una pantalla de triple densidad). Las ocho del lote 1 pesan entre 2,3 y 9,5 KB: 4,0 de media y 32,3 KB entre todas; las ocho del lote 2, entre 2,4 y 4,9 KB: 3,4 de media y 27,6 entre todas. A 192 px la compresión suaviza el detalle más fino (las escamas del cocodrilo); al tamaño al que se ven no se nota.
-- **La herramienta** que recorta y reduce es [`primos-imagenes-gen.py`](primos-imagenes-gen.py). El recorte no es suyo: carga el de la herramienta de «Órdenes de magnitud» (`../escalas/escalas-imagenes-gen.py`), que quita el fondo liso y deja transparencia parcial solo en el filo. Lo que necesita saber de cada original está en [`primos-imagenes-tabla.json`](primos-imagenes-tabla.json): de qué lote es, lo que mide y si tiene huecos de verdad por los que se ve el fondo (los claros de la copa del roble, el que queda entre el espolón y la pata del ornitorrinco). Los originales se guardan fuera del repositorio.
+- **Lo que se incrusta:** la imagen recortada al sujeto, con transparencia, a **192 px** en su lado mayor y en AVIF de calidad 50, en `primos-imagenes/<id>.avif`. Con 192 px sobra: el lienzo se pinta a doble densidad como mucho (116 px para los 58 del dibujo) y el selector la enseña a 30 px (90 en una pantalla de triple densidad). Las ocho del lote 1 pesan entre 2,3 y 9,5 KB: 4,0 de media y 32,3 KB entre todas; las seis del lote 2, entre 2,4 y 4,9 KB: 3,6 de media y 21,9 entre todas. A 192 px la compresión suaviza el detalle más fino (las escamas del cocodrilo); al tamaño al que se ven no se nota.
+- **La herramienta** que recorta y reduce es [`primos-imagenes-gen.py`](primos-imagenes-gen.py). El recorte no es suyo: carga el de la herramienta de «Órdenes de magnitud» (`../escalas/escalas-imagenes-gen.py`), que quita el fondo liso y deja transparencia parcial solo en el filo. Lo que necesita saber de cada original está en [`primos-imagenes-tabla.json`](primos-imagenes-tabla.json): de qué lote es, lo que mide y si tiene huecos de verdad por los que se ve el fondo (los claros de la copa del roble). Los originales se guardan fuera del repositorio.
 
 ## Cómo se incorpora un lote
 
@@ -68,7 +68,7 @@ Lo de «Cómo hacer la tanda» de la otra guía, y en particular:
 - reducida a 30 px, que se siga sabiendo qué es;
 - las del mismo lote, juntas: que no hayan heredado todas la misma postura.
 
-**Cuándo no vale.** Cuando el fallo se distingue en la imagen que se incrusta (192 px) o cuando toca lo que la exposición cuenta de ese ser vivo. Un detalle equivocado que a 192 px no se distingue (una uña de más) se apunta en la revisión del lote y no obliga a repetirla.
+**Cuándo no vale.** Cuando el fallo se distingue en la imagen que se incrusta (192 px), cuando toca lo que la exposición cuenta de ese ser vivo o cuando es de anatomía: una cuenta equivocada (un dedo de más) o una proporción que no es la habitual de la especie, aunque a 192 px no se distingan. Así lo pidió el autor con el ratón y el ornitorrinco del lote 2, que la revisión había dado por buenos. El color, o una postura o un aire que caben en la especie, se apuntan en la revisión del lote y no obligan a repetirla. Las del lote 1 se revisaron antes: con este criterio no habrían entrado el cocodrilo, con cinco dedos en una pata de atrás cuando tiene cuatro, ni el hipopótamo, con la cola fina y en punta cuando es corta y aplanada.
 
 ## Lote 1: los prompts
 
@@ -173,23 +173,24 @@ Lo que enseña el lote:
 
 ## Lote 2: la revisión
 
-Las ocho llegaron el 18 de diciembre de 2026, generadas con ChatGPT con los prompts de «Lotes 2 a 5: los prompts»: PNG de 1 254 px, fondo liso, sin letras, sin suelo ni sombra, cada una en la postura que se pidió. Se revisaron como las del lote 1, con lo cotejado al escribir los prompts al lado («Qué está contrastado y qué no»). Valen las ocho.
+Las ocho llegaron el 18 de diciembre de 2026, generadas con ChatGPT con los prompts de «Lotes 2 a 5: los prompts» (los del ratón y el ornitorrinco, los primeros): PNG de 1 254 px, fondo liso, sin letras, sin suelo ni sombra, cada una en la postura que se pidió. Se revisaron como las del lote 1, con lo cotejado al escribir los prompts al lado («Qué está contrastado y qué no»). La revisión dio por buenas las ocho, y el autor pidió ese día repetir dos: el ratón, por la cola corta, y el ornitorrinco, por los seis dedos. Valen seis; esas dos están fuera hasta que lleguen las nuevas y, mientras, llevan su icono.
 
 | Imagen | ¿Vale? | Lo que se vio |
 |---|---|---|
-| `raton` | Sí | Orejas grandes y redondas, ojo oscuro y saltón, bigotes finos y la cola fina, con anillos de escamas. Delante se ven cuatro dedos; detrás, cuatro, y el quinto queda tapado. La cola mide unos dos tercios de lo que miden la cabeza y el cuerpo, y el prompt pedía lo mismo: es el extremo corto de lo que da Animal Diversity Web (de 60 a 105 mm de cola frente a 65 a 95 de cabeza y cuerpo). El pelo, pardo claro y no pardo grisáceo, entra en lo que da la misma ficha. |
+| `raton` | **No** | Orejas grandes y redondas, ojo oscuro y saltón, bigotes finos y la cola fina, con anillos de escamas. Delante se ven cuatro dedos; detrás, cuatro, y el quinto queda tapado. La cola mide unos dos tercios de lo que miden la cabeza y el cuerpo, y el prompt pedía lo mismo: es el extremo corto de lo que da Animal Diversity Web (de 60 a 105 mm de cola frente a 65 a 95 de cabeza y cuerpo). El pelo, pardo claro y no pardo grisáceo, entra en lo que da la misma ficha. La revisión la dio por buena; el autor prefirió repetirla: la cola de un ratón suele ser tan larga como la cabeza y el cuerpo (el Museo Australiano da de 75 a 100 mm de cola frente a 60 a 100 de cuerpo, «más o menos tan larga como el cuerpo»). Se repite con el prompt corregido. |
 | `murcielago` | Sí | De frente y con las alas abiertas: cuatro dedos larguísimos en cada ala, el pulgar libre con su uña, la membrana hasta el tobillo y la de la cola entre las patas, con la cola dentro. Orejas cortas, triangulares y de punta redonda; sin hoja en la nariz. El pelo sale castaño anaranjado, más rojizo que el de la especie (de pardo oscuro a castaño), y las membranas, más claras de lo pedido, lo que ayuda sobre el fondo. |
 | `perro` | Sí | Se lee perro, con aire de dingo: orejas tiesas, hocico más oscuro, boca cerrada y cola baja. En cada pata se ven tres dedos apoyados; el cuarto queda detrás. |
 | `foca` | Sí | Sin orejas por fuera, solo el agujero detrás del ojo; uñas oscuras en la aleta de delante (se ven cuatro de las cinco); las aletas de atrás, juntas y hacia atrás; moteada de manchas y anillos. El ojo queda algo más cerca del oído que de la punta del hocico. Levanta poco la cabeza y la cola: mide 2,8 veces más de largo que de alto. |
 | `manati` | Sí | Tres uñas en la aleta; sin patas traseras; hocico cuadrado con cerdas y los orificios arriba; piel arrugada con pelos sueltos. La cola, una sola pala redonda, está dibujada de plano aunque el cuerpo esté de perfil, como en una guía de campo (lo mismo que la del delfín del lote 1). Mide 2,8 veces más de largo que de alto. |
 | `canguro` | Sí | Un macho rojizo, de pie sobre los pies y la cola, con la mancha oscura del hocico y la raya blanca de la boca a la oreja. Entre los brazos queda un hueco por el que se ve el fondo, y se queda opaco: la opción de huecos lo quitaría, pero también el ojo y la nariz, que son casi del color del fondo. Es del color del fondo del sitio y en el selector mide menos de un píxel. |
-| `ornitorrinco` | Sí | Pico blando y gris pizarra, con los dos orificios cerca de la punta; cola ancha, plana y con pelo; un espolón en el tobillo, así que es un macho. La pata de delante que se ve tiene seis dedos, uno de más, y las uñas asoman fuera de la membrana, como cuando anda por tierra (el prompt la pedía más allá de las uñas, como al nadar). A 192 px los dedos no se cuentan. El hueco entre el espolón y la pata es de verdad: lleva `huecos` en la tabla. |
+| `ornitorrinco` | **No** | Pico blando y gris pizarra, con los dos orificios cerca de la punta; cola ancha, plana y con pelo; un espolón en el tobillo, así que es un macho. La pata de delante que se ve tiene seis dedos, uno de más, y las uñas asoman fuera de la membrana, como cuando anda por tierra (el prompt la pedía más allá de las uñas, como al nadar). A 192 px los dedos no se cuentan, y la revisión la dio por buena; el autor prefirió repetirla, por el dedo de más. Se repite con el prompt corregido. El hueco entre el espolón y la pata era de verdad y se quitaba con la opción de huecos. |
 | `avestruz` | Sí | Una hembra parda grisácea, con plumas claras en las alas y la cola; el cuello largo y casi sin plumas; pestañas; dos dedos en cada pata, el grande con su uña gruesa. |
 
 Lo que enseña el lote:
 
-- **Pedir una cuenta no siempre basta.** El ornitorrinco pedía cinco dedos y sacó seis en una pata. Las demás cuentas salieron: las tres uñas del manatí, los dos dedos del avestruz, los cuatro del ala del murciélago.
-- **Una proporción dicha con palabras sale de menos.** «Tan larga como la cabeza y el cuerpo» dio dos tercios. Aquí no se puede corregir al incrustar, como en «Órdenes de magnitud»: se mira si cae dentro de lo que mide la especie.
+- **Pedir una cuenta no siempre basta.** El ornitorrinco pedía cinco dedos y sacó seis en una pata. Las demás cuentas salieron: las tres uñas del manatí, los dos dedos del avestruz, los cuatro del ala del murciélago. El prompt corregido dice la cuenta en una frase propia y de dos maneras.
+- **Una proporción dicha con palabras sale de menos.** «Tan larga como la cabeza y el cuerpo» dio dos tercios. Aquí no se puede corregir al incrustar, como en «Órdenes de magnitud»: se pide algo más de lo que mide la especie, sin salir de lo que puede medir, y se dice de dos maneras.
+- **Un fallo de anatomía se repite aunque a 192 px no se vea.** El autor lo pidió con el ratón y el ornitorrinco, y es ahora el criterio de «Qué revisar».
 - **Levantar «un poco» la cabeza y la cola no gana alto.** La foca queda en 2,8 a 1, como el manatí, que va estirado. A 58 px se leen los dos.
 - **Un hueco junto a algo oscuro no se quita con la opción de huecos**, que se lleva también lo que el animal tiene casi del color del fondo. Si es pequeño, se deja.
 
@@ -201,13 +202,17 @@ Siete cambian el encuadre, y su «Comprobar» dice por qué: el murciélago se v
 
 ### Lote 2: mamíferos y un ave
 
+Son los que se usaron, salvo los del ratón y el ornitorrinco, que son los corregidos.
+
 #### `raton` · Ratón doméstico (*Mus musculus*)
 
 ```text
-An adult house mouse standing on all fours in exact side view, facing right: a small, slender body; a pointed snout with long, fine whiskers and a small pink nose; a dark, round, bulging eye; large, rounded, thin ears that stand up from the head; small pink hands and feet, with four fingers on each front foot and five toes on each hind foot; and a long, thin, almost hairless tail, about as long as the head and body together, covered with fine rings of scales, held out behind in a gentle curve. Natural mouse proportions, not a cartoon. Short, soft fur in a greyish brown on the back and the flanks, shading to a pale buff on the belly; ears, feet and tail in a pale pink.
+An adult house mouse standing on all fours in exact side view, facing right: a small, slender body; a pointed snout with long, fine whiskers and a small pink nose; a dark, round, bulging eye; large, rounded, thin ears that stand up from the head; small pink hands and feet, with four fingers on each front foot and five toes on each hind foot; and a long, thin, almost hairless tail, covered with fine rings of scales and held out behind in a long, shallow curve. The tail is a little longer than the head and body together: the tail alone makes up more than half of the whole length of the mouse, from the tip of the nose to the tip of the tail. Natural mouse proportions, not a cartoon. Short, soft fur in a greyish brown on the back and the flanks, shading to a pale buff on the belly; ears, feet and tail in a pale pink.
 ```
 
-Comprobar: **la cola, tan larga como el cuerpo, fina y con anillos de escamas**; las orejas, grandes y redondas; cuatro dedos delante y cinco detrás. Que no parezca una rata (orejas más pequeñas, cola más gruesa) ni un ratón blanco de laboratorio: el del catálogo es la especie, y su color es este.
+Comprobar: **la cola, tan larga como la cabeza y el cuerpo juntos o algo más**, medida por su curva desde la base hasta la punta, frente a lo que va de la punta del hocico a la base de la cola; fina y con anillos de escamas; las orejas, grandes y redondas; cuatro dedos delante y cinco detrás. Que no parezca una rata (orejas más pequeñas, cola más gruesa) ni un ratón blanco de laboratorio: el del catálogo es la especie, y su color es este.
+
+Es el segundo prompt. Con el primero, que pedía la cola «about as long as the head and body together», salió de dos tercios, y el autor pidió repetirlo («Lote 2: la revisión»). Este pide algo más, porque una proporción dicha con palabras sale de menos, y lo dice de dos maneras; si sale tal cual, sigue dentro de lo que mide la especie.
 
 #### `murcielago` · Murciélago común (*Pipistrellus pipistrellus*)
 
@@ -252,10 +257,12 @@ Comprobar: **las manchas oscuras y blancas del hocico y la raya blanca de la boc
 #### `ornitorrinco` · Ornitorrinco (*Ornithorhynchus anatinus*)
 
 ```text
-An adult platypus walking on land in exact side view, facing right: a long, low, streamlined body; a broad, flat, soft, leathery bill in a deep slate grey, with two small nostrils near its tip; small eyes and small ear openings in a groove just behind the bill, with no external ears; short legs held out to the sides; front feet with five toes joined by a wide web that reaches beyond the claws; hind feet only partly webbed, with strong claws and a small horny spur on the inside of the ankle; and a broad, flat tail covered with fur. Natural proportions, not a cartoon. Dense, dark brown fur on the back, shading to a warm light brown on the belly. No water.
+An adult platypus walking on land in exact side view, facing right: a long, low, streamlined body; a broad, flat, soft, leathery bill in a deep slate grey, with two small nostrils near its tip; small eyes and small ear openings in a groove just behind the bill, with no external ears; short legs held out to the sides; and a broad, flat tail covered with fur. Each of the four feet has five toes, and each toe ends in one claw: five claws on every foot. The front feet are broad and webbed, and, as when a platypus walks on land, the web is folded back so that the five claws stand free in front of it; the hind feet are only partly webbed and carry a small horny spur on the inside of the ankle. Natural proportions, not a cartoon. Dense, dark brown fur on the back, shading to a warm light brown on the belly. No water.
 ```
 
-Comprobar: **el pico, blando y gris oscuro**, no el pico duro y amarillo de un pato; las patas de delante, con la membrana más allá de las uñas; la cola, ancha, plana y con pelo; sin orejas por fuera. El espolón es de los machos: si sale, es un macho y vale.
+Comprobar: **cinco dedos en cada pata, cada uno con su uña**; el pico, blando y gris oscuro, no el pico duro y amarillo de un pato; la membrana de las patas de delante, recogida y con las uñas libres, como al andar por tierra; la cola, ancha, plana y con pelo; sin orejas por fuera. El espolón es de los machos: si sale, es un macho y vale.
+
+Es el segundo prompt. Con el primero salieron seis dedos en una pata de delante, y el autor pidió repetirlo («Lote 2: la revisión»). Este dice la cuenta en una frase propia y de dos maneras, dedos y uñas, y pide la membrana como la lleva al andar por tierra: el primero la pedía más allá de las uñas, que es como la lleva al nadar.
 
 #### `avestruz` · Avestruz (*Struthio camelus*)
 
@@ -663,12 +670,12 @@ Los prompts de los lotes 2 a 8 se cotejaron antes de generar las imágenes, el 1
 
 | Lote | Qué | Fuente | Qué dice |
 |---|---|---|---|
-| 2 | El ratón doméstico | Animal Diversity Web | Cola de 60 a 105 mm, frente a 65 a 95 de cabeza y cuerpo, casi sin pelo y con anillos de escamas; pelaje de pardo claro a negro, vientre blanco o crema |
+| 2 | El ratón doméstico | Animal Diversity Web; Museo Australiano (para el prompt corregido) | Cola de 60 a 105 mm, frente a 65 a 95 de cabeza y cuerpo, casi sin pelo y con anillos de escamas; pelaje de pardo claro a negro, vientre blanco o crema. El Museo Australiano: cola de 75 a 100 mm, frente a 60 a 100 de cuerpo, «más o menos tan larga como el cuerpo» |
 | 2 | El murciélago común | Universidad de Bristol, ficha de los murciélagos británicos | Pelo del lomo de pardo oscuro a castaño, vientre más claro; orejas cortas y triangulares, de punta redonda; membranas de las alas opacas |
 | 2 | La foca común | MarLIN; NOAA | Cabeza redonda, con los ojos a medio camino entre la nariz y la oreja; sin orejas por fuera; gris a pardo grisácea con manchas pequeñas más oscuras; aletas de delante pequeñas, con una uña en cada dedo |
 | 2 | El manatí del Caribe | Servicio de Pesca y Vida Silvestre de Estados Unidos; SeaWorld | Pardo grisáceo, con pelos sueltos y cerdas en el hocico; cola redonda, en forma de pala; tres o cuatro uñas en cada aleta; sin patas traseras; labio de arriba grande y flexible; sin orejas por fuera |
 | 2 | El canguro rojo | Museo Australiano | Los machos, rojizos; las hembras, a menudo gris azuladas; claros por debajo; manchas negras y blancas en las mejillas y una raya blanca ancha de la comisura a la oreja, que lo separan de los otros canguros |
-| 2 | El ornitorrinco | Gobierno de Nueva Gales del Sur; Museo Australiano | Pico blando y flexible; pelaje de pardo oscuro a rojizo; cola ancha y plana; patas de delante palmeadas y las de atrás a medias; espolón en el tobillo de los machos; sin orejas a la vista |
+| 2 | El ornitorrinco | Gobierno de Nueva Gales del Sur; Museo Australiano; y, para el prompt corregido, Gobierno de Victoria (ficha del ornitorrinco) y Wikipedia en inglés | Pico blando y flexible; pelaje de pardo oscuro a rojizo; cola ancha y plana; patas de delante palmeadas y las de atrás a medias; espolón en el tobillo de los machos; sin orejas a la vista. Cinco dedos con uña en cada pata; para nadar, la membrana de delante pasa de las uñas, y al andar por tierra la recoge |
 | 2 | El avestruz | Zoo de San Diego; Animal Diversity Web | Dos dedos en cada pata: es la única ave con dos; los machos, negros y blancos; las hembras y los jóvenes, pardo grisáceos; pestañas largas |
 | 3 | La tortuga verde | Servicio de Pesca y Vida Silvestre de Estados Unidos | Caparazón en forma de corazón, liso y sin quilla, de pardo claro a oscuro con manchas; cuatro pares de placas a los lados; cabeza pequeña; una uña en cada aleta |
 | 3 | La rana común | Colecciones Científicas Zoológicas de la Universidad de Granada | Piel lisa o casi lisa; pupila horizontal u oval; verdosa o parda, con manchas |
