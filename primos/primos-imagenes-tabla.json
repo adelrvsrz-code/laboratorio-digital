@@ -24,5 +24,10 @@
   "abeja": {"lote": 4, "original": [1254, 1254]},
   "cangrejo": {"lote": 4, "original": [1254, 1254]},
   "esponja": {"lote": 4, "original": [1254, 1254]},
-  "helecho": {"lote": 4, "original": [1254, 1254], "huecos": true}
+  "helecho": {"lote": 4, "original": [1254, 1254], "huecos": true},
+  "musgo": {"lote": 5, "original": [1254, 1254]},
+  "algaroja": {"lote": 5, "original": [1254, 1254]},
+  "ameba": {"lote": 5, "original": [1254, 1254]},
+  "ciano": {"lote": 5, "original": [1254, 1254]},
+  "arquea": {"lote": 5, "original": [1254, 1254], "huecos": true}
 }
