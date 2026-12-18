@@ -376,6 +376,35 @@ for (const h of HITOS_ES) if (!idOk(h.id) || typeof h.n !== 'string' || !h.n || 
   for (const id of ajenas) if (!partes.DE_ESCALAS.includes(id)) fail('la imagen de', id, 'no es propia ni de las que se toman de «Órdenes de magnitud»');
   var RESUMEN_IMG = `${Object.keys(img).filter(id => ARB.hoja[id]).length} de ${SERES.length} seres vivos con imagen (${pesos.length} propias, ${(pesoTotal / 1024).toFixed(1)} KB; ${ajenas.filter(id => ARB.hoja[id]).length} de «Órdenes de magnitud»)`;
 }
+/* Los prompts de las imágenes: la guía (primos-IMAGENES.md) es la fuente y el CSV sale de ella, una fila por ser vivo
+   con el sujeto de la guía y detrás la misma cola de composición, estilo y fondo en todas. Cada ser vivo tiene su
+   prompt o una imagen de «Órdenes de magnitud», y ninguno tiene dos. */
+{
+  const sujeto = Object.create(null), enCsv = [], antes = bad;
+  for (const m of read('primos-IMAGENES.md').matchAll(/^#### `([a-z0-9]+)` · [^\n]+? \(\*[^\n]+?\*\)\n\n```text\n([\s\S]+?)\n```\n\nComprobar: [^\n]+\n/gm)) {
+    if (m[1] in sujeto) fail('la guía de imágenes da dos veces el prompt de', m[1]);
+    sujeto[m[1]] = m[2];
+  }
+  const filas = read('primos-imagenes-prompts.csv').replace(/^\uFEFF/, '').split('\n').filter(Boolean);
+  if (filas.shift() !== 'id,nombre,prompt') fail('primos-imagenes-prompts.csv no empieza por su cabecera');
+  let cola = null;
+  for (const f of filas) {
+    const m = f.match(/^([a-z0-9]+),"(?:[^"]|"")*","((?:[^"]|"")*)"$/);
+    if (!m) { fail('primos-imagenes-prompts.csv tiene una fila que no se entiende:', f.slice(0, 40)); continue; }
+    const id = m[1], prompt = m[2].replace(/""/g, '"');
+    if (enCsv.includes(id)) fail('el CSV de prompts tiene dos filas de', id);
+    enCsv.push(id);
+    if (!ARB.hoja[id]) fail('el CSV de prompts tiene una fila de', id, 'y no es un ser vivo del catálogo');
+    if (!(id in sujeto)) { fail('el CSV de prompts tiene el de', id, 'y la guía no'); continue; }
+    if (!prompt.startsWith(sujeto[id] + ' ')) { fail('el prompt de', id, 'en el CSV no es el de la guía: rehacer el CSV desde la guía'); continue; }
+    const c = prompt.slice(sujeto[id].length + 1);
+    if (cola === null) cola = c; else if (c !== cola) fail('el prompt de', id, 'en el CSV no acaba como los demás');
+  }
+  for (const id in sujeto) if (!enCsv.includes(id)) fail('la guía da el prompt de', id, 'y el CSV no lo tiene');
+  for (const s of SERES) if (!(s.id in sujeto) && !partes.DE_ESCALAS.includes(s.id)) fail(s.id, 'no tiene prompt en la guía de imágenes ni imagen de «Órdenes de magnitud»');
+  for (const id of partes.DE_ESCALAS) if (id in sujeto) fail(id, 'tiene imagen de «Órdenes de magnitud» y además prompt en la guía');
+  var RESUMEN_PROMPTS = `${enCsv.length} prompts` + (bad === antes ? ', iguales en la guía y en el CSV' : '');
+}
 /* la ficha de un cruce enlaza con la línea de «Hace cuánto» (allí, en log₁₀ de años): que el enlace caiga dentro de ella */
 {
   const t = {}; vm.createContext(t);
@@ -487,7 +516,7 @@ for (const lang of langs) {
 const porNivel = CERTEZAS.map(z => `${z} ${CRUCES.filter(c => c.z === z).length}`).join(', ');
 console.log(`catálogo: ${SERES.length} seres vivos y ${CRUCES.length} cruces (${porNivel}); ${Object.keys(FUENTE).length + Object.keys(COTA).length} fechas, ${Object.values(OTRAS).reduce((n, o) => n + o.length, 0)} estimaciones más y ${Object.keys(FOSIL).length} edades mínimas vueltas a teclear de ${Object.keys(FUENTES).length} estudios`);
 console.log(`árbol: raíz en ${ARB.raiz}; ${RESUMEN_TRIOS}; ${TRIOS.length} tríos preparados; ${RESUMEN_GRUPOS}`);
-console.log(`ensamblado: ${HITOS_ES.length} sucesos de «Hace cuánto» en la regla; ${RESUMEN_IMG}`);
+console.log(`ensamblado: ${HITOS_ES.length} sucesos de «Hace cuánto» en la regla; ${RESUMEN_IMG}; ${RESUMEN_PROMPTS}`);
 console.log('textos:', summary.join(', '));
 if (figSummary.length) console.log('cifras:', figSummary.join(', '));
 console.log(bad ? `PROBLEMAS: ${bad}` : 'sin problemas');
