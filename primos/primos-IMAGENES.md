@@ -2,10 +2,10 @@
 
 Guía para generar con una IA de imagen las ilustraciones de los seres vivos de la exposición. Es la continuación de la de «Órdenes de magnitud» ([`../escalas/escalas-IMAGENES.md`](../escalas/escalas-IMAGENES.md)): el mismo estilo, los mismos bloques fijos en el prompt y la misma forma de trabajar, por lotes pequeños que se revisan uno a uno. Aquí solo está lo que cambia.
 
-- **70 seres vivos, 31 con imagen.** Nueve son las que ya estaban hechas para «Órdenes de magnitud» (lote 0) y veintidós, las de los lotes 1 a 3. Faltan 39: el chimpancé, la tortuga y el atún, que se repiten, los 12 de los lotes 4 y 5 y los 24 de los lotes 6 a 8, que entraron en el catálogo el 17 de diciembre de 2026.
+- **70 seres vivos, 40 con imagen.** Nueve son las que ya estaban hechas para «Órdenes de magnitud» (lote 0) y treinta y una, las de los lotes 1 a 5. Faltan 30: el chimpancé, la tortuga, el atún, la araña, la levadura y el kelp, que se repiten, y los 24 de los lotes 6 a 8, que entraron en el catálogo el 17 de diciembre de 2026.
 - **La exposición funciona sin ellas.** Un ser vivo sin imagen lleva un icono de su tipo (`primos-iconos.js`), y el que la tiene lo usa también mientras la imagen llega o si el navegador no abre AVIF.
 - **Los prompts** están en inglés, completos y listos para pegar, en [`primos-imagenes-prompts.csv`](primos-imagenes-prompts.csv), con las columnas `id,nombre,prompt`: los 61 de los lotes 1 a 8. El CSV sale de esta guía, que es la fuente: cada fila es el bloque del sujeto más los párrafos fijos, y no se edita a mano.
-- **Estado:** lote 1, generado y revisado el 17 de diciembre de 2026. Valen ocho de las nueve y están en `primos-imagenes/`; el chimpancé se repite con el prompt corregido («Lote 1: la revisión»). Lote 2, generado y revisado el 18 de diciembre de 2026: valen las ocho, el ratón y el ornitorrinco en un segundo intento, con el prompt corregido, porque el autor pidió repetirlos ese día («Lote 2: la revisión»). Lote 3, generado y revisado el 18 de diciembre de 2026: valen seis de las ocho; la tortuga y el atún se repiten con el prompt corregido («Lote 3: la revisión»). Los lotes 4 a 8 tienen los prompts escritos y cotejados con una fuente, y están sin generar; se pasaron para generar el 18 de diciembre de 2026, y el chimpancé con el lote 6.
+- **Estado:** lote 1, generado y revisado el 17 de diciembre de 2026. Valen ocho de las nueve y están en `primos-imagenes/`; el chimpancé se repite con el prompt corregido («Lote 1: la revisión»). Lote 2, generado y revisado el 18 de diciembre de 2026: valen las ocho, el ratón y el ornitorrinco en un segundo intento, con el prompt corregido, porque el autor pidió repetirlos ese día («Lote 2: la revisión»). Lote 3, generado y revisado el 18 de diciembre de 2026: valen seis de las ocho; la tortuga y el atún se repiten con el prompt corregido («Lote 3: la revisión»). Lote 4, generado y revisado el mismo día: valen cuatro de las seis; la araña y la levadura se repiten con el prompt corregido («Lote 4: la revisión»). Lote 5, también: valen cinco de las seis; el kelp se repite con el prompt corregido («Lote 5: la revisión»). Los lotes 6 a 8 tienen los prompts escritos y cotejados con una fuente, y están sin generar; se pasaron para generar el 18 de diciembre de 2026, y el chimpancé con el lote 6.
 
 ## Cómo usa la exposición una imagen
 
@@ -22,8 +22,8 @@ Guía para generar con una IA de imagen las ilustraciones de los seres vivos de 
 | 1 | Los del recorrido (hecho, salvo el `chimpance`, que se repite) | `chimpance`, `hipopotamo`, `delfin`, `tiburon`, `gallina`, `cocodrilo`, `lagarto`, `champinon`, `roble` |
 | 2 | Mamíferos y un ave (hecho; el `raton` y el `ornitorrinco`, en un segundo intento) | `raton`, `murcielago`, `perro`, `foca`, `manati`, `canguro`, `ornitorrinco`, `avestruz` |
 | 3 | Vertebrados de agua y animales de mar (hecho, salvo la `tortuga` y el `atun`, que se repiten) | `tortuga`, `rana`, `celacanto`, `atun`, `estrella`, `pulpo`, `caracol`, `medusa` |
-| 4 | Artrópodos, una esponja, un hongo y una planta | `abeja`, `cangrejo`, `arana`, `esponja`, `levadura`, `helecho` |
-| 5 | Algas y microbios | `musgo`, `algaroja`, `kelp`, `ameba`, `ciano`, `arquea` |
+| 4 | Artrópodos, una esponja, un hongo y una planta (hecho, salvo la `arana` y la `levadura`, que se repiten) | `abeja`, `cangrejo`, `arana`, `esponja`, `levadura`, `helecho` |
+| 5 | Algas y microbios (hecho, salvo el `kelp`, que se repite) | `musgo`, `algaroja`, `kelp`, `ameba`, `ciano`, `arquea` |
 | 6 | Mamíferos y aves | `gorila`, `hiena`, `vaca`, `daman`, `armadillo`, `gorrion`, `halcon`, `aguila` |
 | 7 | Reptiles, anfibios, peces y animales de mar | `tuatara`, `serpiente`, `salamandra`, `pezpulmonado`, `lamprea`, `ascidia`, `anfioxo`, `coral` |
 | 8 | Gusanos, un ciempiés, un hongo, dos plantas, un alga y una arquea | `lombriz`, `nematodo`, `escolopendra`, `colmenilla`, `ginkgo`, `licopodio`, `lechuga`, `asgard` |
@@ -43,8 +43,8 @@ Lo que enseñaron aquellos lotes vale aquí: describir lo que se tiene que ver, 
 ## Formato
 
 - **Lo que se genera:** como en «Órdenes de magnitud». PNG, cuadrado, de 1 024 px de lado o algo más, sobre el fondo liso que pide el prompt, sin retocar ni recortar. Nombre: `<id>.png`.
-- **Lo que se incrusta:** la imagen recortada al sujeto, con transparencia, a **192 px** en su lado mayor y en AVIF de calidad 50, en `primos-imagenes/<id>.avif`. Con 192 px sobra: el lienzo se pinta a doble densidad como mucho (116 px para los 58 del dibujo) y el selector la enseña a 30 px (90 en una pantalla de triple densidad). Las ocho del lote 1 pesan entre 2,3 y 9,5 KB: 4,0 de media y 32,3 KB entre todas; las ocho del lote 2, entre 2,2 y 4,9 KB: 3,4 de media y 27,1 entre todas; las seis del lote 3, entre 3,9 y 8,1 KB: 5,5 de media y 32,9 entre todas. A 192 px la compresión suaviza el detalle más fino (las escamas del cocodrilo); al tamaño al que se ven no se nota.
-- **La herramienta** que recorta y reduce es [`primos-imagenes-gen.py`](primos-imagenes-gen.py). El recorte no es suyo: carga el de la herramienta de «Órdenes de magnitud» (`../escalas/escalas-imagenes-gen.py`), que quita el fondo liso y deja transparencia parcial solo en el filo. Lo que necesita saber de cada original está en [`primos-imagenes-tabla.json`](primos-imagenes-tabla.json): de qué lote es, lo que mide y si tiene huecos de verdad por los que se ve el fondo (los claros de la copa del roble, los que quedan entre las patas del ratón). Los originales se guardan fuera del repositorio.
+- **Lo que se incrusta:** la imagen recortada al sujeto, con transparencia, a **192 px** en su lado mayor y en AVIF de calidad 50, en `primos-imagenes/<id>.avif`. Con 192 px sobra: el lienzo se pinta a doble densidad como mucho (116 px para los 58 del dibujo) y el selector la enseña a 30 px (90 en una pantalla de triple densidad). Las ocho del lote 1 pesan entre 2,3 y 9,5 KB: 4,0 de media y 32,3 KB entre todas; las ocho del lote 2, entre 2,2 y 4,9 KB: 3,4 de media y 27,1 entre todas; las seis del lote 3, entre 3,9 y 8,1 KB: 5,5 de media y 32,9 entre todas; las cuatro del lote 4, entre 5,5 y 8,1 KB: 6,9 de media y 27,7 entre todas; y las cinco del lote 5, entre 3,0 y 7,4 KB: 4,8 de media y 24,1 entre todas. A 192 px la compresión suaviza el detalle más fino (las escamas del cocodrilo); al tamaño al que se ven no se nota.
+- **La herramienta** que recorta y reduce es [`primos-imagenes-gen.py`](primos-imagenes-gen.py). El recorte no es suyo: carga el de la herramienta de «Órdenes de magnitud» (`../escalas/escalas-imagenes-gen.py`), que quita el fondo liso y deja transparencia parcial solo en el filo. Lo que necesita saber de cada original está en [`primos-imagenes-tabla.json`](primos-imagenes-tabla.json): de qué lote es, lo que mide y si tiene huecos de verdad por los que se ve el fondo (los claros de la copa del roble, los que quedan entre las patas del ratón, entre las pinnas del helecho o entre los flagelos de la arquea). Los originales se guardan fuera del repositorio.
 
 ## Cómo se incorpora un lote
 
@@ -68,7 +68,7 @@ Lo de «Cómo hacer la tanda» de la otra guía, y en particular:
 - reducida a 30 px, que se siga sabiendo qué es;
 - las del mismo lote, juntas: que no hayan heredado todas la misma postura.
 
-**Cuándo no vale.** Cuando el fallo se distingue en la imagen que se incrusta (192 px), cuando toca lo que la exposición cuenta de ese ser vivo o cuando es de anatomía: una cuenta equivocada (un dedo de más) o una proporción que no es la habitual de la especie, aunque a 192 px no se distingan. Así lo pidió el autor con el ratón y el ornitorrinco del lote 2, que la revisión había dado por buenos. El color, o una postura o un aire que caben en la especie, se apuntan en la revisión del lote y no obligan a repetirla. Las del lote 1 se revisaron antes: con este criterio no habrían entrado el cocodrilo, con cinco dedos en una pata de atrás cuando tiene cuatro, ni el hipopótamo, con la cola fina y en punta cuando es corta y aplanada.
+**Cuándo no vale.** Cuando el fallo se distingue en la imagen que se incrusta (192 px), cuando toca lo que la exposición cuenta de ese ser vivo o cuando es de anatomía: una cuenta equivocada (un dedo de más) o una proporción que no es la habitual de la especie, aunque a 192 px no se distingan. Así lo pidió el autor con el ratón y el ornitorrinco del lote 2, que la revisión había dado por buenos. El color, o una postura o un aire que caben en la especie, se apuntan en la revisión del lote y no obligan a repetirla. Las cuentas son de órganos y apéndices, con el sitio donde van (patas, dedos, ojos, antenas, alas, aletas, brazos, placas); los artejos de dentro de un apéndice (los de una antena o un tarso) se apuntan y no obligan a repetir: así se decidió en la revisión del lote 4, con las antenas de la abeja. Y lo que sale distinto de lo pedido se mide contra la especie, no contra el prompt: el alga roja del lote 5 salió redonda y no oval, y entra, porque hay láminas así. Las del lote 1 se revisaron antes: con este criterio no habrían entrado el cocodrilo, con cinco dedos en una pata de atrás cuando tiene cuatro, ni el hipopótamo, con la cola fina y en punta cuando es corta y aplanada.
 
 ## Lote 1: los prompts
 
@@ -226,6 +226,44 @@ Lo que enseña el lote:
 - **Y lo que calla y tiene que estar sale de lo más corriente**, como en el lote 1: la cabeza de la tortuga, con placas en panal, y la primera dorsal del atún, con el perfil de una aleta cualquiera.
 - **Las cuentas que se pidieron salieron todas**: las cinco y cuatro placas, los ocho brazos del pulpo, los cinco de la estrella, los cuatro y cinco dedos de la rana, los dos pares de tentáculos, los cuatro anillos y los cuatro brazos de la medusa, las ocho pínnulas.
 
+## Lote 4: la revisión
+
+Las seis llegaron el 18 de diciembre de 2026, generadas con ChatGPT con los prompts de «Lotes 2 a 5: los prompts» (los de la araña y la levadura, los primeros): PNG de 1 254 px, fondo liso, sin letras, sin suelo ni sombra. Se revisaron como las del lote 3. Lo que decidía si la araña y la levadura valían se cotejó, además, con otras fuentes («Qué está contrastado y qué no»). Valen cuatro; la araña y la levadura se repiten con el prompt corregido.
+
+| Imagen | ¿Vale? | Lo que se vio |
+|---|---|---|
+| `abeja` | Sí | Seis patas, dos pares de alas (las de delante, mayores), dos antenas acodadas y mandíbulas cortas; el abdomen, con bandas y acabado en punta; polen en las dos patas de atrás. Las antenas tienen unos ocho artejos, y las de una obrera, doce (Snodgrass, 1910: la del macho tiene trece y la de la hembra, doce). Se apunta y no obliga a repetir: los artejos de dentro de un apéndice no cuentan («Qué revisar»). |
+| `cangrejo` | Sí | Cinco dientes a cada lado del borde, contados en los dos; tres lóbulos entre los ojos, medidos por el perfil del borde (a ojo parecían más, porque las órbitas también ondulan); dos ojos con pedúnculo; dos pinzas iguales y cuatro pares de patas para andar, diez en total. Es 1,19 veces más ancho que largo; verde oliva moteado. |
+| `arana` | **No** | Ocho patas con bandas, cuatro a cada lado; el abdomen, grande y redondo, con la cruz blanca; los pedipalpos delante; sin tela. Pero tiene cuatro ojos, en una fila curva en la punta de la cabeza, y las arañas de su familia tienen ocho, en dos filas: los cuatro del centro, juntos, y los de los lados, juntos entre sí y muy separados de ellos, de modo que desde arriba quedan en el borde de la cabeza. El prompt no nombraba los ojos. Se repite con el prompt corregido. |
+| `esponja` | Sí | Maciza y abultada, 1,15 veces más ancha que alta; granitos repartidos por igual; arriba, tres ósculos con el borde levantado, de una décima del ancho. Gris pizarra, más parda abajo y canela por dentro. Contrasta poco con el fondo del sitio, pero se lee. |
+| `levadura` | **No** | Una célula ovalada con su yema, unidas por un cuello estrecho, y tres cicatrices en anillo. La yema mide 0,46 del ancho de la madre, como pedía el prompt. Pero las cicatrices están repartidas por los lados, y en una célula diploide, como las de la levadura de panadería, cada yema sale de uno de los dos extremos, junto a la cicatriz de su nacimiento o a la de una yema anterior; en una haploide, junto a la anterior. El prompt no decía dónde van. Se repite con el prompt corregido. |
+| `helecho` | Sí | Una sola fronda, con el pecíolo entero, pajizo en la base; la lámina, triangular y casi horizontal, con las pinnas de abajo mayores; pinnas, pínnulas y lóbulos: dividida tres veces. Lleva la opción de huecos: el fondo encerrado entre las pinnas (el 12,6 % de lo que quedaba opaco) sale limpio. Su «Comprobar» pedía que a 30 px dijera helecho y no palmera: a 30 y 36 px la silueta recuerda a una palmera, y a 58 px, en el dibujo, ya se lee helecho. Es un aire y no anatomía: se apunta y entra. |
+
+Lo que enseña el lote:
+
+- **Lo que el prompt calla sale de lo más corriente**, como en los lotes 1 y 3: los ojos de la araña, en una fila, y las cicatrices de la levadura, repartidas. Hay que describir también los ojos, y dónde va lo que se repite.
+- **Antes de contar, medir.** A ojo, el cangrejo tenía cinco lóbulos entre los ojos; el perfil del borde da tres.
+- **Las cuentas son de órganos y apéndices, no de artejos** («Qué revisar»): las antenas de la abeja entran con ocho.
+
+## Lote 5: la revisión
+
+Las seis llegaron el 18 de diciembre de 2026, diez minutos después que las del lote 4, generadas con ChatGPT con los prompts de «Lotes 2 a 5: los prompts» (el del kelp, el primero): PNG de 1 254 px, fondo liso, sin letras, sin suelo ni sombra. Tres son modelos de lo que no se ve a simple vista (la ameba, la espirulina y la arquea). Se revisaron como las del lote 4, y lo que no se ve a ojo se midió. Valen cinco; el kelp se repite con el prompt corregido.
+
+| Imagen | ¿Vale? | Lo que se vio |
+|---|---|---|
+| `musgo` | Sí | Un cojín de tallitos apretados, con hojas pequeñas, estrechas y en punta, verdes con la punta amarilla; ocho cápsulas ovaladas e inclinadas, cada una con su cofia en punta, en lo alto de un pedúnculo fino y pardo rojizo que sale del cojín. Con su cápsula, los pedúnculos miden de 2,3 a 3,5 veces el alto del cojín; el prompt pedía unas tres. Al lado de los conos amarillos del licopodio no se confunden. |
+| `algaroja` | Sí | Una sola lámina, fina y translúcida, rosa, más oscura y violácea hacia la base, con el borde ondulado y plegada sobre sí misma; sin nervios ni pie, sujeta por un disco diminuto. Sale tan ancha como alta (0,99), y el prompt la pedía más larga que ancha: entra, porque la ficha del nori de la FAO da láminas de contorno circular a lineal. |
+| `kelp` | **No** | Un tallo fino y ondulado con seis láminas alternas, tres a cada lado, estrechas, arrugadas y con el borde dentado; una vejiga de gas en la base de cada una; pardo dorado, como se pidió. Pero las vejigas son bolas (1,1 veces más largas que anchas), y las del kelp gigante tienen forma de pera: es lo que quiere decir *pyrifera*, según la biología de la especie que publicó la FAO (North), y el programa de seguimiento del santuario marino de la bahía de Monterrey las da ovaladas y alargadas. El prompt las pedía redondas: el fallo es del prompt. Wikipedia da un flotador ovalado o redondo para la forma pequeña de la especie, y lo que se dibuja es una fronda de la grande. Además, cada lámina lleva una línea en medio, como el nervio de una hoja, que no sale en ninguna de las descripciones leídas. Se repite con el prompt corregido. |
+| `ameba` | Sí | Seudópodos romos y de punta redonda, de largos distintos, y uno mucho mayor que los demás; crestas bajas en la superficie; detrás, el uroide, un racimo de bultos. Un solo núcleo en disco, gris azulado, de 0,09 del largo de la célula (el prompt pedía una décima, y la fuente da de 22 a 62 µm de núcleo para una célula de 220 a 760); una vacuola contráctil, la burbuja clara, y tres vacuolas con alimento; granulosa. |
+| `ciano` | Sí | Un filamento de células cortas en fila, con los anillos entre ellas y las dos puntas romas, enrollado en una hélice abierta de cuatro vueltas; verde azulado. La hélice es levógira, como pedía el prompt y como es la de la especie. A ojo no se sabe, porque de lado una hélice se ve como una onda: se midió por la curvatura de los anillos, que se abomban hacia el extremo del tubo que queda más lejos. Así, los tramos que suben hacia la derecha van por delante, y una hélice que avanza hacia abajo a la derecha con esos tramos delante es levógira. |
+| `arquea` | Sí | Un bastón liso de puntas redondas, algo curvado, unas cinco veces y media más largo que ancho; de un extremo sale un manojo de unos seis flagelos finos, retorcidos en una sola cola; dentro, tres vesículas de gas en huso. Rojo salmón, con los flagelos rosa pálido. Al lado de la E. coli, que lleva los flagelos repartidos por el cuerpo, se ve que es otra. Lleva la opción de huecos: quita el fondo que quedaba encerrado entre los flagelos. |
+
+Lo que enseña el lote:
+
+- **Lo que el prompt pide mal sale mal.** Las vejigas redondas del kelp las pedía el prompt. Una forma que pide el prompt se coteja con una fuente, como una cuenta.
+- **Lo que sale distinto de lo pedido se mide contra la especie, no contra el prompt.** El alga salió redonda y no oval, y entra.
+- **Lo que no se ve a ojo se mide.** La mano de una hélice no se ve de lado; la curvatura de los anillos la dice.
+
 ## Lotes 2 a 5: los prompts
 
 El principio de cada uno; el prompt entero, con los bloques fijos, está en el CSV. Se escribieron el 18 de diciembre de 2026 con lo que enseñaron el lote 1 y la revisión de los lotes 6 a 8: cada uno describe las manos, los pies y la cara; pide las cuentas que importan; pone un color oscuro donde el ser vivo es negro, por la regla del fondo, y aclara lo que es transparente para que se vea sobre él (las alas de la abeja, la campana de la medusa); y no lleva símiles que el generador pueda dibujar tal cual. Lo que decide si cada imagen vale, lo que dice su «Comprobar», se cotejó con una fuente antes de darlos por buenos («Qué está contrastado y qué no»).
@@ -378,6 +416,8 @@ Comprobar: **los cuatro anillos violetas en forma de herradura**, que dicen qué
 
 ### Lote 4: artrópodos, una esponja, un hongo y una planta
 
+Son los que se usaron, salvo los de la araña y la levadura, que son los del segundo intento y están sin generar.
+
 #### `abeja` · Abeja de la miel (*Apis mellifera*)
 
 ```text
@@ -397,10 +437,12 @@ Comprobar: **cinco dientes a cada lado del borde y tres lóbulos entre los ojos*
 #### `arana` · Araña de jardín (*Araneus diadematus*)
 
 ```text
-An adult female European garden spider seen from directly above, with its head facing right: a small, flattened front body section, to which all the legs are attached, and behind it a large, round, swollen abdomen; exactly eight long, slightly hairy legs, four on each side, each banded in pale and dark brown, the two front pairs reaching forwards and the two back pairs backwards; on top of the abdomen, a pattern of white spots and short white streaks that together form a cross. Natural proportions, not a cartoon. Body in a warm orange-brown with darker brown mottling; the cross in bright white. No web.
+An adult female European garden spider seen from directly above, with its head facing right: a small, flattened front body section, to which all the legs are attached, and behind it a large, round, swollen abdomen; exactly eight long, slightly hairy legs, four on each side, each banded in pale and dark brown, the two front pairs reaching forwards and the two back pairs backwards; on top of the abdomen, a pattern of white spots and short white streaks that together form a cross. At the front of the head there are eight small, dark, shiny eyes, eight in all: four in the middle, close together in two pairs, one pair behind the other, and two on each side, at the very edge of the head, touching each other and well apart from the middle four. Natural proportions, not a cartoon. Body in a warm orange-brown with darker brown mottling; the cross in bright white. No web.
 ```
 
-Comprobar: **ocho patas**, ni más ni menos; la cruz blanca del abdomen; el abdomen, grande y redondo; sin tela. Desde arriba a propósito: de perfil, la cruz no se ve.
+Comprobar: **ocho patas**, ni más ni menos; **ocho ojos: cuatro juntos en el centro, en dos pares, y dos a cada lado, en el borde de la cabeza**; la cruz blanca del abdomen; el abdomen, grande y redondo; sin tela. Desde arriba a propósito: de perfil, la cruz no se ve.
+
+Es el segundo prompt. El primero no nombraba los ojos, y salió con cuatro, en una fila («Lote 4: la revisión»). Este dice la cuenta en una frase propia y de dos maneras (ocho; cuatro en el centro y dos a cada lado) y dónde va cada uno, que es lo que se ve desde arriba.
 
 #### `esponja` · Esponja de baño (*Spongia officinalis*)
 
@@ -413,10 +455,12 @@ Comprobar: **los agujeros grandes de arriba y la superficie con granitos**; oscu
 #### `levadura` · Levadura de panadería (*Saccharomyces cerevisiae*)
 
 ```text
-A scientific model of a single cell of baker's yeast, drawn as a clean illustration: a smooth, oval cell, slightly longer than it is wide, with a smaller round bud, about half its size, growing from one end and joined to it by a narrow neck; on the surface of the larger cell, three small, round, raised rings, the scars left by earlier buds. Natural proportions for this microbe, not a cartoon. Cell wall in a soft creamy ivory with a pearly sheen; the bud slightly paler.
+A scientific model of a single cell of baker's yeast, drawn as a clean illustration: a smooth, oval cell, slightly longer than it is wide, with a smaller round bud, about half its size, growing from one end and joined to it by a narrow neck; on the surface of the larger cell, three small, round, raised rings, the scars left by earlier buds, all of them at the two ends of the cell: two side by side at the far end, opposite the bud, and one at the end where the bud grows, just beside its neck. Natural proportions for this microbe, not a cartoon. Cell wall in a soft creamy ivory with a pearly sheen; the bud slightly paler.
 ```
 
-Comprobar: **una sola célula con su yema**, unidas por un cuello; las cicatrices de las yemas anteriores. Es un modelo: no se ve a simple vista.
+Comprobar: **una sola célula con su yema**, unidas por un cuello; **las cicatrices de las yemas anteriores, en los extremos de la célula**: dos en el del otro lado y una junto al cuello. Es un modelo: no se ve a simple vista.
+
+Es el segundo prompt. El primero no decía dónde van las cicatrices, y salieron repartidas por los lados («Lote 4: la revisión»). Este las pone en los dos extremos, que es de donde salen las yemas en una célula diploide, como las de la levadura de panadería (Chant y Pringle, 1995), y dice cuántas van en cada uno.
 
 #### `helecho` · Helecho común (*Pteridium aquilinum*)
 
@@ -427,6 +471,8 @@ A single whole frond of bracken fern standing upright, seen from the side and sl
 Comprobar: **la hoja, triangular y dividida tres veces**; un solo tallo; sin flores ni semillas. A 30 px tiene que decir «helecho» y no «palmera».
 
 ### Lote 5: algas y microbios
+
+Son los que se usaron, salvo el del kelp, que es el del segundo intento y está sin generar.
 
 #### `musgo` · Musgo (*Bryophyta*)
 
@@ -447,10 +493,12 @@ Comprobar: **una lámina fina y translúcida, rosa o rojo violácea**; sin tallo
 #### `kelp` · Kelp gigante (*Macrocystis pyrifera*)
 
 ```text
-A short section of a frond of giant kelp, seen from the side as if floating upright: a long, thin, flexible, rounded stem, slightly wavy, from which long, narrow, flat blades with wrinkled surfaces and finely toothed edges grow at intervals, alternately on either side; each blade is joined to the stem by a single small, round, gas-filled bladder at its base. Natural proportions, not a cartoon. Translucent golden brown to olive brown, the bladders slightly lighter and glossy. No holdfast, no rock, no water surface.
+A short section of a frond of giant kelp, seen from the side as if floating upright: a long, thin, flexible, rounded stem, slightly wavy, from which long, narrow, flat blades grow at intervals, alternately on either side. Each blade is thin, with its whole surface crumpled into small, irregular wrinkles, the same in the middle as near the edges, and with finely toothed edges. Each blade is joined to the stem by a single gas-filled bladder at its base, set in line with the blade: an elongated, oval bladder, clearly longer than it is wide, about twice as long as it is wide, joined to the stem by a very short, thin stalk at one end, with the blade growing from its other end. Natural proportions, not a cartoon. Translucent golden brown to olive brown, the bladders slightly lighter and glossy. No holdfast, no rock, no water surface.
 ```
 
-Comprobar: **un globo de gas en la base de cada lámina**; pardo dorado y no verde, porque el kelp no es una planta, y eso cuenta la exposición. Es un trozo de una fronda, como del ginkgo una rama: entero mide decenas de metros.
+Comprobar: **un globo de gas en la base de cada lámina, alargado y no redondo**; pardo dorado y no verde, porque el kelp no es una planta, y eso cuenta la exposición; las láminas, arrugadas por igual de un borde a otro. Es un trozo de una fronda, como del ginkgo una rama: entero mide decenas de metros.
+
+Es el segundo prompt. El primero pedía las vejigas redondas, y salieron bolas; las del kelp gigante tienen forma de pera, que es lo que quiere decir *pyrifera* («Lote 5: la revisión»). Este las pide alargadas de tres maneras: ovaladas, más largas que anchas y del doble de largas que de anchas. Y describe la superficie de las láminas de un borde a otro, porque la primera vez salieron con una línea en medio, como el nervio de una hoja.
 
 #### `ameba` · Ameba (*Amoeba proteus*)
 
@@ -723,16 +771,16 @@ Los prompts de los lotes 2 a 8 se cotejaron antes de generar las imágenes, el 1
 | 3 | El pulpo común | MarLIN | Brazos de largo y grosor parecidos, con dos filas de ventosas; piel con verrugas; color variable |
 | 3 | El caracol de jardín | Wikipedia en inglés | Concha de cuatro o cinco vueltas, parda con bandas rotas y motas amarillas; labio blanco y vuelto en los adultos; dos pares de tentáculos, con los ojos en los de arriba; cuerpo gris pardo |
 | 3 | La medusa luna | MarLIN | Campana lisa, en forma de platillo e incolora; cuatro gónadas en herradura, violetas o rosas; un fleco de tentáculos cortos en el borde; cuatro brazos de la boca algo más cortos que el radio de la campana |
-| 4 | La abeja de la miel | Universidad Estatal de Míchigan, anatomía de la abeja | Dos pares de alas, enganchadas entre sí; tres pares de patas; la cesta del polen en la pata de atrás; dos ojos compuestos |
+| 4 | La abeja de la miel | Universidad Estatal de Míchigan, anatomía de la abeja; y, para la revisión, Snodgrass, *The anatomy of the honey bee*, 1910 | Dos pares de alas, enganchadas entre sí; tres pares de patas; la cesta del polen en la pata de atrás; dos ojos compuestos. Snodgrass: la antena del macho tiene 13 artejos, y la de la hembra, 12 |
 | 4 | El cangrejo verde | MarLIN | Caparazón más ancho que largo, con cinco dientes a cada lado y tres lóbulos entre los ojos; de verde oscuro a naranja y rojo |
-| 4 | La araña de jardín | Wikipedia en inglés | De amarillo muy claro a gris muy oscuro; manchas blancas que forman una cruz en el abdomen |
+| 4 | La araña de jardín | Wikipedia en inglés; y, para el prompt corregido, Wikipedia en inglés (familia Araneidae), la Sociedad Aracnológica de Australasia y Minnesota Seasons (las dos, ficha de la familia) | De amarillo muy claro a gris muy oscuro; manchas blancas que forman una cruz en el abdomen. En la familia: ocho ojos parecidos, pequeños y en dos filas; los de los lados, juntos entre sí y muy separados de los del centro, así que desde arriba quedan en el borde de la cabeza; los cuatro del centro forman un trapecio |
 | 4 | La esponja de baño | Esponjas del Atlántico nororiental (Naturalis) | Globosa y maciza; por fuera, de negro a blanco según la luz, y clara por dentro; superficie con granitos de 0,2 a 0,5 mm; pocos ósculos, arriba, de hasta 1 cm |
-| 4 | La levadura | Universidad de Kent | La yema crece hasta dos tercios de la célula madre antes de separarse, y deja una cicatriz |
+| 4 | La levadura | Universidad de Kent; y, para el prompt corregido, Chant y Pringle, *Journal of Cell Biology*, 1995 (resumen) | La yema crece hasta dos tercios de la célula madre antes de separarse, y deja una cicatriz. Chant y Pringle: en una célula diploide, las yemas salen de los dos polos, junto a la cicatriz de nacimiento o a la de una yema anterior; en una haploide, junto a la anterior |
 | 4 | El helecho común | Woodland Trust | Hojas triangulares, divididas tres veces, que salen de un tallo bajo tierra; de hasta 2 m de alto |
 | 5 | El musgo | Universidad de la Columbia Británica, introducción a la morfología de los musgos | Hojas en espiral; el pedúnculo levanta la cápsula por encima de las hojas; la cofia la cubre mientras madura |
 | 5 | El alga roja | FAO, ficha del nori | Láminas de contorno circular a lineal, de pocos centímetros a más de un metro; rosas las que viven sumergidas |
-| 5 | El kelp gigante | Wikipedia en inglés | Una vejiga de gas en la base de cada lámina; las láminas salen a lo largo del estipe; pasa de 45 m |
-| 5 | La ameba | arcella.nl; MicrobeWiki | De 220 a 760 µm; un seudópodo dominante y otros menores, con crestas; núcleo en disco, de 22 a 62 µm; citoplasma granuloso; incolora o transparente |
+| 5 | El kelp gigante | Wikipedia en inglés; y, para el prompt corregido, North, biología del recurso de *Macrocystis* en Norteamérica (FAO), y la ficha del kelp gigante de SIMoN, el programa de seguimiento del santuario marino de la bahía de Monterrey | Una vejiga de gas en la base de cada lámina; las láminas salen a lo largo del estipe; pasa de 45 m; en la forma pequeña de la especie, un flotador ovalado o redondo. North: las vejigas, en forma de pera, que es lo que quiere decir *pyrifera*; las dos o tres láminas de más abajo no tienen. SIMoN: vejigas ovaladas y alargadas |
+| 5 | La ameba | arcella.nl; MicrobeWiki | De 220 a 760 µm; un seudópodo dominante y otros menores, con crestas, de punta redonda; detrás, el uroide, en racimo; núcleo en disco, de 22 a 62 µm; citoplasma granuloso; incolora o transparente |
 | 5 | La espirulina | Wikipedia en inglés; un modelo de su forma publicado en PMC (PMC5945045) | Filamentos de células en una sola fila, en hélice abierta y levógira; de unas 10 µm de grueso |
 | 5 | La arquea de las salinas | Wikipedia en inglés; LibreTexts; Instituto Max Planck de Bioquímica | Bastones de 2 a 5 µm de largo; roja por la bacteriorruberina; vesículas de gas; manojos de 5 a 10 flagelos en uno de los polos o en los dos |
 | 6 | El gorila occidental | Zoo Nacional del Smithsonian, ficha del gorila occidental de llanura; cráneo del gorila en un curso de antropología de la Universidad de Nevada en Las Vegas | Cabeza en pico en los machos, por las crestas del cráneo; silla blanca en la espalda, que en esta subespecie puede llegar a la grupa y a los muslos; orejas pequeñas; brazos más largos que las piernas; anda sobre los nudillos; el dedo gordo del pie, más apartado de los otros cuatro. Las mandíbulas sobresalen y hacen un hocico alargado |
