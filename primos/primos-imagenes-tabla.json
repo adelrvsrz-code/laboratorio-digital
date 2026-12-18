@@ -14,5 +14,11 @@
   "manati": {"lote": 2, "original": [1254, 1254]},
   "canguro": {"lote": 2, "original": [1254, 1254]},
   "ornitorrinco": {"lote": 2, "original": [1254, 1254]},
-  "avestruz": {"lote": 2, "original": [1254, 1254]}
+  "avestruz": {"lote": 2, "original": [1254, 1254]},
+  "rana": {"lote": 3, "original": [1254, 1254]},
+  "celacanto": {"lote": 3, "original": [1254, 1254]},
+  "estrella": {"lote": 3, "original": [1254, 1254]},
+  "pulpo": {"lote": 3, "original": [1254, 1254]},
+  "caracol": {"lote": 3, "original": [1254, 1254]},
+  "medusa": {"lote": 3, "original": [1254, 1254]}
 }
