@@ -34,5 +34,10 @@
   "vaca": {"lote": 6, "original": [1254, 1254]},
   "gorrion": {"lote": 6, "original": [1254, 1254]},
   "halcon": {"lote": 6, "original": [1254, 1254], "huecos": true},
-  "aguila": {"lote": 6, "original": [1254, 1254]}
+  "aguila": {"lote": 6, "original": [1254, 1254]},
+  "tuatara": {"lote": 7, "original": [1254, 1254]},
+  "serpiente": {"lote": 7, "original": [1254, 1254]},
+  "salamandra": {"lote": 7, "original": [1254, 1254]},
+  "pezpulmonado": {"lote": 7, "original": [1254, 1254]},
+  "lamprea": {"lote": 7, "original": [1254, 1254]}
 }
