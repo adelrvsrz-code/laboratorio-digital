@@ -2,10 +2,10 @@
 
 Guía para generar con una IA de imagen las ilustraciones de los seres vivos de la exposición. Es la continuación de la de «Órdenes de magnitud» ([`../escalas/escalas-IMAGENES.md`](../escalas/escalas-IMAGENES.md)): el mismo estilo, los mismos bloques fijos en el prompt y la misma forma de trabajar, por lotes pequeños que se revisan uno a uno. Aquí solo está lo que cambia.
 
-- **70 seres vivos, 17 con imagen.** Nueve son las que ya estaban hechas para «Órdenes de magnitud» (lote 0) y ocho, las del lote 1. Faltan 53: el chimpancé, que se repite, los 28 de los lotes 2 a 5 y los 24 de los lotes 6 a 8, que entraron en el catálogo el 17 de diciembre de 2026.
+- **70 seres vivos, 25 con imagen.** Nueve son las que ya estaban hechas para «Órdenes de magnitud» (lote 0) y dieciséis, las de los lotes 1 y 2. Faltan 45: el chimpancé, que se repite, los 20 de los lotes 3 a 5 y los 24 de los lotes 6 a 8, que entraron en el catálogo el 17 de diciembre de 2026.
 - **La exposición funciona sin ellas.** Un ser vivo sin imagen lleva un icono de su tipo (`primos-iconos.js`), y el que la tiene lo usa también mientras la imagen llega o si el navegador no abre AVIF.
 - **Los prompts** están en inglés, completos y listos para pegar, en [`primos-imagenes-prompts.csv`](primos-imagenes-prompts.csv), con las columnas `id,nombre,prompt`: los 61 de los lotes 1 a 8. El CSV sale de esta guía, que es la fuente: cada fila es el bloque del sujeto más los párrafos fijos, y no se edita a mano.
-- **Estado:** lote 1, generado y revisado el 17 de diciembre de 2026. Valen ocho de las nueve y están en `primos-imagenes/`; el chimpancé se repite con el prompt corregido («Lote 1: la revisión»). Los lotes 2 a 8 tienen los prompts escritos y cotejados con una fuente, y están sin generar: el 18 de diciembre de 2026 se pasaron para generar los lotes 6 a 8, con el chimpancé.
+- **Estado:** lote 1, generado y revisado el 17 de diciembre de 2026. Valen ocho de las nueve y están en `primos-imagenes/`; el chimpancé se repite con el prompt corregido («Lote 1: la revisión»). Lote 2, generado y revisado el 18 de diciembre de 2026: valen las ocho («Lote 2: la revisión»). Los lotes 3 a 8 tienen los prompts escritos y cotejados con una fuente, y están sin generar; se pasaron para generar el 18 de diciembre de 2026, y el chimpancé con el lote 6.
 
 ## Cómo usa la exposición una imagen
 
@@ -20,7 +20,7 @@ Guía para generar con una IA de imagen las ilustraciones de los seres vivos de 
 |---|---|---|
 | 0 | Las que ya había (hecho) | `humano`, `gato`, `elefante`, `ballena`, `hormiga`, `tardigrado`, `ecoli`, `secuoya`, `arroz` (el grano), y la `mitocondria` de la última parada |
 | 1 | Los del recorrido (hecho, salvo el `chimpance`, que se repite) | `chimpance`, `hipopotamo`, `delfin`, `tiburon`, `gallina`, `cocodrilo`, `lagarto`, `champinon`, `roble` |
-| 2 | Mamíferos y un ave | `raton`, `murcielago`, `perro`, `foca`, `manati`, `canguro`, `ornitorrinco`, `avestruz` |
+| 2 | Mamíferos y un ave (hecho) | `raton`, `murcielago`, `perro`, `foca`, `manati`, `canguro`, `ornitorrinco`, `avestruz` |
 | 3 | Vertebrados de agua y animales de mar | `tortuga`, `rana`, `celacanto`, `atun`, `estrella`, `pulpo`, `caracol`, `medusa` |
 | 4 | Artrópodos, una esponja, un hongo y una planta | `abeja`, `cangrejo`, `arana`, `esponja`, `levadura`, `helecho` |
 | 5 | Algas y microbios | `musgo`, `algaroja`, `kelp`, `ameba`, `ciano`, `arquea` |
@@ -30,7 +30,7 @@ Guía para generar con una IA de imagen las ilustraciones de los seres vivos de 
 
 El orden es el de lo que más se ve: con el lote 1, las seis paradas del recorrido y lo que se ve al entrar quedan sin iconos (hoy falta el chimpancé de la primera parada). El lote 5 es el de lo que nadie ve a simple vista: sus imágenes serán modelos, y habrá que revisarlas contra lo que se ha medido de cada uno, como los virus y la bacteria de «Órdenes de magnitud».
 
-Los lotes 6 a 8 son los 24 seres vivos que entraron en el catálogo el 17 de diciembre de 2026. Ninguno sale en el recorrido ni al entrar; como sus prompts se escribieron antes, se generan antes que los lotes 2 a 5. En el lote 8, el nematodo y la arquea de Asgard son modelos, como la levadura del lote 4 y la ameba, la cianobacteria y la arquea del lote 5.
+Los lotes 6 a 8 son los 24 seres vivos que entraron en el catálogo el 17 de diciembre de 2026. Ninguno sale en el recorrido ni al entrar. En el lote 8, el nematodo y la arquea de Asgard son modelos, como la levadura del lote 4 y la ameba, la cianobacteria y la arquea del lote 5.
 
 Cada imagen es de la especie que dice el catálogo (`sci` en `primos-data.js`), que es la que entra en las cuentas: el lagarto es un lagarto ocelado; el delfín, un mular; el tiburón, un tiburón blanco; el cocodrilo, del Nilo. La excepción es la arquea de Asgard: el catálogo pone el grupo cuya fecha se usa, las Hodarchaeales, y la imagen será la de una arquea de Asgard que se ha cultivado y fotografiado, de otra rama. Cuando entre, la exposición tiene que decirlo.
 
@@ -43,8 +43,8 @@ Lo que enseñaron aquellos lotes vale aquí: describir lo que se tiene que ver, 
 ## Formato
 
 - **Lo que se genera:** como en «Órdenes de magnitud». PNG, cuadrado, de 1 024 px de lado o algo más, sobre el fondo liso que pide el prompt, sin retocar ni recortar. Nombre: `<id>.png`.
-- **Lo que se incrusta:** la imagen recortada al sujeto, con transparencia, a **192 px** en su lado mayor y en AVIF de calidad 50, en `primos-imagenes/<id>.avif`. Con 192 px sobra: el lienzo se pinta a doble densidad como mucho (116 px para los 58 del dibujo) y el selector la enseña a 30 px (90 en una pantalla de triple densidad). Las ocho del lote 1 pesan entre 2,3 y 9,5 KB: 4,0 de media y 32,3 KB entre todas. A 192 px la compresión suaviza el detalle más fino (las escamas del cocodrilo); al tamaño al que se ven no se nota.
-- **La herramienta** que recorta y reduce es [`primos-imagenes-gen.py`](primos-imagenes-gen.py). El recorte no es suyo: carga el de la herramienta de «Órdenes de magnitud» (`../escalas/escalas-imagenes-gen.py`), que quita el fondo liso y deja transparencia parcial solo en el filo. Lo que necesita saber de cada original está en [`primos-imagenes-tabla.json`](primos-imagenes-tabla.json): de qué lote es, lo que mide y si tiene huecos de verdad por los que se ve el fondo (los claros de la copa del roble). Los originales se guardan fuera del repositorio.
+- **Lo que se incrusta:** la imagen recortada al sujeto, con transparencia, a **192 px** en su lado mayor y en AVIF de calidad 50, en `primos-imagenes/<id>.avif`. Con 192 px sobra: el lienzo se pinta a doble densidad como mucho (116 px para los 58 del dibujo) y el selector la enseña a 30 px (90 en una pantalla de triple densidad). Las ocho del lote 1 pesan entre 2,3 y 9,5 KB: 4,0 de media y 32,3 KB entre todas; las ocho del lote 2, entre 2,4 y 4,9 KB: 3,4 de media y 27,6 entre todas. A 192 px la compresión suaviza el detalle más fino (las escamas del cocodrilo); al tamaño al que se ven no se nota.
+- **La herramienta** que recorta y reduce es [`primos-imagenes-gen.py`](primos-imagenes-gen.py). El recorte no es suyo: carga el de la herramienta de «Órdenes de magnitud» (`../escalas/escalas-imagenes-gen.py`), que quita el fondo liso y deja transparencia parcial solo en el filo. Lo que necesita saber de cada original está en [`primos-imagenes-tabla.json`](primos-imagenes-tabla.json): de qué lote es, lo que mide y si tiene huecos de verdad por los que se ve el fondo (los claros de la copa del roble, el que queda entre el espolón y la pata del ornitorrinco). Los originales se guardan fuera del repositorio.
 
 ## Cómo se incorpora un lote
 
@@ -170,6 +170,28 @@ Lo que enseña el lote:
 - **Las cuentas que se piden salen** (cinco hendiduras, tres dedos y uno); **las que no se piden, no** (los dedos del cocodrilo).
 - **«Adulto» no basta** para que no salga una cría: al hipopótamo le faltó decir cómo es el ojo de un adulto y su piel.
 - **Un animal largo y bajo queda en una tira.** Si en un lote hay otro (la foca, el atún), pedirle una postura que gane alto solo si no cuesta que se lea peor.
+
+## Lote 2: la revisión
+
+Las ocho llegaron el 18 de diciembre de 2026, generadas con ChatGPT con los prompts de «Lotes 2 a 5: los prompts»: PNG de 1 254 px, fondo liso, sin letras, sin suelo ni sombra, cada una en la postura que se pidió. Se revisaron como las del lote 1, con lo cotejado al escribir los prompts al lado («Qué está contrastado y qué no»). Valen las ocho.
+
+| Imagen | ¿Vale? | Lo que se vio |
+|---|---|---|
+| `raton` | Sí | Orejas grandes y redondas, ojo oscuro y saltón, bigotes finos y la cola fina, con anillos de escamas. Delante se ven cuatro dedos; detrás, cuatro, y el quinto queda tapado. La cola mide unos dos tercios de lo que miden la cabeza y el cuerpo, y el prompt pedía lo mismo: es el extremo corto de lo que da Animal Diversity Web (de 60 a 105 mm de cola frente a 65 a 95 de cabeza y cuerpo). El pelo, pardo claro y no pardo grisáceo, entra en lo que da la misma ficha. |
+| `murcielago` | Sí | De frente y con las alas abiertas: cuatro dedos larguísimos en cada ala, el pulgar libre con su uña, la membrana hasta el tobillo y la de la cola entre las patas, con la cola dentro. Orejas cortas, triangulares y de punta redonda; sin hoja en la nariz. El pelo sale castaño anaranjado, más rojizo que el de la especie (de pardo oscuro a castaño), y las membranas, más claras de lo pedido, lo que ayuda sobre el fondo. |
+| `perro` | Sí | Se lee perro, con aire de dingo: orejas tiesas, hocico más oscuro, boca cerrada y cola baja. En cada pata se ven tres dedos apoyados; el cuarto queda detrás. |
+| `foca` | Sí | Sin orejas por fuera, solo el agujero detrás del ojo; uñas oscuras en la aleta de delante (se ven cuatro de las cinco); las aletas de atrás, juntas y hacia atrás; moteada de manchas y anillos. El ojo queda algo más cerca del oído que de la punta del hocico. Levanta poco la cabeza y la cola: mide 2,8 veces más de largo que de alto. |
+| `manati` | Sí | Tres uñas en la aleta; sin patas traseras; hocico cuadrado con cerdas y los orificios arriba; piel arrugada con pelos sueltos. La cola, una sola pala redonda, está dibujada de plano aunque el cuerpo esté de perfil, como en una guía de campo (lo mismo que la del delfín del lote 1). Mide 2,8 veces más de largo que de alto. |
+| `canguro` | Sí | Un macho rojizo, de pie sobre los pies y la cola, con la mancha oscura del hocico y la raya blanca de la boca a la oreja. Entre los brazos queda un hueco por el que se ve el fondo, y se queda opaco: la opción de huecos lo quitaría, pero también el ojo y la nariz, que son casi del color del fondo. Es del color del fondo del sitio y en el selector mide menos de un píxel. |
+| `ornitorrinco` | Sí | Pico blando y gris pizarra, con los dos orificios cerca de la punta; cola ancha, plana y con pelo; un espolón en el tobillo, así que es un macho. La pata de delante que se ve tiene seis dedos, uno de más, y las uñas asoman fuera de la membrana, como cuando anda por tierra (el prompt la pedía más allá de las uñas, como al nadar). A 192 px los dedos no se cuentan. El hueco entre el espolón y la pata es de verdad: lleva `huecos` en la tabla. |
+| `avestruz` | Sí | Una hembra parda grisácea, con plumas claras en las alas y la cola; el cuello largo y casi sin plumas; pestañas; dos dedos en cada pata, el grande con su uña gruesa. |
+
+Lo que enseña el lote:
+
+- **Pedir una cuenta no siempre basta.** El ornitorrinco pedía cinco dedos y sacó seis en una pata. Las demás cuentas salieron: las tres uñas del manatí, los dos dedos del avestruz, los cuatro del ala del murciélago.
+- **Una proporción dicha con palabras sale de menos.** «Tan larga como la cabeza y el cuerpo» dio dos tercios. Aquí no se puede corregir al incrustar, como en «Órdenes de magnitud»: se mira si cae dentro de lo que mide la especie.
+- **Levantar «un poco» la cabeza y la cola no gana alto.** La foca queda en 2,8 a 1, como el manatí, que va estirado. A 58 px se leen los dos.
+- **Un hueco junto a algo oscuro no se quita con la opción de huecos**, que se lleva también lo que el animal tiene casi del color del fondo. Si es pequeño, se deja.
 
 ## Lotes 2 a 5: los prompts
 
