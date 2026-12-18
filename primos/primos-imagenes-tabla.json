@@ -20,5 +20,9 @@
   "estrella": {"lote": 3, "original": [1254, 1254]},
   "pulpo": {"lote": 3, "original": [1254, 1254]},
   "caracol": {"lote": 3, "original": [1254, 1254]},
-  "medusa": {"lote": 3, "original": [1254, 1254]}
+  "medusa": {"lote": 3, "original": [1254, 1254]},
+  "abeja": {"lote": 4, "original": [1254, 1254]},
+  "cangrejo": {"lote": 4, "original": [1254, 1254]},
+  "esponja": {"lote": 4, "original": [1254, 1254]},
+  "helecho": {"lote": 4, "original": [1254, 1254], "huecos": true}
 }
