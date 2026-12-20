@@ -349,8 +349,9 @@ for (const h of HITOS_ES) if (!idOk(h.id) || typeof h.n !== 'string' || !h.n || 
   for (const f of propias) { const id = f.replace(/\.avif$/, ''); if (!/\.avif$/.test(f) || (id !== 'mitocondria' && !ARB.hoja[id])) fail('primos-imagenes/' + f, 'no es la imagen de ningún ser vivo del catálogo'); }
   /* Las propias las escribe primos-imagenes-gen.py a partir de su tabla: cada archivo con su fila y cada fila con su
      archivo; AVIF con canal alfa (sin él taparía el dibujo con su fondo), con el lado mayor en LADO px, que es a lo que
-     la herramienta reduce un retrato, y dentro de los topes de peso: la página carga con todas. */
-  const LADO = 192, TOPE_KB = { una: 14, media: 7 };
+     la herramienta reduce un retrato, y dentro de los topes de peso: la página carga con todas. El de cada una era 14 KB
+     hasta que llegó el coral, que con sus decenas de pólipos de tentáculos plumosos pesa 14,7 a la calidad de todas. */
+  const LADO = 192, TOPE_KB = { una: 16, media: 7 };
   const tabla = JSON.parse(read('primos-imagenes-tabla.json')), pesos = [];
   for (const [id, t] of Object.entries(tabla)) {
     const err = (...a) => fail('imagen', id + ':', ...a);

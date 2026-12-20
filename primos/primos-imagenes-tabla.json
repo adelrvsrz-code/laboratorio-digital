@@ -39,5 +39,13 @@
   "serpiente": {"lote": 7, "original": [1254, 1254]},
   "salamandra": {"lote": 7, "original": [1254, 1254]},
   "pezpulmonado": {"lote": 7, "original": [1254, 1254]},
-  "lamprea": {"lote": 7, "original": [1254, 1254]}
+  "lamprea": {"lote": 7, "original": [1254, 1254]},
+  "chimpance": {"lote": 1, "original": [1254, 1254]},
+  "atun": {"lote": 3, "original": [1254, 1254]},
+  "arana": {"lote": 4, "original": [1254, 1254]},
+  "levadura": {"lote": 4, "original": [1254, 1254]},
+  "gorila": {"lote": 6, "original": [1254, 1254]},
+  "ascidia": {"lote": 7, "original": [1254, 1254]},
+  "anfioxo": {"lote": 7, "original": [1254, 1254]},
+  "coral": {"lote": 7, "original": [1254, 1254], "huecos": true}
 }
