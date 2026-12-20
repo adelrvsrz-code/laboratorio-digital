@@ -47,5 +47,11 @@
   "gorila": {"lote": 6, "original": [1254, 1254]},
   "ascidia": {"lote": 7, "original": [1254, 1254]},
   "anfioxo": {"lote": 7, "original": [1254, 1254]},
-  "coral": {"lote": 7, "original": [1254, 1254], "huecos": true}
+  "coral": {"lote": 7, "original": [1254, 1254], "huecos": true},
+  "nematodo": {"lote": 8, "original": [1254, 1254]},
+  "colmenilla": {"lote": 8, "original": [1254, 1254]},
+  "ginkgo": {"lote": 8, "original": [1254, 1254], "huecos": true},
+  "licopodio": {"lote": 8, "original": [1254, 1254], "huecos": true},
+  "lechuga": {"lote": 8, "original": [1254, 1254]},
+  "asgard": {"lote": 8, "original": [1254, 1254]}
 }
