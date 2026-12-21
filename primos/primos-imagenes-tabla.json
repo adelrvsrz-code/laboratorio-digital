@@ -56,5 +56,8 @@
   "asgard": {"lote": 8, "original": [1254, 1254]},
   "tortuga": {"lote": 3, "original": [1254, 1254]},
   "daman": {"lote": 6, "original": [1254, 1254]},
-  "escolopendra": {"lote": 8, "original": [1254, 1254]}
+  "escolopendra": {"lote": 8, "original": [1254, 1254]},
+  "armadillo": {"lote": 6, "original": [1254, 1254]},
+  "lombriz": {"lote": 8, "original": [1254, 1254]},
+  "kelp": {"lote": 5, "original": [1254, 1254]}
 }
