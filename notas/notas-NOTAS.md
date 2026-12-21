@@ -26,7 +26,7 @@ Que el sitio se encuentre y se comparta. Una exposición interactiva apenas tien
 - **Feed Atom por idioma**, con título, fecha y descripción de cada nota, no el texto entero: las figuras son SVG con estilos de la página y un lector de feeds no las pintaría bien.
 - **Autoría.** Los datos estructurados y el feed firman con el nombre del laboratorio, no con el de una persona.
 - **Bilingüe siempre.** Una nota se escribe en los dos idiomas aunque su exposición esté solo en español; la versión inglesa enlaza entonces a la exposición española y lo avisa (`cta.soloEs`). Decisión del autor, 11 de diciembre de 2026. Desde que La misma Luna y El espectro tienen versión inglesa ninguna nota está en ese caso; el mecanismo se queda para la próxima exposición que nazca en un solo idioma.
-- **El enlace desde la exposición** va en su diálogo de información o de ayuda. La plantilla de la exposición lleva el marcador `{{NOTAS}}` y su build, la opción `notas` con su id. Las diez exposiciones lo tienen.
+- **El enlace desde la exposición** va en su diálogo de información o de ayuda. La plantilla de la exposición lleva el marcador `{{NOTAS}}` y su build, la opción `notas` con su id. Las doce exposiciones lo tienen.
 - **Una nota por exposición antes de la segunda de ninguna.** Las cinco primeras reparten la atención y prueban el mecanismo con matemáticas muy distintas (cents, efemérides, atenuación, plegado, cosmología).
 - **Un enlace puede calcularse.** `enlaces` puede ser una función de lo que da la exposición: la nota de la Luna abre la exposición en el instante que ella misma calcula (el paso por el meridiano), no en uno tecleado. `EXPOS.<id>.vale` dice si un hash es un estado que la exposición entiende, y la comprobación lo exige de cada enlace y de que el texto los use todos.
 - **Formatos de cifra en un solo sitio** (`FORMATOS` en `notas-lib.js`): número, porcentaje, cents, cantidades, años y años luz con su palabra de escala, año del calendario (sin separador de miles) y hora local en una zona. Los títulos pasan también por el formato de miles.
@@ -221,6 +221,31 @@ Sin contrastar para esta nota, y correcto hasta donde sé: que Joseph Chang es e
 
 No lleva figura: el dibujo de esta nota es la sala 1 de la exposición, y el botón abre en ella la generación 40.
 
+### Por qué el cielo no es violeta (`violeta`, de Por qué el cielo es azul)
+
+Todas sus cifras salen de la cuenta de la exposición y cambian con ella: ninguna está tecleada en el texto.
+
+| Dato | Nivel | Fuente |
+|---|---|---|
+| El azul de 450 nm se desvía 6 veces más que el rojo de 700 nm (6,07); el violeta de 400 nm, 1,6 veces más que ese azul y casi 10 veces más que el rojo; 5,86 con la regla de la cuarta potencia | Referencia | Secciones eficaces de Bodhaine, Wood, Dutton y Slusser, *Journal of Atmospheric and Oceanic Technology*, 1999. Su tabla 3 se releyó el 21 de diciembre de 2026 (con una herramienta que resume) y la fórmula de la exposición la reproduce al 0,003 % |
+| De la luz desviada con el Sol en el cenit, el 39 % de la energía entre 380 y 450 nm y el 19 % entre 450 y 490 nm; máximo hacia los 400 nm | Estimación | Cuenta de la exposición con el espectro solar de referencia TSIS-1 HSRS (ver `cielo-NOTAS.md`). Dónde acaba el violeta es un convenio, el de `TONOS` |
+| Ese violeta pone el 1,3 % del brillo | Estimación | La misma cuenta, pesada con la curva de luminosidad del observador de la CIE de 1931 |
+| Los conos S tienen el máximo hacia los 440 nm y a 400 nm responden 18 veces menos (17,65) | Referencia | Fundamentales de conos de la CIE (2006), por unidad de energía. El máximo sale de las bandas de 5 nm de la exposición, redondeado a 10 nm; lo de 400 nm es la fila de la tabla, tecleada (0,05665002 del máximo), porque ahí la curva se dobla cada 5 nm y una media de banda no dice lo que vale en un punto. La comprobación la coteja con la banda de 395 a 400 nm, que es la media de esa fila y la anterior |
+| Un azul de 476 nm con tanto blanco que pone el 16 % del brillo; pureza del 40 %; 476 nm también con un Sol plano | Estimación | Cuenta de la exposición. El blanco es la luz del Sol antes de entrar en el aire; «pone el 16 % del brillo» es la pureza colorimétrica y el 40 %, la de excitación (ver la decisión 3 de `cielo-NOTAS.md`) |
+| 474 nm para un cielo ideal y 476 nm para uno medido | Referencia | Smith, *American Journal of Physics*, 2005, leído dos veces ese día con una herramienta que resume |
+| El Sol del horizonte cruza 38 veces más aire | Estimación | Cuenta de la exposición con la atmósfera estándar de 1976 y el aire curvando los rayos: 38,1. La fórmula de Kasten y Young (1989), tecleada en la comprobación, da 37,92; su artículo no se ha leído en su fuente |
+| Lo que llega derecho del Sol del horizonte equivale a un naranja de 593 nm | Estimación | Cuenta de la exposición: solo aire limpio, sin polvo ni bruma, que en un día de verdad quitan más luz y cambian el tono |
+
+Lo que la nota afirma sin dar cifra y de dónde sale. Que el Sol «da menos luz violeta que azul»: es así por nanómetro en la tabla del Sol, y la comprobación lo vigila. Que con un Sol plano el tono es el mismo: 476,1 nm en los dos casos. Que el ozono, dentro de lo visible, absorbe sobre todo el amarillo y el naranja: es su banda de Chappuis, con el máximo hacia los 600 nm en la tabla. Que con el Sol alto apenas cambia el color del cielo: en el modelo, el cenit con el Sol a 60° pasa de 476,9 nm con una pureza del 37,8 % a 477,1 nm con el 36,6 % al quitarlo. Que pinta mucho cuando el Sol se ha puesto: con el Sol 4° bajo el horizonte, el cenit pasa de 475 a 580 nm. Todo eso es del modelo de la exposición, con sus límites (una sola desviación, aire limpio).
+
+Dos frases son mías y no de una fuente. «Como lo son las nubes»: que las gotas de una nube, mucho mayores que la longitud de onda, desvían todos los colores casi por igual es física conocida, pero no se ha contrastado para esta nota y la exposición no lo calcula. «Otro ojo, con otros conos, vería otro cielo» es una inferencia de la cuenta: la nota no dice qué vería ningún animal.
+
+La nota no dice que la explicación de siempre sea falsa. Dice qué parte pone el aire (que la luz del cielo se cargue hacia las ondas cortas) y qué parte pone el ojo (que de esa luz salga un azul pálido). La idea es la del artículo de Smith, que se cita; el texto, el orden y las cifras son propios.
+
+`notas-check.js` vuelve a hacer la cuenta sin las funciones de la exposición, de la que solo toma las tablas por bandas: lo que el aire desvía, con siete filas de la tabla 3 de Bodhaine y otros tecleadas otra vez y unidas con una ley de potencias; el color puro equivalente, cortando el contorno de los colores puros con la recta que sale del blanco; y el aire del horizonte, con la fórmula de Kasten y Young. Comprueba además que en la luz desviada hay más violeta que azul, también por nanómetro; que el tono cae entre los dos de Smith con menos de 4 nm de diferencia; y lo que se dice del ozono de día y con el Sol puesto, esto último con el modelo de la exposición, que ahí no se rehace.
+
+No lleva figura: el dibujo de esta nota es la sala 1 de la exposición, y cada enlace del texto la abre en el estado del que habla (el Sol plano, el aire gris, la puesta de sol) o lleva a la hora azul de la sala 2.
+
 ## Cómo escribir una nota nueva
 
 1. En `notas-data.js`, una entrada al principio de `NOTAS` (van de la más reciente a la más antigua): `id`, `expo`, `fecha`, `slug` en cada idioma, `enlaces` (al menos `expo`, el del botón final), `figuras` y `cifras`. Si la exposición no declara aún `fuentes` y `da` en `EXPOS`, se añaden: son sus archivos de matemáticas y datos, y los nombres que definen.
@@ -244,3 +269,4 @@ Al revisar una nota ya publicada se le pone `cambio` con la fecha: va al mapa de
 - La nota de los átomos da un reparto por fraguas que hereda la incertidumbre de un modelo. Lo dice, y da los dos casos extremos del carbono, pero la entrada, que es también el texto de la imagen para compartir, da el 76 % sin ese matiz.
 - La figura de la nota del champiñón lleva el tiempo en una regla uniforme y la exposición, en una logarítmica: una misma mancha no mide lo mismo en una y en otra, y el pie de la figura no lo avisa.
 - La figura de la nota de los gemelos lleva el tiempo hacia arriba siempre; el diagrama de la exposición lo lleva hacia la derecha en pantallas anchas. El pie de la figura dice hacia dónde va el tiempo.
+- La nota del cielo da dos porcentajes que dependen de un convenio que la tabla del final dice y la entrada no: dónde acaba el violeta y empieza el azul (450 nm). Y su azul de 476 nm sale de un modelo de aire limpio: el cielo de un día concreto, con bruma, es más pálido.
