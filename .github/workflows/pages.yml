@@ -28,6 +28,7 @@ jobs:
       - name: Comprobar fuentes
         run: |
           node --check base/base-fmt.js
+          node --check base/base-atm.js
           node --check base/base-idioma.js
           node --check base/base-errores.js
           node --check base/base-cifras.js
@@ -111,6 +112,14 @@ jobs:
           node --check abuelos/abuelos-app.js
           node --check abuelos/abuelos-partes.js
           node abuelos/abuelos-check.js
+          node --check cielo/cielo-fis.js
+          node --check cielo/cielo-tablas.js
+          node --check cielo/cielo-data.js
+          node --check cielo/cielo-textos.es.js
+          node --check cielo/cielo-textos.en.js
+          node --check cielo/cielo-app.js
+          node --check cielo/cielo-tablas-gen.js
+          node cielo/cielo-check.js
           node --check notas/notas-data.js
           node --check notas/notas-figuras.js
           node --check notas/notas-textos.es.js
@@ -144,6 +153,7 @@ jobs:
           node tiempo/tiempo-build.js --sitio _site
           node primos/primos-build.js --sitio _site
           node abuelos/abuelos-build.js --sitio _site
+          node cielo/cielo-build.js --sitio _site
           node notas/notas-build.js --sitio _site
           node base/base-sitio.js --sitio _site
 

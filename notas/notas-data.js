@@ -80,6 +80,18 @@ const EXPOS = {
         h: x => ent(x, HERENCIA.min, HERENCIA.max), r: x => ent(x, 1, HERENCIA.semillas), x: x => ent(x, 0, 2 ** gen - 1) };
       return VISTAS.includes(v) && Object.keys(o).every(k => Object.keys(admite).includes(k) && admite[k](o[k]));
     } },
+  cielo: { rutas: { es: 'por-que-el-cielo-es-azul/', en: 'en/why-the-sky-is-blue/' }, tinte: '#8ec5ff',
+    fuentes: ['../base/base-atm.js', '../cielo/cielo-tablas.js', '../cielo/cielo-fis.js', '../cielo/cielo-data.js'], da: ['ATM76', 'TABLAS', 'CIELO', 'VISTAS', 'ALTURAS', 'SUPUESTOS', 'COLOR', 'SOL', 'SOLES', 'AIRE', 'LUGARES', 'LECTURA', 'TONOS', 'PUREZA', 'SMITH'],
+    /* la sala y, tras «&»: alt (una altura del Sol con marca) o m (el aire que cruza el rayo, de 1 a lo que cruza con
+       el Sol en el horizonte), gris y plano (los dos interruptores de la sala 1); sol (la altura del Sol), aire (un
+       lugar con marca o la parte del aire que queda encima) y ozono=0. Cada cosa, dentro de sus límites */
+    vale: ({ CIELO, VISTAS, ALTURAS, SUPUESTOS, SOL, AIRE, LUGARES }, h) => {
+      const [v, ...resto] = h.split('&'), entre = (x, a, b) => x !== '' && +x >= a && +x <= b;
+      const admite = { alt: x => ALTURAS.some(e => String(e) === x), m: x => entre(x, 1, CIELO.masaRefractada(0)), sol: x => entre(x, SOL.min, SOL.max),
+        aire: x => LUGARES.some(l => l.id === x) || entre(x, AIRE.min, AIRE.max), ozono: x => x === '0' };
+      for (const k of SUPUESTOS) admite[k] = x => x === '1';
+      return VISTAS.includes(v) && resto.every(kv => { const i = kv.indexOf('='), k = kv.slice(0, i); return Object.keys(admite).includes(k) && admite[k](kv.slice(i + 1)); });
+    } },
 };
 
 /* Rutas públicas de la sección por idioma: el índice, y cada nota en <índice><slug>/. */
@@ -114,8 +126,51 @@ function simpson(f, a, b, n) { let s = f(a) + f(b); const d = (b - a) / n; for (
 /* Rueda de la nota de las ruedas: un neumático 205/55 R16 (ancho en mm, perfil en % del ancho, llanta en pulgadas)
    con una llanta de 5 radios, filmada a 24 fotogramas por segundo. */
 const RUEDA = { ancho: 205, perfil: 55, llanta: 16, radios: 5, fps: 24 };
+/* Nota del cielo: lo que responden los conos S a la luz de 400 nm, con su máximo en 1. Es la fila de 400 nm de los
+   fundamentales de conos de la CIE (2006, campo de 2°, por unidad de energía). Va tecleada porque las tablas de la
+   exposición son medias de bandas de 5 nm, y ahí la curva se dobla cada 5 nm: una media no dice lo que vale en un punto.
+   La comprobación la coteja con la banda de 395 a 400 nm, que es la media de esta fila y la anterior. */
+const CONO_S = { nm: 400, parte: .05665002 };
 
 const NOTAS = [
+  {
+    id: 'violeta', expo: 'cielo', fecha: '2026-12-21',
+    slug: { es: 'por-que-el-cielo-no-es-violeta', en: 'why-the-sky-is-not-violet' },
+    /* el caso: el rayo de la sala 1 de la exposición. bandas(o): las de la luz, con un supuesto si se pide. de(B, luz):
+       a qué color puro equivale una luz, con qué pureza y qué parte del brillo pone ese color, tomando por blanco la
+       luz del Sol de esas bandas antes de entrar en el aire. B y r: las bandas de verdad y lo que le pasa a la luz al
+       cruzar una vez el aire que tenemos encima (el Sol en el cenit). eV, eA: la parte de la energía de lo desviado
+       que cae en el violeta y en el azul de TONOS; yV: la del brillo que pone el violeta; pico: la banda donde lo
+       desviado tiene su máximo. conoS: la banda donde los conos S responden más */
+    caso: ({ CIELO: C, TABLAS, TONOS }) => {
+      const bandas = o => C.bandas(TABLAS, 1, o);
+      const de = (B, luz) => { const blanco = C.crom(C.xyz(B, B.E)), d = C.dominante(C.crom(C.xyz(B, luz)), blanco, C.lugar(B)); return { lam: d.lam, pureza: d.pureza, parte: C.parteDelPuro(d.pureza, d.xy[1], blanco[1]) }; };
+      const B = bandas(), r = C.rayo(B, 1), hastaV = TONOS[0][0], hastaA = TONOS[1][0];
+      let eV = 0, eA = 0, eT = 0, yV = 0, yT = 0;
+      for (let b = 0; b < B.n; b++) { const d = r.desviado[b]; eT += d; yT += d * B.y[b]; if (B.lam[b] < hastaV) { eV += d; yV += d * B.y[b]; } else if (B.lam[b] < hastaA) eA += d; }
+      const sMax = Math.max(...B.s);
+      return { bandas, de, B, r, hastaA, eV: eV / eT, eA: eA / eT, yV: yV / yT, pico: B.lam[r.desviado.indexOf(Math.max(...r.desviado))], conoS: B.lam[B.s.indexOf(sMax)] };
+    },
+    enlaces: { expo: 'rayo', plano: 'rayo&plano=1', gris: 'rayo&gris=1', puesta: 'rayo&alt=0', hora: 'cielo&sol=-4' },
+    figuras: [],
+    cifras(x) {
+      const C = x.CIELO, k = this.caso(x), d = k.de(k.B, k.r.desviado), Bp = k.bandas({ plano: true }), dp = k.de(Bp, C.rayo(Bp, 1).desviado);
+      const mh = C.masaRefractada(0), puesta = k.de(k.B, C.rayo(k.B, mh).recto), decena = v => Math.round(v / 10) * 10, veces = (a, b) => C.sigma(a) / C.sigma(b);
+      const { azul, rojo } = x.COLOR, violeta = CONO_S.nm, T = x.TABLAS;
+      return {
+        azul: [azul, 'num', 0], rojo: [rojo, 'num', 0], violeta: [violeta, 'num', 0],                    /* los tres colores que se comparan, en nm */
+        vecesAR: [veces(azul, rojo), 'num', 0], vecesARd: [veces(azul, rojo), 'num', 2],                 /* cuánto más desvía el aire el azul que el rojo: en el texto y en la tabla */
+        cuarta: [(rojo / azul) ** 4, 'num', 2],                                                        /* lo que daría la regla de la cuarta potencia */
+        vecesVA: [veces(violeta, azul), 'num', 1], vecesVR: [veces(violeta, rojo), 'num', 0],            /* el violeta, frente al azul y frente al rojo */
+        desde: [T.desde, 'num', 0], hasta: [T.desde + T.paso * T.n, 'num', 0], paso: [T.paso, 'num', 0], hastaAzul: [k.hastaA, 'num', 0],   /* los nm que abarcan las tablas y sus bandas; dónde acaba el azul */
+        eVioleta: [k.eV, 'pct', 0], eAzul: [k.eA, 'pct', 0], yVioleta: [k.yV, 'pct', 1], pico: [decena(k.pico), 'num', 0],   /* el reparto de lo desviado */
+        lam: [d.lam, 'num', 0], pureza: [d.pureza, 'pct', 0], parte: [d.parte, 'pct', 0], lamPlano: [dp.lam, 'num', 0],      /* a qué equivale para el ojo; y con un Sol plano */
+        conoS: [decena(k.conoS), 'num', 0], menosS: [1 / CONO_S.parte, 'num', 0],                         /* los conos S: dónde tienen el máximo y cuánto menos responden al violeta */
+        smithIdeal: [x.SMITH.ideal, 'num', 0], smithMedido: [x.SMITH.medido, 'num', 0],                  /* lo que publicó Smith (2005) */
+        masa: [mh, 'num', 0], lamPuesta: [puesta.lam, 'num', 0],                                         /* la puesta de sol: el aire que cruza la luz y a qué color equivale la que llega derecha */
+      };
+    },
+  },
   {
     id: 'billon', expo: 'abuelos', fecha: '2026-12-16',
     slug: { es: 'por-que-no-tienes-un-billon-de-antepasados', en: 'why-you-dont-have-a-trillion-ancestors' },

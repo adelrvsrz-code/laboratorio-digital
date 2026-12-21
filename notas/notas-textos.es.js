@@ -53,6 +53,7 @@ const T = {
     'tiempo': 'Hace cuánto',
     'primos': 'Todos somos primos',
     'abuelos': 'El árbol que no cabe',
+    'cielo': 'Por qué el cielo es azul',
   },
 
   cert: {
@@ -64,6 +65,45 @@ const T = {
   },
 
   notas: {
+    'violeta': {
+      titulo: 'Por qué el cielo no es violeta',
+      descripcion: c => `El aire desvía la luz violeta más aún que la azul, y en la luz del cielo hay más violeta que azul. Se ve azul porque el color lo decide el ojo.`,
+      entrada: c => `El cielo es azul porque el aire desvía más la luz azul que la roja. Pero a la violeta la desvía todavía más: ${c.vecesVA} veces más que a la azul. El cielo debería verse violeta, y no lo es.`,
+      cuerpo: c => [
+        ['h', 'La explicación de siempre deja un cabo suelto'],
+        ['p', `El aire es transparente, pero no del todo. Sus moléculas desvían en todas direcciones una pequeña parte de la luz del Sol, y desvían más cuanto más corta es la longitud de onda: el azul de ${c.azul} nm, unas ${c.vecesAR} veces más que el rojo de ${c.rojo} nm. Esa luz desviada, que nos llega de todas partes y no solo de donde está el Sol, es el cielo. Hasta aquí, la explicación de siempre.`],
+        ['p', `El cabo suelto es que la cuenta no se para en el azul. El violeta de ${c.violeta} nm se desvía ${c.vecesVA} veces más que ese azul, y casi ${c.vecesVR} veces más que el rojo. Y se nota en lo que llega. Con el Sol en lo alto, de toda la luz que el aire desvía, el ${c.eVioleta} de la energía va de ${c.desde} a ${c.azul} nm, que es lo que suele llamarse violeta, y el ${c.eAzul}, de ${c.azul} a ${c.hastaAzul} nm, el azul. El máximo cae hacia los ${c.pico} nm. En la luz del cielo hay más violeta que azul.`],
+        ['h', 'Dos sospechosos que no son'],
+        ['p', 'El primero es el Sol, que da menos luz violeta que azul. Es cierto, y algo resta, pero no decide. La exposición deja probar con [un Sol que diera la misma luz en todos los colores](#plano), y el cielo sale del mismo tono que con el de verdad.'],
+        ['p', 'El segundo es el ozono, que absorbe el ultravioleta y del que podría pensarse que se lleva también el violeta. No es así: dentro de la luz visible, lo que más absorbe es el amarillo y el naranja, y con el Sol alto apenas cambia el color del cielo. Donde sí pinta, y mucho, es [cuando el Sol ya se ha puesto](#hora), pero esa es otra historia.'],
+        ['h', 'El color lo pone el ojo'],
+        ['p', 'El ojo no mide la luz color a color, como haría un espectrómetro. Tiene tres tipos de conos, cada uno sensible a una franja ancha de longitudes de onda, y de toda la mezcla que le llega se queda con tres números: cuánto responde cada tipo. Dos luces de composición muy distinta que den los mismos tres números se ven iguales, sin remedio.'],
+        ['p', `Además, al violeta responde poco. Los conos que atienden a las ondas cortas tienen su máximo hacia los ${c.conoS} nm, y de ahí para abajo su respuesta se hunde: a ${c.violeta} nm es ${c.menosS} veces menor. Por eso aquel ${c.eVioleta} de la energía pone solo el ${c.yVioleta} del brillo.`],
+        ['p', `Con las tres respuestas que provoca la luz del cielo se puede buscar una luz más sencilla que provoque las mismas. Existe: [un azul puro de ${c.lam} nm mezclado con blanco](#expo), con tanto blanco que el azul pone solo el ${c.parte} del brillo. Para el ojo, esa mezcla y la luz del cielo son la misma cosa. El violeta está en la luz, pero no en lo que vemos: lo que vemos es un azul pálido.`],
+        ['p', `No es una cuenta nueva. La publicó Glenn Smith en 2005: a un cielo ideal, que solo desvía la luz, le salía un azul de ${c.smithIdeal} nm, y a un cielo medido, uno de ${c.smithMedido} nm.`],
+        ['h', 'Lo que queda de la explicación de siempre'],
+        ['p', `Queda casi toda. Sin un aire que desvíe más las ondas cortas no habría azul: con [un aire que desviara todos los colores por igual](#gris), la luz desviada tendría la misma mezcla que la del Sol y el cielo sería blanco, como lo son las nubes. Y la misma cuenta explica la puesta de sol: [con el Sol en el horizonte](#puesta), su luz cruza ${c.masa} veces más aire, el azul se queda por el camino y lo que llega derecho equivale a un naranja de ${c.lamPuesta} nm.`],
+        ['p', 'Lo que cambia es el final de la frase. El aire explica que el cielo no sea negro ni blanco, y que su luz se cargue hacia el extremo violeta. Que de esa luz salga un azul, y un azul pálido, lo explica el ojo. Otro ojo, con otros conos, vería otro cielo.'],
+      ],
+      figs: {},
+      boton: 'Un rayo de sol cruza el aire: qué parte sigue recta, cuál se desvía y qué ve el ojo de ella.',
+      cifras: c => [
+        [`${c.vecesARd} veces`, `Cuánto más desvía el aire el azul de ${c.azul} nm que el rojo de ${c.rojo} nm, con las secciones eficaces de Bodhaine y otros (1999). Con la regla de la cuarta potencia de la longitud de onda saldrían ${c.cuarta}: la diferencia es que el índice de refracción del aire cambia con el color.`, 'ref'],
+        [`${c.eVioleta} y ${c.eAzul}`, `Parte de la energía de la luz desviada, entre ${c.desde} y ${c.hasta} nm, que cae en el violeta y en el azul, con el Sol en el cenit y al nivel del mar. Cálculo de la exposición con el espectro solar de referencia TSIS-1 HSRS. Dónde acaba el violeta y empieza el azul es un convenio.`, 'est'],
+        [`${c.yVioleta} del brillo`, 'Brillo quiere decir aquí luminancia: la energía de cada longitud de onda, pesada con la sensibilidad del ojo a la luz de día (observador de la CIE de 1931).', 'est'],
+        [`hacia los ${c.conoS} nm`, `Máximo de sensibilidad de los conos S, por unidad de energía, en los fundamentales de conos de la CIE (2006). Aquí van en bandas de ${c.paso} nm, y la cifra se da redondeada a 10 nm.`, 'ref'],
+        [`${c.lam} nm`, `Longitud de onda dominante de la luz desviada, tomando por blanco la luz del Sol antes de entrar en el aire; su pureza es del ${c.pureza}. Con un Sol que diera lo mismo en todos los colores salen ${c.lamPlano} nm. Smith (2005) da ${c.smithIdeal} nm para un cielo ideal y ${c.smithMedido} nm para uno medido.`, 'est'],
+        [`${c.masa} veces más aire`, 'Lo que cruza la luz del Sol cuando se le ve en el horizonte, comparado con el cenit, contando con que el aire curva los rayos. Cálculo de la exposición con la atmósfera estándar de 1976.', 'est'],
+      ],
+      fuentes: [
+        'Bodhaine, Wood, Dutton y Slusser, _Journal of Atmospheric and Oceanic Technology_ (1999): cuánto desvía el aire cada longitud de onda.',
+        'Coddington y otros, _Geophysical Research Letters_ (2021) y _Earth and Space Science_ (2023): el espectro solar de referencia TSIS-1 HSRS, en su versión 2, que publica el LASP de la Universidad de Colorado con una licencia Creative Commons (CC BY).',
+        'Comisión Internacional de Iluminación (CIE): el observador colorimétrico de 1931 y los fundamentales de conos de 2006, que publica con una licencia Creative Commons (CC BY-SA).',
+        'Smith, _American Journal of Physics_ (2005): la luz del cielo como un azul rebajado con blanco.',
+        'Serdyuchenko, Gorshelev y otros, _Atmospheric Measurement Techniques_ (2014): lo que absorbe el ozono.',
+        'Las cuentas son las de la exposición; la comprobación del laboratorio las repite y las mide contra casos de resultado conocido.',
+      ],
+    },
     'billon': {
       titulo: 'Por qué no tienes un billón de antepasados',
       descripcion: c => `Hace ${c.g40} generaciones, hacia el año ${c.ano40}, tu árbol tiene ${c.p40} de puestos y en el mundo no había tanta gente. La cuenta es correcta: se repiten las personas.`,
