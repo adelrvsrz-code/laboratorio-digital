@@ -226,8 +226,63 @@ const BILLON = (() => {
   const k = Number(new URLSearchParams(N.enlacesDe(D.NOTAS.find(n => n.id === 'billon')).rey.split('&').slice(1).join('&')).get('k'));
   ok(x.ABU.arbol(x.REAL).sitios.some(q => q.k === k && q.id === 'fernando1'), 'billon: el enlace «rey» ya no lleva a un puesto del emperador Fernando I');
 }
+/* violeta: la luz que el aire desvía de un rayo de sol, contada otra vez sin las funciones de la exposición. De ella
+   solo se toman las tablas por bandas (el Sol, el observador de 1931 y los conos). Lo demás va tecleado: la
+   profundidad óptica del aire al nivel del mar a 400, 450, 500, 550, 600, 650 y 700 nm y sus secciones eficaces a
+   400, 450 y 700 nm (tabla 3 de Bodhaine y otros, 1999), unidas aquí con una ley de potencias entre cada dos filas;
+   la fórmula de Kasten y Young (1989) para el aire que cruza la luz del Sol en el horizonte; lo que publicó Smith
+   (2005); y lo que responden los conos S a 400 nm frente a su máximo (fila de 400 nm de los fundamentales de conos
+   de la CIE de 2006: 0,05665002), que además se coteja con la banda de 395 a 400 nm: es la media de esa fila y la de
+   395 nm (0,02382484), porque la tabla va de 5 en 5 nm y entre dos filas se une con una recta. El color puro al que equivale una luz se busca cortando el contorno de los colores puros con la recta que
+   va del blanco a esa luz. */
+const VIOLETA = (() => {
+  const x = N.expo('cielo'), T = x.TABLAS, n = T.n, lam = Array.from({ length: n }, (_, i) => T.desde + T.paso * (i + .5));
+  const FILAS = [[400, .36022], [450, .22111], [500, .14336], [550, .097069], [600, .068092], [650, .049188], [700, .036424]], SEC = { 400: 1.6738e-26, 450: 1.0274e-26, 700: 1.6926e-27 };
+  const tau = nm => { let i = FILAS.findIndex(f => f[0] > nm) - 1; if (i < 0) i = nm < FILAS[0][0] ? 0 : FILAS.length - 2; const [a, ta] = FILAS[i], [b, tb] = FILAS[i + 1]; return ta * (nm / a) ** (Math.log(tb / ta) / Math.log(b / a)); };
+  const ky = 1 / (.50572 * 6.07995 ** -1.6364);                                     /* Kasten y Young, con el Sol a 0° */
+  const croma = luz => { let X = 0, Y = 0, Z = 0; luz.forEach((v, i) => { X += v * T.x[i]; Y += v * T.y[i]; Z += v * T.z[i]; }); return [X / (X + Y + Z), Y / (X + Y + Z)]; };
+  const borde = lam.map((_, i) => { const t = T.x[i] + T.y[i] + T.z[i]; return [T.x[i] / t, T.y[i] / t]; });
+  const equivale = (luz, sol) => {
+    const w = croma(sol), c = croma(luz), dx = c[0] - w[0], dy = c[1] - w[1];
+    for (let i = 0; i + 1 < n; i++) {
+      const [ax, ay] = borde[i], ex = borde[i + 1][0] - ax, ey = borde[i + 1][1] - ay, det = ex * dy - ey * dx; if (!det) continue;
+      const u = (ex * (ay - w[1]) - ey * (ax - w[0])) / det, t = (dx * (ay - w[1]) - dy * (ax - w[0])) / det;
+      if (u > 0 && t >= 0 && t <= 1) { const pureza = 1 / u, yd = ay + t * ey; return { lam: lam[i] + t * T.paso, pureza, parte: pureza * yd / (pureza * yd + (1 - pureza) * w[1]) }; }
+    }
+    return null;
+  };
+  const plano = T.sol.map(() => 1), desviado = sol => sol.map((v, i) => v * (1 - Math.exp(-tau(lam[i])))), des = desviado(T.sol), d = equivale(des, T.sol), dp = equivale(desviado(plano), plano);
+  const suma = (v, a, b, peso) => v.reduce((t, e, i) => t + (lam[i] >= a && lam[i] < b ? e * (peso ? peso[i] : 1) : 0), 0);
+  const eV = suma(des, 380, 450) / suma(des, 380, 780), eA = suma(des, 450, 490) / suma(des, 380, 780), yV = suma(des, 380, 450, T.y) / suma(des, 380, 780, T.y);
+  const puesta = equivale(T.sol.map((v, i) => v * Math.exp(-tau(lam[i]) * ky)), T.sol);
+  const sMax = Math.max(...T.s), S400 = .05665002, S395 = .02382484;
+  /* lo que el texto afirma sin dar la cuenta */
+  ok(eV > eA && eV / 70 > eA / 40, 'violeta: en la luz desviada ya no hay más violeta que azul, ni contando por nanómetro');
+  ok(suma(T.sol, 380, 450) / 70 < suma(T.sol, 450, 490) / 40, 'violeta: el Sol ya no da menos luz violeta que azul');
+  ok(Math.abs(d.lam - dp.lam) < 1 && Math.round(d.lam) === Math.round(dp.lam), 'violeta: con un Sol plano el tono ya no es el mismo');
+  ok(d.lam > 450 && d.lam < 490 && d.pureza < .5, 'violeta: lo desviado ya no equivale a un azul pálido');
+  ok(puesta.lam > 585 && puesta.lam < 625, 'violeta: la luz que llega derecha del Sol del horizonte ya no equivale a un naranja');
+  ok(Math.abs(d.lam - 474) < 4 && Math.abs(d.lam - 476) < 4, 'violeta: el azul al que equivale el cielo se aparta de los de Smith (2005)');
+  ok(Math.abs((2 * T.s[(395 - T.desde) / T.paso] - S395) / S400 - 1) < 1e-5 && sMax > .99 && sMax <= 1, 'violeta: la fila tecleada de los conos S a 400 nm no casa con la banda de 395 a 400 nm de la exposición: ' + (2 * T.s[(395 - T.desde) / T.paso] - S395));
+  {
+    /* «con el Sol alto [el ozono] apenas cambia el color del cielo»: el cenit de la sala 2 con el Sol a 60°, con ozono y
+       sin él, con el modelo de la exposición (aquí no se rehace); y «donde sí pinta es cuando el Sol ya se ha puesto» */
+    const C = x.CIELO, B = C.bandas(T, x.LECTURA.bandas), blanco = C.crom(C.xyz(B, B.E)), loc = C.lugar(B);
+    const cenit = (sol, ozono) => C.dominante(C.crom(C.xyz(B, C.radiancia(C.modelo(B, { pasos: 200, aire: 1, ozono }), sol, 90, 0))), blanco, loc);
+    const a = cenit(60, 1), b = cenit(60, 0), c4 = cenit(-4, 1), d4 = cenit(-4, 0);
+    ok(Math.abs(a.lam - b.lam) < 1 && Math.abs(a.pureza - b.pureza) < .03, 'violeta: de día, el ozono ya cambia el color del cenit: ' + [a.lam, b.lam, a.pureza, b.pureza].join(' '));
+    ok(c4.lam < 490 && d4.lam > 565, 'violeta: con el Sol 4° bajo el horizonte, el cenit ya no es azul con ozono y amarillento sin él: ' + [c4.lam, d4.lam].join(' '));
+  }
+  return {
+    azul: 450, rojo: 700, violeta: 400, vecesAR: [SEC[450] / SEC[700], .001], vecesARd: [6.07, .005], cuarta: (700 / 450) ** 4, vecesVA: [SEC[400] / SEC[450], .001], vecesVR: [SEC[400] / SEC[700], .001],
+    desde: 380, hasta: 780, paso: 5, hastaAzul: 490, eVioleta: [eV, .003], eAzul: [eA, .003], yVioleta: [yV, .0005], pico: v => v === Math.round(lam[des.indexOf(Math.max(...des))] / 10) * 10,
+    lam: [d.lam, .3], pureza: [d.pureza, .005], parte: [d.parte, .005], lamPlano: [dp.lam, .3],
+    conoS: v => v === Math.round(lam[T.s.indexOf(sMax)] / 10) * 10 && v >= 440 && v <= 450, menosS: [1 / S400, 1e-9],
+    smithIdeal: 474, smithMedido: 476, masa: v => Math.abs(v / ky - 1) < .01 && Math.round(v) === 38, lamPuesta: [puesta.lam, .5],
+  };
+})();
 const SABIDO = {
-  billon: BILLON, hongos: HONGOS, fechas: FECHAS, gemelos: GEMELOS, atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
+  violeta: VIOLETA, billon: BILLON, hongos: HONGOS, fechas: FECHAS, gemelos: GEMELOS, atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
   piano: {
     quintas: 12 * cents(1.5), octavas: 8400, coma, tres: Number(3n ** 12n), dos: Number(2n ** 19n), igual: coma / 12, raiz: Math.pow(2, 1 / 12),
     meso: sintonica / 4, loboMeso: 8400 - 11 * (cents(1.5) - sintonica / 4) - cents(1.5), pura: cents(5 / 4), tercera: 400 - cents(5 / 4), doHz: DO,

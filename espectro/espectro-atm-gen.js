@@ -13,8 +13,8 @@
    - Por encima de 20 MeV manda la creación de pares y μ/ρ tiende a 7/(9·X0), con
      X0 = 36,62 g/cm² para el aire. Entre 20 MeV y 1 GeV se interpola entre ambos valores:
      el mínimo real, cerca de 50 MeV, queda algo por debajo (medio kilómetro de altitud).
-   - Presión según la U.S. Standard Atmosphere 1976: fórmulas por capas hasta 86 km y
-     valores tabulados por encima. Masa de aire por encima = presión / gravedad.
+   - Presión según la U.S. Standard Atmosphere 1976 (base/base-atm.js): fórmulas por capas
+     hasta 86 km y valores tabulados por encima. Masa de aire por encima = presión / gravedad.
 
    Uso: node espectro-atm-gen.js            imprime la tabla
         require('./espectro-atm-gen.js')    expone tauAlt(E_MeV), para espectro-check.js */
@@ -37,24 +37,12 @@ function muRho(E) {
   return Math.exp(Math.log(m0) + (Math.log(m1) - Math.log(m0)) * Math.log(E / e0) / Math.log(e1 / e0));
 }
 
-/* U.S. Standard Atmosphere 1976 */
-const G0 = 9.80665, R0 = 6356.766, GMR = 34.163195;  // m/s², km, K/km (g0·M/R*)
-const LAYERS = [ // [altitud geopotencial de la base (km), temperatura (K), gradiente (K/km), presión (Pa)]
-  [0, 288.15, -6.5, 101325], [11, 216.65, 0, 22632.1], [20, 216.65, 1, 5474.89], [32, 228.65, 2.8, 868.019],
-  [47, 270.65, 0, 110.906], [51, 270.65, -2.8, 66.9389], [71, 214.65, -2, 3.95642],
-];
-const HIGH = [[86, 0.37338], [90, 0.18359], [91, 0.15381], [100, 0.032011], [110, 0.0071042], [120, 0.0025382]]; // [km geométricos, Pa]
-function pressure(z) {            // z en km geométricos
-  if (z >= 86) {
-    let i = 0; while (i < HIGH.length - 2 && HIGH[i + 1][0] <= z) i++;
-    const [z0, p0] = HIGH[i], [z1, p1] = HIGH[i + 1];
-    return Math.exp(Math.log(p0) + (Math.log(p1) - Math.log(p0)) * (z - z0) / (z1 - z0));
-  }
-  const h = R0 * z / (R0 + z); let i = 0; while (i < LAYERS.length - 1 && LAYERS[i + 1][0] <= h) i++;
-  const [hb, tb, lb, pb] = LAYERS[i];
-  return lb ? pb * Math.pow(tb / (tb + lb * (h - hb)), GMR / lb) : pb * Math.exp(-GMR * (h - hb) / tb);
-}
-const gravity = z => G0 * (R0 / (R0 + z)) ** 2;
+/* U.S. Standard Atmosphere 1976: la de la base compartida (base/base-atm.js), que usa también «Por qué el cielo es azul» */
+const { pressure, gravity, GMR, R0 } = (() => {
+  const fs = require('fs'), path = require('path'), vm = require('vm'), ctx = {}; vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'base', 'base-atm.js'), 'utf8') + '\n;this.ATM76 = ATM76;', ctx, { filename: 'base-atm.js' });
+  return ctx.ATM76;
+})();
 const column = z => pressure(z) / gravity(z) * 0.1;   // g/cm² de aire por encima de z
 
 function tauAlt(E) {              // E en MeV → km

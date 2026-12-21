@@ -1,6 +1,6 @@
 /* Comprueba la base compartida sin navegador: los formateadores de base-fmt.js en cada idioma, el extractor de
-   cifras de base-cifras.js, la cabecera, la comprobación y el mapa de base-sitio.js y el enlace entre exposiciones
-   de base-build.js.
+   cifras de base-cifras.js, la cabecera, la comprobación y el mapa de base-sitio.js, el enlace entre exposiciones
+   de base-build.js y la atmósfera de referencia de base-atm.js.
    Uso: node base-check.js
    Cada caso lleva el resultado esperado en cada idioma, en el orden de LANGS. En esos textos, «_» representa
    el espacio fino de los miles (U+202F). Un idioma nuevo en base-fmt.js necesita su columna aquí. */
@@ -101,6 +101,16 @@ const CASES = [
   ['fmtTimeSym', [1000], '16,7 min', '16.7 min'],
   ['fmtTimeSym', [51840], '14,4 h', '14.4 h'],
   ['fmtTimeSym', [172800], '2 d', '2 d'],
+  /* longitud de onda, luminancia y ángulo (Por qué el cielo es azul) */
+  ['fmtNm', [476.98], '477 nm', '477 nm'],
+  ['fmtNm', [476.21, 1], '476,2 nm', '476.2 nm'],
+  ['fmtLum', [1157.4], '1_160 cd/m²', '1_160 cd/m²'],
+  ['fmtLum', [4.368], '4,37 cd/m²', '4.37 cd/m²'],
+  ['fmtLum', [0.2758], '0,276 cd/m²', '0.276 cd/m²'],
+  ['fmtDeg', [60], '60°', '60°'],
+  ['fmtDeg', [-4], '−4°', '−4°'],
+  ['fmtDeg', [5.25, 1], '5,3°', '5.3°'],
+  ['fmtDeg', [-0.01, 1], '0,0°', '0.0°'],
   /* porcentajes a partir de una fracción: en español el signo va separado por un espacio sin salto (U+00A0); en inglés, pegado */
   ['pct', [0.0894899], '9\u00A0%', '9%'],
   ['pct', [0.973, 1], '97,3\u00A0%', '97.3%'],
@@ -302,5 +312,28 @@ let nBuild = 0; const bld = (ok, ...a) => { nBuild++; if (!ok) fail('ensamblado:
   fs.rmSync(raiz, { recursive: true, force: true });
 }
 
-console.log('base: formato,', CASES.length, 'casos en', LANGS.join(' y ') + '; cifras,', SAME.length, 'pares; sitio,', nSitio, 'casos; ensamblado,', nBuild, 'casos', bad ? `PROBLEMAS: ${bad}` : 'sin problemas');
+/* ---------- la atmósfera de referencia (base-atm.js) ---------- */
+/* Contra la tabla de la U.S. Standard Atmosphere 1976, a altitudes geométricas: [km, K, Pa, kg/m³]. La densidad de
+   la tabla sale de la constante de los gases de la norma; aquí, de la de Boltzmann de hoy, y difieren en 2 de cada
+   100 000. */
+let nAtm = 0; const atm = (ok, ...a) => { nAtm++; if (!ok) fail('atmósfera:', ...a); };
+{
+  const c = {}; vm.createContext(c);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, 'base-atm.js'), 'utf8') + '\nthis.ATM76 = ATM76;', c);
+  const A = c.ATM76, cerca = (a, b, tol) => Math.abs(a - b) <= tol * Math.abs(b), kg = z => A.density(z) * A.M0 * 1e-3 / 6.02214076e23;
+  for (const [z, t, p, d] of [[0, 288.150, 101325, 1.2250], [5, 255.676, 54048, .73643], [11, 216.774, 22700, .36480], [20, 216.650, 5529.3, .088910]]) {
+    atm(Math.abs(A.temperature(z) - t) < 6e-4, 'la temperatura a', z, 'km debería ser', t, 'y es', A.temperature(z));
+    atm(cerca(A.pressure(z), p, 2e-5), 'la presión a', z, 'km debería ser', p, 'y es', A.pressure(z));
+    atm(cerca(kg(z), d, 6e-5), 'la densidad a', z, 'km debería ser', d, 'y es', kg(z));
+  }
+  /* las fórmulas por capas y los valores tabulados se encuentran en el techo, a 86 km (0,37338 Pa en la tabla) */
+  atm(cerca(A.pressure(A.TOP - 1e-9), A.pressure(A.TOP), 1e-5) && A.pressure(A.TOP) === .37338 && A.TOP === 86, 'la presión da un salto en el techo de las fórmulas por capas');
+  for (let z = 1; z <= 120; z++) atm(A.pressure(z) < A.pressure(z - 1) && A.pressure(z) > 0, 'la presión debe caer con la altitud, a', z, 'km');
+  atm(cerca(A.H0, 8.4345, 1e-5), 'la altura de escala al nivel del mar debería ser 8,4345 km:', A.H0);
+  atm(A.gravity(0) === A.G0 && cerca(A.gravity(A.R0), A.G0 / 4, 1e-12), 'la gravedad no cae con el cuadrado de la distancia al centro');
+  let salta = false; try { A.temperature(A.TOP + 1); } catch (e) { salta = true; }
+  atm(salta, 'por encima del techo no hay temperatura que dar');
+}
+
+console.log('base: formato,', CASES.length, 'casos en', LANGS.join(' y ') + '; cifras,', SAME.length, 'pares; sitio,', nSitio, 'casos; ensamblado,', nBuild, 'casos; atmósfera,', nAtm, 'casos', bad ? `PROBLEMAS: ${bad}` : 'sin problemas');
 process.exit(bad ? 1 : 0);

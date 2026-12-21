@@ -37,6 +37,7 @@ const T = {
     'tiempo': 'How long ago',
     'primos': 'We are all cousins',
     'abuelos': 'The tree that doesn’t fit',
+    'cielo': 'Why the sky is blue',
   },
 
   cert: {
@@ -48,6 +49,45 @@ const T = {
   },
 
   notas: {
+    'violeta': {
+      titulo: 'Why the sky is not violet',
+      descripcion: c => `Air scatters violet light even more than blue, and there is more violet than blue in the light of the sky. It looks blue because colour is decided by the eye.`,
+      entrada: c => `The sky is blue because air scatters blue light more than red. But it scatters violet even more: ${c.vecesVA} times more than blue. The sky ought to look violet, and it does not.`,
+      cuerpo: c => [
+        ['h', 'The usual explanation leaves a loose end'],
+        ['p', `Air is transparent, but not completely. Its molecules scatter a small part of the Sun’s light in all directions, and they scatter more the shorter the wavelength: blue at ${c.azul} nm about ${c.vecesAR} times more than red at ${c.rojo} nm. That scattered light, which reaches us from everywhere and not just from where the Sun is, is the sky. So far, the usual explanation.`],
+        ['p', `The loose end is that the sum does not stop at blue. Violet at ${c.violeta} nm is scattered ${c.vecesVA} times more than that blue, and nearly ${c.vecesVR} times more than the red. And it shows in what arrives. With the Sun high up, of all the light the air scatters, ${c.eVioleta} of the energy lies between ${c.desde} and ${c.azul} nm, which is what is usually called violet, and ${c.eAzul} between ${c.azul} and ${c.hastaAzul} nm, the blue. The peak falls at about ${c.pico} nm. There is more violet than blue in the light of the sky.`],
+        ['h', 'Two suspects that are not guilty'],
+        ['p', 'The first is the Sun, which gives out less violet light than blue. That is true, and it takes something away, but it does not settle the matter. The exhibit lets you try [a Sun that gave the same light in every colour](#plano), and the sky comes out the same hue as with the real one.'],
+        ['p', 'The second is ozone, which absorbs ultraviolet and might be thought to take the violet with it. It does not: within visible light, what it absorbs most is yellow and orange, and with the Sun high it hardly changes the colour of the sky. Where it does paint, and a great deal, is [once the Sun has set](#hora), but that is another story.'],
+        ['h', 'The eye supplies the colour'],
+        ['p', 'The eye does not measure light colour by colour, as a spectrometer would. It has three kinds of cones, each sensitive to a broad range of wavelengths, and from the whole mixture that reaches it, it keeps three numbers: how strongly each kind responds. Two lights of very different make-up that give the same three numbers look the same, and there is no way round it.'],
+        ['p', `What is more, it responds little to violet. The cones that deal with short wavelengths peak at about ${c.conoS} nm, and below that their response collapses: at ${c.violeta} nm it is ${c.menosS} times smaller. That is why that ${c.eVioleta} of the energy supplies only ${c.yVioleta} of the brightness.`],
+        ['p', `With the three responses that the light of the sky produces, we can look for a simpler light that produces the same. It exists: [a pure blue of ${c.lam} nm mixed with white](#expo), with so much white that the blue supplies only ${c.parte} of the brightness. To the eye, that mixture and the light of the sky are the same thing. The violet is in the light, but not in what we see: what we see is a pale blue.`],
+        ['p', `It is not a new calculation. Glenn Smith published it in 2005: for an ideal sky, which only scatters light, he got a blue of ${c.smithIdeal} nm, and for a measured sky, a blue of ${c.smithMedido} nm.`],
+        ['h', 'What is left of the usual explanation'],
+        ['p', `Nearly all of it. Without an air that scatters short wavelengths more there would be no blue: with [an air that scattered every colour alike](#gris), the scattered light would have the same mix as the Sun’s and the sky would be white, as clouds are. And the same sum explains the sunset: [with the Sun on the horizon](#puesta), its light crosses ${c.masa} times more air, the blue is lost along the way and what arrives directly is equivalent to an orange of ${c.lamPuesta} nm.`],
+        ['p', 'What changes is the end of the sentence. The air explains why the sky is neither black nor white, and why its light leans towards the violet end. That a blue comes out of that light, and a pale blue at that, is explained by the eye. Another eye, with other cones, would see another sky.'],
+      ],
+      figs: {},
+      boton: 'A ray of sunlight crosses the air: which part goes straight on, which is scattered and what the eye sees of it.',
+      cifras: c => [
+        [`${c.vecesARd} times`, `How much more the air scatters blue at ${c.azul} nm than red at ${c.rojo} nm, with the cross-sections of Bodhaine and others (1999). The rule of the fourth power of the wavelength would give ${c.cuarta}: the difference is that the refractive index of air changes with colour.`, 'ref'],
+        [`${c.eVioleta} and ${c.eAzul}`, `Share of the energy of the scattered light, between ${c.desde} and ${c.hasta} nm, that falls in the violet and in the blue, with the Sun at the zenith and at sea level. Calculated by the exhibit with the TSIS-1 HSRS reference solar spectrum. Where violet ends and blue begins is a convention.`, 'est'],
+        [`${c.yVioleta} of the brightness`, 'Brightness here means luminance: the energy at each wavelength, weighted by the eye’s sensitivity to daylight (the CIE observer of 1931).', 'est'],
+        [`about ${c.conoS} nm`, `Peak sensitivity of the S cones, per unit of energy, in the CIE cone fundamentals (2006). Here they are used in bands of ${c.paso} nm, and the figure is given rounded to 10 nm.`, 'ref'],
+        [`${c.lam} nm`, `Dominant wavelength of the scattered light, taking as white the Sun’s light before it enters the air; its purity is ${c.pureza}. With a Sun that gave the same in every colour it comes out at ${c.lamPlano} nm. Smith (2005) gives ${c.smithIdeal} nm for an ideal sky and ${c.smithMedido} nm for a measured sky.`, 'est'],
+        [`${c.masa} times more air`, 'What the Sun’s light crosses when it is seen on the horizon, compared with the zenith, allowing for the air bending the rays. Calculated by the exhibit with the standard atmosphere of 1976.', 'est'],
+      ],
+      fuentes: [
+        'Bodhaine, Wood, Dutton and Slusser, _Journal of Atmospheric and Oceanic Technology_ (1999): how much the air scatters each wavelength.',
+        'Coddington and others, _Geophysical Research Letters_ (2021) and _Earth and Space Science_ (2023): the TSIS-1 HSRS reference solar spectrum, version 2, published by LASP at the University of Colorado under a Creative Commons licence (CC BY).',
+        'International Commission on Illumination (CIE): the colorimetric observer of 1931 and the cone fundamentals of 2006, which it publishes under a Creative Commons licence (CC BY-SA).',
+        'Smith, _American Journal of Physics_ (2005): the light of the sky as a blue diluted with white.',
+        'Serdyuchenko, Gorshelev and others, _Atmospheric Measurement Techniques_ (2014): what ozone absorbs.',
+        'The calculations are those of the exhibit; the laboratory’s check repeats them and measures them against cases with a known result.',
+      ],
+    },
     'billon': {
       titulo: 'Why you don’t have a trillion ancestors',
       descripcion: c => `Go back ${c.g40} generations, to about the year ${c.ano40}, and your family tree has ${c.p40} places: more than there were people. The count is right; it is the people who repeat.`,

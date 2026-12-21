@@ -17,7 +17,7 @@ vm.runInContext(read('espectro-fis.js') + '\n' + read('espectro-data.js') + '\nt
 const { FIS, BANDS, ATMOS, CATS, CERT, ITEMS, SIZES, TOUR } = ctx.X;
 let bad = 0; const fail = (...a) => { console.log('ERROR:', ...a); bad++; };
 const tpl = read('espectro-template.html'), app = read('espectro-app.js');
-for (const m of ['CSS', 'BASE', 'TEXTOS', 'FIS', 'DATA', 'APP', 'NOTAS', 'CABECERA', 'IDIOMA']) if (tpl.split('{{' + m + '}}').length !== 2) fail('la plantilla debe tener una vez el marcador', m);
+for (const m of ['CSS', 'BASE', 'TEXTOS', 'FIS', 'DATA', 'APP', 'NOTAS', 'CABECERA', 'IDIOMA', 'EXPO:cielo']) if (tpl.split('{{' + m + '}}').length !== 2) fail('la plantilla debe tener una vez el marcador', m);
 if (!tpl.includes('<html lang="{{LANG}}">')) fail('la plantilla debe declarar el idioma con el marcador LANG');
 { const orden = ['BASE', 'TEXTOS', 'FIS', 'DATA', 'APP'].map(m => tpl.indexOf('{{' + m + '}}')); if (orden.some((x, i) => i && x < orden[i - 1])) fail('la plantilla debe cargar BASE, TEXTOS, FIS, DATA y APP en ese orden'); }
 for (const id of new Set((app.match(/\$\('#[a-z][\w-]*'/g) || []).map(x => x.slice(4, -1)))) if (!tpl.includes('id="' + id + '"')) fail('espectro-app.js usa #' + id + ' y la plantilla no lo tiene');

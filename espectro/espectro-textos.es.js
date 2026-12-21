@@ -69,6 +69,8 @@ const T = {
     'ayuda.esc': 'Cerrar fichas y ventanas',
     'ayuda.linea': 'La línea blanca marca dónde la atmósfera que queda por encima ha reducido la luz a algo más de un tercio. En los rayos X y gamma está calculada con datos de referencia; en el ultravioleta es una estimación, y en el infrarrojo y las ondas milimétricas, un esquema que sitúa las ventanas pero no afina la altura, que cambia con la humedad, la hora y el Sol.',
     'ayuda.lluvia': 'La lluvia solo indica hasta dónde llega cada frecuencia, no cuánta luz hay en ella. El eje vertical está comprimido para que quepan el suelo y la órbita. Los colores son reales solo dentro de la luz visible. Las fronteras entre bandas son un convenio, y el dial acaba donde acaban los ejemplos, no el espectro.',
+    'ayuda.cielo': 'Por la ventana de la luz visible pasa casi todo, pero no todo: el aire desvía una parte, más del azul que del rojo, y esa luz desviada es el color del cielo. Tiene su propia exposición:',
+    'ayuda.cielo.ver': 'Por qué el cielo es azul',
     'tecla.intro': 'Intro',
     'tecla.mayus': 'Mayús',
     'tecla.inicio': 'Inicio',

@@ -15,4 +15,5 @@ require('../base/base-build.js').buildAll({
   names: { es: 'el-espectro', en: 'the-spectrum' },                    /* archivo en dist/ */
   routes: { es: 'el-espectro/', en: 'en/the-spectrum/' },              /* ruta pública */
   notas: 'espectro',                                                   /* su id en notas/notas-data.js */
+  vecinas: ['cielo'],                                                  /* la ayuda enlaza con «Por qué el cielo es azul» */
 }, process.argv.slice(2));
