@@ -64,16 +64,22 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .readout{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(min-content,1fr);align-items:end;gap:16px;margin-bottom:4px;pointer-events:auto}
 .phase-name{font-family:var(--f-display);font-weight:700;font-size:17px;letter-spacing:-.01em;line-height:1.15}
 .phase{min-width:0}
-.phase-name,.phase-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.phase-sub{font-size:12.5px;color:var(--dust);font-variant-numeric:tabular-nums}
+/* el pie no corta sus textos: luna-app.js (fitPie) elige, midiendo, qué versión de cada uno va. El nombre de la fase puede
+   ir en dos líneas y el reloj también, la fecha en una y la hora en otra; los puntos suspensivos no deberían verse nunca */
+.phase-name,.phase-sub{overflow:hidden;text-overflow:ellipsis}
+.phase-sub{white-space:nowrap;font-size:12.5px;color:var(--dust);font-variant-numeric:tabular-nums}
 .tctl{display:flex;gap:6px;align-items:center;justify-content:center}
 .tb{height:36px;min-width:46px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--glass);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer;white-space:nowrap;transition:background .15s}
 .tb:hover{background:rgba(255,255,255,.1)}
 .tb.now{margin-left:6px}
 .tb.now[aria-pressed="true"]{background:var(--tint);color:#071020;border-color:transparent}
 .clock{text-align:right;min-width:0}
-.clock .big{font-family:var(--f-display);font-weight:800;font-size:clamp(17px,2.1vw,27px);letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock .big{font-family:var(--f-display);font-weight:800;font-size:clamp(17px,2.1vw,27px);letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums;white-space:pre}
 .clock .sm{font-size:12.5px;color:var(--dust);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* el último recurso: el reloj en una fila propia, debajo de la fase */
+.readout.apilado{grid-template-columns:minmax(0,1fr)}
+.readout.apilado .clock{grid-row:2}
+.readout.apilado .tctl{grid-row:3}
 #ruler{position:relative;height:58px;pointer-events:auto;cursor:ew-resize;touch-action:none;border-radius:12px}
 
 /* panel lateral: datos y recorrido */
@@ -139,8 +145,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .tctl{grid-column:1 / -1;grid-row:2}
   .tb{height:32px;min-width:42px;padding:0 8px;font-size:12.5px}
   .ib.sm{width:32px;height:32px}
-  /* el nombre de la fase, en dos líneas antes que cortado: «Waxing crescent» o «Gibosa menguante» no caben junto al reloj */
-  .phase-name{font-size:15px;white-space:normal}
+  .phase-name{font-size:15px}
   .clock .big{font-size:18px}
   #ruler{height:48px}
   .cap{font-size:12px}

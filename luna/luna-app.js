@@ -35,6 +35,7 @@ function dfmt(tz, opts) {
 }
 const fmtHM = (ms, tz) => dfmt(tz, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(ms);
 const fmtDay = (ms, tz) => dfmt(tz, { weekday: 'short', day: 'numeric', month: 'short' }).format(ms).replace(/[.,]/g, '');
+const fmtDate = (ms, tz) => dfmt(tz, { day: 'numeric', month: 'short' }).format(ms).replace(/[.,]/g, '');   /* lo mismo, sin el día de la semana */
 const fmtWd = (ms, tz) => dfmt(tz, { weekday: 'short' }).format(ms).replace(/\./g, '');
 const fmtYear = (ms, tz) => dfmt(tz, { year: 'numeric' }).format(ms);
 const fmtKey = (ms, tz) => dfmt(tz, { year: 'numeric', month: '2-digit', day: '2-digit' }).format(ms);
@@ -104,6 +105,7 @@ function atTime(o, ms) {                   /* la hora de un suceso, con el día 
 let barsKey = '';
 const barsNow = () => $('.top').offsetHeight + ':' + $('.bottom').offsetHeight + ':' + (S.panel ? panel.offsetHeight : 0);
 function measure() {
+  pieKey = ''; if (S.F && S.F.ms === S.t) fitPie(pieTexts());                     /* el pie, con los textos que caben, antes de medir su alto */
   S.W = innerWidth; S.H = innerHeight; barsKey = barsNow();
   S.dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (S.W * S.H)));
   const mobile = S.W <= 760, top = $('.top').offsetHeight + 8;
@@ -383,13 +385,68 @@ function updateCaption(el, ob, o, i) {
   const show = !up && S.settled && !!btn.dataset.t && !S.play && !S.script;
   btn.hidden = !show;
 }
+/* ---------- pie ----------
+   El pie no corta sus textos. De lo que puede no caber hay versiones, de la más larga a la más corta, y de todas las
+   combinaciones con las que no se corta ninguno se pone la que deja el pie más bajo, porque el alto que gana el pie se
+   lo quita a los discos; entre las que difieren menos de 4 px, la que más dice. Lo primero que se quita es el día de
+   la semana; luego, «en todo el planeta», y luego, «tu hora local». El nombre de la fase puede ir en dos líneas y el
+   reloj también, la fecha en una y la hora en otra (con lo mismo dicho, mejor en una), pero ninguna palabra se parte.
+   Si ni así cabe el reloj al lado de la fase, baja a una fila propia, debajo. Se mide con las cifras cambiadas por
+   ceros, que con cifras tabulares son las más anchas de las dos tipografías: lo decidido vale mientras solo cambian
+   las cifras, que es lo que pasa cuando corre el tiempo, y no hace falta medir en cada fotograma. */
+const PIE = [];                            /* [reloj en dos líneas, sin «en todo el planeta», sin «tu hora local», sin día de la semana] */
+for (const c of [0, 1]) for (const b of [0, 1]) for (const d of [0, 1]) for (const a of [0, 1]) PIE.push([a, b, c, d]);   /* de la que más dice a la que menos */
+let pieKey = '', pie = { p: PIE[0], fila: false };
+function pieTexts() {                      /* los textos del pie; los que pueden no caber, con sus versiones */
+  const now = Date.now(), y = fmtYear(S.t) === fmtYear(now) ? '' : ' ' + fmtYear(S.t);
+  return {
+    fase: phaseName(S.F.elong), luz: T.f.iluminadaPie(fmtPct(S.F.frac)), dia: [fmtDay(S.t) + y, fmtDate(S.t) + y], hora: fmtHM(S.t),
+    reloj: S.live ? [T.ui['reloj.ahora']] : T.f.relojLocal(fmtSpan(S.t - now)),
+  };
+}
+const ver = (list, k) => list[Math.min(k, list.length - 1)];
+function putPie(v, { p, fila }, ceros) {
+  const z = ceros ? s => s.replace(/\d/g, '0') : s => s;
+  $('.readout').classList.toggle('apilado', fila);
+  $('#ph-name').textContent = v.fase;
+  $('#ph-sub').textContent = z(ver(v.luz, p[1]));
+  $('#ck-big').textContent = z(v.dia[p[3]] + (p[0] ? '\n' : ' · ') + v.hora);
+  $('#ck-sub').textContent = z(ver(v.reloj, p[2]));
+}
+/* las líneas de un texto: cuántas son y cuánto mide la más ancha, con decimales (un texto que se pasa de su caja por
+   menos de un píxel ya lleva puntos suspensivos) */
+function lines(e) {
+  const r = document.createRange(); r.selectNodeContents(e); let w = 0; const tops = new Set();
+  for (const q of r.getClientRects()) if (q.width) { w = Math.max(w, q.width); tops.add(Math.round(q.top)); }
+  return { w, n: tops.size };
+}
+function pieFits() {                       /* ningún texto pasa de su caja y el reloj no se sale del pie */
+  for (const id of ['#ph-name', '#ph-sub', '#ck-big', '#ck-sub']) { const e = $(id); if (lines(e).w > e.getBoundingClientRect().width + .01) return false; }
+  return $('.clock').getBoundingClientRect().right <= $('.readout').getBoundingClientRect().right + .01;
+}
+function choosePie(v, fila) {             /* de las combinaciones que caben, la que más dice de las que dejan el pie más bajo */
+  const fit = [];
+  for (const p of PIE) {
+    const c = { p, fila }; putPie(v, c, true); if (!pieFits()) continue;
+    fit.push(Object.assign(c, { h: $('.readout').getBoundingClientRect().height }));
+    if (!p[0] && lines($('#ph-name')).n < 2) break;                                    /* fase y reloj en una línea: no hay pie más bajo */
+  }
+  const h = Math.min(...fit.map(c => c.h));
+  return fit.find(c => c.h < h + 4);                                                   /* menos de 4 px no compensa quitar nada */
+}
+function fitPie(v) {
+  const k = innerWidth + '|' + JSON.stringify(v).replace(/\d/g, '0');
+  if (k !== pieKey) {
+    pieKey = k;
+    pie = !$('.readout').getClientRects().length ? { p: PIE[0], fila: false }          /* con el pie oculto no hay nada que medir */
+      : choosePie(v, false) || choosePie(v, true) || { p: PIE[PIE.length - 1], fila: true };
+  }
+  putPie(v, pie, false);
+}
 function updateHud() {
   if (S.O.length !== S.obs.length || S.F.ms !== S.t) compute();
-  const F = S.F, now = Date.now(), act = S.O[S.act];
-  $('#ph-name').textContent = phaseName(F.elong);
-  $('#ph-sub').textContent = (S.L.mobile ? T.f.iluminada : T.f.iluminadaPlaneta)(fmtPct(F.frac));
-  $('#ck-big').textContent = fmtDay(S.t) + (fmtYear(S.t) === fmtYear(now) ? '' : ' ' + fmtYear(S.t)) + ' · ' + fmtHM(S.t);
-  $('#ck-sub').textContent = S.live ? T.ui['reloj.ahora'] : T.f.relojLocal(fmtSpan(S.t - now));
+  const act = S.O[S.act];
+  fitPie(pieTexts());
   $('#t-now').setAttribute('aria-pressed', S.live ? 'true' : 'false');
   S.obs.forEach((ob, i) => updateCaption($(i ? '#cap-b' : '#cap-a'), ob, S.O[i], i));
   if (S.cmp && S.O[1]) {
