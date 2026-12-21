@@ -59,6 +59,11 @@
     "sub": "The Moon does not change: you do. Someone looking at it from the south faces north, with a different vertical, and sees the same disc turned half a circle.",
     "nombre": "Escalario"
   },
+  "compartir/en-notes-why-the-sky-is-not-violet.jpg": {
+    "titulo": "Why the sky is not violet",
+    "sub": "The sky is blue because air scatters blue light more than red. But it scatters violet even more: 1.6 times more than blue. The sky ought to look violet, and it does not.",
+    "nombre": "Escalario"
+  },
   "compartir/en-notes-why-the-solar-system-is-better-dated-than-our-own-species.jpg": {
     "titulo": "Why the solar system is better dated than our own species",
     "sub": "The solar system was born 4 567.3 million years ago, with a margin of 0.0035%. Our species appeared 315 000 years ago and the margin is 11%: in proportion, some 3 100 times more.",
@@ -139,6 +144,11 @@
     "sub": "The periodic table as a map of origins: how much of each element came from the Big Bang or from stars that fade or explode, and how sure anyone is of it.",
     "nombre": "Escalario"
   },
+  "compartir/en-why-the-sky-is-blue.jpg": {
+    "titulo": "Why the sky is blue",
+    "sub": "Air scatters blue light more than red, and the scattered light is the sky. That it does not look violet is down to the eye.",
+    "nombre": "Escalario"
+  },
   "compartir/en-why-twelve-notes.jpg": {
     "titulo": "Why twelve notes",
     "sub": "Intervals come from the harmonics of a string, pure fifths never get back to where they started, and every tuning hides the gap in its own way.",
@@ -162,6 +172,11 @@
   "compartir/notas-de-donde-vienen-los-atomos-de-tu-cuerpo.jpg": {
     "titulo": "De dónde vienen los átomos de tu cuerpo",
     "sub": "Depende de si se pesan o se cuentan. Por peso, el 76 % de un cuerpo salió de estrellas grandes que estallaron; por número de átomos, el 62 % es hidrógeno del Big Bang.",
+    "nombre": "Escalario"
+  },
+  "compartir/notas-por-que-el-cielo-no-es-violeta.jpg": {
+    "titulo": "Por qué el cielo no es violeta",
+    "sub": "El cielo es azul porque el aire desvía más la luz azul que la roja. Pero a la violeta la desvía todavía más: 1,6 veces más que a la azul. El cielo debería verse violeta, y no lo es.",
     "nombre": "Escalario"
   },
   "compartir/notas-por-que-el-gemelo-que-viaja-vuelve-mas-joven.jpg": {
@@ -222,6 +237,11 @@
   "compartir/por-que-doce-notas.jpg": {
     "titulo": "Por qué doce notas",
     "sub": "Los intervalos salen de los armónicos de una cuerda, las quintas puras nunca vuelven al principio y cada afinación esconde el hueco a su manera.",
+    "nombre": "Escalario"
+  },
+  "compartir/por-que-el-cielo-es-azul.jpg": {
+    "titulo": "Por qué el cielo es azul",
+    "sub": "El aire desvía más la luz azul que la roja, y la luz desviada es el cielo. Que no se vea violeta lo decide el ojo.",
     "nombre": "Escalario"
   },
   "compartir/portada.jpg": {
