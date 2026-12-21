@@ -180,11 +180,18 @@ function make(lang) {
     return pre + sig(a / 86400, 3) + ' d';
   }
 
+  /* longitud de onda en nanómetros con d decimales (Por qué el cielo es azul): «477 nm», «476,2 nm» */
+  const fmtNm = (nm, d = 0) => fixed(nm, d) + ' nm';
+  /* luminancia en candelas por metro cuadrado, con tres cifras: «1 160 cd/m²», «4,37 cd/m²», «0,276 cd/m²» */
+  const fmtLum = cd => sig(cd, 3) + ' cd/m²';
+  /* ángulo en grados con d decimales, con su signo y sin espacio antes del símbolo: «60°», «−4°», «0,5°» */
+  const fmtDeg = (x, d = 0) => fixed(x, d) + '°';
+
   /* cifras escritas a mano dentro de un texto: el espacio de los miles («13 800 millones») pasa a ser fino y sin salto,
      para que la cifra no se parta entre dos líneas. En las fuentes se escribe con espacio normal. */
   const prose = s => s.replace(/(\d) (?=\d{3}(?!\d))/g, '$1' + L.mil);
 
-  return { lang, num, sci, sup, auto, fixed, sig, fmtCount, fmtMult: fmtCount, fmtTimes, withWord, fmtLen, fmtTime, fmtFreq, fmtHz, fmtCents, fmtMicro, fmtSpeed, fmtHM, fmtVel, fmtC, fmtTimeSym, pct, prose };
+  return { lang, num, sci, sup, auto, fixed, sig, fmtCount, fmtMult: fmtCount, fmtTimes, withWord, fmtLen, fmtTime, fmtFreq, fmtHz, fmtCents, fmtMicro, fmtSpeed, fmtHM, fmtVel, fmtC, fmtTimeSym, fmtNm, fmtLum, fmtDeg, pct, prose };
 }
 make.REG = REG;                          /* a la vista para las comprobaciones */
 return make;
