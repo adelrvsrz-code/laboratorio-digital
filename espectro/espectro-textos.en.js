@@ -58,6 +58,8 @@ const T = {
     'ayuda.esc': 'Close cards and dialogs',
     'ayuda.linea': 'The white line marks where the atmosphere overhead has cut the light down to a little over a third. For X-rays and gamma rays it is calculated from reference data; in the ultraviolet it is an estimate, and in the infrared and millimetre waves, a sketch that places the windows but does not pin down the height, which changes with humidity, the time of day and the Sun.',
     'ayuda.lluvia': 'The rain only shows how far down each frequency gets, not how much light there is in it. The vertical axis is compressed so that both the ground and orbit fit. The colours are real only within visible light. The boundaries between bands are a convention, and the dial ends where the examples end, not where the spectrum does.',
+    'ayuda.cielo': 'Almost everything gets through the visible-light window, but not all of it: the air scatters some, more of the blue than of the red, and that scattered light is the colour of the sky. It has an exhibit of its own:',
+    'ayuda.cielo.ver': 'Why the sky is blue',
     'tecla.intro': 'Enter',
     'tecla.mayus': 'Shift',
     'tecla.inicio': 'Home',
