@@ -3,7 +3,9 @@
      locale    con qué convenio escribe el navegador las fechas y las horas (Intl)
      ui        textos fijos: los de la plantilla (marcadores t:clave) y los que pide luna-app.js
      f         frases con datos dentro; son funciones porque el orden de las palabras cambia con el idioma.
-               Las cifras llegan ya escritas en el formato del idioma (base-fmt.js), con su unidad
+               Las cifras llegan ya escritas en el formato del idioma (base-fmt.js), con su unidad. Las que dan una
+               lista son versiones de la misma frase, de la más larga a la más corta: la aplicación pone la más
+               larga que cabe entera
      lugares   nombre de cada lugar de luna-data.js
      luna      nombre de los accidentes de la Luna que se rotulan
      fases     nombre de cada fase
@@ -142,8 +144,9 @@ const T = {
     capAltura: (altura, rumbo) => `Luna a ${altura} de altura, al ${rumbo}`,
     capSale: cuando => `Bajo el horizonte · sale ${cuando}`,
     iluminada: pct => `${pct} iluminada`,
-    iluminadaPlaneta: pct => `${pct} iluminada, en todo el planeta`,
-    relojLocal: lapso => `tu hora local · ${lapso}`,
+    /* en el pie, junto al nombre de la fase y debajo del reloj */
+    iluminadaPie: pct => [`${pct} iluminada, en todo el planeta`, `${pct} iluminada`],
+    relojLocal: lapso => [`tu hora local · ${lapso}`, lapso],
     cmpGiro: giro => `Giro entre los dos cielos: ${giro}`,
     cvDetras: lugar => `${lugar}, detrás`,
     pistaOculta: lugar => `Ahora la Luna no se ve desde ${lugar}. Toca la Tierra para mover al observador.`,

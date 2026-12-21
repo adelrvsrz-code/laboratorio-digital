@@ -3,7 +3,9 @@
      locale    the convention the browser uses to write dates and times (Intl)
      ui        fixed texts: those of the template (t:key markers) and those luna-app.js asks for
      f         sentences with data in them; they are functions because word order changes with the language.
-               Figures arrive already written in the language’s format (base-fmt.js), with their unit
+               Figures arrive already written in the language’s format (base-fmt.js), with their unit. Those that
+               give a list are versions of the same sentence, from longest to shortest: the app uses the longest
+               one that fits whole
      lugares   name of each place in luna-data.js
      luna      names of the lunar features that get a label
      fases     name of each phase
@@ -142,8 +144,9 @@ const T = {
     capAltura: (altura, rumbo) => `Moon ${altura} up, in the ${rumbo}`,
     capSale: cuando => `Below the horizon · rises ${cuando}`,
     iluminada: pct => `${pct} illuminated`,
-    iluminadaPlaneta: pct => `${pct} illuminated, all over the planet`,
-    relojLocal: lapso => `your local time · ${lapso}`,
+    /* in the footer, next to the name of the phase and under the clock */
+    iluminadaPie: pct => [`${pct} illuminated, all over the planet`, `${pct} illuminated`],
+    relojLocal: lapso => [`your local time · ${lapso}`, lapso],
     cmpGiro: giro => `Rotation between the two skies: ${giro}`,
     cvDetras: lugar => `${lugar}, far side`,
     pistaOculta: lugar => `Right now the Moon cannot be seen from ${lugar}. Tap the Earth to move the observer.`,

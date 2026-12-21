@@ -94,6 +94,10 @@ for (const f of ['luna-app.js', 'luna-data.js', 'luna-astro.js', 'luna-render.js
   if (/[áéíóúñ¿¡]/i.test(read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, ''))) fail(f, 'parece llevar texto en español fuera de los comentarios (va en luna-textos.<idioma>.js)');
 }
 if (/[áéíóúñ]/i.test(tpl.replace(/\{\{t:[^{}]*\}\}/g, '').replace(/<!--[\s\S]*?-->/g, ''))) fail('la plantilla parece llevar texto en español fuera de los marcadores');
+/* el pie se escribe en un solo sitio, putPie, que es donde fitPie prueba qué versión de cada texto cabe entera: escrito
+   en otro, podría volver a cortarse */
+{ const put = (/function putPie[\s\S]*?\n\}/.exec(app) || [''])[0];
+  for (const id of ['ph-name', 'ph-sub', 'ck-big', 'ck-sub']) { const w = `$('#${id}').textContent =`; if (app.split(w).length !== 2 || !put.includes(w)) fail(`luna-app.js debe escribir #${id} solo en putPie, que mide qué versión del pie cabe`); } }
 /* estados del cielo que nombra luna-app.js (skyState) */
 const CIELO = ['dia', 'alba', 'ocaso', 'crepusculo', 'noche'];
 { const src = (/function skyState[\s\S]*?\n\}/.exec(app) || [''])[0]; for (const k of CIELO) if (!src.includes("'" + k + "'")) fail('skyState ya no nombra el estado del cielo', k); }
@@ -123,13 +127,16 @@ const ARGS = (T, F) => {
   const pct = F.pct(.623, 1), punto = F.fixed(12.3, 1) + '° ' + T.ui['pt.n'] + ', ' + F.fixed(45.6, 1) + '° ' + T.ui['pt.o'];
   return {
     paso: [[3, 5]], reloj: [[3], [1]], aLas: [['', '09:02'], [dia, '01:39']], dias: [[F.fixed(12)]], dentro: [['3 h']], hace: [['45 min']], horaSolar: [['21:40']],
-    capAltura: [['34°', T.rumbos[3]]], capSale: [[T.f.aLas(dia, '12:39')]], iluminada: [[pct]], iluminadaPlaneta: [[pct]], relojLocal: [[T.f.hace('3 h')]],
+    capAltura: [['34°', T.rumbos[3]]], capSale: [[T.f.aLas(dia, '12:39')]], iluminada: [[pct]], iluminadaPie: [[pct]], relojLocal: [[T.f.hace('3 h')]],
     cmpGiro: [['180°']], cvDetras: [[T.lugares.sidney]], pistaOculta: [[T.lugares.madrid]],
     vivoArriba: [[T.lugares.madrid, '21:40', T.fases.llena, pct, '34°', T.rumbos[3], T.f.reloj(3)]], vivoAbajo: [[T.lugares.madrid, '21:40', T.fases.llena, pct]],
     datoFase: [[T.fases.llena, F.fixed(384400) + ' km']], haciaReloj: [[T.f.reloj(1), '31°']], norteDer: [['12°']], norteIzq: [['12°']],
     regla: [[punto, F.fixed(123.4, 1) + '°', F.fixed(123.9, 1) + '°']], lugaresSub: [[dia + ' 14', '21:40', 17, 29, pct]],
   };
 };
+/* las frases del pie que pueden no caber dan sus versiones, de la más larga a la más corta, y luna-app.js pone la más
+   larga con la que cabe todo (fitPie) */
+const VERSIONES = new Set(['iluminadaPie', 'relojLocal']);
 const GRUPOS = [['lugares', CITIES.map(c => c.id)], ['luna', MOON.labels.map(l => l.id)], ['fases', faseIds], ['cielo', CIELO]];
 const texts = {}, summary = [], figSummary = [];
 if (langs[0] !== 'es') fail('falta luna-textos.es.js');
@@ -167,13 +174,22 @@ for (const lang of langs) {
   for (const [g] of GRUPOS) for (const k of Object.keys(T[g])) todos.push([g + '.' + k, T[g][k]]);
   T.rumbos.forEach((r, i) => todos.push(['rumbos[' + i + ']', r]));
   for (const id of pasoIds) for (const k of Object.keys(T.pasos[id])) todos.push([`pasos.${id}.${k}`, T.pasos[id][k]]);
-  const args = ARGS(T, F);
+  const args = ARGS(T, F), versiones = {};
   for (const k of Object.keys(T.f)) {
     if (typeof T.f[k] !== 'function') continue;
     if (!args[k]) { err('luna-check.js no tiene argumentos de prueba para la frase', k); continue; }
-    args[k].forEach((a, i) => { const s = T.f[k](...a); if (typeof s !== 'string' || !s.trim() || /undefined|NaN|\[object/.test(s)) err('f.' + k, 'no da un texto válido:', s); todos.push([`f.${k} (caso ${i + 1})`, s]); });
+    args[k].forEach((a, i) => {
+      const r = T.f[k](...a), lista = Array.isArray(r) ? r : [r];
+      if (VERSIONES.has(k) !== Array.isArray(r)) err('f.' + k, VERSIONES.has(k) ? 'va en el pie y debe dar sus versiones, de la más larga a la más corta' : 'debe dar un solo texto');
+      versiones[`${k} ${i}`] = lista.length;
+      lista.forEach((s, v) => {
+        if (typeof s !== 'string' || !s.trim() || /undefined|NaN|\[object/.test(s)) err('f.' + k, 'no da un texto válido:', s);
+        else if (v && typeof lista[v - 1] === 'string' && s.length >= lista[v - 1].length) err('f.' + k, `(caso ${i + 1}) no va de la versión más larga a la más corta`);
+        todos.push([`f.${k} (caso ${i + 1}${Array.isArray(r) ? ', versión ' + (v + 1) : ''})`, s]);
+      });
+    });
   }
-  T.todos = Object.fromEntries(todos);
+  T.todos = Object.fromEntries(todos); T.versiones = versiones;
   /* cada texto que cita un dato debe decir su cifra */
   for (const [what, nums] of Object.entries(DEBE)) {
     const s = T.todos[what]; if (typeof s !== 'string') { err('no existe el texto', what); continue; }
@@ -185,6 +201,7 @@ for (const lang of langs) {
   if (tref && T !== tref && tref.todos) {
     for (const g of ['ui', 'f']) if (!same(Object.keys(T[g]), Object.keys(tref[g]))) err(g, 'no tiene las mismas claves que el español:', Object.keys(tref[g]).filter(k => !(k in T[g])).concat(Object.keys(T[g]).filter(k => !(k in tref[g]))).join(', '));
     for (const k of Object.keys(tref.f)) if (T.f[k] && T.f[k].length !== tref.f[k].length) err('f.' + k, 'no recibe los mismos datos que en español');
+    for (const k of Object.keys(tref.versiones)) if (T.versiones[k] !== tref.versiones[k]) err('f.' + k.replace(/ \d+$/, ''), 'no da las mismas versiones que en español');
     /* las cifras de cada texto deben ser las del original, con su formato y su escala */
     let figs = 0;
     for (const [what, a] of Object.entries(tref.todos)) {
