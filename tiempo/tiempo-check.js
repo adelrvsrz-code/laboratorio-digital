@@ -280,14 +280,21 @@ const ARGS = F => {
     paso: [[3, 11]], hace: [[F.num(315000), 'x']], entre: [[F.num(4100), F.num(3480), 'x']], minimo: [['x']],
     cvEntre: [[F.num(4510), F.num(4350), 'x']], cvUno: [[F.num(13787), 'x']], margen: [[a(34000), F.pct(.11)]], redondeo: [[a(5000)]],
     conFecha: [['x', 'y']], fechaLarga: [[20, 'x', 1969]], abarca: [[a(37.8e6)]],
-    lecVista: [[a(1.5e10), a(1)]], lecSuceso: [[n, 'x', 'y']],
+    lecVista: [[a(1.5e10), a(1)]], lecSuceso: [[n, 'cuando', 'certeza', 'corto']],
     lecAno: [[n, 'x', a(37.8e6), a(1.57e6), a(437)]], lecDia: [[n, 'x', a(190e6), a(3.2e6), a(52900)]], lecHora: [[n, 'x', a(5250), a(87.5)]],
-    lecCae: [[n, 'x', F.fmtTime(720)]], lecMargen: [[F.fmtTime(78)]], lecCaeEntre: [[n, 'x', 'y']], lecAntes: [[n]], lecPrincipio: [[n]],
-    enAno: [[31, 'x', '23:47']], enDia: [['23:39']], enHora: [[59, 59]],
-    fichaComp: [[n, 'x', 'y', F.fmtTime(720)]], fichaCompEntre: [[n, 'x', 'y', 'z']], fichaAntes: [[n]],
+    lecCae: [[n, 'x', F.fmtTime(720)]], lecCaeMargen: [[n, 'x', F.fmtTime(720), F.fmtTime(78)]], lecCaeMin: [[n, 'cuando', F.fmtTime(120)]], tope: [['x']],
+    lecCaeEntre: [[n, 'x', 'y']], lecAntes: [[n]], lecPrincipio: [[n]],
+    enAno: [[31, 'x', '23:47'], [1, 'x', '1:05']], enDia: [['23:39'], ['1:05']], enHora: [[59, 59]],
+    fichaComp: [[n, 'x', 'y', F.fmtTime(720)]], fichaCompMargen: [[n, 'x', 'y', F.fmtTime(720), F.fmtTime(78)]], fichaCompMin: [[n, 'x', 'y', F.fmtTime(120)]],
+    fichaCompEntre: [[n, 'x', 'y', 'z']], fichaAntes: [[n]],
     fichaArbol: Object.values(ABUELOS).map(g => [g, F.fmtCount(2 ** g)]),
   };
 };
+/* Las lecturas del pie (las frases «lec…») dan una lista: la misma frase de más larga a más corta, y tiempo-app.js
+   pone la más larga que cabe entera. Lo que avisa de cuánto se sabe no es lo que se quita: SIEMPRE dice qué dato de
+   la frase tiene que estar en todas sus versiones (su lugar entre los argumentos): el nivel de certeza de un suceso y
+   el momento de una edad mínima, que llega ya con su «o antes». */
+const SIEMPRE = { lecSuceso: 2, lecCaeMin: 1 };
 const texts = {}, summary = [], figSummary = [];
 for (const lang of langs) {
   const file = 'tiempo-textos.' + lang + '.js', T = texts[lang] = loadTexts(path.join(here, file)), ref = texts.es;
@@ -336,7 +343,19 @@ for (const lang of langs) {
   for (const k of Object.keys(T.f)) {
     if (typeof T.f[k] !== 'function') continue;
     if (!args[k]) { err('tiempo-check.js no tiene argumentos de prueba para la frase', k); continue; }
-    args[k].forEach((a, i) => { const s = T.f[k](...a); if (typeof s !== 'string' || !s.trim() || /undefined|NaN|\[object/.test(s)) err('f.' + k, 'no da un texto válido:', s); todos.push([`f.${k} (caso ${i + 1})`, s]); });
+    args[k].forEach((a, i) => {
+      const r = T.f[k](...a), lista = Array.isArray(r), vs = lista ? r : [r];
+      if (lista !== /^lec/.test(k)) err('f.' + k, lista ? 'da una lista y no es una lectura del pie' : 'es una lectura del pie y debe dar una lista de versiones');
+      if (lista && vs.length < 2) err('f.' + k, 'debe dar al menos dos versiones, de más larga a más corta');
+      vs.forEach((s, j) => {
+        const cual = 'f.' + k + (lista ? ', versión ' + (j + 1) + ',' : '');
+        if (typeof s !== 'string' || !s.trim() || /undefined|NaN|\[object/.test(s)) { err(cual, 'no da un texto válido:', s); return; }
+        if (j && !(s.length < vs[j - 1].length)) err(cual, 'no es más corta que la anterior');
+        if (lista && (s !== s.trim() || !/\.$/.test(s))) err(cual, 'debe acabar en punto y sin espacios de más');
+        if (k in SIEMPRE && !s.includes(a[SIEMPRE[k]])) err(cual, 'ha perdido lo que no se puede quitar:', a[SIEMPRE[k]]);
+        todos.push([`f.${k} (caso ${i + 1}${lista ? ', versión ' + (j + 1) : ''})`, s]);
+      });
+    });
   }
   T.todos = Object.fromEntries(todos);
   /* cada texto que cita un dato debe decir su cifra */
@@ -352,6 +371,8 @@ for (const lang of langs) {
   if (ref && T !== ref) {
     for (const g of ['ui', 'f']) if (!same(Object.keys(T[g]), Object.keys(ref[g]))) err(g, 'no tiene las mismas claves que el español:', Object.keys(ref[g]).filter(k => !(k in T[g])).concat(Object.keys(T[g]).filter(k => !(k in ref[g]))).join(', '));
     for (const k of Object.keys(ref.f)) if (T.f[k] && T.f[k].length !== ref.f[k].length) err('f.' + k, 'no recibe los mismos datos que en español');
+    /* y cada lectura, las mismas versiones (la comparación de cifras de más abajo va versión a versión) */
+    { const de = t => Object.keys(t).filter(k => /^f\./.test(k)), a = de(ref.todos), b = de(T.todos); if (!same(a, b)) err('las frases no dan las mismas versiones que en español:', a.filter(k => !b.includes(k)).concat(b.filter(k => !a.includes(k))).join('; ')); }
     /* las cifras de cada texto deben ser las del original, con su formato y su escala */
     let figs = 0;
     for (const [what, a] of Object.entries(ref.todos)) {

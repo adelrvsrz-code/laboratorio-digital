@@ -1,5 +1,7 @@
 /* English texts of "How long ago", adapted from the Spanish original (tiempo-textos.es.js): same keys and same
-   figures, not the same words. tiempo-check.js checks both. British spelling; thousands typed with a plain space,
+   figures, not the same words. tiempo-check.js checks both. The phrases whose name starts with "lec" are the
+   readings of the footer and give a list, from the longest wording to the shortest: tiempo-app.js shows the longest
+   one that fits whole, and capitalises its first letter. British spelling; thousands typed with a plain space,
    which the shared base turns into a thin one. Mind the numbers written as words: the check counts them as figures
    ("two", "ten", "twelve"). */
 const T = {
@@ -103,20 +105,72 @@ const T = {
     fechaLarga: (d, mes, a) => `${d} ${mes} ${a}`,
     abarca: s => `spans ${s}`,
 
-    lecVista: (a, b) => `In view, what happened between ${a} and ${b} ago. Each mark of the ruler lies ten times further back than the next. Tap an event to see how much doubt there is about its date.`,
-    lecSuceso: (nombre, cuando, cert) => `${nombre}: ${cuando}. ${cert}.`,
-    lecAno: (o, hace, dia, hora, seg) => `The year starts with "${o}", ${hace}, and ends today: each day is ${dia}; each hour, ${hora}; each second, ${seg}.`,
-    lecDia: (o, hace, hora, min, seg) => `The day starts with "${o}", ${hace}, and ends now: each hour is ${hora}; each minute, ${min}; each second, ${seg}.`,
-    lecHora: (o, hace, min, seg) => `The hour starts with "${o}", ${hace}, and ends now: each minute is ${min}; each second, ${seg}.`,
-    lecCae: (nombre, cuando, faltan) => `"${nombre}" falls ${cuando}: ${faltan} before the end.`,
-    lecMargen: m => `Its margin, squeezed, is ${m} either way.`,
-    lecCaeEntre: (nombre, a, b) => `"${nombre}" falls between two moments: ${a} and ${b}.`,
-    lecAntes: nombre => `"${nombre}" happened before the chosen start: it does not fit in here.`,
-    lecPrincipio: nombre => `"${nombre}" is the start: everything else comes after it.`,
+    lecVista: (a, b) => [
+      `In view, what happened between ${a} and ${b} ago. Each mark of the ruler lies ten times further back than the next. Tap an event to see how much doubt there is about its date.`,
+      `In view, what happened between ${a} and ${b} ago. Tap an event to see how much doubt there is about its date.`,
+      `In view, what happened between ${a} and ${b} ago.`,
+      `From ${a} to ${b} ago.`,
+    ],
+    lecSuceso: (nombre, cuando, cert, corto) => [
+      `${nombre}: ${cuando}. ${cert}.`,
+      `${cuando}. ${cert}.`,
+      `${corto}. ${cert}.`,
+    ],
+    lecAno: (o, hace, dia, hora, seg) => [
+      `The year starts with "${o}", ${hace}, and ends today: each day is ${dia}; each hour, ${hora}; each second, ${seg}.`,
+      `The year starts with "${o}", ${hace}, and ends today: each day is ${dia}.`,
+      `The year starts with "${o}" and ends today: each day is ${dia}.`,
+      `Each day of the year is ${dia}.`,
+    ],
+    lecDia: (o, hace, hora, min, seg) => [
+      `The day starts with "${o}", ${hace}, and ends now: each hour is ${hora}; each minute, ${min}; each second, ${seg}.`,
+      `The day starts with "${o}", ${hace}, and ends now: each hour is ${hora}.`,
+      `The day starts with "${o}" and ends now: each hour is ${hora}.`,
+      `Each hour of the day is ${hora}.`,
+    ],
+    lecHora: (o, hace, min, seg) => [
+      `The hour starts with "${o}", ${hace}, and ends now: each minute is ${min}; each second, ${seg}.`,
+      `The hour starts with "${o}", ${hace}, and ends now: each minute is ${min}.`,
+      `The hour starts with "${o}" and ends now: each minute is ${min}.`,
+      `Each minute of the hour is ${min}.`,
+    ],
+    lecCaeMargen: (nombre, cuando, faltan, m) => [
+      `"${nombre}" falls ${cuando}: ${faltan} before the end. Its margin, squeezed, is ${m} either way.`,
+      `It falls ${cuando}: ${faltan} before the end. Its margin, squeezed, is ${m} either way.`,
+    ],
+    lecCae: (nombre, cuando, faltan) => [
+      `"${nombre}" falls ${cuando}: ${faltan} before the end.`,
+      `It falls ${cuando}: ${faltan} before the end.`,
+      `It falls ${cuando}.`,
+    ],
+    tope: cuando => `${cuando} or earlier`,
+    lecCaeMin: (nombre, cuando, faltan) => [
+      `"${nombre}" falls ${cuando}: it is a minimum age, at least ${faltan} before the end.`,
+      `It falls ${cuando}: it is a minimum age, at least ${faltan} before the end.`,
+      `It falls ${cuando}: it is a minimum age.`,
+      `It falls ${cuando}.`,
+    ],
+    lecCaeEntre: (nombre, a, b) => [
+      `"${nombre}" falls between two moments: ${a} and ${b}.`,
+      `It falls between two moments: ${a} and ${b}.`,
+      `Two moments: ${a} and ${b}.`,
+    ],
+    lecAntes: nombre => [
+      `"${nombre}" happened before the chosen start: it does not fit in here.`,
+      `It happened before the chosen start: it does not fit in here.`,
+      `Before the chosen start.`,
+    ],
+    lecPrincipio: nombre => [
+      `"${nombre}" is the start: everything else comes after it.`,
+      `It is the start: everything else comes after it.`,
+      `It is the start.`,
+    ],
     enAno: (dia, mes, hora) => `on ${dia} ${mes} at ${hora}`,
     enDia: hora => `at ${hora}`,
     enHora: (min, s) => `at minute ${min}, second ${s}`,
     fichaComp: (o, unidad, cuando, faltan) => `With "${o}" as the start and everything in ${unidad}: ${cuando}, ${faltan} before the end.`,
+    fichaCompMargen: (o, unidad, cuando, faltan, m) => `With "${o}" as the start and everything in ${unidad}: ${cuando}, ${faltan} before the end. Its margin, squeezed, is ${m} either way.`,
+    fichaCompMin: (o, unidad, cuando, faltan) => `With "${o}" as the start and everything in ${unidad}: ${cuando}, at least ${faltan} before the end.`,
     fichaCompEntre: (o, unidad, a, b) => `With "${o}" as the start and everything in ${unidad}, between two moments: ${a} and ${b}.`,
     fichaAntes: o => `It happened before "${o}", the chosen start.`,
     fichaArbol: (g, places) => `Your tree, ${g} generations back: ${places} places`,
@@ -208,7 +262,7 @@ const T = {
 
   notas: {
     'log': { n: 'Why the ruler is not even', d: 'In room 1 each mark of the ruler lies 10 times further back than the next. With an even ruler nothing would show: from the Big Bang, 13 787 million years ago, to the first writing, some 5 300 years ago, the ratio is 2.6 million to 1, and on a screen 1 000 pixels wide the whole of written history would take up far less than a pixel. The price is that distances mislead: the same stretch of screen is worth billions of years at one end and a century at the other. Room 2 undoes the trick.' },
-    'ancho': { n: 'What the width of each bar measures', d: 'The margin of the date in proportion to its age: that is how a ruler of this kind works. The birth of the solar system, 4 567.3 million years ago, is known to within 160 000 years: 0.0035%, a line thinner than a pixel. Our species, 315 000 years old, has a margin of 34 000 years: 11%. What is recent is not always what is best known.' },
+    'ancho': { n: 'What the width of each bar measures', d: 'The margin of the date in proportion to its age: that is how a ruler of this kind works. The birth of the solar system, 4 567.30 million years ago, is known to within 160 000 years: 0.0035%, a line thinner than a pixel. Our species, 315 000 years old, has a margin of 34 000 years: 11%. What is recent is not always what is best known.' },
     'modelo': { n: 'The age of the universe depends on a model', d: 'No clock shows it: it comes from fitting the standard cosmological model to the measurements of the microwave background. With those of the Planck satellite and those of the distribution of galaxies it gives 13 787 million years, with a margin of 20 million; with those of Planck alone, 13 797 million, with a margin of 23 million. The margin says how much doubt there is within the model, not how much doubt there is about the model.' },
     'vida': { n: 'Why the origin of life is a smear', d: 'The oldest convincing signs are those of the Dresser Formation, in Australia, 3 480 million years old: layers built by microbes and other traces. Long before, 4 100 million years ago, a zircon trapped a speck of graphite whose carbon might be of biological origin; its authors call it "potentially biogenic". Between one date and the other lie 620 million years, longer than the time since the Cambrian began. That is what the smear says: nobody knows.' },
     'luna': { n: 'Two ages for the Moon', d: 'The zircons brought back by Apollo 14 show that the crust of the Moon had already separated 4 510 million years ago. Other datings, made on different lunar rocks, put the impact that formed it at between 4 350 and 4 420 million years ago. The line draws the whole range.' },
@@ -222,7 +276,7 @@ const T = {
   pasos: {
     'linea': { n: 'Everything, on one line', d: 'At one end, the Big Bang; at the other, the first image of a black hole. From one to the other, 50 events, each at its date. The background colours are stretches: the cosmos, the young Earth, life in plain sight, humans and written history.' },
     'diez': { n: 'A ruler that stretches', d: 'With an even ruler, everything human would fit in the last pixel. Here each mark lies 10 times further back than the next: 10 years, 100 years, 1 000 years… That way everything fits, but beware: the same stretch of screen is worth far more time the further back it lies.' },
-    'fino': { n: 'A hairline', d: 'The solar system was born 4 567.3 million years ago, give or take 160 000 years. That is 0.0035%: even with the line magnified, its bar is still a hairline. It is known so well because some meteorites keep its first solids, and the uranium inside them is an excellent clock.' },
+    'fino': { n: 'A hairline', d: 'The solar system was born 4 567.30 million years ago, give or take 160 000 years. That is 0.0035%: even with the line magnified, its bar is still a hairline. It is known so well because some meteorites keep its first solids, and the uranium inside them is an excellent clock.' },
     'mancha': { n: 'A smear', d: 'Next to it, life. Its first traces lie somewhere between 4 100 and 3 480 million years ago: the bar is a smear 620 million years wide. It is not a flaw in the drawing; it is what is known. On this line every event is as wide as the doubt about it.' },
     'kpg': { n: 'The day everything changed', d: 'An asteroid fell 66.052 million years ago and that was the end of the dinosaurs that were not birds, which had been on Earth for some 167 million years. The date is known to within 43 000 years, 0.065%: it is that of a volcanic ash left a centimetre above the impact layer.' },
     'sapiens': { n: 'Us', d: 'The oldest fossils of our species are 315 000 years old, with a margin of 34 000 years: 11%. The date comes from measuring how long ago fire heated some knapped stones. In proportion, it is known worse than the birth of the solar system.' },
