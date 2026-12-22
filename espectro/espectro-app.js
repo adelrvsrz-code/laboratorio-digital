@@ -433,7 +433,7 @@ addEventListener('click', e => {
 addEventListener('keydown', e => {
   const tag = (e.target.tagName || '').toLowerCase();
   if (e.key === 'Escape') { for (const d of document.querySelectorAll('dialog[open]')) d.close(); closePanel(); stopTour(); return; }
-  if (tag === 'input' || tag === 'select' || tag === 'textarea' || document.querySelector('dialog[open]')) return;
+  if (tag === 'input' || tag === 'select' || tag === 'textarea' || document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey) return;
   if ((e.key === ' ' || e.key === 'Enter') && (tag === 'button' || tag === 'a')) return;
   const k = e.key;
   if (k === 'ArrowRight' && e.shiftKey) { stopTour(); setC(S.tc + 60 / S.ppd); }
