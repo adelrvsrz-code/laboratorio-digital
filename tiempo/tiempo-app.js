@@ -20,9 +20,15 @@ const cifra = (e, t) => e.ma != null ? F.num((t / 1e6).toFixed(e.dec)) : F.num(S
 const unidad = e => T.ui[e.ma != null ? 'u.ma' : 'u.a'];
 const tramo = anos => F.fmtTime(anos * ANO_S);
 const redondo = (x, n) => Number(x.toPrecision(n));
+/* un tramo que no es de ninguna fuente sino de una regla de tres (lo que vale un día del año comprimido, lo que abarca
+   una tira): con tres cifras, que es con las que lo dicen los textos */
+const tramo3 = anos => tramo(redondo(anos, 3));
 /* un margen como parte de la fecha, con dos cifras que digan algo: «0,0035 %», «11 %» */
 function parte(x) { const p = x * 100; return F.pct(x, p >= 9.5 ? 0 : Math.max(1, 1 - Math.floor(L10(p)))); }
 const hace = (e, t) => T.f.hace(cifra(e, t), unidad(e));
+/* lo que hace del suceso que sirve de principio en la sala 2. Comprimir pide una sola cifra, y si la fuente da un
+   intervalo (o una edad mínima) se toma su centro, que no es una fecha de nadie: se dice con un «unos» */
+const principio = o => o.centro && !o.min ? cifra(o, o.t) : T.f.unos(cifra(o, o.t));
 const fechaDe = e => e.fecha.length === 3 ? T.f.fechaLarga(e.fecha[2], T.meses[e.fecha[1] - 1], e.fecha[0]) : String(e.fecha[0]);
 /* cuándo fue un suceso, con todo lo que se sabe de su fecha. Un margen que no es simétrico se dice con sus dos
    extremos (la comparación deja pasar el último decimal de la suma y la resta). El de una cifra redonda no es de la
@@ -100,7 +106,10 @@ function irA(c, z, suave) {
   else { S.c = v.c; S.z = v.z; A.on = false; }
   recalc();
 }
-const verSuceso = (e, z) => irA(e.lt, Math.max(z || Math.min(S.z, EJE.ir), (e.lv - e.lj) * 2.5), true);
+/* adonde va la línea: si está de viaje, su destino; si no, donde está. Lo que se pide con un botón o una tecla se
+   cuenta desde ahí y no desde el punto por el que se pasa: así varias pulsaciones seguidas suman */
+const destino = () => A.on ? { c: A.c1, z: A.z1 } : { c: S.c, z: S.z };
+const verSuceso = (e, z) => irA(e.lt, Math.max(z || Math.min(destino().z, EJE.ir), (e.lv - e.lj) * 2.5), true);
 
 /* ---------- medidas ---------- */
 /* Tres disposiciones, las mismas que en tiempo-styles.css: baja (apaisada y con poco alto), en columna (estrecha) y
@@ -129,6 +138,7 @@ function measure(apretar) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   L.d = { x: G.xL, y: G.top, w: G.xR - G.xL, h: G.bot - G.top };
   if (hint) hint.style.top = Math.max(G.top + 4, (G.top + G.bot) / 2 - 18) + 'px';
+  ajustarLectura();
   S.dirty = true;
 }
 
@@ -144,8 +154,14 @@ function caja(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect
 /* el ancho de un texto con una fuente, medido una sola vez (hasta que llegan las tipografías de verdad) */
 let ANCHOS = new Map();
 function ancho(s, px, peso) { const k = px + '|' + peso + '|' + s; let w = ANCHOS.get(k); if (w === undefined) { fuente(px, peso); w = ctx.measureText(s).width; ANCHOS.set(k, w); } return w; }
-/* los sucesos en el orden en que se rotulan: el elegido, luego por preferencia y, a igualdad, el más antiguo */
-const porPreferencia = (a, b) => (b.e.id === S.sel) - (a.e.id === S.sel) || a.e.prio - b.e.prio || a.e.i - b.e.i;
+/* Los sucesos en el orden en que se rotulan: por preferencia y, a igualdad, el más antiguo. El orden no depende de
+   cuál está elegido: si dependiera, al elegir uno los rótulos cambiarían de carril y un segundo toque en el mismo
+   punto ya no caería en él. Solo cuando el elegido se queda sin rótulo se reparte otra vez con él por delante. */
+const porPreferencia = (a, b) => a.e.prio - b.e.prio || a.e.i - b.e.i;
+function repartir(cosas, carriles, hueco) {
+  const donde = TMP.colocar(cosas, carriles, hueco), i = S.sel ? cosas.findIndex(c => c.id === S.sel) : -1;
+  return i < 0 || donde[S.sel] >= 0 ? donde : TMP.colocar([cosas[i]].concat(cosas.slice(0, i), cosas.slice(i + 1)), carriles, hueco);
+}
 
 /* Sala 1, la línea. El eje es el logaritmo de los años que hace: lo antiguo a la izquierda, y cada marca de la regla
    queda diez veces más atrás que la siguiente. Los fondos de color son los reinos. Cada suceso es una barra que va
@@ -188,18 +204,24 @@ function dibLinea() {
   /* los sucesos a la vista, y sus carriles */
   const alto = prieto ? 31 : 36, carriles = Math.max(1, Math.floor((yR - 8 - y0) / alto));
   const vis = EV.filter(e => e.lj <= Lg + .02 * S.z && e.lv >= Lg - S.z * 1.02).map(e => {
-    const xa = X(e.lv), xb = Math.max(X(e.lj), xa + 3), n = T.sucesos[e.id].n, sub = prieto && e.id !== S.sel ? '' : corto(e);
+    const xa = X(e.lv), xb = Math.max(X(e.lj), xa + 3), n = T.sucesos[e.id].n, sub = prieto ? '' : corto(e);
     const wn = ancho(n, 12.5, 600), wl = wn + (sub ? 9 + ancho(sub, 11.5, 400) : 0), lx = clamp(xa, o.x + 7, Math.max(o.x + 7, o.x + w - wl - 7));   /* 7 px: lo que sobresale la caja del suceso elegido */
     return { e, id: e.id, xa, xb, n, sub, wn, wl, lx, a: Math.min(xa, lx) - 3, b: Math.max(xb, lx + wl) + 3 };
   }).sort(porPreferencia);
-  const donde = TMP.colocar(vis, carriles, 7);
+  const donde = repartir(vis, carriles, 7);
+  /* con la línea prieta los rótulos van sin fecha; el del suceso elegido la lleva si le cabe sin moverse de su sitio */
+  { const v = prieto && S.sel ? vis.find(u => u.id === S.sel) : null, k = v ? donde[v.id] : -1;
+    if (k >= 0) {
+      const sub = corto(v.e), wl = v.wn + 9 + ancho(sub, 11.5, 400), b = Math.max(v.xb, v.lx + wl) + 3;
+      if (v.lx + wl + 7 <= o.x + w && !vis.some(u => u !== v && donde[u.id] === k && u.a < b + 7 && u.b > v.a - 7)) { v.sub = sub; v.wl = wl; v.b = b; }
+    } }
   HIT = [];
   ctx.save(); ctx.beginPath(); ctx.rect(o.x, o.y, w, o.h); ctx.clip();
   for (const v of vis) {                                        /* primero las guías y los puntos de la regla */
     const k = donde[v.id], col = TINTE[v.e.reino], xt = X(v.e.lt), sel = v.id === S.sel;
     if (k >= 0) { ctx.strokeStyle = hexA(col, sel ? .5 : .16); ctx.lineWidth = 1; linea(Math.round(xt) + .5, y0 + k * alto + 27, Math.round(xt) + .5, yR - 3); }
     punto(xt, yR + .5, k >= 0 ? 2.5 : 3.2, k >= 0 ? col : hexA(col, .85), FONDO);
-    HIT.push({ id: v.id, x0: xt - 9, y0: yR - 10, x1: xt + 9, y1: yR + 12 });
+    HIT.push({ id: v.id, e: v.e, xa: xt, xb: xt, x0: xt - 9, y0: yR - 10, x1: xt + 9, y1: yR + 12 });
   }
   for (const v of vis) {
     const k = donde[v.id]; if (k < 0) continue;
@@ -213,7 +235,7 @@ function dibLinea() {
     }
     fuente(12.5, 600); rotulo(v.n, v.lx, y + 12, sel ? '#fff' : TINTA);
     if (v.sub) { fuente(11.5, 400); rotulo(v.sub, v.lx + v.wn + 9, y + 12, TENUE); }
-    HIT.push({ id: v.id, x0: v.a, y0: y - 2, x1: v.b, y1: y + alto - 3 });
+    HIT.push({ id: v.id, rot: true, x0: v.a, y0: y - 2, x1: v.b, y1: y + alto - 3 });
   }
   ctx.restore();
 }
@@ -225,14 +247,15 @@ function dibLinea() {
    Sobre cada tira, las duraciones. Si no caben todas las tiras, n0 dice cuál es la primera. */
 function dibAno() {
   const o = L.d, niv = Q.niv, total = niv[0].L, w = o.w, prieto = S.mob || S.low;
-  const n = clamp(Math.floor(o.h / (prieto ? 92 : 112)), 1, niv.length); Q.n = n;
+  /* una tira necesita su cabecera (cab), un carril de rótulos y cuatro píxeles de aire; con sitio, dos carriles y más aire */
+  const cab = 66, carril = 18, n = clamp(Math.floor(o.h / (prieto ? cab + carril + 4 : 112)), 1, niv.length); Q.n = n;
   const sel = S.sel ? DE[S.sel] : null;
   if (S.asoma) {                                               /* que la tira del suceso elegido quede a la vista */
     S.asoma = false; const dj = sel && sel.t <= Q.T0 ? TMP.nivelDe(resto(sel.t), niv) : -1;
     if (dj >= 0) S.n0 = dj < S.n0 ? dj : dj > S.n0 + n - 1 ? dj - n + 1 : S.n0;
   }
-  const n0 = S.n0 = clamp(S.n0, 0, niv.length - n), bh = Math.min(o.h / n, 200), cab = 66;
-  const carriles = Math.max(1, Math.floor((bh - cab - 4) / 18));
+  const n0 = S.n0 = clamp(S.n0, 0, niv.length - n), bh = Math.min(o.h / n, 200);
+  const carriles = Math.max(1, Math.floor((bh - cab - 4) / carril));
   ctx.setLineDash([]); ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
   HIT = [];
   const dentro = EV.filter(e => e.t <= Q.T0 * (1 + 1e-12)).map(e => ({ e, rv: Math.min(resto(e.viejo), total), rj: resto(e.joven), rt: resto(e.t) }));
@@ -247,7 +270,7 @@ function dibAno() {
     }
     /* título, y el tiempo de verdad que abarca */
     fuente(13, 700, FD); const tit = n0 + j === 0 ? T.niveles.todo[nv.id] : T.niveles.ultimo[nv.id]; rotulo(tit, o.x, yb + 13, TINTA);
-    { const xt = o.x + ctx.measureText(tit).width + 14; fuente(11.5); const s = T.f.abarca(tramo(Q.T0 * nv.L / total)); if (xt + ctx.measureText(s).width <= o.x + w) rotulo(s, o.x + w, yb + 13, TENUE, 'right'); }
+    { const xt = o.x + ctx.measureText(tit).width + 14; fuente(11.5); const s = T.f.abarca(n0 + j ? tramo3(Q.T0 * nv.L / total) : T.f.cvUno(principio(DE[S.o]), unidad(DE[S.o])));   /* la primera, lo que hace del principio, con su cifra */ if (xt + ctx.measureText(s).width <= o.x + w) rotulo(s, o.x + w, yb + 13, TENUE, 'right'); }
     /* la tira y su regla */
     caja(o.x, ys, w, hs, 4); ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fill();
     fuente(10.5); ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 1;
@@ -279,20 +302,22 @@ function dibAno() {
     const aqui = dentro.filter(d => d.rj <= nv.L), rot = [];
     for (const d of aqui) {
       const e = d.e, col = TINTE[e.reino], xa = X(Math.min(d.rv, nv.L)), xb = Math.max(X(d.rj), xa + 2), es = e.id === S.sel;
+      if (e.min) { const x0 = Math.max(o.x, xa - Math.min(70, Math.max(24, xb - xa))); if (xa > x0) { const g = ctx.createLinearGradient(x0, 0, xa, 0); g.addColorStop(0, hexA(col, 0)); g.addColorStop(1, hexA(col, .6)); ctx.fillStyle = g; ctx.fillRect(x0, ys - 2, xa - x0, hs + 4); } }   /* una edad mínima se desvanece hacia lo antiguo, como en la línea */
       ctx.fillStyle = xb - xa > 3.5 ? hexA(col, .6) : col; ctx.fillRect(xa, ys - 2, xb - xa, hs + 4);
       if (e.centro && xb - xa > 9) { ctx.fillStyle = '#eef0ff'; ctx.fillRect(X(d.rt) - 1, ys - 2, 2, hs + 4); }
       if (es) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.strokeRect(xa - 2, ys - 4, xb - xa + 4, hs + 8); }
-      HIT.push({ id: e.id, x0: xa - 6, y0: ys - 8, x1: xb + 6, y1: ys + hs + 8 });
-      if (d.tira === n0 + j && d.rt <= nv.L * (1 + 1e-9)) { const s = T.sucesos[e.id].n, ws = ancho(s, 12, es ? 700 : 500), xt = X(d.rt), lx = clamp(xt - 6, o.x, o.x + w - ws); rot.push({ e, id: e.id, s, ws, xt, lx, a: lx - 2, b: lx + ws + 2 }); }
+      HIT.push({ id: e.id, e, xa, xb, x0: xa - 6, y0: ys - 8, x1: xb + 6, y1: ys + hs + 8 });
+      /* el rótulo se mide siempre con el mismo peso: el del suceso elegido va en negrita, pero no por eso cambia de sitio */
+      if (d.tira === n0 + j && d.rt <= nv.L * (1 + 1e-9)) { const s = T.sucesos[e.id].n, ws = ancho(s, 12, 500), xt = X(d.rt), lx = clamp(xt - 6, o.x, o.x + w - ws); rot.push({ e, id: e.id, s, ws, xt, lx, a: lx - 2, b: lx + ws + 2 }); }
     }
     rot.sort(porPreferencia);
-    const donde = TMP.colocar(rot, carriles, 8);
+    const donde = repartir(rot, carriles, 8);
     for (const r of rot) {
       const k = donde[r.id]; if (k < 0) continue;
-      const y = yb + cab + k * 18, es = r.id === S.sel, col = TINTE[r.e.reino], xg = clamp(r.xt, r.lx + 3, r.lx + r.ws - 3);
+      const y = yb + cab + k * carril, es = r.id === S.sel, col = TINTE[r.e.reino], xg = clamp(r.xt, r.lx + 3, r.lx + r.ws - 3);
       ctx.strokeStyle = hexA(col, es ? .9 : .45); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(r.xt, ys + hs + 3); ctx.lineTo(r.xt, ys + hs + 6); ctx.lineTo(xg, y - 1); ctx.stroke();
       fuente(12, es ? 700 : 500); rotulo(r.s, r.lx, y + 12, es ? '#fff' : TINTA);
-      HIT.push({ id: r.id, x0: r.a, y0: y - 1, x1: r.b, y1: y + 16 });
+      HIT.push({ id: r.id, rot: true, x0: r.a, y0: y - 1, x1: r.b, y1: y + 16 });
     }
   }
   if (botonesTiras() ) pintarTiras();
@@ -304,7 +329,7 @@ function draw() {
 }
 
 /* ---------- interfaz: controles y lectura ---------- */
-const lecturaEl = $('#lectura'), acciones = $('#acciones');
+const lecturaEl = $('#lectura'), lec = $('#lec'), acciones = $('#acciones'), pie = $('#pie');
 let tirasVistas = '';
 /* si ha cambiado lo que hay que decir en los botones de las tiras */
 function botonesTiras() { const s = S.n0 + '/' + Q.n + '/' + Q.niv.length; if (s === tirasVistas) return false; tirasVistas = s; return true; }
@@ -336,45 +361,63 @@ function caeEn(e) {
   if (e.id === S.o) return { principio: true };
   if (e.t > Q.T0) return null;
   const total = Q.niv[0].L, rv = Math.min(resto(e.viejo), total), rj = resto(e.joven), rt = resto(e.t);
+  /* de una edad mínima solo se sabe el momento más tardío: pudo ser antes */
+  if (e.min) return { tope: T.f.tope(comprimido(rj)), faltan: F.fmtTime(rj) };
   /* un momento y lo que falta para el final; el margen de una cifra redonda no es de la fuente y no se dice */
   if (e.centro && !e.min) return { uno: comprimido(rt), faltan: F.fmtTime(rt), margen: e.red ? 0 : (rv - rj) / 2 };
   /* un intervalo: sus dos momentos, salvo que comprimidos se escriban igual */
   const de = comprimido(rv), a = comprimido(rj);
   return de === a ? { uno: de, faltan: F.fmtTime(rt), margen: 0 } : { de, a };
 }
+/* Lo que dice el pie, en versiones de la más larga a la más corta (las frases de T.f que empiezan por «lec» son
+   listas); ajustarLectura pone la más larga que cabe entera. */
 function lectura() {
   const e = S.sel ? DE[S.sel] : null, n = e ? T.sucesos[e.id].n : '';
   if (S.vista === 'linea') {
-    if (e) return T.f.lecSuceso(n, cuando(e), T.cert[e.z][0]);
-    /* la regla sigue un poco más allá del suceso más antiguo, pero antes de él no hay nada que leer */
-    const Lg = S.c + S.z / 2, viejo = 10 ** Lg, a = EV[0];
-    return T.f.lecVista(F.withWord(viejo >= a.t ? a.t : redondo(viejo, 2), 'y'), F.withWord(redondo(Math.max(10 ** (Lg - S.z), EJE.min), 2), 'y'));
+    if (e) return T.f.lecSuceso(n, cuando(e), T.cert[e.z][0], corto(e));
+    /* la regla sigue un poco más allá del suceso más antiguo, pero antes de él no hay nada que leer: ahí la vista
+       empieza en ese suceso, y se dice con su cifra */
+    const v = destino(), Lg = v.c + v.z / 2, viejo = 10 ** Lg, a = EV[0];
+    return T.f.lecVista(viejo >= a.t ? T.f.cvUno(cifra(a, a.t), unidad(a)) : F.withWord(redondo(viejo, 2), 'y'), F.withWord(redondo(Math.max(10 ** (Lg - v.z), EJE.min), 2), 'y'));
   }
   if (e) {
     const c = caeEn(e);
     if (!c) return T.f.lecAntes(n);
     if (c.principio) return T.f.lecPrincipio(n);
-    if (c.uno) return T.f.lecCae(n, c.uno, c.faltan) + (c.margen > 0 ? ' ' + T.f.lecMargen(F.fmtTime(c.margen)) : '');
+    if (c.tope) return T.f.lecCaeMin(n, c.tope, c.faltan);
+    if (c.uno) return (c.margen > 0 ? T.f.lecCaeMargen(n, c.uno, c.faltan, F.fmtTime(c.margen)) : []).concat(T.f.lecCae(n, c.uno, c.faltan));
     return T.f.lecCaeEntre(n, c.de, c.a);
   }
-  const o = DE[S.o], no = T.sucesos[o.id].n, ho = hace(o, o.t), eq = s => tramo(Q.T0 * s / Q.niv[0].L);
+  const o = DE[S.o], no = T.sucesos[o.id].n, ho = T.f.hace(principio(o), unidad(o)), eq = s => tramo3(Q.T0 * s / Q.niv[0].L);
   return S.u === 'ano' ? T.f.lecAno(no, ho, eq(TMP.DIA), eq(3600), eq(1)) : S.u === 'dia' ? T.f.lecDia(no, ho, eq(3600), eq(60), eq(1)) : T.f.lecHora(no, ho, eq(60), eq(1));
+}
+/* La caja de la lectura tiene un alto fijo en cada disposición (tiempo-styles.css), para que el pie mida lo mismo con
+   un suceso elegido que sin él y el dibujo no se mueva al elegir. Dentro va la versión más larga que cabe entera: ni
+   más líneas que la caja ni, donde es una sola línea, más ancha. Si no cabe ni la más corta, se queda esa. */
+let LEC = [''], lecClave = null;
+function ajustarLectura() {
+  const clave = LEC.join('\n') + '|' + root.className + '|' + lecturaEl.clientWidth + '|' + lecturaEl.clientHeight;
+  if (clave === lecClave) return; lecClave = clave;
+  lec.classList.remove('corta');
+  for (const s of LEC) { txt(lec, s); if (lec.offsetHeight <= lecturaEl.clientHeight + 1 && lec.scrollWidth <= lec.clientWidth + 1) return; }
+  lec.style.webkitLineClamp = Math.max(1, Math.floor((lecturaEl.clientHeight + 1) / (parseFloat(getComputedStyle(lec).lineHeight) || 19))); lec.classList.add('corta');
 }
 
 function pintar() {
   const e = S.sel ? DE[S.sel] : null;
   if (S.vista === 'linea') {
-    const r = reinoDe(10 ** S.c), entera = Math.abs(S.z - TODO.z) < 1e-6;   /* con la línea entera a la vista no se está en ningún tramo */
+    const v = destino(), r = reinoDe(10 ** v.c), entera = Math.abs(v.z - TODO.z) < 1e-6;   /* con la línea entera a la vista no se está en ningún tramo */
     for (const c of $$('#reinos .chipb')) c.setAttribute('aria-pressed', !entera && c.dataset.v === r.id);
     root.style.setProperty('--tint', e ? TINTE[e.reino] : r.tinte);
-    $('#b-todo').disabled = Math.abs(S.z - TODO.z) < 1e-6; $('#b-mas').disabled = S.z <= EJE.zMin + 1e-9; $('#b-menos').disabled = $('#b-todo').disabled;
+    $('#b-todo').disabled = $('#b-menos').disabled = entera; $('#b-mas').disabled = v.z <= EJE.zMin + 1e-9;
   } else {
     pintarOrigenes(); seg('#s-unidad', S.u); pintarTiras();
     root.style.setProperty('--tint', TINTE[DE[S.o].reino]);
   }
-  acciones.hidden = !e;
+  acciones.hidden = !e; pie.classList.toggle('con-sel', !!e);
   $('#b-aqui').disabled = !e || e.id === S.o;
-  const s = lectura(); txt(lecturaEl, s);
+  LEC = lectura().map(mayus); ajustarLectura();
+  const s = LEC[0];                                                                 /* a quien no mira la pantalla se le dice entera */
   clearTimeout(S.voz2); S.voz2 = setTimeout(() => txt($('#live'), s), 700);        /* se anuncia cuando el cambio se asienta */
 }
 
@@ -395,18 +438,17 @@ function elegir(id, ver) {
 /* el suceso anterior o el siguiente en el tiempo; sin ninguno elegido, el más cercano al centro de lo que se ve */
 function vecino(d) {
   let e = S.sel ? EV[DE[S.sel].i + d] : null;
-  if (!S.sel) e = S.vista === 'linea' ? EV.reduce((m, x) => Math.abs(x.lt - S.c) < Math.abs(m.lt - S.c) ? x : m) : DE[S.o];
+  const v = destino();
+  if (!S.sel) e = S.vista === 'linea' ? EV.reduce((m, x) => Math.abs(x.lt - v.c) < Math.abs(m.lt - v.c) ? x : m) : DE[S.o];
   if (!e) return;
   S.sel = e.id;
   if (S.vista === 'ano') { S.asoma = true; return recalc(); }
-  const Lg = S.c + S.z / 2;
-  if (e.lt > Lg - S.z * .08 || e.lt < Lg - S.z * .92) irA(e.lt, S.z, true); else recalc();
+  const Lg = v.c + v.z / 2;
+  if (e.lt > Lg - v.z * .08 || e.lt < Lg - v.z * .92) irA(e.lt, v.z, true); else recalc();
 }
 function empezarAqui() { if (!S.sel) return; S.o = S.sel; S.n0 = 0; S.sel = null; cerrar(); if (S.vista === 'ano') recalc(); else setVista('ano'); }
-function acercar(f, ancla) {
-  const o = L.d, Lg = S.c + S.z / 2, a = ancla == null ? .5 : clamp((ancla - o.x) / o.w, 0, 1), l = Lg - a * S.z, z = TMP.limitar(S.c, S.z * f, EJE).z;
-  irA(l + a * z - z / 2, z, ancla == null);
-}
+/* acerca o aleja la línea sin mover su centro, con un botón o una tecla */
+function acercar(f) { const v = destino(); irA(v.c, v.z * f, true); }
 function ponTira(d) { S.n0 = clamp(S.n0 + d, 0, Math.max(0, Q.niv.length - Q.n)); recalc(); }
 
 /* ---------- ficha y buscador ---------- */
@@ -425,7 +467,8 @@ function pintarFicha() {
   $('#fi-cuando').innerHTML = esc(mayus(cuando(e))) + '.' + (nota ? `<small>${esc(nota)}</small>` : '');
   txt($('#fi-como'), prose(t.d));
   $('#fi-fuente-t').hidden = $('#fi-fuente').hidden = !t.f; txt($('#fi-fuente'), t.f || '');
-  txt($('#fi-comp'), !c ? T.f.fichaAntes(o) : c.principio ? T.f.lecPrincipio(t.n) : c.uno ? T.f.fichaComp(o, UNI[S.u], c.uno, c.faltan) : T.f.fichaCompEntre(o, UNI[S.u], c.de, c.a));
+  txt($('#fi-comp'), !c ? T.f.fichaAntes(o) : c.principio ? T.f.lecPrincipio(t.n)[0] : c.tope ? T.f.fichaCompMin(o, UNI[S.u], c.tope, c.faltan)
+    : !c.uno ? T.f.fichaCompEntre(o, UNI[S.u], c.de, c.a) : c.margen > 0 ? T.f.fichaCompMargen(o, UNI[S.u], c.uno, c.faltan, F.fmtTime(c.margen)) : T.f.fichaComp(o, UNI[S.u], c.uno, c.faltan));
   $('#fi-prev').disabled = e.i === 0; $('#fi-next').disabled = e.i === EV.length - 1; $('#fi-aqui').disabled = e.id === S.o;
   /* lo que «Todos somos primos» enseña de ese momento, si hay algo */
   const p = Object.prototype.hasOwnProperty.call(PRIMOS, e.id) ? PRIMOS[e.id] : '';
@@ -435,7 +478,9 @@ function pintarFicha() {
   $('#fi-arbol').hidden = !g; if (g) { txt($('#fi-abuelos'), T.f.fichaArbol(g, F.fmtCount(2 ** g))); $('#fi-abuelos').href = ABUELOS_BASE + '#cuenta&g=' + g; }
 }
 function abrirFicha() { if (!S.sel) return; pintarFicha(); abrir('#d-ficha'); }
-const llano = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+/* lo que se teclea y los nombres, igualados para compararlos: sin tildes, en minúsculas y con las comillas y los apóstrofos
+   rectos, que un teclado los escribe de una forma y un teléfono de otra */
+const llano = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d\u00ab\u00bb]/g, '"').toLowerCase();
 function buscar() {
   const k = llano(q.value.trim()), lista = EV.filter(e => !k || llano(T.sucesos[e.id].n).includes(k));
   res.innerHTML = lista.length ? lista.map(e => `<li><button type="button" data-v="${e.id}"><span>${ficha(e.id)}</span><small>${esc(corto(e))}</small></button></li>`).join('') : `<li class="nada">${esc(T.ui['buscar.nada'])}</li>`;
@@ -464,7 +509,7 @@ const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irP
    principio; u, la unidad; n, la primera tira. Los identificadores no se traducen. */
 const mil = x => String(Math.round(x * 1000) / 1000);
 function estado() {
-  const p = [S.vista], v = A.on ? { c: A.c1, z: A.z1 } : S;
+  const p = [S.vista], v = destino();
   if (S.sel) p.push('s=' + S.sel);
   if (Math.abs(v.z - TODO.z) > 1e-6 || Math.abs(v.c - TODO.c) > 1e-6) p.push('c=' + mil(v.c), 'z=' + mil(v.z));
   if (S.o !== ORIGENES[0]) p.push('o=' + S.o);
@@ -518,7 +563,19 @@ function frame(t) {
    sin arrastre elige el suceso que hay debajo, y si ya estaba elegido abre su ficha. El toque se atiende al levantar
    el dedo. */
 const dedos = new Map(); let gesto = null, atendido = 0;                      /* atendido: cuándo atendió el visor el último toque */
-const tocado = (x, y) => { for (let i = HIT.length - 1; i >= 0; i--) { const h = HIT[i]; if (x >= h.x0 && x <= h.x1 && y >= h.y0 && y <= h.y1) return h.id; } return null; };
+/* Qué suceso hay en un punto. Si ahí hay un rótulo, el suyo: los rótulos no se pisan, ni entre ellos ni con las marcas.
+   Entre marcas, la que quede más cerca; a igualdad, la más estrecha, que es la difícil de tocar, y luego la de más
+   preferencia. El suceso elegido lleva ventaja, para que un segundo toque abra su ficha aunque no caiga en el mismo
+   píxel: gana si no queda mucho más lejos que la mejor (6 px con el dedo; 2 con el ratón o el lápiz, que apuntan fino)
+   y, con el ratón, si además no es más ancho que ella. Así se puede elegir la marca de al lado y, con el ratón, la
+   marca fina que cae dentro de la barra del elegido. */
+function tocado(x, y, fino) {
+  const en = HIT.filter(h => x >= h.x0 && x <= h.x1 && y >= h.y0 && y <= h.y1); if (!en.length) return null;
+  const rot = en.find(h => h.rot); if (rot) return rot.id;
+  const lejos = h => Math.max(h.xa - x, x - h.xb, 0), largo = h => h.xb - h.xa;
+  const mejor = en.sort((a, b) => lejos(a) - lejos(b) || largo(a) - largo(b) || a.e.prio - b.e.prio || a.e.i - b.e.i)[0], suyo = en.find(h => h.id === S.sel);
+  return suyo && lejos(suyo) - lejos(mejor) <= (fino ? 2 : 6) && (!fino || largo(suyo) - largo(mejor) <= 2) ? suyo.id : mejor.id;
+}
 function empezarGesto() {
   const p = [...dedos.values()];
   if (p.length === 1) gesto = { x: p[0].x, y: p[0].y, c: S.c, z: S.z, movido: gesto ? gesto.movido : false };
@@ -552,7 +609,7 @@ function finGesto(e) {
   const g = gesto; gesto = null;
   if (!g || g.movido || e.type === 'pointercancel') return;
   const f = document.activeElement; if (f && f !== body) f.blur();           /* lo que haría el «mousedown» que se anula más abajo */
-  const id = tocado(e.clientX, e.clientY);
+  const id = tocado(e.clientX, e.clientY, e.pointerType !== 'touch');
   if (id && id === S.sel) abrirFicha(); else elegir(id);
   atendido = performance.now();
 }
@@ -587,7 +644,7 @@ addEventListener('keydown', e => {
   if (VISTA_TECLA[k]) setVista(VISTA_TECLA[k]);
   else if (k === 'ArrowLeft' || k === 'ArrowRight') vecino(k === 'ArrowRight' ? 1 : -1);
   else if (k === 'ArrowUp' || k === 'ArrowDown') { if (S.vista === 'linea') acercar(k === 'ArrowUp' ? 1 / 1.5 : 1.5); else ponTira(k === 'ArrowDown' ? 1 : -1); }
-  else if (k === '+' || k === '-') { if (S.vista === 'linea') acercar(k === '+' ? 1 / 1.5 : 1.5); }
+  else if (k === '+' || k === '=' || k === '-') { if (S.vista === 'linea') acercar(k === '-' ? 1.5 : 1 / 1.5); }   /* «=» es el «+» sin mayúsculas en muchos teclados */
   else if (k === 'Enter') abrirFicha();
   else if (k === 'o') empezarAqui();
   else if (k === 'u') { S.u = UNIDADES[(UNIDADES.indexOf(S.u) + 1) % UNIDADES.length]; S.n0 = 0; S.asoma = true; if (S.vista === 'ano') recalc(); else setVista('ano'); }
@@ -637,7 +694,17 @@ $('#c-prev').addEventListener('click', () => { if (S.paso > 0) irPaso(S.paso - 1
 $('#c-next').addEventListener('click', siguiente);
 $('#c-close').addEventListener('click', cerrarRecorrido);
 for (const b of $$('dialog .x')) b.addEventListener('click', () => b.closest('dialog').close());
-for (const d of $$('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });
+/* Una ventana se cierra al pulsar fuera de ella, y «fuera» se mide con su caja, no con el destino del click: el hueco
+   entre dos párrafos y el relleno de la ventana también son la ventana, y soltar fuera una selección de texto que
+   empezó dentro no es pulsar fuera. Hace falta que caigan fuera las dos cosas, donde se aprieta y donde se suelta. */
+{
+  const enCaja = (d, e) => { const r = d.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
+  let fuera = false;
+  for (const d of $$('dialog')) {
+    d.addEventListener('pointerdown', e => { fuera = e.target === d && !enCaja(d, e); });
+    d.addEventListener('click', e => { if (e.target === d && fuera && !enCaja(d, e)) d.close(); fuera = false; });
+  }
+}
 
 /* ---------- pista inicial ---------- */
 let hint = $('#hint');
@@ -660,8 +727,8 @@ if (window.ResizeObserver) {
   ro.observe(arriba); ro.observe(dock);
 }
 /* cuando llegan las tipografías de verdad, los anchos medidos con las de respaldo ya no valen */
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { ANCHOS = new Map(); measure(); });
-if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { ANCHOS = new Map(); S.dirty = true; });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { ANCHOS = new Map(); lecClave = null; measure(); });
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { ANCHOS = new Map(); lecClave = null; ajustarLectura(); S.dirty = true; });
 (function start() {
   montarControles();
   let o = leer(location.hash.slice(1));

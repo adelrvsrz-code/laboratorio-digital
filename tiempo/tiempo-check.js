@@ -254,6 +254,15 @@ for (const m of app.matchAll(/\$\('#([\w-]+)'\)/g)) if (!tpl.includes('id="' + m
   const quita = (/\naddEventListener\('click', e => \{([^]*?)\}, true\);/.exec(app) || [])[1] || '';
   if (!/atendido = 0;/.test(quita) || !/e\.target !== stage/.test(quita) || !/e\.stopPropagation\(\)/.test(quita) || !/e\.preventDefault\(\)/.test(quita)) fail('tiempo-app.js: falta el «click» en captura que descarta el que llega tras un toque atendido y no cae en el visor');
 }
+/* La lectura del pie la escribe solo ajustarLectura, que mide y pone la versión más larga que cabe; el toque le dice a
+   «tocado» si viene de un dedo o de un puntero que apunta fino; y una ventana no se cierra con cualquier click en el
+   propio dialog, sino al pulsar fuera de su caja (NOTAS, decisiones 18, 19 y 21) */
+{
+  const aj = (/\nfunction ajustarLectura\(\) \{\n([\s\S]*?)\n\}\n/.exec(app) || [])[1] || '';
+  if (!/for \(const s of LEC\)/.test(aj) || !/txt\(lec, s\)/.test(aj) || (app.match(/txt\(lec,/g) || []).length !== 1 || /txt\(lecturaEl/.test(app)) fail('tiempo-app.js: la lectura del pie solo la escribe ajustarLectura, que pone la versión más larga que cabe entera');
+  if (!/tocado\(e\.clientX, e\.clientY, e\.pointerType !== 'touch'\)/.test(app)) fail('tiempo-app.js: finGesto debe decirle a «tocado» si el puntero es un dedo o apunta fino (ratón, lápiz)');
+  if (/if \(e\.target === d\) d\.close\(\)/.test(app)) fail('tiempo-app.js: una ventana se cierra al pulsar fuera de su caja, no con cualquier click en el dialog');
+}
 const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]))];
 const uiApp = [...new Set([...app.matchAll(/T\.ui\[['"]([^'"]+)['"]\]/g)].map(m => m[1]))];
 const fApp = [...new Set([...app.matchAll(/T\.f\.(\w+)/g)].map(m => m[1]))];
@@ -277,17 +286,24 @@ if (langs[0] !== 'es') fail('falta tiempo-textos.es.js');
 const ARGS = F => {
   const a = x => F.withWord(x, 'y'), n = 'x';
   return {
-    paso: [[3, 11]], hace: [[F.num(315000), 'x']], entre: [[F.num(4100), F.num(3480), 'x']], minimo: [['x']],
+    paso: [[3, 11]], hace: [[F.num(315000), 'x']], entre: [[F.num(4100), F.num(3480), 'x']], minimo: [['x']], unos: [[F.num(5300)]], cita: [['nombre']],
     cvEntre: [[F.num(4510), F.num(4350), 'x']], cvUno: [[F.num(13787), 'x']], margen: [[a(34000), F.pct(.11)]], redondeo: [[a(5000)]],
     conFecha: [['x', 'y']], fechaLarga: [[20, 'x', 1969]], abarca: [[a(37.8e6)]],
-    lecVista: [[a(1.5e10), a(1)]], lecSuceso: [[n, 'x', 'y']],
+    lecVista: [[a(1.5e10), a(1)]], lecSuceso: [[n, 'cuando', 'certeza', 'corto']],
     lecAno: [[n, 'x', a(37.8e6), a(1.57e6), a(437)]], lecDia: [[n, 'x', a(190e6), a(3.2e6), a(52900)]], lecHora: [[n, 'x', a(5250), a(87.5)]],
-    lecCae: [[n, 'x', F.fmtTime(720)]], lecMargen: [[F.fmtTime(78)]], lecCaeEntre: [[n, 'x', 'y']], lecAntes: [[n]], lecPrincipio: [[n]],
-    enAno: [[31, 'x', '23:47']], enDia: [['23:39']], enHora: [[59, 59]],
-    fichaComp: [[n, 'x', 'y', F.fmtTime(720)]], fichaCompEntre: [[n, 'x', 'y', 'z']], fichaAntes: [[n]],
+    lecCae: [[n, 'x', F.fmtTime(720)]], lecCaeMargen: [[n, 'x', F.fmtTime(720), F.fmtTime(78)]], lecCaeMin: [[n, 'cuando', F.fmtTime(120)]], tope: [['x']],
+    lecCaeEntre: [[n, 'x', 'y']], lecAntes: [[n]], lecPrincipio: [[n]],
+    enAno: [[31, 'x', '23:47'], [1, 'x', '1:05']], enDia: [['23:39'], ['1:05']], enHora: [[59, 59]],
+    fichaComp: [[n, 'x', 'y', F.fmtTime(720)]], fichaCompMargen: [[n, 'x', 'y', F.fmtTime(720), F.fmtTime(78)]], fichaCompMin: [[n, 'x', 'y', F.fmtTime(120)]],
+    fichaCompEntre: [[n, 'x', 'y', 'z']], fichaAntes: [[n]],
     fichaArbol: Object.values(ABUELOS).map(g => [g, F.fmtCount(2 ** g)]),
   };
 };
+/* Las lecturas del pie (las frases «lec…») dan una lista: la misma frase de más larga a más corta, y tiempo-app.js
+   pone la más larga que cabe entera. Lo que avisa de cuánto se sabe no es lo que se quita: SIEMPRE dice qué dato de
+   la frase tiene que estar en todas sus versiones (su lugar entre los argumentos): el nivel de certeza de un suceso y
+   el momento de una edad mínima, que llega ya con su «o antes». */
+const SIEMPRE = { lecSuceso: 2, lecCaeMin: 1 };
 const texts = {}, summary = [], figSummary = [];
 for (const lang of langs) {
   const file = 'tiempo-textos.' + lang + '.js', T = texts[lang] = loadTexts(path.join(here, file)), ref = texts.es;
@@ -304,7 +320,8 @@ for (const lang of langs) {
   for (const k of uiApp) if (!(k in T.ui)) err('tiempo-app.js pide el texto «' + k + '»');
   for (const k of fApp) if (!(k in T.f)) err('tiempo-app.js pide la frase', k);
   for (const k of Object.keys(T.ui)) if (!uiTpl.includes(k) && !uiApp.includes(k)) console.log('aviso:', file, 'tiene un texto que nadie usa:', k);
-  for (const k of Object.keys(T.f)) if (!fApp.includes(k)) console.log('aviso:', file, 'tiene una frase que nadie usa:', k);
+  { const propio = read(file);   /* una frase puede usarla otra frase del mismo archivo (cita) */
+    for (const k of Object.keys(T.f)) if (!fApp.includes(k) && !new RegExp('T\\.f\\.' + k + '\\(').test(propio)) console.log('aviso:', file, 'tiene una frase que nadie usa:', k); }
   if (!Array.isArray(T.meses) || T.meses.length !== 12) err('meses debe tener doce nombres'); else T.meses.forEach((m, i) => str(m, 'meses.' + i, 3));
   for (const [grupo, lista] of [['reinos', REINOS.map(r => r.id)], ['periodos', perIds]]) {
     if (!same(Object.keys(T[grupo] || {}), lista)) err(grupo, 'no coincide con los datos'); else for (const id of lista) str(T[grupo][id], grupo + '.' + id);
@@ -336,7 +353,19 @@ for (const lang of langs) {
   for (const k of Object.keys(T.f)) {
     if (typeof T.f[k] !== 'function') continue;
     if (!args[k]) { err('tiempo-check.js no tiene argumentos de prueba para la frase', k); continue; }
-    args[k].forEach((a, i) => { const s = T.f[k](...a); if (typeof s !== 'string' || !s.trim() || /undefined|NaN|\[object/.test(s)) err('f.' + k, 'no da un texto válido:', s); todos.push([`f.${k} (caso ${i + 1})`, s]); });
+    args[k].forEach((a, i) => {
+      const r = T.f[k](...a), lista = Array.isArray(r), vs = lista ? r : [r];
+      if (lista !== /^lec/.test(k)) err('f.' + k, lista ? 'da una lista y no es una lectura del pie' : 'es una lectura del pie y debe dar una lista de versiones');
+      if (lista && vs.length < 2) err('f.' + k, 'debe dar al menos dos versiones, de más larga a más corta');
+      vs.forEach((s, j) => {
+        const cual = 'f.' + k + (lista ? ', versión ' + (j + 1) + ',' : '');
+        if (typeof s !== 'string' || !s.trim() || /undefined|NaN|\[object/.test(s)) { err(cual, 'no da un texto válido:', s); return; }
+        if (j && !(s.length < vs[j - 1].length)) err(cual, 'no es más corta que la anterior');
+        if (lista && (s !== s.trim() || !/\.$/.test(s))) err(cual, 'debe acabar en punto y sin espacios de más');
+        if (k in SIEMPRE && !s.includes(a[SIEMPRE[k]])) err(cual, 'ha perdido lo que no se puede quitar:', a[SIEMPRE[k]]);
+        todos.push([`f.${k} (caso ${i + 1}${lista ? ', versión ' + (j + 1) : ''})`, s]);
+      });
+    });
   }
   T.todos = Object.fromEntries(todos);
   /* cada texto que cita un dato debe decir su cifra */
@@ -349,9 +378,18 @@ for (const lang of langs) {
   { const tabla = F.fixed(TABLA_KPG[1], TABLA_KPG[2]); for (const what of ['sucesos.kpg.d', 'notas.redondo.d']) if (!new RegExp('(^|\\D)' + tabla.replace(/[.,]/, '\\$&') + '(\\D|$)').test(T.todos[what] || '')) err(what, 'debería escribir la cifra de la tabla con sus decimales:', tabla); }
   /* ninguna cifra con más de cuatro dígitos seguidos sin el espacio de los miles (los años no llegan) */
   for (const [what, s] of todos) if (typeof s === 'string' && /\d{5,}/.test(s.replace(/\d[.,]\d+/g, ''))) err(what, 'tiene una cifra larga sin separar los miles');
+  /* comillas y apóstrofos tipográficos (« » en español; “ ” y ’ en inglés): ninguno recto en lo que se lee */
+  for (const [what, s] of todos.concat(Object.keys(T.sucesos).map(id => [`sucesos.${id}.f`, T.sucesos[id].f]))) if (typeof s === 'string' && /["']/.test(s)) err(what, 'lleva comillas o apóstrofos rectos');
+  /* un nombre entre comillas dentro de una frase (cita): ni comillas dobladas ni, dentro, otras de la misma clase */
+  for (const id of Object.keys(T.sucesos)) {
+    const c = typeof T.f.cita === 'function' ? T.f.cita(T.sucesos[id].n) : '', q = c.slice(0, 1), dentro = c.slice(1, -1);
+    if (!'«“'.includes(q) || !q || /^(«|“)\1/.test(c) || /(»|”)\1$/.test(c) || dentro.includes(q) || dentro.includes(q === '«' ? '»' : '”')) err(`sucesos.${id}.n`, 'entre comillas queda mal:', c);
+  }
   if (ref && T !== ref) {
     for (const g of ['ui', 'f']) if (!same(Object.keys(T[g]), Object.keys(ref[g]))) err(g, 'no tiene las mismas claves que el español:', Object.keys(ref[g]).filter(k => !(k in T[g])).concat(Object.keys(T[g]).filter(k => !(k in ref[g]))).join(', '));
     for (const k of Object.keys(ref.f)) if (T.f[k] && T.f[k].length !== ref.f[k].length) err('f.' + k, 'no recibe los mismos datos que en español');
+    /* y cada lectura, las mismas versiones (la comparación de cifras de más abajo va versión a versión) */
+    { const de = t => Object.keys(t).filter(k => /^f\./.test(k)), a = de(ref.todos), b = de(T.todos); if (!same(a, b)) err('las frases no dan las mismas versiones que en español:', a.filter(k => !b.includes(k)).concat(b.filter(k => !a.includes(k))).join('; ')); }
     /* las cifras de cada texto deben ser las del original, con su formato y su escala */
     let figs = 0;
     for (const [what, a] of Object.entries(ref.todos)) {

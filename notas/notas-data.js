@@ -251,7 +251,7 @@ const NOTAS = [
     cifras(x) {
       const { bb, sol, sap, vida, pin, seg, en } = this.caso(x), m = e => (e.viejo - e.joven) / 2, rel = e => m(e) / e.t;
       return {
-        sol: [sol.t / 1e6, 'num', 1], solM: [m(sol), 'anos'], solPct: [rel(sol), 'pct', 4],            /* el sistema solar: millones de años, margen y margen relativo */
+        sol: [sol.t / 1e6, 'num', sol.dec], solM: [m(sol), 'anos'], solPct: [rel(sol), 'pct', 4],            /* el sistema solar: millones de años, margen y margen relativo */
         sap: [sap.t, 'anos'], sapM: [m(sap), 'anos'], sapPct: [rel(sap), 'pct', 0],                     /* nuestra especie */
         veces: [Number((rel(sap) / rel(sol)).toPrecision(2)), 'num', 0],                                /* cuántas veces más ancha, en proporción */
         bb: [bb.t / 1e6, 'num', 0], porSeg: [bb.t / x.TMP.TOTAL.ano, 'num', 0],                         /* el Big Bang, en millones de años, y los años que caben en un segundo del año comprimido */

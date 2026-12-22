@@ -80,9 +80,10 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .chipb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--dust);transition:background .15s,color .15s}
 .chipb:hover{color:var(--ink);background:rgba(255,255,255,.06)}
 .chipb[aria-pressed="true"]{color:var(--ink);border-color:var(--tint);background:rgba(255,255,255,.1)}
-/* la lectura y, con un suceso elegido, sus botones: si no caben en una fila, los botones bajan */
-.pie{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
-.pie #lectura{flex:1 1 230px;min-width:0}
+/* La lectura y, con un suceso elegido, sus botones, a su lado. La caja de la lectura tiene un alto fijo: --lin líneas
+   de --alto. tiempo-app.js pone en ella la versión más larga del texto que cabe entera (#lec), de modo que el pie
+   mide lo mismo con un suceso elegido que sin él y el dibujo no se mueve al elegir. */
+.pie{--lin:2;--alto:1.45;display:flex;align-items:center;gap:6px 12px;min-height:32px;font-size:13.5px;line-height:var(--alto)}
 .acciones{display:flex;gap:6px;flex:none;margin-left:auto}
 .acciones[hidden]{display:none}
 .grupo{display:flex;align-items:center;gap:8px;min-width:0}
@@ -93,7 +94,9 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .chipb.fuerte:hover{background:var(--tint);color:#071020}
 .chipb:disabled{opacity:.3;cursor:default}
 .chipb i{width:9px;height:9px;border-radius:50%;flex:none}
-.lectura{flex:1;min-width:0;margin:0;font-size:13.5px;line-height:1.45;color:var(--dust);min-height:2.9em;display:flex;align-items:center;-webkit-user-select:text;user-select:text}
+.lectura{flex:1 1 0;min-width:0;margin:0;color:var(--dust);height:calc(var(--lin)*var(--alto)*1em);overflow:hidden;display:flex;align-items:center;-webkit-user-select:text;user-select:text}
+#lec{display:block;flex:1 1 0;min-width:0}
+#lec.corta{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}   /* si no cabe ni la versión más corta: puntos suspensivos, no media línea (las líneas las pone tiempo-app.js) */
 
 /* qué se ve en cada vista */
 body[data-vista="linea"] #f-ano,body[data-vista="ano"] #f-linea{display:none}
@@ -169,11 +172,20 @@ a.chipb{text-decoration:none}
   .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-12px;padding-right:12px;flex:1 1 100%}
   .chips::-webkit-scrollbar{display:none}
   .seg.sm button{padding:5px 9px;font-size:12.5px}
-  .lectura{font-size:13px;min-height:4.3em;align-items:flex-start}
+  .pie{--lin:3;font-size:13px}
+  .lectura{align-items:flex-start}
   #hint{white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 48px);border-radius:16px}
 }
+/* y si además no llega a 540 px de ancho, los botones del suceso elegido no caben al lado de la lectura: van debajo y
+   le quitan dos líneas (32 px del botón y 6 de separación). El conjunto mide siempre lo mismo: cuatro líneas de
+   lectura, o dos y los botones. */
+@media (max-width:540px) and (min-height:560px),(max-width:540px) and (orientation:portrait){
+  .pie{--lin:4;flex-direction:column;align-items:stretch;gap:6px;height:calc((var(--lin) - 2)*var(--alto)*1em + 38px)}
+  .lectura{flex:none;height:100%}
+  .pie.con-sel .lectura{height:calc((var(--lin) - 2)*var(--alto)*1em)}
+}
 @media (max-width:380px){
-  .brand h1{font-size:15px}
+  .brand h1{font-size:15px;min-height:32px;display:flex;align-items:center}   /* tan alto como las herramientas: el aviso de idioma, que a 360 px es más ancho que el título, pasa por debajo de ellas */
   .tools{gap:5px}
   .ib{width:32px;height:32px}
   .salas button{padding:6px 8px 6px 6px;font-size:12.5px;gap:5px}
@@ -190,15 +202,14 @@ a.chipb{text-decoration:none}
 .ap1 .arriba{gap:6px}
 .ap1 .dock{gap:4px}
 .ap1 .brand .sub{display:none}
-.ap1 .lectura{min-height:0;font-size:12.5px;line-height:1.4}
+.ap1 .pie{--alto:1.4;font-size:12.5px}
 .ap1 #c-txt{font-size:13px;line-height:1.4}
 .ap1.con-cartela:not(.low) .salas{display:none}
-/* paso 2: con el recorrido, sin lectura */
-.ap2 .lectura{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+/* paso 2: la lectura, con una línea menos donde tiene tres; con el recorrido, sin lectura */
+@media (min-width:541px) and (max-width:760px){.ap2 .pie{--lin:2}}
 .ap2.con-cartela .pie{display:none}
-/* paso 3: la lectura en dos líneas; con el recorrido, sin controles secundarios ni los rótulos de los mandos (la
-   parada ya fija la vista; quedan el teclado y los gestos) */
-.ap3 .lectura{-webkit-line-clamp:2}
+/* paso 3: con el recorrido, sin controles secundarios ni los rótulos de los mandos (la parada ya fija la vista; quedan
+   el teclado y los gestos) */
 .ap3.con-cartela .sec,.ap3.con-cartela .rot{display:none}
 /* paso 4, el último: sin controles secundarios; con el recorrido, sin cabecera (la cartela tiene su propio botón de cerrar) */
 .ap4 .sec{display:none}
@@ -214,8 +225,9 @@ a.chipb{text-decoration:none}
 .low .seg button{padding:5px 10px}
 .low .dock{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px));gap:4px}
 .low .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:1 1 200px}
-.low .pie{flex-wrap:nowrap}
-.low .lectura{display:block;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* en la más estrecha de las bajas (480 px), la lectura comparte fila con los botones del suceso elegido y no le queda
+   ancho: «Empezar aquí» se queda en la ficha y en la tecla o */
+@media (max-width:520px){.low #b-aqui{display:none}}
 /* si además es estrecha, de las salas que no se están viendo queda solo el número (el nombre sigue ahí para quien no
    mira la pantalla): así caben en una fila */
 @media (max-width:899px){

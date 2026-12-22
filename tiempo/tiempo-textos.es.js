@@ -2,7 +2,11 @@
    las mismas claves y dicen las mismas cifras: lo comprueba tiempo-check.js.
      ui         textos fijos: los de la plantilla (marcadores t:clave) y los que pide tiempo-app.js
      f          frases con datos dentro; son funciones porque el orden de las palabras cambia con el idioma.
-                Las cifras llegan ya escritas en el formato del idioma (base-fmt.js), con su unidad
+                Las cifras llegan ya escritas en el formato del idioma (base-fmt.js), con su unidad.
+                Las que empiezan por «lec» son las lecturas del pie y dan una lista: la misma frase de más larga a
+                más corta, para que tiempo-app.js ponga la más larga que cabe entera. Lo que avisa de cuánto se sabe
+                (el nivel de certeza, el «o antes» de una edad mínima) va en todas. La primera letra la pone en
+                mayúscula tiempo-app.js
      meses      los doce meses, para las fechas y para la regla del año comprimido (sus tres primeras letras)
      reinos     nombre de cada tramo de la línea
      niveles    título de cada tira de la sala 2: la primera (todo) y las que amplían el final de la anterior (ultimo)
@@ -107,6 +111,10 @@ const T = {
     hace: (n, u) => `hace ${n} ${u}`,
     entre: (a, b, u) => `entre hace ${a} y ${b} ${u}`,
     minimo: s => `al menos ${s}`,
+    unos: n => `unos ${n}`,                                 /* la cifra de un principio que su fuente da como intervalo: es el centro, y no es de nadie */
+    /* un nombre entre comillas dentro de una frase. Si ya es todo él una cita («El origen de las especies») no se le ponen
+       otras; y las que lleve dentro pasan a ser inglesas, que es como se anidan */
+    cita: n => /^«[^«»]*»$/.test(n) ? n : `«${n.replace(/«/g, '“').replace(/»/g, '”')}»`,
     cvEntre: (a, b, u) => `${a}–${b} ${u}`,
     cvUno: (n, u) => `${n} ${u}`,
     margen: (m, pct) => `con un margen de ${m} (${pct})`,
@@ -115,22 +123,76 @@ const T = {
     fechaLarga: (d, mes, a) => `${d} de ${mes} de ${a}`,
     abarca: s => `abarca ${s}`,
 
-    lecVista: (a, b) => `A la vista, lo que pasó entre hace ${a} y hace ${b}. Cada marca de la regla queda diez veces más atrás que la siguiente. Toca un suceso para saber cuánto se duda de su fecha.`,
-    lecSuceso: (nombre, cuando, cert) => `${nombre}: ${cuando}. ${cert}.`,
-    lecAno: (o, hace, dia, hora, seg) => `El año empieza con «${o}», ${hace}, y acaba hoy: cada día son ${dia}; cada hora, ${hora}; cada segundo, ${seg}.`,
-    lecDia: (o, hace, hora, min, seg) => `El día empieza con «${o}», ${hace}, y acaba ahora: cada hora son ${hora}; cada minuto, ${min}; cada segundo, ${seg}.`,
-    lecHora: (o, hace, min, seg) => `La hora empieza con «${o}», ${hace}, y acaba ahora: cada minuto son ${min}; cada segundo, ${seg}.`,
-    lecCae: (nombre, cuando, faltan) => `«${nombre}» cae ${cuando}: faltan ${faltan} para el final.`,
-    lecMargen: m => `Su margen, comprimido, son ${m} a cada lado.`,
-    lecCaeEntre: (nombre, a, b) => `«${nombre}» cae entre dos momentos: ${a} y ${b}.`,
-    lecAntes: nombre => `«${nombre}» pasó antes del principio elegido: aquí no entra.`,
-    lecPrincipio: nombre => `«${nombre}» es el principio: todo lo demás viene después.`,
-    enAno: (dia, mes, hora) => `el ${dia} de ${mes} a las ${hora}`,
-    enDia: hora => `a las ${hora}`,
+    lecVista: (a, b) => [
+      `A la vista, lo que pasó entre hace ${a} y hace ${b}. Cada marca de la regla queda diez veces más atrás que la siguiente. Toca un suceso para saber cuánto se duda de su fecha.`,
+      `A la vista, lo que pasó entre hace ${a} y hace ${b}. Toca un suceso para saber cuánto se duda de su fecha.`,
+      `A la vista, lo que pasó entre hace ${a} y hace ${b}.`,
+      `De hace ${a} a hace ${b}.`,
+    ],
+    lecSuceso: (nombre, cuando, cert, corto) => [
+      `${nombre}: ${cuando}. ${cert}.`,
+      `${cuando}. ${cert}.`,
+      `${corto}. ${cert}.`,
+    ],
+    lecAno: (o, hace, dia, hora, seg) => [
+      `El año empieza con ${T.f.cita(o)}, ${hace}, y acaba hoy: cada día son ${dia}; cada hora, ${hora}; cada segundo, ${seg}.`,
+      `El año empieza con ${T.f.cita(o)}, ${hace}, y acaba hoy: cada día son ${dia}.`,
+      `El año empieza con ${T.f.cita(o)} y acaba hoy: cada día son ${dia}.`,
+      `Cada día del año son ${dia}.`,
+    ],
+    lecDia: (o, hace, hora, min, seg) => [
+      `El día empieza con ${T.f.cita(o)}, ${hace}, y acaba ahora: cada hora son ${hora}; cada minuto, ${min}; cada segundo, ${seg}.`,
+      `El día empieza con ${T.f.cita(o)}, ${hace}, y acaba ahora: cada hora son ${hora}.`,
+      `El día empieza con ${T.f.cita(o)} y acaba ahora: cada hora son ${hora}.`,
+      `Cada hora del día son ${hora}.`,
+    ],
+    lecHora: (o, hace, min, seg) => [
+      `La hora empieza con ${T.f.cita(o)}, ${hace}, y acaba ahora: cada minuto son ${min}; cada segundo, ${seg}.`,
+      `La hora empieza con ${T.f.cita(o)}, ${hace}, y acaba ahora: cada minuto son ${min}.`,
+      `La hora empieza con ${T.f.cita(o)} y acaba ahora: cada minuto son ${min}.`,
+      `Cada minuto de la hora son ${min}.`,
+    ],
+    lecCaeMargen: (nombre, cuando, faltan, m) => [
+      `${T.f.cita(nombre)} cae ${cuando}: faltan ${faltan} para el final. Su margen, comprimido, son ${m} a cada lado.`,
+      `Cae ${cuando}: faltan ${faltan} para el final. Su margen, comprimido, son ${m} a cada lado.`,
+    ],
+    lecCae: (nombre, cuando, faltan) => [
+      `${T.f.cita(nombre)} cae ${cuando}: faltan ${faltan} para el final.`,
+      `Cae ${cuando}: faltan ${faltan} para el final.`,
+      `Cae ${cuando}.`,
+    ],
+    /* una edad mínima: el momento llega ya con su «o antes» (tope), que es lo que no se quita */
+    tope: cuando => `${cuando} o antes`,
+    lecCaeMin: (nombre, cuando, faltan) => [
+      `${T.f.cita(nombre)} cae ${cuando}: es una edad mínima, y faltan al menos ${faltan} para el final.`,
+      `Cae ${cuando}: es una edad mínima, y faltan al menos ${faltan} para el final.`,
+      `Cae ${cuando}: es una edad mínima.`,
+      `Cae ${cuando}.`,
+    ],
+    lecCaeEntre: (nombre, a, b) => [
+      `${T.f.cita(nombre)} cae entre dos momentos: ${a} y ${b}.`,
+      `Cae entre dos momentos: ${a} y ${b}.`,
+      `Dos momentos: ${a} y ${b}.`,
+    ],
+    lecAntes: nombre => [
+      `${T.f.cita(nombre)} pasó antes del principio elegido: aquí no entra.`,
+      `Pasó antes del principio elegido: aquí no entra.`,
+      `Antes del principio elegido.`,
+    ],
+    lecPrincipio: nombre => [
+      `${T.f.cita(nombre)} es el principio: todo lo demás viene después.`,
+      `Es el principio: todo lo demás viene después.`,
+      `Es el principio.`,
+    ],
+    /* la una lleva artículo en singular: «a la 1:15», «a las 13:15» */
+    enAno: (dia, mes, hora) => `el ${dia} de ${mes} a ${/^1:/.test(hora) ? 'la' : 'las'} ${hora}`,
+    enDia: hora => `a ${/^1:/.test(hora) ? 'la' : 'las'} ${hora}`,
     enHora: (min, s) => `en el minuto ${min}, segundo ${s}`,
-    fichaComp: (o, unidad, cuando, faltan) => `Con «${o}» como principio y todo en ${unidad}: ${cuando}, cuando faltan ${faltan} para el final.`,
-    fichaCompEntre: (o, unidad, a, b) => `Con «${o}» como principio y todo en ${unidad}, entre dos momentos: ${a} y ${b}.`,
-    fichaAntes: o => `Pasó antes de «${o}», el principio elegido.`,
+    fichaComp: (o, unidad, cuando, faltan) => `Con ${T.f.cita(o)} como principio y todo en ${unidad}: ${cuando}, cuando faltan ${faltan} para el final.`,
+    fichaCompMargen: (o, unidad, cuando, faltan, m) => `Con ${T.f.cita(o)} como principio y todo en ${unidad}: ${cuando}, cuando faltan ${faltan} para el final. Su margen, comprimido, son ${m} a cada lado.`,
+    fichaCompMin: (o, unidad, cuando, faltan) => `Con ${T.f.cita(o)} como principio y todo en ${unidad}: ${cuando}, cuando faltan al menos ${faltan} para el final.`,
+    fichaCompEntre: (o, unidad, a, b) => `Con ${T.f.cita(o)} como principio y todo en ${unidad}, entre dos momentos: ${a} y ${b}.`,
+    fichaAntes: o => `Pasó antes de ${T.f.cita(o)}, el principio elegido.`,
     fichaArbol: (g, puestos) => `Tu árbol, ${g} generaciones atrás: ${puestos} puestos`,
   },
 
@@ -220,7 +282,7 @@ const T = {
 
   notas: {
     'log': { n: 'Por qué la regla no es uniforme', d: 'En la sala 1 cada marca de la regla queda 10 veces más atrás que la siguiente. Con una regla uniforme no se vería nada: del Big Bang, hace 13 787 millones de años, a la primera escritura, hace unos 5 300 años, hay una proporción de 2,6 millones a 1, y en una pantalla de 1 000 píxeles de ancho toda la historia escrita ocuparía mucho menos de un píxel. El precio es que las distancias engañan: el mismo trecho de pantalla vale miles de millones de años a un lado y un siglo al otro. La sala 2 deshace el truco.' },
-    'ancho': { n: 'Qué mide el ancho de cada barra', d: 'El margen de la fecha en proporción a su edad: así funciona una regla de este tipo. El nacimiento del sistema solar, hace 4 567,3 millones de años, se conoce con un margen de 160 000 años: un 0,0035 %, un trazo que no llega a un píxel. Nuestra especie, de hace 315 000 años, tiene un margen de 34 000 años: un 11 %. Lo reciente no siempre es lo que mejor se conoce.' },
+    'ancho': { n: 'Qué mide el ancho de cada barra', d: 'El margen de la fecha en proporción a su edad: así funciona una regla de este tipo. El nacimiento del sistema solar, hace 4 567,30 millones de años, se conoce con un margen de 160 000 años: un 0,0035 %, un trazo que no llega a un píxel. Nuestra especie, de hace 315 000 años, tiene un margen de 34 000 años: un 11 %. Lo reciente no siempre es lo que mejor se conoce.' },
     'modelo': { n: 'La edad del universo depende de un modelo', d: 'No hay un reloj que la marque: sale de ajustar el modelo cosmológico estándar a las medidas del fondo de microondas. Con las del satélite Planck y las de la distribución de las galaxias da 13 787 millones de años, con un margen de 20 millones; solo con las de Planck, 13 797 millones, con un margen de 23 millones. El margen dice cuánto se duda dentro del modelo, no cuánto se duda del modelo.' },
     'vida': { n: 'Por qué el origen de la vida es una mancha', d: 'Las señales convincentes más antiguas son las de la formación Dresser, en Australia, de hace 3 480 millones de años: capas construidas por microbios y otras huellas. Mucho antes, hace 4 100 millones de años, un circón encerró un grano de grafito cuyo carbono podría ser de origen biológico; sus autores lo llaman «potencialmente biogénico». Entre una fecha y otra hay 620 millones de años, más de lo que ha pasado desde que empezó el Cámbrico. La mancha dice eso: no se sabe.' },
     'luna': { n: 'Dos edades para la Luna', d: 'Los circones que trajo el Apolo 14 indican que la corteza de la Luna ya se había separado hace 4 510 millones de años. Otras dataciones, hechas en rocas lunares distintas, llevaban el choque que la formó a entre 4 350 y 4 420 millones de años. La línea dibuja el intervalo entero.' },
@@ -234,7 +296,7 @@ const T = {
   pasos: {
     'linea': { n: 'Todo, en una línea', d: 'A un lado, el Big Bang; al otro, la primera imagen de un agujero negro. De uno a otro, 50 sucesos, cada uno en su fecha. Los colores del fondo son tramos: el cosmos, la Tierra joven, la vida a la vista, los humanos y la historia escrita.' },
     'diez': { n: 'Una regla que se estira', d: 'Con una regla uniforme, todo lo humano cabría en el último píxel. Aquí cada marca queda 10 veces más atrás que la siguiente: 10 años, 100 años, 1 000 años… Así cabe todo, pero ojo: el mismo trecho de pantalla vale mucho más tiempo cuanto más atrás.' },
-    'fino': { n: 'Un trazo fino', d: 'El sistema solar nació hace 4 567,3 millones de años, con un margen de 160 000 años. Es un 0,0035 %: aun con la línea ampliada, su barra sigue siendo un trazo. Se sabe tan bien porque algunos meteoritos guardan sus primeros sólidos y el uranio que llevan dentro es un reloj excelente.' },
+    'fino': { n: 'Un trazo fino', d: 'El sistema solar nació hace 4 567,30 millones de años, con un margen de 160 000 años. Es un 0,0035 %: aun con la línea ampliada, su barra sigue siendo un trazo. Se sabe tan bien porque algunos meteoritos guardan sus primeros sólidos y el uranio que llevan dentro es un reloj excelente.' },
     'mancha': { n: 'Una mancha', d: 'Al lado, la vida. Sus primeras huellas están en algún punto entre 4 100 y 3 480 millones de años atrás: la barra es una mancha de 620 millones de años de ancho. No es un fallo del dibujo; es lo que se sabe. En esta línea cada suceso ocupa el ancho de su duda.' },
     'kpg': { n: 'El día que cambió todo', d: 'Hace 66,052 millones de años cayó un asteroide y se acabaron los dinosaurios que no eran aves, que llevaban en la Tierra unos 167 millones de años. La fecha se conoce con un margen de 43 000 años, un 0,065 %: es la de una ceniza volcánica que quedó un centímetro por encima de la capa del impacto.' },
     'sapiens': { n: 'Nosotros', d: 'Los fósiles más antiguos de nuestra especie tienen 315 000 años, con un margen de 34 000 años: un 11 %. La fecha sale de medir cuánto hace que el fuego calentó unas piedras talladas. En proporción, se sabe peor que el nacimiento del sistema solar.' },

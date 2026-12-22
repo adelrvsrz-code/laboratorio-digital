@@ -200,7 +200,7 @@ const T = {
     },
     'fechas': {
       titulo: 'Por qué el sistema solar está mejor fechado que nuestra especie',
-      descripcion: c => `El sistema solar nació hace ${c.sol} millones de años, con un margen del ${c.solPct}; nuestra especie, hace ${c.sap}, con uno del ${c.sapPct}. Cuenta el reloj que dejó cada uno.`,
+      descripcion: c => `El sistema solar nació hace ${c.sol} millones de años, con un margen del ${c.solPct}; nuestra especie, hace ${c.sap}, con un ${c.sapPct}. Cuenta el reloj que dejó cada uno.`,
       entrada: c => `El sistema solar nació hace ${c.sol} millones de años, con un margen del ${c.solPct}. Nuestra especie apareció hace ${c.sap} y el margen es del ${c.sapPct}: en proporción, unas ${c.veces} veces más.`,
       cuerpo: c => [
         ['h', 'Dos fechas, dos márgenes'],
