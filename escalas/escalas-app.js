@@ -508,6 +508,7 @@ addEventListener('keydown', e => {
   const tag = (e.target.tagName || '').toLowerCase();
   if (e.key === 'Escape') { for (const d of document.querySelectorAll('dialog[open]')) d.close(); closePanel(); return; }
   if (tag === 'input' || tag === 'select' || tag === 'textarea' || document.querySelector('dialog[open]')) return;
+  if ((e.key === ' ' || e.key === 'Enter') && (tag === 'button' || tag === 'a')) return;
   const k = e.key;
   if (k === 'ArrowRight' || k === 'PageDown') { step(1); }
   else if (k === 'ArrowLeft' || k === 'PageUp') { step(-1); }
