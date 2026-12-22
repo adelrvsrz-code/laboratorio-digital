@@ -69,8 +69,6 @@ const PARTES = [
   { id: 'corazon', g: 'corazon', n: .006, kg: .17, v: { k: 'baja', r: [.01, .0045], e: [25, 75] }, nino: .55 },
   { id: 'musculo', g: 'musculo', n: .00025, kg: 19.7579, v: { k: 'edad', m: [13.1, 15.1, 17.1], T: 37.5, C: 20 }, nino: null, prueba: true },
 ];
-/* la sala 2 las pone de la que más dura a la que menos; las que nadie ha medido, al final */
-const POR_DURACION = ['neuronas', 'corazon', 'glia', 'musculo', 'grasa', 'intestino', 'vasos', 'higado', 'linfocitos', 'rojos', 'epidermis', 'plaquetas', 'medula', 'otras', 'pulmon', 'rinon', 'dermis'];
 /* Lo que ya no son células y también tiene edad, para la sala 2. prueba, como arriba */
 const MATERIA = [{ id: 'cristalino' }, { id: 'esmalte' }, { id: 'tendon', prueba: true }, { id: 'huesos' }, { id: 'cartilago' }];
 
@@ -127,3 +125,27 @@ const CERTEZA = {
   rojos: 'est', plaquetas: 'med', medula: 'med', vasos: 'est', linfocitos: 'est', otras: 'nada', pulmon: 'nada', higado: 'est', epidermis: 'est', neuronas: 'med', glia: 'est', grasa: 'est', dermis: 'nada',
   intestino: 'med', rinon: 'nada', corazon: 'est', musculo: 'est', fuera: 'est', bacterias: 'est', cuerpos: 'est', cristalino: 'med', esmalte: 'med', tendon: 'med', huesos: 'med', cartilago: 'deb',
 };
+
+/* Las notas de «Fuera de la pantalla» (cuerpo-textos.*, notas), en su orden, con su nivel de certeza */
+const NOTAS = [
+  { id: 'censo', z: 'est' }, { id: 'diez', z: 'ref' }, { id: 'margen', z: 'est' }, { id: 'materia', z: 'convenio' }, { id: 'bombas', z: 'med' },
+  { id: 'modelo', z: 'mod' }, { id: 'rango', z: 'mod' }, { id: 'musculo', z: 'est' }, { id: 'nadie', z: 'nada' }, { id: 'siete', z: 'ref' },
+  { id: 'ochenta', z: 'mod' }, { id: 'hipocampo', z: 'deb' }, { id: 'ovulos', z: 'nada' }, { id: 'granos', z: 'convenio' }, { id: 'fuera', z: 'convenio' },
+];
+
+/* El recorrido guiado (cuerpo-textos.*, pasos). Cada parada pone su sala, si se cuenta o se pesa, si se dejan fuera las que no
+   tienen núcleo, el momento (el id de TIEMPOS), la parte que se enseña y, si toca, la prueba del carbono 14 */
+const RECORRIDO = [
+  { id: 'censo', vista: 'censo', modo: 'contar' },
+  { id: 'sangre', vista: 'censo', modo: 'contar', foco: 'rojos' },
+  { id: 'margen', vista: 'censo', modo: 'contar', foco: 'bacterias' },
+  { id: 'diez', vista: 'censo', modo: 'contar', nucleo: true },
+  { id: 'pesar', vista: 'censo', modo: 'pesar' },
+  { id: 'infancia', vista: 'queda', modo: 'contar', hace: 'infancia' },
+  { id: 'prueba', vista: 'queda', modo: 'contar', hace: 'infancia', prueba: 'neuronas' },
+  { id: 'siete', vista: 'queda', modo: 'pesar', hace: '7a' },
+  { id: 'musculo', vista: 'queda', modo: 'pesar', hace: '7a', foco: 'musculo' },
+  { id: 'meses', vista: 'queda', modo: 'contar', hace: '120d' },
+  { id: 'ochenta', vista: 'queda', modo: 'contar', hace: '80d' },
+  { id: 'hoy', vista: 'queda', modo: 'contar', hace: 'hoy' },
+];
