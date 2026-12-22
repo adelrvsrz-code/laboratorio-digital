@@ -221,6 +221,14 @@ try { S.rellenar('<title>x</title>{{CABECERA}}'); sit(false, 'rellenar acepta un
   const g = S.rellenar(tpl, { lang: 'es', route: 'ab/' });
   sit(g.includes('https://static.cloudflareinsights.com/beacon.min.js') && g.includes('0123456789abcdef0123456789abcdef') && g.includes('navigator.webdriver') && !/document\.cookie|localStorage\.setItem/.test(g), 'la analítica debe cargar el beacon con el token, sin cookies ni guardar nada');
   S.CONFIG.cfBeacon = keep; }
+/* enlace de idioma: uno por versión, con lo que base-idioma.js necesita para hacer de él un aviso, en el idioma de destino */
+sit(S.enlaceIdioma([]) === '', 'sin otras versiones no debe haber enlace de idioma');
+sit(S.enlaceIdioma([{ lang: 'en', href: 'en/a&b/' }]) === '<p class="idioma"><a href="en/a&amp;b/" hreflang="en" lang="en" data-largo="' + S.LANGS.en.also + '" data-cerrar="' + S.LANGS.en.close + '">' + S.LANGS.en.name + '</a></p>', 'enlace de idioma mal formado:', S.enlaceIdioma([{ lang: 'en', href: 'en/a&b/' }]));
+sit((S.enlaceIdioma([{ lang: 'en', href: 'x' }, { lang: 'es', href: 'y' }]).match(/<a /g) || []).length === 2, 'con dos versiones, dos enlaces');
+try { S.enlaceIdioma([{ lang: 'xx', href: 'x' }]); sit(false, 'enlaceIdioma acepta un idioma que no conoce'); } catch (e) { nSitio++; }
+/* las portadas: una por idioma, con rutas y archivos distintos */
+sit(Object.keys(S.PORTADAS).sort().join() === Object.keys(S.LANGS).sort().join() && ['route', 'file'].every(k => new Set(Object.values(S.PORTADAS).map(p => p[k])).size === Object.keys(S.LANGS).length), 'debe haber una portada por idioma, cada una con su ruta y su archivo');
+sit(S.esPortada('') && S.esPortada('en/') && !S.esPortada('notas/'), 'esPortada no distingue las portadas');
 /* aviso de errores: un mailto al correo de CONFIG con el título en el asunto, en el idioma de la página, escrito sin
    que la dirección esté tal cual en el HTML; el mismo en una página suelta y en el sitio; y nada si no hay correo */
 { const dec = h => h.replace(/&#(x[0-9a-f]+|\d+);/gi, (m, n) => String.fromCodePoint(n[0] === 'x' ? parseInt(n.slice(1), 16) : +n));

@@ -161,4 +161,4 @@ Lo que sale de una cuenta (la parte de cada fragua en cada cosa, los tantos por 
 - El tiempo: cómo ha ido cambiando el reparto a lo largo de la historia de la galaxia.
 - Más cosas en la balanza: la corteza, un teléfono, la Luna, una estrella vieja.
 - Isótopos: el caso del argón, generalizado.
-- Icono de portada: la tabla en miniatura, con cada casilla del color de la fragua que más puso en ella. Se generó con un guion de un solo uso a partir de `elementos-data.js`; si cambia el reparto, hay que rehacerlo.
+- Icono de la exposición: la tabla en miniatura, con cada casilla del color de la fragua que más puso en ella. Se generó con un guion de un solo uso a partir de `elementos-data.js`; si cambia el reparto, hay que rehacerlo.

@@ -5,15 +5,16 @@
    - cabecera(): el bloque de <head> de cada página del sitio: canonical, hreflang, Open Graph, tarjeta de Twitter y,
      si está configurada, la analítica.
    - avisoErrores(): el aviso que llevan todas las páginas para que quien vea un error lo comunique por correo.
+   - enlaceIdioma(): el enlace a las otras versiones de una página, que base-idioma.js convierte en aviso si hace falta.
    - rellenar(): sustituye en una plantilla ya con sus textos los marcadores {{SITIO}} (nombre del laboratorio),
-     {{CABECERA}} (ese bloque) y, donde esté, {{ERRORES}} (ese aviso). Lo usan base-build.js y las portadas; las notas
+     {{CABECERA}} (ese bloque) y, donde esté, {{ERRORES}} (ese aviso). Lo usan base-build.js y la portada; las notas
      llaman a avisoErrores() al componer su pie.
-   - Como programa, completa un sitio ya ensamblado:
+   - Como programa, completa un sitio ya ensamblado, con sus exposiciones, sus notas y su portada:
        node base/base-sitio.js --sitio <dir>
-     ensambla las portadas (site/index.html y site/en/index.html) en <dir>, con su bloque de notas (notas/notas-lib.js), copia el resto de site/ (las imágenes para
-     compartir, en site/compartir/), escribe sitemap.xml y robots.txt a partir de las páginas que encuentra en <dir> y
-     comprueba que cada página indexable tiene canonical, hreflang coherente, imagen y el aviso de
-     errores. Si algo falla, sale con error y el despliegue no publica nada. */
+     copia site/ en <dir> (las imágenes de la portada, en site/portada/, y las imágenes para compartir, en
+     site/compartir/), escribe sitemap.xml y robots.txt a partir de las páginas que encuentra en <dir> y comprueba que
+     cada página indexable tiene canonical, hreflang coherente, imagen y el aviso de errores. Si algo falla, sale con
+     error y el despliegue no publica nada. */
 const fs = require('fs'), path = require('path');
 
 const CONFIG = {
@@ -38,15 +39,15 @@ if (CONFIG.cfBeacon && !/^[0-9a-f]{32}$/.test(CONFIG.cfBeacon)) throw new Error(
    el enlace al correo, ya en HTML) y asunto: el asunto con el que nace ese correo (recibe el título de la página).
    XDEFAULT: la versión para quien no habla ninguno. */
 const LANGS = {
-  es: { name: 'Español', also: 'También en español', close: 'Cerrar el aviso', locale: 'es_ES', imagen: t => t + ': título e icono de la exposición', imagenPortada: t => t + ': nombre e iconos de las exposiciones',
+  es: { name: 'Español', also: 'También en español', close: 'Cerrar el aviso', locale: 'es_ES', imagen: t => t + ': título e icono de la exposición', imagenPortada: t => t + ': nombre del laboratorio e imágenes de sus exposiciones',
     errores: a => '¿Ves un error en una cifra, un texto o un dibujo? Escribe a ' + a + '.', asunto: t => 'Error en «' + t + '»' },
-  en: { name: 'English', also: 'Also available in English', close: 'Dismiss', locale: 'en_GB', imagen: t => t + ': title and icon of the exhibit', imagenPortada: t => t + ': name and icons of the exhibits',
+  en: { name: 'English', also: 'Also available in English', close: 'Dismiss', locale: 'en_GB', imagen: t => t + ': title and icon of the exhibit', imagenPortada: t => t + ': name of the lab and pictures of its exhibits',
     errores: a => 'Spotted a mistake in a number, a sentence or a drawing? Write to ' + a + '.', asunto: t => 'Mistake in “' + t + '”' },
 };
 const XDEFAULT = 'en';
 const IMG = { w: 1200, h: 630 };
-/* portadas del laboratorio: archivo en site/ y ruta pública por idioma */
-const PORTADAS = { es: { file: 'index.html', route: '' }, en: { file: 'en/index.html', route: 'en/' } };
+/* la portada del laboratorio (portada/): ruta pública y nombre en dist/ por idioma */
+const PORTADAS = { es: { route: '', file: 'portada.html' }, en: { route: 'en/', file: 'home.html' } };
 
 const esPortada = route => Object.values(PORTADAS).some(p => p.route === route);
 const escHtml = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -84,6 +85,13 @@ function avisoErrores(lang, titulo) {
   const href = 'mailto:' + CONFIG.correo + '?subject=' + encodeURIComponent(LANGS[lang].asunto(titulo));
   return '<p class="errores">' + LANGS[lang].errores('\u0000').split('\u0000').map(escHtml).join(`<a href="${entidades(href)}">${entidades(CONFIG.correo)}</a>`) + '</p>';
 }
+
+/* Enlace de cambio de idioma: uno por cada otra versión de la página, [{ lang, href }]; vacío si no hay ninguna. Lleva
+   también lo que base-idioma.js necesita para convertirlo en aviso (data-largo y data-cerrar), en el idioma de destino. */
+const enlaceIdioma = alt => !alt.length ? '' : '<p class="idioma">' + alt.map(a => {
+  if (!LANGS[a.lang]) throw new Error('base-sitio.js no conoce el idioma «' + a.lang + '»');
+  return `<a href="${escHtml(a.href)}" hreflang="${a.lang}" lang="${a.lang}" data-largo="${escHtml(LANGS[a.lang].also)}" data-cerrar="${escHtml(LANGS[a.lang].close)}">${escHtml(LANGS[a.lang].name)}</a>`;
+}).join(' · ') + '</p>';
 
 /* Bloque de cabecera de una página publicada. title y description llegan ya escapados para HTML (salen de la plantilla);
    route: su ruta pública; alt: las otras versiones, [{ lang, route }]; articulo: si la página es un texto con fecha (una
@@ -229,25 +237,15 @@ function imagenesViejas(pags) {
 const tarjeta = p => ({ titulo: (p.og['og:title'] || [''])[0], sub: p.sub, nombre: CONFIG.nombre });
 
 function sitio(dir) {
-  const site = path.join(__dirname, '..', 'site');
-  /* 1. portadas, como plantillas; el resto de site/, tal cual */
+  /* 1. site/, tal cual */
   (function copy(from, to) {
+    fs.mkdirSync(to, { recursive: true });
     for (const e of fs.readdirSync(from, { withFileTypes: true })) {
       const f = path.join(from, e.name), t = path.join(to, e.name);
-      if (e.isDirectory()) { fs.mkdirSync(t, { recursive: true }); copy(f, t); }
-      else if (!e.name.endsWith('.html')) fs.copyFileSync(f, t);
+      if (e.isDirectory()) copy(f, t); else fs.copyFileSync(f, t);
     }
-  })(site, (fs.mkdirSync(dir, { recursive: true }), dir));
-  for (const [lang, p] of Object.entries(PORTADAS)) {
-    const alt = Object.entries(PORTADAS).filter(([l]) => l !== lang).map(([l, q]) => ({ lang: l, route: q.route }));
-    const out = path.join(dir, p.route, 'index.html');
-    fs.mkdirSync(path.dirname(out), { recursive: true });
-    /* {{NOTAS}}: las notas más recientes, si la sección está en ese idioma */
-    const tpl = fs.readFileSync(path.join(site, p.file), 'utf8');
-    for (const k of ['NOTAS', 'ERRORES']) if (tpl.split('{{' + k + '}}').length !== 2) throw new Error('la portada ' + p.file + ' debe tener una vez el marcador {{' + k + '}}');
-    fs.writeFileSync(out, rellenar(tpl.replace('{{NOTAS}}', () => require('../notas/notas-lib.js').bloquePortada(lang)), { lang, route: p.route, alt }));
-    console.log('escrito', out);
-  }
+  })(path.join(__dirname, '..', 'site'), dir);
+  for (const p of Object.values(PORTADAS)) if (!fs.existsSync(path.join(dir, p.route, 'index.html'))) { console.log('ERROR: falta la portada /' + p.route + ': ensámblala antes con portada/portada-build.js --sitio'); process.exit(1); }
   /* 2. mapa del sitio y robots */
   const pags = paginas(dir);
   fs.writeFileSync(path.join(dir, 'sitemap.xml'), sitemap(pags));
@@ -264,7 +262,7 @@ function sitio(dir) {
   if (errs.length) process.exit(1);
 }
 
-module.exports = { CONFIG, LANGS, XDEFAULT, IMG, PORTADAS, esPortada, escHtml, unescHtml, imagen, cabecera, avisoErrores, rellenar, leerPagina, paginas, comprobar, sitemap, robots, tarjeta, imagenesViejas, COMPARTIR_JSON };
+module.exports = { CONFIG, LANGS, XDEFAULT, IMG, PORTADAS, esPortada, escHtml, unescHtml, imagen, cabecera, avisoErrores, enlaceIdioma, rellenar, leerPagina, paginas, comprobar, sitemap, robots, tarjeta, imagenesViejas, COMPARTIR_JSON };
 
 if (require.main === module) {
   const argv = process.argv.slice(2);

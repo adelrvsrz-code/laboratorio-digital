@@ -1,12 +1,12 @@
 /* Las notas del laboratorio: todo lo que hace falta para ensamblarlas, sin escribir nada en disco. Lo usan
    notas-build.js (las páginas y el feed), notas-check.js (las comprobaciones), base/base-build.js (el enlace de cada
-   exposición a sus notas) y base/base-sitio.js (el bloque de notas de las portadas).
+   exposición a sus notas) y portada/portada-lib.js (el bloque de notas de la portada).
    Una nota es una página estática: su HTML se compone aquí, al ensamblar, con los textos del idioma, las cifras
    calculadas con las matemáticas de su exposición y las figuras dibujadas con ellas. En el navegador solo corre lo de
    la base: el aviso de idioma y lo que añade al correo del aviso de errores la dirección de la página. */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const S = require('../base/base-sitio.js');
-const { CONFIG, LANGS, PORTADAS, escHtml } = S;
+const { CONFIG, PORTADAS, escHtml } = S;
 const here = __dirname, read = f => fs.readFileSync(path.resolve(here, f), 'utf8');
 
 /* carga archivos fuente que definen constantes («const X = …») y devuelve las pedidas */
@@ -72,7 +72,7 @@ function cifras(nota, lang) {
 /* Un lugar es una página del sitio: route, su ruta pública; file, su nombre en dist/ (null si allí no existe). */
 const base = r => r.replace(/\/$/, '').split('/').pop();
 const lugar = {
-  portada: lang => ({ route: PORTADAS[lang].route, file: null }),
+  portada: lang => ({ route: PORTADAS[lang].route, file: PORTADAS[lang].file }),
   indice: lang => ({ route: datos().SECCION[lang], file: base(datos().SECCION[lang]) + '.html' }),
   nota: (nota, lang) => ({ route: datos().SECCION[lang] + nota.slug[lang] + '/', file: 'nota-' + nota.slug[lang] + '.html' }),
   feed: lang => ({ route: datos().SECCION[lang] + 'feed.xml', file: null }),
@@ -118,7 +118,7 @@ function figura(nota, id, lang, T, c) {
 /* el esqueleto común: plantilla, estilos, aviso de idioma, aviso de errores (el marcador ERRORES del pie) y cabecera para el sitio */
 function pagina({ lang, mode, aqui, alt, titulo, descripcion, tinte, meta, contenido, articulo }) {
   const sitio = mode === 'sitio';
-  const idioma = mode === 'suelto' || !alt.length ? '' : '<p class="idioma">' + alt.map(a => `<a href="${escHtml(a.href)}" hreflang="${a.lang}" lang="${a.lang}" data-largo="${escHtml(LANGS[a.lang].also)}" data-cerrar="${escHtml(LANGS[a.lang].close)}">${escHtml(LANGS[a.lang].name)}</a>`).join(' · ') + '</p>';
+  const idioma = mode === 'suelto' ? '' : S.enlaceIdioma(alt);
   const partes = {
     LANG: lang, TITULO: escHtml(titulo), DESCRIPCION: escHtml(descripcion), TINTE: tinte, META: sitio ? meta : '',
     CONTENIDO: contenido.replace('{{IDIOMA}}', () => idioma).replace('{{ERRORES}}', () => S.avisoErrores(lang, titulo)),
@@ -240,13 +240,13 @@ function enlacesExpo(id, lang, mode, route) {
   const aqui = { route, file: base(route) + '.html' };
   return `<p class="lee">${escHtml(T.ui['expo.leer'])} ` + mias.map(n => `<a href="${escHtml(href(mode, aqui, lugar.nota(n, lang)))}">${escHtml(T.notas[n.id].titulo)}</a>`).join(' · ') + '</p>';
 }
-/* El bloque de notas de una portada, para su marcador {{NOTAS}}: las más recientes y el enlace al índice. */
-function bloquePortada(lang, cuantas = 3) {
+/* El bloque de notas de la portada, para su marcador {{NOTAS}}: los títulos de las más recientes y el enlace al índice. */
+function bloquePortada(lang, mode = 'sitio', cuantas = 3) {
   if (!idiomas().includes(lang)) return '';
   const D = datos(), T = textos(lang), aqui = lugar.portada(lang);
   if (!D.NOTAS.length) return '';
-  const items = D.NOTAS.slice(0, cuantas).map(n => `<li><a href="${escHtml(href('sitio', aqui, lugar.nota(n, lang)))}"><b>${escHtml(T.notas[n.id].titulo)}</b><span>${linea(T.notas[n.id].descripcion(cifras(n, lang)), lang)}</span></a></li>`).join('\n    ');
-  return `<section class="notas" aria-labelledby="h-notas">\n    <h2 id="h-notas">${escHtml(T.ui['portada.titulo'])}</h2>\n    <ul>\n    ${items}\n    </ul>\n    <p><a href="${escHtml(href('sitio', aqui, lugar.indice(lang)))}">${escHtml(T.ui['portada.todas'])}</a></p>\n  </section>`;
+  const items = D.NOTAS.slice(0, cuantas).map(n => `<li><a href="${escHtml(href(mode, aqui, lugar.nota(n, lang)))}">${escHtml(T.notas[n.id].titulo)}</a></li>`).join('\n    ');
+  return `<section class="notas" aria-labelledby="h-notas">\n    <h2 id="h-notas">${escHtml(T.ui['portada.titulo'])}</h2>\n    <ul>\n    ${items}\n    </ul>\n    <p><a href="${escHtml(href(mode, aqui, lugar.indice(lang)))}">${escHtml(T.ui['portada.todas'])}</a></p>\n  </section>`;
 }
 
 module.exports = { datos, idiomas, textos, expo, crudas, cifras, enlacesDe, FORMATOS, lugar, href, linea, paginaNota, paginaIndice, feed, enlacesExpo, bloquePortada };

@@ -20,7 +20,7 @@
      node <prefijo>-build.js --suelto [dir]    todos los idiomas sin enlace entre ellos (para probar como artefacto); por defecto ../dist/sueltos/ */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 
-const { CONFIG, LANGS, XDEFAULT, escHtml, rellenar } = require('./base-sitio.js');
+const { CONFIG, LANGS, XDEFAULT, escHtml, enlaceIdioma, rellenar } = require('./base-sitio.js');
 
 /* lee un archivo de textos (define «const T = {…}») y devuelve T */
 function loadTexts(file) {
@@ -38,11 +38,9 @@ function build({ dir, template, parts, texts, lang, out, alt = [], route, notas 
   if (!fs.existsSync(textsFile)) throw new Error('no hay textos para el idioma «' + lang + '»: falta ' + texts);
   const T = loadTexts(textsFile);
   if (T.lang !== lang) throw new Error(texts + ' declara el idioma «' + T.lang + '» y se pidió «' + lang + '»');
-  for (const a of alt) if (!LANGS[a.lang]) throw new Error('base-build.js no conoce el idioma «' + a.lang + '»');
 
   /* 1. textos e idioma, sobre la plantilla todavía sin código; después, nombre del laboratorio y cabecera para el sitio */
-  const idioma = !alt.length ? '' : '<p class="idioma">' + alt.map(a => `<a href="${escHtml(a.href)}" hreflang="${a.lang}" lang="${a.lang}" data-largo="${escHtml(LANGS[a.lang].also)}" data-cerrar="${escHtml(LANGS[a.lang].close)}">${escHtml(LANGS[a.lang].name)}</a>`).join(' · ') + '</p>';
-  const fixed = { LANG: lang, IDIOMA: idioma };
+  const fixed = { LANG: lang, IDIOMA: enlaceIdioma(alt) };
   let html = read(template);
   for (const k of Object.keys(fixed).concat('ERRORES')) if (!html.includes('{{' + k + '}}')) throw new Error('la plantilla no tiene el marcador {{' + k + '}}');
   html = html.replace(/\{\{t:([^{}]*)\}\}/g, (m, k) => {

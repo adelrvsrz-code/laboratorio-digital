@@ -1,0 +1,27 @@
+/* Textos de la portada en inglés: adaptación del original, portada-textos.es.js. Mismas claves y mismas cifras, no las
+   mismas palabras. Ortografía británica. La estructura está descrita en el original. */
+const T = {
+  lang: 'en',
+
+  ui: {
+    'descripcion': 'Interactive exhibits about science and knowledge: small, original web apps for exploring one idea directly.',
+    'entrada': 'Interactive exhibits for exploring one idea directly. Each is a single file with no dependencies, and its own text, drawings and code.',
+    'reciente': 'The newest',
+  },
+
+  frases: {
+    'mapa': 'Drag Greenland to the equator and watch it shrink.',
+    'cielo': 'Drag the Sun across a calculated sky, from midday to the blue hour.',
+    'abuelos': 'A few centuries back, your tree has more places than there were people in the world.',
+    'primos': 'Pick two living things and travel back to their last common ancestor.',
+    'tiempo': 'From the Big Bang to today, each event as wide as the doubt about it.',
+    'gemelos': 'A trip out and back: 10 years at home, 6 on board.',
+    'elementos': 'The periodic table, painted by origin.',
+    'reloj': 'On a GPS satellite, by 38.6 microseconds a day.',
+    'doce': 'A sum that never comes out even, and how each tuning hides the gap.',
+    'ondas': 'Draw a curve and see which waves it is made of.',
+    'espectro': 'All of light, from radio to gamma rays, and the part that reaches the ground.',
+    'luna': 'The same phase for everyone, turned according to where you watch from.',
+    'escalas': 'From the Planck length to the observable universe, in a single zoom.',
+  },
+};

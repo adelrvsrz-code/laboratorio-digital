@@ -21,7 +21,7 @@ Que el sitio se encuentre y se comparta. Una exposición interactiva apenas tien
 - **La comprobación recalcula por otro camino.** `notas-check.js` tiene, por nota, los valores esperados obtenidos sin pasar por el código de la exposición (`SABIDO`). Una nota con cifras y sin esa entrada no pasa.
 - **Niveles de certeza a la vista.** En un texto corrido no cabe una etiqueta junto a cada número, así que cada nota acaba con la tabla «Las cifras de esta nota»: cifra, qué es y nivel (los mismos cinco de las exposiciones).
 - **Figuras SVG generadas, no dibujadas a mano.** `notas-figuras.js` las dibuja con las mismas funciones que calculan las cifras. No llevan texto propio: los rótulos llegan de los textos del idioma, y cada figura tiene su texto alternativo.
-- **Un solo módulo de composición, `notas-lib.js`.** Lo usan el build, la comprobación, `base-build.js` (el enlace de una exposición a sus notas) y `base-sitio.js` (el bloque de las portadas). No escribe en disco: devuelve texto.
+- **Un solo módulo de composición, `notas-lib.js`.** Lo usan el build, la comprobación, `base-build.js` (el enlace de una exposición a sus notas) y `portada/portada-lib.js` (el bloque de notas de la portada). No escribe en disco: devuelve texto.
 - **Rutas con slug por idioma** (`/notas/<slug>/`, `/en/notes/<slug>/`), como las exposiciones. Un slug no se cambia una vez publicado: es la dirección que se comparte.
 - **Feed Atom por idioma**, con título, fecha y descripción de cada nota, no el texto entero: las figuras son SVG con estilos de la página y un lector de feeds no las pintaría bien.
 - **Autoría.** Los datos estructurados y el feed firman con el nombre del laboratorio, no con el de una persona.
@@ -292,7 +292,7 @@ Al revisar una nota ya publicada se le pone `cambio` con la fecha: va al mapa de
 
 - Probadas en Chrome sin cabeza (escritorio, móvil vertical y apaisado). En Firefox y Safari no se han visto.
 - El feed no se ha pasado por un validador externo; `notas-check.js` solo mira que esté bien formado en lo básico.
-- Las portadas y las notas definen los mismos tokens por separado; no hay todavía una hoja de estilos de la base.
+- La portada y las notas definen los mismos tokens por separado; no hay todavía una hoja de estilos de la base.
 - La nota de la Luna habla de una fecha concreta (15 de marzo de 2027): no caduca, pero pasada la fecha conviene cambiar los tiempos verbales o el ejemplo.
 - El índice no pagina ni agrupa por exposición: con pocas notas no hace falta.
 - La nota del GPS da dos errores de posición que salen del modelo plano de su exposición; lo dice en el texto y en la tabla, pero quien solo lea la cifra puede tomarla por más de lo que es.
