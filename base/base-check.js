@@ -204,9 +204,9 @@ let nSitio = 0; const sit = (ok, ...a) => { nSitio++; if (!ok) fail('sitio:', ..
 sit(S.CONFIG.url.endsWith('/'), 'CONFIG.url debe acabar en «/»');
 for (const [r, want] of [['', 'compartir/portada.jpg'], ['en/', 'compartir/en-portada.jpg'], ['el-espectro/', 'compartir/el-espectro.jpg'], ['en/sum-of-waves/', 'compartir/en-sum-of-waves.jpg']])
   sit(S.imagen(r) === want, 'imagen de «' + r + '»: sale', S.imagen(r), 'y se esperaba', want);
-for (const l of Object.keys(S.LANGS)) for (const k of ['name', 'also', 'close', 'locale']) sit(typeof S.LANGS[l][k] === 'string', 'LANGS.' + l + ' sin ' + k);
+for (const l of Object.keys(S.LANGS)) for (const k of ['name', 'also', 'close', 'mas', 'locale']) sit(typeof S.LANGS[l][k] === 'string', 'LANGS.' + l + ' sin ' + k);
 for (const l of Object.keys(S.LANGS)) for (const k of ['imagen', 'imagenPortada', 'errores', 'asunto']) sit(typeof S.LANGS[l][k] === 'function' && typeof S.LANGS[l][k]('x') === 'string', 'LANGS.' + l + ' sin ' + k);
-const tpl = '<html lang="es"><head><title>A &amp; B · {{SITIO}}</title>\n<meta name="description" content="Una &quot;prueba&quot;">\n{{CABECERA}}</head><body><h1>A &amp; B</h1><p class="sub">Sub</p>{{ERRORES}}</body></html>';
+const tpl = '<html lang="es"><head><title>A &amp; B · {{SITIO}}</title>\n<meta name="description" content="Una &quot;prueba&quot;">\n{{CABECERA}}</head><body><h1>A &amp; B</h1><p class="sub">Sub</p><a href="../">x</a>{{ERRORES}}</body></html>';
 const suelto = S.rellenar(tpl);
 sit(!/canonical|og:/.test(suelto) && suelto.includes('A &amp; B · ' + S.escHtml(S.CONFIG.nombre)), 'rellenar sin ruta debe dejar la cabecera vacía y poner el nombre');
 const es = S.rellenar(tpl, { lang: 'es', route: 'ab/', alt: [{ lang: 'en', route: 'en/ab/' }] });
@@ -221,6 +221,18 @@ try { S.rellenar('<title>x</title>{{CABECERA}}'); sit(false, 'rellenar acepta un
   const g = S.rellenar(tpl, { lang: 'es', route: 'ab/' });
   sit(g.includes('https://static.cloudflareinsights.com/beacon.min.js') && g.includes('0123456789abcdef0123456789abcdef') && g.includes('navigator.webdriver') && !/document\.cookie|localStorage\.setItem/.test(g), 'la analítica debe cargar el beacon con el token, sin cookies ni guardar nada');
   S.CONFIG.cfBeacon = keep; }
+/* enlace de idioma: uno por versión, con lo que base-idioma.js necesita para hacer de él un aviso, en el idioma de destino */
+sit(S.enlaceIdioma([]) === '', 'sin otras versiones no debe haber enlace de idioma');
+sit(S.enlaceIdioma([{ lang: 'en', href: 'en/a&b/' }]) === '<p class="idioma"><a href="en/a&amp;b/" hreflang="en" lang="en" data-largo="' + S.LANGS.en.also + '" data-cerrar="' + S.LANGS.en.close + '">' + S.LANGS.en.name + '</a></p>', 'enlace de idioma mal formado:', S.enlaceIdioma([{ lang: 'en', href: 'en/a&b/' }]));
+sit((S.enlaceIdioma([{ lang: 'en', href: 'x' }, { lang: 'es', href: 'y' }]).match(/<a /g) || []).length === 2, 'con dos versiones, dos enlaces');
+/* y, en una exposición, el enlace a la portada al lado: en el idioma de la página y sin hreflang, que es lo que mira base-idioma.js */
+{ const mas = '<a class="mas" href="a&amp;b/">' + S.LANGS.es.mas + '</a>', solo = S.enlaceIdioma([], { lang: 'es', href: 'a&b/' }), dos = S.enlaceIdioma([{ lang: 'en', href: 'x' }], { lang: 'es', href: 'a&b/' });
+  sit(solo === '<p class="idioma">' + mas + '</p>', 'enlace a la portada mal formado:', solo);
+  sit(dos === S.enlaceIdioma([{ lang: 'en', href: 'x' }]).replace('</p>', ' ' + mas + '</p>'), 'el enlace a la portada debe ir detrás del de idioma:', dos); }
+for (const f of [() => S.enlaceIdioma([{ lang: 'xx', href: 'x' }]), () => S.enlaceIdioma([], { lang: 'xx', href: 'x' })]) { let salta = false; try { f(); } catch (e) { salta = true; } sit(salta, 'enlaceIdioma acepta un idioma que no conoce'); }
+/* las portadas: una por idioma, con rutas y archivos distintos */
+sit(Object.keys(S.PORTADAS).sort().join() === Object.keys(S.LANGS).sort().join() && ['route', 'file'].every(k => new Set(Object.values(S.PORTADAS).map(p => p[k])).size === Object.keys(S.LANGS).length), 'debe haber una portada por idioma, cada una con su ruta y su archivo');
+sit(S.esPortada('') && S.esPortada('en/') && !S.esPortada('notas/'), 'esPortada no distingue las portadas');
 /* aviso de errores: un mailto al correo de CONFIG con el título en el asunto, en el idioma de la página, escrito sin
    que la dirección esté tal cual en el HTML; el mismo en una página suelta y en el sitio; y nada si no hay correo */
 { const dec = h => h.replace(/&#(x[0-9a-f]+|\d+);/gi, (m, n) => String.fromCodePoint(n[0] === 'x' ? parseInt(n.slice(1), 16) : +n));
@@ -278,6 +290,14 @@ if (S.CONFIG.correo) {
   sit(S.comprobar(tmp, S.paginas(tmp)).some(e => /tal cual/.test(e)), 'la comprobación no ve un correo escrito tal cual');
   put('ab/', es);
 }
+/* una página desde la que no se llega a la portada de su idioma debe verse; la portada no tiene que enlazarse a sí misma */
+{ const mal = h => { put('ab/', es.replace('<a href="../">', '<a href="' + h + '">')); return S.comprobar(tmp, S.paginas(tmp)).some(e => /no enlaza con la portada/.test(e)); };
+  for (const h of ['#', '../en/', '../#tierra', '../otra/', 'https://example.org/']) sit(mal(h), 'la comprobación no ve que «' + h + '» no lleva a la portada');
+  for (const h of ['../', S.CONFIG.url]) sit(!mal(h), 'la comprobación no reconoce «' + h + '» como la portada');
+  put('ab/', es);
+  put('', S.rellenar(tpl.replace('<a href="../">x</a>', ''), { lang: 'es', route: '' }));
+  sit(!S.comprobar(tmp, S.paginas(tmp)).some(e => /no enlaza con la portada/.test(e)), 'la comprobación pide a la portada que se enlace a sí misma');
+  fs.rmSync(path.join(tmp, 'index.html')); }
 /* y una versión que no enlaza de vuelta debe verse */
 put('en/ab/', S.rellenar(tpl.replace('lang="es"', 'lang="en"'), { lang: 'en', route: 'en/ab/' }));
 sit(S.comprobar(tmp, S.paginas(tmp)).some(e => /no enlaza de vuelta/.test(e)), 'la comprobación no ve un hreflang sin vuelta');
@@ -292,15 +312,18 @@ let nBuild = 0; const bld = (ok, ...a) => { nBuild++; if (!ok) fail('ensamblado:
   const plantilla = cuerpo => fs.writeFileSync(path.join(d, 'p.html'), '<html lang="{{LANG}}"><head><title>x · {{SITIO}}</title><meta name="description" content="d">{{CABECERA}}</head><body>{{IDIOMA}}' + cuerpo + '{{ERRORES}}<script>{{TEXTOS}}</script></body></html>');
   const callado = f => { const log = console.log; console.log = () => {}; try { return f(); } finally { console.log = log; } };
   const opciones = vecinas => ({ dir: d, template: 'p.html', parts: {}, texts: () => 't.es.js', names: { es: 'ab' }, routes: { es: 'ab/' }, vecinas });
-  const href = f => (fs.readFileSync(f, 'utf8').match(/<a id="v" href="([^"]*)"/) || [])[1];
+  const href = f => (fs.readFileSync(f, 'utf8').match(/<a id="v" href="([^"]*)"/) || [])[1], casa = f => (fs.readFileSync(f, 'utf8').match(/<a class="mas" href="([^"]*)"/) || [])[1];
   plantilla('<a id="v" href="{{EXPO:tiempo}}">{{t:x}}</a>');
   /* la dirección de la vecina depende de cómo se ensambla: ruta relativa en el sitio, archivo vecino en dist/ y dirección pública en un HTML suelto */
   callado(() => B.buildAll(opciones(['tiempo']), ['--sitio', path.join(raiz, 'sitio')]));
   bld(href(path.join(raiz, 'sitio', 'ab', 'index.html')) === '../hace-cuanto/', 'en el sitio, la vecina es una ruta relativa:', href(path.join(raiz, 'sitio', 'ab', 'index.html')));
+  bld(casa(path.join(raiz, 'sitio', 'ab', 'index.html')) === '../', 'en el sitio, la portada es una ruta relativa:', casa(path.join(raiz, 'sitio', 'ab', 'index.html')));
   callado(() => B.buildAll(opciones(['tiempo']), []));
   bld(href(path.join(raiz, 'dist', 'ab.html')) === 'hace-cuanto.html', 'en dist/, la vecina es el archivo de al lado:', href(path.join(raiz, 'dist', 'ab.html')));
+  bld(casa(path.join(raiz, 'dist', 'ab.html')) === S.PORTADAS.es.file, 'en dist/, la portada es el archivo de al lado:', casa(path.join(raiz, 'dist', 'ab.html')));
   callado(() => B.buildAll(opciones(['tiempo']), ['--suelto', path.join(raiz, 'sueltos')]));
   bld(href(path.join(raiz, 'sueltos', 'ab.html')) === S.CONFIG.url + 'hace-cuanto/', 'en un HTML suelto, la vecina es su dirección pública:', href(path.join(raiz, 'sueltos', 'ab.html')));
+  bld(casa(path.join(raiz, 'sueltos', 'ab.html')) === S.CONFIG.url, 'en un HTML suelto, la portada es su dirección pública:', casa(path.join(raiz, 'sueltos', 'ab.html')));
   /* lo que no cuadra entre la plantilla y el build se para al ensamblar */
   const falla = (f, que) => { try { callado(f); bld(false, que); } catch (e) { nBuild++; } };
   falla(() => B.buildAll(opciones(undefined), []), 'se ensambla una plantilla que enlaza una exposición que el build no declara');

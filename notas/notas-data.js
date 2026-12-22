@@ -58,10 +58,11 @@ const EXPOS = {
         return k === 's' || k === 'o' ? es(x) : k === 'u' ? UNIDADES.includes(x) : k === 'n' ? /^[0-4]$/.test(x) : k === 'z' ? x !== '' && +x >= EJE.zMin && +x <= 12 : k === 'c' && x !== '' && +x >= -3 && +x <= 11; });
     } },
   primos: { rutas: { es: 'todos-somos-primos/', en: 'en/we-are-all-cousins/' }, tinte: '#7ee8a2',
-    fuentes: ['../primos/primos-mat.js', '../primos/primos-data.js'], da: ['PRI', 'VISTAS', 'SERES', 'CRUCES', 'FUENTES'],
-    /* la sala y, tras «&», a, b y (en la sala de los tríos) c: los seres vivos elegidos, todos distintos */
-    vale: ({ VISTAS, SERES }, h) => {
-      const [v, ...resto] = h.split('&'), claves = v === 'trio' ? 'abc' : 'ab', ids = resto.map(kv => kv.slice(2));
+    fuentes: ['../primos/primos-mat.js', '../primos/primos-data.js'], da: ['PRI', 'VISTAS', 'TOPE', 'SERES', 'CRUCES', 'FUENTES'],
+    /* la sala y, tras «&», a, b, c…: los seres vivos elegidos, todos distintos. En la sala de los tríos, tres; en la del
+       encuentro, dos o más, hasta TOPE */
+    vale: ({ VISTAS, TOPE, SERES }, h) => {
+      const [v, ...resto] = h.split('&'), claves = 'abcdefghij'.slice(0, v === 'trio' ? 3 : Math.min(Math.max(resto.length, 2), TOPE)), ids = resto.map(kv => kv.slice(2));
       return VISTAS.includes(v) && (!resto.length || (resto.map(kv => kv.slice(0, 2)).join('') === [...claves].map(k => k + '=').join('')
         && ids.every(id => SERES.some(s => s.id === id)) && new Set(ids).size === ids.length));
     } },

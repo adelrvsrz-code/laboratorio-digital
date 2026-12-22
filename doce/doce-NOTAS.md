@@ -199,7 +199,7 @@ Lo que mide `doce-check.js`:
 - Los márgenes para pantallas con muesca están escritos pero no probados en un aparato con muesca.
 - Mientras se mueve un control la interfaz no se afloja, como en Suma de ondas.
 - En móvil la fila de intervalos se desplaza de lado, sin indicio de que hay más.
-- Las portadas del sitio siguen escritas a mano. Sin red se usa la tipografía del sistema.
+- Sin red se usa la tipografía del sistema.
 - No hay botón para copiar el enlace ni para volver al estado inicial.
 
 ## Ideas pendientes

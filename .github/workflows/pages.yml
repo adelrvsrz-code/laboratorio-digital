@@ -136,11 +136,20 @@ jobs:
           node --check notas/notas-lib.js
           node --check notas/notas-build.js
           node notas/notas-check.js
+          node --check portada/portada-data.js
+          node --check portada/portada-iconos.js
+          node --check portada/portada-textos.es.js
+          node --check portada/portada-textos.en.js
+          node --check portada/portada-lib.js
+          node --check portada/portada-build.js
+          node --check portada/portada-imagenes-gen.js
+          node portada/portada-check.js
 
       # Cada exposición en su carpeta con index.html → URL estable: español en /<exposición>/ e inglés en /en/<exhibit>/.
       # Después de las exposiciones, las notas (notas/): una página por nota e idioma, sus índices y sus feeds.
-      # Al final, base-sitio.js pone las portadas (site/) en la raíz, copia las imágenes para compartir, escribe
-      # sitemap.xml y robots.txt y comprueba canonical, hreflang e imágenes de todas las páginas.
+      # Después, la portada (portada/): la raíz en español y /en/ en inglés, con todas las exposiciones ensambladas.
+      # Al final, base-sitio.js copia site/ (las imágenes de la portada y las de compartir), escribe sitemap.xml y
+      # robots.txt y comprueba canonical, hreflang e imágenes de todas las páginas.
       # Dirección pública, nombre y analítica: CONFIG de base/base-sitio.js. Para cambiarlos sin tocar el código, variables
       # del repositorio (Settings → Secrets and variables → Actions → Variables): LAB_URL, LAB_NOMBRE, LAB_CF_BEACON, LAB_CORREO.
       - name: Ensamblar el sitio
@@ -165,6 +174,7 @@ jobs:
           node cielo/cielo-build.js --sitio _site
           node mapa/mapa-build.js --sitio _site
           node notas/notas-build.js --sitio _site
+          node portada/portada-build.js --sitio _site
           node base/base-sitio.js --sitio _site
 
       - uses: actions/upload-pages-artifact@v5

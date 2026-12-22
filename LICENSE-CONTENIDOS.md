@@ -17,6 +17,8 @@ Las 69 imágenes de «Órdenes de magnitud» (`escalas/escalas-imagenes/`) no es
 
 «Todos somos primos» usa diez de esas imágenes para sus seres vivos y tiene las suyas en `primos/primos-imagenes/` (sesenta y una, de diciembre de 2026), hechas de la misma manera a partir de las descripciones de `primos/primos-IMAGENES.md`; su ayuda dice que son ilustraciones generadas y no fotografías.
 
+Las imágenes de la portada (`site/portada/`) son capturas de las propias exposiciones: en la de «Órdenes de magnitud» y en la de «Todos somos primos» salen algunas de estas ilustraciones.
+
 Se publican con los demás contenidos, bajo CC BY-SA 4.0, en la medida en que haya derechos sobre ellas. Dos cosas que conviene saber antes de reutilizarlas (esto no es asesoramiento legal):
 
 - Las condiciones de uso de OpenAI para Europa (actualizadas el 16 de enero de 2026, consultadas el 13 de diciembre de 2026) dicen que, entre OpenAI y quien usa el servicio y hasta donde la ley lo permita, lo generado es de quien lo usa, y que OpenAI le cede los derechos que pudiera tener sobre ello. Avisan también de que otra persona puede recibir un resultado parecido.
