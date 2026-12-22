@@ -113,31 +113,33 @@ body[data-vista="muestras"] .barra{cursor:default}
 body[data-vista="muestras"] .barra u,body[data-vista="muestras"] .limite{display:block}
 body[data-vista="muestras"] .barra.fuera u{box-shadow:inset 0 0 0 1px rgba(153,162,204,.4)}
 
-.fila{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
+.fila{display:flex;flex-wrap:wrap;align-items:center;gap:15px 22px}
 .campo{display:flex;align-items:center;gap:10px;flex:1 1 300px;min-width:0}
 .campo label{font-size:12.5px;color:var(--dust);white-space:nowrap}
 .campo output{font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:8.5ch;text-align:right}
 #o-m{min-width:3ch}
-input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:28px;margin:0;min-width:60px;flex:1;cursor:pointer}
+/* el deslizador responde en 44 px de alto y ocupa 28: lo que le sobra, y 8 px a cada lado, se lo quita el margen */
+input[type=range]{-webkit-appearance:none;appearance:none;position:relative;background:transparent;height:44px;margin:-8px;padding:0 8px;min-width:76px;flex:1;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--tint);border:2px solid var(--void);margin-top:-7px}
 input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}
 input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--tint);border:2px solid var(--void)}
-input[type=range]:focus-visible{outline-offset:0;border-radius:8px}
+input[type=range]:focus-visible{outline-offset:-8px;border-radius:16px}
 .chk{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer;white-space:nowrap}
 .chk input{width:18px;height:18px;margin:0;accent-color:var(--tint);cursor:pointer}
-.formas{display:flex;flex-wrap:wrap;gap:6px}
+.formas{display:flex;flex-wrap:wrap;gap:14px 6px}
 .chipb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px 5px 9px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--dust);transition:background .15s,color .15s}
 .chipb svg{width:26px;height:14px;flex:none}
 .chipb:hover{color:var(--ink);background:rgba(255,255,255,.06)}
 .chipb[aria-pressed="true"]{color:var(--ink);border-color:var(--tint);background:rgba(255,255,255,.1)}
-.pie{display:flex;align-items:center;justify-content:space-between;gap:6px 20px}
+.pie{display:flex;align-items:center;justify-content:space-between;gap:6px 20px;margin-top:calc(12px - var(--hueco))}
 .transporte{display:flex;align-items:center;gap:8px;flex:0 1 380px;min-width:0}
 .marcha{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:96px;height:36px;padding:0 14px 0 11px;border:1px solid var(--line);border-radius:999px;background:var(--glass);font-size:13px;cursor:pointer;transition:background .15s,transform .15s}
 .marcha svg{width:16px;height:16px}
 .marcha.va{background:rgba(255,255,255,.14)}
 .marcha:hover{background:rgba(255,255,255,.1)}
 .marcha:active{transform:scale(.95)}
+.marcha:active::after{transform:scale(1.06)}      /* al encoger, su zona no encoge: un clic en el borde se perdía */
 #r-fase::-webkit-slider-thumb{background:var(--ink)}
 #r-fase::-moz-range-thumb{background:var(--ink)}
 .acciones{display:flex;gap:6px;margin-left:auto}
@@ -147,7 +149,7 @@ input[type=range]:focus-visible{outline-offset:0;border-radius:8px}
 /* sala 2, un tono: el deslizador es el eje de frecuencias; el dibujo (SVG) va debajo del control */
 .eje{position:relative;height:66px}
 .eje svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.eje input{position:absolute;left:0;right:0;top:22px;width:100%}
+.eje input{position:absolute;left:-8px;top:14px;width:calc(100% + 16px);margin:0}
 .eje input::-webkit-slider-runnable-track{background:transparent}
 .eje input::-moz-range-track{background:transparent}
 .eje input::-webkit-slider-thumb{width:20px;height:20px;margin-top:-8px;background:var(--void);border:2.5px solid var(--ink)}
@@ -158,6 +160,7 @@ input[type=range]:focus-visible{outline-offset:0;border-radius:8px}
 body[data-vista="curva"] #eje,body[data-vista="curva"] #c-m,body[data-vista="curva"] #c-filtro{display:none}
 body[data-vista="tono"] #barras,body[data-vista="tono"] .fila,body[data-vista="tono"] .rotulo,body[data-vista="tono"] .acciones{display:none}
 body[data-vista="muestras"] #eje,body[data-vista="muestras"] #c-n,body[data-vista="muestras"] .pie{display:none}
+body:not([data-vista="curva"]) #hint{display:none}      /* la pista es de la sala 1: no se queda desvaneciéndose en la otra */
 
 /* diálogos */
 dialog{background:var(--glass2);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:20px;width:min(560px,calc(100vw - 32px));max-height:min(84vh,760px);box-shadow:0 30px 80px rgba(0,0,0,.5);-webkit-user-select:text;user-select:text}
@@ -180,16 +183,15 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 /* varios */
 #hint{position:fixed;left:50%;top:40%;transform:translate(-50%,0);background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13.5px;pointer-events:none;z-index:4;transition:opacity .6s;white-space:nowrap}
 #hint.off{opacity:0}
-/* con el dedo, lo que se pulsa responde en 44 px aunque se dibuje más pequeño: la zona de más no se ve ni ocupa */
-@media (any-pointer:coarse){
-  .salas button,.seg button,.oir,.chipb,.chk,.btn,.idioma-x{position:relative}
-  .salas button::after,.seg button::after,.oir::after,.chipb::after,.chk::after,.marcha::after,.btn::after,.x::after,.idioma-x::after{content:"";position:absolute;inset:min(0px,calc((100% - 44px)/2))}
-  #cartela .x{position:relative}
-  .leyenda,.formas{padding-block:7px;margin-block:-7px}      /* si se desplazan de lado, recortarían la zona de más */
-  .salas,.seg{position:relative;z-index:1}                   /* y ese margen no tapa la de las pestañas */
-  input[type=range]{position:relative;height:44px;margin:-8px 0}
-  .eje input{position:absolute;top:14px;margin:0}
-}
+/* lo que se pulsa responde en 44 px, con el ratón y con el dedo, aunque se dibuje más pequeño: la zona de más no se ve
+   ni ocupa. A cambio, los centros de dos filas de controles están a 44 px o más, para que sus zonas no se pisen */
+.salas button,.seg button,.oir,.chipb,.chk,.btn,.idioma-x,#cartela .x{position:relative}
+.ib::after,.salas button::after,.seg button::after,.oir::after,.chipb::after,.chk::after,.marcha::after,.btn::after,.x::after,.idioma-x::after{content:"";position:absolute;inset:min(0px,calc((100% - 44px)/2))}
+.idioma a{position:relative}
+.idioma a::before{content:"";position:absolute;inset:-9px -4px -10px}
+.idioma-x::after{inset:-19px -9px 0}      /* la del aviso de idioma crece hacia arriba, sobre el título, que no se pulsa: debajo ya hay botones */
+.leyenda,.formas{padding-block:7px;margin-block:-7px}      /* si se desplazan de lado, recortarían la zona de más */
+.salas,.seg{position:relative;z-index:1}                   /* y ese margen no tapa la de las pestañas */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* en columna: pantalla estrecha, salvo la apaisada y baja, que es de las de abajo (la misma cuenta que hace ondas-app.js) */
@@ -204,6 +206,9 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .salas button{padding:6px 12px 6px 7px;font-size:13.5px}
   .leyenda{margin-left:0;width:100%;gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .leyenda::-webkit-scrollbar{display:none}
+  .idioma a::before{inset:-16px -4px -7px}      /* aquí, los enlaces de la cabecera también tienen los botones más cerca */
+  .con-cartela .idioma a::before{top:-22px}
+  .seg{margin-bottom:2px}
   .oir{padding:4px 7px 4px 8px;gap:6px;font-size:12.5px}
   #cartela{padding:8px 6px 10px 12px}
   #cartela.open{grid-template-areas:"cab nav" "txt txt";gap:4px 8px}
@@ -211,30 +216,37 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   #c-txt{font-size:13.5px;padding-right:6px}
   .c-nav{align-self:start;gap:4px}
   .c-nav .btn{padding:6px 11px;font-size:13px}
-  .dock{--hueco:6px;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+  .dock{padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px))}
   .lectura{font-size:13px}
   .lectura b{font-size:15px}
   body[data-vista="muestras"] .rotulo{display:none}      /* allí está la marca del límite */
   .barras{height:66px;gap:2px}
-  .fila{gap:6px 14px}
+  .fila{column-gap:14px}
   .campo{flex-basis:100%}
   .formas{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-12px;padding-right:12px;flex:1 1 100%}
   .formas::-webkit-scrollbar{display:none}
   .transporte{flex:1 1 0}
   #hint{white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 48px);border-radius:16px}
 }
-@media (max-width:760px) and (min-height:560px) and (any-pointer:coarse),(max-width:760px) and (orientation:portrait) and (any-pointer:coarse){
-  .dock{--hueco:8px}      /* y entre dos filas de controles, 15: así sus zonas de 44 px no se pisan */
-  .fila{row-gap:15px}
-  .pie{margin-top:calc(15px - var(--hueco))}
-}
-@media (max-width:380px){
-  .brand h1{font-size:14px}
+@media (max-width:389px){
+  .top{gap:8px}
+  .brand h1{font-size:14px;white-space:nowrap}
   .tools{flex-wrap:nowrap;gap:2px}
-  .ib{min-width:40px}
   .ib svg{width:32px;height:32px;padding:8px}
+  .brand .idioma.aviso{padding-left:8px;font-size:11.5px}      /* para que quepa al lado de los iconos */
 }
-@media (max-width:344px){.ib{min-width:32px}.ib span{display:none}}      /* con los nombres, el aviso de idioma echa fuera el tercero */
+/* y aquí los tres iconos solo miden 44 px de ancho si se quedan sin nombre y el título encoge un poco más */
+@media (max-width:359px){
+  .top{gap:4px}
+  .brand h1{font-size:13px}
+  .idioma:not(.aviso){font-size:11.5px}
+  .tools{gap:0}
+  .ib span{display:none}
+}
+@media (max-width:343px){
+  .brand .idioma.aviso{margin:36px -64px 0 0}      /* ni así cabe: va por debajo de los iconos */
+  .ap3 .brand .idioma.aviso{margin-top:19px}
+}
 /* Cuando el dibujo se queda sin alto, ondas-app.js aprieta la interfaz por pasos hasta que quepa (APRIETO dice con
    cuántos píxeles salta cada uno); cada clase se suma a las anteriores. Con el recorrido abierto se retira antes lo
    que la cartela ya explica. */
@@ -248,35 +260,36 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .ap1.con-cartela:not(.low) .salas,.ap1.con-cartela:not(.low) #paso2,.ap1.con-cartela .formas,.ap1.con-cartela .acciones{display:none}
 /* paso 2: sin el rótulo de las barras y, en la sala 2, sin formas (se eligen en la 1); con el recorrido, sin cursor ni lectura */
 .ap2 .rotulo,.ap2 body[data-vista="muestras"] #formas{display:none}
-.ap2 .fila{row-gap:6px}
-.ap2 .pie{margin-top:0}
 .ap2.con-cartela .pie,.ap2.con-cartela .lectura{display:none}
-/* paso 3: barras y eje más bajos y, de la lectura, solo la conclusión; con el recorrido, sin leyenda */
-.ap3 .barras{height:44px}
-.ap3 .eje{height:58px}
-.ap3 .lectura span{display:none}
-.ap3.con-cartela .leyenda{display:none}
-/* paso 4, el último: sin leyenda; con el recorrido, sin cabecera (la cartela tiene su propio botón de cerrar) */
-.ap4 .leyenda{display:none}
-.ap4.con-cartela .top,.ap4.con-cartela .salas,.ap4.con-cartela #paso2{display:none}
+/* paso 3: las filas de controles se juntan; algunos responden entonces en unos 35 px de alto, y no en 44 */
+.ap3 .fila{row-gap:6px}
+.ap3 .pie{margin-top:0}
+/* paso 4: barras y eje más bajos y, de la lectura, solo la conclusión; con el recorrido, sin leyenda */
+.ap4 .barras{height:44px}
+.ap4 .eje{height:58px}
+.ap4 .lectura span{display:none}
+.ap4.con-cartela .leyenda{display:none}
+/* paso 5, el último: sin leyenda; con el recorrido, sin cabecera (la cartela tiene su propio botón de cerrar) */
+.ap5 .leyenda{display:none}
+.ap5.con-cartela .top,.ap5.con-cartela .salas,.ap5.con-cartela #paso2{display:none}
 /* pantallas bajas (móvil apaisado): cabecera y pie mínimos para que quede dibujo */
-.low .arriba{padding-top:calc(8px + env(safe-area-inset-top,0px));gap:6px}
-.low .top{position:absolute;right:18px;top:calc(8px + env(safe-area-inset-top,0px));left:auto}
+.low .arriba{padding-top:calc(5px + env(safe-area-inset-top,0px));gap:6px}
+.low .top{position:absolute;right:18px;top:calc(5px + env(safe-area-inset-top,0px));left:auto}
 .low .brand{display:none}
 .low .tools{flex-wrap:nowrap;gap:10px}
 .low .ib{min-width:0}
 .low .ib svg{width:34px;height:34px;padding:8px}
 .low .ib span{display:none}
-.low .ib::after{content:"";position:absolute;inset:-5px}
 .low .banda{padding-right:130px}
 .low .leyenda{margin-left:0;width:auto;flex-wrap:wrap;overflow:visible}
 .low .oir{padding:5px 7px 5px 8px;gap:6px}
 .low .salas button{padding:5px 12px 5px 6px}
-.low .dock{--hueco:4px;padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+.low .dock{--hueco:3px;padding-top:4px;padding-bottom:calc(7px + env(safe-area-inset-bottom,0px))}
 .low .rotulo{display:none}
 .low .barras{height:44px}
-.low .eje{height:58px}
-.low .fila{column-gap:14px}
+.low .eje{height:58px;margin-bottom:-6px}
+.low .fila{column-gap:14px;min-height:31px}
+.low .pie{margin-top:calc(13.5px - var(--hueco))}
 .low .campo{flex-basis:210px}
 .low #c-n{flex-basis:300px}
 .low .transporte{flex:0 1 280px}

@@ -80,7 +80,7 @@ const conSalto = nAct => (S.forma === 'cuadrada' || S.forma === 'sierra') && nAc
    parada se empieza de cero; si solo ha cambiado el alto del pie, que es la lectura (apretar === true), no se afloja,
    para que la interfaz no baile mientras se mueve un control. */
 const cv = $('#scene'), ctx = cv.getContext('2d'), stage = $('#stage'), dock = $('#dock'), barras = $('#barras'), arriba = $('.arriba');
-const APRIETO = [['ap1', 170, 200], ['ap2', 150, 150], ['ap3', 125, 125], ['ap4', 125, 125]];
+const APRIETO = [['ap1', 170, 200], ['ap2', 150, 150], ['ap3', 125, 125], ['ap4', 125, 125], ['ap5', 120, 125]];
 let dpr = 1;
 /* «Deshacer» y «Empezar de nuevo» van donde no gastan una fila: en la sala 1, detrás del cursor; en la 2, que no lo
    tiene, detrás de las formas o, en columna, junto al filtro. En un móvil, el segundo cierra la fila de formas. Y la
@@ -570,7 +570,7 @@ function frame(t) {
   if (AU.pend) { AU.pend = false; afinar(); }
   if (S.dirty) {
     draw(); S.dirty = false;
-    if (t - S.faseT > 90 && document.activeElement !== rFase) { rFase.value = Math.round(S.fase * 1000); S.faseT = t; }
+    if ((!S.play || t - S.faseT > 90) && document.activeElement !== rFase) { rFase.value = Math.round(S.fase * 1000); S.faseT = t; }
   }
   if (S.guardar && t > S.guardar) guardar();
   requestAnimationFrame(frame);
