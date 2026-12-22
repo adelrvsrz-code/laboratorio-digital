@@ -18,7 +18,7 @@ Que quien llega vea todo lo que hay sin recorrer una lista. La portada anterior 
 3. **La vista se elige con un enlace profundo**, el mismo hash que usan las notas, y `EXPOS.<id>.vale` (`notas-data.js`) dice si la exposición lo entiende. Cada recorte y su ventana están en `portada-data.js`: un dibujo de líneas se captura en una ventana pequeña, porque el trazo no encoge con ella y en la rejilla pesa más.
 4. **La más reciente, primero y en grande.** La lista antigua iba de la primera a la última, y lo nuevo quedaba al final. En grande va siempre la primera de `LISTA`: no hay que elegir una «destacada».
 5. **Una frase corta por exposición**, de 90 caracteres como mucho, que dice qué se hace o qué se encuentra. Los párrafos de la lista antigua no caben en una rejilla. En el móvil, con dos columnas, solo se lee la frase de la más reciente, así que el nombre tiene que bastarse solo.
-6. **Imágenes en archivos aparte** (`site/portada/`), no incrustadas. La regla de un único HTML es de las exposiciones; aquí incrustarlas obligaría a bajarlas todas dos veces, una por idioma, y retrasaría el texto. Pesan 166 KB en total y cada una sale en las dos páginas. Cinco se piden al abrir y las demás llevan `loading="lazy"`; en la práctica Chromium las pide casi todas de entrada, porque la página es corta.
+6. **Imágenes en archivos aparte** (`site/portada/`), no incrustadas. La regla de un único HTML es de las exposiciones; aquí incrustarlas retrasaría el texto y obligaría a bajarlas otra vez a quien cambia de idioma. Pesan 166 KB en total. Cinco se piden al abrir y las demás llevan `loading="lazy"`; en la práctica Chromium las pide casi todas de entrada, porque la página es corta.
 7. **La página se compone al ensamblar.** El nombre de cada exposición, su ruta y su color salen de donde ya estaban (`notas-textos`, `EXPOS`), y el pie es el de las notas. En el navegador no corre nada propio: solo lo de la base (el aviso de idioma, que la portada no tenía, y el del correo de errores) y la redirección de los enlaces antiguos.
 8. **No se puede olvidar una exposición.** `portada-check.js` compara la lista con las carpetas del laboratorio y `portada-build.js --sitio`, con lo que hay ensamblado. Antes había que acordarse de añadir la entrada en dos archivos HTML.
 9. **Cuatro columnas, luego tres y luego dos.** Tres por debajo de 1 100 px y dos por debajo de 760; las frases se quitan por debajo de 600. La grande ocupa dos columnas y dos filas, y en dos columnas, la primera fila entera.
@@ -30,7 +30,7 @@ Que quien llega vea todo lo que hay sin recorrer una lista. La portada anterior 
 
 ## El enlace desde las exposiciones
 
-Hasta el 22 de diciembre de 2026 ninguna de las 26 páginas de exposición enlazaba con la portada: quien llegaba a una desde una red social no tenía manera de saber que había más. Las notas sí la enlazaban.
+Hasta el 22 de diciembre de 2026 ninguna de las 26 páginas de exposición enlazaba con la portada: quien llegaba a una desde una red social no veía que hay más. Las notas sí la enlazaban.
 
 - **«Más exposiciones», al lado del enlace de idioma.** Dice lo que hay al otro lado; el nombre del laboratorio, a quien no lo conoce, no le dice nada. Va en una línea que ya existía, así que no le quita sitio al dibujo.
 - **Lo pone el ensamblado** (`enlaceIdioma()` en `base-sitio.js`, dentro del marcador `{{IDIOMA}}`): ninguna plantilla ha cambiado y una exposición nueva lo lleva sin hacer nada.
@@ -45,7 +45,7 @@ Hasta el 22 de diciembre de 2026 ninguna de las 26 páginas de exposición enlaz
 1. En `portada-data.js`, una entrada la primera de `LISTA`, con su vista, su ventana, su `recorte` (16 : 10) y su `grande` (1280 : 940). La que era la primera pierde su `grande`.
 2. Su frase en `portada-textos.es.js` y en `portada-textos.en.js`. Si lleva una cifra, de dónde sale va en `CIFRAS` de `portada-check.js`.
 3. Su icono en `portada-iconos.js`, para las imágenes de redes.
-4. Ensamblar el sitio y lanzar `node portada/portada-imagenes-gen.js _site`. Sin ids, rehace todas y borra la grande que ya no se usa.
+4. Ensamblar las exposiciones en `_site` y lanzar `node portada/portada-imagenes-gen.js _site`. Sin ids, rehace todas y borra la grande que ya no se usa.
 5. `node portada/portada-check.js` dice qué falta. La exposición tiene que estar ya en `EXPOS` (`notas-data.js`) y con su nombre en `T.expos` (`notas-textos.<idioma>.js`).
 
 Para verla en local: `node portada/portada-build.js` deja `dist/portada.html` y `dist/home.html`, enlazadas con las exposiciones de `dist/`.
@@ -72,6 +72,7 @@ Lo que hay que saber para hacerlo: cada entrada de `LISTA` llevaría su tema, y 
 - **Las de Órdenes de magnitud y Todos somos primos llevan ilustraciones generadas** (Saturno, y las cuatro figuras del árbol). Lo dicen la ficha y la ayuda de cada exposición, y `LICENSE-CONTENIDOS.md`; la portada, no.
 - **Las imágenes no se rehacen solas** si una exposición cambia de aspecto, y nada avisa: hay que acordarse de lanzar la herramienta.
 - **El bloque de notas enseña solo los títulos** de las tres más recientes. Antes llevaba también la entrada de cada una.
+- **Tiene menos texto que un buscador pueda leer**: 286 palabras en español, y la lista llevaba 769, porque cada exposición tenía su párrafo. No se sabe si influye en cómo se encuentra el sitio; las consultas que llegan a la portada se ven en Search Console. Si hiciera falta, los párrafos tienen mejor sitio en las propias exposiciones, que apenas tienen texto.
 - La portada y las notas definen los mismos tokens por separado; no hay todavía una hoja de estilos de la base.
 
 ## Pruebas hechas
