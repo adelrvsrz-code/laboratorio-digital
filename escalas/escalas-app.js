@@ -10,13 +10,13 @@ const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&
 
 /* ---------- formato ---------- */
 /* Los formateadores son los de la base compartida (base-fmt.js), en el idioma del archivo de textos. */
-const { sci, sup, fmtLen, fmtTime, fmtCount, fmtTimes, fmtMult, prose } = BASEFMT(T.lang);
+const { sci, sup, withUnit, fmtLen, fmtTime, fmtCount, fmtTimes, fmtMult, prose } = BASEFMT(T.lang);
 
 /* ---------- datos ---------- */
 /* Cada objeto recibe los textos de su idioma: nombre, qué mide el tamaño, descripción (con los miles de sus cifras en
    espacio fino sin salto) y, si los hay, rótulo del icono y nota sobre su imagen. */
 for (const o of OBJECTS) {
-  const t = T.obj[o.id]; o.n = t.n; o.sub = t.sub; o.d = prose(t.d); o.nota = t.img ? prose(t.img) : '';
+  const t = T.obj[o.id]; o.n = t.n; o.sub = prose(t.sub); o.d = prose(t.d); o.nota = t.img ? prose(t.img) : '';
   if (t.lab) o.i = [o.i[0], Object.assign({}, o.i[1], { label: t.lab })];
 }
 const ALL = OBJECTS.slice().sort((a, b) => a.s - b.s);
@@ -325,7 +325,7 @@ function updateHud(r) {
   if (big !== S.big) {          /* la clase por longitud ajusta el cuerpo en pantallas estrechas para que la cifra no se corte */
     S.big = big; const el = $('#sc-big'); el.textContent = big; el.className = 'big' + (big.length > 21 ? ' l' : big.length > 16 ? ' m' : '');
   }
-  $('#sc-sci').textContent = sci(fm) + ' m';
+  $('#sc-sci').textContent = withUnit(sci(fm), 'm');
   $('#sc-light').textContent = T.f.luzRecorre(fmtTime(fm / C));
   const ri = realmOf(lg);
   if (ri !== S.realm) {
@@ -427,7 +427,7 @@ function renderPanel(o) {
   const chip = $('#p-cat'); chip.textContent = T.cats[o.c]; chip.style.setProperty('--c', o.col);
   const size = fmtLen(o.s), ps = $('#p-size'); ps.textContent = size; ps.className = 'big' + (size.length > 21 ? ' l' : '');   /* las cifras largas, en un cuerpo menor */
   $('#p-sub').textContent = o.sub;
-  $('#p-sci').textContent = sci(o.s, 3) + ' m';
+  $('#p-sci').textContent = withUnit(sci(o.s, 3), 'm');
   $('#p-desc').textContent = o.d;
   $('#p-light').textContent = T.f.luzTarda(fmtTime(o.s / C), o.k);
   const refs = o.id === 'humano' ? [byId.hidrogeno, byId.tierra] : [byId.humano];

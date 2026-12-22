@@ -90,7 +90,7 @@ function href(mode, from, to) {
 }
 
 /* ---------- texto ---------- */
-/* Un texto de las notas, a HTML: escapa, afina los miles y resuelve _énfasis_, [enlace](#clave) a la exposición
+/* Un texto de las notas, a HTML: escapa, afina las cifras (`prose`) y resuelve _énfasis_, [enlace](#clave) a la exposición
    (clave vacía: sin hash) y [enlace](https://…). enlace(clave) devuelve la dirección o lanza si no existe. */
 function linea(s, lang, enlace) {
   let h = escHtml(datos().BASEFMT(lang).prose(String(s)));
@@ -111,7 +111,8 @@ function figura(nota, id, lang, T, c) {
   const D = datos(), f = D.FIGURAS[id], t = T.notas[nota.id].figs[id];
   if (!f || !t) throw new Error('la nota «' + nota.id + '» pide la figura «' + id + '» y no existe o no tiene textos');
   const valores = Object.fromEntries(Object.entries(crudas(nota)).map(([k, x]) => [k, x[0]]));
-  const g = f(expo(nota.expo), t.r(c), D.BASEFMT(lang), valores, nota);
+  const F = D.BASEFMT(lang), rotulos = Object.fromEntries(Object.entries(t.r(c)).map(([k, x]) => [k, Array.isArray(x) ? x.map(F.prose) : F.prose(x)]));
+  const g = f(expo(nota.expo), rotulos, F, valores, nota);
   return `<figure><svg viewBox="0 0 ${g.w} ${g.h}" role="img" aria-label="${escHtml(t.alt(c))}">${g.svg}</svg><figcaption>${linea(t.pie(c), lang)}</figcaption></figure>`;
 }
 

@@ -281,7 +281,7 @@ function dibAno() {
     if (nv.id === 'ano') { let dias = 0; TMP.MESES.forEach((dm, m) => { const r = nv.L - dias * TMP.DIA; dias += dm; marca(r, T.meses[m].slice(0, w / 12 >= 30 ? 3 : 1), r - dm * TMP.DIA / 2); const xr = Math.round(X(r)) + .5; linea(xr, ys + hs, xr, ys + hs + 4); }); }
     else {
       /* el paso de la regla es el más fino con el que sus rótulos no se pisan */
-      const [n, pasos, rot] = nv.id === 'dia' ? [24, [2, 3, 6, 12], h => h + ' h'] : nv.id === 's' ? [10, [1, 2, 5], d => F.num((d / 10).toFixed(1)) + ' s'] : [60, [5, 10, 15, 30], m => m + (nv.id === 'hora' ? ' min' : ' s')];
+      const [n, pasos, rot] = nv.id === 'dia' ? [24, [2, 3, 6, 12], h => F.withUnit(h, 'h')] : nv.id === 's' ? [10, [1, 2, 5], d => F.withUnit(F.num((d / 10).toFixed(1)), 's')] : [60, [5, 10, 15, 30], m => F.withUnit(m, nv.id === 'hora' ? 'min' : 's')];
       const k = pasos.find(p => w * p / n >= ctx.measureText(rot(n)).width * 1.5 + 8) || n;   /* el último rótulo no sobresale: se corre medio ancho */
       for (let i = 0; i <= n; i += k) marca(nv.L - i * nv.L / n, rot(i));
     }

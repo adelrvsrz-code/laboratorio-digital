@@ -91,7 +91,7 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .chip{display:inline-flex;align-items:center;gap:7px;margin-top:6px;font-size:12.5px;color:var(--dust)}
 .chip::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
 .p-size{margin:16px 0 12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
-.p-size .big{font-family:var(--f-display);font-weight:800;font-size:26px;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums;text-wrap:balance}
+.p-size .big{font-family:var(--f-display);font-weight:800;font-size:min(26px,8vw);letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums;text-wrap:balance}
 .p-size .big.l{font-size:22px}
 .p-size .sm{font-size:12.5px;color:var(--dust);margin-top:2px;font-variant-numeric:tabular-nums}
 #p-desc{margin:0 0 10px;font-size:15px;line-height:1.5}

@@ -157,10 +157,10 @@ const DEBE = {
 /* argumentos de prueba para las frases, ya escritos como los escribiría la aplicación en cada idioma */
 const ARGS = (T, F) => ({
   agujaSuelo: [[''], [T.causas.optica.n]], agujaRebote: [[T.causas.ionosfera.n, true], [T.causas.ionosfera.n, false]],
-  agujaAltura: [[F.sig(45) + ' km', T.causas.ozono.n, false], [F.sig(500) + ' km', T.causas.ionosfera.n, true]],
+  agujaAltura: [[F.withUnit(F.sig(45), 'km'), T.causas.ozono.n, false], [F.withUnit(F.sig(500), 'km'), T.causas.ionosfera.n, true]],
   hudOnda: [[F.sig(21.1) + ' cm']], hudFoton: [[F.sig(5.87) + ' µeV']], lam: [[F.sig(21.106, 5) + ' cm']], foton: [[F.sig(2.48) + ' eV']],
   talla: [['≈ ' + T.tallas.dedo, false], [T.tallas.dedo + ' × ' + F.sig(3, 2), true]],
-  atmTrabaja: [[F.sig(13)]], atmEsta: [[F.sig(2267, 4)]], atmQueda: [[F.sig(45) + ' km']],
+  atmTrabaja: [[F.sig(13)]], atmEsta: [[F.sig(2267, 4)]], atmQueda: [[F.withUnit(F.sig(45), 'km')]],
 });
 /* grupos de textos: [nombre, ids que deben tener, campos de cada uno (null: es una cadena), largo mínimo de d] */
 const GRUPOS = [['bandas', bandIds, ['n', 'sub']], ['causas', causaIds, ['n', 'd'], 40], ['marcas', marcaIds, null], ['cats', Object.keys(CATS), null], ['cert', CERT, ['n', 'd']], ['tallas', tallaIds, null], ['fichas', ITEMS.map(o => o.id), ['n', 'd'], 40]];

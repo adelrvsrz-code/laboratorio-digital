@@ -437,7 +437,8 @@ for (const [mode, l, lugar, f] of paginas) {
   ok(!/\{\{|\bundefined\b|\bNaN\b|\[object |=> /.test(html.replace(/<style>[\s\S]*?<\/style>/, '').replace(/<script>[\s\S]*?<\/script>/g, '')), w + 'quedan marcadores o valores sin escribir');
   ok(html.includes('<html lang="' + l + '">') && (html.match(/<h1[ >]/g) || []).length === 1, w + 'idioma o título de página');
   ok((mode === 'sitio') === html.includes('rel="canonical"'), w + 'la cabecera para el sitio solo va en el sitio');
-  ok(!/\d (\d{3}(?!\d)|%)/.test(html.replace(/<(style|script)[^>]*>[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ')), w + 'hay miles o un «%» separados con un espacio normal');
+  const escrito = html.replace(/<(style|script)[^>]*>[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ');
+  ok(D.BASEFMT(l).prose(escrito) === escrito, w + 'hay miles, un «%» o una unidad separados de su cifra con un espacio normal');
   for (const m of html.matchAll(/<svg[^>]*>/g)) ok(/role="img" aria-label="[^"]+"/.test(m[0]), w + 'una figura no tiene texto alternativo');
   /* el aviso de errores de la base: una vez, en el pie, en todos los modos (si hay correo configurado) */
   const p = S.leerPagina(html);

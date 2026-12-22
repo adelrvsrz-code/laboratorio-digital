@@ -543,7 +543,7 @@ const DEBE = {
 };
 /* de cada nota, el título y el texto juntos: son los que deben decir sus cifras, y ninguna más */
 for (const o of NOTAS) DEBE['notas.' + o.id] = o.cifras;
-if (veces(REAL) !== 14 || veces(G0.f) !== 16.4 || !/ cm$/.test(FE.fmtLen(CAS.cerca.falta * 1000))) fail('las cifras de cabecera ya no son las que dicen el título de la nota y los textos: 14 veces, × 16,4 y unos centímetros:', FE.fmtTimes(REAL), FE.fmtTimes(G0.f), FE.fmtLen(CAS.cerca.falta * 1000));
+if (veces(REAL) !== 14 || veces(G0.f) !== 16.4 || !/\u00a0cm$/.test(FE.fmtLen(CAS.cerca.falta * 1000))) fail('las cifras de cabecera ya no son las que dicen el título de la nota y los textos: 14 veces, × 16,4 y unos centímetros:', FE.fmtTimes(REAL), FE.fmtTimes(G0.f), FE.fmtLen(CAS.cerca.falta * 1000));
 /* argumentos de prueba para las frases, ya escritos como los escribiría la base en cada idioma. Dos juegos distintos
    por frase al menos: con uno solo, una cifra tecleada en una traducción que coincidiera con el argumento de prueba
    pasaría por buena */

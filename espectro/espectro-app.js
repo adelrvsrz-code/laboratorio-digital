@@ -13,18 +13,18 @@ const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&
    exposición (attómetros, femtoelectronvoltios) y usan sus mismas cifras significativas */
 const F = BASEFMT(T.lang), prose = F.prose, sci = F.sci, fmt = F.sig;
 function unit(x, table, sig) {
-  for (const [k, u] of table) if (x >= k * .9995) return fmt(x / k, sig) + ' ' + u;
+  for (const [k, u] of table) if (x >= k * .9995) return F.withUnit(fmt(x / k, sig), u);
   return null;
 }
 const U_L = [[1e3, 'km'], [1, 'm'], [1e-2, 'cm'], [1e-3, 'mm'], [1e-6, 'µm'], [1e-9, 'nm'], [1e-12, 'pm'], [1e-15, 'fm'], [1e-18, 'am']];
 const U_E = [[1e15, 'PeV'], [1e12, 'TeV'], [1e9, 'GeV'], [1e6, 'MeV'], [1e3, 'keV'], [1, 'eV'], [1e-3, 'meV'], [1e-6, 'µeV'], [1e-9, 'neV'], [1e-12, 'peV'], [1e-15, 'feV']];
 const fmtFreq = F.fmtFreq;
-const fmtLen = (m, sig) => unit(m, U_L, sig) || sci(m) + ' m';
-const fmtEnergy = (e, sig) => e >= .1 && e < 1 ? fmt(e, sig) + ' eV' : unit(e, U_E, sig) || sci(e) + ' eV';   // 0,8 eV mejor que 800 meV
-/* intervalo «de A a B unidad», sin repetir la unidad si coincide */
+const fmtLen = (m, sig) => unit(m, U_L, sig) || F.withUnit(sci(m), 'm');
+const fmtEnergy = (e, sig) => e >= .1 && e < 1 ? F.withUnit(fmt(e, sig), 'eV') : unit(e, U_E, sig) || F.withUnit(sci(e), 'eV');   // 0,8 eV mejor que 800 meV
+/* intervalo «de A a B unidad», sin repetir la unidad si coincide: es lo que va tras el espacio sin salto de withUnit */
 function fmtRange(a, b, fn, sig) {
-  const sa = fn(a, sig), sb = fn(b, sig), ua = sa.slice(sa.lastIndexOf(' ') + 1), ub = sb.slice(sb.lastIndexOf(' ') + 1);
-  return ua === ub && !sa.includes('×') ? `${sa.slice(0, sa.lastIndexOf(' '))} – ${sb}` : `${sa} – ${sb}`;
+  const sa = fn(a, sig), sb = fn(b, sig), [ca, ua] = sa.split('\u00a0'), ub = sb.split('\u00a0')[1];
+  return ua === ub && !sa.includes('×') ? `${ca} – ${sb}` : `${sa} – ${sb}`;
 }
 function sizeLike(lam) {
   let best = SIZES[0], bd = Infinity;
@@ -35,14 +35,14 @@ function sizeLike(lam) {
   return r >= 1 ? `${name} × ${fmtMult(r)}` : `${name} ÷ ${fmtMult(1 / r)}`;
 }
 const fmtMult = q => q < 1e4 ? fmt(q, 2) : sci(q, 1);
-const fmtKm = km => km < 10 ? fmt(Math.round(km), 1) : km < 100 ? fmt(Math.round(km / 5) * 5) : fmt(Math.round(km / 10) * 10);
+const fmtKm = km => F.withUnit(km < 10 ? fmt(Math.round(km), 1) : km < 100 ? fmt(Math.round(km / 5) * 5) : fmt(Math.round(km / 10) * 10), 'km');
 
 /* ---------- datos ---------- */
 const F0 = 0, F1 = 30;   // límites del dial: de 1 Hz a 10³⁰ Hz, en log10
 const ALL = ITEMS.map(o => {
   const r = Array.isArray(o.f), lo = r ? Math.min(o.f[0], o.f[1]) : o.f, hi = r ? Math.max(o.f[0], o.f[1]) : o.f;
   const tx = T.fichas[o.id];
-  return Object.assign({}, o, { n: tx.n, d: prose(tx.d), lo, hi, rng: r, l0: log10(lo), l1: log10(hi), lg: (log10(lo) + log10(hi)) / 2, col: CATS[o.c].col, obs: o.alt != null });
+  return Object.assign({}, o, { n: prose(tx.n), d: prose(tx.d), lo, hi, rng: r, l0: log10(lo), l1: log10(hi), lg: (log10(lo) + log10(hi)) / 2, col: CATS[o.c].col, obs: o.alt != null });
 }).sort((a, b) => a.lg - b.lg);
 const byId = Object.fromEntries(ALL.map(o => [o.id, o]));
 const SKY = ALL.filter(o => o.obs);
@@ -191,7 +191,7 @@ function draw(t) {
     const [km, name] = ATMOS.marcas[i], y = yOf(km), ly = y - 8;
     ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fillRect(0, y, W, 1);
     if (ly - lastY < 13) continue; lastY = ly;
-    ctx.fillStyle = 'rgba(153,162,204,.85)'; ctx.fillText(fmt(km) + ' km' + (name && !S.slim ? ' · ' + T.marcas[name] : ''), Math.abs(ly - S.H / 2) < arrowH ? arrowX : 10, ly);
+    ctx.fillStyle = 'rgba(153,162,204,.85)'; ctx.fillText(F.withUnit(fmt(km), 'km') + (name && !S.slim ? ' · ' + T.marcas[name] : ''), Math.abs(ly - S.H / 2) < arrowH ? arrowX : 10, ly);
   }
 
   /* suelo */
@@ -270,7 +270,7 @@ function draw(t) {
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(cx - 6, yDial + strip + 9); ctx.lineTo(cx + 6, yDial + strip + 9); ctx.lineTo(cx, yDial + strip + 1); ctx.fill();
   ctx.beginPath(); ctx.arc(cx, yS, 4.5, 0, TAU); ctx.fillStyle = rgb(colorOf(S.c), 1); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
   const cn = T.causas[cause.id].n;
-  const txt = km < .5 ? T.f.agujaSuelo(cause.fin === 'suelo' ? cn : '') : cause.fin === 'rebote' ? T.f.agujaRebote(cn, km < 280) : T.f.agujaAltura(fmtKm(km) + ' km', cn, km >= ATMOS.techo);
+  const txt = km < .5 ? T.f.agujaSuelo(cause.fin === 'suelo' ? cn : '') : cause.fin === 'rebote' ? T.f.agujaRebote(cn, km < 280) : T.f.agujaAltura(fmtKm(km), cn, km >= ATMOS.techo);
   ctx.font = `600 12.5px ${FT}`; const wt = tw(txt, ctx.font) + 20;
   let bx = S.mob ? cx - wt / 2 : cx + 12, byy = clamp(yS - (S.mob ? 34 : 13), yTop + 2, yGround - 30);
   bx = clamp(bx, 6, W - wt - 6);
@@ -344,7 +344,7 @@ function closePanel() { panel.classList.remove('open'); S.sel = null; S.dirty = 
 function atmText(o) {
   if (o.obs) return o.alt === 'esp' ? T.ui['atm.espacio'] : o.alt >= 10 ? T.f.atmTrabaja(fmt(o.alt)) : T.f.atmEsta(fmt(o.alt * 1000, 4));
   const f = 10 ** o.lg, km = atmAlt(LGC - o.lg), c = atmCause(C / f);
-  const head = km < .5 ? T.ui['atm.pasa'] : c.fin === 'rebote' ? T.ui['atm.rebota'] : T.f.atmQueda(fmtKm(km) + ' km');
+  const head = km < .5 ? T.ui['atm.pasa'] : c.fin === 'rebote' ? T.ui['atm.rebota'] : T.f.atmQueda(fmtKm(km));
   return `${head}. ${prose(T.causas[c.id].d)}`;
 }
 function renderPanel(o) {
@@ -355,7 +355,8 @@ function renderPanel(o) {
   $('#p-ico').innerHTML = `<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="${rgb(c, .16)}" stroke="${rgb(c, .7)}" stroke-width="1.5"/><path d="M${pts.join('L')}" fill="none" stroke="${rgb(c, 1)}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   $('#p-name').textContent = o.n;
   const chip = $('#p-cat'); chip.textContent = T.cats[o.c]; chip.style.setProperty('--c', o.col);
-  $('#p-size').textContent = freqOf(o);
+  /* una cifra no se parte: las largas («1,420406 GHz», «2,4661 × 10¹⁵ Hz») no caben en un móvil estrecho y van en un cuerpo menor */
+  const frec = freqOf(o), ps = $('#p-size'); ps.textContent = frec; ps.className = 'big' + (frec.split(' ').some(s => s.length > 9) ? ' l' : '');
   const sg = o.sig && Math.min(o.sig, 5);      // las magnitudes derivadas, con cinco cifras como mucho
   $('#p-lam').textContent = T.f.lam(o.rng ? fmtRange(C / o.hi, C / o.lo, fmtLen, sg) : fmtLen(C / o.lo, sg));
   $('#p-ev').textContent = T.f.foton(o.rng ? fmtRange(evOf(o.lo), evOf(o.hi), fmtEnergy, sg) : fmtEnergy(evOf(o.lo), sg));

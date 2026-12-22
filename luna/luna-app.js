@@ -40,7 +40,7 @@ const fmtWd = (ms, tz) => dfmt(tz, { weekday: 'short' }).format(ms).replace(/\./
 const fmtYear = (ms, tz) => dfmt(tz, { year: 'numeric' }).format(ms);
 const fmtKey = (ms, tz) => dfmt(tz, { year: 'numeric', month: '2-digit', day: '2-digit' }).format(ms);
 function fmtSpan(ms) {                     /* un lapso desde ahora, hacia delante o hacia atrás: minutos, horas o días */
-  const a = Math.abs(ms), w = a < 90 * 60000 ? Math.max(1, Math.round(a / 60000)) + ' min' : a < 36 * HOUR ? Math.round(a / HOUR) + ' h' : T.f.dias(fmt(Math.round(a / DAY)));
+  const a = Math.abs(ms), w = a < 90 * 60000 ? FMT.withUnit(Math.max(1, Math.round(a / 60000)), 'min') : a < 36 * HOUR ? FMT.withUnit(Math.round(a / HOUR), 'h') : T.f.dias(fmt(Math.round(a / DAY)));
   return ms >= 0 ? T.f.dentro(w) : T.f.hace(w);
 }
 function skyState(o) {

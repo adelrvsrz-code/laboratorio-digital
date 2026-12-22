@@ -217,7 +217,7 @@ function dibGrafica() {
   if (mb > 10) {
     let fin = px - 30;
     for (const e of GRAFICA.marcasX) {
-      const x = Math.round(X(e)) + .5, s = '+' + (e <= 0 ? F.fmtTimeSym(10 ** e) : F.num(String(10 ** e)) + ' s'), w = ctx.measureText(s).width, x0 = x - w / 2;
+      const x = Math.round(X(e)) + .5, s = '+' + (e <= 0 ? F.fmtTimeSym(10 ** e) : F.withUnit(F.num(String(10 ** e)), 's')), w = ctx.measureText(s).width, x0 = x - w / 2;
       ctx.strokeStyle = 'rgba(255,255,255,.16)'; linea(x, py + ph, x, py + ph + 4);
       if (x0 < fin + 10 || x0 + w > px + pw + 8) continue;               /* si no cabe junto a la anterior, se queda sin cifra */
       rotulo(s, x0, py + ph + 16, TENUE); fin = x0 + w;
