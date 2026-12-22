@@ -346,8 +346,9 @@ function dibPulso() {
   if (L.ancha) {
     const o = L.graf, xv = GX(o, V.u), bw = 10 * b.k * b.p, cab = b.y + b.zn;
     ctx.fillStyle = MARINO; ctx.fillRect(0, b.hz, S.W, b.pie - b.hz); ctx.beginPath(); ctx.moveTo(0, Math.round(b.hz) + .5); ctx.lineTo(S.W, Math.round(b.hz) + .5); ctx.strokeStyle = RAYA; ctx.lineWidth = 1; ctx.stroke();
-    fuente(13, 600); rotulo(T.ui['cv.aire'], G.xL, b.hz - 9, TINTA); rotulo(T.ui['cv.fuera'], G.xL, b.hz + 19, TINTA);
-    leyenda(G.xL, b.hz + 40, 0, S.H);
+    const baja = b.pie - b.hz < 62;                      /* con los granos en cinco filas, los tres renglones van más juntos: si no, el último se sale del agua */
+    fuente(13, 600); rotulo(T.ui['cv.aire'], G.xL, b.hz - 9, TINTA); rotulo(T.ui['cv.fuera'], G.xL, b.hz + (baja ? 16 : 19), TINTA);
+    leyenda(G.xL, b.hz + (baja ? 32 : 40), 0, S.H, baja ? 15 : 17);
     /* el rastro: los bloques de las fechas con ficha. Los de antes del momento que se mira, con su cifra; los de después,
        apenas su silueta. El que quedaría debajo del bloque vivo se va apagando. Donde dos cifras se pisarían, se queda la de la
        fecha más tardía */
@@ -388,10 +389,10 @@ function dibPulso() {
   mancha();
   return m;
 }
-/* qué es un grano lleno y qué uno hueco, en una línea si cabe en w y, si no, en dos; por debajo de y1, nada. Devuelve la
-   altura de la última */
-function leyenda(x, y, w, y1) {
-  fuente(12.5, 500); const s = T.ui['cv.seguros'], d = T.ui['cv.dudosos'], enLinea = 42 + ancho(s) + ancho(d) <= w, x2 = enLinea ? x + 28 + ancho(s) : x, y2 = enLinea ? y : y + 17;
+/* qué es un grano lleno y qué uno hueco, en una línea si cabe en w y, si no, en dos, a `salto` una de otra; por debajo de y1,
+   nada. Devuelve la altura de la última */
+function leyenda(x, y, w, y1, salto = 17) {
+  fuente(12.5, 500); const s = T.ui['cv.seguros'], d = T.ui['cv.dudosos'], enLinea = 42 + ancho(s) + ancho(d) <= w, x2 = enLinea ? x + 28 + ancho(s) : x, y2 = enLinea ? y : y + salto;
   if (y2 > y1) return y - 18;
   puntos([x + 4.5, y - 4.5], TENUE, 4.5); rotulo(s, x + 14, y, TENUE); puntos([x2 + 4.5, y2 - 4.5], TENUE, 4.5, true); rotulo(d, x2 + 14, y2, TENUE); return y2;
 }
