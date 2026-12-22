@@ -41,7 +41,7 @@ const L0 = lg(EJE.min), L1 = lg(EJE.max), TODO = PRI.limitar(0, 99, EJE);
 const TINTA = 'rgba(238,240,255,.92)', TENUE = 'rgba(153,162,204,.95)', ACENTO = '#ffd166';
 const FONDO = getComputedStyle(body).backgroundColor || '#05081a';     /* el del fondo de la página: tapa lo que queda bajo una mancha o un rótulo */
 const FT = '"Instrument Sans",ui-sans-serif,system-ui,sans-serif';
-const CLAVE = 'primos:estado';
+const CLAVE = 'primos:estado', CLAVE_ANADIDO = 'primos:anadido';
 const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
 /* quién se une en un paso del camino: sus nombres si son uno o dos; si no, el de su rama, dicho llano */
 const quienSeUne = p => p.hojas.length === 1 ? nombre(p.hojas[0]) : p.hojas.length === 2 ? T.f.par(nombre(p.hojas[0]), nombre(p.hojas[1])) : T.cruces[p.rama].g || T.cruces[p.rama].n;
@@ -66,14 +66,14 @@ window.FOTO = (id, b64) => {
    respondida ([i, j], posiciones en trio), «ver» si se enseña sin preguntar, o null si aún no se ha respondido. c y z:
    el centro de lo que se ve de la regla y las décadas que abarca. p: cuánto se ha viajado, de 0 (hoy) a 1 (el
    antepasado). red: se dibuja además el hilo de la mitocondria (solo en el recorrido). lec: lo que puede decir la
-   lectura, de más largo a más corto. */
+   lectura, de más largo a más corto; las lecInv primeras llevan además la invitación a añadir. */
 const S = {
   W: 1, H: 1, mob: false, low: false, vista: VISTAS[0],
   enc: INICIO.encuentro.slice(), trio: INICIO.trio.slice(), resp: null, nTrio: 0,
   c: TODO.c, z: TODO.z, p: 1, red: false,
   paso: -1, dirty: true, guardar: 0, listo: false, hash: null, voz2: 0,
   cajas: [0, 0], remide: 0,                 /* dónde acababa la cabecera y empezaba el pie en la última medida */
-  lec: null,
+  lec: null, lecInv: 0,
 };
 const AN = { on: false, c0: 0, z0: 0, c1: 0, z1: 0, t0: 0 };    /* el paso de un encuadre a otro */
 const VJ = { on: false, t0: 0, p0: 0, ms: 1 };                  /* el viaje en marcha */
@@ -154,8 +154,10 @@ let dpr = 1;
 function measure(apretar) {
   S.W = innerWidth; S.H = innerHeight; S.low = S.H < 560 && S.W > S.H; S.mob = S.W <= 760 && !S.low;
   root.classList.toggle('low', S.low); if (apretar !== true) root.classList.remove(...APRIETO);
-  if (S.lec) txt(lecturaEl, S.lec[0]);                                         /* el apuro se decide con la lectura entera, y después se ajusta */
+  if (S.lec) txt(lecturaEl, S.lec[S.lecInv]);                                  /* el apuro se decide con la lectura entera (sin la invitación a añadir, que no le quita alto al dibujo), y después se ajusta */
+  ajustarAnadir();
   APRIETO.some((c, i) => { if (dock.getBoundingClientRect().top - arriba.getBoundingClientRect().bottom >= minimo(i)) return true; root.classList.add(c); });
+  ajustarAnadir();                                                             /* el último paso retira «Al azar» y deja más sitio en la fila */
   ajustarLectura();
   const top = arriba.getBoundingClientRect().bottom, bot = dock.getBoundingClientRect().top;
   const cs = getComputedStyle(arriba), lado = S.low && S.W >= 560 && S.paso >= 0;
@@ -430,20 +432,34 @@ function draw() {
 
 /* ---------- interfaz: controles y lectura ---------- */
 const lecturaEl = $('#lectura'), viajeEl = $('#viaje');
-let seresVistos = '', respVistas = '', recien = false;                        /* recien: se acaba de añadir un ser vivo */
+const seresEl = $('#seres'), anadirEl = $('#b-anadir');
+let seresVistos = '', seresMedidos = '', respVistas = '', recien = false;     /* recien: se acaba de añadir un ser vivo */
 function pintarSeres() {
-  const enc = S.vista === 'encuentro', ids = enc ? S.enc : S.trio, s = S.vista + '|' + ids.join() + '|' + ids.map(id => SRC[id] ? 1 : 0).join('');
+  const enc = S.vista === 'encuentro', ids = enc ? S.enc : S.trio, quienes = S.vista + '|' + ids.join(), s = quienes + '|' + ids.map(id => SRC[id] ? 1 : 0).join('');
   if (s === seresVistos) return; seresVistos = s;
-  const caja = $('#seres');
-  caja.innerHTML = ids.map((id, k) => `<button type="button" class="ser" data-k="${k}" aria-label="${esc(T.f.cambiar(Nombre(id)))}">${figura(id)}<span class="nom">${esc(Nombre(id))}</span></button>`).join('');
+  seresEl.innerHTML = ids.map((id, k) => `<button type="button" class="ser" data-k="${k}" aria-label="${esc(T.f.cambiar(Nombre(id)))}">${figura(id)}<span class="nom">${esc(Nombre(id))}</span></button>`).join('');
   /* con más de dos, cada botón guarda su ancho y la fila se desplaza de lado: que se vea el recién llegado */
-  caja.classList.toggle('varios', enc && ids.length > 2);
-  if (recien) { caja.scrollLeft = caja.scrollWidth; recien = false; }
+  seresEl.classList.toggle('varios', enc && ids.length > 2);
+  anadirEl.disabled = ids.length >= TOPE;
+  if (quienes !== seresMedidos) { seresMedidos = quienes; ajustarAnadir(); }  /* con otros nombres la fila mide otra cosa (una imagen que llega no la cambia) */
+  if (recien) { seresEl.scrollLeft = seresEl.scrollWidth; recien = false; }
   bordes();
-  $('#b-anadir').disabled = ids.length >= TOPE;
+}
+/* El botón de añadir dice lo más que cabe: el signo y la palabra; si no, la palabra sola (.palabra en primos-styles.css),
+   que se entiende mejor que el signo solo; y, si tampoco, el signo (.signo). Se prueba con cada elegido a su ancho
+   entero (.mide): cabe si así la fila de los elegidos no se sale de su hueco. Se mide con decimales (scrollWidth
+   redondea, y a un elegido le basta medio píxel de menos para partir su nombre). Lo que cede es el botón, nunca un
+   nombre; quien no ve la pantalla oye siempre su nombre entero. */
+function ajustarAnadir() {
+  const a = seresEl.firstElementChild, z = seresEl.lastElementChild; if (S.vista !== 'encuentro' || !a) return;
+  const e = getComputedStyle(seresEl), relleno = parseFloat(e.paddingLeft) + parseFloat(e.paddingRight);
+  const cabe = forma => { anadirEl.classList.remove('palabra', 'signo'); if (forma) anadirEl.classList.add(forma); return z.getBoundingClientRect().right - a.getBoundingClientRect().left <= seresEl.getBoundingClientRect().width - relleno + .005; };
+  seresEl.classList.add('mide');
+  if (!cabe('') && !cabe('palabra')) cabe('signo');
+  seresEl.classList.remove('mide');
 }
 /* la fila de seres vivos se difumina por el lado por el que sigue */
-function bordes() { const c = $('#seres'); c.classList.toggle('ini', c.scrollLeft > 2); c.classList.toggle('fin', c.scrollLeft + c.clientWidth < c.scrollWidth - 2); }
+function bordes() { const c = seresEl; c.classList.toggle('ini', c.scrollLeft > 2); c.classList.toggle('fin', c.scrollLeft + c.clientWidth < c.scrollWidth - 2); }
 const PAREJAS = [[0, 1], [0, 2], [1, 2]];
 function pintarRespuestas() {
   const s = S.trio.join() + '|' + JSON.stringify(S.resp);
@@ -468,6 +484,12 @@ const cuandoCruce = id => cuando(ARB.nodo[id].e);
    son los más cercanos, cuándo vivieron los antepasados y, si lo hay, el aviso de debate. Lo primero que se quita es
    el cuándo, que ya lo llevan los rótulos del dibujo; el aviso no se quita, que no está en ningún otro sitio a la vista. */
 const frases = (quien, cuando, aviso) => aviso ? [`${quien} ${cuando} ${aviso}`, `${quien} ${aviso}`] : [`${quien} ${cuando}`, quien];
+/* Quien todavía no ha añadido ningún ser vivo lee además, al final del encuentro de dos, que puede hacerlo: es lo que
+   menos se ve al llegar. La invitación deja de salir en cuanto se añade uno, y se apunta (CLAVE_ANADIDO) para que no
+   vuelva en otra visita. Con el recorrido abierto no sale, que sus paradas cuentan otra cosa. */
+let anadido = false; try { anadido = localStorage.getItem(CLAVE_ANADIDO) === '1'; } catch (e) {}
+function apuntarAnadido() { if (anadido) return; anadido = true; try { localStorage.setItem(CLAVE_ANADIDO, '1'); } catch (e) {} }
+const invitar = () => !anadido && S.paso < 0 && S.vista === 'encuentro' && S.p >= 1 && M.hojas.length === 2;
 function lecturas() {
   if (S.vista === 'encuentro') {
     if (S.p <= 0) return [T.ui['lec.hoy'], T.ui['lec.hoy.corta']];
@@ -482,10 +504,18 @@ function lecturas() {
   const t = M.tr;
   return frases(T.f.lecCercanos(S.resp === 'ver' ? 'ver' : M.acierto ? 'si' : 'no', T.f.par(nombre(t.par[0]), nombre(t.par[1]))), T.f.lecFechas(cuandoCruce(t.dentro), 3, cuandoCorto(ARB.nodo[t.fuera].e)), t.firme ? '' : T.ui['lec.debate']);
 }
-/* pone la lectura más larga que cabe entera; si no cabe ninguna, la más corta, que se corta donde diga la hoja de estilos */
+/* Pone la lectura más larga que cabe entera; si no cabe ninguna, la más corta, que se corta donde diga la hoja de
+   estilos. La invitación a añadir (las lecInv primeras) se prueba después y con otra vara: solo se queda si cabe en el
+   sitio que la lectura ya ocupa sin ella, de modo que no le quita ni una línea al dibujo ni mueve el pie. */
+const cabeLectura = () => lecturaEl.scrollHeight <= lecturaEl.clientHeight + 2;
 function ajustarLectura() {
   const ls = S.lec; if (!ls) return;
-  for (let i = 0; i < ls.length; i++) { txt(lecturaEl, ls[i]); if (i === ls.length - 1 || lecturaEl.scrollHeight <= lecturaEl.clientHeight + 2) break; }
+  let i = S.lecInv;
+  for (; i < ls.length; i++) { txt(lecturaEl, ls[i]); if (i === ls.length - 1 || cabeLectura()) break; }
+  if (!S.lecInv || i > S.lecInv) return;                                       /* si lo demás ya va recortado, no hay sitio para invitar */
+  const alto = lecturaEl.getBoundingClientRect().height + .5;
+  for (let k = 0; k < S.lecInv; k++) { txt(lecturaEl, ls[k]); if (cabeLectura() && lecturaEl.getBoundingClientRect().height <= alto) return; }
+  txt(lecturaEl, ls[i]);
 }
 /* un botón con dos largos de texto, el corto para donde el largo no cabe (lo decide primos-styles.css), y su nombre
    entero para quien no lo ve */
@@ -511,7 +541,8 @@ function pintar() {
   $('#b-mas').disabled = zv <= EJE.zMin + 1e-9; $('#b-menos').disabled = zv >= TODO.z - 1e-9;
   /* la lectura solo se vuelve a ajustar si dice otra cosa (o si cambia la disposición: measure); a quien no ve el
      dibujo se le dice entera */
-  const ls = lecturas(), s = ls[0]; if (!S.lec || ls.join('\n') !== S.lec.join('\n')) { S.lec = ls; ajustarLectura(); }
+  const sin = lecturas(), inv = invitar() ? [T.ui['lec.anade'], T.ui['lec.anade.corta']].map(t => `${sin[0]} ${t}`) : [], ls = inv.concat(sin), s = ls[0];
+  if (!S.lec || ls.join('\n') !== S.lec.join('\n')) { S.lec = ls; S.lecInv = inv.length; ajustarLectura(); }
   stage.setAttribute('aria-label', s);
   clearTimeout(S.voz2); if (!VJ.on) S.voz2 = setTimeout(() => txt($('#live'), s), 700);   /* se anuncia cuando el cambio se asienta */
 }
@@ -563,7 +594,8 @@ function abrirSelector(k) {
 function elegirSer(id) {
   if (!SER[id]) return;
   const ids = (S.vista === 'encuentro' ? S.enc : S.trio).slice(); if (ids.includes(id)) return cerrar();
-  recien = hueco === ids.length; ids[hueco] = id; cerrar(); cerrarRecorrido(); poner(ids);
+  recien = hueco === ids.length; if (recien) apuntarAnadido();
+  ids[hueco] = id; cerrar(); cerrarRecorrido(); poner(ids);
 }
 function quitarSer() {
   if (S.vista !== 'encuentro' || S.enc.length <= 2 || hueco >= S.enc.length) return;
@@ -778,8 +810,8 @@ $('.salas').addEventListener('keydown', e => {              /* pestañas: las fl
 for (const v of VISTAS) $('#t-' + v).addEventListener('click', () => { cerrarRecorrido(); setVista(v); });
 function alPulsar(sel, f) { $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) f(b.dataset); }); }
 alPulsar('#seres', d => { if (d.k != null) abrirSelector(+d.k); });
-$('#seres').addEventListener('scroll', bordes, { passive: true });
-$('#b-anadir').addEventListener('click', () => abrirSelector(S.enc.length));
+seresEl.addEventListener('scroll', bordes, { passive: true });
+anadirEl.addEventListener('click', () => abrirSelector(S.enc.length));
 $('#b-quitar').addEventListener('click', quitarSer);
 alPulsar('#respuestas', d => { if (d.v) { cerrarRecorrido(); responder(+d.v[0], +d.v[1]); } });
 alPulsar('#res', d => { if (d.v) elegirSer(d.v); });

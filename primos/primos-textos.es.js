@@ -106,6 +106,10 @@ const T = {
     'lec.hoy.corta': 'Hoy. Cada línea es un linaje.',                         /* donde la otra no cabe entera */
     'lec.debate': 'Este parentesco está en debate.',
     'lec.debate.varios': 'El orden de alguna de estas ramas está en debate.',
+    /* la invitación a añadir, para quien aún no ha añadido ninguno: va detrás de la lectura del encuentro de dos, la
+       más larga que quepa sin darle más alto */
+    'lec.anade': 'Añade más seres vivos, hasta seis, para ver dónde se juntan.',
+    'lec.anade.corta': 'Puedes añadir más, hasta seis.',
   },
   f: {
     paso: (i, n) => `${i} de ${n}`,

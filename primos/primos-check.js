@@ -285,6 +285,8 @@ if (NODO.eucariotas.z !== 'deb' || NODO.bacterias.z !== 'deb') fail('la nota del
 const moody = estDe('luca', 'moody24').r;
 const DEBE = {
   'ui «ayuda.encuentro»': [TOPE],
+  'ui «lec.anade»': [TOPE],
+  'ui «lec.anade.corta»': [TOPE],
   'pasos.cerca.d': [M(e('homininos').r[0]), M(e('homininos').r[1]), ESPECIES_ALV, M(NODO.homininos.o[0].r[1])],
   'pasos.aspecto.d': [M(e('whippomorfos').r[0]), M(e('whippomorfos').r[1]), 10, M(e('gnatostomados').r[0]), M(e('gnatostomados').r[1])],
   'pasos.reptiles.d': [M(e('arcosaurios').r[0]), M(e('arcosaurios').r[1])],
@@ -320,6 +322,21 @@ for (const m of app.matchAll(/\$\$?\('#([\w-]*\w)['\s>]/g)) if (!tpl.includes('i
   const quita = (/\naddEventListener\('click', e => \{([^]*?)\}, true\);/.exec(app) || [])[1] || '';
   if (!/atendido = 0;/.test(quita) || !/e\.target !== stage/.test(quita) || !/e\.stopPropagation\(\)/.test(quita) || !/e\.preventDefault\(\)/.test(quita)) fail('primos-app.js: falta el «click» en captura que descarta el que llega tras un toque atendido y no cae en el visor');
 }
+/* El botón de añadir dice lo más que cabe y lo decide una medida, no un ancho de pantalla: el signo y la palabra, la
+   palabra sola o el signo solo. Y quien aún no ha añadido ningún ser vivo lee que puede hacerlo, donde quepa sin darle
+   más alto a la lectura, hasta que añade uno (NOTAS, decisión 41) */
+{
+  const css = read('primos-styles.css');
+  const aj = (/\nfunction ajustarAnadir\(\) \{\n([\s\S]*?)\n\}\n/.exec(app) || [])[1] || '';
+  if (!/classList\.add\('mide'\)/.test(aj) || !/classList\.remove\('mide'\)/.test(aj) || !/cabe\(''\)/.test(aj) || !/cabe\('palabra'\)/.test(aj) || !/cabe\('signo'\)/.test(aj)) fail('primos-app.js: ajustarAnadir debe probar las tres formas del botón de añadir, de la más larga a la más corta, con los elegidos a su ancho entero (.mide)');
+  if (!/getBoundingClientRect\(\)\.right - a\.getBoundingClientRect\(\)\.left <= seresEl\.getBoundingClientRect\(\)\.width - relleno/.test(aj) || /scrollWidth|clientWidth|offsetWidth/.test(aj)) fail('primos-app.js: ajustarAnadir mide con decimales (getBoundingClientRect): scrollWidth redondea al píxel, y por medio píxel de menos un nombre se parte');
+  if ((app.match(/ajustarAnadir\(\);/g) || []).length < 3) fail('primos-app.js: el botón de añadir se vuelve a medir al cambiar los elegidos (pintarSeres) y, en measure, antes y después de apretar la interfaz');
+  if (!/#b-anadir\.palabra svg\{display:none\}/.test(css) || !/#b-anadir\.signo span\{[^}]*clip:rect\(0 0 0 0\)\}/.test(css) || !/\.seres\.mide \.ser\{flex:none\}/.test(css)) fail('primos-styles.css: faltan las formas del botón de añadir (.palabra, .signo) o el estado en que se mide (.mide)');
+  if (/#b-anadir span[,{]/.test(css)) fail('primos-styles.css: la palabra del botón de añadir no se quita por ancho de pantalla: lo decide la medida (.signo)');
+  if (!/<button class="chipb" id="b-anadir" type="button" aria-label="\{\{t:anadir\}\}"[^>]*><svg[^>]*>.*?<\/svg><span>\{\{t:anadir\.corto\}\}<\/span><\/button>/.test(tpl)) fail('la plantilla: el botón de añadir lleva el signo, la palabra y, para quien no lo ve, su nombre entero');
+  if (!/if \(recien\) apuntarAnadido\(\);/.test(app) || !/const invitar = \(\) => !anadido && /.test(app)) fail('primos-app.js: la invitación a añadir deja de salir al añadir un ser vivo (elegirSer) y solo sale mientras no se ha añadido ninguno');
+  if (!/if \(S\.lec\) txt\(lecturaEl, S\.lec\[S\.lecInv\]\);/.test(app)) fail('primos-app.js: el apuro de la interfaz se decide con la lectura sin la invitación a añadir, que no puede quitarle alto al dibujo');
+}
 const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]))];
 /* la aplicación pide un texto con su clave escrita, o eligiendo entre dos escritas; una sola se compone: la clase de
    intervalo de una estimación (tipo.ic, tipo.comp, tipo.cota, tipo.punto) */
@@ -333,7 +350,10 @@ for (const [nombre, src] of [['primos-app.js', app], ['primos-mat.js', read('pri
   if (/[áéíóúñ¿¡]/i.test(src.replace(/\/\*[\s\S]*?\*\//g, ''))) fail(nombre, 'parece llevar texto en español fuera de los comentarios (va en primos-textos.<idioma>.js)');
 }
 if (/[áéíóúñ]/i.test(tpl.replace(/\{\{t:[^{}]*\}\}/g, '').replace(/<!--[\s\S]*?-->/g, ''))) fail('la plantilla parece llevar texto en español fuera de los marcadores');
-if (!/try\s*\{[^}]*localStorage\.setItem/.test(app) || !/try\s*\{[^}]*localStorage\.getItem/.test(app)) fail('primos-app.js debe usar localStorage dentro de try/catch');
+{
+  const sin = app.replace(/\/\*[\s\S]*?\*\//g, ''), usos = (sin.match(/localStorage\b/g) || []).length, enTry = (sin.match(/try\s*\{[^{}]*localStorage\.(?:setItem|getItem)\([^{}]*\}\s*catch/g) || []).length;
+  if (!/try\s*\{[^}]*localStorage\.setItem/.test(app) || !/try\s*\{[^}]*localStorage\.getItem/.test(app) || usos !== enTry) fail('primos-app.js debe usar localStorage dentro de try/catch, todas las veces: lo usa', usos, 'y', enTry, 'van en su try');
+}
 if (!/Object\.create\(null\)/.test(app) || !/const SER = Object\.assign\(Object\.create\(null\)/.test(app)) fail('primos-app.js debe buscar los seres vivos de un enlace en un mapa sin prototipo');
 
 /* ---------- 5. lo que genera el ensamblado: los sucesos de «Hace cuánto» y las imágenes ---------- */
@@ -438,6 +458,8 @@ for (const lang of langs) {
   if (!base.BASEFMT.REG[lang]) { err('base-fmt.js no tiene configuración regional para', lang); continue; }
   const F = base.BASEFMT(lang);
   const str = (v, what, min = 1) => { if (typeof v !== 'string' || v.trim().length < min) err(what, min > 1 ? 'falta o es demasiado corto' : 'falta'); else if (v !== v.trim() || / {2}/.test(v)) err(what, 'tiene espacios de más'); };
+  /* la invitación a añadir se prueba de más larga a más corta */
+  if (String(T.ui['lec.anade']).length <= String(T.ui['lec.anade.corta']).length) err('«lec.anade» debe ser más larga que «lec.anade.corta»');
   /* el enlace con «Hace cuánto» la nombra como se llama en ese idioma */
   { const otra = loadTexts(path.join(here, '..', 'tiempo', 'tiempo-textos.' + lang + '.js')).ui.titulo; if (!String(T.ui['ficha.tiempo']).includes(otra)) err('«ficha.tiempo» no nombra a la otra exposición por su título, «' + otra + '»'); }
   const campos = (o, what, vale) => { for (const k of Object.keys(o || {})) if (!vale.includes(k)) err(what, 'tiene un campo desconocido:', k); };
