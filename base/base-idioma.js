@@ -3,7 +3,8 @@
    Si no lo hay (HTML suelto), este archivo no hace nada.
    - El enlace lleva a la misma vista: toma el hash de la página en el momento de usarlo.
    - No se redirige a nadie. Si el idioma preferido no es el de la página, el enlace se convierte en un aviso
-     discreto, escrito en el idioma de destino, que se puede cerrar.
+     discreto, escrito en el idioma de destino, que se puede cerrar. El enlace a la portada (.mas), si lo hay, no es
+     parte del aviso: mientras dura, va detrás de él.
    - Idioma preferido: el último que se eligió (localStorage, clave lab:idioma, común a todo el laboratorio); si no hay,
      español para quien lo declara en el navegador en cualquier posición (también catalán, gallego o euskera) e inglés
      para los demás. */
@@ -26,10 +27,11 @@ const wants = get() || (declared.some(l => /^(es|ca|gl|eu)(-|$)/i.test(l)) ? 'es
 const a = wants !== here && links.find(l => l.hreflang === wants);
 if (!a) return;
 
-const p = a.closest('.idioma'), short = a.textContent;
+const p = a.closest('.idioma'), mas = p.querySelector('.mas'), short = a.textContent;
 const x = document.createElement('button');
 x.type = 'button'; x.className = 'idioma-x'; x.lang = wants; x.textContent = '×';
 x.setAttribute('aria-label', a.dataset.cerrar);
-x.addEventListener('click', () => { set(here); p.classList.remove('aviso'); a.textContent = short; x.remove(); });
+x.addEventListener('click', () => { set(here); p.classList.remove('aviso'); a.textContent = short; x.remove(); if (mas) p.append(' ', mas); });
+if (mas) p.after(mas);
 p.classList.add('aviso'); a.textContent = a.dataset.largo; p.appendChild(x);
 })();

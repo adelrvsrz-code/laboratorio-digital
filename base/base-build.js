@@ -7,7 +7,8 @@
      {{t:clave}}    texto fijo de la plantilla: T.ui[clave] del archivo de textos, escapado para HTML
      {{SITIO}}      nombre del laboratorio (base-sitio.js), p. ej. en el <title>
      {{CABECERA}}   en <head>: canonical, hreflang, Open Graph y analítica (base-sitio.js; solo al ensamblar el sitio)
-     {{IDIOMA}}     enlace a la misma exposición en los otros idiomas (vacío si se ensambla un HTML suelto)
+     {{IDIOMA}}     enlace a la misma exposición en los otros idiomas (no, si se ensambla un HTML suelto) y, a su lado, el
+                    enlace a la portada, «Más exposiciones»
      {{ERRORES}}    aviso con el correo para comunicar un error (base-sitio.js); al menos una vez, y en todos los modos
      {{NOTAS}}      opcional: enlace a las notas del laboratorio que salen de la exposición (notas/notas-lib.js); vacío si
                     no tiene ninguna o si se ensambla un HTML suelto. La exposición da su id con la opción notas
@@ -31,8 +32,9 @@ function loadTexts(file) {
 
 /* Ensambla un idioma. alt: las otras versiones, [{ lang, href, route }]: href es el enlace desde esta página y route su
    ruta pública; route: la ruta pública de esta página. Sin alt no hay enlace de idioma; sin route, la cabecera para el
-   sitio (canonical, hreflang, Open Graph) queda vacía. vecinas: { id: dirección } de las exposiciones que enlaza. */
-function build({ dir, template, parts, texts, lang, out, alt = [], route, notas = '', vecinas = {} }) {
+   sitio (canonical, hreflang, Open Graph) queda vacía. vecinas: { id: dirección } de las exposiciones que enlaza;
+   portada: la dirección de la portada desde esta página. */
+function build({ dir, template, parts, texts, lang, out, alt = [], route, notas = '', vecinas = {}, portada }) {
   const read = f => fs.readFileSync(path.resolve(dir, f), 'utf8');
   const textsFile = path.resolve(dir, texts);
   if (!fs.existsSync(textsFile)) throw new Error('no hay textos para el idioma «' + lang + '»: falta ' + texts);
@@ -40,7 +42,7 @@ function build({ dir, template, parts, texts, lang, out, alt = [], route, notas 
   if (T.lang !== lang) throw new Error(texts + ' declara el idioma «' + T.lang + '» y se pidió «' + lang + '»');
 
   /* 1. textos e idioma, sobre la plantilla todavía sin código; después, nombre del laboratorio y cabecera para el sitio */
-  const fixed = { LANG: lang, IDIOMA: enlaceIdioma(alt) };
+  const fixed = { LANG: lang, IDIOMA: enlaceIdioma(alt, { lang, href: portada }) };
   let html = read(template);
   for (const k of Object.keys(fixed).concat('ERRORES')) if (!html.includes('{{' + k + '}}')) throw new Error('la plantilla no tiene el marcador {{' + k + '}}');
   html = html.replace(/\{\{t:([^{}]*)\}\}/g, (m, k) => {
@@ -80,10 +82,12 @@ function buildAll({ dir, template, parts, texts, names, routes, notas, vecinas }
   if (!mode || (mode === 'sitio' && !argv[1])) throw new Error('uso: node ' + path.basename(process.argv[1] || 'build.js') + ' [--sitio <dir> | --suelto [dir]]');
   const root = mode === 'dist' ? path.join(dir, '..', 'dist') : path.resolve(argv[1] || path.join(dir, '..', 'dist', 'sueltos'));
   const rel = (from, to) => path.posix.relative(from.replace(/\/$/, ''), to.replace(/\/$/, '')) + '/';
+  const N = require('../notas/notas-lib.js');
   for (const lang of langs) {
-    const others = langs.filter(l => l !== lang), common = { dir, template, parts, texts: texts(lang), lang };
-    if (notas) common.notas = require('../notas/notas-lib.js').enlacesExpo(notas, lang, mode, routes[lang]);
-    if (vecinas) { const N = require('../notas/notas-lib.js'), aqui = { route: routes[lang], file: names[lang] + '.html' }; common.vecinas = Object.fromEntries(vecinas.map(id => [id, N.href(mode, aqui, N.lugar.expo(id, lang))])); }
+    const others = langs.filter(l => l !== lang), aqui = { route: routes[lang], file: names[lang] + '.html' };
+    const common = { dir, template, parts, texts: texts(lang), lang, portada: N.href(mode, aqui, N.lugar.portada(lang)) };
+    if (notas) common.notas = N.enlacesExpo(notas, lang, mode, routes[lang]);
+    if (vecinas) common.vecinas = Object.fromEntries(vecinas.map(id => [id, N.href(mode, aqui, N.lugar.expo(id, lang))]));
     if (mode === 'sitio') build(Object.assign(common, { out: path.join(root, routes[lang], 'index.html'), route: routes[lang], alt: others.map(l => ({ lang: l, href: rel(routes[lang], routes[l]), route: routes[l] })) }));
     else build(Object.assign(common, { out: path.join(root, names[lang] + '.html'), alt: mode === 'suelto' ? [] : others.map(l => ({ lang: l, href: names[l] + '.html' })) }));
   }

@@ -5,7 +5,8 @@
    - cabecera(): el bloque de <head> de cada página del sitio: canonical, hreflang, Open Graph, tarjeta de Twitter y,
      si está configurada, la analítica.
    - avisoErrores(): el aviso que llevan todas las páginas para que quien vea un error lo comunique por correo.
-   - enlaceIdioma(): el enlace a las otras versiones de una página, que base-idioma.js convierte en aviso si hace falta.
+   - enlaceIdioma(): el enlace a las otras versiones de una página, que base-idioma.js convierte en aviso si hace falta;
+     en una exposición lleva al lado el enlace a la portada.
    - rellenar(): sustituye en una plantilla ya con sus textos los marcadores {{SITIO}} (nombre del laboratorio),
      {{CABECERA}} (ese bloque) y, donde esté, {{ERRORES}} (ese aviso). Lo usan base-build.js y la portada; las notas
      llaman a avisoErrores() al componer su pie.
@@ -13,8 +14,8 @@
        node base/base-sitio.js --sitio <dir>
      copia site/ en <dir> (las imágenes de la portada, en site/portada/, y las imágenes para compartir, en
      site/compartir/), escribe sitemap.xml y robots.txt a partir de las páginas que encuentra en <dir> y comprueba que
-     cada página indexable tiene canonical, hreflang coherente, imagen y el aviso de errores. Si algo falla, sale con
-     error y el despliegue no publica nada. */
+     cada página indexable tiene canonical, hreflang coherente, imagen, el aviso de errores y un enlace a la portada de
+     su idioma. Si algo falla, sale con error y el despliegue no publica nada. */
 const fs = require('fs'), path = require('path');
 
 const CONFIG = {
@@ -34,14 +35,15 @@ if (CONFIG.correo && !/^[a-z0-9._+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(CONFIG.co
 if (CONFIG.cfBeacon && !/^[0-9a-f]{32}$/.test(CONFIG.cfBeacon)) throw new Error('el token de Cloudflare Web Analytics son 32 cifras hexadecimales: ' + CONFIG.cfBeacon);
 
 /* Idiomas del laboratorio. name: cómo se llama a sí mismo; also y close: el aviso que invita a cambiar a ese idioma,
-   escrito en ese idioma porque se dirige a quien lo lee; locale: el de Open Graph; imagen e imagenPortada: el texto
-   alternativo de la imagen para compartir, en el idioma de la página; errores: el aviso para comunicar un error (recibe
-   el enlace al correo, ya en HTML) y asunto: el asunto con el que nace ese correo (recibe el título de la página).
+   escrito en ese idioma porque se dirige a quien lo lee; mas: el enlace de una exposición a la portada; locale: el de
+   Open Graph; imagen e imagenPortada: el texto alternativo de la imagen para compartir, en el idioma de la página;
+   errores: el aviso para comunicar un error (recibe el enlace al correo, ya en HTML) y asunto: el asunto con el que nace
+   ese correo (recibe el título de la página).
    XDEFAULT: la versión para quien no habla ninguno. */
 const LANGS = {
-  es: { name: 'Español', also: 'También en español', close: 'Cerrar el aviso', locale: 'es_ES', imagen: t => t + ': título e icono de la exposición', imagenPortada: t => t + ': nombre del laboratorio e imágenes de sus exposiciones',
+  es: { name: 'Español', also: 'También en español', close: 'Cerrar el aviso', mas: 'Más exposiciones', locale: 'es_ES', imagen: t => t + ': título e icono de la exposición', imagenPortada: t => t + ': nombre del laboratorio e imágenes de sus exposiciones',
     errores: a => '¿Ves un error en una cifra, un texto o un dibujo? Escribe a ' + a + '.', asunto: t => 'Error en «' + t + '»' },
-  en: { name: 'English', also: 'Also available in English', close: 'Dismiss', locale: 'en_GB', imagen: t => t + ': title and icon of the exhibit', imagenPortada: t => t + ': name of the lab and pictures of its exhibits',
+  en: { name: 'English', also: 'Also available in English', close: 'Dismiss', mas: 'More exhibits', locale: 'en_GB', imagen: t => t + ': title and icon of the exhibit', imagenPortada: t => t + ': name of the lab and pictures of its exhibits',
     errores: a => 'Spotted a mistake in a number, a sentence or a drawing? Write to ' + a + '.', asunto: t => 'Mistake in “' + t + '”' },
 };
 const XDEFAULT = 'en';
@@ -86,12 +88,17 @@ function avisoErrores(lang, titulo) {
   return '<p class="errores">' + LANGS[lang].errores('\u0000').split('\u0000').map(escHtml).join(`<a href="${entidades(href)}">${entidades(CONFIG.correo)}</a>`) + '</p>';
 }
 
-/* Enlace de cambio de idioma: uno por cada otra versión de la página, [{ lang, href }]; vacío si no hay ninguna. Lleva
-   también lo que base-idioma.js necesita para convertirlo en aviso (data-largo y data-cerrar), en el idioma de destino. */
-const enlaceIdioma = alt => !alt.length ? '' : '<p class="idioma">' + alt.map(a => {
-  if (!LANGS[a.lang]) throw new Error('base-sitio.js no conoce el idioma «' + a.lang + '»');
-  return `<a href="${escHtml(a.href)}" hreflang="${a.lang}" lang="${a.lang}" data-largo="${escHtml(LANGS[a.lang].also)}" data-cerrar="${escHtml(LANGS[a.lang].close)}">${escHtml(LANGS[a.lang].name)}</a>`;
-}).join(' · ') + '</p>';
+/* Enlace de cambio de idioma: uno por cada otra versión de la página, [{ lang, href }]. Lleva también lo que
+   base-idioma.js necesita para convertirlo en aviso (data-largo y data-cerrar), en el idioma de destino.
+   portada, en una exposición: { lang, href }, el idioma de la página y la dirección de la portada desde ella. Pone al lado
+   «Más exposiciones»: quien llega a una exposición por un enlace no tiene otra manera de ver que hay más. No lleva
+   hreflang, así que base-idioma.js no le añade el hash, que la portada no entiende. Sin nada que enlazar, cadena vacía. */
+function enlaceIdioma(alt, portada) {
+  for (const a of portada ? alt.concat(portada) : alt) if (!LANGS[a.lang]) throw new Error('base-sitio.js no conoce el idioma «' + a.lang + '»');
+  const otros = alt.map(a => `<a href="${escHtml(a.href)}" hreflang="${a.lang}" lang="${a.lang}" data-largo="${escHtml(LANGS[a.lang].also)}" data-cerrar="${escHtml(LANGS[a.lang].close)}">${escHtml(LANGS[a.lang].name)}</a>`).join(' · ');
+  const mas = portada ? `<a class="mas" href="${escHtml(portada.href)}">${escHtml(LANGS[portada.lang].mas)}</a>` : '';
+  return otros || mas ? '<p class="idioma">' + [otros, mas].filter(Boolean).join(' ') + '</p>' : '';
+}
 
 /* Bloque de cabecera de una página publicada. title y description llegan ya escapados para HTML (salen de la plantilla);
    route: su ruta pública; alt: las otras versiones, [{ lang, route }]; articulo: si la página es un texto con fecha (una
@@ -157,6 +164,7 @@ function leerPagina(html) {
     /* del aviso de errores: la dirección que se lee, la del enlace y si la dirección está tal cual en el HTML */
     errores: [...html.matchAll(/<p class="errores">[^<]*<a href="([^"]*)">([^<]*)<\/a>/g)].map(m => ({ href: desEntidades(m[1]), texto: desEntidades(m[2]) })),
     correoALaVista: !!CONFIG.correo && html.includes(CONFIG.correo),
+    enlaces: [...html.matchAll(/<a\s[^>]*?href="([^"]*)"/g)].map(m => unescHtml(m[1])),
     sub: unescHtml(((attr(/<p class="(?:sub|lede)">([\s\S]*?)<\/p>/) || '').replace(/<[^>]+>/g, '')).trim()),
   };
 }
@@ -192,6 +200,8 @@ function comprobar(dir, pags) {
     if (!LANGS[p.lang]) errs.push(where + 'idioma desconocido «' + p.lang + '»');
     if (p.canonical !== self) { errs.push(where + 'canonical «' + p.canonical + '» y se esperaba «' + self + '»'); continue; }
     if ((p.og['og:url'] || [])[0] !== self) errs.push(where + 'og:url no coincide con canonical');
+    /* quien llega por un enlace tiene que poder llegar a lo demás: todas llevan a la portada de su idioma, sin hash */
+    if (PORTADAS[p.lang] && !esPortada(p.route) && !p.enlaces.some(h => new URL(h, self).href === CONFIG.url + PORTADAS[p.lang].route)) errs.push(where + 'no enlaza con la portada');
     for (const k of ['og:title', 'og:description', 'og:image', 'og:site_name']) if (!(p.og[k] || [''])[0]) errs.push(where + 'falta ' + k);
     const img = (p.og['og:image'] || [''])[0];
     if (img && (!img.startsWith(CONFIG.url) || !fs.existsSync(path.join(dir, img.slice(CONFIG.url.length))))) errs.push(where + 'la imagen para compartir no está en el sitio: ' + img);

@@ -28,6 +28,18 @@ Que quien llega vea todo lo que hay sin recorrer una lista. La portada anterior 
 13. **`decoding="async"` no se usa.** Con él la imagen grande podía quedarse sin pintar un momento en la primera carga.
 14. **El color de cada exposición** (`--tint`) solo se ve al pasar por encima o al llegar con el teclado, en el borde de su imagen, y en el rótulo de la más reciente. Trece colores a la vez, al lado de trece imágenes, serían ruido.
 
+## El enlace desde las exposiciones
+
+Hasta el 22 de diciembre de 2026 ninguna de las 26 páginas de exposición enlazaba con la portada: quien llegaba a una desde una red social no tenía manera de saber que había más. Las notas sí la enlazaban.
+
+- **«Más exposiciones», al lado del enlace de idioma.** Dice lo que hay al otro lado; el nombre del laboratorio, a quien no lo conoce, no le dice nada. Va en una línea que ya existía, así que no le quita sitio al dibujo.
+- **Lo pone el ensamblado** (`enlaceIdioma()` en `base-sitio.js`, dentro del marcador `{{IDIOMA}}`): ninguna plantilla ha cambiado y una exposición nueva lo lleva sin hacer nada.
+- **No lleva el hash**, a diferencia del de idioma: en la raíz, un hash redirige a Órdenes de magnitud.
+- **Con el aviso de idioma a la vista**, va detrás de él, fuera del recuadro. Por debajo de 760 px de ancho no caben los dos y espera a que el aviso se cierre.
+- **Donde no cabe en la línea, baja a otra.** Pasa en Órdenes de magnitud en español a 340 px de ancho o menos, y en El espectro a 320 px y, en español, también a 340 y a 375 × 548: la cabecera crece entre 13 y 25 px. El espectro la mide y ajusta el dibujo; en Órdenes de magnitud va por encima de él.
+- **`base-sitio.js --sitio` lo exige.** Una página del sitio que no enlace con la portada de su idioma para el despliegue.
+- **Con el móvil tumbado no sale en diez de las trece**, que en pantallas bajas esconden el título y todo lo que lleva debajo, también el enlace de idioma.
+
 ## Añadir una exposición
 
 1. En `portada-data.js`, una entrada la primera de `LISTA`, con su vista, su ventana, su `recorte` (16 : 10) y su `grande` (1280 : 940). La que era la primera pierde su `grande`.
@@ -70,4 +82,5 @@ Todas el 22 de diciembre de 2026, en Chromium sin cabeza, con las tipografías r
 - **La comprobación, probada.** Con los datos, los textos, la plantilla, el código y las imágenes estropeados a propósito de 81 maneras, una cada vez, se entera de las 81. La primera vez no vio una: «colored» en la versión inglesa, que no estaba en su lista de grafías americanas. Y al ensamblar el sitio se para si falta una exposición, si hay una que la rejilla no enseña o si falta una de las dos portadas.
 - **Barrido** de 41 anchos, de 280 a 2 560 px, en los dos idiomas y con y sin el aviso: nada cortado, pisado ni fuera de la página.
 - **Manejo** en los dos idiomas (94 pruebas): cada ficha abre la exposición que dice, en su idioma; todo se alcanza con el tabulador en el orden en que se lee, con el foco a la vista; el aviso de idioma sale, se cierra y no vuelve; los enlaces antiguos a la raíz siguen llegando a Órdenes de magnitud; sin JavaScript no falta nada; ninguna imagen mueve la página al cargar.
+- **El enlace desde las exposiciones**, en las 26 páginas: con el ratón, con el teclado, con un dedo emulado, con el aviso puesto y después de cerrarlo (364 pruebas). Y comparadas con las de antes a 18 tamaños, con y sin aviso: de 936 combinaciones cambian seis, las que se dicen arriba, y en todas las que se ve se puede pulsar. Así salió que en El espectro la tecla Intro no seguía ningún enlace de la cabecera, tampoco el de idioma: abría la ficha. Está arreglado.
 - Los scripts están fuera del repositorio, en la carpeta compartida del proyecto (`portada/pruebas/`).
