@@ -159,3 +159,9 @@ const PRIMOS = {
    tiempo-check.js comprueba con los datos de aquella exposición que es la generación más cercana al suceso y que el
    enlace vale. */
 const ABUELOS = { imprenta: 18, piramide: 155, escritura: 176 };
+
+/* Sucesos que tienen algo que mirar en «Cuánto tarda en irse el CO₂»: su id → el momento del mando de aquella exposición
+   que queda tan lejos hacia delante como el suceso hacia atrás, en años. La ficha enlaza con él. Sin texto; tiempo-check.js
+   comprueba que es el más cercano de los que tiene el mando y que, en ese momento, aquella exposición enlaza de vuelta con
+   este mismo suceso. */
+const CO2 = { neandertal: 40000, agricultura: 11000, vapor: 260, penicilina: 100 };

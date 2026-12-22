@@ -12,8 +12,8 @@ const igual = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol;
 const rel = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(Math.abs(a), Math.abs(b));
 
 const ctx = {}; vm.createContext(ctx);
-vm.runInContext(read('tiempo-mat.js') + '\n' + read('tiempo-data.js') + '\nthis.X = { TMP, VISTAS, HOY, REINOS, CERTEZAS, SUCESOS, PERIODOS, EJE, VIDA, ORIGENES, UNIDADES, NOTAS, RECORRIDO, PRIMOS, ABUELOS };', ctx);
-const { TMP, VISTAS, HOY, REINOS, CERTEZAS, SUCESOS, PERIODOS, EJE, VIDA, ORIGENES, UNIDADES, NOTAS, RECORRIDO, PRIMOS, ABUELOS } = ctx.X;
+vm.runInContext(read('tiempo-mat.js') + '\n' + read('tiempo-data.js') + '\nthis.X = { TMP, VISTAS, HOY, REINOS, CERTEZAS, SUCESOS, PERIODOS, EJE, VIDA, ORIGENES, UNIDADES, NOTAS, RECORRIDO, PRIMOS, ABUELOS, CO2 };', ctx);
+const { TMP, VISTAS, HOY, REINOS, CERTEZAS, SUCESOS, PERIODOS, EJE, VIDA, ORIGENES, UNIDADES, NOTAS, RECORRIDO, PRIMOS, ABUELOS, CO2 } = ctx.X;
 const { DIA, TOTAL } = TMP;
 const sig = (x, n) => Number(x.toPrecision(n)), r1 = x => Math.round(x * 10) / 10;
 
@@ -148,6 +148,21 @@ for (const id of Object.keys(FECHA)) if (!(SUCESOS.find(x => x.id === id) || {})
     if (!(Math.abs(cae - cuando) <= x.ANOS.def / 2)) fail('la generación', g, 'de «El árbol que no cabe» cae en', cae, 'y no es la más cercana a', id, '(' + cuando.toFixed(1) + ')');
   }
 }
+/* los enlaces con «Cuánto tarda en irse el CO₂»: cada uno sale de un suceso del catálogo y lleva al momento de aquel mando
+   que queda igual de lejos hacia delante; y desde allí se vuelve al mismo suceso (el más cercano de los que están a menos
+   de un 7 %, que es la regla de co2-app.js) */
+{
+  const N = require('../notas/notas-lib.js'), C = N.datos().EXPOS.co2, x = N.expo('co2'), { lista } = require('../co2/co2-partes.js').lista('es');
+  const lejos = (a, b) => Math.abs(Math.log(a / b));
+  if (!Object.keys(CO2).length) fail('CO2 está vacío: la ficha ya no enlaza con «Cuánto tarda en irse el CO₂»');
+  for (const [id, t] of Object.entries(CO2)) {
+    if (!EV[id]) { fail('CO2 enlaza un suceso que no existe:', id); continue; }
+    if (!C.vale(x, 'pulso&t=' + t)) { fail('el enlace de', id, 'con «Cuánto tarda en irse el CO₂» no es un momento que aquella exposición entienda:', t); continue; }
+    if (x.TIEMPOS.some(u => u && lejos(u, EV[id].t) < lejos(t, EV[id].t))) fail('el momento', t, 'de «Cuánto tarda en irse el CO₂» no es el más cercano a', id, '(hace ' + EV[id].t.toFixed(1) + ' años)');
+    const vuelve = lista.filter(h => t >= h.j * .93 && t <= h.v * 1.07).sort((a, b) => lejos(t, a.t) - lejos(t, b.t))[0];
+    if (!vuelve || vuelve.id !== id) fail('desde', id, 'se va a los', t, 'años de «Cuánto tarda en irse el CO₂», y desde allí no se vuelve a él sino a', vuelve ? vuelve.id : 'ninguno');
+  }
+}
 /* galaxias ya formadas: 300 millones de años después del Big Bang (resta propia, dicha en las NOTAS) */
 if (EV.galaxias.ma !== EV.bigbang.ma - 297) fail('la fecha de las primeras galaxias no sale de la del Big Bang');
 const perIds = PERIODOS.map(p => p.id);
@@ -235,9 +250,10 @@ const tpl = read('tiempo-template.html'), app = read('tiempo-app.js');
 for (const m of ['CSS', 'BASE', 'TEXTOS', 'MAT', 'DATA', 'APP', 'NOTAS', 'CABECERA', 'IDIOMA']) if (tpl.split('{{' + m + '}}').length !== 2) fail('la plantilla debe tener una vez el marcador', m);
 if (!tpl.includes('<html lang="{{LANG}}">')) fail('la plantilla debe declarar el idioma con el marcador LANG');
 { const o = ['BASE', 'TEXTOS', 'MAT', 'DATA', 'APP'].map(k => tpl.indexOf('{{' + k + '}}')); if (o.some((x, i) => i && x < o[i - 1])) fail('la plantilla debe cargar BASE, TEXTOS, MAT, DATA y APP en ese orden'); }
-if (tpl.split('{{EXPO:primos}}').length !== 2 || tpl.split('{{EXPO:abuelos}}').length !== 2 || !read('tiempo-build.js').includes("vecinas: ['primos', 'abuelos']")) fail('la plantilla debe enlazar una vez con «Todos somos primos» y otra con «El árbol que no cabe», y tiempo-build.js declararlas vecinas');
+if (['primos', 'abuelos', 'co2'].some(v => tpl.split('{{EXPO:' + v + '}}').length !== 2) || !read('tiempo-build.js').includes("vecinas: ['primos', 'abuelos', 'co2']")) fail('la plantilla debe enlazar una vez con «Todos somos primos», otra con «El árbol que no cabe» y otra con «Cuánto tarda en irse el CO₂», y tiempo-build.js declararlas vecinas');
 if (!/ABUELOS_BASE \+ '#cuenta&g=' \+ g\b/.test(app) || !/hasOwnProperty\.call\(ABUELOS, e\.id\)/.test(app) || !/T\.f\.fichaArbol\(g, F\.fmtCount\(2 \*\* g\)\)/.test(app)) fail('tiempo-app.js ya no compone el enlace con «El árbol que no cabe» a partir de ABUELOS: revisar esta comprobación');
 if (!/PRIMOS_BASE \+ '#' \+ p\b/.test(app) || !/hasOwnProperty\.call\(PRIMOS, e\.id\)/.test(app)) fail('tiempo-app.js ya no compone el enlace con «Todos somos primos» a partir de PRIMOS: revisar esta comprobación');
+if (!/CO2_BASE \+ '#pulso&t=' \+ c2\b/.test(app) || !/hasOwnProperty\.call\(CO2, e\.id\)/.test(app) || !/T\.f\.fichaCo2\(F\.withWord\(c2, 'y'\)\)/.test(app)) fail('tiempo-app.js ya no compone el enlace con «Cuánto tarda en irse el CO₂» a partir de CO2: revisar esta comprobación');
 for (const v of VISTAS) if (!tpl.includes('id="t-' + v + '"') || !tpl.includes('id="f-' + v + '"')) fail('la plantilla debe tener la pestaña y la fila de controles de la sala', v);
 for (const u of UNIDADES) if (!tpl.includes('data-v="' + u + '"')) fail('la plantilla debe tener el botón de la unidad', u);
 for (const m of app.matchAll(/\$\('#([\w-]+)'\)/g)) if (!tpl.includes('id="' + m[1] + '"')) fail('tiempo-app.js busca #' + m[1] + ' y la plantilla no lo tiene');
@@ -297,6 +313,7 @@ const ARGS = F => {
     fichaComp: [[n, 'x', 'y', F.fmtTime(720)]], fichaCompMargen: [[n, 'x', 'y', F.fmtTime(720), F.fmtTime(78)]], fichaCompMin: [[n, 'x', 'y', F.fmtTime(120)]],
     fichaCompEntre: [[n, 'x', 'y', 'z']], fichaAntes: [[n]],
     fichaArbol: Object.values(ABUELOS).map(g => [g, F.fmtCount(2 ** g)]),
+    fichaCo2: Object.values(CO2).map(t => [F.withWord(t, 'y')]),
   };
 };
 /* Las lecturas del pie (las frases «lec…») dan una lista: la misma frase de más larga a más corta, y tiempo-app.js
@@ -315,8 +332,8 @@ for (const lang of langs) {
   for (const [k, v] of Object.entries(T.ui)) str(v, 'ui «' + k + '»');
   for (const [k, v] of Object.entries(T.f)) if (typeof v !== 'function') err('f.' + k, 'debe ser una función');
   for (const k of uiTpl) if (!(k in T.ui)) err('la plantilla pide el texto «' + k + '»');
-  /* el enlace con la otra exposición la nombra como se llama en ese idioma */
-  { const otra = loadTexts(path.join(here, '..', 'primos', 'primos-textos.' + lang + '.js')).ui.titulo; if (!String(T.ui['ficha.primos']).includes(otra)) err('«ficha.primos» no nombra a la otra exposición por su título, «' + otra + '»'); }
+  /* los enlaces con otras exposiciones las nombran como se llaman en ese idioma */
+  for (const o of ['primos', 'abuelos', 'co2']) { const otra = loadTexts(path.join(here, '..', o, o + '-textos.' + lang + '.js')).ui.titulo; if (!String(T.ui['ficha.' + o]).includes(otra)) err('«ficha.' + o + '» no nombra a la otra exposición por su título, «' + otra + '»'); }
   for (const k of uiApp) if (!(k in T.ui)) err('tiempo-app.js pide el texto «' + k + '»');
   for (const k of fApp) if (!(k in T.f)) err('tiempo-app.js pide la frase', k);
   for (const k of Object.keys(T.ui)) if (!uiTpl.includes(k) && !uiApp.includes(k)) console.log('aviso:', file, 'tiene un texto que nadie usa:', k);

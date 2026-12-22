@@ -15,5 +15,5 @@ require('../base/base-build.js').buildAll({
   names: { es: 'hace-cuanto', en: 'how-long-ago' },             /* archivo en dist/ */
   routes: { es: 'hace-cuanto/', en: 'en/how-long-ago/' },       /* ruta pública */
   notas: 'tiempo',
-  vecinas: ['primos', 'abuelos'],                              /* la ficha de algunos sucesos enlaza con «Todos somos primos» y con «El árbol que no cabe» (PRIMOS y ABUELOS, en tiempo-data.js) */
+  vecinas: ['primos', 'abuelos', 'co2'],                       /* la ficha de algunos sucesos enlaza con «Todos somos primos», con «El árbol que no cabe» y con «Cuánto tarda en irse el CO₂» (PRIMOS, ABUELOS y CO2, en tiempo-data.js) */
 }, process.argv.slice(2));

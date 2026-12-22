@@ -59,6 +59,7 @@ const T = {
     'ficha.ver': 'See on the line',
     'ficha.primos': 'See in “We are all cousins”',
     'ficha.abuelos': 'See in “The tree that doesn’t fit”',
+    'ficha.co2': 'See in “How long CO₂ stays in the air”',
     'ficha.anterior': 'Previous event',
     'ficha.siguiente': 'Next event',
     'ficha.red': 'The source gives a round figure and no margin: the one drawn is that of its rounding.',
@@ -177,6 +178,7 @@ const T = {
     fichaCompEntre: (o, unidad, a, b) => `With ${T.f.cita(o)} as the start and everything in ${unidad}, between two moments: ${a} and ${b}.`,
     fichaAntes: o => `It happened before ${T.f.cita(o)}, the chosen start.`,
     fichaArbol: (g, places) => `Your tree, ${g} generations back: ${places} places`,
+    fichaCo2: n => `Today’s CO₂, another ${n} from now`,
   },
 
   meses: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
