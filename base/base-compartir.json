@@ -19,6 +19,11 @@
     "sub": "Un reloj que se mueve marcha más despacio. Si se va y vuelve, la diferencia se queda: quien viaja regresa más joven que quien lo esperaba.",
     "nombre": "Escalario"
   },
+  "compartir/el-mapa-que-miente.jpg": {
+    "titulo": "El mapa que miente",
+    "sub": "Todos los mapas planos mienten, y cada uno elige en qué. Arrastra un país y mira cuánto.",
+    "nombre": "Escalario"
+  },
   "compartir/el-reloj-que-adelanta.jpg": {
     "titulo": "El reloj que adelanta",
     "sub": "La velocidad atrasa un reloj y la altura lo adelanta. En un satélite GPS gana la altura, y la navegación por satélite tiene que contar con ello.",
@@ -54,6 +59,11 @@
     "sub": "A clock runs faster the higher it sits and slower the faster it moves. On a GPS satellite altitude wins: the clock gains 38.6 microseconds a day on one on the ground.",
     "nombre": "Escalario"
   },
+  "compartir/en-notes-why-greenland-looks-as-big-as-africa.jpg": {
+    "titulo": "Why Greenland looks as big as Africa",
+    "sub": "On the map we all know, Greenland takes up as much room as Africa. On the Earth, Africa is 14 times its size: the map is not badly made, but it chose what to preserve, and it was not sizes.",
+    "nombre": "Escalario"
+  },
   "compartir/en-notes-why-the-moon-looks-upside-down-in-the-southern-hemisphere.jpg": {
     "titulo": "Why the Moon looks upside down from the southern hemisphere",
     "sub": "The Moon does not change: you do. Someone looking at it from the south faces north, with a different vertical, and sees the same disc turned half a circle.",
@@ -66,7 +76,7 @@
   },
   "compartir/en-notes-why-the-solar-system-is-better-dated-than-our-own-species.jpg": {
     "titulo": "Why the solar system is better dated than our own species",
-    "sub": "The solar system was born 4 567.3 million years ago, with a margin of 0.0035%. Our species appeared 315 000 years ago and the margin is 11%: in proportion, some 3 100 times more.",
+    "sub": "The solar system was born 4 567.30 million years ago, with a margin of 0.0035%. Our species appeared 315 000 years ago and the margin is 11%: in proportion, some 3 100 times more.",
     "nombre": "Escalario"
   },
   "compartir/en-notes-why-the-travelling-twin-comes-back-younger.jpg": {
@@ -112,6 +122,11 @@
   "compartir/en-the-clock-that-runs-fast.jpg": {
     "titulo": "The clock that runs fast",
     "sub": "Speed slows a clock down and altitude speeds it up. On a GPS satellite altitude wins, and satellite navigation has to allow for it.",
+    "nombre": "Escalario"
+  },
+  "compartir/en-the-map-that-lies.jpg": {
+    "titulo": "The map that lies",
+    "sub": "Every flat map lies, and each one chooses what about. Drag a country and see by how much.",
     "nombre": "Escalario"
   },
   "compartir/en-the-same-moon.jpg": {
@@ -186,7 +201,12 @@
   },
   "compartir/notas-por-que-el-sistema-solar-esta-mejor-fechado-que-nuestra-especie.jpg": {
     "titulo": "Por qué el sistema solar está mejor fechado que nuestra especie",
-    "sub": "El sistema solar nació hace 4 567,3 millones de años, con un margen del 0,0035 %. Nuestra especie apareció hace 315 000 años y el margen es del 11 %: en proporción, unas 3 100 veces más.",
+    "sub": "El sistema solar nació hace 4 567,30 millones de años, con un margen del 0,0035 %. Nuestra especie apareció hace 315 000 años y el margen es del 11 %: en proporción, unas 3 100 veces más.",
+    "nombre": "Escalario"
+  },
+  "compartir/notas-por-que-groenlandia-parece-tan-grande-como-africa.jpg": {
+    "titulo": "Por qué Groenlandia parece tan grande como África",
+    "sub": "En el mapa de siempre, Groenlandia abulta lo mismo que África. En la Tierra, África mide 14 veces lo que ella: el mapa no está mal hecho, pero eligió qué conservar, y no fueron los tamaños.",
     "nombre": "Escalario"
   },
   "compartir/notas-por-que-la-luna-se-ve-del-reves-en-el-hemisferio-sur.jpg": {

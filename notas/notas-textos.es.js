@@ -54,6 +54,7 @@ const T = {
     'primos': 'Todos somos primos',
     'abuelos': 'El árbol que no cabe',
     'cielo': 'Por qué el cielo es azul',
+    'mapa': 'El mapa que miente',
   },
 
   cert: {
@@ -65,6 +66,61 @@ const T = {
   },
 
   notas: {
+    'groenlandia': {
+      titulo: 'Por qué Groenlandia parece tan grande como África',
+      descripcion: c => `África mide ${c.veces} veces lo que Groenlandia y en el mapa de Mercator parecen iguales. No es un error: ese mapa conserva las formas y lo paga en los tamaños.`,
+      entrada: c => `En el mapa de siempre, Groenlandia abulta lo mismo que África. En la Tierra, África mide ${c.veces} veces lo que ella: el mapa no está mal hecho, pero eligió qué conservar, y no fueron los tamaños.`,
+      cuerpo: c => [
+        ['h', 'Un mapa hecho para navegar'],
+        ['p', 'El mapa del mundo que casi todos llevamos en la cabeza lo presentó Gerardus Mercator en 1569, y lo hizo para los marinos. Su virtud es muy concreta: en él, un rumbo fijo es una línea recta. Quien une dos puertos con una regla y mide el ángulo que forma esa línea con el norte ya sabe hacia dónde poner la proa durante todo el viaje.'],
+        ['p', `Para conseguirlo, el mapa tiene que conservar los ángulos en cada punto, y eso obliga a agrandar. En un globo, los paralelos son más cortos cuanto más cerca del polo: el de ${c.l1}° mide la mitad que el ecuador. Mercator los dibuja todos igual de largos, así que a esa latitud lo estira todo al doble de ancho y, para no deformarlo, también al doble de alto. La superficie se multiplica por ${c.a1}. A ${c.l2}° se multiplica por ${c.a2}, y en el polo no hay cifra que valga: el mapa no llega nunca.`],
+        ['p', `Groenlandia va de los ${c.latSur}° a los ${c.latNorte}° de latitud, justo donde el mapa más agranda. África está a caballo del ecuador, donde casi no agranda. Sumando trozo a trozo, Mercator multiplica la superficie de Groenlandia por ${c.fG} y la de África por ${c.fA}. En el dibujo, Groenlandia acaba ocupando incluso algo más que África, un ${c.mas} más. En la Tierra, África mide ${c.veces} veces lo que ella: ${c.africa} de km² frente a ${c.groenlandia}.`],
+        ['fig', 'mapas'],
+        ['p', 'Se puede comprobar con las manos. [Al arrastrar Groenlandia hasta el ecuador](#ecuador), el mapa la va encogiendo por el camino hasta dejarla casi en su tamaño, y entonces cabe entera dentro de África.'],
+        ['h', 'No es un error, es un precio'],
+        ['p', 'Mercator no se equivocó. Quería un mapa que conservara los ángulos, y un mapa así no puede conservar a la vez las superficies. Hay mapas que eligen al revés. El cilíndrico de Lambert, de 1772, o Equal Earth, de 2018, dan a cada país la superficie que le toca, y [en ellos Groenlandia tiene el tamaño que le corresponde](#iguales). Pero la aplastan: lo que no agrandan lo cobran en la forma.'],
+        ['p', 'Tampoco hay un punto medio que lo arregle. La exposición tiene [un mando que pasa de un mapa al otro sin saltos](#mando): en un extremo se conservan las superficies; en el otro, las formas, y por el camino no se conserva ni lo uno ni lo otro. Unos círculos iguales repartidos por el mundo enseñan lo que hace cada mapa: Mercator los deja redondos y los agranda hacia los polos; los que conservan las superficies los mantienen del mismo tamaño y los aplastan.'],
+        ['p', `Los mapas de internet usan casi todos una variante del de Mercator, cortada a los ${c.corte}° para que el mundo quepa en un cuadrado. Tiene su lógica: como conserva los ángulos, una calle se ve con su forma lo mismo en Quito que en Oslo, y eso es lo que hace falta para moverse por una ciudad. Para comparar países no sirve. El 4 de septiembre de 2026, la Asamblea General de las Naciones Unidas aprobó, por 164 votos a favor, 1 en contra y 6 abstenciones, una resolución que pide usar más los mapas que conservan las superficies, y nombra Equal Earth.`],
+        ['h', 'Por qué no existe el mapa perfecto'],
+        ['p', 'Podría parecer cuestión de ingenio: que alguien dé algún día con el mapa que lo conserve todo. No lo hay. Gauss demostró en 1827 que una superficie curva como la esfera no se puede poner plana sin estirarla o cortarla, por pequeño que sea el trozo.'],
+        ['p', `La cuenta se puede hacer con un casquete: todo lo que queda a menos de ${c.radio} km de un punto, medidos sobre el suelo. Su borde mide ${c.borde} km. El de un círculo plano del mismo radio mide ${c.plano} km. Al casquete le faltan ${c.falta} km de borde para llenar ese círculo, y solo hay dos salidas: [cortarlo en gajos y dejar huecos, o estirarle el borde un ${c.estira}](#cascara).`],
+        ['fig', 'gajos'],
+        ['p', `Con medio mundo, lo que falta es el ${c.huecoMedio} del borde. Y [con un casquete de ${c.cerca} km](#cerca), ${c.cm} cm: por eso el plano de una ciudad puede ser fiel a todos los efectos, y el de un mundo no puede serlo. Todos los mapas del mundo mienten, y cada uno elige en qué. El de Mercator miente en los tamaños para decir la verdad en los rumbos.`],
+        ['p', '[En la exposición](#expo) puedes coger un país, llevarlo a otra latitud y ver qué le hace cada mapa, mientras un globo lo enseña siempre igual.'],
+      ],
+      figs: {
+        'mapas': {
+          alt: c => `Groenlandia y África dibujadas por dos mapas a la misma escala. En el de Mercator, Groenlandia ocupa tanto como África. En Equal Earth, que conserva las superficies, Groenlandia es mucho menor y sale aplastada, y África queda casi como estaba.`,
+          pie: c => `Groenlandia y África, como las dibuja cada mapa. Mercator multiplica la superficie de la primera por ${c.fG} y la de la segunda por ${c.fA}. Equal Earth no agranda ninguna, pero aplasta lo que queda lejos del ecuador.`,
+          r: c => ({ mercator: 'Mercator', mercatorQue: 'conserva las formas', igual: 'Equal Earth', igualQue: 'conserva las superficies', a: 'Groenlandia', b: 'África', fA: `× ${c.fG}`, fB: `× ${c.fA}`, uno: `× ${c.uno}` }),
+        },
+        'gajos': {
+          alt: c => `Dos casquetes puestos planos y cortados en ${c.gajos} gajos, a la misma escala. En el de ${c.radio} km, los cortes casi no se ven. En el de medio mundo, entre gajo y gajo queda un hueco que se ensancha hacia el borde.`,
+          pie: c => `Un casquete de ${c.radio} km de radio y medio mundo, aplanados cortándolos en ${c.gajos} gajos. Los huecos son el borde que falta: el ${c.hueco} en el pequeño y el ${c.huecoMedio} en el grande.`,
+          r: c => ({ chico: `${c.radio} km`, chicoFalta: `falta el ${c.hueco}`, grande: 'medio mundo', grandeFalta: `falta el ${c.huecoMedio}` }),
+        },
+      },
+      boton: 'Groenlandia y África en el mapa de Mercator: coge una, llévala a otra latitud y mira cuánto cambia.',
+      cifras: c => [
+        [`${c.veces} veces`, `Lo que mide África frente a Groenlandia: ${c.africaKm} km² frente a ${c.groenlandiaKm} km². Son las superficies del anuario demográfico de las Naciones Unidas de 2024; la de África es la suma de sus países y territorios, con Sudán tomado del Banco Mundial porque el anuario lo deja en blanco.`, 'ref'],
+        [`× ${c.fG} y × ${c.fA}`, `Cuánto agranda el mapa de Mercator la superficie de Groenlandia y la de África, cada una en su sitio. Cálculo de la exposición sobre una Tierra esférica, siguiendo el contorno de las siluetas de Natural Earth a escala 1:50 millones. Llevada al ecuador, Groenlandia queda en × ${c.fEc}.`, 'est'],
+        [`un ${c.mas} más`, 'Lo que ocupa Groenlandia en el mapa de Mercator frente a lo que ocupa África: la superficie de referencia de cada una, por lo que el mapa la agranda.', 'est'],
+        [`por ${c.a1} y por ${c.a2}`, `Por cuánto multiplica las superficies el mapa de Mercator a ${c.l1}° y a ${c.l2}° de latitud: el inverso del cuadrado del coseno de la latitud.`, 'mat'],
+        [`${c.corte}°`, 'Latitud a la que se cortan los mapas de internet: es donde el mapa de Mercator queda cuadrado.', 'conv'],
+        [`${c.borde} y ${c.plano} km`, `El borde de un casquete de ${c.radio} km de radio sobre una esfera de ${c.R} km de radio, que es el radio medio de la Tierra, y la circunferencia de un círculo plano de ese radio. La Tierra de verdad está achatada un 0,3 %.`, 'mat'],
+        ['164, 1 y 6', 'Votos a favor, votos en contra y abstenciones en la Asamblea General de las Naciones Unidas el 4 de septiembre de 2026, según su nota de prensa. El texto de la resolución no se ha leído.', 'ref'],
+      ],
+      fuentes: [
+        'División de Estadística de las Naciones Unidas, _Demographic Yearbook 2024_, tabla 3: la superficie de cada país. Banco Mundial: la de Sudán.',
+        'Natural Earth, datos de dominio público a escala 1:50 millones: las siluetas.',
+        'Snyder y Voxland, _An Album of Map Projections_ (Servicio Geológico de Estados Unidos, 1989): cuándo se presentaron el mapa de Mercator y el de Lambert.',
+        'Šavrič, Patterson y Jenny, _International Journal of Geographical Information Science_ (2018): el mapa Equal Earth. Sus fórmulas y las de los demás mapas están cotejadas con PROJ, la biblioteca de cartografía de referencia.',
+        'Google, documentación de su plataforma de mapas: usa Mercator y lo corta hacia los 85° para que el mapa sea cuadrado.',
+        'Naciones Unidas, nota de prensa GA/12779, del 4 de septiembre de 2026: la resolución y su votación.',
+        'El teorema de Gauss, de 1827, se cita de segunda mano y no de su texto.',
+        'Las cuentas son las de la exposición; la comprobación del laboratorio las repite por otro camino.',
+      ],
+    },
     'violeta': {
       titulo: 'Por qué el cielo no es violeta',
       descripcion: c => `El aire desvía la luz violeta más aún que la azul, y en la luz del cielo hay más violeta que azul. Se ve azul porque el color lo decide el ojo.`,
