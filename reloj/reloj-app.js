@@ -398,7 +398,7 @@ function montarControles() {
   CH_ORB = $$('#orbitas .chipb'); CH_T = $$('#tiempos .chipb');
   rAltura.min = ALTURA.min; rAltura.max = ALTURA.max; rAltura.step = ALTURA.paso;
   rTiempo.min = 0; rTiempo.max = TIEMPO.pasos;
-  $('#notas').innerHTML = NOTAS.map(o => { const t = T.notas[o.id], z = T.cert[o.z]; return `<article class="nota"><h3>${esc(t.n)}</h3><span class="cz"><b>${esc(z[0])}</b>${esc(z[1])}</span><p>${esc(prose(t.d))}</p></article>`; }).join('');
+  $('#notas').innerHTML = NOTAS.map(o => { const t = T.notas[o.id], z = T.cert[o.z]; return `<article class="nota"><h3>${esc(prose(t.n))}</h3><span class="cz"><b>${esc(z[0])}</b>${esc(z[1])}</span><p>${esc(prose(t.d))}</p></article>`; }).join('');
   for (const el of $$('#d-help p:not(.errores), #d-help dd')) el.textContent = prose(el.textContent);   /* el aviso de errores lleva un enlace y lo escribe la base */
   root.classList.toggle('quieto', reduced);
 }

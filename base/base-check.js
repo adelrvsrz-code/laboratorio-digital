@@ -3,7 +3,8 @@
    de base-build.js y la atmósfera de referencia de base-atm.js.
    Uso: node base-check.js
    Cada caso lleva el resultado esperado en cada idioma, en el orden de LANGS. En esos textos, «_» representa
-   el espacio fino de los miles (U+202F). Un idioma nuevo en base-fmt.js necesita su columna aquí. */
+   el espacio fino de los miles (U+202F) y «~», el espacio sin salto que va delante del símbolo de una unidad y de
+   «%» (U+00A0). Un idioma nuevo en base-fmt.js necesita su columna aquí. */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ctx = {}; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'base-fmt.js'), 'utf8') + '\nthis.BASEFMT = BASEFMT;', ctx);
@@ -23,24 +24,24 @@ const CASES = [
   ['fixed', [-0.04, 1], '0,0', '0.0'],
   ['sig', [0.000123456, 3], '0,000123', '0.000123'],
   ['sig', [123456, 3], '123_000', '123_000'],
-  ['sci', [3.5e8], '3,5 × 10⁸', '3.5 × 10⁸'],
+  ['sci', [3.5e8], '3,5~×~10⁸', '3.5~×~10⁸'],
   ['sci', [1e-7], '10⁻⁷', '10⁻⁷'],
-  ['sci', [1.616e-35, 3], '1,62 × 10⁻³⁵', '1.62 × 10⁻³⁵'],
+  ['sci', [1.616e-35, 3], '1,62~×~10⁻³⁵', '1.62~×~10⁻³⁵'],
   /* longitudes, de la de Planck al universo observable */
-  ['fmtLen', [1.616e-35], '1,6 × 10⁻³⁵ m', '1.6 × 10⁻³⁵ m'],
-  ['fmtLen', [5e-4], '500 µm', '500 µm'],
-  ['fmtLen', [1.7], '1,7 m', '1.7 m'],
-  ['fmtLen', [3.474e6], '3_474 km', '3_474 km'],
+  ['fmtLen', [1.616e-35], '1,6~×~10⁻³⁵~m', '1.6~×~10⁻³⁵~m'],
+  ['fmtLen', [5e-4], '500~µm', '500~µm'],
+  ['fmtLen', [1.7], '1,7~m', '1.7~m'],
+  ['fmtLen', [3.474e6], '3_474~km', '3_474~km'],
   ['fmtLen', [1e9], '1 millón de km', '1 million km'],
   ['fmtLen', [1.3927e9], '1,39 millones de km', '1.39 million km'],
-  ['fmtLen', [1.495978707e11], '1 UA', '1 AU'],
+  ['fmtLen', [1.495978707e11], '1~UA', '1~AU'],
   ['fmtLen', [9.4607e15], '1 año luz', '1 light-year'],
   ['fmtLen', [3.99e16], '4,22 años luz', '4.22 light-years'],
   ['fmtLen', [2.4e22], '2,54 millones de años luz', '2.54 million light-years'],
   ['fmtLen', [9.4607e24], '1_000 millones de años luz', '1 billion light-years'],
   ['fmtLen', [8.8e26], '93_000 millones de años luz', '93 billion light-years'],
   /* duraciones */
-  ['fmtTime', [5.39e-44], '5,4 × 10⁻⁴⁴ s', '5.4 × 10⁻⁴⁴ s'],
+  ['fmtTime', [5.39e-44], '5,4~×~10⁻⁴⁴~s', '5.4~×~10⁻⁴⁴~s'],
   ['fmtTime', [3.3e-9], '3,3 nanosegundos', '3.3 nanoseconds'],
   ['fmtTime', [1], '1 segundo', '1 second'],
   ['fmtTime', [499], '8,32 minutos', '8.32 minutes'],
@@ -50,18 +51,18 @@ const CASES = [
   ['fmtTime', [31557600 * 2.5e6], '2,5 millones de años', '2.5 million years'],
   ['fmtTime', [31557600 * 1.38e10], '13_800 millones de años', '13.8 billion years'],
   /* frecuencias: prefijos del SI hasta el terahercio, notación científica desde 10¹⁵ Hz y por debajo de 1 Hz */
-  ['fmtFreq', [220], '220 Hz', '220 Hz'],
-  ['fmtFreq', [999.4], '999 Hz', '999 Hz'],
-  ['fmtFreq', [999.6], '1 kHz', '1 kHz'],
-  ['fmtFreq', [8000], '8 kHz', '8 kHz'],
-  ['fmtFreq', [44100], '44,1 kHz', '44.1 kHz'],
-  ['fmtFreq', [1420405751.768, 6], '1,42041 GHz', '1.42041 GHz'],
-  ['fmtFreq', [5.45e14], '545 THz', '545 THz'],
-  ['fmtFreq', [2.5e17], '2,5 × 10¹⁷ Hz', '2.5 × 10¹⁷ Hz'],
-  ['fmtFreq', [.5], '5 × 10⁻¹ Hz', '5 × 10⁻¹ Hz'],
+  ['fmtFreq', [220], '220~Hz', '220~Hz'],
+  ['fmtFreq', [999.4], '999~Hz', '999~Hz'],
+  ['fmtFreq', [999.6], '1~kHz', '1~kHz'],
+  ['fmtFreq', [8000], '8~kHz', '8~kHz'],
+  ['fmtFreq', [44100], '44,1~kHz', '44.1~kHz'],
+  ['fmtFreq', [1420405751.768, 6], '1,42041~GHz', '1.42041~GHz'],
+  ['fmtFreq', [5.45e14], '545~THz', '545~THz'],
+  ['fmtFreq', [2.5e17], '2,5~×~10¹⁷~Hz', '2.5~×~10¹⁷~Hz'],
+  ['fmtFreq', [.5], '5~×~10⁻¹~Hz', '5~×~10⁻¹~Hz'],
   /* hercios con decimales y sin prefijos, y cents con y sin signo (Por qué doce notas) */
-  ['fmtHz', [659.2551], '659,3 Hz', '659.3 Hz'],
-  ['fmtHz', [1308.13, 2], '1_308,13 Hz', '1_308.13 Hz'],
+  ['fmtHz', [659.2551], '659,3~Hz', '659.3~Hz'],
+  ['fmtHz', [1308.13, 2], '1_308,13~Hz', '1_308.13~Hz'],
   ['fmtCents', [701.955], '702,0 cents', '702.0 cents'],
   ['fmtCents', [23.46, 2, true], '+23,46 cents', '+23.46 cents'],
   ['fmtCents', [-5.3766, 2, true], '−5,38 cents', '−5.38 cents'],
@@ -70,52 +71,57 @@ const CASES = [
   /* microsegundos con palabra o con símbolo, con y sin signo; kilómetros por segundo; horas y minutos (El reloj que adelanta) */
   ['fmtMicro', [3.857529e-5], '38,6 microsegundos', '38.6 microseconds'],
   ['fmtMicro', [1e-6, 0], '1 microsegundo', '1 microsecond'],
-  ['fmtMicro', [3.857529e-5, 1, true, true], '+38,6 µs', '+38.6 µs'],
-  ['fmtMicro', [-7.2132e-6, 1, true, true], '−7,2 µs', '−7.2 µs'],
+  ['fmtMicro', [3.857529e-5, 1, true, true], '+38,6~µs', '+38.6~µs'],
+  ['fmtMicro', [-7.2132e-6, 1, true, true], '−7,2~µs', '−7.2~µs'],
   ['fmtMicro', [-2.44e-5, 1], '−24,4 microsegundos', '−24.4 microseconds'],
-  ['fmtMicro', [2e-9, 1, true, true], '0,0 µs', '0.0 µs'],
-  ['fmtMicro', [1.2345e-3, 0, false, true], '1_235 µs', '1_235 µs'],
-  ['fmtSpeed', [3873.83], '3,87 km/s', '3.87 km/s'],
-  ['fmtSpeed', [7660.1, 1], '7,7 km/s', '7.7 km/s'],
-  ['fmtHM', [43082], '11 h 58 min', '11 h 58 min'],
-  ['fmtHM', [86164.1], '23 h 56 min', '23 h 56 min'],
-  ['fmtHM', [86400], '24 h', '24 h'],
-  ['fmtHM', [2700], '45 min', '45 min'],
+  ['fmtMicro', [2e-9, 1, true, true], '0,0~µs', '0.0~µs'],
+  ['fmtMicro', [1.2345e-3, 0, false, true], '1_235~µs', '1_235~µs'],
+  ['fmtSpeed', [3873.83], '3,87~km/s', '3.87~km/s'],
+  ['fmtSpeed', [7660.1, 1], '7,7~km/s', '7.7~km/s'],
+  ['fmtHM', [43082], '11~h 58~min', '11~h 58~min'],
+  ['fmtHM', [86164.1], '23~h 56~min', '23~h 56~min'],
+  ['fmtHM', [86400], '24~h', '24~h'],
+  ['fmtHM', [2700], '45~min', '45~min'],
   /* velocidades con la unidad más legible o como fracción de la de la luz, y tiempos con símbolo (El gemelo que vuelve más joven) */
-  ['fmtVel', [10], '10 m/s', '10 m/s'],
-  ['fmtVel', [2.8538], '2,85 m/s', '2.85 m/s'],
-  ['fmtVel', [3873.83], '3,87 km/s', '3.87 km/s'],
-  ['fmtVel', [192226.6], '192 km/s', '192 km/s'],
-  ['fmtVel', [999.7], '1 km/s', '1 km/s'],
-  ['fmtVel', [1e6], '1_000 km/s', '1_000 km/s'],
-  ['fmtC', [0.8], '0,8 c', '0.8 c'],
-  ['fmtC', [0.995], '0,995 c', '0.995 c'],
-  ['fmtC', [0.97561], '0,976 c', '0.976 c'],
-  ['fmtC', [1.2247, 2], '1,2 c', '1.2 c'],
-  ['fmtTimeSym', [1e-15], '1 fs', '1 fs'],
-  ['fmtTimeSym', [8.3485e-11], '83,5 ps', '83.5 ps'],
-  ['fmtTimeSym', [7.2131e-6, true], '+7,21 µs', '+7.21 µs'],
-  ['fmtTimeSym', [-0.0177], '−17,7 ms', '−17.7 ms'],
-  ['fmtTimeSym', [1.6667], '1,67 s', '1.67 s'],
-  ['fmtTimeSym', [0.99996], '1 s', '1 s'],
-  ['fmtTimeSym', [1000], '16,7 min', '16.7 min'],
-  ['fmtTimeSym', [51840], '14,4 h', '14.4 h'],
-  ['fmtTimeSym', [172800], '2 d', '2 d'],
+  ['fmtVel', [10], '10~m/s', '10~m/s'],
+  ['fmtVel', [2.8538], '2,85~m/s', '2.85~m/s'],
+  ['fmtVel', [3873.83], '3,87~km/s', '3.87~km/s'],
+  ['fmtVel', [192226.6], '192~km/s', '192~km/s'],
+  ['fmtVel', [999.7], '1~km/s', '1~km/s'],
+  ['fmtVel', [1e6], '1_000~km/s', '1_000~km/s'],
+  ['fmtC', [0.8], '0,8~c', '0.8~c'],
+  ['fmtC', [0.995], '0,995~c', '0.995~c'],
+  ['fmtC', [0.97561], '0,976~c', '0.976~c'],
+  ['fmtC', [1.2247, 2], '1,2~c', '1.2~c'],
+  ['fmtTimeSym', [1e-15], '1~fs', '1~fs'],
+  ['fmtTimeSym', [8.3485e-11], '83,5~ps', '83.5~ps'],
+  ['fmtTimeSym', [7.2131e-6, true], '+7,21~µs', '+7.21~µs'],
+  ['fmtTimeSym', [-0.0177], '−17,7~ms', '−17.7~ms'],
+  ['fmtTimeSym', [1.6667], '1,67~s', '1.67~s'],
+  ['fmtTimeSym', [0.99996], '1~s', '1~s'],
+  ['fmtTimeSym', [1000], '16,7~min', '16.7~min'],
+  ['fmtTimeSym', [51840], '14,4~h', '14.4~h'],
+  ['fmtTimeSym', [172800], '2~d', '2~d'],
+  /* una unidad que no tiene formateador propio; con palabra en vez de símbolo, el espacio es el normal */
+  ['withUnit', ['600', 'nm'], '600~nm', '600~nm'],
+  ['withWord', [2166086, 'km²'], '2,17 millones de km²', '2.17 million km²'],
+  ['withWord', [587041, 'km²'], '587_041~km²', '587_041~km²'],
+  ['withWord', [2.5, 'y'], '2,5 años', '2.5 years'],
   /* longitud de onda, luminancia y ángulo (Por qué el cielo es azul) */
-  ['fmtNm', [476.98], '477 nm', '477 nm'],
-  ['fmtNm', [476.21, 1], '476,2 nm', '476.2 nm'],
-  ['fmtLum', [1157.4], '1_160 cd/m²', '1_160 cd/m²'],
-  ['fmtLum', [4.368], '4,37 cd/m²', '4.37 cd/m²'],
-  ['fmtLum', [0.2758], '0,276 cd/m²', '0.276 cd/m²'],
+  ['fmtNm', [476.98], '477~nm', '477~nm'],
+  ['fmtNm', [476.21, 1], '476,2~nm', '476.2~nm'],
+  ['fmtLum', [1157.4], '1_160~cd/m²', '1_160~cd/m²'],
+  ['fmtLum', [4.368], '4,37~cd/m²', '4.37~cd/m²'],
+  ['fmtLum', [0.2758], '0,276~cd/m²', '0.276~cd/m²'],
   ['fmtDeg', [60], '60°', '60°'],
   ['fmtDeg', [-4], '−4°', '−4°'],
   ['fmtDeg', [5.25, 1], '5,3°', '5.3°'],
   ['fmtDeg', [-0.01, 1], '0,0°', '0.0°'],
   /* porcentajes a partir de una fracción: en español el signo va separado por un espacio sin salto (U+00A0); en inglés, pegado */
-  ['pct', [0.0894899], '9\u00A0%', '9%'],
-  ['pct', [0.973, 1], '97,3\u00A0%', '97.3%'],
-  ['pct', [1], '100\u00A0%', '100%'],
-  ['pct', [-0.004], '0\u00A0%', '0%'],
+  ['pct', [0.0894899], '9~%', '9%'],
+  ['pct', [0.973, 1], '97,3~%', '97.3%'],
+  ['pct', [1], '100~%', '100%'],
+  ['pct', [-0.004], '0~%', '0%'],
   /* escala larga en español, corta en inglés: la misma cantidad cambia de palabra. En español, con cifras,
      «2 500 millones» y no «2,5 mil millones»; ante palabra de escala, tres cifras significativas como mucho */
   ['fmtCount', [999999], '999_999', '999_999'],
@@ -143,8 +149,11 @@ const CASES = [
   /* cifras escritas a mano dentro de un texto: el espacio de los miles pasa a ser fino y sin salto; los años no se tocan */
   ['prose', ['En 2019. Con 6 500 millones, 1 350 y 100 000; año 1054 y 24 horas: 25 900.'], 'En 2019. Con 6_500 millones, 1_350 y 100_000; año 1054 y 24 horas: 25_900.', 'En 2019. Con 6_500 millones, 1_350 y 100_000; año 1054 y 24 horas: 25_900.'],
   /* el espacio que va delante de «%», también: queda como lo escribe pct. Lo ya afinado no cambia */
-  ['prose', ['Entre el 1,7 y el 22 %, un 0,0035 % y un 1 000 %.'], 'Entre el 1,7 y el 22\u00A0%, un 0,0035\u00A0% y un 1_000\u00A0%.', 'Entre el 1,7 y el 22%, un 0,0035% y un 1_000%.'],
-  ['prose', ['9%, 9\u00A0% y 1\u202F000\u00A0%'], '9%, 9\u00A0% y 1_000\u00A0%', '9%, 9\u00A0% y 1_000\u00A0%'],
+  ['prose', ['Entre el 1,7 y el 22 %, un 0,0035 % y un 1 000 %.'], 'Entre el 1,7 y el 22~%, un 0,0035~% y un 1_000~%.', 'Entre el 1,7 y el 22%, un 0,0035% y un 1_000%.'],
+  ['prose', ['9%, 9\u00A0% y 1\u202F000\u00A0%'], '9%, 9~% y 1_000~%', '9%, 9~% y 1_000~%'],
+  /* y el que separa una cifra del símbolo de su unidad, pero no el de una palabra; una potencia es una sola cifra */
+  ['prose', ['De 380 a 450 nm, 6 371 km, 36 km/h, 124 cd/m², 2 166 086 km², (2,45 GHz), 11 h 58 min, 1 UA y 3,3 × 10¹⁵ Hz.'], 'De 380 a 450~nm, 6_371~km, 36~km/h, 124~cd/m², 2_166_086~km², (2,45~GHz), 11~h 58~min, 1~UA y 3,3~×~10¹⁵~Hz.', 'De 380 a 450~nm, 6_371~km, 36~km/h, 124~cd/m², 2_166_086~km², (2,45~GHz), 11~h 58~min, 1~UA y 3,3~×~10¹⁵~Hz.'],
+  ['prose', ['3 metros, 7 días, 12 mapas, 24 horas, 2 cents, 10 as long, 9 am, 55 d. C.'], '3 metros, 7 días, 12 mapas, 24 horas, 2 cents, 10 as long, 9 am, 55 d. C.', '3 metros, 7 días, 12 mapas, 24 horas, 2 cents, 10 as long, 9 am, 55 d. C.'],
 ];
 
 /* 1. la configuración regional de cada idioma está completa y tiene su columna de casos */
@@ -166,12 +175,41 @@ for (const lang of LANGS) {
 }
 
 /* 2. casos */
+const conMarcas = s => s.replace(/\u202F/g, '_').replace(/\u00A0/g, '~');
 for (const [fn, args, ...want] of CASES) LANGS.forEach((lang, i) => {
   if (typeof want[i] !== 'string') return fail('caso sin resultado esperado para', lang + ':', fn, args.join(', '));
   if (!REG[lang]) return;
-  const got = BASEFMT(lang)[fn](...args), exp = want[i].replace(/_/g, '\u202F');
-  if (got !== exp) fail(`${lang} ${fn}(${args.join(', ')}): sale «${got}» y se esperaba «${exp}»`);
+  const got = conMarcas(BASEFMT(lang)[fn](...args));
+  if (got !== want[i]) fail(`${lang} ${fn}(${args.join(', ')}): sale «${got}» y se esperaba «${want[i]}»`);
 });
+/* una cifra tecleada con espacios normales y pasada por prose tiene que quedar como la escriben los formateadores: en
+   los casos de arriba y en cada unidad de sus tablas. Menos «am» y «as», que en inglés son palabras */
+for (const lang of LANGS) {
+  const F = BASEFMT(lang), salen = CASES.filter(c => c[0] !== 'prose').map(([fn, args]) => F[fn](...args));
+  for (let e = -20; e <= 30; e++) for (const fn of ['fmtLen', 'fmtTime', 'fmtTimeSym', 'fmtFreq', 'fmtVel', 'fmtHM']) salen.push(F[fn](3 * 10 ** e));
+  for (const s of salen) { const t = F.prose(s.replace(/[\u202F\u00A0]/g, ' ')); if (t !== s && !/ a[ms]$/.test(t)) fail(`${lang}: «${conMarcas(s)}», tecleado, queda como «${conMarcas(t)}»`); }
+}
+/* y prose tiene que conocer todas las unidades que usan los textos de las exposiciones y de las notas. Parece un símbolo
+   lo que va detrás de una cifra, o de un dato en una frase, y no tiene vocales, lleva una mayúscula dentro («km», «kWh»,
+   «hPa») o es uno de los que se escriben como una palabra; unas siglas («190 000 BC»), no */
+const COMO_PALABRA = ['Pa', 'Ma', 'Ga', 'mol', 'rad', 'bar'];
+const parece = t => COMO_PALABRA.includes(t) || ((!/[aeiouyáéíóúü]/i.test(t) || /.\p{Lu}/u.test(t)) && !/^\p{Lu}{2,}$/u.test(t));
+let nTextos = 0;
+for (const expo of fs.readdirSync(path.join(__dirname, '..'))) for (const lang of LANGS) {
+  const f = path.join(__dirname, '..', expo, expo + '-textos.' + lang + '.js'); if (!fs.existsSync(f)) continue;
+  const c = {}; vm.createContext(c); vm.runInContext(fs.readFileSync(f, 'utf8') + '\nthis.T = T;', c);
+  (function mira(o, clave) {
+    if (o && typeof o === 'object') { for (const k of Object.keys(o)) mira(o[k], clave + '.' + k); return; }
+    if (typeof o !== 'string' && typeof o !== 'function') return;
+    nTextos++;
+    for (const m of String(o).matchAll(/[\d⁰¹²³⁴-⁹}] (°?\p{L}{1,4})(?![\p{L}\d])/gu)) if (parece(m[1]) && BASEFMT(lang).prose('1 ' + m[1]) === '1 ' + m[1]) fail(expo + '-textos.' + lang + '.js, ' + clave.slice(1) + ': «' + m[1] + '» detrás de una cifra parece una unidad que prose no conoce; si lo es, va en SYM, en base-fmt.js');
+  })(c.T, '');
+}
+/* la lógica tampoco las pone a mano con un espacio normal («+ ' km'», «${x} km»): para eso está withUnit */
+for (const expo of fs.readdirSync(path.join(__dirname, '..'))) {
+  const f = path.join(__dirname, '..', expo, expo + '-app.js'); if (!fs.existsSync(f)) continue;
+  for (const m of fs.readFileSync(f, 'utf8').matchAll(/(?:\+ *['"`]|\$\{[^{}]*\}) (\p{L}{1,4})(?![\p{L}\d])/gu)) if (BASEFMT('es').prose('1 ' + m[1]) !== '1 ' + m[1]) fail(expo + '-app.js: «' + m[0] + '» separa la unidad con un espacio normal y se puede quedar en otro renglón; va con withUnit');
+}
 
 /* 3. un idioma sin configuración debe fallar, no salir en otro idioma */
 try { BASEFMT('xx'); fail('BASEFMT acepta un idioma sin configuración'); } catch (e) {}
@@ -381,5 +419,5 @@ let nTec = 0; const tec = (ok, ...a) => { nTec++; if (!ok) fail('teclado:', ...a
   }
 }
 
-console.log('base: formato,', CASES.length, 'casos en', LANGS.join(' y ') + '; cifras,', SAME.length, 'pares; sitio,', nSitio, 'casos; ensamblado,', nBuild, 'casos; atmósfera,', nAtm, 'casos; teclado,', nTec, 'casos', bad ? `PROBLEMAS: ${bad}` : 'sin problemas');
+console.log('base: formato,', CASES.length, 'casos en', LANGS.join(' y ') + '; unidades de', nTextos, 'textos; cifras,', SAME.length, 'pares; sitio,', nSitio, 'casos; ensamblado,', nBuild, 'casos; atmósfera,', nAtm, 'casos; teclado,', nTec, 'casos', bad ? `PROBLEMAS: ${bad}` : 'sin problemas');
 process.exit(bad ? 1 : 0);

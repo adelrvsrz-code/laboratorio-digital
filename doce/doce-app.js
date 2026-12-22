@@ -357,7 +357,7 @@ function dibTira(o, rel) {
   ctx.fillStyle = hexA(MAL, .22); ctx.fill();
   ctx.strokeStyle = MAL; ctx.lineWidth = 1.8; ctx.beginPath(); for (let i = 0; i <= n; i++) { if (i) ctx.lineTo(x + w * i / n, Y(i / n)); else ctx.moveTo(x, Y(0)); } ctx.stroke();
   punto(x, Y(0), 4, '#eef0ff', FONDO);
-  rotulo(hz(p.f1) + ' + ' + hz(p.f2), x, y - 7, TENUE); rotulo(dos(Tw) + ' s', x + w, y - 7, TENUE, 'right');
+  rotulo(hz(p.f1) + ' + ' + hz(p.f2), x, y - 7, TENUE); rotulo(F.withUnit(dos(Tw), 's'), x + w, y - 7, TENUE, 'right');
 }
 /* la lupa: unos pocos cents a cada lado de lo que importa. En «quintas», alrededor del principio, con el número de
    cada quinta que cae cerca; en «partes», alrededor del intervalo puro, con los pasos de la división */

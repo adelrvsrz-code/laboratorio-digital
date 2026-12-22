@@ -77,6 +77,7 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .chip::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
 .p-size{margin:16px 0 12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
 .p-size .big{font-family:var(--f-display);font-weight:800;font-size:26px;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.p-size .big.l{font-size:min(25px,6.1vw)}
 .p-size .sm{font-size:12.5px;color:var(--dust);margin-top:2px;font-variant-numeric:tabular-nums}
 #p-desc{margin:0 0 10px;font-size:15px;line-height:1.5}
 #p-cert{margin:0 0 12px;font-size:12.5px;color:var(--dust)}
@@ -139,6 +140,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .readout{height:56px}
   .zoom{display:none}
   .scale .big{font-size:20px;white-space:nowrap}
+  .scale .big.l{font-size:min(20px,4.4vw)}
     #panel{top:auto;left:10px;right:10px;bottom:calc(178px + env(safe-area-inset-bottom,0px));width:auto;max-height:46vh;transform:translateY(24px);padding:16px}
   #panel.open{transform:none}
   .p-ico{width:56px;height:56px}
