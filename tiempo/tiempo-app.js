@@ -26,6 +26,9 @@ const tramo3 = anos => tramo(redondo(anos, 3));
 /* un margen como parte de la fecha, con dos cifras que digan algo: «0,0035 %», «11 %» */
 function parte(x) { const p = x * 100; return F.pct(x, p >= 9.5 ? 0 : Math.max(1, 1 - Math.floor(L10(p)))); }
 const hace = (e, t) => T.f.hace(cifra(e, t), unidad(e));
+/* lo que hace del suceso que sirve de principio en la sala 2. Comprimir pide una sola cifra, y si la fuente da un
+   intervalo (o una edad mínima) se toma su centro, que no es una fecha de nadie: se dice con un «unos» */
+const principio = o => o.centro && !o.min ? cifra(o, o.t) : T.f.unos(cifra(o, o.t));
 const fechaDe = e => e.fecha.length === 3 ? T.f.fechaLarga(e.fecha[2], T.meses[e.fecha[1] - 1], e.fecha[0]) : String(e.fecha[0]);
 /* cuándo fue un suceso, con todo lo que se sabe de su fecha. Un margen que no es simétrico se dice con sus dos
    extremos (la comparación deja pasar el último decimal de la suma y la resta). El de una cifra redonda no es de la
@@ -267,7 +270,7 @@ function dibAno() {
     }
     /* título, y el tiempo de verdad que abarca */
     fuente(13, 700, FD); const tit = n0 + j === 0 ? T.niveles.todo[nv.id] : T.niveles.ultimo[nv.id]; rotulo(tit, o.x, yb + 13, TINTA);
-    { const xt = o.x + ctx.measureText(tit).width + 14; fuente(11.5); const s = T.f.abarca(n0 + j ? tramo3(Q.T0 * nv.L / total) : T.f.cvUno(cifra(DE[S.o], Q.T0), unidad(DE[S.o])));   /* la primera, lo que hace del principio, con su cifra */ if (xt + ctx.measureText(s).width <= o.x + w) rotulo(s, o.x + w, yb + 13, TENUE, 'right'); }
+    { const xt = o.x + ctx.measureText(tit).width + 14; fuente(11.5); const s = T.f.abarca(n0 + j ? tramo3(Q.T0 * nv.L / total) : T.f.cvUno(principio(DE[S.o]), unidad(DE[S.o])));   /* la primera, lo que hace del principio, con su cifra */ if (xt + ctx.measureText(s).width <= o.x + w) rotulo(s, o.x + w, yb + 13, TENUE, 'right'); }
     /* la tira y su regla */
     caja(o.x, ys, w, hs, 4); ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fill();
     fuente(10.5); ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 1;
@@ -385,7 +388,7 @@ function lectura() {
     if (c.uno) return (c.margen > 0 ? T.f.lecCaeMargen(n, c.uno, c.faltan, F.fmtTime(c.margen)) : []).concat(T.f.lecCae(n, c.uno, c.faltan));
     return T.f.lecCaeEntre(n, c.de, c.a);
   }
-  const o = DE[S.o], no = T.sucesos[o.id].n, ho = hace(o, o.t), eq = s => tramo3(Q.T0 * s / Q.niv[0].L);
+  const o = DE[S.o], no = T.sucesos[o.id].n, ho = T.f.hace(principio(o), unidad(o)), eq = s => tramo3(Q.T0 * s / Q.niv[0].L);
   return S.u === 'ano' ? T.f.lecAno(no, ho, eq(TMP.DIA), eq(3600), eq(1)) : S.u === 'dia' ? T.f.lecDia(no, ho, eq(3600), eq(60), eq(1)) : T.f.lecHora(no, ho, eq(60), eq(1));
 }
 /* La caja de la lectura tiene un alto fijo en cada disposición (tiempo-styles.css), para que el pie mida lo mismo con
@@ -475,7 +478,9 @@ function pintarFicha() {
   $('#fi-arbol').hidden = !g; if (g) { txt($('#fi-abuelos'), T.f.fichaArbol(g, F.fmtCount(2 ** g))); $('#fi-abuelos').href = ABUELOS_BASE + '#cuenta&g=' + g; }
 }
 function abrirFicha() { if (!S.sel) return; pintarFicha(); abrir('#d-ficha'); }
-const llano = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+/* lo que se teclea y los nombres, igualados para compararlos: sin tildes, en minúsculas y con las comillas y los apóstrofos
+   rectos, que un teclado los escribe de una forma y un teléfono de otra */
+const llano = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d\u00ab\u00bb]/g, '"').toLowerCase();
 function buscar() {
   const k = llano(q.value.trim()), lista = EV.filter(e => !k || llano(T.sucesos[e.id].n).includes(k));
   res.innerHTML = lista.length ? lista.map(e => `<li><button type="button" data-v="${e.id}"><span>${ficha(e.id)}</span><small>${esc(corto(e))}</small></button></li>`).join('') : `<li class="nada">${esc(T.ui['buscar.nada'])}</li>`;
@@ -504,7 +509,7 @@ const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irP
    principio; u, la unidad; n, la primera tira. Los identificadores no se traducen. */
 const mil = x => String(Math.round(x * 1000) / 1000);
 function estado() {
-  const p = [S.vista], v = A.on ? { c: A.c1, z: A.z1 } : S;
+  const p = [S.vista], v = destino();
   if (S.sel) p.push('s=' + S.sel);
   if (Math.abs(v.z - TODO.z) > 1e-6 || Math.abs(v.c - TODO.c) > 1e-6) p.push('c=' + mil(v.c), 'z=' + mil(v.z));
   if (S.o !== ORIGENES[0]) p.push('o=' + S.o);
@@ -558,14 +563,18 @@ function frame(t) {
    sin arrastre elige el suceso que hay debajo, y si ya estaba elegido abre su ficha. El toque se atiende al levantar
    el dedo. */
 const dedos = new Map(); let gesto = null, atendido = 0;                      /* atendido: cuándo atendió el visor el último toque */
-/* Qué suceso hay en un punto. El elegido, si el punto cae en una de sus zonas: así un segundo toque abre su ficha
-   aunque otra marca se le eche encima. Si no, el del rótulo que haya ahí; y si solo hay marcas, la que quede más
-   cerca: a igualdad, la más estrecha, que es la difícil de tocar, y luego la de más preferencia. */
-function tocado(x, y) {
+/* Qué suceso hay en un punto. Si ahí hay un rótulo, el suyo: los rótulos no se pisan, ni entre ellos ni con las marcas.
+   Entre marcas, la que quede más cerca; a igualdad, la más estrecha, que es la difícil de tocar, y luego la de más
+   preferencia. El suceso elegido lleva ventaja, para que un segundo toque abra su ficha aunque no caiga en el mismo
+   píxel: gana si no queda mucho más lejos que la mejor (6 px con el dedo; 2 con el ratón o el lápiz, que apuntan fino)
+   y, con el ratón, si además no es más ancho que ella. Así se puede elegir la marca de al lado y, con el ratón, la
+   marca fina que cae dentro de la barra del elegido. */
+function tocado(x, y, fino) {
   const en = HIT.filter(h => x >= h.x0 && x <= h.x1 && y >= h.y0 && y <= h.y1); if (!en.length) return null;
-  const suyo = en.find(h => h.id === S.sel) || en.find(h => h.rot); if (suyo) return suyo.id;
-  const lejos = h => Math.max(h.xa - x, x - h.xb, 0);
-  return en.sort((a, b) => lejos(a) - lejos(b) || (a.xb - a.xa) - (b.xb - b.xa) || a.e.prio - b.e.prio || a.e.i - b.e.i)[0].id;
+  const rot = en.find(h => h.rot); if (rot) return rot.id;
+  const lejos = h => Math.max(h.xa - x, x - h.xb, 0), largo = h => h.xb - h.xa;
+  const mejor = en.sort((a, b) => lejos(a) - lejos(b) || largo(a) - largo(b) || a.e.prio - b.e.prio || a.e.i - b.e.i)[0], suyo = en.find(h => h.id === S.sel);
+  return suyo && lejos(suyo) - lejos(mejor) <= (fino ? 2 : 6) && (!fino || largo(suyo) - largo(mejor) <= 2) ? suyo.id : mejor.id;
 }
 function empezarGesto() {
   const p = [...dedos.values()];
@@ -600,7 +609,7 @@ function finGesto(e) {
   const g = gesto; gesto = null;
   if (!g || g.movido || e.type === 'pointercancel') return;
   const f = document.activeElement; if (f && f !== body) f.blur();           /* lo que haría el «mousedown» que se anula más abajo */
-  const id = tocado(e.clientX, e.clientY);
+  const id = tocado(e.clientX, e.clientY, e.pointerType !== 'touch');
   if (id && id === S.sel) abrirFicha(); else elegir(id);
   atendido = performance.now();
 }
