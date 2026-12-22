@@ -80,6 +80,7 @@ const T = {
     'ayuda.sonido': 'Each line can be heard by pressing its name, at the top. The cycle repeats 220 times a second; the tone in room 2 is heard at a rate of 2 000 samples a second.',
     'ayuda.arrastrar': 'Drag over the curve',
     'ayuda.arrastrar.que': 'Draw your curve',
+    'ayuda.deshacer': 'Undo, just like the button',
     'ayuda.vistas': 'The curve, a tone, your curve in samples',
     'ayuda.control': 'More or fewer harmonics, frequency or samples',
     'ayuda.cursor': 'Move the cursor through the cycle',
