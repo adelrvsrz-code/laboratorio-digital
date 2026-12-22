@@ -110,9 +110,16 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .seres.varios{--fi:0px;--fd:0px;-webkit-mask-image:linear-gradient(to right,transparent,#000 var(--fi),#000 calc(100% - var(--fd)),transparent);mask-image:linear-gradient(to right,transparent,#000 var(--fi),#000 calc(100% - var(--fd)),transparent)}
 .seres.varios.ini{--fi:26px}
 .seres.varios.fin{--fd:26px}
-/* el botón de añadir: un hueco más de la fila, de trazos */
+/* el botón de añadir: un hueco más de la fila, de trazos, pegado al último elegido. Dice lo más que cabe, y lo mide
+   primos-app.js con cada elegido a su ancho entero (.mide): el signo y la palabra; la palabra sola (.palabra); o el
+   signo solo (.signo) */
 #b-anadir{flex:none;align-self:stretch;border-style:dashed;border-color:rgba(255,255,255,.28);border-radius:14px;color:var(--ink);padding:5px 14px 5px 11px}
 #b-anadir svg{width:14px;height:14px;flex:none}
+#b-anadir.palabra{padding-left:12px;padding-right:12px}
+#b-anadir.palabra svg{display:none}
+#b-anadir.signo{width:36px;padding:0;justify-content:center}
+#b-anadir.signo span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.seres.mide .ser{flex:none}
 #b-azar{flex:none;margin-left:auto}
 #b-azar svg{width:15px;height:15px;flex:none}
 /* el viaje: un botón y un mando que dice cuánto se ha retrocedido */
@@ -235,9 +242,15 @@ a.chipb{text-decoration:none}
   .ser .fig svg{width:19px;height:19px}
   .ser::after{display:none}
   .seres.varios .ser{max-width:46vw}
-  #b-anadir{width:36px;padding:0;justify-content:center;border-radius:12px}
+  /* en la sala 1 cada elegido mide lo que su nombre, para que el botón de añadir vaya pegado al último y no al otro
+     extremo; si no caben, se reparten el ancho, y el que no llena su parte se la deja al otro */
+  body[data-vista="encuentro"] .seres{flex:0 1 auto}
+  body[data-vista="encuentro"] .ser{max-width:max-content}
+  #f-seres{gap:6px}                                    /* el botón de añadir, a la misma distancia que un elegido de otro */
+  #b-anadir{border-radius:12px;padding:0 11px 0 9px;gap:6px}
+  #b-anadir.palabra{padding:0 10px}
   #b-azar{width:32px;height:32px;padding:0;justify-content:center}
-  #b-anadir span,#b-azar span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  #b-azar span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   #f-trio{gap:6px 10px}
   #l-pregunta{font-size:14px}
   #respuestas{gap:5px}
@@ -246,7 +259,7 @@ a.chipb{text-decoration:none}
   .acciones .zoom{margin-left:auto}
   .acciones .chipb{padding-left:10px;padding-right:10px}
   .seg.sm button{padding:5px 9px;font-size:12.5px}
-  .lectura{font-size:13px;min-height:4.3em;align-items:flex-start}
+  .lectura{font-size:13px;min-height:4.35em;align-items:flex-start}   /* tres líneas justas: la tercera no mueve el pie */
   #hint{white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 48px);border-radius:16px}
 }
 /* tres seres vivos con su figura no caben en una fila estrecha: en la sala 2, y en la 1 cuando hay más de dos, queda el
@@ -330,9 +343,11 @@ a.chipb{text-decoration:none}
 .low body[data-vista="trio"] .dock>.pie{grid-column:2}
 .low body[data-vista="trio"] .ser{padding-right:3px;gap:5px}
 .low body[data-vista="trio"] .ser::after{display:none}
-.low body[data-vista="trio"] .ser .nom,.low #b-azar span,.low #b-anadir span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.low body[data-vista="trio"] .ser .nom,.low #b-azar span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .low #b-azar{width:32px;height:32px;padding:0;justify-content:center}
-.low #b-anadir{width:32px;padding:0;justify-content:center;border-radius:12px}
+.low #b-anadir{border-radius:12px;padding:0 11px 0 9px;gap:6px}
+.low #b-anadir.palabra{padding:0 10px}
+.low #b-anadir.signo{width:32px;padding:0}
 .low #respuestas .chipb{padding:5px 10px;font-size:12.5px}
 /* si además es estrecha, los botones de la ficha llevan el texto corto, que deja sitio a la lectura; y en la sala 2,
    donde la lectura comparte fila con los seres vivos, se van los botones del encuadre (quedan el pellizco y el teclado) */

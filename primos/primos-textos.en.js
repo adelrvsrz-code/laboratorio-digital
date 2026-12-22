@@ -106,6 +106,10 @@ const T = {
     'lec.hoy.corta': 'Today. Each line is a lineage.',                        /* where the other does not fit whole */
     'lec.debate': 'This kinship is debated.',
     'lec.debate.varios': 'The order of some of these branches is debated.',
+    /* the invitation to add, for those who have not added one yet: it follows the reading of a meeting of two, the
+       longest that fits without making it taller */
+    'lec.anade': 'Add more living things, up to six, to see where they join.',
+    'lec.anade.corta': 'You can add more, up to six.',
   },
   f: {
     paso: (i, n) => `${i} of ${n}`,
