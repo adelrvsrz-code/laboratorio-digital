@@ -38,6 +38,7 @@ const T = {
     'primos': 'We are all cousins',
     'abuelos': 'The tree that doesn’t fit',
     'cielo': 'Why the sky is blue',
+    'mapa': 'The map that lies',
   },
 
   cert: {
@@ -49,6 +50,61 @@ const T = {
   },
 
   notas: {
+    'groenlandia': {
+      titulo: 'Why Greenland looks as big as Africa',
+      descripcion: c => `Africa is ${c.veces} times the size of Greenland, yet on Mercator’s map they look alike. It is not a mistake: that map preserves shapes and pays for it in sizes.`,
+      entrada: c => `On the map we all know, Greenland takes up as much room as Africa. On the Earth, Africa is ${c.veces} times its size: the map is not badly made, but it chose what to preserve, and it was not sizes.`,
+      cuerpo: c => [
+        ['h', 'A map made for sailing'],
+        ['p', 'The map of the world most of us carry in our heads was presented by Gerardus Mercator in 1569, and he made it for sailors. Its virtue is a very specific one: on it, a constant bearing is a straight line. Join two ports with a ruler, measure the angle that line makes with north, and you know where to point the bow for the whole voyage.'],
+        ['p', `To manage that, the map has to preserve angles at every point, and that forces it to enlarge. On a globe, the parallels get shorter the nearer they are to the pole: the one at ${c.l1}° is half as long as the equator. Mercator draws them all the same length, so at that latitude everything is stretched to twice its width and, so as not to distort it, to twice its height as well. The area is multiplied by ${c.a1}. At ${c.l2}° it is multiplied by ${c.a2}, and at the pole no figure will do: the map never gets there.`],
+        ['p', `Greenland runs from latitude ${c.latSur}° to ${c.latNorte}°, right where the map enlarges most. Africa sits astride the equator, where it hardly enlarges at all. Adding it up bit by bit, Mercator multiplies Greenland’s area by ${c.fG} and Africa’s by ${c.fA}. In the drawing, Greenland ends up taking even slightly more room than Africa, ${c.mas} more. On the Earth, Africa is ${c.veces} times its size: ${c.africa} km² against ${c.groenlandia}.`],
+        ['fig', 'mapas'],
+        ['p', 'You can check it with your own hands. [Drag Greenland down to the equator](#ecuador) and the map shrinks it along the way until it is almost its real size, and then it fits whole inside Africa.'],
+        ['h', 'Not a mistake, a price'],
+        ['p', 'Mercator made no mistake. He wanted a map that preserved angles, and such a map cannot preserve areas as well. Some maps choose the other way round. Lambert’s cylindrical map, from 1772, or Equal Earth, from 2018, give every country the area it is due, and [on them Greenland is the size it should be](#iguales). But they squash it: what they do not enlarge they charge to the shape.'],
+        ['p', 'Nor is there a halfway point that fixes it. The exhibit has [a slider that goes from one map to the other without jumps](#mando): at one end areas are preserved; at the other, shapes; and along the way neither is. Some equal circles spread over the world show what each map does: Mercator leaves them round and enlarges them towards the poles; the maps that preserve areas keep them the same size and squash them.'],
+        ['p', `Nearly all maps on the internet use a variant of Mercator’s, cut off at ${c.corte}° so that the world fits in a square. There is a logic to it: since it preserves angles, a street keeps its shape just as well in Quito as in Oslo, and that is what you need to find your way around a city. For comparing countries it will not do. On 4 September 2026 the United Nations General Assembly adopted, by 164 votes in favour, 1 against and 6 abstentions, a resolution calling for wider use of maps that preserve areas, and it names Equal Earth.`],
+        ['h', 'Why there is no perfect map'],
+        ['p', 'It might seem a matter of ingenuity: that some day someone will come up with the map that preserves everything. There is none. Gauss proved in 1827 that a curved surface such as the sphere cannot be laid flat without stretching or cutting it, however small the piece.'],
+        ['p', `You can do the sum with a spherical cap: everything within ${c.radio} km of a point, measured along the ground. Its edge measures ${c.borde} km. That of a flat circle of the same radius measures ${c.plano} km. The cap is ${c.falta} km of edge short of filling that circle, and there are only two ways out: [cut it into gores and leave gaps, or stretch its edge by ${c.estira}](#cascara).`],
+        ['fig', 'gajos'],
+        ['p', `With half the world, what is missing is ${c.huecoMedio} of the edge. And [with a cap of ${c.cerca} km](#cerca), ${c.cm} cm: that is why a city plan can be faithful for all practical purposes, and a map of a world cannot. Every map of the world lies, and each one chooses what about. Mercator’s lies about sizes so as to tell the truth about bearings.`],
+        ['p', '[In the exhibit](#expo) you can pick up a country, take it to another latitude and see what each map does to it, while a globe shows it always the same.'],
+      ],
+      figs: {
+        'mapas': {
+          alt: c => `Greenland and Africa drawn by two maps at the same scale. On Mercator’s, Greenland takes up as much room as Africa. On Equal Earth, which preserves areas, Greenland is much smaller and comes out squashed, and Africa stays almost as it was.`,
+          pie: c => `Greenland and Africa, as each map draws them. Mercator multiplies the area of the first by ${c.fG} and that of the second by ${c.fA}. Equal Earth enlarges neither, but squashes whatever lies far from the equator.`,
+          r: c => ({ mercator: 'Mercator', mercatorQue: 'preserves shapes', igual: 'Equal Earth', igualQue: 'preserves areas', a: 'Greenland', b: 'Africa', fA: `× ${c.fG}`, fB: `× ${c.fA}`, uno: `× ${c.uno}` }),
+        },
+        'gajos': {
+          alt: c => `Two spherical caps laid flat and cut into ${c.gajos} gores, at the same scale. On the ${c.radio} km one, the cuts can hardly be seen. On the half-world one, between gore and gore there is a gap that widens towards the edge.`,
+          pie: c => `A cap ${c.radio} km in radius and half the world, flattened by cutting them into ${c.gajos} gores. The gaps are the missing edge: ${c.hueco} on the small one and ${c.huecoMedio} on the large one.`,
+          r: c => ({ chico: `${c.radio} km`, chicoFalta: `${c.hueco} missing`, grande: 'half the world', grandeFalta: `${c.huecoMedio} missing` }),
+        },
+      },
+      boton: 'Greenland and Africa on Mercator’s map: pick one up, take it to another latitude and watch how much it changes.',
+      cifras: c => [
+        [`${c.veces} times`, `The size of Africa against that of Greenland: ${c.africaKm} km² against ${c.groenlandiaKm} km². These are the areas in the United Nations Demographic Yearbook 2024; Africa’s is the sum of its countries and territories, with Sudan taken from the World Bank because the yearbook leaves it blank.`, 'ref'],
+        [`× ${c.fG} and × ${c.fA}`, `How much Mercator’s map enlarges the area of Greenland and that of Africa, each in its place. Worked out by the exhibit on a spherical Earth, following the Natural Earth outlines at 1:50 million. Taken to the equator, Greenland is left at × ${c.fEc}.`, 'est'],
+        [`${c.mas} more`, 'What Greenland takes up on Mercator’s map against what Africa takes up: the reference area of each, times how much the map enlarges it.', 'est'],
+        [`by ${c.a1} and by ${c.a2}`, `What Mercator’s map multiplies areas by at latitudes ${c.l1}° and ${c.l2}°: the inverse of the square of the cosine of the latitude.`, 'mat'],
+        [`${c.corte}°`, 'The latitude at which maps on the internet are cut off: it is where Mercator’s map comes out square.', 'conv'],
+        [`${c.borde} and ${c.plano} km`, `The edge of a cap ${c.radio} km in radius on a sphere ${c.R} km in radius, which is the mean radius of the Earth, and the circumference of a flat circle of that radius. The real Earth is flattened by 0.3%.`, 'mat'],
+        ['164, 1 and 6', 'Votes in favour, votes against and abstentions in the United Nations General Assembly on 4 September 2026, according to its press release. The text of the resolution has not been read.', 'ref'],
+      ],
+      fuentes: [
+        'United Nations Statistics Division, _Demographic Yearbook 2024_, table 3: the area of each country. World Bank: that of Sudan.',
+        'Natural Earth, public-domain data at 1:50 million: the outlines.',
+        'Snyder and Voxland, _An Album of Map Projections_ (United States Geological Survey, 1989): when Mercator’s map and Lambert’s were presented.',
+        'Šavrič, Patterson and Jenny, _International Journal of Geographical Information Science_ (2018): the Equal Earth map. Its formulas and those of the other maps have been checked against PROJ, the reference cartography library.',
+        'Google, documentation of its maps platform: it uses Mercator and cuts it off at about 85° so that the map is square.',
+        'United Nations, press release GA/12779, of 4 September 2026: the resolution and its vote.',
+        'Gauss’s theorem, of 1827, is cited second-hand and not from its text.',
+        'The sums are those of the exhibit; the lab’s checks repeat them by another route.',
+      ],
+    },
     'violeta': {
       titulo: 'Why the sky is not violet',
       descripcion: c => `Air scatters violet light even more than blue, and there is more violet than blue in the light of the sky. It looks blue because colour is decided by the eye.`,

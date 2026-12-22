@@ -120,6 +120,15 @@ jobs:
           node --check cielo/cielo-app.js
           node --check cielo/cielo-tablas-gen.js
           node cielo/cielo-check.js
+          node --check mapa/mapa-geo.js
+          node --check mapa/mapa-ras.js
+          node --check mapa/mapa-piezas.js
+          node --check mapa/mapa-data.js
+          node --check mapa/mapa-textos.es.js
+          node --check mapa/mapa-textos.en.js
+          node --check mapa/mapa-app.js
+          node --check mapa/mapa-piezas-gen.js
+          node mapa/mapa-check.js
           node --check notas/notas-data.js
           node --check notas/notas-figuras.js
           node --check notas/notas-textos.es.js
@@ -154,6 +163,7 @@ jobs:
           node primos/primos-build.js --sitio _site
           node abuelos/abuelos-build.js --sitio _site
           node cielo/cielo-build.js --sitio _site
+          node mapa/mapa-build.js --sitio _site
           node notas/notas-build.js --sitio _site
           node base/base-sitio.js --sitio _site
 

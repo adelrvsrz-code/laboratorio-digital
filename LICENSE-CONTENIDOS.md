@@ -56,3 +56,11 @@ Las cifras son datos; la selección, las cuentas, los modelos y los dibujos son 
 - La absorción del ozono (`o3`): de las medidas de Gorshelev, Serdyuchenko y otros (*Atmospheric Measurement Techniques* 7, 609 y 625, 2014), tomadas del archivo que ofrece el laboratorio de espectroscopia molecular de la Universidad de Bremen. Los artículos tienen licencia CC BY 3.0; la página del archivo no dice licencia ni condiciones de uso. Aquí solo entran 80 medias de la columna de 223 K.
 
 El cambio hecho a las tres primeras es el mismo: promediarlas en bandas de 5 nm; los conos valen cero donde su tabla no llega. Esas medias se publican con la licencia CC BY-SA 4.0, la de los contenidos de este laboratorio, sin garantía de ninguna clase, y ni la CIE ni el LASP avalan este uso. Las cuentas, el modelo del cielo y los dibujos son de este laboratorio.
+
+«El mapa que miente» usa contornos y cifras ajenos:
+
+- Las siluetas de sus piezas (`mapa/mapa-piezas.js`): Natural Earth a escala 1:50 millones, versión 5.1.2, que es de dominio público. Entran simplificadas, solo las del catálogo. Ese archivo es de datos, no de código: lo escribe `mapa/mapa-piezas-gen.js`, su cabecera dice de dónde sale y no lleva más condiciones que las de su origen, que no pone ninguna. Los archivos de Natural Earth no están en este repositorio.
+- La tierra y el mar del fondo: las costas de «La misma Luna» (`luna/luna-mapa.js`), también de Natural Earth.
+- Las superficies de referencia de las piezas, tecleadas de sus fuentes: la tabla 3 del *Demographic Yearbook 2024* de las Naciones Unidas; la de Sudán, del Banco Mundial; las de Alaska y Estados Unidos, de la Oficina del Censo de Estados Unidos (2010); la de la Antártida, del British Antarctic Survey.
+
+Las siluetas y las cifras son datos; el catálogo, la regla que decide qué pieza entra, las cuentas y los dibujos son de este laboratorio.

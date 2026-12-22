@@ -92,6 +92,23 @@ const EXPOS = {
       for (const k of SUPUESTOS) admite[k] = x => x === '1';
       return VISTAS.includes(v) && resto.every(kv => { const i = kv.indexOf('='), k = kv.slice(0, i); return Object.keys(admite).includes(k) && admite[k](kv.slice(i + 1)); });
     } },
+  mapa: { rutas: { es: 'el-mapa-que-miente/', en: 'en/the-map-that-lies/' }, tinte: '#ffb454',
+    fuentes: ['../mapa/mapa-geo.js', '../mapa/mapa-piezas.js', '../mapa/mapa-data.js'], da: ['GEO', 'SILUETAS', 'VISTAS', 'PIEZAS', 'INICIAL', 'MAPAS', 'CASCARA', 'MODOS', 'RECORRIDO'],
+    /* la sala y, tras «&»: a y b (la pieza que se arrastra y la que se compara, distintas; b puede ser «nada»), c
+       (dónde está el centro de la primera: longitud y latitud en grados, con una coma en medio), m (un mapa con
+       nombre) o p (el exponente de la familia del mando), ci y ru (los círculos y la ruta), r (el radio del
+       casquete en km, o una de sus marcas) y modo (cortar o estirar). Cada cosa, dentro de sus límites, y solo como
+       la escribe la exposición: si la pieza que se arrastra es la que se compara de entrada, el enlace dice cuál es
+       la otra */
+    vale: ({ VISTAS, PIEZAS, INICIAL, MAPAS, CASCARA, MODOS }, h) => {
+      const [v, ...resto] = h.split('&'), o = Object.create(null);
+      for (const kv of resto) { const i = kv.indexOf('='); if (i < 1) return false; o[kv.slice(0, i)] = kv.slice(i + 1); }
+      const num = x => /^-?\d+(\.\d+)?$/.test(x), entre = (x, a, b) => num(x) && +x >= a && +x <= b, pieza = x => PIEZAS.some(p => p.id === x);
+      const admite = { a: pieza, b: x => x === 'nada' || pieza(x), c: x => { const q = x.split(','); return q.length === 2 && entre(q[0], -180, 180) && entre(q[1], -90, 90); },
+        m: x => MAPAS.some(e => e.id === x), p: x => entre(x, -1, 1), ci: x => x === '1', ru: x => x === '1',
+        r: x => CASCARA.marcas.some(e => String(e) === x) || entre(x, CASCARA.min, CASCARA.max), modo: x => MODOS.includes(x) };
+      return VISTAS.includes(v) && Object.keys(o).every(k => Object.keys(admite).includes(k) && admite[k](o[k])) && ('a' in o ? o.a : INICIAL.a) !== ('b' in o ? o.b : INICIAL.b);
+    } },
 };
 
 /* Rutas públicas de la sección por idioma: el índice, y cada nota en <índice><slug>/. */
@@ -132,7 +149,45 @@ const RUEDA = { ancho: 205, perfil: 55, llanta: 16, radios: 5, fps: 24 };
    La comprobación la coteja con la banda de 395 a 400 nm, que es la media de esta fila y la anterior. */
 const CONO_S = { nm: 400, parte: .05665002 };
 
+/* Nota del mapa: las dos latitudes en las que el texto dice cuánto agranda el mapa de Mercator. */
+const MERCATOR = { lats: [60, 80] };
+
 const NOTAS = [
+  {
+    id: 'groenlandia', expo: 'mapa', fecha: '2026-12-22',
+    slug: { es: 'por-que-groenlandia-parece-tan-grande-como-africa', en: 'why-greenland-looks-as-big-as-africa' },
+    /* el caso: las dos piezas con las que se abre la exposición, en el mapa de Mercator. mercator: ese mapa. a, b: la
+       pieza que se arrastra y la que se compara, cada una con sus anillos, su centro, su figura en el marco propio
+       y su superficie de referencia. agranda(p, c): cuánto agranda Mercator la superficie de la pieza con el centro
+       en c (en el suyo, si no se dice otro), medido por su contorno. ecuador: adónde lleva la primera pieza la
+       segunda parada del recorrido de la exposición, [longitud, latitud] en grados */
+    caso: ({ GEO, SILUETAS, PIEZAS, INICIAL, MAPAS, RECORRIDO }) => {
+      const mercator = GEO.cilindrico(MAPAS.find(m => m.id === 'mercator').p);
+      const de = id => { const s = SILUETAS[id], rings = GEO.anillos(s), c = s.c.map(v => v * GEO.RAD); return { id, rings, c, fig: GEO.propia(rings, c), ref: PIEZAS.find(p => p.id === id).ref }; };
+      const agranda = (p, c = p.c) => GEO.medida(p.fig, GEO.giro(c[0], c[1]), mercator).f;
+      return { mercator, a: de(INICIAL.a), b: de(INICIAL.b), agranda, ecuador: RECORRIDO.find(e => e.id === 'ecuador').c };
+    },
+    enlaces(x) { return { expo: 'pieza', ecuador: 'pieza&c=' + this.caso(x).ecuador.join(','), iguales: 'precio&m=equalearth', mando: 'precio&m=equi&ci=1', cascara: 'cascara&modo=estirar', cerca: 'cascara&r=' + x.CASCARA.min + '&modo=estirar' }; },
+    figuras: ['mapas', 'gajos'],
+    cifras(x) {
+      const { GEO, CASCARA } = x, k = this.caso(x), G = k.a, A = k.b, fG = k.agranda(G), fA = k.agranda(A), [l1, l2] = MERCATOR.lats;
+      const lats = G.rings.flat().map(p => p[1]), area = f => 1 / Math.cos(f * GEO.RAD) ** 2;
+      const cas = GEO.casquete(CASCARA.inicial), medio = GEO.casquete(CASCARA.max), cerca = GEO.casquete(CASCARA.min);
+      return {
+        veces: [A.ref / G.ref, 'num', 0], africa: [A.ref, 'cuenta'], groenlandia: [G.ref, 'cuenta'], africaKm: [A.ref, 'num', 0], groenlandiaKm: [G.ref, 'num', 0],   /* lo que miden de verdad, en km², y cuántas veces cabe una en la otra */
+        fG: [fG, 'num', 1], fA: [fA, 'num', 2], uno: [GEO.medida(G.fig, GEO.giro(G.c[0], G.c[1]), GEO.equalEarth()).f, 'num', 0],                              /* lo que las agranda Mercator, y lo que las agranda un mapa que conserva las superficies */
+        mas: [G.ref * fG / (A.ref * fA) - 1, 'pct', 0],                                                  /* cuánto más ocupa Groenlandia que África en el mapa de Mercator */
+        fEc: [k.agranda(G, k.ecuador.map(v => v * GEO.RAD)), 'num', 2],                                  /* Groenlandia, llevada al ecuador */
+        latSur: [Math.min(...lats), 'num', 0], latNorte: [Math.max(...lats), 'num', 0],                  /* entre qué latitudes queda Groenlandia */
+        l1: [l1, 'num', 0], l2: [l2, 'num', 0], a1: [area(l1), 'num', 0], a2: [area(l2), 'num', 0],      /* lo que agranda Mercator a dos latitudes */
+        corte: [k.mercator.fmax / GEO.RAD, 'num', 2],                                                    /* dónde se corta */
+        radio: [CASCARA.inicial, 'num', 0], borde: [cas.borde, 'num', 0], plano: [cas.plano, 'num', 0], falta: [cas.falta, 'num', 0],   /* el casquete de la sala 3: su borde, el de un círculo plano y la diferencia, en km */
+        estira: [cas.estira, 'pct', 2], hueco: [cas.hueco, 'pct', 1], huecoMedio: [medio.hueco, 'pct', 0], gajos: [CASCARA.gajos, 'num', 0],   /* lo que hay que estirarlo, o lo que queda vacío al cortarlo; y con medio mundo */
+        cerca: [CASCARA.min, 'num', 0], cm: [cerca.falta * 1e5, 'num', 2],                               /* el casquete más pequeño y lo que le falta a su borde, en cm */
+        R: [GEO.R, 'num', 0],                                                                            /* el radio de la esfera, en km */
+      };
+    },
+  },
   {
     id: 'violeta', expo: 'cielo', fecha: '2026-12-21',
     slug: { es: 'por-que-el-cielo-no-es-violeta', en: 'why-the-sky-is-not-violet' },
