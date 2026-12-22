@@ -142,6 +142,9 @@ const CASES = [
   ['fmtTimes', [5.4e61], '5,4·10⁶¹ veces', '5.4·10⁶¹ times'],
   /* cifras escritas a mano dentro de un texto: el espacio de los miles pasa a ser fino y sin salto; los años no se tocan */
   ['prose', ['En 2019. Con 6 500 millones, 1 350 y 100 000; año 1054 y 24 horas: 25 900.'], 'En 2019. Con 6_500 millones, 1_350 y 100_000; año 1054 y 24 horas: 25_900.', 'En 2019. Con 6_500 millones, 1_350 y 100_000; año 1054 y 24 horas: 25_900.'],
+  /* el espacio que va delante de «%», también: queda como lo escribe pct. Lo ya afinado no cambia */
+  ['prose', ['Entre el 1,7 y el 22 %, un 0,0035 % y un 1 000 %.'], 'Entre el 1,7 y el 22\u00A0%, un 0,0035\u00A0% y un 1_000\u00A0%.', 'Entre el 1,7 y el 22%, un 0,0035% y un 1_000%.'],
+  ['prose', ['9%, 9\u00A0% y 1\u202F000\u00A0%'], '9%, 9\u00A0% y 1_000\u00A0%', '9%, 9\u00A0% y 1_000\u00A0%'],
 ];
 
 /* 1. la configuración regional de cada idioma está completa y tiene su columna de casos */

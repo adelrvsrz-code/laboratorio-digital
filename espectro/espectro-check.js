@@ -116,6 +116,9 @@ const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]
 const uiApp = [...new Set([...app.matchAll(/T\.ui\[['"]([^'"]+)['"]\]/g)].map(m => m[1]))];
 const fApp = [...new Set([...app.matchAll(/T\.f\.(\w+)/g)].map(m => m[1]))];
 if (/T\.(ui|f)\[[^'"\]]/.test(app)) fail('espectro-app.js pide un texto con una clave calculada: la comprobación no puede seguirla');
+/* el buscador compara lo que se teclea, con espacios normales, con textos que `prose` ya ha afinado: norm los iguala */
+const norm = vm.runInNewContext((/\nconst norm = (s => .*);\n/.exec(app) || [])[1] || 'null');
+if (typeof norm !== 'function') fail('no encuentro en espectro-app.js la función norm del buscador');
 for (const f of ['espectro-app.js', 'espectro-data.js', 'espectro-fis.js']) {
   if (/[áéíóúñ¿¡]/i.test(read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, ''))) fail(f, 'parece llevar texto en español fuera de los comentarios (va en espectro-textos.<idioma>.js)');
 }
@@ -203,6 +206,7 @@ for (const lang of langs) {
     const figs = figures(x, lang);
     for (const n of nums) if (!figs.some(v => typeof v === 'number' && Math.abs(v - n) <= 1e-9 * Math.max(1, Math.abs(n)))) err(what, 'debería decir la cifra', n, 'y dice', JSON.stringify(figs));
   }
+  if (norm) for (const o of ITEMS) { const d = T.fichas[o.id].d; if (norm(F.prose(d)) !== norm(d)) err('fichas.' + o.id + '.d', 'no saldría en el buscador al teclear una de sus cifras'); }
   /* ninguna cifra con más de cuatro dígitos seguidos sin el espacio de los miles (los años no llegan) */
   for (const [what, x] of todos) if (typeof x === 'string' && /\d{5,}/.test(x.replace(/\d[.,]\d+/g, ''))) err(what, 'tiene una cifra larga sin separar los miles');
   if (tref && T !== tref && tref.todos) {

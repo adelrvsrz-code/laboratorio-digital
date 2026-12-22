@@ -327,7 +327,7 @@ Texto: frase corta, sin relleno. Nombres propios sin artículo en etiquetas; com
 | Cifra con palabra | `93 000 millones`, nunca `93 mil millones` | `93 billion` |
 | Ortografía | — | británica: metre, colour, centre |
 
-Las cifras calculadas las escribe `base/base-fmt.js` con esas reglas. En los textos escritos a mano los miles se teclean con un espacio normal y la base lo convierte al cargar.
+Las cifras calculadas las escribe `base/base-fmt.js` con esas reglas. En los textos escritos a mano, los miles y el «%» se teclean con un espacio normal y la base pone al cargar el que no deja partir la cifra entre dos renglones.
 
 ## Arquitectura común de una exposición
 

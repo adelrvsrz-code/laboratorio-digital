@@ -187,9 +187,10 @@ function make(lang) {
   /* ángulo en grados con d decimales, con su signo y sin espacio antes del símbolo: «60°», «−4°», «0,5°» */
   const fmtDeg = (x, d = 0) => fixed(x, d) + '°';
 
-  /* cifras escritas a mano dentro de un texto: el espacio de los miles («13 800 millones») pasa a ser fino y sin salto,
-     para que la cifra no se parta entre dos líneas. En las fuentes se escribe con espacio normal. */
-  const prose = s => s.replace(/(\d) (?=\d{3}(?!\d))/g, '$1' + L.mil);
+  /* cifras escritas a mano dentro de un texto, para que no se partan entre dos líneas: el espacio de los miles («13 800
+     millones») pasa a ser fino y sin salto, y el que va delante de «%», el de pct. En las fuentes se escriben con espacio
+     normal. Un buscador que mire en estos textos tiene que igualar los tres espacios: se teclea el normal. */
+  const prose = s => s.replace(/(\d) (?=\d{3}(?!\d))/g, '$1' + L.mil).replace(/(\d) %/g, '$1' + L.pct);
 
   return { lang, num, sci, sup, auto, fixed, sig, fmtCount, fmtMult: fmtCount, fmtTimes, withWord, fmtLen, fmtTime, fmtFreq, fmtHz, fmtCents, fmtMicro, fmtSpeed, fmtHM, fmtVel, fmtC, fmtTimeSym, fmtNm, fmtLum, fmtDeg, pct, prose };
 }

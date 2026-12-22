@@ -469,7 +469,9 @@ for (const d of document.querySelectorAll('dialog')) d.addEventListener('click',
 function randomJump() { select(ALL[Math.floor(Math.random() * ALL.length)], true); }
 
 /* ---------- buscador ---------- */
-const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+/* lo que se teclea y los textos, igualados para compararlos: sin tildes, en minúsculas y con los espacios sin salto de
+   las cifras (los pone prose, de la base) como normales, que son los que da un teclado */
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u00a0\u202f]/g, ' ').toLowerCase();
 const dSearch = $('#d-search'), qIn = $('#q'), resList = $('#res');
 function openSearch() { stopTour(); dSearch.showModal(); qIn.value = ''; renderSearch(''); setTimeout(() => qIn.focus(), 30); }
 function renderSearch(q) {
