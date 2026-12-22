@@ -17,6 +17,7 @@ main{max-width:1288px;margin:0 auto;padding:52px 24px 48px}
 h1,h2{margin:0;font-family:var(--f-display);letter-spacing:-.02em;text-wrap:balance}
 p{margin:0}
 ul{list-style:none;margin:0;padding:0}
+sub{font-size:.68em;line-height:0;position:relative;bottom:-.24em;vertical-align:baseline}   /* el dos de CO₂ (conSubindices, en base-sitio.js) */
 a:focus-visible,button:focus-visible{outline:2px solid #ffd166;outline-offset:4px;border-radius:8px}
 
 /* cabecera: el nombre, qué es esto y el otro idioma, en una fila; si no caben, la entrada baja a la suya, y en el móvil, el

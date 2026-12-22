@@ -122,7 +122,7 @@ function pagina({ lang, mode, aqui, alt, titulo, descripcion, tinte, meta, conte
   const idioma = mode === 'suelto' ? '' : S.enlaceIdioma(alt);
   const partes = {
     LANG: lang, TITULO: escHtml(titulo), DESCRIPCION: escHtml(descripcion), TINTE: tinte, META: sitio ? meta : '',
-    CONTENIDO: contenido.replace('{{IDIOMA}}', () => idioma).replace('{{ERRORES}}', () => S.avisoErrores(lang, titulo)),
+    CONTENIDO: S.conSubindices(contenido).replace('{{IDIOMA}}', () => idioma).replace('{{ERRORES}}', () => S.avisoErrores(lang, titulo)),
   };
   let html = read('notas-template.html');
   for (const k of Object.keys(partes)) if (!html.includes('{{' + k + '}}')) throw new Error('la plantilla no tiene el marcador {{' + k + '}}');

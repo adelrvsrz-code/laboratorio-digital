@@ -104,6 +104,7 @@ const CASES = [
   ['fmtTimeSym', [172800], '2~d', '2~d'],
   /* una unidad que no tiene formateador propio; con palabra en vez de símbolo, el espacio es el normal */
   ['withUnit', ['600', 'nm'], '600~nm', '600~nm'],
+  ['withUnit', ['426', 'ppm'], '426~ppm', '426~ppm'],
   ['withWord', [2166086, 'km²'], '2,17 millones de km²', '2.17 million km²'],
   ['withWord', [587041, 'km²'], '587_041~km²', '587_041~km²'],
   ['withWord', [2.5, 'y'], '2,5 años', '2.5 years'],
@@ -153,6 +154,7 @@ const CASES = [
   ['prose', ['9%, 9\u00A0% y 1\u202F000\u00A0%'], '9%, 9~% y 1_000~%', '9%, 9~% y 1_000~%'],
   /* y el que separa una cifra del símbolo de su unidad, pero no el de una palabra; una potencia es una sola cifra */
   ['prose', ['De 380 a 450 nm, 6 371 km, 36 km/h, 124 cd/m², 2 166 086 km², (2,45 GHz), 11 h 58 min, 1 UA y 3,3 × 10¹⁵ Hz.'], 'De 380 a 450~nm, 6_371~km, 36~km/h, 124~cd/m², 2_166_086~km², (2,45~GHz), 11~h 58~min, 1~UA y 3,3~×~10¹⁵~Hz.', 'De 380 a 450~nm, 6_371~km, 36~km/h, 124~cd/m², 2_166_086~km², (2,45~GHz), 11~h 58~min, 1~UA y 3,3~×~10¹⁵~Hz.'],
+  ['prose', ['De 280 ppm a 1 000 ppm, y 426 ppm.'], 'De 280~ppm a 1_000~ppm, y 426~ppm.', 'De 280~ppm a 1_000~ppm, y 426~ppm.'],
   ['prose', ['3 metros, 7 días, 12 mapas, 24 horas, 2 cents, 10 as long, 9 am, 55 d. C.'], '3 metros, 7 días, 12 mapas, 24 horas, 2 cents, 10 as long, 9 am, 55 d. C.', '3 metros, 7 días, 12 mapas, 24 horas, 2 cents, 10 as long, 9 am, 55 d. C.'],
 ];
 
@@ -271,6 +273,10 @@ sit((S.enlaceIdioma([{ lang: 'en', href: 'x' }, { lang: 'es', href: 'y' }]).matc
   sit(solo === '<p class="idioma">' + mas + '</p>', 'enlace a la portada mal formado:', solo);
   sit(dos === S.enlaceIdioma([{ lang: 'en', href: 'x' }]).replace('</p>', ' ' + mas + '</p>'), 'el enlace a la portada debe ir detrás del de idioma:', dos); }
 for (const f of [() => S.enlaceIdioma([{ lang: 'xx', href: 'x' }]), () => S.enlaceIdioma([], { lang: 'xx', href: 'x' })]) { let salta = false; try { f(); } catch (e) { salta = true; } sit(salta, 'enlaceIdioma acepta un idioma que no conoce'); }
+/* el dos de «CO₂»: un subíndice donde se lee, el carácter en un atributo, y de vuelta al leer el subtítulo de una página */
+{ const h = '<a title="CO₂">El CO₂ y <em>más CO₂</em></a>', c = S.conSubindices(h);
+  sit(c === '<a title="CO₂">El CO<sub>2</sub> y <em>más CO<sub>2</sub></em></a>' && S.sinSubindices(c) === h, 'conSubindices solo debe cambiar el texto, y sinSubindices deshacerlo:', c);
+  sit(S.leerPagina('<p class="lede">' + S.conSubindices('<b>El CO₂ &amp; tú</b>') + '</p>').sub === 'El CO₂ & tú', 'leerPagina debe devolver el subtítulo con el carácter'); }
 /* las portadas: una por idioma, con rutas y archivos distintos */
 sit(Object.keys(S.PORTADAS).sort().join() === Object.keys(S.LANGS).sort().join() && ['route', 'file'].every(k => new Set(Object.values(S.PORTADAS).map(p => p[k])).size === Object.keys(S.LANGS).length), 'debe haber una portada por idioma, cada una con su ruta y su archivo');
 sit(S.esPortada('') && S.esPortada('en/') && !S.esPortada('notas/'), 'esPortada no distingue las portadas');

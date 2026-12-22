@@ -98,7 +98,7 @@ for (const l of langs) for (const mode of ['sitio', 'dist', 'suelto']) {
     /* en el sitio, los enlaces son relativos: se resuelven como lo haría el navegador */
     ok(quiere ? a === quiere : new URL(a, S.CONFIG.url + aqui.route).href === S.CONFIG.url + lugar.route, w + 'la ficha de «' + id + '» enlaza con ' + a);
     ok(mode === 'suelto' ? src.startsWith('data:image/webp;base64,') : mode === 'dist' ? src === '../site/portada/' + nombre : new URL(src, S.CONFIG.url + aqui.route).href === S.CONFIG.url + 'portada/' + nombre, w + 'la imagen de «' + id + '» es ' + src.slice(0, 60));
-    ok(f.includes('<h2>' + S.escHtml(N.textos(l).expos[id]) + '</h2>') && f.includes('--tint:' + EXPOS[id].tinte), w + 'nombre o color de «' + id + '»');
+    ok(f.includes(S.conSubindices('<h2>' + S.escHtml(N.textos(l).expos[id]) + '</h2>')) && f.includes('--tint:' + EXPOS[id].tinte), w + 'nombre o color de «' + id + '»');
     ok(f.includes('class="n"') === !i && f.includes('loading="lazy"') === i >= P.DE_ENTRADA, w + 'el rótulo de la más reciente va solo en la primera, y las que no se ven al abrir se cargan después («' + id + '»)');
   });
   ok((h.match(/<section class="notas"/g) || []).length === 1 && (sin.match(/<p class="errores">/g) || []).length === (S.CONFIG.correo ? 1 : 0), w + 'falta el bloque de notas o el aviso de errores');

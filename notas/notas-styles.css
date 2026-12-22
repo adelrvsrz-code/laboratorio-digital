@@ -20,6 +20,7 @@ a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--tint);t
 a:hover{color:var(--tint)}
 a:focus-visible{outline:2px solid var(--tint);outline-offset:3px;border-radius:4px}
 i{font-style:normal;color:var(--dust)}
+sub{font-size:.68em;line-height:0;position:relative;bottom:-.24em;vertical-align:baseline}   /* el dos de CO₂ (conSubindices, en base-sitio.js) */
 
 /* migas y pie */
 .migas{font-size:14.5px;color:var(--dust);font-weight:500}
