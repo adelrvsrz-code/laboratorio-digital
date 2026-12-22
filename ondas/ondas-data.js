@@ -15,7 +15,7 @@ const TRAZO = [[0, -.55], [.05, .5], [.13, .86], [.22, .34], [.3, .7], [.4, .78]
    en pantalla ancha y en pantalla estrecha */
 const PASOS_N = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 20, 24, 28, 32, 40, 48, 64, 96, 128, 192, 256, 384, 512];
 const N_INICIAL = 6;
-const BARRAS = { ancha: 32, estrecha: 16, tope: 1.05 };       /* tope: amplitud que llena una barra */
+const BARRAS = { ancha: 32, media: 16, estrecha: 12, tope: 1.05 };   /* cuántas se ven según el ancho (en un móvil, 12, para poder tocarlas); tope: amplitud que llena una barra */
 
 /* sala 2, un tono: su frecuencia se mide en veces el ritmo de muestreo. ventana: intervalos entre muestras
    que caben en pantalla */

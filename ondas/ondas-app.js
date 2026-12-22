@@ -34,10 +34,15 @@ const S = {
   fase: 0, play: !reduced, r: TONO.inicial, m: MUESTRAS.inicial, filtro: false, mue: null,
   sonido: null, paso: -1, foco: 1, dirty: true, lastT: 0, faseT: 0, guardar: 0, listo: false, hash: null, voz: 0,
   cajas: [0, 0], remide: 0,                 /* dónde acababa la cabecera y empezaba el pie en la última medida */
+  lleva: false,                             /* un dedo lleva un deslizador */
 };
 const REC = new Float64Array(512);          /* la curva que sale de las muestras, lista para dibujar */
 const G = { top: 0, bot: 1, yB: 0, amp: 1, xL: 0, xR: 1, x0: 0, x1: 1, cx: 0, lado: false, justo: false };   /* geometría del dibujo */
 const AU = { ctx: null, gain: null, osc: null, pend: false };
+const HIST = [];                            /* deshacer: la curva y los armónicos encendidos antes de cada trazo y de cada barra cambiada */
+const foto = () => ({ forma: S.forma, mio: Float64Array.from(S.mio), propio: S.propio, n: S.n, on: Uint8Array.from(S.on) });
+function apuntar() { HIST.push(foto()); if (HIST.length > 40) HIST.shift(); }
+function reponer(f) { S.mio = Float64Array.from(f.mio); S.propio = f.propio; ponerForma(f.forma); S.n = f.n; S.on.set(f.on); }
 
 /* ---------- modelo: la curva, su espectro y lo que se enciende ---------- */
 function setN(n) { S.n = n; for (let k = 1; k <= K; k++) S.on[k] = k <= n ? 1 : 0; }
@@ -70,18 +75,38 @@ const conSalto = nAct => (S.forma === 'cuadrada' || S.forma === 'sierra') && nAc
 /* ---------- medidas ---------- */
 /* Tres disposiciones, las mismas que en ondas-styles.css: baja (apaisada y con poco alto), en columna (estrecha) y en
    filas. Si aun así el dibujo se queda sin alto, la interfaz se aprieta por pasos: cada clase de APRIETO retira algo
-   más (ondas-styles.css dice qué) y se aplica cuando al dibujo le quedan menos píxeles de los que la acompañan; los
-   primeros pasos cuestan poco y saltan antes. Al cambiar de tamaño, de vista o de parada se empieza de cero; si solo
-   ha cambiado el alto del pie, que es la lectura (apretar === true), no se afloja, para que la interfaz no baile
-   mientras se mueve un control. */
+   más (ondas-styles.css dice qué) y se aplica cuando al dibujo le quedan menos píxeles de los que la acompañan (el
+   segundo número, en columna); los primeros pasos cuestan poco y saltan antes. Al cambiar de tamaño, de vista o de
+   parada se empieza de cero; si solo ha cambiado el alto del pie, que es la lectura (apretar === true), no se afloja,
+   para que la interfaz no baile mientras se mueve un control. */
 const cv = $('#scene'), ctx = cv.getContext('2d'), stage = $('#stage'), dock = $('#dock'), barras = $('#barras'), arriba = $('.arriba');
-const APRIETO = [['ap1', 170], ['ap2', 150], ['ap3', 125], ['ap4', 125]];
+const APRIETO = [['ap1', 170, 200], ['ap2', 150, 150], ['ap3', 125, 125], ['ap4', 125, 125]];
 let dpr = 1;
+/* «Deshacer» y «Empezar de nuevo» van donde no gastan una fila: en la sala 1, detrás del cursor; en la 2, que no lo
+   tiene, detrás de las formas o, en columna, junto al filtro. En un móvil, el segundo cierra la fila de formas. Y la
+   lectura, que encabeza el pie, pasa a la fila del cursor en una pantalla baja a la que ya le falta alto, si es ancha */
+function colocar() {
+  const acc = $('.acciones'), cero = $('#b-cero'), formas = $('#formas'), con2 = S.vista === 'muestras';
+  const padre = con2 ? $('.fila') : $('.pie'), ante = con2 && S.mob ? formas : null, suyo = S.mob || S.low ? formas : acc;
+  if (acc.parentNode !== padre || acc.nextElementSibling !== ante) padre.insertBefore(acc, ante);
+  if (cero.parentNode !== suyo) suyo.append(cero);
+  const tras = S.low && S.W >= 540 && !con2 && root.classList.contains('ap1') ? acc : $('.rotulo');
+  if (lecturaEl.nextElementSibling !== tras) tras.before(lecturaEl);
+}
+/* donde la fila de formas se desplaza de lado, la elegida queda a la vista */
+function asomar() {
+  const f = $('#formas'), c = CHIPS.find(c => c.dataset.f === S.forma); if (!c || f.scrollWidth <= f.clientWidth) return;
+  const F = f.getBoundingClientRect(), C = c.getBoundingClientRect();
+  if (C.left < F.left) f.scrollLeft += C.left - F.left - 12; else if (C.right > F.right) f.scrollLeft += C.right - F.right + 12;
+}
 function measure(apretar) {
   S.W = innerWidth; S.H = innerHeight; S.low = S.H < 560 && S.W > S.H; S.mob = S.W <= 760 && !S.low;
   root.classList.toggle('low', S.low); if (apretar !== true) root.classList.remove(...APRIETO.map(a => a[0]));
-  montarBarras();
-  for (const [c, min] of APRIETO) { if (dock.getBoundingClientRect().top - arriba.getBoundingClientRect().bottom >= min) break; root.classList.add(c); }
+  colocar(); montarBarras(); encajar();
+  for (const [c, min, minCol] of APRIETO) {
+    if (dock.getBoundingClientRect().top - arriba.getBoundingClientRect().bottom >= (S.mob ? minCol : min)) break;
+    root.classList.add(c); colocar();
+  }
   const top = arriba.getBoundingClientRect().bottom, bot = dock.getBoundingClientRect().top;
   S.cajas = [Math.round(top), Math.round(bot)];
   G.justo = S.low || root.classList.contains('ap1');                                      /* con poco alto, márgenes mínimos */
@@ -101,7 +126,8 @@ function measure(apretar) {
   if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (hint) { hint.style.left = (G.xL + G.xR) / 2 + 'px'; hint.style.top = Math.max(G.top + 4, G.yB - G.amp * 1.12) + 'px'; }
-  pintarEje(); pintarLimite(); S.dirty = true;
+  if (apretar !== true) asomar();
+  pintarEje(); rotular(); S.dirty = true;
 }
 
 /* ---------- dibujo ---------- */
@@ -130,10 +156,13 @@ function continua(arr, tint) {
 }
 
 function marco() {
+  const y = G.bot + (G.justo ? 10 : 15), dibuja = S.vista !== 'tono';
+  if (dibuja) { ctx.fillStyle = hexA(TINTE[S.vista], .055); ctx.fillRect(G.x0, G.top, G.x1 - G.x0, G.bot - G.top); }      /* dónde se dibuja */
   ctx.setLineDash([]); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.1)';
   ctx.beginPath(); ctx.moveTo(G.xL, G.yB + .5); ctx.lineTo(G.xR, G.yB + .5); ctx.stroke();
-  const y = G.bot + (G.justo ? 10 : 15);
-  if (S.vista === 'tono') {                                  /* el ritmo de muestreo, como marcas de una regla */
+  ctx.font = `500 11.5px ${FT}`; ctx.fillStyle = TRAZOS; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (G.lado) ctx.fillText(dibuja ? T.ui['ruedas'] : T.ui['ruedas.tono'], G.cx, y + .5);
+  if (!dibuja) {                                             /* el ritmo de muestreo, como marcas de una regla */
     ctx.strokeStyle = 'rgba(153,162,204,.6)'; ctx.beginPath();
     for (let j = 0; j <= TONO.ventana; j++) { const x = Math.round(G.x0 + (G.x1 - G.x0) * j / TONO.ventana) + .5; ctx.moveTo(x, y - 4); ctx.lineTo(x, y + 3); }
     ctx.stroke(); return;
@@ -141,12 +170,13 @@ function marco() {
   ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.setLineDash([2, 5]);
   for (const x of [G.x0, G.x1]) { ctx.beginPath(); ctx.moveTo(x + .5, G.top); ctx.lineTo(x + .5, G.bot); ctx.stroke(); }
   ctx.setLineDash([]);
-  const t = T.ui['ciclo']; ctx.font = `500 11.5px ${FT}`;
+  let t = S.propio ? T.ui['ciclo'] : T.ui['ciclo.dibuja'];      /* hasta que el visitante dibuja, si cabe, dice que se puede */
+  if (ctx.measureText(t).width > G.x1 - G.x0 - 60) t = T.ui['ciclo'];
   const tw = ctx.measureText(t).width, mid = (G.x0 + G.x1) / 2;
   ctx.strokeStyle = 'rgba(153,162,204,.5)'; ctx.beginPath();
   ctx.moveTo(G.x0 + .5, y - 4); ctx.lineTo(G.x0 + .5, y); ctx.lineTo(mid - tw / 2 - 8, y);
   ctx.moveTo(mid + tw / 2 + 8, y); ctx.lineTo(G.x1 - .5, y); ctx.lineTo(G.x1 - .5, y - 4); ctx.stroke();
-  ctx.fillStyle = TRAZOS; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, mid, y + .5);
+  ctx.fillText(t, mid, y + .5);
 }
 
 /* Las ruedas: una por armónico encendido, por orden. La rueda k tiene de radio su amplitud y da k vueltas por
@@ -162,7 +192,7 @@ function ruedas(fase) {
     if (R >= 1.5 && nc < 40) { ctx.strokeStyle = `rgba(238,240,255,${nc ? .2 : .3})`; ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.stroke(); nc++; }
     x += R * Math.cos(a); y -= R * Math.sin(a); px.push(x); py.push(y);
   }
-  ctx.strokeStyle = TINTE.curva; ctx.lineWidth = 1.8; ctx.lineJoin = ctx.lineCap = 'round';
+  ctx.strokeStyle = G.lado ? TINTE.curva : hexA(TINTE.curva, .6); ctx.lineWidth = G.lado ? 1.8 : 1.5; ctx.lineJoin = ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(px[0], py[0]); for (let i = 1; i < px.length; i++) ctx.lineTo(px[i], py[i]); ctx.stroke();
   punto(px[0], py[0], 2.5, 'rgba(238,240,255,.9)');
   return [x, y];
@@ -243,7 +273,7 @@ function draw() {
 /* ---------- barras de los armónicos (DOM) ---------- */
 let BAR = [], limite = null;
 function montarBarras() {
-  const nb = S.W < 700 ? BARRAS.estrecha : BARRAS.ancha;
+  const nb = S.W < 480 ? BARRAS.estrecha : S.W < 700 ? BARRAS.media : BARRAS.ancha;
   if (nb !== BAR.length) {
     barras.textContent = ''; BAR = [];
     for (let k = 1; k <= nb; k++) {
@@ -278,14 +308,17 @@ function pintarBarras() {
       b.setAttribute('aria-valuenow', A.toFixed(3)); b.removeAttribute('aria-readonly'); b.setAttribute('aria-valuetext', T.f.barra(F.fixed(A, 2), !!S.on[k]));
     }
   }
-  pintarLimite();
+  rotular();
 }
-/* la marca del límite va tras la última barra que las muestras distinguen */
-function pintarLimite() {
-  if (!limite || S.vista !== 'muestras') return;
-  const lim = MAT.tope(S.m);
-  if (lim >= BAR.length) { limite.style.display = 'none'; return; }
-  limite.style.display = ''; limite.style.setProperty('--x', BAR[lim].offsetLeft - 2 + 'px');
+/* encima de las barras: la marca del límite, tras la última que las muestras distinguen, y el rótulo que dice qué miden.
+   Del rótulo se pone la frase más larga que no pisa la marca ni las primeras barras, que son las altas */
+function rotular() {
+  if (!limite) return;
+  const mu = S.vista === 'muestras', lim = mu ? MAT.tope(S.m) : BAR.length, ancho = barras.clientWidth, rot = $('#rotulo'); let libre = ancho;
+  limite.style.display = lim < BAR.length ? '' : 'none';
+  if (lim < BAR.length) { const x = BAR[lim].offsetLeft - 2; limite.style.setProperty('--x', x + 'px'); libre -= x + 60; }
+  const nb = entero(BAR.length), [larga, corta] = mu ? T.f.rotuloMedido(nb) : T.f.rotulo(nb);
+  for (const [t, cabe] of [[larga, Math.min(libre, ancho * .66)], [corta, libre], ['', 0]]) { txt(rot, t); if (rot.offsetWidth <= cabe) break; }
 }
 
 let arr = null;                             /* arrastre sobre las barras */
@@ -297,13 +330,13 @@ barras.addEventListener('pointerdown', e => {
 barras.addEventListener('pointermove', e => {
   if (!arr || e.pointerId !== arr.id) return;
   if (!arr.mov && Math.hypot(e.clientX - arr.x, e.clientY - arr.y) < 5) return;
-  arr.mov = true;
+  if (!arr.mov) { arr.mov = true; apuntar(); }
   const r = barras.getBoundingClientRect(), alto = BAR[0].clientHeight;
   const k = clamp(Math.floor((e.clientX - r.left) / r.width * BAR.length), 0, BAR.length - 1) + 1;
   const v = clamp((r.top + alto - e.clientY) / alto, 0, 1) * BARRAS.tope;
   ponerAmplitud(k, v < .012 ? 0 : v);
 });
-function finArr(e) { if (!arr || e.pointerId !== arr.id) return; if (!arr.mov && e.type === 'pointerup') alternar(arr.k); arr = null; }
+function finArr(e) { if (!arr || e.pointerId !== arr.id) return; if (!arr.mov && e.type === 'pointerup') { apuntar(); alternar(arr.k); } arr = null; }
 barras.addEventListener('pointerup', finArr); barras.addEventListener('pointercancel', finArr);
 barras.addEventListener('keydown', e => {
   const b = e.target.closest('.barra'); if (!b) return;
@@ -312,8 +345,8 @@ barras.addEventListener('keydown', e => {
   else if (key === 'ArrowLeft') enfocar(Math.max(1, k - 1));
   else if (key === 'Home') enfocar(1);
   else if (key === 'End') enfocar(BAR.length);
-  else if (ed && (key === 'ArrowUp' || key === 'ArrowDown')) ponerAmplitud(k, clamp(Math.round((S.esp.A[k] + (e.shiftKey ? .1 : .02) * (key === 'ArrowUp' ? 1 : -1)) * 100) / 100, 0, BARRAS.tope));
-  else if (ed && (key === ' ' || key === 'Enter')) alternar(k);
+  else if (ed && (key === 'ArrowUp' || key === 'ArrowDown')) { apuntar(); ponerAmplitud(k, clamp(Math.round((S.esp.A[k] + (e.shiftKey ? .1 : .02) * (key === 'ArrowUp' ? 1 : -1)) * 100) / 100, 0, BARRAS.tope)); }
+  else if (ed && (key === ' ' || key === 'Enter')) { apuntar(); alternar(k); }
   else return;
   e.preventDefault(); e.stopPropagation();
 });
@@ -328,8 +361,8 @@ function icono(id) {
 }
 function montarControles() {
   $('#formas').innerHTML = ['trazo', ...FORMAS].map(id => `<button type="button" class="chipb" data-f="${id}" aria-pressed="false">${icono(id)}${esc(T.formas[id])}</button>`).join('');
-  CHIPS = $$('.chipb');
-  for (const c of CHIPS) c.addEventListener('click', () => { ponerForma(c.dataset.f); recalc(); });
+  CHIPS = $$('.chipb[data-f]');
+  for (const c of CHIPS) c.addEventListener('click', () => { ponerForma(c.dataset.f); recalc(); asomar(); });
   rN.max = PASOS_N.length - 1; rM.min = MUESTRAS.min; rM.max = MUESTRAS.max;
   $('#notas').innerHTML = NOTAS.map(o => { const t = T.notas[o.id], z = T.cert[o.z]; return `<article class="nota"><h3>${esc(t.n)}</h3><span class="cz"><b>${esc(z[0])}</b>${esc(z[1])}</span><p>${esc(prose(t.d))}</p></article>`; }).join('');
   for (const el of $$('#d-help p:not(.errores), #d-help dd')) el.textContent = prose(el.textContent);   /* el aviso de errores lleva un enlace y lo escribe la base */
@@ -340,33 +373,41 @@ function sincronizar() {
   rN.value = i; rM.value = S.m; rTono.value = S.r; kFiltro.checked = S.filtro; pintarPlay();
 }
 function pintarPlay() {
-  $('#b-play').setAttribute('aria-pressed', S.play); $('#i-play').style.display = S.play ? 'none' : ''; $('#i-pause').style.display = S.play ? '' : 'none';
+  const b = $('#b-play'); b.classList.toggle('va', S.play); b.setAttribute('aria-label', S.play ? T.ui['pausa.que'] : T.ui['play.que']); txt($('#t-play'), S.play ? T.ui['pausa'] : T.ui['play']);
+  $('#i-play').style.display = S.play ? 'none' : ''; $('#i-pause').style.display = S.play ? '' : 'none';
 }
 
+/* la lectura: [conclusión, detalle] */
 function lectura(nAct) {
   if (S.vista === 'curva') {
     if (!nAct) return T.ui['lec.nada'];
-    let s = nAct === K ? T.f.exacta(entero(K), entero(N)) : T.f.suma(entero(nAct), pctDe(MAT.energia(S.esp, S.on)), nAct === 1);
-    if (conSalto(nAct)) s += ' ' + T.f.salto(F.pct(GIBBS));
-    return s;
+    if (nAct === K) return T.f.exacta(entero(K), entero(N));
+    return [T.f.suma(entero(nAct), pctDe(MAT.energia(S.esp, S.on)), nAct === 1), conSalto(nAct) ? T.f.salto(F.pct(GIBBS)) : ''];
   }
   if (S.vista === 'tono') {
     const r = S.r, ra = MAT.aparente(r);
-    let s = Math.abs(r - .5) < 1e-9 ? T.ui['lec.limite'] : r < .5 ? T.f.tonoBien(F.auto(r), F.auto(1 / r))
-      : ra < 1e-9 ? T.f.tonoQuieto(F.auto(r)) : T.f.tonoAlias(F.auto(r), F.auto(1 / r), F.auto(ra), MAT.sentido(r) < 0);
-    if (S.sonido) { const fr = r * SONIDO.ritmo, fa = ra * SONIDO.ritmo; s += ' ' + (fa < 20 ? T.f.tonoOidoGrave(entero(SONIDO.ritmo), F.fmtFreq(fr)) : T.f.tonoOido(entero(SONIDO.ritmo), F.fmtFreq(fr), F.fmtFreq(fa))); }
+    const s = Math.abs(r - .5) < 1e-9 ? T.ui['lec.limite'] : r < .5 ? T.f.tonoBien(F.auto(r), F.auto(1 / r))
+      : ra < 1e-9 ? T.f.tonoQuieto(r > 1.5) : T.f.tonoAlias(F.auto(r), F.auto(1 / r), F.auto(ra), MAT.sentido(r) < 0);
+    if (S.sonido) { const fr = r * SONIDO.ritmo, fa = ra * SONIDO.ritmo; return [s[0], s[1] + ' ' + (fa < 20 ? T.f.tonoOidoGrave(entero(SONIDO.ritmo), F.fmtFreq(fr)) : T.f.tonoOido(entero(SONIDO.ritmo), F.fmtFreq(fr), F.fmtFreq(fa)))]; }
     return s;
   }
   const m = S.m, lim = MAT.tope(m);
-  let s = T.f.muestras(entero(m), entero(lim));
-  if (S.filtro) return s + ' ' + T.f.filtrado(entero(lim + 1));
+  const s = T.f.muestras(entero(m), entero(lim));
+  if (S.filtro) return T.f.filtrado(entero(lim + 1), s);
   let kk = 0;                                 /* el armónico más fuerte de los que no caben */
   for (let k = lim + 1; k <= K; k++) if (2 * k !== m && S.esp.A[k] > (kk ? S.esp.A[kk] : .02)) kk = k;
-  if (!kk) return s + ' ' + T.ui['lec.cabe'];
+  if (!kk) return T.f.cabe(s);
   const a = MAT.plegar(kk, m);
-  return s + ' ' + (a ? T.f.plegado(entero(kk), entero(a)) : T.f.plegadoMedia(entero(kk)));
+  return a ? T.f.plegado(entero(kk), entero(a), s) : T.f.plegadoMedia(entero(kk), s);
 }
 
+/* en la disposición baja, el detalle que no cabe entero no se corta: se retira y queda la conclusión. Mientras un dedo
+   lleva un deslizador, la lectura puede crecer pero no encoge, para que el dibujo no suba y baje con cada frase */
+function encajar() {
+  lecturaEl.classList.remove('sola');
+  if (S.low && lecturaEl.scrollHeight > lecturaEl.clientHeight + 1) lecturaEl.classList.add('sola');
+  if (S.lleva) lecturaEl.style.minHeight = lecturaEl.offsetHeight + 'px';
+}
 function pintar() {
   const v = S.vista, nAct = activos();
   const nomA = v === 'tono' ? T.ui['ley.tono'] : S.forma === 'trazo' ? T.ui['ley.trazo'] : T.formas[S.forma];
@@ -376,8 +417,10 @@ function pintar() {
   txt($('#o-n'), T.f.cuenta(entero(nAct), entero(K))); txt($('#o-m'), entero(S.m));
   rN.setAttribute('aria-valuetext', T.f.cuenta(entero(nAct), entero(K))); rTono.setAttribute('aria-valuetext', F.auto(S.r));
   for (const c of CHIPS) c.setAttribute('aria-pressed', c.dataset.f === S.forma);
-  const s = lectura(nAct); txt(lecturaEl, s);
-  clearTimeout(S.voz); S.voz = setTimeout(() => txt($('#live'), s), 700);        /* se anuncia cuando el cambio se asienta */
+  const [tit, det] = lectura(nAct); txt($('#lec-t'), tit); txt($('#lec-d'), det); encajar();
+  clearTimeout(S.voz);                                       /* se anuncia cuando el cambio se asienta, y no se queda escrita dos veces */
+  S.voz = setTimeout(() => { txt($('#live'), (tit + ' ' + det).trim()); S.voz = setTimeout(() => txt($('#live'), ''), 4000); }, 700);
+  $('#b-des').disabled = !HIST.length; $('#b-cero').disabled = !HIST.length && !S.propio && S.forma === 'trazo' && S.n === N_INICIAL;
   pintarBarras(); pintarEje();
 }
 
@@ -411,6 +454,7 @@ function setVista(v) {
   dock.setAttribute('aria-labelledby', uno ? 't-curva' : 't-muestras');
   $('#p-tono').setAttribute('aria-pressed', v === 'tono'); $('#p-muestras').setAttribute('aria-pressed', v === 'muestras');
   stage.className = v === 'tono' ? 'mano' : 'lapiz';
+  stage.setAttribute('aria-label', v === 'curva' ? T.ui['escena'] : v === 'tono' ? T.ui['escena.tono'] : T.ui['escena.muestras']);
   if (v !== 'curva') quitarPista();
   measure(); recalc();
 }
@@ -457,18 +501,23 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && S.s
 /* ---------- recorrido guiado ---------- */
 const cartela = $('#cartela');
 function irPaso(i) {
-  const p = RECORRIDO[i], t = T.pasos[p.id]; S.paso = i;
+  const p = RECORRIDO[i], t = T.pasos[p.id], abre = S.paso < 0; S.paso = i;
   if (p.forma) ponerForma(p.forma);
   if (p.n != null) setN(p.n);
   if (p.r != null) S.r = p.r;
   if (p.m != null) S.m = p.m;
   if (p.filtro != null) S.filtro = p.filtro;
-  txt($('#c-num'), T.f.paso(i + 1, RECORRIDO.length)); txt($('#c-tit'), t.n); txt($('#c-txt'), prose(t.d));
+  txt($('#c-num'), T.f.paso(i + 1, RECORRIDO.length)); txt($('#c-tit'), t.n); txt($('#c-txt'), prose(t.d) + (i === 0 && S.propio ? ' ' + T.ui['recorrido.guarda'] : ''));
   $('#c-prev').disabled = i === 0; txt($('#c-next'), i === RECORRIDO.length - 1 ? T.ui['fin'] : T.ui['siguiente']);
   cartela.classList.add('open'); root.classList.add('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'true');
   quitarPista(); sincronizar(); setVista(p.vista);
+  if (abre) $('#c-next').focus();                            /* el foco entra en la cartela y, al cerrarla, vuelve a su botón */
 }
-function cerrarRecorrido() { if (S.paso < 0) return; S.paso = -1; cartela.classList.remove('open'); root.classList.remove('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'false'); measure(); }
+function cerrarRecorrido() {
+  if (S.paso < 0) return;
+  S.paso = -1; cartela.classList.remove('open'); root.classList.remove('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'false');
+  measure(); $('#b-tour').focus();
+}
 const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irPaso(S.paso + 1);
 
 /* ---------- enlace y memoria ---------- */
@@ -535,15 +584,17 @@ function pinta(e) {                         /* lleva el trazo hasta el puntero, 
   for (let j = 0; j <= d; j++) S.y[(((i0 + j * s) % N) + N) % N] = d ? lapiz.v + (v - lapiz.v) * j / d : v;
   lapiz.u = u; lapiz.v = v;
 }
+const dentro = e => e.clientY >= G.top - 14 && e.clientY <= G.bot + 14 && e.clientX >= G.xL - 6 && e.clientX <= G.xR + 6;
 function cursorA(e) { S.fase = clamp((e.clientX - G.x0) / (G.x1 - G.x0), 0, .9999); S.dirty = true; }
 stage.addEventListener('pointerdown', e => {
-  if (e.button > 0 || e.clientY < G.top - 14 || e.clientY > G.bot + 14 || e.clientX < G.xL - 6 || e.clientX > G.xR + 6) return;
+  if (e.button > 0 || !dentro(e)) return;
   stage.setPointerCapture(e.pointerId); quitarPista();
   if (S.vista === 'tono') { lapiz = { id: e.pointerId, cursor: true }; S.play = false; pintarPlay(); cursorA(e); return; }
-  hacerMio(); lapiz = { id: e.pointerId, u: null, v: 0 }; pinta(e);
+  apuntar(); hacerMio(); lapiz = { id: e.pointerId, u: null, v: 0 }; pinta(e);
   S.esp = MAT.analizar(S.y); recalc();
 });
 stage.addEventListener('pointermove', e => {
+  if (!lapiz) stage.classList.toggle('fuera', !dentro(e));
   if (!lapiz || e.pointerId !== lapiz.id) return;
   if (lapiz.cursor) { cursorA(e); return; }
   const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
@@ -601,7 +652,11 @@ rM.addEventListener('input', () => { S.m = +rM.value; recalc(); });
 kFiltro.addEventListener('change', () => { S.filtro = kFiltro.checked; recalc(); });
 rTono.addEventListener('input', () => { S.r = +clamp(+rTono.value, TONO.min, TONO.max).toFixed(3); if (+rTono.value !== S.r) rTono.value = S.r; recalc(); });
 rFase.addEventListener('input', () => { S.play = false; pintarPlay(); S.fase = Math.min(.9999, +rFase.value / 1000); S.dirty = true; });
+dock.addEventListener('pointerdown', e => { if (S.mob && e.target.type === 'range') { S.lleva = true; encajar(); } });
+for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { if (S.lleva) { S.lleva = false; lecturaEl.style.minHeight = ''; } });
 $('#b-play').addEventListener('click', alternarPlay);
+$('#b-des').addEventListener('click', () => { const f = HIST.pop(); if (f) { reponer(f); sincronizar(); recalc(); } });
+$('#b-cero').addEventListener('click', () => { apuntar(); reponer({ forma: 'trazo', mio: INICIAL, propio: false, n: N_INICIAL, on: S.on }); setN(N_INICIAL); sincronizar(); recalc(); });
 $('#b-tour').addEventListener('click', () => { if (S.paso >= 0) cerrarRecorrido(); else irPaso(0); });
 $('#b-notas').addEventListener('click', () => abrir('#d-notas'));
 $('#b-help').addEventListener('click', () => abrir('#d-help'));

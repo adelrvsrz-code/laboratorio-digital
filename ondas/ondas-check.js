@@ -169,14 +169,19 @@ const DEBE = {
   'pasos.plegado.d': [1, MAT.RIZO, paso('plegado').m],
 };
 for (const o of NOTAS) DEBE['notas.' + o.id + '.d'] = o.cifras;
+/* una lectura es una frase o un par [conclusión, detalle], con el detalle vacío si no lo hay; para cotejar cifras se leen seguidas */
+const corrida = v => Array.isArray(v) ? v.filter(Boolean).join(' ') : v;
+const parValido = v => !Array.isArray(v) || (v.length === 2 && v.every(s => typeof s === 'string') && !!v[0].trim());
 /* argumentos de prueba para las frases, ya escritos como los escribiría la base en cada idioma */
-const ARGS = F => ({
+const ARGS = (F, T) => ({
   leySuma: [[F.num('24'), 24], ['1', 1], ['0', 0]], oir: [['x']], cuenta: [[F.num('6'), F.num('512')]], paso: [[3, 12]],
   armonico: [[3]], barra: [[F.fixed(.34, 2), true], [F.fixed(.34, 2), false]], barraMedida: [[F.fixed(.34, 2), F.fixed(.12, 2)]], barraFuera: [[F.fixed(.34, 2)]],
   gibbs: [[F.pct(GIBBS)]], suma: [[F.num('6'), F.pct(.992, 1), false], ['1', F.pct(.81), true]], exacta: [[F.num('512'), F.num('1024')]], salto: [[F.pct(GIBBS)]],
-  tonoBien: [[F.auto(.2), F.auto(5)]], tonoAlias: [[F.auto(.9), F.auto(1 / .9), F.auto(.1), true], [F.auto(1.2), F.auto(1 / 1.2), F.auto(.2), false]], tonoQuieto: [[F.auto(1)]],
+  tonoBien: [[F.auto(.2), F.auto(5)]], tonoAlias: [[F.auto(.9), F.auto(1 / .9), F.auto(.1), true], [F.auto(1.2), F.auto(1 / 1.2), F.auto(.2), false]], tonoQuieto: [[false], [true]],
   tonoOido: [[F.num('2000'), F.fmtFreq(1800), F.fmtFreq(200)]], tonoOidoGrave: [[F.num('2000'), F.fmtFreq(2000)]],
-  muestras: [[F.num('12'), F.num('5')]], plegado: [[F.num('11'), F.num('1')]], plegadoMedia: [[F.num('12')]], filtrado: [[F.num('6')]],
+  muestras: [[F.num('12'), F.num('5')]], cabe: [[T.f.muestras(F.num('12'), F.num('5'))]], plegado: [[F.num('11'), F.num('1'), T.f.muestras(F.num('12'), F.num('5'))]],
+  plegadoMedia: [[F.num('12'), T.f.muestras(F.num('12'), F.num('5'))]], filtrado: [[F.num('6'), T.f.muestras(F.num('12'), F.num('5'))]],
+  rotulo: [[F.num(String(BARRAS.estrecha))]], rotuloMedido: [[F.num(String(BARRAS.ancha))]],
 });
 const texts = {}, summary = [], figSummary = [];
 for (const lang of langs) {
@@ -186,7 +191,7 @@ for (const lang of langs) {
   if (!base.BASEFMT.REG[lang]) { err('base-fmt.js no tiene configuración regional para', lang); continue; }
   const F = base.BASEFMT(lang);
   const str = (v, what, min = 1) => { if (typeof v !== 'string' || v.trim().length < min) err(what, min > 1 ? 'falta o es demasiado corto' : 'falta'); else if (v !== v.trim() || / {2}/.test(v)) err(what, 'tiene espacios de más'); };
-  for (const [k, v] of Object.entries(T.ui)) str(v, 'ui «' + k + '»');
+  for (const [k, v] of Object.entries(T.ui)) { if (!parValido(v)) err('ui «' + k + '»', 'debe ser un texto o [conclusión, detalle]'); str(corrida(v), 'ui «' + k + '»'); }
   for (const [k, v] of Object.entries(T.f)) if (typeof v !== 'function') err('f.' + k, 'debe ser una función');
   for (const k of uiTpl) if (!(k in T.ui)) err('la plantilla pide el texto «' + k + '»');
   for (const k of uiApp) if (!(k in T.ui)) err('ondas-app.js pide el texto «' + k + '»');
@@ -202,14 +207,14 @@ for (const lang of langs) {
     for (const id of ids) { const t = T[grupo][id]; if (!t) continue; str(t.n, `${grupo}.${id}.n`); str(t.d, `${grupo}.${id}.d`, 40); for (const k of Object.keys(t)) if (k !== 'n' && k !== 'd') err(`${grupo}.${id}`, 'tiene un campo desconocido:', k); }
   }
   /* todos los textos de este idioma, con su nombre */
-  const todos = Object.keys(T.ui).map(k => ['ui «' + k + '»', T.ui[k]]).concat(Object.keys(T.formas).map(k => ['formas.' + k, T.formas[k]]));
+  const todos = Object.keys(T.ui).map(k => ['ui «' + k + '»', corrida(T.ui[k])]).concat(Object.keys(T.formas).map(k => ['formas.' + k, T.formas[k]]));
   for (const k of Object.keys(T.cert)) if (Array.isArray(T.cert[k])) todos.push(['cert.' + k, T.cert[k].join(' | ')]);
   for (const g of ['notas', 'pasos']) for (const id of Object.keys(T[g])) for (const k of ['n', 'd']) todos.push([`${g}.${id}.${k}`, T[g][id][k]]);
-  const args = ARGS(F);
+  const args = ARGS(F, T);
   for (const k of Object.keys(T.f)) {
     if (typeof T.f[k] !== 'function') continue;
     if (!args[k]) { err('ondas-check.js no tiene argumentos de prueba para la frase', k); continue; }
-    args[k].forEach((a, i) => { const s = T.f[k](...a); if (typeof s !== 'string' || !s.trim() || /undefined|NaN|\[object/.test(s)) err('f.' + k, 'no da un texto válido:', s); todos.push([`f.${k} (caso ${i + 1})`, s]); });
+    args[k].forEach((a, i) => { const v = T.f[k](...a), s = corrida(v); if (!parValido(v)) err('f.' + k, 'debe dar un texto o [conclusión, detalle]'); if (typeof s !== 'string' || !s.trim() || /undefined|NaN|\[object/.test(s)) err('f.' + k, 'no da un texto válido:', s); todos.push([`f.${k} (caso ${i + 1})`, s]); });
   }
   T.todos = Object.fromEntries(todos);
   /* cada texto que cita un dato debe decir su cifra */
