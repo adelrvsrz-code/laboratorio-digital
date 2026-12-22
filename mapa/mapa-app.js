@@ -49,16 +49,20 @@ function mapaDe(id, t) {
   }
   return HECHOS[k];
 }
-/* las piezas: su figura en el marco propio, su máscara, su sitio y su superficie de referencia en km²; cada una se
-   prepara la primera vez que se elige */
+/* las piezas: su figura en el marco propio, su máscara, su sitio, su superficie de referencia en km² y, si entra con
+   holgura (mapa-data.js), lo que su silueta se aparta de esa cifra: −0,04 es un 4 % menos; las demás, 0. Cada una
+   se prepara la primera vez que se elige */
 const FIGURAS = Object.create(null);
 function figura(id) {
   if (FIGURAS[id]) return FIGURAS[id];
-  const d = PIEZADE[id]; let fig, casa, ref;
+  const d = PIEZADE[id]; let fig, casa, ref, dev = 0;
   if (d.radio) { fig = GEO.circuloPropio(d.radio / GEO.R); casa = [d.c[0] * RAD, d.c[1] * RAD]; ref = GEO.casquete(d.radio).superficie; }
-  else { const s = SILUETAS[id]; casa = [s.c[0] * RAD, s.c[1] * RAD]; fig = GEO.propia(GEO.anillos(s), casa); ref = d.ref; }
-  return (FIGURAS[id] = { id, fig, mk: RAS.mascara(fig, LADO), casa, ref });
+  else { const s = SILUETAS[id]; casa = [s.c[0] * RAD, s.c[1] * RAD]; fig = GEO.propia(GEO.anillos(s), casa); ref = d.ref; dev = desvio(d); }
+  return (FIGURAS[id] = { id, fig, mk: RAS.mascara(fig, LADO), casa, ref, dev });
 }
+/* lo que la silueta de una pieza se aparta de su cifra, si entra con holgura; y cómo se dice: cuánto, y si es de menos */
+function desvio(d) { return d.holgada ? SILUETAS[d.id].km2 / d.ref - 1 : 0; }
+const aparta = P => [F.pct(Math.abs(P.dev), 1), P.dev < 0];
 /* los círculos iguales y la ruta, como puntos de la esfera: se calculan una vez */
 const AROS = []; {
   const ro = CIRCULOS.radio / GEO.R, n = CIRCULOS.lados;
@@ -360,16 +364,20 @@ function dibMapa() {
    cada una va en tres líneas (lo que la presenta, la cifra en grande y lo que la remata); si no, en una, con la
    cifra detrás; y si tampoco, se quedan las líneas que quepan, por orden. Al lado del dibujo van centradas bajo el
    globo; debajo del dibujo, a un lado del globo y a media altura. Cada texto se da de más largo a más corto y se
-   pone el más largo que cabe entero. */
-function dibPanel(cab, items) {
+   pone el más largo que cabe entero. Una línea de la cabecera puede ser un aviso (su tercer dato: 1, el de la
+   pieza; 2, el de la otra), y un aviso no es lo que se quita: si bajo la cifra no caben todos, el de la pieza se
+   mete en la línea de su cifra (sola) y deja su sitio. */
+function dibPanel(cab, items, sola) {
   const o = L.t; if (!o || o.w < 60) return;
   const filas = [], n = items.length;          /* cada fila: su alto, su hueco por encima y sus trozos [texto, px, peso, color] */
   const fila = (alto, antes, ...trozos) => filas.push({ alto, antes, trozos });
-  fuente(12); const cabs = []; for (const [lista, col] of cab) { const s = cabe(lista, o.w); if (s) cabs.push([s, col]); }
+  fuente(12); const cabs = []; for (const [lista, col, av] of cab) { const s = cabe(lista, o.w); if (s) cabs.push([s, col, av]); }
   const grande = clamp(Math.round(o.w / 8.5), 17, 25);
   const tres = n && o.h - cabs.length * 16 - 4 >= n * (grande + 40), una = !tres && n && o.h >= n * 18;
   const caben = tres ? cabs.length : Math.max(0, Math.min(cabs.length, Math.floor((o.h - (una ? n * 18 : 0)) / 16)));
-  for (let i = 0; i < caben; i++) fila(16, 0, [cabs[i][0], 12, 500, cabs[i][1]]);
+  const avisos = cabs.filter(c => c[2]).length, suyo = cabs.findIndex(c => c[2] === 1);
+  if (sola && (suyo < 0 || caben < 1 + avisos)) { fuente(12); const u = cabe(sola, o.w); if (u && cabs.length) { cabs[0] = [u, cabs[0][1]]; if (suyo > 0) cabs.splice(suyo, 1); } }
+  for (let i = 0; i < Math.min(caben, cabs.length); i++) fila(16, 0, [cabs[i][0], 12, 500, cabs[i][1]]);
   if (tres) for (const it of items) {
     fuente(12); const r = cabe(it.rot, o.w), f = it.fin ? cabe(it.fin, o.w) : '';
     if (r) fila(16, filas.length ? 9 : 0, [r, 12, 500, TENUE]);
@@ -400,10 +408,16 @@ function dibPieza() {
   if (S.vista !== 'pieza') return;
   pintarGlobo(Q.giro, S.c[0] + '|' + S.c[1], Q.A); dibGlobo(true);
   const na = T.frase[S.a], sup = F.withWord(Q.A.ref, 'km²');
-  const cab = [[[T.f.cvKm(T.piezas[S.a], sup), sup], TINTA], [[T.ui['cv.escala'], T.ui['cv.escala.c']], TENUE]];
+  /* si la pieza entra con holgura, lo que su silueta se aparta va justo debajo de su cifra, y lo que se aparta la
+     de la otra, que es la que se compara con ella, debajo; y, por si no caben todas esas líneas, una versión de la
+     cifra que lleva dentro su aviso */
+  const cab = [[[T.f.cvKm(T.piezas[S.a], sup), sup], TINTA]]; let sola = null;
+  if (Q.A.dev) { const ap = aparta(Q.A), con = T.f.cvKmAparta(sup, ...ap); cab.push([[T.f.cvAparta(...ap), T.f.cvApartaC(...ap)], TENUE, 1]); sola = [T.f.cvKm(T.piezas[S.a], con), con]; }
+  if (Q.B && Q.B.dev) { const ap = aparta(Q.B); cab.push([[T.f.cvApartaDe(T.frase[S.b], ...ap), T.f.cvApartaDeC(T.piezas[S.b], ...ap)], TENUE, 2]); }
+  cab.push([[T.ui['cv.escala'], T.ui['cv.escala.c']], TENUE]);
   const items = Q.B ? [{ rot: [T.f.cvMide(T.frase[S.b]), T.f.cvMide(T.corta[S.b] || T.frase[S.b])], val: F.fmtTimes(Q.real), fin: [T.f.cvLoQue(na), T.f.cvLoQue(T.corta[S.a] || na)] }, { rot: [T.ui['cv.parece'], T.ui['cv.parece.c'], T.ui['cv.parece.m']], val: F.fmtTimes(Q.parece), col: COL_A }]
     : [{ rot: [T.ui['cv.leda']], val: Q.fa.infinito ? T.ui['cv.infinito'] : F.fmtTimes(Q.fa.f), fin: [T.ui['cv.letoca'], T.ui['cv.letoca.c']], col: COL_A }];
-  dibPanel(cab, items);
+  dibPanel(cab, items, sola);
 }
 /* Sala 3: el casquete puesto plano y, en el globo, lo que abarca. El borde del dibujo es el borde del casquete: al
    estirar, un círculo entero; al cortar, lo que queda entre los huecos. */
@@ -442,7 +456,9 @@ function montarControles() {
   LUCES = $$('#marcador .prop');
   for (const k of Object.keys(CH)) CH[k] = $$('#' + k + ' .chipb');
   rP.min = 0; rP.max = MANDO.pasos; rR.min = 0; rR.max = CASCARA.pasos;
-  $('#notas').innerHTML = NOTAS.map(o => { const t = T.notas[o.id], z = T.cert[o.z]; return `<article class="nota"><h3>${esc(t.n)}</h3><span class="cz"><b>${esc(z[0])}</b>${esc(z[1])}</span><p>${esc(prose(t.d))}</p></article>`; }).join('');
+  /* la nota de las piezas que entran con holgura lleva, detrás de su texto, una frase por pieza: la misma que la lectura */
+  const holgadas = orden.filter(p => p.holgada).map(p => `<p>${esc(prose(T.f.lecApartaDe(T.frase[p.id], ...aparta({ dev: desvio(p) }), T.porque[p.id])))}</p>`).join('');
+  $('#notas').innerHTML = NOTAS.map(o => { const t = T.notas[o.id], z = T.cert[o.z]; return `<article class="nota"><h3>${esc(t.n)}</h3><span class="cz"><b>${esc(z[0])}</b>${esc(z[1])}</span><p>${esc(prose(t.d))}</p>${o.id === 'holgura' ? holgadas : ''}</article>`; }).join('');
   for (const el of $$('#d-help p:not(.errores):not(.lee), #d-help dd')) el.textContent = prose(el.textContent);   /* el aviso de errores lleva un enlace y lo escribe la base */
 }
 /* pone en los controles lo que dice el estado */
@@ -458,8 +474,12 @@ function marcar(lista, v) { for (const c of lista) { const on = c.dataset.v === 
 /* La lectura, frase a frase y de más a menos necesaria. Sala 1: dónde está la pieza que se arrastra, qué hace el mapa
    con ella y la comparación con la otra. Sala 2: qué mapa es y qué conserva, qué hace con la pieza (si conserva las
    superficies, ya está dicho), la comparación y, después, lo que estira y lo que haya a la vista.
-   Sala 3: el borde del casquete, lo que mediría plano y lo que falta. */
+   Sala 3: el borde del casquete, lo que mediría plano y lo que falta.
+   De una pieza que entra con holgura se dice cuánto se aparta su silueta de su cifra y por qué, pegado a la frase
+   que dice esa cifra (en la sala 1, la primera) o que la usa (la comparación): para lo que se quita cuando la
+   lectura no cabe, la frase y su aviso son una sola cosa. */
 const justa = f => Math.round(f * 100) === 100;
+const aviso = (P, suya) => !P.dev ? '' : ' ' + (suya ? T.f.lecAparta(...aparta(P), T.porque[P.id]) : T.f.lecApartaDe(T.frase[P.id], ...aparta(P), T.porque[P.id]));
 function lectura() {
   const s = [];
   if (S.vista === 'cascara') {
@@ -469,13 +489,17 @@ function lectura() {
     return s;
   }
   const A = Q.A, fa = Q.fa, na = T.frase[S.a], dos = S.vista === 'precio';
-  breve = '';
-  if (dos) { const k = Math.cos(MANDO.latitud * RAD), que = [F.fmtDeg(MANDO.latitud), F.auto(1 / k), F.auto(Math.pow(k, pDe(S.t)))]; s.push(S.mapa ? T.dice[S.mapa] : T.f.lecEntre(...que)); breve = S.mapa ? T.breve[S.mapa] : T.f.lecEntreBreve(...que); }
-  if (!dos) s.push(T.f.lecDonde(na, F.withWord(A.ref, 'km²'), latitud(S.c[1])), fa.infinito ? T.ui['lec.sinfin'] : justa(fa.f) ? T.ui['lec.justa'] : T.f.lecDa(F.fmtTimes(fa.f)));
+  breves = [];
+  if (dos) { const k = Math.cos(MANDO.latitud * RAD), que = [F.fmtDeg(MANDO.latitud), F.auto(1 / k), F.auto(Math.pow(k, pDe(S.t)))]; s.push(S.mapa ? T.dice[S.mapa] : T.f.lecEntre(...que)); breves = [S.mapa ? T.breve[S.mapa] : T.f.lecEntreBreve(...que)]; }
+  if (!dos) {
+    const sup = F.withWord(A.ref, 'km²');
+    s.push(T.f.lecDonde(na, sup, latitud(S.c[1])) + aviso(A, true), fa.infinito ? T.ui['lec.sinfin'] : justa(fa.f) ? T.ui['lec.justa'] : T.f.lecDa(F.fmtTimes(fa.f)));
+    if (A.dev) breves = [T.f.lecApartaDe(na, ...aparta(A), T.porque[A.id]), T.f.lecApartaBreve(na, sup, ...aparta(A))];
+  }
   else if (fa.infinito) s.push(T.ui['lec.sinfin']);
   else if (!Q.mapa.igual && !justa(fa.f)) s.push(T.f.lecOtra(na, F.fmtTimes(fa.f)));
   if (fa.fuera >= .0005) s.push(T.f.lecFuera(pc3(fa.fuera)));
-  if (Q.B) { const real = F.fmtTimes(Q.real), parece = F.fmtTimes(Q.parece); s.push(real === parece ? T.f.lecRazonIgual(T.frase[S.b], na, real) : T.f.lecRazon(T.frase[S.b], na, real, parece)); }
+  if (Q.B) { const real = F.fmtTimes(Q.real), parece = F.fmtTimes(Q.parece); s.push((real === parece ? T.f.lecRazonIgual(T.frase[S.b], na, real) : T.f.lecRazon(T.frase[S.b], na, real, parece)) + (dos ? aviso(A, false) : '') + aviso(Q.B, false)); }
   if (dos) {
     const a = F.auto(Q.ts.a), b = F.auto(Q.ts.b);
     s.push(justa(Q.ts.a) && justa(Q.ts.b) ? T.ui['lec.fiel'] : a === b ? T.f.lecEstiraIgual(a) : T.f.lecEstira(a, b));
@@ -486,14 +510,16 @@ function lectura() {
 }
 /* Donde la lectura tiene tope de alto (las pantallas bajas y los pasos de aprieto), no se corta a media frase: se
    le quitan frases enteras, las últimas, hasta que cabe. Si no cabe ni la primera (en un móvil tumbado le queda una
-   línea, y la de un mapa es larga), se pone su versión breve, si la tiene; y si tampoco, nada: lo que diría está en
-   el dibujo y en el marcador. Entera se le dice siempre a quien usa un lector de pantalla. */
-let frases = [], breve = '';
+   línea, y la de un mapa es larga, como la de una pieza con su aviso), se pone una versión breve, si las tiene: la
+   más larga que quepa (de un mapa, lo que conserva en menos palabras; de una pieza que entra con holgura, el aviso
+   con su porqué y, si no, solo cuánto se aparta). Y si tampoco, nada: lo que diría está en el dibujo y en el
+   marcador. Entera se le dice siempre a quien usa un lector de pantalla. */
+let frases = [], breves = [];
 function ajustarLectura() {
   const sobra = () => lecturaEl.scrollHeight > lecturaEl.clientHeight + 1;
   let n = frases.length; txt(lecturaEl, frases.join(' '));
   while (n > 1 && sobra()) txt(lecturaEl, frases.slice(0, --n).join(' '));
-  if (sobra() && breve) txt(lecturaEl, breve);
+  for (const b of breves) { if (!sobra()) break; txt(lecturaEl, b); }
   if (sobra()) txt(lecturaEl, '');
 }
 

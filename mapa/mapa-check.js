@@ -19,8 +19,8 @@ const rel = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(Math.abs(a),
 
 const ctx = { console }; vm.createContext(ctx);
 vm.runInContext(['../luna/luna-mapa.js', '../luna/luna-render.js', 'mapa-geo.js', 'mapa-ras.js', 'mapa-piezas.js', 'mapa-data.js'].map(read).join('\n')
-  + '\nthis.X = { GEO, RAS, SILUETAS, LAND, RENDER, VISTAS, MARGEN, PIEZAS, INICIAL, LADO, PASO, PROPIEDADES, MAPAS, ENTRE, MANDO, CIRCULOS, CIUDADES, RUTA, CUADRICULA, CASCARA, MODOS, IMAGEN, CERTEZAS, NOTAS, RECORRIDO };', ctx);
-const { GEO, RAS, SILUETAS, LAND, RENDER, VISTAS, MARGEN, PIEZAS, INICIAL, LADO, PASO, PROPIEDADES, MAPAS, ENTRE, MANDO, CIRCULOS, CIUDADES, RUTA, CUADRICULA, CASCARA, MODOS, IMAGEN, CERTEZAS, NOTAS, RECORRIDO } = ctx.X;
+  + '\nthis.X = { GEO, RAS, SILUETAS, LAND, RENDER, VISTAS, MARGEN, HOLGURA, PIEZAS, INICIAL, LADO, PASO, PROPIEDADES, MAPAS, ENTRE, MANDO, CIRCULOS, CIUDADES, RUTA, CUADRICULA, CASCARA, MODOS, IMAGEN, CERTEZAS, NOTAS, RECORRIDO };', ctx);
+const { GEO, RAS, SILUETAS, LAND, RENDER, VISTAS, MARGEN, HOLGURA, PIEZAS, INICIAL, LADO, PASO, PROPIEDADES, MAPAS, ENTRE, MANDO, CIRCULOS, CIUDADES, RUTA, CUADRICULA, CASCARA, MODOS, IMAGEN, CERTEZAS, NOTAS, RECORRIDO } = ctx.X;
 const { PI, TAU, MEDIO, RAD, R } = GEO;
 const r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100;
 const pc = x => (x * 100).toFixed(3) + ' %', ex = x => x.toExponential(1);
@@ -174,7 +174,13 @@ if (!igual(MERC60, 4, 1e-6) || !igual(MERC80, 1 / Math.cos(80 * RAD) ** 2, 1e-5)
    PDF: las piezas que salen de ella… */
 const ONU = { groenlandia: 2166086, rusia: 17098246, canada: 9984670, brasil: 8510417, australia: 7692024, mexico: 1964375, rdcongo: 2345410, kazajistan: 2724910, indonesia: 1892410,
   mongolia: 1564116, peru: 1285216, colombia: 1141748, sudafrica: 1221037, madagascar: 587041, espana: 506009, francia: 551500, alemania: 357581, italia: 302068, noruega: 323772,
-  suecia: 438574, finlandia: 336884, nuevazelanda: 268164 };
+  suecia: 438574, finlandia: 336884, nuevazelanda: 268164,
+  china: 9600000, india: 3287263, argelia: 2381741, chile: 756102, ucrania: 603500, filipinas: 300000, reinounido: 244376, islandia: 103000 };
+/* las que entran con holgura: su silueta se aparta de esa cifra más del 2 % de todas y menos del 5 %; tecleadas aquí
+   otra vez, con el signo de lo que se apartan. De tres la causa está medida y de las otras solo en parte
+   (mapa-NOTAS.md, decisión 5), y la nota de la exposición lo dice así, con sus nombres */
+const HOLGADAS = { china: -1, india: -1, argelia: -1, chile: -1, filipinas: -1, reinounido: -1, islandia: -1 };
+const CAUSA_MEDIDA = ['india', 'reinounido', 'islandia'];
 /* … y su parte de África, fila a fila y con los nombres de la tabla. Sudán viene en blanco. */
 const AFRICA_ONU = { Algeria: 2381741, Angola: 1246700, Benin: 114763, Botswana: 581730, 'Burkina Faso': 272969, Burundi: 27834, 'Cabo Verde': 4033, Cameroon: 475650, 'Central African Republic': 622984,
   Chad: 1284000, Comoros: 2235, Congo: 342000, 'Côte d\'Ivoire': 322462, 'Democratic Republic of the Congo': 2345410, Djibouti: 23200, Egypt: 1002000, 'Equatorial Guinea': 28051, Eritrea: 121144,
@@ -186,7 +192,7 @@ const AFRICA_ONU = { Algeria: 2381741, Angola: 1246700, Benin: 114763, Botswana:
 const SUDAN_BM = 1878000;                                    /* Banco Mundial, indicador AG.SRF.TOTL.K2 */
 const AFRICA_SUMA = Object.values(AFRICA_ONU).reduce((s, x) => s + (x || 0), 0);
 if (Object.keys(AFRICA_ONU).length !== 60 || AFRICA_SUMA !== 28405585) fail('la parte de África de la tabla de la ONU ya no suma lo que sumaba al teclearla:', Object.keys(AFRICA_ONU).length, AFRICA_SUMA);
-if (AFRICA_ONU['Democratic Republic of the Congo'] !== ONU.rdcongo || AFRICA_ONU.Madagascar !== ONU.madagascar || AFRICA_ONU['South Africa'] !== ONU.sudafrica) fail('las dos copias de la tabla de la ONU no dicen lo mismo de un país');
+if (AFRICA_ONU['Democratic Republic of the Congo'] !== ONU.rdcongo || AFRICA_ONU.Madagascar !== ONU.madagascar || AFRICA_ONU['South Africa'] !== ONU.sudafrica || AFRICA_ONU.Algeria !== ONU.argelia) fail('las dos copias de la tabla de la ONU no dicen lo mismo de un país');
 /* la Oficina del Censo de los Estados Unidos (2010, «State Area Measurements»), en km²: el país (los 50 estados y el
    distrito de Columbia) y Alaska. De Alaska cuenta la tierra firme; del país, además, las aguas interiores y los
    Grandes Lagos, que es lo que dibuja la silueta */
@@ -202,18 +208,27 @@ const piezaIds = PIEZAS.map(p => p.id), paises = PIEZAS.filter(p => p.radio === 
 if (new Set(piezaIds).size !== piezaIds.length || !piezaIds.every(idOk) || piezaIds.includes('nada')) fail('ids de pieza repetidos o no válidos («nada» es, en el enlace, ninguna)');
 if (!same(paises.map(p => p.id), Object.keys(SILUETAS))) fail('las piezas de mapa-data.js y las siluetas de mapa-piezas.js no son las mismas:', paises.map(p => p.id).filter(i => !(i in SILUETAS)).concat(Object.keys(SILUETAS).filter(i => !piezaIds.includes(i))).join(', '));
 if (!same(paises.map(p => p.id), Object.keys(REF))) fail('esta comprobación no tiene tecleada la superficie de referencia de alguna pieza, o le sobra alguna');
-if (MARGEN !== .02) fail('el margen que se exige a las siluetas es el 2 % que dicen los textos');
+if (MARGEN !== .02 || HOLGURA !== .05) fail('el margen que se exige a las siluetas es el 2 % que dicen los textos, y el de las que entran con holgura, el 5 %');
+const holgadas = paises.filter(p => p.holgada !== undefined);
+if (holgadas.some(p => p.holgada !== true) || !same(holgadas.map(p => p.id), Object.keys(HOLGADAS))) fail('las piezas que entran con holgura no son las que esta comprobación tiene tecleadas:', holgadas.map(p => p.id).join(' '));
 if (circulos.length !== 1 || circulos[0] !== PIEZAS[PIEZAS.length - 1] || !(circulos[0].radio > 0) || !Array.isArray(circulos[0].c) || circulos[0].ref !== undefined) fail('la última pieza, y solo ella, debe ser el círculo');
 const dentroDe = (id, lon, lat) => { let n = 0; for (const r of GEO.anillos(SILUETAS[id])) for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; if ((a[1] <= lat) !== (b[1] <= lat) && a[0] + (lat - a[1]) / (b[1] - a[1]) * (b[0] - a[0]) > lon) n++; } return n % 2 === 1; };
-const FIG = {}, CASA = {}; let peorSil = ['', 0], peorMarco = 0, vertices = 0;
+const FIG = {}, CASA = {}, APARTA = {}; let peorSil = ['', 0], peorMarco = 0, vertices = 0;
 for (const p of paises) {
   const s = SILUETAS[p.id]; if (!s) continue;
   if (!DE[p.de] || !DE[p.de].includes(p.id)) fail('la pieza', p.id, 'no dice bien de qué fuente sale su superficie');
   if (p.ref !== REF[p.id]) fail('la superficie de referencia de', p.id, 'no es la de su fuente:', p.ref, REF[p.id]);
   const rings = GEO.anillos(s), km2 = GEO.superficie(rings) * R * R, e = km2 / p.ref - 1; vertices += rings.reduce((t, r) => t + r.length, 0);
   if (Math.round(km2) !== s.km2) fail('la superficie que mapa-piezas.js dice de', p.id, 'no es la de su silueta:', s.km2, km2);
-  if (Math.abs(e) > MARGEN) fail('la silueta de', p.id, 'no mide lo que su referencia con el margen:', pc(e));
-  if (Math.abs(e) > Math.abs(peorSil[1])) peorSil = [p.id, e];
+  if (p.holgada) {
+    /* con holgura: fuera del margen de todas (si cabe en él, la marca sobra y el aviso sería mentira), dentro del
+       suyo, y hacia donde dice esta comprobación; lo que la exposición enseña sale de la superficie que dice el archivo */
+    APARTA[p.id] = s.km2 / p.ref - 1;
+    if (!(Math.abs(e) > MARGEN && Math.abs(e) <= HOLGURA) || Math.sign(e) !== HOLGADAS[p.id]) fail('la silueta de', p.id, 'entra con holgura y no se aparta de su referencia entre el 2 % y el 5 %, o no hacia donde se dijo:', pc(e));
+  } else {
+    if (Math.abs(e) > MARGEN) fail('la silueta de', p.id, 'no mide lo que su referencia con el margen:', pc(e));
+    if (Math.abs(e) > Math.abs(peorSil[1])) peorSil = [p.id, e];
+  }
   for (const r of rings) for (const q of r) if (Math.abs(q[0]) > 180 || Math.abs(q[1]) > 90) fail('la silueta de', p.id, 'tiene un punto fuera del mundo');
   /* la misma superficie, medida de otra manera: por el borde de la figura girada a su marco propio */
   const casa = CASA[p.id] = [s.c[0] * RAD, s.c[1] * RAD], fig = FIG[p.id] = GEO.propia(rings, casa); GEO.medida(fig, GEO.giro(casa[0], casa[1]), lam);
@@ -225,9 +240,15 @@ for (const p of paises) {
 }
 if (!dentroDe('africa', 22, 2) || dentroDe('africa', -20, 0) || dentroDe('rusia', 34.1, 45.3) || !dentroDe('rusia', 37.6, 55.75) || !dentroDe('antartida', -175, -81) || !dentroDe('antartida', -60, -78.5) || !dentroDe('alaska', -150, 64) || dentroDe('alaska', -100, 40) || !dentroDe('eeuu', -100, 40) || !dentroDe('eeuu', -150, 64))
   fail('alguna silueta no es lo que dicen las notas: África entera, Rusia sin Crimea, la Antártida con sus plataformas de hielo, Alaska sola y el país con ella');
+/* y las que dicen los textos de las que entran con holgura, y Ucrania: Crimea (Simferópol) está en Ucrania; la India
+   llega a Srinagar y a Itanagar, y no a Gilgit ni al Aksai Chin, que está en China; China no lleva Taipéi ni
+   Itanagar, y sí Hainan; el Reino Unido lleva Belfast y no la isla de Man; Chile no lleva la isla de Pascua */
+if (!dentroDe('ucrania', 34.1, 45.3) || !dentroDe('ucrania', 30.52, 50.45) || !dentroDe('india', 74.8, 34.08) || !dentroDe('india', 93.6, 27.1) || dentroDe('india', 74.3, 35.9) || dentroDe('india', 79.5, 35) || !dentroDe('china', 79.5, 35)
+  || dentroDe('china', 121.5, 25.03) || dentroDe('china', 93.6, 27.1) || !dentroDe('china', 109.7, 19.2) || !dentroDe('reinounido', -5.93, 54.6) || dentroDe('reinounido', -4.55, 54.23) || dentroDe('chile', -109.35, -27.12) || !dentroDe('chile', -70.65, -33.45))
+  fail('alguna silueta nueva no es lo que dicen sus textos: Ucrania con Crimea; la India con la parte de Cachemira que administra y sin la demás; China sin Taiwán; el Reino Unido con Irlanda del Norte; Chile sin sus islas del Pacífico');
 /* mapa-piezas.js es lo que escribe su herramienta: la huella de su parte de datos, tecleada aquí al generarlo; y, si
    se da la carpeta con los archivos de Natural Earth, letra por letra */
-const HUELLA = '3b88e1c2b52fd328c0d7a4735f696cecd12c1d0211eb39c43a6c19244f1dd670';
+const HUELLA = '828d34726400b576a85d61c481826a77663afe11d4fd14f8f4567b55b6f31eb4';
 { const txt = read('mapa-piezas.js'), i = txt.indexOf('const SILUETAS = {'), gen = require('./mapa-piezas-gen.js');
   if (i < 0 || !/^\/\* Siluetas de/.test(txt) || txt.slice(0, i).replace(/\/\*[\s\S]*?\*\//, '').trim()) fail('mapa-piezas.js debe ser una cabecera y los datos');
   else if (require('crypto').createHash('sha256').update(txt.slice(i)).digest('hex') !== HUELLA) fail('los datos de mapa-piezas.js no son los que escribió su herramienta (o falta poner aquí la huella nueva)');
@@ -368,7 +389,11 @@ const cifrasDe = id => (NOTAS.find(o => o.id === id) || { cifras: [] }).cifras;
 const exige = (id, lista) => { for (const c of lista) if (!cifrasDe(id).some(x => igual(x, c, 1e-9 * Math.max(1, Math.abs(c))))) fail('la nota', id, 'debería declarar la cifra', c, 'y declara', cifrasDe(id).join(' ')); if (cifrasDe(id).length !== lista.length) fail('la nota', id, 'declara cifras que esta comprobación no recalcula:', cifrasDe(id).join(' ')); };
 const sala = v => VISTAS.indexOf(v) + 1, millones = x => Math.round(x / 1e5) * 1e5;
 exige('esfera', [Math.round(R), r1(100 / 298.257223563)]);                          /* el achatamiento del elipsoide WGS 84, en % */
-exige('siluetas', [1, 5e7, MARGEN * 100]);
+exige('siluetas', [1, 5e7, MARGEN * 100, holgadas.length, HOLGURA * 100]);
+exige('holgura', [holgadas.length, MARGEN * 100, HOLGURA * 100]);
+/* la nota de las siluetas remite a «la nota siguiente»: la de las piezas con holgura va justo detrás */
+if (NOTAS.findIndex(o => o.id === 'holgura') !== NOTAS.findIndex(o => o.id === 'siluetas') + 1) fail('la nota «holgura» debe ir justo detrás de «siluetas», que remite a ella como «la nota siguiente»');
+if (CAUSA_MEDIDA.some(id => !(id in HOLGADAS))) fail('una pieza de causa medida no está entre las que entran con holgura');
 exige('superficies', [2024, millones(ref('africa')), ref('groenlandia'), millones(ref('antartida'))]);
 exige('veces', [r1(G0.f)]);
 exige('globo', []);
@@ -485,7 +510,11 @@ vm.runInContext(fs.readFileSync(path.join(here, '..', 'base', 'base-fmt.js'), 'u
 /* cuántas letras puede tener, como mucho, la versión breve de lo que dice un mapa: en un móvil tumbado de 568 px a la
    lectura le queda una línea, donde caben unas 95; el margen es por si las letras salen anchas */
 const BREVE = 80;
-if (!/T\.breve\[S\.mapa\]/.test(app) || !/sobra\(\) && breve/.test(app)) fail('mapa-app.js ya no pone la versión breve cuando la frase de un mapa no cabe');
+if (!/T\.breve\[S\.mapa\]/.test(app) || !/for \(const b of breves\) \{ if \(!sobra\(\)\) break; txt\(lecturaEl, b\); \}/.test(app)) fail('mapa-app.js ya no pone la versión breve cuando la frase de un mapa no cabe');
+/* de una pieza que entra con holgura, la aplicación dice cuánto se aparta y por qué: en el panel, bajo su cifra, y en
+   la lectura, pegado a la frase que dice la cifra o que la usa; lo que se aparta sale de la superficie de su silueta */
+if (!/return d\.holgada \? SILUETAS\[d\.id\]\.km2 \/ d\.ref - 1 : 0;/.test(app) || !/dev = desvio\(d\);/.test(app) || !/o\.id === 'holgura' \? holgadas : ''/.test(app) || !/orden\.filter\(p => p\.holgada\)\.map\(p => `<p>\$\{esc\(prose\(T\.f\.lecApartaDe\(/.test(app) || !/lecDonde\([^;]*\) \+ aviso\(A, true\)/.test(app) || !/\(dos \? aviso\(A, false\) : ''\) \+ aviso\(Q\.B, false\)/.test(app) || !/T\.porque\[P\.id\]/.test(app) || !/if \(Q\.A\.dev\)[^\n]*cvAparta[^\n]*TENUE, 1\]\); sola = /.test(app) || !/if \(Q\.B && Q\.B\.dev\)[^\n]*cvApartaDe\([^\n]*TENUE, 2\]\);/.test(app) || !/if \(sola && \(suyo < 0 \|\| caben < 1 \+ avisos\)\)/.test(app) || !/if \(A\.dev\) breves = \[T\.f\.lecApartaDe\([^\n]*T\.f\.lecApartaBreve/.test(app))
+  fail('mapa-app.js ya no dice, de una pieza que entra con holgura, cuánto se aparta su silueta y por qué, en el panel, en la lectura y en su nota');
 const langs = fs.readdirSync(here).map(f => (f.match(/^mapa-textos\.([a-z]{2})\.js$/) || [])[1]).filter(Boolean).sort((a, b) => (b === 'es') - (a === 'es') || a.localeCompare(b));
 if (langs[0] !== 'es') fail('falta mapa-textos.es.js');
 /* Las cifras que ciertos textos deben decir porque salen de los datos o de la geometría. Se escriben con las mismas
@@ -523,6 +552,10 @@ const ARGS = (F, T) => {
   return {
     paso: [[3, 13], [12, 13]], por: [[F.auto(16.4)], ['∞']], marca: [[T.props.sup, T.estados.si], [T.props.dist, T.estados.parte]], aLat: [[F.fmtDeg(73), 'N'], [F.fmtDeg(80), 'S']],
     cvMide: [[a], [T.frase.antartida], [T.frase.circulo]], cvLoQue: [[g], [T.corta.rdcongo]], cvKm: [[T.piezas.groenlandia, F.withWord(2166086, 'km²')]],
+    cvKmAparta: [[F.withWord(3287263, 'km²'), F.pct(.0402, 1), true], [F.withWord(796096, 'km²'), F.pct(.098, 1), false]], cvAparta: [[F.pct(.0402, 1), true], [F.pct(.098, 1), false]], cvApartaC: [[F.pct(.0402, 1), true], [F.pct(.098, 1), false]],
+    cvApartaDe: [[T.frase.india, F.pct(.0402, 1), true], [T.frase.reinounido, F.pct(.0222, 1), false]], cvApartaDeC: [[T.piezas.india, F.pct(.0402, 1), true], [T.piezas.reinounido, F.pct(.0222, 1), false]],
+    lecAparta: [[F.pct(.0402, 1), true, T.porque.india], [F.pct(.031, 1), false, T.porque.chile]], lecApartaDe: [[T.frase.india, F.pct(.0402, 1), true, T.porque.india], [T.frase.reinounido, F.pct(.0222, 1), false, T.porque.reinounido]],
+    lecApartaBreve: [[T.frase.india, F.withWord(3287263, 'km²'), F.pct(.0402, 1), true], [T.frase.reinounido, F.withWord(244376, 'km²'), F.pct(.0222, 1), false]],
     lecDonde: [[g, F.withWord(2166086, 'km²'), T.f.aLat(F.fmtDeg(73), 'N')], [T.frase.circulo, F.withWord(3135000, 'km²'), T.ui['en.ecuador']], [T.frase.antartida, F.withWord(13829430, 'km²'), T.f.aLat(F.fmtDeg(80), 'S')]],
     lecDa: [[F.fmtTimes(16.4)], [F.fmtTimes(1.01)]], lecFuera: [[F.pct(.0689, 2)], [F.pct(.31, 2)]], lecRazon: [[a, g, F.fmtTimes(14), F.fmtTimes(.952)], [T.frase.circulo, T.frase.eeuu, F.fmtTimes(.33), F.fmtTimes(.2)]], lecRazonIgual: [[a, g, F.fmtTimes(14)], [T.frase.circulo, T.frase.eeuu, F.fmtTimes(.33)]],
     lecOtra: [[a, F.fmtTimes(1.12)], [T.frase.antartida, F.fmtTimes(24)], [T.frase.circulo, F.fmtTimes(1.01)], [T.frase.eeuu, F.fmtTimes(2.29)]],
@@ -547,13 +580,26 @@ for (const lang of langs) {
   for (const k of fApp) if (!(k in T.f)) err('mapa-app.js pide la frase', k);
   for (const k of Object.keys(T.ui)) if (!uiTpl.includes(k) && !uiApp.includes(k)) console.log('aviso:', file, 'tiene un texto que nadie usa:', k);
   for (const k of Object.keys(T.f)) if (!fApp.includes(k)) console.log('aviso:', file, 'tiene una frase que nadie usa:', k);
-  const GRUPOS = [['piezas', piezaIds], ['frase', piezaIds], ['mapas', mapaIds], ['dice', mapaIds], ['breve', mapaIds], ['props', PROPIEDADES], ['estados', ['no', 'parte', 'si']], ['ciudades', Object.keys(CIUDADES)]];
+  const GRUPOS = [['piezas', piezaIds], ['frase', piezaIds], ['porque', Object.keys(HOLGADAS)], ['mapas', mapaIds], ['dice', mapaIds], ['breve', mapaIds], ['props', PROPIEDADES], ['estados', ['no', 'parte', 'si']], ['ciudades', Object.keys(CIUDADES)]];
   for (const [grupo, ids] of GRUPOS) {
     if (!same(Object.keys(T[grupo] || {}), ids)) err(grupo, 'no coincide con los datos'); else for (const id of ids) str(T[grupo][id], grupo + '.' + id);
   }
   /* la versión breve de lo que dice cada mapa empieza por el mismo nombre, es más corta y cabe en una línea de un móvil tumbado */
   for (const id of mapaIds) { const l = (T.dice || {})[id] || '', b = (T.breve || {})[id] || ''; if (!(b.length < l.length && b.length <= BREVE) || b.split(':')[0] !== l.split(/[:,]/)[0]) err('breve.' + id, 'debe empezar como dice.' + id + ', ser más corta y no pasar de', BREVE, 'letras:', b.length); }
   { const a = ARGS(F, T).lecEntreBreve[0], l = T.f.lecEntre && T.f.lecEntre(...a), b = T.f.lecEntreBreve && T.f.lecEntreBreve(...a); if (!(b && l && b.length < l.length && b.length <= BREVE)) err('f.lecEntreBreve', 'debe ser más corta que lecEntre y no pasar de', BREVE, 'letras'); }
+  /* por qué se aparta cada pieza que entra con holgura: lo que sigue a los dos puntos de una frase, así que empieza en
+     minúscula y acaba en punto; y sin cifras escritas con dígitos: cuánto se aparta lo mide la exposición. Su aviso
+     breve, con las cifras de verdad, cabe en la línea de un móvil tumbado */
+  for (const id of Object.keys(HOLGADAS)) { const v = (T.porque || {})[id] || '';
+    if (!/^[a-zà-ÿ]/.test(v) || !/[^.]\.$/.test(v) || /\d/.test(v)) err('porque.' + id, 'debe empezar en minúscula, acabar en punto y no llevar dígitos');
+    const b = T.f.lecApartaBreve && T.f.lecApartaBreve(T.frase[id], F.withWord(REF[id], 'km²'), F.pct(Math.abs(APARTA[id]), 1), APARTA[id] < 0), l = T.f.lecDonde && T.f.lecAparta && T.f.lecDonde(T.frase[id], F.withWord(REF[id], 'km²'), T.ui['en.ecuador']) + ' ' + T.f.lecAparta(F.pct(Math.abs(APARTA[id]), 1), APARTA[id] < 0, v);
+    if (!(b && l && b.length < l.length && b.length <= BREVE)) err('f.lecApartaBreve', 'con ' + id + ' debe ser más corta que la frase con su aviso y no pasar de', BREVE, 'letras:', b && b.length); }
+  /* la nota de las que entran con holgura nombra a todas: antes de su punto y coma, las de causa medida, y detrás,
+     las demás; y a ninguna otra pieza */
+  { const d = ((T.notas || {}).holgura || {}).d || '', corte = d.indexOf(';'), antes = d.slice(0, corte), detras = d.slice(corte), nom = id => T.frase[id] || '\u0000';
+    const mal = Object.keys(HOLGADAS).filter(id => CAUSA_MEDIDA.includes(id) ? !(antes.includes(nom(id)) && !detras.includes(nom(id))) : !(detras.includes(nom(id)) && !antes.includes(nom(id))));
+    const ajenas = piezaIds.filter(id => !(id in HOLGADAS) && nom(id).length > 3 && d.includes(nom(id)));
+    if (corte < 0 || mal.length || ajenas.length) err('notas.holgura', 'no nombra a cada pieza que entra con holgura en su sitio (causa medida; solo en parte), o nombra a otra:', mal.concat(ajenas).join(', ')); }
   /* las formas cortas: de piezas del catálogo, y más cortas que la larga */
   for (const [id, v] of Object.entries(T.corta || {})) { str(v, 'corta.' + id); if (!piezaIds.includes(id) || !(T.frase[id] && v.length < T.frase[id].length)) err('corta.' + id, 'no es la forma corta de una pieza del catálogo'); }
   if (tref && !same(Object.keys(T.corta || {}), Object.keys(tref.corta || {}))) console.log('aviso:', file, 'no da forma corta a las mismas piezas que el español (puede estar bien)');
@@ -575,6 +621,12 @@ for (const lang of langs) {
     if (typeof T.f[k] !== 'function') continue;
     if (!args[k]) { err('mapa-check.js no tiene argumentos de prueba para la frase', k); continue; }
     args[k].forEach((a, i) => { const s = T.f[k](...a); if (typeof s !== 'string' || !s.trim() || /undefined|NaN|\[object/.test(s)) err('f.' + k, 'no da un texto válido:', s); todos.push([`f.${k} (caso ${i + 1})`, s]); });
+    /* una frase usa todos sus argumentos: si se le cambia un texto por otro (una marca, o el de otro caso, por si el
+       texto elige entre dos, como el hemisferio), o un sí por un no, la frase cambia. Si no, lleva escrito a mano lo
+       que tenía que venirle de fuera (un «menos» fijo, el porqué de una sola pieza) */
+    args[k].forEach((a, i) => a.forEach((v, j) => { if (typeof v !== 'boolean' && typeof v !== 'string') return;
+      const otros = typeof v === 'boolean' ? [!v] : ['§' + j + '§'].concat(args[k].map(o => o[j]).filter(o => typeof o === 'string' && o !== v)), s0 = T.f[k](...a);
+      if (!otros.some(o => { const b = a.slice(); b[j] = o; return T.f[k](...b) !== s0; })) err('f.' + k, `(caso ${i + 1}) no usa su argumento número ${j + 1}:`, JSON.stringify(v)); }));
   }
   T.todos = Object.fromEntries(todos);
   /* cada texto que cita un dato debe decir su cifra; y una nota no dice más cifras que las que declara */
@@ -592,6 +644,8 @@ for (const lang of langs) {
   for (const [what, s] of todos) if (typeof s === 'string' && /\b(izquierda|derecha|(to|on) the (left|right)|(left|right)-hand|al lado del? (mapa|globo|la pieza)|debajo del (mapa|globo)|encima del (mapa|globo)|junto al (mapa|globo)|beside|next to|below the (map|globe)|above the (map|globe)|under the (map|globe))\b/i.test(s)) err(what, 'dice dónde está un dibujo respecto a otro, y eso cambia con la pantalla');
   /* ninguna cifra con más de cuatro dígitos seguidos sin el espacio de los miles (los años no llegan) */
   for (const [what, s] of todos) if (typeof s === 'string' && /\d{5,}/.test(s.replace(/\d[.,]\d+/g, ''))) err(what, 'tiene una cifra larga sin separar los miles');
+  /* en español, «de el» y «a el» se contraen: los nombres con artículo («el Reino Unido») entran en frases hechas */
+  if (lang === 'es') for (const [what, s] of todos) if (typeof s === 'string' && /\b(de|a) el\b/i.test(s)) err(what, 'dice «de el» o «a el» en vez de «del» o «al»');
   /* comillas y apóstrofos tipográficos (« » en español; “ ” y ’ en inglés): ninguno recto en lo que se lee */
   for (const [what, s] of todos) if (typeof s === 'string' && /["']/.test(s.replace(/<[^>]*>/g, ''))) err(what, 'lleva comillas o apóstrofos rectos');
   if (tref && T !== tref) {
@@ -611,7 +665,7 @@ for (const lang of langs) {
 
 const km1 = x => x.toFixed(1) + ' km';
 console.log(`mapas: frente a PROJ, ${ex(peorProj)}; ida y vuelta, ${ex(peorVuelta)} rad; inversa rápida de Winkel, ${(peorRapida / RAD).toFixed(3)}°; familia numérica frente a las fórmulas, ${ex(peorFam)}, y frente a la integral, ${ex(peorBruta)}; Mercator se corta a ${(merc.fmax / RAD).toFixed(4)}° y agranda ${MERC60.toFixed(2)} veces a 60° y ${MERC80.toFixed(2)} a 80°`);
-console.log(`siluetas: ${paises.length} piezas, ${vertices} vértices; la que más se aparta de su referencia, ${peorSil[0]} (${pc(peorSil[1])}); en su marco propio, ${ex(peorMarco)}; África, ${AFRICA_SUMA} + ${SUDAN_BM} = ${AFRICA_SUMA + SUDAN_BM} km²`);
+console.log(`siluetas: ${paises.length} piezas, ${vertices} vértices; la que más se aparta de su referencia, ${peorSil[0]} (${pc(peorSil[1])}); con holgura, ${Object.keys(APARTA).map(id => id + ' ' + pc(APARTA[id])).join(', ')}; en su marco propio, ${ex(peorMarco)}; África, ${AFRICA_SUMA} + ${SUDAN_BM} = ${AFRICA_SUMA + SUDAN_BM} km²`);
 console.log(`medida por el borde: casquetes con solución exacta, ${ex(peorCasq)}; frente al muestreo, ${pc(peorMuestra)}; el centro de una silueta, a ${peorCentroSil.toFixed(3)}° del de sus muestras`);
 console.log(`sala 1 (Mercator): Groenlandia × ${G0.f.toFixed(4)}, África × ${A0.f.toFixed(4)}, la Antártida × ${N0.f.toFixed(3)} con el ${pc(N0.fuera)} fuera; África mide ${REAL.toFixed(4)} veces Groenlandia y parece ${PARECE.toFixed(4)}; Groenlandia en (${(paso('ecuador').c || []).join(', ')}): × ${GE.f.toFixed(4)}`);
 console.log(`ruta: ${km1(KM_CORTO)} por el camino corto, que sube a ${(latMax / RAD).toFixed(3)}°, y ${km1(KM_FIJO)} con rumbo fijo (${pc(DEMAS)} más); lo que se comba en Mercator el corto, ${COMBA.mercCorto.toFixed(3)}; en el acimutal, ${COMBA.aciCorto.toFixed(3)} el corto y ${COMBA.aciFijo.toFixed(3)} el de rumbo fijo`);

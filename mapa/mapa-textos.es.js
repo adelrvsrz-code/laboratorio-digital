@@ -6,6 +6,9 @@
      piezas        nombre de cada pieza, para la lista
      frase         el mismo nombre como va dentro de una frase, con su artículo si lo lleva («la Antártida»)
      corta         los pocos que, dentro de una frase, tienen además una forma corta para donde la larga no cabe
+     porque        de cada pieza que entra con holgura (`holgada`, en mapa-data.js), por qué su silueta no mide lo que
+                   su cifra: lo que sigue a los dos puntos de f.lecAparta. Sin cifras: cuánto se aparta lo pone la
+                   exposición, que lo mide
      mapas         nombre de cada mapa de la sala 2
      dice          lo que conserva y lo que estropea cada uno, en una frase
      breve         lo mismo en menos palabras, para cuando esa frase no cabe en la línea que le queda a la lectura
@@ -22,6 +25,8 @@
 const T = (() => {
 /* «a» más el nombre de una pieza como va en una frase: «a Groenlandia», «a la Antártida», «al círculo» */
 const a = s => s.startsWith('el ') ? 'al ' + s.slice(3) : 'a ' + s;
+/* y «de»: «de Chile», «de la India», «del Reino Unido» */
+const de = s => s.startsWith('el ') ? 'del ' + s.slice(3) : 'de ' + s;
 const may = s => s.charAt(0).toUpperCase() + s.slice(1);
 return {
   lang: 'es',
@@ -119,7 +124,15 @@ return {
     cvMide: b => `${may(b)} mide`,
     cvLoQue: a => `lo que ${a}`,
     cvKm: (n, sup) => `${n}: ${sup}`,
+    cvKmAparta: (sup, pct, menos) => `${sup} (silueta: ${menos ? '−' : '+'}${pct})`,
+    cvAparta: (pct, menos) => `su silueta mide un ${pct} ${menos ? 'menos' : 'más'}`,
+    cvApartaC: (pct, menos) => `silueta: un ${pct} ${menos ? 'menos' : 'más'}`,
+    cvApartaDe: (nom, pct, menos) => `la silueta ${de(nom)} mide un ${pct} ${menos ? 'menos' : 'más'}`,
+    cvApartaDeC: (n, pct, menos) => `${n}, silueta: ${menos ? '−' : '+'}${pct}`,
     lecDonde: (nom, sup, donde) => `${may(nom)} mide ${sup} y tiene el centro ${donde}.`,
+    lecAparta: (pct, menos, porque) => `Su silueta mide un ${pct} ${menos ? 'menos' : 'más'} que esa cifra: ${porque}`,
+    lecApartaDe: (nom, pct, menos, porque) => `La silueta ${de(nom)} mide un ${pct} ${menos ? 'menos' : 'más'} que su cifra: ${porque}`,
+    lecApartaBreve: (nom, sup, pct, menos) => `${may(nom)}: ${sup}; su silueta, un ${pct} ${menos ? 'menos' : 'más'}.`,
     lecDa: veces => `El mapa le da ${veces} la superficie que le toca.`,
     lecFuera: pct => `El ${pct} de la pieza cae más allá de donde el mapa se corta y no se dibuja.`,
     lecRazon: (b, a, real, parece) => `${may(b)} mide ${real} lo que ${a}; en este mapa, ahora, parece que mide ${parece}.`,
@@ -141,15 +154,26 @@ return {
     groenlandia: 'Groenlandia', africa: 'África', antartida: 'Antártida', rusia: 'Rusia', canada: 'Canadá', alaska: 'Alaska', eeuu: 'Estados Unidos',
     brasil: 'Brasil', australia: 'Australia', mexico: 'México', rdcongo: 'R. D. del Congo', kazajistan: 'Kazajistán', indonesia: 'Indonesia', mongolia: 'Mongolia',
     peru: 'Perú', colombia: 'Colombia', sudafrica: 'Sudáfrica', madagascar: 'Madagascar', espana: 'España', francia: 'Francia', alemania: 'Alemania', italia: 'Italia',
-    noruega: 'Noruega', suecia: 'Suecia', finlandia: 'Finlandia', nuevazelanda: 'Nueva Zelanda', circulo: 'un círculo',
+    noruega: 'Noruega', suecia: 'Suecia', finlandia: 'Finlandia', nuevazelanda: 'Nueva Zelanda', china: 'China', india: 'India', argelia: 'Argelia', chile: 'Chile',
+    ucrania: 'Ucrania', filipinas: 'Filipinas', reinounido: 'Reino Unido', islandia: 'Islandia', circulo: 'un círculo',
   },
   frase: {
     groenlandia: 'Groenlandia', africa: 'África', antartida: 'la Antártida', rusia: 'Rusia', canada: 'Canadá', alaska: 'Alaska', eeuu: 'Estados Unidos',
     brasil: 'Brasil', australia: 'Australia', mexico: 'México', rdcongo: 'la República Democrática del Congo', kazajistan: 'Kazajistán', indonesia: 'Indonesia', mongolia: 'Mongolia',
     peru: 'Perú', colombia: 'Colombia', sudafrica: 'Sudáfrica', madagascar: 'Madagascar', espana: 'España', francia: 'Francia', alemania: 'Alemania', italia: 'Italia',
-    noruega: 'Noruega', suecia: 'Suecia', finlandia: 'Finlandia', nuevazelanda: 'Nueva Zelanda', circulo: 'el círculo',
+    noruega: 'Noruega', suecia: 'Suecia', finlandia: 'Finlandia', nuevazelanda: 'Nueva Zelanda', china: 'China', india: 'la India', argelia: 'Argelia', chile: 'Chile',
+    ucrania: 'Ucrania', filipinas: 'Filipinas', reinounido: 'el Reino Unido', islandia: 'Islandia', circulo: 'el círculo',
   },
   corta: { rdcongo: 'la R. D. del Congo' },
+  porque: {
+    china: 'la cifra, la oficial, es redonda y no consta qué territorios cuenta; la silueta es lo que China administra, sin Taiwán.',
+    india: 'la cifra, la oficial, cuenta toda Cachemira; la silueta, solo la parte que la India administra.',
+    argelia: 'la cifra es la oficial; contornos más finos tampoco llegan a ella, y no se ha averiguado por qué.',
+    chile: 'a esta escala la silueta no sigue los miles de islas y canales de la Patagonia; eso explica solo una parte.',
+    filipinas: 'la cifra es redonda y contornos más finos tampoco llegan a ella; la silueta, además, no dibuja miles de islas pequeñas.',
+    reinounido: 'a esta escala la silueta pierde detalle de la costa e islas pequeñas.',
+    islandia: 'la cifra es redonda, la silueta pierde detalle de la costa y, tan al norte, la esfera mide de menos.',
+  },
   mapas: { lambert: 'Lambert', equi: 'equirrectangular', mercator: 'Mercator', gallpeters: 'Gall-Peters', equalearth: 'Equal Earth', acimutal: 'acimutal', winkel: 'Winkel Tripel' },
   dice: {
     lambert: 'Cilíndrico de Lambert: conserva las superficies y lo paga con las formas, que aplasta cada vez más lejos del ecuador.',
@@ -183,7 +207,8 @@ return {
 
   notas: {
     esfera: { n: 'Una Tierra esférica', d: 'Aquí la Tierra es una esfera de 6 371 km de radio, el radio medio. La de verdad está achatada un 0,3 %: los mapas de precisión lo tienen en cuenta, pero nada de lo que se ve aquí cambiaría a simple vista.' },
-    siluetas: { n: 'Las siluetas', d: 'Los contornos son los de Natural Earth a escala 1:50 millones, de dominio público, simplificados. Una pieza solo está en la lista si su silueta mide lo mismo que su superficie de referencia con un 2 % de margen; por eso faltan países como la India o el Reino Unido. Natural Earth dibuja quién administra cada territorio, no a quién pertenece; aquí Rusia va sin Crimea, que es como la mide su cifra de referencia, y el fondo del mapa no dibuja fronteras.' },
+    siluetas: { n: 'Las siluetas', d: 'Los contornos son los de Natural Earth a escala 1:50 millones, de dominio público, simplificados. Una pieza está en la lista si su silueta mide lo mismo que su superficie de referencia con un 2 % de margen; siete entran con más, hasta un 5 %, y la nota siguiente dice cuáles y por qué. Arabia Saudí, Marruecos y Pakistán se apartan más y no están. Natural Earth dibuja quién administra cada territorio, no a quién pertenece; aquí Rusia va sin Crimea y Ucrania con ella, que es como las miden sus cifras de referencia, y el fondo del mapa no dibuja fronteras.' },
+    holgura: { n: 'Las siete que entran con holgura', d: 'La silueta de estas siete piezas se aparta de su cifra entre un 2 % y un 5 %. De la India, el Reino Unido e Islandia la causa está medida; de Argelia, Chile, China y Filipinas, solo en parte. Al elegir una, la exposición lo dice junto a su cifra. Pieza por pieza:' },
     superficies: { n: 'Cuánto mide cada pieza', d: 'Las superficies son las del anuario demográfico de las Naciones Unidas de 2024. Groenlandia, 2 166 086 km², que es también la cifra de su oficina de estadística. África, 30,3 millones de km²: la suma de los países y territorios del anuario, con Sudán tomado del Banco Mundial porque el anuario lo deja en blanco. La Antártida, 13,8 millones de km² con sus plataformas de hielo, del British Antarctic Survey. Alaska y Estados Unidos, de su oficina del censo: la tierra firme de Alaska, y el país sin sus aguas costeras.' },
     veces: { n: 'Qué quiere decir «× 16,4»', d: 'La cifra que acompaña a cada pieza es cuánto agranda el mapa su superficie: la que ocupa en el dibujo, partida por la que le tocaría si todo el mapa estuviera a la misma escala, que en Mercator es la del ecuador. No es una estimación: se calcula siguiendo el contorno de la pieza. Lo que cae fuera del mapa no cuenta.' },
     globo: { n: 'El globo testigo', d: 'El globo es la Tierra vista desde muy lejos, de frente al centro de la pieza. Lo que queda en su centro se ve con su forma y su tamaño; lo que se acerca al borde se ve de lado, más estrecho, como en un globo de verdad. Por eso una pieza muy grande, como África, ocupa en el globo algo menos que en el ecuador del mapa.' },

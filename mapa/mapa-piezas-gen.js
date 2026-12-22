@@ -9,8 +9,8 @@
      https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_antarctic_ice_shelves_polys.geojson
 
    Qué hace con cada pieza:
-     1. Toma los polígonos de uno o de varios países (`de`), todos o los que caen en una caja (`caja`), y quita los que
-        contienen un punto dado (`sin`).
+     1. Toma los polígonos de uno o de varios países (`de`), todos o los que caen en una caja (`caja`), quita los que
+        contienen un punto dado (`sin`) y añade los de otro país que contienen otro (`mas`).
      2. Si la pieza junta varios países (`funde`), borra las fronteras de dentro: un lado que aparece en dos
         polígonos, recorrido en sentidos opuestos, es interior y se quita; lo que queda son las costas. Eso vale
         cuando los polígonos comparten sus vértices, como los países entre sí. La Antártida y sus plataformas de
@@ -29,8 +29,9 @@
    siempre el mismo resultado: no escribe ni la fecha ni nada que cambie de una vez a otra.
 
    Natural Earth dibuja cada país con el territorio que administra de hecho. Por eso a Rusia se le quita aquí el
-   polígono de Crimea: la superficie de referencia con que se compara la silueta (la de la tabla de la ONU, en
-   mapa-data.js) no la cuenta. Qué piezas entran y por qué, en mapa-NOTAS.md.
+   polígono de Crimea y a Ucrania se le añade: la superficie de referencia con que se compara cada silueta (la de la
+   tabla de la ONU, en mapa-data.js) no la cuenta en Rusia y sí en Ucrania. Qué piezas entran y por qué, en
+   mapa-NOTAS.md.
 
    Uso:  node mapa-piezas-gen.js <carpeta>             calcula, compara con el mapa-piezas.js que haya y no escribe
          node mapa-piezas-gen.js <carpeta> --escribe   escribe mapa-piezas.js
@@ -49,8 +50,9 @@ const RAD = Math.PI / 180;
 
 /* El catálogo. de: el código de tres letras de Natural Earth (ADM0_A3) o, con `continente`, todos los países que
    Natural Earth pone en él. caja: [oeste, sur, este, norte], una o varias; entran los polígonos que caben enteros en
-   alguna. sin: puntos [lon, lat]; se quita el polígono que contenga alguno. hielo: se añaden las plataformas de
-   hielo. funde: se borran las fronteras interiores. une: se pintan juntas las capas y se saca el contorno. */
+   alguna. sin: puntos [lon, lat]; se quita el polígono que contenga alguno. mas: { de, en }; se añade, del país `de`,
+   el polígono que contenga cada punto de `en`. hielo: se añaden las plataformas de hielo. funde: se borran las
+   fronteras interiores. une: se pintan juntas las capas y se saca el contorno. */
 const PIEZAS = [
   { id: 'groenlandia', de: 'GRL' },
   { id: 'africa', continente: 'Africa', funde: true },
@@ -78,6 +80,14 @@ const PIEZAS = [
   { id: 'suecia', de: 'SWE' },
   { id: 'finlandia', de: 'FIN' },
   { id: 'nuevazelanda', de: 'NZL' },
+  { id: 'china', de: 'CHN' },
+  { id: 'india', de: 'IND' },
+  { id: 'argelia', de: 'DZA' },
+  { id: 'chile', de: 'CHL', caja: [[-77, -57, -66, -17]] },                       /* sin sus islas del Pacífico: Pascua, Juan Fernández */
+  { id: 'ucrania', de: 'UKR', mas: { de: 'RUS', en: [[34.1, 45.3]] }, funde: true },   /* con Crimea */
+  { id: 'filipinas', de: 'PHL' },
+  { id: 'reinounido', de: 'GBR' },
+  { id: 'islandia', de: 'ISL' },
 ];
 
 /* ---------- geometría ---------- */
@@ -299,6 +309,11 @@ function pieza(def, paises, hielo) {
   if (def.hielo) polys = polys.concat(hielo.features.flatMap(f => poligonos(f.geometry)));
   if (def.caja) polys = polys.filter(poly => def.caja.some(c => poly[0].every(p => p[0] >= c[0] && p[0] <= c[2] && p[1] >= c[1] && p[1] <= c[3])));
   if (def.sin) { const n = polys.length; polys = polys.filter(poly => !def.sin.some(p => dentro(poly[0], p))); if (polys.length !== n - def.sin.length) throw new Error(def.id + ': no se ha quitado un polígono por cada punto de «sin»'); }
+  if (def.mas) {
+    const otros = paises.features.filter(f => f.properties.ADM0_A3 === def.mas.de).flatMap(f => poligonos(f.geometry)).filter(poly => def.mas.en.some(p => dentro(poly[0], p)));
+    if (otros.length !== def.mas.en.length) throw new Error(def.id + ': no se ha añadido un polígono por cada punto de «mas»');
+    polys = polys.concat(otros);
+  }
   const bruta = polys.reduce((s, poly) => s + poly.reduce((t, r, i) => t + (i ? -1 : 1) * km2(r), 0), 0);
   const fin = bruta < FINURA.hasta ? FINURA.pequena : FINURA.grande;
   let rings = def.une ? unir(polys, fin.tol, fin.min) : def.funde ? fundir(polys) : polys.flat();
@@ -325,8 +340,9 @@ function generar(dir) {
    las siluetas de este catálogo, simplificadas y redondeadas a centésimas de grado: las de menos de ${FINURA.hasta / 1e6} millones de
    km², con ${dec(FINURA.pequena.tol)}° de tolerancia sobre el terreno y sin anillos de menos de ${FINURA.pequena.min} km²; las mayores, con ${dec(FINURA.grande.tol)}° y sin
    anillos de menos de ${FINURA.grande.min} km². Natural Earth dibuja cada país con el territorio que administra de hecho; a Rusia se
-   le ha quitado el polígono de Crimea, África es la suma de los países que Natural Earth pone en ese continente,
-   sin fronteras, y la Antártida es el contorno de su tierra y sus plataformas de hielo juntas (más, en mapa-NOTAS.md).
+   le ha quitado el polígono de Crimea y a Ucrania se le ha añadido, África es la suma de los países que Natural
+   Earth pone en ese continente, sin fronteras, y la Antártida es el contorno de su tierra y sus plataformas de hielo
+   juntas (más, en mapa-NOTAS.md).
      c     el centro de la silueta, [longitud, latitud], en grados: el de su superficie
      r     grados que se aparta de él su punto más lejano
      km2   la superficie de la silueta sobre una esfera de ${dec(RADIO)} km de radio; mapa-check.js la vuelve a medir y

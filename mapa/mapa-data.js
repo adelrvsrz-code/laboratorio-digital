@@ -13,10 +13,14 @@ const VISTAS = ['pieza', 'precio', 'cascara'];
      censo   Oficina del Censo de los Estados Unidos (2010): de Alaska, la tierra firme; del país, la tierra firme,
              las aguas interiores y los Grandes Lagos, sin las aguas costeras ni el mar territorial
    Una pieza solo está aquí si su silueta mide lo que dice su fuente con un 2 % de margen (MARGEN; lo exige
-   mapa-check.js, que vuelve a teclear estas cifras). El orden es el de la lista que ve el visitante.
+   mapa-check.js, que vuelve a teclear estas cifras). Las que llevan `holgada` entran con más, hasta un 5 % (HOLGURA):
+   de cada una la exposición dice, al elegirla, cuánto se aparta su silueta de su cifra y por qué, hasta donde se ha
+   medido (`porque`, en los textos; las medidas y lo que falta por explicar, en mapa-NOTAS.md, decisión 5). Una
+   pieza que cabe en el 2 % no puede llevar la marca. El orden no es el de la lista que ve el visitante, que va por
+   orden alfabético en cada idioma.
    La última no es un país: un círculo de `radio` km, con el centro donde dice `c` [longitud, latitud]; su superficie
    es la de un casquete de esfera y se calcula. */
-const MARGEN = 0.02;
+const MARGEN = 0.02, HOLGURA = 0.05;
 const PIEZAS = [
   { id: 'groenlandia', ref: 2166086, de: 'onu' },
   { id: 'africa', ref: 30283585, de: 'suma' },
@@ -44,6 +48,14 @@ const PIEZAS = [
   { id: 'suecia', ref: 438574, de: 'onu' },
   { id: 'finlandia', ref: 336884, de: 'onu' },
   { id: 'nuevazelanda', ref: 268164, de: 'onu' },
+  { id: 'china', ref: 9600000, de: 'onu', holgada: true },
+  { id: 'india', ref: 3287263, de: 'onu', holgada: true },
+  { id: 'argelia', ref: 2381741, de: 'onu', holgada: true },
+  { id: 'chile', ref: 756102, de: 'onu', holgada: true },
+  { id: 'ucrania', ref: 603500, de: 'onu' },
+  { id: 'filipinas', ref: 300000, de: 'onu', holgada: true },
+  { id: 'reinounido', ref: 244376, de: 'onu', holgada: true },
+  { id: 'islandia', ref: 103000, de: 'onu', holgada: true },
   { id: 'circulo', radio: 1000, c: [0, 0] },
 ];
 /* con qué se empieza: la pieza que se arrastra y la que se queda en su sitio para comparar */
@@ -107,7 +119,8 @@ const CERTEZAS = ['mat', 'ref', 'calc', 'convenio', 'doc'];
    lo exige y recalcula las que salen de la geometría); las fuentes están en mapa-NOTAS.md. */
 const NOTAS = [
   { id: 'esfera', z: 'convenio', cifras: [6371, 0.3] },                          /* km del radio; lo que está achatada, en % */
-  { id: 'siluetas', z: 'ref', cifras: [1, 5e7, 2] },                             /* la escala; el margen, en % */
+  { id: 'siluetas', z: 'ref', cifras: [1, 5e7, 2, 7, 5] },                       /* la escala; el margen, en %; cuántas piezas entran con más, y hasta cuánto */
+  { id: 'holgura', z: 'calc', cifras: [7, 2, 5] },                               /* cuántas son; entre qué márgenes, en %. Detrás de su texto, la exposición pone una frase por pieza */
   { id: 'superficies', z: 'ref', cifras: [2024, 30.3e6, 2166086, 13.8e6] },      /* el anuario; África; Groenlandia; la Antártida */
   { id: 'veces', z: 'calc', cifras: [16.4] },                                    /* lo que Mercator agranda Groenlandia */
   { id: 'globo', z: 'mat', cifras: [] },
