@@ -279,7 +279,7 @@ Cada enlace abre la exposición donde se ve la cifra que cita la frase. El de la
 ## Cómo escribir una nota nueva
 
 1. En `notas-data.js`, una entrada al principio de `NOTAS` (van de la más reciente a la más antigua): `id`, `expo`, `fecha`, `slug` en cada idioma, `enlaces` (al menos `expo`, el del botón final), `figuras` y `cifras`. Si la exposición no declara aún `fuentes` y `da` en `EXPOS`, se añaden: son sus archivos de matemáticas y datos, y los nombres que definen.
-2. En `notas-textos.es.js` y `notas-textos.en.js`, la entrada de la nota con las mismas claves. Las cifras calculadas se escriben como `${c.clave}`; los miles tecleados, con espacio normal.
+2. En `notas-textos.es.js` y `notas-textos.en.js`, la entrada de la nota con las mismas claves. Las cifras calculadas se escriben como `${c.clave}`; los miles y el «%» tecleados, con espacio normal.
 3. Si lleva figuras nuevas, una función por figura en `notas-figuras.js` y sus clases de color en `notas-styles.css`.
 4. En `notas-check.js`, la entrada de `SABIDO` con cada cifra calculada por otro camino. Si no hay otro camino, una función que la acote con las demás, y se dice en la tabla de rigor.
 5. Si es la primera nota de su exposición: el marcador `{{NOTAS}}` en la plantilla de la exposición (y su estilo) y `notas: '<id>'` en su build.

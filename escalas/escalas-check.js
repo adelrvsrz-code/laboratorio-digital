@@ -202,6 +202,9 @@ if (!tpl.includes('<html lang="{{LANG}}">')) fail('la plantilla debe declarar el
 const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]))];
 const uiApp = [...new Set([...app.matchAll(/T\.ui\[['"]([^'"]+)['"]\]/g)].map(m => m[1]))];
 const fApp = [...new Set([...app.matchAll(/T\.f\.(\w+)/g)].map(m => m[1]))];
+/* el buscador compara lo que se teclea, con espacios normales, con textos que `prose` ya ha afinado: norm los iguala */
+const norm = vm.runInNewContext((/\nconst norm = (s => .*);\n/.exec(app) || [])[1] || 'null');
+if (typeof norm !== 'function') fail('no encuentro en escalas-app.js la función norm del buscador');
 
 /* 3. textos: un archivo por idioma; el español es la referencia y los demás deben tener las mismas claves */
 const base = {}; vm.createContext(base);
@@ -213,7 +216,8 @@ for (const lang of langs) {
   const file = 'escalas-textos.' + lang + '.js', T = texts[lang] = loadTexts(path.join(here, file)), ref = texts.es;
   const err = (...a) => fail(file + ':', ...a);
   if (T.lang !== lang) err('declara el idioma', T.lang);
-  if (!base.BASEFMT.REG[lang]) err('base-fmt.js no tiene configuración regional para', lang);
+  if (!base.BASEFMT.REG[lang]) { err('base-fmt.js no tiene configuración regional para', lang); continue; }
+  const { prose } = base.BASEFMT(lang);
   const str = (v, what, min = 1) => { if (typeof v !== 'string' || v.trim().length < min) err(what, min > 1 ? 'falta o es demasiado corto' : 'falta'); else if (v !== v.trim() || / {2}/.test(v)) err(what, 'tiene espacios de más'); };
   for (const [k, v] of Object.entries(T.ui)) str(v, 'ui «' + k + '»');
   for (const [k, v] of Object.entries(T.f)) if (typeof v !== 'function') err('f.' + k, 'debe ser una función');
@@ -230,6 +234,7 @@ for (const lang of langs) {
     const t = T.obj[o.id];
     if (!t) { err('falta el objeto', o.id); continue; }
     str(t.n, o.id + '.n'); str(t.sub, o.id + '.sub'); str(t.d, o.id + '.d (descripción)', 40);
+    if (norm && t.d && norm(prose(t.d)) !== norm(t.d)) err(o.id + '.d', 'no saldría en el buscador al teclear una de sus cifras');
     for (const k of Object.keys(t)) if (!['n', 'sub', 'd', 'lab', 'img'].includes(k)) err(o.id, 'tiene un campo desconocido:', k);
     if ('img' in t) { str(t.img, o.id + '.img (nota de la imagen)', 20); if (!IMAGENES[o.id]) err(o.id, 'lleva img y no tiene imagen'); }
     if ('lab' in t) { str(t.lab, o.id + '.lab'); if (!ICON.make([o.i[0], Object.assign({}, o.i[1], { label: '§§' })]).includes('§§')) err(o.id, 'lleva lab y su icono no admite rótulo'); }
