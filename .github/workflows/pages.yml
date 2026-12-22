@@ -129,6 +129,15 @@ jobs:
           node --check mapa/mapa-app.js
           node --check mapa/mapa-piezas-gen.js
           node mapa/mapa-check.js
+          node --check co2/co2-fis.js
+          node --check co2/co2-tablas.js
+          node --check co2/co2-data.js
+          node --check co2/co2-textos.es.js
+          node --check co2/co2-textos.en.js
+          node --check co2/co2-app.js
+          node --check co2/co2-partes.js
+          node --check co2/co2-tablas-gen.js
+          node co2/co2-check.js
           node --check notas/notas-data.js
           node --check notas/notas-figuras.js
           node --check notas/notas-textos.es.js
@@ -173,6 +182,7 @@ jobs:
           node abuelos/abuelos-build.js --sitio _site
           node cielo/cielo-build.js --sitio _site
           node mapa/mapa-build.js --sitio _site
+          node co2/co2-build.js --sitio _site
           node notas/notas-build.js --sitio _site
           node portada/portada-build.js --sitio _site
           node base/base-sitio.js --sitio _site

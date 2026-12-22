@@ -341,8 +341,41 @@ const MAPA = (() => {
     huecoMedio: [1 - 2 / Math.PI, 1e-9], gajos: 12, cerca: 10, cm: [2 * Math.PI * R * (b ** 3 / 6 - b ** 5 / 120 + b ** 7 / 5040) * 1e5, 1e-6], R,
   };
 })();
+/* cuatro: lo que tarda en irse el CO₂, sin las tablas de la exposición ni sus cuentas; todo va tecleado de las fuentes. Lo
+   que hay en el aire, lo que baja cada año y lo que se queda, del Global Carbon Budget de 2026. Del exceso, lo que dicen
+   Joos y otros (2013) en su resumen (60 ± 14 % a los 20 años, 41 ± 13 a los 100 y 25 ± 9 a los 1 000) y, para lo que hay
+   que contar entre esas fechas, el ajuste de su tabla 5, que de los 15 a los 100 años no se aparta un punto de la media.
+   De las moléculas que se soltaron, Jeltsch-Thömmes y Joos (2020), tabla 2, la columna del pulso de solo carbono 14. Del
+   carbono 14 de las bombas, Graven y otros (2017), tabla S1, hemisferio norte. Y de lo que queda a los 100 000 años, las
+   tablas de los tres estudios: la 2 de Jeltsch-Thömmes y Joos, la E2 de Kaufhold y otros (2025), que da fracciones de la
+   concentración máxima y no de lo emitido, y la 1 de Archer (2005). */
+const CARBONO = (() => {
+  const x = N.expo('co2'), nota = D.NOTAS.find(e => e.id === 'cuatro'), caso = nota.caso(x);
+  const suma = (a, tau) => t => a.reduce((s, v, i) => s + v * (i ? Math.exp(-t / tau[i - 1]) : 1), 0);
+  const AIRE = 904, PLANTAS = 130, MAR = 80, baja = PLANTAS + MAR, QUEDA = { mar: 3.0, tierra: 2.5 }, neto = QUEDA.mar + QUEDA.tierra, PPM = 2.124;
+  const RESUMEN = { 20: [60, 14], 100: [41, 13], 1000: [25, 9] }, exceso = suma([21.73, 22.40, 28.24, 27.63], [394.4, 36.54, 4.304]), sueltas = suma([.1, 1.7, 8.2, 27.4, 62.9], [7510, 209, 15, 4]);
+  const C14 = { 1950: -24.8, 1964: 835.7, 1974: 400.8, 1984: 209.3, 2015: 13.8 }, sobra = a => (C14[a] - C14[1950]) / (C14[1964] - C14[1950]);
+  const LARGOS = [suma([.8, 4.4, 11.2, 22.4, 31.0, 29.7], [68521, 5312, 362, 47, 6])(1e5), ...[[500, 516, [0, .14, .02, .04], [290, 18213, 151392]], [1000, 752, [0, .22, .02, .07], [322, 5440, 107949]]].map(([gtc, pico, a, tau]) => 100 * suma(a, tau)(1e5) * pico * PPM / gtc), 6.7, 6.5], SUELTAN = [300, 500, 1000];
+  /* en qué año pasa por la mitad una curva que baja, paso a paso */
+  const mitad = f => { let t = 1; while (f(t) > 50) t += .01; return t; };
+  for (let t = 15; t <= 100; t++) ok(Math.abs(exceso(t) - caso.exceso(t).v) < 1, 'cuatro: a los ' + t + ' años, el exceso de la exposición se aparta del ajuste del artículo: ' + [caso.exceso(t).v, exceso(t)].join(' '));
+  for (const t of Object.keys(RESUMEN)) ok(Math.round(caso.exceso(+t).v) === RESUMEN[t][0] && Math.round(caso.exceso(+t).d) === RESUMEN[t][1], 'cuatro: a los ' + t + ' años, el exceso no es el del resumen del artículo');
+  for (let t = 0; t <= 100; t++) ok(Math.abs(caso.tuyos(t) - Math.min(100, sueltas(t))) < 1e-9, 'cuatro: la curva de las moléculas que se soltaron no es la de su tabla');
+  /* lo que el texto afirma sin dar la cuenta */
+  ok(caso.bomba.every(([t, p]) => t < 5 || (t < 35 ? p > sueltas(t) + 2 : t < 45 || p < sueltas(t) - 1)), 'cuatro: el carbono 14 medido ya no va primero por encima de la curva de las moléculas que se soltaron y al final por debajo');
+  ok(Math.abs(sobra(1974) - .5) < .01, 'cuatro: a los 10 años ya no quedaba la mitad del carbono 14 que sobraba: ' + sobra(1974));
+  ok(Math.round(mitad(t => caso.exceso(t).v - caso.exceso(t).d)) === 15 && Math.round(mitad(t => caso.exceso(t).v + caso.exceso(t).d)) === 143, 'cuatro: con el margen, la mitad del exceso ya no se va entre los 15 y los 143 años');
+  ok(Math.min(...SUELTAN) === 300 && Math.max(...SUELTAN) === 1000 && x.ESTUDIOS.every(e => SUELTAN.includes(e.gtc)) && new Set(x.ESTUDIOS.map(e => e.de)).size === 3, 'cuatro: los estudios largos ya no son tres o ya no sueltan entre 300 000 millones y 1 billón de toneladas');
+  return {
+    vida: [AIRE / baja, 1e-9], vida0: 4, aire: AIRE * 1e9, plantas: PLANTAS * 1e9, mar: MAR * 1e9, baja: 210e9, neto: 5.5e9, netoMar: 3e9, netoTierra: 2.5e9, netoPct: [neto / baja, 1e-9],
+    ano: 1964, ano20: 1984, veces: [(1000 + C14[1964]) / (1000 + C14[1950]), 1e-9], b20: [sobra(1984), 1e-9], pulso: 1e11, modelos: 15, n: Math.round(100 / PPM),
+    mas20: Math.round(47 * exceso(20) / 100), tuyos20: Math.round(47 * sueltas(20) / 100), mitad: [mitad(exceso), .5],
+    a100: [RESUMEN[100][0] / 100, .005], d100: [RESUMEN[100][1], .5], a1000: [RESUMEN[1000][0] / 100, .005], d1000: [RESUMEN[1000][1], .5],
+    fin0: [Math.min(...LARGOS) / 100, 1e-9], fin1: [Math.max(...LARGOS) / 100, 1e-9],
+  };
+})();
 const SABIDO = {
-  groenlandia: MAPA, violeta: VIOLETA, billon: BILLON, hongos: HONGOS, fechas: FECHAS, gemelos: GEMELOS, atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
+  cuatro: CARBONO, groenlandia: MAPA, violeta: VIOLETA, billon: BILLON, hongos: HONGOS, fechas: FECHAS, gemelos: GEMELOS, atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
   piano: {
     quintas: 12 * cents(1.5), octavas: 8400, coma, tres: Number(3n ** 12n), dos: Number(2n ** 19n), igual: coma / 12, raiz: Math.pow(2, 1 / 12),
     meso: sintonica / 4, loboMeso: 8400 - 11 * (cents(1.5) - sintonica / 4) - cents(1.5), pura: cents(5 / 4), tercera: 400 - cents(5 / 4), doHz: DO,

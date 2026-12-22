@@ -110,6 +110,17 @@ const EXPOS = {
         r: x => CASCARA.marcas.some(e => String(e) === x) || entre(x, CASCARA.min, CASCARA.max), modo: x => MODOS.includes(x) };
       return VISTAS.includes(v) && Object.keys(o).every(k => Object.keys(admite).includes(k) && admite[k](o[k])) && ('a' in o ? o.a : INICIAL.a) !== ('b' in o ? o.b : INICIAL.b);
     } },
+  co2: { rutas: { es: 'cuanto-tarda-en-irse-el-co2/', en: 'en/how-long-co2-stays/' }, tinte: '#ffd166',
+    fuentes: ['../co2/co2-fis.js', '../co2/co2-tablas.js', '../co2/co2-data.js'], da: ['CO2', 'TABLAS', 'VISTAS', 'TIEMPOS', 'FECHAS', 'EJE', 'CANTIDADES', 'AIRES', 'ESTUDIOS', 'MOLECULA', 'INTERCAMBIO', 'MAR', 'MODOS', 'INICIAL', 'RECORRIDO'],
+    /* la sala y, tras «&»: t (los años de la sala 1: uno de los momentos del mando), q (cuánto se suelta), y (los años de la
+       sala 2), tu y c (si se marcan los tuyos y si se ve el carbono 14 medido), ppm (el aire de partida de la sala 3) y modo
+       (lo que hace el mar) */
+    vale: ({ VISTAS, TIEMPOS, CANTIDADES, MOLECULA, MAR, MODOS }, h) => {
+      const [v, ...resto] = h.split('&'), entero = (x, a, b) => /^\d+$/.test(x) && +x >= a && +x <= b;
+      const admite = { t: x => TIEMPOS.some(t => String(t) === x), q: x => CANTIDADES.some(c => c.id === x), y: x => entero(x, 0, MOLECULA.max), tu: x => x === '0' || x === '1', c: x => x === '0' || x === '1',
+        ppm: x => entero(x, MAR.min, MAR.max), modo: x => MODOS.includes(x) };
+      return VISTAS.includes(v) && resto.every(kv => { const i = kv.indexOf('='), k = kv.slice(0, i); return Object.keys(admite).includes(k) && admite[k](kv.slice(i + 1)); });
+    } },
 };
 
 /* Rutas públicas de la sección por idioma: el índice, y cada nota en <índice><slug>/. */
@@ -153,7 +164,40 @@ const CONO_S = { nm: 400, parte: .05665002 };
 /* Nota del mapa: las dos latitudes en las que el texto dice cuánto agranda el mapa de Mercator. */
 const MERCATOR = { lats: [60, 80] };
 
+/* Nota del CO₂: lo que cada año se queda en el mar y en la tierra de todo lo que baja del aire, en GtC: los dos sumideros del
+   Global Carbon Budget 2026, media de 2016 a 2025. La exposición no los usa; lo que baja y lo que hay sí son suyos. */
+const SUMIDEROS = { mar: 3.0, tierra: 2.5 };
+
 const NOTAS = [
+  {
+    id: 'cuatro', expo: 'co2', fecha: '2026-12-22',
+    slug: { es: 'por-que-una-molecula-de-co2-dura-cuatro-anos-y-el-exceso-miles', en: 'why-a-co2-molecule-lasts-four-years-and-the-excess-thousands' },
+    /* el caso: lo que queda en el aire a los t años, en tanto por ciento, de lo que se soltó. exceso: de lo que hay de más,
+       con su margen (los modelos de la sala 1); tuyos: de las moléculas que se soltaron (la curva de la sala 2). bomba: el
+       carbono 14 que sobraba en cada año desde el del máximo, con ese como 100 */
+    caso: ({ CO2, TABLAS, MOLECULA }) => {
+      const exceso = t => { const p = CO2.pulso(TABLAS, t); return { v: p.aire, d: p.aireD }; }, tuyos = t => 100 * Math.min(1, CO2.curva(MOLECULA.tuyos)(t));
+      const b = TABLAS.bomba, { maximo, antes } = MOLECULA.bomba, de = a => b.v[a - b.desde], bomba = [];
+      for (let a = maximo; a < b.desde + b.v.length; a++) bomba.push([a - maximo, 100 * (de(a) - de(antes)) / (de(maximo) - de(antes))]);
+      return { exceso, tuyos, bomba, veces: (1000 + de(maximo)) / (1000 + de(antes)) };
+    },
+    enlaces: { expo: 'pulso&t=0', bombas: 'molecula&y=20&c=1', tuyos: 'molecula&y=20', siglo: 'pulso&t=100', cienmil: 'pulso&t=100000', mar: 'mar' },
+    figuras: ['dosvidas'],
+    cifras(x) {
+      const { CO2, TABLAS, ESTUDIOS, MOLECULA, INTERCAMBIO: I, CANTIDADES } = x, k = this.caso(x), baja = I.tierra + I.mar, neto = SUMIDEROS.mar + SUMIDEROS.tierra, fin = CO2.banda(ESTUDIOS, 1e5), granos = p => Math.round(MOLECULA.pulso * p / 100);
+      return {
+        vida: [I.aire / baja, 'num', 1], vida0: [Math.round(I.aire / baja), 'num', 0],                    /* lo que pasa en el aire una molécula, en años */
+        aire: [I.aire * 1e9, 'cuenta'], plantas: [I.tierra * 1e9, 'cuenta'], mar: [I.mar * 1e9, 'cuenta'], baja: [baja * 1e9, 'cuenta'],   /* lo que hay en el aire y lo que baja cada año, en toneladas de carbono */
+        neto: [neto * 1e9, 'cuenta'], netoMar: [SUMIDEROS.mar * 1e9, 'cuenta'], netoTierra: [SUMIDEROS.tierra * 1e9, 'cuenta'], netoPct: [neto / baja, 'pct', 1],      /* lo que no vuelve */
+        ano: [MOLECULA.bomba.maximo, 'ano'], veces: [k.veces, 'num', 2], b20: [k.bomba[20][1] / 100, 'pct', 0], ano20: [MOLECULA.bomba.maximo + 20, 'ano'],              /* el carbono 14 de las bombas */
+        pulso: [CANTIDADES.find(c => c.id === 'pulso').kg / CO2.MASA / 1e3, 'cuenta'], modelos: [Math.max(...TABLAS.modelos), 'num', 0],                                /* lo que sueltan los modelos, en toneladas de carbono, y cuántos son */
+        n: [MOLECULA.pulso, 'num', 0], mas20: [granos(k.exceso(20).v), 'num', 0], tuyos20: [granos(k.tuyos(20)), 'num', 0],                                             /* de 47 de más, a los 20 años: los que hay y los que son de los que se soltaron */
+        mitad: [CO2.cuando(t => k.exceso(t).v, 50, 1, 1000), 'num', 0],                                                                                                /* cuándo se ha ido la mitad */
+        a100: [k.exceso(100).v / 100, 'pct', 0], d100: [k.exceso(100).d, 'num', 0], a1000: [k.exceso(1000).v / 100, 'pct', 0], d1000: [k.exceso(1000).d, 'num', 0],    /* lo que queda del exceso, con dos desviaciones típicas */
+        fin0: [fin.min / 100, 'pct', 0], fin1: [fin.max / 100, 'pct', 0],                                                                                              /* a los 100 000 años, según el estudio */
+      };
+    },
+  },
   {
     id: 'groenlandia', expo: 'mapa', fecha: '2026-12-22',
     slug: { es: 'por-que-groenlandia-parece-tan-grande-como-africa', en: 'why-greenland-looks-as-big-as-africa' },

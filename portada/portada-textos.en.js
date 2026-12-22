@@ -10,6 +10,7 @@ const T = {
   },
 
   frases: {
+    'co2': 'Release a hundred grains and see how many are still in the air 100 000 years on.',
     'mapa': 'Drag Greenland to the equator and watch it shrink.',
     'cielo': 'Drag the Sun across a calculated sky, from midday to the blue hour.',
     'abuelos': 'A few centuries back, your tree has more places than there were people in the world.',

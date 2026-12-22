@@ -39,6 +39,7 @@ const T = {
     'abuelos': 'The tree that doesn’t fit',
     'cielo': 'Why the sky is blue',
     'mapa': 'The map that lies',
+    'co2': 'How long CO₂ stays in the air',
   },
 
   cert: {
@@ -50,6 +51,55 @@ const T = {
   },
 
   notas: {
+    'cuatro': {
+      titulo: 'Why a CO₂ molecule lasts 4 years in the air and the excess, thousands',
+      descripcion: c => `A CO₂ molecule spends about ${c.vida0} years in the air, and the excess takes thousands to go. Both figures are true: they answer different questions.`,
+      entrada: c => `How long does CO₂ last in the air? Some say ${c.vida0} years; others, thousands. Both are right: some count how long a molecule takes to leave, and others, how long the excess takes to go.`,
+      cuerpo: c => [
+        ['h', 'Four years, if you count molecules'],
+        ['p', `The air holds ${c.aire} tonnes of carbon in the form of CO₂. Every year plants take up some ${c.plantas}, and the sea, some ${c.mar}. At that rate, in ${c.vida} years as much CO₂ passes through them as there is in the whole of the air, and that is how long, on average, any one molecule spends there before a leaf picks it up or it dissolves in the water. The figure is not in dispute: the IPCC says “about 4 years”.`],
+        ['p', `It has been measured, too. The nuclear tests of the Cold War filled the air with carbon-14, and by ${c.ano} there was ${c.veces} times as much as before. That tagged carbon was gradually swapped for carbon from the sea and from plants. After 10 years half of the surplus was left in the air, and after 20, [${c.b20}](#bombas).`],
+        ['p', 'From there to thinking that what we emit goes just as fast there is one step, and it is a false one. The sea and the plants take up CO₂, but they also give it back.'],
+        ['h', 'Thousands, if you count the excess'],
+        ['p', `Think of a full hotel where every guest stays ${c.vida0} nights. In a week’s time none of today’s guests will be left, and the hotel may be just as full, because for each one who leaves another arrives. How long a stay lasts does not tell you when the hotel will empty. For that you have to count how many more leave than arrive.`],
+        ['p', `In the air, very few more leave. Of the ${c.baja} tonnes of carbon that go down every year into the sea and the land, nearly all come back up: only some ${c.neto} stay, ${c.netoPct}. The excess goes by that difference, not by everything that goes down.`],
+        ['p', `What happens next has been worked out many times. In 2013, ${c.modelos} models doing the same experiment were compared: release ${c.pulso} tonnes of carbon at a stroke and see what happens. [After 20 years](#tuyos), out of every ${c.n} molecules released ${c.tuyos20} are left in the air, and yet there are still ${c.mas20} extra. Those that make up the difference were in the sea or in a plant, and have come up to take their place.`],
+        ['fig', 'dosvidas'],
+        ['p', `Half of the excess goes in ${c.mitad} years, and then the fall slows down. [After 100 years](#siglo) ${c.a100} is left, give or take ${c.d100} points, and after 1 000, ${c.a1000}, give or take ${c.d1000}. [After 100 000](#cienmil) there is still between ${c.fin0} and ${c.fin1}, depending on the study.`],
+        ['p', 'It slows down because the one that takes most is the sea, and the sea finds it hard. Its surface soon catches up with the air; for it to take more, water has to rise from the deep, and that is a matter of centuries. What is more, [the CO₂ that goes in uses up the carbonate](#mar) that holds it, and of whatever comes next a smaller share fits. In the end only the limestone on the sea floor and the rocks on land are left, and they take thousands and tens of thousands of years.'],
+        ['h', 'Where the argument goes wrong'],
+        ['p', 'Taking one figure for the other is easy, and it has happened in scientific journals. In 2017 a paper in _Global and Planetary Change_ worked out that a molecule spends 4 years in the air and that only 4.3% of the CO₂ in the air comes from what we have emitted. Eight researchers replied in the same journal that conflating the two times is “a fundamental misunderstanding of the carbon cycle”. In 2023 another paper, this one in _Entropy_, argued that the second time is never longer than the first, and is no more than about 5 years.'],
+        ['p', 'That the molecules we emit are swapped for others does not empty the air: it only changes which ones they are. To find out why the hotel is full it is no use looking for last month’s guests. You have to count how many have come in and how many have gone out.'],
+        ['p', 'The opposite mistake is about as well, the one of the hundred years, as if the CO₂ ran out when they were up. The first IPCC report, in 1990, gave it between 50 and 200 years as a rough indication; the one of 2001 already said that no single lifetime can be given for it, because each process that removes it goes at its own pace. Anyone who wants a single figure has to say first what is being counted.'],
+        ['p', '[In the exhibit](#expo) you can release the CO₂ from a tank of petrol and see where it is, grain by grain, over the following 100 000 years.'],
+      ],
+      figs: {
+        'dosvidas': {
+          alt: c => `Chart of what is left in the air over the 100 years after a pulse of CO₂. The line for the excess falls fast at first and then ever more slowly, down to ${c.a100}, inside a wide band. The one for the molecules released drops much sooner. The dots of the measured carbon-14 fall more slowly than the latter at first, and end up below it.`,
+          pie: c => `Of what is released one day, what is still in the air. In white, the excess: the mean of ${c.modelos} models and its margin. In orange, the molecules released, according to one model. As dots, the carbon-14 left by the bombs, measured from ${c.ano}.`,
+          r: () => ({ eje: 'what is left in the air', exceso: 'the excess', tuyos: 'the molecules released', bomba: 'carbon-14, measured' }),
+        },
+      },
+      boton: 'A hundred grains in the air: let time pass and see how many go into the sea, how many into the land and how many stay.',
+      cifras: c => [
+        [`${c.vida} years`, `What the air holds, ${c.aire} tonnes of carbon, divided by what goes down every year, ${c.plantas} into plants and ${c.mar} into the sea. The figures are the Global Carbon Project’s: the air, in 2025; what goes down, the mean for 2016 to 2025.`, 'est'],
+        [`${c.netoPct}`, `Of what goes down every year, the part that stays: some ${c.netoMar} tonnes of carbon in the sea and some ${c.netoTierra} on land, the mean for 2016 to 2025, from the same source.`, 'est'],
+        [`${c.veces} times and ${c.b20}`, `The carbon-14 in the CO₂ of northern hemisphere air in ${c.ano}, the peak year, against that of 1950, and what was left in ${c.ano20} of the surplus of ${c.ano}. It is counted in proportion to the rest of the carbon, so it also falls because the CO₂ from fossil fuels, which carries no carbon-14, dilutes it. At first it goes more slowly than the model’s curve, because the stratosphere was still releasing its own.`, 'ref'],
+        [`${c.mas20} and ${c.tuyos20} out of ${c.n}`, `After 20 years, the extra grains and those that are among the ones released, from a pulse of ${c.pulso} tonnes of carbon, which is ${c.n} parts per million. The excess comes from the mean of ${c.modelos} models, on the air of 2010; the molecules released, from a single one, on pre-industrial air.`, 'est'],
+        [`${c.mitad} years`, 'When half of the excess has left the air, in the mean of the models. With the margin, between 15 and 143 years.', 'est'],
+        [`${c.a100} and ${c.a1000}`, `What is left of the excess after 100 and after 1 000 years, with a margin of ${c.d100} and ${c.d1000} points: two standard deviations between models. It says how alike they are, not how right they are.`, 'est'],
+        [`${c.fin0} to ${c.fin1}`, 'What is left after 100 000 years in the three studies that go that far. They release between 300 billion and 1 trillion tonnes of carbon, on pre-industrial air.', 'est'],
+      ],
+      fuentes: [
+        'Friedlingstein et al., _Global Carbon Budget 2026_, in _Earth System Science Data_, discussion version: what the air holds, what goes down every year and what stays.',
+        'Joos et al., _Atmospheric Chemistry and Physics_ (2013): what is left of a pulse according to the models.',
+        'Jeltsch-Thömmes and Joos, _Climate of the Past_ (2020): the curve of the molecules released and one of the three long studies. The other two are Archer’s, _Journal of Geophysical Research_ (2005), and that of Kaufhold et al., _Biogeosciences_ (2025).',
+        'Graven et al., _Geoscientific Model Development_ (2017): the carbon-14 in the air.',
+        'IPCC: the glossary of its 2013 report, where the quote about the 4 years comes from, and the reports of 1990 and 2001.',
+        'Harde (2017) and the reply by Köhler et al. (2018), in _Global and Planetary Change_. The first has not been read in full: its two figures are those of its abstract, as quoted by others. Stallinga, _Entropy_ (2023).',
+        'The sums are the exhibit’s; the laboratory’s check repeats them by another route.',
+      ],
+    },
     'groenlandia': {
       titulo: 'Why Greenland looks as big as Africa',
       descripcion: c => `Africa is ${c.veces} times the size of Greenland, yet on Mercator’s map they look alike. It is not a mistake: that map preserves shapes and pays for it in sizes.`,
