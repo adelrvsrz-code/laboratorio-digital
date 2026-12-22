@@ -363,7 +363,8 @@ let nAtm = 0; const atm = (ok, ...a) => { nAtm++; if (!ok) fail('atmósfera:', .
 
 /* ---------- teclado: el manejador general de cada exposición ---------- */
 /* Se ejecuta sin navegador, con lo demás fingido, y se mira a qué teclas les quita lo que harían solas: la barra
-   espaciadora y la tecla Intro son del botón que tiene el foco, y la tecla Intro, también del enlace. */
+   espaciadora y la tecla Intro son del botón que tiene el foco, y la tecla Intro, también del enlace; con Ctrl, Alt o
+   Cmd, cualquier tecla es un atajo del navegador (recargar, copiar, ampliar la letra, volver atrás). */
 let nTec = 0; const tec = (ok, ...a) => { nTec++; if (!ok) fail('teclado:', ...a); };
 {
   const raiz = path.join(__dirname, '..'), nada = new Proxy(function () {}, { get: (_, p) => p === Symbol.toPrimitive ? () => 0 : nada, apply: () => nada, set: () => true });
@@ -376,6 +377,7 @@ let nTec = 0; const tec = (ok, ...a) => { nTec++; if (!ok) fail('teclado:', ...a
     const quita = (key, tagName, mas) => { let q = false; h({ key, target: { tagName }, preventDefault() { q = true; }, stopPropagation() {}, ...mas }); return q; };
     tec(quita('?', 'BODY'), p + ': «?» no abre la ayuda');       /* o el manejador no se está ejecutando de verdad */
     for (const [key, tag, que] of [[' ', 'BUTTON', 'la barra espaciadora no pulsa el botón que tiene el foco'], ['Enter', 'BUTTON', 'la tecla Intro no pulsa el botón que tiene el foco'], ['Enter', 'A', 'la tecla Intro no sigue el enlace que tiene el foco']]) tec(!quita(key, tag), p + ':', que);
+    for (const mod of ['ctrlKey', 'altKey', 'metaKey']) { const mal = [...'abcdefghijklmnopqrstuvwxyz0123456789+-=/', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].filter(t => quita(t, 'BODY', { [mod]: true })); tec(!mal.length, p + ': coge atajos del navegador,', mod, 'con', mal.join(' ')); }
   }
 }
 
