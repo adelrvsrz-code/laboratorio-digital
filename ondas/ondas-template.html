@@ -25,9 +25,9 @@
       {{IDIOMA}}
     </div>
     <nav class="tools" aria-label="{{t:herramientas}}">
-      <button class="ib" id="b-tour" title="{{t:recorrido.tip}}" aria-label="{{t:recorrido}}" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="5.5" r="2"/><path d="M8 18.5h6.5a3.25 3.25 0 0 0 0-6.5h-5a3.25 3.25 0 0 1 0-6.5H16"/></svg></button>
-      <button class="ib" id="b-notas" title="{{t:notas.tip}}" aria-label="{{t:notas}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg></button>
-      <button class="ib" id="b-help" title="{{t:ayuda.tip}}" aria-label="{{t:ayuda}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button>
+      <button class="ib" id="b-tour" title="{{t:recorrido.tip}}" aria-label="{{t:recorrido}}" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="5.5" r="2"/><path d="M8 18.5h6.5a3.25 3.25 0 0 0 0-6.5h-5a3.25 3.25 0 0 1 0-6.5H16"/></svg><span aria-hidden="true">{{t:recorrido.corto}}</span></button>
+      <button class="ib" id="b-notas" title="{{t:notas.tip}}" aria-label="{{t:notas}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg><span aria-hidden="true">{{t:notas.corto}}</span></button>
+      <button class="ib" id="b-help" title="{{t:ayuda.tip}}" aria-label="{{t:ayuda}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span aria-hidden="true">{{t:ayuda.corto}}</span></button>
     </nav>
   </header>
 
@@ -41,6 +41,7 @@
       <button id="p-muestras" aria-pressed="false">{{t:paso.muestras}}</button>
     </div>
     <div class="leyenda" role="group" aria-label="{{t:leyenda}}">
+      <span aria-hidden="true">{{t:oir}}</span>
       <button class="oir a" id="o-a" aria-pressed="false"><i></i><span id="l-a"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4H4z"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path class="w" d="M18 6.5a7.8 7.8 0 0 1 0 11"/></svg></button>
       <button class="oir b" id="o-b" aria-pressed="false"><i></i><span id="l-b"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4H4z"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path class="w" d="M18 6.5a7.8 7.8 0 0 1 0 11"/></svg></button>
     </div>
@@ -54,23 +55,25 @@
 </div>
 
 <section class="dock" id="dock" role="tabpanel" aria-labelledby="t-curva">
+  <p class="lectura" id="lectura"><b id="lec-t"></b> <span id="lec-d"></span></p>
+  <p class="rotulo" aria-hidden="true"><span id="rotulo"></span></p>
   <div class="barras" id="barras" role="group" aria-label="{{t:barras}}"></div>
   <div class="eje" id="eje">
     <svg id="eje-svg" aria-hidden="true"></svg>
     <input type="range" id="r-tono" min="0" max="2" step="0.005" aria-label="{{t:tono}}">
   </div>
   <div class="fila">
-    <div class="campo" id="c-n"><label for="r-n">{{t:armonicos}}</label><input type="range" id="r-n" min="0" step="1"><output id="o-n" for="r-n"></output></div>
+    <div class="campo" id="c-n"><label for="r-n">{{t:armonicos}}</label><input type="range" id="r-n" min="0" step="1" aria-label="{{t:armonicos.que}}"><output id="o-n" for="r-n"></output></div>
     <div class="campo" id="c-m"><label for="r-m">{{t:muestras}}</label><input type="range" id="r-m" step="1"><output id="o-m" for="r-m"></output></div>
     <label class="chk" id="c-filtro"><input type="checkbox" id="k-filtro"><span>{{t:filtro}}</span></label>
     <div class="formas" id="formas" role="group" aria-label="{{t:formas}}"></div>
   </div>
   <div class="pie">
     <div class="transporte">
-      <button class="ib sm" id="b-play" aria-pressed="false" title="{{t:play.tip}}" aria-label="{{t:play}}"><svg id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><svg id="i-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+      <button class="marcha" id="b-play" title="{{t:play.tip}}"><svg id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><svg id="i-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg><span id="t-play"></span></button>
       <input type="range" id="r-fase" min="0" max="1000" step="1" aria-label="{{t:cursor}}">
     </div>
-    <p class="lectura" id="lectura"></p>
+    <div class="acciones"><button class="chipb acc" id="b-des" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 4 9l4 4"/><path d="M4 9h10a5.5 5.5 0 0 1 0 11h-4"/></svg>{{t:deshacer}}</button><button class="chipb acc" id="b-cero" disabled>{{t:cero}}</button></div>
   </div>
 </section>
 
