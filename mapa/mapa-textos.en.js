@@ -7,6 +7,9 @@
      piezas        the name of each piece, for the list
      frase         the same name as it goes inside a sentence, with its article if it takes one (“the United States”)
      corta         the few that also have a short form for inside a sentence, where the long one does not fit
+     porque        for each piece let in with the wider margin (`holgada`, in mapa-data.js), why its outline does not
+                   measure what its figure says: what follows the colon in f.lecAparta. No figures: how far off it is
+                   comes from the exhibit, which measures it
      mapas         the name of each map in room 2
      dice          what each one preserves and what it spoils, in one sentence
      breve         the same in fewer words, for when that sentence does not fit in the line the reading has left
@@ -118,7 +121,15 @@ return {
     cvMide: b => `${may(b)} is`,
     cvLoQue: a => `the size of ${a}`,
     cvKm: (n, sup) => `${n}: ${sup}`,
+    cvKmAparta: (sup, pct, menos) => `${sup} (outline: ${menos ? '−' : '+'}${pct})`,
+    cvAparta: (pct, menos) => `its outline measures ${pct} ${menos ? 'less' : 'more'}`,
+    cvApartaC: (pct, menos) => `outline: ${pct} ${menos ? 'less' : 'more'}`,
+    cvApartaDe: (nom, pct, menos) => `the outline of ${nom} measures ${pct} ${menos ? 'less' : 'more'}`,
+    cvApartaDeC: (n, pct, menos) => `${n}, outline: ${menos ? '−' : '+'}${pct}`,
     lecDonde: (nom, sup, donde) => `${may(nom)} covers ${sup} and its centre is ${donde}.`,
+    lecAparta: (pct, menos, porque) => `Its outline measures ${pct} ${menos ? 'less' : 'more'} than that figure: ${porque}`,
+    lecApartaDe: (nom, pct, menos, porque) => `The outline of ${nom} measures ${pct} ${menos ? 'less' : 'more'} than its figure: ${porque}`,
+    lecApartaBreve: (nom, sup, pct, menos) => `${may(nom)}: ${sup}; its outline, ${pct} ${menos ? 'less' : 'more'}.`,
     lecDa: veces => `The map gives it ${veces} the area it should have.`,
     lecFuera: pct => `${pct} of the piece falls beyond where the map is cut off and is not drawn.`,
     lecRazon: (b, a, real, parece) => `${may(b)} is ${real} the size of ${a}; on this map, right now, it looks ${parece} the size.`,
@@ -140,15 +151,26 @@ return {
     groenlandia: 'Greenland', africa: 'Africa', antartida: 'Antarctica', rusia: 'Russia', canada: 'Canada', alaska: 'Alaska', eeuu: 'United States',
     brasil: 'Brazil', australia: 'Australia', mexico: 'Mexico', rdcongo: 'DR Congo', kazajistan: 'Kazakhstan', indonesia: 'Indonesia', mongolia: 'Mongolia',
     peru: 'Peru', colombia: 'Colombia', sudafrica: 'South Africa', madagascar: 'Madagascar', espana: 'Spain', francia: 'France', alemania: 'Germany', italia: 'Italy',
-    noruega: 'Norway', suecia: 'Sweden', finlandia: 'Finland', nuevazelanda: 'New Zealand', circulo: 'a circle',
+    noruega: 'Norway', suecia: 'Sweden', finlandia: 'Finland', nuevazelanda: 'New Zealand', china: 'China', india: 'India', argelia: 'Algeria', chile: 'Chile',
+    ucrania: 'Ukraine', filipinas: 'Philippines', reinounido: 'United Kingdom', islandia: 'Iceland', circulo: 'a circle',
   },
   frase: {
     groenlandia: 'Greenland', africa: 'Africa', antartida: 'Antarctica', rusia: 'Russia', canada: 'Canada', alaska: 'Alaska', eeuu: 'the United States',
     brasil: 'Brazil', australia: 'Australia', mexico: 'Mexico', rdcongo: 'the Democratic Republic of the Congo', kazajistan: 'Kazakhstan', indonesia: 'Indonesia', mongolia: 'Mongolia',
     peru: 'Peru', colombia: 'Colombia', sudafrica: 'South Africa', madagascar: 'Madagascar', espana: 'Spain', francia: 'France', alemania: 'Germany', italia: 'Italy',
-    noruega: 'Norway', suecia: 'Sweden', finlandia: 'Finland', nuevazelanda: 'New Zealand', circulo: 'the circle',
+    noruega: 'Norway', suecia: 'Sweden', finlandia: 'Finland', nuevazelanda: 'New Zealand', china: 'China', india: 'India', argelia: 'Algeria', chile: 'Chile',
+    ucrania: 'Ukraine', filipinas: 'the Philippines', reinounido: 'the United Kingdom', islandia: 'Iceland', circulo: 'the circle',
   },
   corta: { rdcongo: 'the DR Congo' },
+  porque: {
+    china: 'the official figure is a round number, and which territories it counts is not stated; the outline is what China administers, without Taiwan.',
+    india: 'the official figure counts all of Kashmir; the outline, only the part India administers.',
+    argelia: 'the figure is the official one; finer outlines fall short of it too, and why has not been established.',
+    chile: 'at this scale the outline cannot follow the thousands of islands and channels of Patagonia; that explains only part of it.',
+    filipinas: 'the figure is a round number and finer outlines fall short of it too; the outline also leaves out thousands of small islands.',
+    reinounido: 'at this scale the outline loses coastal detail and small islands.',
+    islandia: 'the figure is rounded, the outline loses coastal detail and, this far north, the sphere comes up short.',
+  },
   mapas: { lambert: 'Lambert', equi: 'equirectangular', mercator: 'Mercator', gallpeters: 'Gall-Peters', equalearth: 'Equal Earth', acimutal: 'azimuthal', winkel: 'Winkel Tripel' },
   dice: {
     lambert: 'Lambert’s cylindrical: it preserves areas and pays with shapes, which it squashes more and more away from the equator.',
@@ -182,7 +204,8 @@ return {
 
   notas: {
     esfera: { n: 'A spherical Earth', d: 'Here the Earth is a sphere 6 371 km in radius, the mean radius. The real one is flattened by 0.3%: precision maps take that into account, but nothing you see here would change to the naked eye.' },
-    siluetas: { n: 'The outlines', d: 'The outlines are those of Natural Earth at 1:50 million, in the public domain, simplified. A piece is on the list only if its outline measures the same as its reference area to within 2%; that is why countries such as India or the United Kingdom are missing. Natural Earth draws who administers each territory, not who it belongs to; here Russia goes without Crimea, which is how its reference figure measures it, and the background map draws no borders.' },
+    siluetas: { n: 'The outlines', d: 'The outlines are those of Natural Earth at 1:50 million, in the public domain, simplified. A piece is on the list if its outline measures the same as its reference area to within 2%; seven are let in with more, up to 5%, and the following note says which and why. Morocco, Pakistan and Saudi Arabia are further off and are not here. Natural Earth draws who administers each territory, not who it belongs to; here Russia goes without Crimea and Ukraine with it, which is how their reference figures measure them, and the background map draws no borders.' },
+    holgura: { n: 'The seven let in with leeway', d: 'The outline of these seven pieces is between 2% and 5% off its figure. For India, the United Kingdom and Iceland the cause has been measured; for Algeria, Chile, China and the Philippines, only in part. When you pick one, the exhibit says so along with its figure. Piece by piece:' },
     superficies: { n: 'How big each piece is', d: 'The areas are those of the United Nations Demographic Yearbook 2024. Greenland, 2 166 086 km², which is also the figure of its statistics office. Africa, 30.3 million km²: the sum of the countries and territories in the yearbook, with Sudan taken from the World Bank because the yearbook leaves it blank. Antarctica, 13.8 million km² with its ice shelves, from the British Antarctic Survey. Alaska and the United States, from their census bureau: Alaska’s land, and the country without its coastal waters.' },
     veces: { n: 'What “× 16.4” means', d: 'The figure that goes with each piece is how much the map enlarges its area: the area it takes up in the drawing, divided by the one it would have if the whole map were at the same scale, which in Mercator is that of the equator. It is not an estimate: it is worked out by following the outline of the piece. Whatever falls off the map does not count.' },
     globo: { n: 'The witness globe', d: 'The globe is the Earth seen from very far away, facing the centre of the piece. Whatever lies at its centre is seen with its shape and its size; whatever nears the rim is seen side-on, narrower, as on a real globe. That is why a very large piece, such as Africa, takes up slightly less on the globe than on the map’s equator.' },
