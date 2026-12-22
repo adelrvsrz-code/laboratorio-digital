@@ -343,5 +343,26 @@ function gajos({ GEO, CASCARA }, r) {
   return { w: W, h: H, svg: s };
 }
 
-return { circulo, reparto, muestras, plegado, discos, altitud, distancias, ritmo, cuerpo, viaje, ramas, mapas, gajos };
+/* Lo que queda en el aire en los cien años que siguen a un pulso de CO₂: del exceso, la media de los modelos con su margen;
+   de las moléculas que se soltaron, la curva de un modelo; y, con puntos, el carbono 14 de las bombas, medido. Las tres,
+   con el primer día como 100 %. La raya y los dos puntos gruesos señalan los 20 años de los que habla el texto.
+   Rótulos: eje, exceso, tuyos, bomba. */
+function dosvidas(x, r, F, v, nota) {
+  const W = 560, H = 386, x0 = 66, x1 = 534, y1 = 50, y0 = 338, k = nota.caso(x), fin = x.MOLECULA.max, SENAL = 20;
+  const X = t => x0 + (x1 - x0) * t / fin, Y = p => y0 - (y0 - y1) * p / 100, anos = Array.from({ length: fin + 1 }, (_, t) => t);
+  const linea = f => anos.map((t, i) => (i ? 'L' : 'M') + n(X(t)) + ' ' + n(Y(f(t)))).join(''), tope = p => Math.max(0, Math.min(100, p));
+  const margen = s => t => { const e = k.exceso(t); return tope(e.v + s * e.d); };
+  let s = texto(x0, y1 - 24, r.eje, 'f-num');
+  for (const p of [0, 25, 50, 75, 100]) s += `<path d="M${x0} ${n(Y(p))}H${x1}" class="f-guia"/>` + texto(x0 - 8, Y(p) + 6, F.pct(p / 100), 'f-num', 'end');
+  for (let t = 0; t <= fin; t += SENAL) s += t < fin ? texto(X(t), y0 + 26, t, 'f-num', 'middle') : texto(x1 + 14, y0 + 26, F.withWord(t, 'y'), 'f-num', 'end');
+  s += `<path d="${linea(margen(1))}${anos.slice().reverse().map(t => 'L' + n(X(t)) + ' ' + n(Y(margen(-1)(t)))).join('')}Z" class="f-margen"/>`;
+  s += `<path d="M${n(X(SENAL))} ${y1}V${y0}" class="f-raya"/>`;
+  s += `<path d="${linea(t => k.exceso(t).v)}" class="f-casa"/><path d="${linea(k.tuyos)}" class="f-suya"/>`;
+  s += k.bomba.filter(q => q[0] <= fin).map(q => `<circle cx="${n(X(q[0]))}" cy="${n(Y(q[1]))}" r="3" class="f-dato"/>`).join('');
+  s += `<circle cx="${n(X(SENAL))}" cy="${n(Y(k.exceso(SENAL).v))}" r="6" class="f-inicio"/><circle cx="${n(X(SENAL))}" cy="${n(Y(k.tuyos(SENAL)))}" r="6" class="f-lobo"/>`;
+  s += texto(x1, Y(k.exceso(fin).v) - 14, r.exceso, 'f-rot f-fuerte', 'end') + texto(x1, Y(k.tuyos(fin)) - 18, r.tuyos, 'f-rot f-acento f-fuerte', 'end') + texto(X(24), Y(25) - 9, r.bomba, 'f-num');
+  return { w: W, h: H, svg: s };
+}
+
+return { circulo, reparto, muestras, plegado, discos, altitud, distancias, ritmo, cuerpo, viaje, ramas, mapas, gajos, dosvidas };
 })();

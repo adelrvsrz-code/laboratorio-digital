@@ -54,7 +54,7 @@ const FREQ = [[1e12, 'THz'], [1e9, 'GHz'], [1e6, 'MHz'], [1e3, 'kHz'], [1, 'Hz']
 const SCI_FROM = 1e30;                    /* a partir de aquí no hay palabra de uso corriente: notación científica */
 /* los símbolos que `prose` reconoce detrás de una cifra; un compuesto («km/h», «cd/m²»), por el primero. No están «am» ni
    «as», que en inglés son palabras, y «d» no cuenta en «d. C.». Si un texto estrena una unidad, base-check.js la echa en falta */
-const SYM = '[fpnµmck]?m|k?g|[fpnµm]?s|min|h|d(?!\\. C)|Ma|[kMGT]?Hz|[fpnµmkMGTP]?eV|cd|c|UA|AU';
+const SYM = '[fpnµmck]?m|k?g|[fpnµm]?s|min|h|d(?!\\. C)|Ma|[kMGT]?Hz|[fpnµmkMGTP]?eV|cd|c|ppm|UA|AU';
 const TYPED = new RegExp('([\\d⁰¹²³⁴-⁹]) (?=(?:' + SYM + ')(?![\\p{L}\\d]))', 'gu');
 
 function make(lang) {

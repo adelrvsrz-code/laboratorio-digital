@@ -54,6 +54,12 @@ const PORTADAS = { es: { route: '', file: 'portada.html' }, en: { route: 'en/', 
 const esPortada = route => Object.values(PORTADAS).some(p => p.route === route);
 const escHtml = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const unescHtml = s => String(s).replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (m, k) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' }[k]));
+/* El dos de «CO₂». Las tipografías del laboratorio no traen ese carácter, y tomado de otra se nota. En los textos se
+   escribe tal cual; en el HTML que se compone al ensamblar (las notas, la portada y las imágenes para compartir) pasa a
+   ser un subíndice, y solo donde se lee: en un atributo, en <title> o en el feed se queda el carácter. La hoja de estilos
+   de cada página da el tamaño y la altura de `sub`, para que no separe los renglones. sinSubindices lo deshace. */
+const conSubindices = html => html.replace(/>[^<]*₂[^<]*/g, t => t.replace(/₂/g, '<sub>2</sub>'));
+const sinSubindices = html => html.replace(/<sub>2<\/sub>/g, '₂');
 
 /* imagen para compartir de una ruta: compartir/<ruta con guiones>.jpg; las portadas, compartir/[<idioma>-]portada.jpg */
 function imagen(route) {
@@ -165,7 +171,7 @@ function leerPagina(html) {
     errores: [...html.matchAll(/<p class="errores">[^<]*<a href="([^"]*)">([^<]*)<\/a>/g)].map(m => ({ href: desEntidades(m[1]), texto: desEntidades(m[2]) })),
     correoALaVista: !!CONFIG.correo && html.includes(CONFIG.correo),
     enlaces: [...html.matchAll(/<a\s[^>]*?href="([^"]*)"/g)].map(m => unescHtml(m[1])),
-    sub: unescHtml(((attr(/<p class="(?:sub|lede)">([\s\S]*?)<\/p>/) || '').replace(/<[^>]+>/g, '')).trim()),
+    sub: unescHtml(sinSubindices(attr(/<p class="(?:sub|lede)">([\s\S]*?)<\/p>/) || '').replace(/<[^>]+>/g, '').trim()),
   };
 }
 
@@ -272,7 +278,7 @@ function sitio(dir) {
   if (errs.length) process.exit(1);
 }
 
-module.exports = { CONFIG, LANGS, XDEFAULT, IMG, PORTADAS, esPortada, escHtml, unescHtml, imagen, cabecera, avisoErrores, enlaceIdioma, rellenar, leerPagina, paginas, comprobar, sitemap, robots, tarjeta, imagenesViejas, COMPARTIR_JSON };
+module.exports = { CONFIG, LANGS, XDEFAULT, IMG, PORTADAS, esPortada, escHtml, unescHtml, conSubindices, sinSubindices, imagen, cabecera, avisoErrores, enlaceIdioma, rellenar, leerPagina, paginas, comprobar, sitemap, robots, tarjeta, imagenesViejas, COMPARTIR_JSON };
 
 if (require.main === module) {
   const argv = process.argv.slice(2);

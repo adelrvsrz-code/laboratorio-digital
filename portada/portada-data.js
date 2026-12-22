@@ -18,7 +18,8 @@
               idiomas). En las demás se quitan: así una imagen vale para todos los idiomas, y a este tamaño no se leerían
      cajas    false: quita también las cajas de los rótulos, que sin ellos se quedarían vacías */
 const LISTA = [
-  { id: 'mapa', hash: 'precio&m=winkel', ventana: [1280, 800], recorte: [244, 137, 790, 494], grande: [244, 94, 790, 580] },
+  { id: 'co2', hash: 'pulso&t=1000', ventana: [1280, 1000], recorte: [404, 207, 480, 300], grande: [36, 180, 884, 649] },
+  { id: 'mapa', hash: 'precio&m=winkel', ventana: [1280, 800], recorte: [244, 137, 790, 494] },
   { id: 'cielo', hash: 'cielo&sol=-4', ventana: [1280, 800], recorte: [200, 270, 600, 375] },
   { id: 'abuelos', hash: 'herencia', ventana: [640, 620], recorte: [16, 230, 286, 179] },
   { id: 'primos', hash: 'encuentro&a=humano&b=champinon&c=roble&d=gallina', ventana: [560, 460], recorte: [56, 36, 494, 309] },

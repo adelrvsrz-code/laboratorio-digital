@@ -132,7 +132,8 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .fi-nav #fi-ver{margin-left:auto}
 .fi-otra{display:flex;margin:10px 0 0}
 .fi-otra[hidden]{display:none}
-#fi-abuelos{white-space:normal;text-align:left;border-radius:16px}   /* su rótulo es una frase con dos cifras: en un móvil estrecho ocupa dos líneas */
+#fi-abuelos,#fi-co2{white-space:normal;text-align:left;border-radius:16px}   /* sus rótulos son frases con cifras: en un móvil estrecho ocupan dos líneas */
+#fi-co2 sub{font-size:.68em;line-height:0;position:relative;bottom:-.24em;vertical-align:baseline}   /* sin alto propio, para que no separe las líneas */
 a.chipb{text-decoration:none}
 .buscar input{width:100%;font:inherit;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
 .buscar ul{list-style:none;margin:10px 0 0;padding:0;max-height:min(50vh,420px);overflow-y:auto}

@@ -20,6 +20,7 @@ a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--tint);t
 a:hover{color:var(--tint)}
 a:focus-visible{outline:2px solid var(--tint);outline-offset:3px;border-radius:4px}
 i{font-style:normal;color:var(--dust)}
+sub{font-size:.68em;line-height:0;position:relative;bottom:-.24em;vertical-align:baseline}   /* el dos de CO₂ (conSubindices, en base-sitio.js) */
 
 /* migas y pie */
 .migas{font-size:14.5px;color:var(--dust);font-weight:500}
@@ -69,6 +70,9 @@ figcaption{margin-top:10px;padding:0 4px;color:var(--dust);font-size:14.5px;line
 .f-ahora{fill:none;stroke:var(--aviso);stroke-width:1.4;stroke-linejoin:round}
 .f-salto{stroke:var(--aviso);stroke-width:5.5;stroke-linecap:round}
 .f-fin{fill:var(--void);stroke:var(--aviso);stroke-width:2.5}
+.f-margen{fill:var(--ink);fill-opacity:.12}
+.f-suya{fill:none;stroke:var(--aviso);stroke-width:2.4;stroke-linejoin:round}
+.f-dato{fill:var(--void);stroke:var(--dust);stroke-width:1.5}
 .f-num{fill:var(--dust);font-size:17px;font-variant-numeric:tabular-nums}
 .f-rot{fill:var(--ink);font-size:19px;font-weight:500}
 .f-acento{fill:var(--aviso)}

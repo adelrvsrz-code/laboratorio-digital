@@ -55,6 +55,7 @@ const T = {
     'abuelos': 'El árbol que no cabe',
     'cielo': 'Por qué el cielo es azul',
     'mapa': 'El mapa que miente',
+    'co2': 'Cuánto tarda en irse el CO₂',
   },
 
   cert: {
@@ -66,6 +67,55 @@ const T = {
   },
 
   notas: {
+    'cuatro': {
+      titulo: 'Por qué una molécula de CO₂ dura 4 años en el aire y el exceso, miles',
+      descripcion: c => `Una molécula de CO₂ pasa en el aire unos ${c.vida0} años, y el exceso tarda miles en irse. Ambas cifras son ciertas: contestan a preguntas distintas.`,
+      entrada: c => `¿Cuánto dura el CO₂ en el aire? Unos dicen que ${c.vida0} años; otros, que miles. Todos aciertan: unos cuentan lo que tarda en irse una molécula, y otros, lo que tarda en irse lo que sobra.`,
+      cuerpo: c => [
+        ['h', 'Cuatro años, si se cuentan moléculas'],
+        ['p', `En el aire hay ${c.aire} de toneladas de carbono en forma de CO₂. Cada año las plantas recogen unos ${c.plantas}, y el mar, unos ${c.mar}. A ese ritmo, en ${c.vida} años pasa por ellos tanto CO₂ como hay en todo el aire, y eso es lo que está en él, de media, una molécula cualquiera antes de que la recoja una hoja o se disuelva en el agua. No es una cifra discutida: el IPCC dice «unos 4 años».`],
+        ['p', `Además se ha medido. Las pruebas nucleares de la guerra fría llenaron el aire de carbono 14, y en ${c.ano} había ${c.veces} veces el de antes. Ese carbono marcado se fue cambiando por el del mar y el de las plantas. A los 10 años quedaba en el aire la mitad de lo que sobraba, y a los 20, [el ${c.b20}](#bombas).`],
+        ['p', `De ahí a pensar que lo que emitimos se va igual de deprisa hay un paso, y es un paso en falso. El mar y las plantas recogen CO₂, pero también lo devuelven.`],
+        ['h', 'Miles, si se cuenta lo que sobra'],
+        ['p', `Piensa en un hotel lleno en el que cada huésped pasa ${c.vida0} noches. Dentro de una semana no quedará ninguno de los de hoy, y el hotel puede seguir igual de lleno, porque por cada uno que se va llega otro. Lo que dura una estancia no dice cuándo se vacía el hotel. Para saberlo hay que contar cuántos salen de más.`],
+        ['p', `En el aire salen muy pocos de más. De los ${c.baja} de toneladas de carbono que bajan cada año al mar y a la tierra, vuelven a subir casi todos: solo se quedan unos ${c.neto}, el ${c.netoPct}. El exceso se va por esa diferencia, no por todo lo que baja.`],
+        ['p', `Lo que ocurre después se ha calculado muchas veces. En 2013 se compararon ${c.modelos} modelos que hacían el mismo experimento: soltar de golpe ${c.pulso} de toneladas de carbono y mirar qué pasa. [A los 20 años](#tuyos), de cada ${c.n} moléculas que se soltaron quedan en el aire ${c.tuyos20}, y sin embargo sigue habiendo ${c.mas20} de más. Las que faltan hasta ahí estaban en el mar o en una planta, y han subido a ocupar su sitio.`],
+        ['fig', 'dosvidas'],
+        ['p', `La mitad del exceso se va en ${c.mitad} años, y después la bajada se frena. [A los 100 años](#siglo) queda el ${c.a100}, con un margen de ${c.d100} puntos, y a los 1 000, el ${c.a1000}, con un margen de ${c.d1000}. [A los 100 000](#cienmil) todavía queda entre el ${c.fin0} y el ${c.fin1}, según el estudio.`],
+        ['p', 'Se frena porque quien más se lleva es el mar, y al mar le cuesta. Su superficie se pone pronto al día con el aire; para que recoja más tiene que salir agua del fondo, y eso es cosa de siglos. Además, [el CO₂ que entra gasta el carbonato](#mar) que lo retiene, y de lo siguiente cabe una parte menor. Al final solo quedan la caliza del fondo y las rocas de tierra firme, que tardan miles y decenas de miles de años.'],
+        ['h', 'Donde se tuerce el argumento'],
+        ['p', 'Tomar una cifra por la otra es fácil, y ha pasado en revistas científicas. En 2017, un artículo de _Global and Planetary Change_ calculó que una molécula pasa en el aire 4 años y que solo el 4,3 % del CO₂ del aire viene de lo que hemos emitido. Ocho investigadores le contestaron en la misma revista que confundir los dos tiempos es «un malentendido fundamental del ciclo del carbono». En 2023, otro artículo, este en _Entropy_, sostuvo que el segundo tiempo nunca es mayor que el primero, y que no pasa de unos 5 años.'],
+        ['p', 'Que las moléculas que emitimos se cambien por otras no vacía el aire: solo cambia cuáles son. Para saber por qué está lleno el hotel no sirve buscar a los huéspedes del mes pasado. Hay que contar cuántos han entrado y cuántos han salido.'],
+        ['p', 'También circula el error contrario, el de los cien años, como si al cumplirlos el CO₂ se acabara. El primer informe del IPCC, en 1990, le daba entre 50 y 200 años a modo de indicación; el de 2001 ya decía que no se le puede dar un solo tiempo, porque cada proceso que lo retira va a su ritmo. Quien quiera una sola cifra tiene que decir antes qué está contando.'],
+        ['p', '[En la exposición](#expo) puedes soltar el CO₂ de un depósito de gasolina y ver dónde está, grano a grano, durante los 100 000 años siguientes.'],
+      ],
+      figs: {
+        'dosvidas': {
+          alt: c => `Gráfica de lo que queda en el aire en los 100 años que siguen a un pulso de CO₂. La línea del exceso baja al principio deprisa y luego cada vez más despacio, hasta el ${c.a100}, dentro de una banda ancha. La de las moléculas que se soltaron cae mucho antes. Los puntos del carbono 14 medido bajan al principio más despacio que esta última, y al final quedan por debajo.`,
+          pie: c => `De lo que se suelta un día, lo que sigue en el aire. En claro, el exceso: la media de ${c.modelos} modelos y su margen. En naranja, las moléculas que se soltaron, según un modelo. Con puntos, el carbono 14 que dejaron las bombas, medido desde ${c.ano}.`,
+          r: () => ({ eje: 'lo que queda en el aire', exceso: 'el exceso', tuyos: 'las moléculas que se soltaron', bomba: 'carbono 14, medido' }),
+        },
+      },
+      boton: 'Cien granos en el aire: deja pasar el tiempo y mira cuántos van al mar, cuántos a la tierra y cuántos se quedan.',
+      cifras: c => [
+        [`${c.vida} años`, `Lo que hay en el aire, ${c.aire} de toneladas de carbono, entre lo que baja cada año, ${c.plantas} a las plantas y ${c.mar} al mar. Son las cifras del Global Carbon Project: el aire, en 2025; lo que baja, de media entre 2016 y 2025.`, 'est'],
+        [`el ${c.netoPct}`, `De lo que baja cada año, la parte que se queda: unos ${c.netoMar} de toneladas de carbono en el mar y unos ${c.netoTierra} en la tierra, de media entre 2016 y 2025, según la misma fuente.`, 'est'],
+        [`${c.veces} veces y el ${c.b20}`, `El carbono 14 del CO₂ del aire en el hemisferio norte en ${c.ano}, el año del máximo, frente al de 1950, y lo que quedaba en ${c.ano20} de lo que sobraba en ${c.ano}. La cuenta es en proporción al resto del carbono, así que también baja porque el CO₂ de los combustibles fósiles, que no lleva carbono 14, lo diluye. Al principio va más despacio que la curva del modelo, porque la estratosfera seguía soltando el suyo.`, 'ref'],
+        [`${c.mas20} y ${c.tuyos20} de ${c.n}`, `A los 20 años, los granos de más y los que son de los que se soltaron, de un pulso de ${c.pulso} de toneladas de carbono, que son ${c.n} partes por millón. El exceso sale de la media de ${c.modelos} modelos, sobre el aire de 2010; las moléculas soltadas, de uno solo, sobre el aire de antes de la industria.`, 'est'],
+        [`${c.mitad} años`, 'Cuándo se ha ido del aire la mitad del exceso, en la media de los modelos. Con el margen, entre los 15 y los 143 años.', 'est'],
+        [`el ${c.a100} y el ${c.a1000}`, `Lo que queda del exceso a los 100 y a los 1 000 años, con ${c.d100} y ${c.d1000} puntos de margen: dos desviaciones típicas entre modelos. Dice cuánto se parecen entre sí, no cuánto aciertan.`, 'est'],
+        [`del ${c.fin0} al ${c.fin1}`, 'Lo que queda a los 100 000 años en los tres estudios que llegan hasta ahí. Sueltan entre 300 000 millones y 1 billón de toneladas de carbono, sobre el aire de antes de la industria.', 'est'],
+      ],
+      fuentes: [
+        'Friedlingstein y otros, _Global Carbon Budget 2026_, en _Earth System Science Data_, versión en discusión: lo que hay en el aire, lo que baja cada año y lo que se queda.',
+        'Joos y otros, _Atmospheric Chemistry and Physics_ (2013): lo que queda de un pulso según los modelos.',
+        'Jeltsch-Thömmes y Joos, _Climate of the Past_ (2020): la curva de las moléculas que se sueltan y uno de los tres estudios largos. Los otros dos son los de Archer, _Journal of Geophysical Research_ (2005), y Kaufhold y otros, _Biogeosciences_ (2025).',
+        'Graven y otros, _Geoscientific Model Development_ (2017): el carbono 14 del aire.',
+        'IPCC: el glosario de su informe de 2013, de donde es la cita de los 4 años, y los informes de 1990 y de 2001.',
+        'Harde (2017) y la respuesta de Köhler y otros (2018), en _Global and Planetary Change_. El primero no se ha leído entero: sus dos cifras son las de su resumen, citado por otros. Stallinga, _Entropy_ (2023).',
+        'Las cuentas son las de la exposición; la comprobación del laboratorio las repite por otro camino.',
+      ],
+    },
     'groenlandia': {
       titulo: 'Por qué Groenlandia parece tan grande como África',
       descripcion: c => `África mide ${c.veces} veces lo que Groenlandia y en el mapa de Mercator parecen iguales. No es un error: ese mapa conserva las formas y lo paga en los tamaños.`,

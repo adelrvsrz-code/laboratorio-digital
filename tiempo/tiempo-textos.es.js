@@ -73,6 +73,7 @@ const T = {
     'ficha.ver': 'Ver en la línea',
     'ficha.primos': 'Ver en «Todos somos primos»',
     'ficha.abuelos': 'Ver en «El árbol que no cabe»',
+    'ficha.co2': 'Ver en «Cuánto tarda en irse el CO₂»',
     'ficha.anterior': 'Suceso anterior',
     'ficha.siguiente': 'Suceso siguiente',
     'ficha.red': 'La fuente da una cifra redonda, sin margen: el que se dibuja es el de su redondeo.',
@@ -194,6 +195,7 @@ const T = {
     fichaCompEntre: (o, unidad, a, b) => `Con ${T.f.cita(o)} como principio y todo en ${unidad}, entre dos momentos: ${a} y ${b}.`,
     fichaAntes: o => `Pasó antes de ${T.f.cita(o)}, el principio elegido.`,
     fichaArbol: (g, puestos) => `Tu árbol, ${g} generaciones atrás: ${puestos} puestos`,
+    fichaCo2: n => `El CO₂ de hoy, dentro de otros ${n}`,
   },
 
   meses: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],

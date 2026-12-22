@@ -455,6 +455,7 @@ function ponTira(d) { S.n0 = clamp(S.n0 + d, 0, Math.max(0, Q.niv.length - Q.n))
 const dFicha = $('#d-ficha'), dBuscar = $('#d-buscar'), q = $('#q'), res = $('#res');
 const PRIMOS_BASE = $('#fi-primos').getAttribute('href');                    /* la dirección de «Todos somos primos», que pone el ensamblado */
 const ABUELOS_BASE = $('#fi-abuelos').getAttribute('href');                  /* y la de «El árbol que no cabe» */
+const CO2_BASE = $('#fi-co2').getAttribute('href');                          /* y la de «Cuánto tarda en irse el CO₂» */
 const abrir = sel => { const d = $(sel); if (!d.open) d.showModal(); };
 function cerrar() { for (const d of $$('dialog[open]')) d.close(); }
 function pintarFicha() {
@@ -476,6 +477,10 @@ function pintarFicha() {
   /* y lo que enseña «El árbol que no cabe»: a cuántas generaciones queda y cuántos puestos tiene ahí un árbol genealógico */
   const g = Object.prototype.hasOwnProperty.call(ABUELOS, e.id) ? ABUELOS[e.id] : 0;
   $('#fi-arbol').hidden = !g; if (g) { txt($('#fi-abuelos'), T.f.fichaArbol(g, F.fmtCount(2 ** g))); $('#fi-abuelos').href = ABUELOS_BASE + '#cuenta&g=' + g; }
+  /* y «Cuánto tarda en irse el CO₂»: cuánto quedará del que se suelte hoy dentro de otro tanto. Las tipografías no traen el
+     dos de «CO₂»: va como subíndice */
+  const c2 = Object.prototype.hasOwnProperty.call(CO2, e.id) ? CO2[e.id] : 0;
+  $('#fi-gas').hidden = !c2; if (c2) { $('#fi-co2').innerHTML = '<span>' + esc(T.f.fichaCo2(F.withWord(c2, 'y'))).replace('₂', '<sub>2</sub>') + '</span>'; $('#fi-co2').href = CO2_BASE + '#pulso&t=' + c2; }
 }
 function abrirFicha() { if (!S.sel) return; pintarFicha(); abrir('#d-ficha'); }
 /* lo que se teclea y los nombres, igualados para compararlos: sin tildes, en minúsculas y con las comillas y los apóstrofos

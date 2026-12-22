@@ -26,7 +26,7 @@ Que el sitio se encuentre y se comparta. Una exposición interactiva apenas tien
 - **Feed Atom por idioma**, con título, fecha y descripción de cada nota, no el texto entero: las figuras son SVG con estilos de la página y un lector de feeds no las pintaría bien.
 - **Autoría.** Los datos estructurados y el feed firman con el nombre del laboratorio, no con el de una persona.
 - **Bilingüe siempre.** Una nota se escribe en los dos idiomas aunque su exposición esté solo en español; la versión inglesa enlaza entonces a la exposición española y lo avisa (`cta.soloEs`). Decisión del autor, 11 de diciembre de 2026. Desde que La misma Luna y El espectro tienen versión inglesa ninguna nota está en ese caso; el mecanismo se queda para la próxima exposición que nazca en un solo idioma.
-- **El enlace desde la exposición** va en su diálogo de información o de ayuda. La plantilla de la exposición lleva el marcador `{{NOTAS}}` y su build, la opción `notas` con su id. Las trece exposiciones lo tienen.
+- **El enlace desde la exposición** va en su diálogo de información o de ayuda. La plantilla de la exposición lleva el marcador `{{NOTAS}}` y su build, la opción `notas` con su id. Las catorce exposiciones lo tienen.
 - **Una nota por exposición antes de la segunda de ninguna.** Las cinco primeras reparten la atención y prueban el mecanismo con matemáticas muy distintas (cents, efemérides, atenuación, plegado, cosmología).
 - **Un enlace puede calcularse.** `enlaces` puede ser una función de lo que da la exposición: la nota de la Luna abre la exposición en el instante que ella misma calcula (el paso por el meridiano), no en uno tecleado. `EXPOS.<id>.vale` dice si un hash es un estado que la exposición entiende, y la comprobación lo exige de cada enlace y de que el texto los use todos.
 - **Formatos de cifra en un solo sitio** (`FORMATOS` en `notas-lib.js`): número, porcentaje, cents, cantidades, años y años luz con su palabra de escala, año del calendario (sin separador de miles) y hora local en una zona. Los títulos pasan también por el formato de miles.
@@ -37,6 +37,7 @@ Que el sitio se encuentre y se comparta. Una exposición interactiva apenas tien
 - **Los colores de una figura pueden venir de la exposición.** La figura del cuerpo pinta cada fragua con el color que tiene en `elementos-data.js` (`FRAGUAS`), no con una clase de `notas-styles.css`: así la nota y la exposición no pueden desacordarse. Lo que va escrito encima de un tramo de color usa la clase `f-sobre`, oscura.
 - **Un enlace puede llevar una coma.** La nota del mapa abre la exposición con Groenlandia ya en el ecuador, y ese estado es un par de coordenadas (`c=22,2`). La comprobación admitía en un hash letras, cifras y `. = & -`; desde esa nota admite también la coma, que en la parte de una dirección que va tras la almohadilla no necesita escaparse. El par no se teclea: sale de la parada del recorrido de la exposición que hace lo mismo.
 - **Una figura con costas las aligera.** La figura de los dos mapas dibuja las siluetas de la exposición con sus mismas funciones, pero no escribe un punto que caiga a menos de tres cuartos de píxel del anterior ni las islas que no llegan a píxel y medio: la página pasaría de 100 KB y no se vería la diferencia. Es un dibujo; las cifras se calculan con la silueta entera.
+- **El «2» de CO₂ se teclea y sale como subíndice.** Las tipografías no traen el carácter «₂»: `conSubindices` (`base-sitio.js`) lo cambia por un `<sub>` al componer la página, también en los títulos y en la portada. En la pestaña del navegador, en el feed y en los datos estructurados se queda el carácter, que ahí se ve bien. Dentro de un SVG no se puede: un rótulo de figura no lo lleva.
 - **Marcado mínimo en los textos:** `_énfasis_`, `[enlace](#clave)` a la exposición y `[enlace](https://…)`. No hay un intérprete de Markdown: sería una dependencia o un trozo de código mayor que lo que ahorra.
 
 ## Rigor: qué es exacto y qué no, por nota
@@ -276,6 +277,30 @@ Las dos figuras se dibujan con los mapas de la exposición. La primera lleva los
 
 Cada enlace abre la exposición donde se ve la cifra que cita la frase. El de las dos salidas del casquete («cortarlo en gajos y dejar huecos, o estirarle el borde un 3,79 %») abre la sala 3 en el modo de estirar, que es donde se lee ese 3,79 %; el modo de cortar está en el botón de al lado. Una prueba de navegador pulsa los ocho enlaces en los dos idiomas y lo mira.
 
+### Por qué una molécula de CO₂ dura 4 años en el aire y el exceso, miles (`cuatro`, de Cuánto tarda en irse el CO₂)
+
+Las cifras salen de los datos y de las cuentas de la exposición y cambian con ella. Van tecleados en el texto los años y las citas de los informes del IPCC, lo que dicen los tres artículos de la discusión, la mitad del carbono 14 a los 10 años y el margen de la mitad del exceso (de 15 a 143 años): los tres últimos los vigila la comprobación.
+
+| Dato | Nivel | Fuente |
+|---|---|---|
+| En el aire hay 904 000 millones de toneladas de carbono; cada año bajan 130 000 millones a las plantas y 80 000 millones al mar; de ahí, 4,3 años | Estimación | Global Carbon Budget 2026, manuscrito en discusión (essd-2026-895), figura 2 y apartado 3.5.1, leído el 22 de diciembre de 2026. Los flujos son medias de 2016–2025; la cantidad, la de 2025. Al publicarse pueden cambiar |
+| De lo que baja se quedan 5 500 millones, el 2,6 %: 3,0 en el mar y 2,5 en la tierra | Estimación | El mismo manuscrito: 3,0 ± 0,6 y 2,5 ± 0,8 GtC al año (en el cuerpo, ± 0,7 la tierra) |
+| El IPCC dice «unos 4 años» | Referencia | Glosario del quinto informe, grupo I (2013), en *lifetime*: «turnover time is only about 4 years» |
+| En 1964 había 1,9 veces el carbono 14 de antes (1,88); a los 20 años quedaba el 27 % de lo que sobraba, y a los 10, la mitad (49,5 %) | Referencia | Graven y otros (2017), tabla S1, hemisferio norte. «Antes» es 1950 |
+| A los 20 años, 28 granos de más y 8 de los que se soltaron, de 47 | Estimación | El exceso, de los archivos de Joos y otros (2013), sobre el aire de 2010; las moléculas, de Jeltsch-Thömmes y Joos (2020), tabla 2, un modelo sobre el aire de antes de la industria. Son dos aires distintos, y la tabla de la nota lo dice |
+| La mitad del exceso, a los 45 años; el 41 % a los 100 y el 25 % a los 1 000 | Estimación | Joos y otros (2013): media de 15 modelos (9 a los 1 000 años) y dos desviaciones típicas |
+| Entre el 2 y el 7 % a los 100 000 años | Estimación | Archer (2005), Jeltsch-Thömmes y Joos (2020) y Kaufhold y otros (2025). Cómo se leen los coeficientes del tercero está en `co2-NOTAS.md`, decisión 8 |
+| Entre 50 y 200 años, en 1990; sin un solo tiempo, en 2001 | Referencia | IPCC, primer informe, grupo I, tabla 1.1; tercer informe, grupo I, nota al pie de la tabla 1 |
+| Un artículo de 2017: 4 años y 4,3 % | Referencia | Harde, *Global and Planetary Change* 152, 19–26. Leído solo en su resumen, citado por otros |
+| Ocho investigadores: «un malentendido fundamental del ciclo del carbono» | Referencia | Köhler y otros siete, en la misma revista (2018), pp. 67–71, leído ese día con una herramienta que resume; la cita es literal: «to conflate residence time and adjustment time is a fundamental misunderstanding of the carbon cycle» |
+| Un artículo de 2023: el segundo tiempo nunca es mayor que el primero ni pasa de unos 5 años | Referencia | Stallinga, *Entropy* 25 (2), 384, leído ese día con una herramienta que resume. No se ha encontrado una respuesta publicada, y la nota no dice que la haya |
+
+La nota nombra las revistas y no a los autores en el texto; los nombres están en las fuentes. No dice que el artículo de 2017 se retirara, porque no se retiró: la revista publicó la respuesta y un editorial sobre cómo se había revisado.
+
+Lo que afirma sin dar cifra: que las plantas y el mar devuelven casi todo lo que recogen es la resta de las dos primeras filas; que al mar le cuesta porque se gasta el carbonato es la sala 3 de la exposición; que el agua del fondo tarda siglos en salir a la superficie es conocimiento general. El hotel es una comparación mía: en él todos los huéspedes se quedan lo mismo y en el aire no.
+
+`notas-check.js` no usa ni las tablas ni las cuentas de la exposición: teclea las cifras de cada artículo, rehace las sumas de exponenciales y busca la mitad paso a paso. El exceso lo compara con el ajuste de la tabla 5 de Joos y otros solo entre los 15 y los 100 años, donde no se aparta un punto de la media de los modelos; antes se aparta hasta 2,2. Mira también que los puntos del carbono 14 vayan primero por encima de la curva de las moléculas y al final por debajo, que es lo que dicen la figura y la tabla.
+
 ## Cómo escribir una nota nueva
 
 1. En `notas-data.js`, una entrada al principio de `NOTAS` (van de la más reciente a la más antigua): `id`, `expo`, `fecha`, `slug` en cada idioma, `enlaces` (al menos `expo`, el del botón final), `figuras` y `cifras`. Si la exposición no declara aún `fuentes` y `da` en `EXPOS`, se añaden: son sus archivos de matemáticas y datos, y los nombres que definen.
@@ -301,3 +326,4 @@ Al revisar una nota ya publicada se le pone `cambio` con la fecha: va al mapa de
 - La figura de la nota de los gemelos lleva el tiempo hacia arriba siempre; el diagrama de la exposición lo lleva hacia la derecha en pantallas anchas. El pie de la figura dice hacia dónde va el tiempo.
 - La nota del cielo da dos porcentajes que dependen de un convenio que la tabla del final dice y la entrada no: dónde acaba el violeta y empieza el azul (450 nm). Y su azul de 476 nm sale de un modelo de aire limpio: el cielo de un día concreto, con bruma, es más pálido.
 - La nota del mapa dice «el mapa de siempre» y «casi todos» los mapas de internet: lo primero es una manera de hablar y lo segundo viene de una fuente secundaria. Su primera figura enseña Equal Earth con las dos piezas en su sitio, lejos del meridiano central; allí ese mapa, además de aplastar, inclina, y el pie solo dice que aplasta.
+- La nota del CO₂ se apoya en un presupuesto de carbono que aún es un manuscrito en discusión, y cita por su resumen el artículo de 2017 que critica. Las dos cosas están en sus fuentes; el texto no las repite.

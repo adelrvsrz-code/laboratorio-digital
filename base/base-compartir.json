@@ -1,4 +1,9 @@
 {
+  "compartir/cuanto-tarda-en-irse-el-co2.jpg": {
+    "titulo": "Cuánto tarda en irse el CO₂",
+    "sub": "¿Cuatro años, cien, mil? Depende de qué se cuente. Suelta cien granos y mira dónde acaban.",
+    "nombre": "Escalario"
+  },
   "compartir/donde-se-forjo-cada-elemento.jpg": {
     "titulo": "Dónde se forjó cada elemento",
     "sub": "La tabla periódica como mapa de procedencias: qué parte de cada elemento salió del Big Bang o de estrellas que se apagan o estallan, y cuánto de seguro es lo que se sabe.",
@@ -34,6 +39,11 @@
     "sub": "From the Big Bang to today on a single line, where every event is as wide as the doubt about it. And all of it squeezed into a year, starting wherever you choose.",
     "nombre": "Escalario"
   },
+  "compartir/en-how-long-co2-stays.jpg": {
+    "titulo": "How long CO₂ stays in the air",
+    "sub": "Four years, a hundred, a thousand? It depends what you count. Release a hundred grains and see where they end up.",
+    "nombre": "Escalario"
+  },
   "compartir/en-notes-how-the-universe-can-be-93-billion-light-years-across.jpg": {
     "titulo": "Why the universe is 93 billion light-years across",
     "sub": "The oldest light has been travelling for 13.8 billion years, but whatever emitted it is now much further away: while the light was on its way, the space behind it kept growing.",
@@ -42,6 +52,11 @@
   "compartir/en-notes-where-the-atoms-in-your-body-came-from.jpg": {
     "titulo": "Where the atoms in your body came from",
     "sub": "It depends on whether you weigh them or count them. By weight, 76% of a body came from big stars that exploded; by number of atoms, 62% is hydrogen from the Big Bang.",
+    "nombre": "Escalario"
+  },
+  "compartir/en-notes-why-a-co2-molecule-lasts-four-years-and-the-excess-thousands.jpg": {
+    "titulo": "Why a CO₂ molecule lasts 4 years in the air and the excess, thousands",
+    "sub": "How long does CO₂ last in the air? Some say 4 years; others, thousands. Both are right: some count how long a molecule takes to leave, and others, how long the excess takes to go.",
     "nombre": "Escalario"
   },
   "compartir/en-notes-why-a-mushroom-is-more-closely-related-to-you-than-to-an-oak.jpg": {
@@ -242,6 +257,11 @@
   "compartir/notas-por-que-un-piano-nunca-esta-afinado.jpg": {
     "titulo": "Por qué un piano nunca está del todo afinado",
     "sub": "Un piano recién afinado tiene todas las quintas algo cortas y todas las terceras mayores bastante largas. No es un descuido: es lo que cuesta tener doce teclas por octava.",
+    "nombre": "Escalario"
+  },
+  "compartir/notas-por-que-una-molecula-de-co2-dura-cuatro-anos-y-el-exceso-miles.jpg": {
+    "titulo": "Por qué una molécula de CO₂ dura 4 años en el aire y el exceso, miles",
+    "sub": "¿Cuánto dura el CO₂ en el aire? Unos dicen que 4 años; otros, que miles. Todos aciertan: unos cuentan lo que tarda en irse una molécula, y otros, lo que tarda en irse lo que sobra.",
     "nombre": "Escalario"
   },
   "compartir/notas.jpg": {

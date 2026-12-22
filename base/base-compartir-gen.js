@@ -43,13 +43,13 @@ function pagina(p) {
   const t = S.tarjeta(p), e = S.escHtml, portada = esPortada(p.route), todas = p.expo === '*', de = p.expo && !todas ? p.expo : p.route;
   const icon = portada ? '<div class="fotos">' + fotos.join('') + '</div>' : todas ? '<div class="fila">' + todos.map(big).join('') + '</div>' : big(iconos[de] || '');
   if (!portada && !todas && !iconos[de]) throw new Error('portada-iconos.js no tiene el icono de /' + de);
-  return `<!doctype html><html lang="${p.lang}"><head><meta charset="utf-8"><style>
+  return S.conSubindices(`<!doctype html><html lang="${p.lang}"><head><meta charset="utf-8"><style>
 ${FONTS}
 html,body{margin:0;width:${S.IMG.w}px;height:${S.IMG.h}px;overflow:hidden}
 body{background:#070b1c;color:#eef0ff;font-family:"Instrument Sans",sans-serif;
   background-image:radial-gradient(60% 60% at 12% 8%,rgba(109,40,217,.30),transparent 70%),radial-gradient(55% 70% at 95% 100%,rgba(14,165,233,.16),transparent 70%)}
 .c{position:absolute;inset:64px 72px;display:flex;flex-direction:column}
-.marca{font-weight:600;font-size:28px;color:#99a2cc;display:flex;align-items:center;gap:14px}
+.marca{margin-bottom:24px;font-weight:600;font-size:28px;color:#99a2cc;display:flex;align-items:center;gap:14px}   /* un título largo no se le pega */
 .marca::before{content:"";width:14px;height:14px;border-radius:50%;background:#ffd166}
 h1{margin:auto 0 0;font-family:Syne,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.02;font-size:78px}
 p{margin:22px 0 0;font-size:31px;line-height:1.32;color:#99a2cc}
@@ -59,9 +59,10 @@ p{margin:22px 0 0;font-size:31px;line-height:1.32;color:#99a2cc}
 .fotos{position:absolute;left:640px;top:50%;width:592px;display:grid;grid-template-columns:1fr 1fr;gap:16px;transform:translateY(-50%)}
 .fotos img{display:block;width:100%;aspect-ratio:16/10;border-radius:14px;outline:1px solid rgba(255,255,255,.12);outline-offset:-1px}
 .portada h1{font-size:72px}.portada p{margin-bottom:auto;font-size:29px}
+sub{font-size:.68em;line-height:0;position:relative;bottom:-.24em;vertical-align:baseline}
 </style></head><body>${portada ? icon : ''}<div class="c${portada ? ' portada' : ''}">
 <div class="texto">${portada ? '' : `<div class="marca">${e(t.nombre)}</div>`}<h1>${e(t.titulo)}</h1><p>${e(t.sub)}</p>${todas ? icon : ''}</div>
-${todas || portada ? '' : icon}</div></body></html>`;
+${todas || portada ? '' : icon}</div></body></html>`);
 }
 
 (async () => {

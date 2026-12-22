@@ -75,8 +75,8 @@ function pagina(lang, mode) {
   html = html.replace(/\{\{t:([^{}]*)\}\}/g, (m, k) => { if (typeof T.ui[k] !== 'string') throw new Error('la plantilla pide el texto «' + k + '» y portada-textos.' + lang + '.js no lo tiene'); return escHtml(T.ui[k]); });
   html = S.rellenar(html, sitio ? { lang, route: aqui.route, alt } : { lang });
   const partes = {
-    LANG: lang, ANTIGUOS: sitio ? antiguos(aqui) : '', IDIOMA: S.enlaceIdioma(alt), EXPOS: rejilla(lang, mode, aqui),
-    NOTAS: N.bloquePortada(lang, mode), PIE: N.linea(N.textos(lang).ui.pie, lang),
+    LANG: lang, ANTIGUOS: sitio ? antiguos(aqui) : '', IDIOMA: S.enlaceIdioma(alt), EXPOS: S.conSubindices(rejilla(lang, mode, aqui)),
+    NOTAS: S.conSubindices(N.bloquePortada(lang, mode)), PIE: N.linea(N.textos(lang).ui.pie, lang),
     CSS: ['portada-styles.css', '../base/base-idioma.css', '../base/base-errores.css'].map(read).join('\n'),
     BASE: (alt.length ? read('../base/base-idioma.js') + '\n' : '') + read('../base/base-errores.js'),
   };
