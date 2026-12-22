@@ -270,5 +270,78 @@ function ramas({ PRI }, r, F, v) {
   return { w: W, h: H, svg: s };
 }
 
-return { circulo, reparto, muestras, plegado, discos, altitud, distancias, ritmo, cuerpo, viaje, ramas };
+/* Las dos piezas con las que se abre «El mapa que miente», como las dibujan dos mapas de la exposición a la misma
+   escala y con el ecuador a la misma altura: el de Mercator, que conserva las formas, y Equal Earth, que conserva
+   las superficies. Los paralelos dicen a qué latitud queda cada cosa. Las siluetas se aligeran para el dibujo: no se
+   escribe un punto que cae a menos de tres cuartos de píxel del anterior, ni una isla que no llega a un píxel y
+   medio. Los rótulos van fuera de las piezas, junto a su anillo mayor: los de la primera, después de ella y a la
+   altura de su centro; los de la segunda, antes de ella y por encima del ecuador, entre dos paralelos.
+   Rótulos: mercator, igual (los mapas), mercatorQue, igualQue (lo que conserva cada uno), a, b (las piezas), fA, fB
+   (lo que las agranda Mercator), uno (lo que las agranda el otro). */
+function mapas({ GEO, SILUETAS, INICIAL, MAPAS }, r, F) {
+  const W = 560, K = 100, x0 = [46, 344], alto = 28, PARALELOS = [0, 30, 60, 80], RAD = GEO.RAD;   /* K: píxeles por radio de la Tierra */
+  const dos = [GEO.cilindrico(MAPAS.find(m => m.id === 'mercator').p), GEO.equalEarth()], o = [0, 0];
+  const piezas = [INICIAL.a, INICIAL.b].map(id => ({ id, rings: GEO.anillos(SILUETAS[id]), c: SILUETAS[id].c }));
+  /* cada pieza en cada mapa, en unidades del mapa, y lo que abarcan las dos juntas */
+  const paneles = dos.map(m => {
+    const P = piezas.map(p => p.rings.map(ring => ring.map(([lon, lat]) => { m.fwd(lon * RAD, lat * RAD, o); return [o[0], o[1]]; })));
+    const todos = P.flat(2), xs = todos.map(q => q[0]), ys = todos.map(q => q[1]);
+    return { m, P, xa: Math.min(...xs), xb: Math.max(...xs), ya: Math.min(...ys), yb: Math.max(...ys) };
+  });
+  const yEq = alto + K * Math.max(...paneles.map(p => p.yb)), bajo = yEq + K * Math.max(...paneles.map(p => -p.ya)), H = Math.ceil(bajo + 62);
+  let s = '';
+  paneles.forEach((p, i) => {
+    const X = x => x0[i] + K * (x - p.xa), Y = y => yEq - K * y, xr = X(p.xb), medio = (x0[i] + xr) / 2;
+    const en = (lon, lat) => { p.m.fwd(lon * RAD, lat * RAD, o); return [X(o[0]), Y(o[1])]; };
+    for (const lat of PARALELOS) { const y = en(0, lat)[1]; s += `<line x1="${n(x0[i] - 6)}" y1="${n(y)}" x2="${n(xr + 6)}" y2="${n(y)}" class="f-guia"/>` + texto(x0[i] - 12, y + 6, F.fmtDeg(lat, 0), 'f-num', 'end'); }
+    p.P.forEach((rings, j) => {
+      let d = '';
+      for (const ring of rings) {
+        const q = ring.map(([x, y]) => [X(x), Y(y)]), xs = q.map(e => e[0]), ys = q.map(e => e[1]);
+        if (Math.max(...xs) - Math.min(...xs) < 1.5 && Math.max(...ys) - Math.min(...ys) < 1.5) continue;
+        let u = q[0]; d += `M${n(u[0])} ${n(u[1])}`;
+        for (const e of q) if (Math.hypot(e[0] - u[0], e[1] - u[1]) >= .75) { d += `L${n(e[0])} ${n(e[1])}`; u = e; }
+        d += 'Z';
+      }
+      s += `<path d="${d}" class="${j ? 'f-pura' : 'f-punto'}"/>`;
+    });
+    /* los rótulos: en el primer mapa, cada pieza con su nombre y lo que la agranda; en el segundo, solo esto último */
+    const mayor = rings => rings.reduce((a, b) => b.length > a.length ? b : a).map(q => X(q[0]));
+    const ay = en(...piezas[0].c)[1], by = yEq - 26, xa = Math.max(...mayor(p.P[0])) + 12, xb = Math.min(...mayor(p.P[1])) - 12;
+    if (!i) s += texto(xa, ay - 4, r.a, 'f-rot') + texto(xa, ay + 20, r.fA, 'f-rot f-fuerte') + texto(xb, by - 4, r.b, 'f-rot', 'end') + texto(xb, by + 20, r.fB, 'f-rot f-fuerte', 'end');
+    else s += texto(xa, ay + 6, r.uno, 'f-rot f-fuerte') + texto(xb, by + 6, r.uno, 'f-rot f-fuerte', 'end');
+    s += texto(medio, bajo + 30, i ? r.igual : r.mercator, 'f-rot', 'middle') + texto(medio, bajo + 52, i ? r.igualQue : r.mercatorQue, 'f-num', 'middle');
+  });
+  return { w: W, h: H, svg: s };
+}
+
+/* Dos casquetes de la esfera puestos planos como en la sala 3 de «El mapa que miente» cuando se cortan: en gajos que
+   salen del centro, cada uno con su ancho de verdad, de modo que entre gajo y gajo queda vacío el borde que falta.
+   La distancia al centro es la que hay sobre la Tierra. Van a la misma escala: el casquete con el que se abre la sala
+   y el mayor, medio mundo. El círculo de trazo fino es el plano del mismo radio.
+   Rótulos: chico, chicoFalta, grande, grandeFalta. */
+function gajos({ GEO, CASCARA }, r) {
+  const W = 560, H = 330, cy = 142, N = CASCARA.gajos, paso = GEO.TAU / N, K = 124 / CASCARA.max, TRAMOS = 16;   /* K: píxeles por km */
+  const disco = (cx, km) => {
+    const a = km / GEO.R, R = km * K;
+    /* el borde de un gajo a la distancia t·km del centro: su eje, más o menos la parte del sector que ocupa ahí */
+    const pt = (j, t, lado) => { const ro = a * t, ang = j * paso + lado * paso / 2 * (ro > 1e-9 ? Math.sin(ro) / ro : 1); return [cx + R * t * Math.sin(ang), cy - R * t * Math.cos(ang)]; };
+    let d = '';
+    for (let j = 0; j < N; j++) {
+      d += `M${n(cx)} ${n(cy)}`;
+      for (let i = 1; i <= TRAMOS; i++) { const [x, y] = pt(j, i / TRAMOS, -1); d += `L${n(x)} ${n(y)}`; }
+      const [x, y] = pt(j, 1, 1); d += `A${n(R)} ${n(R)} 0 0 1 ${n(x)} ${n(y)}`;
+      for (let i = TRAMOS - 1; i >= 1; i--) { const [x, y] = pt(j, i / TRAMOS, 1); d += `L${n(x)} ${n(y)}`; }
+      d += 'Z';
+    }
+    return `<circle cx="${n(cx)}" cy="${n(cy)}" r="${n(R)}" class="f-guia"/><path d="${d}" class="f-punto"/>`;
+  };
+  const chico = CASCARA.inicial, x1 = 96, x2 = 392, y1 = cy + chico * K + 34, y2 = cy + CASCARA.max * K + 34;
+  let s = disco(x1, chico) + disco(x2, CASCARA.max);
+  s += texto(x1, y1, r.chico, 'f-rot', 'middle') + texto(x1, y1 + 22, r.chicoFalta, 'f-num', 'middle');
+  s += texto(x2, y2, r.grande, 'f-rot', 'middle') + texto(x2, y2 + 22, r.grandeFalta, 'f-num', 'middle');
+  return { w: W, h: H, svg: s };
+}
+
+return { circulo, reparto, muestras, plegado, discos, altitud, distancias, ritmo, cuerpo, viaje, ramas, mapas, gajos };
 })();

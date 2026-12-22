@@ -44,7 +44,7 @@ D.NOTAS.forEach((nota, i) => {
   const enlaces = D.EXPOS[nota.expo] ? N.enlacesDe(nota) : {}, e = D.EXPOS[nota.expo];
   ok(typeof enlaces.expo === 'string', w + 'falta el enlace «expo», el del botón final');
   for (const [k, h] of Object.entries(enlaces)) {
-    ok(/^[\w.=&-]*$/.test(h), w + 'el enlace «' + k + '» lleva caracteres que no caben en un hash');
+    ok(/^[\w.,=&-]*$/.test(h), w + 'el enlace «' + k + '» lleva caracteres que no caben en un hash');
     ok(typeof e.vale === 'function' && e.vale(N.expo(nota.expo), h), w + 'el enlace «' + k + '» no es un estado que la exposición entienda: ' + h);
   }
   for (const f of nota.figuras || []) ok(typeof D.FIGURAS[f] === 'function', w + 'no existe la figura «' + f + '»');
@@ -281,8 +281,68 @@ const VIOLETA = (() => {
     smithIdeal: 474, smithMedido: 476, masa: v => Math.abs(v / ky - 1) < .01 && Math.round(v) === 38, lamPuesta: [puesta.lam, .5],
   };
 })();
+/* groenlandia: lo que el mapa de Mercator agranda una silueta, contado otra vez sin la geometría de la exposición.
+   De ella solo se toman las siluetas (mapa-piezas.js), descifradas aquí: cada anillo es una lista de pares en
+   centésimas de grado, el primero entero y cada uno de los demás como lo que se aparta del anterior. Lo que agranda
+   el mapa se cuenta por franjas de latitud: en cada una, los grados de longitud que ocupa la silueta a media altura
+   (los cruces de sus lados con esa línea, por la regla par-impar), por lo que mide la franja en el mapa (lo que
+   crece ln tan(π/4 + φ/2)) y por lo que mide en la esfera (lo que crece sen φ). Para llevar Groenlandia al ecuador
+   se parten sus lados y se gira cada punto con cuatro giros escritos aquí. Las superficies de referencia van
+   tecleadas: Groenlandia, 2 166 086 km², y África, la suma de las filas de sus países y territorios en la tabla 3
+   del anuario demográfico de la ONU de 2024 (28 405 585 km²; mapa-check.js la repite fila a fila) más Sudán
+   (1 878 000 km², Banco Mundial). El casquete, con sus fórmulas cerradas sobre una esfera de 6 371,0088 km de
+   radio; al de 10 km, lo que le falta se le suma con la serie de a − sen a, porque restando se pierden las cifras.
+   La exposición parte los lados de una silueta cada grado y une los puntos con rectas en su propio plano, no en el
+   de la longitud y la latitud: por eso su cifra de Groenlandia y la de aquí difieren en la quinta cifra (16,3789
+   frente a 16,3782), y con trozos veinte veces menores coinciden hasta la séptima. */
+const MAPA = (() => {
+  const x = N.expo('mapa'), RAD = Math.PI / 180, R = 6371.0088, GRO = 2166086, AFR = 28405585 + 1878000;
+  const anillos = id => x.SILUETAS[id].p.map(t => { let a = 0, b = 0; return t.split(' ').map((par, i) => { const [u, v] = par.split(',').map(Number); a = i ? a + u : u; b = i ? b + v : v; return [a / 100, b / 100]; }); });
+  const cruces = (rings, f) => { const c = []; for (const r of rings) for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length]; if ((p[1] > f) !== (q[1] > f)) c.push(p[0] + (q[0] - p[0]) * (f - p[1]) / (q[1] - p[1])); } return c.sort((u, v) => u - v); };
+  const ancho = (rings, f) => { const c = cruces(rings, f); let w = 0; for (let i = 0; i + 1 < c.length; i += 2) w += c[i + 1] - c[i]; return w; };
+  const dentro = (rings, lon, lat) => cruces(rings, lat).filter(u => u > lon).length % 2 === 1;
+  const yM = f => Math.log(Math.tan(Math.PI / 4 + f * RAD / 2)), extremos = rings => { const l = rings.flat().map(p => p[1]); return [Math.min(...l), Math.max(...l)]; };
+  const agranda = (rings, paso = .005) => {
+    const [a, b] = extremos(rings), n = Math.ceil((b - a) / paso), h = (b - a) / n; let mapa = 0, esfera = 0;
+    for (let i = 0; i < n; i++) { const f1 = a + i * h, f2 = f1 + h, w = ancho(rings, (f1 + f2) / 2); mapa += w * (yM(f2) - yM(f1)); esfera += w * (Math.sin(f2 * RAD) - Math.sin(f1 * RAD)); }
+    return { f: mapa / esfera, km2: esfera * RAD * R * R };
+  };
+  /* una figura llevada de un centro a otro con el norte arriba: se deshace la longitud y la latitud de su centro y
+     se ponen las del nuevo. Antes se parte cada lado en trozos de un cuarto de grado como mucho */
+  const llevada = (rings, de, a) => {
+    const [l1, f1] = de.map(v => v * RAD), [l2, f2] = a.map(v => v * RAD);
+    const gira = ([lon, lat]) => {
+      const cf = Math.cos(lat * RAD), X = cf * Math.cos(lon * RAD - l1), Y = cf * Math.sin(lon * RAD - l1), Z = Math.sin(lat * RAD);
+      const u = X * Math.cos(f1) + Z * Math.sin(f1), w = -X * Math.sin(f1) + Z * Math.cos(f1), u2 = u * Math.cos(f2) - w * Math.sin(f2), w2 = u * Math.sin(f2) + w * Math.cos(f2);
+      return [(Math.atan2(Y, u2) + l2) / RAD, Math.asin(w2) / RAD];
+    };
+    return rings.map(r => r.flatMap((p, i) => { const q = r[(i + 1) % r.length], k = Math.max(1, Math.ceil(Math.max(Math.abs(q[0] - p[0]), Math.abs(q[1] - p[1])) / .25)); return Array.from({ length: k }, (_, j) => gira([p[0] + (q[0] - p[0]) * j / k, p[1] + (q[1] - p[1]) * j / k])); }));
+  };
+  const g = anillos('groenlandia'), af = anillos('africa'), G = agranda(g), A = agranda(af), [gSur, gNorte] = extremos(g), [aSur, aNorte] = extremos(af);
+  ok(Math.abs(G.km2 / x.SILUETAS.groenlandia.km2 - 1) < 1e-4 && Math.abs(A.km2 / x.SILUETAS.africa.km2 - 1) < 1e-4, 'groenlandia: contadas por franjas, las siluetas no miden lo que dice mapa-piezas.js: ' + [G.km2, A.km2].join(' '));
+  const nota = D.NOTAS.find(e => e.id === 'groenlandia'), ec = (N.enlacesDe(nota).ecuador.match(/&c=(-?[\d.]+),(-?[\d.]+)$/) || []).slice(1).map(Number);
+  ok(ec.length === 2 && Math.abs(ec[1]) < 5, 'groenlandia: el enlace «ecuador» ya no deja la pieza junto al ecuador');
+  const gEc = llevada(g, x.SILUETAS.groenlandia.c, ec), E = agranda(gEc);
+  ok(Math.abs(E.km2 / G.km2 - 1) < 2e-4, 'groenlandia: al llevarla al ecuador, la silueta cambia de superficie: ' + E.km2 / G.km2);
+  /* lo que el texto afirma sin dar la cuenta */
+  ok(Math.abs(Math.cos(60 * RAD) - .5) < 1e-12, 'groenlandia: el paralelo de 60° ya no mide la mitad que el ecuador');
+  ok(Math.abs(((yM(80.001) - yM(79.999)) / (.002 * RAD)) ** 2 * Math.cos(80 * RAD) ** 2 - 1) < 1e-6, 'groenlandia: lo que estira Mercator un meridiano ya no es lo que estira un paralelo');
+  ok(aSur < -30 && aNorte > 30 && gSur > 55, 'groenlandia: África ya no está a caballo del ecuador, o Groenlandia ya no queda lejos de él');
+  ok(GRO * G.f > AFR * A.f && GRO * G.f < 1.15 * AFR * A.f, 'groenlandia: en Mercator, Groenlandia ya no ocupa algo más que África');
+  ok(Math.abs(E.f - 1) < .02, 'groenlandia: llevada al ecuador, Groenlandia ya no queda casi en su tamaño: ' + E.f);
+  ok(gEc.every(r => r.every(([lon, lat]) => dentro(af, lon, lat))), 'groenlandia: llevada al ecuador, Groenlandia ya no cabe entera dentro de África');
+  ok(Math.abs(yM(Math.atan(Math.sinh(Math.PI)) / RAD) - Math.PI) < 1e-9, 'groenlandia: el mapa de Mercator ya no queda cuadrado donde se corta');
+  ok(Math.abs(x.CASCARA.max - Math.PI * R / 2) < 1e-6 && x.CASCARA.inicial === 3000 && x.CASCARA.min === 10, 'groenlandia: los casquetes de la exposición ya no son los de 10 km, 3 000 km y medio mundo');
+  const a = 3000 / R, b = 10 / R;
+  return {
+    veces: AFR / GRO, africa: AFR, groenlandia: GRO, africaKm: AFR, groenlandiaKm: GRO, fG: [G.f, 2e-3], fA: [A.f, 5e-5], uno: 1, mas: [GRO * G.f / (AFR * A.f) - 1, 5e-4], fEc: [E.f, 2e-3],
+    latSur: [gSur, 1e-9], latNorte: [gNorte, 1e-9], l1: 60, l2: 80, a1: [4, 1e-9], a2: [1 + Math.tan(80 * RAD) ** 2, 1e-9], corte: [Math.atan(Math.sinh(Math.PI)) / RAD, 1e-9],
+    radio: 3000, borde: [2 * Math.PI * R * Math.sin(a), 1e-6], plano: [6000 * Math.PI, 1e-6], falta: [6000 * Math.PI - 2 * Math.PI * R * Math.sin(a), 1e-6], estira: [a / Math.sin(a) - 1, 1e-9], hueco: [1 - Math.sin(a) / a, 1e-9],
+    huecoMedio: [1 - 2 / Math.PI, 1e-9], gajos: 12, cerca: 10, cm: [2 * Math.PI * R * (b ** 3 / 6 - b ** 5 / 120 + b ** 7 / 5040) * 1e5, 1e-6], R,
+  };
+})();
 const SABIDO = {
-  violeta: VIOLETA, billon: BILLON, hongos: HONGOS, fechas: FECHAS, gemelos: GEMELOS, atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
+  groenlandia: MAPA, violeta: VIOLETA, billon: BILLON, hongos: HONGOS, fechas: FECHAS, gemelos: GEMELOS, atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
   piano: {
     quintas: 12 * cents(1.5), octavas: 8400, coma, tres: Number(3n ** 12n), dos: Number(2n ** 19n), igual: coma / 12, raiz: Math.pow(2, 1 / 12),
     meso: sintonica / 4, loboMeso: 8400 - 11 * (cents(1.5) - sintonica / 4) - cents(1.5), pura: cents(5 / 4), tercera: 400 - cents(5 / 4), doHz: DO,
