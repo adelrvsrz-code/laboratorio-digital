@@ -282,7 +282,7 @@ function draw(t) {
 /* ---------- HUD ---------- */
 function updateHud() {
   const f = 10 ** S.c, lam = C / f, bi = bandOf(f);
-  $('#sc-big').textContent = fmtFreq(f);
+  const frec = fmtFreq(f), sc = $('#sc-big'); sc.textContent = frec; sc.className = 'big' + (frec.includes('×') ? ' l' : '');   /* «6,04 × 10²⁹ Hz» perdía «Hz» por el borde de un móvil estrecho */
   $('#sc-lam').textContent = T.f.hudOnda(fmtLen(lam)); $('#sc-like').textContent = ' · ' + sizeLike(lam);
   $('#sc-ev').textContent = T.f.hudFoton(fmtEnergy(evOf(f)));
   if (bi !== S.band) {
