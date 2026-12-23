@@ -76,27 +76,28 @@ sub{font-size:.68em;line-height:0;position:relative;bottom:-.24em;vertical-align
 .btn:disabled{opacity:.35;cursor:default}
 
 /* pie: controles de la sala y lectura */
-.dock{position:fixed;left:0;right:0;bottom:0;padding:10px calc(18px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px));background:var(--void);border-top:1px solid var(--line);z-index:5;display:flex;flex-direction:column;gap:8px}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px calc(18px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px));background:var(--void);border-top:1px solid var(--line);z-index:5;display:flex;flex-direction:column;gap:10px}
 .dock>*{width:100%;max-width:1240px;margin-left:auto;margin-right:auto}
 /* Un campo (rótulo, mando y valor) no se encoge por debajo de lo que ocupa su contenido: si no cabe junto a lo demás, lo
    demás baja a otra línea. */
-.fila{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.fila{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
 .campo{display:flex;align-items:center;gap:10px;flex:1 0 auto;max-width:560px}
 .campo label{font-size:12.5px;color:var(--dust);white-space:nowrap}
 .campo output{font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:12ch;text-align:right}
-.campo .ib{width:36px;height:36px;color:var(--tint)}
+.campo .ib{width:36px;height:36px;margin-right:3px;color:var(--tint)}
 .campo .ib[aria-pressed="true"]{color:#071020}
 #c-e{flex:0 1 340px}
 #o-e{min-width:7ch}
 #b-play .i-para,#b-play[aria-pressed="true"] .i-corre{display:none}
 #b-play[aria-pressed="true"] .i-para{display:block}
-input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:28px;margin:0;width:120px;min-width:60px;flex:1 1 120px;cursor:pointer}
+/* el deslizador responde en 44 px de alto y ocupa 28: lo que le sobra, y 8 px a cada lado, se lo quita el margen */
+input[type=range]{-webkit-appearance:none;appearance:none;position:relative;background:transparent;height:44px;margin:-8px;padding:0 8px;width:136px;min-width:76px;flex:1 1 136px;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--tint);border:2px solid var(--void);margin-top:-7px}
 input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}
 input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--tint);border:2px solid var(--void)}
-input[type=range]:focus-visible{outline-offset:0;border-radius:8px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
+input[type=range]:focus-visible{outline-offset:-8px;border-radius:16px}
+.chips{display:flex;flex-wrap:wrap;gap:14px 6px}
 .chipb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--dust);transition:background .15s,color .15s}
 .chipb:hover{color:var(--ink);background:rgba(255,255,255,.06)}
 .chipb[aria-pressed="true"]{color:var(--ink);border-color:var(--tint);background:rgba(255,255,255,.1)}
@@ -109,14 +110,14 @@ input[type=range]:focus-visible{outline-offset:0;border-radius:8px}
    hasta que cabe. */
 .lectura{flex:1;min-width:0;margin:0;font-size:13.5px;line-height:1.45;color:var(--dust);min-height:2.9em;overflow:hidden;-webkit-user-select:text;user-select:text}
 /* la exposición vecina: por átomos en la sala 1; la curva que fecha las células, en la 2 */
-.vec{flex:none;max-width:270px;font-size:13.5px;line-height:1.35;color:var(--ink);text-decoration:none;padding:4px 0 4px 14px;border-left:2px solid var(--line)}
+.vec{flex:none;max-width:270px;font-size:13.5px;line-height:1.35;color:var(--ink);text-decoration:none;padding:5px 0 5px 14px;border-left:2px solid var(--line)}
 .vec small{display:block;font-size:12.5px;color:var(--dust)}
 .vec span{text-decoration:underline;text-decoration-color:var(--tint);text-underline-offset:3px}
 .vec:hover{border-color:var(--tint)}
 
 /* Las partes del cuerpo: cada una con su color, su nombre y su cifra; abren su ficha. En una ventana ancha son una columna
    junto al dibujo (--arr y --pie los mide cuerpo-app.js); en las demás, una tira en el pie que se desplaza de lado. */
-.partes{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.partes{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-block:7px;margin-block:-7px}      /* ese margen va por dentro: si no, la tira recortaría la zona de 44 px de cada parte */
 .partes::-webkit-scrollbar{display:none}
 .partes h2{display:none;font-family:var(--f-text);font-size:12.5px;font-weight:500;letter-spacing:0;color:var(--dust)}
 .pz{flex:none;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 11px;font-size:13px;line-height:1.4;cursor:pointer;white-space:nowrap;color:var(--dust);text-align:left;transition:background .15s,color .15s}
@@ -127,7 +128,7 @@ input[type=range]:focus-visible{outline-offset:0;border-radius:8px}
 .pz u{display:none}
 .pz.poco b{color:var(--dust);font-weight:500}
 .pz:hover,.pz.viva{background:rgba(255,255,255,.08);color:var(--ink)}
-.ancha .partes{position:fixed;z-index:5;right:calc(18px + env(safe-area-inset-right,0px));top:var(--arr,110px);bottom:var(--pie,140px);width:276px;max-width:none;margin:0;flex-direction:column;gap:1px;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
+.ancha .partes{position:fixed;z-index:5;right:calc(18px + env(safe-area-inset-right,0px));top:var(--arr,110px);bottom:var(--pie,140px);width:276px;max-width:none;margin:0;padding:0;flex-direction:column;gap:1px;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
 .ancha .partes h2{display:block;padding:0 8px 4px}
 .ancha .partes h2:not(:first-child){padding-top:10px}
 .ancha .pz{position:relative;display:grid;grid-template-columns:10px 1fr auto;gap:9px;border:0;border-radius:8px;padding:3px 8px 5px;font-size:13.5px}
@@ -179,24 +180,24 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .ficha td.ba u{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--ink) var(--p,0%),rgba(255,255,255,.1) var(--p,0%))}
 .ficha .fi-f{font-size:13px;line-height:1.4;margin-bottom:10px}
 .ficha .fi-f b{font-weight:500;color:var(--ink)}
-.fi-nav{display:flex;gap:6px}
+.fi-nav{display:flex;gap:8px}
 .ficha [hidden]{display:none}
 
 /* varios */
 #hint{position:fixed;left:50%;top:40%;transform:translate(-50%,0);background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13.5px;pointer-events:none;z-index:4;transition:opacity .6s;white-space:nowrap}
 #hint.off{opacity:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-/* con el dedo, lo que se pulsa responde en unos 44 px aunque se dibuje más pequeño: la zona de más no se ve ni ocupa. En la
-   tira y en las filas de fichas, que recortan lo que se sale, la zona cabe porque llevan ese margen por dentro */
-@media (any-pointer:coarse){
-  .salas button,.seg button,.chipb,.pz,.btn,.idioma-x{position:relative}
-  .salas button::after,.seg button::after,.chipb::after,.btn::after,.x::after,.idioma-x::after,:root:not(.ancha) .pz::after{content:"";position:absolute;inset:min(0px,calc((100% - 44px)/2)) 0}
-  .partes{padding-block:7px;margin-block:-7px}
-  .ancha .partes{padding-block:0;margin-block:0}
-  .ancha .pz{padding-block:8px 10px}
-  .salas,.seg{z-index:1}
-  input[type=range]{height:44px;margin:-8px 0}
-}
+/* Lo que se pulsa responde en 44 px, con el ratón y con el dedo, aunque se dibuje más pequeño: la zona de más no se ve ni
+   ocupa. A cambio, los centros de dos filas de controles están a 44 px o más, para que sus zonas no se pisen. Los enlaces de
+   la cabecera crecen sobre todo hacia arriba, sobre el título, que no se pulsa. La lista de la ventana ancha es la excepción:
+   sus filas van pegadas y miden 28 px (44 con el dedo) */
+.ib,.salas button,.seg button,.chipb,.btn,.idioma-x,.idioma a,.mas,:root:not(.ancha) .pz{position:relative}
+.ib::after,.salas button::after,.seg button::after,.chipb::after,.btn::after,.x::after,:root:not(.ancha) .pz::after{content:"";position:absolute;inset:min(0px,calc((100% - 44px)/2))}
+.ib:active::after{transform:scale(1.06)}      /* al encoger, su zona no encoge */
+.idioma a::before,.mas::before{content:"";position:absolute;inset:-13px -4px -10px}
+.idioma-x::after{content:"";position:absolute;inset:-19px -9px 0}
+.salas,.seg{position:relative;z-index:1}
+@media (any-pointer:coarse){.ancha .pz{padding-block:12px 13px}}
 
 /* en columna: pantalla estrecha, salvo la apaisada y baja, que es de las de abajo (la misma cuenta que hace cuerpo-app.js) */
 @media (max-width:760px) and (min-height:560px),(max-width:760px) and (orientation:portrait){
@@ -204,7 +205,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .arriba{padding-left:calc(12px + env(safe-area-inset-left,0px));padding-right:calc(12px + env(safe-area-inset-right,0px));gap:8px}
   .brand .sub{display:none}
   .brand h1{font-size:17px;line-height:1.15}
-  .tools{gap:6px}
+  .tools{gap:8px}
   .ib{width:36px;height:36px}
   .ib svg{width:16px;height:16px}
   .salas button{padding:6px 12px 6px 7px;font-size:13.5px;gap:6px}
@@ -219,8 +220,10 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   #c-txt{font-size:13.5px;padding-right:6px}
   .c-nav{align-self:start;gap:4px}
   .c-nav .btn{padding:6px 11px;font-size:13px}
-  .dock{padding:8px calc(12px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));gap:7px}
-  .fila{gap:6px 10px}
+  #cartela .x{margin-left:2px}
+  .idioma a::before,.mas::before{inset:-16px -4px -6px}
+  .dock{padding:8px calc(12px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));gap:9.5px}
+  .fila{gap:9.5px 10px}
   .campo{flex:1 1 100%;max-width:none;min-width:0}
   .campo .ib{width:34px;height:34px}
   #c-e{flex:1 1 140px}
@@ -243,7 +246,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 }
 @media (max-width:380px){
   .brand h1{font-size:16px}
-  .tools{gap:5px}
+  .tools{gap:12px}
   .ib{width:32px;height:32px}
   .salas button{padding:6px 10px 6px 6px;font-size:13px}
   .seg button{padding:6px 11px;font-size:13px}
@@ -253,6 +256,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .salas b{display:none}
   .salas button{padding:6px 10px}
   #c-e label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #b-nu{margin-bottom:7px}      /* aquí baja a otra línea, justo encima de la tira */
 }
 /* Cuando el dibujo se queda sin alto, cuerpo-app.js aprieta la interfaz por pasos hasta que quepa (MINIMO dice con cuántos
    píxeles salta cada uno); cada clase se suma a las anteriores. Con el recorrido abierto se retira antes lo que la cartela
@@ -260,7 +264,6 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
    abre también tocándola en el dibujo. */
 /* paso 1: todo más prieto y sin subtítulo; con el recorrido, sin salas (la cartela ya lleva de una a otra) */
 .ap1 .arriba{gap:6px}
-.ap1 .dock{gap:5px}
 .ap1 .brand .sub{display:none}
 .ap1 .lectura{min-height:0;font-size:12.5px;line-height:18px}
 .ap1 #c-txt{font-size:13px;line-height:1.4}
@@ -286,7 +289,8 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .low .dock{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px));gap:5px}
 .low .fila{gap:4px 14px}
 .low .chipb,.low .pz{padding:4px 10px}
-.low .campo .ib{width:30px;height:30px}
+.low .partes{padding-block:9px;margin-block:-1px -9px}
+.low .campo .ib{width:30px;height:30px;margin-right:5px}
 .low #fechas,.low .vec,.low #b-otros{display:none}
 .low .campo{min-width:0;flex:1 1 200px;max-width:none}
 .low .campo label{display:none}
@@ -295,7 +299,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .low body[data-vista="queda"] .dock>:not(.fila){grid-column:1/-1}
 .low #f-modo{flex-wrap:nowrap}
 .low #c-e{flex:0 1 170px}
-@media (max-width:660px){.low #c-e{flex-basis:128px}.low .campo{gap:7px}.low .campo output{min-width:0}.low #c-e input{min-width:0}}
+@media (max-width:660px){.low #c-e{flex-basis:128px}.low .campo{gap:7px}.low .campo .ib{margin-right:8px}.low .campo output{min-width:0}.low #c-e input{min-width:0}}
 .low .lectura{min-height:0;font-size:12.5px;line-height:18px;max-height:18px}
 /* Con el recorrido se retiran las salas, que la cartela ya lleva de una a otra, y la lectura. Y si hay ancho (560 px, la
    misma cuenta que hace cuerpo-app.js), la cartela se pone de lado: una columna a la derecha, bajo las herramientas y hasta el
@@ -303,12 +307,13 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
    a su texto donde el navegador aplica align-self a una caja de posición fija; donde no, ocupa todo el alto, que también vale.
    El tope de alto es lo que la detiene antes del pie y hace que el texto se desplace. */
 .low.con-cartela .salas,.low.con-cartela .pie{display:none}
+.low.con-cartela .dock{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}      /* la tira queda la última: que su zona no se salga de la pantalla */
 .low #cartela.open{grid-template-areas:"cab nav" "txt txt";padding:8px 8px 8px 12px}
 .low #c-tit{font-size:15.5px}
 .low #c-txt{font-size:13px;line-height:1.4}
 .low .c-nav{align-self:start;gap:4px}
 .low .c-nav .btn{padding:5px 10px;font-size:13px}
-.low #cartela .x{width:28px;height:28px}
+.low #cartela .x{width:28px;height:28px;margin-left:4px}
 @media (min-width:560px){
   .low #cartela.open{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));top:calc(50px + env(safe-area-inset-top,0px));bottom:var(--pie,120px);max-height:calc(100% - 50px - env(safe-area-inset-top,0px) - var(--pie,120px));width:clamp(270px,42%,360px);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"num nav" "tit tit" "txt txt";gap:2px 8px}
   .low .c-cab{display:contents}
