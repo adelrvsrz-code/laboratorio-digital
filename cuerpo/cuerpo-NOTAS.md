@@ -224,7 +224,7 @@ Todas el 22 y el 23 de diciembre de 2026, en Chromium sin cabeza, con las tipogr
 
 - `node cuerpo/cuerpo-check.js`, sin problemas: las cuentas del modelo contra las mismas hechas de otra manera (integrales y simulaciones a trozos), el censo y las duraciones contra sus fuentes, tecleadas otra vez, los granos uno a uno, la prueba del carbono 14 contra la curva, los datos, la plantilla, los enlaces y los textos, con cada cifra vuelta a calcular o a teclear y la misma en los dos idiomas (369 textos).
 - **La comprobación, comprobada.** 115 errores metidos a propósito, uno a uno, en los datos, las cuentas, los textos, la plantilla y el ensamblado. Los que se le escapan no cambian nada de lo que se ve o se dice.
-- **Barrido.** 2 496 pantallas, en los dos idiomas, de 320 × 480 a 2 560 × 1 300, con todas las paradas del recorrido: ningún rótulo pisado, cortado ni fuera de la pantalla, y ningún error de consola.
+- **Barrido.** 2 496 pantallas, en los dos idiomas, de 320 × 480 a 2 560 × 1 300, con todas las paradas del recorrido, y otras tantas con el aviso de idioma puesto: ningún rótulo pisado, cortado ni fuera de la pantalla, y ningún error de consola.
 - **Manejo.** Teclado (140 comprobaciones), ratón (102, con las 83 fichas abiertas desde el dibujo y la lista), dedo con radio (40), recorrido, enlaces de ida y vuelta, el tiempo que pasa solo y movimiento reducido, en los dos idiomas.
 - **Fluidez**, sin tarjeta gráfica: a 1366 × 768, 5 ms por fotograma de mediana mientras se mueve el tiempo y 8 mientras pasa la raya de contar a pesar; en un móvil con densidad 3, 5 y 14; a 2 560 × 1 440, 10. Quieta, no pinta.
 - **El sitio entero**, ensamblado como en el despliegue y recorrido de la portada a la exposición, a la nota, a las dos vecinas y vuelta.
