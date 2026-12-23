@@ -13,6 +13,7 @@ const rel = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(Math.abs(a),
 
 const ctx = {}; vm.createContext(ctx);
 vm.runInContext(read('tiempo-mat.js') + '\n' + read('tiempo-data.js') + '\nthis.X = { TMP, VISTAS, HOY, REINOS, CERTEZAS, SUCESOS, PERIODOS, EJE, VIDA, ORIGENES, UNIDADES, NOTAS, RECORRIDO, PRIMOS, ABUELOS, CO2 };', ctx);
+const A_LA_VEZ = lang => new Function(require('../mientras/mientras-partes.js').aLaVez(lang) + 'return A_LA_VEZ;')();      /* lo que da «Mientras tanto» al ensamblar */
 const { TMP, VISTAS, HOY, REINOS, CERTEZAS, SUCESOS, PERIODOS, EJE, VIDA, ORIGENES, UNIDADES, NOTAS, RECORRIDO, PRIMOS, ABUELOS, CO2 } = ctx.X;
 const { DIA, TOTAL } = TMP;
 const sig = (x, n) => Number(x.toPrecision(n)), r1 = x => Math.round(x * 10) / 10;
@@ -163,6 +164,13 @@ for (const id of Object.keys(FECHA)) if (!(SUCESOS.find(x => x.id === id) || {})
     if (!vuelve || vuelve.id !== id) fail('desde', id, 'se va a los', t, 'años de «Cuánto tarda en irse el CO₂», y desde allí no se vuelve a él sino a', vuelve ? vuelve.id : 'ninguno');
   }
 }
+/* los enlaces con «Mientras tanto»: uno por suceso de historia escrita y ninguno más, a un año y a un suceso que aquella
+   exposición entiende. Qué dice de ese año lo comprueba mientras-check.js */
+{
+  const N = require('../notas/notas-lib.js'), M = N.datos().EXPOS.mientras, x = N.expo('mientras'), v = A_LA_VEZ('es'), de = SUCESOS.filter(s => s.reino === 'historia').map(s => s.id);
+  if (!same(Object.keys(v), de)) fail('«Mientras tanto» no da quién había a la vez que cada suceso de historia escrita:', Object.keys(v).join(' '));
+  for (const id of de) if (v[id] && !M.vale(x, v[id].y + '&e=' + id)) fail('el enlace de', id, 'con «Mientras tanto» no es un año que aquella exposición entienda:', v[id].y);
+}
 /* galaxias ya formadas: 300 millones de años después del Big Bang (resta propia, dicha en las NOTAS) */
 if (EV.galaxias.ma !== EV.bigbang.ma - 297) fail('la fecha de las primeras galaxias no sale de la del Big Bang');
 const perIds = PERIODOS.map(p => p.id);
@@ -247,13 +255,14 @@ for (const o of NOTAS) { const d = DEBE['notas.' + o.id + '.d'] || []; for (cons
 
 /* ---------- 5. plantilla y lógica: qué textos piden ---------- */
 const tpl = read('tiempo-template.html'), app = read('tiempo-app.js');
-for (const m of ['CSS', 'BASE', 'TEXTOS', 'MAT', 'DATA', 'APP', 'NOTAS', 'CABECERA', 'IDIOMA']) if (tpl.split('{{' + m + '}}').length !== 2) fail('la plantilla debe tener una vez el marcador', m);
+for (const m of ['CSS', 'BASE', 'TEXTOS', 'MAT', 'DATA', 'A_LA_VEZ', 'APP', 'NOTAS', 'CABECERA', 'IDIOMA']) if (tpl.split('{{' + m + '}}').length !== 2) fail('la plantilla debe tener una vez el marcador', m);
 if (!tpl.includes('<html lang="{{LANG}}">')) fail('la plantilla debe declarar el idioma con el marcador LANG');
-{ const o = ['BASE', 'TEXTOS', 'MAT', 'DATA', 'APP'].map(k => tpl.indexOf('{{' + k + '}}')); if (o.some((x, i) => i && x < o[i - 1])) fail('la plantilla debe cargar BASE, TEXTOS, MAT, DATA y APP en ese orden'); }
-if (['primos', 'abuelos', 'co2'].some(v => tpl.split('{{EXPO:' + v + '}}').length !== 2) || !read('tiempo-build.js').includes("vecinas: ['primos', 'abuelos', 'co2']")) fail('la plantilla debe enlazar una vez con «Todos somos primos», otra con «El árbol que no cabe» y otra con «Cuánto tarda en irse el CO₂», y tiempo-build.js declararlas vecinas');
+{ const o = ['BASE', 'TEXTOS', 'MAT', 'DATA', 'A_LA_VEZ', 'APP'].map(k => tpl.indexOf('{{' + k + '}}')); if (o.some((x, i) => i && x < o[i - 1])) fail('la plantilla debe cargar BASE, TEXTOS, MAT, DATA, A_LA_VEZ y APP en ese orden'); }
+if (['primos', 'abuelos', 'co2', 'mientras'].some(v => tpl.split('{{EXPO:' + v + '}}').length !== 2) || !read('tiempo-build.js').includes("vecinas: ['primos', 'abuelos', 'co2', 'mientras']") || !read('tiempo-build.js').includes("A_LA_VEZ: require('../mientras/mientras-partes.js').aLaVez,")) fail('la plantilla debe enlazar una vez con «Todos somos primos», otra con «El árbol que no cabe», otra con «Cuánto tarda en irse el CO₂» y otra con «Mientras tanto», y tiempo-build.js declararlas vecinas y pedir a la última quién había a la vez');
 if (!/ABUELOS_BASE \+ '#cuenta&g=' \+ g\b/.test(app) || !/hasOwnProperty\.call\(ABUELOS, e\.id\)/.test(app) || !/T\.f\.fichaArbol\(g, F\.fmtCount\(2 \*\* g\)\)/.test(app)) fail('tiempo-app.js ya no compone el enlace con «El árbol que no cabe» a partir de ABUELOS: revisar esta comprobación');
 if (!/PRIMOS_BASE \+ '#' \+ p\b/.test(app) || !/hasOwnProperty\.call\(PRIMOS, e\.id\)/.test(app)) fail('tiempo-app.js ya no compone el enlace con «Todos somos primos» a partir de PRIMOS: revisar esta comprobación');
 if (!/CO2_BASE \+ '#pulso&t=' \+ c2\b/.test(app) || !/hasOwnProperty\.call\(CO2, e\.id\)/.test(app) || !/T\.f\.fichaCo2\(F\.withWord\(c2, 'y'\)\)/.test(app)) fail('tiempo-app.js ya no compone el enlace con «Cuánto tarda en irse el CO₂» a partir de CO2: revisar esta comprobación');
+if (!/MIENTRAS_BASE \+ '#' \+ vez\.y \+ '&e=' \+ e\.id;/.test(app) || !/hasOwnProperty\.call\(A_LA_VEZ, e\.id\)/.test(app) || !/T\.f\.fichaMundo\(vez\.a, vez\.ca\)/.test(app) || !/\$\('#fi-vez-t'\)\.hidden = \$\('#fi-vez'\)\.hidden = \$\('#fi-mundo'\)\.hidden = !vez;/.test(app)) fail('tiempo-app.js ya no compone quién había a la vez, o el enlace con «Mientras tanto», a partir de A_LA_VEZ: revisar esta comprobación');
 for (const v of VISTAS) if (!tpl.includes('id="t-' + v + '"') || !tpl.includes('id="f-' + v + '"')) fail('la plantilla debe tener la pestaña y la fila de controles de la sala', v);
 for (const u of UNIDADES) if (!tpl.includes('data-v="' + u + '"')) fail('la plantilla debe tener el botón de la unidad', u);
 for (const m of app.matchAll(/\$\('#([\w-]+)'\)/g)) if (!tpl.includes('id="' + m[1] + '"')) fail('tiempo-app.js busca #' + m[1] + ' y la plantilla no lo tiene');
@@ -299,7 +308,7 @@ vm.runInContext(fs.readFileSync(path.join(here, '..', 'base', 'base-fmt.js'), 'u
 const langs = fs.readdirSync(here).map(f => (f.match(/^tiempo-textos\.([a-z]{2})\.js$/) || [])[1]).filter(Boolean).sort((a, b) => (b === 'es') - (a === 'es') || a.localeCompare(b));
 if (langs[0] !== 'es') fail('falta tiempo-textos.es.js');
 /* argumentos de prueba para las frases, ya escritos como los escribiría la base en cada idioma */
-const ARGS = F => {
+const ARGS = (F, lang) => {
   const a = x => F.withWord(x, 'y'), n = 'x';
   return {
     paso: [[3, 11]], hace: [[F.num(315000), 'x']], entre: [[F.num(4100), F.num(3480), 'x']], minimo: [['x']], unos: [[F.num(5300)]], cita: [['nombre']],
@@ -314,6 +323,7 @@ const ARGS = F => {
     fichaCompEntre: [[n, 'x', 'y', 'z']], fichaAntes: [[n]],
     fichaArbol: Object.values(ABUELOS).map(g => [g, F.fmtCount(2 ** g)]),
     fichaCo2: Object.values(CO2).map(t => [F.withWord(t, 'y')]),
+    fichaMundo: Object.values(A_LA_VEZ(lang)).map(v => [v.a, v.ca]),
   };
 };
 /* Las lecturas del pie (las frases «lec…») dan una lista: la misma frase de más larga a más corta, y tiempo-app.js
@@ -366,7 +376,7 @@ for (const lang of langs) {
   for (const k of Object.keys(T.cert)) if (Array.isArray(T.cert[k])) todos.push(['cert.' + k, T.cert[k].join(' | ')]);
   for (const id of Object.keys(T.sucesos)) for (const k of ['n', 'd']) todos.push([`sucesos.${id}.${k}`, T.sucesos[id][k]]);
   for (const g of ['notas', 'pasos']) for (const id of Object.keys(T[g])) for (const k of ['n', 'd']) todos.push([`${g}.${id}.${k}`, T[g][id][k]]);
-  const args = ARGS(F);
+  const args = ARGS(F, T.lang);
   for (const k of Object.keys(T.f)) {
     if (typeof T.f[k] !== 'function') continue;
     if (!args[k]) { err('tiempo-check.js no tiene argumentos de prueba para la frase', k); continue; }

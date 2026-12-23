@@ -450,6 +450,38 @@ function caben(x, r, F, v, nota) {
   return { w: W, h: H, svg: s };
 }
 
+/* El principio del sogunato Tokugawa según lo que se cuente: una barra por fuente, desde el año que da, con lo que pasó ese año
+   encima y quién lo dice debajo. Las barras siguen más allá del dibujo.
+   Rótulos: hechos y quien, tres de cada, del año más temprano al más tardío. */
+function tokugawa(x, r, F, v, nota) {
+  const W = 560, y1 = 66, alto = 92, x0 = 20, MIN = 1598, MAX = 1622, X = a => x0 + (W - x0) * (a - MIN) / (MAX - MIN), L = nota.caso(x).lee('edo'), y0 = y1 + alto * L.length - 14;
+  let s = '';
+  for (const a of [1600, 1605, 1610, 1615, 1620]) s += `<path d="M${n(X(a))} ${y0}v6" class="f-guia"/>` + texto(X(a), y0 + 28, a, 'f-num', 'middle');
+  L.forEach(({ a }, i) => {
+    const y = y1 + alto * i, p = n(X(a));
+    s += `<path d="M${p} ${y0}V${n(y + 56)}" class="f-raya"/><path d="M${W} ${y}H${n(X(a) + 4)}a4 4 0 0 0 -4 4v16a4 4 0 0 0 4 4H${W}z" class="f-mancha"/><rect x="${p}" y="${y}" width="3" height="24" class="f-barra"/>`;
+    s += texto(X(a), y - 10, r.hechos[i], 'f-rot f-fuerte') + texto(X(a) + 11, y + 18, a, 'f-rot f-fuerte') + (X(a) < W / 2 ? texto(X(a), y + 45, r.quien[i], 'f-num') : texto(W, y + 45, r.quien[i], 'f-num', 'end'));
+  });
+  s += `<path d="M${x0} ${y0}H${W}" class="f-guia"/>`;
+  return { w: W, h: y0 + 40, svg: s };
+}
+
+/* Los principios y finales en que las fuentes no coinciden: cada uno, un punto en su año, tan alto como lo que se separan. La
+   distancia va en escala logarítmica. En color y con nombre, los que en la época reciente siguen lejos. Las dos rayas gruesas,
+   la distancia que supera la mitad en cada época.
+   Rótulos: eje, epocas (los años de la regla) y quedan (los nombres, del que más se separa al que menos). */
+function separan(x, r, F, v, nota) {
+  const k = nota.caso(x), W = 560, H = 408, x0 = 50, x1 = 436, y1 = 58, y0 = 344, MIN = -4000, MAX = 2026, D = 1000, E = { antes: 1000, desde: 1500 };
+  const X = a => x0 + (x1 - x0) * (a - MIN) / (MAX - MIN), Y = d => y0 - (y0 - y1) * Math.log10(d) / Math.log10(D), medio = p => (p.a + p.b) / 2, lejos = [...k.lejos].sort((p, q) => q.d - p.d);
+  let s = texto(8, 24, r.eje, 'f-num');
+  for (const d of [1, 10, 100, 1000]) s += `<path d="M${x0} ${n(Y(d))}H${W}" class="f-guia"/>` + texto(x0 - 8, Y(d) + 6, F.fixed(d, 0), 'f-num', 'end');
+  [-3000, -1000, 1000, 2000].forEach((a, i) => { s += `<path d="M${n(X(a))} ${y0 + 12}v6" class="f-guia"/>` + texto(X(a), y0 + 42, r.epocas[i], 'f-num', 'middle'); });
+  for (const p of k.no) if (!k.lejos.includes(p)) s += `<circle cx="${n(X(medio(p)))}" cy="${n(Y(p.d))}" r="4.5" class="f-mancha"/>`;
+  for (const [a, b, l] of [[MIN, E.antes, k.antes], [E.desde, MAX, k.desde]]) s += `<path d="M${n(X(a))} ${n(Y(k.mitad(l)))}H${n(X(b))}" class="f-linea f-gruesa"/>`;
+  lejos.forEach((p, i) => { const cerca = i && Y(p.d) - Y(lejos[i - 1].d) < 18 ? 16 : 0; s += `<circle cx="${n(X(medio(p)))}" cy="${n(Y(p.d))}" r="6" class="f-lobo"/>` + texto(x1 + 8, Y(p.d) + 6 + (cerca || (lejos[i + 1] && Y(lejos[i + 1].d) - Y(p.d) < 18 ? -8 : 0)), r.quedan[i], 'f-rot f-acento'); });
+  return { w: W, h: H, svg: s };
+}
+
 /* La misma marea en cuatro puertos, uno debajo de otro y a la misma escala, durante dos días. Arriba, los pasos de la Luna: el disco,
    por encima de esos mares, y el aro, por el lado contrario de la Tierra. Sus rayas se tuercen porque la Luna llega antes a los
    puertos que quedan más al este.
@@ -527,5 +559,5 @@ function rincones({ LAND, MAPA }, r, F, v, nota) {
   return { w: W, h: Math.ceil(y + 28), svg: s };
 }
 
-return { apagan, rincones, circulo, reparto, muestras, plegado, discos, altitud, distancias, ritmo, cuerpo, viaje, ramas, mapas, gajos, dosvidas, quedan, mitades, parejas, caben };
+return { apagan, rincones, circulo, reparto, muestras, plegado, discos, altitud, distancias, ritmo, cuerpo, viaje, ramas, mapas, gajos, dosvidas, quedan, mitades, parejas, caben, tokugawa, separan };
 })();

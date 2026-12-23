@@ -414,6 +414,30 @@ const RENUEVA = (() => {
     n120: [queda(0, 120)[1], t], n80: [queda(0, 80)[1], t], p80: [queda(1, 80)[1], t], sin: [sin(1), 1e-9], vida: 106, piel: 39, forro: 3.48, grasa: .0835, musculo: 15.1, nacer: .55, agua: [Math.log(.5) / -.099, 1e-9],
   };
 })();
+/* imperio: los principios y finales de «Mientras tanto», contados otra vez con las lecturas que se teclearon aparte
+   (mientras-lecturas.js) y sin las cuentas de la exposición: ni su lector de fechas ni su manera de decidir si dos fuentes
+   coinciden. Cada año se cuenta desde el nacimiento de la era, sin año cero. Los años que el texto cita uno a uno van tecleados */
+const IMPERIOS = (() => {
+  const x = N.expo('mientras'), dicen = new Map(), seguido = a => a < 0 ? a + 1 : a, casa = c => /^met |^m(isl|sur|chi|rom|biz|mes|jap|far|tut|seg)$/.test(c) ? 'met' : x.FUENTES[c][0];
+  for (const [c, l] of Object.entries(require('../mientras/mientras-lecturas.js'))) for (const [id, f] of l.split(',').map(t => t.trim().split(' '))) if (!f.includes('..')) {
+    const [a, b = a] = f.replace(/~/g, '').split('/').map(Number); dicen.set(id, [...dicen.get(id) || [], { c: casa(c), a: seguido(a), b: seguido(b) }]); }
+  const ids = new Set(); for (const l of Object.values(x.ESTADOS)) for (const [, i, z] of l) for (const id of [i, z]) if (id) ids.add(id);
+  const no = [...ids].filter(id => { const l = dicen.get(id); return new Set(l.map(q => q.c)).size > 1 && l.some(q => q.a !== l[0].a || q.b !== l[0].b); }).map(id => { const l = dicen.get(id), a = Math.min(...l.map(q => q.a)), b = Math.max(...l.map(q => q.b)); return { id, a, b, d: b - a }; });
+  /* la distancia que supera la mitad: la mayor a la que llega al menos una de cada dos */
+  const mitad = l => Math.max(...l.map(q => q.d).filter(d => l.filter(q => q.d >= d).length >= l.length / 2)), antes = no.filter(q => q.b < 1000), desde = no.filter(q => q.a >= 1500), quedan = desde.filter(q => q.d >= 10);
+  const ano = (id, ...v) => ok(v.every(a => dicen.get(id).some(q => q.a === a)), 'imperio: ninguna fuente da ya ' + v.join(' o ') + ' para ' + id);
+  ano('edo', 1600, 1603, 1615); ano('yuan', 1271, 1279); ano('safavidas-caen', 1722, 1736); ano('vijayanagar-cae', 1565, 1646); ano('mali-acaba', 1645); ano('incas-se-expanden', 1401, 1438); ano('cae-roma', 476); ano('constantinopla-cae', 1453);
+  ok(quedan.map(q => q.id).sort().join(' ') === 'edo mali-acaba safavidas-caen vijayanagar-cae', 'imperio: desde 1500 ya no son los Tokugawa, los safávidas, Vijayanagar y Malí los que se separan diez años o más: ' + quedan.map(q => q.id));
+  ok(antes.filter(q => q.d > 10).length > antes.length / 2 && desde.filter(q => q.d === 1).length > desde.length / 2, 'imperio: la figura ya no enseña lo que dice su texto alternativo');
+  ok([...ids].filter(id => new Set(dicen.get(id).map(q => q.c)).size < 2).length < ids.size / 50, 'imperio: ya no están casi todos leídos en dos fuentes');
+  /* quién mandaba en 1603, de una punta a otra del año; y lo lejos que está el alto Loa (Turi) de Cuzco */
+  const reina = (l, id) => { const r = x.REINADOS[l].find(q => q[0] === id); if (!r) return false; const [i, z] = r[1].split(' ')[0].replace(/^[^:]*:/, '').split('..').map(t => +t.replace('~', '')); return i < 1603 && z > 1603; };
+  ok([['esp', 'felipe3'], ['ira', 'abas1'], ['ind', 'akbar'], ['chi', 'wanli']].every(([l, id]) => reina(l, id)), 'imperio: en 1603 ya no reinan los cuatro que dice la nota');
+  const g = Math.PI / 180, [A, B] = [[-13.52, -71.97], [-22.24, -68.3]], km = 12742 * Math.asin(Math.sqrt(Math.sin((B[0] - A[0]) * g / 2) ** 2 + Math.cos(A[0] * g) * Math.cos(B[0] * g) * Math.sin((B[1] - A[1]) * g / 2) ** 2));
+  ok(Math.abs(km - 1000) < 100, 'imperio: de Cuzco al alto Loa no hay unos mil kilómetros: ' + km);
+  return { batalla: 1600, titulo: 1603, rival: 1615, corte: 1603, extremos: ids.size, difieren: no.length, antes: 1000, desde: 1500, mitadAntes: mitad(antes), mitadDesde: mitad(desde), lejos: 10, quedan: quedan.length,
+    capital: 1722, sahs: 1736, saqueo: 1565, dinastia: 1646, mali: 1645, nombre: 1271, vence: 1279, dos: 8, inca: 1438, chileA: 1401, chileB: 1437, roma: 476, bizancio: 1453, entre: 977 };
+})();
 /* honradas: dos encuestas con la misma pregunta, sin las cuentas de la exposición. Las probabilidades se suman caso a caso, con
    la binomial hecha con logaritmos. Las encuestas de la figura se vuelven a sacar, persona a persona, con el mismo azar escrito
    con enteros largos. Lo que dio el CIS va tecleado de sus resultados, y las encuestas de Estados Unidos se leen de la tabla con
@@ -491,7 +515,7 @@ const MEDITERRANEO = (() => {
     entra: [entra[0], 1e-5], entraMas: [entra[1], 1e-5], sube: [(entra[0] + entra[1]) / 2 / 2.5e6 * 1e5, 1e-5], metro: 2500, largo: 3700, punta: [15, puntas > 13 && puntas < 17 ? 1e-9 : -1], parte: [10 * quieto, .1], poco: 20 };
 })();
 const SABIDO = {
-  mediterraneo: MEDITERRANEO, honradas: HONRADAS, siete: RENUEVA, cuatro: CARBONO, groenlandia: MAPA, violeta: VIOLETA, billon: BILLON, hongos: HONGOS, fechas: FECHAS, gemelos: GEMELOS, atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
+  imperio: IMPERIOS, mediterraneo: MEDITERRANEO, honradas: HONRADAS, siete: RENUEVA, cuatro: CARBONO, groenlandia: MAPA, violeta: VIOLETA, billon: BILLON, hongos: HONGOS, fechas: FECHAS, gemelos: GEMELOS, atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
   piano: {
     quintas: 12 * cents(1.5), octavas: 8400, coma, tres: Number(3n ** 12n), dos: Number(2n ** 19n), igual: coma / 12, raiz: Math.pow(2, 1 / 12),
     meso: sintonica / 4, loboMeso: 8400 - 11 * (cents(1.5) - sintonica / 4) - cents(1.5), pura: cents(5 / 4), tercera: 400 - cents(5 / 4), doHz: DO,

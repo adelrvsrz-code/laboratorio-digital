@@ -60,7 +60,7 @@ El autor quiere poder agrupar por categorías más adelante. Con quince no hace 
 | Universo | Órdenes de magnitud, Dónde se forjó cada elemento |
 | Cielo y Tierra | La misma Luna, Por qué el cielo es azul, El mapa que miente, Cuánto tarda en irse el CO₂, Dos mareas al día |
 | Luz y sonido | El espectro, Suma de ondas, Por qué doce notas |
-| Tiempo | Hace cuánto, El reloj que adelanta, El gemelo que vuelve más joven |
+| Tiempo | Hace cuánto, Mientras tanto, El reloj que adelanta, El gemelo que vuelve más joven |
 | Vida y gente | Todos somos primos, El árbol que no cabe, El censo de tu cuerpo, Cuánto margen tiene una encuesta |
 
 Lo que hay que saber para hacerlo: cada entrada de `LISTA` llevaría su tema, y los nombres irían en los textos. El filtro no puede guardarse en el hash de la raíz, que redirige a Órdenes de magnitud (`…/#tierra`, de cuando era la única exposición); tendría que ir en la consulta (`?tema=…`). Y al filtrar, la primera de lo que queda pasa a ser la grande o se quita el hueco grande: solo la más reciente tiene imagen de ese tamaño.
@@ -88,4 +88,5 @@ Todas el 22 de diciembre de 2026, en Chromium sin cabeza, con las tipografías r
 - **Con la decimocuarta exposición**, cinco tamaños en los dos idiomas (de 320 a 1 897 px de ancho): nada fuera de la página, ningún «₂» sin subíndice y ningún error de consola. El barrido entero y las pruebas de manejo no se han repetido: la plantilla y el código son los mismos.
 - **Con la decimoquinta**, el 23 de diciembre de 2026, cuatro tamaños en español y dos en inglés (de 390 a 1 897 px de ancho), mirados uno a uno, y el paseo de la portada a la exposición, a su nota y vuelta, en los dos idiomas y en tamaño de escritorio y de móvil. Lo demás tampoco se ha repetido.
 - **Con la decimoséptima**, el mismo día, cuatro tamaños (1366 × 768 y 390 × 664 en español, 820 × 900 y 390 × 664 en inglés): la imagen grande, su nombre y su frase se ven enteros sin bajar en los cuatro. En las imágenes para compartir, una palabra larga («Mediterranean») se metía en el icono: `base-compartir-gen.js` mide ahora también el ancho del título.
+- **Con la decimoctava**, el mismo día, cinco tamaños (1366 × 768, 390 × 664 y 1897 × 942 en español, 820 × 900 y 390 × 664 en inglés): ninguna imagen sin cargar, nada fuera de la página y ningún error de consola. Y de la ficha a la exposición, a su nota y vuelta, en los dos idiomas, con ratón y con dedo.
 - Los scripts están fuera del repositorio, en la carpeta compartida del proyecto (`portada/pruebas/`).

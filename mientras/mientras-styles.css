@@ -1,0 +1,296 @@
+:root{
+  color-scheme:dark;
+  --void:#070b1c;--void2:#0d1330;
+  --ink:#eef0ff;--dust:#99a2cc;--line:rgba(255,255,255,.12);
+  --glass:rgba(10,14,36,.78);--glass2:rgba(13,18,46,.94);
+  --tint:#5ee0ff;             /* acento: el del corte */
+  --suceso:#ffd166;           /* el de los sucesos, igual que en el dibujo */
+  --f-display:"Syne",ui-sans-serif,system-ui,sans-serif;
+  --f-text:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--void:#05081a;--void2:#0a0f2a;--glass:rgba(6,9,26,.8);--glass2:rgba(8,12,34,.95)}}
+:root[data-theme="dark"]{--void:#05081a;--void2:#0a0f2a;--glass:rgba(6,9,26,.8);--glass2:rgba(8,12,34,.95)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0}
+body{background:var(--void);color:var(--ink);font-family:var(--f-text);font-size:15px;line-height:1.45;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
+[hidden]{display:none !important}
+
+/* escenario */
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block}
+#stage{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab}
+#stage.tira{cursor:grabbing}
+#stage.pulsa{cursor:pointer}
+
+/* cabecera, la pregunta y la cartela: una columna fija arriba; mientras-app.js mide dónde acaba */
+.arriba{position:fixed;left:0;right:0;top:0;padding:calc(14px + env(safe-area-inset-top,0px)) calc(18px + env(safe-area-inset-right,0px)) 0 calc(18px + env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:10px;pointer-events:none;z-index:5}
+.arriba>*{pointer-events:auto}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+.top>*{pointer-events:auto}
+/* la marca cede antes que las herramientas: a 320 px el aviso de idioma, que no se parte, sacaría de la pantalla el último botón */
+.brand{min-width:0}
+.brand h1{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.brand .sub{margin:2px 0 0;font-size:12.5px;color:var(--dust);max-width:80ch}
+.tools{display:flex;gap:8px;flex:none}
+.ib{width:40px;height:40px;flex:none;border-radius:999px;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center;cursor:pointer;padding:0;transition:background .15s,transform .15s}
+.ib:hover{background:rgba(255,255,255,.1)}
+.ib:active{transform:scale(.95)}
+.ib[aria-pressed="true"]{background:var(--tint);color:#071020;border-color:transparent}
+.ib svg{width:18px;height:18px}
+/* el aviso de idioma de la base, en una línea aunque el título sea estrecho */
+.idioma.aviso{white-space:nowrap}
+
+/* la pregunta: «Qué pasaba en el mundo cuando…», y el suceso, que es un botón */
+.banda{display:flex;align-items:center;gap:8px 12px;pointer-events:none}
+.banda>*{pointer-events:auto}
+.cuando{margin:0;font-size:16px;font-weight:600;white-space:nowrap}
+#b-buscar{position:relative;display:inline-flex;align-items:center;gap:10px;min-width:0;max-width:min(480px,100%);height:38px;padding:0 14px 0 16px;border:1px solid var(--suceso);border-radius:999px;background:var(--glass);color:var(--suceso);font-size:16px;font-weight:600;cursor:pointer;transition:background .15s}
+#b-buscar:hover{background:rgba(255,209,102,.1)}
+.frase{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* si no cabe en una línea, en dos y más pequeña: no se corta */
+.dos .frase{white-space:normal;font-size:12.5px;line-height:1.18;text-align:left}
+.pre,.corto{display:none}
+#suceso::before{content:"…"}
+.vacio #suceso::before{content:none}
+#b-buscar svg{width:12px;height:8px;flex:none}
+.pasos{display:flex;gap:8px;flex:none}
+
+/* cartela del recorrido: ocupa su sitio encima del dibujo, no lo tapa */
+#cartela{display:none;align-self:flex-start;width:min(820px,100%);background:var(--glass2);border:1px solid var(--line);border-radius:16px;padding:12px 12px 12px 16px;-webkit-user-select:text;user-select:text}
+#cartela.open{display:grid;grid-template-columns:1fr auto;grid-template-areas:"cab nav" "txt nav";gap:3px 18px}
+.c-cab{grid-area:cab;min-width:0}
+.c-num{margin:0;font-size:12px;color:var(--tint);font-weight:600;font-variant-numeric:tabular-nums}
+#c-tit{font-size:17px;line-height:1.2;margin-top:1px}
+#c-txt{grid-area:txt;margin:0;font-size:14px;line-height:1.45;color:var(--ink)}
+.c-nav{grid-area:nav;align-self:end;display:flex;align-items:center;gap:8px}
+#cartela .x{position:relative;width:32px;height:32px;flex:none;border-radius:999px;border:0;background:transparent;color:var(--dust);font-size:22px;line-height:1;cursor:pointer}
+#cartela .x:hover{background:rgba(255,255,255,.1);color:var(--ink)}
+.btn{border-radius:999px;padding:8px 16px;border:1px solid transparent;background:var(--tint);color:#071020;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .3s}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn.ghost:hover{background:rgba(255,255,255,.08)}
+.btn:disabled,.chipb:disabled{opacity:.35;cursor:default}
+
+/* pie: la lectura del corte y los mandos */
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px calc(18px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px));background:var(--void);border-top:1px solid var(--line);z-index:5;display:flex;flex-direction:column;gap:9px}
+/* La lectura tiene un alto fijo: --lin líneas. mientras-app.js pone en ella la versión más larga que cabe entera, de modo que el
+   dibujo no sube ni baja mientras se arrastra. */
+.pie{--lin:2;--alto:1.45}
+.lectura{margin:0;max-width:128ch;font-size:15px;line-height:var(--alto);height:calc(var(--lin)*var(--alto)*1em);color:#c9cfee;overflow:hidden;-webkit-user-select:text;user-select:text}
+.lectura b{color:var(--ink);font-weight:600}
+.fila{display:flex;align-items:center;gap:12px}
+.seg{position:relative;z-index:1;display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--glass);flex:none}
+.seg button{border:0;background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-weight:600;font-size:13.5px;color:var(--dust);white-space:nowrap;transition:background .2s,color .2s}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--tint);color:#071020}
+.chipb{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 13px;font-size:13.5px;cursor:pointer;white-space:nowrap;color:var(--ink);text-decoration:none;transition:background .15s,color .15s}
+.chipb:hover{background:rgba(255,255,255,.08)}
+.chipb.fuerte{background:var(--ink);color:#071020;border-color:transparent;font-weight:600}
+.chipb.fuerte:hover{background:#fff}
+.chipb.redondo{width:36px;height:36px;padding:0;font-size:17px;line-height:1}
+.zoom{display:flex;gap:8px;margin-left:auto;flex:none}
+/* la exposición vecina: la misma historia en una regla logarítmica */
+.vec{flex:none;font-size:13.5px;line-height:1.35;color:var(--ink);text-decoration:none;padding:5px 0 5px 14px;margin-left:8px;border-left:2px solid var(--line)}
+.vec small{display:block;font-size:12.5px;color:var(--dust)}
+.vec span{text-decoration:underline;text-decoration-color:var(--tint);text-underline-offset:3px}
+.vec:hover{border-color:var(--tint)}
+
+/* diálogos */
+dialog{background:var(--glass2);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:20px;width:min(580px,calc(100vw - 32px));max-height:min(84vh,760px);box-shadow:0 30px 80px rgba(0,0,0,.5);-webkit-user-select:text;user-select:text}
+dialog::backdrop{background:rgba(3,5,16,.55)}
+dialog h2{font-size:18px;margin-bottom:12px;padding-right:36px}
+dialog .x{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:999px;border:0;background:transparent;color:var(--dust);font-size:22px;line-height:1;cursor:pointer}
+dialog .x:hover{background:rgba(255,255,255,.1);color:var(--ink)}
+dialog p{margin:0 0 10px;color:var(--dust);font-size:14px}
+dialog .lee a{color:var(--ink);text-decoration-color:var(--tint);text-underline-offset:3px}
+.help dl{margin:4px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+.help dt{color:var(--dust)}
+.help dd{margin:0}
+kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;border:1px solid var(--line);background:rgba(255,255,255,.06)}
+.nota{padding:12px 0 4px;border-top:1px solid var(--line)}
+.nota h3{font-size:15.5px;line-height:1.25;margin-bottom:6px}
+.nota p{color:var(--ink);font-size:14.5px;line-height:1.5}
+.nota a{color:var(--ink);text-decoration-color:var(--tint);text-underline-offset:3px}
+
+/* Las fichas y la lista. En una ventana ancha van a un lado y dejan ver el dibujo; en las demás suben desde el borde de abajo. */
+.ficha{width:min(440px,calc(100vw - 24px));padding:18px 20px 16px;background:linear-gradient(var(--glass2),var(--glass2)),var(--void2)}
+.ficha::backdrop{background:rgba(3,5,16,.18)}
+.ancha .ficha{margin:0 18px 0 auto;inset:0;margin-block:auto}
+.ficha h2{margin:0;font-size:20px;line-height:1.2}
+.ficha .fi-lugar{margin:0 0 3px;padding-right:36px;font-size:13px;font-weight:600;color:var(--tint)}
+.ficha .fi-cuando{margin:4px 0 0;color:var(--ink);font-size:14.5px;font-variant-numeric:tabular-nums}
+.ficha .fi-d{margin:10px 0 0;color:var(--ink);font-size:14.5px;line-height:1.5}
+.ficha dl{margin:12px 0 0;font-size:14px;line-height:1.45}
+.ficha dt{color:var(--dust);font-size:13px;padding-top:9px;border-top:1px solid var(--line)}
+.ficha dd{margin:1px 0 10px;font-variant-numeric:tabular-nums}
+.ficha dd small{display:block;color:var(--dust);font-size:13px;line-height:1.45;margin-top:2px}
+.ficha dd a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.ficha dd a:hover{text-decoration-color:var(--tint)}
+/* los nombres que abren otra ficha: botones con aspecto de enlace */
+.ficha .ir{position:relative;border:0;background:transparent;padding:0;font-weight:600;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--tint);text-underline-offset:3px}
+/* la lista de un corte: cada nombre mide 44 px de alto, y los de un lugar van seguidos mientras quepan */
+#d-lista dl{display:grid;grid-template-columns:minmax(74px,auto) 1fr;gap:0 14px}
+#d-lista :is(dt,dd){padding:0;margin:0;border-top:1px solid var(--line);font-size:14px;line-height:20px}
+#d-lista dd{display:flex;flex-wrap:wrap;gap:0 16px}
+#d-lista :is(dt,dd span,.ir){padding:12px 0}
+#d-lista :is(dd span,.estado){color:var(--dust)}
+#d-lista .ir::after{content:"";position:absolute;inset:0 -8px}
+.fi-nav{display:flex;flex-wrap:wrap;gap:12px 8px;margin-top:4px}
+
+.buscar input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.buscar ul{list-style:none;margin:10px -8px 0;padding:0;max-height:min(56vh,480px);overflow-y:auto;overscroll-behavior:contain}
+.buscar .siglo{padding:12px 10px 4px;font-size:12.5px;font-weight:600;color:var(--dust)}
+.buscar li button{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:44px;text-align:left;border:0;background:transparent;border-radius:10px;padding:6px 10px;cursor:pointer;line-height:1.3}
+.buscar li button:hover,.buscar li button:focus-visible{background:rgba(255,255,255,.08)}
+.buscar li button:focus-visible{outline-offset:-2px}
+.buscar li small{color:var(--dust);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.buscar .nada{color:var(--dust);padding:7px 10px;font-size:14px}
+
+/* varios */
+#tip{position:fixed;left:0;top:0;z-index:4;pointer-events:none;background:var(--glass2);border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:13.5px;line-height:1.4;max-width:300px;color:var(--dust);opacity:0;transition:opacity .12s}
+#tip.ver{opacity:1}
+#tip b{display:block;color:var(--ink);font-weight:600}
+#hint{position:fixed;left:50%;top:50%;transform:translate(-50%,0);background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13.5px;pointer-events:none;z-index:4;transition:opacity .6s;white-space:nowrap}
+#hint.off{opacity:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* Lo que se pulsa responde en 44 px, con el ratón y con el dedo, aunque se dibuje más pequeño: la zona de más no se ve ni ocupa.
+   Los enlaces de la cabecera crecen sobre todo hacia arriba, sobre el título, que no se pulsa. */
+.ib,.seg button,.chipb,.btn,.idioma-x,.idioma a,.mas{position:relative}
+.ib::after,.seg button::after,.chipb::after,.btn::after,.x::after,#b-buscar::after{content:"";position:absolute;inset:min(0px,calc((100% - 44px)/2))}
+.ib:active::after{transform:scale(1.06)}      /* al encoger, su zona no encoge */
+.idioma a::before,.mas::before{content:"";position:absolute;inset:-13px -4px -10px}
+.idioma-x::after{content:"";position:absolute;inset:-19px -9px 0}
+
+/* el enlace a la exposición vecina, cuando no cabe junto a los mandos: está también en la ayuda y en las fichas */
+@media (max-width:820px){.vec{display:none}}
+/* en columna: pantalla estrecha, salvo la apaisada y baja, que es de las de abajo (la misma cuenta que hace mientras-app.js) */
+@media (max-width:760px) and (min-height:560px),(max-width:760px) and (orientation:portrait){
+  body{font-size:14px}
+  .arriba{padding-left:calc(12px + env(safe-area-inset-left,0px));padding-right:calc(12px + env(safe-area-inset-right,0px));gap:8px}
+  .brand .sub{display:none}
+  .brand h1{font-size:17px;line-height:1.15}
+  .tools{gap:8px}
+  .ib{width:36px;height:36px}
+  .ib svg{width:16px;height:16px}
+  /* la pregunta entera va dentro del botón, en una línea o en dos, y las flechas, en el renglón del año del corte */
+  .banda{position:relative}
+  .cuando{display:none}
+  .pre{display:inline;color:#c9cfee;font-weight:500}
+  #b-buscar{flex:1 1 0;justify-content:space-between;max-width:none;height:46px;border-radius:16px;font-size:14.5px;line-height:1.24;padding:0 13px 0 14px;text-align:left}
+  .frase{white-space:normal}
+  #suceso::before{content:none}
+  .vacio .pre::after{content:"…"}
+  .vacio #suceso{display:none}
+  .pasos{position:absolute;right:0;top:calc(100% + 7px)}
+  .pasos .chipb{background:var(--void)}
+  .con-cartela .pasos{display:none}      /* ahí está la cartela del recorrido, que lleva los suyos */
+  #cartela{padding:8px 6px 10px 12px}
+  /* el título, en su propio renglón: junto a los botones, uno largo se partiría en tres */
+  #cartela.open{grid-template-areas:"num nav" "tit tit" "txt txt";gap:3px 8px}
+  .c-cab{display:contents}
+  .c-num{grid-area:num;align-self:center}
+  #c-tit{grid-area:tit;font-size:15.5px}
+  #c-txt{font-size:13.5px;padding-right:6px}
+  .c-nav{align-self:start;gap:4px}
+  .c-nav .btn{padding:6px 11px;font-size:13px}
+  #cartela .x{margin-left:2px}
+  .idioma a::before,.mas::before{inset:-16px -4px -6px}
+  .dock{padding:7px calc(12px + env(safe-area-inset-right,0px)) calc(9px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));gap:7px}
+  .lectura{font-size:14px;--alto:1.36}
+  .fila{gap:8px}
+  .seg button{padding:5px 10px;font-size:13px}
+  .chipb{padding:6px 11px;font-size:13px}
+  #b-todo,.vec{display:none}
+  .seg [data-v="ano"]{display:none}     /* «Una vida» queda sola: se pulsa otra vez para volver a un año */
+  .chipb .largo{display:none}
+  .chipb .corto{display:inline}
+  #hint{white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 48px);border-radius:16px}
+  dialog.ficha{margin:auto auto 0;width:100%;max-width:100%;max-height:min(76vh,640px);border-radius:20px 20px 0 0;border-width:1px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:380px){
+  .tools{gap:12px}
+  .ib{width:32px;height:32px}
+  .seg button{padding:5px 8px;font-size:12.5px}
+  .chipb{padding:6px 9px;font-size:12.5px}
+  .chipb.redondo{padding:0}
+}
+@media (max-width:350px){
+  .top{gap:8px}
+  .brand h1{font-size:14.5px}
+  .brand .idioma.aviso{padding-left:8px}      /* que cerrar el aviso no quede debajo del recorrido */
+  .fila{gap:6px}
+  .zoom,.pasos{gap:8px}
+  .seg button{padding:5px 6px}
+}
+/* Cuando el dibujo se queda sin alto, mientras-app.js aprieta la interfaz por pasos hasta que quepa (MINIMO dice con cuántos
+   píxeles salta cada uno); cada clase se suma a las anteriores. Con el recorrido abierto se retira antes lo que la cartela ya
+   explica. */
+/* paso 1: todo más prieto y sin subtítulo; con el recorrido, sin la pregunta (la cartela ya dice qué se mira) */
+.ap1 .arriba{gap:6px}
+.ap1 .brand .sub{display:none}
+.ap1 #c-txt{font-size:13px;line-height:1.4}
+.ap1.con-cartela:not(.low) .banda{display:none}
+/* paso 2: la lectura, más pequeña; con el recorrido, sin ella */
+.ap2 .lectura{font-size:13px;--alto:1.36}
+.ap2.con-cartela .pie{display:none}
+/* paso 3: la lectura en una línea; con el recorrido, sin mandos (quedan el teclado y los gestos) */
+.ap3 .pie{--lin:1}
+.ap3.con-cartela .fila{display:none}
+.ap3.con-cartela .dock{padding:0;border:0}
+/* paso 4, el último: sin la lectura (sigue en la lista); con el recorrido, sin cabecera (la cartela tiene su propio botón de cerrar) */
+.ap4 .pie{display:none}
+.ap4.con-cartela .top{display:none}
+/* pantallas bajas (móvil apaisado): cabecera y pie mínimos para que quede dibujo */
+.low .arriba{padding-top:calc(6px + env(safe-area-inset-top,0px));gap:6px}
+.low .top{position:absolute;right:calc(18px + env(safe-area-inset-right,0px));top:calc(6px + env(safe-area-inset-top,0px));left:auto}
+.low .brand{display:none}
+.low .tools{gap:10px}
+.low .ib{width:34px;height:34px}
+.low .banda{padding-right:142px}
+.low .cuando{font-size:14px}
+.low #b-buscar{height:34px;font-size:14px;max-width:340px}
+.low .chipb.redondo{width:34px;height:34px}
+.low :is(.pasos,.zoom,.fi-nav){column-gap:10px}
+.low .dock{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px));flex-direction:row;align-items:center;gap:14px}
+.low .pie{flex:1 1 0;min-width:0;--lin:2}
+.low .lectura{font-size:12.5px;--alto:1.36}
+.low .fila{flex:none;gap:8px}
+.low .seg button{padding:4px 10px;font-size:13px}
+.low .chipb:not(.redondo){padding:5px 11px;font-size:13px}
+.low :is(.vec,#b-todo){display:none}
+.low .seg [data-v="ano"]{display:none}
+.low .chipb .largo{display:none}
+.low .chipb .corto{display:inline}
+@media (max-width:700px){
+  .low .cuando .largo{display:none}
+  .low .cuando .corto{display:inline}
+  .low .pie{display:none}      /* quien coincide lo dicen el dibujo y la lista */
+  .low .fila{flex:1 1 0}
+}
+.low.ap4 .pie{display:block;--lin:1}
+.low.con-cartela :is(.banda,.pie){display:none}
+.low.con-cartela .fila{margin-left:auto}
+.low #cartela.open{grid-template-areas:"cab nav" "txt txt";padding:8px 8px 8px 12px}
+.low #c-tit{font-size:15.5px}
+.low #c-txt{font-size:13px;line-height:1.4}
+.low .c-nav{align-self:start;gap:4px}
+.low .c-nav .btn{padding:5px 10px;font-size:13px}
+.low #cartela .x{width:28px;height:28px;margin-left:4px}
+/* Con el recorrido y si hay ancho (560 px, la misma cuenta que hace mientras-app.js), la cartela se pone de lado: una columna a la
+   derecha, bajo las herramientas y hasta el pie (--pie), y el dibujo se queda con el resto. El texto, si no cabe, se desplaza
+   dentro de la cartela. */
+@media (min-width:560px){
+  .low #cartela.open{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));top:calc(48px + env(safe-area-inset-top,0px));bottom:var(--pie,120px);max-height:calc(100% - 48px - env(safe-area-inset-top,0px) - var(--pie,120px));width:clamp(270px,42%,360px);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"num nav" "tit tit" "txt txt";gap:2px 8px}
+  .low .c-cab{display:contents}
+  .low .c-num{grid-area:num;align-self:center}
+  .low #c-tit{grid-area:tit}
+  .low #c-txt{overflow-y:auto;padding-right:4px;overscroll-behavior:contain}
+}
+@media (prefers-reduced-motion:reduce){
+  .ib,.btn,.chipb,.seg button,#b-buscar,#hint,#tip{transition:none}
+}

@@ -53,6 +53,7 @@ const T = {
     'quitar': 'Let go',
 
     'ficha.cuando': 'When',
+    'ficha.vez': 'Meanwhile',
     'ficha.como': 'What it was and how we know',
     'ficha.fuente': 'Source',
     'ficha.comprimido': 'Squeezed',
@@ -60,6 +61,7 @@ const T = {
     'ficha.primos': 'See in “We are all cousins”',
     'ficha.abuelos': 'See in “The tree that doesn’t fit”',
     'ficha.co2': 'See in “How long CO₂ stays in the air”',
+    'ficha.mientras': 'See in “Meanwhile”',
     'ficha.anterior': 'Previous event',
     'ficha.siguiente': 'Next event',
     'ficha.red': 'The source gives a round figure and no margin: the one drawn is that of its rounding.',
@@ -179,6 +181,7 @@ const T = {
     fichaAntes: o => `It happened before ${T.f.cita(o)}, the chosen start.`,
     fichaArbol: (g, places) => `Your tree, ${g} generations back: ${places} places`,
     fichaCo2: n => `Today’s CO₂, another ${n} from now`,
+    fichaMundo: (ano, ca) => `What else was happening ${ca ? 'around' : 'in'} ${ano}`,
   },
 
   meses: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
@@ -275,7 +278,7 @@ const T = {
     'presente': { n: 'Before which present', d: 'Radiocarbon ages are counted “before present”, and that present is, by convention, 1950. Those from the Greenland ice are counted from the year 2000. Here everything is turned into years counted from today. For things millions of years old the difference does not show; for the last Neanderthals it does.' },
     'redondo': { n: 'Round figures', d: 'Sometimes the source gives a round figure and no margin: the oldest stone tools, those of Lomekwi, are 3.3 million years old, nothing more. In those cases the margin drawn is that of the rounding, here 50 000 years either way, and the event’s details say so. It should not be taken for a measured margin. The international chart of geological time puts the end of the Cretaceous at 66.00 million years, with no margin, and the direct dating gives 66.052 million, with a margin of 43 000 years: it does not fit within the chart’s rounding. That is why the direct dating is the one drawn here.' },
     'idea': { n: 'Squeezing is not a new idea', d: 'Carl Sagan made it famous in 1977 with his cosmic calendar, and geology books have long told the history of the Earth as if it were a day. What room 2 adds is being able to change the start: any event can be the beginning, and the margin of each date is squeezed along with it.' },
-    'faltan': { n: 'What is missing', d: 'Only events with a published dating and its margin, or with a documented date, get in. That is why important things are missing that have no date, or whose date could not yet be read in its source: the first cells with a nucleus, the first plants on land, language. Political history is not here either: kingdoms, wars and borders call for a different drawing.' },
+    'faltan': { n: 'What is missing', d: 'Only events with a published dating and its margin, or with a documented date, get in. That is why important things are missing that have no date, or whose date could not yet be read in its source: the first cells with a nucleus, the first plants on land, language. Political history is not here either: kingdoms and reigns call for a different drawing, and they have one in “Meanwhile”.' },
   },
 
   pasos: {

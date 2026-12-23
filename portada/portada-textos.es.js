@@ -14,6 +14,7 @@ const T = {
   },
 
   frases: {
+    'mientras': 'Elige un año y mira qué pasaba, a la vez, en trece lugares del mundo.',
     'mareas': 'Mira moverse todo el mar y descubre por qué tu playa no hace caso al dibujo de los libros.',
     'encuesta': 'Haz cien encuestas al mismo país y mira cuánto se alejan sin que nadie se equivoque.',
     'cuerpo': 'Cuenta tus células, pésalas y mira cuántas ya estaban ahí hace siete años.',
