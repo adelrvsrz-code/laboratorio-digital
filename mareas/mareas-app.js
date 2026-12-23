@@ -227,12 +227,8 @@ function marea(q, t, modo) {
   const f = cual(modo)(q), E = tramo(q, t, modo), z = f(t), alta = cercano(E.filter(e => e[2] > 0), t), paso = alta && cercano(pasos(q, t), alta[0]);
   return { z, sube: f(t + 5 * MIN) > f(t - 5 * MIN), alta, paso, va: alta && paso ? alta[0] - paso[0] : null };
 }
-/* la marea de un día, de medianoche a medianoche en ese puerto: lo que va de una pleamar a la bajamar vecina, la mayor de las que
-   lo tocan */
-function delDia(q, t) {
-  const a = medianoche(t, q.tz), b = medianoche(a + 1.2 * DIA, q.tz), E = tramo(q, a + DIA / 2, 'real'); let m = 0;
-  for (let i = 1; i < E.length; i++) if (E[i][0] > a && E[i - 1][0] < b) m = Math.max(m, abs(E[i][1] - E[i - 1][1])); return m;
-}
+/* la marea de un día, de medianoche a medianoche en ese puerto */
+const delDia = (q, t) => { const a = medianoche(t, q.tz); return MAREA.mayor(tramo(q, a + DIA / 2, 'real'), a, medianoche(a + 1.2 * DIA, q.tz)); };
 /* el mes del calendario de un puerto, con sus fases de la Luna y la marea de cada día */
 function elMes(q, t) {
   const l = new Date(local(t, q.tz)), y = l.getUTCFullYear(), m = l.getUTCMonth();

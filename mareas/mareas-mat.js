@@ -130,11 +130,14 @@ function extremos(f, a, b, paso = 10 * 60000) {
   }
   return L.filter(e => e[0] >= a && e[0] <= b);
 }
+/* La marea de un rato, un día por ejemplo: lo que va de una pleamar a la bajamar vecina, la mayor de las que lo tocan. E es lo que da
+   «extremos», con algo de margen a los dos lados */
+const mayor = (E, a, b) => { let m = 0; for (let i = 1; i < E.length; i++) if (E[i][0] > a && E[i - 1][0] < b) m = Math.max(m, Math.abs(E[i][1] - E[i - 1][1])); return m; };
 /* Cuántas mareas al día: la proporción entre las ondas de una al día y las de dos (el «número de forma»). Por debajo de 0,25,
    dos parecidas; hasta 1,5, dos desiguales; hasta 3, casi siempre una; por encima, una */
 const forma = o => { const de = k => o[k] ? o[k][0] : 0; return (de('K1') + de('O1')) / (de('M2') + de('S2')); };
 /* Cuántas horas después de pasar la Luna llega la pleamar de su onda, de -6,2 a 6,2 */
 const retraso = (o, lon) => { const g = ((o.M2[1] + 2 * lon) % 360 + 360) % 360; return (g > 180 ? g - 360 : g) * RAD / VEL.M2; };
 
-return { GM, RT, DL, UA, HORA, cae, clavada, sube, recorrido, astros, dibujo, pasos, ONDA, MEZCLA, ONDAS, VEL, nodo, fases, puerto, extremos, forma, retraso };
+return { GM, RT, DL, UA, HORA, cae, clavada, sube, recorrido, astros, dibujo, pasos, ONDA, MEZCLA, ONDAS, VEL, nodo, fases, puerto, extremos, mayor, forma, retraso };
 })();

@@ -44,7 +44,7 @@ D.NOTAS.forEach((nota, i) => {
   const enlaces = D.EXPOS[nota.expo] ? N.enlacesDe(nota) : {}, e = D.EXPOS[nota.expo];
   ok(typeof enlaces.expo === 'string', w + 'falta el enlace «expo», el del botón final');
   for (const [k, h] of Object.entries(enlaces)) {
-    ok(/^[\w.,=&-]*$/.test(h), w + 'el enlace «' + k + '» lleva caracteres que no caben en un hash');
+    ok(/^[\w.,:=&-]*$/.test(h), w + 'el enlace «' + k + '» lleva caracteres que no caben en un hash');
     ok(typeof e.vale === 'function' && e.vale(N.expo(nota.expo), h), w + 'el enlace «' + k + '» no es un estado que la exposición entienda: ' + h);
   }
   for (const f of nota.figuras || []) ok(typeof D.FIGURAS[f] === 'function', w + 'no existe la figura «' + f + '»');
@@ -447,8 +447,51 @@ const HONRADAS = (() => {
     sube: [1.4, 1e-9], unaSube: [1 / por(2023, 2024), 1e-4], baja: [3.7, 1e-9], unaBaja: Math.round(1 / por(2025, 2026) / 100) * 100, unaPesa: Math.round(1 / por(2025, 2026, 2 / 3) / 10) * 10, total, dentro: [100 * dentro / total, 1e-9],
   };
 })();
+/* mediterraneo: la marea de cada puerto, con las fórmulas de Pugh (1987) para dónde van la Luna y el Sol y para el nodo, que no son
+   las de la exposición, y mirada de cinco en cinco minutos. Lo que entra por el Estrecho, con el periodo de la Luna. El mar cerrado,
+   celda a celda, con el tirón de una Luna que da la vuelta sobre el ecuador a su distancia media. Y qué parte casi no se mueve, con
+   el atlas leído otra vez y un Mediterráneo que se busca él solo, de celda en celda, desde las Baleares */
+const MEDITERRANEO = (() => {
+  const x = N.expo('mareas'), caso = D.NOTAS.find(e => e.id === 'mediterraneo').caso(x), RAD = Math.PI / 180, MIN = 60000, HORA = 60 * MIN, DIA = 24 * HORA, sen = g => Math.sin(g * RAD), cos = g => Math.cos(g * RAD);
+  /* cada onda: cuántas vueltas da con la hora y con las longitudes medias de la Luna, del Sol y del perigeo; de qué ángulo sale, y su nodo */
+  const ONDA = { M2: [2, -2, 2, 0, 0, 'm'], S2: [2, 0, 0, 0, 0], N2: [2, -3, 2, 1, 0, 'm'], K2: [2, 0, 2, 0, 0, 'k'], K1: [1, 0, 1, 0, 90, 'a'], O1: [1, -2, 1, 0, -90, 'o'], P1: [1, 0, -1, 0, -90], Q1: [1, -3, 1, 1, -90, 'o'],
+    '2N2': [2, -4, 2, 2, 0, 'm'], MU2: [2, -4, 4, 0, 0, 'm'], NU2: [2, -3, 4, -1, 0, 'm'], L2: [2, -1, 2, -1, 180, 'm'], LAMBDA2: [2, -1, 0, 1, 180, 'm'], T2: [2, 0, -1, 0, 283], EP2: [2, -5, 4, 1, 0, 'm'], RHO1: [1, -3, 3, -1, -90, 'o'],
+    J1: [1, 1, 1, -1, 90, 'j'], OO1: [1, 2, 1, 0, 90, 'q'], M3: [3, -3, 3, 0, 180, 'n'] }, JUNTAS = { M4: ['M2', 'M2'], MN4: ['M2', 'N2'], MS4: ['M2', 'S2'], M6: ['M2', 'M2', 'M2'], '2MS6': ['M2', 'M2', 'S2'] };
+  const NODO = { m: [1, -.037, -2.1], o: [1.009, .187, 10.8], a: [1.006, .115, -8.9], k: [1.024, .286, -17.7], j: [1.013, .168, -12.9], q: [1.103, .65, -36.7], n: [1, -.056, -3.2] };
+  const cielo = t => { const y = new Date(t).getUTCFullYear(), a = y - 1900, d = (t - Date.UTC(y, 0, 1)) / DIA + Math.floor((y - 1901) / 4); return [277.02 + 129.3848 * a + 13.1764 * d, 280.19 - .2387 * a + .9857 * d, 334.39 + 40.6625 * a + .1114 * d, 259.16 - 19.3282 * a - .053 * d]; };
+  const una = (k, t, [s, h, p, nodo]) => { const [T, S, H, P, g, q] = ONDA[k], [f, fc, us] = NODO[q] || [1, 0, 0]; return [15 * T * (t / HORA % 24) + S * s + H * h + P * p + g + us * sen(nodo), f + fc * cos(nodo)]; };
+  const curva = id => { const L = (x.MEDIDOS[id] || x.ATLAS[id]).o.split(' ').map(w => w.split(',')); return t => { const c = cielo(t); let z = 0; for (const [k, a, g] of L) { const p = (JUNTAS[k] || [k]).map(j => una(j, t, c)); z += a / 1000 * p.reduce((m, e) => m * e[1], 1) * cos(p.reduce((m, e) => m + e[0], 0) - g / 10); } return z; }; };
+  /* la mayor subida o bajada entre dos vueltas seguidas de la curva que tocan un rato. Una vuelta lo es si la curva se separa de ella 2 cm */
+  const vueltas = (id, a, b) => { const f = curva(id), L = []; let que = 0, m = [a - DIA, f(a - DIA)], z0 = m[1]; for (let t = m[0]; t <= b + DIA; t += 5 * MIN) { const z = f(t); if (!que) { if (Math.abs(z - z0) > .02) { que = Math.sign(z - z0); m = [t, z]; } } else if (que * (z - m[1]) > 0) m = [t, z]; else if (que * (m[1] - z) > .02) { L.push([...m, que]); que = -que; m = [t, z]; } } return L; };
+  const mueve = (id, a, b) => vueltas(id, a, b).reduce((m, v, i, L) => i && v[0] > a && L[i - 1][0] < b ? Math.max(m, Math.abs(v[1] - L[i - 1][1])) : m, 0), dia = [Date.UTC(2026, 11, 23, 23), Date.UTC(2026, 11, 24, 23)], hoy = id => mueve(id, ...dia);
+  /* el atlas: sus celdas de mar desde las Baleares, sin salir por el Estrecho ni por los Dardanelos */
+  const { ok: mar, F } = x.MAPA.abre(x.MAR), NX = 360, la = m => 89.5 - Math.floor(m / NX), lo = m => m % NX - 179.5, km2 = m => cos(la(m)), pasa = m => mar[m] && lo(m) > -5.4 && !(la(m) > 40 && lo(m) > 26.5), V = new Set([51 * NX + 185]);
+  for (const m of V) for (const d of [1, -1, NX, -NX]) if (pasa(m + d)) V.add(m + d);
+  const C = [...V], todo = C.reduce((s, m) => s + km2(m), 0), arriba = m => 2 * Math.hypot(F[0][m], F[1][m]) * x.MAR.paso / 10, quieto = C.filter(m => arriba(m) < 20).reduce((s, m) => s + km2(m), 0) / todo;
+  /* el mar cerrado: lo que cede el suelo (0,693), y lo que la onda mayor pierde por lo que se inclina y se alarga la órbita de la Luna */
+  const alto = .693 * .9081 * (1 - 2.5 * .0549 ** 2) * 4902.8 / 398600.4 * 6371e3 * (6371 / 384400) ** 3, sube = new Map(C.map(m => [m, [9, -9]]));
+  for (let g = 0; g < 180; g += 3) { const h = C.map(m => alto * (3 * (cos(la(m)) * cos(lo(m) - g)) ** 2 - 1) / 2), media = C.reduce((s, m, i) => s + km2(m) * h[i], 0) / todo; C.forEach((m, i) => { const q = sube.get(m); q[0] = Math.min(q[0], h[i] - media); q[1] = Math.max(q[1], h[i] - media); }); }
+  const inclina = f => Math.max(...C.filter(f).map(m => 100 * (sube.get(m)[1] - sube.get(m)[0]))), puntas = (inclina(m => lo(m) < 5) + inclina(m => lo(m) > 30)) / 2, medio = Math.min(...C.map(m => sube.get(m)[1] - sube.get(m)[0])) * 100;
+  /* lo que el texto y las figuras afirman sin dar la cifra */
+  const A = x.MAREA.astros(Date.UTC(2026, 11, 24, 1, 28)), junto = A.luna.reduce((s, v, i) => s + v * A.sol[i], 0);
+  ok(junto < cos(174), 'mediterraneo: el 24 de diciembre de 2026 ya no hay luna llena');
+  ok(3700 / (2 * Math.PI * 6371) < .1, 'mediterraneo: de Gibraltar al Líbano ya no hay menos de la décima parte de la vuelta al mundo');
+  ok(C.length === caso.medi.length && caso.medi.every(c => V.has(Math.round((89.5 - c.la) * NX + c.lo + 179.5))), 'mediterraneo: el de la nota no es el que se encuentra yendo de celda en celda: ' + C.length + ' y ' + caso.medi.length);
+  ok(medio < 2, 'mediterraneo: en medio, el mar cerrado ya no se queda casi quieto: ' + medio);
+  ok(hoy('tarifa') < hoy('cadiz') / 2 && hoy('malaga') < hoy('tarifa') * .55, 'mediterraneo: la marea ya no se queda en la puerta como dice la figura');
+  { const P = ['cadiz', 'tarifa', 'malaga'].map(id => vueltas(id, dia[0], dia[1] + DIA).filter(v => v[2] > 0 && v[0] > dia[0] && v[0] < dia[1] + DIA).map(v => v[0])), pasos = x.MAREA.pasos(-5.6, dia[0] - DIA / 2, dia[1] + DIA).map(p => p[0]);
+    ok(P.every(l => l.length === 4) && P[0].every((t, i) => P.every(l => Math.abs(l[i] - t) < HORA)), 'mediterraneo: de Cádiz a Málaga, las pleamares ya no llegan casi a la vez');
+    ok(P.every(l => l.every(t => pasos.some(p => t - p > 0 && t - p < 2.5 * HORA))), 'mediterraneo: en la figura, la pleamar ya no llega poco después de pasar la Luna'); }
+  const fuera = [...Array(360 * 180).keys()].filter(m => mar[m] && lo(m) > -18 && lo(m) < -6 && la(m) > 31 && la(m) < 46), donde = (a, b, c, d) => C.filter(m => la(m) > a && la(m) < b && lo(m) > c && lo(m) < d).map(arriba);
+  ok(fuera.every(m => arriba(m) > 80), 'mediterraneo: en el Atlántico de la figura, la onda de la Luna ya no pasa de 80 cm');
+  ok(Math.max(...donde(44, 46, 12, 14)) > 40 && Math.max(...donde(33, 35, 10, 11)) > 80 && Math.max(...donde(38, 42, 9, 15.4)) < 40 && Math.max(...donde(31, 37, 33, 37)) < 40 && Math.max(...donde(31, 37, 33, 37)) > 20, 'mediterraneo: el mapa ya no se aclara donde dice su descripción');
+  ok(Math.max(...C.filter(m => arriba(m) > 40).map(m => Math.min(Math.hypot(la(m) - 45, lo(m) - 13), Math.hypot(la(m) - 34, lo(m) - 10.5), Math.hypot(la(m) - 36, lo(m) + 5)))) < 1.7, 'mediterraneo: la onda de la Luna pasa de 40 cm fuera de Venecia, de Gabes y de la salida del Estrecho');
+  const entra = [2.96, 3.6].map(q => q * 1e6 * 12.4206012 * 3600 / Math.PI / 1e9), t = .02;
+  return { cadiz: [hoy('cadiz'), t], tarifa: [hoy('tarifa'), t], malaga: [100 * hoy('malaga'), .45], alicante: [100 * hoy('alicante'), .3], venecia: [hoy('venecia'), t], ano: [100 * mueve('alicante', Date.UTC(2027, 0, 1), Date.UTC(2028, 0, 1)), .3],
+    entra: [entra[0], 1e-5], entraMas: [entra[1], 1e-5], sube: [(entra[0] + entra[1]) / 2 / 2.5e6 * 1e5, 1e-5], metro: 2500, largo: 3700, punta: [15, puntas > 13 && puntas < 17 ? 1e-9 : -1], parte: [10 * quieto, .1], poco: 20 };
+})();
 const SABIDO = {
-  honradas: HONRADAS, siete: RENUEVA, cuatro: CARBONO, groenlandia: MAPA, violeta: VIOLETA, billon: BILLON, hongos: HONGOS, fechas: FECHAS, gemelos: GEMELOS, atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
+  mediterraneo: MEDITERRANEO, honradas: HONRADAS, siete: RENUEVA, cuatro: CARBONO, groenlandia: MAPA, violeta: VIOLETA, billon: BILLON, hongos: HONGOS, fechas: FECHAS, gemelos: GEMELOS, atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
   piano: {
     quintas: 12 * cents(1.5), octavas: 8400, coma, tres: Number(3n ** 12n), dos: Number(2n ** 19n), igual: coma / 12, raiz: Math.pow(2, 1 / 12),
     meso: sintonica / 4, loboMeso: 8400 - 11 * (cents(1.5) - sintonica / 4) - cents(1.5), pura: cents(5 / 4), tercera: 400 - cents(5 / 4), doHz: DO,
@@ -490,6 +533,8 @@ function piezas(nota, l, c) {
   t.fuentes.forEach((v, i) => out.push(['fuentes ' + (i + 1), v]));
   return out;
 }
+/* un texto sin las direcciones de sus enlaces, que llevan números que nadie lee */
+const sinDireccion = s => s.replace(/\]\([^)]*\)/g, ']');
 const AMERICANO = /\b(meters?|centers?|colors?|neighbors?|fibers?|liters?|gray|tuned? up|favorite|analyze[ds]?)\b/i;
 for (const nota of D.NOTAS) {
   const w = 'nota «' + nota.id + '»';
@@ -509,14 +554,14 @@ for (const nota of D.NOTAS) {
     ok(t.cifras(c).length > 0 && t.fuentes.length > 0, w + ', ' + l + ': sin cifras o sin fuentes');
     for (const [k, v] of P[l]) {
       if (l === 'es') ok(!/\d\s+mil\s+millones/.test(v), w + ', es, ' + k + ': «mil millones» tras una cifra');
-      if (l === 'en') ok(!AMERICANO.test(v.replace(/\]\(https:[^)]*\)/g, ']')), w + ', en, ' + k + ': ortografía no británica');
+      if (l === 'en') ok(!AMERICANO.test(sinDireccion(v)), w + ', en, ' + k + ': ortografía no británica');
       for (const m of v.matchAll(/\]\(#([\w-]*)\)/g)) ok(m[1] === '' || m[1] in N.enlacesDe(nota), w + ', ' + l + ', ' + k + ': enlace «' + m[1] + '» desconocido');
     }
   }
   for (const l of langs.filter(x => x !== 'es')) {
     ok(P[l].length === P.es.length && P[l].every(([k], i) => k === P.es[i][0]), w + ': ' + l + ' no tiene los mismos bloques, figuras, cifras y fuentes que es');
     ok(T[l].notas[nota.id].cifras(N.cifras(nota, l)).map(x => x[2]).join(' ') === T.es.notas[nota.id].cifras(N.cifras(nota, 'es')).map(x => x[2]).join(' '), w + ': ' + l + ' no da los mismos niveles de certeza que es');
-    P.es.forEach(([k, v], i) => { if (!P[l][i]) return; const d = sameFigures(v, 'es', P[l][i][1], l); ok(!d, w + ', ' + k + ': es dice ' + JSON.stringify(d && d[0]) + ' y ' + l + ', ' + JSON.stringify(d && d[1])); });
+    P.es.forEach(([k, v], i) => { if (!P[l][i]) return; const d = sameFigures(sinDireccion(v), 'es', sinDireccion(P[l][i][1]), l); ok(!d, w + ', ' + k + ': es dice ' + JSON.stringify(d && d[0]) + ' y ' + l + ', ' + JSON.stringify(d && d[1])); });
     /* los mismos enlaces a la exposición, en el mismo orden */
     const en = x => x.map(([, v]) => [...v.matchAll(/\]\(#([\w-]*)\)/g)].map(m => m[1]).join(',')).join('|');
     ok(en(P[l]) === en(P.es), w + ': ' + l + ' no enlaza a la exposición en los mismos sitios que es');
