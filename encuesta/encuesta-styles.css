@@ -246,6 +246,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .salas button{padding:6px 9px}
   body:not([data-vista="moneda"]) #b-datos{position:relative;top:0;right:0}
   .pie{margin-top:0}
+  .brand .idioma.aviso{padding-left:8px}      /* que cerrar el aviso no quede debajo del recorrido */
   /* quién contesta más, en dos líneas: lo que se dice y el mando */
   #c-r{flex-wrap:wrap;row-gap:4px}
   #c-r output{margin-left:auto}
