@@ -67,7 +67,7 @@ Son gotas sueltas, y la lectura lo dice: el agua del mar pesa, y lo que de verda
 
 **Una o dos al día.** La proporción entre las ondas de una al día y las de dos, (K1 + O1)/(M2 + S2), es el «número de forma». Por debajo de 0,25, dos parecidas; hasta 1,5, dos desiguales; hasta 3, una o dos; por encima, casi siempre una. De los cien puertos, 51, 34, 9 y 6.
 
-**Cuánto va con la Luna** es el retraso de su onda mayor, contado desde que ella pasa por encima de ese sitio o por el lado contrario.
+**Cuánto va con la Luna** es el retraso de su onda mayor, contado desde que ella pasa por encima de ese sitio o por el lado contrario. Aquí va al minuto; la página lo redondea a cinco.
 
 | Puerto | 24-12-2026 | 17-12-2026 | La pleamar llega | Forma |
 |---|---|---|---|---|
@@ -198,7 +198,9 @@ De los 92, el desfase común a todas sus ondas frente al atlas sin resumir es de
 - **El mapa** calcula el mar en celdas y lo pinta en un lienzo de 1 000 px de ancho como mucho, que se estira. La tierra va en otro, y lo verde, en otro.
 - **La curva del día** es como el papel de un mareógrafo: la hora elegida se queda en medio y la curva pasa.
 - **La hora de cada puerto.** Todo va por dentro en hora universal. Al escribir se le suma lo que el huso de ese puerto va por delante, que lo sabe el navegador.
-- **La lectura** va frase a frase, de más a menos necesaria. Donde falta sitio se le quitan frases enteras; quien usa un lector de pantalla la oye completa. Mientras el mar anda no dice la altura, que cambia sin parar.
+- **La lectura** va frase a frase, de más a menos necesaria. Donde falta sitio se le quitan frases enteras; quien usa un lector de pantalla la oye completa. Mientras el mar anda no dice la altura, que cambia sin parar. Su alto crece si hace falta y no encoge hasta la siguiente medida: si no, el dibujo saltaría al arrastrar un mando.
+- **El panel de un puerto** lleva su título, unas cifras si hay sitio y su curva. Pide 137 px de alto (131 en la disposición baja). Donde no caben, se queda el dibujo solo.
+- **El toque.** El visor atiende el dedo al levantarlo y anula lo que el navegador manda detrás, como en las demás exposiciones. Anula también el `touchmove` (decisión 29).
 - **Los enlaces.** `#caer&v=tierra&h=60&d=356400`; `#luna-y-sol&p=port-adelaide&t=2027-05-14`; `#mar&p=cadiz&t=2026-12-24T05:00&v=dibujo`. Las horas, en hora universal; un día sin hora vale por su mediodía. Lo que vale lo de siempre no se escribe, y sin `t` es la hora de ahora mismo. Todo se valida contra los catálogos, sin prototipo.
 - **La memoria** guarda la sala, el puerto y la manera de mirar, pero no la hora: al volver, el mar es el de ese momento.
 - **El teclado.** `1`, `2` y `3`, las salas; las flechas, los minutos de caída, los días o la hora, y con mayúsculas, a saltos; espacio, soltar la Tierra o que pase el tiempo; `d`, del dibujo al mar de verdad; `a`, dónde coinciden; `p`, la lista de puertos; `n`, ahora; `r`, el recorrido; `i`, las notas. Re Pág y Av Pág cambian de día o de mes y, en el recorrido, de parada.
@@ -233,6 +235,10 @@ De los 92, el desfase común a todas sus ondas frente al atlas sin resumir es de
 25. **«La Coruña» en español y «A Coruña» en inglés.** El español de la página escribe los nombres en español.
 26. **En inglés.** *Bulge* para el bulto, *the drawing* para el dibujo de los libros, *the textbook sea* para su mar, *the real sea*, *spring and neap tides*, *high tide* y *tide gauge*. «Clavada» es *pinned* y «suelta», *loose*. A los puntos sin marea no se les pone nombre técnico en ningún idioma: la leyenda dice «aquí la Luna no mueve el mar» y *the Moon doesn’t move the sea here*.
 27. **La fase, la del calendario.** En la sala 2 se elige un día y no una hora, así que el 24 de diciembre de 2026 es de luna llena entero, en la hora de cada puerto, aunque la luna llena sea a las 2:28. «La misma Luna» llama llena a la que está a menos de medio día del instante exacto: con esa cuenta, aquí el mismo día salía «luna menguante» desde el mediodía, y la lectura decía que el Sol «ni ayuda ni estorba» en plena marea viva.
+28. **Arrastrar por el mapa no elige un puerto.** Este mapa no se mueve, pero hay quien lo intenta, y al hacerlo le cambiaba el puerto por el más cercano a donde había puesto el dedo. Ahora, si el dedo se mueve más de 12 px, no cuenta como toque.
+29. **Un arrastre rápido no se come el toque siguiente.** Con `touch-action: none` la página no se desplaza, pero Chromium sigue tomando un arrastre rápido por un impulso, cree que el toque que viene detrás es para frenarlo y se lo calla: el botón no responde a la primera. Se cura anulando el `touchmove` en el visor. Si el dedo recorre 260 px en 150 ms, pasa siempre; en 200, ya no. Les pasa también a una página vacía y a las otras dieciséis exposiciones, que siguen sin la cura.
+30. **Un nombre no se corta.** El título del panel cabe siempre entero en un renglón. Si le falta ancho, cede antes lo que se sabe por otro lado: deja de decir dónde está el puerto, después el día de la semana o el mes con todas sus letras, y solo al final encoge la letra del nombre.
+31. **En los móviles más pequeños se van antes los botones que la curva.** Con el recorrido abierto y sin sitio se retiran la cabecera y los botones de mirar de otra manera, que cada parada ya pone. La curva es lo que la parada está contando.
 
 ### Cambios respecto al plan
 
@@ -245,6 +251,14 @@ De los 92, el desfase común a todas sus ondas frente al atlas sin resumir es de
 - **Las vivas y las muertas del dibujo, en sus fechas**: 93 y 25 cm. El plan daba 78 y 29, con la Luna y el Sol a sus distancias medias.
 - **La profundidad media del mar, 3 682 m** y no 3 700.
 - **No se usan** tres datos del plan: cuántos mareógrafos tienen una sola marea al día (dependía de cuáles se contaran; se queda la parte del mar, 3 de cada 100), qué porcentaje de pleamares de Tahití cae cerca del mediodía o la medianoche, y que la luna llena del 24 de diciembre sea la que más tira de 2026 y 2027.
+
+## Zona de los controles
+
+Todo lo que se pulsa responde en 44 × 44 px, con el ratón y con el dedo, sin dibujarse más grande: lo que falta lo pone un `::after` transparente. A cambio, los centros de dos filas de controles están a 44 px o más, para que sus zonas no se pisen. Las casillas de los mandos (`input[type=range]`) miden 44 px de alto y se lo descuentan con el margen.
+
+Se ha medido por toda la anchura y todo el alto de cada control en 17 tamaños, de 320 × 568 a 1 920 × 1 080, con ratón y con dedo, en las tres salas, el recorrido, las notas, la ayuda y las fichas. Todos llegan.
+
+En la disposición baja los mandos de una sala van en una línea con sus botones. Con 660 px de ancho o menos se retira el de la distancia de la Luna, que no cabe junto al de la caída.
 
 ## Qué está contrastado y qué no
 
@@ -300,6 +314,7 @@ Lo demás son cuentas de la página, y `mareas-check.js` las repite por otro cam
 - **Más allá de 66°**, el Ártico y el borde de la Antártida son los de un modelo.
 - **Diez puertos están en islas que no salen en las costas** que se dibujan (Mallorca, Lanzarote, Gran Canaria, Tenerife, San Miguel, Zanzíbar, Oahu, Baltra, Pascua y Tahití): son más pequeñas que el detalle del mapa. El puerto es un punto en el mar.
 - **En la sala 1, la distancia a la Luna no va a escala.** Tendría que estar a 30 Tierras. Lo dice la ficha.
+- **En 320 × 480 no cabe el panel del puerto**, con su curva: queda el dibujo solo. En 640 × 300 el texto de dos paradas, tres en inglés, no cabe entero en su cartela y se desplaza dentro de ella.
 
 ## Cómo ampliar
 
@@ -308,6 +323,23 @@ Lo demás son cuentas de la página, y `mareas-check.js` las repite por otro cam
 - **Más historias.** `historias`, en los textos: salen en la ficha de su puerto. Las cifras, en `DEBE`.
 - **Otra parada.** `RECORRIDO` y sus textos en `pasos`. La última tiene que seguir siendo la del ritmo.
 - **Otro idioma.** Un `mareas-textos.<idioma>.js` con las mismas claves; la comprobación exige las mismas cifras. Hay que decirle también cómo se dice en ese idioma que no sirve para navegar (`DICE`).
+
+## Pruebas hechas
+
+Todas el 23 de diciembre de 2026, en Chromium sin cabeza, con las tipografías reales servidas en local.
+
+- `node mareas/mareas-check.js`, sin problemas: las cuentas contra las mismas hechas de otra manera, seis puertos contra las predicciones de la NOAA, cada mareógrafo contra su celda del atlas, los datos, la plantilla, los enlaces, el manejo del toque y los textos, con cada cifra vuelta a calcular o a teclear y la misma en los dos idiomas (484 textos).
+- **La comprobación, comprobada.** 206 errores metidos a propósito, uno a uno, en los datos, las cuentas, el mapa, la lógica, los textos, la plantilla, los estilos y el ensamblado. A la primera se le escaparon 25; ahora los caza todos.
+- **Barrido.** 3 526 pantallas, en los dos idiomas, de 320 × 480 a 2 560 × 1 300, con las once paradas del recorrido, y otras tantas con el aviso de idioma puesto: ningún rótulo pisado, cortado ni fuera de la pantalla, ningún control encima de otro ni fuera del margen, y ningún error de consola. Lo único que avisa está en los límites.
+- **Los cien puertos**, uno a uno, en ocho tamaños, en las salas 2 y 3 y en los dos idiomas (6 400 pantallas). El barrido solo pasa por unos cuantos, y un nombre largo se corta donde los demás caben.
+- **Manejo.** Unas 760 comprobaciones entre los dos idiomas: teclado, recorrido, dedo con radio, ratón, el mar en marcha, movimiento reducido, enlaces buenos y rotos, y la hora de cada puerto vista desde tres husos y en los días de 23 y de 25 horas.
+- **Lo que se ve es lo que hay.** Se toca la página al azar, se copia el enlace y se abre en otra: 120 veces, y lo que se ve es lo mismo, salvo en seis, en las que el pie cae a otra fracción de píxel y cambia el borde de un botón. Y 288 veces se le pidió que volviera a pintar lo que ya estaba quieto: igual. Así salieron el mar Caspio, que se quedaba con el color del dibujo, y el rótulo de un puerto, que no se iba con el ratón.
+- **Tipografías.** Con cada peso de letra llegando casi un segundo tarde, uno cada vez, el dibujo acaba igual que si hubieran llegado todos a tiempo (98 casos).
+- **Zona de toque.** Unas 6 500 zonas, en 17 tamaños, con ratón y con dedo: todas de 44 px o más.
+- **Fluidez**, sin tarjeta gráfica. A 1 366 × 768, el mar entero pide unos 8 ms por fotograma y las otras salas, 2: va a 60 por segundo. Imitando un móvil, a 390 × 664 y con el procesador a un cuarto, se queda en unos 15 en las tres salas, aunque sus cuentas no cuestan lo mismo: ahí lo que tarda es pintar sin tarjeta.
+- **El sitio entero**, ensamblado como en el despliegue y recorrido de la nota a la exposición, a las tres vecinas y vuelta, en los dos idiomas.
+
+Los guiones con que se hicieron no están en el repositorio.
 
 ## Ideas pendientes
 
