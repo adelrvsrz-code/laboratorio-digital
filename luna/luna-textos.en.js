@@ -123,6 +123,8 @@ const T = {
     'ayuda.exacto.titulo': 'What is exact and what is not',
     'ayuda.exacto': 'The positions of the Sun and the Moon are worked out in your browser from abridged series: compared with reference ephemerides between 1950 and 2075, the Moon is off by about 10 arcseconds at most and the rotation of the disc by less than a tenth of a degree. Rising and setting times assume a clear horizon at sea level and standard refraction: they may be a couple of minutes out from the real ones.',
     'ayuda.dibujo': 'The Earth is drawn with simplified coastlines (Natural Earth, 1:110 million). The Moon’s surface is a schematic drawing with the maria in the right places, not a photograph. Times are those of your device, except the ones shown next to a city, which use its official time; for a place with no city, mean solar time is given.',
+    'ayuda.mareas': 'The phases show in the sea too: on most coasts, the tide rises and falls more around full moon and new moon. The reason is in',
+    'ayuda.mareas.ver': 'Two tides a day',
     'tecla.mayus': 'Shift',
     'tecla.avpag': 'PgDn',
     'tecla.repag': 'PgUp',

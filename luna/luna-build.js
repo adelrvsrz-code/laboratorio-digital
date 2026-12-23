@@ -15,4 +15,5 @@ require('../base/base-build.js').buildAll({
   names: { es: 'la-misma-luna', en: 'the-same-moon' },                 /* archivo en dist/ */
   routes: { es: 'la-misma-luna/', en: 'en/the-same-moon/' },           /* ruta pública */
   notas: 'luna',                                                       /* su id en notas/notas-data.js */
+  vecinas: ['mareas'],                                                 /* la ayuda enlaza con lo que hacen en el mar esas mismas fases */
 }, process.argv.slice(2));

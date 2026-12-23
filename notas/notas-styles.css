@@ -73,6 +73,8 @@ figcaption{margin-top:10px;padding:0 4px;color:var(--dust);font-size:14.5px;line
 .f-margen{fill:var(--ink);fill-opacity:.12}
 .f-suya{fill:none;stroke:var(--aviso);stroke-width:2.4;stroke-linejoin:round}
 .f-dato{fill:var(--void);stroke:var(--dust);stroke-width:1.5}
+.f-ola0{fill:#0f1e33}.f-ola1{fill:#1c4459}.f-ola2{fill:#2c6d86}.f-ola3{fill:#44a2bf}.f-ola4{fill:#8ae9ff}   /* lo que sube y baja el mar, de menos a más */
+.f-tierra{fill:#252c58;stroke:var(--dust);stroke-width:.8;stroke-opacity:.7;stroke-linejoin:round}
 .f-num{fill:var(--dust);font-size:17px;font-variant-numeric:tabular-nums}
 .f-rot{fill:var(--ink);font-size:19px;font-weight:500}
 .f-acento{fill:var(--aviso)}

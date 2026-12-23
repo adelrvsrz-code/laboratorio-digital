@@ -13,8 +13,9 @@ const FILES = ['luna-template.html', 'luna-styles.css', 'luna-data.js', 'luna-ma
 for (const f of FILES) if (!fs.existsSync(path.join(here, f))) fail('falta el archivo', f);
 if (bad) process.exit(1);
 const tpl = read('luna-template.html');
-for (const m of ['CSS', 'BASE', 'TEXTOS', 'DATA', 'MAPA', 'ASTRO', 'RENDER', 'APP', 'NOTAS', 'CABECERA', 'IDIOMA']) if (tpl.split('{{' + m + '}}').length !== 2) fail('la plantilla debe tener una vez el marcador', m);
+for (const m of ['CSS', 'BASE', 'TEXTOS', 'DATA', 'MAPA', 'ASTRO', 'RENDER', 'APP', 'NOTAS', 'CABECERA', 'IDIOMA', 'EXPO:mareas']) if (tpl.split('{{' + m + '}}').length !== 2) fail('la plantilla debe tener una vez el marcador', m);
 if (!tpl.includes('<html lang="{{LANG}}">')) fail('la plantilla debe declarar el idioma con el marcador LANG');
+if (!/<p class="lee">[^\n]*\{\{EXPO:mareas\}\}/.test(tpl)) fail('el enlace de la ayuda con «Dos mareas al día» va en un párrafo .lee');
 { const orden = ['BASE', 'TEXTOS', 'DATA', 'MAPA', 'ASTRO', 'RENDER', 'APP'].map(m => tpl.indexOf('{{' + m + '}}')); if (orden.some((x, i) => i && x < orden[i - 1])) fail('la plantilla debe cargar BASE, TEXTOS, DATA, MAPA, ASTRO, RENDER y APP en ese orden'); }
 const app = read('luna-app.js');
 for (const id of new Set((app.match(/\$\('#[a-z][\w-]*'/g) || []).map(s => s.slice(4, -1)))) if (!tpl.includes('id="' + id + '"')) fail('luna-app.js usa #' + id + ' y la plantilla no lo tiene');
@@ -116,7 +117,7 @@ const DEBE = {
   'ui «ayuda.flechas»': [SALTO[1]], 'ui «ayuda.flechas.fin»': [SALTO[0]],
   'ui «datos.nota»': [10, LIM.giro],
   'ui «ayuda.exacto»': [1950, 2075, 10],
-  'ui «ayuda.dibujo»': [1, 110e6],
+  'ui «ayuda.dibujo»': [1, 110e6], 'ui «ayuda.mareas.ver»': [2],
   'pasos.frontera.d': [Math.round((23.44 + 5.14) * 10) / 10],
 };
 if (Math.min(...anos) < 1950 || Math.max(...anos) > 2075) fail('las muestras de referencia se salen de los años que dice la ayuda (1950 a 2075)');

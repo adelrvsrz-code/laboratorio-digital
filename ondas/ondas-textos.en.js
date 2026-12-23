@@ -92,6 +92,8 @@ const T = {
     'ayuda.rigor': 'What is exact and what is not. With every harmonic switched on, the sum passes through the points of the curve with no error. “Any curve” means any reasonable periodic curve: at a jump the sum converges, but always overshoots by 9% of the jump. Energy is the mean of the squares of the curve, leaving out its average value. When you listen, the loudspeaker only receives the first 96 harmonics. And the curve that travels in the link is a copy of 128 points: recognisable, not identical.',
     'ayuda.encuesta': 'In room 2, all that is known of the curve is a handful of samples. A poll does just that with a country, and how wrong it can go is in',
     'ayuda.encuesta.ver': 'How far off a poll can be',
+    'ayuda.mareas': 'The tide at a harbour is a sum of waves too: the Moon and the Sun set the rhythms, and the coast decides how much each of them counts. See it in',
+    'ayuda.mareas.ver': 'Two tides a day',
   },
 
   f: {

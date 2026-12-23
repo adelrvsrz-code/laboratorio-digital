@@ -9,9 +9,9 @@ const S = require('../base/base-sitio.js');
 const { CONFIG, PORTADAS, escHtml } = S;
 const here = __dirname, read = f => fs.readFileSync(path.resolve(here, f), 'utf8');
 
-/* carga archivos fuente que definen constantes («const X = …») y devuelve las pedidas */
+/* carga archivos fuente que definen constantes («const X = …») y devuelve las pedidas. Lo único que encuentran del navegador es atob */
 function cargar(files, names) {
-  const ctx = {}; vm.createContext(ctx);
+  const ctx = { atob }; vm.createContext(ctx);
   vm.runInContext(files.map(read).join('\n;') + '\n;' + names.map(n => `this.${n} = ${n};`).join(''), ctx, { filename: files.join('+') });
   return ctx;
 }

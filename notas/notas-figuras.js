@@ -482,5 +482,82 @@ function separan(x, r, F, v, nota) {
   return { w: W, h: H, svg: s };
 }
 
-return { circulo, reparto, muestras, plegado, discos, altitud, distancias, ritmo, cuerpo, viaje, ramas, mapas, gajos, dosvidas, quedan, mitades, parejas, caben, tokugawa, separan };
+/* La misma marea en cuatro puertos, uno debajo de otro y a la misma escala, durante dos días. Arriba, los pasos de la Luna: el disco,
+   por encima de esos mares, y el aro, por el lado contrario de la Tierra. Sus rayas se tuercen porque la Luna llega antes a los
+   puertos que quedan más al este.
+   Rótulos: por puerto, con su id, su nombre y lo que sube y baja el primer día; y dias. */
+function apagan({ MAREA }, r, F, v, nota) {
+  const W = 560, x0 = 124, x1 = W - 8, E = 42, HORA = 3600000, k = nota.caso(arguments[0]), { a } = k, h = (k.b - a) / HORA * 2, X = t => x0 + (x1 - x0) * (t - a) / HORA / h;
+  const filas = k.puertos.map(id => { const { lon, z } = k.puerto(id), P = Array.from({ length: h * 4 + 1 }, (_, i) => a + i * HORA / 4).map(t => [t, z(t)]), l = P.map(p => p[1]); return { id, lon, P, alto: E * Math.max(...l), bajo: -E * Math.min(...l) }; });
+  let y = 46; filas.forEach((f, i) => { f.y = i ? Math.max(y + f.alto, filas[i - 1].y + 56) : y + f.alto; y = f.y + f.bajo + 20; }); const y1 = Math.max(y, filas[3].y + 34);
+  /* los pasos, de puerto en puerto */
+  let s = MAREA.pasos(filas[0].lon, a, a + h * HORA).map(([t, lado]) => {
+    const q = filas.map(f => [X(MAREA.pasos(f.lon, t - 3 * HORA, t + 3 * HORA).find(p => p[1] === lado)[0]), f.y]), xa = q[0][0];
+    return `<path d="M${n(xa)} 32L${q.map(p => n(p[0]) + ' ' + n(p[1])).join('L')}L${n(q[3][0])} ${n(y1)}" class="f-fina f-raya"/><circle cx="${n(xa)}" cy="18" r="${lado > 0 ? 9 : 8}" class="${lado > 0 ? 'f-luz' : 'f-fina'}"/>`;
+  }).join('');
+  for (const f of filas) {
+    s += `<line x1="${x0}" y1="${n(f.y)}" x2="${x1}" y2="${n(f.y)}" class="f-guia"/><path d="M${f.P.map(([t, z]) => n(X(t)) + ' ' + n(f.y - E * z)).join('L')}" class="f-linea f-gruesa"/>`;
+    s += texto(0, f.y - 3, r[f.id][0], 'f-rot') + texto(0, f.y + 18, r[f.id][1], 'f-num');
+  }
+  s += `<line x1="${x0}" y1="${n(y1)}" x2="${x1}" y2="${n(y1)}" class="f-guia"/>`;
+  for (const i of [0, 1, 2]) { const x = n(X(a + i * h / 2 * HORA)); s += `<line x1="${x}" y1="${n(y1 - 6)}" x2="${x}" y2="${n(y1 + 6)}" class="f-fina"/>`; }
+  r.dias.forEach((d, i) => { s += texto(X(a + (i + .5) * h / 2 * HORA), y1 + 25, d, 'f-num', 'middle'); });
+  return { w: W, h: Math.ceil(y1 + 34), svg: s };
+}
+
+/* Un trozo de un contorno, [x, y] en píxeles, que cae dentro de un rectángulo (Sutherland y Hodgman) */
+function recorta(P, xa, ya, xb, yb) {
+  for (const [i, tope, signo] of [[0, xa, 1], [0, xb, -1], [1, ya, 1], [1, yb, -1]]) {
+    const Q = [], dentro = p => signo * (p[i] - tope) >= 0;
+    P.forEach((p, k) => { const o = P[(k + P.length - 1) % P.length]; if (dentro(p) !== dentro(o)) { const f = (tope - o[i]) / (p[i] - o[i]); Q.push([o[0] + f * (p[0] - o[0]), o[1] + f * (p[1] - o[1])]); } if (dentro(p)) Q.push(p); });
+    P = Q; if (!P.length) break;
+  }
+  return P;
+}
+
+/* El Mediterráneo y sus alrededores, con lo que la onda mayor de la Luna sube y baja el mar, en cinco tonos: entre celda y celda del
+   atlas se va de una a otra poco a poco, como en el mapa de la exposición. Encima, la tierra, y unos cuantos sitios. Abajo, los tonos
+   con las cifras que los separan.
+   Rótulos: el nombre de cada sitio de SITIOS, atlantico y leyenda. */
+const OLAS = [10, 20, 40, 80];                                           /* los cm que separan un tono del siguiente */
+const SITIOS = { estrecho: [35.95, -5.5, 8, 26, 'start'], alicante: [38.34, -.48, -11, 6, 'end'], venecia: [45.44, 12.34, -11, 6, 'end'], gabes: [33.89, 10.1, -4, 24, 'end'] };
+/* las celdas de un grado a caballo de Calabria, de Sicilia y del cabo Bon: juntan dos mares que suben y bajan casi al revés, y su media
+   sale mucho menor que la marea de cualquiera de los dos (cotejado con el atlas sin resumir). Aquí no cuentan */
+const A_CABALLO = ['39.5,16.5', '38.5,16.5', '37.5,13.5', '36.5,10.5'];
+function rincones({ LAND, MAPA }, r, F, v, nota) {
+  const W = 560, LON = [-18, 37], LAT = [30.2, 46.8], K = W / (LON[1] - LON[0]), KY = K / Math.cos(38 * Math.PI / 180), H = KY * (LAT[1] - LAT[0]), X = lo => K * (lo - LON[0]), Y = la => KY * (LAT[1] - la);
+  /* lo que sube y baja en cada celda de mar, en cm; [fila][columna], del noroeste al sureste. En las demás, la media de lo que tienen al
+     lado, y así hasta que no quede hueco: lo tapa la tierra */
+  const lo0 = Math.floor(LON[0]) - .5, la0 = Math.ceil(LAT[1]) + .5, nx = Math.ceil(LON[1]) + 1 - lo0 + .5, ny = la0 + 1.5 - Math.floor(LAT[0]), Z = Array.from({ length: ny }, () => Array(nx).fill(null));
+  for (const c of nota.caso(arguments[0]).celdas) if (c.mar && !A_CABALLO.includes(c.la + ',' + c.lo)) { const i = la0 - c.la, j = c.lo - lo0; if (i >= 0 && i < ny && j >= 0 && j < nx) Z[i][j] = 100 * c.va; }
+  for (let hay = true; hay;) { hay = false; const L = []; Z.forEach((f, i) => f.forEach((z, j) => { if (z !== null) return; const q = [[i - 1, j], [i + 1, j], [i, j - 1], [i, j + 1]].map(([a, b]) => Z[a] && Z[a][b]).filter(x => typeof x === 'number'); if (q.length) L.push([i, j, q.reduce((a, b) => a + b) / q.length]); else hay = true; })); for (const [i, j, z] of L) Z[i][j] = z; }
+  /* cada tono es todo lo que llega a su cifra. Se recorre de cuadro en cuadro, con las cuatro celdas de sus esquinas: el que llega entero se
+     junta con los de al lado, y del que llega a medias se corta la parte que llega */
+  let s = `<rect width="${W}" height="${n(H)}" class="f-ola0"/>`;
+  OLAS.forEach((t, k) => {
+    let d = '';
+    for (let i = 0; i < ny - 1; i++) for (let j = 0; j < nx - 1; j++) {
+      const q = [[0, 0], [0, 1], [1, 1], [1, 0]].map(([a, b]) => [X(lo0 + j + b), Y(la0 - i - a), Z[i + a][j + b]]), m = q.filter(p => p[2] >= t).length; if (!m) continue;
+      if (m === 4) { let e = j; while (e + 2 < nx && Z[i][e + 2] >= t && Z[i + 1][e + 2] >= t) e++; d += `M${n(q[0][0])} ${n(q[0][1])}H${n(X(lo0 + e + 1))}V${n(q[2][1])}H${n(q[0][0])}Z`; j = e; continue; }
+      const P = []; q.forEach((p, a) => { const o = q[(a + 1) % 4]; if (p[2] >= t) P.push(p); if ((p[2] >= t) !== (o[2] >= t)) { const f = (t - p[2]) / (o[2] - p[2]); P.push([p[0] + f * (o[0] - p[0]), p[1] + f * (o[1] - p[1])]); } }); d += `M${P.map(p => n(p[0]) + ' ' + n(p[1])).join('L')}Z`;
+    }
+    s += `<path d="${d}" class="f-ola${k + 1}"/>`;
+  });
+  /* la tierra: lo que cae en el recuadro, sin los puntos que no se notan */
+  let d = '';
+  for (const c of MAPA.costas(LAND)) {
+    const P = []; for (let i = 0; i < c.length; i += 2) P.push([X(c[i + 1]), Y(c[i])]); const q = recorta(P, -3, -3, W + 3, H + 3); if (q.length < 3) continue;
+    let u = q[0], t = `M${n(u[0])} ${n(u[1])}`, m = 1; for (const e of q) if (Math.hypot(e[0] - u[0], e[1] - u[1]) >= .8) { t += `L${n(e[0])} ${n(e[1])}`; u = e; m++; } if (m > 2) d += t + 'Z';
+  }
+  s += `<path d="${d}" class="f-tierra"/>`;
+  for (const [id, [la, lo, dx, dy, lado]] of Object.entries(SITIOS)) s += `<circle cx="${n(X(lo))}" cy="${n(Y(la))}" r="4.5" class="f-lobo"/>` + texto(X(lo) + dx, Y(la) + dy, r[id], 'f-rot', lado);
+  s += texto(6, Y(39.4), r.atlantico, 'f-sobre');
+  s = `<clipPath id="marco"><rect width="${W}" height="${n(H)}" rx="8"/></clipPath><g clip-path="url(#marco)">${s}</g>`;
+  const y = H + 38, w = 62, x = W - 5 * w - 34;
+  for (let i = 0; i < 5; i++) s += `<rect x="${x + i * w}" y="${n(y - 14)}" width="${w - 2}" height="14" class="f-ola${i}"/>`;
+  s += texto(0, y - 1, r.leyenda, 'f-num') + OLAS.map((t, i) => texto(x + (i + 1) * w - 1, y + 20, i < 3 ? F.fixed(t, 0) : F.withUnit(F.fixed(t, 0), 'cm'), 'f-num', i < 3 ? 'middle' : 'start')).join('');
+  return { w: W, h: Math.ceil(y + 28), svg: s };
+}
+
+return { apagan, rincones, circulo, reparto, muestras, plegado, discos, altitud, distancias, ritmo, cuerpo, viaje, ramas, mapas, gajos, dosvidas, quedan, mitades, parejas, caben, tokugawa, separan };
 })();

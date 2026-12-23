@@ -154,6 +154,16 @@ jobs:
           node --check encuesta/encuesta-app.js
           node --check encuesta/encuesta-tablas-gen.js
           node encuesta/encuesta-check.js
+          node --check mareas/mareas-mat.js
+          node --check mareas/mareas-mapa.js
+          node --check mareas/mareas-mar.js
+          node --check mareas/mareas-puertos.js
+          node --check mareas/mareas-data.js
+          node --check mareas/mareas-textos.es.js
+          node --check mareas/mareas-textos.en.js
+          node --check mareas/mareas-app.js
+          node --check mareas/mareas-puertos-gen.js
+          node mareas/mareas-check.js
           node --check mientras/mientras-mat.js
           node --check mientras/mientras-data.js
           node --check mientras/mientras-lecturas.js
@@ -209,6 +219,7 @@ jobs:
           node co2/co2-build.js --sitio _site
           node cuerpo/cuerpo-build.js --sitio _site
           node encuesta/encuesta-build.js --sitio _site
+          node mareas/mareas-build.js --sitio _site
           node mientras/mientras-build.js --sitio _site
           node notas/notas-build.js --sitio _site
           node portada/portada-build.js --sitio _site

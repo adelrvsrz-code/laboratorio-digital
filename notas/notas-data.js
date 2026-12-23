@@ -153,6 +153,23 @@ const EXPOS = {
       };
       return VISTAS.includes(v) && Object.keys(o).every(k => Object.keys(admite[v]).includes(k) && admite[v][k](o[k]));
     } },
+  mareas: { rutas: { es: 'dos-mareas-al-dia/', en: 'en/two-tides-a-day/' }, tinte: '#5ee0ff',
+    fuentes: ['../luna/luna-astro.js', '../luna/luna-mapa.js', '../mareas/mareas-mat.js', '../mareas/mareas-mapa.js', '../mareas/mareas-mar.js', '../mareas/mareas-puertos.js', '../mareas/mareas-data.js'],
+    da: ['LAND', 'MAREA', 'MAPA', 'MAR', 'ATLAS', 'MEDIDOS', 'VISTAS', 'MODOS', 'CAIDA', 'LEJOS', 'PUERTOS', 'ANOS'],
+    /* la sala y, tras «&», lo suyo. En la de caer: v (la manera de mirar), h (los minutos de caída, si la Tierra está suelta) y d (a
+       cuántos km está la Luna). En las otras dos: p (el puerto) y t (el instante, UTC: un día, o un día y una hora de diez en diez
+       minutos); y en la del mar, además, v (qué mar se ve) */
+    vale: ({ VISTAS, MODOS, CAIDA, LEJOS, PUERTOS, ANOS }, h) => {
+      const [v, ...resto] = h.split('&'), o = Object.create(null);
+      for (const kv of resto) { const i = kv.indexOf('='); if (i < 1) return false; o[kv.slice(0, i)] = kv.slice(i + 1); }
+      const entero = (a, b, paso) => x => /^(0|[1-9]\d*)$/.test(x) && +x >= a && +x <= b && +x % paso === 0, puerto = x => PUERTOS.some(p => p.id === x);
+      const hora = x => { const m = /^(\d{4}-\d\d-\d\d)(T\d\d:\d0)?$/.exec(x), t = m ? new Date(m[1] + (m[2] || 'T12:00') + 'Z') : NaN; return !isNaN(t) && t.toISOString().startsWith(x) && t >= Date.UTC(ANOS[0], 0, 2) && t <= Date.UTC(ANOS[1], 11, 30); };
+      const admite = {
+        caer: { v: x => MODOS.caer.includes(x), h: x => 'v' in o && o.v !== 'clavada' && entero(0, CAIDA.max, CAIDA.paso)(x), d: entero(LEJOS.min, LEJOS.max, LEJOS.paso) },
+        'luna-y-sol': { p: puerto, t: hora }, mar: { p: puerto, t: hora, v: x => MODOS.mar.includes(x) },
+      };
+      return VISTAS.includes(v) && Object.keys(o).every(k => Object.keys(admite[v]).includes(k) && admite[v][k](o[k]));
+    } },
   mientras: { rutas: { es: 'mientras-tanto/', en: 'en/meanwhile/' }, tinte: '#5ee0ff',
     fuentes: ['../mientras/mientras-mat.js', '../mientras/mientras-data.js'], da: ['MTT', 'HOY', 'EJE', 'LUGARES', 'FUENTES', 'HITOS', 'ESTADOS', 'REINADOS', 'EN_TIEMPO'], modulos: { PARTES: '../mientras/mientras-partes.js' },
     /* el año del corte y, tras «&», z (cuántos años se ven), v=vida (el corte de una vida) y o bien e (un suceso de los que se
@@ -223,6 +240,23 @@ const CENSO = { edad: 40, corazon: 50, agua: .099 };
    entrevistas que queda si corregir la muestra se come un tercio de lo que saben, como en las notas de la exposición */
 const PAREJAS = { n: 1000, grande: 4000, cuantas: 15, lejos: 2, pesa: 2 / 3 };
 
+/* Nota del Mediterráneo.
+   dia, ano: el día de las cifras, de medianoche a medianoche en España, que es también con el que empieza la figura; y el año, UTC
+   puertos: los de la figura, de fuera adentro
+   caudal: lo que pasa por el Estrecho con la onda mayor de la Luna, en su momento de más y en m³/s: García Lafuente y otros (2000)
+       y Bryden, Candela y Kinder (1994)
+   area: la del Mediterráneo, en km² (Agencia Europea de Medio Ambiente)
+   puntas: sus extremos en línea recta, en Tarifa y en el Líbano: [lat, lon, lat, lon]
+   dentro: si un sitio cae en el Mediterráneo y no en el Atlántico, el mar de Mármara o el mar Negro
+   suelo: lo que se queda del tirón de la Luna cuando el suelo cede; onda: lo que mediría su onda mayor en el ecuador, en metros, en
+       un mar que se pusiera en su sitio al momento (Cartwright y Edden, 1973)
+   poco: hasta dónde es poca marea, en cm */
+const MEDITERRANEO = {
+  dia: ['2026-12-23T23:00Z', '2026-12-24T23:00Z'], ano: ['2027-01-01', '2028-01-01'], puertos: ['cadiz', 'tarifa', 'malaga', 'alicante'],
+  caudal: [2.96e6, 3.6e6], area: 2.5e6, puntas: [36, -5.6, 33.9, 35.5], suelo: .693, onda: .242334, poco: 20,
+  dentro: (la, lo) => la > 30 && la < 46 && lo > -5.4 && lo < 36.6 && !(la > 40 && lo > 26.5) && !(la > 42.6 && lo < 3),
+};
+
 /* Nota de los imperios. antes y desde: las dos épocas que compara, los principios y finales que caen enteros antes de un año y
    los que caen enteros desde otro; lejos: desde cuántos años de separación se cuentan aparte; corte: el año al que manda */
 const IMPERIO = { antes: 1000, desde: 1500, lejos: 10, corte: 1603 };
@@ -255,6 +289,38 @@ const NOTAS = [
         nombre: ano('yuan'), vence: ano('yuan', 1), dos: [k.lee('yuan')[1].a - k.lee('yuan')[0].a, 'num', 0],                                       /* Kublai: el nombre, y el último Song */
         inca: ano('incas-se-expanden', -1), chileA: [chile.a, 'ano'], chileB: [chile.b, 'ano'],                                                     /* el año de la crónica y el radiocarbono del norte de Chile */
         roma: ano('cae-roma'), bizancio: ano('constantinopla-cae'), entre: [k.lee('constantinopla-cae')[0].a - k.lee('cae-roma')[0].a, 'num', 0],   /* las dos caídas */
+      };
+    },
+  },
+  {
+    id: 'mediterraneo', expo: 'mareas', fecha: '2026-12-23',
+    slug: { es: 'por-que-el-mediterraneo-casi-no-tiene-mareas', en: 'why-the-mediterranean-has-almost-no-tides' },
+    /* el caso, que se calcula una vez, porque abrir el atlas lleva su tiempo. puertos: los de la figura. a, b: el día, en ms. puerto(id):
+       su longitud y su curva, z(ms). marea(id): lo que sube y baja ese día; mayor(id): lo más que sube y baja en el año. celdas: las del
+       atlas, con su latitud, su longitud, su superficie en km², los metros que la onda mayor de la Luna mueve el mar de arriba abajo, si
+       son de mar (y no de la orilla que tapa la tierra) y si son del Mediterráneo. propia: los metros que se inclinaría cada celda del
+       Mediterráneo si estuviera cerrado: lo que sube el mar del dibujo en ella, menos lo que sube de media en todo él */
+    caso(x) { return this._caso = this._caso || this.calcula(x); },
+    calcula({ MAREA, MAPA, MAR, ATLAS, MEDIDOS }) {
+      const { dia, ano, suelo, onda, dentro } = MEDITERRANEO, [a, b] = dia.map(t => Date.parse(t)), RAD = Math.PI / 180, DIA = 86400000;
+      const puerto = id => { const q = MEDIDOS[id] || ATLAS[id]; return { lon: q.lon, z: MAREA.puerto(Object.fromEntries(q.o.split(' ').map(w => { const [k, x, g] = w.split(','); return [k, [x / 1000, g / 10]]; }))) }; };
+      const va = (id, a, b) => MAREA.mayor(MAREA.extremos(puerto(id).z, a - 2 * DIA, b + 2 * DIA), a, b), M = MAPA.prepara(MAR), k = 2 * M.ondas.indexOf('M2');
+      const celdas = Array.from(M.IX, (m, i) => { const la = 89.5 - Math.floor(m / MAPA.NX), lo = m % MAPA.NX - 179.5, q = i * M.K + k; return { la, lo, km2: (MAREA.RT * RAD) ** 2 * Math.cos(la * RAD), va: 2 * Math.hypot(M.U[q], M.U[q + 1]), mar: !!M.ok[m], dentro: !!M.ok[m] && dentro(la, lo) }; });
+      const medi = celdas.filter(c => c.dentro), eq = c => { const h = 2 * suelo * onda * Math.cos(c.la * RAD) ** 2; return [h * Math.cos(2 * c.lo * RAD), h * Math.sin(2 * c.lo * RAD)]; };
+      const todo = medi.reduce((s, c) => s + c.km2, 0), media = [0, 1].map(i => medi.reduce((s, c) => s + c.km2 * eq(c)[i], 0) / todo);
+      return { puertos: MEDITERRANEO.puertos, a, b, puerto, celdas, medi, marea: id => va(id, a, b), mayor: id => va(id, ...ano.map(t => Date.parse(t))), propia: medi.map(c => { const [x, y] = eq(c); return { lo: c.lo, va: Math.hypot(x - media[0], y - media[1]) }; }) };
+    },
+    enlaces: { expo: 'mar&p=alicante&t=2026-12-24T02:00', vivas: 'luna-y-sol&p=cadiz&t=2026-12-24T01:30', cadiz: 'mar&p=cadiz&t=2026-12-24T02:00', alicante: 'mar&p=alicante&t=2026-12-24T02:00', caer: 'caer&v=tierra&h=60', venecia: 'mar&p=venecia&t=2026-12-24T02:00' },
+    figuras: ['apagan', 'rincones'],
+    cifras(x) {
+      const { puertos, caudal, area, puntas: [la, lo, la1, lo1], poco } = MEDITERRANEO, k = this.caso(x), RAD = Math.PI / 180, [cadiz, tarifa, malaga, alicante] = puertos.map(k.marea);
+      const entra = caudal.map(q => 2 * q / (x.MAREA.VEL.M2 / 3600) / 1e9), pocas = k.medi.filter(c => 100 * c.va < poco), km2 = l => l.reduce((s, c) => s + c.km2, 0), punta = f => Math.max(...k.propia.filter(f).map(c => c.va));
+      return {
+        cadiz: [cadiz, 'num', 2], tarifa: [tarifa, 'num', 2], malaga: [100 * malaga, 'num', 0], alicante: [100 * alicante, 'num', 0], venecia: [k.marea('venecia'), 'num', 2],     /* lo que sube y baja el mar ese día */
+        entra: [entra[0], 'num', 0], entraMas: [entra[1], 'num', 0], sube: [100 * (entra[0] + entra[1]) / 2 / area * 1000, 'num', 0], metro: [area / 1000, 'num', 0],                 /* lo que entra por el Estrecho en cada marea, en km³, y cuánto sube el mar con ello */
+        largo: [Math.round(x.MAREA.RT * Math.acos(Math.sin(la * RAD) * Math.sin(la1 * RAD) + Math.cos(la * RAD) * Math.cos(la1 * RAD) * Math.cos((lo1 - lo) * RAD)) / 100) * 100, 'num', 0],   /* de punta a punta, a centenas */
+        punta: [Math.round(50 * (punta(c => c.lo < 5) + punta(c => c.lo > 30)) / 5) * 5, 'num', 0],                                                                                    /* lo que se inclinaría en cada punta, de cinco en cinco */
+        parte: [10 * km2(pocas) / km2(k.medi), 'num', 0], poco: [poco, 'num', 0], ano: [100 * k.mayor('alicante'), 'num', 0],                                                          /* dónde se mueve poco, y lo más que se mueve en Alicante */
       };
     },
   },
