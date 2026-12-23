@@ -34,7 +34,7 @@ const lee = s => partes(s).map(([de, f]) => fecha(f, de));
 function leeReino(s) {
   const i = [], z = [];
   for (const [de, f] of partes(s)) {
-    const m = f.split('..'); if (m.length !== 2) throw new Error('reinado mal escrito: ' + f);
+    const m = f.split('..'); if (m.length !== 2 || !m[0] && !m[1]) throw new Error('reinado mal escrito: ' + f);
     const x = m[0] && fecha(m[0], de), y = m[1] && fecha(m[1], de); if (x && y) x.p = y.a;   /* los dos años salen de la misma línea de la misma página, la del segundo (pagina) */
     if (x) i.push(x); if (y) z.push(y);
   }
@@ -108,7 +108,7 @@ function monta({ LUGARES, HITOS, ESTADOS, REINADOS }, hoy) {
     const E = ESTADOS[l.id].map(([id, hi, hz, op]) => coloca(Object.assign({ id, lugar: l.id, en: l.id, tipo: 'e', o: 0, hi, hz, i: hi ? pide(hi).x : null, z: hz ? pide(hz).x : null }, op), hoy));
     for (const x of E) for (const y of E) if (x.hz && x.hz === y.hi) relevo(x, y);
     const R = REINADOS[l.id].map(([id, s, op]) => { const v = leeReino(s); return coloca(Object.assign({ id, lugar: l.id, en: l.id, tipo: 'r', o: 0, i: extremo(v.i), z: v.z.length ? extremo(v.z) : null }, op), hoy, l.eras); });
-    R.forEach((y, k) => { const x = R[k - 1]; if (x && y.i0 - x.z1 <= 1) relevo(x, y); });
+    R.forEach((y, k) => { const x = R[k - 1]; if (x && y.i0 - x.z1 <= 1 && x.z0 - y.i1 <= 1) relevo(x, y); });   /* si el segundo empieza a mitad del primero, no lo releva: reinan a la vez */
     return { id: l.id, E: filas(E), R };
   });
   const de = Object.fromEntries(LS.map(l => [l.id, l]));

@@ -159,7 +159,7 @@ function lugar(l, i, a, b) {
     }
   }
   if (f.hr > 1) l.R.forEach((r, k) => {
-    const x0 = X(r.im), x1 = X(r.zm); if (x1 < L.xl || x0 > L.xr) return;
+    const x0 = X(r.im), x1 = Math.max(X(r.zm), x0 + 1); if (x1 < L.xl || x0 > L.xr) return;      /* quien reinó y murió el mismo año también se ve */
     const luz = MTT.toca(r, a, b), p = Math.max(x0, L.xl), q = Math.min(x1 - Math.min(1.5, (x1 - x0) * .3), L.xr); if (q <= p) return;
     ctx.fillStyle = elegido && r.id === elegido.id && elegido.tipo === 'r' && r.lugar === elegido.lugar ? COL.cian : luz ? 'rgba(238,240,255,.92)' : `rgba(196,204,240,${k % 2 ? .24 : .34})`; ctx.fillRect(p, f.yr, q - p, f.hr);
     ZONAS.push({ x0: p, x1: q, y0: f.yr - 1, y1: f.yr + f.hr + 2, o: r });
@@ -320,7 +320,7 @@ function pintarFicha() {
   }
   const fd = $('#fi-d'); fd.hidden = !d; txt(fd, d ? prose(d) : ''); htm(dl, h);
   txt(ver, suceso ? T.f.irAlAno(fAno(o.y)) : S.sel && S.sel.tipo === o.tipo && S.sel.id === o.id ? T.ui['ficha.ano'] : T.ui['ficha.corte']);
-  const t = $('#fi-tiempo'); t.hidden = !o.t || !suceso; if (suceso && o.t) t.hash = T.ui['ficha.tiempo.hash'] + o.id;
+  const t = $('#fi-tiempo'); t.hidden = !o.t || !suceso; if (suceso && o.t) t.hash = 'linea&s=' + o.id;
 }
 function abrirFicha(o) { if (!o) return; if (o.prestado || o.en !== o.lugar && o.tipo === 'r') o = DE[o.lugar].R.find(r => r.id === o.id && r.en === o.lugar) || o; ficha = o; if (dLista.open) dLista.close(); pintarFicha(); abrir('#d-ficha'); dFicha.scrollTop = 0; quitarPista(); }
 /* lo que viene antes o después en su mismo sitio: otro suceso, otro estado u otro reinado */
