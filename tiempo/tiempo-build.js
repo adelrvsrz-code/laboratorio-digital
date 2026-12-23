@@ -11,9 +11,12 @@ require('../base/base-build.js').buildAll({
     CSS: ['tiempo-styles.css', '../base/base-idioma.css', '../base/base-errores.css'],
     BASE: ['../base/base-fmt.js', '../base/base-idioma.js', '../base/base-errores.js'],
     MAT: 'tiempo-mat.js', DATA: 'tiempo-data.js', APP: 'tiempo-app.js',
+    A_LA_VEZ: require('../mientras/mientras-partes.js').aLaVez,      /* quién había a la vez que cada suceso de historia escrita, en otros lugares */
   },
   names: { es: 'hace-cuanto', en: 'how-long-ago' },             /* archivo en dist/ */
   routes: { es: 'hace-cuanto/', en: 'en/how-long-ago/' },       /* ruta pública */
   notas: 'tiempo',
-  vecinas: ['primos', 'abuelos', 'co2'],                       /* la ficha de algunos sucesos enlaza con «Todos somos primos», con «El árbol que no cabe» y con «Cuánto tarda en irse el CO₂» (PRIMOS, ABUELOS y CO2, en tiempo-data.js) */
+  /* la ficha de algunos sucesos enlaza con «Todos somos primos», con «El árbol que no cabe», con «Cuánto tarda en irse el CO₂»
+     (PRIMOS, ABUELOS y CO2, en tiempo-data.js) y, la de los de historia escrita, con «Mientras tanto» */
+  vecinas: ['primos', 'abuelos', 'co2', 'mientras'],
 }, process.argv.slice(2));

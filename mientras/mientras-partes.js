@@ -2,7 +2,7 @@
    le da a «Hace cuánto». Es un módulo de Node: lo usan mientras-build.js y tiempo-build.js (para ensamblar) y las dos
    comprobaciones. No entra en el HTML.
      deTiempo(lang)   los sucesos de historia escrita de «Hace cuánto», con su fecha de allí y su nombre en ese idioma
-     aLaVez(lang)     para las fichas de esos sucesos: a qué año lleva el botón y la frase «A la vez: …»
+     aLaVez(lang)     para las fichas de esos sucesos: a qué año lleva el botón y quién había a la vez en otros lugares
      cargar(lang)     los datos, las cuentas y los textos de esta exposición, para las comprobaciones */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const aqui = f => path.join(__dirname, f);
@@ -17,11 +17,12 @@ const linea = (nombre, v) => 'const ' + nombre + ' = ' + JSON.stringify(v).repla
 
 /* Las fechas no se copian: se leen de sus archivos al ensamblar, con las cuentas de allí (TMP.aAnos). De cada suceso: su id, su
    nombre (n) y los años del calendario entre los que cae (a y b; negativos, antes de Cristo), con `ca` si es una estimación */
-const HISTORIA = 'historia';
+const HISTORIA = 'historia', leidos = {};
 function sucesos(lang) {
+  if (leidos[lang]) return leidos[lang];
   const t = leer(['../tiempo/tiempo-mat.js', '../tiempo/tiempo-data.js', '../tiempo/tiempo-textos.' + idiomaDe('../tiempo/tiempo-textos.', lang) + '.js'], ['TMP', 'SUCESOS', 'HOY', 'T']);
   const hoy = t.TMP.anoDecimal(t.HOY), libro = y => { const n = Math.floor(y); return n <= 0 ? n - 1 : n; };
-  return t.SUCESOS.filter(s => s.reino === HISTORIA).map(s => {
+  return leidos[lang] = t.SUCESOS.filter(s => s.reino === HISTORIA).map(s => {
     const f = t.TMP.aAnos(s, hoy), a = libro(hoy - f.viejo), b = libro(hoy - f.joven), o = { id: s.id, n: t.T.sucesos[s.id].n, a, b };
     if (s.z !== 'doc') o.ca = true;
     return o;
@@ -38,12 +39,13 @@ function cargar(lang) {
   return c;
 }
 
-/* La frase dice quién había ese año en cuatro lugares como mucho, sin los que ya son el suceso (MTT.elige) */
+/* De cada suceso: su año (y; a, como se lee; ca, si es dudoso) y quién había entonces en cuatro lugares como mucho, sin los que ya
+   son el suceso (d; MTT.elige) */
 function aLaVez(lang) {
   const c = cargar(lang), F = c.BASEFMT(c.T.lang), v = {};
   for (const s of c.DE_TIEMPO) {
     const h = c.D.H[s.id], y = Math.floor(h.y), l = c.MTT.elige(c.D.LS, h.y, 4, h.en);
-    v[s.id] = { y: c.MTT.ano(y), d: F.prose(c.T.f.aLaVez(l.map(x => c.T.f.alguien(c.MTT.nombre(c.T, x.r || x.e).f, c.T.lugares[x.l].en)))) };
+    v[s.id] = { y: c.MTT.ano(y), a: c.T.f.ano(c.MTT.ano(y)), ca: h.y0 !== h.y1 || h.x.ca, d: F.prose(c.T.f.aLaVez(l.map(x => c.T.f.alguien(c.MTT.nombre(c.T, x.r || x.e).f, c.T.lugares[x.l].en)))) };
   }
   return linea('A_LA_VEZ', v);
 }

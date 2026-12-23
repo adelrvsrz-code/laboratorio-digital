@@ -153,6 +153,18 @@ const EXPOS = {
       };
       return VISTAS.includes(v) && Object.keys(o).every(k => Object.keys(admite[v]).includes(k) && admite[v][k](o[k]));
     } },
+  mientras: { rutas: { es: 'mientras-tanto/', en: 'en/meanwhile/' }, tinte: '#5ee0ff',
+    fuentes: ['../mientras/mientras-mat.js', '../mientras/mientras-data.js'], da: ['MTT', 'HOY', 'EJE', 'LUGARES', 'FUENTES', 'HITOS', 'ESTADOS', 'REINADOS', 'EN_TIEMPO'], modulos: { PARTES: '../mientras/mientras-partes.js' },
+    /* el año del corte y, tras «&», z (cuántos años se ven), v=vida (el corte de una vida) y o bien e (un suceso de los que se
+       ofrecen, en su año) o bien s (un estado o un reinado, con su lugar delante: mex.azteca) */
+    vale: ({ MTT, HOY, EJE, HITOS, ESTADOS, REINADOS, PARTES }, h) => {
+      const m = /^(-?[1-9]\d{0,3})(?:&(.+))?$/.exec(h), o = Object.create(null), tiene = (c, k) => Object.prototype.hasOwnProperty.call(c, k); if (!m || +m[1] < EJE.min || +m[1] > HOY) return false;
+      for (const kv of m[2] ? m[2].split('&') : []) { const i = kv.indexOf('='), k = kv.slice(0, i); if (i < 1 || k in o) return false; o[k] = kv.slice(i + 1); }
+      const suyo = ({ a, b }) => MTT.ano(Math.floor((MTT.num(a) + MTT.num(b) + 1) / 2)) === +m[1], suceso = x => PARTES.sucesos('es').some(s => s.id === x && suyo(s)) || tiene(HITOS, x) && !!(HITOS[x][2] || {}).p && suyo(MTT.extremo(MTT.lee(HITOS[x][1])));
+      const de = x => { const [l, id, otro] = x.split('.'); return otro === undefined && [ESTADOS, REINADOS].some(c => tiene(c, l) && c[l].some(v => v[0] === id)); };
+      const admite = { z: x => /^[1-9]\d{1,3}$/.test(x) && +x >= EJE.zMin && +x <= EJE.zMax, v: x => x === 'vida' && !('e' in o) && !('s' in o), e: x => suceso(x) && !('s' in o), s: de };
+      return Object.keys(o).every(k => tiene(admite, k) && admite[k](o[k]));
+    } },
 };
 
 /* Rutas públicas de la sección por idioma: el índice, y cada nota en <índice><slug>/. */

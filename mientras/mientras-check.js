@@ -254,6 +254,28 @@ if (new Set(Object.values(IMPERIOS).map(c => c.toLowerCase())).size !== Object.k
 /* con lo que se abre: un año, y un suceso de los que se ofrecen */
 { const [y, e] = EJE.entrada.split('&e='); if (!(+y >= EJE.min && +y <= HOY) || !H[e] || !H[e].p || libro(H[e].y) !== +y) fail('la página no se abre en un suceso de su año:', EJE.entrada); }
 
+/* las notas del sitio conocen esta exposición con las rutas del ensamblado, y aceptan los enlaces que escribe mientras-app.js
+   (estado()) y ninguno que no valga */
+{
+  const NOTASLIB = require('../notas/notas-lib.js'), EX = NOTASLIB.datos().EXPOS.mientras, rutas = (/routes: (\{[^}]*\})/.exec(build) || [])[1];
+  if (!EX) fail('notas-data.js no conoce esta exposición');
+  else {
+    if (!rutas || j(EX.rutas) !== j(new Function('return ' + rutas)())) fail('las rutas de la exposición en notas-data.js no son las de mientras-build.js');
+    const d = NOTASLIB.expo('mientras');
+    const si = ['1492', '-3400', '2026', '-1', '1492&e=america', '1492&z=330&e=granada-cae', '1492&z=40', '1492&z=5800', '1492&v=vida', '1492&z=120&v=vida', '1427&s=mex.azteca', '1520&z=200&s=esp.carlos1', '-3275&e=escritura', '1504&s=esp.juana'];
+    const no = ['', '0', '01492', '-3401', '2027', '14920', '1492&', '1492&z=39', '1492&z=5801', '1492&z=0330', '1492&z=', '1492&v=ano', '1492&v=vida&e=america', '1493&e=america', '1492&e=constructor', '1492&e=__proto__', '1492&e=nada', '1492&s=azteca', '1492&s=mex', '1492&s=mex.', '1492&s=mex.constructor', '1492&s=constructor.azteca', '1492&s=esp.azteca', '1492&s=mex.azteca.x', '1492&e=america&s=mex.azteca', '1492&z=330&z=330', '1492&q=1', 'linea', 'america'];
+    for (const h of si) if (!EX.vale(d, h)) fail('notas-data.js rechaza un enlace que vale:', h);
+    for (const h of no) if (EX.vale(d, h)) fail('notas-data.js acepta un enlace que no vale:', h);
+    /* el enlace de cada parada del recorrido y el de cada suceso que se ofrece */
+    for (const h of Object.values(H)) if (h.p && !EX.vale(d, libro(h.y) + '&e=' + h.id)) fail('notas-data.js no entiende el suceso', h.id, 'en su año,', libro(h.y));
+  }
+  /* «Hace cuánto» se abre por el suceso de la ficha, y enlaza de vuelta desde las suyas de historia escrita */
+  const T2 = NOTASLIB.datos().EXPOS.tiempo, x = NOTASLIB.expo('tiempo');
+  if (!codigo.includes("t.hash = 'linea&s=' + o.id;")) fail('mientras-app.js ya no compone el enlace con «Hace cuánto» como se comprueba aquí');
+  for (const s of sucesos('es')) if (!T2.vale(x, 'linea&s=' + s.id)) fail('«Hace cuánto» no entiende el enlace a', s.id);
+  if (!/id="fi-mientras" href="\{\{EXPO:mientras\}\}"/.test(read('../tiempo/tiempo-template.html'))) fail('«Hace cuánto» no enlaza de vuelta desde su ficha');
+}
+
 /* ---------- 7. textos: un archivo por idioma; el español es la referencia ---------- */
 const langs = fs.readdirSync(here).map(f => (f.match(/^mientras-textos\.([a-z]{2})\.js$/) || [])[1]).filter(Boolean).sort((a, b) => (b === 'es') - (a === 'es') || a.localeCompare(b));
 if (langs[0] !== 'es') fail('falta mientras-textos.es.js');
@@ -378,7 +400,7 @@ for (const lang of langs) {
 { const v = Object.fromEntries(langs.map(l => [l, new Function(aLaVez(l) + 'return A_LA_VEZ;')()]));
   for (const s of sucesos('es')) {
     const h = H[s.id], y = libro(h.y);
-    for (const l of langs) { const x = v[l][s.id], T = texts[l]; if (!x || x.y !== y || typeof x.d !== 'string' || /undefined|NaN|\*/.test(x.d) || !/^[^:]+: \S.*\.$/.test(x.d)) { fail('a «Hace cuánto» no le llega bien', s.id, l, j(x)); continue; }
+    for (const l of langs) { const x = v[l][s.id], T = texts[l]; if (!x || x.y !== y || x.a !== T.f.ano(y) || x.ca !== (h.x.a !== h.x.b || h.x.ca) || typeof x.d !== 'string' || /undefined|NaN|[*:]/.test(x.d) || !/^[A-ZÁÉÍÓÚŌ]\S*.*\.$/.test(x.d)) { fail('a «Hace cuánto» no le llega bien', s.id, l, j(x)); continue; }
       for (const e of h.en) if (x.d.includes(T.lugares[e].en)) fail('«A la vez» de', s.id, 'repite el lugar del suceso:', x.d); if (figures(x.d, l).length) fail('«A la vez» de', s.id, 'dice una cifra:', x.d); }
     if (h.x.a < 0 && y !== h.x.a && y !== h.x.b && h.x.a === h.x.b) fail('el año de', s.id, 'no es el suyo'); } }
 

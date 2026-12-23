@@ -120,7 +120,7 @@ const T = {
     caben: v => `That took in ${T.f.lista(v.map((x, i) => x.l === 'ita' ? `${x.n} ${x.uno ? 'pope' : 'popes'}` : `${x.n}${i && v.slice(0, i).some(q => q.l !== 'ita') ? '' : x.uno ? ' reign' : ' reigns'} ${x.en}`))}.`,
     entretanto: v => `Meanwhile: ${v.join('; ')}.`,
 
-    aLaVez: v => `Meanwhile: ${T.f.lista(v)}.`,
+    aLaVez: v => `${T.f.may(T.f.lista(v))}.`,
     lectura: (fecha, ca) => ca ? `about ${fecha}` : fecha,
     irAlAno: s => `Go to the year ${s}`,
     enAno: s => `In ${s}`,
@@ -284,7 +284,7 @@ const T = {
   },
 
   fuentes: {
-    met: 'Metropolitan Museum of Art, New York', museosvaticanos: 'Vatican Museums', modeurope: 'Encyclopedia of Modern Europe', earlymodern: 'Europe, 1450 to 1789: Encyclopedia of the Early Modern World', quirinale: 'Presidency of the Italian Republic', sardis: 'Archaeological Exploration of Sardis, Harvard and Cornell', larousse: 'Larousse encyclopedia', ucsd: 'University of California San Diego', cdmx: 'Government of Mexico City', menil: 'The Menil Collection, Houston', radiocarbon: 'radiocarbon study in the journal “Radiocarbon”',
+    met: 'Metropolitan Museum of Art, New York', museosvaticanos: 'Vatican Museums', modeurope: 'Encyclopedia of Modern Europe', earlymodern: 'Europe, 1450 to 1789: Encyclopedia of the Early Modern World', quirinale: 'Presidency of the Italian Republic', kunaicho: 'Imperial Household Agency, Japan', louvre: 'Louvre Museum', bne: 'National Library of Spain', nam: 'National Army Museum, London', bnf: 'National Library of France', napoleon: 'Fondation Napoléon', sardis: 'Archaeological Exploration of Sardis, Harvard and Cornell', larousse: 'Larousse encyclopedia', ucsd: 'University of California San Diego', cdmx: 'Government of Mexico City', menil: 'The Menil Collection, Houston', radiocarbon: 'radiocarbon study in the journal “Radiocarbon”',
     unesco: 'Unesco', whe: 'World History Encyclopedia', embmali: 'Embassy of Mali in Germany', historyfiles: 'The History Files', columbiaenc: 'Columbia Encyclopedia', prado: 'Museo del Prado', pares: 'PARES, State Archives of Spain', cervantes: 'Biblioteca Virtual Miguel de Cervantes', ebsco: 'EBSCO Research Starters', vaticano: 'Holy See', catholic: 'Catholic Encyclopedia', ashmolean: 'Ashmolean Museum, Oxford', estado: 'US Department of State, Office of the Historian',
     islamiccoins: 'Islamic Coins Group', cambridge: 'Cambridge University Press', ucla: 'UCLA Encyclopedia of Egyptology', iranica: 'Encyclopædia Iranica', loc: 'Library of Congress', griffith: 'Griffith Institute, University of Oxford', versalles: 'Palace of Versailles', archaeology: '“Archaeology” magazine', duomo: 'Opera di Santa Maria del Fiore', iwm: 'Imperial War Museums, London', ww1: '1914-1918 Online, Free University of Berlin', bpb: 'Federal Agency for Civic Education, Germany',
     harvard: 'Harvard University', columbia: 'Columbia University', nla: 'National Library of Australia', british: 'British Museum', kotobank: 'Kotobank, Japanese encyclopedias', jref: 'Japan Reference', history: 'History (television channel)', waraku: '“Waraku” magazine',

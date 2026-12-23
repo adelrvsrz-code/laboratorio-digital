@@ -127,12 +127,15 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .ficha dl{margin:0;display:grid;gap:3px}
 .ficha dt{font-size:12.5px;color:var(--dust);margin-top:8px}
 .ficha dd{margin:0;font-size:14.5px;line-height:1.5}
+.ficha #fi-mundo{margin:5px 0 2px;line-height:1}
+#fi-mientras{position:relative}
+#fi-mientras::after{content:"";position:absolute;inset:-10px -6px}   /* 44 px para el dedo, sin separar los renglones de la ficha */
 .ficha dd small{display:block;font-size:13px;color:var(--dust);margin-top:2px}
 .fi-nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
 .fi-nav #fi-ver{margin-left:auto}
 .fi-otra{display:flex;margin:10px 0 0}
 .fi-otra[hidden]{display:none}
-#fi-abuelos,#fi-co2{white-space:normal;text-align:left;border-radius:16px}   /* sus rótulos son frases con cifras: en un móvil estrecho ocupan dos líneas */
+#fi-abuelos,#fi-co2,#fi-mientras{white-space:normal;text-align:left;border-radius:16px}   /* sus rótulos son frases con cifras: en un móvil estrecho ocupan dos líneas */
 #fi-co2 sub{font-size:.68em;line-height:0;position:relative;bottom:-.24em;vertical-align:baseline}   /* sin alto propio, para que no separe las líneas */
 a.chipb{text-decoration:none}
 .buscar input{width:100%;font:inherit;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:9px 12px}

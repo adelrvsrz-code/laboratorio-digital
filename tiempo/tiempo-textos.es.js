@@ -67,6 +67,7 @@ const T = {
     'quitar': 'Soltar',
 
     'ficha.cuando': 'Cuándo',
+    'ficha.vez': 'A la vez',
     'ficha.como': 'Qué fue y cómo se sabe',
     'ficha.fuente': 'Fuente',
     'ficha.comprimido': 'Comprimido',
@@ -74,6 +75,7 @@ const T = {
     'ficha.primos': 'Ver en «Todos somos primos»',
     'ficha.abuelos': 'Ver en «El árbol que no cabe»',
     'ficha.co2': 'Ver en «Cuánto tarda en irse el CO₂»',
+    'ficha.mientras': 'Ver en «Mientras tanto»',
     'ficha.anterior': 'Suceso anterior',
     'ficha.siguiente': 'Suceso siguiente',
     'ficha.red': 'La fuente da una cifra redonda, sin margen: el que se dibuja es el de su redondeo.',
@@ -196,6 +198,7 @@ const T = {
     fichaAntes: o => `Pasó antes de ${T.f.cita(o)}, el principio elegido.`,
     fichaArbol: (g, puestos) => `Tu árbol, ${g} generaciones atrás: ${puestos} puestos`,
     fichaCo2: n => `El CO₂ de hoy, dentro de otros ${n}`,
+    fichaMundo: (ano, ca) => `Qué más pasaba ${ca ? 'hacia' : 'en'} ${ano}`,
   },
 
   meses: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
@@ -292,7 +295,7 @@ const T = {
     'presente': { n: 'Antes de qué presente', d: 'Las edades de radiocarbono se cuentan «antes del presente», y ese presente es, por convenio, 1950. Las de los hielos de Groenlandia se cuentan desde el año 2000. Aquí todo se pasa a años contados desde hoy. En lo que tiene millones de años la diferencia no se nota; en los últimos neandertales, sí.' },
     'redondo': { n: 'Cifras redondas', d: 'A veces la fuente da una cifra redonda y ningún margen: las herramientas de piedra más antiguas, las de Lomekwi, tienen 3,3 millones de años, sin más. En esos casos el margen que se dibuja es el del redondeo, aquí 50 000 años a cada lado, y la ficha lo dice. No hay que tomarlo por un margen medido. La tabla internacional de los tiempos geológicos pone el final del Cretácico en 66,00 millones de años, sin margen, y la datación directa da 66,052 millones, con un margen de 43 000 años: no cabe en el redondeo de la tabla. Por eso aquí se dibuja la datación directa.' },
     'idea': { n: 'La idea de comprimir no es nueva', d: 'Carl Sagan la hizo famosa en 1977 con su calendario cósmico, y los libros de geología llevan mucho tiempo contando la historia de la Tierra como si fuera un día. Lo que añade la sala 2 es poder cambiar el principio: cualquier suceso puede ser el comienzo, y el margen de cada fecha se comprime con ella.' },
-    'faltan': { n: 'Lo que no está', d: 'Solo entran sucesos con una datación publicada y su margen, o con una fecha documentada. Por eso faltan cosas importantes que no tienen fecha, o cuya fecha no se ha podido leer aún en su fuente: las primeras células con núcleo, las primeras plantas en tierra firme, el lenguaje. Tampoco está la historia política: reinos, guerras y fronteras piden otro dibujo.' },
+    'faltan': { n: 'Lo que no está', d: 'Solo entran sucesos con una datación publicada y su margen, o con una fecha documentada. Por eso faltan cosas importantes que no tienen fecha, o cuya fecha no se ha podido leer aún en su fuente: las primeras células con núcleo, las primeras plantas en tierra firme, el lenguaje. La historia política tampoco está aquí: los reinos y los reinados piden otro dibujo, y lo tienen en «Mientras tanto».' },
   },
 
   pasos: {

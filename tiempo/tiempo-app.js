@@ -456,6 +456,7 @@ const dFicha = $('#d-ficha'), dBuscar = $('#d-buscar'), q = $('#q'), res = $('#r
 const PRIMOS_BASE = $('#fi-primos').getAttribute('href');                    /* la dirección de «Todos somos primos», que pone el ensamblado */
 const ABUELOS_BASE = $('#fi-abuelos').getAttribute('href');                  /* y la de «El árbol que no cabe» */
 const CO2_BASE = $('#fi-co2').getAttribute('href');                          /* y la de «Cuánto tarda en irse el CO₂» */
+const MIENTRAS_BASE = $('#fi-mientras').getAttribute('href');                /* y la de «Mientras tanto» */
 const abrir = sel => { const d = $(sel); if (!d.open) d.showModal(); };
 function cerrar() { for (const d of $$('dialog[open]')) d.close(); }
 function pintarFicha() {
@@ -471,6 +472,11 @@ function pintarFicha() {
   txt($('#fi-comp'), !c ? T.f.fichaAntes(o) : c.principio ? T.f.lecPrincipio(t.n)[0] : c.tope ? T.f.fichaCompMin(o, UNI[S.u], c.tope, c.faltan)
     : !c.uno ? T.f.fichaCompEntre(o, UNI[S.u], c.de, c.a) : c.margen > 0 ? T.f.fichaCompMargen(o, UNI[S.u], c.uno, c.faltan, F.fmtTime(c.margen)) : T.f.fichaComp(o, UNI[S.u], c.uno, c.faltan));
   $('#fi-prev').disabled = e.i === 0; $('#fi-next').disabled = e.i === EV.length - 1; $('#fi-aqui').disabled = e.id === S.o;
+  /* en los de historia escrita, quién había a la vez en otros lugares y el botón a ese año de «Mientras tanto», que da las dos
+     cosas al ensamblar (A_LA_VEZ, de mientras-partes.js) */
+  const vez = Object.prototype.hasOwnProperty.call(A_LA_VEZ, e.id) ? A_LA_VEZ[e.id] : null;
+  $('#fi-vez-t').hidden = $('#fi-vez').hidden = $('#fi-mundo').hidden = !vez;
+  if (vez) { txt($('#fi-vez'), vez.d); txt($('#fi-mientras'), prose(T.f.fichaMundo(vez.a, vez.ca))); $('#fi-mientras').href = MIENTRAS_BASE + '#' + vez.y + '&e=' + e.id; }
   /* lo que «Todos somos primos» enseña de ese momento, si hay algo */
   const p = Object.prototype.hasOwnProperty.call(PRIMOS, e.id) ? PRIMOS[e.id] : '';
   $('#fi-otra').hidden = !p; if (p) $('#fi-primos').href = PRIMOS_BASE + '#' + p;
