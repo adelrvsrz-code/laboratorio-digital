@@ -76,6 +76,8 @@ Los años sin reinado son de tres clases, y la ficha «Los reinados» lo dice: n
 
 **A quién nombrar cuando no caben trece** (`elige`): un reinado antes que un estado, y los lugares por un orden fijo que reparte los continentes. Quien reina en varios sitios se nombra en su casa, y un imperio que ocupa cinco lugares, una vez.
 
+**En la frase de un suceso, primero quien reinaba donde pasó** (`deCasa`): en 1492, los Reyes Católicos. Es a quien más se conoce, y los demás se sitúan por él; sin ese nombre, la primera frase que se lee al entrar daba seis que casi nadie ha oído. Si no consta quién reinaba, o si la frase ya lo dice («cuando Tamerlán saqueó Delhi»), el lugar del suceso no se nombra. En las fichas no se hace: ahí «A la vez» quiere decir en otros sitios.
+
 **Cuántos reinados hubo** en un tramo (`cuantos`) solo se cuenta donde la lista está completa, y cada rey, solo en su casa. En los demás sitios el número sería el de los que tenemos, y parecería el de los que hubo. Si no hay nada que contar, la lectura dice quién estuvo «a la vez» de principio a fin (`enteros`).
 
 ## Cómo funciona la aplicación (`mientras-app.js`)
@@ -181,13 +183,15 @@ Todo el 23 de diciembre de 2026, leyendo cada año en la página que enlaza su f
 
 Todas el 23 de diciembre de 2026, en Chromium sin cabeza, con las tipografías reales servidas en local.
 
-- `node mientras/mientras-check.js`, sin problemas: las cuentas contra casos hechos a mano y contra la fuerza bruta, cada lectura contra la tabla tecleada aparte, los huecos, los relevos, las parejas de reinado y suceso, las 382 coincidencias, el color, la plantilla, el manejo del toque, los enlaces y los textos, con cada cifra vuelta a calcular o a teclear y la misma en los dos idiomas (1 641 textos).
-- **La comprobación, comprobada.** 530 errores metidos a propósito, uno a uno: 305 en fechas y fuentes, y los demás en las cuentas, la lógica, los textos, la plantilla, los estilos y el ensamblado. Al principio se le escapaban 19, y de ahí salieron las pruebas con lugares inventados. Ahora se le escapan dos, y ninguno cambia una fecha.
+- `node mientras/mientras-check.js`, sin problemas: las cuentas contra casos hechos a mano y contra la fuerza bruta, cada lectura contra la tabla tecleada aparte, los huecos, los relevos, las parejas de reinado y suceso, las 382 coincidencias, el color, la plantilla, el manejo del toque, los enlaces y los textos, con cada cifra vuelta a calcular o a teclear y la misma en los dos idiomas (1 643 textos).
+- **La comprobación, comprobada.** 540 errores metidos a propósito, uno a uno: 305 en fechas y fuentes, y los demás en las cuentas, la lógica, los textos, la plantilla, los estilos y el ensamblado. Al principio se le escapaban 19, y de ahí salieron las pruebas con lugares inventados. Ahora se le escapan dos, y ninguno cambia una fecha.
 - **Los 549 estados y reinados, elegidos uno a uno**, en los dos idiomas, en escritorio y en móvil: la frase los nombra, la ficha es la suya y no hay errores. De ahí salió el fallo más grave de la construcción: elegir un reinado de menos de un año paraba la página.
 - **Barrido.** 2 838 pantallas en los dos idiomas, de 320 × 480 a 2 560 × 1 300, con las ocho paradas del recorrido: ningún rótulo pisado, cortado ni fuera, ningún control encima de otro y ningún error de consola.
 - **Manejo.** Teclado, ratón, dedo con radio, pellizco, recorrido, buscador, listas y enlaces de ida y vuelta; y pulsar, arrastrar y abrir al azar, con semilla, unas 2 600 cosas por tirada. Y un botón pulsado entre 30 y 600 ms después de un arrastre rápido, 160 veces: responden las 160.
 - **Tipografías.** Con cada peso de letra llegando tarde, uno cada vez, ocho vistas acaban igual que si hubieran llegado todos a tiempo.
 - **Las 24 fichas de «Hace cuánto»**, en los dos idiomas: la frase, el botón y la vuelta.
+- **La frase de los 142 sucesos**, leída en pantalla en los dos idiomas, en 390 × 664 y en 1 366 × 768.
+- **El sitio entero, ensamblado**, ya con «Dos mareas al día»: de la portada a la exposición, a su nota, a «Hace cuánto» y vuelta, en los dos idiomas, con ratón y con dedo. Las 104 cosas que se miran, bien.
 
 Los guiones con que se hicieron no están en el repositorio.
 

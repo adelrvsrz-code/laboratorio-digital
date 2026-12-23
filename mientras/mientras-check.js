@@ -81,7 +81,7 @@ for (let e = -3; e <= 2; e += .1) { const px = 10 ** e, p = MTT.paso(px, 90), k 
 if (!same(MTT.PREFIERE, LUGARES.map(l => l.id))) fail('falta algún lugar en PREFIERE');
 { const x = (id, op) => Object.assign({ id, o: 0, im: 0, zm: 100, i1: 0, z0: 100 }, op), e = (id, op) => x(id, Object.assign({ tipo: 'e' }, op)), r = en => x('rey', { tipo: 'r', lugar: 'esp', en }), l = (id, E, R = []) => ({ id, E, R });
   const V = [l('mex', [e('a', { c: 'I' })]), l('esp', [e('b', { c: 'I' })], [r('esp')]), l('fra', [e('d'), e('f', { v: 1 })]), l('ita', [e('g', { v: -1 })]), l('ana', [e('h', { m: 'd' })]), l('egi', [e('k')], [r('egi')])], q = (...a) => j(MTT.elige(V, 50, ...a).map(y => (y.r || y.e).id));
-  if (q(9) !== j(['rey', 'f', 'h']) || q(1) !== j(['rey']) || q(9, [], ['I', 'd']) !== j(['rey', 'f']) || q(9, ['esp']) !== j(['a', 'f', 'h'])) fail('no se nombra a quien se debe: una vez cada imperio, salvo que reine alguien; en su casa; y el estado que se prefiere:', q(9), q(1), q(9, [], ['I', 'd']), q(9, ['esp'])); }
+  if (q(9) !== j(['rey', 'f', 'h']) || q(1) !== j(['rey']) || q(9, [], ['I', 'd']) !== j(['rey', 'f']) || q(9, ['esp']) !== j(['a', 'f', 'h']) || q(1, [], [], ['fra']) !== j(['f']) || q(2, [], [], ['fra']) !== j(['rey', 'f'])) fail('no se nombra a quien se debe: una vez cada imperio, salvo que reine alguien; en su casa; y el estado que se prefiere:', q(9), q(1), q(9, [], ['I', 'd']), q(9, ['esp'])); }
 for (let a = num(EJE.min) + .5; a <= HOY + .5; a += 7) {
   let antes = []; const sin = a % 2 > 1 ? ['chi', 'esp'] : [];
   for (let n = 1; n <= 13; n++) {
@@ -293,6 +293,8 @@ if ((app.match(/\naddEventListener\('keydown', e => \{/g) || []).length !== 1 ||
   /* Con «touch-action: none» no hay desplazamiento, pero Chromium se calla el toque que sigue a un arrastre rápido si nadie lo anula. */
   if (!/\nstage\.addEventListener\('touchmove', e => \{\s*if \(e\.cancelable\) e\.preventDefault\(\);\s*\}, \{ passive: false \}\);/.test(app)) fail('mientras-app.js: el visor debe anular el «touchmove»: sin eso, el toque que sigue a un arrastre rápido se pierde');
   if (!/atendido = 0;/.test(quita) || !/e\.target !== stage/.test(quita) || !/e\.stopPropagation\(\)/.test(quita) || !/e\.preventDefault\(\)/.test(quita)) fail('mientras-app.js: falta el «click» en captura que descarta el que llega tras un toque atendido y no cae en el visor'); }
+/* la frase de un suceso nombra primero a quien reinaba donde pasó */
+if (!codigo.includes("antes = MTT.deCasa(T, LS, en, a, v.map(fraS).join(' '))") || !codigo.includes('return MTT.elige(LS, a, n, sin, ya, antes);')) fail('mientras-app.js: la lectura de un suceso debe empezar por quien reinaba donde pasó (MTT.deCasa)');
 /* los pasos de aprieto y sus mínimos: cada clase existe en los estilos, y los mínimos bajan */
 { const m = /const APRIETO = \[([^\]]*)\], MINIMO = \[([\d, ]+)\], BAJO = \[([\d, ]+)\]/.exec(app), clases = m ? [...m[1].matchAll(/'(\w+)'/g)].map(x => x[1]) : [], bajan = s => { const n = (s || '').split(',').map(Number); return n.length === clases.length && n.every((x, i) => x > 0 && (!i || x < n[i - 1])); };
   if (clases.length < 3 || clases.some(c => !css.includes('.' + c + ' ') && !css.includes('.' + c + '.'))) fail('mientras-app.js y mientras-styles.css no hablan de los mismos pasos de aprieto');
@@ -375,7 +377,7 @@ const ARGS = (F, T) => {
     ano: [[1492], [-44]], tramo: [[a(1492), a(1503), false], [a(-58), a(-51), true], [a(-27), a(14), false], [a(1605), a(1605), false]], deA: [[a(1492), a(1503)], [a(-27), a(14)], [a(1605), a(1605)]], entre: [[a(1492), a(1503)], [a(-27), a(14)]], hace: [[0, n(0)], [1, n(1)], [534, n(534)], [4577, n(4577)]],
     anos: [[80], [93]], unaVida: [[80], [75]], dura: [[n(11), n(11), 0, 11], [n(9), n(18), 9, 18], [n(0), n(0), 0, 0], [n(1), n(1), 0, 1], [n(0), n(1), 1, 1], [n(0), n(2), 2, 2]], siglo: [[1492], [-44], [1900], [2]], paso: [[1, 8], [8, 9]], etiqueta: [[T.estados.azteca], [T.estados.partos]],
     min: [[T.hitos.bastilla.n], [T.hitos['constantinopla-cae'].n]], may: [['*xa*'], ['za']], lista: [[['A', 'B', 'C']], [['A', 'B']], [['A']]], lista2: [[['A', 'B']], [['C']]], yMas: [[['A', 'B'], 3], [['A'], 0]], puntos3: [['A'], ['B']],
-    alguien: [['X', L[0].en], ['Y', L[1].en]], imperio: [['roma', 400], ['roma', 1200], ['mongol', 1279]], corte: [[a(1492), ['c1', 'c2'], ['q1', 'q2'], false], [a(-44), [], ['q1'], true], [a(800), ['c1'], [], false]], vez: [[a(1492), ['q1', 'q2'], false], [a(-44), ['q1'], true], [a(800), [], false]], ocupa: [[T.f.imperio('mongol', 1279), [L[8].n, L[9].n]], [T.f.imperio('roma', 117), [L[3].n]]],
+    alguien: [['X', L[0].en], ['Y', L[1].en]], imperio: [['roma', 400], ['roma', 1200], ['mongol', 1279]], corte: [[a(1492), ['c1', 'c2'], ['q1', 'q2'], false], [a(-44), [], ['q1'], true], [a(800), ['c1'], [], false]], vez: [[a(1492), ['q1', 'q2'], false], [a(-44), ['q1'], true], [a(800), [], false]], hubo: [[['q1', 'q2']], [['q1']]], ocupa: [[T.f.imperio('mongol', 1279), [L[8].n, L[9].n]], [T.f.imperio('roma', 117), [L[3].n]]],
     cerca: [[['s1', 's2']], [['s3']]], suceso: [[T.hitos.bastilla.n, a(1789)], [T.hitos.vesubio.n, a(79)]], elegido: [[T.estados.azteca, a(1427), a(1521), T.f.dura(n(93), n(94), 1, 94)], [T.estados.partos, a(-247), a(224), T.f.dura(n(470), n(470), 0, 470)], [T.reinos.leon11, a(1605), a(1605), T.f.dura(n(0), n(0), 0, 0)]], elegidoBreve: [[T.estados.azteca, T.f.dura(n(93), n(94), 1, 94)], [T.estados.partos, T.f.dura(n(470), n(470), 0, 470)]], vida: [[T.f.deA(a(1492), a(1572)), 80], [T.f.deA(a(-44), a(37)), 75]],
     caben: [[[{ n: n(12), l: 'ita', en: L[5].en }, { n: n(3), l: 'esp', en: L[3].en }, { n: n(2), l: 'fra', en: L[4].en }]], [[{ n: n(5), l: 'esp', en: L[3].en }, { n: n(4), l: 'ita', en: L[5].en }]]], entero: [[['q1', 'q2']], [['q1']]], entretanto: [[['s1', 's2']], [['s3']]],
     aLaVez: [[['q1', 'q2', 'q3']], [['q1']]], lectura: [[a(1492), false], [a(-44), true]], irAlAno: [[a(1492)], [a(-44)]], enAno: [[a(1492)], [a(-44)]], cuandoEmpieza: [[a(1492)], [a(-44)]], cuandoAcaba: [[a(1492)], [a(-44)]],
@@ -388,6 +390,11 @@ const PROPIOS = {
 };
 const DURO = { es: [[[0, 0], 'menos de un año'], [[1, 1], '1 año'], [[11, 11], '11 años'], [[9, 18], 'entre 9 y 18 años'], [[0, 2], '2 años como mucho'], [[0, 1], '1 año como mucho']],
   en: [[[0, 0], 'less than a year'], [[1, 1], '1 year'], [[11, 11], '11 years'], [[9, 18], '9 to 18 years'], [[0, 2], '2 years at most'], [[0, 1], '1 year at most']] };
+/* de un suceso, los lugares donde se dice quién reinaba. No los que ya nombra su frase: ni Carlos I si saquean Roma «las tropas de
+   Carlos V», ni Nader Shah si es él quien saquea Delhi; pero sí Muhammad Shah, que solo comparte con él el título. En Lima, tampoco:
+   Carlos I reina en España */
+const CASA = { america: 'esp', lima: '', 'constantinopla-cae': 'ana', lepanto: 'ita ana', 'saco-de-roma': 'ita', 'atahualpa-preso': 'esp', 'nader-en-delhi': 'ind', 'mansa-musa-en-el-cairo': 'egi', 'napoleon-emperador': '', 'tenochtitlan-se-funda': '', imprenta: '' };
+const HUBO = { es: [[['*los Reyes Católicos* en España'], 'estaban *los'], [['Huáscar y Atahualpa'], 'estaban Hu'], [['las ciudades del valle de México'], 'estaban las'], [['*el reino de Asturias y León*'], 'estaba *el'], [['*Ahuítzotl* en México'], 'estaba *Ah'], [['Ahuítzotl', 'los Reyes Católicos'], 'coincidían Ah']] };
 const SIGLOS = { es: [[1, 'I'], [100, 'I'], [101, 'II'], [1492, 'XV'], [1900, 'XIX'], [1901, 'XX'], [2026, 'XXI'], [-1, 'I'], [-100, 'I'], [-101, 'II'], [-3400, 'XXXIV'], [-2540, 'XXVI']], en: [[1, '1st'], [100, '1st'], [101, '2nd'], [250, '3rd'], [1100, '11th'], [1200, '12th'], [1300, '13th'], [1492, '15th'], [1900, '19th'], [2026, '21st'], [-44, '1st'], [-2199, '22nd'], [-2299, '23rd'], [-3400, '34th']] };
 const texts = {}, summary = [], figSummary = [];
 for (const lang of langs) {
@@ -440,6 +447,10 @@ for (const lang of langs) {
   for (const [y, s] of SIGLOS[lang] || []) if (!T.f.siglo(y).split(/[\s\u00a0]/).includes(s)) err('el siglo de', y, 'no es', s + ':', T.f.siglo(y)); if (!SIGLOS[lang]) err('mientras-check.js no sabe contar siglos en', lang);
   /* lo que duró, en los casos raros */
   for (const [[a, b], s] of DURO[lang] || []) if (T.f.dura(String(a), String(b), b - a, b) !== s) err('f.dura', 'no dice', s + ', sino', T.f.dura(String(a), String(b), b - a, b)); if (!DURO[lang]) err('mientras-check.js no sabe cómo se dice lo que duró algo en', lang);
+  /* quién reinaba donde pasó algo, y con el verbo en su número; en los dos idiomas, a los mismos */
+  for (const [id, en] of Object.entries(CASA)) { const v = MTT.deCasa(T, LS, H[id].en, H[id].y, T.hitos[id].c).join(' '); if (v !== en) err('en', id, 'se dice quién reina en', v || 'ningún sitio', 'y debería ser en', en || 'ninguno'); }
+  for (const h of Object.values(H).filter(h => h.p)) { const [v, w] = [T, tref].map(t => MTT.deCasa(t, LS, h.en, h.y, (t.hitos[h.id] || {}).c || '').join(' ')); if (v !== w) err('en', h.id, 'se dice quién reina en', v || 'ningún sitio', 'y en español, en', w || 'ninguno'); }
+  for (const [v, s] of HUBO[lang] || []) if (!T.f.hubo(v).startsWith(s)) err('f.hubo', 'no empieza por', s + ':', T.f.hubo(v));
   T.todos = Object.fromEntries(todos);
   /* cada texto dice las cifras que salen de los datos, y ninguna más */
   for (const what of Object.keys(DEBE)) if (!(what in T.todos)) err('no existe el texto', what);

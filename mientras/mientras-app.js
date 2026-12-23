@@ -254,11 +254,14 @@ function lecturas() {
   const [a, b] = corte(), y = anoDe();
   if (a === b) {
     const hs = delAno(a), ca = !!S.sel && !justo(S.sel);
-    const sin = hs.length ? hs[0].en : [], imp = MTT.imperios(LS, a), cerca = SUC.filter(h => !hs.includes(h) && Math.abs(h.y - a) <= Math.max(12, 34 / ppa())).sort((p, q) => Math.abs(p.y - a) - Math.abs(q.y - a) || p.p - q.p);
-    const quien = (k, n, i) => T.f.corte(B(fAno(y)), hs.slice(0, k).map(fraS), quienes(MTT.elige(LS, a, n, sin, imp.slice(0, i).map(q => q.c))), ca);
+    /* los lugares de los `k` sucesos que cuenta la frase (o del que está en la pregunta): delante, los que tienen a quién nombrar; los otros, fuera */
+    const casa = k => { const v = hs.slice(0, k || 1), en = [...new Set(v.flatMap(h => h.en))], antes = MTT.deCasa(T, LS, en, a, v.map(fraS).join(' ')); return { sin: en.filter(i => !antes.includes(i)), antes }; };
+    const elige = (n, k, ya) => { const { sin, antes } = casa(k); return MTT.elige(LS, a, n, sin, ya, antes); };
+    const imp = MTT.imperios(LS, a), cerca = SUC.filter(h => !hs.includes(h) && Math.abs(h.y - a) <= Math.max(12, 34 / ppa())).sort((p, q) => Math.abs(p.y - a) - Math.abs(q.y - a) || p.p - q.p);
+    const quien = (k, n, i) => T.f.corte(B(fAno(y)), hs.slice(0, k).map(fraS), quienes(elige(n, k, imp.slice(0, i).map(q => q.c))), ca);
     const ocupa = k => imp.slice(0, k).map(q => T.f.ocupa(B(T.f.imperio(q.c, MTT.ano(y))), q.en.map(i => T.lugares[i].s || T.lugares[i].n))).join(' ');
     const lejos = k => cerca.length ? T.f.cerca(cerca.slice(0, k).map(h => T.f.suceso(nomS(h), fEx(h.x)))) : '';
-    const solos = (n, breve) => T.f.vez(B(fAno(y)), MTT.elige(LS, a, n, sin).map(x => B(breve ? nombre(x.r || x.e).c : x.r ? nombre(x.r).n : nombre(x.e).f)), ca);
+    const solos = (n, breve) => T.f.vez(B(fAno(y)), elige(n).map(x => { const q = nombre(x.r || x.e); return B(breve ? q.c : x.r && x.r.t ? q.n : q.f); }), ca);
     return [...[[2, 6, 2, 3], [2, 5, 2, 2], [2, 5, 2, 0], [2, 5, 1, 0], [2, 4, 1, 0], [2, 4, 0, 0], [1, 4, 0, 0], [0, 5, 0, 0], [0, 4, 0, 0], [0, 3, 0, 0], [0, 2, 0, 0]].map(([k, n, i, c]) => [quien(k, n, i), i && ocupa(i), c && lejos(c)].filter(Boolean).join(' ')), solos(3), solos(2), quien(0, 1), solos(1), solos(1, true)];
   }
   const s = dura() ? S.sel : null, cuenta = LS.map(l => ({ l: l.id, n: MTT.cuantos(l, a, b) })).filter(x => x.n > 1 && !(s && x.l === s.en)).sort((p, q) => q.n - p.n), dentro = SUC.filter(h => h.y >= a && h.y < b && (!s || h.x !== s.i && h.x !== s.z)).sort((p, q) => p.p - q.p);

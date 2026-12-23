@@ -11,6 +11,7 @@
      MTT.cuantos(lugar, a, b)        cuántos reinados hubo en un tramo, donde no falta ninguno en la lista
      MTT.firme(cosa, a)              si todas sus fuentes la dan por presente en ese año
      MTT.elige(LS, a, n, sin)        a quién nombrar en un año, cuando no caben los trece lugares
+     MTT.deCasa(T, LS, en, a, dicho) de los lugares de un suceso, en cuáles hay que decir quién reinaba
      MTT.enteros(LS, a, b, n, sin)   lo mismo, entre quienes estuvieron todo un tramo
      MTT.dura(cosa)                  cuántos años duró, como poco y como mucho
      MTT.tramo(cosa)                 el tramo que se corta al elegirla
@@ -140,15 +141,17 @@ const cuantos = (l, a, b) => l.todos.some(([p, q]) => num(p) <= a && (q === unde
    continentes. Solo se nombra a quien todas sus fuentes dan por presente ese año (firme): el dibujo puede enseñar una duda, y una
    frase no. Fuera, los lugares de `sin`; los que reina otro (ya se le nombra en su casa), y los estados que hoy se llaman como su
    lugar (v: -1). Con varios estados a la vez, el que lleva v: 1. Un estado que está en varios lugares se nombra una vez, y
-   ninguna si ya lo dice otra frase (ya). Devuelve [{ l, r, e }], de oeste a este */
+   ninguna si ya lo dice otra frase (ya). Los lugares de `antes` van delante de todos los demás. Devuelve [{ l, r, e }], de oeste
+   a este */
 const firme = (x, a) => x.i1 <= a && a <= x.z0;
 const mismo = x => x.c || x.m || x.id;                    /* lo que es: su imperio, el estado de otro lugar que es este mismo (m), o él */
 const PREFIERE = ['mex', 'chi', 'ana', 'and', 'ind', 'esp', 'jap', 'egi', 'ira', 'ita', 'fra', 'sah', 'mes'];
-function elige(LS, a, n, sin = [], ya = []) {
+const reina = (l, a) => quien(l, a, a).R.filter(x => firme(x, a)).pop();      /* de los que reinaban, el que llegó el último */
+function elige(LS, a, n, sin = [], ya = [], antes = []) {
   const v = LS.filter(l => !sin.includes(l.id)).map((l, k) => {
-    const q = quien(l, a, a), R = q.R.filter(x => firme(x, a)), r = R[R.length - 1], e = q.E.filter(x => firme(x, a)).sort((x, y) => (y.v || 0) - (x.v || 0) || x.o - y.o)[0];
+    const r = reina(l, a), e = quien(l, a, a).E.filter(x => firme(x, a)).sort((x, y) => (y.v || 0) - (x.v || 0) || x.o - y.o)[0];
     return { l: l.id, k, r, e, ok: r ? r.en === r.lugar : !!e && e.v !== -1 };
-  }).filter(x => x.ok).sort((x, y) => !x.r - !y.r || PREFIERE.indexOf(x.l) - PREFIERE.indexOf(y.l));
+  }).filter(x => x.ok).sort((x, y) => antes.includes(y.l) - antes.includes(x.l) || !x.r - !y.r || PREFIERE.indexOf(x.l) - PREFIERE.indexOf(y.l));
   const dicho = new Set(ya), sale = [];
   for (const x of v) { const c = x.e && mismo(x.e); if (sale.length === n) break; if (!x.r && dicho.has(c)) continue; dicho.add(c); sale.push(x); }
   return sale.sort((x, y) => x.k - y.k);
@@ -169,6 +172,16 @@ const tramo = x => x.zc > x.ic ? [x.ic, x.zc] : [Math.floor(x.ic), Math.floor(x.
 function nombre(T, o) {
   const v = (o.tipo === 'e' ? T.estados : T.reinos)[o.id].split('|'), f = v[1] || v[0], n = v[1] ? v[0] : T.f.etiqueta(f);
   return { n, f: o.t && !v[1] ? T.f.trato[o.t](f) : f, c: v[2] || n };
+}
+
+/* De los lugares donde pasa un suceso (en), en cuáles hay que decir quién reinaba, y antes que a nadie: es a quien más se conoce, y
+   por él se sitúa a los demás. Son los que tienen a alguien, firme y en su casa, a quien no se ha nombrado ya al contarlo (dicho).
+   Se mira el nombre de pila: con «Carlos V» queda dicho Carlos I, y «Nader Shah» no es Muhammad Shah; de dos que reinaban juntos,
+   basta uno */
+const palabras = s => s.split(/[^\p{L}]+/u), propia = w => /^\p{Lu}/u.test(w || ''), pila = s => palabras(s).filter((w, i, v) => propia(w) && !propia(v[i - 1]));
+function deCasa(T, LS, en, a, dicho) {
+  const ya = palabras(dicho);
+  return en.filter(i => { const r = reina(LS.find(l => l.id === i), a); return r && r.en === r.lugar && !pila(nombre(T, r).n).some(w => ya.includes(w)); });
 }
 
 /* Los imperios que están en dos lugares o más en un instante, del que más tiene al que menos: [{ c, en }] */
@@ -202,6 +215,6 @@ function pagina(LUGARES, c, lugar, y) {
 const PASOS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
 const paso = (px, min) => PASOS.find(p => p * px >= min) || 1000;
 
-return { num, ano, lee, leeReino, extremo, certeza, coloca, relevo, filas, conTiempo, monta, toca, quien, cuantos, firme, mismo, elige, enteros, dura, tramo, nombre, imperios, huecos, pagina, paso, ROCE, PASOS, PREFIERE };
+return { num, ano, lee, leeReino, extremo, certeza, coloca, relevo, filas, conTiempo, monta, toca, quien, cuantos, firme, mismo, elige, enteros, dura, tramo, nombre, deCasa, imperios, huecos, pagina, paso, ROCE, PASOS, PREFIERE };
 })();
 if (typeof module !== 'undefined') module.exports = MTT;

@@ -132,8 +132,10 @@ const T = {
     imperio: (c, y) => c === 'roma' && y > 476 ? 'el Imperio bizantino' : T.imperios[c],
 
     /* la lectura de un año: qué ocurrió y quiénes coincidían */
-    corte: (ano, cuando, quienes, ca) => `${ca ? 'Hacia' : 'En'} ${ano}${cuando.length ? `, cuando ${T.f.lista(cuando)}` : ''}${quienes.length > 1 ? `${cuando.length ? ',' : ''} coincidían ${T.f.lista(quienes)}` : quienes.length ? `${cuando.length ? ',' : ''} estaba ${quienes[0]}` : ''}.`,
-    vez: (ano, quienes, ca) => `${ca ? 'Hacia' : 'En'} ${ano}${quienes.length ? `${quienes.length > 1 ? ' coincidían' : ' estaba'} ${T.f.lista(quienes)}` : ''}.`,      /* sin sus lugares, para cuando no caben */
+    corte: (ano, cuando, quienes, ca) => `${ca ? 'Hacia' : 'En'} ${ano}${cuando.length ? `, cuando ${T.f.lista(cuando)}` : ''}${quienes.length ? `${cuando.length ? ',' : ''} ${T.f.hubo(quienes)}` : ''}.`,
+    vez: (ano, quienes, ca) => `${ca ? 'Hacia' : 'En'} ${ano}${quienes.length ? ' ' + T.f.hubo(quienes) : ''}.`,      /* sin sus lugares, para cuando no caben */
+    /* uno solo puede ser plural: «estaban los Reyes Católicos», «estaban Huáscar y Atahualpa» y «estaba el reino de Asturias y León» */
+    hubo: v => `${v.length > 1 ? 'coincidían' : /^\*?(los|las) /.test(v[0]) || !/^\*?(el|la) /.test(v[0]) && / y /.test(v[0]) ? 'estaban' : 'estaba'} ${T.f.lista(v)}`,
     ocupa: (imperio, lugares) => `${T.f.may(imperio)} ${/^\*?los /.test(imperio) ? 'estaban' : 'estaba'} en ${T.f.lista(lugares)}.`,
     cerca: v => `Cerca de ese año: ${v.join('; ')}.`,
     suceso: (n, fecha) => `${T.f.min(n)} (${fecha})`,
