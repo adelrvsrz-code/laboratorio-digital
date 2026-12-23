@@ -239,6 +239,9 @@ for (const nombre of ['encuesta-app.js', 'encuesta-mat.js', 'encuesta-data.js', 
   for (const [id, h] of [['abuelos', 'herencia'], ['ondas', 'muestras']]) {
     if (!tpl.includes('href="{{EXPO:' + id + '}}#' + h + '"')) fail('el enlace con', id, 'debe abrirla en', h);
     if (!NOTASLIB.datos().EXPOS[id].vale(NOTASLIB.expo(id), h)) fail(id, 'no entiende el enlace', h);
+    /* y enlaza de vuelta, desde su ayuda, con una vista que existe aquí */
+    const vuelta = (/<p class="lee">[^\n]*href="\{\{EXPO:encuesta\}\}#([^"]*)"/.exec(read('../' + id + '/' + id + '-template.html')) || [])[1];
+    if (!vuelta || !EX || !EX.vale(NOTASLIB.expo('encuesta'), vuelta)) fail(id, 'no enlaza de vuelta con una vista de esta exposición:', vuelta);
   }
 }
 

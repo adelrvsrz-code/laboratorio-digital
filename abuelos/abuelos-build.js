@@ -17,5 +17,5 @@ require('../base/base-build.js').buildAll({
   names: { es: 'el-arbol-que-no-cabe', en: 'the-tree-that-doesnt-fit' },             /* archivo en dist/ */
   routes: { es: 'el-arbol-que-no-cabe/', en: 'en/the-tree-that-doesnt-fit/' },       /* ruta pública */
   notas: 'abuelos',
-  vecinas: ['tiempo', 'primos'],                               /* la sala 1 enlaza cada fecha con «Hace cuánto»; el recorrido acaba en «Todos somos primos» */
+  vecinas: ['tiempo', 'primos', 'encuesta'],                   /* la sala 1 enlaza cada fecha con «Hace cuánto»; el recorrido acaba en «Todos somos primos», y la ayuda, en otro sorteo */
 }, process.argv.slice(2));

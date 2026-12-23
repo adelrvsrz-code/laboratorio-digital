@@ -15,4 +15,5 @@ require('../base/base-build.js').buildAll({
   names: { es: 'suma-de-ondas', en: 'sum-of-waves' },                  /* archivo en dist/ */
   routes: { es: 'suma-de-ondas/', en: 'en/sum-of-waves/' },            /* ruta pública */
   notas: 'ondas',                                                      /* su id en notas/notas-data.js */
+  vecinas: ['encuesta'],                                               /* la ayuda enlaza con otra curva que solo se conoce por unas muestras */
 }, process.argv.slice(2));
