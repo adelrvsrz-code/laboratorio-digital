@@ -158,6 +158,7 @@ const DICE = {};
   if (!cerca(m('electron'), 2 * 2.8e-19, .001) || !(m('electron') < m('quark'))) fail('la cota del electrón no es el doble de 2,8 × 10⁻¹⁹ m');
   DICE.elefante = ['90 000'];
 }
+for (let i = 1; i < sorted.length; i++) if (sorted[i].s === sorted[i - 1].s) fail(sorted[i - 1].id, 'y', sorted[i].id, 'miden lo mismo: la página coloca y centra por tamaño, y el enlace de uno abriría el otro');
 for (let i = 1; i < sorted.length; i++) if (sorted[i].s / sorted[i - 1].s < 1.03) console.log('aviso: tamaños casi iguales,', sorted[i - 1].id, 'y', sorted[i].id);
 const realmIds = REALMS.map(r => r[1]);
 REALMS.forEach((r, i) => {

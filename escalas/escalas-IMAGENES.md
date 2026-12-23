@@ -837,7 +837,7 @@ Composition: one single subject, complete and uncropped, centred in a square 1:1
 Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
 ```
 
-#### `mitocondria` · Mitocondria · 1 µm · grupo B
+#### `mitocondria` · Mitocondria · 1,7 µm · grupo B
 
 - **El cuadro es:** longitud: el ancho de la imagen.
 - **Qué es la imagen:** modelo de libro de texto. El interior se conoce por microscopía electrónica y el color es añadido; en la célula viva las mitocondrias forman redes que se funden y se dividen.

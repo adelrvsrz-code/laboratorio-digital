@@ -167,7 +167,7 @@ const OBJECTS = [
   { id: 'fago', s: 2e-7, c: 'bio', i: ['phage'] },
   { id: 'uv', s: 3e-7, c: 'fis', k: 'w', i: ['wave', { col: '#8b5cf6' }] },
   { id: 'visible', s: 5.5e-7, c: 'fis', k: 'w', i: ['wave', { col: '#4ade80' }] },
-  { id: 'mitocondria', s: 1e-6, c: 'bio', i: ['mito'] },
+  { id: 'mitocondria', s: 1.7e-6, c: 'bio', i: ['mito'] },
   { id: 'ecoli', s: 2e-6, c: 'bio', i: ['bacterium'] },
   { id: 'globulo', s: 7.5e-6, c: 'bio', i: ['redcell'] },
   { id: 'polen', s: 3e-5, c: 'bio', i: ['pollen'] },
