@@ -20,21 +20,22 @@ const EJE = { min: -3400, max: HOY, zMin: 40, zMax: 5800, ini: 330, ir: 1200, ms
    que cambia (2: hasta el 2000 a. C.; 3: hasta el 1000 a. C.; 4: hasta el año 1; 5: hasta 500; 6: 1000; 7: 1400; 8: 1600;
    9: 1800; 10: 1900; 11: hasta hoy). eras: los años de sus reinados son enteros (MTT.coloca). prestado: [otro lugar, estado de
    aquí, opciones]: durante ese estado reinan los de aquel; solo o sin, qué reinados valen (a José I no se le reconoció en
-   América, e Ismail I mandaba en Irán siete años antes que en Irak) */
+   América, e Ismail I mandaba en Irán siete años antes que en Irak). todos: [[desde, hasta], …], entre qué años no falta
+   ninguno de los que reinaron, ni los de unos días: solo ahí se cuentan (MTT.cuantos) */
 const LUGARES = [
-  { id: 'mex', met: { 4: 'cam', 5: 'cam', 6: 'cam', 7: 'cam', 8: 'canm' }, prestado: [['esp', 'nueva-espana', { sin: ['jose1'] }]] },
-  { id: 'and', met: { 4: 'sac', 5: 'sac', 6: 'sac', 7: 'sac', 8: 'sanc' }, prestado: [['esp', 'peru-virreinato', { sin: ['jose1'] }]] },
+  { id: 'mex', todos: [[1372, 1521]], met: { 4: 'cam', 5: 'cam', 6: 'cam', 7: 'cam', 8: 'canm' }, prestado: [['esp', 'nueva-espana', { sin: ['jose1'] }]] },
+  { id: 'and', todos: [[1438, 1533]], met: { 4: 'sac', 5: 'sac', 6: 'sac', 7: 'sac', 8: 'sanc' }, prestado: [['esp', 'peru-virreinato', { sin: ['jose1'] }]] },
   { id: 'sah', met: { 6: 'afu', 7: 'afu', 8: 'afu', 9: 'afu', 10: 'afu', 11: 'afu' } },
-  { id: 'esp', met: { 4: 'eusi', 5: 'eusi', 6: 'eusi', 7: 'eusi', 8: 'eusi', 9: 'eusi', 11: 'eusi' } },
-  { id: 'fra', met: { 4: 'euw', 5: 'euw', 6: 'euwf', 7: 'euwf', 8: 'euwf', 9: 'euwf', 10: 'euwf', 11: 'euwf' } },
-  { id: 'ita', met: { 4: 'eust', 5: 'eust', 6: 'eust', 7: 'eust', 8: 'eustc', 9: 'eusts', 11: 'eust' } },
-  { id: 'ana', met: { 2: 'waa', 3: 'waa', 4: 'waa', 5: 'waa', 6: 'waa', 7: 'waa', 8: 'waa', 9: 'waa', 10: 'waa', 11: 'waa' }, prestado: [['ira', 'ana-helenisticos', { solo: ['alejandro'] }]] },
+  { id: 'esp', todos: [[1406]], met: { 4: 'eusi', 5: 'eusi', 6: 'eusi', 7: 'eusi', 8: 'eusi', 9: 'eusi', 11: 'eusi' } },
+  { id: 'fra', todos: [[1380]], met: { 4: 'euw', 5: 'euw', 6: 'euwf', 7: 'euwf', 8: 'euwf', 9: 'euwf', 10: 'euwf', 11: 'euwf' } },
+  { id: 'ita', todos: [[1417, 1878]], met: { 4: 'eust', 5: 'eust', 6: 'eust', 7: 'eust', 8: 'eustc', 9: 'eusts', 11: 'eust' } },
+  { id: 'ana', todos: [[1413]], met: { 2: 'waa', 3: 'waa', 4: 'waa', 5: 'waa', 6: 'waa', 7: 'waa', 8: 'waa', 9: 'waa', 10: 'waa', 11: 'waa' }, prestado: [['ira', 'ana-helenisticos', { solo: ['alejandro'] }]] },
   { id: 'egi', met: { 2: 'afe', 3: 'afe', 4: 'afe', 5: 'afe', 6: 'afe', 7: 'afe', 8: 'afe', 9: 'afe', 10: 'afe', 11: 'afe' }, prestado: [['ira', 'ptolomeos', { solo: ['alejandro'] }], ['ana', 'egi-otomano']] },
   { id: 'mes', met: { 2: 'wam', 3: 'wam', 4: 'wam', 5: 'wam', 6: 'wam', 7: 'wam', 8: 'wam', 9: 'wam' }, prestado: [['ira', 'mes-seleucidas', { solo: ['alejandro'] }], ['ira', 'mes-aq', { solo: ['uzun-hasan', 'yaqub'] }], ['ira', 'mes-safavidas'], ['ira', 'mes-safavidas2'], ['ana', 'mes-otomano'], ['ana', 'mes-otomano2']] },
-  { id: 'ira', met: { 2: 'wai', 3: 'wai', 4: 'wai', 5: 'wai', 6: 'wai', 7: 'wai', 8: 'wai', 9: 'wai', 10: 'wai', 11: 'wai' } },
-  { id: 'ind', met: { 2: 'ssa', 3: 'ssa', 4: 'ssa', 5: 'ssa', 6: 'ssn', 7: 'ssn', 8: 'ssa', 9: 'ssa', 10: 'ssa', 11: 'ssa' } },
-  { id: 'chi', eras: true, met: { 2: 'eac', 3: 'eac', 4: 'eac', 5: 'eac', 6: 'eac', 7: 'eac', 8: 'eac', 9: 'eac', 10: 'eac', 11: 'eac' } },
-  { id: 'jap', met: { 2: 'eaj', 3: 'eaj', 4: 'eaj', 5: 'eaj', 6: 'eaj', 7: 'eaj', 8: 'eaj', 9: 'eaj', 10: 'eaj', 11: 'eaj' } },
+  { id: 'ira', todos: [[1501, 1722]], met: { 2: 'wai', 3: 'wai', 4: 'wai', 5: 'wai', 6: 'wai', 7: 'wai', 8: 'wai', 9: 'wai', 10: 'wai', 11: 'wai' } },
+  { id: 'ind', todos: [[1414, 1553]], met: { 2: 'ssa', 3: 'ssa', 4: 'ssa', 5: 'ssa', 6: 'ssn', 7: 'ssn', 8: 'ssa', 9: 'ssa', 10: 'ssa', 11: 'ssa' } },
+  { id: 'chi', eras: true, todos: [[1368]], met: { 2: 'eac', 3: 'eac', 4: 'eac', 5: 'eac', 6: 'eac', 7: 'eac', 8: 'eac', 9: 'eac', 10: 'eac', 11: 'eac' } },
+  { id: 'jap', todos: [[1368, 1868]], met: { 2: 'eaj', 3: 'eaj', 4: 'eaj', 5: 'eaj', 6: 'eaj', 7: 'eaj', 8: 'eaj', 9: 'eaj', 10: 'eaj', 11: 'eaj' } },
 ];
 
 /* Las fuentes: la institución que responde de ella (su nombre, en los textos) y su página. «met» no está en la lista: su
@@ -71,7 +72,7 @@ const FUENTES = {
   grif: ['griffith', 'https://tutankhamun.griffith.ox.ac.uk/seasons/1st-season-1922-1923'], cver: ['versalles', 'https://en.chateauversailles.fr/discover/history/key-dates/versailles-capital-kingdom-1682'],
   mtut: ['met', 'https://www.metmuseum.org/met-publications/tutankhamuns-tomb-the-thrill-of-discovery'], mseg: ['met', 'https://www.metmuseum.org/essays/the-bamana-segou-state'], arch: ['archaeology', 'https://archaeology.org/news/2021/08/05/210805-machu-picchu-date/'],
   emod: ['modeurope', 'https://www.encyclopedia.com/history/encyclopedias-almanacs-transcripts-and-maps/venice-0'], eris: ['modeurope', 'https://www.encyclopedia.com/history/encyclopedias-almanacs-transcripts-and-maps/risorgimento-italian-unification'], eutr: ['earlymodern', 'https://www.encyclopedia.com/history/modern-europe/treaties-and-alliances/peace-utrecht'], bnfv: ['bnf', 'https://passerelles.essentiels.bnf.fr/fr/image/95446af2-99dc-41bd-ad05-d6640f6502f3-louis-xiv-s-installe-versailles'],
-  napo: ['napoleon', 'https://www.napoleon.org/en/history-of-the-two-empires/timelines/the-egyptian-campaign/'], nam1: ['nam', 'https://www.nam.ac.uk/explore/decisive-events-indian-mutiny'], arma: ['legado', 'https://www.legadoandalusi.es/magazine/the-story-of-the-arma/?lang=en'], teta: ['tesauro', 'https://tesauros.cultura.gob.es/tesauros/contextosculturales/1013729.html'], tesi: ['tesauro', 'https://tesauros.cultura.gob.es/tesauros/contextosculturales/1000533'], inad: ['iranica', 'https://www.iranicaonline.org/articles/nader-shah/'], eisl: ['islamworld', 'https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/nader-shah-afshar-1688-1747'], lale: ['larousse', LAR + 'personnage/Alexandre_III_le_Grand/104737'], cbey: ['columbiaenc', 'https://www.encyclopedia.com/reference/encyclopedias-almanacs-transcripts-and-maps/beyazid-i'], lnap: ['larousse', LAR + 'autre-region/royaume_de_Naples/134744'], mkof: ['met', 'https://www.metmuseum.org/essays/kofun-period-ca-3rd-century-538'], mjom: ['met', 'https://www.metmuseum.org/essays/jomon-culture-ca-10500-ca-300-b-c'], cjom: ['columbia', 'https://afe.easia.columbia.edu/tps/to4000bce_jp.htm'], bneq: ['bne', 'https://www.bne.es/es/colecciones/cervantes/ingenioso-hidalgo-don-quixote-mancha'], louv: ['louvre', 'https://collections.louvre.fr/en/ark:/53355/cl010062370'], kuna: ['kunaicho', 'https://www.kunaicho.go.jp/en/learn/institution/seido/seido10.html'], quir: ['quirinale', 'https://www.quirinale.it/page/2giugno1946-2016'], sard: ['sardis', 'https://sardisexpedition.org/en/essays/latw-greenewalt-introduction'], ccar: ['catholic', 'https://www.newadvent.org/cathen/03625a.htm'], mvat: ['museosvaticanos', 'https://www.museivaticani.va/content/museivaticani/es/collezioni/musei/cappella-sistina/storia-cappella-sistina.html'], mmig: ['met', 'https://www.metmuseum.org/exhibitions/listings/2017/michelangelo/exhibition-galleries'],
+  napo: ['napoleon', 'https://www.napoleon.org/en/history-of-the-two-empires/timelines/the-egyptian-campaign/'], nam1: ['nam', 'https://www.nam.ac.uk/explore/decisive-events-indian-mutiny'], arma: ['legado', 'https://www.legadoandalusi.es/magazine/the-story-of-the-arma/?lang=en'], teta: ['tesauro', 'https://tesauros.cultura.gob.es/tesauros/contextosculturales/1013729.html'], tesi: ['tesauro', 'https://tesauros.cultura.gob.es/tesauros/contextosculturales/1000533'], inad: ['iranica', 'https://www.iranicaonline.org/articles/nader-shah/'], eisl: ['islamworld', 'https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/nader-shah-afshar-1688-1747'], lfv: ['larousse', LAR + 'personnage/Philippe_V/137981'], lale: ['larousse', LAR + 'personnage/Alexandre_III_le_Grand/104737'], cbey: ['columbiaenc', 'https://www.encyclopedia.com/reference/encyclopedias-almanacs-transcripts-and-maps/beyazid-i'], lnap: ['larousse', LAR + 'autre-region/royaume_de_Naples/134744'], mkof: ['met', 'https://www.metmuseum.org/essays/kofun-period-ca-3rd-century-538'], mjom: ['met', 'https://www.metmuseum.org/essays/jomon-culture-ca-10500-ca-300-b-c'], cjom: ['columbia', 'https://afe.easia.columbia.edu/tps/to4000bce_jp.htm'], bneq: ['bne', 'https://www.bne.es/es/colecciones/cervantes/ingenioso-hidalgo-don-quixote-mancha'], louv: ['louvre', 'https://collections.louvre.fr/en/ark:/53355/cl010062370'], kuna: ['kunaicho', 'https://www.kunaicho.go.jp/en/learn/institution/seido/seido10.html'], quir: ['quirinale', 'https://www.quirinale.it/page/2giugno1946-2016'], sard: ['sardis', 'https://sardisexpedition.org/en/essays/latw-greenewalt-introduction'], ccar: ['catholic', 'https://www.newadvent.org/cathen/03625a.htm'], mvat: ['museosvaticanos', 'https://www.museivaticani.va/content/museivaticani/es/collezioni/musei/cappella-sistina/storia-cappella-sistina.html'], mmig: ['met', 'https://www.metmuseum.org/exhibitions/listings/2017/michelangelo/exhibition-galleries'],
   hsg: ['estado', 'https://history.state.gov/milestones/all'],
   whe: ['whe', 'https://www.worldhistory.org/timeline/Mali_Empire/'], wson: ['whe', 'https://www.worldhistory.org/Songhai_Empire/'], embmali: ['embmali', 'https://ambassademali.de/fr/histoire/'],
   hson: ['historyfiles', 'https://www.historyfiles.co.uk/KingListsAfrica/AfricaSonghai.htm'], hazt: ['historyfiles', 'https://www.historyfiles.co.uk/KingListsAmericas/CentralAztecEmperors.htm'],
@@ -79,7 +80,7 @@ const FUENTES = {
   prado: ['prado', 'https://www.museodelprado.es/actualidad/multimedia/los-reyes-de-espaa-en-el-museo-del-prado-monarcas/1b637633-1cbd-29c7-3d8e-51748d44d87f'],
   pmen: ['prado', 'https://www.museodelprado.es/en/the-collection/art-work/las-meninas/9fdc7800-9ade-48b0-ab8b-edee94ea877f'], pdos: ['prado', 'https://www.museodelprado.es/en/the-collection/art-work/the-2nd-of-may-1808-in-madrid-or-the-fight/57dacf2e-5d10-4ded-85aa-9ff6f741f6b1'],
   par3: ['pares', 'https://pares.mcu.es/ParesBusquedas20/catalogo/autoridad/46863'], par2: ['pares', 'https://pares.mcu.es/ParesBusquedas20/catalogo/autoridad/46222'], bv3: ['cervantes', 'https://data.cervantesvirtual.com/person/18403'],
-  pjua: ['prado', 'https://www.museodelprado.es/en/the-collection/art-work/john-ii-of-castile/042d366f-325b-4aef-8824-d7b4b04e3f4f'],
+  plui: ['prado', 'https://www.museodelprado.es/en/the-collection/art-work/louis-i-prince-of-asturias/11d211b4-a798-486e-a1f9-fd5befc7e301'], pjua: ['prado', 'https://www.museodelprado.es/en/the-collection/art-work/john-ii-of-castile/042d366f-325b-4aef-8824-d7b4b04e3f4f'],
   vat: ['vaticano', 'https://www.vatican.va/content/vatican/en/holy-father.html'], ne: ['catholic', 'https://www.newadvent.org/cathen/12272b.htm'], neju: ['catholic', 'https://www.newadvent.org/cathen/08409c.htm'], nele: ['catholic', 'https://www.newadvent.org/cathen/09181b.htm'],
   ash: ['ashmolean', 'http://jameelcentre.ashmolean.org/Iznik/sultans.htm'],
   /* Oriente Próximo e Irán */
@@ -93,7 +94,7 @@ const FUENTES = {
   nla: ['nla', 'https://www.library.gov.au/learn/digital-classroom/celestial-empire/emperors'], bm: ['british', 'https://britishmuseum.iro.bl.uk/concern/books/97c3f2e8-57bd-4b38-be78-5b84c9d264fb'],
   lfe6: ['larousse', LAR + 'personnage/Ferdinand_VI/119287'], lhe4: ['larousse', LAR + 'personnage/Henri_IV/123604'], lmar: ['larousse', LAR + 'personnage/Charles_Martel/112818'], lven: ['larousse', LAR + 'ville/Venise/148536'], lmur: ['larousse', LAR + 'personnage/Murad_IV/134417'], hist: ['history', 'https://www.history.com/this-day-in-history/october-3/iraq-wins-independence'],
   koyn: ['kotobank', KOT + '%E6%95%99-14303'], koym: ['kotobank', KOT + '%E6%94%BF-14305'], koyh: ['kotobank', KOT + '%E5%B0%9A-14304'], koyi: ['kotobank', KOT + '%E7%A8%99-14301'],
-  koyz: ['kotobank', KOT + '%E6%BE%84-25233'], koyr: ['kotobank', KOT + '%E6%99%B4-25238'], koyt: ['kotobank', KOT + '%E8%BC%9D-14302'],
+  koyz: ['kotobank', KOT + '%E6%BE%84-25233'], koyr: ['kotobank', KOT + '%E6%99%B4-25238'], koyt: ['kotobank', KOT + '%E8%BC%9D-14302'], koyd: ['kotobank', KOT + '%E6%A0%84-25240'],
   koto: ['kotobank', KOT + '%E6%8C%81-25244'],
   jref: ['jref', 'https://jref.com/articles/ashikaga-clan.256/'], waraku: ['waraku', 'https://intojapanwaraku.com/rock/culture-rock/186491/'],
 };
@@ -438,7 +439,8 @@ const HITOS = {
 /* Los estados, culturas y dominios de cada lugar, en orden. [id, hito con que empieza, hito con que acaba, opciones]; sin
    segundo hito, sigue hoy. o: qué hueco de la banda ocupa cuando coincide con otro (0, el de arriba); v: 1, el que se nombra
    cuando solo cabe uno; -1, se llama como el lugar y no se nombra; c: el imperio al que pertenece, si ocupó tres o más de los
-   trece lugares: es lo único que se colorea */
+   trece lugares: es lo único que se colorea; m: si es el mismo de otro lugar y no llega a tres, cuál es allí. En una frase se
+   nombra una vez */
 const ESTADOS = {
   mex: [
     ['olmecas', 'olmecas-empiezan', 'olmecas-acaban'],
@@ -525,7 +527,7 @@ const ESTADOS = {
     ['ostrogodos', 'teodorico', 'justiniano-en-italia'],
     ['italia-bizantina', 'justiniano-en-italia', 'papas-soberanos', { o: 1, c: 'roma' }],
     ['lombardos', 'lombardos', 'carlomagno-en-italia'],
-    ['italia-carolingia', 'carlomagno-en-italia', 'carolingios-acaban-italia'],
+    ['italia-carolingia', 'carlomagno-en-italia', 'carolingios-acaban-italia', { m: 'carolingios' }],
     ['sacro-imperio', 'oton', 'federico2-muere'],
     ['ciudades-italia', 'federico2-muere', 'venecia-cae'],
     ['italia-napoleon', 'venecia-cae', 'viena-1815'],
@@ -587,17 +589,17 @@ const ESTADOS = {
     ['asiria', 'asiria-crece', 'ninive-cae'],
     ['neobabilonico', 'ninive-cae', 'ciro-en-babilonia'],
     ['mes-persa', 'ciro-en-babilonia', 'gaugamela', { c: 'persia' }],
-    ['mes-seleucidas', 'gaugamela', 'partos-en-mesopotamia'],
-    ['mes-partos', 'partos-en-mesopotamia', 'sasanidas-en-mesopotamia'],
-    ['mes-sasanidas', 'sasanidas-en-mesopotamia', 'ctesifonte-cae'],
+    ['mes-seleucidas', 'gaugamela', 'partos-en-mesopotamia', { m: 'ira-seleucidas' }],
+    ['mes-partos', 'partos-en-mesopotamia', 'sasanidas-en-mesopotamia', { m: 'partos' }],
+    ['mes-sasanidas', 'sasanidas-en-mesopotamia', 'ctesifonte-cae', { m: 'sasanidas' }],
     ['mes-califato', 'ctesifonte-cae', 'mongoles-en-bagdad', { c: 'califato' }],
     ['mes-mongoles', 'mongoles-en-bagdad', 'yalayeries', { c: 'mongol' }],
     ['yalayeries', 'yalayeries', 'qara-en-bagdad'],
-    ['mes-qara', 'qara-en-bagdad', 'aq-en-bagdad'],
-    ['mes-aq', 'aq-en-bagdad', 'ismail-en-bagdad'],
-    ['mes-safavidas', 'ismail-en-bagdad', 'soliman-en-bagdad'],
+    ['mes-qara', 'qara-en-bagdad', 'aq-en-bagdad', { m: 'ira-qara' }],
+    ['mes-aq', 'aq-en-bagdad', 'ismail-en-bagdad', { m: 'ira-aq' }],
+    ['mes-safavidas', 'ismail-en-bagdad', 'soliman-en-bagdad', { m: 'safavidas' }],
     ['mes-otomano', 'soliman-en-bagdad', 'abas-en-bagdad', { c: 'otoman' }],
-    ['mes-safavidas2', 'abas-en-bagdad', 'murad-en-bagdad'],
+    ['mes-safavidas2', 'abas-en-bagdad', 'murad-en-bagdad', { m: 'safavidas' }],
     ['mes-otomano2', 'murad-en-bagdad', 'britanicos-en-bagdad', { c: 'otoman' }],
     ['mes-britanico', 'britanicos-en-bagdad', 'irak-independiente', { c: 'britan' }],
     ['irak', 'irak-independiente', null, { v: -1 }],
@@ -685,15 +687,15 @@ const ESTADOS = {
 const IMPERIOS = { persia: '#a486d7', roma: '#b8492e', califato: '#b49a2f', mongol: '#994caa', otoman: '#348dcf', hispana: '#47aa62', britan: '#ca5794' };
 
 /* Reinados y gobiernos de cada lugar, en orden: [id, lecturas de «desde..hasta», opciones]. t: el tratamiento que lleva en una
-   frase (papa, era, sogun; sus palabras, en los textos). En China cada línea es una era, no una
-   persona: Zhengtong y Tianshun son el mismo emperador. Se dibujan debajo de su estado. Donde un lugar pasa a manos de otro
+   frase (papa, era, sogun; sus palabras, en los textos). g: no es un reinado, y no se cuenta con ellos. Quien reinó dos veces
+   lleva dos líneas. En China cada línea es una era, no una persona: Zhengtong y Tianshun son el mismo emperador. Se dibujan debajo de su estado. Donde un lugar pasa a manos de otro
    (Nueva España, Egipto otomano…), reinan los de aquel: `prestado`, en LUGARES */
 const S1 = { t: 'sogun' };
 const REINADOS = {
   mex: [
     ['acamapichtli', 'met:~1372/1375..~1391/1395 ucsd+hazt:1372..1391 lazt:~1372..~1391'], ['huitzilihuitl', 'met.07cam:~1391/1396..1417 ucsd:1391..1414 hazt:1391..1416'], ['chimalpopoca', 'ucsd:1415..1426 hazt:1416..1427'],
     ['itzcoatl', 'ucsd+cdmx+hazt:1427..1440'], ['moctezuma1', 'met+lazt:1440..1469 ucsd+hazt:1440..1468'], ['axayacatl', 'ucsd+laxa:1469..1481 hazt:1468..1481'], ['tizoc', 'hazt:1481..1486 ucsd:..1486 met:~1481..'], ['ahuitzotl', 'met+lazt+ucsd+cdmx:1486..1502'],
-    ['moctezuma2', 'met+lazt:1502..1520 ucsd:1503..1520 cdmx:1502..'], ['cuauhtemoc', 'ucsd:1520..1522 hazt:1520..1521 met:..1521'],
+    ['moctezuma2', 'met+lazt:1502..1520 ucsd:1503..1520 cdmx:1502..'], ['cuitlahuac', 'ucsd+hazt:1520..1520'], ['cuauhtemoc', 'ucsd:1520..1522 hazt:1520..1521 met:..1521'],
   ],
   and: [
     ['pachacutec', 'met:~1438..~1471 linc:1438..1471'], ['tupac-yupanqui', 'met:~1471..~1493 linc:~1471..1493'], ['huayna-capac', 'met:~1493..~1527 linc:1493..1525/1527 lprec:1493..1525 lper:..~1525'],
@@ -706,15 +708,15 @@ const REINADOS = {
   ],
   esp: [
     ['juan2', 'par3+bv3:1406.. par2+pjua:..1454'], ['enrique4', 'met+lhe4:1454..1474'], ['isabel-y-fernando', 'met+cene+prado:1474..1504'], ['juana', 'met+cene:1504..1516 prado:1504..'], ['carlos1', 'met+cene+lesp:1516..1556'], ['felipe2', 'met+cene:1556..1598'],
-    ['felipe3', 'cene+prado+lesp:1598..1621 met:1598..'], ['felipe4', 'cene+prado+lesp:1621..1665'], ['carlos2', 'cene+lesp:1665..1700'], ['felipe5', 'cene+lesp:1700..1746 lbor:1700..'], ['fernando6', 'cene+lfe6:1746..1759'], ['carlos3', 'cene+lesp:1759..1788'],
-    ['carlos4', 'cene+lesp:1788..1808 lbor:..1808'], ['jose1', 'cene:1808..1813 lesp:1808..'], ['fernando7', 'cene:1813..1833 lesp:1814..1833 lbor:1814..'], ['isabel2', 'cene+lesp:1833..1868 lbor:..1868'], ['amadeo', 'cene:1870..1873 lesp:..1873'],
+    ['felipe3', 'cene+prado+lesp:1598..1621 met:1598..'], ['felipe4', 'cene+prado+lesp:1621..1665'], ['carlos2', 'cene+lesp:1665..1700'], ['felipe5', 'cene+lesp+lbor:1700.. lfv+plui:..1724'], ['luis1', 'lfv+plui:1724..1724'], ['felipe5b', 'lfv+plui:1724..1746 cene+lesp:..1746'], ['fernando6', 'cene+lfe6:1746..1759'], ['carlos3', 'cene+lesp:1759..1788'],
+    ['carlos4', 'cene+lesp:1788..1808 lbor:..1808'], ['fernando7a', 'cene+lesp:1808..1808'], ['jose1', 'cene:1808..1813 lesp:1808..'], ['fernando7', 'cene:1813..1833 lesp:1814..1833 lbor:1814..'], ['isabel2', 'cene+lesp:1833..1868 lbor:..1868'], ['amadeo', 'cene:1870..1873 lesp:..1873'],
     ['alfonso12', 'cene:1874..1885 lbor:1874..'], ['alfonso13', 'cene:1886..1931 lbor+lesp:..1931'], ['juan-carlos1', 'cene+lbor:1975..2014'], ['felipe6', 'cene+lbor:2014..'],
   ],
   fra: [
     ['carlos6', 'met+cenf+lval:1380..1422'], ['carlos7', 'met+cenf+lval:1422..1461'], ['luis11', 'cenf+lval:1461..1483'], ['carlos8', 'met+cenf+lval:1483..1498'], ['luis12', 'cenf+lval:1498..1515'], ['francisco1', 'met+cenf+lval:1515..1547'],
     ['enrique2', 'met+cenf+lval:1547..1559'], ['francisco2', 'cenf+lval:1559..1560'], ['carlos9', 'cenf+lval:1560..1574'], ['enrique3', 'cenf+lval:1574..1589'], ['enrique4-francia', 'met+cenf:1589..1610 lbor:1589..'],
     ['luis13', 'cenf:1610..1643 lbor:1610..1643'], ['luis14', 'cenf+lbor:1643..1715 met:1643..1715'], ['luis15', 'met+cenf+lbor:1715..1774'], ['luis16', 'cenf:1774..1792 lbor:1774.. lfra:..1792'],
-    ['convencion', 'cenf+lfra:1792..1795'], ['directorio', 'met+cenf+lfra:1795..1799'], ['napoleon', 'cenf:1799..1814/1815 met:1799..1814'], ['luis18', 'met+cenf+lbor:1814..1824'], ['carlos10', 'met+cenf+lbor:1824..1830'],
+    ['convencion', 'cenf+lfra:1792..1795', { g: true }], ['directorio', 'met+cenf+lfra:1795..1799', { g: true }], ['napoleon', 'cenf:1799..1814/1815 met:1799..1814'], ['luis18', 'met+cenf+lbor:1814..1824'], ['carlos10', 'met+cenf+lbor:1824..1830'],
     ['luis-felipe', 'met+cenf+lbor:1830..1848'], ['napoleon3', 'met+cenf:1852..1870'],
   ],
   ita: [
@@ -764,7 +766,7 @@ const REINADOS = {
     ...[['shunzhi', 1644, 1661], ['kangxi', 1662, 1722], ['yongzheng', 1723, 1735], ['qianlong', 1736, 1795], ['jiaqing', 1796, 1820], ['daoguang', 1821, 1850], ['xianfeng', 1851, 1861], ['tongzhi', 1862, 1874], ['guangxu', 1875, 1908], ['puyi', 1909, 1911]].map(([id, a, b]) => [id, `mchi+nla:${a}..${b}`, { t: 'era' }]),
   ],
   jap: [
-    ['yoshimitsu', 'jref:1368..1394 lash:1367..1395', S1], ['yoshimochi', 'jref:1394..1423 koto:1394/1395..1423', S1], ['yoshikazu', 'jref:1423..1425 koto:1423..1425', S1], ['yoshinori', 'jref+koyn:1429..1441', S1], ['yoshikatsu', 'jref:1442..1443', S1], ['yoshimasa', 'jref:1449..1473 koym:1449..1473/1474', S1], ['yoshihisa', 'jref:1473..1489 koyh:1473/1474..1489', S1], ['yoshitane', 'jref+koyi:1490..1493', S1], ['yoshizumi', 'jref:1494..1508 koyz:1494/1495..1508', S1], ['yoshitane2', 'jref:1508..1521 koyi:1508..1521/1522', S1], ['yoshiharu', 'jref:1521..1546 koyr:1521/1522..1546/1547', S1], ['yoshiteru', 'jref:1546..1565 koyt:1546/1547..1565', S1], ['yoshiaki', 'jref+met:1568..1573 lash:..1573', S1],
+    ['yoshimitsu', 'jref:1368..1394 lash:1367..1395', S1], ['yoshimochi', 'jref:1394..1423 koto:1394/1395..1423', S1], ['yoshikazu', 'jref:1423..1425 koto:1423..1425', S1], ['yoshinori', 'jref+koyn:1429..1441', S1], ['yoshikatsu', 'jref:1442..1443', S1], ['yoshimasa', 'jref:1449..1473 koym:1449..1473/1474', S1], ['yoshihisa', 'jref:1473..1489 koyh:1473/1474..1489', S1], ['yoshitane', 'jref+koyi:1490..1493', S1], ['yoshizumi', 'jref:1494..1508 koyz:1494/1495..1508', S1], ['yoshitane2', 'jref:1508..1521 koyi:1508..1521/1522', S1], ['yoshiharu', 'jref:1521..1546 koyr:1521/1522..1546/1547', S1], ['yoshiteru', 'jref:1546..1565 koyt:1546/1547..1565', S1], ['yoshihide', 'jref+koyd:1568..1568', S1], ['yoshiaki', 'jref+met:1568..1573 lash:..1573', S1],
     ['nobunaga', 'met+lash:1573.. met+ljap:..1582'], ['hideyoshi', 'met+ljap:1582.. ljap:..1598'],
     ['ieyasu', 'ltok+waraku:1603..1605', S1], ['hidetada', 'ltok+waraku:1605..1623', S1], ['iemitsu', 'ltok+waraku:1623..1651', S1], ['ietsuna', 'ltok+waraku:1651..1680', S1], ['tsunayoshi', 'ltok+waraku:1680..1709', S1], ['ienobu', 'ltok+waraku:1709..1712', S1], ['ietsugu', 'ltok:1712..1716 waraku:1713..1716', S1], ['yoshimune', 'ltok+waraku:1716..1745', S1], ['ieshige', 'ltok+waraku:1745..1760', S1], ['ieharu', 'ltok+waraku:1760..1786', S1],
     ['ienari', 'ltok:1786..1837 waraku:1787..1837', S1], ['ieyoshi', 'ltok+waraku:1837..1853', S1], ['iesada', 'ltok+waraku:1853..1858', S1], ['iemochi', 'ltok:1858..1866 waraku:1859..1866', S1], ['yoshinobu', 'ltok:1866..1867 waraku:1867..1868', S1],

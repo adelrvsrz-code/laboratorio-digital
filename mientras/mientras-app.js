@@ -50,7 +50,7 @@ const L = {};                                    /* dónde va cada cosa: lo pone
 const V = { ir: null, v: 0 };                    /* adónde se va, y el impulso que deja el dedo */
 const anoDe = () => clamp(Math.floor(S.c), MTT.num(EJE.min), hoy), ahora = () => anoDe() + .5;
 /* el tramo que corta: un instante, una vida desde ese año o lo que dura lo elegido */
-const dura = () => S.sel && S.sel.tipo !== 'h', corte = () => dura() ? [S.sel.ic, S.sel.zc] : S.corte === 'vida' && !S.sel ? [anoDe(), anoDe() + VIDA] : [ahora(), ahora()];
+const dura = () => S.sel && S.sel.tipo !== 'h', corte = () => dura() ? MTT.tramo(S.sel) : S.corte === 'vida' && !S.sel ? [anoDe(), anoDe() + VIDA] : [ahora(), ahora()];
 
 /* ---------- medidas ---------- */
 /* Tres disposiciones, las mismas que en mientras-styles.css: estrecha y baja, con el nombre de cada lugar encima de su banda, y
@@ -159,18 +159,19 @@ function lugar(l, i, a, b) {
       if (s) { letra(z, w); ctx.fillStyle = luz ? '#fff' : 'rgba(196,204,240,.8)'; ctx.fillText(s, mejor.x + 7, mejor.y + mejor.h / 2 + z * .35); }
     }
   }
-  if (f.hr > 1) l.R.forEach((r, k) => {
-    if (X(r.zm) < L.xl || X(r.im) > L.xr) return;
-    const luz = MTT.toca(r, a, b), color = elegido && r.id === elegido.id && elegido.tipo === 'r' && r.lugar === elegido.lugar ? COL.cian : luz ? 'rgba(238,240,255,.92)' : `rgba(196,204,240,${k % 2 ? .24 : .34})`; let mejor = null;
+  const esSuyo = r => elegido && r.id === elegido.id && elegido.tipo === 'r' && r.lugar === elegido.lugar;
+  if (f.hr > 1) for (const [r, k] of l.R.map((r, k) => [r, k]).sort((p, q) => esSuyo(p[0]) - esSuyo(q[0]))) {      /* el elegido, encima */
+    if (X(r.zm) < L.xl || X(r.im) > L.xr) continue;
+    const luz = MTT.toca(r, a, b), color = esSuyo(r) ? COL.cian : luz ? 'rgba(238,240,255,.92)' : `rgba(196,204,240,${k % 2 ? .24 : .34})`; let mejor = null;
     /* si dos reinan a la vez, se reparten el alto; quien reinó y murió el mismo año también se ve */
     for (const t of r.tramos.length ? r.tramos : [{ a: r.im, b: r.zm, k: 0, n: 1 }]) {
-      const h = f.hr / t.n - (t.n > 1 ? .75 : 0), y = f.yr + t.k * f.hr / t.n, x0 = X(t.a), x1 = Math.max(X(t.b), x0 + 1), p = Math.max(x0, L.xl), q = Math.min(t.b === r.zm ? x1 - Math.min(1.5, (x1 - x0) * .3) : x1, L.xr);
+      const h = f.hr / t.n - (t.n > 1 ? .75 : 0), y = f.yr + t.k * f.hr / t.n, fino = X(t.b) - X(t.a) < 2, x0 = fino ? X((t.a + t.b) / 2) - 1 : X(t.a), x1 = fino ? x0 + 2 : X(t.b), p = Math.max(x0, L.xl), q = Math.min(t.b === r.zm && !fino ? x1 - Math.min(1.5, (x1 - x0) * .3) : x1, L.xr);
       if (q <= p) continue;
       ctx.fillStyle = color; ctx.fillRect(p, y, q - p, h); ZONAS.push({ x0: p, x1: q, y0: y - (t.k ? 0 : 1), y1: y + h + (t.k + 1 < t.n ? 0 : 2), o: r });
       if (h >= 12 && (!mejor || q - p > mejor.w)) mejor = { w: q - p, x: p, y, h };
     }
     if (mejor) { const s = nombre(r).n; if (ancho(s, 11.5, 600) + 9 < mejor.w) { letra(11.5, 600); ctx.fillStyle = luz ? '#0b1130' : 'rgba(226,231,255,.92)'; ctx.fillText(s, mejor.x + 5, mejor.y + mejor.h / 2 + 4); } }
-  });
+  }
 }
 /* Un suceso es un punto en su lugar; si toca a dos, una puntada los une. Los de otros lugares van en su propia fila, o en la regla
    si no hay sitio para ella */
@@ -194,9 +195,11 @@ function rombo(x, y, r) { ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + 
 
 /* El rótulo de un lugar en el corte: quién reina y en qué estado, de la versión más larga a la más corta; null, si no hay nada */
 function dicho(l, a, b, max) {
-  const q = MTT.quien(l, a, b), sR = q.R.map(r => nombre(r)), sE = q.E.slice().sort((x, y) => a === b ? x.o - y.o || x.im - y.im : x.im - y.im).map(e => nombre(e)), z = L.zt;
+  /* quien reinó dos veces se nombra una; y si no caben todos, el elegido no es de los que se quedan fuera */
+  const uno = v => v.filter((s, i) => v.findIndex(t => t.n === s.n) === i), suyo = dura() ? nombre(S.sel).n : '', los = (v, i) => { const p = v.slice(0, i), s = v.find(t => t.n === suyo); return !s || p.includes(s) ? p : [s, ...p.slice(0, -1)]; };
+  const q = MTT.quien(l, a, b), sR = uno(q.R.map(r => nombre(r))), sE = uno(q.E.slice().sort((x, y) => a === b ? x.o - y.o || x.im - y.im : x.im - y.im).map(e => nombre(e))), z = L.zt;
   const mide = t => t.reduce((s, [u, w]) => s + ancho(u, z, w), 0);
-  const corta = (v, w, col) => { const o = []; for (const k of ['n', 'c']) for (let i = v.length; i > 0; i--) o.push([[prose(T.f.yMas(v.slice(0, i).map(s => s[k]), v.length - i)), w, col]]); return o; };
+  const corta = (v, w, col) => { const o = []; for (const k of ['n', 'c']) for (let i = v.length; i > 0; i--) o.push([[prose(T.f.yMas(los(v, i).map(s => s[k]), v.length - i)), w, col]]); return o; };
   if (!sR.length && !sE.length) return null;
   let op; if (sR.length) { op = []; const R = corta(sR, 600, TINTA); for (const r of R) for (const e of sE.length ? corta(sE, 400, TENUE) : []) op.push([...r, [' · ', 400, TENUE], ...e]); op.sort((p, q) => mide(q) - mide(p)); op.push(...R); } else op = corta(sE, 600, TINTA);
   return op.find(t => mide(t) <= max) || op[op.length - 1];
@@ -255,16 +258,17 @@ function lecturas() {
     const solos = (n, breve) => T.f.vez(B(fAno(y)), MTT.elige(LS, a, n, sin).map(x => B(breve ? nombre(x.r || x.e).c : x.r ? nombre(x.r).n : nombre(x.e).f)), ca);
     return [...[[2, 6, 2, 3], [2, 5, 2, 2], [2, 5, 2, 0], [2, 5, 1, 0], [2, 4, 1, 0], [2, 4, 0, 0], [1, 4, 0, 0], [0, 5, 0, 0], [0, 4, 0, 0], [0, 3, 0, 0], [0, 2, 0, 0]].map(([k, n, i, c]) => [quien(k, n, i), i && ocupa(i), c && lejos(c)].filter(Boolean).join(' ')), solos(3), solos(2), quien(0, 1), solos(1), solos(1, true)];
   }
-  const s = dura() ? S.sel : null, cuenta = LS.map(l => ({ l: l.id, n: MTT.quien(l, a, b).R.length })).filter(x => x.n && !(s && x.l === s.en) && !falta(DE[x.l], a, b)).sort((p, q) => q.n - p.n), dentro = SUC.filter(h => h.y >= a && h.y < b && (!s || h.x !== s.i && h.x !== s.z)).sort((p, q) => p.p - q.p);
+  const s = dura() ? S.sel : null, cuenta = LS.map(l => ({ l: l.id, n: MTT.cuantos(l, a, b) })).filter(x => x.n > 1 && !(s && x.l === s.en)).sort((p, q) => q.n - p.n), dentro = SUC.filter(h => h.y >= a && h.y < b && (!s || h.x !== s.i && h.x !== s.z)).sort((p, q) => p.p - q.p);
   const abre = s ? T.f.elegido(B(nombre(s).f), fEx(s.i), s.z ? fEx(s.z) : T.ui.hoy, fDura(s)) : T.f.vida(B(T.f.deA(fAno(a), b > hoy ? T.ui.hoy : fAno(b))), VIDA);
-  const caben = k => { const v = cuenta.slice(0, k); return v.length ? T.f.caben(v.map(x => ({ n: B(ent(x.n)), uno: x.n === 1, l: x.l, en: enLugar(x.l) }))) : ''; };
+  /* cuántos reinados cupieron en ese tiempo o, si apenas hubo relevos, con quién coincidió de principio a fin; si solo fueron uno
+     o dos, no se dice: parecería que no había nadie más */
+  const todo = n => MTT.enteros(LS, s ? Math.min(a, s.i0) : a, s ? Math.max(b, s.z1) : b, n, s ? [s.en] : [], s ? [MTT.mismo(s)] : []), varios = cuenta.length < 2 && todo(3).length === 3;
+  const con = k => cuenta.length > 1 ? T.f.caben(cuenta.slice(0, k).map(x => ({ n: B(ent(x.n)), l: x.l, en: enLugar(x.l) }))) : varios ? T.f.entero(quienes(todo(k))) : '';
   const pasa = k => dentro.length ? T.f.entretanto(dentro.slice(0, k).sort((p, q) => p.y - q.y).map(h => T.f.suceso(nomS(h), fEx(h.x)))) : '';
-  const V = []; for (const [k, m] of [[5, 5], [5, 4], [4, 3], [3, 3], [3, 2], [2, 2], [2, 1], [0, 2], [0, 1], [2, 0], [1, 0], [0, 0]]) V.push([abre, k && caben(k), m && pasa(m)].filter(Boolean).join(' '));
+  const V = []; for (const [k, m] of [[5, 5], [5, 4], [4, 3], [3, 3], [3, 2], [2, 2], [2, 1], [0, 2], [0, 1], [2, 0], [1, 0], [0, 0]]) V.push([abre, k && con(k), m && pasa(m)].filter(Boolean).join(' '));
   if (s) V.push(T.f.elegidoBreve(B(nombre(s).f), fDura(s)), T.f.elegidoBreve(B(nombre(s).c), fDura(s)));
   return V;
 }
-/* si a un lugar le faltan reinados en ese tramo, no se cuentan: el número engañaría */
-const falta = (l, a, b) => MTT.huecos(l, a, Math.min(b, hoy), 1).reduce((s, [p, q]) => s + q - p, 0) > Math.max(3, (b - a) * .08);
 function leer1() {
   const clave = [corte().join(), S.sel ? S.sel.tipo + S.sel.id : '', S.W, S.H, root.className].join('|'); if (clave === leido) return; leido = clave;
   ponerSuceso(); ponerMandos();      /* antes de medir: los mandos cambian el sitio que le queda a la lectura */
@@ -294,12 +298,14 @@ function acercar(k) { irA(destino(), (V.ir ? V.ir.z : S.z) * k, 260); }
 function ponAno(n, ms) { S.sel = null; quitarPista(); irA(clamp(n, MTT.num(EJE.min), hoy) + .5, 0, ms); }
 const mover = d => ponAno(Math.floor(destino()) + d, 0);
 function ponCorte(v) { S.corte = v; S.sel = null; S.dirty = S.lee = true; quitarPista(); irA(Math.floor(destino()) + .5, v === 'vida' ? Math.max(V.ir ? V.ir.z : S.z, VIDA * (L.junto ? 1.9 : 1.75)) : 0); }
+/* cuántos años hay que ver para que ese tramo quepa entero entre el corte y el borde */
+const cabe = (a, b) => (b - a) * (L.xr - L.xl) / ((L.xr - L.xc) * .9);
 /* Elegir algo lo lleva al corte. Un suceso, a su año; un estado o un reinado, con su principio en la línea, y si no cabe entero
    desde ahí hasta el borde, se aleja lo justo */
 function elegir(o, z) {
   S.sel = o; quitarPista(); S.dirty = S.lee = true; if (!o) { guardarLuego(); return; }
   const Z = z || Math.min(V.ir ? V.ir.z : S.z, EJE.ir);
-  if (o.tipo === 'h') irA(Math.floor(o.y) + .5, Z); else irA(Math.max(o.ic, MTT.num(EJE.min) + .5), Math.max(Z, (o.zc - o.ic) * (L.xr - L.xl) / ((L.xr - L.xc) * .9)));
+  if (o.tipo === 'h') irA(Math.floor(o.y) + .5, Z); else { const [a, b] = MTT.tramo(o); irA(Math.max(a, MTT.num(EJE.min) + .5), Math.max(Z, cabe(a, b))); }
 }
 /* el suceso anterior o el siguiente, saltando los del mismo año */
 function otroSuceso(d) { const y = destino(), v = d > 0 ? SUC.find(h => h.y > y + .5) : [...SUC].reverse().find(h => h.y < y - .5); if (v) elegir(v); }
@@ -420,7 +426,7 @@ function aplicar(o) {
   V.ir = null; V.v = 0; S.sel = null; S.corte = o.v === 'vida' ? 'vida' : 'ano';
   S.z = /^\d{1,4}$/.test(o.z || '') ? +o.z : EJE.ini; S.c = MTT.num(o.y) + .5; tope();
   if (o.e && o.e in H && H[o.e].p) { S.sel = H[o.e]; S.c = Math.floor(S.sel.y) + .5; S.corte = 'ano'; }
-  else if (o.s) { const [l, id] = o.s.split('.'), x = l in DE ? DE[l].E.concat(DE[l].R).find(x => x.id === id && x.en === l) : null; if (x) { S.sel = x; S.corte = 'ano'; S.c = Math.max(x.ic, MTT.num(EJE.min) + .5); S.z = Math.max(S.z, (x.zc - x.ic) * (L.xr - L.xl) / ((L.xr - L.xc) * .9)); } }
+  else if (o.s) { const [l, id] = o.s.split('.'), x = l in DE ? DE[l].E.concat(DE[l].R).find(x => x.id === id && x.en === l) : null; if (x) { const [a, b] = MTT.tramo(x); S.sel = x; S.corte = 'ano'; S.c = Math.max(a, MTT.num(EJE.min) + .5); S.z = Math.max(S.z, cabe(a, b)); } }
   tope(); S.dirty = S.lee = true;
 }
 function guardarLuego() { if (S.listo) S.guardar = performance.now() + 500; }

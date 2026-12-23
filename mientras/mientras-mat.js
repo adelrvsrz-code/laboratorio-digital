@@ -8,9 +8,12 @@
      MTT.conTiempo(HITOS, DE, EN)    los hitos de aquí y los que vienen de «Hace cuánto», juntos
      MTT.monta(datos, hoy)           los trece lugares, con sus estados y sus reinados colocados en el eje
      MTT.quien(lugar, a, b)          quién había en un año (a = b) o a lo largo de un tramo
+     MTT.cuantos(lugar, a, b)        cuántos reinados hubo en un tramo, donde no falta ninguno en la lista
      MTT.firme(cosa, a)              si todas sus fuentes la dan por presente en ese año
      MTT.elige(LS, a, n, sin)        a quién nombrar en un año, cuando no caben los trece lugares
+     MTT.enteros(LS, a, b, n, sin)   lo mismo, entre quienes estuvieron todo un tramo
      MTT.dura(cosa)                  cuántos años duró, como poco y como mucho
+     MTT.tramo(cosa)                 el tramo que se corta al elegirla
      MTT.nombre(T, cosa)             cómo se llama un estado o un reinado: en su banda, en una frase y en corto
      MTT.imperios(LS, a)             los imperios que están a la vez en varios lugares
      MTT.huecos(lugar, a, b)         los años sin reinado entre dos fechas
@@ -109,7 +112,7 @@ function monta({ LUGARES, HITOS, ESTADOS, REINADOS }, hoy) {
     for (const x of E) for (const y of E) if (x.hz && x.hz === y.hi) relevo(x, y);
     const R = REINADOS[l.id].map(([id, s, op]) => { const v = leeReino(s); return coloca(Object.assign({ id, lugar: l.id, en: l.id, tipo: 'r', o: 0, i: extremo(v.i), z: v.z.length ? extremo(v.z) : null }, op), hoy, l.eras); });
     R.forEach((y, k) => { const x = R[k - 1]; if (x && y.i0 - x.z1 <= 1 && x.z0 - y.i1 <= 1) relevo(x, y); });   /* si el segundo empieza a mitad del primero, no lo releva: reinan a la vez */
-    return { id: l.id, E: filas(E), R };
+    return { id: l.id, todos: l.todos || [], E: filas(E), R };
   });
   const de = Object.fromEntries(LS.map(l => [l.id, l]));
   LUGARES.forEach((l, k) => {
@@ -129,12 +132,17 @@ function monta({ LUGARES, HITOS, ESTADOS, REINADOS }, hoy) {
 const toca = (x, a, b) => a === b ? x.im <= a && a < x.zm : x.im < b && x.zm > a;
 const quien = (l, a, b) => ({ E: l.E.filter(e => toca(e, a, b)), R: l.R.filter(r => toca(r, a, b)) });
 
+/* Cuántos reinados hubo en un tramo. Solo donde la lista los tiene todos (l.todos); si no, 0: un número de menos parecería la
+   cuenta de los que hubo. Un rey se cuenta en su casa, y no otra vez donde también reina */
+const cuantos = (l, a, b) => l.todos.some(([p, q]) => num(p) <= a && (q === undefined || b <= num(q) + 1)) ? quien(l, a, b).R.filter(r => r.en === r.lugar && !r.g).length : 0;
+
 /* A quién nombrar en un año cuando solo caben n: un reinado antes que un estado, y los lugares por este orden, que reparte los
    continentes. Solo se nombra a quien todas sus fuentes dan por presente ese año (firme): el dibujo puede enseñar una duda, y una
    frase no. Fuera, los lugares de `sin`; los que reina otro (ya se le nombra en su casa), y los estados que hoy se llaman como su
-   lugar (v: -1). Con varios estados a la vez, el que lleva v: 1. Un imperio que está en varios lugares se nombra una vez, y
+   lugar (v: -1). Con varios estados a la vez, el que lleva v: 1. Un estado que está en varios lugares se nombra una vez, y
    ninguna si ya lo dice otra frase (ya). Devuelve [{ l, r, e }], de oeste a este */
 const firme = (x, a) => x.i1 <= a && a <= x.z0;
+const mismo = x => x.c || x.m || x.id;                    /* lo que es: su imperio, el estado de otro lugar que es este mismo (m), o él */
 const PREFIERE = ['mex', 'chi', 'ana', 'and', 'ind', 'esp', 'jap', 'egi', 'ira', 'ita', 'fra', 'sah', 'mes'];
 function elige(LS, a, n, sin = [], ya = []) {
   const v = LS.filter(l => !sin.includes(l.id)).map((l, k) => {
@@ -142,12 +150,18 @@ function elige(LS, a, n, sin = [], ya = []) {
     return { l: l.id, k, r, e, ok: r ? r.en === r.lugar : !!e && e.v !== -1 };
   }).filter(x => x.ok).sort((x, y) => !x.r - !y.r || PREFIERE.indexOf(x.l) - PREFIERE.indexOf(y.l));
   const dicho = new Set(ya), sale = [];
-  for (const x of v) { const c = x.e && x.e.c; if (sale.length === n) break; if (c && !x.r && dicho.has(c)) continue; if (c) dicho.add(c); sale.push(x); }
+  for (const x of v) { const c = x.e && mismo(x.e); if (sale.length === n) break; if (!x.r && dicho.has(c)) continue; dicho.add(c); sale.push(x); }
   return sale.sort((x, y) => x.k - y.k);
 }
 
+/* Con quién coincidió de principio a fin algo que fue de a a b: quienes estuvieron todo ese tramo, según todas sus fuentes */
+const enteros = (LS, a, b, n, sin, ya) => { const todo = x => x.i1 <= a && b <= x.z0; return elige(LS.map(l => ({ id: l.id, E: l.E.filter(todo), R: l.R.filter(todo) })), (a + b) / 2, n, sin, ya); };
+
 /* Cuántos años duró: [como poco, como mucho]. Lo que sigue hoy, hasta la mitad de este año, como todo lo demás */
 const dura = x => { const f = x.z ? 0 : .5; return [Math.round(x.z0 - f - x.i1), Math.round(x.z1 - f - x.i0)]; };
+
+/* El tramo que se corta al elegir algo: de su principio a su fin. Lo que empezó y acabó el mismo año, ese año entero */
+const tramo = x => x.zc > x.ic ? [x.ic, x.zc] : [Math.floor(x.ic), Math.floor(x.ic) + 1];
 
 /* Cómo se llama un estado o un reinado. En los textos va de una a tres maneras, «etiqueta|en una frase|corta»; si solo hay una,
    es la de la frase, y la etiqueta es la misma sin el artículo. Los de un grupo con tratamiento (t: papa, era, sogun) lo llevan
@@ -188,6 +202,6 @@ function pagina(LUGARES, c, lugar, y) {
 const PASOS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
 const paso = (px, min) => PASOS.find(p => p * px >= min) || 1000;
 
-return { num, ano, lee, leeReino, extremo, certeza, coloca, relevo, filas, conTiempo, monta, toca, quien, firme, elige, dura, nombre, imperios, huecos, pagina, paso, ROCE, PASOS, PREFIERE };
+return { num, ano, lee, leeReino, extremo, certeza, coloca, relevo, filas, conTiempo, monta, toca, quien, cuantos, firme, mismo, elige, enteros, dura, tramo, nombre, imperios, huecos, pagina, paso, ROCE, PASOS, PREFIERE };
 })();
 if (typeof module !== 'undefined') module.exports = MTT;
