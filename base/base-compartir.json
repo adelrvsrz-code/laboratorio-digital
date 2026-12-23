@@ -14,6 +14,11 @@
     "sub": "Dos padres, cuatro abuelos, ocho bisabuelos… Sigue doblando y, unos siglos atrás, tu árbol tiene más puestos que gente había en el mundo. Dónde se rompe la cuenta y qué pasa entonces.",
     "nombre": "Escalario"
   },
+  "compartir/el-censo-de-tu-cuerpo.jpg": {
+    "titulo": "El censo de tu cuerpo",
+    "sub": "De qué estás hecho, cuántas bacterias llevas y cuánto de ti ya estaba ahí hace siete años.",
+    "nombre": "Escalario"
+  },
   "compartir/el-espectro.jpg": {
     "titulo": "El espectro",
     "sub": "Toda la luz, de la radio a los rayos gamma, y la poca que llega al suelo.",
@@ -32,6 +37,11 @@
   "compartir/el-reloj-que-adelanta.jpg": {
     "titulo": "El reloj que adelanta",
     "sub": "La velocidad atrasa un reloj y la altura lo adelanta. En un satélite GPS gana la altura, y la navegación por satélite tiene que contar con ello.",
+    "nombre": "Escalario"
+  },
+  "compartir/en-a-census-of-your-body.jpg": {
+    "titulo": "A census of your body",
+    "sub": "What you are made of, how many bacteria you carry and how much of you was already there seven years ago.",
     "nombre": "Escalario"
   },
   "compartir/en-how-long-ago.jpg": {
@@ -112,6 +122,11 @@
   "compartir/en-notes-why-you-dont-have-a-trillion-ancestors.jpg": {
     "titulo": "Why you don’t have a trillion ancestors",
     "sub": "Two parents, four grandparents, eight great-grandparents… Go back 40 generations and you get 1.1 trillion ancestors, in a world of about 220 million people. They are places, not people.",
+    "nombre": "Escalario"
+  },
+  "compartir/en-notes-why-your-body-doesnt-replace-itself-every-seven-years.jpg": {
+    "titulo": "Why your body doesn’t replace itself every seven years",
+    "sub": "They say you get a new body every seven years. Count your cells and it is nearly true: 1.6% are left from then. Weigh them, and half are. And some of your neurons were born with you.",
     "nombre": "Escalario"
   },
   "compartir/en-notes.jpg": {
@@ -247,6 +262,11 @@
   "compartir/notas-por-que-no-tienes-un-billon-de-antepasados.jpg": {
     "titulo": "Por qué no tienes un billón de antepasados",
     "sub": "Dos padres, cuatro abuelos, ocho bisabuelos… Hace 40 generaciones te salen 1,1 billones de antepasados, y en el mundo vivían unos 220 millones de personas. Son puestos, no personas.",
+    "nombre": "Escalario"
+  },
+  "compartir/notas-por-que-tu-cuerpo-no-se-renueva-entero-cada-siete-anos.jpg": {
+    "titulo": "Por qué tu cuerpo no se renueva entero cada siete años",
+    "sub": "Se dice que cada siete años estrenas cuerpo. Si cuentas tus células, casi: de las de entonces queda el 1,6 %. Si las pesas, queda la mitad. Y hay neuronas que nacieron contigo.",
     "nombre": "Escalario"
   },
   "compartir/notas-por-que-un-champinon-es-mas-pariente-tuyo-que-de-un-roble.jpg": {

@@ -64,6 +64,8 @@ const T = {
     'ayuda.ri': 'Guided tour; beyond the screen',
     'ayuda.cerrar': 'Close windows and the tour',
     'ayuda.rigor': 'What is exact and what is not. The split does not come from a measurement but from models of the Galaxy’s history and from decomposing the abundances of the solar system: it is rounded to 5%, and between two models it can shift by tens of points. What is firm is which furnaces exist and which of them dominates for each element; what is still debated is marked. The compositions in room 2 are reference values, and the tally by furnace inherits the uncertainty of the split.',
+    'ayuda.cuerpo': 'Here your body is counted atom by atom. Cell by cell, see',
+    'ayuda.cuerpo.ver': 'A census of your body',
   },
 
   f: {

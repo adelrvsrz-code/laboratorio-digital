@@ -67,7 +67,7 @@ async function reducir({ png, w, h, calidad }) {
     for (const m of P.imagenes().filter(i => i.id === x.id)) {
       const [cx, cy, cw, ch] = m.grande ? x.grande : x.recorte, [w, h] = MEDIDAS[m.grande ? 'grande' : 'normal'];
       const png = (await page.screenshot({ clip: { x: cx, y: cy, width: cw, height: ch } })).toString('base64');
-      const { webp, luz } = await taller.evaluate(reducir, { png, w, h, calidad: CALIDAD });
+      const { webp, luz } = await taller.evaluate(reducir, { png, w, h, calidad: x.calidad || CALIDAD });
       if (luz < .01) throw new Error('la imagen ' + m.archivo + ' sale casi vacía: mira su vista y su recorte');
       const f = path.join(P.DIR, m.archivo); fs.writeFileSync(f, Buffer.from(webp, 'base64')); total += fs.statSync(f).size;
       console.log('escrito', path.relative(process.cwd(), f), w + ' × ' + h, (fs.statSync(f).size / 1024).toFixed(1) + ' KB');

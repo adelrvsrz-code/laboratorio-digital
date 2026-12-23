@@ -10,6 +10,7 @@ const T = {
   },
 
   frases: {
+    'cuerpo': 'Count your cells, weigh them and see how many were already there seven years ago.',
     'co2': 'Release a hundred grains and see how many are still in the air 100 000 years on.',
     'mapa': 'Drag Greenland to the equator and watch it shrink.',
     'cielo': 'Drag the Sun across a calculated sky, from midday to the blue hour.',

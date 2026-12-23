@@ -364,5 +364,49 @@ function dosvidas(x, r, F, v, nota) {
   return { w: W, h: H, svg: s };
 }
 
-return { circulo, reparto, muestras, plegado, discos, altitud, distancias, ritmo, cuerpo, viaje, ramas, mapas, gajos, dosvidas };
+/* De las células de hoy, las que ya estaban en cada momento de los últimos 20 años: pesándolas, con su margen, y contándolas. El
+   tiempo va hacia hoy, que está a la derecha, como en la exposición. Una raya marca los siete años.
+   Rótulos: eje, pesar, contar, hoy, siete. */
+function quedan(x, r, F, v, nota) {
+  const W = 560, H = 386, x0 = 66, x1 = 528, y1 = 62, y0 = 338, k = nota.caso(x), MAX = 20, SENAL = 7, ANO = x.CUE.ANO;
+  const X = t => x1 - (x1 - x0) * t / MAX, Y = p => y0 - (y0 - y1) * p / 100, ts = [];
+  for (let t = 0; t < MAX; t += t < 1 ? .02 : .25) ts.push(t); ts.push(MAX);
+  const de = (modo, i) => ts.map(t => [X(t), Y(k.queda(modo, t * ANO)[i])]), une = l => l.map(p => n(p[0]) + ' ' + n(p[1])).join('L'), en = (modo, t) => Y(k.queda(modo, t * ANO)[1]);
+  let s = texto(x0, y1 - 36, r.eje, 'f-num');
+  for (const p of [0, 25, 50, 75, 100]) s += `<path d="M${x0} ${n(Y(p))}H${x1}" class="f-guia"/>` + texto(x0 - 8, Y(p) + 6, F.pct(p / 100), 'f-num', 'end');
+  for (const t of [5, 10, 15]) s += texto(X(t), y0 + 26, t, 'f-num', 'middle');
+  s += texto(x0 - 6, y0 + 26, F.withWord(MAX, 'y'), 'f-num') + texto(x1, y0 + 26, r.hoy, 'f-num', 'middle');
+  s += `<path d="M${une(de('pesar', 0))}L${une(de('pesar', 2).reverse())}Z" class="f-margen"/><path d="M${n(X(SENAL))} ${y1 - 8}V${y0}" class="f-raya"/>` + texto(X(SENAL), y1 - 16, r.siete, 'f-num', 'middle');
+  s += `<path d="M${une(de('pesar', 1))}" class="f-casa"/><path d="M${une(de('contar', 1))}" class="f-suya"/>`;
+  s += `<circle cx="${n(X(SENAL))}" cy="${n(en('pesar', SENAL))}" r="6" class="f-inicio"/><circle cx="${n(X(SENAL))}" cy="${n(en('contar', SENAL))}" r="6" class="f-lobo"/>`;
+  s += texto(X(SENAL) - 14, en('pesar', SENAL) - 10, F.pct(v.p7), 'f-rot f-fuerte', 'end') + texto(X(SENAL) - 14, en('contar', SENAL) - 14, F.pct(v.n7, 1), 'f-rot f-acento f-fuerte', 'end');
+  s += texto(X(19.6), en('pesar', 19.6) - 44, r.pesar, 'f-rot f-fuerte') + texto(X(19.6), en('contar', 19.6) - 14, r.contar, 'f-rot f-acento f-fuerte');
+  return { w: W, h: H, svg: s };
+}
+
+/* En cuánto se cambia la mitad de las células de cada parte, de un día a cien años en escala logarítmica: la barra va de la
+   duración más corta a la más larga de los estudios y el punto es la central. Una raya marca los siete años. El corazón lleva una
+   flecha, porque a los 50 años aún no ha llegado a la mitad, y las neuronas de la corteza, solo un letrero.
+   Rótulos: uno por parte, siete, nunca. */
+function mitades(x, r, F, v, nota) {
+  const FILAS = ['intestino', 'plaquetas', 'epidermis', 'rojos', 'higado', 'grasa', 'musculo', 'corazon', 'neuronas'], W = 560, x0 = 202, x1 = 536, y1 = 58, alto = 34, ANO = x.CUE.ANO, k = nota.caso(x), MAX = 100 * ANO;
+  const H = y1 + alto * FILAS.length + 40, y0 = y1 + alto * FILAS.length, X = d => x0 + (x1 - x0) * Math.log(d) / Math.log(MAX), siete = X(7 * ANO);
+  /* las rayas que caen debajo del letrero de las neuronas lo saltan */
+  const raya = d => `V${d > ANO ? `${y0 - alto + 2}M${n(X(d))} ${y0 - 5}V` : ''}${y0}`;
+  let s = '';
+  /* los 100 días y el año caen muy juntos: sus letreros se apartan uno del otro */
+  for (const [d, t, dx, lado] of [[1, F.withWord(1, 'd'), 0, 'middle'], [10, 10, 0, 'middle'], [100, 100, 6, 'end'], [ANO, F.withWord(1, 'y'), -12, 'start'], [10 * ANO, 10, 0, 'middle'], [MAX, 100, 0, 'middle']])
+    s += `<path d="M${n(X(d))} ${y1 - 6}${raya(d)}" class="f-guia"/>` + texto(X(d) + dx, y0 + 26, t, 'f-num', lado);
+  s += `<path d="M${n(siete)} ${y1 - 16}${raya(7 * ANO)}" class="f-raya"/>` + texto(siete, y1 - 26, r.siete, 'f-rot f-acento f-fuerte', 'middle');
+  FILAS.forEach((id, i) => {
+    const y = y1 + alto * (i + .5), [a, b, c] = k.mitad(id);
+    s += texto(x0 - 16, y + 6, r[id], 'f-num', 'end');
+    if (b === Infinity) s += texto(x1 + 14, y + 6, r.nunca, 'f-num', 'end');
+    else if (id === 'corazon') s += `<path d="M${n(X(k.corazon * ANO))} ${n(y)}H${x1 + 12}m-8 -5l8 5l-8 5" class="f-fina f-gruesa"/>`;
+    else s += (c > a ? `<path d="M${n(X(a))} ${n(y)}H${n(X(c))}" class="f-fina f-gruesa"/>` : '') + `<circle cx="${n(X(b))}" cy="${n(y)}" r="6" class="f-inicio"/>`;
+  });
+  return { w: W, h: H, svg: s };
+}
+
+return { circulo, reparto, muestras, plegado, discos, altitud, distancias, ritmo, cuerpo, viaje, ramas, mapas, gajos, dosvidas, quedan, mitades };
 })();

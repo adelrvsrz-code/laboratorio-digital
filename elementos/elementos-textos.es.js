@@ -76,6 +76,8 @@ const T = {
     'ayuda.ri': 'Recorrido guiado; fuera de la pantalla',
     'ayuda.cerrar': 'Cerrar ventanas y el recorrido',
     'ayuda.rigor': 'Qué es exacto y qué no. El reparto no sale de una medida, sino de modelos de la historia de la galaxia y de descomponer las abundancias del sistema solar: va redondeado al 5 % y entre dos modelos puede cambiar en decenas de puntos. Lo firme es qué fraguas existen y cuál domina en cada elemento; lo que sigue en debate está marcado. Las composiciones de la sala 2 son valores de referencia, y la cuenta por fraguas hereda la incertidumbre del reparto.',
+    'ayuda.cuerpo': 'Aquí tu cuerpo se cuenta por átomos. Célula a célula, en',
+    'ayuda.cuerpo.ver': 'El censo de tu cuerpo',
   },
 
   f: {

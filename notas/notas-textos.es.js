@@ -56,6 +56,7 @@ const T = {
     'cielo': 'Por qué el cielo es azul',
     'mapa': 'El mapa que miente',
     'co2': 'Cuánto tarda en irse el CO₂',
+    'cuerpo': 'El censo de tu cuerpo',
   },
 
   cert: {
@@ -67,6 +68,62 @@ const T = {
   },
 
   notas: {
+    'siete': {
+      titulo: 'Por qué tu cuerpo no se renueva entero cada siete años',
+      descripcion: c => 'Contando, casi todas tus células tienen menos de siete años. Pesándolas, la mitad ya estaba ahí. Y hay neuronas que llevan contigo desde que naciste.',
+      entrada: c => `Se dice que cada siete años estrenas cuerpo. Si cuentas tus células, casi: de las de entonces queda el ${c.n7}. Si las pesas, queda la mitad. Y hay neuronas que nacieron contigo.`,
+      cuerpo: c => [
+        ['h', 'Casi nuevo, si cuentas las células'],
+        ['p', `Un hombre de ${c.kg} kg tiene unos ${c.celulas} de células, y ${c.rojos} de cada 100 son glóbulos rojos, que duran unos ${c.vida} días. Las plaquetas, las segundas en número, no llegan a diez. La sangre se hace y se deshace sin parar, y como es casi todo el censo, la cuenta corre: a los cuatro meses [solo queda el ${c.n120}](#meses) de las células que tenías, y a los siete años, el ${c.n7}. Contando, la frase hasta se queda corta.`],
+        ['h', 'La mitad, si las pesas'],
+        ['p', `Pero un glóbulo rojo no pesa casi nada. El músculo y la grasa son el ${c.carneN} de tus células y el ${c.carneKg} de su peso, y van mucho más despacio. De las células que guardan la grasa se cambia un ${c.grasa} cada año. Las del músculo tenían ${c.musculo} años de media en dos personas de 37 y 38, que es muy poca gente para lo que pesan.`],
+        ['p', `Por eso, a los 40 años, [la mitad del peso de tus células](#pesar) es de células que ya estaban ahí hace siete. La cuenta da el ${c.p7}, y entre el ${c.p7a} y el ${c.p7b} según se tomen las duraciones más cortas o las más largas que dan los estudios.`],
+        ['fig', 'quedan'],
+        ['p', `Ojo con lo que se pesa: son células, no su materia. Una célula vieja cambia sus piezas sin descanso, y de toda el agua de tu cuerpo la mitad se cambia en ${c.agua} días. Lo que lleva siete años contigo es la célula, no cada una de sus moléculas.`],
+        ['h', 'Cada parte va a su paso'],
+        ['p', `No hay un plazo para el cuerpo entero. El forro del intestino se cambia en ${c.forro} días; la epidermis, en ${c.piel}; las células del hígado tienen menos de tres años de media. En el otro extremo, el corazón cambia tan poco que a los 50 años el ${c.nacer} de las células de su músculo son las de nacer. Y las neuronas de la corteza del cerebro [no se cambian](#infancia).`],
+        ['fig', 'mitades'],
+        ['p', 'Se sabe por las bombas atómicas. Las pruebas nucleares casi doblaron el carbono 14 del aire hacia 1964, y desde entonces ha ido bajando. Del aire pasa a las plantas, y de las plantas a ti. Cuando una célula se divide, copia su ADN con el carbono de ese año, y ese ADN ya no se toca. Basta compararlo con la curva del aire: en dos personas nacidas después de las pruebas, el de las neuronas de la corteza era del año en que nacieron, y en otras cinco, nacidas antes, no había rastro de las bombas.'],
+        ['p', `Lo que nadie ha medido va aparte. De los pulmones, los riñones, la dermis y unas cuantas células más no consta cuánto duran en las personas. Son el ${c.sin} del peso, y aquí no se han contado entre lo que queda.`],
+        ['h', 'De dónde salen los siete años'],
+        ['p', 'La frase es vieja. En diciembre de 1854, la revista que dirigía Charles Dickens ya decía que estrenamos «un cuerpo perfectamente nuevo» cada siete años, «o incluso en menos». Entonces no había manera de comprobarlo. En 2005, el grupo de Jonas Frisén, en Estocolmo, estrenó la manera de fechar una célula humana por el carbono de las bombas que lleva en su ADN, y Frisén calculó que la edad media de todas las de un adulto podía ser de 7 a 10 años. Parecía darle la razón.'],
+        ['p', 'Pero una media no es un plazo. Un recién nacido y su abuela de 80 años tienen, entre los dos, 40 de media, y ninguno los tiene. Tu cuerpo es una familia así: sangre de unos meses y neuronas de toda la vida.'],
+        ['p', `La versión moderna, la del cuerpo nuevo cada 80 días, tropieza en otra piedra. En ese tiempo [fabricas casi tantas células como tienes](#nuevas), es verdad, pero la mayoría son de la sangre, que se hace una y otra vez mientras el resto espera. Al cabo de ellos sigue ahí el ${c.n80} de las células, y el ${c.p80} de su peso.`],
+        ['p', '[En la exposición](#expo) puedes poner tu edad y ver, grano a grano, cuánto de ti ya estaba ahí hace un mes, hace siete años o en la infancia, contando y pesando.'],
+      ],
+      figs: {
+        'quedan': {
+          alt: c => `Gráfica de los últimos 20 años. Dos líneas dicen qué parte de las células de hoy ya estaba en cada momento. La de contar no se separa del suelo hasta el último año, y entonces sube de golpe hasta el total. La de pesar sube poco a poco dentro de una banda ancha. Hace siete años, la primera va por el ${c.n7} y la segunda por el ${c.p7}.`,
+          pie: c => 'De las células que tiene hoy una persona de 40 años, las que ya estaban ahí en cada momento de los últimos 20. En claro, pesándolas, con el margen que dejan los estudios; no llega al total porque falta lo que nadie ha medido. En color, contándolas. Sale de un modelo que usa las duraciones medidas.',
+          r: c => ({ eje: 'lo que ya estaba ahí', pesar: 'pesando', contar: 'contando', hoy: 'hoy', siete: 'hace siete años' }),
+        },
+        'mitades': {
+          alt: c => 'Nueve partes del cuerpo en un eje de tiempo que va de un día a cien años, con una raya en los siete. Antes de la raya se cambia la mitad del forro del intestino, de las plaquetas, de la epidermis, de los glóbulos rojos y del hígado. Después de ella, la de la grasa y la del músculo. La del corazón tardaría más de 50 años, y las neuronas de la corteza no se cambian.',
+          pie: c => 'En cuánto se cambia la mitad de las células de cada parte. La barra va de la duración más corta a la más larga que dan los estudios. De una marca a otra el tiempo se multiplica por diez, salvo de los 100 días al año.',
+          r: c => ({ intestino: 'forro del intestino', plaquetas: 'plaquetas', epidermis: 'epidermis', rojos: 'glóbulos rojos', higado: 'hígado', grasa: 'grasa', musculo: 'músculo', corazon: 'corazón', neuronas: 'neuronas de la corteza', siete: 'siete años', nunca: 'no se cambian' }),
+        },
+      },
+      boton: 'Un cuerpo hecho de granos: pon tu edad, cambia entre contar y pesar y deja pasar el tiempo.',
+      cifras: c => [
+        [`el ${c.n7} y el ${c.p7}`, `De las células de una persona de 40 años, las que ya estaban hace siete, contándolas y pesándolas. Sale de un modelo sencillo: cada parte dura lo que dice su estudio, y el cuerpo repone lo que pierde. Con todas las duraciones más cortas o con todas las más largas, entre el ${c.n7a} y el ${c.n7b}, y entre el ${c.p7a} y el ${c.p7b}.`, 'est'],
+        [`el ${c.n120}, el ${c.n80} y el ${c.p80}`, 'Con el mismo modelo, lo que queda contando a los 120 y a los 80 días, y pesando a los 80.', 'est'],
+        [`${c.rojos} de cada 100, el ${c.carneN} y el ${c.carneKg}`, `En el censo de un hombre de ${c.kg} kg, los glóbulos rojos, en número, y el músculo y la grasa, en número y en peso. El peso es el de las células, con la grasa que llevan dentro.`, 'est'],
+        [`${c.vida}, ${c.piel} y ${c.forro} días`, 'Lo que duran los glóbulos rojos, de media en 9 adultos; lo que tarda en renovarse entera la epidermis, con su capa de fuera, y lo que dura el forro del intestino, con datos de 265 personas.', 'est'],
+        [`${c.musculo} años y un ${c.grasa} al año`, 'La edad media de las células del músculo en 2 personas, y la parte de las células de grasa que se cambia cada año, que de una persona a otra puede ser muy distinta.', 'est'],
+        [`el ${c.nacer}`, 'Las células del músculo del corazón que a los 50 años son todavía las de nacer, según la cuenta del estudio que las fechó.', 'est'],
+        [`${c.agua} días`, 'En los que se cambia la mitad de toda el agua del cuerpo. En un estudio con más de 5 000 personas, los adultos de 18 a 40 años cambiaban cada día un 9,9 %.', 'ref'],
+        ['de 7 a 10 años', 'La edad media de las células de un adulto, según Frisén. Lo dijo al presentar su trabajo de 2005, pero no está en el artículo.', 'est'],
+      ],
+      fuentes: [
+        'Sender, Fuchs y Milo, _PLOS Biology_ (2016): el censo y lo que pesa cada parte.',
+        'Spalding y otros, _Cell_ (2005): cómo se fecha una célula y la edad del músculo. Bhardwaj y otros, _PNAS_ (2006): las neuronas de la corteza. Bergmann y otros, _Science_ (2009): el corazón. Spalding y otros, _Nature_ (2008): las células de grasa. Heinke y otros, _Cell Systems_ (2022): el hígado.',
+        'Khera y otros, _American Journal of Hematology_ (2015): los glóbulos rojos. Wessels y otros, _European Journal of Nuclear Medicine_ (1985): las plaquetas. Weinstein y otros, _Journal of Investigative Dermatology_ (1984): la epidermis. Darwich y otros, _Drug Metabolism and Disposition_ (2014): el forro del intestino.',
+        'Graven y otros, _Geoscientific Model Development_ (2017): el carbono 14 del aire. Yamada y otros, _Science_ (2022): el agua.',
+        '_Household Words_, 23 de diciembre de 1854, página 456 del volumen X, en [Dickens Journals Online](https://djo.org.uk/household-words/volume-x/page-456.html). Lo que dijo Frisén, en [CORDIS](https://cordis.europa.eu/article/id/24286), el servicio de noticias de investigación de la Unión Europea, 12 de agosto de 2005.',
+        'La versión de los 80 días, en _Scientific American_, abril de 2021.',
+        'Las cuentas son las de la exposición; la comprobación del laboratorio las repite por otro camino.',
+      ],
+    },
     'cuatro': {
       titulo: 'Por qué una molécula de CO₂ dura 4 años en el aire y el exceso, miles',
       descripcion: c => `Una molécula de CO₂ pasa en el aire unos ${c.vida0} años, y el exceso tarda miles en irse. Ambas cifras son ciertas: contestan a preguntas distintas.`,

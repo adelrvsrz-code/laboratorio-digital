@@ -121,6 +121,18 @@ const EXPOS = {
         ppm: x => entero(x, MAR.min, MAR.max), modo: x => MODOS.includes(x) };
       return VISTAS.includes(v) && resto.every(kv => { const i = kv.indexOf('='), k = kv.slice(0, i); return Object.keys(admite).includes(k) && admite[k](kv.slice(i + 1)); });
     } },
+  cuerpo: { rutas: { es: 'el-censo-de-tu-cuerpo/', en: 'en/a-census-of-your-body/' }, tinte: '#ff7d6e',
+    fuentes: ['../cuerpo/cuerpo-mat.js', '../cuerpo/cuerpo-data.js'], da: ['CUE', 'VISTAS', 'MODOS', 'HOMBRE', 'PARTES', 'EDAD', 'TIEMPOS', 'INICIAL'],
+    /* la sala y, tras «&»: modo (contar o pesar), nucleo (1, solo las células que lo tienen), hace (uno de los momentos del mando
+       de la sala 2) y edad (la de quien mira). El momento no puede quedar antes de que esa persona dejara de crecer; la infancia
+       va aparte */
+    vale: ({ CUE, VISTAS, MODOS, EDAD, TIEMPOS, INICIAL }, h) => {
+      const [v, ...resto] = h.split('&'), o = Object.create(null);
+      for (const kv of resto) { const i = kv.indexOf('='); if (i < 1) return false; o[kv.slice(0, i)] = kv.slice(i + 1); }
+      const edad = x => /^\d{2}$/.test(x) && +x >= EDAD.min && +x <= EDAD.max, tope = Math.max(1, ('edad' in o && edad(o.edad) ? +o.edad : INICIAL.edad) - EDAD.crece) * CUE.ANO;
+      const admite = { modo: x => MODOS.includes(x), nucleo: x => x === '0' || x === '1', edad, hace: x => TIEMPOS.some(t => t.id === x && (t.d === Infinity || t.d <= tope)) };
+      return VISTAS.includes(v) && Object.keys(o).every(k => Object.keys(admite).includes(k) && admite[k](o[k]));
+    } },
 };
 
 /* Rutas públicas de la sección por idioma: el índice, y cada nota en <índice><slug>/. */
@@ -168,7 +180,40 @@ const MERCATOR = { lats: [60, 80] };
    Global Carbon Budget 2026, media de 2016 a 2025. La exposición no los usa; lo que baja y lo que hay sí son suyos. */
 const SUMIDEROS = { mar: 3.0, tierra: 2.5 };
 
+/* Nota del cuerpo. edad: la de quien se mira, la misma con la que se abre la exposición. corazon: los años que tardaría, como
+   poco, en cambiarse la mitad de su músculo: a los 50 todavía es de nacer más de la mitad. agua: la parte de toda el agua del
+   cuerpo que se cambia al día, según Yamada y otros (2022) */
+const CENSO = { edad: 40, corazon: 50, agua: .099 };
+
 const NOTAS = [
+  {
+    id: 'siete', expo: 'cuerpo', fecha: '2026-12-23',
+    slug: { es: 'por-que-tu-cuerpo-no-se-renueva-entero-cada-siete-anos', en: 'why-your-body-doesnt-replace-itself-every-seven-years' },
+    /* el caso: queda(modo, t), de cien células o de cien kilos de células, los que ya estaban hace t días: [con las duraciones
+       más cortas, con las centrales, con las más largas]. sin: los que nadie ha medido. mitad(id): en cuántos días se cambia la
+       mitad de las células de una parte, igual, de la más corta a la más larga; Infinity, si no se cambian. corazon, el de CENSO */
+    caso: ({ CUE, PARTES }) => {
+      const parte = id => PARTES.find(p => p.id === id), { edad } = CENSO, cuerpo = (modo, t) => CUE.cuerpo(PARTES, modo, t, edad);
+      const cuando = (v, i) => { let a = 0, b = 1e6; if (CUE.queda(v, b, edad, i) > .5) return Infinity; for (let k = 0; k < 60; k++) { const m = (a + b) / 2; if (CUE.queda(v, m, edad, i) > .5) a = m; else b = m; } return b; };
+      return { parte, queda: (modo, t) => cuerpo(modo, t).q, sin: modo => cuerpo(modo, 0).sin, mitad: id => [0, 1, 2].map(i => cuando(parte(id).v, i)), corazon: CENSO.corazon };
+    },
+    enlaces: { expo: 'queda', meses: 'queda&hace=120d', pesar: 'queda&modo=pesar', infancia: 'queda&hace=infancia', nuevas: 'queda&hace=80d' },
+    figuras: ['quedan', 'mitades'],
+    cifras(x) {
+      const { CUE, HOMBRE, PARTES } = x, k = this.caso(x), p = k.parte, siete = 7 * CUE.ANO, suma = f => PARTES.reduce((s, q) => s + f(q), 0), carne = f => (f(p('musculo')) + f(p('grasa'))) / suma(f);
+      const [n7a, n7, n7b] = k.queda('contar', siete), [p7a, p7, p7b] = k.queda('pesar', siete);
+      return {
+        kg: [HOMBRE.peso, 'num', 0], celulas: [Math.round(HOMBRE.n) * 1e12, 'cuenta'], rojos: [100 * p('rojos').n / suma(q => q.n), 'num', 0],                          /* el censo: cuántas y, de cada cien, los glóbulos rojos */
+        carneN: [carne(q => q.n), 'pct', 1], carneKg: [carne(q => q.kg), 'pct', 0],                                                                              /* el músculo y la grasa, contando y pesando */
+        n7: [n7 / 100, 'pct', 1], n7a: [n7a / 100, 'pct', 1], n7b: [n7b / 100, 'pct', 1], p7: [p7 / 100, 'pct', 0], p7a: [p7a / 100, 'pct', 0], p7b: [p7b / 100, 'pct', 0],   /* lo que ya estaba hace siete años, con su margen */
+        n120: [k.queda('contar', 120)[1] / 100, 'pct', 0], n80: [k.queda('contar', 80)[1] / 100, 'pct', 0], p80: [k.queda('pesar', 80)[1] / 100, 'pct', 0],              /* y hace 120 y 80 días */
+        sin: [k.sin('pesar') / 100, 'pct', 0],                                                                                                                     /* de lo que pesan, lo que nadie ha medido */
+        vida: [p('rojos').v.d[1], 'num', 0], piel: [p('epidermis').v.d[1], 'num', 0], forro: [p('intestino').v.d[1], 'num', 1],                                       /* lo que duran, en días */
+        grasa: [p('grasa').v.r[1], 'pct', 0], musculo: [p('musculo').v.m[1], 'num', 1], nacer: [p('corazon').nino, 'pct', 0],                                         /* lo que se cambia al año, la edad media y lo que es de nacer a los 50 */
+        agua: [Math.LN2 / CENSO.agua, 'num', 0],                                                                                                                   /* en cuántos días se cambia la mitad del agua */
+      };
+    },
+  },
   {
     id: 'cuatro', expo: 'co2', fecha: '2026-12-22',
     slug: { es: 'por-que-una-molecula-de-co2-dura-cuatro-anos-y-el-exceso-miles', en: 'why-a-co2-molecule-lasts-four-years-and-the-excess-thousands' },

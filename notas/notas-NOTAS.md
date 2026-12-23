@@ -26,7 +26,7 @@ Que el sitio se encuentre y se comparta. Una exposición interactiva apenas tien
 - **Feed Atom por idioma**, con título, fecha y descripción de cada nota, no el texto entero: las figuras son SVG con estilos de la página y un lector de feeds no las pintaría bien.
 - **Autoría.** Los datos estructurados y el feed firman con el nombre del laboratorio, no con el de una persona.
 - **Bilingüe siempre.** Una nota se escribe en los dos idiomas aunque su exposición esté solo en español; la versión inglesa enlaza entonces a la exposición española y lo avisa (`cta.soloEs`). Decisión del autor, 11 de diciembre de 2026. Desde que La misma Luna y El espectro tienen versión inglesa ninguna nota está en ese caso; el mecanismo se queda para la próxima exposición que nazca en un solo idioma.
-- **El enlace desde la exposición** va en su diálogo de información o de ayuda. La plantilla de la exposición lleva el marcador `{{NOTAS}}` y su build, la opción `notas` con su id. Las catorce exposiciones lo tienen.
+- **El enlace desde la exposición** va en su diálogo de información o de ayuda. La plantilla de la exposición lleva el marcador `{{NOTAS}}` y su build, la opción `notas` con su id. Las quince exposiciones lo tienen.
 - **Una nota por exposición antes de la segunda de ninguna.** Las cinco primeras reparten la atención y prueban el mecanismo con matemáticas muy distintas (cents, efemérides, atenuación, plegado, cosmología).
 - **Un enlace puede calcularse.** `enlaces` puede ser una función de lo que da la exposición: la nota de la Luna abre la exposición en el instante que ella misma calcula (el paso por el meridiano), no en uno tecleado. `EXPOS.<id>.vale` dice si un hash es un estado que la exposición entiende, y la comprobación lo exige de cada enlace y de que el texto los use todos.
 - **Formatos de cifra en un solo sitio** (`FORMATOS` en `notas-lib.js`): número, porcentaje, cents, cantidades, años y años luz con su palabra de escala, año del calendario (sin separador de miles) y hora local en una zona. Los títulos pasan también por el formato de miles.
@@ -300,6 +300,30 @@ La nota nombra las revistas y no a los autores en el texto; los nombres están e
 Lo que afirma sin dar cifra: que las plantas y el mar devuelven casi todo lo que recogen es la resta de las dos primeras filas; que al mar le cuesta porque se gasta el carbonato es la sala 3 de la exposición; que el agua del fondo tarda siglos en salir a la superficie es conocimiento general. El hotel es una comparación mía: en él todos los huéspedes se quedan lo mismo y en el aire no.
 
 `notas-check.js` no usa ni las tablas ni las cuentas de la exposición: teclea las cifras de cada artículo, rehace las sumas de exponenciales y busca la mitad paso a paso. El exceso lo compara con el ajuste de la tabla 5 de Joos y otros solo entre los 15 y los 100 años, donde no se aparta un punto de la media de los modelos; antes se aparta hasta 2,2. Mira también que los puntos del carbono 14 vayan primero por encima de la curva de las moléculas y al final por debajo, que es lo que dicen la figura y la tabla.
+
+### Por qué tu cuerpo no se renueva entero cada siete años (`siete`, de El censo de tu cuerpo)
+
+Las cifras salen de los datos y de las cuentas de la exposición y cambian con ella. Van tecleados en el texto los 37 y 38 años de las dos personas del músculo, las dos y las cinco de las neuronas, los años (1964, 1854 y 2005), los 7 a 10 años de Frisén, los 80 días y la familia del ejemplo (80 años y 40 de media). De esos, la comprobación solo mira que sean los mismos en los dos idiomas; los de las neuronas y el músculo los vigila la de la exposición, en sus fichas. Cómo se ha leído cada fuente está en `cuerpo/cuerpo-NOTAS.md`.
+
+| Dato | Nivel | Fuente |
+|---|---|---|
+| De hace siete años quedan el 1,6 % de las células y el 50 % de su peso (de 1,4 a 3,8 y de 41 a 63) | Estimación | El modelo de la exposición, para una persona de 40 años. El margen no es un error estadístico: es el cuerpo entero con todas las duraciones más cortas o con todas las más largas |
+| Quedan el 6 % a los 120 días y el 26 % a los 80; pesando, el 78 % a los 80 | Estimación | El mismo modelo |
+| 30 billones de células; 84 de cada 100, glóbulos rojos; el músculo y la grasa, el 0,2 % de las células y el 71 % de su peso | Estimación | Sender, Fuchs y Milo (2016), con su hoja de cálculo. Su texto dice un 75 % del peso; con su hoja sale el 71,5 |
+| Glóbulos rojos, 106 días; plaquetas, menos de diez; epidermis, 39; forro del intestino, 3,5 | Estimación | Khera y otros (2015); Wessels y otros (1985), 224 horas; Weinstein y otros (1984); Darwich y otros (2014) |
+| Músculo, 15,1 años de media, en dos personas; grasa, un 8 % al año | Estimación | Spalding y otros (2005) y (2008): 8,35 ± 6,6 % al año |
+| Hígado, menos de tres años de media | Estimación | Heinke y otros (2022) |
+| A los 50 años, el 55 % de las células del músculo del corazón son las de nacer | Estimación | Bergmann y otros (2009) |
+| Neuronas de la corteza: del año de nacer en dos personas, y sin rastro de las bombas en las otras cinco | Referencia | Bhardwaj y otros (2006), en su tabla: solo en quien nació después de las pruebas nucleares se puede leer el año |
+| El carbono 14 del aire casi se dobló hacia 1964 | Referencia | Graven y otros (2017): 1,88 veces el de 1950, en el hemisferio norte |
+| La mitad del agua, en 7 días | Referencia | Yamada y otros (2022): un 9,9 % al día de los 18 a los 40 años; ln 2 / 0,099 |
+| La frase, en 1854: «a perfectly new body once in every seven years, or even less» | Referencia | *Household Words*, 23 de diciembre de 1854, pág. 456. No se ha buscado si hay otra más antigua, y la nota dice «ya decía», no «por primera vez» |
+| De 7 a 10 años de media, según Frisén | Estimación | CORDIS, 12 de agosto de 2005. No está en el artículo de ese año |
+| Un cuerpo nuevo cada 80 días | Referencia | *Scientific American*, abril de 2021, leídas las dos frases que se usan |
+
+Lo que afirma sin dar cifra: que en 80 días se fabrican casi tantas células como hay, y que la mayoría son de la sangre, lo exige la comprobación; que una célula cambia sus piezas mientras vive y que el ADN de una que ya no se divide no se toca es lo que supone el método de Spalding y otros. La familia del recién nacido y su abuela es una comparación mía.
+
+`notas-check.js` no usa ni los datos ni las cuentas de la exposición: teclea el censo y las duraciones de cada estudio, suma por tandas lo que queda de lo que vive un plazo y saca el recambio del músculo siguiendo su edad media paso a paso. Coincide con la exposición en una décima de punto en once momentos, contando y pesando.
 
 ## Cómo escribir una nota nueva
 
