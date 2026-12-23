@@ -239,6 +239,7 @@ De los 92, el desfase común a todas sus ondas frente al atlas sin resumir es de
 29. **Un arrastre rápido no se come el toque siguiente.** Con `touch-action: none` la página no se desplaza, pero Chromium sigue tomando un arrastre rápido por un impulso, cree que el toque que viene detrás es para frenarlo y se lo calla: el botón no responde a la primera. Se cura anulando el `touchmove` en el visor. Si el dedo recorre 260 px en 150 ms, pasa siempre; en 200, ya no. Les pasa también a una página vacía y a las otras dieciséis exposiciones, que siguen sin la cura.
 30. **Un nombre no se corta.** El título del panel cabe siempre entero en un renglón. Si le falta ancho, cede antes lo que se sabe por otro lado: deja de decir dónde está el puerto, después el día de la semana o el mes con todas sus letras, y solo al final encoge la letra del nombre.
 31. **En los móviles más pequeños se van antes los botones que la curva.** Con el recorrido abierto y sin sitio se retiran la cabecera y los botones de mirar de otra manera, que cada parada ya pone. La curva es lo que la parada está contando.
+32. **Cada día dice si el Sol ayuda o estorba.** Fuera de la luna llena, la nueva y los cuartos, la lectura de la sala 2 decía siempre que el Sol «ni ayuda ni estorba del todo», también la víspera de la luna llena, con la marea del dibujo casi en lo más alto. Ahora la compara con la que haría la Luna sola, en los centímetros que se leen, y dice las dos. El Sol ayuda mientras está a menos de unos 50° de la línea de la Luna: algo más de la mitad del mes.
 
 ### Cambios respecto al plan
 
@@ -328,8 +329,8 @@ Lo demás son cuentas de la página, y `mareas-check.js` las repite por otro cam
 
 Todas el 23 de diciembre de 2026, en Chromium sin cabeza, con las tipografías reales servidas en local.
 
-- `node mareas/mareas-check.js`, sin problemas: las cuentas contra las mismas hechas de otra manera, seis puertos contra las predicciones de la NOAA, cada mareógrafo contra su celda del atlas, los datos, la plantilla, los enlaces, el manejo del toque y los textos, con cada cifra vuelta a calcular o a teclear y la misma en los dos idiomas (484 textos).
-- **La comprobación, comprobada.** 206 errores metidos a propósito, uno a uno, en los datos, las cuentas, el mapa, la lógica, los textos, la plantilla, los estilos y el ensamblado. A la primera se le escaparon 25; ahora los caza todos.
+- `node mareas/mareas-check.js`, sin problemas: las cuentas contra las mismas hechas de otra manera, seis puertos contra las predicciones de la NOAA, cada mareógrafo contra su celda del atlas, los datos, la plantilla, los enlaces, el manejo del toque y los textos, con cada cifra vuelta a calcular o a teclear y la misma en los dos idiomas (486 textos).
+- **La comprobación, comprobada.** 218 errores metidos a propósito, uno a uno, en los datos, las cuentas, el mapa, la lógica, los textos, la plantilla, los estilos y el ensamblado. A la primera se le escaparon 25; ahora los caza todos.
 - **Barrido.** 3 526 pantallas, en los dos idiomas, de 320 × 480 a 2 560 × 1 300, con las once paradas del recorrido, y otras tantas con el aviso de idioma puesto: ningún rótulo pisado, cortado ni fuera de la pantalla, ningún control encima de otro ni fuera del margen, y ningún error de consola. Lo único que avisa está en los límites.
 - **Los cien puertos**, uno a uno, en ocho tamaños, en las salas 2 y 3 y en los dos idiomas (6 400 pantallas). El barrido solo pasa por unos cuantos, y un nombre largo se corta donde los demás caben.
 - **Manejo.** Unas 760 comprobaciones entre los dos idiomas: teclado, recorrido, dedo con radio, ratón, el mar en marcha, movimiento reducido, enlaces buenos y rotos, y la hora de cada puerto vista desde tres husos y en los días de 23 y de 25 horas.
