@@ -38,11 +38,8 @@ const nombres = Object.create(null);
 function nombre(o) { const k = o.tipo + o.id; if (!nombres[k]) { const v = MTT.nombre(T, o); nombres[k] = { n: prose(v.n), f: prose(v.f), c: prose(v.c) }; } return nombres[k]; }
 const nomS = h => prose(h.t ? NT[h.id] : T.hitos[h.id].n), fraS = h => prose((T.hitos[h.id] || {}).c || '');
 /* de qué casa es una fuente, y su página */
-const casa = c => /^met/.test(c) ? 'met' : FUENTES[c][0];
-function pagina(c, lugar, ano) {
-  if (!/^met/.test(c)) return FUENTES[c][1];
-  const l = LUGARES.find(q => q.id === (c.split('.')[1] || lugar)); return MTT.pagina(l.met, ano);
-}
+const casa = c => FUENTES[c] ? FUENTES[c][0] : 'met';
+const pagina = (c, lugar, l) => FUENTES[c] ? FUENTES[c][1] : MTT.pagina(LUGARES, c, lugar, l.p || l.a);
 
 /* ---------- estado ---------- */
 /* c: el año que hay bajo el corte, en la cuenta seguida y con decimales; z: cuántos años se ven de lado a lado; corte: lo que
@@ -206,7 +203,7 @@ function rotulos(a, b) {
   });
   if (L.junto) return;
   /* los nombres de los sucesos, donde caben, por orden de preferencia y, con la misma, del más cercano al corte al más lejano */
-  const otros = [], libre = (v, p, q) => v.every(([s, t]) => q <= s || p >= t), zs = 12.5;
+  const otros = [[L.xc - 4, L.xc + 4]], libre = (v, p, q) => v.every(([s, t]) => q <= s || p >= t), zs = 12.5;
   letra(z, 600); ctx.fillStyle = TENUE; ctx.fillText(T.ui.otros, 20, L.otros + L.ho - 5);
   for (const h of SUC.filter(h => X(h.y) > L.xl + 4 && X(h.y) < L.xr - 4).sort((p, q) => p.p - q.p || Math.abs(p.y - S.c) - Math.abs(q.y - S.c))) {
     const x = X(h.y), s = nomS(h), w = ancho(s, zs, 500), luz = enCorte(h, a, b);
@@ -302,7 +299,7 @@ const dFicha = $('#d-ficha'), dLista = $('#d-lista');
 let ficha = null;
 /* las lecturas de un extremo, una por línea: la fecha y quién la da, con enlace a su página */
 function lecturasHTML(x, lugar) {
-  const m = new Map(); for (const l of x.L) { const k = T.f.lectura(fEx(l), l.ca), v = m.get(k) || []; for (const c of l.de) { const n = T.fuentes[casa(c)]; if (!v.some(q => q.n === n)) v.push({ n, u: pagina(c, lugar, l.a) }); } m.set(k, v); }
+  const m = new Map(); for (const l of x.L) { const k = T.f.lectura(fEx(l), l.ca), v = m.get(k) || []; for (const c of l.de) { const n = T.fuentes[casa(c)]; if (!v.some(q => q.n === n)) v.push({ n, u: pagina(c, lugar, l) }); } m.set(k, v); }
   return [...m].map(([k, v]) => `${esc(prose(k))}: ${v.map(q => q.u ? `<a href="${esc(q.u)}" target="_blank" rel="noopener">${esc(prose(q.n))}</a>` : esc(prose(q.n))).join('; ')}`).join('<br>');
 }
 const certezaDe = x => MTT.certeza(x, casa);

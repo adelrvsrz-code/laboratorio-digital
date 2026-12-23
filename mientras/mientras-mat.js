@@ -14,7 +14,7 @@
      MTT.nombre(T, cosa)             cómo se llama un estado o un reinado: en su banda, en una frase y en corto
      MTT.imperios(LS, a)             los imperios que están a la vez en varios lugares
      MTT.huecos(lugar, a, b)         los años sin reinado entre dos fechas
-     MTT.pagina(lugar, ano)          la página del museo Met que cubre ese año en ese lugar
+     MTT.pagina(LUGARES, c, l, ano)  la página del museo Met de la lectura `c` de un año en ese lugar
      MTT.paso(px, min)               cada cuántos años lleva una marca la regla
    Un año es un tramo: el 1492 va de 1492,0 a 1493,0. Lo que ocurre en un año se coloca en su mitad, y un corte por un año
    pasa por ahí. Si ese año hubo un relevo, el corte da a quien llega. */
@@ -35,7 +35,8 @@ function leeReino(s) {
   const i = [], z = [];
   for (const [de, f] of partes(s)) {
     const m = f.split('..'); if (m.length !== 2) throw new Error('reinado mal escrito: ' + f);
-    if (m[0]) i.push(fecha(m[0], de)); if (m[1]) z.push(fecha(m[1], de));
+    const x = m[0] && fecha(m[0], de), y = m[1] && fecha(m[1], de); if (x && y) x.p = y.a;   /* los dos años salen de la misma línea de la misma página, la del segundo (pagina) */
+    if (x) i.push(x); if (y) z.push(y);
   }
   return { i, z };
 }
@@ -165,12 +166,16 @@ function huecos(l, a, b, min = 1) {
   return V;
 }
 
-/* La cronología del museo Met va por regiones y periodos: la página que cubre un año, o la del periodo más cercano que tenga
-   esa región en la lista del lugar */
+/* La cronología del museo Met va por regiones y periodos. `c` es la fuente como se escribe en los datos: «met», la región del
+   lugar; «met.egi», la de otro; «met.07cam», esa página y no otra. Sin página dicha, es la del periodo de ese año, o la del más
+   cercano que tenga esa región en la lista del lugar */
 const TOPES = [[2, -2000], [3, -1000], [4, 0], [5, 500], [6, 1000], [7, 1400], [8, 1600], [9, 1800], [10, 1900], [11, Infinity]];
-function pagina(met, y) {
-  const n = TOPES.find(([, t]) => y <= t)[0], hay = Object.keys(met).map(Number).sort((p, q) => Math.abs(p - n) - Math.abs(q - n) || p - q)[0];
-  return `https://www.metmuseum.org/toah/ht/${String(hay).padStart(2, '0')}/${met[hay]}.html`;
+function pagina(LUGARES, c, lugar, y) {
+  const d = c.split('.')[1] || '', url = (p, r) => `https://www.metmuseum.org/toah/ht/${p}/${r}.html`;
+  if (/^\d\d/.test(d)) return url(d.slice(0, 2), d.slice(2));
+  const met = LUGARES.find(l => l.id === (d || lugar)).met, n = TOPES.find(([, t]) => y <= t)[0];
+  const hay = Object.keys(met).map(Number).sort((p, q) => Math.abs(p - n) - Math.abs(q - n) || p - q)[0];
+  return url(String(hay).padStart(2, '0'), met[hay]);
 }
 
 /* La marca más fina de la regla que deja al menos `min` píxeles entre dos */
