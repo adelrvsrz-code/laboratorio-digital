@@ -88,7 +88,7 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .puerto:not(:has(:focus-visible)){outline:0}
 .puerto:hover .n{text-decoration:underline;text-decoration-color:var(--tint);text-underline-offset:4px}
 .navega{flex:none;display:flex;align-items:center;gap:4px;pointer-events:auto}
-.navega span{min-width:11.5ch;text-align:center;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.navega span{min-width:var(--fecha,11.5ch);text-align:center;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .navega .chipb.redondo{width:32px;height:32px;padding:0;justify-content:center}
 .navega svg{width:16px;height:16px;flex:none}
 
@@ -215,7 +215,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   #cartela .x{margin-left:2px}
   .idioma a::before,.mas::before{inset:-16px -4px -6px}
   .puerto .n{font-size:17.5px}
-  .navega span{min-width:10ch;font-size:13px}
+  .navega span{font-size:13px}
   .dock{padding:8px calc(12px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));gap:12px}
   /* un deslizador ocupa 28 px de alto y un botón, 36: con 12 entre filas, sus centros quedan a 44; dos deslizadores seguidos piden 16 */
   .fila{gap:12px 12px}
@@ -268,9 +268,10 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 /* paso 3: la lectura en dos líneas; con el recorrido, sin el mando de la distancia */
 .ap3 .lectura{max-height:36px}
 .ap3.con-cartela .sec{display:none}
-/* paso 4, el último: sin ese mando; con el recorrido, sin cabecera (la cartela tiene su propio botón de cerrar) */
+/* paso 4, el último: sin ese mando; con el recorrido, sin cabecera (la cartela tiene su propio botón de cerrar) y sin los botones de
+   mirar de otra manera, que cada parada ya pone */
 .ap4 .sec{display:none}
-.ap4.con-cartela .top{display:none}
+.ap4.con-cartela .top,.ap4.con-cartela:not(.low) #f-modo{display:none}
 /* pantallas bajas (móvil apaisado): cabecera y pie mínimos para que quede dibujo */
 .low .arriba{padding-top:calc(8px + env(safe-area-inset-top,0px));gap:6px}
 .low .top{position:absolute;right:calc(18px + env(safe-area-inset-right,0px));top:calc(8px + env(safe-area-inset-top,0px));left:auto}
@@ -281,7 +282,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .low .salas button{padding:5px 12px 5px 6px}
 .low .seg button{padding:4px 11px;font-size:13px}
 .low .puerto .n{font-size:17px}
-.low .navega span{min-width:10ch;font-size:13px}
+.low .navega span{font-size:13px}
 .low .dock{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px));gap:10.5px}
 .low .fila{gap:4px 12px;flex-wrap:nowrap}
 .low .btn{padding:5px 13px;font-size:13.5px}
@@ -290,10 +291,15 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .low .campo{flex:1 1 150px;max-width:none;gap:8px}
 .low .campo label{display:none}
 .low .campo input{width:64px;min-width:64px;flex-basis:64px}
+/* en las más estrechas, el mando de la distancia de la Luna no cabe junto al de la caída */
+@media (max-width:660px){
+  .low .sec{display:none}
+}
 @media (max-width:620px){
   .low .salas button{padding-right:9px}
-  .low .seg button{padding:4px 8px}
+  .low .seg button{padding:4px 6px;font-size:12.5px}
   .low .btn{padding:5px 10px}
+  .low .chipb{padding:4px 8px}
 }
 /* los botones y los mandos de una sala, en la misma línea */
 .low body:not([data-vista="luna-y-sol"]) .dock{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px}

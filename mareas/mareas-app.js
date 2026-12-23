@@ -39,7 +39,7 @@ const medianoche = (ms, tz) => desdeLocal(floor(local(ms, tz) / DIA) * DIA, tz);
 const escribe = (l, o) => intl({ timeZone: 'UTC', ...o }).format(l).replace(/[.,]/g, '');
 const reloj = (ms, tz) => { const m = floor(local(ms, tz) / MIN) % 1440; return floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
 const dia = (ms, tz) => escribe(local(ms, tz), { day: 'numeric', month: 'short' }), diaSem = (ms, tz) => escribe(local(ms, tz), { weekday: 'short', day: 'numeric' });
-const fecha = (ms, tz) => escribe(local(ms, tz), { weekday: 'short', day: 'numeric', month: 'short' }), ano = (ms, tz) => new Date(local(ms, tz)).getUTCFullYear(), mes = (ms, tz) => escribe(local(ms, tz), { month: S.mob ? 'short' : 'long', year: 'numeric' });
+const fecha = (ms, tz) => escribe(local(ms, tz), { weekday: 'short', day: 'numeric', month: 'short' }), ano = (ms, tz) => new Date(local(ms, tz)).getUTCFullYear(), mes = (ms, tz, corto) => escribe(local(ms, tz), { month: corto ? 'short' : 'long', year: 'numeric' });
 
 /* ---------- datos ---------- */
 const COL = { cian: '#5ee0ff', naranja: '#ff9a6a', ambar: '#ffd166', verde: '#7ee8a2', luna: '#e4e8ff' };
@@ -177,7 +177,7 @@ function fase(x, y, r, e, sur) {
    dibujo, que así puede ser más grande */
 const GOTAS = 72, NIVEL_MAR = 1.35, LUNA_R = .2727, FILA = 42, CENTRO = (h, d) => MAREA.cae(0, 0, d, h)[0];
 function disponerCaer(x, y, w, h) {
-  const W = Math.min(w, 1180), x0 = x + (w - W) / 2, fila = W < 640 && h > 200, alto = h - 24 - (fila ? FILA : 0), R = Math.min(alto / (fila ? 2.8 : 3.1), W * (fila ? .2 : .15), 165), r = .62 * R, rl = clamp(R * LUNA_R, 9, 44), cy = y + alto / 2 + 2;
+  const W = Math.min(w, 1180), x0 = x + (w - W) / 2, fila = W < 640 && (h > 200 || W < 420), alto = h - 24 - (fila ? FILA : 0), R = Math.min(alto / (fila ? 2.8 : 3.1), W * (fila ? .2 : .15), 165), r = .62 * R, rl = clamp(R * LUNA_R, 9, 44), cy = y + alto / 2 + 2;
   const a0 = x0 + r * NIVEL_MAR + (fila ? 6 : 24), corre = W * (fila ? .05 : .07), xl = x0 + W - rl - (fila ? 4 : 30), D = xl - corre - rl - (fila ? 10 : 72) - r * (NIVEL_MAR + .3) - a0, hondo = -MAREA.cae(0, MAREA.RT, LEJOS.min, CAIDA.max / 60)[1];
   L.caer = { x: x0, w: W, y, h, cy, a0, xl, corre, rl, cam: [{ R: r, x: a0, k: D / CENTRO(CAIDA.max / 60, LEJOS.min) }, { R, x: x0 + (W - 2 * rl) * .47, k: (NIVEL_MAR - 1.03) * R / hondo }], fila: fila && cy + alto / 2 + 18, base: y + h - 12 };
 }
@@ -205,7 +205,7 @@ function cifrasCaer(o, cx, y, R1, Q, f, c) {
   const l = clavada || desde ? [[T.f.cvMenos(clavada ? m1(m) : corta(cae(0) - cae(-1))), T.ui['cv.detras'], -1], [T.f.cvMas(clavada ? m1(m) : corta(cae(1) - cae(0))), T.ui['cv.delante'], 1]] : [[m0(cae(-1)), T.ui['cv.detras'], -1], [m0(cae(0)), T.ui['cv.tierra'], 0], [m0(cae(1)), T.ui['cv.delante'], 1]];
   ctx.save(); ctx.globalAlpha = clavada ? c : (1 - c) * abs(2 * f - 1);
   for (const [s, que, lado] of l) {
-    const sep = Math.max(R1, 88), [x, yy, al] = o.fila ? [clamp(cx, o.x + sep + 30, o.x + o.w - sep - 30) + lado * sep, o.fila, 'center'] : lado ? [cx + lado * (Math.max(abs(Q[lado > 0 ? 0 : GOTAS / 2][0]), R1) + 10), y + 2, lado > 0 ? 'left' : 'right'] : [cx, y - R1 - 30, 'center'];
+    const sep = Math.max(R1, 88), [x, yy, al] = o.fila ? [clamp(cx, o.x + sep + 30, o.x + o.w - sep - 30) + lado * sep, o.fila, 'center'] : lado ? [cx + lado * (Math.max(abs(Q[lado > 0 ? 0 : GOTAS / 2][0]), R1) + 10), y + 2, lado > 0 ? 'left' : 'right'] : [cx, Math.max(y - R1 - 30, o.y + 13), 'center'];
     fuente(S.mob ? 15 : 17, 700); rotuloSobre(prose(s), x, yy, TINTA, al); fuente(12.5, 500); rotuloSobre(prose(que), x, yy + 16, TENUE, al);
   }
   ctx.restore();
@@ -246,30 +246,43 @@ const FASES = ['nueva', 'crece1', 'cuarto1', 'crece2', 'llena', 'mengua1', 'cuar
 function faseDe(q, t) { const a = medianoche(t, q.tz); return guardado(['fase', q.tz, a].join(), () => { const [antes, luego] = [a, medianoche(a + 1.2 * DIA, q.tz)].map(x => floor(cielo(x).e / 90)); return FASES[2 * luego + (antes === luego ? 1 : 0)]; }); }
 
 /* ---------- el panel de un puerto, que comparten las salas 2 y 3 ---------- */
-/* Su título (#tit, que es de la interfaz: el nombre, que abre la lista, y el mes o el día), unas cifras si hay sitio y su curva */
-const TIT = 46;
+/* Su título (#tit, que es de la interfaz: el nombre, que abre la lista, y el mes o el día), unas cifras si hay sitio y su curva. Lo
+   mínimo que ocupa es ese título, la fila de las lunas, 36 px de curva, las horas o los días y el aviso */
+const altoTit = () => S.low ? 40 : 46, altoPanel = () => altoTit() + 20 + 36 + 18 + 17;
 function disponerPanel(x, y, w, h) {
-  const cifras = S.ancha && h > 340 ? 132 : 0, hc = Math.min(h - TIT - cifras, S.ancha ? 280 : 240); L.pan = { x, y, w, h: TIT + cifras + hc, cifras };
-  const yc = y + TIT + cifras; L.cur = { x, w, y: yc + 20, h: hc - 20 - 18 - 17, base: yc + hc - 17 - 18, pie: yc + hc - 3 }; L.cur.ym = L.cur.y + L.cur.h / 2; L.cur.a = L.cur.h / 2 - 2;
+  const tit = altoTit(), cifras = S.ancha && h > 340 ? 132 : 0, hc = Math.min(h - tit - cifras, S.ancha ? 280 : 240); L.pan = { x, y, w, h: tit + cifras + hc, cifras, tit };
+  const yc = y + tit + cifras; L.cur = { x, w, y: yc + 20, h: hc - 20 - 18 - 17, base: yc + hc - 17 - 18, pie: yc + hc - 3 }; L.cur.ym = L.cur.y + L.cur.h / 2; L.cur.a = L.cur.h / 2 - 2;
 }
-/* dónde está el puerto se dice si cabe entero junto a su nombre y a la fecha */
-function cabeSitio() { const s = $('#n-s'), n = $('#n-p'); s.hidden = false; s.hidden = s.scrollWidth > s.clientWidth + 1 || n.scrollWidth > n.clientWidth + 1; }
+/* El título cabe siempre entero en un renglón. Si le falta ancho, deja de decir dónde está el puerto; después, el día de la semana o
+   el mes con todas sus letras, y por último encoge el nombre. La fecha ocupa siempre lo que la más larga (--fecha): si no, sus
+   flechas se moverían al pulsarlas. Se mira al cambiar de puerto, de sala o de medidas */
+let tituloDe = '', corto = false;
+const textoFecha = (ms, tz) => S.vista === 'mar' ? (corto ? dia : fecha)(ms, tz) : mes(ms, tz, corto);
+function ponFecha(c) { corto = c; fuente(S.mob || S.low ? 13 : 14, 600); let m = 0; for (let i = 0; i < 366; i++) m = Math.max(m, ancho(textoFecha(Date.UTC(2028, 0, 1, 12) + i * DIA, 'UTC'))); titEl.style.setProperty('--fecha', Math.ceil(m) + 3 + 'px'); }
+function titular() {
+  if (!L.pan) return; const n = $('#n-p'), s = $('#n-s'), clave = [S.p, S.vista, floor(L.pan.w), letras].join(), sobra = e => e.scrollWidth > e.clientWidth + 1; txt(n, nombre(S.p)); txt(s, sitio(S.p));
+  if (clave !== tituloDe) { tituloDe = clave; n.style.fontSize = ''; s.hidden = false; ponFecha(false); s.hidden = sobra(s) || sobra(n); if (sobra(n)) ponFecha(true); if (sobra(n)) n.style.fontSize = floor(10 * parseFloat(getComputedStyle(n).fontSize) * n.clientWidth / n.scrollWidth) / 10 + 'px'; }
+  txt($('#n-t'), textoFecha(S.t, P().tz));
+}
 function ponTitulo() {
-  const p = L.pan; titEl.hidden = !p; if (p) { titEl.style.left = round(p.x) + 'px'; titEl.style.top = round(p.y) + 'px'; titEl.style.width = floor(p.w) + 'px'; cabeSitio(); }
+  const p = L.pan; titEl.hidden = !p; if (p) { titEl.style.left = round(p.x) + 'px'; titEl.style.top = round(p.y) + 'px'; titEl.style.width = floor(p.w) + 'px'; titular(); }
 }
 /* El hueco se reparte entre el dibujo de la sala y el panel: uno junto a otro o uno encima de otro, lo que deje más grande el dibujo.
-   prop: cuántas veces más ancho que alto es el dibujo; ley: el alto que necesita además su leyenda; parte: cuánto ancho se lleva como mucho */
-function reparte(x, y, w, h, prop, ley, parte, minimo) {
-  const sep = S.low ? 18 : clamp(w * .035, 18, 40), wp = clamp(w * (1 - parte), Math.min(260, w * .45), 620), wa = Math.min(w - wp - sep, (h - ley) * prop), hp = Math.max(minimo, S.H * .2), wb = Math.min(w, (h - hp - ley - 8) * prop);
+   prop: cuántas veces más ancho que alto es el dibujo; ley: el alto que necesita además su leyenda; parte: cuánto ancho se lleva como
+   mucho; comodo: el alto que se le da al panel cuando va debajo, si no hay que quitárselo. A su lado, el panel necesita ancho para su
+   título. Si no hay sitio para los dos, se queda el dibujo */
+function reparte(x, y, w, h, prop, ley, parte, comodo) {
+  const sep = S.low ? 18 : clamp(w * .035, 18, 40), wp = clamp(w * (1 - parte), S.low ? 270 : 300, 620), wa = Math.min(w - wp - sep, (h - ley) * prop), util = h - ley - 8, hp = clamp(util * .55, altoPanel(), Math.max(comodo, S.H * .2)), wb = Math.min(w, (util - hp) * prop);
   if (wa >= wb && wa > 120) { const lado = Math.max(w - wa - sep, wp), wt = wa + sep + Math.min(lado, 620), x0 = x + (w - wt) / 2, alto = wa / prop + ley, hc = Math.min(h, S.ancha ? 470 : 340); return { dib: { x: x0, y: y + (h - alto) / 2, w: wa, h: wa / prop }, pan: { x: x0 + wa + sep, y: y + Math.max(0, (h - hc) / 2), w: Math.min(lado, 620), h: hc } }; }
-  if (wb > 150) { const ha = wb / prop, resto = h - ha - ley - 8, hc = Math.min(resto, 330), aire = (resto - hc) / 2; return { dib: { x: x + (w - wb) / 2, y: y + aire, w: wb, h: ha }, pan: { x, y: y + aire + ha + ley + 8, w, h: hc } }; }
+  if (wb > 100) { const ha = wb / prop, resto = util - ha, hc = Math.min(resto, 330), aire = (resto - hc) / 2; return { dib: { x: x + (w - wb) / 2, y: y + aire, w: wb, h: ha }, pan: { x, y: y + aire + ha + ley + 8, w, h: hc } }; }
   const wd = Math.min(w, (h - ley) * prop); return { dib: { x: x + (w - wd) / 2, y: y + (h - ley - wd / prop) / 2, w: wd, h: wd / prop }, pan: null };
 }
-/* las rayas de la altura: cero y unas cuantas a cada lado, con su cifra; si no caben todas, solo la de más arriba y la de más abajo.
-   Devuelve dónde ha quedado cada cifra: hasta qué x y a qué altura */
-function rejaAltura(o, tope) {
-  const puestas = [], paso = [.25, .5, 1, 2, 4, 5].find(p => tope / p <= 2.01) || 6, n = floor(tope / paso + 1e-9), cada = paso / tope * o.a >= 16 ? 1 : n; fuente(12);
-  for (let i = -n; i <= n; i++) { const z = i * paso, y = o.ym - z / tope * o.a; linea(o.x, y, o.x + o.w, y, i ? REJA : RAYA); if (i && !(i % cada)) { const s = U(signo(z, paso < .5 ? 2 : paso < 1 ? 1 : 0), 'm'), b = i > 0 ? y + 12 : y - 4; rotuloSobre(s, o.x + 1, b, TENUE); puestas.push([o.x + 1 + ancho(s), b]); } }
+/* las rayas de la altura: cero y unas cuantas a cada lado, con su cifra; si no caben todas, solo la de más arriba y la de más abajo. La
+   que caería encima de otra cosa, que va en evita ([desde qué x, a qué altura]), no se escribe. Devuelve dónde ha quedado cada una:
+   hasta qué x y a qué altura */
+function rejaAltura(o, tope, evita) {
+  const puestas = [], paso = [.25, .5, 1, 2, 4, 5].find(p => tope / p <= 2.01) || 6, n = floor(tope / paso + 1e-9), cada = paso / tope * o.a >= 22 ? 1 : n; fuente(12);
+  for (let i = n; i >= -n; i--) { const z = i * paso, y = o.ym - z / tope * o.a; linea(o.x, y, o.x + o.w, y, i ? REJA : RAYA); if (i && !(i % cada)) { const s = U(signo(z, paso < .5 ? 2 : paso < 1 ? 1 : 0), 'm'), b = i > 0 ? y + 12 : y - 4, x1 = o.x + 1 + ancho(s); if (evita.some(([x, v]) => x < x1 + 4 && abs(v - b) < 14) || puestas.some(([, v]) => abs(v - b) < 12)) continue; rotuloSobre(s, o.x + 1, b, TENUE); puestas.push([x1, b]); } }
   return puestas;
 }
 /* una curva entre dos bordes, como un trazo: f da la altura en cada píxel */
@@ -286,8 +299,14 @@ function aviso(o, otra) {
 }
 
 /* ---------- sala 2: la Luna y el Sol ---------- */
-/* tx: desde dónde se escribe en sus esquinas */
-function disponerCorro(d, tx) { const R = Math.min(d.h / 5.35, d.w / 6.1, 96), ro = 2.34 * R; L.corro = { ...d, tx, R, ro, rl: R * LUNA_R, rs: R * .36, cx: d.x + d.w - ro - R * .32 - (S.low ? 0 : Math.max(0, (d.w - 6.1 * R) / 2)), cy: d.y + d.h / 2, k: .5 * R / .62 }; }
+/* tx: desde dónde se escribe en sus esquinas, las que deja libres el corro; aire: cuánto ancho queda en un renglón antes de llegar a
+   él. Si a lo que sube el mar por la Luna le falta sitio para decir de quién es, el corro encoge un poco */
+const aire = (o, y) => { const d = abs(y - o.px / 3 - o.cy); return o.cx - o.tx - 8 - (d < o.ro ? Math.sqrt(o.ro ** 2 - d ** 2) : 20); };
+function disponerCorro(d, tx) {
+  const px = S.low ? 12 : S.mob ? 12.5 : 13.5, alto = px + 4.5, o = L.corro = { ...d, tx, px, alto }, todo = Math.min(d.h / 5.35, d.w / 6.1, 96);
+  const con = R => { const ro = 2.34 * R; Object.assign(o, { R, ro, rl: R * LUNA_R, rs: R * .36, cx: d.x + d.w - ro - R * .32 - (S.low ? 0 : Math.max(0, (d.w - 6.1 * R) / 2)), cy: d.y + d.h / 2, k: .5 * R / .62 }); };
+  fuente(px); const pide = 20 + ancho(prose(T.f.cvDeLuna(enCm(.88)))), falta = () => aire(o, d.y + d.h - 4 - 2 * alto) < pide; con(todo); for (let R = todo; falta() && R > .84 * todo;) con(R *= .97); if (falta()) con(todo);
+}
 /* la Tierra gira cada día, y al pasar los días deprisa no se vería: se dibuja siempre a la misma hora del reloj, la del estado */
 function dibCorro() {
   const o = L.corro, { A, e } = cielo(V.t), giro = PI - cielo(S.t).s[0] * RAD, am = PI + e * RAD, zl = MAREA.sube('luna', A.dl), zs = MAREA.sube('sol', A.ds), R1 = o.R * NIVEL_MAR;
@@ -299,10 +318,9 @@ function dibCorro() {
   /* el puerto, en su sitio si está en el hemisferio que se ve, y si no, en el borde */
   const q = P(), ap = giro + q.lon * RAD, rp = o.R * (q.lat > 0 ? cos(q.lat * RAD) : 1); disco(o.cx + rp * cos(ap), o.cy - rp * sin(ap), 3.4, '#fff'); aro(o.cx + rp * cos(ap), o.cy - rp * sin(ap), 6, '#fff', 1.4);
   o.xl = o.cx + o.ro * cos(am); o.yl = o.cy - o.ro * sin(am); luna(o.xl, o.yl, o.rl); if (cogida()) aro(o.xl, o.yl, o.rl + 5, '#fff', 1.6);
-  /* En las esquinas que deja libres el corro: qué luna es y a cuánto está, y lo que sube y baja el mar por la Luna, por el Sol y por
-     los dos. De cada renglón, lo que cabe antes de llegar al corro */
-  const px = S.low ? 12 : S.mob ? 12.5 : 13.5, alto = px + 4.5, hueco = y => { const d = abs(y - px / 3 - o.cy); return o.cx - o.tx - 8 - (d < o.ro ? Math.sqrt(o.ro ** 2 - d ** 2) : 20); };
-  const di = (y, col, peso, x, ...l) => { fuente(px, peso); rotulo(cabe(l, hueco(y) - x), o.tx + x, y, col); };
+  /* En las esquinas: qué luna es y a cuánto está, y lo que sube y baja el mar por la Luna, por el Sol y por los dos. De cada renglón,
+     lo que cabe */
+  const { px, alto } = o, di = (y, col, peso, x, ...l) => { fuente(px, peso); rotulo(cabe(l, aire(o, y) - x), o.tx + x, y, col); };
   di(o.y + px, TINTA, 700, 0, T.fases[faseDe(P(), V.t)]); di(o.y + px + alto, TENUE, 500, 0, T.f.cvLuna(km(round(A.dl / 100) * 100)), km(round(A.dl / 100) * 100));
   [[COL.luna, 'cvDeLuna', 1.5 * zl], [COL.ambar, 'cvDeSol', 1.5 * zs], [COL.cian, 'cvDeAmbos', MAREA.recorrido(A.dl, A.ds, e)]].forEach(([col, f, z], i) => { const y = o.y + o.h - 4 - (2 - i) * alto; if (i < 2) linea(o.tx, y - 4, o.tx + 14, y - 4, col, 2); else { ctx.fillStyle = 'rgba(94,224,255,.72)'; ctx.fillRect(o.tx, y - 9, 14, 10); } di(y, i < 2 ? TENUE : TINTA, i < 2 ? 500 : 700, 20, T.f[f](enCm(z)), enCm(z)); });
 }
@@ -316,14 +334,17 @@ function dibMes() {
     hoja.clave = clave; hoja.c.width = Math.ceil(o.w * dpr) + 2; hoja.c.height = Math.ceil((o.h + 4) * dpr); const g = hoja.c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, -o.x * dpr, (2 - o.y) * dpr);
     const p = trazo(o, x => q.z(m.a + x / o.w * (m.b - m.a)), q.tope, Math.max(.5, 1 / dpr)); rellena(g, o, p); g.strokeStyle = 'rgba(228,232,255,.85)'; g.lineWidth = 1; g.lineJoin = 'round'; g.stroke(p);
   }
-  rejaAltura(o, q.tope); ctx.drawImage(hoja.c, o.x, o.y - 2, hoja.c.width / dpr, hoja.c.height / dpr);
+  /* la marea más grande y la más pequeña del mes, de pleamar a bajamar, sin que las cruce la raya del día ni se pisen */
+  const xt = X(V.t), mete = (x, a) => clamp(x, o.x + a, o.x + o.w - a); fuente(12.5, 600);
+  const marcas = [[m.viva, TINTA], [m.muerta, TENUE]].map(([[t, z], col]) => { const n = m2(z), a = ancho(n) / 2, x = X(t); return [n, mete(abs(x - xt) < a + 6 ? xt + (x < xt && xt - o.x > 2 * a + 7 || o.x + o.w - xt < 2 * a + 7 ? -1 : 1) * (a + 7) : x, a), Math.min(o.ym + Math.min(o.a, z / 2 / q.tope * o.a) + 15, o.base - 2), col, a]; }), [p1, p2] = marcas;
+  if (abs(p1[1] - p2[1]) < p1[4] + p2[4] + 6 && abs(p1[2] - p2[2]) < 14) p2[1] = mete(p1[1] + (p1[4] + p2[4] + 8) * (p2[1] < p1[1] && p1[1] - o.x > p1[4] + 2 * p2[4] + 8 || p1[1] + p1[4] + 2 * p2[4] + 8 > o.x + o.w ? -1 : 1), p2[4]);
+  rejaAltura(o, q.tope, marcas.map(([, x, y, , a]) => [x - a, y])); ctx.drawImage(hoja.c, o.x, o.y - 2, hoja.c.width / dpr, hoja.c.height / dpr);
   for (const [t, e] of m.fases) { const x = clamp(X(t), o.x + 8, o.x + o.w - 8); linea(x, o.y - 2, x, o.base, 'rgba(238,240,255,.28)', 1, [2, 4]); fase(x, o.y - 11, 7, e, q.lat < 0); }
   /* los días */
-  const xt = X(V.t); fuente(12.5, 700); const hoy = String(new Date(local(V.t, q.tz)).getUTCDate()), ah = ancho(hoy) / 2 + 5; rotulo(hoy, clamp(xt, o.x + ah, o.x + o.w - ah), o.base + 15, TINTA, 'center'); fuente(12);
-  for (const d of [1, 5, 10, 15, 20, 25, 30]) { const x = X(m.a + (d - .5) * DIA); if (d <= m.n && abs(x - xt) > 16 && x < o.x + o.w - 4) rotulo(String(d), x, o.base + 15, TENUE, 'center'); }
+  fuente(12.5, 700); const hoy = String(new Date(local(V.t, q.tz)).getUTCDate()), ah = ancho(hoy) / 2 + 5, xh = clamp(xt, o.x + ah, o.x + o.w - ah); rotulo(hoy, xh, o.base + 15, TINTA, 'center'); fuente(12);
+  for (const d of [1, 5, 10, 15, 20, 25, 30]) { const x = X(m.a + (d - .5) * DIA), s = String(d); if (d <= m.n && abs(x - xh) > ah + ancho(s) / 2 + 2 && x < o.x + o.w - 4) rotulo(s, x, o.base + 15, TENUE, 'center'); }
   linea(xt, o.y - 18, xt, o.base, '#fff', 1.6); disco(xt, o.ym - clamp(q.z(V.t) / q.tope, -1, 1) * o.a, 4.5, '#fff');
-  /* la marea más grande y la más pequeña del mes, de pleamar a bajamar, sin que las cruce la raya del día */
-  fuente(12.5, 600); for (const [[t, z], col] of [[m.viva, TINTA], [m.muerta, TENUE]]) { const n = m2(z), a = ancho(n) / 2, x = X(t), al = abs(x - xt) < a + 6 ? xt + (x < xt ? -1 : 1) * (a + 7) : x; rotuloSobre(n, clamp(al, o.x + a, o.x + o.w - a), Math.min(o.ym + Math.min(o.a, z / 2 / q.tope * o.a) + 15, o.base - 2), col, 'center'); }
+  fuente(12.5, 600); for (const [n, x, y, col] of marcas) rotuloSobre(n, x, y, col, 'center');
   aviso(o);
 }
 
@@ -392,17 +413,17 @@ const porCien = () => mapa.M ? ent(100 * mapa.parte) : '';
    Luna; detrás, la del otro mar */
 function dibTira() {
   const o = L.cur; if (!o) return; const q = P(), h = clamp(o.w / 9, 32, 56), pxh = o.w / h, xc = o.x + o.w / 2, t = V.t, X = ms => xc + (ms - t) / HORA * pxh, ms = x => t + (x + o.x - xc) / pxh * HORA, f = suave(V.real), D = delDibujo(q), Y = z => o.ym - clamp(z / q.tope, -1.05, 1.05) * o.a; o.pxh = pxh; o.xc = xc;
-  const eje = rejaAltura(o, q.tope);
+  /* la altura de esa hora, en el lado que la curva deja libre: subiendo, antes de la hora, y bajando, después */
+  const z = f === 1 ? q.z(t) : f === 0 ? D(t) : mezcla(D(t), q.z(t), f), sube = (f > .5 ? q.z(t + 5 * MIN) > q.z(t - 5 * MIN) : D(t + 5 * MIN) > D(t - 5 * MIN)); fuente(14, 700); const sz = altura(z), wz = ancho(sz), xz = sube ? xc - 9 - wz : xc + 9, yz = clamp(Y(z) - 9, o.y + 12, o.base - 5);
+  const eje = rejaAltura(o, q.tope, [[xz, yz]]);
   const esta = trazo(o, x => f === 1 ? q.z(ms(x)) : f === 0 ? D(ms(x)) : mezcla(D(ms(x)), q.z(ms(x)), f), q.tope), otra = trazo(o, x => f > .5 ? D(ms(x)) : q.z(ms(x)), q.tope); rellena(ctx, o, esta);
   ctx.setLineDash([3, 4]); ctx.strokeStyle = OTRA; ctx.lineWidth = 1.2; ctx.stroke(otra); ctx.setLineDash([]); ctx.strokeStyle = '#e4e8ff'; ctx.lineWidth = 1.8; ctx.lineJoin = 'round'; ctx.stroke(esta);
   for (const [u, lado] of pasos(q, t)) { const x = X(u); if (x < o.x + 6 || x > o.x + o.w - 6) continue; linea(x, o.y - 3, x, o.base, 'rgba(238,240,255,.3)', 1, [2, 4]); if (lado > 0) luna(x, o.y - 11, 6.5); else aro(x, o.y - 11, 6, '#fff', 1.2, [2.5, 2.5]); }
   /* las horas: cada seis; a medianoche, el día */
   const M0 = medianoche(t, q.tz), puestos = []; for (let d = -2; d <= 3; d++) { const a = desdeLocal(local(M0, q.tz) + d * DIA, q.tz), x = X(a), s = diaSem(a, q.tz); fuente(12, 600); const w = ancho(s) / 2; if (x > o.x - w * .2 && x < o.x + o.w - 4) { linea(x, o.base - 4, x, o.base + 3, TENUE); const c = clamp(x, o.x + w, o.x + o.w - w); rotulo(s, c, o.base + 15, TINTA, 'center'); puestos.push([c, w]); } }
-  fuente(12); for (let d = -2; d <= 3; d++) for (const k of [6, 12, 18]) { const a = desdeLocal(local(M0, q.tz) + d * DIA + k * HORA, q.tz), x = X(a), s = k + ':00', w = ancho(s) / 2; if (x < o.x + w || x > o.x + o.w - w || puestos.some(([c, v]) => abs(c - x) < v + w + 5)) continue; linea(x, o.base - 3, x, o.base + 2, TENUE); rotulo(s, x, o.base + 15, TENUE, 'center'); }
+  fuente(12); for (let d = -2; d <= 3; d++) for (const k of [6, 12, 18]) { const a = desdeLocal(local(M0, q.tz) + d * DIA + k * HORA, q.tz), x = X(a), s = k + ':00', w = ancho(s) / 2; if (x < o.x + w || x > o.x + o.w - w || puestos.some(([c, v]) => abs(c - x) < v + w + 5)) continue; linea(x, o.base - 3, x, o.base + 2, TENUE); rotulo(s, x, o.base + 15, TENUE, 'center'); puestos.push([x, w]); }
   /* a qué hora es cada pleamar */
   const modo = S.mar === 'dibujo' ? 'dibujo' : 'real', E = V.real === (modo === 'dibujo' ? 0 : 1) ? tramo(q, t, modo) : []; fuente(12.5, 600);
-  /* la altura de esa hora, en el lado que la curva deja libre: subiendo, antes de la hora, y bajando, después */
-  const z = f === 1 ? q.z(t) : f === 0 ? D(t) : mezcla(D(t), q.z(t), f), sube = (f > .5 ? q.z(t + 5 * MIN) > q.z(t - 5 * MIN) : D(t + 5 * MIN) > D(t - 5 * MIN)); fuente(14, 700); const sz = altura(z), wz = ancho(sz), xz = sube ? xc - 9 - wz : xc + 9, yz = clamp(Y(z) - 9, o.y + 12, o.base - 5); fuente(12.5, 600);
   for (const [u, a, que] of E) { const x = X(u), s = reloj(u, q.tz), w = ancho(s) / 2, y = Math.max(Y(a) - 7, o.y + 10); if (que < 0 || x < o.x + w || x > o.x + o.w - w) continue; disco(x, Y(a), 2.6, COL.ambar); if (abs(x - xc) > w + 6 && !(x + w > xz - 6 && x - w < xz + wz + 6 && abs(y - yz) < 15) && !eje.some(([b, v]) => x - w < b + 5 && abs(y - v) < 14)) rotuloSobre(s, x, y, COL.ambar, 'center'); }
   linea(xc, o.y - 18, xc, o.base, '#fff', 1.6); disco(xc, Y(z), 4.5, '#fff'); fuente(14, 700); rotuloSobre(sz, xz, yz, '#fff'); aviso(o, T.modos[S.mar === 'dibujo' ? 'real' : 'dibujo']);
 }
@@ -419,7 +440,7 @@ function disponer() {
 }
 /* las cifras del panel, cuando hay sitio */
 function dibCifras() {
-  const p = L.pan; if (!p || !p.cifras) return; const q = P(), w = (p.w - 24) / 2, y = p.y + TIT + 38, px = 30, caja = (i, s, que) => cifra(s, p.x + i * (w + 24), y, w, TINTA, px, prose(que));
+  const p = L.pan; if (!p || !p.cifras) return; const q = P(), w = (p.w - 24) / 2, y = p.y + p.tit + 38, px = 30, caja = (i, s, que) => cifra(s, p.x + i * (w + 24), y, w, TINTA, px, prose(que));
   if (S.vista === 'luna-y-sol') { const c = cielo(V.t); caja(0, enCm(MAREA.recorrido(c.A.dl, c.A.ds, c.e)), T.ui['cv.recorrido']); caja(1, m2(delDia(q, S.t)), T.f.cvHoy(nombre(q.id))); return; }
   if (S.mar === 'acierto') { caja(0, porCien() ? T.f.cvDe(porCien()) : '…', T.ui['cv.partes']); caja(1, q.una ? T.ui['cv.una'] : rato(retrasoDe(q), 5), q.una ? T.f.cvUna(nombre(q.id)) : T.f.cvRetraso(nombre(q.id), retrasoDe(q) > 0)); return; }
   const d = marea(q, V.t, S.mar); caja(0, altura(V.real === 0 || V.real === 1 ? d.z : marea(q, V.t, 'real').z), T.f.cvAhora(nombre(q.id), d.sube));
@@ -485,9 +506,9 @@ function pintar() {
   const q = P(); body.dataset.modo = S.vista === 'caer' ? S.caer : S.mar; body.dataset.vivo = S.vivo;
   if (S.vista === 'caer') { marcar(CH.caer, S.caer); poner(rH, $('#o-h'), S.h, rato(S.h * MIN)); poner(rD, $('#o-d'), S.d, km(S.d)); }
   else {
-    if (sP.value !== S.p) sP.value = S.p; txt($('#n-p'), nombre(S.p)); txt($('#n-s'), sitio(S.p)); cabeSitio();
-    if (S.vista === 'luna-y-sol') { const l = new Date(local(S.t, q.tz)); rT.min = 1; rT.max = new Date(Date.UTC(l.getUTCFullYear(), l.getUTCMonth() + 1, 0)).getUTCDate(); poner(rT, $('#o-t'), l.getUTCDate(), dia(S.t, q.tz), fecha(S.t, q.tz)); txt($('#n-t'), mes(S.t, q.tz)); }
-    else { marcar(CH.mar, S.mar); const d = mandoDia(); rT.min = 0; rT.max = d.n - 1; poner(rT, $('#o-t'), clamp(floor((S.t - d.a) / PASO), 0, d.n - 1), reloj(S.t, q.tz), T.f.vozHora(reloj(S.t, q.tz), fecha(S.t, q.tz))); txt($('#n-t'), fecha(S.t, q.tz)); }
+    if (sP.value !== S.p) sP.value = S.p; titular();
+    if (S.vista === 'luna-y-sol') { const l = new Date(local(S.t, q.tz)); rT.min = 1; rT.max = new Date(Date.UTC(l.getUTCFullYear(), l.getUTCMonth() + 1, 0)).getUTCDate(); poner(rT, $('#o-t'), l.getUTCDate(), dia(S.t, q.tz), fecha(S.t, q.tz)); }
+    else { marcar(CH.mar, S.mar); const d = mandoDia(); rT.min = 0; rT.max = d.n - 1; poner(rT, $('#o-t'), clamp(floor((S.t - d.a) / PASO), 0, d.n - 1), reloj(S.t, q.tz), T.f.vozHora(reloj(S.t, q.tz), fecha(S.t, q.tz))); }
     for (const [b, k] of [['#b-antes', 'antes'], ['#b-luego', 'luego']]) { const s = T.ui[k + (S.vista === 'mar' ? '.dia' : '.mes')]; if ($(b).getAttribute('aria-label') !== s) { $(b).setAttribute('aria-label', s); $(b).title = s; } }
   }
   const a = S.juega ? 'para' : 'anda'; if (bAnda.dataset.que !== a + S.vista) { bAnda.dataset.que = a + S.vista; bAnda.classList.toggle('va', S.juega); bAnda.setAttribute('aria-label', T.ui[S.juega ? 'para' : 'anda.' + S.vista]); bAnda.title = bAnda.getAttribute('aria-label'); }
@@ -770,7 +791,7 @@ function darPista() {
   quitarPista(); if (!S.listo || S.paso >= 0 || S.vista === 'caer' || dadas.has(S.vista)) return; dadas.add(S.vista);
   txt(hint, prose(T.ui['pista.' + S.vista])); hint.classList.remove('off'); pista = setTimeout(quitarPista, 9000); ponerPista();
 }
-function ponerPista() { const o = L.corro || L.mapa; if (hint.classList.contains('off') || !o) return; hint.style.left = o.x + o.w / 2 + 'px'; hint.style.top = o.y + o.h - (L.corro ? 44 : 52) + 'px'; }
+function ponerPista() { const o = L.corro || L.mapa; if (hint.classList.contains('off') || !o) return; const a = hint.offsetWidth / 2 + 10; hint.style.left = clamp(o.x + o.w / 2, a, Math.max(a, S.W - a)) + 'px'; hint.style.top = o.y + o.h - (L.corro ? 44 : 52) + 'px'; }
 function quitarPista() { clearTimeout(pista); hint.classList.add('off'); }
 
 /* ---------- arranque ---------- */
