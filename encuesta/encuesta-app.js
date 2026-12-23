@@ -127,7 +127,7 @@ function measure(apretar) {
   root.classList.toggle('low', S.low); root.classList.toggle('ancha', S.ancha);
   if (apretar !== true) { root.classList.remove(...APRIETO); txt(lecturaEl, frases.join(' ')); }
   APRIETO.some((c, i) => { if (dock.getBoundingClientRect().top - arriba.getBoundingClientRect().bottom >= (S.low ? BAJO : MINIMO[S.vista])[i]) return true; root.classList.add(c); });
-  if (apretar !== true) ajustarLectura();
+  ajustarLectura();
   const top = arriba.getBoundingClientRect().bottom, bot = dock.getBoundingClientRect().top;
   const cs = getComputedStyle(arriba), mas = S.mob ? 0 : 6, lado = S.low && S.W >= 560 && S.paso >= 0;
   S.cajas = [Math.round(top), Math.round(bot)]; root.style.setProperty('--pie', Math.round(S.H - bot + 8) + 'px');
@@ -138,6 +138,9 @@ function measure(apretar) {
   if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
   disponer(); colocar(true); ponerPista(); S.dirty = true;
 }
+
+/* si ese borde ya no está donde se midió */
+const movido = (el, lado, i) => Math.round(el.getBoundingClientRect()[lado]) !== S.cajas[i];
 
 /* ---------- letra y trazos ---------- */
 const fuente = (px, peso) => { ctx.font = `${peso || 500} ${px}px ${FT}`; }, titulo = px => { ctx.font = `700 ${px}px ${FD}`; };
@@ -202,14 +205,19 @@ function disponerMoneda(x, y, w, h) {
     const cols = W >= 560 ? 12 : 6, filas = MONEDA.n / cols, cab = S.low ? 50 : 92, p = Math.min(W / cols, 78, (h - cab - 6) / filas), yt = y + Math.max(0, (h - cab - filas * p) * .42);
     o.esc = { cols, p, r: p * .38, x: o.cx - cols * p / 2, y: yt + cab, yt }; return;
   }
-  /* las filas de una serie: la tuya, si la hay, y la de la moneda */
-  const cuantas = S.t.length === MONEDA.n ? 2 : 1, ph = S.low ? 21 : clamp(h * .072, 25, 36);
+  /* las filas de una serie: la tuya, si la hay, y la de la moneda. Con muy poco alto se renuncia, por este orden, al montón, a tu
+     fila y a la de la moneda: lo que no puede faltar son los dos muros y sus cuentas. Vale lo primero que deja granos que se ven */
+  const suyas = S.t.length === MONEDA.n ? 2 : 1, ph = S.low ? 21 : clamp(h * .072, 25, 36);
   fuente(13, 600); const izq = Math.max(...['cv.tu', 'cv.moneda'].map(k => ancho(T.ui[k]))) + 14, der = Math.max(ancho(T.f.cvRacha('8')), 40) + 12, p = Math.min(ph * .98, (W - izq - der) / MONEDA.n), xf = o.cx - (izq + der + p * MONEDA.n) / 2 + izq;
-  o.filas = { x: xf, p, r: p * .4, y: Array.from({ length: cuantas }, (_, i) => y + ph * (i + .5)), izq };
-  /* los dos paneles: el de la gente y el de la moneda. Si no hay alto, el montón va al lado del muro */
-  const y1 = y + ph * cuantas + (S.low ? 6 : 14), hp = y + h - y1, sep = S.mob ? 18 : clamp(W * .05, 26, 60), pw = (W - sep) / 2, lado = hp < 250 && pw > 290, tit = S.mob ? 20 : 24, eje = 17;
-  const wm = lado ? pw * .56 : pw, xl = lado ? wm + 16 : 0, wl = pw - xl, alto = lado ? hp - tit - 62 - eje : clamp(hp * .23, 44, 120), hm = lado ? hp - tit : hp - tit - 64 - alto - eje;
-  Object.assign(o, { y1, pw, sep, tit, lado, muro: Object.assign(reparteMuro(wm, hm), { h: hm }), mon: Object.assign(reparteMonton(wl, alto - 14), { x: xl, w: wl, base: y + h - eje, alto }), yc: lado ? y1 + tit + 14 : y1 + tit + hm + 26 });
+  /* los dos paneles: el de la gente y el de la moneda. Si no hay alto y sí ancho, el montón va al lado del muro */
+  const sep = S.mob ? 18 : clamp(W * .05, 26, 60), pw = (W - sep) / 2, tit = S.mob ? 20 : 24, eje = 17;
+  const con = (filas, pila) => {
+    const y1 = y + ph * filas + (filas ? S.low ? 6 : 14 : 0), hp = y + h - y1, lado = pila && hp < 250 && pw > 290;
+    const wm = lado ? pw * .56 : pw, xl = lado ? wm + 16 : 0, wl = pw - xl, alto = !pila ? 0 : lado ? hp - tit - 62 - eje : clamp(hp * .23, 44, 120), hm = Math.max(12, lado ? hp - tit : hp - tit - 64 - alto - (pila ? eje : 0));
+    return { y1, pw, sep, tit, lado, muro: reparteMuro(wm, hm), mon: Object.assign(pila ? reparteMonton(wl, alto - 14) : { d: 0 }, { x: xl, w: wl, base: y + h - eje, alto }), yc: lado ? y1 + tit + 14 : y1 + tit + hm + 26, filas };
+  };
+  let m = null; for (const [filas, pila] of [[suyas, true], [suyas, false], [1, false], [0, false]]) { const q = con(filas, pila); if (!m || q.muro.d > m.muro.d) m = q; if (m.muro.d >= 1.7) break; }
+  Object.assign(o, m, { filas: { x: xf, p, r: p * .4, y: Array.from({ length: m.filas }, (_, i) => y + ph * (i + .5)), izq } });
 }
 function dibEscribe() {
   const o = L.mon.esc, cx = L.mon.cx, w = L.mon.w, van = S.t.length; let y = o.yt + (S.low ? 18 : 26);
@@ -225,12 +233,12 @@ function dibMuro(l, x, y) {
   l.forEach((q, i) => {
     const X = x + Math.floor(i / m.f) * m.cw, Y = y + (i % m.f + .5) * m.py;
     for (const [a, b] of q.rachas) capsula(X + a * m.px + m.px / 2 - r - 1, Y - r - 1, (b - a) * m.px + 2 * r + 2, 2 * r + 2, 'rgba(255,209,102,.22)');
-    for (let k = 0; k < MONEDA.n; k++) { const col = q.rachas.some(([a, b]) => k >= a && k <= b) ? COL.ambar : 'rgba(150,160,206,.72)', xk = X + (k + .5) * m.px; if (q.s[k] === '0') disco(xk, Y, r, col); else aro(xk, Y, r - hueca / 2, col, hueca); }
+    for (let k = 0; k < MONEDA.n; k++) { const col = q.rachas.some(([a, b]) => k >= a && k <= b) ? COL.ambar : 'rgba(150,160,206,.72)', xk = X + (k + .5) * m.px; if (q.s[k] === '0') disco(xk, Y, r, col); else aro(xk, Y, Math.max(.3, r - hueca / 2), col, hueca); }
   });
 }
 /* cuántas series tienen 0, 1, 2… cruces; en color, las que van casi a medias; el triángulo es la del visitante */
 function dibMonton(l, x, col, mia) {
-  const m = L.mon.mon, x0 = x + m.x, pc = m.w / (MONEDA.n + 1), c = Array(MONEDA.n + 1).fill(0); for (const q of l) c[q.cruces]++;
+  const m = L.mon.mon; if (!m.d) return; const x0 = x + m.x, pc = m.w / (MONEDA.n + 1), c = Array(MONEDA.n + 1).fill(0); for (const q of l) c[q.cruces]++;
   linea(x0, m.base + .5, x0 + m.w, m.base + .5, RAYA);
   c.forEach((n, k) => { const medias = Math.abs(k - MONEDA.n / 2) <= 1, X = x0 + (k + .5) * pc; for (let i = 0; i < n; i++) { const u = Math.floor(i / m.n), en = Math.min(m.n, n - u * m.n); disco(X + (i % m.n - (en - 1) / 2) * m.d, m.base - (u + .5) * m.d - 1, m.d * .45, medias ? col : 'rgba(150,160,206,.6)'); } });
   const mitad = MONEDA.n / 2; marcas([[x0 + (mitad + .5) * pc, T.f.cvReparto(mitad, mitad), TINTA, 600], [x0 + .5 * pc, T.f.cvReparto(MONEDA.n, 0)], [x0 + (MONEDA.n + .5) * pc, T.f.cvReparto(0, MONEDA.n)], [x0 + 3.5 * pc, T.f.cvReparto(9, 3)], [x0 + 9.5 * pc, T.f.cvReparto(3, 9)]], m.base + 16, x0 - 6, x0 + m.w + 6);
@@ -238,7 +246,7 @@ function dibMonton(l, x, col, mia) {
 }
 function dibMoneda() {
   const o = L.mon; if (o.esc) { dibEscribe(); return; }
-  const f = o.filas, mia = S.t.length === MONEDA.n ? medir(S.t) : null, filas = (mia ? [[T.ui['cv.tu'], S.t, MONEDA.n]] : []).concat([[T.ui['cv.moneda'], suelta(), V.tira]]);
+  const f = o.filas, mia = S.t.length === MONEDA.n ? medir(S.t) : null, filas = (mia ? [[T.ui['cv.tu'], S.t, MONEDA.n]] : []).concat([[T.ui['cv.moneda'], suelta(), V.tira]]).slice(-f.y.length || 9);
   filas.forEach(([s, t, van], i) => { fuente(13, 600); rotulo(s, f.x - 10, f.y[i] + 4.5, i === filas.length - 1 ? COL.cian : '#fff', 'right'); doce(t, f.x, f.y[i], f.p, f.r, van); if (van >= MONEDA.n) { const l = ENC.larga(t); fuente(13, 600); rotulo(T.f.cvRacha(ent(l)), f.x + f.p * MONEDA.n + 10, f.y[i] + 4.5, l >= MONEDA.racha ? COL.ambar : TENUE); } });
   const van = Math.round(V.muro), suyas = deMoneda().slice(0, van), foco = S.foco;
   const letra = S.mob ? 13.5 : 15; fuente(letra, 600); const corto = ['cv.gente', 'cv.cien'].some(k => ancho(prose(T.ui[k])) > o.pw) ? '.c' : '';          /* los dos rótulos, largos o cortos a la vez */
@@ -258,9 +266,9 @@ function dibMoneda() {
 const enX = (o, e) => o.cx + e * o.sx, enY = (o, n) => o.y + (Math.log10(n) - o.l0) / (o.l1 - o.l0) * o.h, deY = (o, y) => 10 ** (o.l0 + clamp((y - o.y) / o.h, 0, 1) * (o.l1 - o.l0));
 const CAJA = .5;                                     /* puntos que ocupa cada columna del montón */
 function disponerEmbudo(x, y, w, h, [de, a]) {
-  const lado = S.ancha || S.low && w > 520, izq = S.ancha ? 78 : 0, W = lado ? Math.min((w - izq) * .66, S.low ? 520 : 780) : w, cw = lado ? Math.min(w - izq - W - 40, 340) : 0, x0 = x + izq + Math.max(0, w - izq - W - (cw ? cw + 40 : 0)) / 2;
+  const lado = S.ancha || S.low && w > 520, izq = S.ancha ? 94 : 0, W = lado ? Math.min((w - izq) * .66, S.low ? 520 : 780) : w, cw = lado ? Math.min(w - izq - W - 40, 340) : 0, x0 = x + izq + Math.max(0, w - izq - W - (cw ? cw + 40 : 0)) / 2;
   const cab = 20, eje = 22, alto = clamp(h * .27, 40, 160), o = { x: x0, y: y + cab, w: W, h: h - cab - eje - alto - 12, l0: Math.log10(de), l1: Math.log10(a), cx: x0 + W / 2, sx: W / (2 * EMBUDO.puntos) };
-  L.emb = o; L.pila = { base: y + h - eje, alto, d: Math.min(o.sx * CAJA, 9) }; L.col = lado ? { x: x0 + W + 40, w: cw } : null; L.izq = izq;
+  L.emb = o; L.pila = { base: y + h - eje, alto, d: Math.min(o.sx * CAJA, 9), ycif: y + h - eje - (alto > 60 ? 46 : 26), tres: alto > 60 }; L.col = lado ? { x: x0 + W + 40, w: cw } : null; L.izq = izq;
 }
 /* la forma del embudo, desde `de` personas hasta `a`; m(n), el margen con n; dx, cuántos puntos se ha ido */
 function pintarEmbudo(o, m, de, a, dx, relleno, borde, guion) {
@@ -273,7 +281,7 @@ function pintarEmbudo(o, m, de, a, dx, relleno, borde, guion) {
 /* a cuánta gente corresponde cada altura. En una ventana ancha los rótulos van fuera del embudo; salvo: el del corte; aros: [x, y]
    de lo que no se puede pisar */
 function escala(o, lista, salvo, aros = []) {
-  for (const n of lista) { const Y = enY(o, n); if (salvo && Math.abs(Y - enY(o, salvo)) < 15 || !L.izq && aros.some(([x, y]) => x < o.x + 90 && Math.abs(y - Y) < 24)) continue; const s = n === lista[0] ? T.f.personas(muchas(n)) : muchas(n); fuente(12.5); if (L.izq) { rotulo(n === lista[0] && ancho(s) > L.izq - 14 ? muchas(n) : s, o.x - 14, Y + 4.5, TENUE, 'right'); linea(o.x - 8, Y, o.x, Y, REJA); } else rotuloSobre(s, o.x + 3, n === lista[0] ? Y - 6 : Y + 4.5, TENUE); }
+  for (const n of lista) { const Y = enY(o, n), d = salvo ? Y - enY(o, salvo) : 99; if ((L.izq ? Math.abs(d) < 15 : d > -30 && d < 15) || !L.izq && aros.some(([x, y]) => x < o.x + 90 && Math.abs(y - Y) < 24)) continue; const s = n === lista[0] ? T.f.personas(muchas(n)) : muchas(n); fuente(12.5); if (L.izq) { rotulo(n === lista[0] && ancho(s) > L.izq - 14 ? muchas(n) : s, o.x - 14, Y + 4.5, TENUE, 'right'); linea(o.x - 8, Y, o.x, Y, REJA); } else rotuloSobre(s, o.x + 3, n === lista[0] ? Y - 6 : Y + 4.5, TENUE); }
 }
 /* la línea que se arrastra, con su asa y lo que marca */
 function corte(o, n, s) {
@@ -338,7 +346,7 @@ function dibEncuesta() {
   escala(o, [10, 100, 1000, 10000, 100000].filter(q => q <= N), S.n); corte(o, S.n, T.f.personas(muchas(S.n)));
   const en = e => [enX(o, e), F.pct((S.p + e) / 100), TENUE]; marcas([[o.cx, F.pct(S.p / 100), TINTA, 700], ...(S.p > 50 && S.p < 50 + EMBUDO.puntos ? [[enX(o, 50 - S.p), F.pct(.5), COL.naranja, 600]] : []), en(-20), en(20), en(-10), en(10), [enX(o, 100 - S.p), F.pct(1), TENUE]].filter(q => q[0] <= Math.min(o.x + o.w + 1, enX(o, 100 - S.p) + .5) && q[0] >= o.x - 1), t.base + 17, o.x - 6, o.x + o.w + 6);
   /* el margen, a lo ancho del embudo, justo pasado el corte */
-  const m = margen(), xm = enX(o, m); if (m > 0 && xm < o.x + o.w - 4) { const Y = yc + 13; linea(enX(o, -m), Y, xm, Y, 'rgba(238,240,255,.8)', 1.4); for (const q of [-m, m]) linea(enX(o, q), Y - 4, enX(o, q), Y + 4, 'rgba(238,240,255,.8)', 1.4); fuente(13, 600); const s = T.f.mas(puntos(m)); if (xm + 8 + ancho(s) < o.x + o.w) rotuloSobre(s, xm + 8, Y + 4.5, TINTA); }
+  const m = margen(), xm = enX(o, m); if (m > 0 && xm < o.x + o.w - 4) { const Y = yc + 13; linea(enX(o, -m), Y, xm, Y, 'rgba(238,240,255,.8)', 1.4); for (const q of [-m, m]) linea(enX(o, q), Y - 4, enX(o, q), Y + 4, 'rgba(238,240,255,.8)', 1.4); fuente(13, 600); const s = T.f.mas(puntos(m)); if (xm + 8 + ancho(s) < o.x + o.w * (!L.col && Y + 22 > t.ycif ? .66 : 1)) rotuloSobre(s, xm + 8, Y + 4.5, TINTA); }
   cifrasEncuesta(fin, sel, m);
 }
 /* las cifras: en una ventana ancha, a un lado; si no, junto al montón */
@@ -352,7 +360,7 @@ function cifrasEncuesta(fin, sel, m) {
     return;
   }
   const q = una || todas; if (!q) return; const w = o.w * .33, d = Math.max(0, ...Array.from({ length: capa.k }, (_, i) => V.px[i] - o.cx)); if (o.cx + d + 12 > o.x + o.w - w) return;
-  cifra(q[0], o.x + o.w, t.base - (t.alto > 60 ? 46 : 26), w, q[1], 17, [].concat(q[2]).slice(0, 1).map(s => [[s]]).concat(q[3] ? [[[q[3]], COL.naranja]] : []), 'right');
+  cifra(q[0], o.x + o.w, t.ycif, w, q[1], 17, [[[q[2]]], ...(q[3] && t.tres ? [[[q[3]], COL.naranja]] : [])], 'right');
 }
 
 /* ---------- sala 3: la tortilla ---------- */
@@ -360,10 +368,10 @@ function cifrasEncuesta(fin, sel, m) {
    de encuestas como las dos elegidas si en el país nadie cambiara de idea: un punto por pareja */
 const EJE_CIS = [68, 78], CAJA_PAR = .125, TOPE_PAR = 5.5, DE_A = COL.cian, DE_B = COL.naranja;
 function disponerTortilla(x, y, w, h) {
-  const lado = S.ancha || S.low && w > 480, W = Math.min(w, 1140), x0 = x + (w - W) / 2, sep = lado ? clamp(W * .05, 22, 64) : 0, wa = lado ? (W - sep) * .43 : W, ha = lado ? h : clamp(h * .43, 118, 300), pie = 19, cab = S.low ? 20 : 26;
+  const lado = S.ancha || S.low && w > 480, solo = !lado && h < 230, W = Math.min(w, 1140), x0 = x + (w - W) / 2, sep = lado ? clamp(W * .05, 22, 64) : 0, wa = lado ? (W - sep) * .43 : W, ha = lado || solo ? h : clamp(h * .43, 118, 300), pie = 19, cab = S.low ? 20 : 26;
   const alto = lado ? Math.min(h, 520) : h, y0 = y + (h - alto) / 2, a = { x: x0, y: y0, w: wa, y0: y0 + cab + 14, y1: (lado ? y0 + alto : y0 + ha) - pie, xp: x0 + 40 }; a.pc = (a.x + a.w - a.xp) / CIS.length;
   const bx = lado ? x0 + wa + sep : x0, by = lado ? y0 : y0 + ha + 10, bw = lado ? W - wa - sep : W, bh = y0 + alto - by, b = { x: bx, y: by, w: bw, base: by + bh - pie, d: bw / (2 * TOPE_PAR / CAJA_PAR + 2), cx: bx + bw / 2 }; b.alto = b.base - by - cab - 6;
-  L.tor = { a, b };
+  L.tor = { a, b: solo ? null : b };                                                     /* sin alto para los dos dibujos, uno encima de otro, se queda el de los veranos */
 }
 const cajaPar = d => clamp(Math.round(d / CAJA_PAR), -TOPE_PAR / CAJA_PAR, TOPE_PAR / CAJA_PAR);
 function dibTortilla() {
@@ -379,7 +387,7 @@ function dibTortilla() {
   const p = losPares(), d = Math.abs(p.d), xs = X(v) + 13, y1 = Y(u.con), y2 = Y(v.con), hacia = y2 < y1 ? -1 : 1; linea(xs, y1, xs, y2, DE_B, 1.6); if (Math.abs(y2 - y1) > 7) { ctx.beginPath(); ctx.moveTo(xs, y2); ctx.lineTo(xs - 4, y2 - hacia * 6); ctx.lineTo(xs + 4, y2 - hacia * 6); ctx.fillStyle = DE_B; ctx.fill(); }
   fuente(12.5, 700); if (a.pc > 74) rotuloSobre(signo(p.d), xs + 7, (y1 + y2) / 2 + 4, DE_B);
   /* los pares */
-  const van = Math.round(V.pares), tope = TOPE_PAR / CAJA_PAR, todas = new Map(), ya = new Map(), enP = e => b.cx + e / CAJA_PAR * b.d, corteP = d - REDONDEO; for (const q of p.l) { const c = cajaPar(q); todas.set(c, (todas.get(c) || 0) + 1); }
+  if (!b) return; const van = Math.round(V.pares), tope = TOPE_PAR / CAJA_PAR, todas = new Map(), ya = new Map(), enP = e => b.cx + e / CAJA_PAR * b.d, corteP = d - REDONDEO; for (const q of p.l) { const c = cajaPar(q); todas.set(c, (todas.get(c) || 0) + 1); }
   const alta = Math.max(...todas.values()), paso = Math.min(b.d, (b.alto - b.d) / Math.max(1, alta - 1)); let fuera = 0;
   fuente(S.mob || S.low ? 13 : 14, 600); rotulo(cabe([T.ui['cv.pares'], T.ui['cv.pares.c'], T.ui['cv.pares.cc']], b.w), b.x, b.y + 12, TINTA); linea(b.x, b.base + .5, b.x + b.w, b.base + .5, RAYA);
   for (let i = 0; i < van; i++) { const c = cajaPar(p.l[i]), k = ya.get(c) || 0, no = Math.abs(p.l[i]) >= corteP; ya.set(c, k + 1); if (no) fuera++; disco(b.cx + c * b.d, b.base - b.d / 2 - 1 - k * paso, b.d * .46, no ? DE_B : 'rgba(150,160,206,.75)'); }
@@ -422,7 +430,7 @@ function dibUrnas() {
   const c = cajas(i0), k = (t.alto - 4) / c.alta, g = o.sx * CAJA; for (let i = 0; i < c.si.length; i++) { const X = enX(o, (i - c.t - .5) * CAJA), a = c.si[i] * k, b = c.no[i] * k; ctx.fillStyle = 'rgba(94,224,255,.8)'; ctx.fillRect(X, t.base - a, g - .6, a); ctx.fillStyle = COL.naranja; ctx.fillRect(X, t.base - a - b, g - .6, b); }
   ctx.beginPath(); c.azar.forEach((q, i) => { const X = enX(o, (i - c.t - .5) * CAJA), y = t.base - q * k; if (i) ctx.lineTo(X, y); else ctx.moveTo(X, y); ctx.lineTo(X + g, y); }); ctx.strokeStyle = 'rgba(238,240,255,.85)'; ctx.lineWidth = 1.2; ctx.stroke(); linea(o.x, t.base + .5, o.x + o.w, t.base + .5, RAYA);
   if (Math.abs(V.ir) > .04) linea(enX(o, V.ir), o.y, enX(o, V.ir), t.base + 4, 'rgba(255,209,102,.6)', 1, [2, 4]);
-  fuente(12.5, 600); { const X = o.cx + g * 1.5 + 8, s = cabe(T.ui['cv.solo'], o.x + o.w - (L.col ? 0 : o.w * .3 + 10) - X); if (t.alto > 60) rotuloSobre(s, X, t.base - c.azar[c.t] * k + 11, TINTA); }
+  fuente(12.5, 600); { const X = o.cx + g * 1.5 + 8, s = cabe(T.ui['cv.solo'], o.x + o.w - (L.col ? 0 : o.w * .3 + 10) - X); if (t.tres) rotuloSobre(s, X, t.base - c.azar[c.t] * k + 11, TINTA); }
   /* las que preguntaron a muchísima gente */
   corte(o, S.desde, T.f.cvDesde(muchas(S.desde)));
   escala(o, [100, 1000, 10000, 100000, 1000000], S.desde, GRANDES.map(q => [enX(o, falloDe(q)), enY(o, q.n)]));
@@ -434,7 +442,7 @@ function dibUrnas() {
   /* cuántas acertaron */
   const s = T.f.cvDe(...deCien(si, N)), px = S.low ? 19 : 28; if (L.col) { const q = L.col; let y = o.y + (S.low ? 14 : 34); y += cifra(s, q.x, y, q.w, COL.cian, px, [[renglones(T.ui['cv.acertaron'], q.w)], [[T.ui['cv.serian']], TINTA]]) + (S.low ? 26 : 50); if (y < t.base - 20) y += cifra(muchasUrnas(N), q.x, y, q.w, TINTA, S.low ? 17 : 22, [[S.low ? [T.ui['cv.urnas.c']] : renglones(T.f.cvUrnas(TABLAS.desde, TABLAS.hasta), q.w)]]) + (S.low ? 26 : 50);
     if (S.r !== 1 && y < t.base - 20) cifra(puntos(irse(S.r)), q.x, y, q.w, COL.ambar, S.low ? 17 : 22, [[S.low ? [T.ui['cv.tuerce.c']] : renglones(T.f.cvTuerce(F.num(Math.abs(S.r)), S.r > 0), q.w)]]); }
-  else cifra(s, o.x + o.w, t.base - (t.alto > 60 ? 46 : 26), o.w * .3, COL.cian, 17, [[[[T.ui['cv.dentro'], T.ui['cv.dentro.c']]]], [[[T.ui['cv.serian'], T.ui['cv.serian.c']]], TINTA]], 'right');
+  else cifra(s, o.x + o.w, t.ycif, o.w * .3, COL.cian, 17, [[[[T.ui['cv.dentro'], T.ui['cv.dentro.c']]]], ...(t.tres ? [[[[T.ui['cv.serian'], T.ui['cv.serian.c']]], TINTA]] : [])], 'right');
 }
 /* de cada cien, si son bastantes; si no, cuántas y de cuántas */
 const deCien = (c, n) => n >= 50 ? [ent(100 * c / n), ent(100)] : [ent(c), ent(n)], muchasUrnas = n => T.f.cvEncuestas(ent(n));
@@ -675,7 +683,7 @@ let previo = 0;
 function frame(t) {
   const dt = Math.min(60, t - previo); previo = t;
   if (!V.ya) { V.ya = !seguir(dt); S.dirty = true; }
-  if (S.dirty) { S.dirty = false; draw(); }
+  if (S.dirty) { if (movido(dock, 'top', 1)) measure(true); S.dirty = false; draw(); }                   /* al decir lo que ha salido, la lectura puede haber crecido una línea */
   if (S.guardar && t > S.guardar) guardar();
   requestAnimationFrame(frame);
 }
@@ -811,14 +819,14 @@ function quitarPista() { clearTimeout(pista); hint.classList.add('off'); }
 /* ---------- arranque ---------- */
 addEventListener('resize', () => { measure(); if (S.ficha) pintarFicha(); });
 /* la cabecera y el pie cambian de alto sin que cambie la ventana (la lectura, el aviso de idioma al cerrarlo): cuando pasa,
-   se vuelve a medir */
+   se vuelve a medir. No basta con esto: si entre dos fotogramas el pie encoge y vuelve a crecer, aquí no llega nada, y por eso
+   se mira también antes de dibujar */
 if (window.ResizeObserver) {
   const ro = new ResizeObserver(() => {
     if (S.remide) return;
     S.remide = requestAnimationFrame(() => {
       S.remide = 0;
-      if (Math.round(arriba.getBoundingClientRect().bottom) !== S.cajas[0]) measure();
-      else if (Math.round(dock.getBoundingClientRect().top) !== S.cajas[1]) measure(true);
+      if (movido(arriba, 'bottom', 0)) measure(); else if (movido(dock, 'top', 1)) measure(true);
     });
   });
   ro.observe(arriba); ro.observe(dock);

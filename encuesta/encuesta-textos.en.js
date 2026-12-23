@@ -131,7 +131,7 @@ const T = {
     'ayuda.titulo': 'How it works',
     'ayuda.moneda': 'The coin. Write twelve tosses that look real. Then see them alongside a hundred series made up by people and a hundred from a coin. In yellow, runs of four or more the same; in the heaps, how many heads and tails each series has.',
     'ayuda.encuesta': 'The poll. A made-up country where the truth is known. Each thread is a poll asking one person after another. The line says when to stop: there, each poll gives its result and drops onto the heap. In orange, the ones that missed by more than their margin.',
-    'ayuda.dos': 'Two polls. “The omelette” compares two summers of the CIS and repeats that pair a thousand times in a country that never changes its mind. “The ballot box” puts real polls in the funnel, with a slider that makes one side answer more than the other.',
+    'ayuda.dos': 'Two polls. “Omelette” compares two summers of the CIS and repeats that pair a thousand times in a country that never changes its mind. “Ballot box” puts real polls in the funnel, with a slider that makes one side answer more than the other.',
     'ayuda.arrastrar': 'Drag',
     'ayuda.arrastrar.que': 'the line in the funnel, for how many people are asked',
     'ayuda.tocar': 'Tap',
@@ -199,7 +199,7 @@ const T = {
   },
 
   paises: { pueblo: 'Village', ciudad: 'City', pais: 'Country' },
-  modos: { tortilla: 'The omelette', urnas: 'The ballot box' },
+  modos: { tortilla: 'Omelette', urnas: 'Ballot box' },
   grandes: { digest: 'Literary Digest, 1936', facebook: 'Facebook, 2021', ipsos: 'Ipsos, 2021' },
   meses: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
 
