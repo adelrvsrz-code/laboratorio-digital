@@ -7,6 +7,7 @@
                 trozo tiene que verse tan grande como es. mareas-check.js la compara con la de «El mapa que miente»
      alturas    lo que mide el mar en cada celda en un instante, y lo que sube o baja por hora: el del dibujo o el de verdad
      crestas    dónde es pleamar en ese instante: la raya donde el mar deja de subir y empieza a bajar
+     costas     la tierra, que se dibuja encima
      colorea    las alturas, en píxeles; coincide, en qué mar va la pleamar con la Luna
      quietos    los puntos donde la onda de la Luna no se nota y a cuyo alrededor da vueltas
    Celdas de un grado: la fila 0 es la del norte y la columna 0, la de 180° a 179° O. */
@@ -122,6 +123,8 @@ function lienzo(w, h) {
   }
   return { w, h, c, fx, fy };
 }
+/* Las costas (LAND, el archivo de «La misma Luna»), anillo a anillo: [lat, lon, lat, lon, …] */
+const costas = LAND => LAND.flatMap(p => p.split('|').map(r => { let x = 0, y = 0; return r.split(' ').flatMap((q, i) => { const [a, b] = q.split(',').map(Number); x = i ? x + a : a; y = i ? y + b : b; return [y / 10, x / 10]; }); }));
 /* Los colores del mar: por encima de su nivel medio, cian; por debajo, naranja; del metro en adelante ya no cambia */
 const TONOS = [[-1, 255, 224, 207], [-.75, 255, 154, 106], [-.35, 164, 86, 58], [-.12, 69, 48, 61], [0, 26, 33, 64], [.12, 29, 70, 99], [.35, 42, 134, 168], [.75, 94, 224, 255], [1, 216, 248, 255]], VERDE = [126, 232, 162], CALMA = [30, 38, 74];
 const tono = v => { v = max(-1, min(1, v)); let j = 0; while (j < TONOS.length - 2 && v > TONOS[j + 1][0]) j++; const a = TONOS[j], b = TONOS[j + 1], f = (v - a[0]) / (b[0] - a[0]); return [1, 2, 3].map(n => round(a[n] + f * (b[n] - a[n]))); };
@@ -186,5 +189,5 @@ function quietos(M) {
   return P.map(l => [0, 1, 2].map(k => l.reduce((a, q) => a + q[k], 0) / l.length)).filter(q => giros(en(floor(90 - q[0]), floor(q[1] + 180), ANILLO(3))) === q[2]);
 }
 
-return { NX, NY, LON0, ASPECTO, abre, prepara, alturas, alturasDibujo, donde, plano, lugar, lienzo, tono, colorea, coincide, parte, crestas, quietos, HORAS };
+return { NX, NY, LON0, ASPECTO, abre, prepara, alturas, alturasDibujo, donde, plano, lugar, lienzo, costas, envuelve, tono, colorea, coincide, parte, crestas, quietos, HORAS };
 })();

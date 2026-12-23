@@ -132,7 +132,7 @@ function extremos(f, a, b, paso = 10 * 60000) {
 }
 /* Cuántas mareas al día: la proporción entre las ondas de una al día y las de dos (el «número de forma»). Por debajo de 0,25,
    dos parecidas; hasta 1,5, dos desiguales; hasta 3, casi siempre una; por encima, una */
-const forma = o => (o.K1[0] + o.O1[0]) / (o.M2[0] + o.S2[0]);
+const forma = o => { const de = k => o[k] ? o[k][0] : 0; return (de('K1') + de('O1')) / (de('M2') + de('S2')); };
 /* Cuántas horas después de pasar la Luna llega la pleamar de su onda, de -6,2 a 6,2 */
 const retraso = (o, lon) => { const g = ((o.M2[1] + 2 * lon) % 360 + 360) % 360; return (g > 180 ? g - 360 : g) * RAD / VEL.M2; };
 
