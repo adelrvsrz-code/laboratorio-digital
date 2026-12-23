@@ -1,0 +1,318 @@
+# Dos mareas al día — notas de diseño
+
+Decimoséptima exposición del laboratorio. Prefijo `mareas-`, rutas `/dos-mareas-al-dia/` y `/en/two-tides-a-day/`. Versión 1, del 23 de diciembre de 2026. Las mareas estaban entre las ideas pendientes desde las primeras instrucciones del proyecto. El autor pidió el plan y, de los tres alcances que se le propusieron, eligió «Tres salas». El título, el prefijo, las rutas y el título de la nota asociada iban en el plan y no los objetó; quedan fijados cuando él fusione el PR. Lo que cambió al construirla está en «Cambios respecto al plan».
+
+## La idea que organiza todo
+
+El dibujo de los libros, la Tierra con dos bultos de agua, tiene una parte de verdad y otra que no. La verdad es que hay dos, y el de detrás sale solo en cuanto se deja caer a la Tierra. Lo que no es verdad es que el mar esté donde dice: de los cien puertos de la lista, solo quince tienen la pleamar a menos de una hora del paso de la Luna. La exposición hace las dos cosas. Primero explica el dibujo hasta el final y después lo pone sobre el mapa, al lado del mar de verdad.
+
+El elemento memorable es **el mar entero en movimiento, con un interruptor**. Un mapa del mundo con el mar en cian donde está por encima de su nivel medio y en naranja donde está por debajo, y la Luna pasando sobre él. Un botón lo cambia del mar del dibujo al de verdad, y nada más cambia: ni la hora, ni la Luna, ni los colores.
+
+Tres salas:
+
+1. **Caer.** La Tierra empieza clavada, con un solo bulto. Al soltarla, cae hacia la Luna con todo su mar: 1 935 m en tres horas el centro, 2 001 el agua de delante y 1 872 la de detrás. Vista desde la propia Tierra, eso son dos bultos.
+2. **La Luna y el Sol.** El mar del dibujo, estirado por ambos, y un mes de mareas de verdad en el puerto que se elija, con las fases de la Luna. De ahí salen las mareas vivas y las muertas, y el puerto donde la marea se apaga.
+3. **El mar.** El mapa. «El dibujo» y «El mar de verdad» son el interruptor; «Dónde coinciden» pinta de verde el mar en el que la pleamar llega con la Luna. Debajo, la curva de uno de cien puertos.
+
+La conclusión es doble, y las dos mitades importan: el dibujo no dice cuándo sube el mar en tu playa (acierta en 16 de cada 100 partes del mar, lo mismo que al azar); y, aun así, el ritmo lo pone la Luna. El recorrido acaba en la segunda a propósito: el riesgo de esta exposición es que alguien salga pensando que la Luna no pinta nada.
+
+## Archivos
+
+- `mareas-data.js`: lo que la exposición elige enseñar: las maneras de mirar, los topes de cada mando, los cien puertos con su huso, las fichas, las notas y el recorrido. Sin texto.
+- `mareas-mat.js` (`MAREA`): las cuentas: la caída, el mar del dibujo, las ondas, las pleamares y los pasos de la Luna. Funciones puras, sin DOM ni texto. Usa `luna/luna-astro.js`.
+- `mareas-mapa.js` (`MAPA`): el mar entero: despliega el atlas, lo mueve, lo colorea y lo proyecta. También puro.
+- `mareas-mar.js` (`MAR`, `ATLAS`) y `mareas-puertos.js` (`QUIEN`, `MEDIDOS`): datos de otros, resumidos. No se editan a mano.
+- `mareas-mar-gen.py` y `mareas-puertos-gen.js`: las herramientas que los escriben. No entran en el HTML.
+- `mareas-textos.es.js` y `mareas-textos.en.js`: todo lo que se lee.
+- `mareas-app.js`: estado, medida, dibujo en un `canvas`, arrastre, controles, lectura, fichas, recorrido, enlace y memoria.
+- `mareas-styles.css`, `mareas-template.html`, `mareas-build.js`, `mareas-check.js`.
+
+La posición de la Luna y del Sol y las costas son las de «La misma Luna» (`luna-astro.js`, `luna-mapa.js`): el ensamblado las lee de sus archivos. No hay imágenes ni sonido.
+
+## Modelo de datos (`mareas-data.js`)
+
+- `VISTAS` y `MODOS`: las tres salas, y las maneras de mirar la primera (`clavada`, `suelta`, `tierra`) y la tercera (`dibujo`, `real`, `acierto`).
+- `CAIDA` y `LEJOS`: cuántos minutos se deja caer, y a cuántos kilómetros está la Luna. Va de lo más cerca a lo más lejos que llega en la primera mitad de este siglo (356 448 km el 25 de noviembre de 2034 y 406 706 el 14 de marzo de 2002). La comprobación los vuelve a buscar.
+- `HUSOS`: los puertos, por trozo de la lista y por huso horario. De ahí sale `PUERTOS`. El huso es el nombre que usa el navegador (`Europe/Madrid`), que ya sabe cuándo cambia la hora cada país.
+- `TOPES`: hasta dónde llega el eje de la curva de un puerto. Es el primero en el que cabe la suma de todas sus ondas, y nunca baja de medio metro, para que una marea de nada se vea como lo que es.
+- `ANOS`: el calendario va de 2000 a 2050.
+- `INICIAL`: con qué se empieza. La hora es la de ahora mismo.
+- `CERTEZAS`, `FICHAS`, `NOTAS`, `RECORRIDO`: los cinco niveles, las cinco fichas, las doce notas y las once paradas.
+
+Un puerto con mareógrafo es `{ lat, lon, de, a, g, o }`: quién lo midió, desde qué año y hasta cuál, el nombre del registro y sus ondas, cada una como `M2,1031,731` (milímetros y décimas de grado de retraso respecto a Greenwich). Uno del atlas lleva, en vez de quién y cuándo, a cuántos kilómetros está el punto de mar del que sale.
+
+## Las cuentas (`mareas-mat.js`)
+
+**Caer.** Una gota a *x* km del centro de la Tierra hacia la Luna cae ½·*g*·*t*², con el tirón que la Luna hace justo donde está la gota. En unas horas ese tirón casi no cambia, y por eso basta la cuenta de siempre. Lo que ve la sala son restas: cuánto cae cada gota de más o de menos que el centro.
+
+| La Luna, a | Horas | La Tierra cae | El agua de delante le saca | La de detrás se queda atrás |
+|---|---|---|---|---|
+| 356 400 km | 3 | 2 251 m | 82,7 m | 78,4 m |
+| 384 400 km | 1 | 215 m | 7,3 m | 7,0 m |
+| 384 400 km | 2 | 860 m | 29,2 m | 27,8 m |
+| 384 400 km | 3 | 1 935 m | 65,8 m | 62,6 m |
+| 406 700 km | 3 | 1 729 m | 55,5 m | 52,9 m |
+
+Son gotas sueltas, y la lectura lo dice: el agua del mar pesa, y lo que de verdad la mueve la Luna en el dibujo es medio metro.
+
+**Clavada.** Si algo sujetara la Tierra, el agua notaría el tirón entero de la Luna y se amontonaría hasta que su peso lo aguantara: 21,5 m a cada lado con la Luna a su distancia media (25,0 en lo más cerca y 19,2 en lo más lejos). Se cuenta un tirón igual para toda el agua. Con el de cada sitio saldrían 21,9 delante y 21,1 detrás, y esa diferencia es justo la marea de verdad, que se explica después.
+
+**El mar del dibujo** es la marea de equilibrio: la que tendría un mar que cubriera la Tierra y se pusiera en su sitio al momento. La Luna lo mueve 53,5 cm de pleamar a bajamar y el Sol 24,6, a sus distancias medias.
+
+**Las ondas.** La marea de un puerto es una suma de ondas. Cada una lleva el paso de un movimiento de la Luna o del Sol, que se sabe con exactitud; cuánto mide y con cuánto retraso llega lo dice quien lo ha medido allí. `ONDA` lleva 22 y `MEZCLA`, otras 13 que nacen al frotarse la marea con un fondo poco hondo. Las correcciones por el nodo de la órbita de la Luna, que se balancea en 18,6 años, son las de Schureman (1958), y se toman una vez cada diez días.
+
+**Las pleamares y las bajamares** se buscan cada diez minutos y se afinan con una parábola. Una subida que no llega a un dedo (2 cm, o el 2 % de lo que se mueve ese puerto) no cuenta: es una arruga, no una marea.
+
+**La marea de un día** es lo más que va de una pleamar a la bajamar vecina, entre las que tocan ese día, de medianoche a medianoche en ese puerto. Es la cifra que dan la sala 2, los textos y la nota.
+
+**Una o dos al día.** La proporción entre las ondas de una al día y las de dos, (K1 + O1)/(M2 + S2), es el «número de forma». Por debajo de 0,25, dos parecidas; hasta 1,5, dos desiguales; hasta 3, una o dos; por encima, casi siempre una. De los cien puertos, 51, 34, 9 y 6.
+
+**Cuánto va con la Luna** es el retraso de su onda mayor, contado desde que ella pasa por encima de ese sitio o por el lado contrario.
+
+| Puerto | 24-12-2026 | 17-12-2026 | La pleamar llega | Forma |
+|---|---|---|---|---|
+| Cádiz | 3,16 m | 1,54 m | 1 h 33 min después | 0,10 |
+| Santander | 3,88 m | 1,96 m | 3 h después | 0,08 |
+| Las Palmas | 2,32 m | 1,13 m | 6 min antes | 0,11 |
+| Tarifa | 1,30 m | 0,58 m | 1 h 3 min después | 0,05 |
+| Málaga | 0,65 m | 0,29 m | 1 h 28 min después | 0,19 |
+| Alicante | 0,20 m | 0,09 m | muchos días hay una sola | 1,64 |
+| Venecia | 1,15 m | 0,59 m | 2 h 31 min antes | 0,61 |
+| Saint-Malo | 10,46 m | 5,20 m | 5 h 59 min después | 0,03 |
+| Avonmouth | 11,74 m | 6,98 m | 5 h 41 min antes | 0,02 |
+| Tasiujaq | 13,45 m | 8,28 m | 3 h 23 min antes | 0,04 |
+| Balboa | 5,11 m | 2,90 m | 3 h 5 min después | 0,07 |
+| Colón | 0,52 m | 0,27 m | muchos días hay una sola | 1,72 |
+| Port Adelaide | 2,40 m | 1,46 m | 3 h 50 min después | 0,41 |
+| Hon Dau | 4,05 m | 1,98 m | casi siempre hay una sola | 14,5 |
+
+## El mar entero (`mareas-mapa.js`)
+
+El atlas va en celdas de un grado, con las ocho ondas mayores en pasos de 5 mm: 44 515 celdas, 130 kB comprimidos y 177 en el archivo. Cada valor se predice con sus vecinos ya conocidos, y se guarda solo lo que falla la predicción, con un codificador aritmético como el de LZMA. Se despliega en un cuarto de segundo, con la página ya pintada.
+
+- **La proyección es la Equal Earth**, que conserva las superficies: en un mapa donde se cuenta qué parte del mar acierta, un trozo tiene que verse tan grande como es. Se centra en el meridiano 11° E: el borde cae en el estrecho de Bering, y no parte ni Siberia ni Alaska.
+- **La raya amarilla** es la pleamar de ese momento: donde el mar deja de subir y empieza a bajar. En el mar de verdad solo se dibuja a tres celdas o más de cualquier costa y donde la marea levanta 3 cm.
+- **Los puntos sin marea** se buscan dando la vuelta a cada celda: hay uno donde la hora de la pleamar recorre las doce. Con el atlas resumido salen doce en mar abierto.
+- **Lo verde** es el mar donde la pleamar de la onda de la Luna llega a menos de una hora de su paso, por encima o por el lado contrario.
+
+| | Atlas sin resumir | Celdas de un grado |
+|---|---|---|
+| La pleamar llega con la Luna | 16,2 % del mar | 16,3 % |
+| Con las horas al azar | 16,1 % | 16,1 % |
+| Entre 30° N y 30° S | 5,4 % | 5,5 % |
+| Una sola marea al día | 2,9 % | 3,0 % |
+
+La cuenta del azar es 2 h de cada 12 h 25 min. Que el mar de verdad salga clavado en ella no es una ley, es lo que hay. Con media hora de margen da 8,1 % en los dos casos; con dos horas, el mar de verdad se queda en 29 y el azar da 32.
+
+## Las tablas y sus condiciones
+
+### El atlas
+
+`mareas-mar-gen.py` lee EOT20 (Hart-Davis y otros, 2021), hecho en la Universidad Técnica de Múnich con lo que midieron once misiones de satélites entre 1992 y 2019. Más allá de 66° de latitud, el propio atlas rellena con otro modelo, FES2014. Se publica en [SEANOE](https://doi.org/10.17882/79489) con licencia CC BY 4.0. Hacen falta ocho archivos, uno por onda, de 133 megas cada uno:
+
+```
+python3 mareas/mareas-mar-gen.py <carpeta>             # compara con lo que hay, sin escribir
+python3 mareas/mareas-mar-gen.py <carpeta> --escribe   # lo escribe
+python3 mareas/mareas-mar-gen.py <carpeta> --cuentas   # las cifras de la tabla de arriba, con el atlas sin resumir
+```
+
+Los que se usaron, bajados el 23 de diciembre de 2026, tienen estas huellas SHA-256:
+
+- `M2_ocean_eot20.nc`: `58b9e8f3aa2c8401029253eece38231a1c2ec0392da80aa2d8e23cbbac4622e3`
+- `S2_ocean_eot20.nc`: `92633210cfb76ad2cc46a0e18e9f659be1f07f4b7f63765c28ca83cce7ceced1`
+- `N2_ocean_eot20.nc`: `91cec128cf5bd91972ec97fd9041883e38d42d43ee92d76626d351ea6c97fc0e`
+- `K2_ocean_eot20.nc`: `3fdc60aa21f82b8a93415fecef678bb5ec2c9f8125512068c0423d459875ffd4`
+- `K1_ocean_eot20.nc`: `70d0fad8a5681721fd63791e8e1ff3011ee626d299d74b73329d2fc8f4d51708`
+- `O1_ocean_eot20.nc`: `e0af8240abd704f7300ef1d093902d5186614f71999f4c1492e6ddc2909ea45a`
+- `P1_ocean_eot20.nc`: `5b5ac32a20d1718566cf6a855c50c7466e6953c8164fe23d1fb8c2daee7454b4`
+- `Q1_ocean_eot20.nc`: `80fc9ae965964432bb4006d5fae05e08cfee77b6bea5ef22c38a1f0c1dccaaf8`
+
+Antes de usarlo se comparó con 3 331 mareógrafos de TICON-4, para saber cuánto se le puede pedir.
+
+### Los puertos
+
+`mareas-puertos-gen.js` lee [TICON-4](https://doi.org/10.17882/109129) (Hart-Davis, Dettmering y Seitz, 2025), que reúne las ondas de 4 838 mareógrafos, también con licencia CC BY 4.0. Es un solo archivo, `TICON_4.csv`, de 47 MB, con esta huella: `cea4a8d11cea3d7a5db02d3b75662c32a1459c262c4427b0eb28bb4fca5de366`.
+
+```
+node mareas/mareas-puertos-gen.js <TICON_4.csv>             # compara, sin escribir
+node mareas/mareas-puertos-gen.js <TICON_4.csv> --escribe   # lo escribe
+```
+
+Entran 92, y de cada uno las ondas de una al día o más deprisa que llegan a 4 mm: entre 3 y 32. Las lentas (de medio mes, de un mes, de un año) se quedan fuera, porque en ellas mandan el calor, el viento y la presión y no la Luna. La ficha de cada puerto dice quién lo midió y en qué años.
+
+Los otros ocho salen del punto de mar más cercano del atlas, y la página lo dice debajo de su curva, en la lectura y en la ficha:
+
+- **Bilbao, Gijón, Huelva, Valencia y Barcelona**, por las condiciones. TICON-4 toma sus registros del servicio europeo CMEMS. TICON-4 se publica entero con CC BY 4.0, pero la base de datos de Neaps reparte esos con CC BY-NC. En la duda, no entran.
+- **Alicante, Hong Kong y San Felipe**, por el reloj.
+
+### Los relojes
+
+Un registro con el reloj cambiado no se nota mirándolo: la curva es la de siempre, a otra hora. Se nota al compararlo con otra medida, porque todas las ondas grandes se van el mismo rato. Se comparó cada mareógrafo con el atlas sin resumir y salieron cinco que no se usan:
+
+| Registro | Cuánto se va | Qué se hizo |
+|---|---|---|
+| `vigo-208a` | 62 min antes | Se usa el del Instituto Español de Oceanografía |
+| `hong_kong-329` | de 42 a 54 min antes | Del atlas |
+| `alicante_i` | de 66 a 103 min antes | Del atlas |
+| `ijmuiden…-rws` | de 28 a 38 min después | Se usa el histórico de Rijkswaterstaat |
+| `san_felipe-307a` | de 38 a 59 min después | Del atlas |
+
+San Felipe es el que más cuesta ver, porque está en lo hondo de un golfo, donde la marea llega tarde de todas maneras. Lo aclararon dos trabajos del CICESE: García-Silva y Marinone (2000) dan 164,5 cm y 64,9° para la onda de la Luna en San Felipe, y Lino Pérez (2004), 66,1° en Puertecitos y 54,6° en la Roca San Jorge, referidos al meridiano 105° O. El atlas da 65° en San Felipe con esa referencia; el registro, 93°.
+
+El aspecto de un reloj cambiado lo tiene también, sin culpa, un puerto del fondo de una bahía. Por eso, los que se separan más de 25 minutos de su celda del atlas se cotejaron uno a uno con otra fuente que diera la hora. Otra copia del mismo registro no vale, y muchas webs de mareas se hacen con TICON-4.
+
+| Puerto | Minutos frente a la celda | Con qué se cotejó |
+|---|---|---|
+| Vancouver | 317 | Cherry Point, de la NOAA, al otro lado de la frontera: 9 min con Tsawwassen, que es de la red de Vancouver |
+| Seattle | 234 | Predicciones de la NOAA (en la comprobación) |
+| Melbourne | 204 | Otros cuatro mareógrafos de su bahía, y su misma red en mar abierto: Lorne y Portland, a menos de 7 min del atlas |
+| Puerto Madryn | −166 | Tabla de Meteoconsult: las pleamares, a menos de 5 min |
+| Southampton | 128 | Portsmouth, a 6 min |
+| Pensacola | 103 | Predicciones de la NOAA |
+| Auckland | −83 | Atlas sin resumir: 5 min |
+| Estocolmo | 79 | Es una onda de 1 cm: no da para más |
+| Honolulú | 77 | Predicciones de la NOAA |
+| Wellington | −65 | Atlas sin resumir: 7 min |
+| Puerto Montt | 55 | Atlas sin resumir: coincide |
+| Tasiujaq | 53 | Easton (1972), una campaña en Leaf Basin: 10 min |
+| Avonmouth | 49 | Atlas sin resumir: 2 min |
+| Cuxhaven | 46 | Tabla de Meteoconsult: 12 min como mucho |
+| Hon Dau | 43 | Atlas sin resumir: 7 min |
+| Buenos Aires | −43 | Tabla de Meteoconsult: de 12 a 20 min |
+| Yakarta | −42 | Atlas sin resumir: 2 min |
+| San Francisco | 37 | Predicciones de la NOAA |
+| Miami | −32 | Atlas sin resumir: 4 min |
+| Tarifa | −32 | Ceuta, de otra red, se va lo mismo del atlas |
+| Papeete | −32 | Tabla de Meteoconsult: 17 min como mucho |
+| Brest | −32 | Atlas sin resumir: 6 min |
+| IJmuiden | −27 | Atlas sin resumir: menos de 10 min |
+
+De los 92, el desfase común a todas sus ondas frente al atlas sin resumir es de 4 minutos en el de en medio y no llega a 10 en 70. Estos minutos están tecleados en `mareas-check.js` (`APARTE`). Si uno cambia, o si aparece otro, la comprobación avisa y hay que volver a buscarle una fuente.
+
+## Cómo funciona la aplicación (`mareas-app.js`)
+
+- **Un `canvas` y tres disposiciones**, las del laboratorio: en filas, en columna y baja. Si al dibujo le falta alto, la interfaz se aprieta por pasos (`APRIETO`, con los mínimos de cada sala). Lo que se dibuja sigue a lo que dice el estado (`S`) desde donde esté (`V`).
+- **La sala 1** son 72 gotas y una cuenta. La vista de fuera y la de la Tierra son la misma escena a dos escalas: en la primera se ve caer todo, y en la segunda, lo que unas gotas les sacan a otras. La Tierra y la Luna van a escala entre sí; lo que las separa, no.
+- **La Tierra de la sala 2** gira cada día, y con los días pasando deprisa no se vería nada: se dibuja siempre a la misma hora del reloj.
+- **La curva del mes** se dibuja una vez en un lienzo aparte. Encima va lo que se mueve.
+- **El mapa** calcula el mar en celdas y lo pinta en un lienzo de 1 000 px de ancho como mucho, que se estira. La tierra va en otro, y lo verde, en otro.
+- **La curva del día** es como el papel de un mareógrafo: la hora elegida se queda en medio y la curva pasa.
+- **La hora de cada puerto.** Todo va por dentro en hora universal. Al escribir se le suma lo que el huso de ese puerto va por delante, que lo sabe el navegador.
+- **La lectura** va frase a frase, de más a menos necesaria. Donde falta sitio se le quitan frases enteras; quien usa un lector de pantalla la oye completa. Mientras el mar anda no dice la altura, que cambia sin parar.
+- **Los enlaces.** `#caer&v=tierra&h=60&d=356400`; `#luna-y-sol&p=port-adelaide&t=2027-05-14`; `#mar&p=cadiz&t=2026-12-24T05:00&v=dibujo`. Las horas, en hora universal; un día sin hora vale por su mediodía. Lo que vale lo de siempre no se escribe, y sin `t` es la hora de ahora mismo. Todo se valida contra los catálogos, sin prototipo.
+- **La memoria** guarda la sala, el puerto y la manera de mirar, pero no la hora: al volver, el mar es el de ese momento.
+- **El teclado.** `1`, `2` y `3`, las salas; las flechas, los minutos de caída, los días o la hora, y con mayúsculas, a saltos; espacio, soltar la Tierra o que pase el tiempo; `d`, del dibujo al mar de verdad; `a`, dónde coinciden; `p`, la lista de puertos; `n`, ahora; `r`, el recorrido; `i`, las notas. Re Pág y Av Pág cambian de día o de mes y, en el recorrido, de parada.
+- **Las tipografías que llegan tarde.** Se vuelve a medir y a pintar en `document.fonts.ready` y en cada `loadingdone`.
+
+## Decisiones y motivos
+
+1. **Se empieza con la Tierra clavada.** Es el error que casi todo el mundo trae: un solo bulto, hacia la Luna. En vez de corregirlo con palabras, la sala lo dibuja, dice qué saldría de él (una sola marea al día, de 43 m) y pone al lado el botón que lo arregla.
+2. **Caer, y no girar.** El segundo bulto se explica a menudo con la fuerza centrífuga. No hace falta, y tomada al pie de la letra lleva a error: si la Tierra cayera derecha hacia la Luna, sin dar vueltas, habría los mismos dos bultos. Lo cuenta una nota.
+3. **Gotas sueltas, y dicho.** 65,8 m no es lo que sube el mar. Es lo que una gota le saca a la Tierra en tres horas, y se dice en la lectura y en la ficha. Lo que sí sale de ahí es lo que importa: que son dos bultos, casi iguales, y para dónde van.
+4. **La Luna, solo a las distancias que alcanza.** El mando va de 356 400 a 406 700 km. Podría acercarse más y saldría un dibujo más vistoso, pero sería otra Luna.
+5. **En la sala 2 solo se arrastra la Luna.** El plan decía «la Luna y el Sol». El Sol tarda un año en dar la vuelta, y arrastrarlo un poco cambiaría la fecha en semanas. Con la Luna basta: cada vuelta es un mes, y pasa por las cuatro fases.
+6. **La cifra del dibujo, con el ángulo que se ve.** `recorrido` toma el ángulo entre la Luna y el Sol visto desde encima del polo, que es el del dibujo. El de verdad, contando lo que se apartan del ecuador, cambia algo: en la parada de Port Adelaide, 45 cm en vez de 47. Las que citan los textos, 93 y 25, son las mismas de las dos maneras, y la comprobación lo exige.
+7. **La marea de un día, con una sola definición.** Las webs dan la de las próximas horas, la del día siguiente o la media. Aquí siempre es la mayor de las que tocan ese día en ese puerto. Así se puede ir al calendario y encontrar la cifra de un texto.
+8. **La altura, desde el nivel medio.** Las tablas oficiales la cuentan desde cerca de la bajamar más baja, para que quien navega sepa cuánta agua tiene debajo. Aquí se compara el mar con su sitio de siempre, y así sale también en el mapa.
+9. **«No sirve para navegar», siempre debajo de la curva.** No se quita aunque falte sitio: se acorta. Está además en la lectura, en la ayuda y en la primera de las notas.
+10. **Dieciséis de cada cien, junto al azar.** Sola, la cifra parece poco, pero no se sabe comparada con qué. Al lado de las 16 que saldrían repartiendo las horas a suertes dice algo más fuerte: donde el dibujo acierta, acierta por casualidad.
+11. **Una hora de margen.** Es una elección, y se dice. Con otro margen cambian las dos cifras a la vez, la del mar y la del azar.
+12. **El mismo mapa y la misma escala de color para los dos mares.** Del metro en adelante el color ya no cambia. Si cada uno llevara la suya, el del dibujo parecería tan movido como el de verdad.
+13. **Cian, por encima; naranja, por debajo.** El amarillo es lo que se señala: la raya de la pleamar, sus horas y el Sol. El verde solo sale en «Dónde coinciden». Ningún color va solo: hay una curva, una altura con su signo o una leyenda.
+14. **El atlas, para el mapa; los mareógrafos, para los puertos.** El atlas es menos fino junto a la costa, y los mareógrafos no saben nada de mar adentro. Donde un puerto sale del atlas, se dice.
+15. **Cien puertos.** Dieciocho españoles y veinticuatro de la América que habla español, que son los que buscará quien lee en español. El resto, repartidos por los demás mares. Están los que cuentan algo (Colón y Balboa, Port Adelaide, Hon Dau, Tasiujaq) y los que se van a buscar.
+16. **Los puertos se eligen por su nombre.** El nombre es la lista: se pulsa y se abre. En el mapa, un toque elige el más cercano, sin que haya que atinar.
+17. **La hora es la de ese puerto.** Es la que daría su tabla de mareas. Los enlaces van en hora universal para que valgan igual desde cualquier sitio.
+18. **El recorrido va a días de verdad.** La luna llena del 24 de diciembre de 2026, el cuarto de una semana antes y el 15 de mayo de 2027 en Port Adelaide. Las cifras de sus textos son las que se ven en la curva, y la comprobación las recalcula.
+19. **Port Adelaide, para las mareas muertas.** Donde el Sol mueve el mar tanto como la Luna, las muertas no son la mitad: casi no hay. Es la prueba más clara de que el Sol también cuenta.
+20. **Panamá.** Dos orillas a 56 km con la misma Luna encima y diez veces más marea en una que en otra. No hace falta explicar nada más.
+21. **Acaba en el ritmo.** La última parada dice qué pone la Luna, y la comprobación exige que siga siendo la última.
+22. **Niveles de certeza propios.** `med` (sale de medidas publicadas), `cal` (cuenta exacta), `mod` (modelo), `doc` (leído en su fuente) y `convenio` (una elección declarada).
+23. **El atlas es «modelo» y no «medido».** Está hecho con medidas, pero lo que da en cada punto es el resultado de ajustarlas, y más allá de 66° es directamente otro modelo.
+24. **Enlaza con tres vecinas, y ellas con esta.** «La misma Luna», por la fase de esa noche; «Suma de ondas», porque una marea es eso, y «El mapa que miente», por qué el mapa tiene esa forma, que se abre ya en la Equal Earth. Las tres enlazan de vuelta desde su ayuda.
+25. **«La Coruña» en español y «A Coruña» en inglés.** El español de la página escribe los nombres en español.
+26. **En inglés.** *Bulge* para el bulto, *the drawing* para el dibujo de los libros, *the textbook sea* para su mar, *the real sea*, *spring and neap tides*, *high tide* y *tide gauge*. «Clavada» es *pinned* y «suelta», *loose*. A los puntos sin marea no se les pone nombre técnico en ningún idioma: la leyenda dice «aquí la Luna no mueve el mar» y *the Moon doesn’t move the sea here*.
+
+### Cambios respecto al plan
+
+- **El mar del mapa es otro, y mejor.** El plan usaba un modelo de la NOAA (STOFS-2D-Global), del que se habían ajustado las ocho ondas con 48 horas de datos. Ahora es EOT20, que las trae hechas con 27 años de satélites. El contraste pasó de 213 mareógrafos a 3 331, y los datos, de unos 270 kB a 177.
+- **16 de cada 100, y no 15.** Sale del atlas nuevo: 16,3, y 16,1 al azar. 
+- **Cien puertos en vez de 55**, y 18 españoles en vez de 13. Salen de TICON-4 directamente, con todas sus ondas de 4 mm o más, y no con las ocho del mapa.
+- **«Dónde coinciden» es nueva.** El plan solo daba la cifra. Verla en el mapa enseña además que lo verde son franjas sueltas, no un océano.
+- **Solo se arrastra la Luna** (decisión 5).
+- **Las cifras de las mareas son de un día**, no de dos: Cádiz, 3,16 m y no 3,4; Balboa, 5,11 y no 5,6; Colón, 52 cm y no 58; Alicante, 20 cm y no 17; de una orilla a otra de Panamá, 56 km y no 57. Port Adelaide se queda en 52 cm el 15 de mayo, y no en 27 el 14, con la definición de arriba.
+- **Las vivas y las muertas del dibujo, en sus fechas**: 93 y 25 cm. El plan daba 78 y 29, con la Luna y el Sol a sus distancias medias.
+- **La profundidad media del mar, 3 682 m** y no 3 700.
+- **No se usan** tres datos del plan: cuántos mareógrafos tienen una sola marea al día (dependía de cuáles se contaran; se queda la parte del mar, 3 de cada 100), qué porcentaje de pleamares de Tahití cae cerca del mediodía o la medianoche, y que la luna llena del 24 de diciembre sea la que más tira de 2026 y 2027.
+
+## Qué está contrastado y qué no
+
+El 23 de diciembre de 2026 se cotejó con su fuente cada cifra que dicen los textos, y también a qué se refiere. Los datos, el artículo de EOT20 y su ficha se bajaron enteros. Lo demás se leyó con una herramienta que abre la página o el PDF y contesta con citas cortas, y a la que se le pidió cada cifra con su frase.
+
+| Cifra o hecho | Fuente | Dónde se ha leído |
+|---|---|---|
+| Once misiones, de 1992 a 2019, y FES2014 más allá de 66° | Hart-Davis y otros, [_ESSD_ 13, 2021](https://doi.org/10.5194/essd-13-3869-2021) | El artículo y la [ficha de los datos](https://www.seanoe.org/data/00683/79489/) |
+| Las ondas de 92 puertos, quién las midió y en qué años | [TICON-4](https://doi.org/10.17882/109129), 2025 | El archivo |
+| Las masas de la Tierra, la Luna y el Sol | JPL, DE440 (Park y otros, 2021) | Su [tabla de parámetros](https://ssd.jpl.nasa.gov/astro_par.html) |
+| 111 estudiantes: 71,2 % un bulto, 23,4 ninguno y 5,4 los dos | Armario, Oliva y Jiménez-Tenorio, _IJSME_ 20, 2022, [10.1007/s10763-021-10209-7](https://doi.org/10.1007/s10763-021-10209-7) | El artículo |
+| Galileo: el agua que se balancea, una marea al día, Kepler y el título del libro | Graney, [2024](https://arxiv.org/pdf/2409.11331), y [Museo Galileo](https://brunelleschi.imss.fi.it/itineraries/itinerary/TheBeginningOfNewAge.html) | El artículo y la página |
+| 1678, Davenport, y la explicación de Newton | Wakefield, _Halley’s Quest_, 2005, [capítulo 10](https://www.nationalacademies.org/read/10751/chapter/11) | El capítulo. **No** la carta de Davenport ni los _Principia_ |
+| «Dodge tide» en Australia del Sur | [Bureau of Meteorology](https://www.bom.gov.au/oceanography/projects/ntc/dodge/dodge.shtml) | La página |
+| La profundidad media, 3 682 m | Charette y Smith, [_Oceanography_ 23, 2010](https://tos.org/oceanography/assets/docs/23-2_charette.pdf) | El artículo |
+| 16 m en la cuenca de Minas, y que allí y en Ungava están las más altas | [Servicio Hidrográfico de Canadá](https://tides.gc.ca/en/about-tides-and-currents) | La página |
+| La bahía de Fundy se balancea en unas 13 horas | El mismo servicio canadiense. En el modelo de Karsten y otros ([2008](https://www.math.mun.ca/rhaynes/karsten_etal.pdf)), 12,85 h | La página y el artículo |
+| La máquina de Thomson: 1872 y 1873, diez ondas | Woodworth, _Hist. Geo Space Sci._ 11, 2020 | El artículo |
+| La fuerza centrífuga no hace falta | Matsuda, Isaka y Boffin, [2015](https://arxiv.org/abs/1506.04085) | El artículo. Y, al revés, la explicación corriente en una [página de la NOAA](https://tidesandcurrents.noaa.gov/restles3.html) |
+| Un hectopascal, un centímetro | [SMHI](https://smhi.se/en/theme/air-pressure-and-sea-level-1.12266), y la cuenta | La página |
+| Lo que cede el suelo: *h* = 0,6078 | La norma del IERS, en [Navipedia](https://gssc.esa.int/navipedia/index.php/Solid_Tides) | La página |
+| Las alturas de España, desde Alicante | Instituto Geográfico Nacional | [Su documento](https://datos-geodesia.ign.es/Documentos/GDS-Teoria-Geodesia.pdf) y el folleto de Alicante |
+| Las tablas oficiales, del Instituto Hidrográfico de la Marina | Su [memoria de 2022](https://publicaciones.defensa.gob.es/media/downloadable/files/links/m/e/memoria_ihm_2022.pdf) | La memoria: el «Anuario de Mareas» |
+| Seis puertos, dos días cada uno | [NOAA](https://tidesandcurrents.noaa.gov), predicciones oficiales | Sus tablas; solo para comprobar |
+| Las velocidades de las ondas | NOAA y Schureman (1958) | La lista de la NOAA |
+
+Lo demás son cuentas de la página, y `mareas-check.js` las repite por otro camino: 448 y 190 m/s, los 20 km de agua que harían falta, 179 veces, 21,5 m, una parte de cada 9 millones, 56 km y las mareas de cada fecha.
+
+**Cuánto se parece a lo que mide otro.** Las curvas de Boston, San Francisco, Honolulú, Pensacola, Seattle y Nueva York se llevan con las predicciones de la NOAA 14 minutos y 7 cm como mucho. Los 92 mareógrafos y su celda del atlas se llevan 7 minutos en la mitad de los casos.
+
+**Lo que el cotejo cambió.**
+
+- *Los relojes.* El plan no contaba con ellos. Son cinco, y uno era el de Alicante, el puerto con el que termina el recorrido.
+- *San Felipe* llegó a darse por bueno. Se le apuntó que está en lo hondo de un golfo y se siguió. Al escribir esta tabla hubo que decir con qué se había cotejado, y no era con nada. De ahí la regla: cada excepción lleva su fuente.
+- *Newton y Tonkín.* La explicación de dos ondas que llegan por caminos distintos es de Newton; los datos, de Davenport, y quien los ordenó fue Halley. El texto nombra a los dos primeros.
+- *La bahía de Fundy.* La comprobación decía que Karsten y otros le dan 13,3 horas, y no es así: les salen 12,85. Las «unas 13» del texto son las del servicio canadiense, y valen.
+
+**Lo que no cuadra o no se sabe.**
+
+- *Las series del nodo* que usa la comprobación como segunda opinión (Doodson y Warburg, 1941) no se leyeron en el original. Coinciden con las de Schureman a tres milésimas.
+- *La marea más alta del mundo* se la disputan las bahías de Fundy y de Ungava. El servicio canadiense no da un ganador, y aquí tampoco.
+- *Puerto Madryn* solo se ha podido cotejar con una tabla, y con las bajamares se lleva hasta 13 minutos.
+- *Estocolmo* tiene una onda de 1 cm. La hora que se le da es la de su registro, y no significa gran cosa.
+- *Puerto Montt.* La tabla de Meteoconsult va una hora justa antes que la curva de aquí. Escribe la hora de Chile sin la de verano: el atlas da la razón a la curva.
+
+## Límites conocidos
+
+- **No se ha probado en dispositivos reales, ni en Firefox ni en Safari, ni con un lector de pantalla.** Solo en Chromium sin cabeza, con ratón, teclado y dedos emulados.
+- **No es una predicción.** Faltan el viento, la presión, las crecidas de los ríos y la subida del nivel del mar. Las ondas de medio año y de un año tampoco están: en algunos puertos son un decímetro.
+- **Las ondas cambian con los años** cuando cambia el puerto: un dique, un dragado. Las de aquí son las de los años que dice cada ficha. Algunas son viejas: las de Buenos Aires acaban en 1961, las de Arrecife en 1973 y las de Miami en 1974, y las de Hon Dau son de un solo año, 1960.
+- **Los puertos del atlas son menos finos.** Entre 4 y 10 km los separan del punto del que salen. Aun así aciertan: frente a los mareógrafos que no se usan, la diferencia típica es de 1 a 2 cm en Bilbao, Gijón y Huelva, y de medio centímetro en Alicante, Valencia y Barcelona, donde la marea entera es de un par de decímetros.
+- **El mapa va en celdas de un grado.** Las rías, los estuarios y los mares estrechos (el Rojo, el Adriático, el Báltico) salen gruesos o no salen. Las horas de un puerto no se leen en el mapa, sino en su curva.
+- **Más allá de 66°**, el Ártico y el borde de la Antártida son los de un modelo.
+- **Diez puertos están en islas que no salen en las costas** que se dibujan (Mallorca, Lanzarote, Gran Canaria, Tenerife, San Miguel, Zanzíbar, Oahu, Baltra, Pascua y Tahití): son más pequeñas que el detalle del mapa. El puerto es un punto en el mar.
+- **En la sala 1, la distancia a la Luna no va a escala.** Tendría que estar a 30 Tierras. Lo dice la ficha.
+
+## Cómo ampliar
+
+- **Otro puerto con mareógrafo.** Buscarlo en TICON-4, añadirlo a `ELEGIDOS` y a `HUSOS`, y poner su nombre en los dos textos. La comprobación lo compara con el atlas: si avisa, no hay que añadirlo a `APARTE` sin haber encontrado otra fuente que dé la hora. Hay que volver a contar `TOTALES` desde el archivo original, sin usar la herramienta.
+- **Otro puerto del atlas.** Una línea en `PUERTOS`, en `mareas-mar-gen.py`, y lo mismo.
+- **Más historias.** `historias`, en los textos: salen en la ficha de su puerto. Las cifras, en `DEBE`.
+- **Otra parada.** `RECORRIDO` y sus textos en `pasos`. La última tiene que seguir siendo la del ritmo.
+- **Otro idioma.** Un `mareas-textos.<idioma>.js` con las mismas claves; la comprobación exige las mismas cifras. Hay que decirle también cómo se dice en ese idioma que no sirve para navegar (`DICE`).
+
+## Ideas pendientes
+
+- Una prueba en dispositivos reales, en Firefox y en Safari, y con un lector de pantalla.
+- **Las corrientes.** El mismo atlas no las lleva, pero hay otros que sí. Son lo que de verdad nota quien navega por el Estrecho.
+- **El mar en otro tiempo.** Con la Luna más cerca, o con los continentes de hace 300 millones de años, la marea era otra. Hay modelos publicados; habría que leer sus condiciones.
+- **La curva del año entero**, para ver los equinoccios. Hoy se llega mes a mes.
+- **Sonido.** Una marea acelerada diez millones de veces es un acorde, y el laboratorio ya sabe sintetizarlo en «Suma de ondas».
+- Los nombres bajo los iconos de la cabecera, cuando el autor los lleve a esta.

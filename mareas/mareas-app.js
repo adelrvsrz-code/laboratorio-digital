@@ -436,7 +436,7 @@ const rH = $('#r-h'), rD = $('#r-d'), rT = $('#r-t'), sP = $('#s-p'), lecturaEl 
 const CH = { caer: [], mar: [] };
 function montarControles() {
   for (const k of Object.keys(CH)) { $('#v-' + k).innerHTML = MODOS[k].map(v => `<button type="button" data-v="${v}" aria-pressed="false">${esc(prose(T.modos[v]))}</button>`).join(''); CH[k] = $$('#v-' + k + ' button'); }
-  sP.innerHTML = Object.keys(HUSOS).map(g => `<optgroup label="${esc(T.grupos[g])}">${PUERTOS.filter(p => p.g === g).map(p => [p.id, g === 'es' ? nombre(p.id) : completo(p.id)]).sort((a, b) => a[1].localeCompare(b[1], T.lang)).map(([id, s]) => `<option value="${id}">${esc(s)}</option>`).join('')}</optgroup>`).join('');
+  sP.innerHTML = Object.keys(HUSOS).map(g => `<optgroup label="${esc(T.grupos[g])}">${PUERTOS.filter(p => p.g === g).map(p => [p.id, completo(p.id)]).sort((a, b) => a[1].localeCompare(b[1], T.lang)).map(([id, s]) => `<option value="${id}">${esc(s)}</option>`).join('')}</optgroup>`).join('');
   Object.assign(rH, { min: 0, max: CAIDA.max, step: CAIDA.paso }); Object.assign(rD, { min: LEJOS.min, max: LEJOS.max, step: LEJOS.paso });
   $('#notas').innerHTML = NOTAS.map(o => {
     const t = T.notas[o.id], z = T.cert[o.z];

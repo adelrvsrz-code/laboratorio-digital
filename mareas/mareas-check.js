@@ -328,11 +328,11 @@ const DEBE = {
   'tipos.dos': [DOS], 'tipos.mixta': [DOS], 'tipos.casi': [DOS],
   'historias.tarifa': [...NOCHEBUENA, metros(CADIZ), metros(N24('tarifa')), cm(N24('malaga'))], 'historias.estocolmo': [cm(mayor(delAno('estocolmo').map(e => e[1])))], 'historias.avonmouth': [13], 'historias.balboa': PANAMA, 'historias.colon': PANAMA,
   'historias.spencers-island': [16],                                                                   /* Servicio Hidrográfico de Canadá: 16 m en la cuenca de Minas */
-  'historias.hon-dau': [1678, DOS],                                                                    /* Davenport (1678), en Cartwright (1999) */
-  'fichas.caida.d': [RT, cifras(UNA_DE[0], 1), redondo(MAREA.clavada(DL), 1)], 'fichas.caida.f': [440], 'fichas.dibujo.d': [DOS, SOL], 'fichas.puerto.d': [DOS],
+  'historias.hon-dau': [1678, DOS],                                                                    /* Davenport (1678), en Wakefield, «Halley’s Quest» (2005) */
+  'fichas.caida.d': [RT, cifras(UNA_DE[0], 1), redondo(MAREA.clavada(DL), 1), Math.round(DL / (2 * RT))], 'fichas.caida.f': [440], 'fichas.dibujo.d': [DOS, SOL], 'fichas.puerto.d': [DOS],
   'fichas.atlas.d': [20, 11, 1992, 2019, MAR.ondas.split(' ').length, 66, 2014], 'fichas.atlas.f': EOT20, 'fichas.acierto.d': HM, 'fichas.acierto.f': EOT20,
   'notas.navegar': [1], 'notas.centrifuga': [DOS], 'notas.maestros': [2022, 111, CIEN, ...ARMARIO.map(x => Math.round(x)), DOS], 'notas.galileo': [], 'notas.canal': [redondo(CORRE), HONDO, redondo(OLA), Math.floor(HARIA / 1000)],
-  'notas.fundy': [13, 16],                                                                             /* Karsten y otros (2008), 13,3 h; Servicio Hidrográfico de Canadá, 16 m */
+  'notas.fundy': [13, 16],                                                                             /* Servicio Hidrográfico de Canadá: unas 13 horas y 16 m; en el modelo de Karsten y otros (2008), 12,85 h */
   'notas.una': [DOS, Math.round(CIEN * UNA_AL_DIA), CIEN], 'notas.suelo': [10 * Math.round(10 * SUELO[0])], 'notas.kelvin': [1872, 1873, 10, MAX_ONDAS], 'notas.satelites': [], 'notas.relojes': [5, 3], 'notas.fuera': [],
   'pasos.clavada.d': [DOS], 'pasos.tierra.d': [DOS], 'pasos.vivas.d': [DOS, SOL], 'pasos.muertas.d': [MUERTAS.cm, VIVAS.cm, metros(CADIZ17), metros(CADIZ)], 'pasos.empate.d': [15, 2027, cm(ADELAIDA[1]), 15 - 7, metros(ADELAIDA[0])],
   'pasos.acierto.d': [ACIERTA, CIEN], 'pasos.panama.n': [DOS], 'pasos.panama.d': [...NOCHEBUENA, cm(COLON), metros(BALBOA), ...PANAMA], 'pasos.compas.d': [cm(N24('alicante')), Math.floor(TASIUJAQ), ...HM],

@@ -101,7 +101,7 @@ function alturasDibujo(M, ms) {
 }
 
 /* ---------- el mapa ---------- */
-/* Equal Earth (Šavrič, Patterson y Jenny, 2018), con el meridiano LON0 en el centro para no partir ni Alaska ni África */
+/* Equal Earth (Šavrič, Patterson y Jenny, 2018), con el meridiano LON0 en el centro: el borde cae en el estrecho de Bering, y no parte ni Siberia ni Alaska */
 const EE = [1.340264, -0.081106, 0.000893, 0.003796], EM = sqrt(3) / 2, XM = 2.7066299836960748, YM = 1.3173627591574133, LON0 = 11;
 const yDe = t => { const q = t * t, r = q * q * q; return t * (EE[0] + EE[1] * q + r * (EE[2] + EE[3] * q)); }, dy = t => { const q = t * t, r = q * q * q; return EE[0] + 3 * EE[1] * q + r * (7 * EE[2] + 9 * EE[3] * q); };
 const angulo = y => { let t = y / EE[0]; for (let i = 0; i < 9; i++) t -= (yDe(t) - y) / dy(t); return t; };
