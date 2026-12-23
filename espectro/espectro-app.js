@@ -63,7 +63,7 @@ function altBand(l, hw) {            // l: lg de la frecuencia central; hw: semi
 /* ---------- estado ---------- */
 const S = { W: 1, H: 1, mob: false, low: false, slim: false, rows: 2, c: 14.75, tc: 14.75, ppd: 120, tppd: 120, pmin: 30, pmax: 1600,
   yTop: 80, y500: 120, yGround: 400, yDial: 450, strip: 18, sel: null, hover: null, focal: null, band: -1,
-  hits: [], bars: [], tour: false, ti: 0, hold: 0, lastT: 0, dirty: true, saveAt: 0, moved: false };
+  hits: [], bars: [], tour: false, ti: 0, hold: 0, lastT: 0, dirty: true, saveAt: 0, saved: '', moved: false };
 const stage = $('#stage');
 const X = l => S.W / 2 + (l - S.c) * S.ppd;
 const Linv = x => S.c + (x - S.W / 2) / S.ppd;
@@ -303,14 +303,22 @@ function frame(t) {
   const k = reduced ? 1 : 1 - Math.exp(-dt * 9), dc = S.tc - S.c, dp = Math.log(S.tppd / S.ppd);
   if (Math.abs(dc) > 1e-5 || Math.abs(dp) > 1e-4) { S.c += dc * k; S.ppd *= Math.exp(dp * k); S.dirty = true; }
   else if (S.c !== S.tc || S.ppd !== S.tppd) { S.c = S.tc; S.ppd = S.tppd; S.dirty = true; }
-  if (S.dirty) {
-    updateHud();
-    if (t > S.saveAt) { S.saveAt = t + 800; try { localStorage.setItem('es:vista', S.tc.toFixed(4) + ',' + S.tppd.toFixed(1)); } catch (e) {} }
-  }
+  if (S.dirty) updateHud();
+  if (t > S.saveAt) guardar();
   if (S.dirty || !reduced) draw(t);
   S.dirty = false;
   requestAnimationFrame(frame);
 }
+/* La vista se guarda cada 0,8 s como mucho, si ha cambiado. Se mira en todos los fotogramas y no solo en los que mueven algo: así también
+   queda lo que se movió justo antes de parar, y la exposición se vuelve a abrir donde se dejó. Al salir o pasar a otra pestaña no hay más
+   fotogramas, y se guarda en el momento; una pestaña que no se ha llegado a ver (saveAt a cero) no tiene nada que guardar. */
+function guardar() {
+  S.saveAt = performance.now() + 800;
+  const v = S.tc.toFixed(4) + ',' + S.tppd.toFixed(1); if (v === S.saved) return; S.saved = v;
+  try { localStorage.setItem('es:vista', v); } catch (e) {}
+}
+const alSalir = () => { if (S.saveAt) guardar(); };
+addEventListener('pagehide', alSalir); document.addEventListener('visibilitychange', alSalir);
 
 /* ---------- navegación ---------- */
 const setC = (l, now) => { S.tc = clamp(l, F0, F1); if (now) S.c = S.tc; S.dirty = true; };

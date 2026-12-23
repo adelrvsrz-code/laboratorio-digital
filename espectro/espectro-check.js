@@ -35,6 +35,29 @@ for (const id of new Set((app.match(/\$\('#[a-z][\w-]*'/g) || []).map(x => x.sli
   const quita = (/\naddEventListener\('click', e => \{([^]*?)\}, true\);/.exec(app) || [])[1] || '';
   if (!/abierta = 0;/.test(quita) || !/panel\.contains\(e\.target\)/.test(quita) || !/e\.stopPropagation\(\)/.test(quita) || !/e\.preventDefault\(\)/.test(quita)) fail('espectro-app.js: falta el «click» en captura que descarta el que cae en la ficha recién abierta por un toque');
 }
+/* La exposición se vuelve a abrir donde se dejó: se guarda también lo que se movió justo antes de parar o de salir (NOTAS). Se hace correr el
+   bucle de verdad con un reloj de mentira y sin nada que dibujar, y se abre otra vez con lo guardado */
+{
+  const trozo = re => (re.exec(app) || [''])[0], bucle = trozo(/\nfunction frame\(t\) \{\n[^]*?\n\}\n/), guarda = trozo(/\nfunction guardar\(\) \{\n[^]*?\n\}\n(?=const alSalir = )/);
+  const sale = trozo(/\nconst alSalir = [^\n]*\naddEventListener\([^\n]*\n/), abre = trozo(/\n\(function start\(\) \{\n[^]*?\n\}\)\(\);\n/);
+  if (!bucle || !guarda || !sale || !abre) fail('no encuentro en espectro-app.js el bucle (frame), guardar, alSalir o start, los que guardan la vista y la vuelven a leer');
+  else {
+    const G = vm.runInNewContext(`(() => {
+      let ahora = 0; const cajon = {}, escrito = [], oye = {}, nada = () => {}, addEventListener = (n, f) => { oye[n] = f; }, document = { addEventListener }, performance = { now: () => ahora }, location = { hash: '' };
+      const localStorage = { getItem: k => k in cajon ? cajon[k] : null, setItem: (k, v) => { cajon[k] = String(v); escrito.push(cajon[k]); } }, reduced = false, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), F0 = 0, F1 = 30, TOUR = [], byId = {};
+      const stopTour = nada, select = nada, updateHud = nada, draw = nada, requestAnimationFrame = nada, S = { mob: true, pmin: 10, pmax: 1600, c: 14.75, tc: 14.75, ppd: 62, tppd: 62, lastT: 0, dirty: true, saveAt: 0, saved: '', tour: false };
+      ${guarda}${sale}${bucle}
+      return { oye: n => oye[n] && oye[n](), saca: () => escrito.splice(0).join(' '), arrastra: c => { S.c = S.tc = c; S.dirty = true; }, manda: (c, ppd) => { S.tc = c; S.tppd = ppd; S.dirty = true; },
+        pasan: ms => { for (const fin = ahora + ms; ahora < fin;) frame(ahora += 16); }, reabre: () => { S.c = S.tc = 14.75; ${abre} return [S.c, S.tc, S.ppd, S.tppd].join(); } }; })()`);
+    const guardado = (que, v) => { const h = G.saca(); if (h !== v) fail('espectro-app.js: ' + que + ' (ha guardado «' + h + '» y se esperaba «' + v + '»)'); };
+    G.oye('pagehide'); guardado('una pestaña que no se ha llegado a ver no tiene nada que guardar', '');
+    G.pasan(16); guardado('al abrirse, guarda la vista', '14.7500,62.0');
+    G.arrastra(17.3723); G.pasan(48); G.arrastra(18.0001); G.pasan(2000); guardado('lo que se movió justo antes de parar también se guarda', '18.0001,62.0');
+    if (G.reabre() !== '18.0001,18.0001,62,62') fail('espectro-app.js: al volver a abrirse no lee la vista que guardó');
+    G.pasan(5000); guardado('si nada se mueve, no vuelve a guardar', '');
+    for (const [n, c] of [['pagehide', 12.5], ['visibilitychange', 11.5]]) { G.manda(c, 90.5); G.oye(n); guardado('al salir o al cambiar de pestaña («' + n + '») guarda sin esperar adonde se iba', c + '000,90.5'); }
+  }
+}
 const near = (a, b, tol) => Math.abs(a / b - 1) <= tol;
 
 /* física: valores de referencia conocidos */
