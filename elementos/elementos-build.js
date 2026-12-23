@@ -15,4 +15,5 @@ require('../base/base-build.js').buildAll({
   names: { es: 'donde-se-forjo-cada-elemento', en: 'where-each-element-was-forged' },              /* archivo en dist/ */
   routes: { es: 'donde-se-forjo-cada-elemento/', en: 'en/where-each-element-was-forged/' },        /* ruta pública */
   notas: 'elementos',                                                                              /* su id en notas/notas-data.js */
+  vecinas: ['cuerpo'],                                                                             /* la ayuda enlaza con el mismo cuerpo, contado por células */
 }, process.argv.slice(2));

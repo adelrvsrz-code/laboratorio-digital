@@ -117,6 +117,8 @@ const T = {
     'ayuda.ri': 'recorrido guiado y notas',
     'ayuda.cerrar': 'cerrar',
     'ayuda.rigor': 'Qué es seguro y qué no. Lo que pasa después de soltar el CO₂ no se puede medir: sale de modelos, y por eso cada cifra lleva su margen y los granos dudosos van huecos. Que las moléculas se cambian en pocos años sí se ha medido, con el carbono 14. La química de la sala 3 la calcula esta página. Las notas dicen de dónde sale cada cosa.',
+    'ayuda.cuerpo': 'El carbono 14 de las bombas no se quedó en el aire: también está en tus células, y por él se sabe qué edad tienen. Se cuenta en',
+    'ayuda.cuerpo.ver': 'El censo de tu cuerpo',
   },
 
   f: {

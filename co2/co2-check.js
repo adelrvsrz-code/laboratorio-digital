@@ -219,11 +219,11 @@ if (!hit('agricultura') || !(1e4 >= hit('agricultura').j && 1e4 <= hit('agricult
 /* ---------- 8. plantilla y lógica ---------- */
 const tpl = read('co2-template.html'), app = read('co2-app.js'), css = read('co2-styles.css'), build = read('co2-build.js'), codigo = app.replace(/\/\*[\s\S]*?\*\//g, '');
 const MARCAS = ['BASE', 'TEXTOS', 'FIS', 'DATA', 'HITOS', 'APP'];
-for (const m of MARCAS.concat('CSS', 'NOTAS', 'CABECERA', 'IDIOMA', 'EXPO:tiempo')) if (tpl.split('{{' + m + '}}').length !== 2) fail('la plantilla debe tener una vez el marcador', m);
+for (const m of MARCAS.concat('CSS', 'NOTAS', 'CABECERA', 'IDIOMA', 'EXPO:tiempo', 'EXPO:cuerpo')) if (tpl.split('{{' + m + '}}').length !== 2) fail('la plantilla debe tener una vez el marcador', m);
 if (!tpl.includes('<html lang="{{LANG}}">') || tpl.split('{{ERRORES}}').length !== 3) fail('la plantilla debe declarar el idioma y llevar el aviso de errores en sus dos ventanas');
 if (MARCAS.some((m, i) => i && tpl.indexOf('{{' + m + '}}') < tpl.indexOf('{{' + MARCAS[i - 1] + '}}'))) fail('la plantilla debe cargar en este orden:', MARCAS.join(', '));
 for (const v of VISTAS) if (!tpl.includes('id="t-' + v + '"')) fail('la plantilla debe tener la pestaña de la sala', v);
-if (!/DATA: \['co2-tablas\.js', 'co2-data\.js'\]/.test(build) || !/HITOS: hitos,/.test(build) || !/vecinas: \['tiempo'\]/.test(build)) fail('co2-build.js debe ensamblar las tablas antes que los datos, leer los sucesos de «Hace cuánto» y declararla vecina');
+if (!/DATA: \['co2-tablas\.js', 'co2-data\.js'\]/.test(build) || !/HITOS: hitos,/.test(build) || !/vecinas: \['tiempo', 'cuerpo'\]/.test(build)) fail('co2-build.js debe ensamblar las tablas antes que los datos, leer los sucesos de «Hace cuánto» y declararla vecina, como a «El censo de tu cuerpo»');
 const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]))];
 /* los textos que pide co2-app.js: con la clave escrita entera, T.ui['clave']; el de un botón que cambia (rotularPlay) y el de
    quién es cada tramo de la mancha (dueno), que se componen con las claves que van aquí */
@@ -291,6 +291,7 @@ const DEBE = {
   'ui «subtitulo»': [Math.round(VIDA), 100, EJE.cambio],
   'ui «escena»': [100],
   'ui «bomba»': [14],
+  'ui «ayuda.cuerpo»': [14],
   'ui «cv.decien»': [100],
   'ui «cv.modelos»': [MODELOS[0]],
   'ui «cv.modelos.c»': [MODELOS[0]],

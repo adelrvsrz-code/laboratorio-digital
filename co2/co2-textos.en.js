@@ -107,6 +107,8 @@ const T = {
     'ayuda.ri': 'guided tour and notes',
     'ayuda.cerrar': 'close',
     'ayuda.rigor': 'What is certain and what is not. What happens after the CO₂ is released cannot be measured: it comes from models, which is why every figure carries its margin and the doubtful grains are hollow. That molecules are swapped within a few years has been measured, with carbon-14. This page works out the chemistry in room 3. The notes say where everything comes from.',
+    'ayuda.cuerpo': 'The carbon-14 from the bombs didn’t stay in the air: it is in your cells too, and it tells how old they are. That story is in',
+    'ayuda.cuerpo.ver': 'A census of your body',
   },
 
   f: {

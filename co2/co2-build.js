@@ -20,5 +20,5 @@ require('../base/base-build.js').buildAll({
   names: { es: 'cuanto-tarda-en-irse-el-co2', en: 'how-long-co2-stays' },
   routes: { es: 'cuanto-tarda-en-irse-el-co2/', en: 'en/how-long-co2-stays/' },
   notas: 'co2',
-  vecinas: ['tiempo'],                                           /* la sala 1 enlaza con lo que pasó hace ese mismo tiempo */
+  vecinas: ['tiempo', 'cuerpo'],                                 /* la sala 1 enlaza con lo que pasó hace ese mismo tiempo; la ayuda, con las células que fecha el carbono 14 */
 }, process.argv.slice(2));
