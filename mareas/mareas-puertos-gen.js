@@ -13,9 +13,11 @@
 
    Al elegir el registro de cada puerto se miró su reloj: se compararon sus ondas con las del atlas de satélites EOT20 (el de
    mareas-mar-gen.py). Hay registros que llegan con una hora de más o de menos, y se nota en que las cuatro ondas mayores se
-   van el mismo rato. Por eso no se usan vigo-208a (62 minutos), hong_kong-329 (de 42 a 54), alicante_i (de 66 a 103) ni
-   ijmuiden_buitenhaven…-rws (de 28 a 38). Para Vigo e IJmuiden había otro registro bueno; Alicante y Hong Kong salen del atlas.
-   mareas-check.js vuelve a hacer esa comparación.
+   van el mismo rato. Por eso no se usan vigo-208a (62 minutos), hong_kong-329 (de 42 a 54), alicante_i (de 66 a 103),
+   san_felipe-307a (de 38 a 59) ni ijmuiden_buitenhaven…-rws (de 28 a 38). Para Vigo e IJmuiden había otro registro bueno;
+   Alicante, Hong Kong y San Felipe salen del atlas. Ese mismo aspecto tienen los puertos del fondo de una bahía o de un
+   estuario, adonde el agua llega más tarde: con cada uno se buscó otra fuente que diera la hora (mareas-NOTAS.md).
+   mareas-check.js vuelve a hacer la comparación con el atlas.
 
    Tampoco se usan los registros que GESLA-4 toma del servicio europeo CMEMS. TICON-4 se publica entero con CC BY 4.0, pero hay
    quien reparte esos con CC BY-NC (la base de datos de Neaps, https://github.com/openwatersio/tide-database): en la duda, no
@@ -38,7 +40,7 @@ liverpool liverpool_gladstone_dock-liv-gbr-bodc|leith leith-lei-gbr-bodc|dublin 
 tasiujaq tasiujaq-4315-can-meds|spencers-island spencers_island-242-can-meds|saint-john saint_john-65-can-meds|vancouver vancouver_bc-7735-can-meds
 boston boston-8443970-usa-noaa|nueva-york the_battery-8518750-usa-noaa|miami miami_beach-8723170-usa-da_sat|pensacola pensacola-8729840-usa-noaa
 los-angeles los_angeles-9410660-usa-noaa|san-francisco san_francisco-9414290-usa-noaa|seattle seattle-9447130-usa-noaa|honolulu honolulu-1612340-usa-noaa
-san-felipe san_felipe-307a-mex-uhslc_rq|mazatlan mazatlan-673a-mex-uhslc_rq|acapulco acapulco-316-mex-unam_hist|veracruz veracruz-250-mex-unam_hist
+mazatlan mazatlan-673a-mex-uhslc_rq|acapulco acapulco-316-mex-unam_hist|veracruz veracruz-250-mex-unam_hist
 progreso progreso-402-mex-unam_hist|puerto-limon limon-268-cri-uhslc_fd|balboa balboa-302-pan-uhslc_fd|colon cristobal-266-pan-uhslc_fd
 san-juan san_juan-9755371-usa-noaa|puerto-plata puerto_plata-777-dom-uhslc_fd|cartagena cartagena-265a-col-uhslc_rq|la-guaira la_guaira-247a-ven-uhslc_rq
 buenaventura buenaventura-085a-col-uhslc_rq|la-libertad la_libertad-091-ecu-uhslc_fd|galapagos baltra-003-ecu-uhslc_fd|callao callao-093-per-uhslc_fd

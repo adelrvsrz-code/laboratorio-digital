@@ -93,7 +93,7 @@ const T = {
       cifras: c => [
         [`${c.cadiz} m, ${c.tarifa} m, ${c.malaga} cm and ${c.alicante} cm`, 'The tide of 24 December 2026 in Cádiz, Tarifa, Málaga and Alicante: from one high tide to the low tide next to it, the largest of the day. It comes from the waves measured in each port; those of Alicante, from a satellite atlas. Wind and pressure are separate.', 'est'],
         [`from ${c.entra} to ${c.entraMas} km³`, 'The water that comes in through the Strait with the Moon’s largest wave, from when it starts to flow in until it turns. The two numbers are those of two studies, which at the peak give 2.96 and 3.6 million m³ per second.', 'est'],
-        ['56 km³', 'What the reservoirs of mainland Spain hold, according to the Spanish ministry for the ecological transition: 56 043 hm³.', 'ref'],
+        ['56 km³', 'What the reservoirs of mainland Spain hold, according to the Spanish ministry for the ecological transition: 56 043 cubic hectometres.', 'ref'],
         [`about ${c.sube} cm`, 'How much the Mediterranean rises with that water, spread over its 2.5 million km².', 'est'],
         [`about ${c.punta} cm`, 'How far, from top to bottom, each end of a closed Mediterranean would tilt if it followed the Moon at once. It is our own calculation, with the shape it has in the atlas and allowing for the ground giving way too.', 'est'],
         [`${c.parte} out of 10`, `The share of the Mediterranean, by area, where the Moon’s largest wave moves the sea by less than ${c.poco} cm from top to bottom, according to the atlas.`, 'est'],

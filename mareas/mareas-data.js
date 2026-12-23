@@ -1,5 +1,5 @@
 /* Datos de «Dos mareas al día». Sin texto: los textos están en mareas-textos.<idioma>.js. Las ondas de cada puerto vienen en
-   mareas-puertos.js (MEDIDOS, de sus mareógrafos) y en mareas-mar.js (ATLAS, siete puertos sacados del atlas de satélites, y MAR,
+   mareas-puertos.js (MEDIDOS, de sus mareógrafos) y en mareas-mar.js (ATLAS, ocho puertos sacados del atlas de satélites, y MAR,
    el atlas entero); aquí va lo que la exposición elige enseñar. De dónde sale cada cosa, y por qué está, en mareas-NOTAS.md. */
 const VISTAS = ['caer', 'luna-y-sol', 'mar'];
 /* las maneras de mirar la sala 1 y la 3 */

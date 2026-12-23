@@ -32,7 +32,7 @@ MADRE = [None, 0, 0, 1, None, 4, 4, 5]                    # la onda mayor en la 
 NY, NX, PASO = 180, 360, 5                                # celdas de un grado, y milímetros de cada paso
 PUERTOS = {                                               # latitud y longitud de cada puerto que sale del atlas
     'bilbao': (43.36, -3.05), 'gijon': (43.56, -5.70), 'huelva': (37.13, -6.83), 'alicante': (38.34, -.48),
-    'valencia': (39.46, -.33), 'barcelona': (41.34, 2.16), 'hong-kong': (22.30, 114.20)}
+    'valencia': (39.46, -.33), 'barcelona': (41.34, 2.16), 'hong-kong': (22.30, 114.20), 'san-felipe': (31.02, -114.82)}
 
 
 def lee(carpeta):

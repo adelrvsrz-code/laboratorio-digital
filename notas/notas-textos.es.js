@@ -109,7 +109,7 @@ const T = {
       cifras: c => [
         [`${c.cadiz} m, ${c.tarifa} m, ${c.malaga} cm y ${c.alicante} cm`, 'La marea del 24 de diciembre de 2026 en Cádiz, Tarifa, Málaga y Alicante: de una pleamar a la bajamar vecina, la mayor del día. Sale de las ondas medidas en cada puerto; las de Alicante, de un atlas de satélites. El viento y la presión van aparte.', 'est'],
         [`de ${c.entra} a ${c.entraMas} km³`, 'El agua que entra por el Estrecho con la onda mayor de la Luna, desde que empieza a entrar hasta que se da la vuelta. Los dos números son los de dos estudios, que en el momento de más miden 2,96 y 3,6 millones de m³ por segundo.', 'est'],
-        ['56 km³', 'Lo que cabe en los embalses de la España peninsular, según el Ministerio para la Transición Ecológica: 56 043 hm³.', 'ref'],
+        ['56 km³', 'Lo que cabe en los embalses de la España peninsular, según el Ministerio para la Transición Ecológica: 56 043 hectómetros cúbicos.', 'ref'],
         [`unos ${c.sube} cm`, 'Lo que sube el Mediterráneo con esa agua, repartida por sus 2,5 millones de km².', 'est'],
         [`unos ${c.punta} cm`, 'Lo que se inclinaría de arriba abajo, en cada punta, un Mediterráneo cerrado que siguiera a la Luna al momento. Es una cuenta propia, con la forma que tiene en el atlas y contando con que el suelo también cede.', 'est'],
         [`${c.parte} de cada 10`, `La parte del Mediterráneo, por superficie, donde la onda mayor de la Luna mueve el mar menos de ${c.poco} cm de arriba abajo, según el atlas.`, 'est'],
