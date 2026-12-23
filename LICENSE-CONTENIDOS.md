@@ -73,3 +73,11 @@ Las siluetas y las cifras son datos; el catálogo, la regla que decide qué piez
 - El carbono 14 del aire del hemisferio norte, de 1950 a 2015: 66 valores, sin cambiarlos, de la tabla S1 del suplemento de Graven y otros (*Geoscientific Model Development* 10, 4405, 2017, https://doi.org/10.5194/gmd-10-4405-2017), con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 Las curvas que llegan a los 100 000 años y la de las moléculas marcadas se calculan con los coeficientes que publican Jeltsch-Thömmes y Joos (*Climate of the Past* 16, 423, 2020) y Kaufhold y otros (*Biogeosciences* 22, 2767, 2025), los dos con licencia CC BY 4.0, y con seis cifras de Archer (*Journal of Geophysical Research* 110, C09S05, 2005), tecleados de sus tablas. Las demás cifras sueltas llevan su fuente en `co2/co2-NOTAS.md`. Ninguno de esos autores avala este uso. Las cifras son datos; la selección, el reparto en granos, la cuenta del mar y los dibujos son de este laboratorio.
+
+«El censo de tu cuerpo» usa cifras ajenas, tecleadas de sus fuentes en `cuerpo/cuerpo-data.js`:
+
+- El censo: cuántas células tiene cada parte del cuerpo y cuánto pesan, las bacterias y los otros cuerpos. De Sender, Fuchs y Milo (*PLOS Biology* 14, e1002533, 2016, https://doi.org/10.1371/journal.pbio.1002533) y de su hoja de cálculo S1 Data, con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cambios: varias filas de la hoja van reunidas en una sola parte, «otras células» es lo que falta hasta sus totales y el peso de la dermis se calcula con el volumen de una de sus células.
+- La edad de los huesos: de Hall, Forbes y Szpak (*American Journal of Biological Anthropology* 189, e70199, 2026, https://doi.org/10.1002/ajpa.70199), con licencia CC BY 4.0.
+- La curva del carbono 14 del aire es la de «Cuánto tarda en irse el CO₂»: se lee de sus tablas al ensamblar y tiene sus condiciones.
+
+Lo que dura cada parte y las muestras fechadas con el carbono 14 son cifras sueltas, cada una con su estudio en su ficha y en `cuerpo/cuerpo-NOTAS.md`. Ninguno de esos autores avala este uso. Las cifras son datos; el reparto en diecisiete partes, la silueta, los granos, el modelo que calcula lo que queda y los dibujos son de este laboratorio.

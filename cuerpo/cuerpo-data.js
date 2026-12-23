@@ -38,8 +38,9 @@ const BACTERIAS = { n: 38.235, err: .25, var: .52, kg: .2 };
      higado      Heinke y otros (2022), 34 personas: menos de 3 años de media; las corrientes se cambian un 77 % al año y las
                  de más juegos de cromosomas, un 11 %
      epidermis   Weinstein y otros (1984): 39 días en renovarse entera, con la capa de fuera, que ya está muerta
-     neuronas    Bhardwaj y otros (2006): las de la corteza, tan viejas como su dueño (−0,3 ± 0,2 años en siete personas);
-                 Spalding y otros (2005): las del cerebelo, de los primeros años
+     neuronas    Bhardwaj y otros (2006): las de la corteza, tan viejas como su dueño: −0,3 ± 0,2 años, cinco medidas en las dos
+                 personas nacidas después de las pruebas nucleares; en las cinco nacidas antes, sin rastro de ellas. Spalding y
+                 otros (2005): las del cerebelo, de los primeros años
      glia        Yeung y otros (2014), lo que fecharon son los oligodendrocitos: un 2,5 % al año en la corteza y un 0,32 % (uno
                  de cada 300) en la sustancia blanca
      grasa       Spalding y otros (2008): un 8,35 ± 6,6 % al año

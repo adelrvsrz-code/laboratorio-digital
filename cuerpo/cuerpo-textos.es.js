@@ -202,7 +202,7 @@ const T = {
     pulmon: { n: 'pulmones', d: 'Las paredes finísimas donde el aire toca la sangre. Nadie ha medido en personas cuánto duran sus células.', f: 'El censo, de Sender y otros, 2016.' },
     higado: { n: 'hígado', d: 'Casi todas son hepatocitos, la fábrica química del cuerpo. Tienen menos de 3 años de media, a los 20 y a los 80. Pero no todas: las que llevan más juegos de cromosomas se cambian siete veces más despacio.', f: 'Heinke y otros, 2022, con 34 personas.' },
     epidermis: { n: 'epidermis', d: 'La capa de fuera de la piel. Sus células nacen en el fondo, suben y acaban en la superficie, ya muertas, hasta que se caen. Todo el viaje dura unos 39 días.', f: 'Weinstein y otros, 1984.' },
-    neuronas: { n: 'neuronas', d: 'Las de la corteza del cerebro tienen tu edad: en 7 personas, su ADN era del año en que nacieron, meses arriba o abajo. Las del cerebelo son de los primeros años. Salvo quizá unas pocas, es la parte de ti que no se cambia.', f: 'La corteza, Bhardwaj y otros, 2006. El cerebelo, Spalding y otros, 2005.' },
+    neuronas: { n: 'neuronas', d: 'Las de la corteza del cerebro tienen tu edad: en 2 personas, su ADN era del año en que nacieron, meses arriba o abajo, y en otras 5, nacidas antes de las pruebas nucleares, no se encontró ninguna posterior. Las del cerebelo son de los primeros años. Salvo quizá unas pocas, es la parte de ti que no se cambia.', f: 'La corteza, Bhardwaj y otros, 2006. El cerebelo, Spalding y otros, 2005.' },
     glia: { n: 'glía', d: 'Las células que acompañan a las neuronas. Solo se ha fechado una clase, la que envuelve los cables. En la corteza se cambia un 2,5 % al año; en la sustancia blanca, solo 1 de cada 300.', f: 'Yeung y otros, 2014.' },
     grasa: { n: 'grasa', d: 'Cada año se cambia un 8 % de las células que guardan la grasa, peses lo que peses: de media tienen 9,5 años. La grasa que llevan dentro es más nueva: pasa allí 1,6 años.', f: 'Las células, Spalding y otros, 2008. Las edades, Arner y otros, 2011.' },
     dermis: { n: 'dermis', d: 'La capa que da firmeza a la piel, debajo de la epidermis. Tiene pocas células y mucho colágeno. Nadie ha medido en personas cuánto duran.', f: 'El censo, de Sender y otros, 2016.' },
@@ -215,7 +215,7 @@ const T = {
     bacterias: { n: 'tus bacterias', d: 'Unos 38 billones, con un margen del 25 %, y casi todas en el colon. Pesan 200 g. Son tantas como tus células, más o menos, y cada visita al baño se lleva entre la cuarta y la tercera parte: con eso basta para que pasen de ser más a ser menos.', f: 'Sender y otros, 2016.' },
     cuerpos: { n: 'otros cuerpos', d: 'La misma cuenta, con otras personas. Una mujer lleva de media un litro menos de sangre que un hombre, y en la sangre está casi todo el censo: por eso le tocan más bacterias por célula. Son estimaciones redondeadas, no el recuento de nadie.', f: 'Sender y otros, 2016. Otra cuenta, de Hatton y otros en 2023, da 36 billones de células a un hombre de 70 kg, 28 a una mujer de 60 kg y 17 a un niño de 10 años.' },
 
-    cristalino: { n: 'centro del cristalino', v: 'de nacer', d: 'La lente del ojo crece por capas, como una cebolla, y el centro se hace antes de nacer. Sus proteínas no se cambian nunca: en 13 personas, el carbono 14 del centro acertaba el año de nacimiento con un error de año y medio.', f: 'Lynnerup y otros, 2008.' },
+    cristalino: { n: 'centro del cristalino', v: 'de nacer', d: 'La lente del ojo crece por capas, como una cebolla, y el centro se hace en torno al nacimiento. Sus proteínas no se cambian nunca: en 13 personas, el carbono 14 del centro acertaba el año en que nacieron, con un margen de año y medio en todas menos la mayor.', f: 'Lynnerup y otros, 2008.' },
     esmalte: { n: 'esmalte de los dientes', v: 'de la infancia', d: 'Se hace en la infancia, diente a diente, y ya no se toca. Por eso sirve para saber en qué año nació alguien: con 33 dientes de 24 personas, el error medio fue de 1,6 años.', f: 'Spalding y otros, 2005, en Nature.' },
     tendon: { n: 'interior del tendón de Aquiles', v: 'de los 17 primeros años', d: 'Crece hasta los 17 años y después casi no se toca, por mucho que se use. El músculo que tira de él, en cambio, cambia sus proteínas en un par de años.', f: 'Heinemeier y otros, 2013, con 28 muestras de tendón.' },
     huesos: { n: 'huesos', v: 'según cuál', d: 'El colágeno del hueso se cambia, pero no al mismo paso en todos. Esto es lo que quedaba de antes de los 30 años en un hombre que murió a los 72.', f: 'Hall, Forbes y Szpak, 2026.' },
@@ -223,7 +223,7 @@ const T = {
   },
   nino: {
     neuronas: ['Neuronas', 'las de la corteza, las de nacer', 'las de nacer'],
-    cristalino: ['Centro del cristalino', 'de antes de nacer'],
+    cristalino: ['Centro del cristalino', 'de cuando naciste'],
     esmalte: ['Esmalte de los dientes', 'del año en que se hizo cada diente', 'de cuando se hicieron'],
     corazon: ['Corazón', 'más de la mitad de su músculo', 'más de la mitad'],
     tendon: ['Tendón de Aquiles', 'por dentro, de los 17 primeros años', 'por dentro, de joven'],

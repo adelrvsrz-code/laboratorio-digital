@@ -98,7 +98,7 @@ const M = {
   linfocitos: { t: [311, 484, 1245], b: 1.9, mas: 1, sonT: 5 / 8 }, /* días de media, y en % al día: Vrisekoop (2008) con De Boer y Perelson (2013); Macallan (2005). Cuántos son T, Sender (2023) */
   higado: { anos: 3, de: 20, a: 80, gente: 34, deprisa: 77, despacio: 11 },        /* Heinke (2022): edad media; de qué edades; en % al año */
   epidermis: { dias: 39 },                                          /* Weinstein (1984) */
-  neuronas: { gente: 7 },                                           /* Bhardwaj (2006) */
+  neuronas: { despues: 2, antes: 5 },                               /* Bhardwaj (2006): nacidas después y antes de las pruebas nucleares */
   glia: { gris: 2.5, blanca: .32 },                                 /* Yeung (2014), en % al año */
   grasa: { alAno: 8.35, mas: 6.6, celula: 9.5, dentro: 1.6 },       /* Spalding (2008), en % al año; las edades, Arner (2011) */
   intestino: { dias: 3.48, mas: 1.55, gente: 265, pared: 15.9, en: 3, con: 34.8, forro: .42 },         /* Darwich (2014); la pared, Spalding (2005) */
@@ -341,7 +341,7 @@ const DEBE = {
   'fichas.linfocitos.d': [...M.linfocitos.t, M.linfocitos.b], 'fichas.linfocitos.f': [2008, 2013, 2005],
   'fichas.otras.f': [2016], 'fichas.pulmon.f': [2016], 'fichas.dermis.f': [2016], 'fichas.rinon.f': [2016],
   'fichas.higado.d': [M.higado.anos, M.higado.de, M.higado.a, redondo(M.higado.deprisa / M.higado.despacio)], 'fichas.higado.f': [2022, M.higado.gente],
-  'fichas.epidermis.d': [M.epidermis.dias], 'fichas.epidermis.f': [1984], 'fichas.neuronas.d': [M.neuronas.gente], 'fichas.neuronas.f': [2006, 2005],
+  'fichas.epidermis.d': [M.epidermis.dias], 'fichas.epidermis.f': [1984], 'fichas.neuronas.d': [M.neuronas.despues, M.neuronas.antes], 'fichas.neuronas.f': [2006, 2005],
   'fichas.glia.d': [M.glia.gris, 1, redondo(1 / M.glia.blanca) * 100], 'fichas.glia.f': [2014],
   'fichas.grasa.d': [redondo(M.grasa.alAno), M.grasa.celula, M.grasa.dentro], 'fichas.grasa.f': [2008, 2011],
   'fichas.intestino.d': [redondo(M.intestino.dias, 1), M.intestino.en, redondo(M.intestino.con), redondo(M.intestino.pared)], 'fichas.intestino.f': [2014, M.intestino.gente, 2005],

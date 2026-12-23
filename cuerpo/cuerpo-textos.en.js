@@ -191,7 +191,7 @@ const T = {
     pulmon: { n: 'lungs', d: 'The very thin walls where air meets blood. Nobody has measured in people how long their cells last.', f: 'The census, by Sender and others, 2016.' },
     higado: { n: 'liver', d: 'Almost all of them are hepatocytes, the body’s chemical works. They are under 3 years old on average, at 20 and at 80 alike. But not all of them: those that carry extra sets of chromosomes are replaced seven times more slowly.', f: 'Heinke and others, 2022, with 34 people.' },
     epidermis: { n: 'epidermis', d: 'The outer layer of the skin. Its cells are born at the bottom, move up and end at the surface, dead by then, until they flake off. The whole journey takes some 39 days.', f: 'Weinstein and others, 1984.' },
-    neuronas: { n: 'neurons', d: 'Those of the cerebral cortex are your age: in 7 people, their DNA was from the year of birth, give or take a few months. Those of the cerebellum are from the first years. Apart perhaps from a few, it is the part of you that is never replaced.', f: 'The cortex, Bhardwaj and others, 2006. The cerebellum, Spalding and others, 2005.' },
+    neuronas: { n: 'neurons', d: 'Those of the cerebral cortex are your age: in 2 people, their DNA was from the year of birth, give or take a few months, and in 5 others, born before the nuclear tests, none were found that came later. Those of the cerebellum are from the first years. Apart perhaps from a few, it is the part of you that is never replaced.', f: 'The cortex, Bhardwaj and others, 2006. The cerebellum, Spalding and others, 2005.' },
     glia: { n: 'glia', d: 'The cells that keep neurons company. Only one kind has been dated, the kind that wraps the wiring. In the cortex 2.5% are replaced each year; in the white matter, only 1 in every 300.', f: 'Yeung and others, 2014.' },
     grasa: { n: 'fat', d: 'Every year 8% of the cells that store fat are replaced, whatever you weigh: on average they are 9.5 years old. The fat they hold is newer: it stays there for 1.6 years.', f: 'The cells, Spalding and others, 2008. The ages, Arner and others, 2011.' },
     dermis: { n: 'dermis', d: 'The layer that makes skin firm, under the epidermis. It has few cells and a lot of collagen. Nobody has measured in people how long they last.', f: 'The census, by Sender and others, 2016.' },
@@ -204,7 +204,7 @@ const T = {
     bacterias: { n: 'your bacteria', d: 'Some 38 trillion, with a margin of 25%, and almost all in the colon. They weigh 200 g. There are about as many as your cells, more or less, and each trip to the toilet takes away between a quarter and a third of them: that alone can turn them from more into fewer.', f: 'Sender and others, 2016.' },
     cuerpos: { n: 'other bodies', d: 'The same sum, with other people. A woman carries on average a litre less blood than a man, and almost the whole census is in the blood: that is why she has more bacteria per cell. These are rounded estimates, not a count of anybody.', f: 'Sender and others, 2016. Another count, by Hatton and others in 2023, gives 36 trillion cells for a 70 kg man, 28 for a 60 kg woman and 17 for a child of 10.' },
 
-    cristalino: { n: 'centre of the lens', v: 'from birth', d: 'The lens of the eye grows in layers, like an onion, and its centre is made before birth. Its proteins are never replaced: in 13 people, the carbon-14 at the centre gave the year of birth to within a year and a half.', f: 'Lynnerup and others, 2008.' },
+    cristalino: { n: 'centre of the lens', v: 'from birth', d: 'The lens of the eye grows in layers, like an onion, and its centre is made around the time of birth. Its proteins are never replaced: in 13 people, the carbon-14 at the centre gave the year of birth, to within a year and a half in all but the oldest.', f: 'Lynnerup and others, 2008.' },
     esmalte: { n: 'tooth enamel', v: 'from childhood', d: 'It is made in childhood, tooth by tooth, and never touched again. That is why it can tell which year someone was born in: with 33 teeth from 24 people, the average error was 1.6 years.', f: 'Spalding and others, 2005, in Nature.' },
     tendon: { n: 'core of the Achilles tendon', v: 'from the first 17 years', d: 'It grows until the age of 17 and after that is hardly touched, however much it is used. The muscle that pulls on it, by contrast, replaces its proteins in a couple of years.', f: 'Heinemeier and others, 2013, with 28 tendon samples.' },
     huesos: { n: 'bones', v: 'depends which', d: 'The collagen in bone is replaced, but not at the same pace in all of them. This is what was left from before the age of 30 in a man who died at 72.', f: 'Hall, Forbes and Szpak, 2026.' },
@@ -212,7 +212,7 @@ const T = {
   },
   nino: {
     neuronas: ['Neurons', 'those of the cortex, from birth', 'from birth'],
-    cristalino: ['Centre of the lens', 'from before birth'],
+    cristalino: ['Centre of the lens', 'from around birth'],
     esmalte: ['Tooth enamel', 'from the year each tooth was made', 'from when they were made'],
     corazon: ['Heart', 'more than half of its muscle', 'more than half'],
     tendon: ['Achilles tendon', 'its core, from the first 17 years', 'its core, from youth'],
