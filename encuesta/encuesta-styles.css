@@ -305,6 +305,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .low #c-r{flex:1.4 1 300px}
 .low #c-n label,.low #c-d label{display:none}
 @media (max-width:620px){
+  .low .salas button{padding-right:9px}
   .low .seg button{padding:4px 8px}
   .low .chipb{padding:4px 7px}
   .low .btn{padding:5px 10px}

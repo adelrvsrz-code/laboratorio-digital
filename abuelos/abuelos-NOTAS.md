@@ -106,6 +106,7 @@ No hay imágenes ni sonido.
 - **El enlace a «Hace cuánto» es uno, no uno por parada.** Lleva siempre a la fecha de la generación elegida.
 - **Lo que pierde el móvil tumbado.** En la sala 1, el mando del año de nacimiento por debajo de 1 000 px de ancho y el de los años por generación por debajo de 640; en la sala 2, los rótulos de los mandos, y los modos llevan su nombre corto. Lo demás sigue al alcance con el teclado y con el enlace.
 - **El enlace de vuelta desde «Hace cuánto»** es una sola pastilla con la frase entera («Tu árbol, 18 generaciones atrás: 262 144 puestos») en las fichas de la imprenta, la primera pirámide y la escritura. Desde «Todos somos primos» es una línea al final de su ayuda.
+- **Un enlace más, desde el 23 de diciembre de 2026.** La ayuda acaba con una línea que lleva a «Cuánto margen tiene una encuesta», otro sorteo con semilla. Ella enlaza con la herencia de aquí (`#herencia`).
 
 ## Qué está contrastado y qué no
 
