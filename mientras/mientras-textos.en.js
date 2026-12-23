@@ -110,7 +110,7 @@ const T = {
     imperio: (c, y) => c === 'roma' && y > 476 ? 'the Byzantine Empire' : T.imperios[c],
 
     corte: (ano, cuando, quienes, ca) => `${ca ? 'Around' : 'In'} ${ano}${cuando.length ? `, when ${T.f.lista(cuando)}` : ''}${quienes.length ? `${cuando.length ? ',' : ''} ${T.f.hubo(quienes)}` : ''}.`,
-    vez: (ano, quienes, ca) => `${quienes.length ? `${ca ? 'About' : 'Around in'} ${ano}: ${T.f.lista(quienes)}` : `${ca ? 'About' : 'In'} ${ano}`}.`,
+    vez: (ano, quienes, ca) => `${ca ? 'Around' : 'In'} ${ano}${quienes.length ? `: ${T.f.lista(quienes)}` : ''}.`,
     hubo: v => `you would have found ${T.f.lista(v)}`,
     ocupa: (imperio, lugares) => `${T.f.may(imperio)} ${/^\*?the Mongols/.test(imperio) ? 'were' : 'was'} in ${T.f.lista(lugares)}.`,
     cerca: v => `Around that year: ${v.join('; ')}.`,

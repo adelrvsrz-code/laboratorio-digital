@@ -254,9 +254,9 @@ function lecturas() {
   const [a, b] = corte(), y = anoDe();
   if (a === b) {
     const hs = delAno(a), ca = !!S.sel && !justo(S.sel);
-    /* los lugares de los `k` sucesos que cuenta la frase (o del que está en la pregunta): delante, los que tienen a quién nombrar; los otros, fuera */
-    const casa = k => { const v = hs.slice(0, k || 1), en = [...new Set(v.flatMap(h => h.en))], antes = MTT.deCasa(T, LS, en, a, v.map(fraS).join(' ')); return { sin: en.filter(i => !antes.includes(i)), antes }; };
-    const elige = (n, k, ya) => { const { sin, antes } = casa(k); return MTT.elige(LS, a, n, sin, ya, antes); };
+    /* de los lugares de los `k` sucesos que cuenta la frase (o del que está en la pregunta), delante los que tienen a quién nombrar, y
+       fuera los demás; pero el último sitio es siempre para alguien de otro lugar */
+    const elige = (n, k, ya) => { const v = hs.slice(0, k || 1), en = [...new Set(v.flatMap(h => h.en))], antes = MTT.deCasa(T, LS, en, a, v.map(fraS).join(' ')).slice(0, n - 1); return MTT.elige(LS, a, n, en.filter(i => !antes.includes(i)), ya, antes); };
     const imp = MTT.imperios(LS, a), cerca = SUC.filter(h => !hs.includes(h) && Math.abs(h.y - a) <= Math.max(12, 34 / ppa())).sort((p, q) => Math.abs(p.y - a) - Math.abs(q.y - a) || p.p - q.p);
     const quien = (k, n, i) => T.f.corte(B(fAno(y)), hs.slice(0, k).map(fraS), quienes(elige(n, k, imp.slice(0, i).map(q => q.c))), ca);
     const ocupa = k => imp.slice(0, k).map(q => T.f.ocupa(B(T.f.imperio(q.c, MTT.ano(y))), q.en.map(i => T.lugares[i].s || T.lugares[i].n))).join(' ');

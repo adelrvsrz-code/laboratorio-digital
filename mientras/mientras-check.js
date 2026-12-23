@@ -293,8 +293,8 @@ if ((app.match(/\naddEventListener\('keydown', e => \{/g) || []).length !== 1 ||
   /* Con «touch-action: none» no hay desplazamiento, pero Chromium se calla el toque que sigue a un arrastre rápido si nadie lo anula. */
   if (!/\nstage\.addEventListener\('touchmove', e => \{\s*if \(e\.cancelable\) e\.preventDefault\(\);\s*\}, \{ passive: false \}\);/.test(app)) fail('mientras-app.js: el visor debe anular el «touchmove»: sin eso, el toque que sigue a un arrastre rápido se pierde');
   if (!/atendido = 0;/.test(quita) || !/e\.target !== stage/.test(quita) || !/e\.stopPropagation\(\)/.test(quita) || !/e\.preventDefault\(\)/.test(quita)) fail('mientras-app.js: falta el «click» en captura que descarta el que llega tras un toque atendido y no cae en el visor'); }
-/* la frase de un suceso nombra primero a quien reinaba donde pasó */
-if (!codigo.includes("antes = MTT.deCasa(T, LS, en, a, v.map(fraS).join(' '))") || !codigo.includes('return MTT.elige(LS, a, n, sin, ya, antes);')) fail('mientras-app.js: la lectura de un suceso debe empezar por quien reinaba donde pasó (MTT.deCasa)');
+/* la frase de un suceso nombra primero a quien reinaba donde pasó, y siempre a alguien de otro lugar */
+if (!codigo.includes("antes = MTT.deCasa(T, LS, en, a, v.map(fraS).join(' ')).slice(0, n - 1); return MTT.elige(LS, a, n, en.filter(i => !antes.includes(i)), ya, antes);")) fail('mientras-app.js: la lectura de un suceso debe empezar por quien reinaba donde pasó (MTT.deCasa) y dejar sitio a alguien de otro lugar');
 /* los pasos de aprieto y sus mínimos: cada clase existe en los estilos, y los mínimos bajan */
 { const m = /const APRIETO = \[([^\]]*)\], MINIMO = \[([\d, ]+)\], BAJO = \[([\d, ]+)\]/.exec(app), clases = m ? [...m[1].matchAll(/'(\w+)'/g)].map(x => x[1]) : [], bajan = s => { const n = (s || '').split(',').map(Number); return n.length === clases.length && n.every((x, i) => x > 0 && (!i || x < n[i - 1])); };
   if (clases.length < 3 || clases.some(c => !css.includes('.' + c + ' ') && !css.includes('.' + c + '.'))) fail('mientras-app.js y mientras-styles.css no hablan de los mismos pasos de aprieto');
