@@ -2,7 +2,9 @@
    todos tienen las mismas claves y dicen las mismas cifras: lo comprueba abuelos-check.js.
      ui         textos fijos: los de la plantilla (marcadores t:clave) y los que pide abuelos-app.js
      f          frases con datos dentro; son funciones porque el orden de las palabras cambia con el idioma.
-                Las cifras llegan ya escritas en el formato del idioma (base-fmt.js)
+                Las cifras llegan ya escritas en el formato del idioma (base-fmt.js). Las que empiezan por «lec» son las
+                lecturas y dan tres listas: la entrada, el titular (la cifra de la escena) y el detalle, que se leen
+                seguidos; cada lista va de más larga a más corta
      gen        cómo se llaman los antepasados de las primeras generaciones
      mundo      cada juego de supuestos del modelo del mundo
      real       las personas del árbol de verdad: n (nombre) y c (corto: es el rótulo de su casilla)
@@ -24,16 +26,20 @@ const T = {
     'herramientas': 'Herramientas',
     'cerrar': 'Cerrar',
     'recorrido': 'Recorrido guiado',
+    'recorrido.corto': 'Recorrido',
     'recorrido.tip': 'Recorrido guiado (r)',
     'recorrido.cerrar': 'Cerrar el recorrido',
     'anterior': 'Anterior',
     'siguiente': 'Siguiente',
     'fin': 'Terminar',
     'fuera': 'Fuera de la pantalla',
+    'fuera.boton': 'Notas: fuera de la pantalla',
+    'fuera.corto': 'Notas',
     'fuera.tip': 'Fuera de la pantalla (i)',
     'fuera.titulo': 'Fuera de la pantalla',
     'fuera.texto': 'De dónde sale cada cifra, qué es cuenta exacta y qué es modelo, y lo que se ha quedado sin entrar.',
     'ayuda': 'Ayuda',
+    'ayuda.corto': 'Ayuda',
     'ayuda.tip': 'Ayuda (?)',
 
     'salas': 'Salas',
@@ -42,6 +48,8 @@ const T = {
     'sala.herencia': 'La herencia',
 
     'generacion': 'Generación',
+    'generacion.lejos': 'más atrás',
+    'generacion.cerca': 'tus padres',
     'anos': 'Cada generación',
     'nace': 'Naces en',
     'vista': 'Cuánto se ve',
@@ -59,12 +67,16 @@ const T = {
     'alc.calle': 'su calle',
     'tirada': 'Otra tirada',
     'quitar': 'Soltar',
+    'cero': 'Empezar de nuevo',
     'ver.tiempo': 'Esa fecha, en «Hace cuánto»',
     'ver.tiempo.corto': 'En «Hace cuánto»',
     'ver.primos': 'Seguir en «Todos somos primos»',
 
     'cv.banda': 'población del mundo',
     'cv.puestos': 'puestos en tu árbol',
+    'cv.cruce': 'aquí deja de caber',
+    'cv.escala': 'escala logarítmica: ×10 en cada raya,',
+    'cv.recta': 'por eso doblar se ve recto',
     'cv.tu': 'tú',
     'cv.hoy': 'hoy',
     'cv.comun': 'último antepasado común de todos los vivos',
@@ -74,6 +86,7 @@ const T = {
     'cv.T': 'el primer antepasado de todos',
     'cv.U': 'cada cual, de todos o de nadie',
     'cv.repite': 'alguien se repite',
+    'cv.veces': 'veces que aparece:',
     'cv.primero': 'el primer antepasado compartido',
     'cv.mismos': 'los mismos antepasados',
     'cv.padre': 'la familia de tu padre',
@@ -95,8 +108,8 @@ const T = {
     'lec.mundo': 'Las barras violetas son las fechas del modelo de 2004: el punto lleno, el último antepasado común de todos los vivos; el hueco, el momento desde el que cada cual lo es de todos o de nadie.',
 
     'ayuda.titulo': 'Qué estás viendo',
-    'ayuda.cuenta': 'Sala 1. La recta son los puestos de tu árbol: 2 padres, 4 abuelos, y el doble en cada generación. La banda es la población del mundo en cada fecha, entre la estimación más baja y la más alta. Mientras la recta no llega a la banda, los puestos caben; cuando la cruza, no hay gente para llenarlos, y eso solo tiene una salida: que la misma persona ocupe muchos. La raya de trazos son todos los que han nacido.',
-    'ayuda.pueblo': 'Sala 2. Un árbol de verdad, el de Carlos II de España, con una casilla por puesto: quien ocupa varios va de color. Y un pueblo simulado, con una fila por generación: toca a alguien de hoy y se encienden sus antepasados; sin nadie elegido, cada persona brilla según de cuántos de los de hoy es antepasada.',
+    'ayuda.cuenta': 'Sala 1. La recta son los puestos de tu árbol: 2 padres, 4 abuelos, y el doble en cada generación. La banda es la población del mundo en cada fecha, entre la estimación más baja y la más alta. Mientras la recta no llega a la banda, los puestos caben; cuando la cruza, no hay gente para llenarlos, y eso solo tiene una salida: que la misma persona ocupe muchos. La raya de trazos son todos los que han nacido. La escala de las cantidades es logarítmica: cada raya es 10 veces la anterior, y por eso doblar en cada generación se ve como una recta. El mando de la generación va como el dibujo, de lo más antiguo a hoy.',
+    'ayuda.pueblo': 'Sala 2. Un árbol de verdad, el de Carlos II de España, con una casilla por puesto: quien ocupa varios va de color, más vivo cuantos más ocupa. Y un pueblo simulado, con una fila por generación: toca a alguien de hoy y se encienden sus antepasados; sin nadie elegido, cada persona brilla según de cuántos de los de hoy es antepasada.',
     'ayuda.herencia': 'Sala 3. Una casilla por antepasado de la generación elegida, encendida si te dejó algún trozo de ADN en esta tirada, y tus cromosomas pintados a trozos, un tono por antepasado. Cada tirada es un reparto posible, no el tuyo.',
     'ayuda.arrastrar': 'Arrastrar',
     'ayuda.arrastrar.que': 'Cambiar de generación; en el pueblo, de persona',
@@ -130,11 +143,15 @@ const T = {
     porPersona: (c, de) => `${c}${de ? ' de' : ''} puestos por cada persona`,
     caben: s => `Caben de sobra: hay ${s}.`,
     noCaben: s => `No caben: hay ${s}.`,
-    /* Las lecturas dan la misma cosa de más larga a más corta: se pone la más larga que cabe entera. */
+    /* Las lecturas: { a: la entrada, t: el titular, d: el detalle }. Cada parte, de más larga a más corta: se pone la más
+       larga que cabe entera. Las tres primeras, seguidas, son la frase que oye quien no ve el dibujo. */
     lecCuenta: (g, quien, cuando, puestos, gente, juicio, corto, nacidos, mundo) => {
-      const a = `Generación ${g}${quien ? ', ' + quien : ''}, ${cuando}: ${puestos} en tu árbol. En el mundo vivían ${gente}. ${juicio}`, n = nacidos ? ' ' + nacidos : '', m = mundo ? ' ' + mundo : '';
-      const v = [a + n + m, a + m, a + n, a, `Generación ${g}, ${cuando}: ${puestos}. En el mundo, ${gente}. ${corto}`, `Generación ${g}, ${cuando}: ${puestos}. ${corto}`];
-      return v.filter((s, i) => v.indexOf(s) === i);   /* sin nacidos o sin modelo, dos de las largas son la misma */
+      const d = `En el mundo vivían ${gente}. ${juicio}`, n = nacidos ? ' ' + nacidos : '', m = mundo ? ' ' + mundo : '';
+      return {
+        a: [`Generación ${g}${quien ? ', ' + quien : ''}, ${cuando}:`, `Generación ${g}, ${cuando}:`, `Generación ${g}:`],
+        t: [`${puestos} en tu árbol.`, `${puestos}.`],
+        d: [d + n + m, ...(m ? [d + m] : []), d + n, d, `En el mundo, ${gente}. ${corto}`, `Vivían ${gente}. ${corto}`, corto],
+      };
     },
     cvGen: (g, cuando) => `generación ${g} · ${cuando}`,
     cvGenCorto: (g, cuando) => `${g} · ${cuando}`,
@@ -143,38 +160,56 @@ const T = {
     fila: (g, p, q) => `generación ${g}: ${p} puestos, ${q} personas`,
     filaCorta: (g, p, q) => `${g}: ${p} puestos, ${q} personas`,
     vida: (n, a, b) => `${n} (${a}–${b})`,
-    lecReal: (nombre, corto, puestos, personas, g, pg, qg) => {
-      const a = `${nombre}. Su árbol tiene ${puestos} puestos hasta la generación ${g}, y los ocupan ${personas} personas; solo en esa generación, ${pg} puestos para ${qg} personas.`;
-      return [a + ' Toca una casilla.', a, `${corto}: ${puestos} puestos hasta la generación ${g} y ${personas} personas.`];
-    },
-    lecPersona: (nombre, corto, veces, total, raiz) => veces > 1
-      ? [`${nombre} ocupa ${veces} de los ${total} puestos: hasta esta persona se llega desde ${raiz} por ${veces} caminos.`, `${nombre} ocupa ${veces} de los ${total} puestos.`, `${corto}: ${veces} de los ${total} puestos.`]
-      : [`${nombre} ocupa 1 de los ${total} puestos.`, `${corto}: 1 de los ${total} puestos.`],
-    lecRaiz: (nombre, corto) => [`${nombre}. De aquí sale el árbol: cada fila es una generación más atrás.`, `${nombre}. De aquí sale el árbol.`, `${corto}.`],
+    lecReal: (nombre, corto, puestos, personas, g, pg, qg) => ({
+      a: [`El árbol de ${nombre}, hasta la generación ${g}:`, `El árbol de ${corto}, hasta la generación ${g}:`, `${corto}, hasta la generación ${g}:`],
+      t: [`${puestos} puestos para ${personas} personas.`],
+      d: [`Solo en la generación ${g}, ${pg} puestos para ${qg} personas. Toca una casilla.`, `Solo en la generación ${g}, ${pg} puestos para ${qg} personas.`, `En la generación ${g}, ${pg} para ${qg}.`],
+    }),
+    lecPersona: (nombre, corto, veces, total, raiz) => ({
+      a: [`${nombre} ocupa`, `${corto} ocupa`],
+      t: [`${veces} de los ${total} puestos.`],
+      d: veces > 1 ? [`Hasta esta persona se llega desde ${raiz} por ${veces} caminos.`, `Se llega desde ${raiz} por ${veces} caminos.`] : [''],
+    }),
+    lecRaiz: (nombre, corto) => ({ a: ['De aquí sale el árbol:'], t: [`${nombre}.`, `${corto}.`], d: ['Cada fila es una generación más atrás.'] }),
     /* t y u: la generación del primer antepasado de todos y la de «todos o nadie»; null si no se llega */
-    lecPueblo: (n, t, u, todos, nadie, gens) => {
-      const a = `Un pueblo de ${n} personas por generación.`, b = ` En la generación ${t} aparece el primer antepasado de todos los de hoy.`;
-      if (!t) return [`${a} En ${gens} generaciones no aparece un antepasado de todos los de hoy.`, `En ${gens} generaciones no aparece un antepasado de todos.`];
-      if (!u) return [`${a}${b} En ${gens} generaciones aún no se llega a que cada cual lo sea de todos o de nadie.`, a + b, `Primer antepasado de todos: generación ${t}.`];
-      return [`${a}${b} Desde la ${u}, cada cual lo es de todos (${todos} personas) o de nadie (${nadie}).`, `Primer antepasado de todos: generación ${t}. Desde la ${u}, cada cual lo es de todos (${todos}) o de nadie (${nadie}).`, `Antepasado de todos: generación ${t}. De todos o de nadie: desde la ${u}.`];
+    lecPueblo: (n, t, u, todos, nadie, gens) => ({
+      a: [`Un pueblo de ${n} personas por generación.`, `Un pueblo de ${n} personas.`],
+      t: t ? [`Antepasado de todos: generación ${t}.`, `Antepasado de todos: la ${t}.`] : ['Ningún antepasado de todos.'],
+      d: !t ? [`En ${gens} generaciones no aparece nadie que lo sea de todos los de hoy.`, `No aparece en ${gens} generaciones.`]
+        : !u ? [`Es el primero que lo es de todos los de hoy. En ${gens} generaciones aún no se llega a que cada cual lo sea de todos o de nadie.`, `En ${gens} generaciones aún no se llega a que cada cual lo sea de todos o de nadie.`, 'Es el primero que lo es de todos los de hoy.']
+          : [`Es el primero que lo es de todos los de hoy. Desde la ${u}, cada cual lo es de todos (${todos} personas) o de nadie (${nadie}).`, `Desde la ${u}, cada cual lo es de todos (${todos} personas) o de nadie (${nadie}).`, `Desde la ${u}, cada cual, de todos (${todos}) o de nadie (${nadie}).`, `Desde la ${u}, de todos (${todos}) o de nadie (${nadie}).`],
+    }),
+    lecUno: (i, n, r, cuantos, puestos, u, todos, gens) => ({
+      a: r ? [`Persona ${i} de ${n}. Su árbol deja de doblarse en la generación ${r}:`, `Persona ${i}. Deja de doblarse en la generación ${r}:`, `Persona ${i}, generación ${r}:`] : [`Persona ${i} de ${n}.`],
+      t: [r ? `${cuantos} personas para ${puestos} puestos.` : 'Su árbol no deja de doblarse.'],
+      d: u ? [`En la generación ${u} sus antepasados ya son los de todos: ${todos} personas.`, `En la ${u} ya son los de todos: ${todos} personas.`] : [`En ${gens} generaciones sus antepasados no llegan a ser los de todos.`, `En ${gens} no llegan a ser los de todos.`],
+    }),
+    lecDos: (i, j, primero, iguales, gens) => ({
+      a: [`Personas ${i} y ${j}.`],
+      t: [primero ? `Antepasado común: generación ${primero}.` : 'Ningún antepasado común.'],
+      d: !primero ? [`En ${gens} generaciones no llegan a compartir ninguno.`]
+        : iguales ? [`Es el primero que comparten. Desde la ${iguales}, sus antepasados son exactamente los mismos.`, `Desde la ${iguales}, sus antepasados son exactamente los mismos.`, `Desde la ${iguales}, son los mismos.`] : ['Es el primero que comparten.'],
+    }),
+    lecHerencia: (k, quien, n, con, sin, media, max) => ({
+      a: [`${quien ? `Generación ${k}, ${quien}` : `Antepasados de la generación ${k}`}, en esta tirada:`, `Generación ${k}, en esta tirada:`, 'En esta tirada:'],
+      t: [`${con} de ${n} te dejaron ADN.`],
+      d: [`${sin} no te dejaron ningún trozo; el que más, un ${max}. De media, en este modelo, te lo dejan ${media}.`, `${sin} no te dejaron ninguno. De media, en este modelo, te lo dejan ${media}.`, `De media, en este modelo, te lo dejan ${media}.`],
+    }),
+    lecHerenciaTodos: (k, quien, n, min, max) => ({
+      a: [`${quien ? `Generación ${k}, ${quien}` : `Antepasados de la generación ${k}`}, en esta tirada:`, `Generación ${k}, en esta tirada:`, 'En esta tirada:'],
+      t: [`Los ${n} te dejaron ADN.`],
+      d: [`Pero no a partes iguales: entre un ${min} y un ${max}.`, `Entre un ${min} y un ${max}.`],
+    }),
+    lecHerenciaIgual: (k, quien, n, cada) => ({
+      a: [`Generación ${k}${quien ? ', ' + quien : ''}: ${n} antepasados.`, `Generación ${k}: ${n} antepasados.`],
+      t: [`Cada uno te dejó un ${cada} de tu ADN.`, `Cada uno, un ${cada} de tu ADN.`],
+      d: [''],
+    }),
+    lecAnt: (lado, trozos, parte) => {
+      const t = trozos === 1 ? '1 trozo de ADN' : `${trozos} trozos de ADN`;
+      return { a: [`Esta persona, antepasada tuya por parte de ${lado}, te dejó`, `Esta persona, por parte de ${lado}, te dejó`, `Por parte de ${lado}, te dejó`], t: [`${t}: un ${parte} del total.`, `${t}: un ${parte}.`], d: [''] };
     },
-    lecUno: (i, n, r, cuantos, puestos, u, todos, gens) => {
-      const a = `Persona ${i} de ${n}.`, b = r ? ` Su árbol deja de doblarse en la generación ${r}: ${cuantos} personas para ${puestos} puestos.` : '';
-      const c = u ? ` En la generación ${u} sus antepasados ya son los de todos: ${todos} personas.` : ` En ${gens} generaciones sus antepasados no llegan a ser los de todos.`;
-      return [a + b + c, a + b, a];
-    },
-    lecDos: (i, j, primero, iguales, gens) => {
-      const a = `Personas ${i} y ${j}.`, b = primero ? ` Comparten antepasado por primera vez en la generación ${primero}.` : ` En ${gens} generaciones no llegan a compartir antepasado.`;
-      return [a + b + (iguales ? ` Desde la ${iguales}, sus antepasados son exactamente los mismos.` : ''), a + b, a];
-    },
-    lecHerencia: (k, quien, n, con, sin, media, max) => {
-      const a = `Generación ${k}${quien ? ', ' + quien : ''}: ${n} antepasados. En esta tirada, ${con} te dejaron algún trozo de ADN y ${sin}, ninguno`;
-      return [`${a}; el que más, un ${max}. De media, en este modelo, te lo dejan ${media}.`, `${a}. De media, en este modelo, te lo dejan ${media}.`, `${a}.`, `Generación ${k}: ${con} de ${n} antepasados te dejaron ADN.`];
-    },
-    lecHerenciaTodos: (k, quien, n, min, max) => [`Generación ${k}${quien ? ', ' + quien : ''}: ${n} antepasados. En esta tirada todos te dejaron ADN, pero no a partes iguales: entre un ${min} y un ${max}.`, `Generación ${k}: los ${n} antepasados te dejaron ADN, entre un ${min} y un ${max}.`],
-    lecHerenciaIgual: (k, quien, n, cada) => [`Generación ${k}${quien ? ', ' + quien : ''}: ${n} antepasados, y cada uno te dejó un ${cada} de tu ADN.`],
-    lecAnt: (lado, trozos, parte) => { const t = trozos === 1 ? '1 trozo' : `${trozos} trozos`; return [`Esta persona, antepasada tuya por parte de ${lado}, te dejó ${t} de ADN: un ${parte} del total.`, `Por parte de ${lado}: ${t} de ADN, un ${parte}.`]; },
-    lecAntNada: lado => [`Esta persona, antepasada tuya por parte de ${lado}, no te dejó ningún trozo de ADN en esta tirada. Está en tu árbol, pero no en tu genoma.`, `Esta persona, antepasada tuya por parte de ${lado}, no te dejó ningún trozo de ADN en esta tirada.`, `Por parte de ${lado}: ningún trozo de ADN.`],
+    lecAntNada: lado => ({ a: [`Esta persona, antepasada tuya por parte de ${lado}:`, `Esta persona, por parte de ${lado}:`, `Por parte de ${lado}:`], t: ['Ningún trozo de ADN en esta tirada.', 'Ningún trozo en esta tirada.'], d: ['Está en tu árbol, pero no en tu genoma.'] }),
   },
 
   gen: { 1: 'tus padres', 2: 'tus abuelos', 3: 'tus bisabuelos', 4: 'tus tatarabuelos' },

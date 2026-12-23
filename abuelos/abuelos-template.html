@@ -25,9 +25,9 @@
       {{IDIOMA}}
     </div>
     <nav class="tools" aria-label="{{t:herramientas}}">
-      <button class="ib" id="b-tour" title="{{t:recorrido.tip}}" aria-label="{{t:recorrido}}" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="5.5" r="2"/><path d="M8 18.5h6.5a3.25 3.25 0 0 0 0-6.5h-5a3.25 3.25 0 0 1 0-6.5H16"/></svg></button>
-      <button class="ib" id="b-notas" title="{{t:fuera.tip}}" aria-label="{{t:fuera}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg></button>
-      <button class="ib" id="b-help" title="{{t:ayuda.tip}}" aria-label="{{t:ayuda}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button>
+      <button class="ib" id="b-tour" title="{{t:recorrido.tip}}" aria-label="{{t:recorrido}}" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="5.5" r="2"/><path d="M8 18.5h6.5a3.25 3.25 0 0 0 0-6.5h-5a3.25 3.25 0 0 1 0-6.5H16"/></svg><span aria-hidden="true">{{t:recorrido.corto}}</span></button>
+      <button class="ib" id="b-notas" title="{{t:fuera.tip}}" aria-label="{{t:fuera.boton}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg><span aria-hidden="true">{{t:fuera.corto}}</span></button>
+      <button class="ib" id="b-help" title="{{t:ayuda.tip}}" aria-label="{{t:ayuda}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span aria-hidden="true">{{t:ayuda.corto}}</span></button>
     </nav>
   </header>
 
@@ -48,8 +48,17 @@
 </div>
 
 <section class="dock" id="dock" role="tabpanel" aria-labelledby="t-cuenta">
+  <div class="lectura" id="lectura">
+    <p class="lec-a" id="lec-a"></p>
+    <p class="lec-t" id="lec-t"></p>
+    <p class="lec-d" id="lec-d"></p>
+    <div class="acciones" id="acciones">
+      <button class="chipb suelto" id="b-cero" type="button" title="{{t:cero}}" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5V10h5.5"/><path d="M4.6 10a8 8 0 1 1-.4 4.5"/></svg><span>{{t:cero}}</span></button>
+      <button class="chipb suelto" id="b-quitar" type="button" hidden>{{t:quitar}}</button>
+    </div>
+  </div>
   <div class="fila" id="f-cuenta">
-    <div class="campo" id="c-g"><label for="r-g">{{t:generacion}}</label><input type="range" id="r-g" min="1" step="1" dir="rtl"><output id="o-g" for="r-g"></output></div>
+    <div class="campo" id="c-g"><label for="r-g">{{t:generacion}}</label><div class="carril"><input type="range" id="r-g" min="1" step="1" dir="rtl"><span class="cabo" aria-hidden="true">{{t:generacion.lejos}}</span><span class="cabo fin" aria-hidden="true">{{t:generacion.cerca}}</span></div><output id="o-g" for="r-g"></output></div>
     <div class="campo corto" id="c-a"><label for="r-a">{{t:anos}}</label><input type="range" id="r-a" step="1"><output id="o-a" for="r-a"></output></div>
     <div class="campo corto sec" id="c-n"><label for="r-n">{{t:nace}}</label><input type="range" id="r-n"><output id="o-n" for="r-n"></output></div>
     <div class="seg sm" id="s-vista" role="group" aria-label="{{t:vista}}">
@@ -73,12 +82,6 @@
     <div class="campo" id="c-k"><label for="r-k">{{t:generacion}}</label><input type="range" id="r-k" step="1"><output id="o-k" for="r-k"></output></div>
     <div class="zoom">
       <button class="chipb" id="b-tirada3" type="button">{{t:tirada}}</button>
-    </div>
-  </div>
-  <div class="pie">
-    <p class="lectura" id="lectura"></p>
-    <div class="acciones" id="acciones">
-      <button class="chipb" id="b-quitar" type="button" hidden>{{t:quitar}}</button>
     </div>
   </div>
 </section>
