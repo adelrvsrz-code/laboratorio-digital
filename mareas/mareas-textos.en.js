@@ -156,7 +156,7 @@ const T = {
     lecUna: m => `As the Earth turned, every coast would go through that bulge once: a single tide a day, of ${m}.`,
     lecSuelta: (r, c, a, b) => `In ${r}, the Earth falls ${c} towards the Moon. The water in front, which is closer, falls ${a}; the water behind, ${b}.`,
     lecTierra: (r, a, b) => `In ${r}, the water in front gets ${a} ahead of the Earth and the water behind is left ${b} back: that makes two bulges.`,
-    lecDibujo: (fase, que, a) => que === 'juntos' ? `With a ${fase}, the Moon and the Sun stretch the sea along the same line: these are spring tides, ${a} in the drawing.` : que === 'cruzados' ? `At ${fase}, the Sun stretches the sea across the Moon’s pull and takes some of it away: these are neap tides, ${a} in the drawing.` : `With a ${fase}, the Sun neither helps nor hinders the Moon altogether: the tide in the drawing is ${a}.`,
+    lecDibujo: (fase, que, a, l) => que === 'juntos' ? `With a ${fase}, the Moon and the Sun stretch the sea along the same line: these are spring tides, ${a} in the drawing.` : que === 'cruzados' ? `At ${fase}, the Sun stretches the sea across the Moon’s pull and takes some of it away: these are neap tides, ${a} in the drawing.` : `With a ${fase}, the Sun ${que === 'igual' ? 'neither helps nor hinders' : que === 'suma' ? 'helps' : 'hinders'} it: the drawing’s tide is ${a}, ` + (que === 'igual' ? 'with or without the Sun.' : `against ${l} without the Sun.`),
     lecMes: (n, z, d1, m1, d2, m2) => {
       const th = d => d + (/^[23]?1$/.test(d) ? 'st' : /^2?2$/.test(d) ? 'nd' : /^2?3$/.test(d) ? 'rd' : 'th');
       return `In ${n}, on that day, it is ${z}. The biggest of the month, on the ${th(d1)}, is ${m1}; the smallest, on the ${th(d2)}, ${m2}.`;

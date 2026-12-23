@@ -170,7 +170,7 @@ const T = {
     lecUna: m => `Al girar, cada costa pasaría por ese bulto una vez: una sola marea al día, de ${m}.`,
     lecSuelta: (r, c, a, b) => `En ${r}, la Tierra cae ${c} hacia la Luna. El agua de delante, que está más cerca, cae ${a}; la de detrás, ${b}.`,
     lecTierra: (r, a, b) => `En ${r}, el agua de delante le saca ${a} a la Tierra y la de detrás se queda ${b} atrás: son dos bultos.`,
-    lecDibujo: (fase, que, a) => que === 'juntos' ? `Con ${fase}, la Luna y el Sol estiran el mar en la misma dirección: son las mareas vivas, de ${a} en el dibujo.` : que === 'cruzados' ? `En ${fase}, el Sol estira el mar cruzado con la Luna y le quita una parte: son las mareas muertas, de ${a} en el dibujo.` : `Con ${fase}, el Sol ni ayuda ni estorba del todo a la Luna: la marea del dibujo es de ${a}.`,
+    lecDibujo: (fase, que, a, l) => que === 'juntos' ? `Con ${fase}, la Luna y el Sol estiran el mar en la misma dirección: son las mareas vivas, de ${a} en el dibujo.` : que === 'cruzados' ? `En ${fase}, el Sol estira el mar cruzado con la Luna y le quita una parte: son las mareas muertas, de ${a} en el dibujo.` : `Con ${fase}, el Sol ${que === 'igual' ? 'ni ayuda ni estorba' : que === 'suma' ? 'ayuda' : 'estorba'} a la Luna: la marea del dibujo es de ${a}, ` + (que === 'igual' ? 'con él o sin él.' : `y sin él sería de ${l}.`),
     lecMes: (n, z, d1, m1, d2, m2) => `En ${n}, ese día, es de ${z}. La mayor del mes, el ${d1}, es de ${m1}; la menor, el ${d2}, de ${m2}.`,
     lecAcierto: n => `En verde, el mar donde la pleamar llega con la Luna, con una hora de margen: ${n} de cada 100 partes.`,
     lecRetraso: (n, r, va) => va === 0 ? `En ${n} sí llega con ella.` : `En ${n} llega, de media, ${r} ${va > 0 ? 'después' : 'antes'}.`,

@@ -483,8 +483,10 @@ function lectura() {
   }
   const q = P(), n = nombre(S.p);
   if (S.vista === 'luna-y-sol') {
-    const c = cielo(S.t), m = elMes(q, S.t), k = faseDe(q, S.t), a = MAREA.recorrido(c.A.dl, c.A.ds, c.e), que = ['nueva', 'llena'].includes(k) ? 'juntos' : k.startsWith('cuarto') ? 'cruzados' : 'entre';
-    return [T.f.lecDibujo(T.fases[k], que, enCm(a)), T.f.lecMes(n, m2(delDia(q, S.t)), escribe(local(m.viva[0], q.tz), { day: 'numeric' }), m2(m.viva[1]), escribe(local(m.muerta[0], q.tz), { day: 'numeric' }), m2(m.muerta[1])), T.ui['lec.tarda']];
+    const c = cielo(S.t), m = elMes(q, S.t), k = faseDe(q, S.t), a = MAREA.recorrido(c.A.dl, c.A.ds, c.e), l = 1.5 * MAREA.sube('luna', c.A.dl);
+    /* los demás días, lo que hace el Sol se ve comparando: con él y sin él, en los centímetros que se leen */
+    const que = ['nueva', 'llena'].includes(k) ? 'juntos' : k.startsWith('cuarto') ? 'cruzados' : ['resta', 'igual', 'suma'][1 + Math.sign(round(100 * a) - round(100 * l))];
+    return [T.f.lecDibujo(T.fases[k], que, enCm(a), enCm(l)), T.f.lecMes(n, m2(delDia(q, S.t)), escribe(local(m.viva[0], q.tz), { day: 'numeric' }), m2(m.viva[1]), escribe(local(m.muerta[0], q.tz), { day: 'numeric' }), m2(m.muerta[1])), T.ui['lec.tarda']];
   }
   if (S.mar === 'acierto') return [porCien() ? T.f.lecAcierto(porCien()) : '', T.ui['lec.azar'], q.una ? T.f.lecUnaAlDia(n) : T.f.lecRetraso(n, rato(retrasoDe(q), 5), abs(retrasoDe(q)) < 2.5 * MIN ? 0 : retrasoDe(q))].filter(Boolean);
   const d = marea(q, S.t, S.mar), s = S.juega ? [] : [T.f.lecAltura(n, m2(abs(d.z)), Math.sign(round(100 * d.z)), d.sube, S.mar === 'dibujo')];          /* con el mar andando, la altura la dice la curva */
