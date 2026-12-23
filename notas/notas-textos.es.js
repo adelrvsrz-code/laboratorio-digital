@@ -58,6 +58,7 @@ const T = {
     'co2': 'Cuánto tarda en irse el CO₂',
     'cuerpo': 'El censo de tu cuerpo',
     'encuesta': 'Cuánto margen tiene una encuesta',
+    'mareas': 'Dos mareas al día',
   },
 
   cert: {

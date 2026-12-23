@@ -49,15 +49,15 @@ const ANOS = [2000, 2050];
 /* Con qué se empieza: la Tierra clavada; en el mapa, el mar de verdad; y la hora, la de ahora mismo (mareas-app.js) */
 const INICIAL = { p: 'cadiz', h: CAIDA.max, d: LEJOS.media, caer: 'clavada', mar: 'real' };
 
-/* Niveles de certeza: med, medido; cal, sale de una cuenta exacta; mod, sale de un modelo; est, una estimación con su margen; deb,
-   en debate; convenio, una elección declarada */
-const CERTEZAS = ['med', 'cal', 'mod', 'est', 'deb', 'convenio'];
+/* Niveles de certeza: med, sale de medidas publicadas; cal, sale de una cuenta exacta; mod, sale de un modelo; doc, un hecho leído
+   en su fuente; convenio, una elección declarada */
+const CERTEZAS = ['med', 'cal', 'mod', 'doc', 'convenio'];
 /* las fichas que se abren, en su orden, con su nivel; la de un puerto que sale del atlas lleva el del atlas */
 const FICHAS = [{ id: 'caida', z: 'cal' }, { id: 'dibujo', z: 'mod' }, { id: 'puerto', z: 'med' }, { id: 'atlas', z: 'mod' }, { id: 'acierto', z: 'cal' }];
 /* las notas de «Fuera de la pantalla» (mareas-textos.*, notas), en su orden */
 const NOTAS = [
-  { id: 'navegar', z: 'convenio' }, { id: 'centrifuga', z: 'cal' }, { id: 'maestros', z: 'med' }, { id: 'galileo', z: 'med' }, { id: 'canal', z: 'cal' }, { id: 'fundy', z: 'med' }, { id: 'una', z: 'med' },
-  { id: 'suelo', z: 'cal' }, { id: 'kelvin', z: 'med' }, { id: 'satelites', z: 'mod' }, { id: 'relojes', z: 'med' }, { id: 'fuera', z: 'convenio' },
+  { id: 'navegar', z: 'convenio' }, { id: 'centrifuga', z: 'cal' }, { id: 'maestros', z: 'doc' }, { id: 'galileo', z: 'doc' }, { id: 'canal', z: 'cal' }, { id: 'fundy', z: 'doc' }, { id: 'una', z: 'cal' },
+  { id: 'suelo', z: 'mod' }, { id: 'kelvin', z: 'doc' }, { id: 'satelites', z: 'mod' }, { id: 'relojes', z: 'cal' }, { id: 'fuera', z: 'convenio' },
 ];
 
 /* El recorrido guiado (mareas-textos.*, pasos). Cada parada pone su sala y lo que se ve en ella; lo que no dice vuelve a lo de

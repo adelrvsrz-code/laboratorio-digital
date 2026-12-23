@@ -65,11 +65,11 @@
     <div class="campo sec" id="c-d"><label for="r-d">{{t:lejos}}</label><input type="range" id="r-d"><output id="o-d" for="r-d"></output></div>
   </div>
   <div class="pie">
-    <p class="lectura" id="lectura"></p>
     <button type="button" class="chipb" id="b-datos" aria-haspopup="dialog">{{t:datos}}</button>
+    <p class="lectura" id="lectura"></p>
     <a class="vec" id="a-luna" href="{{EXPO:luna}}"><small>{{t:vec.luna}}</small> <span>{{t:vec.luna.n}}</span></a>
-    <a class="vec" id="a-ondas" href="{{EXPO:ondas}}"><small>{{t:vec.ondas}}</small> <span>{{t:vec.ondas.n}}</span></a>
-    <a class="vec" id="a-mapa" href="{{EXPO:mapa}}"><small>{{t:vec.mapa}}</small> <span>{{t:vec.mapa.n}}</span></a>
+    <a class="vec" id="a-ondas" href="{{EXPO:ondas}}#curva"><small>{{t:vec.ondas}}</small> <span>{{t:vec.ondas.n}}</span></a>
+    <a class="vec" id="a-mapa" href="{{EXPO:mapa}}#precio&amp;m=equalearth"><small>{{t:vec.mapa}}</small> <span>{{t:vec.mapa.n}}</span></a>
   </div>
 </section>
 
@@ -108,6 +108,9 @@
     <dt><kbd>Esc</kbd></dt><dd>{{t:ayuda.cerrar}}</dd>
   </dl>
   <p style="margin-top:14px">{{t:ayuda.rigor}}</p>
+  <p class="lee">{{t:vec.luna}} <a href="{{EXPO:luna}}">{{t:vec.luna.n}}</a>.</p>
+  <p class="lee">{{t:vec.ondas}} <a href="{{EXPO:ondas}}#curva">{{t:vec.ondas.n}}</a>.</p>
+  <p class="lee">{{t:vec.mapa}} <a href="{{EXPO:mapa}}#precio&amp;m=equalearth">{{t:vec.mapa.n}}</a>.</p>
   {{ERRORES}}
 </dialog>
 

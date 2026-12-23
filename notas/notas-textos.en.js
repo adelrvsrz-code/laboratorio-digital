@@ -42,6 +42,7 @@ const T = {
     'co2': 'How long CO₂ stays in the air',
     'cuerpo': 'A census of your body',
     'encuesta': 'How far off a poll can be',
+    'mareas': 'Two tides a day',
   },
 
   cert: {

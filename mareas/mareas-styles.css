@@ -121,9 +121,10 @@ input[type=range]:focus-visible{outline-offset:-8px;border-radius:16px}
 .chipb:hover{color:var(--ink);background:rgba(255,255,255,.06)}
 .chipb.redondo{padding:5px 11px;font-size:15px;line-height:1.2}
 .pie{display:flex;align-items:center;gap:20px;min-height:36px}      /* aunque la lectura sea corta, el botón queda a 44 px de los de encima */
-/* La lectura no se corta a media frase: donde tiene tope de alto, mareas-app.js le quita frases enteras, las últimas, hasta que
-   cabe. */
+/* La lectura no se corta a media frase: mareas-app.js le quita frases enteras, las últimas, hasta que caben ella y el dibujo. */
 .lectura{flex:1;min-width:0;margin:0;font-size:13.5px;line-height:1.45;color:var(--dust);min-height:2.9em;overflow:hidden;-webkit-user-select:text;user-select:text}
+/* el botón va el primero en la plantilla para que, en el móvil, la lectura lo rodee */
+#b-datos,.vec{order:1}
 /* la exposición vecina de cada sala: la Luna de esa hora, la suma de ondas y el mapa que conserva las superficies */
 .vec{flex:none;max-width:270px;font-size:13.5px;line-height:1.35;color:var(--ink);text-decoration:none;padding:5px 0 5px 14px;border-left:2px solid var(--line)}
 .vec small{display:block;font-size:12.5px;color:var(--dust)}
@@ -218,14 +219,15 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .dock{padding:8px calc(12px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));gap:12px}
   /* un deslizador ocupa 28 px de alto y un botón, 36: con 12 entre filas, sus centros quedan a 44; dos deslizadores seguidos piden 16 */
   .fila{gap:12px 12px}
-  .pie{margin-top:-3px}
+  .pie{display:flow-root;margin-top:-3px}
+  #b-datos{float:right;margin:3px 0 3px 12px}
   .btn{padding:7px 14px}
   .campo{flex:1 1 150px;max-width:none;min-width:0;gap:8px}
   #c-t label,#c-h label{display:none}
   #c-d{flex:1 1 100%;max-width:none}
   .seg button{padding:5px 11px;font-size:13px}
   .chipb{padding:5px 10px}
-  .lectura{font-size:13px;min-height:4.35em}
+  .lectura{font-size:13px;min-height:4.35em;overflow:visible}      /* sin «hidden», que haría de ella una caja aparte y no rodearía al botón */
   .vec{display:none}
   #hint{white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 48px);border-radius:16px}
   dialog.ficha{margin:auto auto 0;width:100%;max-width:100%;max-height:min(72vh,620px);border-radius:20px 20px 0 0;border-width:1px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
@@ -260,7 +262,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .ap1 .lectura{min-height:0;font-size:12.5px;line-height:18px}
 .ap1 #c-txt{font-size:13px;line-height:1.4}
 .ap1.con-cartela:not(.low) .salas{display:none}
-/* paso 2: la lectura, en tres líneas como mucho; con el recorrido, sin ella */
+/* paso 2, si con una sola frase tampoco basta: la lectura, en tres líneas como mucho; con el recorrido, sin ella */
 .ap2 .lectura{max-height:54px}
 .ap2.con-cartela .pie{display:none}
 /* paso 3: la lectura en dos líneas; con el recorrido, sin el mando de la distancia */

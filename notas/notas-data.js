@@ -153,6 +153,22 @@ const EXPOS = {
       };
       return VISTAS.includes(v) && Object.keys(o).every(k => Object.keys(admite[v]).includes(k) && admite[v][k](o[k]));
     } },
+  mareas: { rutas: { es: 'dos-mareas-al-dia/', en: 'en/two-tides-a-day/' }, tinte: '#5ee0ff',
+    fuentes: ['../luna/luna-astro.js', '../mareas/mareas-mat.js', '../mareas/mareas-mar.js', '../mareas/mareas-puertos.js', '../mareas/mareas-data.js'], da: ['ASTRO', 'MAREA', 'ATLAS', 'MEDIDOS', 'VISTAS', 'MODOS', 'CAIDA', 'LEJOS', 'PUERTOS', 'ANOS'],
+    /* la sala y, tras «&», lo suyo. En la de caer: v (la manera de mirar), h (los minutos de caída, si la Tierra está suelta) y d (a
+       cuántos km está la Luna). En las otras dos: p (el puerto) y t (el instante, UTC: un día, o un día y una hora de diez en diez
+       minutos); y en la del mar, además, v (qué mar se ve) */
+    vale: ({ VISTAS, MODOS, CAIDA, LEJOS, PUERTOS, ANOS }, h) => {
+      const [v, ...resto] = h.split('&'), o = Object.create(null);
+      for (const kv of resto) { const i = kv.indexOf('='); if (i < 1) return false; o[kv.slice(0, i)] = kv.slice(i + 1); }
+      const entero = (a, b, paso) => x => /^(0|[1-9]\d*)$/.test(x) && +x >= a && +x <= b && +x % paso === 0, puerto = x => PUERTOS.some(p => p.id === x);
+      const hora = x => { const m = /^(\d{4}-\d\d-\d\d)(T\d\d:\d0)?$/.exec(x), t = m ? new Date(m[1] + (m[2] || 'T12:00') + 'Z') : NaN; return !isNaN(t) && t.toISOString().startsWith(x) && t >= Date.UTC(ANOS[0], 0, 2) && t <= Date.UTC(ANOS[1], 11, 30); };
+      const admite = {
+        caer: { v: x => MODOS.caer.includes(x), h: x => 'v' in o && o.v !== 'clavada' && entero(0, CAIDA.max, CAIDA.paso)(x), d: entero(LEJOS.min, LEJOS.max, LEJOS.paso) },
+        'luna-y-sol': { p: puerto, t: hora }, mar: { p: puerto, t: hora, v: x => MODOS.mar.includes(x) },
+      };
+      return VISTAS.includes(v) && Object.keys(o).every(k => Object.keys(admite[v]).includes(k) && admite[v][k](o[k]));
+    } },
 };
 
 /* Rutas públicas de la sección por idioma: el índice, y cada nota en <índice><slug>/. */

@@ -58,7 +58,7 @@ function puerto(id) {
   q = { id, lat: d.lat, lon: d.lon, tz: PUERTO[id].tz, d, o, z: MAREA.puerto(o), v: ASTRO.vecOf(d.lat, d.lon), tope: TOPES.find(t => t >= suma) || TOPES[TOPES.length - 1], atlas: !MEDIDOS[id], una: MAREA.forma(o) >= 1.5 };
   HECHOS.set(id, q); return q;
 }
-const nombre = id => T.puertos[id][0], sitio = id => T.puertos[id][1], completo = id => T.puertos[id].join(T.ui['coma']);
+const nombre = id => T.puertos[id][0], sitio = id => T.puertos[id][1], completo = id => T.puertos[id].filter(Boolean).join(T.ui['coma']);
 /* las curvas de un puerto: la suya y la que tendría en el mar del dibujo */
 const suya = q => q.z, delDibujo = q => ms => MAREA.dibujo(q.v, ms);
 
@@ -83,18 +83,18 @@ const P = () => puerto(S.p);
 /* Tres disposiciones, las mismas que en mareas-styles.css: baja (apaisada y con poco alto), en columna (estrecha) y en filas; y en
    filas, si además es ancha, con las cifras junto a la curva. Si aun así el dibujo se queda sin alto, la interfaz se aprieta por
    pasos: cada clase de APRIETO retira algo más (mareas-styles.css dice qué) y se aplica cuando al dibujo le quedan menos píxeles de
-   los que la acompañan en la lista de su sala, o en BAJO si es la baja. Al cambiar de tamaño, de sala o de parada se empieza de cero;
-   si solo ha cambiado el alto del pie, que es la lectura (apretar === true), no se afloja, para que la interfaz no baile. El
-   aprieto se decide con la lectura entera y después se le quitan las frases que no quepan. La cartela del recorrido, en la
-   disposición baja, va al lado del dibujo, en una columna que llega hasta el pie (--pie). */
+   los que la acompañan en la lista de su sala, o en BAJO si es la baja; del segundo en adelante, solo si no basta con quitarle a la
+   lectura sus últimas frases. Al cambiar de tamaño, de sala o de parada se empieza de cero; si solo ha cambiado el alto del pie,
+   que es la lectura (apretar === true), no se afloja, para que la interfaz no baile. La cartela del recorrido, en la disposición
+   baja, va al lado del dibujo, en una columna que llega hasta el pie (--pie). */
 const cv = $('#scene'), stage = $('#stage'), dock = $('#dock'), arriba = $('.arriba'), cartela = $('#cartela'), titEl = $('#tit');
 let ctx = cv.getContext('2d'), dpr = 1;
-const APRIETO = ['ap1', 'ap2', 'ap3', 'ap4'], MINIMO = { caer: [330, 290, 250, 210], 'luna-y-sol': [430, 390, 350, 300], mar: [410, 370, 330, 290] }, BAJO = [250, 225, 200, 170], ANCHA = 980;
+const APRIETO = ['ap1', 'ap2', 'ap3', 'ap4'], MINIMO = { caer: [330, 290, 250, 210], 'luna-y-sol': [430, 390, 350, 300], mar: [420, 380, 340, 300] }, BAJO = [250, 225, 200, 170], ANCHA = 980;
 function measure(apretar) {
   S.W = innerWidth; S.H = innerHeight; S.low = S.H < 560 && S.W > S.H; S.mob = S.W <= 760 && !S.low; S.ancha = S.W >= ANCHA && !S.low;
   root.classList.toggle('low', S.low); root.classList.toggle('ancha', S.ancha);
-  if (apretar !== true) { root.classList.remove(...APRIETO); txt(lecturaEl, frases.join(' ')); }
-  APRIETO.some((c, i) => { if (dock.getBoundingClientRect().top - arriba.getBoundingClientRect().bottom >= (S.low ? BAJO : MINIMO[S.vista])[i]) return true; root.classList.add(c); });
+  if (apretar !== true) { root.classList.remove(...APRIETO); lecturaEl.style.minHeight = ''; altoLectura = 0; txt(lecturaEl, frases.join(' ')); }
+  APRIETO.some((c, i) => { if (hueco() >= minimo(i)) return true; if (i) { ajustarLectura(); if (hueco() >= minimo(i)) return true; } root.classList.add(c); });
   ajustarLectura();
   const top = arriba.getBoundingClientRect().bottom, bot = dock.getBoundingClientRect().top;
   const cs = getComputedStyle(arriba), mas = S.mob ? 0 : 6, lado = S.low && S.W >= 560 && S.paso >= 0;
@@ -106,6 +106,8 @@ function measure(apretar) {
   if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
   letras++; disponer(); ponerPista(); S.dirty = true;
 }
+/* el alto que le queda al dibujo, y el que debe tener con i pasos ya dados; con todos, el que haya */
+const hueco = () => dock.getBoundingClientRect().top - arriba.getBoundingClientRect().bottom, minimo = i => (S.low ? BAJO : MINIMO[S.vista])[i] || 0;
 /* cada vez que se mide puede haber llegado una tipografía: lo que se guarda ya dibujado con ella se vuelve a hacer */
 let letras = 0;
 /* si ese borde ya no está donde se midió */
@@ -261,10 +263,12 @@ function reparte(x, y, w, h, prop, ley, parte, minimo) {
   if (wb > 150) { const ha = wb / prop, resto = h - ha - ley - 8, hc = Math.min(resto, 330), aire = (resto - hc) / 2; return { dib: { x: x + (w - wb) / 2, y: y + aire, w: wb, h: ha }, pan: { x, y: y + aire + ha + ley + 8, w, h: hc } }; }
   const wd = Math.min(w, (h - ley) * prop); return { dib: { x: x + (w - wd) / 2, y: y + (h - ley - wd / prop) / 2, w: wd, h: wd / prop }, pan: null };
 }
-/* las rayas de la altura: cero y unas cuantas a cada lado, con su cifra; si no caben todas, solo la de más arriba y la de más abajo */
+/* las rayas de la altura: cero y unas cuantas a cada lado, con su cifra; si no caben todas, solo la de más arriba y la de más abajo.
+   Devuelve dónde ha quedado cada cifra: hasta qué x y a qué altura */
 function rejaAltura(o, tope) {
-  const paso = [.25, .5, 1, 2, 4, 5].find(p => tope / p <= 2.01) || 6, n = floor(tope / paso + 1e-9), cada = paso / tope * o.a >= 16 ? 1 : n; fuente(12);
-  for (let i = -n; i <= n; i++) { const z = i * paso, y = o.ym - z / tope * o.a; linea(o.x, y, o.x + o.w, y, i ? REJA : RAYA); if (i && !(i % cada)) rotuloSobre(U(signo(z, paso < .5 ? 2 : paso < 1 ? 1 : 0), 'm'), o.x + 1, i > 0 ? y + 12 : y - 4, TENUE); }
+  const puestas = [], paso = [.25, .5, 1, 2, 4, 5].find(p => tope / p <= 2.01) || 6, n = floor(tope / paso + 1e-9), cada = paso / tope * o.a >= 16 ? 1 : n; fuente(12);
+  for (let i = -n; i <= n; i++) { const z = i * paso, y = o.ym - z / tope * o.a; linea(o.x, y, o.x + o.w, y, i ? REJA : RAYA); if (i && !(i % cada)) { const s = U(signo(z, paso < .5 ? 2 : paso < 1 ? 1 : 0), 'm'), b = i > 0 ? y + 12 : y - 4; rotuloSobre(s, o.x + 1, b, TENUE); puestas.push([o.x + 1 + ancho(s), b]); } }
+  return puestas;
 }
 /* una curva entre dos bordes, como un trazo: f da la altura en cada píxel */
 function trazo(o, f, tope, paso = 2) { const p = new Path2D(); for (let x = 0; x <= o.w + paso; x += paso) { const X = Math.min(x, o.w), y = o.ym - clamp(f(X) / tope, -1.05, 1.05) * o.a; if (x) p.lineTo(o.x + X, y); else p.moveTo(o.x + X, y); } return p; }
@@ -386,7 +390,7 @@ const porCien = () => mapa.M ? ent(100 * mapa.parte) : '';
    Luna; detrás, la del otro mar */
 function dibTira() {
   const o = L.cur; if (!o) return; const q = P(), h = clamp(o.w / 9, 32, 56), pxh = o.w / h, xc = o.x + o.w / 2, t = V.t, X = ms => xc + (ms - t) / HORA * pxh, ms = x => t + (x + o.x - xc) / pxh * HORA, f = suave(V.real), D = delDibujo(q), Y = z => o.ym - clamp(z / q.tope, -1.05, 1.05) * o.a; o.pxh = pxh; o.xc = xc;
-  rejaAltura(o, q.tope);
+  const eje = rejaAltura(o, q.tope);
   const esta = trazo(o, x => f === 1 ? q.z(ms(x)) : f === 0 ? D(ms(x)) : mezcla(D(ms(x)), q.z(ms(x)), f), q.tope), otra = trazo(o, x => f > .5 ? D(ms(x)) : q.z(ms(x)), q.tope); rellena(ctx, o, esta);
   ctx.setLineDash([3, 4]); ctx.strokeStyle = OTRA; ctx.lineWidth = 1.2; ctx.stroke(otra); ctx.setLineDash([]); ctx.strokeStyle = '#e4e8ff'; ctx.lineWidth = 1.8; ctx.lineJoin = 'round'; ctx.stroke(esta);
   for (const [u, lado] of pasos(q, t)) { const x = X(u); if (x < o.x + 6 || x > o.x + o.w - 6) continue; linea(x, o.y - 3, x, o.base, 'rgba(238,240,255,.3)', 1, [2, 4]); if (lado > 0) luna(x, o.y - 11, 6.5); else aro(x, o.y - 11, 6, '#fff', 1.2, [2.5, 2.5]); }
@@ -397,7 +401,7 @@ function dibTira() {
   const modo = S.mar === 'dibujo' ? 'dibujo' : 'real', E = V.real === (modo === 'dibujo' ? 0 : 1) ? tramo(q, t, modo) : []; fuente(12.5, 600);
   /* la altura de esa hora, en el lado que la curva deja libre: subiendo, antes de la hora, y bajando, después */
   const z = f === 1 ? q.z(t) : f === 0 ? D(t) : mezcla(D(t), q.z(t), f), sube = (f > .5 ? q.z(t + 5 * MIN) > q.z(t - 5 * MIN) : D(t + 5 * MIN) > D(t - 5 * MIN)); fuente(14, 700); const sz = altura(z), wz = ancho(sz), xz = sube ? xc - 9 - wz : xc + 9, yz = clamp(Y(z) - 9, o.y + 12, o.base - 5); fuente(12.5, 600);
-  for (const [u, a, que] of E) { const x = X(u), s = reloj(u, q.tz), w = ancho(s) / 2, y = Math.max(Y(a) - 7, o.y + 10); if (que < 0 || x < o.x + w || x > o.x + o.w - w) continue; disco(x, Y(a), 2.6, COL.ambar); if (abs(x - xc) > w + 6 && !(x + w > xz - 6 && x - w < xz + wz + 6 && abs(y - yz) < 15)) rotuloSobre(s, x, y, COL.ambar, 'center'); }
+  for (const [u, a, que] of E) { const x = X(u), s = reloj(u, q.tz), w = ancho(s) / 2, y = Math.max(Y(a) - 7, o.y + 10); if (que < 0 || x < o.x + w || x > o.x + o.w - w) continue; disco(x, Y(a), 2.6, COL.ambar); if (abs(x - xc) > w + 6 && !(x + w > xz - 6 && x - w < xz + wz + 6 && abs(y - yz) < 15) && !eje.some(([b, v]) => x - w < b + 5 && abs(y - v) < 14)) rotuloSobre(s, x, y, COL.ambar, 'center'); }
   linea(xc, o.y - 18, xc, o.base, '#fff', 1.6); disco(xc, Y(z), 4.5, '#fff'); fuente(14, 700); rotuloSobre(sz, xz, yz, '#fff'); aviso(o, T.modos[S.mar === 'dibujo' ? 'real' : 'dibujo']);
 }
 
@@ -448,26 +452,28 @@ function lectura() {
   if (S.vista === 'caer') {
     if (S.caer === 'clavada') { const m = MAREA.clavada(S.d); return [T.f.lecClavada(m1(m)), T.f.lecUna(m0(2 * m))]; }
     if (!S.h) return [T.ui['lec.quieta']]; const cae = x => MAREA.cae(x * MAREA.RT, 0, S.d, S.h / 60)[0], c = cae(0);
-    return S.caer === 'suelta' ? [T.f.lecSuelta(rato(S.h * MIN), m0(c), m0(cae(1)), m0(cae(-1))), T.ui['lec.choca']] : [T.f.lecTierra(rato(S.h * MIN), corta(cae(1) - c), corta(c - cae(-1))), T.ui['lec.metros']];
+    return S.caer === 'suelta' ? [T.f.lecSuelta(rato(S.h * MIN), m0(c), m0(cae(1)), m0(cae(-1))), T.ui['lec.choca']] : [T.f.lecTierra(rato(S.h * MIN), corta(cae(1) - c), corta(c - cae(-1))), T.ui['lec.dos'], T.ui['lec.metros']];
   }
   const q = P(), n = nombre(S.p);
   if (S.vista === 'luna-y-sol') {
     const c = cielo(S.t), m = elMes(q, S.t), k = faseDe(c.e), a = MAREA.recorrido(c.A.dl, c.A.ds, c.e), que = ['nueva', 'llena'].includes(k) ? 'juntos' : k.startsWith('cuarto') ? 'cruzados' : 'entre';
     return [T.f.lecDibujo(T.fases[k], que, enCm(a)), T.f.lecMes(n, m2(marea(q, S.t, 'real').mueve), escribe(local(m.viva[0], q.tz), { day: 'numeric' }), m2(m.viva[1]), escribe(local(m.muerta[0], q.tz), { day: 'numeric' }), m2(m.muerta[1])), T.ui['lec.tarda']];
   }
-  if (S.mar === 'acierto') return [porCien() ? T.f.lecAcierto(porCien()) : '', q.una ? T.f.lecUnaAlDia(n) : T.f.lecRetraso(n, rato(retrasoDe(q), 5), abs(retrasoDe(q)) < 2.5 * MIN ? 0 : retrasoDe(q))].filter(Boolean);
-  const d = marea(q, S.t, S.mar), s = [T.f.lecAltura(n, altura(d.z), d.sube, S.mar === 'dibujo')];
+  if (S.mar === 'acierto') return [porCien() ? T.f.lecAcierto(porCien()) : '', T.ui['lec.azar'], q.una ? T.f.lecUnaAlDia(n) : T.f.lecRetraso(n, rato(retrasoDe(q), 5), abs(retrasoDe(q)) < 2.5 * MIN ? 0 : retrasoDe(q))].filter(Boolean);
+  const d = marea(q, S.t, S.mar), s = S.juega ? [] : [T.f.lecAltura(n, altura(d.z), d.sube, S.mar === 'dibujo')];          /* con el mar andando, la altura la dice la curva */
   if (S.mar === 'dibujo') s.push(T.ui['lec.promete']); else if (q.una) s.push(T.f.lecUnaAlDia(n)); else if (d.va !== null) s.push(T.f.lecVa(reloj(d.alta[0], q.tz), rato(d.va, 5), abs(d.va) < 2.5 * MIN ? 0 : d.va));
   if (S.mar === 'real') s.push(T.ui[q.atlas ? 'lec.atlas' : 'lec.navega']); return s;
 }
-/* Donde la lectura tiene tope de alto (las pantallas bajas y los pasos de aprieto), no se corta a media frase: se le quitan
-   frases enteras, las últimas, hasta que cabe; y si no cabe ni la primera, nada: lo que diría está en el dibujo. Entera se le
-   dice siempre a quien usa un lector de pantalla. */
-let frases = [];
+/* La lectura no se corta a media frase: se le quitan frases enteras, las últimas, hasta que deja sitio al dibujo. La primera solo
+   se quita si no cabe en el tope que ponen las pantallas bajas y los últimos pasos de aprieto: lo que diría está en el dibujo.
+   Entera se le dice siempre a quien usa un lector de pantalla. Y su alto crece si hace falta, pero no encoge hasta la siguiente
+   medida: si no, el dibujo daría saltos al arrastrar un mando. */
+let frases = [], altoLectura = 0;
 function ajustarLectura() {
-  const sobra = () => lecturaEl.scrollHeight > lecturaEl.clientHeight + 1;
+  const m = minimo(APRIETO.filter(c => root.classList.contains(c)).length), sobra = () => lecturaEl.scrollHeight > lecturaEl.clientHeight + 1;
   let n = frases.length; txt(lecturaEl, frases.join(' '));
-  while (n > 0 && sobra()) txt(lecturaEl, frases.slice(0, --n).join(' '));
+  while (n > 0 && (sobra() || n > 1 && hueco() < m)) txt(lecturaEl, frases.slice(0, --n).join(' '));
+  const h = lecturaEl.offsetHeight; if (h > altoLectura) { altoLectura = h; lecturaEl.style.minHeight = h + 'px'; }
 }
 /* un mando y su valor */
 const poner = (r, sal, v, s, mas) => { if (+r.value !== v) r.value = v; txt(sal, s); r.setAttribute('aria-valuetext', mas || s); };
@@ -486,8 +492,9 @@ function pintar() {
   if (!arr && !(S.juega && S.vista !== 'caer' && lecturaDe === clavelec())) { lecturaDe = clavelec(); frases = lectura().map(prose); ajustarLectura(); } if (S.ficha) pintarFicha();
   const s = frases.join(' '); clearTimeout(S.voz); if (!S.juega) S.voz = setTimeout(() => txt($('#live'), s), 700);          /* se anuncia cuando el cambio se asienta */
 }
-/* mientras el mar anda, la lectura no se reescribe en cada fotograma: solo al cambiar de pleamar, de puerto o de manera de mirar */
-let lecturaDe = ''; const clavelec = () => { if (S.vista === 'caer') return ''; const q = P(); if (S.vista === 'luna-y-sol') return [S.p, floor(local(S.t, q.tz) / DIA)].join(); const d = marea(q, S.t, S.mar === 'dibujo' ? 'dibujo' : 'real'); return [S.p, S.mar, d.sube, d.alta && d.alta[0]].join(); };
+/* mientras el mar anda, la lectura no se reescribe en cada fotograma: solo al cambiar de pleamar, de puerto o de manera de mirar, y no
+   dice la altura, que cambia sin parar */
+let lecturaDe = ''; const clavelec = () => { if (S.vista === 'caer') return ''; const q = P(); if (S.vista === 'luna-y-sol') return [S.p, floor(local(S.t, q.tz) / DIA)].join(); const d = marea(q, S.t, S.mar === 'dibujo' ? 'dibujo' : 'real'); return [S.p, S.mar, S.juega, d.sube, d.alta && d.alta[0]].join(); };
 /* al cambiar algo: se pone al día la interfaz y se guarda; el dibujo va hacia lo que dice el estado (seguir) */
 function recalc() { V.ya = false; S.dirty = true; pintar(); guardarLuego(); }
 /* lo mismo cuando además cambia qué controles hay */
@@ -536,7 +543,7 @@ const tablaHTML = (cab, filas) => '<tr>' + cab.map(s => `<th scope="col">${esc(p
 const delAno = (q, y) => guardado(['ano', q.id, y].join(), () => { const E = MAREA.extremos(q.z, desdeLocal(Date.UTC(y, 0, 1), q.tz), desdeLocal(Date.UTC(y + 1, 0, 1), q.tz)); let m = [0, 0]; for (let i = 1; i < E.length; i++) { const d = abs(E[i][1] - E[i - 1][1]); if (d > m[0]) m = [d, E[i][2] > 0 ? E[i][0] : E[i - 1][0]]; } return m; });
 const tipo = q => { const f = MAREA.forma(q.o); return f < .25 ? 'dos' : f < 1.5 ? 'mixta' : f < 3 ? 'casi' : 'una'; };
 function datosFicha(id) {
-  if (id === 'puerto') { const q = P(), y = ano(S.t, q.tz), [m, t] = delAno(q, y); return [['tipo', T.tipos[tipo(q)]], ...(q.una ? [] : [['retraso', T.f.retraso(rato(retrasoDe(q), 5), abs(retrasoDe(q)) < 2.5 * MIN ? 0 : retrasoDe(q))]]), ['mayor', T.f.mayor(m2(m), dia(t, q.tz), String(y))], ...(q.atlas ? [['lejos', km(q.d.km)]] : [['anos', T.f.anos(...q.d.a)]])]; }
+  if (id === 'puerto') { const q = P(), y = ano(S.t, q.tz), [m, t] = delAno(q, y); return [['tipo', T.tipos[tipo(q)]], ...(q.una ? [] : [['retraso', T.f.retraso(rato(retrasoDe(q), 5), abs(retrasoDe(q)) < 2.5 * MIN ? 0 : retrasoDe(q))]]), ['mayor', T.f.mayor(m2(m), escribe(local(t, q.tz), { day: 'numeric', month: 'long', year: 'numeric' }))], ...(q.atlas ? [['lejos', km(q.d.km)]] : [['anos', T.f.anos(...q.d.a)]])]; }
   if (id === 'dibujo') { const c = cielo(S.vista === 'caer' ? Date.now() : S.t); return [['luna', enCm(1.5 * MAREA.sube('luna', c.A.dl))], ['sol', enCm(1.5 * MAREA.sube('sol', c.A.ds))], ['distancia', km(round(c.A.dl / 100) * 100)]]; }
   if (id === 'acierto' && mapa.M) return [['mar', T.f.cvDe(porCien())], ['azar', T.f.cvDe(ent(100 * 2 * MAPA.HORAS / (2 * PI / MAREA.VEL.M2)))], ['tropico', T.f.cvDe(ent(100 * MAPA.parte(mapa.M, la => abs(la) < 30)))]];
   return [];
