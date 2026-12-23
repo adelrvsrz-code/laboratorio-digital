@@ -348,14 +348,14 @@ const ARGS = (F, T) => {
     cvDe: [['16'], ['5']], cvAcierto: [['16'], ['5']], cvAciertoC: [['16'], ['5']], cvHoy: [[a], [b]], cvUna: [[a], [b]], cvRetraso: [[a, true], [b, false]], cvAhora: [[a, true], [b, false]], cvVa: [['14:35', true], ['1:20', false]],
     lecClavada: [[m(21.5, 1)], [m(25, 1)]], lecUna: [[m(43)], [m(50)]], lecSuelta: [['3 h', m(1935), m(2001), m(1872)], [h, m(540), m(558), m(522)]], lecTierra: [['3 h', m(65.8, 1), m(62.6, 1)], [h, m(18.4, 1), m(17.5, 1)]],
     lecDibujo: [[T.fases.llena, 'juntos', c(93)], [T.fases.cuarto1, 'cruzados', c(25)], [T.fases.crece1, 'entre', c(60)]], lecMes: [[a, m(3.16, 2), '26', m(3.37, 2), '18', m(1.53, 2)], [b, m(6.08, 2), '1', m(7.11, 2), '23', m(2.42, 2)]],
-    lecAcierto: [['16'], ['5']], lecRetraso: [[a, h, 95], [b, r, -20], [a, r, 0]], lecUnaAlDia: [[a], [b]], lecAltura: [[a, m(1.2, 2), true, false], [b, '−' + m(2.05, 2), false, true], [a, m(1.2, 2), false, false], [b, c(30), true, true]], lecVa: [['14:35', h, 95], ['1:20', r, -20], ['14:35', r, 0]],
+    lecAcierto: [['16'], ['5']], lecRetraso: [[a, h, 95], [b, r, -20], [a, r, 0]], lecUnaAlDia: [[a], [b]], lecAltura: [[a, m(1.2, 2), 1, true, false], [b, m(2.05, 2), -1, false, true], [a, m(1.2, 2), -1, false, false], [b, m(.3, 2), 1, true, true], [a, m(0, 2), 0, false, false], [b, m(0, 2), 0, true, true]], lecVa: [['14:35', h, 95], ['1:20', r, -20], ['14:35', r, 0]],
     retraso: [[h, 95], [r, -20], [r, 0]], mayor: [[m(3.69, 2), '26'], [m(6.71, 2), '3']], anos: [[1990, 2018], [2005, 2021]], midio: [[QUIEN.IEO], [QUIEN.BOM]],
   };
 };
 /* las cifras que una frase pone por su cuenta, además de las que recibe escritas; y las que recibe y no dice: el retraso, cuando la
    pleamar llega con la Luna */
 const PONE = { paso: (i, n) => [i, n], cvDe: () => [CIEN], cvAcierto: () => [CIEN], cvAciertoC: () => [CIEN], lecAcierto: () => [CIEN], lecTierra: () => [DOS], anos: (a, b) => [a, b], midio: () => [4, 2025] };
-const CALLA = { lecRetraso: a => a[2] === 0 ? [] : a, lecVa: a => a[2] === 0 ? [a[0]] : a, retraso: a => a[1] === 0 ? [] : a };
+const CALLA = { lecRetraso: a => a[2] === 0 ? [] : a, lecAltura: a => a[2] === 0 ? [] : [a[1]], lecVa: a => a[2] === 0 ? [a[0]] : a, retraso: a => a[1] === 0 ? [] : a };
 /* lo mismo dicho de más largo a más corto: el dibujo pone lo primero que cabe */
 const CORTAS = [['ui', 'cv.navega', 'cv.navega.c'], ['ui', 'cv.atlas', 'cv.atlas.c'], ['ui', 'cv.pleamar', 'cv.pleamar.c'], ['ui', 'cv.quieto', 'cv.quieto.c'], ['f', 'cvAcierto', 'cvAciertoC']];
 /* lo que no puede faltar por mucho que se acorte: que no sirve para navegar y que la curva es de satélite */

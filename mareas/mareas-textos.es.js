@@ -175,7 +175,7 @@ const T = {
     lecAcierto: n => `En verde, el mar donde la pleamar llega con la Luna, con una hora de margen: ${n} de cada 100 partes.`,
     lecRetraso: (n, r, va) => va === 0 ? `En ${n} sí llega con ella.` : `En ${n} llega, de media, ${r} ${va > 0 ? 'después' : 'antes'}.`,
     lecUnaAlDia: n => `En ${n} muchos días solo hay una marea, y no va con el paso de la Luna.`,
-    lecAltura: (n, z, si, dibujo) => dibujo ? `Si hiciera caso al dibujo, el mar en ${n} estaría a ${z} de su nivel medio, y ${si ? 'subiendo' : 'bajando'}.` : `En ${n}, el mar está a ${z} de su nivel medio, y ${si ? 'sube' : 'baja'}.`,
+    lecAltura: (n, z, lado, si, dibujo) => (dibujo ? `Si hiciera caso al dibujo, el mar en ${n} estaría ` : `En ${n}, el mar está `) + (lado ? `${z} ${lado > 0 ? 'sobre' : 'bajo'}` : 'en') + ' su nivel medio, y ' + (dibujo ? si ? 'subiendo.' : 'bajando.' : si ? 'sube.' : 'baja.'),
     lecVa: (h, r, va) => `La pleamar de ${/^1:/.test(h) ? 'la' : 'las'} ${h} ` + (va === 0 ? 'llega con la Luna.' : `llega ${r} ${va > 0 ? 'después de pasar la Luna' : 'antes de pasar la Luna'}.`),
 
     retraso: (r, va) => va === 0 ? 'llega con la Luna' : `${r} ${va > 0 ? 'después de la Luna' : 'antes que la Luna'}, de media`,

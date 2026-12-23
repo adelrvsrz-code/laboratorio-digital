@@ -241,8 +241,9 @@ function elMes(q, t) {
 }
 /* dónde están la Luna y el Sol: su longitud y su latitud, en grados, y a cuántos grados del Sol va la Luna, hacia el este */
 function cielo(t) { const A = MAREA.astros(t), ll = v => [atan2(v[1], v[0]) / RAD, Math.asin(v[2]) / RAD], l = ll(A.luna), s = ll(A.sol); return { A, l, s, e: ((l[0] - s[0]) % 360 + 360) % 360 }; }
-/* qué fase es: la de los cuatro días en que cae una de las cuatro, o la que va entre dos */
-const FASES = ['nueva', 'crece1', 'cuarto1', 'crece2', 'llena', 'mengua1', 'cuarto2', 'mengua2'], faseDe = e => FASES[(floor((e + 6) / 90) * 2 + ((e + 6) % 90 < 12 ? 0 : 1)) % 8];
+/* qué fase es ese día en un puerto, como en un calendario: una de las cuatro, si cae entre sus dos medianoches, o la que va entre dos */
+const FASES = ['nueva', 'crece1', 'cuarto1', 'crece2', 'llena', 'mengua1', 'cuarto2', 'mengua2'];
+function faseDe(q, t) { const a = medianoche(t, q.tz); return guardado(['fase', q.tz, a].join(), () => { const [antes, luego] = [a, medianoche(a + 1.2 * DIA, q.tz)].map(x => floor(cielo(x).e / 90)); return FASES[2 * luego + (antes === luego ? 1 : 0)]; }); }
 
 /* ---------- el panel de un puerto, que comparten las salas 2 y 3 ---------- */
 /* Su título (#tit, que es de la interfaz: el nombre, que abre la lista, y el mes o el día), unas cifras si hay sitio y su curva */
@@ -302,7 +303,7 @@ function dibCorro() {
      los dos. De cada renglón, lo que cabe antes de llegar al corro */
   const px = S.low ? 12 : S.mob ? 12.5 : 13.5, alto = px + 4.5, hueco = y => { const d = abs(y - px / 3 - o.cy); return o.cx - o.tx - 8 - (d < o.ro ? Math.sqrt(o.ro ** 2 - d ** 2) : 20); };
   const di = (y, col, peso, x, ...l) => { fuente(px, peso); rotulo(cabe(l, hueco(y) - x), o.tx + x, y, col); };
-  di(o.y + px, TINTA, 700, 0, T.fases[faseDe(e)]); di(o.y + px + alto, TENUE, 500, 0, T.f.cvLuna(km(round(A.dl / 100) * 100)), km(round(A.dl / 100) * 100));
+  di(o.y + px, TINTA, 700, 0, T.fases[faseDe(P(), V.t)]); di(o.y + px + alto, TENUE, 500, 0, T.f.cvLuna(km(round(A.dl / 100) * 100)), km(round(A.dl / 100) * 100));
   [[COL.luna, 'cvDeLuna', 1.5 * zl], [COL.ambar, 'cvDeSol', 1.5 * zs], [COL.cian, 'cvDeAmbos', MAREA.recorrido(A.dl, A.ds, e)]].forEach(([col, f, z], i) => { const y = o.y + o.h - 4 - (2 - i) * alto; if (i < 2) linea(o.tx, y - 4, o.tx + 14, y - 4, col, 2); else { ctx.fillStyle = 'rgba(94,224,255,.72)'; ctx.fillRect(o.tx, y - 9, 14, 10); } di(y, i < 2 ? TENUE : TINTA, i < 2 ? 500 : 700, 20, T.f[f](enCm(z)), enCm(z)); });
 }
 /* si la Luna está bajo el ratón, o cogida */
@@ -457,11 +458,11 @@ function lectura() {
   }
   const q = P(), n = nombre(S.p);
   if (S.vista === 'luna-y-sol') {
-    const c = cielo(S.t), m = elMes(q, S.t), k = faseDe(c.e), a = MAREA.recorrido(c.A.dl, c.A.ds, c.e), que = ['nueva', 'llena'].includes(k) ? 'juntos' : k.startsWith('cuarto') ? 'cruzados' : 'entre';
+    const c = cielo(S.t), m = elMes(q, S.t), k = faseDe(q, S.t), a = MAREA.recorrido(c.A.dl, c.A.ds, c.e), que = ['nueva', 'llena'].includes(k) ? 'juntos' : k.startsWith('cuarto') ? 'cruzados' : 'entre';
     return [T.f.lecDibujo(T.fases[k], que, enCm(a)), T.f.lecMes(n, m2(delDia(q, S.t)), escribe(local(m.viva[0], q.tz), { day: 'numeric' }), m2(m.viva[1]), escribe(local(m.muerta[0], q.tz), { day: 'numeric' }), m2(m.muerta[1])), T.ui['lec.tarda']];
   }
   if (S.mar === 'acierto') return [porCien() ? T.f.lecAcierto(porCien()) : '', T.ui['lec.azar'], q.una ? T.f.lecUnaAlDia(n) : T.f.lecRetraso(n, rato(retrasoDe(q), 5), abs(retrasoDe(q)) < 2.5 * MIN ? 0 : retrasoDe(q))].filter(Boolean);
-  const d = marea(q, S.t, S.mar), s = S.juega ? [] : [T.f.lecAltura(n, altura(d.z), d.sube, S.mar === 'dibujo')];          /* con el mar andando, la altura la dice la curva */
+  const d = marea(q, S.t, S.mar), s = S.juega ? [] : [T.f.lecAltura(n, m2(abs(d.z)), Math.sign(round(100 * d.z)), d.sube, S.mar === 'dibujo')];          /* con el mar andando, la altura la dice la curva */
   if (S.mar === 'dibujo') s.push(T.ui['lec.promete']); else if (q.una) s.push(T.f.lecUnaAlDia(n)); else if (d.va !== null) s.push(T.f.lecVa(reloj(d.alta[0], q.tz), rato(d.va, 5), abs(d.va) < 2.5 * MIN ? 0 : d.va));
   if (S.mar === 'real') s.push(T.ui[q.atlas ? 'lec.atlas' : 'lec.navega']); return s;
 }

@@ -264,7 +264,7 @@ const NOTAS = [
       const todo = medi.reduce((s, c) => s + c.km2, 0), media = [0, 1].map(i => medi.reduce((s, c) => s + c.km2 * eq(c)[i], 0) / todo);
       return { puertos: MEDITERRANEO.puertos, a, b, puerto, celdas, medi, marea: id => va(id, a, b), mayor: id => va(id, ...ano.map(t => Date.parse(t))), propia: medi.map(c => { const [x, y] = eq(c); return { lo: c.lo, va: Math.hypot(x - media[0], y - media[1]) }; }) };
     },
-    enlaces: { expo: 'mar&p=alicante&t=2026-12-24T05:00', vivas: 'luna-y-sol&p=cadiz&t=2026-12-24T01:30', cadiz: 'mar&p=cadiz&t=2026-12-24T05:00', alicante: 'mar&p=alicante&t=2026-12-24T05:00', caer: 'caer&v=tierra&h=60', venecia: 'mar&p=venecia&t=2026-12-24T05:00' },
+    enlaces: { expo: 'mar&p=alicante&t=2026-12-24T02:00', vivas: 'luna-y-sol&p=cadiz&t=2026-12-24T01:30', cadiz: 'mar&p=cadiz&t=2026-12-24T02:00', alicante: 'mar&p=alicante&t=2026-12-24T02:00', caer: 'caer&v=tierra&h=60', venecia: 'mar&p=venecia&t=2026-12-24T02:00' },
     figuras: ['apagan', 'rincones'],
     cifras(x) {
       const { puertos, caudal, area, puntas: [la, lo, la1, lo1], poco } = MEDITERRANEO, k = this.caso(x), RAD = Math.PI / 180, [cadiz, tarifa, malaga, alicante] = puertos.map(k.marea);

@@ -164,7 +164,7 @@ const T = {
     lecAcierto: n => `In green, the sea where high tide arrives with the Moon, give or take an hour: ${n} in every 100 parts.`,
     lecRetraso: (n, r, va) => va === 0 ? `In ${n} it does arrive with it.` : `In ${n} it arrives, on average, ${r} ${va > 0 ? 'later' : 'earlier'}.`,
     lecUnaAlDia: n => `In ${n} there is only one tide on many days, and it doesn’t follow the Moon’s passing.`,
-    lecAltura: (n, z, si, dibujo) => dibujo ? `If it did as the drawing says, the sea in ${n} would be ${z} from its mean level, and ${si ? 'rising' : 'falling'}.` : `In ${n}, the sea is ${z} from its mean level, and ${si ? 'rising' : 'falling'}.`,
+    lecAltura: (n, z, lado, si, dibujo) => (dibujo ? `If it did as the drawing says, the sea in ${n} would be ` : `In ${n}, the sea is `) + (lado ? `${z} ${lado > 0 ? 'above' : 'below'}` : 'at') + ` its mean level, and ${si ? 'rising' : 'falling'}.`,
     lecVa: (h, r, va) => `The ${h} high tide ` + (va === 0 ? 'arrives with the Moon.' : `comes ${r} ${va > 0 ? 'after the Moon' : 'before the Moon'}.`),
 
     retraso: (r, va) => va === 0 ? 'arrives with the Moon' : `${r} ${va > 0 ? 'after the Moon' : 'before the Moon'}, on average`,

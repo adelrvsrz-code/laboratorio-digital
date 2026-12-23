@@ -232,6 +232,7 @@ De los 92, el desfase común a todas sus ondas frente al atlas sin resumir es de
 24. **Enlaza con tres vecinas, y ellas con esta.** «La misma Luna», por la fase de esa noche; «Suma de ondas», porque una marea es eso, y «El mapa que miente», por qué el mapa tiene esa forma, que se abre ya en la Equal Earth. Las tres enlazan de vuelta desde su ayuda.
 25. **«La Coruña» en español y «A Coruña» en inglés.** El español de la página escribe los nombres en español.
 26. **En inglés.** *Bulge* para el bulto, *the drawing* para el dibujo de los libros, *the textbook sea* para su mar, *the real sea*, *spring and neap tides*, *high tide* y *tide gauge*. «Clavada» es *pinned* y «suelta», *loose*. A los puntos sin marea no se les pone nombre técnico en ningún idioma: la leyenda dice «aquí la Luna no mueve el mar» y *the Moon doesn’t move the sea here*.
+27. **La fase, la del calendario.** En la sala 2 se elige un día y no una hora, así que el 24 de diciembre de 2026 es de luna llena entero, en la hora de cada puerto, aunque la luna llena sea a las 2:28. «La misma Luna» llama llena a la que está a menos de medio día del instante exacto: con esa cuenta, aquí el mismo día salía «luna menguante» desde el mediodía, y la lectura decía que el Sol «ni ayuda ni estorba» en plena marea viva.
 
 ### Cambios respecto al plan
 
