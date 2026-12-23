@@ -67,7 +67,7 @@ const EXPOS = {
         && ids.every(id => SERES.some(s => s.id === id)) && new Set(ids).size === ids.length));
     } },
   abuelos: { rutas: { es: 'el-arbol-que-no-cabe/', en: 'en/the-tree-that-doesnt-fit/' }, tinte: '#5fb3ff',
-    fuentes: ['../abuelos/abuelos-mat.js', '../abuelos/abuelos-data.js'], da: ['ABU', 'VISTAS', 'G', 'ANOS', 'NACE', 'EJE', 'CENSO', 'ONU', 'NACIDOS', 'DURA', 'MUNDO', 'REAL', 'PUEBLO', 'CHANG', 'MAPA', 'HERENCIA', 'COOP', 'MEDIA', 'EUROPA'],
+    fuentes: ['../base/base-azar.js', '../abuelos/abuelos-mat.js', '../abuelos/abuelos-data.js'], da: ['ABU', 'VISTAS', 'G', 'ANOS', 'NACE', 'EJE', 'CENSO', 'ONU', 'NACIDOS', 'DURA', 'MUNDO', 'REAL', 'PUEBLO', 'CHANG', 'MAPA', 'HERENCIA', 'COOP', 'MEDIA', 'EUROPA'],
     /* la sala y, tras «&»: g, a, n y z (la generación, los años por generación, el año de nacimiento y los años que
        abarca el eje, o «lejos»); m=pueblo, k (un puesto del árbol de verdad), t, d y s (el tamaño, el alcance y la
        tirada del pueblo), p y q (las personas elegidas); h, r y x (la generación, la tirada y el antepasado elegido
@@ -111,7 +111,7 @@ const EXPOS = {
       return VISTAS.includes(v) && Object.keys(o).every(k => Object.keys(admite).includes(k) && admite[k](o[k])) && ('a' in o ? o.a : INICIAL.a) !== ('b' in o ? o.b : INICIAL.b);
     } },
   co2: { rutas: { es: 'cuanto-tarda-en-irse-el-co2/', en: 'en/how-long-co2-stays/' }, tinte: '#ffd166',
-    fuentes: ['../co2/co2-fis.js', '../co2/co2-tablas.js', '../co2/co2-data.js'], da: ['CO2', 'TABLAS', 'VISTAS', 'TIEMPOS', 'FECHAS', 'EJE', 'CANTIDADES', 'AIRES', 'ESTUDIOS', 'MOLECULA', 'INTERCAMBIO', 'MAR', 'MODOS', 'INICIAL', 'RECORRIDO'],
+    fuentes: ['../base/base-azar.js', '../co2/co2-fis.js', '../co2/co2-tablas.js', '../co2/co2-data.js'], da: ['CO2', 'TABLAS', 'VISTAS', 'TIEMPOS', 'FECHAS', 'EJE', 'CANTIDADES', 'AIRES', 'ESTUDIOS', 'MOLECULA', 'INTERCAMBIO', 'MAR', 'MODOS', 'INICIAL', 'RECORRIDO'],
     /* la sala y, tras «&»: t (los años de la sala 1: uno de los momentos del mando), q (cuánto se suelta), y (los años de la
        sala 2), tu y c (si se marcan los tuyos y si se ve el carbono 14 medido), ppm (el aire de partida de la sala 3) y modo
        (lo que hace el mar) */
@@ -132,6 +132,26 @@ const EXPOS = {
       const edad = x => /^\d{2}$/.test(x) && +x >= EDAD.min && +x <= EDAD.max, tope = Math.max(1, ('edad' in o && edad(o.edad) ? +o.edad : INICIAL.edad) - EDAD.crece) * CUE.ANO;
       const admite = { modo: x => MODOS.includes(x), nucleo: x => x === '0' || x === '1', edad, hace: x => TIEMPOS.some(t => t.id === x && (t.d === Infinity || t.d <= tope)) };
       return VISTAS.includes(v) && Object.keys(o).every(k => Object.keys(admite).includes(k) && admite[k](o[k]));
+    } },
+  encuesta: { rutas: { es: 'cuanto-margen-tiene-una-encuesta/', en: 'en/how-far-off-a-poll-can-be/' }, tinte: '#5ee0ff',
+    fuentes: ['../base/base-azar.js', '../encuesta/encuesta-mat.js', '../encuesta/encuesta-tablas.js', '../encuesta/encuesta-data.js'], da: ['ENC', 'TABLAS', 'VISTAS', 'MONEDA', 'PAISES', 'VERDAD', 'MAX', 'CIS', 'REDONDEO', 'RESPONDE', 'DESDE', 'INICIAL', 'SEMILLAS'],
+    /* la sala y, tras «&», lo suyo. En la de la moneda: t (las tiradas escritas; 0, cara; 1, cruz), ver (1, los muros sin haber
+       escrito nada), s y u (las semillas de los muros y de la tirada suelta). En la de la encuesta: n (a cuánta gente), p (la
+       verdad, en %), pais, s y k (cuántas encuestas). En la de las dos: a y b (dos veranos, el más antiguo primero) y s; o bien
+       modo=urnas, con desde (a partir de qué tamaño) y r (cuántas veces más contestan los de un lado; con signo menos, los del
+       otro) */
+    vale: ({ ENC, VISTAS, MONEDA, PAISES, VERDAD, MAX, CIS, RESPONDE, DESDE, INICIAL, SEMILLAS }, h) => {
+      const [v, ...resto] = h.split('&'), o = Object.create(null);
+      for (const kv of resto) { const i = kv.indexOf('='); if (i < 1) return false; o[kv.slice(0, i)] = kv.slice(i + 1); }
+      const entero = (a, b) => x => /^[1-9]\d*$/.test(x) && +x >= a && +x <= b, corte = (a, b) => x => entero(a, b)(x) && ENC.CORTES.includes(+x), semilla = entero(1, SEMILLAS);
+      const pais = id => PAISES.find(p => p.id === id), verano = x => CIS.some(c => c.id === x), pasos = x => (Math.abs(x) - 1) / RESPONDE.paso;
+      const admite = {
+        moneda: { t: x => /^[01]+$/.test(x) && x.length <= MONEDA.n, ver: x => x === '1', s: semilla, u: semilla },
+        encuesta: { n: x => corte(1, (pais(o.pais) || pais(INICIAL.pais)).N)(x), p: entero(VERDAD.min, VERDAD.max), pais: x => !!pais(x), s: semilla, k: entero(1, MAX) },
+        dos: 'modo' in o ? { modo: x => x === 'urnas', desde: corte(DESDE.min, DESDE.max), r: x => /^-?\d(\.\d{1,2})?$/.test(x) && Math.abs(x) >= 1 && Math.abs(x) <= RESPONDE.max && Math.abs(pasos(x) - Math.round(pasos(x))) < 1e-6 }
+          : { a: x => verano(x) && x < (o.b || INICIAL.b), b: x => verano(x) && x > (o.a || INICIAL.a), s: semilla },
+      };
+      return VISTAS.includes(v) && Object.keys(o).every(k => Object.keys(admite[v]).includes(k) && admite[v][k](o[k]));
     } },
 };
 
@@ -185,7 +205,42 @@ const SUMIDEROS = { mar: 3.0, tierra: 2.5 };
    cuerpo que se cambia al día, según Yamada y otros (2022) */
 const CENSO = { edad: 40, corazon: 50, agua: .099 };
 
+/* Nota de las encuestas. El país, la verdad y la semilla son los de la sala 2 de la exposición, tal como se abre. n: a cuánta
+   gente pregunta cada una; grande: la otra cantidad que dice el texto; cuantas: las parejas de la figura, que son las primeras
+   encuestas de la sala cogidas de dos en dos; lejos: desde cuántos puntos de separación se cuentan aparte; pesa: la parte de las
+   entrevistas que queda si corregir la muestra se come un tercio de lo que saben, como en las notas de la exposición */
+const PAREJAS = { n: 1000, grande: 4000, cuantas: 15, lejos: 2, pesa: 2 / 3 };
+
 const NOTAS = [
+  {
+    id: 'honradas', expo: 'encuesta', fecha: '2026-12-23',
+    slug: { es: 'por-que-dos-encuestas-honradas-no-coinciden', en: 'why-two-honest-polls-disagree' },
+    /* el caso, en puntos. margen(n): a cuánto de la verdad se quedan 95 de cada 100 encuestas a n personas; entre(n): cuánto se
+       separan, como mucho, 95 de cada 100 parejas. separa(d): qué parte de las parejas se separa d puntos o más. parejas: lo que
+       da cada encuesta de la figura, en %. cis(a, b): de un verano a otro, cuánto cambió lo que dio el CIS, a cuánta gente habría
+       que preguntar en dos encuestas iguales para que la cuenta fuera la misma (la media armónica) y la probabilidad de separarse
+       eso o más si nadie cambia de idea, con todas las entrevistas o con la parte que se diga */
+    caso: ({ ENC, PAISES, CIS, REDONDEO, INICIAL }) => {
+      const p = INICIAL.p / 100, { N } = PAISES.find(q => q.id === INICIAL.pais), { n, cuantas } = PAREJAS, margen = m => ENC.margen(p, m);
+      const da = i => { const e = ENC.encuesta(INICIAL.encuesta, i, Math.round(N * p), N); e.sigue(n); return 100 * e.v[ENC.PUESTO.get(n)] / n; };
+      const cis = (a, b, parte = 1) => { const [x, y] = [a, b].map(id => CIS.find(c => c.id === id)), de = c => ({ n: Math.round(c.n * parte), p: c.con / 100 }), d = y.con - x.con; return { d, n: 2 / (1 / x.n + 1 / y.n), por: ENC.separa(de(x), de(y), Math.abs(d) - REDONDEO) }; };
+      return { p, margen, entre: m => Math.SQRT2 * margen(m), separa: d => ENC.separa({ n, p }, { n, p }, d), parejas: Array.from({ length: cuantas }, (_, i) => [da(2 * i), da(2 * i + 1)]), cis };
+    },
+    enlaces: { expo: 'encuesta&k=100', monton: 'encuesta&k=100', sube: 'dos&a=2023&b=2024', baja: 'dos&a=2025&b=2026', urnas: 'dos&modo=urnas', bando: 'dos&modo=urnas&r=-2.2' },
+    figuras: ['parejas', 'caben'],
+    cifras(x) {
+      const { n, grande, cuantas, lejos, pesa } = PAREJAS, k = this.caso(x), d = k.parejas.map(([a, b]) => Math.abs(b - a)), sube = k.cis('2023', '2024'), baja = k.cis('2025', '2026'), u = x.ENC.urnas(x.TABLAS.urnas), dentro = u.e.reduce((s, e, i) => s + (Math.abs(e) <= x.ENC.margen(.5, u.m[i])), 0);
+      return {
+        p: [100 * k.p, 'num', 0], n: [n, 'num', 0], iguales: [100 * (1 - k.separa(100 / n)), 'num', 0], tercio: [1 / k.separa(lejos), 'num', 0], lejos: [lejos, 'num', 0],     /* el país, y dos encuestas en él: cuántas veces dan lo mismo y cuántas se separan */
+        margen: [k.margen(n), 'num', 1], entre: [k.entre(n), 'num', 1], doble: [2 * k.margen(n), 'num', 1], raiz: [Math.SQRT2, 'num', 1],                                    /* el margen de una, el de la distancia entre dos, y lo que no es */
+        grande: [grande, 'num', 0], entreGrande: [k.entre(grande), 'num', 1], juntas: [2 * n, 'num', 0], margenJuntas: [k.margen(2 * n), 'num', 1],                          /* con más gente, y juntando las dos */
+        parejas: [cuantas, 'num', 0], encuestas: [2 * cuantas, 'num', 0], separadas: [d.filter(v => v >= lejos - 1e-9).length, 'num', 0], mayor: [Math.max(...d), 'num', 1],  /* las de la figura */
+        sube: [Math.abs(sube.d), 'num', 1], unaSube: [1 / sube.por, 'num', 0], baja: [Math.abs(baja.d), 'num', 1], unaBaja: [Math.round(.01 / baja.por) * 100, 'num', 0],   /* la tortilla del CIS */
+        unaPesa: [Math.round(.1 / k.cis('2025', '2026', pesa).por) * 10, 'num', 0],                                                                                         /* y si corregir la muestra le quita un tercio */
+        total: [u.n, 'num', 0], dentro: [100 * dentro / u.n, 'num', 0],                                                                                                     /* las que se pudieron comparar con las urnas */
+      };
+    },
+  },
   {
     id: 'siete', expo: 'cuerpo', fecha: '2026-12-23',
     slug: { es: 'por-que-tu-cuerpo-no-se-renueva-entero-cada-siete-anos', en: 'why-your-body-doesnt-replace-itself-every-seven-years' },

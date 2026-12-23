@@ -408,5 +408,47 @@ function mitades(x, r, F, v, nota) {
   return { w: W, h: H, svg: s };
 }
 
-return { circulo, reparto, muestras, plegado, discos, altitud, distancias, ritmo, cuerpo, viaje, ramas, mapas, gajos, dosvidas, quedan, mitades };
+/* Parejas de encuestas a la misma gente, de la que menos se separa a la que más. Los dos puntos de cada fila son lo que dio cada
+   una; la franja, el margen a cada lado de la verdad. Las que se separan lo que dice la nota, o más, van en color. A la derecha,
+   los puntos que las separan.
+   Rótulos: eje, verdad, margen, separan. */
+function parejas(x, r, F, v, nota) {
+  const k = nota.caso(x), filas = k.parejas.map(([a, b]) => ({ a: Math.min(a, b), b: Math.max(a, b), d: Math.abs(a - b) })).sort((p, q) => p.d - q.d || p.a - q.a);
+  const W = 560, x0 = 16, x1 = 456, y1 = 76, alto = 21, y0 = y1 + alto * filas.length + 6, H = y0 + 34, MIN = 67.5, MAX = 76.5, X = p => x0 + (x1 - x0) * (p - MIN) / (MAX - MIN), verdad = 100 * k.p;
+  let s = texto(x0, 20, r.eje, 'f-num') + texto(W - 8, y1 - 20, r.separan, 'f-num', 'end');
+  s += `<rect x="${n(X(verdad - v.margen))}" y="${y1 - 8}" width="${n(X(verdad + v.margen) - X(verdad - v.margen))}" height="${y0 - y1 + 8}" class="f-area"/><path d="M${n(X(verdad))} ${y1 - 8}V${y0}" class="f-raya"/>`;
+  s += texto(X(verdad), y1 - 20, r.verdad, 'f-rot f-fuerte', 'middle');
+  for (const p of [68, 70, 72, 74, 76]) s += `<path d="M${n(X(p))} ${y0}v5" class="f-guia"/>` + texto(X(p), y0 + 26, F.pct(p / 100), 'f-num', 'middle');
+  s += `<path d="M${x0} ${y0}H${x1}" class="f-guia"/>`;
+  filas.forEach(({ a, b, d }, i) => {
+    const y = y1 + alto * (i + .5), lejos = d >= v.lejos - 1e-9;
+    if (d > .05) s += `<path d="M${n(X(a))} ${n(y)}H${n(X(b))}" class="${lejos ? 'f-suya' : 'f-fina'}"/>`;
+    for (const p of d > .05 ? [a, b] : [a]) s += `<circle cx="${n(X(p))}" cy="${n(y)}" r="4.5" class="${lejos ? 'f-lobo' : 'f-inicio'}"/>`;
+    s += texto(W - 8, y + 6, F.fixed(d, 1), 'f-num' + (lejos ? ' f-acento' : ''), 'end');
+  });
+  return { w: W, h: H, svg: s };
+}
+
+/* Cuánto pueden separarse dos encuestas si nadie cambia de idea, según a cuánta gente pregunte cada una: por debajo de la curva
+   caen 95 de cada 100 parejas. La gente va en escala logarítmica. Los puntos son lo que se movió de un verano al siguiente la
+   tortilla con cebolla del CIS, cada uno en el tamaño que da la misma cuenta que sus dos encuestas.
+   Rótulos: eje, gente, dentro, fuera, y los veranos: a, b, c. */
+function caben(x, r, F, v, nota) {
+  const W = 560, H = 392, x0 = 44, x1 = 540, y1 = 54, y0 = 322, k = nota.caso(x), MIN = 500, MAX = 10000, TOPE = 6;
+  const X = m => x0 + (x1 - x0) * Math.log(m / MIN) / Math.log(MAX / MIN), Y = p => y0 - (y0 - y1) * p / TOPE;
+  const curva = Array.from({ length: 81 }, (_, i) => MIN * (MAX / MIN) ** (i / 80)).map(m => n(X(m)) + ' ' + n(Y(k.entre(m)))).join('L');
+  let s = texto(x0 - 26, y1 - 30, r.eje, 'f-num');
+  for (const p of [0, 2, 4, 6]) s += `<path d="M${x0} ${n(Y(p))}H${x1}" class="f-guia"/>` + texto(x0 - 12, Y(p) + 6, F.fixed(p, 0), 'f-num', 'end');
+  for (const m of [500, 1000, 2000, 4000, 10000]) s += `<path d="M${n(X(m))} ${y0}v5" class="f-guia"/>` + texto(m < MAX ? X(m) : W - 2, y0 + 27, F.fixed(m, 0), 'f-num', m < MAX ? 'middle' : 'end');
+  s += texto(W - 2, y0 + 54, r.gente, 'f-num', 'end');
+  s += `<path d="M${curva}V${y0}H${x0}Z" class="f-margen"/><path d="M${curva}" class="f-linea f-gruesa"/>`;
+  s += texto(X(560), Y(2.4), r.dentro, 'f-rot') + texto(X(1500), Y(5), r.fuera, 'f-rot');
+  for (const [a, b, rot, izq] of [['2023', '2024', r.a, true], ['2024', '2025', r.b], ['2025', '2026', r.c]]) {
+    const { d, n: m } = k.cis(a, b), y = Y(Math.abs(d)), fuera = Math.abs(d) > k.entre(m);
+    s += `<circle cx="${n(X(m))}" cy="${n(y)}" r="6" class="${fuera ? 'f-lobo' : 'f-inicio'}"/>` + texto(X(m) + (izq ? -14 : 14), y + 6, rot, 'f-num' + (fuera ? ' f-acento' : ''), izq ? 'end' : 'start');
+  }
+  return { w: W, h: H, svg: s };
+}
+
+return { circulo, reparto, muestras, plegado, discos, altitud, distancias, ritmo, cuerpo, viaje, ramas, mapas, gajos, dosvidas, quedan, mitades, parejas, caben };
 })();

@@ -143,8 +143,9 @@ for (const p of RECORRIDO) {
 
 /* ---------- 3. plantilla y lógica: qué textos piden ---------- */
 const tpl = read('ondas-template.html'), app = read('ondas-app.js');
-for (const m of ['CSS', 'BASE', 'TEXTOS', 'MAT', 'DATA', 'APP']) if (tpl.split('{{' + m + '}}').length !== 2) fail('la plantilla debe tener una vez el marcador', m);
+for (const m of ['CSS', 'BASE', 'TEXTOS', 'MAT', 'DATA', 'APP', 'EXPO:encuesta']) if (tpl.split('{{' + m + '}}').length !== 2) fail('la plantilla debe tener una vez el marcador', m);
 if (!tpl.includes('<html lang="{{LANG}}">')) fail('la plantilla debe declarar el idioma con el marcador LANG');
+if (!/<p class="lee">[^\n]*\{\{EXPO:encuesta\}\}/.test(tpl) || !app.includes("$$('#d-help p:not(.errores):not(.lee), #d-help dd')) el.textContent")) fail('el enlace de la ayuda con «Cuánto margen tiene una encuesta» va en un párrafo .lee, y la lógica no debe reescribirlo: lo dejaría sin enlace');
 const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]))];
 const uiApp = [...new Set([...app.matchAll(/T\.ui\[['"]([^'"]+)['"]\]/g)].map(m => m[1]))];
 const fApp = [...new Set([...app.matchAll(/T\.f\.(\w+)/g)].map(m => m[1]))];

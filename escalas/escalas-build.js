@@ -25,7 +25,7 @@ require('../base/base-build.js').buildAll({
   parts: {
     CSS: ['escalas-styles.css', '../base/base-idioma.css', '../base/base-errores.css'],
     BASE: ['../base/base-fmt.js', '../base/base-idioma.js', '../base/base-errores.js'],
-    DATA: ['escalas-data.js', 'escalas-imagenes.js'], ICONS: 'escalas-icons.js', APP: 'escalas-app.js',
+    DATA: ['escalas-data.js', 'escalas-imagenes.js'], ICONS: ['../base/base-azar.js', 'escalas-icons.js'], APP: 'escalas-app.js',
     FOTOS: fotos,
   },
   names: { es: 'ordenes-de-magnitud', en: 'orders-of-magnitude' },                  /* archivo en dist/ */

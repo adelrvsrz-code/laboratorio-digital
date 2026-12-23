@@ -519,7 +519,7 @@ function montarControles() {
   $('#s-tam').innerHTML = PUEBLO.tam.map(n => `<button type="button" data-v="${n}" aria-pressed="false">${n}</button>`).join('');
   $('#s-alc').innerHTML = PUEBLO.alcance.map(a => `<button type="button" data-v="${a.id}" aria-pressed="false">${esc(T.ui['alc.' + a.id])}</button>`).join('');
   $('#notas').innerHTML = NOTAS.map(o => { const t = T.notas[o.id], z = o.z && T.cert[o.z]; return `<article class="nota"><h3>${esc(t.n)}</h3>${z ? `<span class="cz"><b>${esc(z[0])}</b>${esc(z[1])}</span>` : ''}<p>${esc(prose(t.d))}</p></article>`; }).join('');
-  for (const el of $$('#d-help p:not(.errores), #d-help dd')) el.textContent = prose(el.textContent);   /* el aviso de errores lleva un enlace y lo escribe la base */
+  for (const el of $$('#d-help p:not(.errores):not(.lee), #d-help dd')) el.textContent = prose(el.textContent);   /* esos dos párrafos llevan un enlace, que se perdería */
 }
 const seg = (sel, v) => { for (const b of $$(sel + ' button')) b.setAttribute('aria-pressed', b.dataset.v === v); };
 const nombreDe = id => { const p = PERS[id]; return T.f.vida(T.real[id].n, p.n, p.m); };

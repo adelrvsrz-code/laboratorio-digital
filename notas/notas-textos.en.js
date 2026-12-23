@@ -41,6 +41,7 @@ const T = {
     'mapa': 'The map that lies',
     'co2': 'How long CO₂ stays in the air',
     'cuerpo': 'A census of your body',
+    'encuesta': 'How far off a poll can be',
   },
 
   cert: {
@@ -52,6 +53,61 @@ const T = {
   },
 
   notas: {
+    'honradas': {
+      titulo: 'Why two honest polls disagree',
+      descripcion: c => `Two well-run polls, on the same day and in the same country, match only ${c.iguales} times in every 100. How far apart chance puts them, and when the gap means something.`,
+      entrada: c => `The same question, the same day, ${c.n} people each, and the answers differ. Neither has to be lying: even when both are run properly, they match only ${c.iguales} times in every 100.`,
+      cuerpo: c => [
+        ['h', 'The odd thing would be a match'],
+        ['p', `Picture a country where ${c.p} in every 100 people like onion in their Spanish omelette. Two polls ask about it on the same day, each of them putting the question to ${c.n} people picked at random. Everyone answers and nobody lies. Even so, [they hardly ever agree](#monton): one pair in ${c.tercio} is ${c.lejos} points apart or more, and only ${c.iguales} in every 100 give the same result to the tenth of a point.`],
+        ['p', `Every poll is a draw. It is like tossing a coin a thousand times: you hardly ever get exactly 500 heads. One poll happens to pick a few too many onion lovers, and the other, a few too few. That wobble is what the margin measures: when ${c.n} people are asked, 95 polls in every 100 land within ${c.margen} points of the truth. On which side, there is no telling.`],
+        ['fig', 'parejas'],
+        ['h', 'Two margins don’t add up'],
+        ['p', `When you compare two polls, both of them have moved, so there is room between them for more than the margin of one. But not for twice as much. To end up ${c.doble} points apart, both would have to go right to the edge of their margin, and in opposite directions, and that hardly ever happens. Do the sum, and 95 pairs in every 100 are less than ${c.entre} points apart.`],
+        ['p', `The rule works for any headline. If both polls asked roughly the same number of people, the margin on the gap between them is that of one poll multiplied by ${c.raiz}. A smaller gap may be nothing but the draw. Ask ${c.grande} people instead of ${c.n}, and it halves, to ${c.entreGrande} points.`],
+        ['h', 'When the gap means something'],
+        ['p', `In four summers, the CIS, Spain’s public polling institute, has asked whether the omelette should have onion in it. Between 2023 and 2024, onion [gained ${c.sube} points](#sube). If nobody had changed their mind, one in every ${c.unaSube} pairs of polls like those would be that far apart or further: this is not enough to say it went up.`],
+        ['p', `Between 2025 and 2026 it [lost ${c.baja}](#baja), and the draw on its own puts only one pair in every ${c.unaBaja} that far apart. Something else was going on. The sum doesn’t say what: it may be who answered, how the sample was corrected, or people changing their minds.`],
+        ['fig', 'caben'],
+        ['h', 'The same answers and five results'],
+        ['p', 'The draw is only the beginning. In a real poll some people answer more than others, and that gets corrected: if young people are missing, each young person counts for more than one. There is no single honest way of doing it. In 2016, The New York Times gave four other teams the 867 interviews from one of its own Florida polls. Between the five of them, the results ran from Clinton 4 points ahead to Trump 1 point ahead.'],
+        ['p', `That is why real polls miss by more than their margin says. Out of ${c.total} American polls that could later be checked against the ballot box, ${c.dentro} in every 100, not 95, [landed inside it](#urnas). The margin that gets published is the floor of the error, not the ceiling.`],
+        ['h', 'If they agree too well, be suspicious'],
+        ['p', 'The opposite happens too. In November 2024, the analyst Nate Silver gathered 249 polls from the most closely fought American states: 193 of them showed a lead of 2.5 points or less. With an exact tie and every poll run properly, chance would have left some 137 there. His explanation is that some firms adjust the ones that stand out, or keep them in a drawer. Polls that never differ are not better ones: they are short of chance.'],
+        ['h', 'What to do with two that disagree'],
+        ['p', `Put them together. There is no need to pick one: their ${c.juntas} answers are worth one bigger poll, with a margin of ${c.margenJuntas} points instead of ${c.margen}. What that doesn’t fix is an error they share: if in both of them [the same side answers more](#bando), the average is as wrong as they are.`],
+        ['p', '[In the exhibit](#expo) you can run a hundred polls in the same country, change how many people they ask and see which ones land outside their margin without having done anything wrong.'],
+      ],
+      figs: {
+        'parejas': {
+          alt: c => `The ${c.parejas} pairs in rows, from the closest match to the furthest apart. Each row has two dots, one per poll, on one side or the other of the truth, which is ${c.p}. In the first there is no gap at all. In the last ${c.separadas} there are ${c.lejos} points or more between one and the other, and in the widest, ${c.mayor}.`,
+          pie: c => `The first ${c.encuestas} polls in the exhibit, in pairs. All of them put the same question to ${c.n} people from the same country. The band is the margin, on either side of the truth. In colour, the pairs that are ${c.lejos} points apart or more: ${c.separadas} out of ${c.parejas}.`,
+          r: c => ({ eje: 'want it with onion', verdad: 'the truth', separan: 'points' }),
+        },
+        'caben': {
+          alt: c => 'Chart of how many points chance puts between two polls, depending on how many people answer each one. The curve goes down from 5.6 with 500 people to 1.2 with 10 000. Below it is the change in the CIS polls from 2023 to 2024; above it, the changes from 2024 to 2025 and from 2025 to 2026.',
+          pie: c => 'Under the curve fall 95 in every 100 pairs of polls when nobody changes their mind. The three dots are how far onion in the omelette moved, according to the CIS, from one summer to the next. Each one sits at the size that gives the same sum as its two polls.',
+          r: c => ({ eje: 'points apart', gente: 'people answering each one', dentro: 'chance is enough', fuera: 'it takes something else', a: '2023 to 2024', b: '2024 to 2025', c: '2025 to 2026' }),
+        },
+      },
+      boton: 'An invented country where the truth is known: run a hundred polls and see where each one lands.',
+      cifras: c => [
+        [`${c.iguales} in every 100 and one in ${c.tercio}`, `Two polls of ${c.n} people in a country where ${c.p} in every 100 say yes: how often they give the same result to the tenth of a point, and how often they are ${c.lejos} points apart or more.`, 'mat'],
+        [`${c.margen} and ${c.entre} points`, `What takes in 95 polls in every 100, measured from the truth, and 95 pairs in every 100, measured from one poll to the other. With opinion split down the middle, which is the worst case and the one usually published, they would be 3.1 and 4.4.`, 'mat'],
+        [`one in ${c.unaSube} and one in ${c.unaBaja}`, `If nobody changes their mind, how often two polls like those of the CIS end up ${c.sube} and ${c.baja} points apart, or more. It assumes a pure draw. The CIS sets quotas and weights its answers, and there chance is somewhat larger: if correcting the sample cost a third of what the interviews know, the second would be one in ${c.unaPesa}.`, 'est'],
+        ['from 4 points to 1', 'What the five teams got from the same 867 interviews: Clinton by 4, by 3, by 1 and by 1, and Trump by 1.', 'ref'],
+        [`${c.dentro} in every 100`, `Out of ${c.total} American polls from 1998 to 2022, taken in the 21 days before the vote, those that missed by less than their margin. It is the one they would have with chance alone and opinion split down the middle.`, 'ref'],
+        ['193 out of 249', 'The polls from the most closely fought states that showed a lead of 2.5 points or less, counted by Silver. The 137 is his own sum, with an exact tie.', 'est'],
+        [`${c.margenJuntas} points`, `The margin of ${c.juntas} interviews in the same country. It is also the gap that takes in 95 in every 100 pairs of polls of ${c.grande}.`, 'mat'],
+      ],
+      fuentes: [
+        'Centro de Investigaciones Sociológicas (CIS): studies 3419 (2023), 3471 (2024), 3521 (2025) and 3573 (2026), with the same question. Comparing them with one another is this lab’s doing.',
+        'FiveThirtyEight, the polls and results it gathered to rate pollsters, in [its repository](https://github.com/fivethirtyeight/data/tree/master/pollster-ratings), under a Creative Commons licence (CC BY). The sum is our own.',
+        'Nate Cohn, _The New York Times_, 20 September 2016: the 867 interviews and the five results. One of the teams [tells its side](https://andrewgelman.com/2016/09/23/trump-1-in-florida-or-a-quick-comment-on-that-5-groups-analyze-the-same-poll-exercise/).',
+        'Nate Silver, _Silver Bulletin_, 1 November 2024: [the count and the sum](https://www.natesilver.net/p/theres-more-herding-in-swing-state).',
+        'The sums are those of the exhibit; the lab’s checks repeat them by another route.',
+      ],
+    },
     'siete': {
       titulo: 'Why your body doesn’t replace itself every seven years',
       descripcion: c => 'Counted, nearly all your cells are under seven years old. Weighed, half of them were already there. And some neurons have been with you since birth.',

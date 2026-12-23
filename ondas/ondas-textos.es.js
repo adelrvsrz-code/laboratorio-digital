@@ -96,6 +96,8 @@ const T = {
     'ayuda.ri': 'Recorrido guiado; fuera de la pantalla',
     'ayuda.cerrar': 'Cerrar ventanas y el recorrido',
     'ayuda.rigor': 'Qué es exacto y qué no. Con todos los armónicos, la suma pasa por los puntos del trazo sin error. «Cualquier curva» quiere decir cualquier curva periódica razonable: en un salto la suma converge, pero se pasa siempre un 9 % del salto. La energía es la media de los cuadrados de la curva, sin contar su valor medio. Al oírla, el altavoz solo recibe los 96 primeros armónicos. Y el trazo que viaja en el enlace es una copia de 128 puntos: reconocible, no idéntica.',
+    'ayuda.encuesta': 'En la sala 2, de la curva solo se conocen unas cuantas muestras. Una encuesta hace eso mismo con un país, y lo que puede fallar está en',
+    'ayuda.encuesta.ver': 'Cuánto margen tiene una encuesta',
   },
 
   f: {

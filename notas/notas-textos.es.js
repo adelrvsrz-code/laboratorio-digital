@@ -57,6 +57,7 @@ const T = {
     'mapa': 'El mapa que miente',
     'co2': 'Cuánto tarda en irse el CO₂',
     'cuerpo': 'El censo de tu cuerpo',
+    'encuesta': 'Cuánto margen tiene una encuesta',
   },
 
   cert: {
@@ -68,6 +69,61 @@ const T = {
   },
 
   notas: {
+    'honradas': {
+      titulo: 'Por qué dos encuestas honradas no coinciden',
+      descripcion: c => `Dos encuestas bien hechas, el mismo día y al mismo país, solo dan lo mismo ${c.iguales} de cada 100 veces. Cuánto las separa el azar y cuándo la diferencia quiere decir algo.`,
+      entrada: c => `La misma pregunta, el mismo día, ${c.n} personas cada una, y no dan lo mismo. No hace falta que ninguna mienta: aunque estén bien hechas, solo coinciden ${c.iguales} de cada 100 veces.`,
+      cuerpo: c => [
+        ['h', 'Lo raro es que coincidan'],
+        ['p', `Imagina un país en el que ${c.p} de cada 100 personas quieren la tortilla con cebolla. Dos encuestas lo preguntan el mismo día, cada una a ${c.n} personas elegidas al azar. Todas contestan y nadie miente. Aun así, [casi nunca dan lo mismo](#monton): una de cada ${c.tercio} parejas se separa ${c.lejos} puntos o más, y solo ${c.iguales} de cada 100 dan el mismo resultado hasta la décima.`],
+        ['p', `Cada encuesta es un sorteo. Es como tirar una moneda mil veces: casi nunca salen 500 caras justas. A una le tocan unos cuantos amigos de la cebolla de más, y a la otra, de menos. Ese vaivén es lo que mide el margen: al preguntar a ${c.n} personas, 95 de cada 100 encuestas se quedan a menos de ${c.margen} puntos de la verdad. De qué lado, no hay manera de saberlo.`],
+        ['fig', 'parejas'],
+        ['h', 'Dos márgenes no se suman'],
+        ['p', `Al comparar dos encuestas, ambas se han movido, así que entre ellas cabe más que el margen de una. Pero no el doble. Para separarse ${c.doble} puntos tendrían que llegar al borde de su margen, y cada una hacia un lado, y eso casi nunca pasa. Hecha la cuenta, 95 de cada 100 parejas se separan menos de ${c.entre} puntos.`],
+        ['p', `La regla sirve para leer cualquier titular. Si preguntaron a parecida cantidad de gente, el margen de la distancia entre ellas es el de una multiplicado por ${c.raiz}. Una distancia menor la puede haber puesto el sorteo él solo. Preguntando a ${c.grande} personas en vez de a ${c.n}, baja a la mitad: ${c.entreGrande} puntos.`],
+        ['h', 'Cuándo la diferencia quiere decir algo'],
+        ['p', `El CIS ha preguntado cuatro veranos si la tortilla debe hacerse con cebolla. De 2023 a 2024, la cebolla [ganó ${c.sube} puntos](#sube). Si nadie hubiera cambiado de idea, una de cada ${c.unaSube} parejas de encuestas como esas se separaría eso o más: con esto no se puede decir que subiera.`],
+        ['p', `De 2025 a 2026 [perdió ${c.baja}](#baja), y el sorteo solo separa tanto a una de cada ${c.unaBaja} parejas. Algo más hubo. Qué, la cuenta no lo dice: puede ser quién contestó, cómo se corrigió la muestra o que la gente cambiara de idea.`],
+        ['fig', 'caben'],
+        ['h', 'Las mismas respuestas y cinco resultados'],
+        ['p', 'El sorteo es solo el principio. En una encuesta de verdad unos contestan más que otros, y eso se corrige: si faltan jóvenes, cada joven cuenta por más de uno. No hay una sola manera honrada de hacerlo. En 2016, The New York Times dio a otros cuatro equipos las 867 entrevistas de una encuesta suya de Florida. Entre los cinco salió desde Clinton 4 puntos por delante hasta Trump 1 punto por delante.'],
+        ['p', `Por eso las encuestas reales fallan más de lo que dice su margen. De ${c.total} de Estados Unidos que luego se pudieron comparar con las urnas, [cayeron dentro](#urnas) ${c.dentro} de cada 100, y no 95. El margen que se publica es el suelo del error, no el techo.`],
+        ['h', 'Si coinciden demasiado, sospecha'],
+        ['p', 'También pasa lo contrario. En noviembre de 2024, el analista Nate Silver juntó 249 encuestas de los estados más reñidos de Estados Unidos: 193 daban 2,5 puntos o menos de ventaja. Con un empate exacto y todas bien hechas, el azar habría dejado ahí unas 137. Su explicación es que algunas empresas retocan, o se guardan, las que desentonan. Unas encuestas que no se separan nunca no son mejores: les falta azar.'],
+        ['h', 'Qué hacer con dos que no coinciden'],
+        ['p', `Juntarlas. No hay que elegir a una: sus ${c.juntas} respuestas valen por una encuesta mayor, con un margen de ${c.margenJuntas} puntos en vez de ${c.margen}. Lo que eso no arregla es el fallo que comparten: si en ambas [contesta más el mismo bando](#bando), la media se equivoca igual que ellas.`],
+        ['p', '[En la exposición](#expo) puedes hacerle cien encuestas al mismo país, cambiar a cuánta gente preguntan y ver cuáles se salen de su margen sin haber hecho nada mal.'],
+      ],
+      figs: {
+        'parejas': {
+          alt: c => `Las ${c.parejas} parejas en filas, de la que más coincide a la que más se separa. Cada fila tiene dos puntos, uno por encuesta, a un lado o a otro de la verdad, que es el ${c.p}. En la primera no hay distancia ninguna. En las ${c.separadas} últimas hay ${c.lejos} puntos o más entre una y otra, y en la más separada, ${c.mayor}.`,
+          pie: c => `Las ${c.encuestas} primeras encuestas de la exposición, por parejas. Todas preguntan lo mismo a ${c.n} personas del mismo país. La franja es el margen, a cada lado de la verdad. En color, las parejas que se separan ${c.lejos} puntos o más: ${c.separadas} de ${c.parejas}.`,
+          r: c => ({ eje: 'la quieren con cebolla', verdad: 'la verdad', separan: 'puntos' }),
+        },
+        'caben': {
+          alt: c => 'Gráfica de los puntos que separa el azar a dos encuestas según la gente que contesta cada una. La curva baja de 5,6 con 500 personas a 1,2 con 10 000. Debajo queda lo que cambió el CIS de 2023 a 2024; encima, lo que cambió de 2024 a 2025 y de 2025 a 2026.',
+          pie: c => 'Bajo la curva caen 95 de cada 100 parejas de encuestas cuando nadie cambia de idea. Los tres puntos son lo que se movió la tortilla con cebolla, según el CIS, de un verano al siguiente. Cada uno está en el tamaño que da la misma cuenta que sus dos encuestas.',
+          r: c => ({ eje: 'puntos de distancia', gente: 'personas que contestan cada una', dentro: 'cabe en el azar', fuera: 'hace falta algo más', a: 'de 2023 a 2024', b: 'de 2024 a 2025', c: 'de 2025 a 2026' }),
+        },
+      },
+      boton: 'Un país inventado del que se sabe la verdad: hazle cien encuestas y mira dónde cae cada una.',
+      cifras: c => [
+        [`${c.iguales} de cada 100 y una de cada ${c.tercio}`, `Dos encuestas a ${c.n} personas en un país en el que ${c.p} de cada 100 dicen que sí: las veces que dan lo mismo hasta la décima, y las que se separan ${c.lejos} puntos o más.`, 'mat'],
+        [`${c.margen} y ${c.entre} puntos`, `Lo que abarca a 95 de cada 100 encuestas, contado desde la verdad, y a 95 de cada 100 parejas, contado de una a otra. Con la opinión a medias, que es el peor caso y el que suele publicarse, serían 3,1 y 4,4.`, 'mat'],
+        [`una de cada ${c.unaSube} y una de cada ${c.unaBaja}`, `Si nadie cambia de idea, las veces que dos encuestas como las del CIS se separan ${c.sube} y ${c.baja} puntos, o más. Supone un sorteo puro. El CIS pone cuotas y pondera, y ahí el azar es algo mayor: si corregir la muestra costara un tercio de lo que saben las entrevistas, la segunda sería una de cada ${c.unaPesa}.`, 'est'],
+        ['de 4 puntos a 1', 'Lo que dieron los cinco equipos con las mismas 867 entrevistas: Clinton por 4, por 3, por 1 y por 1, y Trump por 1.', 'ref'],
+        [`${c.dentro} de cada 100`, `De ${c.total} encuestas de Estados Unidos de 1998 a 2022, hechas en los 21 días antes de votar, las que fallaron por menos de su margen. Es el que tocaría con solo azar y la opinión a medias.`, 'ref'],
+        ['193 de 249', 'Las encuestas de los estados más reñidos que daban 2,5 puntos o menos de ventaja, contadas por Silver. Las 137 son su cuenta con un empate exacto.', 'est'],
+        [`${c.margenJuntas} puntos`, `El margen de ${c.juntas} entrevistas en el mismo país. Es también la distancia que abarca a 95 de cada 100 parejas de encuestas a ${c.grande}.`, 'mat'],
+      ],
+      fuentes: [
+        'Centro de Investigaciones Sociológicas: estudios 3419 (2023), 3471 (2024), 3521 (2025) y 3573 (2026), con la misma pregunta. La comparación entre unos y otros es cosa de este laboratorio.',
+        'FiveThirtyEight, las encuestas y los resultados que reunió para puntuar a las encuestadoras, en [su repositorio](https://github.com/fivethirtyeight/data/tree/master/pollster-ratings), con licencia Creative Commons (CC BY). La cuenta es propia.',
+        'Nate Cohn, _The New York Times_, 20 de septiembre de 2016: las 867 entrevistas y los cinco resultados. Uno de los equipos [cuenta el suyo](https://andrewgelman.com/2016/09/23/trump-1-in-florida-or-a-quick-comment-on-that-5-groups-analyze-the-same-poll-exercise/).',
+        'Nate Silver, _Silver Bulletin_, 1 de noviembre de 2024: [el recuento y la cuenta](https://www.natesilver.net/p/theres-more-herding-in-swing-state).',
+        'Las cuentas son las de la exposición; la comprobación del laboratorio las repite por otro camino.',
+      ],
+    },
     'siete': {
       titulo: 'Por qué tu cuerpo no se renueva entero cada siete años',
       descripcion: c => 'Contando, casi todas tus células tienen menos de siete años. Pesándolas, la mitad ya estaba ahí. Y hay neuronas que llevan contigo desde que naciste.',

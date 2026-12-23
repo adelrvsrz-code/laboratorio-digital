@@ -29,6 +29,7 @@ jobs:
         run: |
           node --check base/base-fmt.js
           node --check base/base-atm.js
+          node --check base/base-azar.js
           node --check base/base-idioma.js
           node --check base/base-errores.js
           node --check base/base-cifras.js
@@ -145,6 +146,14 @@ jobs:
           node --check cuerpo/cuerpo-textos.en.js
           node --check cuerpo/cuerpo-app.js
           node cuerpo/cuerpo-check.js
+          node --check encuesta/encuesta-mat.js
+          node --check encuesta/encuesta-tablas.js
+          node --check encuesta/encuesta-data.js
+          node --check encuesta/encuesta-textos.es.js
+          node --check encuesta/encuesta-textos.en.js
+          node --check encuesta/encuesta-app.js
+          node --check encuesta/encuesta-tablas-gen.js
+          node encuesta/encuesta-check.js
           node --check notas/notas-data.js
           node --check notas/notas-figuras.js
           node --check notas/notas-textos.es.js
@@ -191,6 +200,7 @@ jobs:
           node mapa/mapa-build.js --sitio _site
           node co2/co2-build.js --sitio _site
           node cuerpo/cuerpo-build.js --sitio _site
+          node encuesta/encuesta-build.js --sitio _site
           node notas/notas-build.js --sitio _site
           node portada/portada-build.js --sitio _site
           node base/base-sitio.js --sitio _site

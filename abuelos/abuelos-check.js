@@ -17,7 +17,7 @@ const j = x => JSON.stringify(x);
 
 const NOMBRES = ['ABU', 'VISTAS', 'HOY', 'CERTEZAS', 'NACE', 'ANOS', 'G', 'EJE', 'Y', 'CENSO', 'ONU', 'ONU_1950', 'NACIDOS', 'DURA', 'MUNDO', 'MUNDO_TOPE', 'REAL', 'PUEBLO', 'CHANG', 'MAPA', 'HERENCIA', 'COOP', 'MEDIA', 'FUENTES', 'EUROPA', 'CITAS', 'NOTAS', 'RECORRIDO'];
 const ctx = {}; vm.createContext(ctx);
-vm.runInContext(['abuelos-mat.js', 'abuelos-data.js'].map(read).join('\n;') + '\nthis.X = { ' + NOMBRES.join(', ') + ' };', ctx);
+vm.runInContext(['../base/base-azar.js', 'abuelos-mat.js', 'abuelos-data.js'].map(read).join('\n;') + '\nthis.X = { ' + NOMBRES.join(', ') + ' };', ctx);
 const { ABU, VISTAS, HOY, CERTEZAS, NACE, ANOS, G, EJE, Y, CENSO, ONU, ONU_1950, NACIDOS, DURA, MUNDO, MUNDO_TOPE, REAL, PUEBLO, CHANG, MAPA, HERENCIA, COOP, MEDIA, FUENTES, EUROPA, CITAS, NOTAS, RECORRIDO } = ctx.X;
 const idOk = id => /^[a-z][a-z0-9]*$/.test(id);
 
@@ -332,8 +332,9 @@ const SOLO_DEBEN = k => k.startsWith('ui ');
 
 /* ---------- 7. plantilla y lógica: qué textos piden ---------- */
 const tpl = read('abuelos-template.html'), app = read('abuelos-app.js'), css = read('abuelos-styles.css');
-for (const m of ['CSS', 'BASE', 'TEXTOS', 'MAT', 'DATA', 'HITOS', 'APP', 'NOTAS', 'CABECERA', 'IDIOMA', 'SITIO', 'EXPO:tiempo', 'EXPO:primos']) if (tpl.split('{{' + m + '}}').length !== 2) fail('la plantilla debe tener una vez el marcador', m);
+for (const m of ['CSS', 'BASE', 'TEXTOS', 'MAT', 'DATA', 'HITOS', 'APP', 'NOTAS', 'CABECERA', 'IDIOMA', 'SITIO', 'EXPO:tiempo', 'EXPO:primos', 'EXPO:encuesta']) if (tpl.split('{{' + m + '}}').length !== 2) fail('la plantilla debe tener una vez el marcador', m);
 if (tpl.split('{{ERRORES}}').length !== 3) fail('la plantilla debe llevar el aviso de errores en la ayuda y en el cuaderno');
+if (!/<p class="lee">[^\n]*\{\{EXPO:encuesta\}\}/.test(tpl) || !app.includes("$$('#d-help p:not(.errores):not(.lee), #d-help dd')) el.textContent")) fail('el enlace de la ayuda con «Cuánto margen tiene una encuesta» va en un párrafo .lee, y la lógica no debe reescribirlo: lo dejaría sin enlace');
 if (!tpl.includes('<html lang="{{LANG}}">')) fail('la plantilla debe declarar el idioma con el marcador LANG');
 { const o = ['BASE', 'TEXTOS', 'MAT', 'DATA', 'HITOS', 'APP'].map(k => tpl.indexOf('{{' + k + '}}')); if (o.some((x, i) => i && x < o[i - 1])) fail('la plantilla debe cargar BASE, TEXTOS, MAT, DATA, HITOS y APP en ese orden'); }
 for (const v of VISTAS) if (!tpl.includes('id="t-' + v + '"') || !tpl.includes('id="f-' + v + '"') || !css.includes(`body:not([data-vista="${v}"]) #f-${v}`)) fail('la plantilla y los estilos deben tener la pestaña y la fila de controles de la sala', v);

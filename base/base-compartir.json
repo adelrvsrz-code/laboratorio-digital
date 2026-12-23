@@ -1,4 +1,9 @@
 {
+  "compartir/cuanto-margen-tiene-una-encuesta.jpg": {
+    "titulo": "Cuánto margen tiene una encuesta",
+    "sub": "Por qué dos encuestas bien hechas no coinciden, y cuándo una diferencia quiere decir algo.",
+    "nombre": "Escalario"
+  },
   "compartir/cuanto-tarda-en-irse-el-co2.jpg": {
     "titulo": "Cuánto tarda en irse el CO₂",
     "sub": "¿Cuatro años, cien, mil? Depende de qué se cuente. Suelta cien granos y mira dónde acaban.",
@@ -42,6 +47,11 @@
   "compartir/en-a-census-of-your-body.jpg": {
     "titulo": "A census of your body",
     "sub": "What you are made of, how many bacteria you carry and how much of you was already there seven years ago.",
+    "nombre": "Escalario"
+  },
+  "compartir/en-how-far-off-a-poll-can-be.jpg": {
+    "titulo": "How far off a poll can be",
+    "sub": "Why two well-run polls disagree, and when a difference between them means something.",
     "nombre": "Escalario"
   },
   "compartir/en-how-long-ago.jpg": {
@@ -107,6 +117,11 @@
   "compartir/en-notes-why-the-travelling-twin-comes-back-younger.jpg": {
     "titulo": "Why the travelling twin comes back younger",
     "sub": "A twin stays at home and the other travels at 0.8 times the speed of light to a star 4 light-years away, and comes back. At home 10 years have gone by; on board, 6.",
+    "nombre": "Escalario"
+  },
+  "compartir/en-notes-why-two-honest-polls-disagree.jpg": {
+    "titulo": "Why two honest polls disagree",
+    "sub": "The same question, the same day, 1 000 people each, and the answers differ. Neither has to be lying: even when both are run properly, they match only 2 times in every 100.",
     "nombre": "Escalario"
   },
   "compartir/en-notes-why-wheels-spin-backwards-on-video.jpg": {
@@ -217,6 +232,11 @@
   "compartir/notas-de-donde-vienen-los-atomos-de-tu-cuerpo.jpg": {
     "titulo": "De dónde vienen los átomos de tu cuerpo",
     "sub": "Depende de si se pesan o se cuentan. Por peso, el 76 % de un cuerpo salió de estrellas grandes que estallaron; por número de átomos, el 62 % es hidrógeno del Big Bang.",
+    "nombre": "Escalario"
+  },
+  "compartir/notas-por-que-dos-encuestas-honradas-no-coinciden.jpg": {
+    "titulo": "Por qué dos encuestas honradas no coinciden",
+    "sub": "La misma pregunta, el mismo día, 1 000 personas cada una, y no dan lo mismo. No hace falta que ninguna mienta: aunque estén bien hechas, solo coinciden 2 de cada 100 veces.",
     "nombre": "Escalario"
   },
   "compartir/notas-por-que-el-cielo-no-es-violeta.jpg": {

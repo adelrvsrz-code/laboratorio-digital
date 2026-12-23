@@ -112,6 +112,8 @@ const T = {
     'ayuda.ri': 'Recorrido guiado; fuera de la pantalla',
     'ayuda.cerrar': 'Cerrar ventanas y el recorrido; soltar lo elegido',
     'ayuda.rigor': 'Qué es seguro y qué no. Los puestos son una cuenta exacta. La población antigua es una estimación con mucho margen, y por eso es una banda. El árbol de Carlos II consta en documentos. El pueblo y la herencia son modelos: enseñan cómo funciona el mecanismo, no predicen tu caso. «Fuera de la pantalla» dice de dónde sale cada cosa.',
+    'ayuda.encuesta': 'El pueblo y la herencia son sorteos, y cada tirada sale distinta. A las encuestas les pasa lo mismo:',
+    'ayuda.encuesta.ver': 'Cuánto margen tiene una encuesta',
   },
 
   f: {

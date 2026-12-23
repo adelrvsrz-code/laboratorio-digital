@@ -414,8 +414,41 @@ const RENUEVA = (() => {
     n120: [queda(0, 120)[1], t], n80: [queda(0, 80)[1], t], p80: [queda(1, 80)[1], t], sin: [sin(1), 1e-9], vida: 106, piel: 39, forro: 3.48, grasa: .0835, musculo: 15.1, nacer: .55, agua: [Math.log(.5) / -.099, 1e-9],
   };
 })();
+/* honradas: dos encuestas con la misma pregunta, sin las cuentas de la exposición. Las probabilidades se suman caso a caso, con
+   la binomial hecha con logaritmos. Las encuestas de la figura se vuelven a sacar, persona a persona, con el mismo azar escrito
+   con enteros largos. Lo que dio el CIS va tecleado de sus resultados, y las encuestas de Estados Unidos se leen de la tabla con
+   el decodificador de Node */
+const HONRADAS = (() => {
+  const x = N.expo('encuesta'), caso = D.NOTAS.find(e => e.id === 'honradas').caso(x), P = .72, GENTE = 50e6, SEMILLA = 814, SALTO = 131072n, lf = [0];
+  for (let i = 1; i <= 7000; i++) lf[i] = lf[i - 1] + Math.log(i);
+  const bin = (n, p) => Array.from({ length: n + 1 }, (_, k) => Math.exp(lf[n] - lf[k] - lf[n - k] + k * Math.log(p) + (n - k) * Math.log(1 - p)));
+  const lejos = (n, m, p, d) => { const a = bin(n, p), b = bin(m, p); let s = 0; a.forEach((q, i) => { if (q > 1e-14) for (let j = 0; j <= m; j++) if (100 * Math.abs(i / n - j / m) >= d - 1e-9) s += q * b[j]; }); return s; };
+  const margen = (p, n) => 196 * Math.sqrt(p * (1 - p) / n), M = 2n ** 32n, PASO = 1831565813n;
+  const dado = salto => { let a = (BigInt(SEMILLA) + salto * PASO) % M; return () => { a = (a + PASO) % M; let t = (a ^ a >> 15n) * (a | 1n) % M; t ^= (t + (t ^ t >> 7n) * (t | 61n) % M) % M; return Number(t ^ t >> 14n) / 2 ** 32; }; };
+  const una = i => { const r = dado(BigInt(i) * SALTO); let si = 0; for (let k = 0; k < 1000; k++) if (r() < (GENTE * P - si) / (GENTE - k)) si++; return si; };
+  const dan = Array.from({ length: 15 }, (_, i) => [una(2 * i), una(2 * i + 1)]), dif = dan.map(([a, b]) => Math.abs(a - b)).sort((a, b) => a - b);
+  ok(caso.p === P && dan.every((q, i) => q.every((v, k) => Math.abs(v / 10 - caso.parejas[i][k]) < 1e-9)), 'honradas: las encuestas de la figura no son las que salen con la semilla de la exposición: ' + dan.join(' '));
+  /* lo que dio el CIS: entrevistas y porcentaje de cebolla. d: la diferencia más pequeña que puede haber detrás de unas cifras redondeadas a la décima */
+  const CIS = { 2023: [4538, 70.4], 2024: [4024, 71.8], 2025: [2896, 74.9], 2026: [6029, 71.2] };
+  const por = (a, b, parte = 1) => { const [[n, p], [m, q]] = [CIS[a], CIS[b]].map(([n, p]) => [Math.round(n * parte), p]); return lejos(n, m, (n * p + m * q) / (n + m) / 100, Math.abs(p - q) - .05); };
+  const b = Buffer.from(x.TABLAS.urnas, 'base64'); let i = 0, gente = 0, total = 0, dentro = 0;
+  while (i < b.length) { let d = 0, k = 0; do d |= (b[i] & 127) << 7 * k++; while (b[i++] > 127); gente += d; total++; if (Math.abs(b.readInt16BE(i)) / 100 <= margen(.5, gente)) dentro++; i += 2; }
+  /* lo que el texto y las figuras afirman sin dar la cuenta */
+  ok(margen(.5, 1000).toFixed(1) === '3.1' && (margen(.5, 1000) * 2 ** .5).toFixed(1) === '4.4', 'honradas: con la opinión a medias, los márgenes ya no son 3,1 y 4,4');
+  ok((margen(P, 500) * 2 ** .5).toFixed(1) === '5.6' && (margen(P, 1e4) * 2 ** .5).toFixed(1) === '1.2', 'honradas: la curva de la figura ya no va de 5,6 a 1,2 puntos');
+  ok(Math.abs(lejos(1000, 1000, P, margen(P, 1000) * 2 ** .5) - .05) < .005, 'honradas: la distancia que abarca a 95 de cada 100 parejas ya no es el margen por la raíz de dos');
+  ok(dif[0] === 0 && dif[1] > 0, 'honradas: la primera pareja de la figura ya no es la única que coincide');
+  for (const [a, b, fuera] of [[2023, 2024, false], [2024, 2025, true], [2025, 2026, true]]) { const [n, m] = [CIS[a][0], CIS[b][0]], q = caso.cis(String(a), String(b)); ok(Math.abs(q.n - 2 * n * m / (n + m)) < 1e-6 && Math.abs(q.d - (CIS[b][1] - CIS[a][1])) < 1e-9 && (Math.abs(q.d) > caso.entre(q.n)) === fuera, 'honradas: de ' + a + ' a ' + b + ', el punto de la figura no está donde dice el texto'); }
+  ok(Math.round(249 * .55) === 137, 'honradas: el 55 por ciento de 249 ya no son 137');
+  const t = 1e-6;
+  return {
+    p: [72, 1e-9], n: 1000, iguales: [100 * bin(1000, P).reduce((s, q) => s + q * q, 0), t], tercio: [1 / lejos(1000, 1000, P, 2), t], lejos: 2, margen: [margen(P, 1000), t], entre: [margen(P, 500), t], doble: [margen(P, 250), t], raiz: [2 ** .5, t],
+    grande: 4000, entreGrande: [margen(P, 2000), t], juntas: 2000, margenJuntas: [margen(P, 2000), t], parejas: 15, encuestas: 30, separadas: dif.filter(d => d >= 20).length, mayor: [dif[14] / 10, 1e-9],
+    sube: [1.4, 1e-9], unaSube: [1 / por(2023, 2024), 1e-4], baja: [3.7, 1e-9], unaBaja: Math.round(1 / por(2025, 2026) / 100) * 100, unaPesa: Math.round(1 / por(2025, 2026, 2 / 3) / 10) * 10, total, dentro: [100 * dentro / total, 1e-9],
+  };
+})();
 const SABIDO = {
-  siete: RENUEVA, cuatro: CARBONO, groenlandia: MAPA, violeta: VIOLETA, billon: BILLON, hongos: HONGOS, fechas: FECHAS, gemelos: GEMELOS, atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
+  honradas: HONRADAS, siete: RENUEVA, cuatro: CARBONO, groenlandia: MAPA, violeta: VIOLETA, billon: BILLON, hongos: HONGOS, fechas: FECHAS, gemelos: GEMELOS, atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
   piano: {
     quintas: 12 * cents(1.5), octavas: 8400, coma, tres: Number(3n ** 12n), dos: Number(2n ** 19n), igual: coma / 12, raiz: Math.pow(2, 1 / 12),
     meso: sintonica / 4, loboMeso: 8400 - 11 * (cents(1.5) - sintonica / 4) - cents(1.5), pura: cents(5 / 4), tercera: 400 - cents(5 / 4), doHz: DO,
@@ -476,7 +509,7 @@ for (const nota of D.NOTAS) {
     ok(t.cifras(c).length > 0 && t.fuentes.length > 0, w + ', ' + l + ': sin cifras o sin fuentes');
     for (const [k, v] of P[l]) {
       if (l === 'es') ok(!/\d\s+mil\s+millones/.test(v), w + ', es, ' + k + ': «mil millones» tras una cifra');
-      if (l === 'en') ok(!AMERICANO.test(v), w + ', en, ' + k + ': ortografía no británica');
+      if (l === 'en') ok(!AMERICANO.test(v.replace(/\]\(https:[^)]*\)/g, ']')), w + ', en, ' + k + ': ortografía no británica');
       for (const m of v.matchAll(/\]\(#([\w-]*)\)/g)) ok(m[1] === '' || m[1] in N.enlacesDe(nota), w + ', ' + l + ', ' + k + ': enlace «' + m[1] + '» desconocido');
     }
   }

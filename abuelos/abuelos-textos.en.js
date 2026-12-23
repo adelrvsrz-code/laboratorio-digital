@@ -112,6 +112,8 @@ const T = {
     'ayuda.ri': 'Guided tour; off screen',
     'ayuda.cerrar': 'Close windows and the tour; let go of what is chosen',
     'ayuda.rigor': 'What is certain and what is not. The places are an exact count. Ancient population is an estimate with a wide margin, which is why it is a band. The tree of Charles II is on record in documents. The village and the inheritance are models: they show how the mechanism works, they do not predict your case. “Off screen” says where each thing comes from.',
+    'ayuda.encuesta': 'The village and the inheritance are draws, and each one comes out different. Polls are no different:',
+    'ayuda.encuesta.ver': 'How far off a poll can be',
   },
 
   f: {

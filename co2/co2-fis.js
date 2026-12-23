@@ -114,8 +114,8 @@ function mar({ T, S, TA, kg, ppm }) {
 }
 
 /* ---------- azar ---------- */
-/* números entre 0 y 1, los mismos para la misma semilla (mulberry32) */
-function azar(n) { let a = n >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+/* números entre 0 y 1, los mismos para la misma semilla: el generador de la base (base-azar.js) */
+const { azar } = BASEAZAR;
 /* los números de 0 a n − 1, en un orden al azar */
 function baraja(n, semilla) { const r = azar(semilla), v = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; } return v; }
 
