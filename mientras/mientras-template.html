@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{t:titulo}} · {{SITIO}}</title>
+<meta name="description" content="{{t:descripcion}}">
+{{CABECERA}}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="stage" role="img" aria-label="{{t:escena}}"></div>
+
+<div class="arriba">
+  <header class="top">
+    <div class="brand">
+      <h1>{{t:titulo}}</h1>
+      <p class="sub">{{t:subtitulo}}</p>
+      {{IDIOMA}}
+    </div>
+    <nav class="tools" aria-label="{{t:herramientas}}">
+      <button class="ib" id="b-tour" title="{{t:recorrido.tip}}" aria-label="{{t:recorrido}}" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="5.5" r="2"/><path d="M8 18.5h6.5a3.25 3.25 0 0 0 0-6.5h-5a3.25 3.25 0 0 1 0-6.5H16"/></svg></button>
+      <button class="ib" id="b-notas" title="{{t:fuera.tip}}" aria-label="{{t:fuera}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg></button>
+      <button class="ib" id="b-help" title="{{t:ayuda.tip}}" aria-label="{{t:ayuda}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button>
+    </nav>
+  </header>
+
+  <div class="banda">
+    <p class="cuando"><span class="largo" id="l-cuando">{{t:cuando}}</span><span class="corto" aria-hidden="true">{{t:cuando.corto}}</span></p>
+    <button type="button" id="b-buscar" aria-haspopup="dialog" aria-describedby="l-cuando"><span class="frase"><span class="pre" aria-hidden="true">{{t:cuando.pre}} </span><span id="suceso"></span></span><svg viewBox="0 0 12 8" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5 6 6l4.5-4.5"/></svg></button>
+    <div class="pasos">
+      <button type="button" class="chipb redondo" id="b-ant" aria-label="{{t:suceso.ant}}" title="{{t:suceso.ant}}">←</button>
+      <button type="button" class="chipb redondo" id="b-sig" aria-label="{{t:suceso.sig}}" title="{{t:suceso.sig}}">→</button>
+    </div>
+  </div>
+
+  <aside id="cartela" aria-label="{{t:recorrido}}" aria-live="polite">
+    <div class="c-cab"><p class="c-num" id="c-num"></p><h2 id="c-tit"></h2></div>
+    <p id="c-txt"></p>
+    <div class="c-nav"><button class="btn ghost" id="c-prev">{{t:anterior}}</button><button class="btn" id="c-next">{{t:siguiente}}</button><button class="x" id="c-close" aria-label="{{t:recorrido.cerrar}}">×</button></div>
+  </aside>
+</div>
+
+<section class="dock" id="dock" aria-label="{{t:mandos}}">
+  <div class="pie">
+    <p class="lectura" id="lectura"></p>
+  </div>
+  <div class="fila">
+    <div class="seg" id="cortes" role="group" aria-label="{{t:corte}}">
+      <button type="button" data-v="ano" aria-pressed="true">{{t:corte.ano}}</button>
+      <button type="button" data-v="vida" aria-pressed="false">{{t:corte.vida}}</button>
+    </div>
+    <button type="button" class="chipb fuerte" id="b-ficha" aria-haspopup="dialog" hidden>{{t:ficha}}</button>
+    <button type="button" class="chipb" id="b-lista" aria-haspopup="dialog"><span class="largo">{{t:lista}}</span><span class="corto">{{t:lista.corto}}</span></button>
+    <div class="zoom">
+      <button type="button" class="chipb redondo" id="b-menos" aria-label="{{t:menos}}" title="{{t:menos}}">−</button>
+      <button type="button" class="chipb redondo" id="b-mas" aria-label="{{t:mas}}" title="{{t:mas}}">+</button>
+      <button type="button" class="chipb" id="b-todo">{{t:todo}}</button>
+    </div>
+    <a class="vec" id="a-tiempo" href="{{EXPO:tiempo}}"><small>{{t:vec.tiempo}}</small> <span>{{t:vec.tiempo.n}}</span></a>
+  </div>
+</section>
+
+<div id="tip" aria-hidden="true"></div>
+<div id="hint" class="off">{{t:pista}}</div>
+<div id="live" class="sr" role="status" aria-live="polite"></div>
+
+<dialog id="d-ficha" class="ficha" aria-labelledby="fi-tit">
+  <button class="x" aria-label="{{t:cerrar}}">×</button>
+  <p class="fi-lugar" id="fi-lugar"></p>
+  <h2 id="fi-tit"></h2>
+  <p class="fi-cuando" id="fi-cuando"></p>
+  <p class="fi-d" id="fi-d"></p>
+  <dl id="fi-dl"></dl>
+  <div class="fi-nav">
+    <button class="chipb redondo" id="fi-prev" type="button" aria-label="{{t:ficha.anterior}}" title="{{t:ficha.anterior}}">←</button>
+    <button class="chipb redondo" id="fi-next" type="button" aria-label="{{t:ficha.siguiente}}" title="{{t:ficha.siguiente}}">→</button>
+    <button class="chipb fuerte" id="fi-ver" type="button"></button>
+    <a class="chipb" id="fi-tiempo" href="{{EXPO:tiempo}}" hidden>{{t:ficha.tiempo}}</a>
+  </div>
+</dialog>
+
+<dialog id="d-lista" class="ficha" aria-labelledby="li-tit">
+  <button class="x" aria-label="{{t:cerrar}}">×</button>
+  <h2 id="li-tit"></h2>
+  <p class="fi-cuando" id="li-que"></p>
+  <dl id="li-dl"></dl>
+</dialog>
+
+<dialog id="d-buscar" class="buscar" aria-label="{{t:cuando}}">
+  <button class="x" aria-label="{{t:cerrar}}">×</button>
+  <h2>{{t:cuando}}</h2>
+  <input type="search" id="q" placeholder="{{t:buscar.campo}}" aria-label="{{t:buscar.campo}}" autocomplete="off" spellcheck="false" enterkeyhint="go">
+  <ul id="res"></ul>
+</dialog>
+
+<dialog id="d-help" class="help" aria-label="{{t:ayuda}}">
+  <button class="x" aria-label="{{t:cerrar}}">×</button>
+  <h2>{{t:ayuda.titulo}}</h2>
+  <p>{{t:ayuda.que}}</p>
+  <p>{{t:ayuda.color}}</p>
+  <p>{{t:ayuda.duda}}</p>
+  <dl>
+    <dt>{{t:ayuda.arrastrar}}</dt><dd>{{t:ayuda.arrastrar.que}}</dd>
+    <dt>{{t:ayuda.rueda}}</dt><dd>{{t:ayuda.rueda.que}}</dd>
+    <dt>{{t:ayuda.tocar}}</dt><dd>{{t:ayuda.tocar.que}}</dd>
+    <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>{{t:ayuda.lados}}</dd>
+    <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>{{t:ayuda.altos}}</dd>
+    <dt><kbd>,</kbd> <kbd>.</kbd></dt><dd>{{t:ayuda.sucesos}}</dd>
+    <dt><kbd>v</kbd></dt><dd>{{t:ayuda.v}}</dd>
+    <dt><kbd>b</kbd> <kbd>l</kbd></dt><dd>{{t:ayuda.bl}}</dd>
+    <dt><kbd>t</kbd></dt><dd>{{t:ayuda.t}}</dd>
+    <dt><kbd>r</kbd> <kbd>i</kbd></dt><dd>{{t:ayuda.ri}}</dd>
+    <dt><kbd>Esc</kbd></dt><dd>{{t:ayuda.cerrar}}</dd>
+  </dl>
+  <p style="margin-top:14px">{{t:ayuda.rigor}}</p>
+  {{ERRORES}}
+</dialog>
+
+<dialog id="d-notas" aria-label="{{t:fuera}}">
+  <button class="x" aria-label="{{t:cerrar}}">×</button>
+  <h2>{{t:fuera.titulo}}</h2>
+  <p>{{t:fuera.texto}}</p>
+  {{NOTAS}}
+  <div class="notas" id="notas"></div>
+  {{ERRORES}}
+</dialog>
+
+<script>
+{{BASE}}
+</script>
+<script>
+{{TEXTOS}}
+</script>
+<script>
+{{MAT}}
+</script>
+<script>
+{{DATA}}
+</script>
+<script>
+{{DE_TIEMPO}}
+</script>
+<script>
+{{APP}}
+</script>
+</body>
+</html>

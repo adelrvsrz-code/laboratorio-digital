@@ -1,0 +1,585 @@
+(function () {
+'use strict';
+const TAU = Math.PI * 2;
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), suave = f => f * f * (3 - 2 * f);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const root = document.documentElement, body = document.body;
+const calma = matchMedia('(prefers-reduced-motion: reduce)');
+/* txt y htm escriben solo si el contenido ha cambiado */
+const escrito = new WeakMap();
+const txt = (el, s) => { if (escrito.get(el) !== s) { escrito.set(el, s); el.textContent = s; } };
+const htm = (el, s) => { if (escrito.get(el) !== s) { escrito.set(el, s); el.innerHTML = s; } };
+
+/* ---------- formato ---------- */
+/* Los formateadores son los de la base compartida (base-fmt.js), en el idioma del archivo de textos. */
+const F = BASEFMT(T.lang), prose = F.prose, ent = n => F.fixed(n, 0);
+/* un año de la cuenta seguida, como se escribe; de un tramo, sus dos años */
+const fAno = n => T.f.ano(MTT.ano(Math.floor(n))), fEx = x => x.a === x.b ? T.f.ano(x.a) : T.f.tramo(T.f.ano(x.a), T.f.ano(x.b), x.a < 0 && x.b < 0);
+const fDura = o => { const [m, x] = MTT.dura(o); return T.f.dura(ent(m), ent(x), x - m, x); };
+/* de los textos: *así*, en negrita */
+const negrita = s => esc(prose(s)).replace(/\*([^*]+)\*/g, '<b>$1</b>'), llano = s => prose(s).replace(/\*/g, '');
+
+/* ---------- datos ---------- */
+const COL = { cian: '#5ee0ff', ambar: '#ffd166', gris: '#8b95bd' };
+const TINTA = 'rgba(238,240,255,.96)', TENUE = '#99a2cc', FONDO = '#05081a';
+const FT = '"Instrument Sans",ui-sans-serif,system-ui,sans-serif', FD = '"Syne",ui-sans-serif,system-ui,sans-serif';
+const CLAVE = 'mientras:estado';
+const hoy = Math.max(HOY, new Date().getFullYear());
+const { LS, H } = MTT.monta({ LUGARES, HITOS: MTT.conTiempo(HITOS, DE_TIEMPO, EN_TIEMPO), ESTADOS, REINADOS }, hoy);
+const DE = Object.create(null), IX = Object.create(null); LS.forEach((l, i) => { DE[l.id] = l; IX[l.id] = i; });
+const NT = Object.create(null); for (const s of DE_TIEMPO) NT[s.id] = s.n;           /* los nombres que da «Hace cuánto» */
+/* Los sucesos que se dibujan: los que tienen preferencia (p), y los que abren o cierran algo, solo si la tienen. SUC, por fecha */
+const SUC = Object.values(H).filter(h => h.p).sort((a, b) => a.y - b.y || a.p - b.p);
+SUC.forEach(h => { h.filas = h.en.map(k => IX[k]).sort((a, b) => a - b); });
+/* cómo se llama cada estado y cada reinado (MTT.nombre), con los espacios de cada idioma ya puestos */
+const nombres = Object.create(null);
+function nombre(o) { const k = o.tipo + o.id; if (!nombres[k]) { const v = MTT.nombre(T, o); nombres[k] = { n: prose(v.n), f: prose(v.f), c: prose(v.c) }; } return nombres[k]; }
+const nomS = h => prose(h.t ? NT[h.id] : T.hitos[h.id].n), fraS = h => prose((T.hitos[h.id] || {}).c || '');
+/* de qué casa es una fuente, y su página */
+const casa = c => /^met/.test(c) ? 'met' : FUENTES[c][0];
+function pagina(c, lugar, ano) {
+  if (!/^met/.test(c)) return FUENTES[c][1];
+  const l = LUGARES.find(q => q.id === (c.split('.')[1] || lugar)); return MTT.pagina(l.met, ano);
+}
+
+/* ---------- estado ---------- */
+/* c: el año que hay bajo el corte, en la cuenta seguida y con decimales; z: cuántos años se ven de lado a lado; corte: lo que
+   dura, un año o una vida; sel: lo elegido, un estado o un reinado (y entonces el corte dura lo que él) o un suceso */
+const S = { W: 1, H: 1, mob: false, low: false, ancha: false, c: 1492.5, z: EJE.ini, corte: 'ano', sel: null, raton: null, paso: -1, dirty: true, lee: true, guardar: 0, listo: false, hash: null, cajas: [0, 0], remide: 0, voz: 0 };
+const G = { top: 0, bot: 1 };                    /* el hueco entre la cabecera y el pie */
+const L = {};                                    /* dónde va cada cosa: lo pone disponer() */
+const V = { ir: null, v: 0 };                    /* adónde se va, y el impulso que deja el dedo */
+const anoDe = () => clamp(Math.floor(S.c), MTT.num(EJE.min), hoy), ahora = () => anoDe() + .5;
+/* el tramo que corta: un instante, una vida desde ese año o lo que dura lo elegido */
+const dura = () => S.sel && S.sel.tipo !== 'h', corte = () => dura() ? [S.sel.ic, S.sel.zc] : S.corte === 'vida' && !S.sel ? [anoDe(), anoDe() + VIDA] : [ahora(), ahora()];
+
+/* ---------- medidas ---------- */
+/* Tres disposiciones, las mismas que en mientras-styles.css: estrecha y baja, con el nombre de cada lugar encima de su banda, y
+   ancha, con los nombres en una columna a la izquierda. Si al dibujo le falta alto, la interfaz se aprieta por pasos: cada clase
+   de APRIETO retira algo más (mientras-styles.css dice qué) y se aplica cuando quedan menos píxeles de los que la acompañan en
+   MINIMO o, en la baja, en BAJO. Al cambiar de tamaño o de parada se empieza de cero; si solo ha cambiado el alto del pie
+   (apretar === true), no se afloja, para que no baile. En la baja, la cartela del recorrido va al lado del dibujo (LADO) y llega
+   hasta el pie (--pie). */
+const cv = $('#scene'), stage = $('#stage'), dock = $('#dock'), arriba = $('.arriba'), cartela = $('#cartela'), lecturaEl = $('#lectura'), pasosEl = $('.pasos');
+let ctx = cv.getContext('2d'), dpr = 1;
+const APRIETO = ['ap1', 'ap2', 'ap3', 'ap4'], MINIMO = [432, 404, 376, 344], BAJO = [262, 250, 240, 232], ANCHA = 980, LADO = 560;
+function measure(apretar) {
+  S.W = innerWidth; S.H = innerHeight; S.low = S.H < 560 && S.W > S.H; S.mob = S.W <= 760 && !S.low; S.ancha = S.W >= ANCHA && !S.low;
+  root.classList.toggle('low', S.low); root.classList.toggle('ancha', S.ancha);
+  if (apretar !== true) root.classList.remove(...APRIETO);
+  APRIETO.some((c, i) => { if (dock.getBoundingClientRect().top - arriba.getBoundingClientRect().bottom >= (S.low ? BAJO : MINIMO)[i]) return true; root.classList.add(c); });
+  const a = arriba.getBoundingClientRect(), d = dock.getBoundingClientRect(), lado = S.low && S.W >= LADO && S.paso >= 0;
+  S.cajas = [Math.round(a.bottom), Math.round(d.top)]; root.style.setProperty('--cab', Math.round(a.bottom) + 'px'); root.style.setProperty('--pie', Math.round(S.H - d.top + 8) + 'px');
+  G.top = a.bottom + (S.mob ? 6 : S.low ? 2 : 8); G.bot = Math.max(G.top + 60, d.top - (S.low ? 3 : 5));
+  dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (S.W * S.H)));
+  const cw = Math.round(S.W * dpr), ch = Math.round(S.H * dpr);
+  if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+  disponer(lado ? cartela.getBoundingClientRect().left - 12 : S.W); ANCHOS = new Map(); leido = null; S.lee = true; S.dirty = true; ponerPista();
+}
+/* si ese borde ya no está donde se midió */
+const movido = (el, lado, i) => Math.round(el.getBoundingClientRect()[lado]) !== S.cajas[i];
+/* Reparte el alto: el año del corte (cab), la regla (reg), la fila de los sucesos de otros lugares y los trece lugares. De cada
+   uno, ht es lo que se lleva el rótulo y hb, la banda. xr: hasta dónde llega; xh, hasta dónde llega el año del corte, que en la
+   estrecha comparte su renglón con los botones de suceso anterior y siguiente */
+function disponer(xr) {
+  const junto = S.mob || S.low, n = LS.length, hc = junto ? 29 : 38, ho = junto ? 0 : 25;
+  L.junto = junto; L.cab = G.top; L.reg = G.top + hc; L.otros = L.reg + 20; L.ho = ho; L.y0 = L.otros + ho + 3;
+  L.lh = clamp((G.bot - L.y0) / n, 12, 62); L.y1 = L.y0 + L.lh * n; L.ht = L.lh >= 42 ? 19 : L.lh >= 29.5 ? 16.5 : L.lh >= 22 ? 15 : 12.5; L.zt = L.lh >= 36 ? 14.5 : L.lh >= 29.5 ? 13.5 : L.lh >= 22 ? 12.5 : 11;
+  L.hb = Math.max(4, L.lh - L.ht - (L.lh >= 40 ? 6 : L.lh >= 28 ? 3.5 : 2.5));
+  L.xl = junto ? 0 : 158; L.xr = xr; L.xh = S.mob && pasosEl.offsetParent ? pasosEl.getBoundingClientRect().left - 2 : xr; L.xc = junto ? Math.min(118, Math.round(L.xr * .32)) : L.xl + Math.round((L.xr - L.xl) * .34);
+}
+const ppa = () => (L.xr - L.xl) / S.z, X = y => L.xc + (y - S.c) * ppa(), ANO = x => S.c + (x - L.xc) / ppa();
+/* los reinados asoman debajo de los estados cuando la escala deja verlos */
+function fila(i) {
+  const y = L.y0 + i * L.lh, hay = LS[i].R.length && L.hb >= 8.5, k = clamp((ppa() - .5) / .5, 0, 1), hr = hay ? k * Math.min(L.hb * .45, L.hb >= 26 ? 14 : 7) : 0;
+  return { y, yb: y + L.ht, hs: L.hb - hr - (hr > 0 ? 1.5 : 0), yr: y + L.ht + L.hb - hr, hr };
+}
+
+/* ---------- dibujo ---------- */
+let ANCHOS = new Map();
+const letra = (z, w = 400, f = FT) => { ctx.font = `${w} ${z}px ${f}`; };
+const ancho = (s, z, w = 400, f = FT) => { const k = z + '|' + w + '|' + s; let v = ANCHOS.get(k); if (v === undefined) { letra(z, w, f); v = ctx.measureText(s).width; if (ANCHOS.size > 6000) ANCHOS = new Map(); ANCHOS.set(k, v); } return v; };
+const alfa = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
+/* un texto con el fondo por borde, para que se lea sobre las rayas de la regla */
+function escribe(s, x, y, color) { ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = FONDO; ctx.strokeText(s, x, y); ctx.fillStyle = color; ctx.fillText(s, x, y); }
+
+/* Una banda: entre x0 y x1 y entre x2 y x3 sus fuentes no coinciden, y ahí se desvanece */
+function banda(x0, x1, x2, x3, y, h, hex, a) {
+  const c = alfa(hex, a), n = alfa(hex, 0), trozo = (p, q) => { p = Math.max(p, L.xl); q = Math.min(q, L.xr); if (q > p) ctx.fillRect(p, y, q - p, h); };
+  const rampa = (p, q, de, hasta) => { const g = ctx.createLinearGradient(p, 0, q, 0); g.addColorStop(0, de); g.addColorStop(1, hasta); ctx.fillStyle = g; trozo(p, q); };
+  if (x1 - x0 > 1) rampa(x0, x1, n, c);
+  ctx.fillStyle = c; trozo(x1, x2);
+  if (x3 - x2 > 1) rampa(x2, x3, c, n);
+}
+
+/* Lo que se puede tocar, en el orden en que se ha pintado: lo último, encima */
+let ZONAS = [];
+function draw() {
+  const [a, b] = corte(), A = ppa(), instante = a === b; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, S.W, S.H); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ZONAS = [];
+  /* el corte, cuando es más ancho que un año */
+  if (!instante) {
+    const p = Math.max(X(a), L.xl), q = Math.min(X(b), L.xr);
+    if (q > p) { ctx.fillStyle = 'rgba(94,224,255,.1)'; ctx.fillRect(p, L.reg, q - p, L.y1 - L.reg); }
+  }
+  regla(A);
+  LS.forEach((l, i) => lugar(l, i, a, b));
+  sucesos(a, b);
+  /* el corte */
+  ctx.fillStyle = instante ? TINTA : 'rgba(94,224,255,.8)';
+  if (instante) ctx.fillRect(L.xc - 1, L.reg - 2, 2, L.y1 - L.reg + 2); else for (const x of [X(a), X(b)]) if (x >= L.xl - 1 && x <= L.xr) ctx.fillRect(x - 1, L.reg, 2, L.y1 - L.reg);
+  rotulos(a, b);
+  cabecera(a, b);
+}
+function regla(A) {
+  const P = MTT.paso(A, L.junto ? 78 : 96), k0 = Math.floor(ANO(L.xl) / P) - 1, k1 = Math.ceil(ANO(L.xr) / P) + 1, z = 12.5, fin = Math.min(L.xr, X(hoy + 1));
+  for (let k = k0; k <= k1; k++) {
+    const y = MTT.num(k * P || 1), x = X(y + .5); if (x < L.xl || x > fin || y < MTT.num(EJE.min)) continue;
+    ctx.fillStyle = 'rgba(153,162,204,.16)'; ctx.fillRect(x - .5, L.reg + 15, 1, L.y1 - L.reg - 15);
+    const t = prose(fAno(y)), w = ancho(t, z, 500);
+    if (x + 4 + w < fin && (x + 4 + w < L.xc - 8 || x > L.xc + 4)) { letra(z, 500); ctx.fillStyle = TENUE; ctx.fillText(t, x + 4, L.reg + 12.5); }
+  }
+  if (X(hoy + 1) < L.xr) { ctx.fillStyle = 'rgba(153,162,204,.4)'; ctx.fillRect(X(hoy + 1), L.reg + 4, 1, L.y1 - L.reg - 4); letra(z, 500); if (X(hoy + 1) + 60 < L.xr) { ctx.fillStyle = TENUE; ctx.fillText(T.ui.hoy, X(hoy + 1) + 6, L.reg + 12.5); } }
+}
+function lugar(l, i, a, b) {
+  const f = fila(i), elegido = dura() ? S.sel : null, fin = Math.min(L.xr, X(hoy + 1)), ini = Math.max(L.xl, X(MTT.num(EJE.min)));
+  if (fin > ini) { ctx.fillStyle = 'rgba(255,255,255,.035)'; ctx.fillRect(ini, f.yb, fin - ini, L.hb); }
+  for (const e of l.E) {
+    if (X(e.z1) < L.xl || X(e.i0) > L.xr) continue;
+    const luz = MTT.toca(e, a, b), hex = e.c ? IMPERIOS[e.c] : COL.gris, al = e.c ? (luz ? .92 : .36) : (luz ? .64 : .22); let mejor = null;
+    e.tramos.forEach((t, k) => {
+      const pri = k === 0, ult = k === e.tramos.length - 1, h = f.hs / t.n - (t.n > 1 ? 1 : 0), y = f.yb + t.k * f.hs / t.n;
+      const x0 = X(pri ? e.i0 : t.a), x1 = X(pri ? Math.min(e.i1, t.b) : t.a), x2 = X(ult ? Math.max(e.z0, t.a) : t.b), x3 = X(ult ? e.z1 : t.b), hueco = ult && x3 - x0 > 5 ? 1.5 : 0;
+      banda(x0, x1, x2 - (x3 - x2 > 1 ? 0 : hueco), x3 - hueco, y, h, hex, al);
+      if (e === elegido) { ctx.strokeStyle = COL.cian; ctx.lineWidth = 1.5; const p = Math.max(X(Math.max(e.ic, t.a)), L.xl - 4), q = Math.min(X(Math.min(e.zc, t.b)), L.xr + 4); if (q > p) ctx.strokeRect(p + .75, y + .75, q - p - hueco - 1.5, h - 1.5); }
+      const p = Math.max(x0, L.xl), q = Math.min(x3, L.xr); if (q > p) ZONAS.push({ x0: p, x1: q, y0: y, y1: y + h, o: e });
+      const p2 = Math.max(pri ? x1 : x0, L.xl), q2 = Math.min(ult ? x2 : x3, L.xr); if (h >= 11.5 && (!mejor || q2 - p2 > mejor.w)) mejor = { w: q2 - p2, x: p2, y, h };
+    });
+    if (mejor) {
+      const z = Math.min(12.5, mejor.h - 1.2), w = luz ? 600 : 500, n = nombre(e), s = [n.n, n.c].find(q => ancho(q, z, w) + 14 < mejor.w);
+      if (s) { letra(z, w); ctx.fillStyle = luz ? '#fff' : 'rgba(196,204,240,.8)'; ctx.fillText(s, mejor.x + 7, mejor.y + mejor.h / 2 + z * .35); }
+    }
+  }
+  if (f.hr > 1) l.R.forEach((r, k) => {
+    const x0 = X(r.im), x1 = X(r.zm); if (x1 < L.xl || x0 > L.xr) return;
+    const luz = MTT.toca(r, a, b), p = Math.max(x0, L.xl), q = Math.min(x1 - Math.min(1.5, (x1 - x0) * .3), L.xr); if (q <= p) return;
+    ctx.fillStyle = elegido && r.id === elegido.id && elegido.tipo === 'r' && r.lugar === elegido.lugar ? COL.cian : luz ? 'rgba(238,240,255,.92)' : `rgba(196,204,240,${k % 2 ? .24 : .34})`; ctx.fillRect(p, f.yr, q - p, f.hr);
+    ZONAS.push({ x0: p, x1: q, y0: f.yr - 1, y1: f.yr + f.hr + 2, o: r });
+    if (f.hr >= 12) { const s = nombre(r).n; if (ancho(s, 11.5, 600) + 9 < q - p) { letra(11.5, 600); ctx.fillStyle = luz ? '#0b1130' : 'rgba(226,231,255,.92)'; ctx.fillText(s, p + 5, f.yr + f.hr / 2 + 4); } }
+  });
+}
+/* Un suceso es un punto en su lugar; si toca a dos, una puntada los une. Los de otros lugares van en su propia fila, o en la regla
+   si no hay sitio para ella */
+const enCorte = (h, a, b) => S.sel === h || (a === b ? Math.abs(h.y - a) < .51 || h.y0 <= a && a <= h.y1 : h.y >= a && h.y < b);
+function sucesos(a, b) {
+  for (const h of SUC) {
+    const x = X(h.y); if (x < L.xl - 6 || x > L.xr + 6) continue;
+    const luz = enCorte(h, a, b), pone = (y, r) => ZONAS.push({ x0: x - r, x1: x + r, y0: y - r, y1: y + r, o: h, punto: true });
+    if (!h.filas.length) {
+      const y = L.ho ? L.otros + L.ho - 9 : L.reg + 17, r = luz ? 6 : 4.6; ctx.fillStyle = FONDO; rombo(x, y, r + 1.6); ctx.fillStyle = luz ? COL.cian : 'rgba(94,224,255,.6)'; rombo(x, y, r); pone(y, 9); continue;
+    }
+    const ys = h.filas.map(i => L.y0 + i * L.lh + L.ht + .5);
+    if (ys.length > 1) { ctx.strokeStyle = alfa(COL.ambar, luz ? .95 : .34); ctx.lineWidth = luz ? 2 : 1.2; ctx.beginPath(); ctx.moveTo(x, ys[0]); ctx.lineTo(x, ys[ys.length - 1]); ctx.stroke(); }
+    for (const y of ys) { ctx.fillStyle = FONDO; ctx.beginPath(); ctx.arc(x, y, luz ? 6 : 4.4, 0, TAU); ctx.fill(); ctx.fillStyle = alfa(COL.ambar, luz ? 1 : .62); ctx.beginPath(); ctx.arc(x, y, luz ? 4.3 : 3, 0, TAU); ctx.fill(); pone(y, 9); }
+  }
+}
+function rombo(x, y, r) { ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.fill(); }
+
+/* El rótulo de un lugar en el corte: quién reina y en qué estado, de la versión más larga a la más corta; null, si no hay nada */
+function dicho(l, a, b, max) {
+  const q = MTT.quien(l, a, b), sR = q.R.map(r => nombre(r)), sE = q.E.slice().sort((x, y) => a === b ? x.o - y.o || x.im - y.im : x.im - y.im).map(e => nombre(e)), z = L.zt;
+  const mide = t => t.reduce((s, [u, w]) => s + ancho(u, z, w), 0);
+  const corta = (v, w, col) => { const o = []; for (const k of ['n', 'c']) for (let i = v.length; i > 0; i--) o.push([[prose(T.f.yMas(v.slice(0, i).map(s => s[k]), v.length - i)), w, col]]); return o; };
+  if (!sR.length && !sE.length) return null;
+  let op; if (sR.length) { op = []; const R = corta(sR, 600, TINTA); for (const r of R) for (const e of sE.length ? corta(sE, 400, TENUE) : []) op.push([...r, [' · ', 400, TENUE], ...e]); op.sort((p, q) => mide(q) - mide(p)); op.push(...R); } else op = corta(sE, 600, TINTA);
+  return op.find(t => mide(t) <= max) || op[op.length - 1];
+}
+function rotulos(a, b) {
+  const ocupa = LS.map(() => []), z = L.zt;
+  LS.forEach((l, i) => {
+    const y = L.y0 + i * L.lh + L.ht - 4.5, n = T.lugares[l.id].n;
+    if (L.junto) { const s = ancho(n, z - .5, 500) > L.xc - 18 && T.lugares[l.id].c || n; letra(z - .5, 500); escribe(s, 12, y, TENUE); } else { letra(z, 600); ctx.fillStyle = TENUE; ctx.fillText(n, 20, L.y0 + i * L.lh + L.ht + L.hb / 2 + 1); }
+    const t = dicho(l, a, b, L.xr - L.xc - 20); let x = L.xc + 9; if (!t) return;
+    for (const [u, w, c] of t) { letra(z, w); escribe(u, x, y, c); x += ancho(u, z, w); }
+    ocupa[i].push([L.xc - 4, x + 12]);
+  });
+  if (L.junto) return;
+  /* los nombres de los sucesos, donde caben, por orden de preferencia y, con la misma, del más cercano al corte al más lejano */
+  const otros = [], libre = (v, p, q) => v.every(([s, t]) => q <= s || p >= t), zs = 12.5;
+  letra(z, 600); ctx.fillStyle = TENUE; ctx.fillText(T.ui.otros, 20, L.otros + L.ho - 5);
+  for (const h of SUC.filter(h => X(h.y) > L.xl + 4 && X(h.y) < L.xr - 4).sort((p, q) => p.p - q.p || Math.abs(p.y - S.c) - Math.abs(q.y - S.c))) {
+    const x = X(h.y), s = nomS(h), w = ancho(s, zs, 500), luz = enCorte(h, a, b);
+    if (h.filas.length && L.lh < 29) continue;
+    for (const i of h.filas.length ? h.filas : [-1]) {
+      const v = i < 0 ? otros : ocupa[i], y = i < 0 ? L.otros + L.ho - 5 : L.y0 + i * L.lh + L.ht - 6, der = x + 9 + w < L.xr - 6 && libre(v, x + 4, x + 14 + w), izq = !der && x - 9 - w > L.xl + 4 && libre(v, x - 14 - w, x - 4);
+      if (!der && !izq) continue;
+      const p = der ? x + 9 : x - 9 - w; v.push([p - 5, p + w + 8]); letra(zs, 500); escribe(s, p, y, i < 0 ? alfa(COL.cian, luz ? 1 : .85) : alfa(COL.ambar, luz ? 1 : .85)); break;
+    }
+  }
+}
+/* El año, o el tramo cuando el corte es más ancho; y lo que hace de él, o lo que dura */
+function cabecera(a, b) {
+  const inst = a === b, s = dura() ? S.sel : null, y = anoDe(), v = b > hoy + .6;
+  const t = prose(inst ? fAno(y) : s ? (s.i.a === s.i.b && (!s.z || s.z.a === s.z.b) ? T.f.tramo(fEx(s.i), s.z ? fEx(s.z) : T.ui.hoy, s.z && s.z.a < 0) : T.f.entre(fEx(s.i), s.z ? fEx(s.z) : T.ui.hoy)) : T.f.tramo(fAno(a), v ? T.ui.hoy : fAno(b - 1 + 1), a < 0 && b < 0));
+  const d = prose(inst ? T.f.hace(hoy - y, ent(hoy - y)) : s ? (L.junto ? '' : nombre(s).n + ', ') + fDura(s) : L.junto ? T.f.anos(VIDA) : T.f.unaVida(VIDA));
+  const zd = L.junto ? 13.5 : 15, x = L.xc + 8, Y = L.cab + (L.junto ? 23 : 28); let z = L.junto ? 23 : 30;
+  while (z > 13 && x + ancho(t, z, 800, FD) + 12 + ancho(d, zd, 400) > L.xh - 10) z--;
+  letra(z, 800, FD); escribe(t, x, Y, inst ? TINTA : COL.cian); let u = x + ancho(t, z, 800, FD) + 12;
+  if (u + ancho(d, zd, 400) < L.xh - 6) { letra(zd, 400); escribe(d, u, Y, TENUE); u += ancho(d, zd, 400) + 18; }
+  if (L.junto || !inst) return;
+  const h = S.sel || SUC.filter(h => enCorte(h, a, b)).sort((p, q) => p.p - q.p)[0]; if (!h) return;
+  const n = nomS(h); if (u + ancho(n, zd, 600) < L.xr - 20) { letra(zd, 600); escribe(n, u, Y, h.filas.length ? COL.ambar : COL.cian); }
+}
+
+/* ---------- lectura ---------- */
+/* Lo que dice el corte, de la versión más larga a la más corta: se pone la primera que cabe entera en las líneas que tiene. Las
+   cortas dejan fuera el suceso, que ya está en la pregunta, antes que a la gente */
+let leido = null;
+const enLugar = id => T.lugares[id].en, B = s => '*' + s + '*';
+const quienes = v => v.map(x => T.f.alguien(B(nombre(x.r || x.e).f), enLugar(x.l)));
+function lecturas() {
+  const [a, b] = corte(), y = anoDe();
+  if (a === b) {
+    const hs = SUC.filter(h => enCorte(h, a, b)).sort((p, q) => (q === S.sel) - (p === S.sel) || p.p - q.p);
+    const sin = hs.length ? hs[0].en : [], imp = MTT.imperios(LS, a), cerca = SUC.filter(h => !hs.includes(h) && Math.abs(h.y - a) <= Math.max(12, 34 / ppa())).sort((p, q) => Math.abs(p.y - a) - Math.abs(q.y - a) || p.p - q.p);
+    const quien = (k, n) => T.f.corte(B(fAno(y)), hs.slice(0, k).map(fraS), quienes(MTT.elige(LS, a, n, sin)));
+    const ocupa = k => imp.slice(0, k).map(q => T.f.ocupa(B(T.f.imperio(q.c, MTT.ano(y))), q.en.map(i => T.lugares[i].s || T.lugares[i].n))).join(' ');
+    const lejos = k => cerca.length ? T.f.cerca(cerca.slice(0, k).map(h => T.f.suceso(nomS(h), fEx(h.x)))) : '';
+    return [[2, 6, 2, 3], [2, 5, 2, 2], [2, 5, 2, 0], [2, 5, 1, 0], [2, 4, 1, 0], [2, 4, 0, 0], [1, 4, 0, 0], [0, 5, 0, 0], [0, 4, 0, 0], [0, 3, 0, 0], [0, 2, 0, 0], [0, 1, 0, 0]].map(([k, n, i, c]) => [quien(k, n), i && ocupa(i), c && lejos(c)].filter(Boolean).join(' '));
+  }
+  const s = dura() ? S.sel : null, cuenta = LS.map(l => ({ l: l.id, n: MTT.quien(l, a, b).R.length })).filter(x => x.n && !(s && x.l === s.en) && !falta(DE[x.l], a, b)).sort((p, q) => q.n - p.n), dentro = SUC.filter(h => h.y >= a && h.y < b && (!s || h.x !== s.i && h.x !== s.z)).sort((p, q) => p.p - q.p);
+  const abre = s ? T.f.elegido(B(nombre(s).f), fEx(s.i), s.z ? fEx(s.z) : T.ui.hoy, fDura(s)) : T.f.vida(B(T.f.deA(fAno(a), b > hoy ? T.ui.hoy : fAno(b))), VIDA);
+  const caben = k => { const v = cuenta.slice(0, k); return v.length ? T.f.caben(v.map(x => ({ n: B(ent(x.n)), uno: x.n === 1, l: x.l, en: enLugar(x.l) }))) : ''; };
+  const pasa = k => dentro.length ? T.f.entretanto(dentro.slice(0, k).sort((p, q) => p.y - q.y).map(h => T.f.suceso(nomS(h), fEx(h.x)))) : '';
+  const V = []; for (const [k, m] of [[5, 5], [5, 4], [4, 3], [3, 3], [3, 2], [2, 2], [2, 1], [0, 2], [0, 1], [2, 0], [1, 0], [0, 0]]) V.push([abre, k && caben(k), m && pasa(m)].filter(Boolean).join(' '));
+  return V;
+}
+/* si a un lugar le faltan reinados en ese tramo, no se cuentan: el número engañaría */
+const falta = (l, a, b) => MTT.huecos(l, a, Math.min(b, hoy), 1).reduce((s, [p, q]) => s + q - p, 0) > Math.max(3, (b - a) * .08);
+function leer1() {
+  const clave = [corte().join(), S.sel ? S.sel.tipo + S.sel.id : '', S.W, S.H, root.className].join('|'); if (clave === leido) return; leido = clave;
+  const V = lecturas(), alto = lecturaEl.clientHeight + 1; let k = 0;
+  if (!lecturaEl.offsetParent) { htm(lecturaEl, negrita(V[0])); } else for (; k < V.length; k++) { htm(lecturaEl, negrita(V[k])); if (lecturaEl.scrollHeight <= alto) break; }
+  ponerSuceso(); ponerMandos();
+}
+/* el suceso del corte, en la pregunta de arriba */
+const bBuscar = $('#b-buscar'), sucesoEl = $('#suceso');
+function delAno() { const [a, b] = corte(); if (a !== b) return null; if (S.sel) return S.sel; return SUC.filter(h => enCorte(h, a, b)).sort((p, q) => p.p - q.p)[0] || null; }
+function ponerSuceso() { const h = delAno(); txt(sucesoEl, h ? fraS(h) : T.ui['elige']); bBuscar.classList.toggle('vacio', !h); }
+function ponerMandos() {
+  for (const b of $$('#cortes button')) b.setAttribute('aria-pressed', String(!S.sel || S.sel.tipo === 'h' ? b.dataset.v === (S.sel ? 'ano' : S.corte) : false));
+  const h = S.sel || delAno(); $('#b-ficha').hidden = !h; root.classList.toggle('con-sel', !!h);
+  const y = ahora(); $('#b-ant').disabled = !SUC.some(q => q.y < y - .5); $('#b-sig').disabled = !SUC.some(q => q.y > y + .5);
+}
+
+/* ---------- moverse ---------- */
+function tope() { S.z = clamp(S.z, EJE.zMin, EJE.zMax); S.c = clamp(S.c, MTT.num(EJE.min) + .5, hoy + .5); }
+/* Un viaje parte de donde se está y va a donde ya se iba: varias pulsaciones seguidas suman */
+function irA(c, z, ms = EJE.ms) {
+  V.v = 0; c = clamp(c, MTT.num(EJE.min) + .5, hoy + .5); z = clamp(z || (V.ir ? V.ir.z : S.z), EJE.zMin, EJE.zMax);
+  if (calma.matches || !ms) { S.c = c; S.z = z; V.ir = null; } else V.ir = { c0: S.c, z0: S.z, c, z, t: 0, ms };
+  S.dirty = S.lee = true; guardarLuego();
+}
+const destino = () => V.ir ? V.ir.c : S.c;
+function acercar(k) { irA(destino(), (V.ir ? V.ir.z : S.z) * k, 260); }
+function ponAno(n, ms) { S.sel = null; quitarPista(); irA(clamp(n, MTT.num(EJE.min), hoy) + .5, 0, ms); }
+const mover = d => ponAno(Math.floor(destino()) + d, 0);
+function ponCorte(v) { S.corte = v; S.sel = null; S.dirty = S.lee = true; quitarPista(); irA(Math.floor(destino()) + .5, v === 'vida' ? Math.max(V.ir ? V.ir.z : S.z, VIDA * (L.junto ? 1.9 : 1.75)) : 0); }
+/* Elegir algo lo lleva al corte. Un suceso, a su año; un estado o un reinado, con su principio en la línea, y si no cabe entero
+   desde ahí hasta el borde, se aleja lo justo */
+function elegir(o, z) {
+  S.sel = o; quitarPista(); S.dirty = S.lee = true; if (!o) { guardarLuego(); return; }
+  const Z = z || Math.min(V.ir ? V.ir.z : S.z, EJE.ir);
+  if (o.tipo === 'h') irA(Math.floor(o.y) + .5, Z); else irA(Math.max(o.ic, MTT.num(EJE.min) + .5), Math.max(Z, (o.zc - o.ic) * (L.xr - L.xl) / ((L.xr - L.xc) * .9)));
+}
+/* el suceso anterior o el siguiente, saltando los del mismo año */
+function otroSuceso(d) { const y = destino(), v = d > 0 ? SUC.find(h => h.y > y + .5) : [...SUC].reverse().find(h => h.y < y - .5); if (v) elegir(v); }
+const todo = () => { S.sel = null; S.corte = 'ano'; irA(EJE.todo + .5, EJE.zMax, 900); };
+
+/* ---------- fichas ---------- */
+const dFicha = $('#d-ficha'), dLista = $('#d-lista');
+let ficha = null;
+/* las lecturas de un extremo, una por línea: la fecha y quién la da, con enlace a su página */
+function lecturasHTML(x, lugar) {
+  const m = new Map(); for (const l of x.L) { const k = T.f.lectura(fEx(l), l.ca), v = m.get(k) || []; for (const c of l.de) { const n = T.fuentes[casa(c)]; if (!v.some(q => q.n === n)) v.push({ n, u: pagina(c, lugar, l.a) }); } m.set(k, v); }
+  return [...m].map(([k, v]) => `${esc(prose(k))}: ${v.map(q => q.u ? `<a href="${esc(q.u)}" target="_blank" rel="noopener">${esc(prose(q.n))}</a>` : esc(prose(q.n))).join('; ')}`).join('<br>');
+}
+const certezaDe = x => MTT.certeza(x, casa);
+function extremoHTML(que, h, x, lugar, sola) {
+  const porque = h && (T.hitos[h.id] || {}).q, n = h && !sola && nomS(h);
+  return `<dt>${esc(que)}${n ? ': ' + esc(n) : ''}</dt><dd>${lecturasHTML(x, lugar)}<small>${esc(prose(T.certeza[certezaDe(x)]))}${porque ? ' ' + esc(prose(porque)) : ''}</small></dd>`;
+}
+function pintarFicha() {
+  const o = ficha, suceso = o.tipo === 'h', dl = $('#fi-dl'), ver = $('#fi-ver'), d = suceso ? (T.hitos[o.id] || {}).d || (o.t ? T.ui['ficha.otra'] : '') : T.sobre[o.id]; let h = '';
+  const aLaVez = (y, sin) => { const v = MTT.elige(LS, y, 6, sin); return v.length ? negrita(T.f.lista2(quienes(v))) : ''; };
+  if (suceso) {
+    txt($('#fi-lugar'), o.en.length ? T.f.lista(o.en.map(i => T.lugares[i].n)) : T.ui.otros); txt($('#fi-tit'), nomS(o)); txt($('#fi-cuando'), prose(fEx(o.x) + ' · ' + T.f.hace(Math.round(hoy - Math.floor(o.y)), ent(hoy - Math.floor(o.y)))));
+    if (!o.t) h = extremoHTML(T.ui['ficha.fecha'], o, o.x, o.en[0], true); const v = aLaVez(o.y, o.en); if (v) h += `<dt>${esc(T.ui['ficha.vez'])}</dt><dd>${v}</dd>`;
+  } else {
+    txt($('#fi-lugar'), prose(T.lugares[o.lugar].n + (o.tipo === 'r' ? ' · ' + T.ui[o.t === 'papa' ? 'papado' : 'reinado'] : ''))); txt($('#fi-tit'), nombre(o).n); txt($('#fi-cuando'), prose(T.f.deA(fEx(o.i), o.z ? fEx(o.z) : T.ui.hoy) + ' · ' + fDura(o)));
+    h = extremoHTML(T.ui['ficha.empieza'], o.hi && H[o.hi], o.i, o.lugar); if (o.z) h += extremoHTML(T.ui['ficha.acaba'], o.hz && H[o.hz], o.z, o.lugar);
+    const v = aLaVez(Math.floor(o.ic) + .5, [o.lugar]), w = o.z ? aLaVez(Math.floor(o.zc) + .5, [o.lugar]) : ''; if (v) h += `<dt>${esc(prose(T.f.cuandoEmpieza(fAno(o.ic))))}</dt><dd>${v}</dd>`; if (w && MTT.dura(o)[1] > 8) h += `<dt>${esc(prose(T.f.cuandoAcaba(fAno(o.zc))))}</dt><dd>${w}</dd>`;
+  }
+  const fd = $('#fi-d'); fd.hidden = !d; txt(fd, d ? prose(d) : ''); htm(dl, h);
+  txt(ver, suceso ? T.f.irAlAno(fAno(o.y)) : S.sel && S.sel.tipo === o.tipo && S.sel.id === o.id ? T.ui['ficha.ano'] : T.ui['ficha.corte']);
+  const t = $('#fi-tiempo'); t.hidden = !o.t || !suceso; if (suceso && o.t) t.hash = T.ui['ficha.tiempo.hash'] + o.id;
+}
+function abrirFicha(o) { if (!o) return; if (o.prestado || o.en !== o.lugar && o.tipo === 'r') o = DE[o.lugar].R.find(r => r.id === o.id && r.en === o.lugar) || o; ficha = o; if (dLista.open) dLista.close(); pintarFicha(); abrir('#d-ficha'); dFicha.scrollTop = 0; quitarPista(); }
+/* lo que viene antes o después en su mismo sitio: otro suceso, otro estado u otro reinado */
+function vecina(d) {
+  const o = ficha, v = o.tipo === 'h' ? SUC : (o.tipo === 'e' ? DE[o.lugar].E : DE[o.lugar].R).filter(x => x.en === o.lugar).sort((p, q) => p.ic - q.ic || p.zc - q.zc);
+  ficha = v[(v.indexOf(o) + d + v.length) % v.length]; if (S.sel) elegir(ficha); pintarFicha(); dFicha.scrollTop = 0;
+}
+/* el botón de la ficha: lleva a su año, o cambia entre cortar por lo que dura y cortar por un año */
+function verFicha() { const o = ficha; dFicha.close(); if (o.tipo !== 'h' && S.sel && S.sel.tipo === o.tipo && S.sel.id === o.id) { S.corte = 'ano'; ponAno(Math.floor(o.ic)); } else elegir(o); }
+
+/* Los trece lugares, uno a uno: la misma lectura que el dibujo, entera y sin límite de sitio. Cada nombre abre su ficha */
+function pintarLista() {
+  const [a, b] = corte(), s = dura() ? S.sel : null; let k = 0; items = [];
+  txt($('#li-tit'), prose(a === b ? T.f.enAno(fAno(anoDe())) : s ? nombre(s).n : T.f.deA(fAno(a), b > hoy ? T.ui.hoy : fAno(b))));
+  const h = a === b && delAno(); txt($('#li-que'), prose(s ? T.f.deA(fEx(s.i), s.z ? fEx(s.z) : T.ui.hoy) + ' · ' + fDura(s) : h ? nomS(h) : a === b ? T.f.hace(hoy - anoDe(), ent(hoy - anoDe())) : T.f.unaVida(VIDA)));
+  const boton = o => { items.push(o); return `<button type="button" class="ir" data-k="${k++}">${esc(nombre(o).n)}</button>`; };
+  htm($('#li-dl'), LS.map(l => {
+    const q = MTT.quien(l, a, b), E = q.E.slice().sort((x, y) => x.o - y.o || x.im - y.im), R = q.R;
+    const e = E.map(boton).join(', '), r = R.map(boton).join(', ');
+    return `<dt>${esc(prose(T.lugares[l.id].n))}</dt><dd>${r && e ? r + '<br><span>' + e + '</span>' : r || e || '<span>' + esc(prose(T.ui.nada)) + '</span>'}</dd>`;
+  }).join(''));
+}
+let items = [];
+function abrirLista() { pintarLista(); abrir('#d-lista'); dLista.scrollTop = 0; quitarPista(); }
+$('#li-dl').addEventListener('click', e => { const b = e.target.closest('.ir'); if (b) abrirFicha(items[+b.dataset.k]); });
+
+/* ---------- buscar un suceso o un año ---------- */
+const q = $('#q'), res = $('#res'), pelado = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const PAJAR = SUC.map(h => ({ h, s: pelado([nomS(h), fraS(h), T.f.ano(h.x.a), T.f.ano(h.x.b), ...h.en.map(i => T.lugares[i].n)].join(' ')) }));
+/* un año escrito: «1492», «44 a. C.», «-44» */
+function anoEscrito(s) {
+  const m = /^(-|−)?\s*(\d{1,4})\s*(.*)$/.exec(s.trim()); if (!m || !+m[2]) return null;
+  const cola = pelado(m[3]).replace(/[\s.]/g, ''), ac = m[1] || cola && T.ui['a.c.'].split(' ').includes(cola), dc = !cola || T.ui['d.c.'].split(' ').includes(cola); if (!ac && !dc) return null;
+  const y = ac ? -m[2] : +m[2]; return y >= EJE.min && y <= hoy ? y : null;
+}
+function buscar() {
+  const s = pelado(q.value.trim()), n = anoEscrito(q.value), v = PAJAR.filter(p => !s || s.split(/\s+/).every(w => p.s.includes(w))).map(p => p.h); let h = '', siglo = null;
+  if (n !== null) h += `<li><button type="button" data-y="${n}">${esc(prose(T.f.irAlAno(T.f.ano(n))))}</button></li>`;
+  for (const e of v) {
+    const g = T.f.siglo(MTT.ano(Math.floor(e.y))); if (g !== siglo) { siglo = g; h += `<li class="siglo">${esc(prose(g))}</li>`; }
+    h += `<li><button type="button" data-id="${e.id}"><span>${esc(T.f.puntos3(fraS(e)))}</span><small>${esc(prose(fEx(e.x)))}</small></button></li>`;
+  }
+  res.innerHTML = h || `<li class="nada">${esc(T.ui['buscar.nada'])}</li>`;
+}
+function abrirBuscador() {
+  q.value = ''; buscar(); abrir('#d-buscar'); quitarPista(); const h = delAno(), b = h && res.querySelector(`[data-id="${h.id}"]`); res.scrollTop = 0;
+  if (b) res.scrollTop = b.offsetTop - res.offsetTop - res.clientHeight / 2; if (!matchMedia('(pointer:coarse)').matches) q.focus(); else (b || $('button', res)).focus({ preventScroll: true });
+}
+res.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#d-buscar').close(); if (b.dataset.y) { S.corte = 'ano'; ponAno(MTT.num(+b.dataset.y)); } else elegir(H[b.dataset.id]); });
+q.addEventListener('input', buscar);
+q.addEventListener('keydown', e => { if (e.key === 'Enter') { const b = $('button', res); if (b) b.click(); e.preventDefault(); } });
+
+/* ---------- recorrido guiado ---------- */
+/* Cada parada pone su año, su escala y su corte, y lo que no dice vuelve a lo de siempre */
+function irPaso(i) {
+  const p = RECORRIDO[i], t = T.pasos[p.id], nuevo = S.paso < 0; S.paso = i;
+  txt($('#c-num'), prose(T.f.paso(i + 1, RECORRIDO.length))); txt($('#c-tit'), prose(t.n)); txt($('#c-txt'), prose(t.d));
+  $('#c-prev').disabled = i === 0; txt($('#c-next'), i === RECORRIDO.length - 1 ? T.ui['fin'] : T.ui['siguiente']);
+  cartela.classList.add('open'); root.classList.add('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'true'); quitarPista(); measure();
+  S.corte = p.corte || 'ano'; const z = p.z * (L.junto ? p.junto || 1 : 1);
+  if (p.e) elegir(DE[p.e[0]].E.find(e => e.id === p.e[1]), z); else if (p.h) elegir(H[p.h], z); else { S.sel = null; irA(MTT.num(p.y) + .5, z); }
+  if (nuevo) $('#c-next').focus({ preventScroll: true });                               /* el foco entra en la cartela y, al cerrarla, vuelve a su botón */
+}
+function cerrarRecorrido() {
+  if (S.paso < 0) return; S.paso = -1; cartela.classList.remove('open'); root.classList.remove('con-cartela');
+  const b = $('#b-tour'); b.setAttribute('aria-pressed', 'false'); measure(); guardarLuego(); b.focus({ preventScroll: true });
+}
+const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irPaso(S.paso + 1);
+
+/* ---------- enlace y memoria ---------- */
+/* El estado es una cadena: el año del corte y, tras «&», lo que no vale lo de siempre. Va en el hash (#1492&e=america) y, igual, en
+   localStorage. z: cuántos años se ven; v=vida, el corte de una vida; e: el suceso elegido; s: el estado o el reinado, con su
+   lugar delante (mex.azteca). Los ids no se traducen. */
+function estado() {
+  const s = S.sel, c = V.ir ? V.ir.c : S.c, z = Math.round(V.ir ? V.ir.z : S.z), p = [String(MTT.ano(Math.floor(c)))];
+  if (z !== EJE.ini) p.push('z=' + z); if (S.corte === 'vida' && !s) p.push('v=vida');
+  if (s) p.push(s.tipo === 'h' ? 'e=' + s.id : 's=' + s.lugar + '.' + s.id);
+  return p.join('&');
+}
+function leer(str) {
+  const m = /^(-?\d{1,4})(?:&(.*))?$/.exec(str || ''); if (!m || !+m[1]) return null;
+  const o = Object.create(null); o.y = +m[1];
+  for (const kv of (m[2] || '').split('&')) { const i = kv.indexOf('='); if (i > 0) o[kv.slice(0, i)] = kv.slice(i + 1); }
+  return o;
+}
+function aplicar(o) {
+  V.ir = null; V.v = 0; S.sel = null; S.corte = o.v === 'vida' ? 'vida' : 'ano';
+  S.z = /^\d{1,4}$/.test(o.z || '') ? +o.z : EJE.ini; S.c = MTT.num(o.y) + .5; tope();
+  if (o.e && o.e in H && H[o.e].p) { S.sel = H[o.e]; S.c = Math.floor(S.sel.y) + .5; S.corte = 'ano'; }
+  else if (o.s) { const [l, id] = o.s.split('.'), x = l in DE ? DE[l].E.concat(DE[l].R).find(x => x.id === id && x.en === l) : null; if (x) { S.sel = x; S.corte = 'ano'; S.c = Math.max(x.ic, MTT.num(EJE.min) + .5); S.z = Math.max(S.z, (x.zc - x.ic) * (L.xr - L.xl) / ((L.xr - L.xc) * .9)); } }
+  tope(); S.dirty = S.lee = true;
+}
+function guardarLuego() { if (S.listo) S.guardar = performance.now() + 500; }
+function guardar() {
+  S.guardar = 0; const s = estado(); if (s === S.hash) return; S.hash = s;
+  try { history.replaceState(null, '', '#' + s); } catch (e) {}
+  try { localStorage.setItem(CLAVE, s); } catch (e) {}
+}
+addEventListener('hashchange', () => { const s = location.hash.slice(1), o = leer(s); if (!o || s === S.hash) return; S.hash = s; aplicar(o); });
+/* el enlace de idioma toma el hash de la página al pulsarlo: que esté al día */
+for (const ev of ['pointerdown', 'focusin']) document.addEventListener(ev, e => { if (S.guardar && e.target.closest && e.target.closest('.idioma')) guardar(); }, true);
+
+/* ---------- bucle ---------- */
+const ROCE = 340;                               /* ms: lo que tarda en pararse el impulso del dedo */
+function seguir(dt) {
+  if (V.ir) {
+    const r = V.ir; r.t = Math.min(r.ms, r.t + dt); const f = suave(r.t / r.ms);
+    S.z = Math.exp(Math.log(r.z0) + (Math.log(r.z) - Math.log(r.z0)) * f); S.c = r.c0 + (r.c - r.c0) * f; if (r.t >= r.ms) { S.c = r.c; S.z = r.z; V.ir = null; } S.dirty = S.lee = true;
+  } else if (V.v) {
+    S.c += V.v * dt; V.v *= Math.exp(-dt / ROCE); tope(); S.dirty = S.lee = true; if (Math.abs(V.v) * ppa() < .03) { V.v = 0; asentar(); }
+  }
+}
+/* al soltar, el corte se queda en mitad del año que marca */
+function asentar() { const c = anoDe() + .5; if (Math.abs(c - S.c) * ppa() > .5) irA(c, 0, 160); else { S.c = c; S.dirty = true; } guardarLuego(); }
+let previo = 0;
+function frame(t) {
+  const dt = Math.min(60, t - previo); previo = t; seguir(dt);
+  if (S.lee) { S.lee = false; leer1(); if (!S.low && movido(dock, 'top', 1)) measure(true); }
+  if (S.dirty) { S.dirty = false; draw(); }
+  if (S.guardar && t > S.guardar && !V.ir && !V.v) guardar();
+  if (S.voz && t > S.voz) { S.voz = 0; txt($('#live'), llano(lecturas()[4])); }
+  requestAnimationFrame(frame);
+}
+const di = () => { S.voz = performance.now() + 700; };      /* con el teclado, la lectura se dice al parar */
+
+/* ---------- entrada ---------- */
+/* Lo que hay en un punto, a r píxeles como mucho: gana lo más cercano y, a igual distancia, un suceso */
+function zona(x, y, r) {
+  let m = null, d = r + 1e-6;
+  for (const z of ZONAS) { const dx = Math.max(z.x0 - x, 0, x - z.x1), dy = Math.max(z.y0 - y, 0, y - z.y1), k = Math.hypot(dx, dy) - (z.punto ? 3 : 0); if (dx <= r && dy <= r && (k < d || k === d && z.punto)) { d = k; m = z; } }
+  return m;
+}
+const dedos = new Map(); let arr = null, atendido = 0;
+const separa = p => Math.max(24, Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y));
+function agarrar() { const p = [...dedos.values()]; arr = { c: S.c, z: S.z, p: p.map(q => ({ x: q.x, y: q.y })), mov: arr ? arr.mov || p.length > 1 : p.length > 1, ult: null }; }
+stage.addEventListener('pointerdown', e => {
+  if (e.button > 0 || dedos.size > 1) return; dedos.set(e.pointerId, { x: e.clientX, y: e.clientY }); stage.setPointerCapture(e.pointerId); V.ir = null; V.v = 0; agarrar(); ocultarTip();
+});
+stage.addEventListener('pointermove', e => {
+  const d = dedos.get(e.pointerId); if (!d) { if (e.pointerType === 'mouse') asomar(e.clientX, e.clientY); return; }
+  d.x = e.clientX; d.y = e.clientY; const p = [...dedos.values()];
+  if (p.length === 1) {
+    const dx = p[0].x - arr.p[0].x; if (!arr.mov && Math.hypot(dx, p[0].y - arr.p[0].y) < 6) return;
+    if (!arr.mov) { arr.mov = true; arr.p[0].x = p[0].x; stage.classList.add('tira'); quitarPista(); if (S.sel) S.sel = null; }
+    S.c = arr.c - (p[0].x - arr.p[0].x) / ppa(); const u = arr.ult || []; u.push([e.timeStamp, p[0].x]); while (u.length > 2 && e.timeStamp - u[0][0] > 90) u.shift(); arr.ult = u;
+  } else { S.z = arr.z * separa(arr.p) / separa(p); quitarPista(); }
+  tope(); S.dirty = S.lee = true;
+});
+function finArr(e) {
+  if (!dedos.has(e.pointerId)) return; dedos.delete(e.pointerId); const a = arr; stage.classList.remove('tira');
+  if (dedos.size) { agarrar(); arr.mov = true; return; } arr = null;
+  if (a.mov) {
+    const u = a.ult, n = u && u.length > 1 ? u[u.length - 1] : null, v = n && e.timeStamp - n[0] < 60 && n[0] > u[0][0] ? (n[1] - u[0][1]) / (n[0] - u[0][0]) : 0;
+    if (!calma.matches && e.type === 'pointerup' && Math.abs(v) > .25) V.v = -clamp(v, -4, 4) / ppa(); else asentar();
+  } else if (e.type === 'pointerup') { const z = zona(e.clientX, e.clientY, e.pointerType === 'touch' ? 14 : 3), o = z && z.o; tocar(o); }
+  if (e.pointerType !== 'touch') return;
+  const f = document.activeElement; if (f && f !== body && !$('dialog[open]')) f.blur();           /* lo que haría el «mousedown» que se anula aquí debajo */
+  atendido = performance.now();
+}
+/* Tocar algo lo elige; tocar lo ya elegido abre su ficha; tocar fuera lo suelta */
+function tocar(o) {
+  if (!o) { if (S.sel) { S.sel = null; asentar(); S.lee = true; } return; }
+  const r = o.tipo === 'r' && o.en !== o.lugar ? DE[o.lugar].R.find(x => x.id === o.id && x.en === o.lugar) || o : o;
+  if (S.sel === r) abrirFicha(r); else elegir(r);
+}
+stage.addEventListener('pointerup', finArr); stage.addEventListener('pointercancel', finArr);
+/* Con el dedo, detrás del toque el navegador manda un «mousedown» y un «click» al mismo punto, y ahí puede haber ya otra cosa: la
+   ficha que se acaba de abrir. El visor ya ha atendido el toque, así que anula lo que el navegador iba a mandar detrás; y por si
+   alguno no hace caso, el click que llegue sin otro toque de por medio y no caiga en el visor se descarta. */
+stage.addEventListener('touchend', e => { if (atendido && e.cancelable) e.preventDefault(); }, { passive: false });
+addEventListener('pointerdown', () => { atendido = 0; }, true);
+addEventListener('click', e => {
+  const t = atendido; atendido = 0;
+  if (t && performance.now() - t < 700 && e.target !== stage) { e.stopPropagation(); e.preventDefault(); }
+}, true);
+stage.addEventListener('wheel', e => {
+  e.preventDefault(); V.ir = null; V.v = 0; const m = e.deltaMode === 1 ? 16 : 1;
+  if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) { S.sel = null; S.c += (e.deltaX || e.deltaY) * m / ppa(); clearTimeout(reposo); reposo = setTimeout(asentar, 180); } else S.z *= Math.exp(clamp(e.deltaY * m, -120, 120) * .0016);
+  tope(); S.dirty = S.lee = true; quitarPista(); ocultarTip(); guardarLuego();
+}, { passive: false });
+let reposo = 0;
+/* con el ratón, lo que hay debajo dice su nombre y sus fechas */
+const tip = $('#tip');
+function asomar(x, y) {
+  const z = zona(x, y, 3), o = z && z.o; stage.classList.toggle('pulsa', !!o); if (!o) { ocultarTip(); return; }
+  if (S.raton !== o) { S.raton = o; htm(tip, o.tipo === 'h' ? `<b>${esc(nomS(o))}</b>${esc(prose(fEx(o.x)))}` : `<b>${esc(nombre(o).n)}</b>${esc(prose(T.f.deA(fEx(o.i), o.z ? fEx(o.z) : T.ui.hoy)))}<br>${esc(prose(fDura(o)))}`); }
+  tip.classList.add('ver'); const r = tip.getBoundingClientRect(); tip.style.transform = `translate(${Math.round(Math.min(S.W - r.width - 8, x + 14))}px,${Math.round(y - r.height - 12 > G.top ? y - r.height - 12 : y + 18)}px)`;
+}
+function ocultarTip() { S.raton = null; tip.classList.remove('ver'); }
+stage.addEventListener('pointerleave', ocultarTip);
+
+const abrir = sel => { const d = $(sel); if (!d.open) d.showModal(); };
+addEventListener('keydown', e => {
+  const tag = (e.target.tagName || '').toLowerCase(), k = e.key;
+  if (k === 'Escape') { const ds = $$('dialog[open]'); if (ds.length) for (const d of ds) d.close(); else if (S.paso >= 0) cerrarRecorrido(); else if (S.sel) { S.sel = null; asentar(); S.lee = true; } return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;                                         /* los atajos son del navegador */
+  if (dFicha.open && (k === 'ArrowLeft' || k === 'ArrowRight')) { vecina(k === 'ArrowRight' ? 1 : -1); e.preventDefault(); return; }
+  if ($('dialog[open]') || tag === 'input') return;
+  if ((k === ' ' || k === 'Enter') && (tag === 'button' || tag === 'a')) return;
+  const lado = k === 'ArrowRight' ? 1 : k === 'ArrowLeft' ? -1 : 0;
+  if (lado) mover(lado * (e.shiftKey ? 10 : 1));
+  else if (k === 'ArrowUp' || k === '+' || k === '=') acercar(1 / 1.5);                     /* «=» es el «+» sin mayúsculas en muchos teclados */
+  else if (k === 'ArrowDown' || k === '-') acercar(1.5);
+  else if (k === ',' || k === '.') otroSuceso(k === '.' ? 1 : -1);
+  else if (k === 'v') ponCorte(S.corte === 'vida' && !S.sel ? 'ano' : 'vida');
+  else if (k === 'Enter') { const o = S.sel || delAno(); if (!o) return; abrirFicha(o); }
+  else if (k === 'b' || k === '/') abrirBuscador();
+  else if (k === 'l') abrirLista();
+  else if (k === 't') todo();
+  else if (k === 'r') { if (S.paso >= 0) cerrarRecorrido(); else irPaso(0); }
+  else if (k === 'i') abrir('#d-notas');
+  else if (k === '?' || k === 'h') abrir('#d-help');
+  else if (k === 'PageDown' && S.paso >= 0) siguiente();
+  else if (k === 'PageUp' && S.paso > 0) irPaso(S.paso - 1);
+  else return;
+  e.preventDefault(); quitarPista(); di();
+});
+$('#cortes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) ponCorte(b.dataset.v === 'vida' && S.corte === 'vida' && !S.sel ? 'ano' : b.dataset.v); });
+for (const [s, f] of [['#b-buscar', abrirBuscador], ['#b-ant', () => otroSuceso(-1)], ['#b-sig', () => otroSuceso(1)], ['#b-lista', abrirLista], ['#b-ficha', () => abrirFicha(S.sel || delAno())], ['#b-mas', () => acercar(1 / 1.7)], ['#b-menos', () => acercar(1.7)], ['#b-todo', todo],
+  ['#fi-prev', () => vecina(-1)], ['#fi-next', () => vecina(1)], ['#fi-ver', verFicha], ['#b-tour', () => { if (S.paso >= 0) cerrarRecorrido(); else irPaso(0); }], ['#b-notas', () => abrir('#d-notas')], ['#b-help', () => abrir('#d-help')],
+  ['#c-prev', () => { if (S.paso > 0) irPaso(S.paso - 1); }], ['#c-next', siguiente], ['#c-close', cerrarRecorrido]]) $(s).addEventListener('click', f);
+for (const b of $$('dialog .x')) b.addEventListener('click', () => b.closest('dialog').close());
+/* Una ventana se cierra al pulsar fuera de ella, y «fuera» se mide con su caja, no con el destino del click: soltar fuera una
+   selección de texto que empezó dentro no es pulsar fuera. Hace falta que caigan fuera las dos cosas */
+{
+  const enCaja = (d, e) => { const r = d.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
+  let fuera = false;
+  for (const d of $$('dialog')) {
+    d.addEventListener('pointerdown', e => { fuera = e.target === d && !enCaja(d, e); });
+    d.addEventListener('click', e => { if (e.target === d && fuera && !enCaja(d, e)) d.close(); fuera = false; });
+  }
+}
+
+/* ---------- pista ---------- */
+/* La primera vez se dice que el tiempo se arrastra. Se va al primer gesto, o al rato */
+const hint = $('#hint'); let pista = 0;
+function ponerPista() { if (hint.classList.contains('off')) return; hint.style.left = (L.xl + L.xr) / 2 + 'px'; hint.style.top = L.y0 + L.lh * 6.2 + 'px'; }
+function darPista() { hint.classList.remove('off'); pista = setTimeout(quitarPista, 9000); ponerPista(); }
+function quitarPista() { clearTimeout(pista); hint.classList.add('off'); }
+
+/* ---------- arranque ---------- */
+/* lo que queda fuera, y de dónde sale cada cosa */
+$('#notas').innerHTML = T.notas.map(n => `<div class="nota"><h3>${esc(prose(n.t))}</h3><p>${esc(prose(n.d))}</p></div>`).join('')
+  + `<div class="nota"><h3>${esc(T.ui['fuentes'])}</h3><p>${[...new Set(['met', ...Object.values(FUENTES).map(f => f[0])])].filter(c => T.fuentes[c]).map(c => esc(prose(T.fuentes[c]))).join('. ')}.</p></div>`;
+addEventListener('resize', () => measure());
+/* la cabecera y el pie cambian de alto sin que cambie la ventana (el aviso de idioma al cerrarlo, por ejemplo) */
+if (window.ResizeObserver) {
+  const ro = new ResizeObserver(() => { if (S.remide) return; S.remide = requestAnimationFrame(() => { S.remide = 0; if (movido(arriba, 'bottom', 0)) measure(); else if (movido(dock, 'top', 1)) measure(true); }); });
+  ro.observe(arriba); ro.observe(dock);
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => measure());
+/* un peso de letra que solo usa el dibujo se pide al escribir con él y llega cuando ya está pintado: hay que volver a medir y pintar */
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => measure());
+(function start() {
+  measure(); let o = leer(location.hash.slice(1)), nueva = false; if (!o) { try { o = leer(localStorage.getItem(CLAVE)); } catch (e) {} nueva = !o; }
+  aplicar(o || leer(EJE.entrada)); S.hash = location.hash.slice(1) || null; S.listo = true; if (nueva) darPista();
+})();
+requestAnimationFrame(frame);
+})();

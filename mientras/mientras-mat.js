@@ -1,0 +1,179 @@
+/* Cuentas de «Mientras tanto». Funciones puras, sin DOM ni texto: se cargan igual en el navegador y en Node
+   (mientras-check.js las mide contra casos hechos a mano).
+     MTT.num(ano), MTT.ano(n)        un año de los libros en la cuenta seguida, y de vuelta: no hubo año cero
+     MTT.lee(texto)                  las lecturas de una fecha, escritas como en mientras-data.js
+     MTT.leeReino(texto)             las de un reinado, «desde..hasta»: { i, z }
+     MTT.extremo(lecturas)           de la más antigua a la más reciente: lo que mide el extremo de una banda
+     MTT.certeza(extremo, casa)      cómo de firme es ese extremo, según lo que dicen sus lecturas
+     MTT.conTiempo(HITOS, DE, EN)    los hitos de aquí y los que vienen de «Hace cuánto», juntos
+     MTT.monta(datos, hoy)           los trece lugares, con sus estados y sus reinados colocados en el eje
+     MTT.quien(lugar, a, b)          quién había en un año (a = b) o a lo largo de un tramo
+     MTT.elige(LS, a, n, sin)        a quién nombrar en un año, cuando no caben los trece lugares
+     MTT.dura(cosa)                  cuántos años duró, como poco y como mucho
+     MTT.nombre(T, cosa)             cómo se llama un estado o un reinado: en su banda, en una frase y en corto
+     MTT.imperios(LS, a)             los imperios que están a la vez en varios lugares
+     MTT.huecos(lugar, a, b)         los años sin reinado entre dos fechas
+     MTT.pagina(lugar, ano)          la página del museo Met que cubre ese año en ese lugar
+     MTT.paso(px, min)               cada cuántos años lleva una marca la regla
+   Un año es un tramo: el 1492 va de 1492,0 a 1493,0. Lo que ocurre en un año se coloca en su mitad, y un corte por un año
+   pasa por ahí. Si ese año hubo un relevo, el corte da a quien llega. */
+const MTT = (() => {
+const num = y => y < 0 ? y + 1 : y, ano = n => n <= 0 ? n - 1 : n;
+
+/* «met+lmex:~1427 lazt:1325/1345» → [{ de: ['met', 'lmex'], a: 1427, b: 1427, ca: true }, …] */
+const UNA = /^([a-z0-9.+]+):(.+)$/, FECHA = /^(~?)(-?\d+)(?:\/(-?\d+))?$/;
+function fecha(s, de) {
+  const m = FECHA.exec(s); if (!m) throw new Error('fecha mal escrita: ' + s);
+  const a = +m[2], b = m[3] === undefined ? a : +m[3];
+  if (!a || !b || b < a) throw new Error('fecha imposible: ' + s);
+  return { de, a, b, ca: m[1] === '~' };
+}
+const partes = s => s.trim().split(/\s+/).map(p => { const m = UNA.exec(p); if (!m) throw new Error('lectura mal escrita: ' + p); return [m[1].split('+'), m[2]]; });
+const lee = s => partes(s).map(([de, f]) => fecha(f, de));
+function leeReino(s) {
+  const i = [], z = [];
+  for (const [de, f] of partes(s)) {
+    const m = f.split('..'); if (m.length !== 2) throw new Error('reinado mal escrito: ' + f);
+    if (m[0]) i.push(fecha(m[0], de)); if (m[1]) z.push(fecha(m[1], de));
+  }
+  return { i, z };
+}
+
+/* un extremo: a y b, los años entre los que caen sus lecturas; ca, si alguna es aproximada */
+const extremo = L => ({ L, a: Math.min(...L.map(l => l.a)), b: Math.max(...L.map(l => l.b)), ca: L.some(l => l.ca) });
+
+/* Lo firme que es un extremo. casa(código): la institución de esa fuente; dos páginas de la misma casa son una lectura.
+   una: solo una casa la da; difieren: no dan los mismos años; hacia: dan los mismos y alguna los da por aproximados; igual:
+   dos o más casas, el mismo año */
+function certeza(x, casa) {
+  if (new Set(x.L.flatMap(l => l.de.map(casa))).size < 2) return 'una';
+  if (x.L.some(l => l.a !== x.L[0].a || l.b !== x.L[0].b)) return 'difieren';
+  return x.ca ? 'hacia' : 'igual';
+}
+
+/* Coloca un tramo en el eje. i0 e i1: entre qué dos puntos empieza; z0 y z1: entre qué dos acaba; ic y zc, sus centros. im y
+   zm: desde dónde y hasta dónde se le da por presente, que es lo más ancho que dicen sus fuentes; un relevo lo ajusta
+   (relevo). `eras`: los años de la lista son enteros (en China, la era que acaba en 1449 dura todo ese año) */
+function coloca(o, hoy, eras) {
+  const m = eras ? 0 : .5, f = eras ? 1 : .5;
+  o.i0 = o.i ? num(o.i.a) + m : -Infinity; o.i1 = o.i ? num(o.i.b) + m : -Infinity; o.ic = o.i ? (o.i0 + o.i1) / 2 : -Infinity;
+  o.z0 = o.z ? num(o.z.a) + f : hoy + 1; o.z1 = o.z ? num(o.z.b) + f : hoy + 1; o.zc = (o.z0 + o.z1) / 2;
+  o.im = o.i0; o.zm = o.z1;
+  return o;
+}
+/* Cuando uno releva a otro, los dos se reparten la duda por la mitad: ningún año queda sin nadie ni con los dos */
+function relevo(x, y) { const c = (Math.min(x.z0, y.i0) + Math.max(x.z1, y.i1)) / 2; x.zm = c; y.im = c; }
+
+/* Reparte el alto de la banda entre los que coinciden en un mismo lugar: cada uno guarda sus tramos { a, b, k, n }, el hueco k
+   de n. Un solape de menos de seis años es de las fuentes, no de la historia, y no parte la banda */
+const ROCE = 6;
+function filas(V) {
+  const T = V.map(e => ({ e, a: e.im, b: e.zm }));
+  for (const t of T) for (const u of T) if (u !== t && u.a < t.a && u.b > t.a && u.b < t.b && u.b - t.a < ROCE) t.a = u.b;
+  const P = [...new Set(T.flatMap(t => [t.a, t.b]))].sort((x, y) => x - y);
+  for (const e of V) e.tramos = [];
+  for (let i = 0; i + 1 < P.length; i++) {
+    const F = T.filter(t => t.a <= P[i] && t.b >= P[i + 1]).sort((x, y) => x.e.o - y.e.o || x.a - y.a);
+    F.forEach((t, k) => {
+      const u = t.e.tramos[t.e.tramos.length - 1];
+      if (u && u.b === P[i] && u.k === k && u.n === F.length) u.b = P[i + 1]; else t.e.tramos.push({ a: P[i], b: P[i + 1], k, n: F.length });
+    });
+  }
+  return V;
+}
+
+/* Los sucesos de «Hace cuánto» se suman a los de aquí. DE: su fecha, leída de allí al ensamblar (mientras-partes.js); EN: en
+   qué lugares va cada uno y con qué preferencia */
+function conTiempo(HITOS, DE, EN) {
+  const H = Object.assign({}, HITOS);
+  for (const s of DE) {
+    if (!EN[s.id]) throw new Error('falta el suceso «' + s.id + '» en EN_TIEMPO'); if (H[s.id]) throw new Error('hito repetido: ' + s.id);
+    H[s.id] = [EN[s.id][0], 'tiempo:' + (s.ca ? '~' : '') + s.a + (s.b === s.a ? '' : '/' + s.b), { p: EN[s.id][1], t: true }];
+  }
+  return H;
+}
+
+/* Los trece lugares listos para dibujar, y los hitos. Cada estado y cada reinado: { id, lugar, tipo: 'e' | 'r', i, z, im, zm…,
+   tramos }; los reinados de otro lugar que se le prestan a este llevan `en`, dónde se dibujan. Cada hito: { id, en, p, x, y } */
+function monta({ LUGARES, HITOS, ESTADOS, REINADOS }, hoy) {
+  const H = Object.create(null);
+  for (const [id, [en, lecturas, op]] of Object.entries(HITOS)) {
+    const x = extremo(lee(lecturas)), y0 = num(x.a) + .5, y1 = num(x.b) + .5;
+    H[id] = Object.assign({ id, tipo: 'h', en: en ? en.split(' ') : [], p: 0, x, y0, y1, y: (y0 + y1) / 2 }, op);
+  }
+  const pide = id => { if (!H[id]) throw new Error('falta el hito «' + id + '»'); return H[id]; };
+  const LS = LUGARES.map(l => {
+    const E = ESTADOS[l.id].map(([id, hi, hz, op]) => coloca(Object.assign({ id, lugar: l.id, en: l.id, tipo: 'e', o: 0, hi, hz, i: hi ? pide(hi).x : null, z: hz ? pide(hz).x : null }, op), hoy));
+    for (const x of E) for (const y of E) if (x.hz && x.hz === y.hi) relevo(x, y);
+    const R = REINADOS[l.id].map(([id, s, op]) => { const v = leeReino(s); return coloca(Object.assign({ id, lugar: l.id, en: l.id, tipo: 'r', o: 0, i: extremo(v.i), z: v.z.length ? extremo(v.z) : null }, op), hoy, l.eras); });
+    R.forEach((y, k) => { const x = R[k - 1]; if (x && y.i0 - x.z1 <= 1) relevo(x, y); });
+    return { id: l.id, E: filas(E), R };
+  });
+  const de = Object.fromEntries(LS.map(l => [l.id, l]));
+  LUGARES.forEach((l, k) => {
+    for (const [otro, id, { solo, sin } = {}] of l.prestado || []) {
+      const e = LS[k].E.find(x => x.id === id);
+      for (const r of de[otro].R) if (r.en === otro && r.zm > e.im && r.im < e.zm && (!solo || solo.includes(r.id)) && (!sin || !sin.includes(r.id))) LS[k].R.push(Object.assign({}, r, { en: l.id, im: Math.max(r.im, e.im), zm: Math.min(r.zm, e.zm) }));
+    }
+    LS[k].R.sort((x, y) => x.im - y.im || x.zm - y.zm); filas(LS[k].R);
+  });
+  return { LS, H };
+}
+
+/* Quién coincide con el tramo [a, b], o con el instante a = b */
+const toca = (x, a, b) => a === b ? x.im <= a && a < x.zm : x.im < b && x.zm > a;
+const quien = (l, a, b) => ({ E: l.E.filter(e => toca(e, a, b)), R: l.R.filter(r => toca(r, a, b)) });
+
+/* A quién nombrar en un año cuando solo caben n: un reinado antes que un estado, y los lugares por este orden, que reparte los
+   continentes. Fuera, los lugares de `sin`; los que reina otro (ya se le nombra en su casa), y los estados que hoy se llaman como
+   su lugar (v: -1). Con varios estados a la vez, el que lleva v: 1. Devuelve [{ l, r, e }], de oeste a este */
+const PREFIERE = ['mex', 'chi', 'ana', 'and', 'ind', 'esp', 'jap', 'egi', 'ira', 'ita', 'fra', 'sah', 'mes'];
+function elige(LS, a, n, sin = []) {
+  const v = LS.filter(l => !sin.includes(l.id)).map((l, k) => {
+    const q = quien(l, a, a), r = q.R[q.R.length - 1], e = q.E.slice().sort((x, y) => (y.v || 0) - (x.v || 0) || x.o - y.o)[0];
+    return { l: l.id, k, r, e, ok: r ? r.en === r.lugar : !!e && e.v !== -1 };
+  }).filter(x => x.ok);
+  return v.sort((x, y) => !x.r - !y.r || PREFIERE.indexOf(x.l) - PREFIERE.indexOf(y.l)).slice(0, n).sort((x, y) => x.k - y.k);
+}
+
+/* Cuántos años duró: [como poco, como mucho]. Lo que sigue hoy, hasta la mitad de este año, como todo lo demás */
+const dura = x => { const f = x.z ? 0 : .5; return [Math.round(x.z0 - f - x.i1), Math.round(x.z1 - f - x.i0)]; };
+
+/* Cómo se llama un estado o un reinado. En los textos va de una a tres maneras, «etiqueta|en una frase|corta»; si solo hay una,
+   es la de la frase, y la etiqueta es la misma sin el artículo. Los de un grupo con tratamiento (t: papa, era, sogun) lo llevan
+   en la frase. De ahí: { n, f, c } */
+function nombre(T, o) {
+  const v = (o.tipo === 'e' ? T.estados : T.reinos)[o.id].split('|'), f = v[1] || v[0], n = v[1] ? v[0] : T.f.etiqueta(f);
+  return { n, f: o.t && !v[1] ? T.f.trato[o.t](f) : f, c: v[2] || n };
+}
+
+/* Los imperios que están en dos lugares o más en un instante, del que más tiene al que menos: [{ c, en }] */
+function imperios(LS, a) {
+  const m = Object.create(null);
+  for (const l of LS) for (const e of quien(l, a, a).E) if (e.c) (m[e.c] = m[e.c] || []).includes(l.id) || m[e.c].push(l.id);
+  return Object.entries(m).filter(([, en]) => en.length > 1).sort((p, q) => q[1].length - p[1].length).map(([c, en]) => ({ c, en }));
+}
+
+/* Los años sin reinado entre a y b: [[desde, hasta], …], de más de `min` años */
+function huecos(l, a, b, min = 1) {
+  const V = []; let hasta = a;
+  for (const r of l.R.filter(x => x.zm > a && x.im < b).sort((x, y) => x.im - y.im)) { if (r.im - hasta > min) V.push([hasta, r.im]); hasta = Math.max(hasta, r.zm); }
+  if (b - hasta > min) V.push([hasta, b]);
+  return V;
+}
+
+/* La cronología del museo Met va por regiones y periodos: la página que cubre un año, o la del periodo más cercano que tenga
+   esa región en la lista del lugar */
+const TOPES = [[2, -2000], [3, -1000], [4, 0], [5, 500], [6, 1000], [7, 1400], [8, 1600], [9, 1800], [10, 1900], [11, Infinity]];
+function pagina(met, y) {
+  const n = TOPES.find(([, t]) => y <= t)[0], hay = Object.keys(met).map(Number).sort((p, q) => Math.abs(p - n) - Math.abs(q - n) || p - q)[0];
+  return `https://www.metmuseum.org/toah/ht/${String(hay).padStart(2, '0')}/${met[hay]}.html`;
+}
+
+/* La marca más fina de la regla que deja al menos `min` píxeles entre dos */
+const PASOS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
+const paso = (px, min) => PASOS.find(p => p * px >= min) || 1000;
+
+return { num, ano, lee, leeReino, extremo, certeza, coloca, relevo, filas, conTiempo, monta, toca, quien, elige, dura, nombre, imperios, huecos, pagina, paso, ROCE, PASOS, PREFIERE };
+})();
+if (typeof module !== 'undefined') module.exports = MTT;
