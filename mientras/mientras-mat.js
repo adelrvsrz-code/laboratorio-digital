@@ -8,6 +8,7 @@
      MTT.conTiempo(HITOS, DE, EN)    los hitos de aquí y los que vienen de «Hace cuánto», juntos
      MTT.monta(datos, hoy)           los trece lugares, con sus estados y sus reinados colocados en el eje
      MTT.quien(lugar, a, b)          quién había en un año (a = b) o a lo largo de un tramo
+     MTT.firme(cosa, a)              si todas sus fuentes la dan por presente en ese año
      MTT.elige(LS, a, n, sin)        a quién nombrar en un año, cuando no caben los trece lugares
      MTT.dura(cosa)                  cuántos años duró, como poco y como mucho
      MTT.nombre(T, cosa)             cómo se llama un estado o un reinado: en su banda, en una frase y en corto
@@ -125,12 +126,14 @@ const toca = (x, a, b) => a === b ? x.im <= a && a < x.zm : x.im < b && x.zm > a
 const quien = (l, a, b) => ({ E: l.E.filter(e => toca(e, a, b)), R: l.R.filter(r => toca(r, a, b)) });
 
 /* A quién nombrar en un año cuando solo caben n: un reinado antes que un estado, y los lugares por este orden, que reparte los
-   continentes. Fuera, los lugares de `sin`; los que reina otro (ya se le nombra en su casa), y los estados que hoy se llaman como
-   su lugar (v: -1). Con varios estados a la vez, el que lleva v: 1. Devuelve [{ l, r, e }], de oeste a este */
+   continentes. Solo se nombra a quien todas sus fuentes dan por presente ese año (firme): el dibujo puede enseñar una duda, y una
+   frase no. Fuera, los lugares de `sin`; los que reina otro (ya se le nombra en su casa), y los estados que hoy se llaman como su
+   lugar (v: -1). Con varios estados a la vez, el que lleva v: 1. Devuelve [{ l, r, e }], de oeste a este */
+const firme = (x, a) => x.i1 <= a && a <= x.z0;
 const PREFIERE = ['mex', 'chi', 'ana', 'and', 'ind', 'esp', 'jap', 'egi', 'ira', 'ita', 'fra', 'sah', 'mes'];
 function elige(LS, a, n, sin = []) {
   const v = LS.filter(l => !sin.includes(l.id)).map((l, k) => {
-    const q = quien(l, a, a), r = q.R[q.R.length - 1], e = q.E.slice().sort((x, y) => (y.v || 0) - (x.v || 0) || x.o - y.o)[0];
+    const q = quien(l, a, a), R = q.R.filter(x => firme(x, a)), r = R[R.length - 1], e = q.E.filter(x => firme(x, a)).sort((x, y) => (y.v || 0) - (x.v || 0) || x.o - y.o)[0];
     return { l: l.id, k, r, e, ok: r ? r.en === r.lugar : !!e && e.v !== -1 };
   }).filter(x => x.ok);
   return v.sort((x, y) => !x.r - !y.r || PREFIERE.indexOf(x.l) - PREFIERE.indexOf(y.l)).slice(0, n).sort((x, y) => x.k - y.k);
@@ -174,6 +177,6 @@ function pagina(met, y) {
 const PASOS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
 const paso = (px, min) => PASOS.find(p => p * px >= min) || 1000;
 
-return { num, ano, lee, leeReino, extremo, certeza, coloca, relevo, filas, conTiempo, monta, toca, quien, elige, dura, nombre, imperios, huecos, pagina, paso, ROCE, PASOS, PREFIERE };
+return { num, ano, lee, leeReino, extremo, certeza, coloca, relevo, filas, conTiempo, monta, toca, quien, firme, elige, dura, nombre, imperios, huecos, pagina, paso, ROCE, PASOS, PREFIERE };
 })();
 if (typeof module !== 'undefined') module.exports = MTT;
