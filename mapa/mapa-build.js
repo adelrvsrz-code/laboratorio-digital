@@ -19,4 +19,5 @@ require('../base/base-build.js').buildAll({
   names: { es: 'el-mapa-que-miente', en: 'the-map-that-lies' },
   routes: { es: 'el-mapa-que-miente/', en: 'en/the-map-that-lies/' },
   notas: 'mapa',
+  vecinas: ['mareas'],                                                 /* la ayuda enlaza con un mapa que conserva las superficies, y por qué le hace falta */
 }, process.argv.slice(2));

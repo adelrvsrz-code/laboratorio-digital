@@ -143,9 +143,10 @@ for (const p of RECORRIDO) {
 
 /* ---------- 3. plantilla y lógica: qué textos piden ---------- */
 const tpl = read('ondas-template.html'), app = read('ondas-app.js');
-for (const m of ['CSS', 'BASE', 'TEXTOS', 'MAT', 'DATA', 'APP', 'EXPO:encuesta']) if (tpl.split('{{' + m + '}}').length !== 2) fail('la plantilla debe tener una vez el marcador', m);
+for (const m of ['CSS', 'BASE', 'TEXTOS', 'MAT', 'DATA', 'APP', 'EXPO:encuesta', 'EXPO:mareas']) if (tpl.split('{{' + m + '}}').length !== 2) fail('la plantilla debe tener una vez el marcador', m);
 if (!tpl.includes('<html lang="{{LANG}}">')) fail('la plantilla debe declarar el idioma con el marcador LANG');
-if (!/<p class="lee">[^\n]*\{\{EXPO:encuesta\}\}/.test(tpl) || !app.includes("$$('#d-help p:not(.errores):not(.lee):not(.tuto), #d-help dd')) el.textContent")) fail('el enlace de la ayuda con «Cuánto margen tiene una encuesta» va en un párrafo .lee, y la lógica no debe reescribirlo: lo dejaría sin enlace');
+for (const id of ['encuesta', 'mareas']) if (!new RegExp('<p class="lee">[^\\n]*\\{\\{EXPO:' + id + '\\}\\}').test(tpl)) fail('el enlace de la ayuda con otra exposición va en un párrafo .lee:', id);
+if (!app.includes("$$('#d-help p:not(.errores):not(.lee):not(.tuto), #d-help dd')) el.textContent")) fail('la lógica no debe reescribir los párrafos .lee de la ayuda: los dejaría sin enlace');
 /* el tutorial en vídeo va dos veces porque el de la cabecera no se ve en todas partes: con el móvil tumbado, o por debajo de 344 px, solo queda el de la ayuda */
 if (tpl.split('{{TUTORIAL}}').length !== 3 || !/\{\{IDIOMA\}\}\s*\{\{TUTORIAL\}\}/.test(tpl) || !/<dialog id="d-help"[^>]*>[^\0]*?<\/h2>\s*\{\{TUTORIAL\}\}\s*<p>/.test(tpl)) fail('el marcador TUTORIAL va detrás de los enlaces de la cabecera y al principio de la ayuda');
 const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]))];
@@ -164,7 +165,7 @@ if (langs[0] !== 'es') fail('falta ondas-textos.es.js');
 const paso = id => RECORRIDO.find(p => p.id === id) || {};
 const DEBE = {
   'ui «ayuda.sonido»': [SONIDO.nota, SONIDO.ritmo],
-  'ui «ayuda.rigor»': [Math.round(GIBBS * 100), SONIDO.parciales, MAT.PTS],
+  'ui «ayuda.rigor»': [Math.round(GIBBS * 100), SONIDO.parciales, MAT.PTS], 'ui «ayuda.mareas.ver»': [2],
   'pasos.cuadrada-5.d': [3, 5],
   'pasos.gibbs.d': [paso('gibbs').n, Math.round(GIBBS * 100)],
   'pasos.trazo.d': [paso('trazo').n],

@@ -6,8 +6,9 @@ const VISTAS = ['caer', 'luna-y-sol', 'mar'];
 const MODOS = { caer: ['clavada', 'suelta', 'tierra'], mar: ['dibujo', 'real', 'acierto'] };
 
 /* La sala 1. CAIDA: cuántos minutos se deja caer y de cuánto en cuánto va su mando. LEJOS: a cuántos km está la Luna, de lo más
-   cerca a lo más lejos que llega en la primera mitad de este siglo (mareas-check.js lo vuelve a buscar), y a cuántos de media */
-const CAIDA = { max: 180, paso: 5 }, LEJOS = { min: 356500, max: 406700, media: 384400, paso: 100 };
+   cerca a lo más lejos que llega en la primera mitad de este siglo (356 448, el 25 de noviembre de 2034, y 406 706, el 14 de marzo de
+   2002; mareas-check.js los vuelve a buscar), y a cuántos de media */
+const CAIDA = { max: 180, paso: 5 }, LEJOS = { min: 356400, max: 406700, media: 384400, paso: 100 };
 
 /* Los puertos: en qué huso se dan sus horas y en qué trozo de la lista van. es, España; eu, Europa; na, América del Norte; ca,
    México, Centroamérica y el Caribe; sa, América del Sur; af, África; as, Asia, y oc, Oceanía */

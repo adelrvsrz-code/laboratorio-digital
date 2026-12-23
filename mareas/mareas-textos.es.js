@@ -153,7 +153,7 @@ const T = {
     cvLuna: d => `la Luna, a ${d}`,
     cvDeLuna: d => `la Luna, ${d}`,
     cvDeSol: d => `el Sol, ${d}`,
-    cvDeAmbos: d => `los dos, ${d}`,
+    cvDeAmbos: d => `juntos, ${d}`,
     cvMas: m => `+${m}`,
     cvMenos: m => `−${m}`,
     cvEscala: m => `${m}, muy ampliados`,
@@ -234,7 +234,7 @@ const T = {
   },
 
   fichas: {
-    caida: { n: 'Lo que cae cada cosa', d: ['La Luna tira más de lo que tiene más cerca. El agua de delante está 6 371 km más cerca de ella que el centro de la Tierra, y la de detrás, 6 371 km más lejos: por eso una se adelanta y la otra se queda atrás. La de los costados se junta un poco hacia el centro, y ahí el mar baja.', 'Es una cuenta con gotas sueltas. El agua del mar pesa: lo que la Luna estira es una parte entre 8,7 millones de ese peso, y con eso el mar del dibujo solo sube y baja medio metro.', 'Con la Tierra clavada se cuenta un tirón igual para toda el agua, que se amontona hasta que su peso lo aguanta: 21,5 m con la Luna a su distancia media.'],
+    caida: { n: 'Lo que cae cada cosa', d: ['La Luna tira más de lo que tiene más cerca. El agua de delante está 6 371 km más cerca de ella que el centro de la Tierra, y la de detrás, 6 371 km más lejos: por eso una se adelanta y la otra se queda atrás. La de los costados se junta un poco hacia el centro, y ahí el mar baja.', 'Es una cuenta con gotas sueltas. El agua del mar pesa, y el estirón de la Luna es una parte de cada 9 millones de ese peso: con eso, el mar del dibujo solo sube y baja medio metro.', 'Con la Tierra clavada se cuenta un tirón igual para toda el agua, que se amontona hasta que su peso lo aguanta: 21,5 m con la Luna a su distancia media.'],
       f: 'Cuenta propia: la ley de la gravitación, con las masas de la Tierra y la Luna de las efemérides DE440 del JPL.' },
     dibujo: { n: 'El mar de los libros', d: ['Es la marea de equilibrio, una idea que viene de Newton: la que tendría un mar que cubriera la Tierra entera y se pusiera en su sitio al momento. La cuenta es exacta; lo que no existe es ese mar.', 'Suma dos estirones, el de la Luna y el del Sol. El Sol tira 179 veces más que la Luna, pero casi por igual de toda la Tierra, y lo que estira el mar es la diferencia: por eso su marea no llega a la mitad de la de la Luna.'],
       f: 'Cuenta propia, con las posiciones de la Luna y el Sol de «La misma Luna».' },

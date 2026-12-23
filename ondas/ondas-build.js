@@ -15,6 +15,6 @@ require('../base/base-build.js').buildAll({
   names: { es: 'suma-de-ondas', en: 'sum-of-waves' },                  /* archivo en dist/ */
   routes: { es: 'suma-de-ondas/', en: 'en/sum-of-waves/' },            /* ruta pública */
   notas: 'ondas',                                                      /* su id en notas/notas-data.js */
-  vecinas: ['encuesta'],                                               /* la ayuda enlaza con otra curva que solo se conoce por unas muestras */
+  vecinas: ['encuesta', 'mareas'],                                     /* la ayuda enlaza con otra curva que solo se conoce por unas muestras y con la suma de ondas que mueve el mar */
   tutorial: { es: { id: 'ymSq-zofyBc', dura: '2:33' } },               /* el vídeo de YouTube, solo en los idiomas en que está grabado */
 }, process.argv.slice(2));

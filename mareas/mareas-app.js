@@ -201,8 +201,8 @@ function dibCaer() {
 function clavo(x, y, R) { const r = clamp(R * .12, 6, 17); disco(x, y, r + 2, FONDO); disco(x, y, r, COL.naranja); disco(x - r * .28, y - r * .28, r * .34, 'rgba(255,255,255,.75)'); }
 /* clavada, lo que sube y baja el mar; desde fuera, lo que ha caído cada cosa, y desde la Tierra, lo que se separan de ella */
 function cifrasCaer(o, cx, y, R1, Q, f, c) {
-  const cae = a => MAREA.cae(a * MAREA.RT, 0, V.d, V.h / 60)[0], clavada = c > .5, desde = S.caer === 'tierra', m = MAREA.clavada(V.d), t = T.ui; if (!clavada && !V.h) return;
-  const l = clavada || desde ? [[T.f.cvMenos(clavada ? m1(m) : corta(cae(0) - cae(-1))), t['cv.detras'], -1], [T.f.cvMas(clavada ? m1(m) : corta(cae(1) - cae(0))), t['cv.delante'], 1]] : [[m0(cae(-1)), t['cv.detras'], -1], [m0(cae(0)), t['cv.tierra'], 0], [m0(cae(1)), t['cv.delante'], 1]];
+  const cae = a => MAREA.cae(a * MAREA.RT, 0, V.d, V.h / 60)[0], clavada = c > .5, desde = S.caer === 'tierra', m = MAREA.clavada(V.d); if (!clavada && !V.h) return;
+  const l = clavada || desde ? [[T.f.cvMenos(clavada ? m1(m) : corta(cae(0) - cae(-1))), T.ui['cv.detras'], -1], [T.f.cvMas(clavada ? m1(m) : corta(cae(1) - cae(0))), T.ui['cv.delante'], 1]] : [[m0(cae(-1)), T.ui['cv.detras'], -1], [m0(cae(0)), T.ui['cv.tierra'], 0], [m0(cae(1)), T.ui['cv.delante'], 1]];
   ctx.save(); ctx.globalAlpha = clavada ? c : (1 - c) * abs(2 * f - 1);
   for (const [s, que, lado] of l) {
     const sep = Math.max(R1, 88), [x, yy, al] = o.fila ? [clamp(cx, o.x + sep + 30, o.x + o.w - sep - 30) + lado * sep, o.fila, 'center'] : lado ? [cx + lado * (Math.max(abs(Q[lado > 0 ? 0 : GOTAS / 2][0]), R1) + 10), y + 2, lado > 0 ? 'left' : 'right'] : [cx, y - R1 - 30, 'center'];

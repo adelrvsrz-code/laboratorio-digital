@@ -114,6 +114,8 @@ return {
     'ayuda.ri': 'recorrido guiado y notas',
     'ayuda.cerrar': 'cerrar',
     'ayuda.rigor': 'La geometría es exacta, sobre una Tierra esférica: cada mapa es su fórmula, y lo que agranda a una pieza se mide siguiendo su contorno. Las siluetas son las de Natural Earth, simplificadas, y cada superficie es la de su fuente. Las notas dicen qué es una cosa y qué otra.',
+    'ayuda.mareas': 'Para ver cuánto mar está alto y cuánto está bajo en un mismo instante hace falta un mapa que conserve las superficies. Sobre uno así se mueve la marea de todo el mundo en',
+    'ayuda.mareas.ver': 'Dos mareas al día',
   },
 
   f: {

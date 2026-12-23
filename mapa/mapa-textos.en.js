@@ -111,6 +111,8 @@ return {
     'ayuda.ri': 'guided tour and notes',
     'ayuda.cerrar': 'close',
     'ayuda.rigor': 'The geometry is exact, on a spherical Earth: each map is its formula, and how much it enlarges a piece is measured by following its outline. The outlines are those of Natural Earth, simplified, and each area is that of its source. The notes say which is which.',
+    'ayuda.mareas': 'To see how much of the sea is high and how much is low at any one moment, you need a map that preserves areas. The tide of the whole world moves across one in',
+    'ayuda.mareas.ver': 'Two tides a day',
   },
 
   f: {
