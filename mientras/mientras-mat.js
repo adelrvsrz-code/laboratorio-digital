@@ -244,6 +244,9 @@ const corteAno = (x, A, x0, lo, hi, c0, c1, lado) => {
   const suelta = (c1 - c0) * A <= hi - lo;
   return Math.min(c1, Math.max(c0, suelta || lado < 0 ? c0 + ((suelta ? x : Math.min(x, x0)) - lo) / A : c1 - (hi - Math.max(x, x0)) / A));
 };
+/* Entre qué años del corte está la línea en su sitio y lo que se mueve es el dibujo: [desde, hasta]. Fuera de ellos el dibujo está
+   quieto y se mueve ella. Si la historia entera cabe en la pantalla no hay ninguno, y desde es mayor que hasta */
+const corteCasa = (A, x0, lo, hi, c0, c1) => [c0 + (x0 - lo) / A, c1 - (hi - x0) / A];
 /* El sitio de la línea (xc) y hasta dónde puede irse, de lo que mide el dibujo: de xl a xr, con xn como el punto desde el que
    se puede escribir a su izquierda y aire como el sitio que su rótulo tiene que conservar a un lado. junto: la disposición que
    escribe los nombres de los lugares sobre las filas, a la izquierda de la línea (la estrecha y la baja); ahí la línea no se
@@ -265,6 +268,6 @@ const seVeTodo = (c, A, x, xl, xr, c0, c1) => x - (c - c0 + .5) * A >= xl - .5 &
 const PASOS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
 const paso = (px, min) => PASOS.find(p => p * px >= min) || 1000;
 
-return { num, ano, lee, leeReino, extremo, certeza, coloca, relevo, filas, conTiempo, monta, toca, quien, cuantos, firme, deQuien, mismo, elige, enteros, dura, tramo, nombre, deCasa, imperios, huecos, pagina, paso, corteX, corteAno, linea, aIzquierda, seVeTodo, ROCE, PASOS, PREFIERE };
+return { num, ano, lee, leeReino, extremo, certeza, coloca, relevo, filas, conTiempo, monta, toca, quien, cuantos, firme, deQuien, mismo, elige, enteros, dura, tramo, nombre, deCasa, imperios, huecos, pagina, paso, corteX, corteAno, corteCasa, linea, aIzquierda, seVeTodo, ROCE, PASOS, PREFIERE };
 })();
 if (typeof module !== 'undefined') module.exports = MTT;
