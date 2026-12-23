@@ -58,6 +58,7 @@ const T = {
     'co2': 'Cuánto tarda en irse el CO₂',
     'cuerpo': 'El censo de tu cuerpo',
     'encuesta': 'Cuánto margen tiene una encuesta',
+    'mientras': 'Mientras tanto',
   },
 
   cert: {
@@ -69,6 +70,59 @@ const T = {
   },
 
   notas: {
+    'imperio': {
+      titulo: 'Cuándo empieza un imperio',
+      descripcion: c => `De ${c.extremos} principios y finales de estados, en ${c.difieren} las fuentes no dan el mismo año. Muchas veces nadie se equivoca: cuentan cosas distintas.`,
+      entrada: c => `Depende de qué cuentes. El Japón de los Tokugawa empieza en ${c.batalla}, en ${c.titulo} o en ${c.rival}, según el libro que abras, y los tres tienen razón.`,
+      cuerpo: c => [
+        ['h', 'Tres años para un mismo principio'],
+        ['p', `En ${c.batalla}, Tokugawa Ieyasu ganó la batalla que puso Japón en sus manos. En ${c.titulo} recibió el título de sogún. Y en ${c.rival} tomó el castillo de Osaka, donde aguantaba el hijo del hombre que había mandado antes que él. ¿Cuándo empieza el gobierno de su familia? [En la exposición](#tokugawa) hay tres respuestas: una universidad dice ${c.batalla}; una enciclopedia, ${c.titulo}, y un museo, ${c.rival}.`],
+        ['fig', 'tokugawa'],
+        ['p', 'Nadie discute en qué año fue cada cosa. Lo que cambia es cuál de las tres vale como principio: ganar, que te lo reconozcan o quedarte sin rival. Eso no lo decide un calendario.'],
+        ['h', 'Cuanto más cerca, menos se separan'],
+        ['p', `La exposición tiene ${c.extremos} principios y finales, de las primeras ciudades a hoy, y casi todos se han leído en dos fuentes o en más. En ${c.difieren} no dan el mismo año. En lo anterior al año ${c.antes} es lo que cabe esperar, porque se fecha con listas de reyes, capas de tierra y radiocarbono: cuando no coinciden, la mitad de las veces se separan ${c.mitadAntes} años o más. Desde ${c.desde}, lo normal es que se separen ${c.mitadDesde} año.`],
+        ['fig', 'separan'],
+        ['p', `Y aun así quedan ${c.quedan} que se separan ${c.lejos} años o más: el principio de los Tokugawa y tres finales. En Irán, los afganos tomaron la capital de los safávidas en ${c.capital}, pero hubo sahs de esa familia, ya solo de nombre, hasta ${c.sahs}. En la India, Vijayanagar fue saqueada en ${c.saqueo} y su dinastía siguió en otro sitio hasta ${c.dinastia}. Y al Imperio de Malí, al que los songhai le quitaron casi todas sus tierras en 1468, hay quien lo da por vivo hasta ${c.mali}. Ahí no se discute qué pasó. Se discute a qué llamar final.`],
+        ['h', 'Ponerse nombre antes de ganar'],
+        ['p', `Un imperio también puede empezar por escrito. En ${c.nombre}, Kublai Kan proclamó la dinastía Yuan cuando el sur de China seguía siendo de los Song. No acabó con ellos hasta ${c.vence}. Durante esos ${c.dos} años hubo dos dinastías, y ninguna reconocía a la otra. En la exposición [comparten el sitio](#yuan).`],
+        ['h', 'Un año que no apuntó nadie'],
+        ['p', `Con los incas la pregunta es otra. Los libros empiezan su imperio en ${c.inca}. No hay ningún documento de entonces que lo diga: el año sale de una crónica española de 1586, que el arqueólogo John Rowe prefirió a las demás en 1945. El radiocarbono cuenta otra cosa. En el norte de Chile, a unos mil kilómetros de Cuzco, [los incas ya mandaban](#inca) en algún momento de ${c.chileA} a ${c.chileB}. Para llegar tan lejos tuvieron que salir antes.`],
+        ['h', 'Las dos caídas de Roma'],
+        ['p', `Con los finales pasa lo mismo. Vista desde Italia, Roma [cae en ${c.roma}](#roma). Vista desde Constantinopla, donde la gente se llamaba a sí misma romana, cae en ${c.bizancio}, ${c.entre} años después. Son dos sitios y dos finales, y por eso en la exposición cada lugar tiene su línea.`],
+        ['h', 'Qué hacer con la duda'],
+        ['p', 'Dibujarla. En la exposición, cada principio y cada final es tan ancho como lo que se separan sus fuentes, y la ficha dice qué año da cada una. Donde el borde es una raya, están de acuerdo. Donde se desvanece, hay algo que contar.'],
+        ['p', `[En la exposición](#expo) puedes ir a ${c.corte}, el año del título, y ver quién más mandaba entonces: Felipe III en España, Abás I en Irán, Akbar en la India y el emperador Wanli en China.`],
+      ],
+      figs: {
+        'tokugawa': {
+          alt: c => `Tres barras, una debajo de otra, sobre una regla de años. La primera empieza en ${c.batalla}, cuando Ieyasu gana la batalla. La segunda, en ${c.titulo}, cuando es sogún. La tercera, en ${c.rival}, cuando cae Osaka. Las tres siguen hacia la derecha.`,
+          pie: c => 'El principio del sogunato Tokugawa, según quién lo cuente. Ninguna de las tres fechas está en duda.',
+          r: c => ({ hechos: ['gana la batalla', 'es sogún', 'cae Osaka'], quien: ['Universidad de Columbia', 'Enciclopedia Larousse', 'Museo Metropolitano, Nueva York'] }),
+        },
+        'separan': {
+          alt: c => `Gráfica con un punto por cada principio o final en que las fuentes no coinciden, del más antiguo al más reciente. Cuanto más alto, más se separan. Hasta el año ${c.antes}, la mayoría se separa más de ${c.lejos} años. Desde ${c.desde}, la mayoría baja a uno y destacan ${c.quedan}: Malí, Vijayanagar, los Tokugawa y los safávidas.`,
+          pie: c => `Los ${c.difieren} principios y finales en que las fuentes no dan el mismo año. En color, los que desde ${c.desde} se separan ${c.lejos} años o más. Las rayas marcan la distancia a la que llega la mitad.`,
+          r: c => ({ eje: 'años entre la primera fecha y la última', epocas: ['3000 a. C.', '1000 a. C.', '1000', '2000'], quedan: ['Malí', 'Vijayanagar', 'Tokugawa', 'safávidas'] }),
+        },
+      },
+      boton: 'Trece lugares en el mismo año: mueve el corte y mira quién había en cada uno.',
+      cifras: c => [
+        [`${c.batalla}, ${c.titulo} y ${c.rival}`, 'La batalla de Sekigahara, el título de sogún y la toma del castillo de Osaka.', 'ref'],
+        [`${c.difieren} de ${c.extremos}`, 'Los principios y finales de estados de la exposición en que las fuentes leídas no dan los mismos años. Dos páginas de una misma casa cuentan como una fuente.', 'mat'],
+        [`${c.mitadAntes} años y ${c.mitadDesde}`, `Cuando no coinciden, la distancia que supera la mitad: antes del año ${c.antes} y desde ${c.desde}. Con otras fuentes saldrían otros números, pero no otra historia.`, 'est'],
+        [`${c.nombre} y ${c.vence}`, 'Kublai proclama la dinastía Yuan; cae la de los Song del sur.', 'ref'],
+        [`${c.inca}, y de ${c.chileA} a ${c.chileB}`, 'El año que sale de la crónica, y el intervalo del 95 % para la llegada de los incas al alto Loa, en el norte de Chile. Lo más probable es hacia 1420. Cuándo empezó el imperio se está revisando.', 'deb'],
+        [`${c.roma} y ${c.bizancio}`, 'El último emperador de Occidente deja el trono; los otomanos toman Constantinopla. A cuál de las dos se llama «la caída de Roma» es costumbre.', 'conv'],
+      ],
+      fuentes: [
+        'Los principios, los finales y lo que dice cada fuente son los de la exposición: la ficha de cada uno enlaza las páginas donde se han leído.',
+        'Universidad de Columbia, [Japón se unifica](https://www.columbia.edu/itc/eacp/asiasite/topics/Tokugawa/Unification/Text.htm), para 1600 y 1603. Nippon.com, [el castillo de Osaka](https://www.nippon.com/en/articles/-/16894), para 1615.',
+        'Museo Nacional de Arte Asiático, Smithsonian, [la dinastía Yuan](https://asia.si.edu/education/educator-resources/teaching-china-with-the-smithsonian/explore-by-dynasty/yuan-dynasty/): 1271 y 1279.',
+        'Dennis Ogburn, _Radiocarbon_ 54, 2012: [de dónde sale 1438](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/BE21E3B64D3897E953DCF457D8FC56E4/S0033822200046944a.pdf/reconceiving-the-chronology-of-inca-imperial-expansion.pdf) y por qué hay que revisarlo. Beau Murphy y otros, _Radiocarbon_ 66, 2024: [los incas en el alto Loa](https://www.cambridge.org/core/journals/radiocarbon/article/highprecision-radiocarbon-chronology-of-inka-rule-in-the-upper-loa-river-region-of-northern-chile/448BDAC681D393CE38BDE38116F8A918).',
+        'Museo Metropolitano de Arte, [Bizancio](https://www.metmuseum.org/essays/byzantium-ca-330-1453): cómo se llamaban a sí mismos.',
+        'Las cuentas son las de la exposición; la comprobación del laboratorio las repite con las fechas tecleadas otra vez.',
+      ],
+    },
     'honradas': {
       titulo: 'Por qué dos encuestas honradas no coinciden',
       descripcion: c => `Dos encuestas bien hechas, el mismo día y al mismo país, solo dan lo mismo ${c.iguales} de cada 100 veces. Cuánto las separa el azar y cuándo la diferencia quiere decir algo.`,

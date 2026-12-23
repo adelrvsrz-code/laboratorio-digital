@@ -42,6 +42,7 @@ const T = {
     'co2': 'How long CO₂ stays in the air',
     'cuerpo': 'A census of your body',
     'encuesta': 'How far off a poll can be',
+    'mientras': 'Meanwhile',
   },
 
   cert: {
@@ -53,6 +54,59 @@ const T = {
   },
 
   notas: {
+    'imperio': {
+      titulo: 'When does an empire begin?',
+      descripcion: c => `Take ${c.extremos} beginnings and ends of states: in ${c.difieren} of them, the sources give different years. Often nobody is wrong. They are counting different things.`,
+      entrada: c => `It depends what you count. Tokugawa Japan begins in ${c.batalla}, in ${c.titulo} or in ${c.rival}, depending on which book you open, and all three are right.`,
+      cuerpo: c => [
+        ['h', 'Three years for one beginning'],
+        ['p', `In ${c.batalla}, Tokugawa Ieyasu won the battle that put Japan in his hands. In ${c.titulo} he was given the title of shogun. And in ${c.rival} he took Osaka Castle, where the son of the man who had ruled before him was still holding out. So when does his family’s rule begin? [In the exhibit](#tokugawa) there are three answers: a university says ${c.batalla}; an encyclopedia, ${c.titulo}; and a museum, ${c.rival}.`],
+        ['fig', 'tokugawa'],
+        ['p', 'Nobody argues about the year of any of these events. What changes is which of the three counts as a beginning: winning, being recognised for it, or having no rivals left. A calendar can’t settle that.'],
+        ['h', 'The closer to us, the closer they get'],
+        ['p', `The exhibit has ${c.extremos} beginnings and ends, from the first cities to today, and nearly all of them were read in two sources or more. In ${c.difieren} of them the years differ. For anything before the year ${c.antes} that is only to be expected, because the dates come from king lists, layers of earth and radiocarbon: when sources disagree, half the time they are ${c.mitadAntes} years apart or more. From ${c.desde} on, they are usually ${c.mitadDesde} year apart.`],
+        ['fig', 'separan'],
+        ['p', `Even so, there are ${c.quedan} where the gap is ${c.lejos} years or more: the beginning of the Tokugawa and three endings. In Iran, the Afghans took the Safavid capital in ${c.capital}, but there were shahs of that family, by then in name only, until ${c.sahs}. In India, Vijayanagara was sacked in ${c.saqueo} and its dynasty carried on elsewhere until ${c.dinastia}. And the Mali Empire, which lost nearly all its land to the Songhai in 1468, is kept alive by some accounts until ${c.mali}. The argument there isn’t about what happened. It is about what to call an ending.`],
+        ['h', 'Taking the name before winning'],
+        ['p', `An empire can also begin on paper. In ${c.nombre}, Kublai Khan proclaimed the Yuan dynasty while the south of China still belonged to the Song. He didn’t finish them off until ${c.vence}. For those ${c.dos} years there were two dynasties, and neither recognised the other. In the exhibit [they share the space](#yuan).`],
+        ['h', 'A year nobody wrote down'],
+        ['p', `With the Incas the question is a different one. The books start their empire in ${c.inca}. No document of the time says so: the year comes from a Spanish chronicle of 1586, which the archaeologist John Rowe preferred to the others in 1945. Radiocarbon tells another story. In northern Chile, some thousand kilometres from Cusco, [the Incas were already in charge](#inca) at some point between ${c.chileA} and ${c.chileB}. To get that far, they must have set out earlier.`],
+        ['h', 'The two falls of Rome'],
+        ['p', `The same happens with endings. Seen from Italy, Rome [falls in ${c.roma}](#roma). Seen from Constantinople, where people called themselves Romans, it falls in ${c.bizancio}, ${c.entre} years later. Two places, two endings, and that is why each place in the exhibit has its own line.`],
+        ['h', 'What to do with the doubt'],
+        ['p', 'Draw it. In the exhibit, every beginning and every end is as wide as the gap between its sources, and the card says which year each one gives. Where the edge is a clean line, they agree. Where it fades, there is a story to tell.'],
+        ['p', `[In the exhibit](#expo) you can go to ${c.corte}, the year of the title, and see who else was ruling then: Philip III in Spain, Abbas I in Iran, Akbar in India and the Wanli Emperor in China.`],
+      ],
+      figs: {
+        'tokugawa': {
+          alt: c => `Three bars, one below another, over a scale of years. The first starts in ${c.batalla}, when Ieyasu wins the battle. The second, in ${c.titulo}, when he is shogun. The third, in ${c.rival}, when Osaka falls. All three carry on to the right.`,
+          pie: c => 'The beginning of the Tokugawa shogunate, depending on who is counting. None of the three dates is in doubt.',
+          r: c => ({ hechos: ['wins the battle', 'is made shogun', 'Osaka falls'], quien: ['Columbia University', 'Larousse Encyclopedia', 'Metropolitan Museum, New York'] }),
+        },
+        'separan': {
+          alt: c => `Chart with a dot for each beginning or end on which the sources disagree, from the oldest to the most recent. The higher the dot, the wider the gap. Up to the year ${c.antes}, most are more than ${c.lejos} years apart. From ${c.desde} on, most drop to one, and ${c.quedan} stand out: Mali, Vijayanagara, the Tokugawa and the Safavids.`,
+          pie: c => `The ${c.difieren} beginnings and ends on which the sources don’t give the same year. In colour, those from ${c.desde} on that are ${c.lejos} years apart or more. The thick lines mark the gap that half of them reach.`,
+          r: c => ({ eje: 'years between the first date and the last', epocas: ['3000 BC', '1000 BC', '1000', '2000'], quedan: ['Mali', 'Vijayanagara', 'Tokugawa', 'Safavids'] }),
+        },
+      },
+      boton: 'Thirteen places in the same year: move the line and see who was in each.',
+      cifras: c => [
+        [`${c.batalla}, ${c.titulo} and ${c.rival}`, 'The Battle of Sekigahara, the title of shogun and the taking of Osaka Castle.', 'ref'],
+        [`${c.difieren} out of ${c.extremos}`, 'The beginnings and ends of states in the exhibit where the sources we read don’t give the same years. Two pages from the same publisher count as one source.', 'mat'],
+        [`${c.mitadAntes} years and ${c.mitadDesde}`, `When they disagree, the gap that half of them reach: before the year ${c.antes} and from ${c.desde} on. Other sources would give other numbers, but not another story.`, 'est'],
+        [`${c.nombre} and ${c.vence}`, 'Kublai proclaims the Yuan dynasty; the Southern Song fall.', 'ref'],
+        [`${c.inca}, and from ${c.chileA} to ${c.chileB}`, 'The year taken from the chronicle, and the 95% interval for the arrival of the Incas in the Upper Loa, in northern Chile. The likeliest is around 1420. When the empire began is being revised.', 'deb'],
+        [`${c.roma} and ${c.bizancio}`, 'The last emperor in the West gives up the throne; the Ottomans take Constantinople. Which of the two gets called “the fall of Rome” is a matter of custom.', 'conv'],
+      ],
+      fuentes: [
+        'The beginnings, the ends and what each source says are those of the exhibit: the card for each one links to the pages where they were read.',
+        'Columbia University, [Japan is unified](https://www.columbia.edu/itc/eacp/asiasite/topics/Tokugawa/Unification/Text.htm), for 1600 and 1603. Nippon.com, [Osaka Castle](https://www.nippon.com/en/articles/-/16894), for 1615.',
+        'National Museum of Asian Art, Smithsonian, [the Yuan dynasty](https://asia.si.edu/education/educator-resources/teaching-china-with-the-smithsonian/explore-by-dynasty/yuan-dynasty/): 1271 and 1279.',
+        'Dennis Ogburn, _Radiocarbon_ 54, 2012: [where 1438 comes from](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/BE21E3B64D3897E953DCF457D8FC56E4/S0033822200046944a.pdf/reconceiving-the-chronology-of-inca-imperial-expansion.pdf) and why it needs revising. Beau Murphy and others, _Radiocarbon_ 66, 2024: [the Incas in the Upper Loa](https://www.cambridge.org/core/journals/radiocarbon/article/highprecision-radiocarbon-chronology-of-inka-rule-in-the-upper-loa-river-region-of-northern-chile/448BDAC681D393CE38BDE38116F8A918).',
+        'Metropolitan Museum of Art, [Byzantium](https://www.metmuseum.org/essays/byzantium-ca-330-1453): what its people called themselves.',
+        'The sums are those of the exhibit; the lab’s checks repeat them with the dates typed in again.',
+      ],
+    },
     'honradas': {
       titulo: 'Why two honest polls disagree',
       descripcion: c => `Two well-run polls, on the same day and in the same country, match only ${c.iguales} times in every 100. How far apart chance puts them, and when the gap means something.`,

@@ -223,7 +223,41 @@ const CENSO = { edad: 40, corazon: 50, agua: .099 };
    entrevistas que queda si corregir la muestra se come un tercio de lo que saben, como en las notas de la exposición */
 const PAREJAS = { n: 1000, grande: 4000, cuantas: 15, lejos: 2, pesa: 2 / 3 };
 
+/* Nota de los imperios. antes y desde: las dos épocas que compara, los principios y finales que caen enteros antes de un año y
+   los que caen enteros desde otro; lejos: desde cuántos años de separación se cuentan aparte; corte: el año al que manda */
+const IMPERIO = { antes: 1000, desde: 1500, lejos: 10, corte: 1603 };
+
 const NOTAS = [
+  {
+    id: 'imperio', expo: 'mientras', fecha: '2026-12-23',
+    slug: { es: 'cuando-empieza-un-imperio', en: 'when-does-an-empire-begin' },
+    /* el caso. lee(id): lo que dice cada fuente de un suceso, de la que da el año más temprano a la que da el más tardío.
+       extremos: los principios y finales de los estados de la exposición, cada uno con el primer año y el último que dan sus
+       fuentes (a y b, contados seguidos: el 1 a. C. es el 0), lo que va de uno a otro (d) y si no coinciden (no). mitad(l): de una
+       lista, la distancia que supera la mitad */
+    caso: ({ MTT, HITOS, ESTADOS, FUENTES }) => {
+      const casa = c => FUENTES[c] ? FUENTES[c][0] : 'met', lee = id => MTT.lee(HITOS[id][1]).sort((p, q) => p.a - q.a || p.b - q.b);
+      const ids = [...new Set(Object.values(ESTADOS).flat().flatMap(e => [e[1], e[2]]).filter(Boolean))];
+      const extremos = ids.map(id => { const x = MTT.extremo(MTT.lee(HITOS[id][1])), a = MTT.num(x.a), b = MTT.num(x.b); return { id, a, b, d: b - a, no: MTT.certeza(x, casa) === 'difieren' }; });
+      const no = extremos.filter(x => x.no), { antes, desde, lejos } = IMPERIO;
+      return { lee, extremos, no, antes: no.filter(x => x.b < antes), desde: no.filter(x => x.a >= desde), lejos: no.filter(x => x.a >= desde && x.d >= lejos), mitad: l => l.map(x => x.d).sort((p, q) => q - p)[Math.ceil(l.length / 2) - 1] };
+    },
+    enlaces: ({ MTT, HITOS }) => { const de = id => { const x = MTT.extremo(MTT.lee(HITOS[id][1])); return MTT.ano(Math.floor((MTT.num(x.a) + MTT.num(x.b) + 1) / 2)); }, { corte } = IMPERIO; return {
+      expo: corte + '&z=200', tokugawa: corte + '&z=60&s=jap.edo', yuan: '1275&z=100&s=chi.yuan', inca: de('incas-se-expanden') + '&z=200&e=incas-se-expanden', roma: de('cae-roma') + '&z=1500&e=cae-roma' }; },
+    figuras: ['tokugawa', 'separan'],
+    cifras(x) {
+      const k = this.caso(x), ano = (id, i = 0, e = 'a') => [k.lee(id).at(i)[e], 'ano'], { antes, desde, lejos, corte } = IMPERIO, chile = k.lee('incas-se-expanden').find(l => l.de.includes('c14'));
+      return {
+        batalla: ano('edo'), titulo: ano('edo', 1), rival: ano('edo', 2), corte: [corte, 'ano'],                                                    /* el sogunato Tokugawa, según quién cuente */
+        extremos: [k.extremos.length, 'num', 0], difieren: [k.no.length, 'num', 0], antes: [antes, 'ano'], desde: [desde, 'ano'],                 /* todos los principios y finales, y en cuántos no coinciden */
+        mitadAntes: [k.mitad(k.antes), 'num', 0], mitadDesde: [k.mitad(k.desde), 'num', 0], lejos: [lejos, 'num', 0], quedan: [k.lejos.length, 'num', 0],
+        capital: ano('safavidas-caen'), sahs: ano('safavidas-caen', -1), saqueo: ano('vijayanagar-cae'), dinastia: ano('vijayanagar-cae', -1), mali: ano('mali-acaba', -1),   /* los otros tres de los que quedan */
+        nombre: ano('yuan'), vence: ano('yuan', 1), dos: [k.lee('yuan')[1].a - k.lee('yuan')[0].a, 'num', 0],                                       /* Kublai: el nombre, y el último Song */
+        inca: ano('incas-se-expanden', -1), chileA: [chile.a, 'ano'], chileB: [chile.b, 'ano'],                                                     /* el año de la crónica y el radiocarbono del norte de Chile */
+        roma: ano('cae-roma'), bizancio: ano('constantinopla-cae'), entre: [k.lee('constantinopla-cae')[0].a - k.lee('cae-roma')[0].a, 'num', 0],   /* las dos caídas */
+      };
+    },
+  },
   {
     id: 'honradas', expo: 'encuesta', fecha: '2026-12-23',
     slug: { es: 'por-que-dos-encuestas-honradas-no-coinciden', en: 'why-two-honest-polls-disagree' },

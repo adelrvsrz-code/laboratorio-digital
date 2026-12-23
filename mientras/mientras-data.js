@@ -61,7 +61,7 @@ const FUENTES = {
   lcr2: ['larousse', LCR + '2'], lcr3: ['larousse', LCR + '3'], lcr4: ['larousse', LCR + '4'], lcr5: ['larousse', LCR + '5'], lcr6: ['larousse', LCR + '6'],
   /* América */
   ucsd: ['ucsd', 'https://pages.ucsd.edu/~dkjordan/arch/aztecchron.html'], cdmx: ['cdmx', 'https://mexicocity.cdmx.gob.mx/historical-timeline-of-mexico-city/triple-alliance/?lang=es'],
-  menil: ['menil', 'https://publications.menil.org/enchanted/to-know-the-andes/a-topical-history-of-the-andes/index.html'], c14: ['radiocarbon', 'https://www.cambridge.org/core/services/aop-cambridge-core/content/view/448BDAC681D393CE38BDE38116F8A918/core-reader'],
+  menil: ['menil', 'https://publications.menil.org/enchanted/to-know-the-andes/a-topical-history-of-the-andes/index.html'], c14: ['radiocarbon', 'https://doi.org/10.1017/RDC.2024.91'],
   /* África y Europa */
   unesco: ['unesco', 'https://whc.unesco.org/en/list/116'], utaj: ['unesco', 'https://whc.unesco.org/en/list/252/'], upek: ['unesco', 'https://whc.unesco.org/en/list/439/'], upot: ['unesco', 'https://whc.unesco.org/en/list/420/'], ulis: ['unesco', 'https://whc.unesco.org/en/tentativelists/6226/'],
   ww1: ['ww1', 'https://encyclopedia.1914-1918-online.net/article/mesopotamia-british-mandate-for/'], bpb: ['bpb', 'https://www.bpb.de/kurz-knapp/hintergrund-aktuell/522091/1953-gruendung-der-republik-aegypten/'],
