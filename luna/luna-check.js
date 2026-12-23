@@ -99,6 +99,10 @@ if (/[áéíóúñ]/i.test(tpl.replace(/\{\{t:[^{}]*\}\}/g, '').replace(/<!--[\s
    en otro, podría volver a cortarse */
 { const put = (/function putPie[\s\S]*?\n\}/.exec(app) || [''])[0];
   for (const id of ['ph-name', 'ph-sub', 'ck-big', 'ck-sub']) { const w = `$('#${id}').textContent =`; if (app.split(w).length !== 2 || !put.includes(w)) fail(`luna-app.js debe escribir #${id} solo en putPie, que mide qué versión del pie cabe`); } }
+/* la lista de lugares: en un móvil la hora y la altura no caben junto al nombre, y si no se mide salen cortadas */
+{ const fn = n => (new RegExp('function ' + n + '\\(\\)[\\s\\S]*?\\n\\}').exec(app) || [''])[0];
+  if (!/showModal\(\)[\s\S]*fitPlaces\(\)/.test(fn('openPlaces')) || !/dPlaces\.open\) fitPlaces\(\)/.test(fn('measure'))) fail('luna-app.js debe medir la lista de lugares (fitPlaces) al abrirla y al cambiar la ventana de tamaño');
+  if (!read('luna-styles.css').includes('.res-list.two .res{')) fail('luna-styles.css no tiene la lista de lugares en dos renglones (.res-list.two), la que pone fitPlaces'); }
 /* estados del cielo que nombra luna-app.js (skyState) */
 const CIELO = ['dia', 'alba', 'ocaso', 'crepusculo', 'noche'];
 { const src = (/function skyState[\s\S]*?\n\}/.exec(app) || [''])[0]; for (const k of CIELO) if (!src.includes("'" + k + "'")) fail('skyState ya no nombra el estado del cielo', k); }

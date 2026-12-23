@@ -107,6 +107,7 @@ const barsNow = () => $('.top').offsetHeight + ':' + $('.bottom').offsetHeight +
 function measure() {
   pieKey = ''; if (S.F && S.F.ms === S.t) fitPie(pieTexts());                     /* el pie, con los textos que caben, antes de medir su alto */
   S.W = innerWidth; S.H = innerHeight; barsKey = barsNow();
+  if (dPlaces.open) fitPlaces();
   S.dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (S.W * S.H)));
   const mobile = S.W <= 760, top = $('.top').offsetHeight + 8;
   let bot = $('.bottom').offsetHeight + 4; if (mobile && S.panel) bot = Math.max(bot, panel.offsetHeight + 18);   /* en pantallas estrechas el panel tapa el pie, nunca los discos */
@@ -638,7 +639,11 @@ function openPlaces() {
     box.appendChild(b);
   }
   dPlaces.showModal(); hideHint();
+  fitPlaces(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPlaces);      /* y otra vez si alguna letra estaba por llegar */
 }
+/* En cada fila, el nombre y a su derecha la hora y la altura de la Luna. Si en alguna no caben, toda la lista pasa a dos renglones: con
+   unas filas de una manera y otras de otra no se podrían comparar de un vistazo. */
+function fitPlaces() { const box = $('#pl-list'); box.classList.remove('two'); box.classList.toggle('two', box.scrollWidth > box.clientWidth); }
 $('#pl-list').addEventListener('click', e => { const b = e.target.closest('.res'); if (!b) return; const c = byId[b.dataset.id]; dPlaces.close(); S.script = null; setObs(S.act, c.lat, c.lon, c.id, true); });
 
 /* ---------- entrada: puntero, rueda, regla y teclado ---------- */
