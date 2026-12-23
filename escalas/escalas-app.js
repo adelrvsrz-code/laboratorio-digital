@@ -34,7 +34,7 @@ const LG0 = ALL[0].lg - .5, LG1 = ALL[ALL.length - 1].lg + .5;
 const realmOf = lg => { for (let i = 0; i < REALMS.length; i++) if (lg < REALMS[i][0]) return i; return REALMS.length - 1; };
 
 /* ---------- estado ---------- */
-const S = { W: 1, H: 1, fpx: 300, cy: 0, logS: 0, target: 0, min: -40, max: 40, objs: ALL, hidden: new Set(), sel: null, tour: false, hold: 0, lastT: 0, dirty: true, realm: -1, moved: false, saveAt: 0, vis: [], frame: 0, hover: null };
+const S = { W: 1, H: 1, fpx: 300, cy: 0, logS: 0, target: 0, min: -40, max: 40, objs: ALL, hidden: new Set(), sel: null, tour: false, hold: 0, lastT: 0, dirty: true, realm: -1, moved: false, saveAt: 0, saved: null, vis: [], frame: 0, hover: null };
 const stage = $('#stage'), lblEls = new Map();
 const logFor = o => o.lg - log10(S.fpx);
 const focalM = () => 10 ** S.logS * S.fpx;
@@ -393,11 +393,22 @@ function frame(t) {
   const diff = S.target - S.logS;
   if (Math.abs(diff) > 1e-4) { S.logS += diff * (1 - Math.exp(-dt * 7)); S.dirty = true; }
   else if (S.logS !== S.target) { S.logS = S.target; S.dirty = true; }
-  if (S.dirty) { layout(); S.dirty = false; if (t > S.saveAt) { S.saveAt = t + 800; try { localStorage.setItem('om:logS', String(S.target)); } catch (e) {} } }
+  if (S.dirty) { layout(); S.dirty = false; }
+  if (t > S.saveAt) guardar();
   processQueue();
   drawScene(t, diff);
   requestAnimationFrame(frame);
 }
+/* La posición se guarda cada 0,8 s como mucho, si ha cambiado. Se mira en todos los fotogramas y no solo en los que mueven algo: así también
+   queda lo que se movió justo antes de parar, y la exposición se vuelve a abrir donde se dejó. Al salir o pasar a otra pestaña no hay más
+   fotogramas, y se guarda en el momento; una pestaña que no se ha llegado a ver (saveAt a cero) no tiene nada que guardar. */
+function guardar() {
+  S.saveAt = performance.now() + 800;
+  if (S.target === S.saved) return; S.saved = S.target;
+  try { localStorage.setItem('om:logS', String(S.target)); } catch (e) {}
+}
+const alSalir = () => { if (S.saveAt) guardar(); };
+addEventListener('pagehide', alSalir); document.addEventListener('visibilitychange', alSalir);
 
 /* ---------- navegación ---------- */
 function goTo(o) { stopTour(); S.target = clamp(logFor(o), S.min, S.max); }
