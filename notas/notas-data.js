@@ -325,7 +325,7 @@ const NOTAS = [
     },
   },
   {
-    id: 'honradas', expo: 'encuesta', fecha: '2026-12-23',
+    id: 'honradas', expo: 'encuesta', fecha: '2026-12-23', cambio: '2026-12-24',
     slug: { es: 'por-que-dos-encuestas-honradas-no-coinciden', en: 'why-two-honest-polls-disagree' },
     /* el caso, en puntos. margen(n): a cuánto de la verdad se quedan 95 de cada 100 encuestas a n personas; entre(n): cuánto se
        separan, como mucho, 95 de cada 100 parejas. separa(d): qué parte de las parejas se separa d puntos o más. parejas: lo que
