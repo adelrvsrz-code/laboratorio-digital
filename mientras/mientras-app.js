@@ -230,10 +230,13 @@ function rotulos(a, b) {
 /* El año, o el tramo cuando el corte es más ancho; y lo que hace de él, o lo que dura */
 function cabecera(a, b) {
   const inst = a === b, s = dura() ? S.sel : null, y = anoDe(), v = b > hoy + .6;
-  const t = prose(inst ? fAno(y) : s ? (s.i.a === s.i.b && (!s.z || s.z.a === s.z.b) ? T.f.tramo(fEx(s.i), s.z ? fEx(s.z) : T.ui.hoy, s.z && s.z.a < 0) : T.f.entre(fEx(s.i), s.z ? fEx(s.z) : T.ui.hoy)) : T.f.tramo(fAno(a), v ? T.ui.hoy : fAno(b - 1 + 1), a < 0 && b < 0));
+  let t = prose(inst ? fAno(y) : s ? (s.i.a === s.i.b && (!s.z || s.z.a === s.z.b) ? T.f.tramo(fEx(s.i), s.z ? fEx(s.z) : T.ui.hoy, s.z && s.z.a < 0) : T.f.entre(fEx(s.i), s.z ? fEx(s.z) : T.ui.hoy)) : T.f.tramo(fAno(a), v ? T.ui.hoy : fAno(b - 1 + 1), a < 0 && b < 0));
   const d = prose(inst ? T.f.hace(hoy - y, ent(hoy - y)) : s ? (L.junto ? '' : nombre(s).n + ', ') + fDura(s) : L.junto ? T.f.anos(VIDA) : T.f.unaVida(VIDA));
-  const zd = L.junto ? 13.5 : 15, x = L.junto && !inst ? 12 : L.xc + 8, Y = L.cab + (L.junto ? 23 : 28); let z = L.junto ? 23 : 30;
-  while (z > 13 && x + ancho(t, z, 800, FD) + 12 + ancho(d, zd, 400) > L.xh - 10) z--;
+  const zd = L.junto ? 13.5 : 15, x = L.junto && !inst ? 12 : L.xc + 8, Y = L.cab + (L.junto ? 23 : 28), zt = L.junto ? 23 : 30, cabe = (z, mas) => x + ancho(t, z, 800, FD) + mas <= L.xh - 10, baja = (mas, min) => { let z = zt; while (z > min && !cabe(z, mas)) z--; return z; }, con = 12 + ancho(d, zd, 400);
+  /* si con lo que duró la letra se queda en nada, va sola, que lo que duró ya lo dice la lectura; y si aun así no cabe, porque sus dos
+     extremos están en duda, del año más antiguo al más reciente */
+  let z = baja(con, 17); if (!cabe(z, con)) z = baja(0, 13);
+  if (s && !cabe(z, 0)) { t = prose(T.f.tramo(T.f.ano(s.i.a), s.z ? T.f.ano(s.z.b) : T.ui.hoy, s.z && s.z.b < 0)); z = baja(0, 13); }
   letra(z, 800, FD); escribe(t, x, Y, inst ? TINTA : COL.cian); let u = x + ancho(t, z, 800, FD) + 12;
   if (u + ancho(d, zd, 400) < L.xh - 6) { letra(zd, 400); escribe(d, u, Y, TENUE); u += ancho(d, zd, 400) + 18; }
   if (L.junto || !inst) return;
