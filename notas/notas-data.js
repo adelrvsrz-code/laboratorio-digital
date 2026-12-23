@@ -205,7 +205,42 @@ const SUMIDEROS = { mar: 3.0, tierra: 2.5 };
    cuerpo que se cambia al día, según Yamada y otros (2022) */
 const CENSO = { edad: 40, corazon: 50, agua: .099 };
 
+/* Nota de las encuestas. El país, la verdad y la semilla son los de la sala 2 de la exposición, tal como se abre. n: a cuánta
+   gente pregunta cada una; grande: la otra cantidad que dice el texto; cuantas: las parejas de la figura, que son las primeras
+   encuestas de la sala cogidas de dos en dos; lejos: desde cuántos puntos de separación se cuentan aparte; pesa: la parte de las
+   entrevistas que queda si corregir la muestra se come un tercio de lo que saben, como en las notas de la exposición */
+const PAREJAS = { n: 1000, grande: 4000, cuantas: 15, lejos: 2, pesa: 2 / 3 };
+
 const NOTAS = [
+  {
+    id: 'honradas', expo: 'encuesta', fecha: '2026-12-23',
+    slug: { es: 'por-que-dos-encuestas-honradas-no-coinciden', en: 'why-two-honest-polls-disagree' },
+    /* el caso, en puntos. margen(n): a cuánto de la verdad se quedan 95 de cada 100 encuestas a n personas; entre(n): cuánto se
+       separan, como mucho, 95 de cada 100 parejas. separa(d): qué parte de las parejas se separa d puntos o más. parejas: lo que
+       da cada encuesta de la figura, en %. cis(a, b): de un verano a otro, cuánto cambió lo que dio el CIS, a cuánta gente habría
+       que preguntar en dos encuestas iguales para que la cuenta fuera la misma (la media armónica) y la probabilidad de separarse
+       eso o más si nadie cambia de idea, con todas las entrevistas o con la parte que se diga */
+    caso: ({ ENC, PAISES, CIS, REDONDEO, INICIAL }) => {
+      const p = INICIAL.p / 100, { N } = PAISES.find(q => q.id === INICIAL.pais), { n, cuantas } = PAREJAS, margen = m => ENC.margen(p, m);
+      const da = i => { const e = ENC.encuesta(INICIAL.encuesta, i, Math.round(N * p), N); e.sigue(n); return 100 * e.v[ENC.PUESTO.get(n)] / n; };
+      const cis = (a, b, parte = 1) => { const [x, y] = [a, b].map(id => CIS.find(c => c.id === id)), de = c => ({ n: Math.round(c.n * parte), p: c.con / 100 }), d = y.con - x.con; return { d, n: 2 / (1 / x.n + 1 / y.n), por: ENC.separa(de(x), de(y), Math.abs(d) - REDONDEO) }; };
+      return { p, margen, entre: m => Math.SQRT2 * margen(m), separa: d => ENC.separa({ n, p }, { n, p }, d), parejas: Array.from({ length: cuantas }, (_, i) => [da(2 * i), da(2 * i + 1)]), cis };
+    },
+    enlaces: { expo: 'encuesta&k=100', monton: 'encuesta&k=100', sube: 'dos&a=2023&b=2024', baja: 'dos&a=2025&b=2026', urnas: 'dos&modo=urnas', bando: 'dos&modo=urnas&r=-2.2' },
+    figuras: ['parejas', 'caben'],
+    cifras(x) {
+      const { n, grande, cuantas, lejos, pesa } = PAREJAS, k = this.caso(x), d = k.parejas.map(([a, b]) => Math.abs(b - a)), sube = k.cis('2023', '2024'), baja = k.cis('2025', '2026'), u = x.ENC.urnas(x.TABLAS.urnas), dentro = u.e.reduce((s, e, i) => s + (Math.abs(e) <= x.ENC.margen(.5, u.m[i])), 0);
+      return {
+        p: [100 * k.p, 'num', 0], n: [n, 'num', 0], iguales: [100 * (1 - k.separa(100 / n)), 'num', 0], tercio: [1 / k.separa(lejos), 'num', 0], lejos: [lejos, 'num', 0],     /* el país, y dos encuestas en él: cuántas veces dan lo mismo y cuántas se separan */
+        margen: [k.margen(n), 'num', 1], entre: [k.entre(n), 'num', 1], doble: [2 * k.margen(n), 'num', 1], raiz: [Math.SQRT2, 'num', 1],                                    /* el margen de una, el de la distancia entre dos, y lo que no es */
+        grande: [grande, 'num', 0], entreGrande: [k.entre(grande), 'num', 1], juntas: [2 * n, 'num', 0], margenJuntas: [k.margen(2 * n), 'num', 1],                          /* con más gente, y juntando las dos */
+        parejas: [cuantas, 'num', 0], encuestas: [2 * cuantas, 'num', 0], separadas: [d.filter(v => v >= lejos - 1e-9).length, 'num', 0], mayor: [Math.max(...d), 'num', 1],  /* las de la figura */
+        sube: [Math.abs(sube.d), 'num', 1], unaSube: [1 / sube.por, 'num', 0], baja: [Math.abs(baja.d), 'num', 1], unaBaja: [Math.round(.01 / baja.por) * 100, 'num', 0],   /* la tortilla del CIS */
+        unaPesa: [Math.round(.1 / k.cis('2025', '2026', pesa).por) * 10, 'num', 0],                                                                                         /* y si corregir la muestra le quita un tercio */
+        total: [u.n, 'num', 0], dentro: [100 * dentro / u.n, 'num', 0],                                                                                                     /* las que se pudieron comparar con las urnas */
+      };
+    },
+  },
   {
     id: 'siete', expo: 'cuerpo', fecha: '2026-12-23',
     slug: { es: 'por-que-tu-cuerpo-no-se-renueva-entero-cada-siete-anos', en: 'why-your-body-doesnt-replace-itself-every-seven-years' },

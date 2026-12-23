@@ -14,6 +14,7 @@ const T = {
   },
 
   frases: {
+    'encuesta': 'Haz cien encuestas al mismo país y mira cuánto se alejan sin que nadie se equivoque.',
     'cuerpo': 'Cuenta tus células, pésalas y mira cuántas ya estaban ahí hace siete años.',
     'co2': 'Suelta cien granos y mira cuántos siguen en el aire 100 000 años después.',
     'mapa': 'Arrastra Groenlandia hasta el ecuador y mírala encoger.',

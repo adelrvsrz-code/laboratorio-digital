@@ -63,10 +63,11 @@ for (const f of hay) ok(deben.some(m => m.archivo === f), 'site/portada/' + f + 
 ok(junto(langs) === claves(S.PORTADAS), 'hay rutas de portada para idiomas sin archivo de textos');
 const T = Object.fromEntries(langs.map(l => [l, P.textos(l)]));
 /* las cifras de las frases salen de las cuentas de su exposición, las mismas que usa su nota; las del CO₂, de los granos que
-   hay en el aire el día que se sueltan y de hasta dónde llega el tiempo; la del cuerpo, de los años con los que se abre */
+   hay en el aire el día que se sueltan y de hasta dónde llega el tiempo; la del cuerpo, de los años con los que se abre; la de
+   las encuestas, de las que lleva la vista de su imagen */
 const cuenta = (id, k, d = 0) => +N.crudas(NOTAS.find(x => x.id === id))[k][0].toFixed(d);
 const { CO2, TABLAS, ESTUDIOS, EJE } = N.expo('co2'), granos = CO2.granos(TABLAS, ESTUDIOS, 0).aire.reduce((a, b) => a + b);
-const CIFRAS = { gemelos: [cuenta('gemelos', 'nave'), cuenta('gemelos', 'casa')], reloj: [cuenta('gps', 'neto', 1)], primos: [2], co2: [granos, EJE.max], cuerpo: [parseInt(N.expo('cuerpo').INICIAL.hace, 10)] };
+const CIFRAS = { gemelos: [cuenta('gemelos', 'nave'), cuenta('gemelos', 'casa')], reloj: [cuenta('gps', 'neto', 1)], primos: [2], co2: [granos, EJE.max], cuerpo: [parseInt(N.expo('cuerpo').INICIAL.hace, 10)], encuesta: [+LISTA.find(x => x.id === 'encuesta').hash.match(/k=(\d+)/)[1]] };
 const AMERICANO = /\b((met|cent|lit|fib)er(s|ed)?\b|(col|neighb|fav|harb)or|gray|analyz|(travel|model|label)(ed|ing)\b)/i;
 for (const l of langs) {
   ok(claves(T[l].ui) === claves(T.es.ui), l + ': ui no tiene las mismas claves que en español');
