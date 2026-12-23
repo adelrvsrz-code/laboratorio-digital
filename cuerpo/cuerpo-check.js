@@ -315,6 +315,11 @@ if (!DEL_NINO || PARTES.some(p => p.nino > 0 && !DEL_NINO.includes(p.id))) fail(
     for (const h of no) if (EX.vale(d, h)) fail('notas-data.js acepta un enlace que no vale:', h);
     if (!TIEMPOS.every(t => EX.vale(d, 'queda&edad=90&hace=' + t.id))) fail('notas-data.js no acepta todos los momentos del mando');
   }
+  /* y cada vecina se abre por lo que dice el enlace: el mismo cuerpo contado por átomos, y la curva del carbono 14 del aire */
+  for (const [id, h] of [['elementos', 'balanza&m=atomos'], ['co2', 'molecula&c=1']]) {
+    if (!tpl.includes('href="{{EXPO:' + id + '}}#' + h.replace('&', '&amp;') + '"')) fail('el enlace con', id, 'debe abrirla en', h);
+    if (!NOTASLIB.datos().EXPOS[id].vale(NOTASLIB.expo(id), h)) fail(id, 'no entiende el enlace', h);
+  }
 }
 
 /* ---------- 7. textos: un archivo por idioma; el español es la referencia ---------- */

@@ -273,6 +273,7 @@ if (tpl.indexOf('{{BASE}}') > tpl.indexOf('{{TEXTOS}}') || tpl.indexOf('{{TEXTOS
 for (const v of VISTAS) if (!tpl.includes('id="t-' + v + '"') || !tpl.includes('id="f-' + v + '"')) fail('la plantilla debe tener la pestaña y la fila de controles de la sala', v);
 for (const v of MODOS.concat(CAPAS)) if (!tpl.includes('data-v="' + v + '"')) fail('la plantilla debe tener el botón', v);
 if (!tpl.includes('body data-vista="' + VISTAS[0] + '"')) fail('la plantilla debe arrancar en la primera vista');
+if (!/<p class="lee">[^\n]*\{\{EXPO:cuerpo\}\}/.test(tpl) || !app.includes("$$('#d-help p:not(.errores):not(.lee), #d-help dd')) el.textContent")) fail('el enlace de la ayuda con «El censo de tu cuerpo» va en un párrafo .lee, y la lógica no debe reescribirlo: lo dejaría sin enlace');
 const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]))];
 /* los textos que elementos-app.js pide con la clave escrita entera, T.ui['clave'], y las frases, T.f.nombre */
 const uiApp = [...new Set([...app.matchAll(/T\.ui\[['"]([^'"]+)['"]\]/g)].map(m => m[1]))];
