@@ -682,6 +682,7 @@ function zona(x, y, r) {
   let m = 1e9, id = null; for (const p of o.puertos) { const d = hypot(p[0] - x, p[1] - y); if (d < m) { m = d; id = p[2]; } } return { q: 'puerto', id, d: m };
 }
 let arr = null, atendido = 0;
+function sinRaton() { if (S.raton) { S.raton = null; S.dirty = true; } }
 function llevar(e) {
   const x = e.clientX, y = e.clientY, a = arr, o = L.corro || L.mapa, c = L.cur; if (S.vista !== 'caer') S.vivo = false;
   if (a.z.q === 'caida') S.h = clamp(round((a.h + (x - a.x) / (.6 * L.caer.w) * CAIDA.max) / CAIDA.paso) * CAIDA.paso, 0, CAIDA.max);
@@ -693,7 +694,7 @@ function llevar(e) {
 }
 stage.addEventListener('pointerdown', e => {
   if (e.button > 0 || arr) return; const z = zona(e.clientX, e.clientY, e.pointerType === 'mouse' ? 18 : 28); if (!z) return;
-  arr = { id: e.pointerId, x: e.clientX, y: e.clientY, t: S.t, h: S.h, z, va: z.q === 'mes' }; stage.setPointerCapture(e.pointerId); quitarPista(); S.raton = null; if (z.q !== 'puerto') { parar(); arr.t = S.t; arr.h = S.h; } if (arr.va) llevar(e);
+  arr = { id: e.pointerId, x: e.clientX, y: e.clientY, t: S.t, h: S.h, z, va: z.q === 'mes' }; stage.setPointerCapture(e.pointerId); quitarPista(); sinRaton(); if (z.q !== 'puerto') { parar(); arr.t = S.t; arr.h = S.h; } if (arr.va) llevar(e);
 });
 stage.addEventListener('pointermove', e => {
   if (arr) {
@@ -704,7 +705,7 @@ stage.addEventListener('pointermove', e => {
   const z = zona(e.clientX, e.clientY, 18), id = !z ? null : z.q === 'luna' ? 'luna' : z.q === 'puerto' && z.d < 26 ? z.id : null; stage.className = !z ? '' : z.q === 'puerto' ? 'pulsa' : z.q === 'luna' ? 'coge' : 'lado';
   if (id !== S.raton) { S.raton = id; S.dirty = true; }
 });
-stage.addEventListener('pointerleave', () => { if (S.raton) { S.raton = null; S.dirty = true; } });
+stage.addEventListener('pointerleave', sinRaton);
 /* donde queda lo que se suelta: la hora, en punto de diez minutos; en la sala 2, la Luna, en un día entero, a la misma hora del reloj */
 function soltarla(a) {
   if (a.z.q === 'luna' && S.vista === 'luna-y-sol') { const q = P(); S.t = redondo(desdeLocal(local(a.t, q.tz) + round((S.t - a.t) / DIA) * DIA, q.tz)); } else if (a.z.q !== 'caida') S.t = redondo(S.t);

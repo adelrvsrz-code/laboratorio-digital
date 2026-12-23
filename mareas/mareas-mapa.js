@@ -81,9 +81,10 @@ function prepara(D) {
   return { ok, hondo, ondas: D.ondas.split(' '), IX: Int32Array.from(IX), U, K, Z: new Float32Array(N), D: new Float32Array(N) };
 }
 /* La altura del mar de verdad en cada celda (M.Z, metros) y lo que sube por hora (M.D). Las ocho ondas valen dentro de un tramo en
-   el que las correcciones del nodo no cambian */
+   el que las correcciones del nodo no cambian. Donde el atlas no tiene mar, cero: el dibujo cubre también la tierra, y sin esto el mar
+   Caspio, que en estas costas es un hueco, se quedaba con el color que él le hubiera puesto */
 function alturas(M, ms) {
-  const f = MAREA.fases(ms), { IX, U, K, Z, D } = M, C = new Float32Array(K), E = new Float32Array(K);
+  const f = MAREA.fases(ms), { IX, U, K, Z, D } = M, C = new Float32Array(K), E = new Float32Array(K); Z.fill(0); D.fill(0);
   M.ondas.forEach((o, k) => { const [v, q] = f[o], w = MAREA.VEL[o]; C[2 * k] = q * cos(v); C[2 * k + 1] = q * sin(v); E[2 * k] = -w * q * sin(v); E[2 * k + 1] = w * q * cos(v); });
   for (let i = 0, p = 0; i < IX.length; i++) { let z = 0, d = 0; for (let k = 0; k < K; k++, p++) { const u = U[p]; z += u * C[k]; d += u * E[k]; } Z[IX[i]] = z; D[IX[i]] = d; }
 }
