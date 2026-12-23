@@ -291,13 +291,14 @@ function disponerQueda(x, y, w, h) {
 }
 const nuevasHoy = () => cuantas(CUE.nuevas(PARTES.filter(p => p.id !== 'plaquetas'), S.edad), 2);
 /* La cifra: cuántas de cada cien ya estaban; lo que cambia entre estudios; y las que nadie ha medido. De hoy, donde estarían
-   todas, se dice cuántas se hacen */
+   todas, se dice cuántas se hacen. Si falta sitio, lo último que se quita es de qué son: 50 de cada 100 kilos no son 50 de
+   cada 100 células */
 function cifraQueda(modo) {
   const o = L.num, d = diasEn(V.u), c = cuenta(entero(modo, d)), pesar = modo === 'pesar', h = cuando(cercano(V.u)), f = (a, b) => pesar ? T.f[b] : T.f[a];
   const grande = d === 0 ? nuevasHoy() : T.f.decada(ent(c.n), F.num(c.base)), l = [];
   if (d === 0) l.push([[T.f.cvHoy()], 600, TINTA], [[T.f.cvHoySin()], 500, TENUE]);
   else {
-    l.push([d === Infinity ? [f('cvNino', 'cvNinoKg')(), T.f.cvNinoC()] : [f('cvYa', 'cvYaKg')(h), T.f.cvYaC(h)], 600, TINTA]);
+    l.push([d === Infinity ? [f('cvNino', 'cvNinoKg')(), f('cvNinoC', 'cvNinoKgC')()] : [f('cvYa', 'cvYaKg')(h), f('cvYaC', 'cvYaKgC')(h), T.f.cvYaCC(h)], 600, TINTA]);
     if (d !== Infinity) l.push([[T.f.cvEstudios(ent(c.a), ent(c.b)), T.f.cvEstudiosC(ent(c.a), ent(c.b))], 500, TENUE]);
     if (c.sin) l.push([[f('cvSin', 'cvSinKg')(ent(c.sin)), T.f.cvSinC(ent(c.sin))], 500, TENUE, true]);
   }

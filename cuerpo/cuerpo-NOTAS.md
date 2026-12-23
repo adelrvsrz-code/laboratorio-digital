@@ -120,6 +120,7 @@ Un grano es un sello: se dibuja una vez por color y tamaño y después solo se c
 30. **Niveles de certeza propios.** `med` (medido en personas), `est` (estimación con margen), `mod` (sale de la cuenta de la página), `ref` (el valor que da su fuente), `deb` (en debate), `nada` (sin medir en personas) y `convenio` (una elección declarada).
 31. **Nada de consejos ni de «edad biológica».** Que un tejido se renueve deprisa o despacio no dice si está sano. La nota «Lo que queda fuera» lo dice.
 32. **En inglés.** *Count* y *weigh* para el interruptor, *grain* para el grano, *what is left of you* para la sala 2, *not measured* para lo que nadie ha medido.
+33. **Si falta sitio, la unidad es lo último que se quita.** La versión publicada el 23 de diciembre de 2026 acortaba en los móviles lo que va bajo la cifra grande y, al pesar, dejaba «50 de cada 100 ya estaban hace 7 años». Eran kilos, y la página enseña justo que no es lo mismo que contar. Corregido ese mismo día: «kilos ya estaban…» y «células ya estaban…» caben en todos los tamaños del barrido, y la comprobación exige la palabra.
 
 ### Cambios respecto al plan
 
