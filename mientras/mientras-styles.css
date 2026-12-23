@@ -92,6 +92,7 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .chipb:hover{background:rgba(255,255,255,.08)}
 .chipb.fuerte{background:var(--ink);color:#071020;border-color:transparent;font-weight:600}
 .chipb.fuerte:hover{background:#fff}
+.chipb[aria-pressed="true"]{background:var(--tint);color:#071020;border-color:transparent}      /* «Todo», mientras se ve la historia entera */
 .chipb.redondo{width:36px;height:36px;padding:0;font-size:17px;line-height:1}
 .zoom{display:flex;gap:8px;margin-left:auto;flex:none}
 /* la exposición vecina: la misma historia en una regla logarítmica */
@@ -209,7 +210,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .seg [data-v="ano"]{display:none}     /* «Una vida» queda sola: se pulsa otra vez para volver a un año */
   .chipb .largo{display:none}
   .chipb .corto{display:inline}
-  #hint{white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 48px);border-radius:16px}
+  #hint{white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 48px);border-radius:16px;padding:3px 11px;font-size:12.5px;line-height:18px}      /* más pequeño, 26 px de alto: tiene que caber en el renglón de una fila, detrás de su rótulo, sin rozar los de las vecinas (24 px entre filas en 320 × 568) */
   dialog.ficha{margin:auto auto 0;width:100%;max-width:100%;max-height:min(76vh,640px);border-radius:20px 20px 0 0;border-width:1px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 }
 @media (max-width:380px){
@@ -266,6 +267,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .low .seg [data-v="ano"]{display:none}
 .low .chipb .largo{display:none}
 .low .chipb .corto{display:inline}
+.low #hint{padding:3px 11px;font-size:12.5px;line-height:18px}
 @media (max-width:700px){
   .low .cuando .largo{display:none}
   .low .cuando .corto{display:inline}

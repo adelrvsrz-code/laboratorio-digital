@@ -40,7 +40,7 @@ const LUGARES = [
 
 /* Las fuentes: la institución que responde de ella (su nombre, en los textos) y su página. «met» no está en la lista: su
    dirección sale del lugar y del año (MTT.pagina) */
-const LAR = 'https://www.larousse.fr/encyclopedie/', MLI = 'https://www.metmuseum.org/toah/hd/', COA = 'http://afe.easia.columbia.edu/timelines/', KOT = 'https://kotobank.jp/word/%E8%B6%B3%E5%88%A9%E7%BE%A9', LCR = 'https://www.larousse.fr/dictionnaires/chronologie/';
+const LAR = 'https://www.larousse.fr/encyclopedie/', MLI = 'https://www.metmuseum.org/toah/hd/', COA = 'http://afe.easia.columbia.edu/timelines/', KOT = 'https://kotobank.jp/word/%E8%B6%B3%E5%88%A9%E7%BE%A9', LCR = 'https://www.larousse.fr/dictionnaires/chronologie/', HAR = 'https://timelinesouthasianhistory.hsites.harvard.edu/';
 const FUENTES = {
   /* museo Met: listas de gobernantes */
   misl: ['met', MLI + 'isru/hd_isru.htm'], msur: ['met', MLI + 'ssar/hd_ssar.htm'], mchi: ['met', MLI + 'chem/hd_chem.htm'], mrom: ['met', MLI + 'roru/hd_roru.htm'],
@@ -85,11 +85,12 @@ const FUENTES = {
   ash: ['ashmolean', 'http://jameelcentre.ashmolean.org/Iznik/sultans.htm'],
   /* Oriente Próximo e Irán */
   icoi: ['islamiccoins', 'http://islamiccoins.ancients.info/mamluk/alZahirJaqmaq.htm'],
-  petry: ['cambridge', 'https://www.cambridge.org/core/books/mamluk-sultanate/synopsis-of-events/EFAB029E15449EA793225265E08B9226'], uee: ['ucla', 'https://uee.ucla.edu/chronology'],
+  petry: ['cambridge', 'https://www.cambridge.org/core/books/mamluk-sultanate/synopsis-of-events/EFAB029E15449EA793225265E08B9226'], uee: ['ucla', 'https://uee.ucla.edu/chronology'], c14e: ['science', 'https://doi.org/10.1126/science.1189395'],
   icro: ['iranica', 'https://iranicaonline.org/articles/chronology-of-iranian-history'], iirq: ['iranica', 'https://iranicaonline.org/articles/iraq-iii-mongols-to-safavids'], iirq4: ['iranica', 'https://iranicaonline.org/articles/iraq-iv-safavid-period'], iaq: ['iranica', 'https://iranicaonline.org/articles/aq-qoyunlu'],
   hqar: ['historyfiles', 'https://www.historyfiles.co.uk/KingListsMiddEast/AnatoliaQaraQoyunlu.htm'], ebot: ['ebsco', 'https://www.ebsco.com/research-starters/history/ottoman-safavid-wars'],
   /* India, China y Japón */
-  harv: ['harvard', 'https://timelinesouthasianhistory.hsites.harvard.edu/'], prit: ['columbia', 'https://franpritchett.com/00routesdata/1700_1799/latermughals/latermughals.html'],
+  harv: ['harvard', HAR + 'chronology'], harvd: ['harvard', HAR + 'political-disintegration-northern-south-asia-c-1390-1450'], harvl: ['harvard', HAR + 'lodis-c-1451-ce-1526-ce'], harvm: ['harvard', HAR + 'mughal-period-and-transition-c-1526-ce-1707-ce'],
+  prit: ['columbia', 'https://franpritchett.com/00routesdata/1700_1799/latermughals/latermughals.html'],
   cchi: ['columbia', COA + 'china_timeline.htm'], cmin: ['columbia', 'https://afe.easia.columbia.edu/special/china_1000ce_mingvoyages.htm'], cjap: ['columbia', COA + 'japan_timeline.htm'], csur: ['columbia', COA + 'southasia_timeline.htm'],
   nla: ['nla', 'https://www.library.gov.au/learn/digital-classroom/celestial-empire/emperors'], bm: ['british', 'https://britishmuseum.iro.bl.uk/concern/books/97c3f2e8-57bd-4b38-be78-5b84c9d264fb'],
   lfe6: ['larousse', LAR + 'personnage/Ferdinand_VI/119287'], lhe4: ['larousse', LAR + 'personnage/Henri_IV/123604'], lmar: ['larousse', LAR + 'personnage/Charles_Martel/112818'], lven: ['larousse', LAR + 'ville/Venise/148536'], lmur: ['larousse', LAR + 'personnage/Murad_IV/134417'], hist: ['history', 'https://www.history.com/this-day-in-history/october-3/iraq-wins-independence'],
@@ -145,7 +146,7 @@ const HITOS = {
   'songhai-empieza': ['sah', 'met:1464/1465 lson+lmal+hson:1464'],
   'tondibi': ['sah', 'met+lmal+lson+hson+embmali:1591', { p: 2 }],
   'pachas-acaban': ['sah', 'lmal+arma:1737'],
-  'segu-empieza': ['sah', 'lseg+embmali:1712'],
+  'segu-empieza': ['sah', 'lseg+embmali+mseg:1712'],
   'segu-cae': ['sah', 'lseg+embmali:1861'],
   'franceses-en-mali': ['sah', 'embmali:1890/1898 lmal:1898'],
   'mali-independiente': ['sah', 'lmal+embmali:1960', { p: 3 }],
@@ -294,7 +295,7 @@ const HITOS = {
   'medos': ['ira', 'icro:-708 lira:-612'],
   'ciro-vence-a-los-medos': ['ira', 'icro:-550 lira:~-550'],
   'persepolis-cae': ['ira', 'mmes+lira+icro:-330'],
-  'partos': ['ira', 'met+icro:-247'],
+  'partos': ['ira', 'met+icro:-247 lira:~-150'],
   'sasanidas': ['ira', 'met+lira+icro:224'],
   'yazdegerd-muere': ['ira', 'met+lira+icro:651'],
   'tahiries': ['ira', 'met+lira+icro:820'],
@@ -302,7 +303,7 @@ const HITOS = {
   'selyucidas-acaban': ['ira', 'met+icro:1157 lira:1194'],
   'mongoles-en-iran': ['ira', 'met:1221 lira+icro:1220', { p: 2 }],
   'mongoles-de-iran-acaban': ['ira', 'met:1353 misl:1335/1353 lira+iirq:1335'],
-  'tamerlan': ['ira', 'met+misl:1370 lira:1360'],
+  'tamerlan-en-iran': ['ira', 'met:1380 met.08wai:1389 icro:1393'],
   'timuridas-acaban': ['ira', 'met:1508 ltim:1507'],
   'qara-en-iran': ['ira', 'met+hqar:1406'],
   'aq-en-iran': ['ira', 'met+icro:1469 iaq+lira:1468'],
@@ -317,7 +318,7 @@ const HITOS = {
   'indo-acaba': ['ind', 'met:~-1900 lind:~-1750 csur:-1750'],
   'ganges': ['ind', 'met:-800/-701'],
   'maurya': ['ind', 'met:~-323 csur:-324 harv:~-321 lind:~-320'],
-  'maurya-acaba': ['ind', 'met:~-185/-180 csur:-200 harv:-181'],
+  'maurya-acaba': ['ind', 'met:~-185/-180 csur:-200 harv:~-181'],
   'kushan-acaba': ['ind', 'met:201/300 csur:200 harv:~300'],
   'gupta': ['ind', 'met:~318/321 csur:320 lind:320/330'],
   'gupta-acaba': ['ind', 'met:~500 csur:500 harv:~550 lind:550'],
@@ -326,9 +327,9 @@ const HITOS = {
   'pratihara': ['ind', 'met:~730 harv:~700'],
   'mahmud-de-gazni': ['ind', 'met.07ssn:1019 lind:1000/1027'],
   'sultanato-de-delhi': ['ind', 'met+msur+lind:1206 csur:1192', { p: 3 }],
-  'vijayanagar': ['ind', 'met.07sss+lind+harv+csur:1336'],
+  'vijayanagar': ['ind', 'met.07sss+lind+csur:1336 harvd:~1336'],
   'vijayanagar-cae': ['ind', 'met+lind:1565 csur:1646'],
-  'panipat': ['ind', 'met+msur+lind+harv+csur:1526', { p: 2 }],
+  'panipat': ['ind', 'met+msur+lind+csur:1526 harvm:~1526', { p: 2 }],
   'corona-britanica': ['ind', 'msur+csur+lind:1858', { p: 3 }],
   'india-independiente': ['ind', 'csur+lind:1947', { p: 1 }],
   /* China */
@@ -440,7 +441,10 @@ const HITOS = {
    segundo hito, sigue hoy. o: qué hueco de la banda ocupa cuando coincide con otro (0, el de arriba); v: 1, el que se nombra
    cuando solo cabe uno; -1, se llama como el lugar y no se nombra; c: el imperio al que pertenece, si ocupó tres o más de los
    trece lugares: es lo único que se colorea; m: si es el mismo de otro lugar y no llega a tres, cuál es allí. En una frase se
-   nombra una vez */
+   nombra una vez. d: 1, su propia fuente no lo da por confirmado: se dibuja más tenue y ninguna frase lo nombra. r: 1, de él son
+   los reinados de la lista de su lugar mientras coincide con otros estados (los reyes de Castilla no lo son de Aragón ni de
+   Granada): con eso, y con lo que diga cada reinado (de, durante, ajeno), el rótulo del corte une a cada gobernante con su
+   estado y solo con el suyo (MTT.deQuien) */
 const ESTADOS = {
   mex: [
     ['olmecas', 'olmecas-empiezan', 'olmecas-acaban'],
@@ -461,7 +465,7 @@ const ESTADOS = {
     ['tiwanaku', 'tiwanaku-empieza', 'tiwanaku-acaba', { o: 2 }],
     ['cuzco', 'cuzco-se-funda', 'incas-se-expanden', { o: 1 }],
     ['chimu', 'chimu-empieza', 'chimu-cae'],
-    ['inca', 'incas-se-expanden', 'cuzco-cae', { o: 1 }],
+    ['inca', 'incas-se-expanden', 'cuzco-cae', { o: 1, r: 1 }],
     ['peru-virreinato', 'cuzco-cae', 'peru-independiente', { c: 'hispana' }],
     ['peru', 'peru-independiente', null, { v: -1 }],
   ],
@@ -469,9 +473,9 @@ const ESTADOS = {
     ['yenne', 'yenne-empieza', 'yenne-acaba', { o: 2 }],
     ['ghana', 'ghana-empieza', 'ghana-cae'],
     ['mali', 'mali-empieza', 'mali-acaba'],
-    ['songhai', 'songhai-empieza', 'tondibi', { o: 1 }],
+    ['songhai', 'songhai-empieza', 'tondibi', { o: 1, r: 1 }],
     ['pachas', 'tondibi', 'pachas-acaban'],
-    ['segu', 'segu-empieza', 'segu-cae', { o: 1 }],
+    ['segu', 'segu-empieza', 'segu-cae', { o: 1, r: 1 }],
     ['tukulor', 'segu-cae', 'franceses-en-mali'],
     ['mali-frances', 'franceses-en-mali', 'mali-independiente'],
     ['mali-republica', 'mali-independiente', null, { v: -1 }],
@@ -482,15 +486,16 @@ const ESTADOS = {
     ['hispania', 'roma-en-hispania', 'barbaros-en-hispania', { c: 'roma' }],
     ['visigodos', 'barbaros-en-hispania', 'arabes-en-hispania'],
     ['al-andalus-califal', 'arabes-en-hispania', 'emirato-de-cordoba', { o: 1, c: 'califato' }],
-    ['cordoba', 'emirato-de-cordoba', 'cordoba-se-deshace', { o: 1, v: 1 }],
+    ['cordoba', 'emirato-de-cordoba', 'califato-de-cordoba', { o: 1, v: 1 }],
+    ['cordoba-califato', 'califato-de-cordoba', 'cordoba-se-deshace', { o: 1, v: 1 }],
     ['taifas', 'cordoba-se-deshace', 'almoravides-en-hispania', { o: 1 }],
     ['almoravides', 'almoravides-en-hispania', 'almohades-en-hispania', { o: 1 }],
     ['almohades', 'almohades-en-hispania', 'almohades-acaban', { o: 1 }],
     ['granada', 'granada-empieza', 'granada-cae', { o: 1 }],
     ['asturias', 'covadonga', 'leon-y-castilla'],
-    ['castilla', 'leon-y-castilla', 'castilla-y-aragon'],
+    ['castilla', 'leon-y-castilla', 'castilla-y-aragon', { r: 1 }],
     ['aragon', 'aragon-y-cataluna', 'castilla-y-aragon', { o: .5 }],
-    ['reyes-catolicos', 'castilla-y-aragon', 'carlos-en-espana', { c: 'hispana' }],
+    ['reyes-catolicos', 'castilla-y-aragon', 'carlos-en-espana', { c: 'hispana', r: 1 }],
     ['austrias', 'carlos-en-espana', 'borbones-en-espana', { c: 'hispana' }],
     ['borbones-espana', 'borbones-en-espana', 'gloriosa', { c: 'hispana' }],
     ['sexenio', 'gloriosa', 'restauracion-espanola'],
@@ -548,7 +553,7 @@ const ESTADOS = {
     ['ana-roma', 'pergamo-a-roma', 'constantinopla', { c: 'roma' }],
     ['bizancio', 'constantinopla', 'constantinopla-cae', { c: 'roma' }],
     ['rum', 'rum-empieza', 'rum-acaba', { o: 1 }],
-    ['otomano', 'osman', 'sultanato-abolido', { o: 1, c: 'otoman' }],
+    ['otomano', 'osman', 'sultanato-abolido', { o: 1, c: 'otoman', r: 1 }],
     ['turquia', 'republica-turca', null, { v: -1 }],
   ],
   egi: [
@@ -616,10 +621,11 @@ const ESTADOS = {
     ['selyucidas', 'selyucidas', 'selyucidas-acaban'],
     ['corasmios', 'selyucidas-acaban', 'mongoles-en-iran'],
     ['ira-mongoles', 'mongoles-en-iran', 'mongoles-de-iran-acaban', { c: 'mongol' }],
-    ['timuridas', 'tamerlan', 'timuridas-acaban'],
+    ['ira-muzafaries', 'mongoles-de-iran-acaban', 'tamerlan-en-iran'],
+    ['timuridas', 'tamerlan-en-iran', 'timuridas-acaban'],
     ['ira-qara', 'qara-en-iran', 'aq-en-iran', { o: 1 }],
     ['ira-aq', 'aq-en-iran', 'ismail', { o: 1 }],
-    ['safavidas', 'ismail', 'safavidas-caen'],
+    ['safavidas', 'ismail', 'safavidas-caen', { r: 1 }],
     ['afsaries-y-zand', 'nader', 'zand-acaban'],
     ['kayar', 'zand-acaban', 'kayar-acaban'],
     ['pahlavi', 'kayar-acaban', 'revolucion-irani'],
@@ -635,15 +641,15 @@ const ESTADOS = {
     ['harsha', 'harsha', 'harsha-muere'],
     ['pratihara', 'pratihara', 'mahmud-de-gazni'],
     ['rajputas', 'mahmud-de-gazni', 'sultanato-de-delhi'],
-    ['delhi', 'sultanato-de-delhi', 'panipat'],
+    ['delhi', 'sultanato-de-delhi', 'panipat', { r: 1 }],
     ['vijayanagar', 'vijayanagar', 'vijayanagar-cae', { o: 1 }],
-    ['mogol', 'panipat', 'corona-britanica'],
+    ['mogol', 'panipat', 'corona-britanica', { r: 1 }],
     ['compania', 'plassey', 'corona-britanica', { o: 1, c: 'britan' }],
     ['raj', 'corona-britanica', 'india-independiente', { c: 'britan' }],
     ['india', 'india-independiente', null, { v: -1 }],
   ],
   chi: [
-    ['xia', 'xia', 'shang'],
+    ['xia', 'xia', 'shang', { d: 1 }],
     ['shang', 'shang', 'zhou'],
     ['zhou-occidental', 'zhou', 'zhou-oriental'],
     ['primaveras-y-otonos', 'zhou-oriental', 'combatientes'],
@@ -687,10 +693,15 @@ const ESTADOS = {
 const IMPERIOS = { persia: '#a486d7', roma: '#b8492e', califato: '#b49a2f', mongol: '#994caa', otoman: '#348dcf', hispana: '#47aa62', britan: '#ca5794' };
 
 /* Reinados y gobiernos de cada lugar, en orden: [id, lecturas de «desde..hasta», opciones]. t: el tratamiento que lleva en una
-   frase (papa, era, sogun; sus palabras, en los textos). g: no es un reinado, y no se cuenta con ellos. Quien reinó dos veces
-   lleva dos líneas. En China cada línea es una era, no una persona: Zhengtong y Tianshun son el mismo emperador. Se dibujan debajo de su estado. Donde un lugar pasa a manos de otro
+   frase (papa, era, sogun; sus palabras, en los textos). g: no es un reinado, y no se cuenta con ellos. durante: solo vale
+   mientras dura ese estado de su lugar (Tamerlán reinaba en Samarcanda antes de entrar en Irán). de: de qué estado
+   es, donde no basta con mirar cuál hay ese año: hay dos listas a la vez (los timúridas y los Qara Qoyunlu), su reinado sigue cuando
+   su estado ya no está (Pío IX, papa hasta 1878, no es del Reino de Italia) o empieza antes que él (Ciro reinaba ya bajo los
+   medos), o las fuentes no coinciden en cuándo llega su estado (Ieyasu y el sogunato de Edo). ajeno: reina aquí sin ser de ninguno
+   de los estados de la fila, y el rótulo del corte no lo une a ninguno (Alejandro no es un seléucida, ni José I un Borbón, ni Sher
+   Shah un mogol). Quien reinó dos veces lleva dos líneas. En China cada línea es una era, no una persona: Zhengtong y Tianshun son el mismo emperador. Se dibujan debajo de su estado. Donde un lugar pasa a manos de otro
    (Nueva España, Egipto otomano…), reinan los de aquel: `prestado`, en LUGARES */
-const S1 = { t: 'sogun' };
+const S1 = { t: 'sogun' }, TK = { t: 'sogun', de: 'edo' }, QQ = { de: 'ira-qara' }, AQ = { de: 'ira-aq' }, ML = { de: 'mali' }, SF = { de: 'safavidas' }, AJ = { ajeno: 1 };
 const REINADOS = {
   mex: [
     ['acamapichtli', 'met:~1372/1375..~1391/1395 ucsd+hazt:1372..1391 lazt:~1372..~1391'], ['huitzilihuitl', 'met.07cam:~1391/1396..1417 ucsd:1391..1414 hazt:1391..1416'], ['chimalpopoca', 'ucsd:1415..1426 hazt:1416..1427'],
@@ -702,14 +713,14 @@ const REINADOS = {
     ['huascar-y-atahualpa', 'met:~1527..~1533 linc:1525/1527..1533'],
   ],
   sah: [
-    ['sundiata', 'met:~1230/1235..1255 whe:1230..1255 lmal:..1255'], ['mansa-musa', 'met:1312.. lmal+whe:1312..1337'], ['sonni-ali', 'met+lson+lmal+hson+embmali+wson:1464..1492'], ['askia-mohamed', 'met+hson:1493..1528 lson+lask+lmal:1492..1528 wson:1494..1528'],
+    ['sundiata', 'met:~1230/1235..1255 whe:1230..1255 lmal:..1255', ML], ['mansa-musa', 'met:1312.. lmal+whe:1312..1337', ML], ['sonni-ali', 'met+lson+lmal+hson+embmali+wson:1464..1492'], ['askia-mohamed', 'met+hson:1493..1528 lson+lask+lmal:1492..1528 wson:1494..1528'],
     ['askia-musa', 'hson:1528..1531'], ['askia-benkan', 'hson:1531..1537'], ['askia-ismail', 'hson:1537..1539'], ['askia-ishaq1', 'hson:1539..1549'], ['askia-daud', 'hson+lask+wson:1549..1582'], ['askia-hach', 'hson:1582..1586'], ['askia-bana', 'hson:1586..1588 wson:1586..'], ['askia-ishaq2', 'hson:1588..1591 lask:..1591'],
     ['biton', 'lseg+embmali+mseg:1712..1755'], ['ngolo', 'lseg:1770..1787'], ['monzon', 'lseg:1790..1808'], ['da-monzon', 'lseg:1808..1827'],
   ],
   esp: [
-    ['juan2', 'par3+bv3:1406.. par2+pjua:..1454'], ['enrique4', 'met+lhe4:1454..1474'], ['isabel-y-fernando', 'met+cene+prado:1474..1504'], ['juana', 'met+cene:1504..1516 prado:1504..'], ['carlos1', 'met+cene+lesp:1516..1556'], ['felipe2', 'met+cene:1556..1598'],
+    ['juan2', 'par3+bv3:1406.. par2+pjua:..1454'], ['enrique4', 'met+lhe4:1454..1474'], ['isabel-y-fernando', 'met+cene+prado:1474..1504'], ['juana', 'met:1504..1516 cene+prado:1504..'], ['felipe1', 'cene+prado:1506..1506'], ['carlos1', 'met+cene+lesp:1516..1556'], ['felipe2', 'met+cene:1556..1598'],
     ['felipe3', 'cene+prado+lesp:1598..1621 met:1598..'], ['felipe4', 'cene+prado+lesp:1621..1665'], ['carlos2', 'cene+lesp:1665..1700'], ['felipe5', 'cene+lesp+lbor:1700.. lfv+plui:..1724'], ['luis1', 'lfv+plui:1724..1724'], ['felipe5b', 'lfv+plui:1724..1746 cene+lesp:..1746'], ['fernando6', 'cene+lfe6:1746..1759'], ['carlos3', 'cene+lesp:1759..1788'],
-    ['carlos4', 'cene+lesp:1788..1808 lbor:..1808'], ['fernando7a', 'cene+lesp:1808..1808'], ['jose1', 'cene:1808..1813 lesp:1808..'], ['fernando7', 'cene:1813..1833 lesp:1814..1833 lbor:1814..'], ['isabel2', 'cene+lesp:1833..1868 lbor:..1868'], ['amadeo', 'cene:1870..1873 lesp:..1873'],
+    ['carlos4', 'cene+lesp:1788..1808 lbor:..1808'], ['fernando7a', 'cene+lesp:1808..1808'], ['jose1', 'cene:1808..1813 lesp:1808..', AJ], ['fernando7', 'cene:1813..1833 lesp:1814..1833 lbor:1814..'], ['isabel2', 'cene+lesp:1833..1868 lbor:..1868'], ['amadeo', 'cene:1870..1873 lesp:..1873'],
     ['alfonso12', 'cene:1874..1885 lbor:1874..'], ['alfonso13', 'cene:1886..1931 lbor+lesp:..1931'], ['juan-carlos1', 'cene+lbor:1975..2014'], ['felipe6', 'cene+lbor:2014..'],
   ],
   fra: [
@@ -726,7 +737,7 @@ const REINADOS = {
       ['pio4', 1559, 1565], ['pio5', 1566, 1572], ['gregorio13', 1572, 1585], ['sixto5', 1585, 1590], ['urbano7', 1590, 1590], ['gregorio14', 1590, 1591], ['inocencio9', 1591, 1591], ['clemente8', 1592, 1605], ['leon11', 1605, 1605], ['pablo5', 1605, 1621], ['gregorio15', 1621, 1623],
       ['urbano8', 1623, 1644], ['inocencio10', 1644, 1655], ['alejandro7', 1655, 1667], ['clemente9', 1667, 1669], ['clemente10', 1670, 1676], ['inocencio11', 1676, 1689], ['alejandro8', 1689, 1691], ['inocencio12', 1691, 1700], ['clemente11', 1700, 1721], ['inocencio13', 1721, 1724],
       ['benedicto13', 1724, 1730], ['clemente12', 1730, 1740], ['benedicto14', 1740, 1758], ['clemente13', 1758, 1769], ['clemente14', 1769, 1774], ['pio6', 1775, 1799], ['pio7', 1800, 1823], ['leon12', 1823, 1829], ['pio8', 1829, 1830], ['gregorio16', 1831, 1846], ['pio9', 1846, 1878],
-    ].map(([id, a, b]) => [id, `vat+ne:${a}..${b}`, { t: 'papa' }]),
+    ].map(([id, a, b]) => [id, `vat+ne:${a}..${b}`, { t: 'papa', de: 'estados-pontificios' }]),
   ],
   ana: [
     ['justiniano', 'mbiz+lbiz:527..565'], ['basilio2', 'mbiz+lbiz:976..1025'],
@@ -737,7 +748,7 @@ const REINADOS = {
     ['abdulaziz', 'misl+ash:1861..1876'], ['murad5', 'misl+ash:1876..1876'], ['abdulhamid2', 'misl+ash:1876..1909'], ['mehmed5', 'misl+ash:1909..1918'], ['mehmed6', 'misl+ash:1918..1922'],
   ],
   egi: [
-    ['zoser', 'mfar:~-2630..~-2611'], ['keops', 'mfar:~-2551..~-2528'], ['hatshepsut', 'mfar+uee:~-1473..~-1458'], ['tutmosis3', 'mfar+uee:~-1479..~-1425'], ['akenaton', 'mfar:~-1349..~-1336 uee:~-1349..~-1332'], ['tutankamon', 'mfar:~-1336..~-1327 uee:~-1328..~-1319'], ['ramses2', 'mfar:~-1279..~-1213 uee:~-1290..~-1224'], ['cleopatra7', 'uee:-51..-30 met:..-30'],
+    ['zoser', 'mfar:~-2630..~-2611 c14e:-2691/-2625..'], ['keops', 'mfar:~-2551..~-2528'], ['hatshepsut', 'mfar+uee:~-1473..~-1458'], ['tutmosis3', 'mfar+uee:~-1479..~-1425'], ['akenaton', 'mfar:~-1353..~-1336 uee:~-1349..~-1332'], ['tutankamon', 'mfar:~-1336..~-1327 uee:~-1328..~-1319'], ['ramses2', 'mfar:~-1279..~-1213 uee:~-1290..~-1224'], ['cleopatra7', 'uee:-51..-30 met:..-30'],
     ['saladino', 'misl:1169..1193 legi:1171..1193'], ['baybars', 'misl+lmam+petry+legi:1260..1277'], ['qalawun', 'misl:1280..1290 lmam+petry:1279..1290'], ['nasir-muhammad', 'misl:1309..1340 petry:1310..1341'], ['barquq', 'misl+petry:1382..1399'],
     ['faraj', 'misl+met:1399..1412'], ['shaykh', 'misl+petry+met:1412..1421'], ['barsbay', 'misl+met:1422..1437 petry:1422..1438'], ['jaqmaq', 'misl+icoi:1438..1453'], ['inal', 'misl:1453..1461'], ['jushqadam', 'misl:1461..1467'], ['qaitbay', 'misl+petry+met:1468..1496'], ['qansuh', 'misl+met:1501..1517 petry:1501..1516'],
     ['mehmet-ali', 'met+legi:1805..1848'],
@@ -747,20 +758,20 @@ const REINADOS = {
     ['al-mansur', 'labb:754..775'], ['harun', 'met+labb+lcr3:786..809'], ['ahmad-yalayir', 'iirq:1382..1410'],
   ],
   ira: [
-    ['ciro', 'mmes:-559..-530 icro:-558..-529'], ['dario1', 'mmes+icro:-521..-486 lira:-522..-486'], ['jerjes', 'mmes+icro:-486..-465'], ['alejandro', 'mgri+lale:-336..-323', { durante: 'ira-seleucidas' }],
-    ['timur', 'misl+met:1370..1405 lira:1360..1405'], ['shahruj', 'misl+ltim:1405..1447 icro:1405..'], ['qara-yusuf', 'hqar:1406..1420'], ['iskandar', 'hqar:1420..1438'], ['jahan-shah', 'icro+hqar:1438..1467 met.08wam:1439..1467'], ['uzun-hasan', 'iaq+lira:1468.. iaq+icro:..1478'], ['yaqub', 'iaq:1478..1490'],
+    ['ciro', 'mmes:-559..-530 icro:-558..-529', { de: 'aquemenidas' }], ['dario1', 'mmes+icro:-521..-486 lira:-522..-486'], ['jerjes', 'mmes+icro:-486..-465'], ['alejandro', 'mgri+lale:-336..-323', { durante: 'ira-seleucidas', ajeno: 1 }],
+    ['timur', 'misl+met:1370..1405 lira:1360..1405', { durante: 'timuridas' }], ['shahruj', 'misl+ltim:1405..1447 icro:1405..', { de: 'timuridas' }], ['qara-yusuf', 'hqar:1406..1420', QQ], ['iskandar', 'hqar:1420..1438', QQ], ['jahan-shah', 'icro+hqar:1438..1467 met.08wam:1439..1467', QQ], ['uzun-hasan', 'iaq+lira:1468.. iaq+icro:..1478', AQ], ['yaqub', 'iaq:1478..1490', AQ],
     ['ismail1', 'misl+icro+lsaf:1501..1524'], ['tahmasp1', 'misl+icro+lsaf:1524..1576'], ['ismail2', 'misl:1576..1578 icro:1576..1577'], ['jodabande', 'misl:1578..1588 icro:1578..1587'], ['abas1', 'misl+lsaf:1587..1629 icro:1588..1629'], ['safi1', 'misl+icro:1629..1642'], ['abas2', 'misl:1642..1666 icro:1642.. lsaf:..1667'], ['soleiman1', 'misl+icro:1666..1694'], ['husein', 'misl+icro+lsaf:1694..1722'],
-    ['tahmasp2', 'misl+icro:1722..1732'], ['abas3', 'misl:1732.. lsaf+icro:1732..1736'], ['nader', 'misl+icro+lira:1736..1747'], ['karim-jan', 'misl+icro+lira:1750..1779'], ['ali-murad', 'misl+icro:1779..1785'], ['yafar', 'misl+icro:1785..1789'], ['lotf-ali', 'misl+icro:1789..1794'],
+    ['tahmasp2', 'misl+icro:1722..1732', SF], ['abas3', 'misl:1732.. lsaf+icro:1732..1736', SF], ['nader', 'misl+icro+lira:1736..1747'], ['karim-jan', 'misl+icro+lira:1750..1779'], ['ali-murad', 'misl+icro:1779..1785'], ['yafar', 'misl+icro:1785..1789'], ['lotf-ali', 'misl+icro:1789..1794'],
     ['aga-mohamed', 'misl:..1797 icro+lira:1796..1797'], ['fath-ali', 'misl+lira:1797..1834 icro:1797..'], ['mohamed-kayar', 'misl+lira:1834..1848'], ['nasereddin', 'misl+lira:1848..1896'], ['mozafareddin', 'misl+lira:1896..1907'], ['mohamed-ali-kayar', 'misl+lira:1907..1909'], ['ahmad-kayar', 'misl:1909..1924 lira:1909..1925'],
   ],
   ind: [
     ['asoka', 'met:~-273..~-232 lind:~-269..~-233'], ['harshavardhana', 'met:~606..~647 lind:606..647'],
-    ['mahmud-tughluq', 'msur:1394..1412'], ['jizr-jan', 'msur+harv:1414..1421'], ['mubarak', 'msur+harv:1421..1434'], ['muhammad-sayyid', 'msur+harv:1434..1443'], ['alam-shah', 'msur+harv:1443..1451'], ['bahlul', 'msur+harv:1451..1489'], ['sikandar', 'msur+harv:1489..1517'], ['ibrahim-lodi', 'msur+harv:1517..1526'],
-    ['babur', 'msur+harv:1526..1530'], ['humayun', 'msur+harv:1530..1540'], ['sher-shah', 'msur+harv:1540..1545'], ['islam-shah', 'msur+harv:1545..1554'], ['humayun2', 'msur+harv:1555..1556'], ['akbar', 'msur+harv+lmog:1556..1605'], ['jahangir', 'msur+harv+lmog:1605..1627'], ['shah-jahan', 'msur+harv+lmog:1628..1658'], ['aurangzeb', 'msur+harv+lmog:1658..1707'],
+    ['mahmud-tughluq', 'msur:1394..1412'], ['jizr-jan', 'msur:1414..1421 harvd:~1414..~1421'], ['mubarak', 'msur:1421..1434 harvd:~1421..~1434'], ['muhammad-sayyid', 'msur:1434..1443 harvd:~1434..~1443'], ['alam-shah', 'msur:1443..1451 harvd:~1443..~1451'], ['bahlul', 'msur:1451..1489 harvl:~1451..~1489'], ['sikandar', 'msur:1489..1517 harvl:~1489..~1517'], ['ibrahim-lodi', 'msur:1517..1526 harvl:~1517..~1526'],
+    ['babur', 'msur:1526..1530 harvm:~1526..~1530'], ['humayun', 'msur:1530..1540 harvm:~1530..~1540'], ['sher-shah', 'msur:1540..1545 harvm:~1540..~1545', AJ], ['islam-shah', 'msur:1545..1554 harvm:~1545..~1554', AJ], ['humayun2', 'msur:1555..1556 harvm:~1555..~1556'], ['akbar', 'msur+lmog:1556..1605 harvm:~1556..~1605'], ['jahangir', 'msur+lmog:1605..1627 harvm:~1605..~1627'], ['shah-jahan', 'msur+lmog:1628..1658 harvm:~1628..~1658'], ['aurangzeb', 'msur+lmog:1658..1707 harvm:~1658..~1707'],
     ['bahadur1', 'msur+prit:1707..1712'], ['jahandar', 'msur+prit:1712..1713'], ['farrujsiyar', 'msur+prit:1713..1719'], ['muhammad-shah', 'msur+prit:1719..1748'], ['ahmad-shah', 'msur+prit:1748..1754'], ['alamgir2', 'msur+prit:1754..1759'], ['shah-alam2', 'msur:1759..1806 prit:1760..1806'], ['akbar2', 'msur+prit:1806..1837'], ['bahadur2', 'msur:1837..1858 prit:1837..1857'],
   ],
   chi: [
-    ['qin-shi-huang', 'mchi+lchi:-221..-210'], ['wudi', 'mchi:-141..-87 lchi:-140..-87'], ['taizong', 'mchi:626..650 lchi:627..649'], ['wu-zetian', 'mchi:690..705 lchi:683..705'], ['xuanzong', 'mchi:712..756 lchi:712..755'], ['kublai', 'mchi:1260..1294 lchi:1280..1294'],
+    ['qin-shi-huang', 'mchi+lchi:-221..-210'], ['wudi', 'mchi:-141..-87 lchi:-140..-87'], ['taizong', 'mchi:626..650 lchi:627..649'], ['wu-zetian', 'mchi:690..705 lchi:683..705'], ['xuanzong', 'mchi:712..756 lchi:712..755'], ['kublai', 'mchi:1260..1294 lchi:1280..1294', { de: 'yuan' }],
     ...[['hongwu', 1368, 1398], ['jianwen', 1399, 1402], ['yongle', 1403, 1424], ['hongxi', 1425, 1425], ['xuande', 1426, 1435], ['zhengtong', 1436, 1449], ['jingtai', 1450, 1456], ['tianshun', 1457, 1464], ['chenghua', 1465, 1487], ['hongzhi', 1488, 1505], ['zhengde', 1506, 1521], ['jiajing', 1522, 1566], ['longqing', 1567, 1572],
       ['wanli', 1573, 1620], ['taichang', 1620, 1620], ['tianqi', 1621, 1627], ['chongzhen', 1628, 1644]].map(([id, a, b]) => [id, `mchi+bm:${a}..${b}`, { t: 'era' }]),
     ...[['shunzhi', 1644, 1661], ['kangxi', 1662, 1722], ['yongzheng', 1723, 1735], ['qianlong', 1736, 1795], ['jiaqing', 1796, 1820], ['daoguang', 1821, 1850], ['xianfeng', 1851, 1861], ['tongzhi', 1862, 1874], ['guangxu', 1875, 1908], ['puyi', 1909, 1911]].map(([id, a, b]) => [id, `mchi+nla:${a}..${b}`, { t: 'era' }]),
@@ -768,8 +779,8 @@ const REINADOS = {
   jap: [
     ['yoshimitsu', 'jref:1368..1394 lash:1367..1395', S1], ['yoshimochi', 'jref:1394..1423 koto:1394/1395..1423', S1], ['yoshikazu', 'jref:1423..1425 koto:1423..1425', S1], ['yoshinori', 'jref+koyn:1429..1441', S1], ['yoshikatsu', 'jref:1442..1443', S1], ['yoshimasa', 'jref:1449..1473 koym:1449..1473/1474', S1], ['yoshihisa', 'jref:1473..1489 koyh:1473/1474..1489', S1], ['yoshitane', 'jref+koyi:1490..1493', S1], ['yoshizumi', 'jref:1494..1508 koyz:1494/1495..1508', S1], ['yoshitane2', 'jref:1508..1521 koyi:1508..1521/1522', S1], ['yoshiharu', 'jref:1521..1546 koyr:1521/1522..1546/1547', S1], ['yoshiteru', 'jref:1546..1565 koyt:1546/1547..1565', S1], ['yoshihide', 'jref+koyd:1568..1568', S1], ['yoshiaki', 'jref+met:1568..1573 lash:..1573', S1],
     ['nobunaga', 'met+lash:1573.. met+ljap:..1582'], ['hideyoshi', 'met+ljap:1582.. ljap:..1598'],
-    ['ieyasu', 'ltok+waraku:1603..1605', S1], ['hidetada', 'ltok+waraku:1605..1623', S1], ['iemitsu', 'ltok+waraku:1623..1651', S1], ['ietsuna', 'ltok+waraku:1651..1680', S1], ['tsunayoshi', 'ltok+waraku:1680..1709', S1], ['ienobu', 'ltok+waraku:1709..1712', S1], ['ietsugu', 'ltok:1712..1716 waraku:1713..1716', S1], ['yoshimune', 'ltok+waraku:1716..1745', S1], ['ieshige', 'ltok+waraku:1745..1760', S1], ['ieharu', 'ltok+waraku:1760..1786', S1],
-    ['ienari', 'ltok:1786..1837 waraku:1787..1837', S1], ['ieyoshi', 'ltok+waraku:1837..1853', S1], ['iesada', 'ltok+waraku:1853..1858', S1], ['iemochi', 'ltok:1858..1866 waraku:1859..1866', S1], ['yoshinobu', 'ltok:1866..1867 waraku:1867..1868', S1],
+    ['ieyasu', 'ltok+waraku:1603..1605', TK], ['hidetada', 'ltok+waraku:1605..1623', TK], ['iemitsu', 'ltok+waraku:1623..1651', TK], ['ietsuna', 'ltok+waraku:1651..1680', TK], ['tsunayoshi', 'ltok+waraku:1680..1709', TK], ['ienobu', 'ltok+waraku:1709..1712', TK], ['ietsugu', 'ltok:1712..1716 waraku:1713..1716', TK], ['yoshimune', 'ltok+waraku:1716..1745', TK], ['ieshige', 'ltok+waraku:1745..1760', TK], ['ieharu', 'ltok+waraku:1760..1786', TK],
+    ['ienari', 'ltok:1786..1837 waraku:1787..1837', TK], ['ieyoshi', 'ltok+waraku:1837..1853', TK], ['iesada', 'ltok+waraku:1853..1858', TK], ['iemochi', 'ltok:1858..1866 waraku:1859..1866', TK], ['yoshinobu', 'ltok:1866..1867 waraku:1867..1868', TK],
   ],
 };
 
@@ -788,7 +799,7 @@ const RECORRIDO = [
   { id: 'azteca', e: ['mex', 'azteca'], z: 330 },
   { id: 'dos', h: 'constantinopla-cae', z: 240 },
   { id: 'roma', y: 117, z: 1000 },
-  { id: 'mongoles', y: 1279, z: 420 },
+  { id: 'mongoles', y: 1280, z: 420 },
   { id: 'vida', y: 1492, corte: 'vida', z: 200 },
   { id: 'duda', h: 'incas-se-expanden', z: 200 },
   { id: 'todo', y: -1700, z: 5800 },
