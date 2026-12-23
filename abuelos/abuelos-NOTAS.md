@@ -1,6 +1,6 @@
 # El árbol que no cabe — notas de diseño
 
-Undécima exposición del laboratorio. Prefijo `abuelos-`, rutas `/el-arbol-que-no-cabe/` y `/en/the-tree-that-doesnt-fit/`. Versión 1, del 16 de diciembre de 2026. La idea la trajo el autor (una cuenta de antepasados que supera a la población); el plan, con tres salas, lo aprobó ese mismo día. El título, las rutas, el prefijo y el título de la nota asociada se le propusieron con el plan y no los objetó; siguen sin confirmar expresamente. Lo que cambió al construirla está en «Cambios respecto al plan».
+Undécima exposición del laboratorio. Prefijo `abuelos-`, rutas `/el-arbol-que-no-cabe/` y `/en/the-tree-that-doesnt-fit/`. Versión 1, del 16 de diciembre de 2026; revisada el 23, antes de un vídeo que promete la cuenta de la sala 1 (ver «Retoques antes del vídeo»). La idea la trajo el autor (una cuenta de antepasados que supera a la población); el plan, con tres salas, lo aprobó ese mismo día. El título, las rutas, el prefijo y el título de la nota asociada se le propusieron con el plan y no los objetó; siguen sin confirmar expresamente. Lo que cambió al construirla está en «Cambios respecto al plan».
 
 ## La idea que organiza todo
 
@@ -19,9 +19,10 @@ La palabra que sostiene todo es **puesto** (en inglés, *place*): lo que se dobl
 - `abuelos-data.js`: lo de entrada y los límites de cada mando, la tabla de población, los nacidos, lo que dura una generación en tres estudios, las fechas del modelo del mundo, el árbol de Carlos II, el pueblo, las constantes de Chang, los mapas genéticos, la media de antepasados con ADN, las notas y el recorrido. Sin texto.
 - `abuelos-mat.js` (`ABU`): la cuenta, la población en un año cualquiera, el cruce, el azar con semilla, el pueblo y sus linajes, el árbol de verdad puesto a puesto, la herencia (una tirada, la cuenta aproximada y la media exacta), la rejilla y el reparto de rótulos. Funciones puras, sin DOM ni datos propios.
 - `abuelos-textos.es.js` y `abuelos-textos.en.js`: todo lo que se lee.
-- `abuelos-app.js`: estado, medida, dibujo en un `canvas`, controles, lectura, recorrido, enlace y memoria.
+- `abuelos-app.js`: estado, medida, dibujo en un `canvas`, controles, lectura, recorrido y enlace.
 - `abuelos-partes.js`: lo que el ensamblado genera y no es un archivo fuente: los sucesos de «Hace cuánto» que caen en el eje de la sala 1.
 - `abuelos-styles.css`, `abuelos-template.html`, `abuelos-build.js`, `abuelos-check.js`.
+- `abuelos-fino-gen.py`: herramienta de desarrollo; escribe la tipografía del espacio de los miles que va incrustada en los estilos (decisión 33).
 
 No hay imágenes ni sonido.
 
@@ -59,11 +60,11 @@ No hay imágenes ni sonido.
 ## Cómo funciona la aplicación (`abuelos-app.js`)
 
 - **Estado.** `S` lleva lo que el visitante ha elegido en las tres salas; `Q`, lo que se deduce de ello y cuesta calcular (el pueblo, sus linajes, la tirada de la herencia), que solo se rehace cuando cambia aquello de lo que depende.
-- **Dibujo.** Un único `canvas` a pantalla completa, repintado solo cuando algo cambia. Hay animación en dos sitios: el eje de la sala 1 cuando cambia de amplitud y las filas del pueblo cuando se encienden al seguir a una persona. Con `prefers-reduced-motion`, las dos se quitan y el resultado aparece hecho.
-- **Disposición.** Tres disposiciones (en filas, en columna para pantallas estrechas y baja para el móvil tumbado) y, dentro de cada una, cuatro pasos de aprieto (`ap1` a `ap4`) que retiran lo menos necesario cuando al dibujo le quedan menos píxeles de los que pide su sala. Se decide midiendo, con la lectura más larga puesta. En la disposición baja la cartela del recorrido va al lado del dibujo.
-- **Lectura.** Bajo el dibujo, una frase dice lo que se está viendo con sus cifras. Cada caso la prepara de más larga a más corta y se pone, midiendo, la más larga que cabe entera.
-- **Enlace.** `#sala&clave=valor…`, plano. Sala 1: `g`, `a`, `n` y `z` (los años del eje, o `lejos`). Sala 2: `m=pueblo`, `k` (un puesto del árbol de verdad), `t`, `d` y `s` (tamaño, alcance y tirada), `p` y `q` (las personas elegidas). Sala 3: `h`, `r` y `x` (generación, tirada y antepasado). Cada valor se valida contra sus límites, con mapas sin prototipo; lo que no vale se ignora y queda lo de entrada. El enlace no se traduce.
-- **Memoria.** El estado se guarda en `localStorage` (`abuelos:estado`), dentro de `try/catch`; un enlace manda sobre lo guardado.
+- **Dibujo.** Un único `canvas` a pantalla completa, repintado solo cuando algo cambia. Hay animación en dos sitios: el eje de la sala 1 cuando cambia de amplitud y las filas del pueblo cuando se encienden al seguir a una persona. Con `prefers-reduced-motion`, las dos se quitan y el resultado aparece hecho. En la sala 1 los rótulos se escriben por orden de preferencia (tú, las fechas de las barras, las cifras del eje, el cruce, la banda, los puestos, los nacidos, la escala y la leyenda de las barras): cada uno prueba varios sitios y se queda en el primero en que cabe sin pisar nada.
+- **Disposición.** Tres disposiciones (en filas, en columna para pantallas estrechas y baja para el móvil tumbado) y, dentro de cada una, cinco pasos de aprieto (`ap1` a `ap5`) que retiran lo menos necesario cuando al dibujo le quedan menos píxeles de los que pide su sala (`MINIMO`). Se decide midiendo, con la lectura más larga puesta. El último junta las filas de controles más de lo que piden sus zonas de 44 px, y solo salta en pantallas muy bajas. En la disposición baja la cartela del recorrido va al lado del dibujo.
+- **Lectura.** Pegada al dibujo, dice lo que se está viendo con sus cifras. Son tres textos que se leen seguidos como una frase (decisión 28): la entrada, el titular y el detalle, `{ a, t, d }`, cada uno con versiones de más larga a más corta. De cada uno se pone, midiendo, la más larga que cabe entera. Las tres primeras, seguidas, son lo que se anuncia a quien no ve el dibujo (decisión 32).
+- **Enlace.** `#sala&clave=valor…`, plano. Sala 1: `g`, `a`, `n` y `z` (los años del eje, o `lejos`). Sala 2: `m=pueblo`, `k` (un puesto del árbol de verdad), `t`, `d` y `s` (tamaño, alcance y tirada), `p` y `q` (las personas elegidas). Sala 3: `h`, `r` y `x` (generación, tirada y antepasado). Cada valor se valida contra sus límites, con mapas sin prototipo; lo que no vale se ignora y queda lo de entrada. El enlace no se traduce. Cada sala escribe solo lo suyo (decisión 36).
+- **Sin memoria.** El estado va en la dirección y en ningún otro sitio: sin hash se abre siempre la escena de entrada (decisión 31).
 - **Teclado.** `1`, `2` y `3`, las salas. Flechas a los lados: en la sala 1, la generación (a la izquierda, la más antigua, como en el dibujo); en el árbol de verdad, el puesto de al lado; en el pueblo, la persona de al lado; en la sala 3, la generación. Flechas arriba y abajo: en la sala 1, acercar y alejar; en el árbol de verdad, a los padres o al hijo; en el pueblo, de una persona elegida a la otra; en la sala 3, de un antepasado con ADN al siguiente. `+` y `−`, acercar y alejar el eje de la sala 1. `m`, alejar del todo o volver (sala 1) y cambiar entre el árbol de verdad y el pueblo (sala 2). `t`, otra tirada. `r`, el recorrido; AvPág y RePág, sus paradas. `i`, las notas. `?` o `h`, la ayuda. Escape cierra lo abierto o suelta lo elegido.
 - **Toque.** Decisión 20.
 
@@ -75,7 +76,7 @@ No hay imágenes ni sonido.
 4. **Lo de entrada es un convenio y se dice.** Nacer en 2000 y 30 años por generación. Los dos se pueden mover, y moverlos cambia las fechas pero no el resultado: en las 99 combinaciones del mando la primera generación que no cabe es la 29, y la última que cabe seguro, la 28 (en 84) o la 27 (en 15).
 5. **El eje de las cantidades no se mueve.** De 10⁰ a 10¹³, siempre. Así la recta de los puestos es la misma recta se mire lo que se mire, y lo único que cambia al alejarse es cuánto tiempo se ve. Más allá de 10¹³ la recta sale del dibujo y la cifra la da la lectura.
 6. **Las fechas, a la decena.** Nadie sabe en qué año cae la generación 29; «hacia 1130» dice lo que se sabe. Lo reciente (menos de 200 años) sí lleva su año.
-7. **El mando de la generación va al revés.** Lo antiguo queda a la izquierda en el dibujo, y el mando hace lo mismo (`dir="rtl"`, con sus flechas atendidas a mano para que todos los navegadores hagan igual).
+7. **El mando de la generación va al revés.** Lo antiguo queda a la izquierda en el dibujo, y el mando hace lo mismo (`dir="rtl"`, con sus flechas atendidas a mano para que todos los navegadores hagan igual). Como los otros dos mandos van al derecho, sin más parecía un error: sus dos cabos lo dicen, «más atrás» y «tus padres».
 8. **Los sucesos de «Hace cuánto» se leen, no se copian.** `abuelos-partes.js` los toma de los archivos de `tiempo-*` al ensamblar, con sus cuentas, y marca en el eje los 24 que caen dentro. Se rotulan los que caben, por su preferencia de allí. El enlace a «Hace cuánto» lleva a la fecha de la generación elegida, y su dirección la pone el ensamblado.
 9. **Las fechas del modelo del mundo solo aparecen al alejarse.** Son de otra clase (un modelo, y muy tentativo) y de otra escala (milenios). Van como dos barras, una por juego de supuestos, con un punto lleno en el antepasado común y uno hueco donde cada cual lo es de todos o de nadie, y una leyenda si cabe.
 10. **La raya de los nacidos.** Es una estimación gruesa, pero sirve de techo que no depende de ninguna fecha: desde la generación 37 hay más puestos que personas han existido.
@@ -96,6 +97,19 @@ No hay imágenes ni sonido.
 25. **Sin geografía.** Los techos por regiones (tus antepasados no estaban repartidos por todo el planeta) adelantarían el cruce, pero no hay una tabla de población por regiones que se pueda dibujar con honestidad. La nota «Lo que no ha entrado» lo dice.
 26. **En inglés.** *Places* para los puestos, *draw* para la tirada, BC y AD para las fechas, y *pedigree collapse*, que es el nombre que tiene.
 27. **Color.** El acento es un azul (`#5fb3ff`). En el pueblo, azul para los antepasados de una persona, rosa para los de la otra y blanco para los que comparten; en la herencia, un tono por antepasado.
+28. **El titular es la cifra de la escena.** La lectura va lo primero del pie, pegada al dibujo, y la cifra manda: 24 px en el ordenador, 20 en el móvil (18 si es muy bajo) y 17 con el móvil tumbado, en seminegrita y del color más claro. Encima, de qué se habla («Generación 29, hacia el año 1130:»); debajo, o al lado si hay ancho, con qué se compara. Antes era una sola frase gris de 13,5 px al final del pie, y la cifra que da sentido a la sala pesaba lo mismo que el resto. Se hizo igual en las tres salas. Al acortarse, el titular puede perder «en tu árbol» y nunca su cifra, y lo último que pierde el detalle es si caben o no.
+29. **Lo que se pulsa responde en 44 px, sin dibujarse más grande.** Como en «Suma de ondas»: la zona de más es un `::after` transparente que ni se ve ni ocupa (en los enlaces de la cabecera, un `::before` que crece sobre todo hacia el título, que no se pulsa), los mandos miden 44 px de alto con márgenes negativos y entre los centros de dos filas de controles hay 44 px o más. Al dibujo le cuesta alto en el móvil (ver «Retoques antes del vídeo»); dibujar los controles a ese tamaño le costaría bastante más. Un control nuevo tiene que entrar en la lista de `abuelos-styles.css`: la comprobación lo exige.
+30. **Lo elegido se marca igual en todas partes.** La opción activa de un conmutador lleva el azul del acento y la letra oscura, como la pestaña de la sala que se ve. Antes era un blanco al 14 %, y con dos opciones no se sabía cuál era la elegida sin compararlas.
+31. **La dirección limpia abre siempre la misma escena: el cruce.** Hasta el 23 de diciembre la última vista se guardaba en `localStorage`, como en las demás exposiciones, y quien volvía a la dirección sin hash encontraba la generación que había dejado. Para quien llega de un vídeo que promete el cruce, eso es otra página. Ahora el estado va solo en el hash: recargar conserva lo que se veía y la dirección limpia no depende de lo que se haya visto antes. Lo que guardó la versión anterior no se lee.
+32. **Se anuncia lo que se ve.** La región para lectores de pantalla se borra en el acto al cambiar la escena, dice la lectura entera cuando el cambio se asienta (0,7 s) y se vacía a los 5 s. Antes conservaba la frase anterior mientras esperaba a la nueva, así que durante ese rato decía cifras que ya no estaban en pantalla.
+33. **«Fino», una tipografía de un solo carácter.** El espacio fino de los miles (U+202F) no está en Syne ni en Instrument Sans, así que cada sistema lo tomaba de otra tipografía, con el ancho que tuviera ahí: en algunos, «536 870 912» se leía de un tirón. `abuelos-fino-gen.py` escribe una que solo tiene ese espacio, de 0,16 em y con las medidas verticales de Instrument Sans. Va incrustada (264 bytes), la primera en las listas de la página y del dibujo, y con `unicode-range`, para que no decida nada más.
+34. **El cruce lleva su rótulo, y la escala, su porqué.** La primera generación que no cabe ni con la estimación más alta lleva un aro y «aquí deja de caber», se mire la generación que se mire. Y junto a las primeras cifras del eje, «escala logarítmica: ×10 en cada raya, por eso doblar se ve recto». Donde no cabe, lo dice la ayuda.
+35. **«Empezar de nuevo», no «Deshacer».** En la sala 1 hay cuatro cosas que mover y una sola escena a la que volver. El botón aparece en cuanto algo cambia y tiene su sitio guardado mientras tanto, para que la lectura no se mueva; en el recorrido no sale. El botón Atrás del navegador no deshace: la página cambia la dirección sin apilar entradas (`replaceState`), para que Atrás lleve a la página de la que se viene.
+36. **Cada sala escribe en la dirección solo lo suyo.** Antes se juntaban los parámetros de las tres (`#herencia&g=40&z=lejos&m=pueblo&k=36`). Lo que se ha tocado en las otras salas se conserva mientras la página está abierta, pero no viaja en el enlace. Los enlaces antiguos se siguen entendiendo.
+37. **Nombres bajo los iconos de la cabecera.** «Recorrido», «Notas» y «Ayuda», como en «Suma de ondas». El nombre accesible contiene el que se ve («Notas: fuera de la pantalla»). Con el móvil tumbado y por debajo de 360 px de ancho no caben, y queda el icono.
+38. **Lo que cambia no mueve lo demás.** El detalle de la lectura ocupa siempre las mismas líneas, las llene o no, para que el dibujo no cambie de alto al pasar de una generación a otra; en pantallas anchas va al lado del titular, que tiene un ancho fijo. La pista de entrada sale en la parte baja del dibujo, lejos del cruce. Y en el recorrido, el paso que quita la cabecera aguanta 14 px más (`CON_CARTELA`): si no, «Siguiente» se iba de debajo del dedo entre una parada y otra.
+39. **Ningún texto por debajo de 12 px.** Los rótulos del dibujo iban de 9,5 a 11,5 px y los de los mandos, en un gris con menos contraste; ahora todos parten de 12 y de un gris más claro (`--tenue`). En el árbol de verdad, una leyenda al final de la fila más lejana dice qué es cada tono: cuántas veces aparece esa persona, de ×2 a ×5.
+40. **Las filas del árbol de verdad ceden antes de quedarse sin nombres.** Cada fila pide un alto cómodo, se arregla con menos y no baja de lo que ocupa su rótulo. Si los nombres de pie no caben, se parten en dos líneas donde la casilla es ancha; si ni así, pierden el nombre las filas más lejanas. Una casilla baja se acierta también en el rótulo de su fila.
 
 ### Cambios respecto al plan
 
@@ -106,6 +120,18 @@ No hay imágenes ni sonido.
 - **El enlace a «Hace cuánto» es uno, no uno por parada.** Lleva siempre a la fecha de la generación elegida.
 - **Lo que pierde el móvil tumbado.** En la sala 1, el mando del año de nacimiento por debajo de 1 000 px de ancho y el de los años por generación por debajo de 640; en la sala 2, los rótulos de los mandos, y los modos llevan su nombre corto. Lo demás sigue al alcance con el teclado y con el enlace.
 - **El enlace de vuelta desde «Hace cuánto»** es una sola pastilla con la frase entera («Tu árbol, 18 generaciones atrás: 262 144 puestos») en las fichas de la imprenta, la primera pirámide y la escritura. Desde «Todos somos primos» es una línea al final de su ayuda.
+
+### Retoques antes del vídeo (23 de diciembre de 2026)
+
+El autor pasó un brief de once puntos antes de publicar un vídeo corto sobre la cuenta de la sala 1. Cada uno se contrastó con la página publicada, y se aplicaron los once. Lo que no era como decía el brief:
+
+- **La escena de entrada no era cosa del azar.** Doce primeras visitas limpias dieron siempre la generación 29. La 11 que salía al recargar era la última que se había tocado: la página la llevaba en el hash y en `localStorage` (decisión 31).
+- **El mando de la generación iba al revés a propósito** (decisión 7). No se ha enderezado: se ha rotulado.
+- **Los miles usaban el mismo signo en el dibujo y en el texto.** Lo que cambiaba era su ancho, que dependía del equipo (decisión 33).
+- **La generación 40 no dice «entre 220 y 260 millones» ni «unas 4 000 veces».** Dice «unos 220 millones de personas» y «4 900 puestos por cada persona»: en el año 800 la tabla da de 220 a 224 millones. Las cifras no se han tocado; se le avisó para el guion.
+- **La versión anterior en la primera carga** es la caché de GitHub Pages (`max-age=600`): diez minutos, y no hay nada que versionar.
+
+Lo que le cuesta al dibujo, en la sala 1, en píxeles de alto (antes y después): 689 y 672 a 1 920 × 959; 498 y 481 a 1 366 × 768; 403 y 332 a 412 × 732; 317 y 264 a 390 × 664; 276 y 243 a 360 × 640; 216 y 225 a 375 × 553; 204 y 203 a 844 × 340. En los móviles verticales es lo que piden las filas separadas a 44 px. En las otras dos salas pierde menos: a 390 × 664, de 419 a 396 en el árbol y de 315 a 308 en el pueblo. La rejilla de la herencia pasaba ahí de 224 a 192 px de lado, porque la casilla se redondeaba a píxeles enteros de la página; ahora se redondea a los de la pantalla y se queda en 208.
 
 ## Qué está contrastado y qué no
 
@@ -143,8 +169,10 @@ Lo que la comprobación recalcula: las potencias de dos (301, exactas), la tabla
 - **El pueblo no es un pueblo.** Tamaño fijo, generaciones que no se solapan, parejas al azar dentro del alcance, nadie llega ni se va. Sirve para ver el mecanismo, no para fechar nada.
 - **La banda cuenta a todos los vivos.** También a los niños y a quienes no tuvieron hijos, y de todo el planeta. Los que podían ocupar un puesto de un árbol concreto eran menos, así que el árbol dejó de caber antes de lo que dice la sala 1. Cuánto antes no se sabe decir.
 - **Entre dos fechas de la tabla se supone un crecimiento constante.** Entre 1100 y 1200 es una interpolación, no un dato.
-- **A 320 × 568 con el recorrido abierto**, en la parada 10 al dibujo le quedan 159 px de alto. Se lee, pero justo.
-- **Sin probar:** dispositivos reales, Firefox, Safari y dedos de verdad. Todo lo táctil se ha probado con dedos emulados en Chromium.
+- **A 320 × 568 con el recorrido abierto**, en la parada 10 al dibujo le quedan 151 px de alto. Se lee, pero justo.
+- **En los móviles verticales más bajos** (375 × 553, 360 × 560) la sala 1 se queda sin el mando del año de nacimiento. Sigue en el enlace (`n`).
+- **Las zonas de 44 px** se cumplen en los 27 tamaños medidos menos en los de 320 px de ancho: ahí los botones de «Vecinos» responden en 42 y 43 px de ancho, y donde las filas se juntan (320 × 460, y 320 × 568 al final del recorrido) algún mando se queda en 38 px de alto, y en 31 en el más bajo.
+- **Sin probar:** dispositivos reales, Firefox, Safari, dedos de verdad y un lector de pantalla. Todo lo táctil se ha probado con dedos emulados en Chromium, y lo que se anuncia, leyendo la región, no oyéndola.
 
 ## Cómo ampliar
 
@@ -157,11 +185,21 @@ Lo que la comprobación recalcula: las potencias de dos (301, exactas), la tabla
 
 ## Pruebas hechas
 
-- `node abuelos/abuelos-check.js`, sin problemas. Se probó a estropear el código de 21 maneras (un límite, un signo, un texto, un id, la forma del toque) y la comprobación notó las 21.
-- Barrido de 13 tamaños por 21 estados en los dos idiomas (546 estados), con las tipografías reales servidas en local y el movimiento reducido: de 320 × 568 a 1 920 × 1 080, con el móvil vertical (390 × 664), cuatro tumbados (de 568 × 320 a 932 × 430) y la escala del 125 %. Ningún error de consola, nada cortado ni fuera de la pantalla; el único caso justo es el de «Límites conocidos».
-- 374 comprobaciones de manejo en cada idioma: teclado, ratón, las trece paradas, los diálogos, los enlaces (también los rotos), la memoria (también cuando falla), el cambio de idioma con el estado puesto, el movimiento reducido y los dedos emulados, con arrastre y pellizco.
-- El toque junto a los controles, con un dedo de 16 px de radio a 390 × 664 y en las tres salas (11 305 toques). Los controles que lindan con el dibujo son siete, los mismos en las tres: el enlace de idioma, los tres botones de arriba y las tres pestañas. Con el dedo en el fondo, a menos de 8 px de uno de ellos, el navegador corrige el toque y lo lleva a ese control en 414 de 461 casos (el 90 %), a un control vecino en 44 y lo deja en el fondo en 1. Con el dedo encima de un botón o de un enlace llega en 4 306 de 4 309 casos; los otros tres, en el borde de una esquina redondeada, van a su panel. Los cuatro mandos deslizantes responden al toque sin `click`. Los mandos de abajo lindan con su panel, no con el dibujo. Sin medir con el móvil tumbado.
-- Los scripts de esas pruebas están fuera del repositorio, en la carpeta compartida del proyecto (`abuelos-pruebas/`), con su `LEEME.md`.
+- `node abuelos/abuelos-check.js`, sin problemas. Se ha probado a estropear el código a propósito, de 21 maneras al construir la exposición (un límite, un signo, un texto, un id, la forma del toque) y de 42 más al revisarla (lo que se guarda, lo que escribe cada sala, lo que se anuncia, las zonas, los tamaños de letra, las versiones de una frase), y la comprobación las notó todas.
+
+**Con los retoques, el 23 de diciembre de 2026**, en Chromium sin ventana y con las tipografías reales servidas en local:
+
+- Barrido de 39 tamaños (de 320 × 480 a 1 920 × 1 080) por 28 estados en los dos idiomas: 2 184 páginas. Ningún error de consola, ninguna frase cortada y nada fuera de la pantalla ni pisado.
+- Los rótulos del dibujo, comparados uno a uno con los de la versión anterior en 22 tamaños. Con la letra más grande caben menos años en el eje, los números de los cromosomas van de dos en dos y en algunos tamaños falta algún suceso de «Hace cuánto». Los que explican el dibujo siguen todos en los estados de entrada; en los móviles más pequeños, con el eje movido, falta a veces uno, y lo dice la lectura.
+- Las zonas de los controles, medidas con `elementFromPoint` por toda su anchura en 27 tamaños y trece estados (las tres salas, el recorrido, las notas y la ayuda), con ratón en español y con dedo en inglés; lo que no llega está en «Límites conocidos». Y pulsar en el borde de cada zona pulsa el control.
+- Manejo: 209 comprobaciones por idioma. Teclado, ratón, las trece paradas, los diálogos, los enlaces (también los rotos y los de la versión anterior), la dirección limpia después de haber movido cosas, «Empezar de nuevo», el cambio de idioma con el estado puesto, el movimiento reducido y los dedos emulados a 390 × 664 y 844 × 340, con arrastre y pellizco.
+- Los tres enlaces del vídeo (`#cuenta&g=29`, `#cuenta&g=40` y `#pueblo`) abren su escena, con sus cifras. Doce visitas a la dirección limpia, iguales.
+- Lo que se anuncia, en nueve cambios seguidos: la región está vacía hasta que dice lo que se ve.
+- «Siguiente» no cambia de sitio de una parada a otra a 375 × 667, a 390 × 664 ni con el móvil tumbado. En los demás tamaños cambia tantas veces como antes; una más, en la última parada, a 430 × 739.
+
+**Al construirla, el 16 de diciembre de 2026**: el toque junto a los controles, con un dedo de 16 px de radio a 390 × 664 y en las tres salas (11 305 toques). Con el dedo en el fondo, a menos de 8 px de un control de la cabecera, el navegador corregía el toque y lo llevaba a ese control en el 90 % de los casos y a su vecino en casi todos los demás; con el dedo encima llegaba en 4 306 de 4 309. Repetido por encima el 23 (3 707 toques, también con el móvil tumbado): ningún toque dado en un botón o en un enlace se va al dibujo.
+
+Los scripts de esas pruebas están fuera del repositorio, en la carpeta compartida del proyecto (`abuelos-pruebas/` y `abuelos-revision/`), cada una con su `LEEME.md`.
 
 ## Ideas pendientes
 

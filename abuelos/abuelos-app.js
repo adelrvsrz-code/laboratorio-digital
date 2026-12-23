@@ -32,10 +32,9 @@ function gente(pob) {
 }
 
 /* ---------- datos ---------- */
-const TINTA = 'rgba(238,240,255,.92)', TENUE = 'rgba(153,162,204,.95)', FONDO = '#05081a', APAGADO = 'rgba(255,255,255,.07)';
+const TINTA = 'rgba(238,240,255,.92)', TENUE = '#b7bfe2', FONDO = '#05081a', APAGADO = 'rgba(255,255,255,.07)';
 const AZUL = '#5fb3ff', AMBAR = '#ffd166', NARANJA = '#ff9a6a', VIOLETA = '#b794f6', ROSA = '#f58ef5', CLARO = '#eef0ff', GRIS = '#8fa0d8';
-const FT = '"Instrument Sans",ui-sans-serif,system-ui,sans-serif', FD = '"Syne",ui-sans-serif,system-ui,sans-serif';
-const CLAVE = 'abuelos:estado';
+const FT = '"Fino","Instrument Sans",ui-sans-serif,system-ui,sans-serif';      /* las mismas de --f-text (abuelos-styles.css) */
 const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
 /* la tabla de población, el árbol de verdad puesto a puesto y sus personas; los mapas, sin prototipo, para que un
    enlace con d=constructor no pase por alcance */
@@ -62,7 +61,7 @@ const S = {
   g: G.def, a: ANOS.def, n: NACE.def, z: EJE.cerca,
   modo: 'real', k: 0, tam: PUEBLO.tamDef, alc: PUEBLO.alcance[0].id, sem: PUEBLO.semilla, pa: -1, pb: -1, rev: 0,
   kh: HERENCIA.def, semh: HERENCIA.semilla, ph: -1,
-  paso: -1, dirty: true, guardar: 0, listo: false, hash: null, voz2: 0, lec: null,
+  paso: -1, dirty: true, guardar: 0, listo: false, hash: null, voz: 0, frase: '', lec: null,
   cajas: [0, 0], remide: 0,                 /* dónde acababa la cabecera y empezaba el pie en la última medida */
 };
 const A = { on: false, z0: 0, z1: 0, t0: 0 };       /* el viaje del eje de una amplitud a otra */
@@ -129,18 +128,20 @@ function lugar(ids, p) { let a = 0, b = ids.length - 1; while (a <= b) { const m
    en filas. Si aun así el dibujo se queda sin alto, la interfaz se aprieta por pasos: cada clase de APRIETO retira
    algo más (abuelos-styles.css dice qué) y se aplica cuando al dibujo le quedan menos píxeles de los que la
    acompañan en la lista de su sala. Al cambiar de tamaño, de vista o de parada se empieza de cero; si solo ha
-   cambiado el alto del pie, que es la lectura (apretar === true), no se afloja, para que la interfaz no baile.
+   cambiado el alto del pie, que es la lectura (apretar === true), no se afloja, para que la interfaz no baile. En el
+   recorrido el paso 4 quita la cabecera y sube la cartela, y «Siguiente» se iría de debajo del dedo en una parada sí y
+   otra no: ahí se aguanta CON_CARTELA píxeles más.
    En la disposición baja la cartela del recorrido no va encima del dibujo sino a su lado, en una columna que llega
    hasta el pie (--pie), y el dibujo acaba donde ella empieza. */
-const cv = $('#scene'), ctx = cv.getContext('2d'), stage = $('#stage'), dock = $('#dock'), arriba = $('.arriba'), cartela = $('#cartela'), lecturaEl = $('#lectura');
-const APRIETO = ['ap1', 'ap2', 'ap3', 'ap4'], MINIMO = { cuenta: [230, 215, 200, 200], pueblo: [250, 230, 210, 180], herencia: [250, 230, 210, 180] };
+const cv = $('#scene'), ctx = cv.getContext('2d'), stage = $('#stage'), dock = $('#dock'), arriba = $('.arriba'), cartela = $('#cartela'), LEC = { a: $('#lec-a'), t: $('#lec-t'), d: $('#lec-d') };
+const APRIETO = ['ap1', 'ap2', 'ap3', 'ap4', 'ap5'], MINIMO = { cuenta: [230, 215, 200, 200, 175], pueblo: [250, 230, 210, 186, 170], herencia: [240, 230, 210, 180, 170] }, CON_CARTELA = 14;
 let dpr = 1;
 function measure(apretar) {
   S.W = innerWidth; S.H = innerHeight; S.low = S.H < 560 && S.W > S.H; S.mob = S.W <= 760 && !S.low;
   root.classList.toggle('low', S.low); if (apretar !== true) root.classList.remove(...APRIETO);
-  { const casa = S.mob ? zTiempo : acciones; if (aTiempo.parentNode !== casa) casa.insertBefore(aTiempo, casa.firstChild); }   /* el enlace, donde no le quita una fila al dibujo */
-  if (S.lec) txt(lecturaEl, S.lec[0]);                                         /* el apuro se decide con la lectura entera, y después se ajusta */
-  APRIETO.some((c, i) => { if (dock.getBoundingClientRect().top - arriba.getBoundingClientRect().bottom >= MINIMO[S.vista][i]) return true; root.classList.add(c); });
+  { const casa = S.mob ? zTiempo : acciones; if (aTiempo.parentNode !== casa) casa.appendChild(aTiempo); }   /* el enlace, donde no le quita una fila al dibujo */
+  ponerLectura(vs => vs[0]);                                                   /* el apuro se decide con la lectura entera, y después se ajusta */
+  APRIETO.some((c, i) => { if (dock.getBoundingClientRect().top - arriba.getBoundingClientRect().bottom >= MINIMO[S.vista][i] - (c === 'ap4' && S.paso >= 0 ? CON_CARTELA : 0)) return true; root.classList.add(c); });
   ajustarLectura();
   const top = arriba.getBoundingClientRect().bottom, bot = dock.getBoundingClientRect().top;
   const cs = getComputedStyle(arriba), lado = S.low && S.W >= 560 && S.paso >= 0;
@@ -153,12 +154,13 @@ function measure(apretar) {
   if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   L.d = { x: HU.xL, y: HU.top, w: HU.xR - HU.xL, h: HU.bot - HU.top };
-  if (hint) hint.style.top = Math.max(HU.top + 4, (HU.top + HU.bot) / 2 - 18) + 'px';
+  if (hint) hint.style.top = Math.round(Math.max(HU.top + 4, HU.bot - 22 - hint.offsetHeight)) + 'px';      /* en la parte baja: el cruce, que es lo primero que hay que ver, queda libre */
   S.dirty = true;
 }
 
 /* ---------- dibujo ---------- */
-const fuente = (px, peso, fam) => { ctx.font = `${peso || 500} ${px}px ${fam || FT}`; };
+const PX = 12;                                       /* el cuerpo de los rótulos: ningún texto del dibujo baja de aquí */
+const fuente = (px, peso) => { ctx.font = `${peso || 500} ${px}px ${FT}`; };
 function rotulo(s, x, y, col, al, base) { ctx.fillStyle = col; ctx.textAlign = al || 'left'; ctx.textBaseline = base || 'alphabetic'; ctx.fillText(s, x, y); }
 /* un rótulo que puede caer sobre el dibujo: con un borde del color del fondo */
 function rotuloH(s, x, y, col, al) { ctx.textAlign = al || 'left'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round'; ctx.strokeStyle = FONDO; ctx.lineWidth = 3.5; ctx.strokeText(s, x, y); ctx.fillStyle = col; ctx.fillText(s, x, y); }
@@ -188,7 +190,7 @@ function dibCuenta() {
   const ver = g => { if (!g) return -1; const p = ABU.poblacion(TAB, anoG(g)); return p ? ABU.veredicto(ABU.puestos(g), p) : 1; };
   ctx.setLineDash([]); ctx.lineCap = 'butt'; ctx.lineJoin = 'round'; ctx.lineWidth = 1;
   /* las rayas de las potencias de diez */
-  for (let k = Y.min; k <= Y.max; k++) { const y = Math.round(Yl(k)) + .5; ctx.strokeStyle = k % 3 === 0 ? 'rgba(255,255,255,.11)' : 'rgba(255,255,255,.04)'; linea(o.x, y, o.x + w, y); }
+  for (let k = Y.min; k <= Y.max; k++) { const y = Math.round(Yl(k)) + .5; ctx.strokeStyle = k % 3 === 0 ? 'rgba(255,255,255,.15)' : 'rgba(255,255,255,.07)'; linea(o.x, y, o.x + w, y); }
   /* la población: de la tabla, lo que cae a la vista y sus dos bordes interpolados */
   const ya = Math.max(x0, TAB[0].y), yb = Math.min(xR, TAB[TAB.length - 1].y), pts = [];
   const borde = (y, cual) => Yl(L10(ABU.poblacion(TAB, clamp(y, ya, yb))[cual]));
@@ -206,7 +208,7 @@ function dibCuenta() {
   ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(238,240,255,.42)'; ctx.lineWidth = 1; linea(o.x, yN, o.x + w, yN); ctx.setLineDash([]);
   /* las fechas del modelo del mundo: cada juego de supuestos, una barra del momento desde el que cada cual es
      antepasado de todos o de nadie (hueco) al último antepasado común de todos (lleno); sus rótulos van al final */
-  const mundo = MUNDO.map((m, i) => ({ m, xa: X(ABU.astro(m.iguales)), xb: X(ABU.astro(m.comun)), y: y1 - 16 - i * (prieto ? 31 : 36) })).filter(v => v.xb > o.x + 6 && v.xa < o.x + w - 6);
+  const mundo = MUNDO.map((m, i) => ({ m, xa: X(ABU.astro(m.iguales)), xb: X(ABU.astro(m.comun)), y: y1 - 17 - i * (prieto ? 32 : 36) })).filter(v => v.xb > o.x + 6 && v.xa < o.x + w - 6);
   if (mundo.length) {
     ctx.save(); ctx.beginPath(); ctx.rect(o.x, yT, w, yB - yT); ctx.clip();
     for (const v of mundo) {
@@ -228,6 +230,9 @@ function dibCuenta() {
   if (paso >= 5) for (let g = 0; g <= ultima; g++) { const y = Yl(g * LOG2); if (y < yT - 6) break; punto(X(anoG(g)), y, g ? Math.min(3.2, 1.6 + paso / 14) : 4, g ? COLOR[ver(g)] : CLARO, FONDO); }
   else punto(X(S.n), Yl(0), 4, CLARO, FONDO);
   ctx.restore();
+  /* el cruce: la primera generación que no cabe ni con la estimación más alta lleva un aro, se mire la que se mire */
+  const gc = ABU.cruce(TAB, S.n, S.a, G.max).nocaben, xc = X(anoG(gc)), yc = Yl(gc * LOG2), hayCruce = xc > o.x + 10;
+  if (hayCruce) { ctx.beginPath(); ctx.arc(xc, yc, 9, 0, TAU); ctx.strokeStyle = NARANJA; ctx.lineWidth = 1.5; ctx.stroke(); }
   /* la generación elegida: su guía, su punto en la recta (o una flecha, si se sale por arriba) y, en la banda, la
      gente que había */
   const xs = X(anoG(S.g)), ls = S.g * LOG2, sale = ls > Y.max, pob = ABU.poblacion(TAB, anoG(S.g)), xg = Math.round(xs) + .5;
@@ -237,7 +242,7 @@ function dibCuenta() {
   else punto(xs, Yl(ls), 5, COLOR[ver(S.g)], '#fff');
   /* el eje del calendario */
   ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 1; linea(o.x, yB + .5, o.x + w, yB + .5);
-  fuente(11);
+  fuente(PX);
   const anchoMax = ctx.measureText(T.f.ano('8000', true)).width + 10, cada = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000].find(p => p / S.z * w >= anchoMax) || 5000;
   /* las marcas, de hoy hacia atrás: cada cifra se escribe, metida en el dibujo, si no pisa a la anterior */
   const marcas = [];
@@ -251,19 +256,19 @@ function dibCuenta() {
     if (xl + ws + 8 <= tope && Math.abs(xl + ws / 2 - x) <= ws / 2) { rotulo(s, xl, yB + 18, TENUE); tope = xl; }
   }
   /* los carriles: la generación elegida y los sucesos, por orden de preferencia */
-  const f = fechaG(S.g), etiqueta = elQueCabe([T.f.cvGen(S.g, T.f.ano(f[0], f[1])), T.f.cvGenCorto(S.g, T.f.ano(f[0], f[1]))], 11.5, 600, w - 20) || String(S.g);
-  const we = ancho(etiqueta, 11.5, 600) + 16, xe = clamp(xs - we / 2, o.x, o.x + w - we);
-  const sucesos = SUCESOS.filter(h => h.y < S.n && h.y > x0).sort((p, q) => p.prio - q.prio || p.y - q.y).map(h => { const ws = ancho(h.n, 11, 500), x = X(h.y), lx = clamp(x - ws / 2, o.x, o.x + w - ws); return { id: h.id, n: h.n, x, lx, a: lx - 2, b: lx + ws + 2 }; });
+  const f = fechaG(S.g), etiqueta = elQueCabe([T.f.cvGen(S.g, T.f.ano(f[0], f[1])), T.f.cvGenCorto(S.g, T.f.ano(f[0], f[1]))], PX, 600, w - 20) || String(S.g);
+  const we = ancho(etiqueta, PX, 600) + 16, xe = clamp(xs - we / 2, o.x, o.x + w - we);
+  const sucesos = SUCESOS.filter(h => h.y < S.n && h.y > x0).sort((p, q) => p.prio - q.prio || p.y - q.y).map(h => { const ws = ancho(h.n, PX, 500), x = X(h.y), lx = clamp(x - ws / 2, o.x, o.x + w - ws); return { id: h.id, n: h.n, x, lx, a: lx - 2, b: lx + ws + 2 }; });
   const donde = ABU.repartir([{ id: ' g', a: xe, b: xe + we }].concat(sucesos), carriles, 9);
   for (const h of sucesos) {
     const k = donde[h.id], xr = Math.round(h.x) + .5;
     ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 1; linea(xr, yB - 3, xr, yB + 1);
     if (k < 0) continue;
     ctx.strokeStyle = 'rgba(255,255,255,.1)'; linea(xr, o.y + k * altoC + altoC - 2, xr, yB - 3);
-    fuente(11, 500); rotulo(h.n, h.lx, o.y + k * altoC + 12, TENUE);
+    fuente(PX, 500); rotulo(h.n, h.lx, o.y + k * altoC + 12, TENUE);
   }
   caja(xe, o.y - 1, we, altoC - 1, 8); ctx.fillStyle = FONDO; ctx.fill(); ctx.fillStyle = hexA(AZUL, .16); ctx.fill(); ctx.strokeStyle = hexA(AZUL, .8); ctx.lineWidth = 1.1; ctx.stroke();
-  fuente(11.5, 600); rotulo(etiqueta, xe + 8, o.y + 12, '#fff');
+  fuente(PX, 600); rotulo(etiqueta, xe + 8, o.y + 12, '#fff');
   /* Los rótulos, por orden de preferencia: cada uno se escribe solo si cabe y no pisa a otro ni a lo que nombra; lo
      que no cabe lo dice la lectura. Primero se apuntan las marcas que no se deben tapar. */
   const oc = [];
@@ -274,65 +279,81 @@ function dibCuenta() {
   /* la caja de un texto con la esquina izquierda de su línea base en (x, y), o nada si no puede ir ahí */
   const sitio = (s, x, y, px, peso, evita) => {
     const c = [x - 3, y - px, ancho(s, px, peso) + 6, px + 4];
-    if (c[0] < o.x - 2 || c[0] + c[2] > o.x + w + 2 || c[1] < yT - 2 || pisa(...c)) return null;
+    if (c[0] < o.x - 2 || c[0] + c[2] > o.x + w + 2 || c[1] < yT - 5 || pisa(...c)) return null;
     if (evita && (evita.includes('b') && enBanda(...c) || evita.includes('r') && enRecta(...c))) return null;
     return c;
   };
   const pon = (s, x, y, col, px, peso, c) => { fuente(px, peso); rotuloH(s, x, y, col); oc.push(c || [x - 3, y - px, ancho(s, px, peso) + 6, px + 4]); };
   const escribe = (s, x, y, col, px, peso, evita) => { const c = sitio(s, x, y, px, peso, evita); if (c) pon(s, x, y, col, px, peso, c); return !!c; };
   if (!sale) oc.push([xs - 7, Yl(ls) - 7, 14, 14]);
+  if (hayCruce) oc.push([xc - 11, yc - 11, 22, 22]);
   for (const v of mundo) oc.push([Math.max(v.xa, o.x) - 6, v.y - 5, Math.min(v.xb, o.x + w) - Math.max(v.xa, o.x) + 12, 9]);
   /* tú, y las fechas de las barras del modelo: la del antepasado común siempre; la otra, si no la pisa */
-  pon(T.ui['cv.tu'], Math.min(X(S.n) + 8, o.x + w - ancho(T.ui['cv.tu'], 11.5, 600) - 1), Yl(0) - 9, CLARO, 11.5, 600);
+  pon(T.ui['cv.tu'], Math.min(X(S.n) + 8, o.x + w - ancho(T.ui['cv.tu'], PX, 600) - 1), Yl(0) - 9, CLARO, PX, 600);
   const VIO = hexA(VIOLETA, .95);
   for (const v of mundo) {
     const fa = fecha(ABU.astro(v.m.iguales), true), fb = fecha(ABU.astro(v.m.comun), true), sa = T.f.ano(fa[0], fa[1]), sb = T.f.ano(fb[0], fb[1]);
-    const wa = ancho(sa, 10.5, 500), wb = ancho(sb, 10.5, 500), la = clamp(v.xa - wa / 2, o.x + 2, o.x + w - wa - 2), lb = clamp(v.xb - wb / 2, o.x + 2, o.x + w - wb - 2);
-    pon(sb, lb, v.y + 15, VIO, 10.5, 500);
-    if (v.xa > o.x + 2 && la + wa + 8 < lb) escribe(sa, la, v.y + 15, VIO, 10.5, 500);
+    const wa = ancho(sa, PX, 500), wb = ancho(sb, PX, 500), la = clamp(v.xa - wa / 2, o.x + 2, o.x + w - wa - 2), lb = clamp(v.xb - wb / 2, o.x + 2, o.x + w - wb - 2);
+    pon(sb, lb, v.y + 16, VIO, PX, 500);
+    if (v.xa > o.x + 2 && la + wa + 8 < lb) escribe(sa, la, v.y + 16, VIO, PX, 500);
+  }
+  /* las cifras del eje de las cantidades, cada una sobre su raya */
+  const cifras = []; for (let k = Y.min; k <= Y.max; k += 3) cifras.push([F.fmtCount(10 ** k), Yl(k)]);
+  const wy = Math.max(...cifras.map(c => ancho(c[0], PX, 500)));
+  for (const [s, y] of cifras) escribe(s, o.x + 1, y - 3.5, TENUE, PX, 500);
+  /* el cruce */
+  if (hayCruce) {
+    const s = T.ui['cv.cruce'], ws = ancho(s, PX, 600);
+    [[14, -12], [14, -22], [14, -32], [-14 - ws, -12], [-14 - ws, 22], [14, 26]].some(([dx, dy]) => escribe(s, xc + dx, yc + dy, NARANJA, PX, 600, 'br'));
   }
   /* la banda: debajo o encima de ella, donde haya sitio */
   if (yb > ya) {
-    const s = T.ui['cv.banda'], ws = ancho(s, 11.5, 600);
-    busca: for (const q of [.32, .16, .5, .68, .84]) {
+    const s = T.ui['cv.banda'], ws = ancho(s, PX, 600);
+    busca: for (const q of [.32, .16, .5, .68, .84, .24, .42, .6, .76, .92]) {
       const xl = clamp(o.x + w * q, X(ya) + ws / 2 + 4, Math.max(X(ya) + ws / 2 + 4, X(yb) - ws / 2 - 4)) - ws / 2, aa = [0, .5, 1].map(k => clamp(anoX(xl + ws * k), ya, yb));
-      for (const y of [Math.max(...aa.map(a => borde(a, 'lo'))) + 16, Math.min(...aa.map(a => borde(a, 'hi'))) - 7]) if (y < y1 - 2 && escribe(s, xl, y, AMBAR, 11.5, 600, 'r')) break busca;
+      for (const y of [Math.max(...aa.map(a => borde(a, 'lo'))) + 16, Math.min(...aa.map(a => borde(a, 'hi'))) - 7]) if (y < y1 - 2 && escribe(s, xl, y, AMBAR, PX, 600, 'r')) break busca;
     }
   }
   /* la recta: a su izquierda y por debajo, a la altura que quede libre */
   {
-    const s = T.ui['cv.puestos'], ws = ancho(s, 11.5, 600), gl = clamp(Math.min(15, Math.round(gVista(S.z) * .6)), 2, 15);
-    for (const d of [gl * LOG2, 12.2, 10, 7.6, 6, 3, 1.6]) {
+    const s = T.ui['cv.puestos'], ws = ancho(s, PX, 600), gl = clamp(Math.min(15, Math.round(gVista(S.z) * .6)), 2, 15);
+    for (const d of [gl * LOG2, gl * LOG2 - .7, gl * LOG2 + .7, 6, 3, 2.2, 7.6, 1.6, 10, 12.2]) {
       const xr = X(S.n - d / LOG2 * S.a) - 10, y = Math.max(Yl(d) + 4, yRecta(xr) + 15);
-      if (y < y1 - 1 && escribe(s, xr - ws, y, AZUL, 11.5, 600, 'b')) break;
+      if (y < y1 - 1 && escribe(s, xr - ws, y, AZUL, PX, 600, 'b')) break;
     }
   }
-  /* los nacidos: al lado por el que no pasa la recta, con el texto más largo que quepa */
-  const cifras = []; for (let k = Y.min; k <= Y.max; k += 3) cifras.push([F.fmtCount(10 ** k), Yl(k) - 4]);
-  const wy = Math.max(...cifras.map(c => ancho(c[0], 11, 500)));
+  /* los nacidos: al lado de la recta en que haya más sitio, con el texto más largo que quepa; si no, al otro */
   {
-    const xl = X(S.n - S.a * Math.log2(NACIDOS.n)), n = F.fmtCount(NACIDOS.n), izq = o.x + wy + 14, hd = o.x + w - 4 - (xl + 12), hi = xl - 12 - izq, der = hd >= hi;
-    const s = elQueCabe([T.f.cvNacidos(n), T.f.cvNacidosCorto(n)], 11, 500, der ? hd : hi);
-    if (s) escribe(s, der ? o.x + w - 4 - ancho(s, 11, 500) : izq, yN - 5.5, 'rgba(238,240,255,.75)', 11, 500);
+    const xl = X(S.n - S.a * Math.log2(NACIDOS.n)), n = F.fmtCount(NACIDOS.n), izq = o.x + wy + 14, der = o.x + w - 4, textos = [T.f.cvNacidos(n), T.f.cvNacidosCorto(n)];
+    const prueba = lado => textos.some(s => { const ws = ancho(s, PX, 500); return (lado ? xl + 12 <= der - ws : izq + ws <= xl - 12) && escribe(s, lado ? der - ws : izq, yN - 5.5, 'rgba(238,240,255,.75)', PX, 500); });
+    const lado = der - xl >= xl - izq; prueba(lado) || prueba(!lado);
   }
-  /* las cifras del eje de las cantidades */
-  for (const c of cifras) escribe(c[0], o.x + 3, c[1], TENUE, 11, 500);
+  /* cómo es esa escala y por qué doblar sale recto, en una línea o en dos, junto a sus primeras cifras; si no cabe, lo dice la ayuda */
+  if (!mundo.length) {
+    const a = T.ui['cv.escala'], b = T.ui['cv.recta'], x = o.x + 1 + ancho(cifras[1][0], PX, 500) + 14, y = Yl(0) - 4;
+    if (!escribe(a + ' ' + b, x, y, TENUE, PX, 500, 'br')) {
+      const ca = sitio(a, x, y - 15, PX, 500, 'br'), cb = sitio(b, x, y, PX, 500, 'br');
+      if (ca && cb) { pon(a, x, y - 15, TENUE, PX, 500, ca); pon(b, x, y, TENUE, PX, 500, cb); }
+    }
+  }
   /* el nombre de cada juego de supuestos, sobre su barra, y qué es cada extremo: si no caben, lo dice la lectura */
   let sinLeyenda = false;
   if (mundo.length) {
     for (const v of mundo) {
-      const s = T.mundo[v.m.id], ws = ancho(s, 10.5, 500), a = Math.max(v.xa, o.x), b = Math.min(v.xb, o.x + w);
-      if (ws + 8 <= b - a) escribe(s, (a + b) / 2 - ws / 2, v.y - 8, VIO, 10.5, 500, 'b');
+      const s = T.mundo[v.m.id], ws = ancho(s, PX, 500), a = Math.max(v.xa, o.x), b = Math.min(v.xb, o.x + w);
+      if (ws + 8 <= b - a) escribe(s, (a + b) / 2 - ws / 2, v.y - 8, VIO, PX, 500, 'b');
     }
-    /* la leyenda: con los nombres enteros o, si no cabe, con los cortos; en una fila o en dos, a la altura que quede libre */
-    const yM = Math.min(...mundo.map(v => v.y));
+    /* la leyenda: con los nombres enteros o, si no cabe, con los cortos; en una fila o en dos, al principio o detrás de
+       alguna cifra del eje, y a la altura que quede libre más cerca de las barras */
+    const yM = Math.min(...mundo.map(v => v.y)), alturas = Array.from({ length: 34 }, (_, i) => 26 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 1.5);
+    const inicios = [o.x + 4, ...[1, 2, 3].map(i => o.x + ancho(cifras[i][0], PX, 500) + 14)];
     sinLeyenda = ![['cv.comun', 'cv.iguales'], ['cv.comun.corto', 'cv.iguales.corto']].some(par => {
-      const sa = '● ' + T.ui[par[0]], sb = '○ ' + T.ui[par[1]], wa = ancho(sa, 10.5, 500);
-      return [0, 1].some(dos => [26, 22, 30, 34, 38, 42, 46].some(dy => {
-        const yL = yM - dy, ca = sitio(sa, o.x + 4, dos ? yL - 14 : yL, 10.5, 500, 'br'), cb = sitio(sb, dos ? o.x + 4 : o.x + 4 + wa + 18, yL, 10.5, 500, 'br');
+      const sa = '● ' + T.ui[par[0]], sb = '○ ' + T.ui[par[1]], wa = ancho(sa, PX, 500);
+      return [0, 1].some(dos => inicios.some(x => alturas.some(dy => {
+        const yb1 = yM - dy, ya1 = dos ? yb1 - 15 : yb1, x2 = dos ? x : x + wa + 18, ca = sitio(sa, x, ya1, PX, 500, 'br'), cb = sitio(sb, x2, yb1, PX, 500, 'br');
         if (!ca || !cb) return false;
-        pon(sa, o.x + 4, dos ? yL - 14 : yL, VIO, 10.5, 500, ca); pon(sb, dos ? o.x + 4 : o.x + 4 + wa + 18, yL, VIO, 10.5, 500, cb); return true;
-      }));
+        pon(sa, x, ya1, VIO, PX, 500, ca); pon(sb, x2, yb1, VIO, PX, 500, cb); return true;
+      })));
     });
   }
   if (sinLeyenda !== Q.sinLeyenda) { Q.sinLeyenda = sinLeyenda; setTimeout(pintar, 0); }
@@ -348,49 +369,70 @@ function dibCuenta() {
 const VECES = [0, 0, .42, .58, .76, .95];
 function partir(s) {                      /* un nombre en dos líneas, por el espacio que las deja más parejas */
   let mejor = null;
-  for (let i = s.indexOf(' '); i > 0; i = s.indexOf(' ', i + 1)) { const a = s.slice(0, i), b = s.slice(i + 1), w = Math.max(ancho(a, 11.5, 500), ancho(b, 11.5, 500)); if (!mejor || w < mejor.w) mejor = { a, b, w }; }
+  for (let i = s.indexOf(' '); i > 0; i = s.indexOf(' ', i + 1)) { const a = s.slice(0, i), b = s.slice(i + 1), w = Math.max(ancho(a, PX, 500), ancho(b, PX, 500)); if (!mejor || w < mejor.w) mejor = { a, b, w }; }
   return mejor;
+}
+/* lo que dice cada tono, al final del rótulo de la última fila: cuántas veces aparece esa persona en el árbol; en el
+   sitio que haya, con su rótulo o sin él */
+function leyenda(x, y, sitio) {
+  const cada = VECES.slice(2).map((_, i) => '\u00d7' + (i + 2)), w = c => ancho(c, PX, 600) + 12, largo = cada.reduce((t, c) => t + w(c), 0) + 7 * (cada.length - 1), s = T.ui['cv.veces'], ws = ancho(s, PX, 500) + 9;
+  if (largo > sitio) return;
+  x -= largo;
+  if (largo + ws <= sitio) { fuente(PX, 500); rotulo(s, x - ws, y, TENUE); }
+  cada.forEach((c, i) => { caja(x, y - 9, 9, 10, 2.5); ctx.fillStyle = hexA(AMBAR, VECES[i + 2]); ctx.fill(); fuente(PX, 600); rotulo(c, x + 12, y, TENUE); x += w(c) + 7; });
 }
 function dibReal() {
   const o = L.d, elegida = S.k && SITIO[S.k] ? SITIO[S.k].id : null, cab = 16;
   const filas = [];
   for (let g = 0; g <= REAL.gen; g++) {
-    const n = 2 ** g, cw = o.w / n, hueco = cw >= 9 ? 2 : cw >= 5 ? 1 : .5, wc = cw - hueco, f = { g, n, cw, hueco, wc, modo: 'nada', pide: 20 };
-    if (!g) { f.modo = 'raiz'; f.pide = 28; }
+    const n = 2 ** g, cw = o.w / n, hueco = cw >= 9 ? 2 : cw >= 5 ? 1 : .5, wc = cw - hueco, f = { g, n, cw, hueco, wc, modo: 'nada', pide: 20, basta: 16, min: 7 };
+    if (!g) { f.modo = 'raiz'; f.pide = 28; f.basta = 20; f.min = 17; }
     else {
-      const m = [...new Set(ARB.sitios.filter(q => q.g === g).map(q => q.id))].map(id => { const c = T.real[id].c, w1 = ancho(c, 11.5, 600), dos = partir(c); return { w1, w2: dos ? Math.min(w1, dos.w + 3) : w1 }; });
-      if (m.every(q => q.w1 + 10 <= wc)) { f.modo = 'h1'; f.pide = 22; }
-      else if (m.every(q => q.w2 + 10 <= wc)) { f.modo = 'h2'; f.pide = 34; }
-      else if (wc >= 15) { f.modo = 'v'; f.pide = Math.max(...m.map(q => q.w1)) + 12; }
+      const m = [...new Set(ARB.sitios.filter(q => q.g === g).map(q => q.id))].map(id => { const c = T.real[id].c, w1 = ancho(c, PX, 600), dos = partir(c); return { w1, w2: dos ? Math.min(w1, dos.w + 3) : w1 }; });
+      if (m.every(q => q.w1 + 10 <= wc)) { f.modo = 'h1'; f.pide = 22; f.basta = 17; f.min = 15; }
+      else if (m.every(q => q.w2 + 7 <= wc)) { f.modo = 'h2'; f.pide = 34; f.basta = 30; f.min = 26; }
+      else if (wc >= 15) { f.modo = 'v'; f.pide = f.basta = f.min = Math.max(...m.map(q => q.w1)) + 12; if (wc >= 32) f.dos = Math.max(...m.map(q => q.w2)) + 12; }
     }
     filas.push(f);
   }
-  /* si el alto no llega, se quedan sin nombres las filas de pie, de la generación más lejana a la más cercana */
-  const fijo = REAL.gen * cab + 4, pedido = () => filas.reduce((t, f) => t + f.pide, 0);
-  while (pedido() + fijo > o.h) { const f = [...filas].reverse().find(q => q.modo === 'v'); if (!f) break; f.modo = 'nada'; f.pide = 20; }
-  const sobra = o.h - fijo - pedido(), escala = sobra < 0 ? (o.h - fijo) / pedido() : 1;
+  /* cada fila pide un alto cómodo (pide) y se arregla con menos (basta). Si no llega ni así, los nombres de pie se parten
+     en dos líneas donde la casilla es ancha y, si sigue sin llegar, se quedan sin ellos las filas de pie, de la
+     generación más lejana a la más cercana */
+  const fijo = REAL.gen * cab + 4, alto = o.h - fijo, suma = k => filas.reduce((t, f) => t + f[k], 0);
+  while (suma('basta') > alto) {
+    const f = filas.find(q => q.modo === 'v' && q.dos < q.pide) || [...filas].reverse().find(q => q.modo[0] === 'v'); if (!f) break;
+    if (f.modo === 'v' && f.dos < f.pide) { f.modo = 'v2'; f.pide = f.basta = f.min = f.dos; } else { f.modo = 'nada'; f.pide = 20; f.basta = 16; f.min = 7; }
+  }
+  /* lo que haya entre lo mínimo de cada una (min, lo que ocupa su rótulo) y lo que pide se reparte entre todas */
+  const pide = suma('pide'), justo = suma('min'), sobra = alto - pide, holgura = clamp((alto - justo) / (pide - justo), 0, 1), escala = Math.min(1, alto / justo);
   let y = o.y + o.h;
-  for (const f of filas) { f.hc = Math.max(5, sobra < 0 ? f.pide * escala : Math.min(f.pide + sobra / filas.length, f.modo === 'v' ? f.pide + 40 : 96)); y -= f.hc; f.y = y; y -= f.g ? cab : 4; f.yr = y + cab + 11 - cab; }
+  for (const f of filas) { f.hc = Math.max(5, sobra < 0 ? (f.min + (f.pide - f.min) * holgura) * escala : Math.min(f.pide + sobra / filas.length, f.modo[0] === 'v' ? f.pide + 40 : 96)); y -= f.hc; f.y = y; y -= f.g ? cab : 4; f.yr = y + cab + 11 - cab; }
   ctx.setLineDash([]); HIT = [];
   for (const s of ARB.sitios) {
     const f = filas[s.g], x = o.x + (s.k - f.n) * f.cw + f.hueco / 2, wc = f.wc, hc = f.hc, yc = f.y;
     const v = s.g ? ARB.veces[s.id] : 1, es = s.id === elegida, alfa = (v > 1 ? VECES[Math.min(v, 5)] : .16) * (elegida && !es ? .5 : 1);
     caja(x, yc, wc, hc, Math.min(6, wc / 3)); ctx.fillStyle = es ? CLARO : hexA(v > 1 ? AMBAR : GRIS, alfa); ctx.fill();
     if (s.k === S.k) { ctx.strokeStyle = AZUL; ctx.lineWidth = 2.5; ctx.stroke(); }
-    HIT.push({ id: s.k, x0: x - f.hueco / 2, y0: yc, x1: x + wc + f.hueco / 2, y1: yc + hc });
+    HIT.push({ id: s.k, x0: x - f.hueco / 2, y0: yc - (s.g ? clamp(24 - hc, 0, cab - 3) : 0), x1: x + wc + f.hueco / 2, y1: yc + hc });      /* una casilla baja se acierta también en el rótulo de su fila */
     const t = T.real[s.id], p = PERS[s.id], tinta = es || alfa >= .5 ? '#071020' : TINTA, peso = es ? 700 : 500, cx = x + wc / 2, cy = yc + hc / 2 + .5;
     if (f.modo === 'raiz') { const n = elQueCabe([T.f.vida(t.n, p.n, p.m), t.n, t.c], 13, 700, wc - 12); if (n) { fuente(13, 700); rotulo(n, cx, cy, tinta, 'center', 'middle'); } }
     else if (f.modo === 'h1' || f.modo === 'h2') {
-      const dos = ancho(t.c, 11.5, 600) + 10 > wc ? partir(t.c) : null;
-      fuente(11.5, peso);
-      if (dos) { rotulo(dos.a, cx, cy - 7, tinta, 'center', 'middle'); rotulo(dos.b, cx, cy + 7, tinta, 'center', 'middle'); } else rotulo(t.c, cx, cy, tinta, 'center', 'middle');
-    } else if (f.modo === 'v') { ctx.save(); ctx.translate(cx, cy); ctx.rotate(-Math.PI / 2); fuente(11.5, peso); rotulo(t.c, 0, 0, tinta, 'center', 'middle'); ctx.restore(); }
+      const dos = ancho(t.c, PX, 600) + 10 > wc ? partir(t.c) : null;
+      fuente(PX, peso);
+      if (dos) { const d = clamp(hc / 4, 5.5, 7); rotulo(dos.a, cx, cy - d, tinta, 'center', 'middle'); rotulo(dos.b, cx, cy + d, tinta, 'center', 'middle'); } else rotulo(t.c, cx, cy, tinta, 'center', 'middle');
+    } else if (f.modo[0] === 'v') {
+      const dos = f.modo === 'v2' && ancho(t.c, PX, 600) + 10 > hc ? partir(t.c) : null;
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(-Math.PI / 2); fuente(PX, peso);
+      if (dos) { rotulo(dos.a, 0, -7, tinta, 'center', 'middle'); rotulo(dos.b, 0, 7, tinta, 'center', 'middle'); } else rotulo(t.c, 0, 0, tinta, 'center', 'middle');
+      ctx.restore();
+    }
   }
   /* sobre cada fila, cuántos puestos tiene y cuántas personas los ocupan */
   for (const f of filas) {
     if (!f.g) continue;
-    const pg = ARB.porGen[f.g], s = elQueCabe([T.f.fila(f.g, pg.puestos, pg.personas), T.f.filaCorta(f.g, pg.puestos, pg.personas)], 11.5, 600, o.w - 4);
-    if (s) { fuente(11.5, 600); rotulo(s, o.x + 1, f.y - 5, pg.personas < pg.puestos ? AMBAR : TENUE); }
+    const pg = ARB.porGen[f.g], s = elQueCabe([T.f.fila(f.g, pg.puestos, pg.personas), T.f.filaCorta(f.g, pg.puestos, pg.personas)], PX, 600, o.w - 4);
+    if (s) { fuente(PX, 600); rotulo(s, o.x + 1, f.y - 5, pg.personas < pg.puestos ? AMBAR : TENUE); }
+    if (f.g === REAL.gen) leyenda(o.x + o.w - 1, f.y - 5, o.w - (s ? ancho(s, PX, 600) : 0) - 13);
   }
 }
 
@@ -427,13 +469,13 @@ function dibPueblo(t) {
   for (const m of marcas) {
     const y = Math.round(Yf(m.g) + sh + (hf - sh) / 2) + .5;
     ctx.strokeStyle = hexA(m.col.length === 7 ? m.col : CLARO, .75); ctx.lineWidth = 1; linea(x0 - 4, y, x0 + w + (ancha ? 10 : 0), y);
-    if (ancha && ancho(m.s, 11.5, 600) <= der - 18) { fuente(11.5, 600); rotulo(m.s, x0 + w + 16, y - 3, m.col); }
+    if (ancha && ancho(m.s, PX, 600) <= der - 18) { fuente(PX, 600); rotulo(m.s, x0 + w + 16, y - 3, m.col); }
   }
   /* el canal: «hoy» y el número de algunas generaciones, y siempre el de las marcadas */
   const cada = hf >= 11 ? 5 : 10;
   for (let g = 0; g <= R; g++) {
     const m = marcas.find(q => q.g === g); if (!m && g % cada) continue;
-    fuente(10.5, m ? 700 : 500); rotulo(g ? String(g) : T.ui['cv.hoy'], x0 - 7, Yf(g) + sh / 2 + .5, m ? m.col : TENUE, 'right', 'middle');
+    fuente(PX, m ? 700 : 500); rotulo(g ? String(g) : T.ui['cv.hoy'], x0 - 7, Yf(g) + sh / 2 + .5, m ? m.col : TENUE, 'right', 'middle');
   }
   L.pueblo = { x0, cw, n };
 }
@@ -454,7 +496,7 @@ function dibHerencia() {
   const kx = alLado ? o.x + o.w * .5 + 14 : o.x, kw = alLado ? o.w * .5 - 14 : o.w, ky = alLado ? o.y + 20 + (o.h - 20 - altoK) / 2 : o.y + o.h - altoK;
   ctx.setLineDash([]);
   /* la rejilla */
-  let c = Math.min(bw / cols, bh / filas, 72); if (c >= 3) c = Math.floor(c);
+  let c = Math.min(bw / cols, bh / filas, 72); if (c >= 3) c = Math.floor(c * dpr) / dpr;      /* la casilla, un número entero de píxeles de la pantalla */
   const gw = c * cols, gh = c * filas, gx = bx + (bw - gw) / 2, gy = by + Math.max(0, (bh - gh) / 2), mitad = 2 ** (k - 1);
   if (c >= 4) {
     const hueco = c >= 9 ? 1.5 : 1, r = Math.min(5, c / 4);
@@ -481,10 +523,8 @@ function dibHerencia() {
   }
   /* la raya entre las dos familias, y sus nombres */
   ctx.strokeStyle = 'rgba(238,240,255,.3)'; ctx.lineWidth = 1; linea(Math.round(gx + gw / 2) + .5, gy - 4, Math.round(gx + gw / 2) + .5, gy + gh + 4);
-  for (const [i, col, claves] of [[0, AZUL, ['cv.padre', 'cv.padre.corto']], [1, ROSA, ['cv.madre', 'cv.madre.corto']]]) {
-    const s = elQueCabe(claves.map(q => T.ui[q]), 11.5, 600, gw / 2 - 6);
-    if (s) { fuente(11.5, 600); rotulo(s, gx + gw / 4 + i * gw / 2, gy - 7, col, 'center'); }
-  }
+  const lados = [['cv.padre', 'cv.madre'], ['cv.padre.corto', 'cv.madre.corto']].find(par => par.every(q => ancho(T.ui[q], PX, 600) <= gw / 2 - 4));      /* los dos nombres largos, los dos cortos o ninguno */
+  if (lados) lados.forEach((q, i) => { fuente(PX, 600); rotulo(T.ui[q], gx + gw / 4 + i * gw / 2, gy - 7, i ? ROSA : AZUL, 'center'); });
   if (S.ph >= 0) { const q = ABU.celda(S.ph, k), cx = gx + (q.x + .5) * c, cy = gy + (q.y + .5) * c; ctx.beginPath(); ctx.arc(cx, cy, Math.max(7, c * .75), 0, TAU); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke(); }
   L.rejilla = { x: gx, y: gy, c, cols, filas };
   /* los cromosomas: 22 pares, cada uno con la copia que vino del padre y la que vino de la madre, del largo de su
@@ -501,9 +541,9 @@ function dibHerencia() {
       }
     }
     ctx.globalAlpha = 1;
-    if (hueco >= 13 || cr % 2 === 0 && hueco >= 7) { fuente(9.5); rotulo(String(cr + 1), xc, yPie + 12, TENUE, 'center'); }
+    if (hueco >= 19 || cr % 2 === 0 && hueco >= 9) { fuente(PX); rotulo(String(cr + 1), xc, yPie + 12, TENUE, 'center'); }
   }
-  { const s = elQueCabe([T.ui['cv.cromosomas'], T.ui['cv.cromosomas.corto']], 11.5, 600, kw - 4); if (s) { fuente(11.5, 600); rotulo(s, kx + 1, ky - 8, TENUE); } }
+  { const s = elQueCabe([T.ui['cv.cromosomas'], T.ui['cv.cromosomas.corto']], PX, 600, kw - 4); if (s) { fuente(PX, 600); rotulo(s, kx + 1, ky - 8, TENUE); } }
   L.cromo = { x: kx, hueco, lw, sep, yPie, largo, pmax };
 }
 
@@ -523,10 +563,12 @@ function montarControles() {
 }
 const seg = (sel, v) => { for (const b of $$(sel + ' button')) b.setAttribute('aria-pressed', b.dataset.v === v); };
 const nombreDe = id => { const p = PERS[id]; return T.f.vida(T.real[id].n, p.n, p.m); };
+const enEntrada = () => S.g === G.def && S.a === ANOS.def && S.n === NACE.def && Math.abs(zMeta() - EJE.cerca) < 1;
 const haySel = () => S.vista === 'herencia' ? S.ph >= 0 : S.vista === 'pueblo' && (S.modo === 'real' ? S.k > 0 : S.pa >= 0);
 
-/* Lo que dice la lectura, de más largo a más corto: donde tiene las líneas contadas (abuelos-styles.css) se pone lo
-   más largo que quepa entero, que una frase cortada por la mitad no dice nada. Las frases las arman los textos. */
+/* Lo que dice la lectura: la entrada, el titular y el detalle, cada uno de más largo a más corto. Donde tienen el sitio
+   contado (abuelos-styles.css) se pone lo más largo que quepa entero, que una frase cortada por la mitad no dice nada. Las
+   frases las arman los textos. */
 function lecCuenta() {
   const g = S.g, p = ABU.puestos(g), pob = ABU.poblacion(TAB, anoG(g)), f = fechaG(g);
   const [cp, dep] = g <= 40 ? [F.num(ABU.exacto(g)), false] : cuenta(p), v = ABU.veredicto(p, pob);
@@ -557,11 +599,17 @@ function lecHerencia() {
   if (con === n) return parte(min) === parte(max) ? T.f.lecHerenciaIgual(k, quien, F.num(String(n)), parte(max)) : T.f.lecHerenciaTodos(k, quien, F.num(String(n)), parte(min), parte(max));
   return T.f.lecHerencia(k, quien, F.num(String(n)), F.num(String(con)), F.num(String(n - con)), F.num(String(Math.round(MEDIA[k]))), parte(max));
 }
-const lecturas = () => [...new Set(S.vista === 'cuenta' ? lecCuenta() : S.vista === 'pueblo' ? lecPueblo() : lecHerencia())];
-/* pone la lectura más larga que cabe entera; si no cabe ninguna, la más corta, que se corta donde diga la hoja de estilos */
-function ajustarLectura() {
-  const ls = S.lec; if (!ls) return;
-  for (let i = 0; i < ls.length; i++) { txt(lecturaEl, ls[i]); if (i === ls.length - 1 || lecturaEl.scrollHeight <= lecturaEl.clientHeight + 2) break; }
+const lectura = () => S.vista === 'cuenta' ? lecCuenta() : S.vista === 'pueblo' ? lecPueblo() : lecHerencia();
+const ponerLectura = f => { if (S.lec) for (const k in LEC) txt(LEC[k], f(S.lec[k], LEC[k])); };
+/* de cada parte, la versión más larga que cabe entera; si no cabe ninguna, la más corta */
+const ajustarLectura = () => ponerLectura((vs, el) => vs.find(v => { txt(el, v); return el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 2; }) ?? vs[vs.length - 1]);
+/* A quien no ve el dibujo se le dice la lectura entera, cuando el cambio se asienta. La frase de antes se borra en el acto:
+   en la región no puede quedar una cifra que ya no está en pantalla. Y pasado un momento se vacía, que la lectura se
+   puede leer en su sitio. */
+function decir(frase) {
+  if (frase === S.frase) return;
+  const voz = $('#live'); S.frase = frase; clearTimeout(S.voz); txt(voz, '');
+  S.voz = setTimeout(() => { txt(voz, frase); S.voz = setTimeout(() => txt(voz, ''), 5000); }, 700);
 }
 
 function pintar() {
@@ -576,11 +624,10 @@ function pintar() {
     aTiempo.href = TIEMPO_BASE + '#linea&c=' + (Math.round(L10(AHORA - anoG(S.g)) * 1000) / 1000) + '&z=1.2';
   } else if (S.vista === 'pueblo') { seg('#s-modo', S.modo); seg('#s-tam', String(S.tam)); seg('#s-alc', S.alc); }
   else { rk.value = S.kh; txt($('#o-k'), String(S.kh)); }
-  $('#b-quitar').hidden = !haySel();
-  /* la lectura solo se vuelve a ajustar si dice otra cosa (o si cambia la disposición: measure); a quien no ve el
-     dibujo se le dice entera */
-  const ls = lecturas(), s = ls[0]; if (!S.lec || ls.join('\n') !== S.lec.join('\n')) { S.lec = ls; ajustarLectura(); }
-  clearTimeout(S.voz2); S.voz2 = setTimeout(() => txt($('#live'), s), 700);        /* se anuncia cuando el cambio se asienta */
+  $('#b-quitar').hidden = !haySel(); $('#b-cero').hidden = S.paso >= 0 || enEntrada();
+  /* la lectura solo se vuelve a ajustar si dice otra cosa (o si cambia la disposición: measure) */
+  const l = lectura(); if (JSON.stringify(l) !== JSON.stringify(S.lec)) { S.lec = l; ajustarLectura(); }
+  decir([l.a[0], l.t[0], l.d[0]].filter(Boolean).join(' '));
 }
 
 function setVista(v) {
@@ -596,6 +643,12 @@ function setModo(m) { S.modo = m === 'pueblo' ? 'pueblo' : 'real'; S.rev = 0; bo
 function soltar() {
   if (S.vista === 'herencia') S.ph = -1; else if (S.vista === 'pueblo') { if (S.modo === 'real') S.k = 0; else { S.pa = S.pb = -1; S.rev = 0; } }
   recalc();
+}
+/* la sala 1, como se abre: el botón se esconde al cumplir, y el foco, si lo tenía, pasa al mando de la generación */
+function reponer() {
+  S.g = G.def; S.a = ANOS.def; S.n = NACE.def;
+  if (document.activeElement === $('#b-cero')) rg.focus({ preventScroll: true });
+  irZ(EJE.cerca, true);
 }
 /* una persona del pueblo de hoy: la primera que se toca es una; la segunda, la otra; con dos ya elegidas, se empieza
    de nuevo. Con `mover`, cambia la última elegida (es lo que hace arrastrar y lo que hacen las flechas). */
@@ -657,31 +710,28 @@ function irPaso(i) {
   } else { S.kh = p.k; S.semh = HERENCIA.semilla; S.ph = -1; }
   setVista(p.vista);
 }
-function cerrarRecorrido() { if (S.paso < 0) return; S.paso = -1; cartela.classList.remove('open'); root.classList.remove('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'false'); measure(); }
+function cerrarRecorrido() { if (S.paso < 0) return; S.paso = -1; cartela.classList.remove('open'); root.classList.remove('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'false'); pintar(); measure(); }
 const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irPaso(S.paso + 1);
 
-/* ---------- enlace y memoria ---------- */
-/* El estado es una cadena: la sala y, tras «&», lo que no vale lo de siempre. Va en el hash (#cuenta&g=40) y, igual,
-   en localStorage. Sala 1: g, la generación; a, los años por generación; n, el año de nacimiento; z, los años que
-   abarca el eje («lejos», todo lo que hay). Sala 2: m=pueblo, si no se mira el árbol de verdad; k, el puesto elegido
-   de ese árbol; t, d y s, el tamaño, el alcance y la tirada del pueblo; p y q, las personas elegidas, contadas desde
-   1. Sala 3: h, la generación; r, la tirada; x, el antepasado elegido. Los identificadores no se traducen. */
+/* ---------- enlace ---------- */
+/* El estado es una cadena: la sala y, tras «&», lo que no vale lo de siempre en ella. Va en el hash (#cuenta&g=40), y solo
+   ahí: la dirección sin hash abre siempre la misma escena, la del cruce. Cada sala escribe lo suyo y nada de las otras.
+   Sala 1: g, la generación; a, los años por generación; n, el año de nacimiento; z, los años que abarca el eje («lejos»,
+   todo lo que hay). Sala 2: k, el puesto elegido del árbol de verdad; o m=pueblo y, del pueblo, t, d y s, el tamaño, el
+   alcance y la tirada, y p y q, las personas elegidas, contadas desde 1. Sala 3: h, la generación; r, la tirada; x, el
+   antepasado elegido. Los identificadores no se traducen. */
 function estado() {
-  const p = [S.vista], z = zMeta();
-  if (S.g !== G.def) p.push('g=' + S.g);
-  if (S.a !== ANOS.def) p.push('a=' + S.a);
-  if (S.n !== NACE.def) p.push('n=' + S.n);
-  if (Math.abs(z - EJE.cerca) >= 1) p.push('z=' + (Math.abs(z - EJE.lejos) < 1 ? 'lejos' : Math.round(z)));
-  if (S.modo !== 'real') p.push('m=' + S.modo);
-  if (S.k) p.push('k=' + S.k);
-  if (S.tam !== PUEBLO.tamDef) p.push('t=' + S.tam);
-  if (S.alc !== PUEBLO.alcance[0].id) p.push('d=' + S.alc);
-  if (S.sem !== PUEBLO.semilla) p.push('s=' + S.sem);
-  if (S.pa >= 0) p.push('p=' + (S.pa + 1));
-  if (S.pb >= 0) p.push('q=' + (S.pb + 1));
-  if (S.kh !== HERENCIA.def) p.push('h=' + S.kh);
-  if (S.semh !== HERENCIA.semilla) p.push('r=' + S.semh);
-  if (S.ph >= 0) p.push('x=' + S.ph);
+  const p = [S.vista], pon = (k, v, def) => { if (v !== def) p.push(k + '=' + v); };
+  if (S.vista === 'cuenta') {
+    const z = zMeta();
+    pon('g', S.g, G.def); pon('a', S.a, ANOS.def); pon('n', S.n, NACE.def);
+    if (Math.abs(z - EJE.cerca) >= 1) pon('z', Math.abs(z - EJE.lejos) < 1 ? 'lejos' : Math.round(z));
+  } else if (S.vista === 'herencia') { pon('h', S.kh, HERENCIA.def); pon('r', S.semh, HERENCIA.semilla); pon('x', S.ph, -1); }
+  else if (S.modo === 'real') pon('k', S.k, 0);
+  else {
+    pon('m', S.modo); pon('t', S.tam, PUEBLO.tamDef); pon('d', S.alc, PUEBLO.alcance[0].id); pon('s', S.sem, PUEBLO.semilla);
+    pon('p', S.pa + 1, 0); pon('q', S.pb + 1, 0);
+  }
   return p.join('&');
 }
 function leer(str) {
@@ -713,7 +763,6 @@ function guardarLuego() { if (S.listo) S.guardar = performance.now() + 500; }
 function guardar() {
   S.guardar = 0; const s = estado(); if (s === S.hash) return; S.hash = s;
   try { history.replaceState(null, '', '#' + s); } catch (e) {}
-  try { localStorage.setItem(CLAVE, s); } catch (e) {}
 }
 addEventListener('hashchange', () => { const s = location.hash.slice(1), o = leer(s); if (!o || s === S.hash) return; S.hash = s; aplicar(o); setVista(S.vista); });
 /* el enlace de idioma toma el hash de la página al pulsarlo: que esté al día */
@@ -855,6 +904,7 @@ rk.addEventListener('input', () => { S.kh = +rk.value; S.ph = -1; recalc(); });
 $('#b-tirada').addEventListener('click', tirada);
 $('#b-tirada3').addEventListener('click', tirada);
 $('#b-quitar').addEventListener('click', soltar);
+$('#b-cero').addEventListener('click', reponer);
 $('#b-tour').addEventListener('click', () => { if (S.paso >= 0) cerrarRecorrido(); else irPaso(0); });
 $('#b-notas').addEventListener('click', () => abrir('#d-notas'));
 $('#b-help').addEventListener('click', () => abrir('#d-help'));
@@ -884,14 +934,16 @@ if (window.ResizeObserver) {
   });
   ro.observe(arriba); ro.observe(dock);
 }
-/* cuando llegan las tipografías de verdad, los anchos medidos con las de respaldo ya no valen */
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { ANCHOS = new Map(); measure(); });
-if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { ANCHOS = new Map(); S.dirty = true; });
+/* cuando llegan las tipografías de verdad, ni los anchos medidos con las de respaldo ni lo que cupo con ellas valen */
+if (document.fonts) {
+  const otraLetra = () => { ANCHOS = new Map(); measure(); };
+  if (document.fonts.ready) document.fonts.ready.then(otraLetra);
+  if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', otraLetra);
+}
 (function start() {
   montarControles();
-  let o = leer(location.hash.slice(1));
-  if (o) quitarPista(); else { try { o = leer(localStorage.getItem(CLAVE)); } catch (e) {} }
-  if (o) aplicar(o);
+  const o = leer(location.hash.slice(1));
+  if (o) { quitarPista(); aplicar(o); }
   setVista(S.vista);
   S.hash = location.hash.slice(1) || null; S.listo = true;
 })();

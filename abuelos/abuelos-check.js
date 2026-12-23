@@ -300,7 +300,8 @@ const DEBE = {
   'ui «subtitulo»': [2, 4, 8],
   'ui «cv.cromosomas»': [MAPA.h.length],
   'ui «lec.mundo»': [FUENTES.rohde],
-  'ui «ayuda.cuenta»': [1, 2, 4],
+  'ui «ayuda.cuenta»': [1, 2, 4, 10],
+  'ui «cv.escala»': [10],
   'ui «ayuda.pueblo»': [2],
   'ui «ayuda.herencia»': [3],
   'notas.colapso.n': [], 'notas.colapso.d': [2, CR.nocaben, 2 ** CR.nocaben, 40, 1e12],
@@ -352,7 +353,76 @@ for (const [nombre, src] of [['abuelos-app.js', app], ['abuelos-mat.js', read('a
   if (/[áéíóúñ¿¡]/i.test(src.replace(/\/\*[\s\S]*?\*\//g, ''))) fail(nombre, 'parece llevar texto en español fuera de los comentarios (va en abuelos-textos.<idioma>.js)');
 }
 if (/[áéíóúñ]/i.test(tpl.replace(/\{\{t:[^{}]*\}\}/g, '').replace(/<!--[\s\S]*?-->/g, ''))) fail('la plantilla parece llevar texto en español fuera de los marcadores');
-if (!/try\s*\{[^}]*localStorage\.setItem/.test(app) || !/try\s*\{[^}]*localStorage\.getItem/.test(app)) fail('abuelos-app.js debe usar localStorage dentro de try/catch');
+/* la escena de entrada es siempre la misma: el estado va en el enlace y en ningún otro sitio (NOTAS, decisión 31) */
+if (/(local|session)Storage|document\.cookie|indexedDB/.test(app)) fail('abuelos-app.js no debe guardar nada en el navegador: la dirección sin hash abre siempre la misma escena');
+if (!/\nconst S = \{[^}]*\bvista: VISTAS\[0\],\s*g: G\.def, a: ANOS\.def, n: NACE\.def, z: EJE\.cerca,/.test(app)) fail('abuelos-app.js debe arrancar en la escena de entrada, la que ponen los datos');
+/* El enlace, ejecutado tal como está en la lógica: lo que escribe cada sala se lee igual, y de las otras no escribe ni
+   arrastra nada; tampoco lo que traiga un enlace viejo, que juntaba los parámetros de todas (NOTAS, decisión 36) */
+{
+  const trozo = (de, a) => { const i = app.indexOf(de), k = app.indexOf(a, i + 1); if (i < 0 || k < 0) { fail('la comprobación ya no encuentra en abuelos-app.js:', de.trim()); return ''; } return app.slice(i, k); };
+  const c = { ...ctx.X }; vm.createContext(c);
+  try {
+    vm.runInContext('const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), S = {}, A = { on: false };' + trozo('\nconst ALC = ', '\n\n').split('\n').slice(0, 2).join('\n') + trozo('\nconst gVista = ', '\nfunction ') + trozo('\nfunction estado() {', '\nfunction guardarLuego()') + '\nthis.E = { S, estado, leer, aplicar };', c);
+    const { S, estado, leer, aplicar } = c.E, AJENOS = { cuenta: '&m=pueblo&k=36&t=200&d=calle&s=7&p=37&q=80&h=16&r=3&x=311', pueblo: '&g=40&a=25&n=1940&z=lejos&h=16&r=3&x=311', herencia: '&g=40&a=25&n=1940&z=lejos&m=pueblo&k=36&t=200&d=calle&s=7&p=37&q=80' };
+    for (const h of ['cuenta', 'cuenta&g=40', 'cuenta&g=12&a=25&n=1940&z=600', 'cuenta&g=114&z=lejos', 'pueblo', 'pueblo&k=20', 'pueblo&m=pueblo', 'pueblo&m=pueblo&t=200&d=calle&s=7&p=37&q=80', 'herencia', 'herencia&h=16&r=3&x=311']) {
+      aplicar(leer(h)); if (estado() !== h) fail('el enlace #' + h + ' se vuelve a escribir como #' + estado());
+      aplicar(leer(h + AJENOS[h.split('&')[0]])); if (estado() !== h) fail('la sala de #' + h + ' escribe en el enlace lo que es de otra: #' + estado());
+    }
+    /* las tres escenas que enseña el vídeo de esta exposición */
+    for (const [h, que] of [['cuenta&g=29', s => s.vista === 'cuenta' && s.g === 29 && s.z === EJE.cerca], ['cuenta&g=40', s => s.vista === 'cuenta' && s.g === 40 && s.z === EJE.cerca], ['pueblo', s => s.vista === 'pueblo' && s.modo === 'real' && !s.k]]) { aplicar(leer(h)); if (!que(S)) fail('el enlace #' + h + ' no abre su escena'); }
+  } catch (e) { fail('la comprobación no puede ejecutar el enlace de abuelos-app.js:', e.message); }
+  /* la región que oye quien no ve el dibujo: al cambiar la escena, la frase de antes se borra en el acto (NOTAS, decisión 32) */
+  try {
+    const el = { textContent: '' }, espera = [], v = { el, espera }; vm.createContext(v);
+    vm.runInContext('const S = { frase: "", voz: 0 }, $ = () => el, txt = (e, s) => { e.textContent = s; }, clearTimeout = () => { espera.length = 0; }, setTimeout = (f, ms) => { espera.push([f, ms]); return 1; };' + trozo('\nfunction decir(frase) {', '\n}\n') + '\n}\nthis.decir = decir;', v);
+    const pasa = () => { const [f] = espera.shift() || [() => fail('decir: no queda nada por decir')]; f(); }, es = (s, cuando) => { if (el.textContent !== s) fail('la frase para lector de pantalla,', cuando + ', dice', j(el.textContent), 'y no', j(s)); };
+    v.decir('una'); es('', 'recién cambiada la escena'); pasa(); es('una', 'cuando el cambio se asienta');
+    v.decir('otra'); es('', 'al cambiar otra vez, conserva la de antes:'); v.decir('la tercera'); es('', 'con dos cambios seguidos'); if (espera.length !== 1) fail('decir: dos cambios seguidos deben anunciar solo el último');
+    pasa(); es('la tercera', 'tras dos cambios seguidos'); pasa(); es('', 'pasado un momento');
+  } catch (e) { fail('la comprobación no puede ejecutar decir() de abuelos-app.js:', e.message); }
+  if (!app.includes("decir([l.a[0], l.t[0], l.d[0]].filter(Boolean).join(' '));")) fail('abuelos-app.js debe anunciar la lectura entera, la misma que se ve');
+}
+/* Lo que se pulsa responde en 44 px aunque se dibuje más pequeño (NOTAS, decisión 29): cada botón y cada enlace con forma
+   de botón de la plantilla está en la regla de los estilos que pone esa zona; y el mando, que no puede llevarla, los mide */
+{
+  const zona = ((/\n([^\n{}]+)\{content:"";position:absolute;inset:min\(0px,calc\(\(100% - 44px\)\/2\)\)\}/.exec(css) || [])[1] || '').split(',').map(x => x.replace(/::after$/, '')), botones = [...tpl.matchAll(/<(button|a)\b([^>]*)>/g)];
+  if (zona.length < 6 || botones.length < 20) fail('la comprobación ya no encuentra las zonas de 44 px de los estilos o los botones de la plantilla:', zona.length, botones.length);
+  for (const [todo, , at] of botones) {
+    const cl = ((/class="([^"]*)"/.exec(at) || [])[1] || '').split(' ').filter(Boolean).map(x => '.' + x);
+    if (!(/role="tab"/.test(at) ? zona.includes('.salas button') : /data-v=/.test(at) ? zona.includes('.seg button') : cl.some(x => zona.includes(x)))) fail('un control de la plantilla no responde en 44 px:', todo.slice(0, 80));
+  }
+  if (!/\ninput\[type=range\]\{[^}]*height:44px/.test(css)) fail('los mandos deben medir 44 px de alto');
+}
+/* lo elegido se marca igual en las pestañas de las salas que en los conmutadores (NOTAS, decisión 30) */
+{ const de = q => (css.split('\n' + q + '{')[1] || '').split('}')[0], a = de('.salas button[aria-selected="true"]'), b = de('.seg button[aria-pressed="true"]'); if (!a || a !== b) fail('lo elegido en un conmutador debe marcarse como la sala que se ve:', j(a), j(b)); }
+/* ningún texto por debajo de 12 px, ni en la página ni en el dibujo (NOTAS, decisión 39) */
+{
+  const px = +(/\nconst PX = (\d+);/.exec(app) || [])[1], letras = [...css.matchAll(/font-size:([^;}]+)/g)].map(m => m[1]);
+  if (!(px >= 12)) fail('abuelos-app.js: el cuerpo de los rótulos del dibujo (PX) no puede bajar de 12:', px);
+  if ((app.match(/\bctx\.font\s*=/g) || []).length !== 1) fail('abuelos-app.js: la letra del dibujo se pone solo en fuente()');
+  for (const m of app.matchAll(/\b(?:fuente|elQueCabe|ancho|escribe)\([^;\n]*?\b(\d+(?:\.\d+)?), (?:[4-8]00|peso)\b/g)) if (+m[1] < 12) fail('abuelos-app.js escribe en el dibujo por debajo de 12 px:', m[0]);
+  for (const l of letras) if (!/^\d+(\.\d+)?px$/.test(l) || parseFloat(l) < 12) fail('abuelos-styles.css: letra por debajo de 12 px, o que no se puede comprobar:', l);
+}
+/* El espacio fino de los miles es de una letra propia, porque las de la página no lo traen y su ancho dependía de cada
+   equipo (NOTAS, decisión 33): va la primera en las tres listas, solo para ese signo y sin pedir nada a la red */
+{
+  const cara = (/@font-face\{font-family:"Fino";([^}]*)\}/.exec(css) || [])[1] || '', pila = de => ((new RegExp(de + ':([^;]+);').exec(css) || [])[1] || '').split(','), dib = ((/\nconst FT = '([^']+)'/.exec(app) || [])[1] || '').split(',');
+  if (!/^src:url\(data:font\/woff2;base64,[A-Za-z0-9+/=]{300,}\)/.test(cara) || !/unicode-range:U\+202F\b(?!-)/.test(cara)) fail('abuelos-styles.css: la letra «Fino» debe ir incrustada y servir solo para el espacio de los miles');
+  for (const [que, p] of [['--f-text', pila('--f-text')], ['--f-display', pila('--f-display')], ['el dibujo', dib]]) if (p[0] !== '"Fino"') fail('«Fino» debe ser la primera letra de', que);
+  if (pila('--f-text')[1] !== dib[1]) fail('el dibujo y la página deben usar la misma letra:', dib[1], pila('--f-text')[1]);
+}
+/* los pasos con que se aprieta la interfaz: cada uno con su clase en los estilos y su medida en las tres salas */
+{
+  const pasos = JSON.parse(((/\nconst APRIETO = (\[[^\]]*\])/.exec(app) || [])[1] || '[]').replace(/'/g, '"')), min = [...((/, MINIMO = \{([^}]*)\}/.exec(app) || [])[1] || '').matchAll(/(\w+): \[([^\]]*)\]/g)].map(m => [m[1], m[2].split(',').map(Number)]);
+  if (pasos.length < 3 || !same(min.map(m => m[0]), VISTAS)) fail('la comprobación ya no encuentra APRIETO y MINIMO en abuelos-app.js');
+  for (const p of pasos) if (!css.includes('\n.' + p)) fail('abuelos-styles.css no tiene el paso', p);
+  for (const [v, m] of min) if (m.length !== pasos.length || m.some((x, i) => !(x > 0) || (i && x > m[i - 1]))) fail('MINIMO.' + v, 'debe dar una medida por paso, y ninguna mayor que la anterior:', j(m));
+}
+/* los nombres de los iconos se ven, y el nombre que oye un lector de pantalla los contiene (se mira por idioma, más abajo) */
+const ICONOS = [...tpl.matchAll(/<button class="ib"[^>]*aria-label="\{\{t:([^}]+)\}\}"[^\n]*<span aria-hidden="true">\{\{t:([^}]+)\}\}<\/span><\/button>/g)].map(m => [m[1], m[2]]);
+if (ICONOS.length !== (tpl.match(/class="ib"/g) || []).length || ICONOS.length < 3) fail('cada icono de la cabecera debe llevar su nombre a la vista:', ICONOS.length);
+/* el mando de la generación va como el eje, con lo antiguo al principio, y sus dos cabos lo dicen en ese orden (NOTAS, decisión 7) */
+if (!/<div class="carril"><input type="range" id="r-g"[^>]*dir="rtl"><span class="cabo" aria-hidden="true">\{\{t:generacion\.lejos\}\}<\/span><span class="cabo fin" aria-hidden="true">\{\{t:generacion\.cerca\}\}<\/span><\/div>/.test(tpl)) fail('el mando de la generación debe ir de lo antiguo a lo reciente y rotular sus dos cabos');
 if (!/const ALC = Object\.assign\(Object\.create\(null\)/.test(app) || !/const SITIO = Object\.assign\(Object\.create\(null\)/.test(app)) fail('abuelos-app.js debe buscar lo que trae un enlace en mapas sin prototipo');
 /* El toque en el visor se atiende al levantar el dedo. En una pantalla táctil el navegador manda detrás un «mousedown» y
    un «click» al mismo punto, que caerían en el pie si ha crecido con lo recién elegido: el visor los anula en el
@@ -405,8 +475,8 @@ const base = {}; vm.createContext(base);
 vm.runInContext(fs.readFileSync(path.join(here, '..', 'base', 'base-fmt.js'), 'utf8') + '\nthis.BASEFMT = BASEFMT;', base);
 const langs = fs.readdirSync(here).map(f => (f.match(/^abuelos-textos\.([a-z]{2})\.js$/) || [])[1]).filter(Boolean).sort((a, b) => (b === 'es') - (a === 'es') || a.localeCompare(b));
 if (langs[0] !== 'es') fail('falta abuelos-textos.es.js');
-/* argumentos de prueba para las frases, ya escritos como los escribiría la base en cada idioma; las que dan varias
-   versiones (de más larga a más corta) se comparan versión a versión */
+/* argumentos de prueba para las frases, ya escritos como los escribiría la base en cada idioma; las lecturas (lec…) dan
+   la entrada, el titular y el detalle, cada uno con sus versiones, de más larga a más corta, y se comparan versión a versión */
 const ARGS = F => {
   const n = x => F.num(String(x)), p = (x, d) => F.pct(x, d);
   return {
@@ -461,16 +531,29 @@ for (const lang of langs) {
     if (typeof T.f[k] !== 'function') continue;
     if (!args[k]) { err('abuelos-check.js no tiene argumentos de prueba para la frase', k); continue; }
     args[k].forEach((a, i) => {
-      const r = T.f[k](...a), lista = Array.isArray(r) ? r : [r];
-      if (k.startsWith('lec') !== Array.isArray(r)) err('f.' + k, k.startsWith('lec') ? 'es una lectura y debe dar sus versiones, de más larga a más corta' : 'no es una lectura y debe dar un solo texto');
-      versiones[`${k} ${i}`] = lista.length;
-      lista.forEach((s, v) => {
-        if (typeof s !== 'string' || !s.trim() || /undefined|NaN|null|\[object/.test(s)) err('f.' + k, 'no da un texto válido:', s);
-        if (v && typeof s === 'string' && typeof lista[v - 1] === 'string' && s.length > lista[v - 1].length) err('f.' + k, '(caso ' + (i + 1) + ') no va de más larga a más corta');
-        todos.push([`f.${k} (caso ${i + 1}${Array.isArray(r) ? ', versión ' + (v + 1) : ''})`, s]);
-      });
+      const r = T.f[k](...a), lec = k.startsWith('lec'), partes = !lec ? { '': [r] } : r && typeof r === 'object' && j(Object.keys(r)) === '["a","t","d"]' && Object.values(r).every(v => Array.isArray(v) && v.length) ? r : null;
+      if (!partes) return err('f.' + k, 'es una lectura y debe dar { a, t, d }, cada parte con sus versiones');
+      for (const [p, lista] of Object.entries(partes)) {
+        const nombre = `f.${k}${p && '.' + p} (caso ${i + 1}`;
+        versiones[`${k} ${i} ${p}`] = lista.length;
+        lista.forEach((s, v) => {
+          /* hay titulares que lo dicen todo: su detalle es la cadena vacía */
+          if (typeof s !== 'string' || (!s.trim() && !(p === 'd' && s === '' && lista.length === 1)) || s !== s.trim() || / {2}|undefined|NaN|null|\[object/.test(s)) err(nombre + ')', 'no da un texto válido:', j(s));
+          if (v && String(s).length > String(lista[v - 1]).length) err(nombre + ')', 'no va de más larga a más corta');
+          if (p === 't' && v && sameFigures(lista[0], lang, String(s), lang)) err(nombre + ')', 'pierde la cifra del titular al acortarlo:', j(s));
+          todos.push([`${nombre}${lec ? ', versión ' + (v + 1) : ''})`, s]);
+        });
+      }
     });
   }
+  /* en la lectura de la sala 1, por mucho que se acorte, sigue estando la generación, la cifra y si cabe o no */
+  if (typeof T.f.lecCuenta === 'function') {
+    const r = T.f.lecCuenta(29, '', 'CUANDO', 'PUESTOS', 'GENTE', 'JUICIO', 'CORTO', 'NACIDOS', 'MUNDO');
+    if (!r.a.every(s => /\b29\b/.test(s)) || !r.t.every(s => s.includes('PUESTOS')) || !r.d.every(s => /JUICIO|CORTO/.test(s))) err('f.lecCuenta', 'pierde al acortarse la generación, los puestos o si caben');
+    if (!/GENTE.*JUICIO.*NACIDOS.*MUNDO/.test(r.d[0])) err('f.lecCuenta', 'la versión entera no lo dice todo');
+  }
+  /* quien maneja la página con la voz dice lo que lee bajo el icono: tiene que estar en su nombre accesible */
+  for (const [largo, corto] of ICONOS) if (!String(T.ui[largo]).toLowerCase().includes(String(T.ui[corto]).toLowerCase())) err('«' + largo + '» no contiene el nombre que se ve bajo su icono, «' + T.ui[corto] + '»');
   T.todos = Object.fromEntries(todos); T.versiones = versiones;
   /* cada texto que cita un dato debe decir su cifra, y las notas y las paradas, ninguna más */
   for (const [what, nums] of Object.entries(DEBE)) {
@@ -489,7 +572,7 @@ for (const lang of langs) {
   if (ref && T !== ref) {
     for (const g of ['ui', 'f', 'gen', 'mundo', 'cert']) if (!same(Object.keys(T[g]), Object.keys(ref[g]))) err(g, 'no tiene las mismas claves que el español:', Object.keys(ref[g]).filter(k => !(k in T[g])).concat(Object.keys(T[g]).filter(k => !(k in ref[g]))).join(', '));
     for (const k of Object.keys(ref.f)) if (T.f[k] && T.f[k].length !== ref.f[k].length) err('f.' + k, 'no recibe los mismos datos que en español');
-    for (const k of Object.keys(ref.versiones)) if (T.versiones[k] !== ref.versiones[k]) err('f.' + k.replace(/ \d+$/, ''), 'no da las mismas versiones que en español');
+    for (const k of Object.keys(ref.versiones)) if (T.versiones[k] !== ref.versiones[k]) err('f.' + k.replace(/ \d+ (\w?)$/, (m, p) => p && '.' + p), 'no da las mismas versiones que en español');
     /* las cifras de cada texto deben ser las del original, con su formato y su escala */
     let figs = 0;
     for (const [what, a] of Object.entries(ref.todos)) {

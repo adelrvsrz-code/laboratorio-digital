@@ -1,11 +1,15 @@
+/* El espacio fino de los miles (U+202F) no está en las tipografías del sitio: cada sistema ponía el de otra, a veces tan
+   estrecho que «536 870 912» se leía de un tirón. Esta tipografía solo tiene ese espacio, de 0,16 em, y la escribe
+   abuelos-fino-gen.py: los miles se separan igual en el texto y en el dibujo, y en cualquier equipo (NOTAS, decisión 33) */
+@font-face{font-family:"Fino";src:url(data:font/woff2;base64,d09GMgABAAAAAAEIAAoAAAAAAjgAAADAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAANAoYNgE2AiQDBgsGAAQgBTQHIBudAQCeBXaz04W2qGdYaAvHRjOMDyEe4u/3nbkzvzaao/gHyNoqpTZWKLeu2HunEem/85coibQZax5YZWlJD1nvAdci0p/YMG/EmuMx5ogpphXpI9JTzOfgUGyPWZB1RH6GAgCwDRoSG1JgQ9lGKcH2uOua/7cA0EAhKNkDFAhqPufbTAACwfPtvbBl5sx/OD7wHN4MdwGpgeBDoQ8zc+4EACB8mCHQlAANAADNphQ1EoZsaZZ02JG2DpHKN9yDBAAA) format("woff2");unicode-range:U+202F}
 :root{
   color-scheme:dark;
   --void:#070b1c;--void2:#0d1330;
-  --ink:#eef0ff;--dust:#99a2cc;--line:rgba(255,255,255,.12);
+  --ink:#eef0ff;--dust:#99a2cc;--tenue:#b7bfe2;--line:rgba(255,255,255,.12);
   --glass:rgba(10,14,36,.78);--glass2:rgba(13,18,46,.94);
   --tint:#5fb3ff;             /* acento de la exposición */
-  --f-display:"Syne",ui-sans-serif,system-ui,sans-serif;
-  --f-text:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-display:"Fino","Syne",ui-sans-serif,system-ui,sans-serif;
+  --f-text:"Fino","Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
@@ -36,12 +40,15 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
    último botón. Lo que al aviso le falta lo toma del hueco que hay entre la marca y los botones */
 .brand{min-width:0}
 .brand .sub{margin:2px 0 0;font-size:12.5px;color:var(--dust);max-width:70ch}
-.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.ib{width:40px;height:40px;flex:none;border-radius:999px;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center;cursor:pointer;transition:background .15s,transform .15s}
-.ib:hover{background:rgba(255,255,255,.1)}
-.ib:active{transform:scale(.95)}
-.ib[aria-pressed="true"]{background:var(--tint);color:#071020;border-color:transparent}
-.ib svg{width:18px;height:18px}
+.tools{display:flex;flex:none;gap:8px;justify-content:flex-end}
+/* cada botón de la cabecera lleva su nombre debajo; en las pantallas bajas y en las más estrechas, donde no cabe, solo el dibujo */
+.ib{flex:none;min-width:48px;padding:0;border:0;border-radius:12px;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.ib svg{width:40px;height:40px;padding:10px;border-radius:999px;border:1px solid var(--line);background:var(--glass);transition:background .15s,transform .15s}
+.ib span{font-size:12px;line-height:1.1;color:var(--tenue);white-space:nowrap}
+.ib:hover svg{background:rgba(255,255,255,.1)}
+.ib:hover span{color:var(--ink)}
+.ib:active svg{transform:scale(.95)}
+.ib[aria-pressed="true"] svg{background:var(--tint);color:#071020;border-color:transparent}
 
 .banda{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;pointer-events:none}
 .banda>*{pointer-events:auto}
@@ -50,10 +57,11 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .salas b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid currentColor;font-family:var(--f-display);font-size:12px;font-weight:700;line-height:1}
 .salas button:hover,.seg button:hover{color:var(--ink)}
 .salas button[aria-selected="true"]{background:var(--tint);color:#071020}
-.seg button{padding:6px 13px;font-size:13.5px}
-.seg button[aria-pressed="true"]{background:rgba(255,255,255,.14);color:var(--ink)}
+.seg button{padding:6px 13px;font-size:13.5px;line-height:18px}
+.seg button[aria-pressed="true"]{background:var(--tint);color:#071020}      /* lo elegido, como la sala que se ve: aquí y en las pestañas, el mismo código */
 .seg.sm{background:transparent;flex:none}
 .seg.sm button{padding:5px 11px;font-size:13px;font-weight:500}
+#s-tam button{min-width:44px}
 /* el aviso de idioma de la base, en una línea aunque el título sea estrecho */
 .idioma.aviso{white-space:nowrap}
 
@@ -74,39 +82,58 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .btn.ghost:hover{background:rgba(255,255,255,.08)}
 .btn:disabled{opacity:.35;cursor:default}
 
-/* pie: controles de la sala y lectura */
+/* Pie: lo primero, pegada al dibujo, la lectura, y después los controles de la sala. Entre los centros de dos filas de
+   controles hay 44 px o más, para que las zonas donde responden no se pisen */
 .dock{position:fixed;left:0;right:0;bottom:0;padding:10px calc(18px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px));background:var(--void);border-top:1px solid var(--line);z-index:5;display:flex;flex-direction:column;gap:8px}
 .dock>*{width:100%;max-width:1180px;margin-left:auto;margin-right:auto}
 .fila{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.fila>*{min-height:36px}
 .campo{display:flex;align-items:center;gap:10px;flex:1 1 300px;min-width:0}
 .campo.corto{flex:0 1 250px}
-.campo label{font-size:12.5px;color:var(--dust);white-space:nowrap}
+.campo label{font-size:12.5px;color:var(--tenue);white-space:nowrap}
 .campo output{font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:5ch;text-align:right}
-input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:28px;margin:0;width:0;min-width:60px;flex:1;cursor:pointer}   /* width:0: que el ancho propio del mando no cuente al repartir la fila */
+/* el mando ocupa 44 px de alto y 8 más por cada lado, que es donde responde; se dibuja donde siempre. width:0: que su ancho propio no cuente al repartir la fila */
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:44px;margin:-4px -8px;padding:0 8px;width:0;min-width:76px;flex:1;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--tint);border:2px solid var(--void);margin-top:-7px}
 input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}
 input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--tint);border:2px solid var(--void)}
-input[type=range]:focus-visible{outline-offset:0;border-radius:8px}
+input[type=range]:focus-visible{outline-offset:-8px;border-radius:16px}
+/* el mando de la generación va como el dibujo, con lo antiguo al principio: sus dos cabos lo dicen */
+.carril{position:relative;display:flex;align-items:center;flex:1;min-width:60px;height:36px}
+.cabo{position:absolute;left:0;top:calc(50% + 10px);font-size:12px;line-height:1;color:var(--tenue);white-space:nowrap;pointer-events:none}
+.cabo.fin{left:auto;right:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chipb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--dust);transition:background .15s,color .15s}
+.chipb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;line-height:18px;cursor:pointer;white-space:nowrap;color:var(--tenue);transition:background .15s,color .15s}
 .chipb:hover{color:var(--ink);background:rgba(255,255,255,.06)}
 .chipb[aria-pressed="true"]{color:var(--ink);border-color:var(--tint);background:rgba(255,255,255,.1)}
-/* la lectura y, con un suceso elegido, sus botones: si no caben en una fila, los botones bajan */
-.pie{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;min-height:39px}
-.pie #lectura{flex:1 1 230px;min-width:0}
-.acciones{display:flex;gap:6px;flex:none;margin-left:auto}
+/* La lectura son tres textos que se leen seguidos: la entrada (qué generación, quién), el titular, que es la cifra de la
+   escena, y el detalle. De cada uno, abuelos-app.js pone lo más largo que cabe entero: los dos primeros, en una línea; el
+   detalle, en las que le deja --lineas, que ocupa aunque no las llene: así el dibujo no cambia de alto al pasar de una
+   generación a otra. A su lado, los botones de la sala. En una pantalla ancha, el detalle va al lado del titular, y los dos
+   primeros textos tienen un ancho fijo para que el detalle no baile al cambiar la cifra */
+.lectura{--lineas:2;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"a x" "t x" "d d";column-gap:16px;-webkit-user-select:text;user-select:text}
+.lectura p{margin:0;min-width:0;overflow:hidden}
+.lec-a{grid-area:a;font-size:13px;line-height:18px;color:var(--tenue);white-space:nowrap}
+.lec-t{grid-area:t;font-size:20px;line-height:26px;font-weight:600;letter-spacing:-.01em;color:var(--ink);white-space:nowrap}
+.lec-d{grid-area:d;font-size:13.5px;line-height:19px;height:calc(var(--lineas)*19px);color:var(--tenue)}
+.acciones{grid-area:x;display:flex;align-items:center;gap:8px}
+@media (min-width:900px){.lectura{--lineas:1}}
+@media (min-width:1100px){
+  .lectura{--lineas:3;grid-template-columns:minmax(0,420px) minmax(0,1fr) auto;grid-template-rows:auto auto;grid-template-areas:"a d x" "t d x";align-content:center;column-gap:28px;min-height:57px}
+  .lec-t{font-size:24px;line-height:30px}
+  .lec-d{align-self:center;height:auto;max-height:calc(var(--lineas)*19px);font-size:14px}
+}
 .acciones[hidden]{display:none}
 .grupo{display:flex;align-items:center;gap:8px;min-width:0}
-.rot{font-size:12.5px;color:var(--dust);white-space:nowrap}
-.zoom{display:flex;gap:6px;flex:none;margin-left:auto}
+.rot{font-size:12.5px;color:var(--tenue);white-space:nowrap}
+.zoom{display:flex;align-items:center;gap:6px;flex:none;margin-left:auto}
 .chipb.redondo{width:32px;height:32px;padding:0;justify-content:center;font-size:17px;line-height:1;color:var(--ink)}
 .chipb.fuerte{background:var(--tint);color:#071020;border-color:transparent;font-weight:600}
 .chipb.fuerte:hover{background:var(--tint);color:#071020}
 .chipb:disabled{opacity:.3;cursor:default}
 .chipb i{width:9px;height:9px;border-radius:50%;flex:none}
-/* la lectura, en tres líneas como mucho (cuatro en el móvil): abuelos-app.js pone la más larga que cabe sin cortar una frase */
-.lectura{flex:1;min-width:0;margin:0;font-size:13.5px;line-height:1.45;color:var(--dust);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;-webkit-user-select:text;user-select:text}
+.chipb svg{width:14px;height:14px;flex:none}
 
 /* qué se ve en cada vista */
 body:not([data-vista="cuenta"]) #f-cuenta,body:not([data-vista="pueblo"]) #f-pueblo,body:not([data-vista="herencia"]) #f-herencia{display:none}
@@ -138,11 +165,21 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 
 a.chipb,a.btn{text-decoration:none}
 .acciones[hidden],.chipb[hidden],.btn[hidden]{display:none}
+/* «Empezar de nuevo» es de la sala 1 y guarda su sitio aunque no haya nada que reponer: así la lectura no cambia de ancho */
+body:not([data-vista="cuenta"]) #b-cero{display:none}
+body[data-vista="cuenta"] #b-cero[hidden]{display:inline-flex;visibility:hidden}
 
 /* varios */
 #hint{position:fixed;left:50%;top:40%;transform:translate(-50%,0);background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13.5px;pointer-events:none;z-index:4;transition:opacity .6s;white-space:nowrap}
 #hint.off{opacity:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* Lo que se pulsa responde en 44 px, con el ratón y con el dedo, aunque se dibuje más pequeño: la zona de más no se ve ni
+   ocupa. Los enlaces de la cabecera crecen sobre todo hacia arriba, sobre el título, que no se pulsa */
+.ib,.salas button,.seg button,.chipb,.btn,.idioma-x,.idioma a,.mas,#cartela .x{position:relative}
+.ib::after,.salas button::after,.seg button::after,.chipb::after,.btn::after,.x::after{content:"";position:absolute;inset:min(0px,calc((100% - 44px)/2))}
+.idioma a::before,.mas::before{content:"";position:absolute;inset:-13px -4px -10px}
+.idioma-x::after{content:"";position:absolute;inset:-19px -9px 0}
+.salas,.seg{position:relative;z-index:1}
 
 /* en columna: pantalla estrecha, salvo la apaisada y baja, que es de las de abajo (la misma cuenta que hace abuelos-app.js) */
 @media (max-width:760px) and (min-height:560px),(max-width:760px) and (orientation:portrait){
@@ -150,11 +187,12 @@ a.chipb,a.btn{text-decoration:none}
   .arriba{padding-left:calc(12px + env(safe-area-inset-left,0px));padding-right:calc(12px + env(safe-area-inset-right,0px));gap:8px}
   .brand .sub{display:none}
   .brand h1{font-size:16px;line-height:1.15}
-  .tools{flex-wrap:nowrap;gap:6px}
-  .ib{width:36px;height:36px}
-  .ib svg{width:16px;height:16px}
+  .tools{gap:6px}
+  .ib{min-width:44px}
+  .ib svg{width:36px;height:36px;padding:9px}
+  .idioma a::before,.mas::before{inset:-16px -4px -6px}
   .salas button{padding:6px 11px 6px 7px;font-size:13px;gap:6px}
-  .salas b{width:20px;height:20px;font-size:11px}
+  .salas b{width:20px;height:20px}
   .seg button{padding:5px 11px;font-size:13px}
   #cartela{padding:8px 6px 10px 12px}
   #cartela.open{grid-template-areas:"num nav" "tit tit" "txt txt" "mas mas";gap:4px 8px}
@@ -165,8 +203,10 @@ a.chipb,a.btn{text-decoration:none}
   #c-txt{font-size:13.5px;padding-right:6px}
   .c-nav{align-self:start;gap:4px}
   .c-nav .btn{padding:6px 11px;font-size:13px}
+  #cartela .x{margin-left:1px}      /* la zona de la equis llega hasta «Siguiente» sin quitarle nada, y por el otro lado, hasta el borde de la cartela */
+  #cartela .x::after{inset:-6px -7px -6px -5px}
   .dock{padding:8px calc(12px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));gap:6px}
-  .fila{gap:6px 10px}
+  .fila{gap:8px 10px}
   .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-12px;padding-right:12px;flex:1 1 100%}
   .chips::-webkit-scrollbar{display:none}
   .campo,.campo.corto{flex:1 1 100%}
@@ -174,14 +214,18 @@ a.chipb,a.btn{text-decoration:none}
   #g-alc{order:3;flex-wrap:wrap}       /* «Otra tirada», al lado de «Vecinos» y no en una fila para ella sola; si el rótulo y
                                           sus tres opciones no caben en una línea (en inglés son más largas), el rótulo va encima */
   .seg.sm button{padding:5px 9px;font-size:12.5px}
-  .pie{align-items:flex-start;min-height:0}
-  .lectura{font-size:13px;min-height:4.3em;-webkit-line-clamp:4}
+  /* los botones de la lectura, en la línea de la entrada y sin borde: el titular se queda con todo el ancho */
+  .lectura{grid-template-areas:"a x" "t t" "d d";column-gap:12px}
+  .lec-a{font-size:12.5px;line-height:17px}
+  .lec-d{font-size:13px;line-height:18px;height:calc(var(--lineas)*18px)}
+  .chipb.suelto{border:0;padding:0;line-height:17px;font-size:12.5px;gap:5px;color:var(--ink)}
+  .chipb.suelto:hover{background:none}
   #hint{white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 48px);border-radius:16px}
 }
 @media (max-width:380px){
   .brand h1{font-size:15px}
   .tools{gap:5px}
-  .ib{width:32px;height:32px}
+  .ib svg{width:32px;height:32px;padding:8px}
   .salas button{padding:6px 8px 6px 6px;font-size:12.5px;gap:5px}
 }
 /* y en las más estrechas (320 px) las salas van sin número, que si no no caben */
@@ -196,27 +240,31 @@ a.chipb,a.btn{text-decoration:none}
 .ap1 .arriba{gap:6px}
 .ap1 .dock{gap:4px}
 .ap1 .brand .sub{display:none}
-.ap1 .lectura{min-height:0;font-size:12.5px;line-height:1.4}
+.ap1 .lectura{min-height:0}
 .ap1 #c-txt{font-size:13px;line-height:1.4}
 .ap1.con-cartela:not(.low) .salas{display:none}
-/* paso 2: la lectura, en tres líneas como mucho (abuelos-app.js pone la más larga que cabe sin cortar una frase); con
-   el recorrido, sin lectura */
-.ap2 .lectura{-webkit-line-clamp:3}
-.ap2.con-cartela .pie{display:none}
-/* paso 3: la lectura en dos líneas; con el recorrido, sin controles secundarios ni los rótulos de los mandos (la
+/* paso 2: el titular, algo más pequeño y, en las salas 2 y 3, el detalle en una línea; con el recorrido, sin lectura */
+.ap2 .lec-t{font-size:18px;line-height:23px}
+.ap2:not(.low) body:not([data-vista="cuenta"]) .lectura{--lineas:1}
+.ap2.con-cartela .lectura{display:none}
+/* paso 3: el detalle, en una línea; con el recorrido, sin controles secundarios ni los rótulos de los mandos (la
    parada ya fija la vista; quedan el teclado y los gestos) */
-.ap3 .lectura{-webkit-line-clamp:2}
+.ap3 .lectura{--lineas:1}
 .ap3.con-cartela .sec,.ap3.con-cartela .rot{display:none}
-/* paso 4, el último: sin controles secundarios; con el recorrido, sin cabecera (la cartela tiene su propio botón de cerrar) */
+/* paso 4: sin controles secundarios; con el recorrido, sin cabecera (la cartela tiene su propio botón de cerrar) */
 .ap4 .sec{display:none}
 .ap4.con-cartela .top{display:none}
+/* paso 5, el último: las filas de controles, más juntas de lo que piden sus zonas de 44 px (solo en pantallas muy bajas) */
+.ap5 .fila{row-gap:2px}
 /* pantallas bajas (móvil apaisado): cabecera y pie mínimos para que quede dibujo */
 .low .arriba{padding-top:calc(8px + env(safe-area-inset-top,0px));gap:6px}
 .low .top{position:absolute;right:calc(18px + env(safe-area-inset-right,0px));top:calc(8px + env(safe-area-inset-top,0px));left:auto}
 .low .brand{display:none}
-.low .tools{flex-wrap:nowrap}
-.low .ib{width:34px;height:34px}
-.low .banda{padding-right:140px;gap:6px 8px}
+.low .tools{gap:10px}
+.low .ib{min-width:0}
+.low .ib svg{width:34px;height:34px;padding:8px}
+.low .ib span{display:none}
+.low .banda{padding-right:144px;gap:6px 8px}
 .low .salas button{padding:5px 12px 5px 6px}
 .low .seg button{padding:5px 10px}
 .low .dock{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px));gap:4px}
@@ -224,30 +272,40 @@ a.chipb,a.btn{text-decoration:none}
 .low .campo.corto{flex-basis:250px}
 .low .campo.corto input[type=range]{min-width:96px}   /* once posiciones en menos de 96 px no se aciertan con el dedo */
 .low .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:1 1 200px}
-.low .pie{flex-wrap:nowrap}
-/* la lectura, en tres líneas como mucho: abuelos-app.js pone la más larga que cabe sin cortar una frase */
-.low .lectura{-webkit-line-clamp:3;min-height:0;font-size:12.5px;line-height:1.35}
-.low .pie{min-height:0}
+/* la lectura, a lo ancho: el titular y, a su lado, el detalle en dos líneas; «Empezar de nuevo», solo con su dibujo */
+.low .lectura{--lineas:2;grid-template-columns:minmax(0,max-content) minmax(0,1fr) auto;grid-template-areas:"a d x" "t d x";align-content:center;column-gap:18px;min-height:0}
+.low .lec-a{font-size:12px;line-height:15px}
+.low .lec-t{font-size:17px;line-height:21px}
+.low .lec-d{align-self:center;font-size:12.5px;line-height:17px;height:auto;max-height:calc(var(--lineas)*17px)}
+.low #b-cero{width:32px;height:32px;padding:0;justify-content:center}
+.low #b-cero span{display:none}
 /* En el móvil tumbado los mandos de cada sala van en una fila. La sala 1 se queda sin el año de nacimiento, y la más
    estrecha, también sin la duración de la generación: así el mando de la generación tiene recorrido. En la sala 2 se
    van los rótulos de los mandos y los nombres de «Qué se mira» son los cortos. */
+@media (min-width:740px){.low .acciones{position:relative;top:-4px}}      /* sus centros, a 44 px de los de la fila de abajo */
 @media (max-width:999px){
-  .low #f-cuenta .sec{display:none}
+  .low #f-cuenta .sec,.low #a-tiempo .t-largo{display:none}
+  .low #a-tiempo .t-corto{display:inline}      /* el sitio se lo queda el detalle de la lectura */
 }
-@media (max-width:639px){
+@media (max-width:739px){
+  /* al lado del titular no queda sitio para el detalle: va debajo, en una línea. Y de los dos cabos del mando, uno */
+  .low .lectura{--lineas:1;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"a x" "t x" "d d"}
+  .low .lec-d{height:17px}
+  .low .cabo.fin{display:none}
+}
+@media (max-width:659px){
   .low #f-cuenta .campo.corto{display:none}
+  .low .cabo.fin{display:block}
 }
 .low #f-pueblo .rot{display:none}
 .low #s-modo .t-largo{display:none}
 .low #s-modo .t-corto{display:inline}
-@media (max-width:699px){
-  .low #a-tiempo .t-largo{display:none}
-  .low #a-tiempo .t-corto{display:inline}
-}
+@media (max-width:560px){.low #hint{font-size:12px;padding:7px 12px}}
+.low .cabo{top:calc(50% + 7px)}
 /* si además es estrecha, de las salas que no se están viendo queda solo el número (el nombre sigue ahí para quien no
    mira la pantalla): así caben en una fila */
 @media (max-width:899px){
-  .low .salas button[aria-selected="false"]{padding:5px 6px}
+  .low .salas button[aria-selected="false"]{padding:5px 11px}
   .low .salas button[aria-selected="false"] span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 }
 /* Con el recorrido se retiran las salas, que la cartela ya lleva de una a otra, y la lectura. Y si hay ancho (560 px, la misma cuenta que hace abuelos-app.js), la cartela se pone de lado: una columna a la
@@ -256,13 +314,15 @@ a.chipb,a.btn{text-decoration:none}
    align-self a una caja de posición fija (la cartela lo trae puesto); donde no, ocupa todo el alto, que también vale.
    Ajustada a su texto, la caja no se encoge sola hasta el hueco que hay (su alto mínimo es el del texto entero): el
    tope de alto es lo que la detiene antes del pie y hace que el texto se desplace. */
-.low.con-cartela .salas,.low.con-cartela .pie{display:none}
+.low.con-cartela .salas,.low.con-cartela .lectura{display:none}
+.low.con-cartela .dock{padding-top:3px;padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}      /* lo justo para que la última parada quepa entera en 844×340 */
 .low #cartela.open{grid-template-areas:"cab nav" "txt txt" "mas mas";padding:8px 8px 8px 12px}
 .low #c-tit{font-size:15.5px}
 .low #c-txt{font-size:13px;line-height:1.4}
 .low .c-nav{align-self:start;gap:4px}
 .low .c-nav .btn{padding:5px 10px;font-size:13px}
-.low #cartela .x{width:28px;height:28px}
+.low #cartela .x{width:28px;height:28px;margin-left:3px}
+.low #cartela .x::after{inset:-8px -9px -8px -7px}      /* hasta «Siguiente», sin quitarle nada, y hasta el borde de la cartela */
 @media (min-width:560px){
   .low #cartela.open{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));top:calc(50px + env(safe-area-inset-top,0px));bottom:var(--pie,120px);max-height:calc(100% - 50px - env(safe-area-inset-top,0px) - var(--pie,120px));width:clamp(270px,42%,360px);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"num nav" "tit tit" "txt txt" "mas mas";gap:2px 8px}
   .low .c-cab{display:contents}
@@ -271,7 +331,7 @@ a.chipb,a.btn{text-decoration:none}
   .low #c-txt{overflow-y:auto;padding-right:4px;overscroll-behavior:contain}
 }
 @media (prefers-reduced-motion:reduce){
-  .ib,.btn,.chipb,.salas button,.seg button,#hint{transition:none}
+  .ib svg,.btn,.chipb,.salas button,.seg button,#hint{transition:none}
 }
 
 /* pantallas muy estrechas: las herramientas y el título en una fila (el título, en dos líneas si hace falta) */
@@ -281,8 +341,13 @@ a.chipb,a.btn{text-decoration:none}
   #a-tiempo .t-largo{display:none}
   #a-tiempo .t-corto{display:inline}
   #s-alc button{padding:5px 6px}
+  #s-tam button{min-width:40px}      /* con 44, «Otra tirada» se iría a otra fila */
   #f-herencia .campo{flex:1 1 100%}
   .brand .idioma{width:max-content}
-  .tools{gap:3px}
-  .ib{width:30px;height:30px}
+  .tools{gap:14px}
+  .ib{min-width:0}
+  .ib svg{width:30px;height:30px;padding:7px}
+  .ib span,.chipb.suelto span{display:none}
+  .chipb.suelto{margin-right:4px}
+  .lec-t{font-size:17px}
 }

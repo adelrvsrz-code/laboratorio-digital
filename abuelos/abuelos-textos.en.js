@@ -24,16 +24,20 @@ const T = {
     'herramientas': 'Tools',
     'cerrar': 'Close',
     'recorrido': 'Guided tour',
+    'recorrido.corto': 'Tour',
     'recorrido.tip': 'Guided tour (r)',
     'recorrido.cerrar': 'Close the tour',
     'anterior': 'Back',
     'siguiente': 'Next',
     'fin': 'Finish',
     'fuera': 'Off screen',
+    'fuera.boton': 'Notes: off screen',
+    'fuera.corto': 'Notes',
     'fuera.tip': 'Off screen (i)',
     'fuera.titulo': 'Off screen',
     'fuera.texto': 'Where each figure comes from, what is an exact count and what is a model, and what has been left out.',
     'ayuda': 'Help',
+    'ayuda.corto': 'Help',
     'ayuda.tip': 'Help (?)',
 
     'salas': 'Rooms',
@@ -42,6 +46,8 @@ const T = {
     'sala.herencia': 'The inheritance',
 
     'generacion': 'Generation',
+    'generacion.lejos': 'further back',
+    'generacion.cerca': 'your parents',
     'anos': 'Each generation',
     'nace': 'Born in',
     'vista': 'How much is shown',
@@ -59,21 +65,26 @@ const T = {
     'alc.calle': 'the street',
     'tirada': 'Another draw',
     'quitar': 'Let go',
+    'cero': 'Start again',
     'ver.tiempo': 'That date, in “How long ago”',
     'ver.tiempo.corto': 'In “How long ago”',
     'ver.primos': 'Carry on in “We are all cousins”',
 
     'cv.banda': 'world population',
     'cv.puestos': 'places in your tree',
+    'cv.cruce': 'it stops fitting here',
+    'cv.escala': 'logarithmic scale: ×10 at each line,',
+    'cv.recta': 'so doubling looks straight',
     'cv.tu': 'you',
     'cv.hoy': 'now',
     'cv.comun': 'most recent common ancestor of everyone alive',
     'cv.iguales': 'before this, each person is an ancestor of all or of none',
-    'cv.comun.corto': 'most recent common ancestor',
+    'cv.comun.corto': 'last common ancestor',
     'cv.iguales.corto': 'of all or of none',
     'cv.T': 'the first ancestor of everyone',
     'cv.U': 'each person, of all or of none',
     'cv.repite': 'someone appears again',
+    'cv.veces': 'times they appear:',
     'cv.primero': 'the first shared ancestor',
     'cv.mismos': 'the same ancestors',
     'cv.padre': 'your father’s family',
@@ -95,8 +106,8 @@ const T = {
     'lec.mundo': 'The violet bars are the dates from the 2004 model: the solid dot, the most recent common ancestor of everyone alive; the hollow dot, the moment from which each person is an ancestor of all or of none.',
 
     'ayuda.titulo': 'What you are looking at',
-    'ayuda.cuenta': 'Room 1. The line is the places in your tree: 2 parents, 4 grandparents, and twice as many with each generation. The band is the population of the world at each date, between the lowest estimate and the highest. While the line has not reached the band, the places fit; once it crosses it, there are not enough people to fill them, and that leaves a single way out: the same person fills many of them. The dashed line is everyone who has ever been born.',
-    'ayuda.pueblo': 'Room 2. A real tree, that of Charles II of Spain, with a box for each place: whoever fills several is coloured. And a simulated village, with a row for each generation: tap someone from today and their ancestors light up; with nobody chosen, each person glows according to how many of today’s people they are an ancestor of.',
+    'ayuda.cuenta': 'Room 1. The line is the places in your tree: 2 parents, 4 grandparents, and twice as many with each generation. The band is the population of the world at each date, between the lowest estimate and the highest. While the line has not reached the band, the places fit; once it crosses it, there are not enough people to fill them, and that leaves a single way out: the same person fills many of them. The dashed line is everyone who has ever been born. The scale of quantities is logarithmic: each line is 10 times the one before, which is why doubling with each generation looks like a straight line. The generation control runs like the drawing, from the oldest to today.',
+    'ayuda.pueblo': 'Room 2. A real tree, that of Charles II of Spain, with a box for each place: whoever fills several is coloured, more brightly the more they fill. And a simulated village, with a row for each generation: tap someone from today and their ancestors light up; with nobody chosen, each person glows according to how many of today’s people they are an ancestor of.',
     'ayuda.herencia': 'Room 3. A box for each ancestor of the chosen generation, lit up if they left you a piece of DNA in this draw, and your chromosomes painted in pieces, a shade for each ancestor. Each draw is a possible share-out, not yours.',
     'ayuda.arrastrar': 'Drag',
     'ayuda.arrastrar.que': 'Change generation; in the village, change person',
@@ -128,11 +139,16 @@ const T = {
     porPersona: (c, de) => `${c} places for each person`,
     caben: s => `They fit with room to spare: there are ${s}.`,
     noCaben: s => `They do not fit: there are ${s}.`,
-    /* The readings say the same thing from longest to shortest: the longest one that fits whole is shown. */
+    /* The readings: { a: the way in, t: the headline, d: the detail }. Each part goes from longest to shortest: the longest
+       one that fits whole is shown. The first three, one after another, are the sentence heard by anyone who cannot see
+       the drawing. */
     lecCuenta: (g, quien, cuando, puestos, gente, juicio, corto, nacidos, mundo) => {
-      const a = `Generation ${g}${quien ? ', ' + quien : ''}, ${cuando}: ${puestos} in your tree. The world held ${gente}. ${juicio}`, n = nacidos ? ' ' + nacidos : '', m = mundo ? ' ' + mundo : '';
-      const v = [a + n + m, a + m, a + n, a, `Generation ${g}, ${cuando}: ${puestos}. In the world, ${gente}. ${corto}`, `Generation ${g}, ${cuando}: ${puestos}. ${corto}`];
-      return v.filter((s, i) => v.indexOf(s) === i);
+      const d = `The world held ${gente}. ${juicio}`, n = nacidos ? ' ' + nacidos : '', m = mundo ? ' ' + mundo : '';
+      return {
+        a: [`Generation ${g}${quien ? ', ' + quien : ''}, ${cuando}:`, `Generation ${g}, ${cuando}:`, `Generation ${g}:`],
+        t: [`${puestos} in your tree.`, `${puestos}.`],
+        d: [d + n + m, ...(m ? [d + m] : []), d + n, d, `In the world, ${gente}. ${corto}`, `${gente[0].toUpperCase() + gente.slice(1)} alive. ${corto}`, corto],
+      };
     },
     cvGen: (g, cuando) => `generation ${g} · ${cuando}`,
     cvGenCorto: (g, cuando) => `${g} · ${cuando}`,
@@ -141,38 +157,56 @@ const T = {
     fila: (g, p, q) => `generation ${g}: ${p} places, ${q} people`,
     filaCorta: (g, p, q) => `${g}: ${p} places, ${q} people`,
     vida: (n, a, b) => `${n} (${a}–${b})`,
-    lecReal: (nombre, corto, puestos, personas, g, pg, qg) => {
-      const a = `${nombre}. The tree has ${puestos} places up to generation ${g}, filled by ${personas} people; in that generation alone, ${pg} places for ${qg} people.`;
-      return [a + ' Tap a box.', a, `${corto}: ${puestos} places up to generation ${g} and ${personas} people.`];
-    },
-    lecPersona: (nombre, corto, veces, total, raiz) => veces > 1
-      ? [`${nombre} fills ${veces} of the ${total} places: this person can be reached from ${raiz} along ${veces} paths.`, `${nombre} fills ${veces} of the ${total} places.`, `${corto}: ${veces} of the ${total} places.`]
-      : [`${nombre} fills 1 of the ${total} places.`, `${corto}: 1 of the ${total} places.`],
-    lecRaiz: (nombre, corto) => [`${nombre}. The tree starts here: each row is a generation further back.`, `${nombre}. The tree starts here.`, `${corto}.`],
+    lecReal: (nombre, corto, puestos, personas, g, pg, qg) => ({
+      a: [`The tree of ${nombre}, up to generation ${g}:`, `The tree of ${corto}, up to generation ${g}:`, `${corto}, up to generation ${g}:`],
+      t: [`${puestos} places for ${personas} people.`],
+      d: [`In generation ${g} alone, ${pg} places for ${qg} people. Tap a box.`, `In generation ${g} alone, ${pg} places for ${qg} people.`, `In generation ${g}, ${pg} for ${qg}.`],
+    }),
+    lecPersona: (nombre, corto, veces, total, raiz) => ({
+      a: [`${nombre} fills`, `${corto} fills`],
+      t: [`${veces} of the ${total} places.`],
+      d: veces > 1 ? [`This person can be reached from ${raiz} along ${veces} paths.`, `Reached from ${raiz} along ${veces} paths.`] : [''],
+    }),
+    lecRaiz: (nombre, corto) => ({ a: ['The tree starts here:'], t: [`${nombre}.`, `${corto}.`], d: ['Each row is a generation further back.'] }),
     /* t and u: the generation of the first ancestor of everyone and that of “all or none”; null if it is not reached */
-    lecPueblo: (n, t, u, todos, nadie, gens) => {
-      const a = `A village of ${n} people per generation.`, b = ` In generation ${t} the first ancestor of everyone alive today appears.`;
-      if (!t) return [`${a} In ${gens} generations no ancestor of everyone alive today appears.`, `In ${gens} generations no ancestor of everyone appears.`];
-      if (!u) return [`${a}${b} In ${gens} generations it has not yet come to each person being an ancestor of all or of none.`, a + b, `First ancestor of everyone: generation ${t}.`];
-      return [`${a}${b} From generation ${u} on, each person is an ancestor of all (${todos} people) or of none (${nadie}).`, `First ancestor of everyone: generation ${t}. From generation ${u} on, each person is an ancestor of all (${todos}) or of none (${nadie}).`, `Ancestor of everyone: generation ${t}. Of all or of none: from generation ${u}.`];
+    lecPueblo: (n, t, u, todos, nadie, gens) => ({
+      a: [`A village of ${n} people per generation.`, `A village of ${n} people.`],
+      t: t ? [`Ancestor of everyone: generation ${t}.`, `Ancestor of all: generation ${t}.`] : ['No ancestor of everyone.'],
+      d: !t ? [`In ${gens} generations nobody appears who is an ancestor of everyone alive today.`, `None appears in ${gens} generations.`]
+        : !u ? [`The first to be an ancestor of everyone alive today. In ${gens} generations it has not yet come to each person being an ancestor of all or of none.`, `In ${gens} generations it has not yet come to each person being an ancestor of all or of none.`, 'The first to be an ancestor of everyone alive today.']
+          : [`The first to be an ancestor of everyone alive today. From generation ${u} on, each person is an ancestor of all (${todos} people) or of none (${nadie}).`, `From generation ${u} on, each person is an ancestor of all (${todos} people) or of none (${nadie}).`, `From ${u} on, each person, of all (${todos}) or of none (${nadie}).`, `From ${u} on, of all (${todos}) or of none (${nadie}).`],
+    }),
+    lecUno: (i, n, r, cuantos, puestos, u, todos, gens) => ({
+      a: r ? [`Villager ${i} of ${n}. Their tree stops doubling in generation ${r}:`, `Villager ${i}. It stops doubling in generation ${r}:`, `Villager ${i}, generation ${r}:`] : [`Villager ${i} of ${n}.`],
+      t: [r ? `${cuantos} people for ${puestos} places.` : 'Their tree never stops doubling.'],
+      d: u ? [`By generation ${u} their ancestors are everyone’s ancestors: ${todos} people.`, `By ${u} they are everyone’s: ${todos} people.`] : [`In ${gens} generations their ancestors never become everyone’s.`, `In ${gens} they never become everyone’s.`],
+    }),
+    lecDos: (i, j, primero, iguales, gens) => ({
+      a: [`Villagers ${i} and ${j}.`],
+      t: [primero ? `Shared ancestor: generation ${primero}.` : 'No shared ancestor.'],
+      d: !primero ? [`In ${gens} generations they never come to share one.`]
+        : iguales ? [`The first one they share. From generation ${iguales} on, their ancestors are exactly the same.`, `From generation ${iguales} on, their ancestors are exactly the same.`, `From ${iguales} on, they are the same.`] : ['The first one they share.'],
+    }),
+    lecHerencia: (k, quien, n, con, sin, media, max) => ({
+      a: [`${quien ? `Generation ${k}, ${quien}` : `Ancestors of generation ${k}`}, in this draw:`, `Generation ${k}, in this draw:`, 'In this draw:'],
+      t: [`${con} of ${n} left you DNA.`],
+      d: [`${sin} left you no piece at all; the biggest share, ${max}. On average, in this model, ${media} leave you some.`, `${sin} left you none. On average, in this model, ${media} leave you some.`, `On average, in this model, ${media} do.`],
+    }),
+    lecHerenciaTodos: (k, quien, n, min, max) => ({
+      a: [`${quien ? `Generation ${k}, ${quien}` : `Ancestors of generation ${k}`}, in this draw:`, `Generation ${k}, in this draw:`, 'In this draw:'],
+      t: [`All ${n} left you DNA.`],
+      d: [`But not in equal shares: between ${min} and ${max}.`, `Between ${min} and ${max}.`],
+    }),
+    lecHerenciaIgual: (k, quien, n, cada) => ({
+      a: [`Generation ${k}${quien ? ', ' + quien : ''}: ${n} ancestors.`, `Generation ${k}: ${n} ancestors.`],
+      t: [`Each left you ${cada} of your DNA.`, `Each, ${cada} of your DNA.`],
+      d: [''],
+    }),
+    lecAnt: (lado, trozos, parte) => {
+      const t = trozos === 1 ? '1 piece of DNA' : `${trozos} pieces of DNA`;
+      return { a: [`This person, an ancestor on your ${lado}’s side, left you`, `This person, on your ${lado}’s side, left you`, `On your ${lado}’s side, they left you`], t: [`${t}: ${parte} of the total.`, `${t}: ${parte}.`], d: [''] };
     },
-    lecUno: (i, n, r, cuantos, puestos, u, todos, gens) => {
-      const a = `Villager ${i} of ${n}.`, b = r ? ` Their tree stops doubling in generation ${r}: ${cuantos} people for ${puestos} places.` : '';
-      const c = u ? ` By generation ${u} their ancestors are everyone’s ancestors: ${todos} people.` : ` In ${gens} generations their ancestors never become everyone’s.`;
-      return [a + b + c, a + b, a];
-    },
-    lecDos: (i, j, primero, iguales, gens) => {
-      const a = `Villagers ${i} and ${j}.`, b = primero ? ` They first share an ancestor in generation ${primero}.` : ` In ${gens} generations they never come to share an ancestor.`;
-      return [a + b + (iguales ? ` From generation ${iguales} on, their ancestors are exactly the same.` : ''), a + b, a];
-    },
-    lecHerencia: (k, quien, n, con, sin, media, max) => {
-      const a = `Generation ${k}${quien ? ', ' + quien : ''}: ${n} ancestors. In this draw, ${con} left you a piece of DNA and ${sin} left none`;
-      return [`${a}; the biggest share, ${max}. On average, in this model, ${media} do.`, `${a}. On average, in this model, ${media} do.`, `${a}.`, `Generation ${k}: ${con} of ${n} ancestors left you DNA.`];
-    },
-    lecHerenciaTodos: (k, quien, n, min, max) => [`Generation ${k}${quien ? ', ' + quien : ''}: ${n} ancestors. In this draw all of them left you DNA, but not in equal shares: between ${min} and ${max}.`, `Generation ${k}: all ${n} ancestors left you DNA, between ${min} and ${max}.`],
-    lecHerenciaIgual: (k, quien, n, cada) => [`Generation ${k}${quien ? ', ' + quien : ''}: ${n} ancestors, and each left you ${cada} of your DNA.`],
-    lecAnt: (lado, trozos, parte) => { const t = trozos === 1 ? '1 piece' : `${trozos} pieces`; return [`This person, an ancestor on your ${lado}’s side, left you ${t} of DNA: ${parte} of the total.`, `On your ${lado}’s side: ${t} of DNA, ${parte}.`]; },
-    lecAntNada: lado => [`This person, an ancestor on your ${lado}’s side, left you no piece of DNA in this draw. They are in your tree, but not in your genome.`, `This person, an ancestor on your ${lado}’s side, left you no piece of DNA in this draw.`, `On your ${lado}’s side: no piece of DNA.`],
+    lecAntNada: lado => ({ a: [`This person, an ancestor on your ${lado}’s side:`, `This person, on your ${lado}’s side:`, `On your ${lado}’s side:`], t: ['No piece of DNA in this draw.', 'No piece in this draw.'], d: ['They are in your tree, but not in your genome.'] }),
   },
 
   gen: { 1: 'your parents', 2: 'your grandparents', 3: 'your great-grandparents', 4: 'your great-great-grandparents' },
