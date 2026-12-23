@@ -32,6 +32,7 @@ jobs:
           node --check base/base-azar.js
           node --check base/base-idioma.js
           node --check base/base-errores.js
+          node --check base/base-toque.js
           node --check base/base-cifras.js
           node --check base/base-build.js
           node --check base/base-sitio.js
