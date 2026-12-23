@@ -310,7 +310,7 @@ const DEBE = {
   'notas.generacion.n': [], 'notas.generacion.d': [1, ANOS.def, ANOS.min, ANOS.max, DURA.quebec.todo, DURA.quebec.madre, DURA.quebec.padre, ...DURA.islandia.madre, ...DURA.islandia.padre, FUENTES.wang, DURA.largo.v, DURA.largo.anos, DURA.largo.e, CR.nocaben],
   'notas.carlos.n': [], 'notas.carlos.d': [2, PERS[REAL.raiz].n, PERS[REAL.raiz].m, REAL.gen, ARB.total, ARB.distintas, REAL.gen, ARB.porGen[REAL.gen].puestos, ARB.porGen[REAL.gen].personas, CITAS.con, CITAS.de, CITAS.britannica],
   'notas.modelo.n': [], 'notas.modelo.d': [2, FUENTES.chang, CHANG.iguales, Math.round(CHANG.nadie * 100), PUEBLO.tamDef, 2, Math.round(SIM.T), Math.round(SIM.U), TIRADAS],
-  'notas.mundo.n': [], 'notas.mundo.d': [1, 2 * MUNDO.length, FUENTES.rohde, -MUNDO[0].comun, -MUNDO[0].iguales, MUNDO[1].comun, -MUNDO[1].iguales, MUNDO_TOPE],
+  'notas.mundo.n': [], 'notas.mundo.d': [1, 2 * MUNDO.length, FUENTES.rohde, -MUNDO[0].comun, -MUNDO[0].iguales, MUNDO[1].comun, -MUNDO[1].iguales, MUNDO_TOPE, 9000, 12000],   /* cuándo quedó aislada Tasmania, según Rohde, Olson y Chang */
   'notas.europa.n': [], 'notas.europa.d': [FUENTES.ralph, EUROPA.n, 2, EUROPA.anos],
   'notas.adn.n': [], 'notas.adn.d': [3, 2, FUENTES.bherer, Math.round(LH), Math.round(LM), 2 ** HERENCIA.def, HERENCIA.def, Math.round(MEDIA[HERENCIA.def]), FUENTES.coop, Math.round(ABU.aprox(HERENCIA.def, COOP.pares, COOP.cruces))],
   'notas.faltan.n': [], 'notas.faltan.d': [1000, 1],

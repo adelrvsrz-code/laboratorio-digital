@@ -484,7 +484,7 @@ const NOTAS = [
     },
   },
   {
-    id: 'billon', expo: 'abuelos', fecha: '2026-12-16',
+    id: 'billon', expo: 'abuelos', fecha: '2026-12-16', cambio: '2026-12-24',
     slug: { es: 'por-que-no-tienes-un-billon-de-antepasados', en: 'why-you-dont-have-a-trillion-ancestors' },
     /* el caso: la cuenta de la exposición con lo de entrada (cuándo nace quien hace de raíz y cuántos años dura una
        generación), su árbol de verdad, la tirada de entrada de su pueblo y su modelo de herencia. en(g): la generación
