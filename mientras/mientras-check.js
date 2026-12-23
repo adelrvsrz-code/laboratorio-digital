@@ -70,6 +70,42 @@ for (const l of LS) for (let a = num(EJE.min) + .5; a < HOY; a += 37) for (const
 { const l = { R: [[0, 10], [12, 20], [20.5, 30], [15, 18]].map(([im, zm]) => ({ im, zm })) }; if (j(MTT.huecos(l, 0, 40)) !== j([[10, 12], [30, 40]]) || j(MTT.huecos(l, 5, 25)) !== j([[10, 12]]) || j(MTT.huecos({ R: [] }, 0, 5)) !== j([[0, 5]])) fail('los años sin reinado no son los suyos'); }
 /* la regla: la marca más fina que deja sitio */
 for (let e = -3; e <= 2; e += .1) { const px = 10 ** e, p = MTT.paso(px, 90), k = MTT.PASOS.indexOf(p); if (k < 0 || p * px < 90 && p !== 1000 || k && MTT.PASOS[k - 1] * px >= 90) fail('la regla no pone la marca que toca a', px, 'píxeles por año'); }
+/* La línea del corte. Con cada ancho de pantalla, de un móvil a un monitor grande, y de la escala más cercana a la más lejana:
+   no sale de sus límites, no retrocede ni corre más que el tiempo (así el dibujo nunca va hacia atrás), está en su sitio mientras
+   el dibujo puede moverse y, fuera de él, el primer año o el de hoy están justo en su límite: nunca se ve el vacío de antes ni
+   el de después. Lo contrario (el año que deja la línea donde la suelta quien se la lleva) devuelve el mismo año. El rótulo
+   conserva su sitio a un lado. Y donde se anuncia que «Todo» conserva el año, la historia entera cabe con el corte en cualquiera */
+{ const c0 = num(EJE.min) + .5, c1 = HOY + .5, anos = HOY + 1 - num(EJE.min), cerca = (a, b) => Math.abs(a - b) < 1e-6, clamp = (x, a, b) => Math.min(b, Math.max(a, x)); let giran = 0, quietas = 0;
+  for (let W = 320; W <= 2600; W += W < 800 ? 3 : 29) for (const junto of W <= 760 ? [true] : W < 1000 ? [false, true] : [false]) for (const zt of [11, 14.5]) {
+    const xl = junto ? 0 : 158, xn = junto ? 22 + 6.6 * zt : xl + 6, aire = 19 * zt, { xc, lo, hi, gira } = MTT.linea(xl, W, xn, aire, junto, anos, EJE.zMax), en = `con ${W} px${junto ? ', nombres sobre las filas' : ''}`;
+    if (!(lo >= xl && lo <= xc && xc <= hi && hi <= W - 16) || junto && lo !== xc) { fail('los límites de la línea del corte no están en orden', en, j({ xc, lo, hi })); continue; }
+    if (!junto && Math.abs((xc - xl) / (W - xl) - 1 / 3) > .02) fail('el sitio de la línea del corte no está a un tercio del ancho', en, xc);
+    if (gira ? Math.min(W - 20 - xc, Math.max(W - 20 - (W - 11 + xn) / 2, (W - 11 + xn) / 2 - 9 - xn)) < aire - 1e-9 : hi > xc && W - 20 - hi < aire - 1e-9) fail('el rótulo del corte se queda sin su sitio', en);
+    if (gira) giran++; else if (hi === xc) quietas++;
+    for (const z of [EJE.zMin, 137, EJE.ini, EJE.ir, 3000, 5000, EJE.zMax]) {
+      const A = (W - xl) / z, f = c => MTT.corteX(c, A, xc, lo, hi, c0, c1), entera = (c1 - c0) * A <= hi - lo, d = z < 1000 ? 3 : 11; let antes = f(c0), mal = '';
+      if (!cerca(antes, lo) || !entera && !cerca(f(c1), hi)) mal = 'no llega a sus límites';
+      for (let c = c0; c <= c1 && !mal; c += d) {
+        const x = f(c), ini = x - (c - c0) * A, fin = x + (c1 - c) * A, lado = x > xc ? 1 : -1;
+        if (x < lo - 1e-9 || x > hi + 1e-9) mal = 'se sale de sus límites';
+        else if (x < antes - 1e-9 || x - antes > A * d + 1e-9) mal = 'retrocede o corre más que el tiempo';
+        else if (x !== xc ? !cerca(ini, lo) && !cerca(fin, hi) : !entera && (ini > lo + 1e-6 || fin < hi - 1e-6)) mal = 'deja ver el vacío de antes o el de después';
+        else if (x !== xc && !cerca(MTT.corteAno(x, A, xc, lo, hi, c0, c1, lado), c)) mal = 'quien se la lleva no la deja en el año que marca';
+        else if (MTT.aIzquierda(x, W, xn, gira) && x - 9 - xn < aire - 1e-9 || !MTT.aIzquierda(x, W, xn, gira) && x > xc && W - 20 - x < aire - 1e-9) mal = 'deja a su rótulo sin sitio';
+        antes = x;
+      }
+      /* cogida, no pasa de su sitio ni de los extremos, venga de donde venga */
+      if (!mal && hi > lo) for (const lado of [-1, 1]) for (const x of [lo - 50, lo, (lo + xc) / 2, xc, (xc + hi) / 2, hi, hi + 50]) { const c = MTT.corteAno(x, A, xc, lo, hi, c0, c1, lado), v = f(c), q = entera ? clamp(x, lo, f(c1)) : lado < 0 ? clamp(x, lo, xc) : clamp(x, xc, hi); if (c < c0 || c > c1 || !cerca(v, q)) mal = 'cogida, la línea no va adonde se la lleva'; }
+      if (!mal && z === EJE.zMax && !junto) for (let c = c0; c <= c1; c += 1) if (!MTT.seVeTodo(c, A, f(c), xl, W, c0, c1)) { mal = 'no cabe la historia entera con el corte en ' + libro(c); break; }
+      if (mal) fail('la línea del corte', mal, en, 'y', z, 'años a la vista');
+    }
+  }
+  /* un móvil de pie no cambia: la línea no tiene adónde ir y está donde estaba (los píxeles, tecleados de la versión anterior); y
+     ahí la historia entera se ve con el corte en el año de «Todo», y no con el corte en 1431 (se queda fuera el principio) ni en
+     el primer año (se queda fuera el final) */
+  for (const [W, antes] of [[320, 102], [360, 115], [390, 118]]) { const { xc, lo, hi } = MTT.linea(0, W, 22 + 6.6 * 13.5, 19 * 13.5, true, anos, EJE.zMax), A = W / EJE.zMax; if (lo !== xc || hi !== xc || xc !== antes) fail('en un móvil de', W, 'px la línea del corte no debería moverse, ni estar en otro sitio que a', antes, 'px, donde estaba'); if (!MTT.seVeTodo(num(EJE.todo) + .5, A, xc, 0, W, c0, c1) || MTT.seVeTodo(1431.5, A, xc, 0, W, c0, c1) || MTT.seVeTodo(c0, A, xc, 0, W, c0, c1)) fail('en un móvil de', W, 'px la historia entera no se ve con el corte en el año de «Todo», o se ve con cualquiera'); }
+  if (!giran || !quietas) fail('la prueba de la línea del corte no ha pasado por pantallas en que gira el rótulo y por otras en que no se mueve');
+}
 /* con quién coincidió algo de principio a fin. De León XI, en 1605, ni el rey de la India ni el sogún: los dos cambiaron ese año. Y a la fuerza bruta, con cada estado y cada reinado */
 { const v = MTT.enteros(LS, 1605, 1606, 4, ['ita']).map(x => (x.r || x.e).id); if (j(v) !== j(['felipe3', 'ahmed1', 'abas1', 'wanli'])) fail('todo 1605 estuvieron', j(v));
   for (const l of LS) for (const x of l.E.concat(propios(l))) { const a = Math.min(MTT.tramo(x)[0], x.i0), b = Math.max(MTT.tramo(x)[1], x.z1); for (const q of MTT.enteros(LS, a, b, 5, [l.id])) { const y = q.r || q.e; if (q.l === l.id || !MTT.firme(y, a) || !MTT.firme(y, b)) fail(y.id, 'no estuvo todo el tiempo que duró', x.id); } } }
