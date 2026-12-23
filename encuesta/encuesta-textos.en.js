@@ -257,5 +257,6 @@ const T = {
     baja: { n: 'Here chance is not enough', d: 'From 2025 to 2026 it lost 3.7 points. The draw, on its own, sets that far apart one in 3 300 pairs. Something else was at work: who answered, how it was corrected, or people changing their minds. These data cannot say which.' },
     urnas: { n: 'Polls with the answer behind them', d: 'Each dot is a poll from the United States whose real result came out later. By chance alone, 95 in every 100 would fall inside the funnel. 75 did. The margin that gets published is the floor of the error, not the ceiling.' },
     grandes: { n: 'More people do not fix it', d: 'In 1936 a magazine counted more than two million replies and missed by 19.5 points: all it took was for Landon’s side to answer 2.2 times as much. If one side answers more, the whole funnel moves towards it, and asking more people only narrows it in the wrong place.' },
+    mil: { n: 'A thousand well-chosen people', d: 'In 2021, a Facebook survey with 250 000 replies a week put vaccinated people 17 points too high. Another, by Ipsos, of about 1 000 people picked at random, was off by 4.2. Asking a few well-chosen people works, and works well. It just needs reading with its margin, and a little more.' },
   },
 };

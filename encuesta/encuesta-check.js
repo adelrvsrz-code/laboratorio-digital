@@ -164,6 +164,8 @@ for (const p of RECORRIDO) {
   if ('n' in p && !valeN(p.n) || 'k' in p && !(p.k >= 1 && p.k <= MAX) || 'pais' in p && !PAIS[p.pais] || 'r' in p && !enPaso(p.r) || 'a' in p && !(enAno(p.a) && enAno(p.b) && p.a < p.b) || p.vista === 'dos' && !['tortilla', 'urnas'].includes(p.modo) || p.vista === 'encuesta' && !p.k) fail('la parada', p.id, 'pone algo que no vale');
 }
 if (RECORRIDO.map(p => VISTAS.indexOf(p.vista)).some((v, i, l) => i && v < l[i - 1]) || RECORRIDO[0].id !== 'inventa' || RECORRIDO[0].ver || !RECORRIDO[1].ver) fail('el recorrido no va de sala en sala, o no empieza por inventar');
+/* y no acaba en que las encuestas no sirven: la última parada es la pequeña que casi acertó, con el embudo en su sitio */
+{ const u = RECORRIDO[RECORRIDO.length - 1]; if (u.id !== 'mil' || u.modo !== 'urnas' || 'r' in u || u.foco !== 'grandes') fail('el recorrido no acaba en la encuesta pequeña que casi acertó'); }
 
 /* ---------- 6. plantilla y lógica ---------- */
 const tpl = read('encuesta-template.html'), app = read('encuesta-app.js'), css = read('encuesta-styles.css'), build = read('encuesta-build.js'), codigo = app.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -277,6 +279,7 @@ const DEBE = {
   'pasos.una.d': [...PAIS_INV, INICIAL.n, redondo(PRIMERA, 1)], 'pasos.cien.n': [CIEN], 'pasos.cien.d': [M1, dentro('pais', 1000), CIEN, CIEN - dentro('pais', 1000)], 'pasos.iguales.d': [CIEN, INICIAL.n],
   'pasos.cuadruple.n': [4], 'pasos.cuadruple.d': [4000, INICIAL.n, M1, M4, 16000, '~1e4'], 'pasos.pais.d': [PAIS.pueblo, 1000, PAIS.pueblo / 1000, M1, MP, PAIS.ciudad, PAIS.pais],
   'pasos.sube.d': [2023, 2024, sube, SEIS], 'pasos.baja.d': [2025, 2026, baja, TRES_MIL], 'pasos.urnas.d': [95, 100, DE_CIEN], 'pasos.grandes.d': [1936, 2e6, FALLO, VECES1],
+  'pasos.mil.n': [1000], 'pasos.mil.d': [2021, GRANDES[1].n, GRANDES[1].e, GRANDES[2].n, GRANDES[2].e],
 };
 /* Dos juegos de argumentos por frase, ya escritos como los escribiría la base en cada idioma: con uno solo, una cifra tecleada
    en una traducción que coincidiera con la de prueba pasaría por buena. Lo que decide cómo se dice (el signo, si es uno solo) va

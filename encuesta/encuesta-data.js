@@ -75,4 +75,5 @@ const RECORRIDO = [
   { id: 'baja', vista: 'dos', modo: 'tortilla', a: '2025', b: '2026' },
   { id: 'urnas', vista: 'dos', modo: 'urnas' },
   { id: 'grandes', vista: 'dos', modo: 'urnas', r: -2.2, foco: 'grandes' },
+  { id: 'mil', vista: 'dos', modo: 'urnas', foco: 'grandes' },
 ];

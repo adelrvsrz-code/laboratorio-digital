@@ -268,5 +268,6 @@ const T = {
     baja: { n: 'Aquí el azar no basta', d: 'De 2025 a 2026 perdió 3,7 puntos. El sorteo, por sí solo, separa tanto a una de cada 3 300 parejas. Algo más hubo: quién contestó, cómo se corrigió o que la gente cambiara de idea. Con estos datos no se puede saber qué.' },
     urnas: { n: 'Encuestas con la respuesta detrás', d: 'Cada punto es una encuesta de Estados Unidos de la que luego se supo el resultado. Con solo azar caerían en el embudo 95 de cada 100. Cayeron 75. El margen que se publica es el suelo del error, no el techo.' },
     grandes: { n: 'Más gente no lo arregla', d: 'En 1936, una revista contó más de dos millones de respuestas y falló por 19,5 puntos: bastaba con que los de Landon contestaran 2,2 veces más. Si un bando contesta más, el embudo entero se va hacia él, y preguntar a más gente solo lo estrecha en el sitio equivocado.' },
+    mil: { n: 'Mil personas bien elegidas', d: 'En 2021, una encuesta de Facebook con 250 000 respuestas por semana daba 17 puntos de más a la gente vacunada. Otra, de Ipsos, a unas 1 000 personas elegidas al azar, falló por 4,2. Preguntar a poca gente bien elegida sirve, y mucho. Solo hay que leerlo con su margen, y con algo más.' },
   },
 };
