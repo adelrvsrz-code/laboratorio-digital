@@ -67,7 +67,7 @@ const EXPOS = {
         && ids.every(id => SERES.some(s => s.id === id)) && new Set(ids).size === ids.length));
     } },
   abuelos: { rutas: { es: 'el-arbol-que-no-cabe/', en: 'en/the-tree-that-doesnt-fit/' }, tinte: '#5fb3ff',
-    fuentes: ['../abuelos/abuelos-mat.js', '../abuelos/abuelos-data.js'], da: ['ABU', 'VISTAS', 'G', 'ANOS', 'NACE', 'EJE', 'CENSO', 'ONU', 'NACIDOS', 'DURA', 'MUNDO', 'REAL', 'PUEBLO', 'CHANG', 'MAPA', 'HERENCIA', 'COOP', 'MEDIA', 'EUROPA'],
+    fuentes: ['../base/base-azar.js', '../abuelos/abuelos-mat.js', '../abuelos/abuelos-data.js'], da: ['ABU', 'VISTAS', 'G', 'ANOS', 'NACE', 'EJE', 'CENSO', 'ONU', 'NACIDOS', 'DURA', 'MUNDO', 'REAL', 'PUEBLO', 'CHANG', 'MAPA', 'HERENCIA', 'COOP', 'MEDIA', 'EUROPA'],
     /* la sala y, tras «&»: g, a, n y z (la generación, los años por generación, el año de nacimiento y los años que
        abarca el eje, o «lejos»); m=pueblo, k (un puesto del árbol de verdad), t, d y s (el tamaño, el alcance y la
        tirada del pueblo), p y q (las personas elegidas); h, r y x (la generación, la tirada y el antepasado elegido
@@ -111,7 +111,7 @@ const EXPOS = {
       return VISTAS.includes(v) && Object.keys(o).every(k => Object.keys(admite).includes(k) && admite[k](o[k])) && ('a' in o ? o.a : INICIAL.a) !== ('b' in o ? o.b : INICIAL.b);
     } },
   co2: { rutas: { es: 'cuanto-tarda-en-irse-el-co2/', en: 'en/how-long-co2-stays/' }, tinte: '#ffd166',
-    fuentes: ['../co2/co2-fis.js', '../co2/co2-tablas.js', '../co2/co2-data.js'], da: ['CO2', 'TABLAS', 'VISTAS', 'TIEMPOS', 'FECHAS', 'EJE', 'CANTIDADES', 'AIRES', 'ESTUDIOS', 'MOLECULA', 'INTERCAMBIO', 'MAR', 'MODOS', 'INICIAL', 'RECORRIDO'],
+    fuentes: ['../base/base-azar.js', '../co2/co2-fis.js', '../co2/co2-tablas.js', '../co2/co2-data.js'], da: ['CO2', 'TABLAS', 'VISTAS', 'TIEMPOS', 'FECHAS', 'EJE', 'CANTIDADES', 'AIRES', 'ESTUDIOS', 'MOLECULA', 'INTERCAMBIO', 'MAR', 'MODOS', 'INICIAL', 'RECORRIDO'],
     /* la sala y, tras «&»: t (los años de la sala 1: uno de los momentos del mando), q (cuánto se suelta), y (los años de la
        sala 2), tu y c (si se marcan los tuyos y si se ve el carbono 14 medido), ppm (el aire de partida de la sala 3) y modo
        (lo que hace el mar) */

@@ -17,9 +17,7 @@ function cargar(files, names) {
 }
 const D = cargar(['cuerpo-mat.js', 'cuerpo-data.js'], ['CUE', 'PARTES', 'GRANO', 'HOMBRE', 'BACTERIAS', 'SEMILLAS']);
 const largo = (x, y) => Math.sqrt(x * x + y * y);
-
-/* azar con semilla (mulberry32) */
-const azar = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const { azar } = cargar(['../base/base-azar.js'], ['BASEAZAR']).BASEAZAR;          /* con semilla */
 
 /* ---------- la silueta ---------- */
 /* dist: cuánto falta para el borde, negativo dentro. funde: el menor de dos, con la esquina redondeada en k */

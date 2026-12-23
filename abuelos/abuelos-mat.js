@@ -64,18 +64,9 @@ function cruce(t, nace, anos, max) {
 }
 
 /* ---------- azar con semilla ---------- */
-/* Un generador de números al azar que da siempre la misma serie con la misma semilla (el algoritmo «mulberry32»): así
-   una tirada se puede enlazar y repetir. Devuelve una función que da números en [0, 1). */
-function azar(semilla) {
-  let a = semilla >>> 0;
-  return () => {
-    a = (a + 0x6D2B79F5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+/* El generador de la base (base-azar.js) da siempre la misma serie con la misma semilla: así una tirada se puede enlazar y
+   repetir. */
+const { azar } = BASEAZAR;
 
 /* ---------- el pueblo ---------- */
 /* Un pueblo cerrado de n personas por generación (n par), puestas en corro: las de sitio par son mujeres y las de

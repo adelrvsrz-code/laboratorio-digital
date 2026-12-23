@@ -5,7 +5,7 @@ const ICON = (() => {
   const TAU = Math.PI * 2;
   const f1 = n => Math.round(n * 10) / 10;
   const f2 = n => Math.round(n * 100) / 100;
-  const rnd = seed => { let t = (seed * 2654435761 + 1) >>> 0; return () => { t += 0x6D2B79F5; let r = Math.imul(t ^ (t >>> 15), 1 | t); r ^= r + Math.imul(r ^ (r >>> 7), 61 | r); return ((r ^ (r >>> 14)) >>> 0) / 4294967296; }; };
+  const rnd = seed => BASEAZAR.azar(seed * 2654435761 + 1);          /* azar con semilla (base-azar.js); el producto separa las series de dos semillas seguidas */
   const svg = (body, defs = '') => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${defs ? '<defs>' + defs + '</defs>' : ''}${body}</svg>`;
   const stops = s => s.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a != null ? ` stop-opacity="${a}"` : ''}/>`).join('');
   const rg = (id, s, extra = '') => `<radialGradient id="${id}" ${extra}>${stops(s)}</radialGradient>`;

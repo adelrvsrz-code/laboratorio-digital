@@ -29,6 +29,7 @@ jobs:
         run: |
           node --check base/base-fmt.js
           node --check base/base-atm.js
+          node --check base/base-azar.js
           node --check base/base-idioma.js
           node --check base/base-errores.js
           node --check base/base-cifras.js

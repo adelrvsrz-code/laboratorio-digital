@@ -18,7 +18,7 @@ const igual = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol, rel = (a, b, tol = 1
 const r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100, ex = x => x.toExponential(1);
 
 const ctx = { console }; vm.createContext(ctx);
-vm.runInContext(['co2-fis.js', 'co2-tablas.js', 'co2-data.js'].map(read).join('\n')
+vm.runInContext(['../base/base-azar.js', 'co2-fis.js', 'co2-tablas.js', 'co2-data.js'].map(read).join('\n')
   + '\nthis.X = { CO2, TABLAS, VISTAS, TIEMPOS, FECHAS, EJE, RITMO, LITROS, CANTIDADES, AIRES, ESTUDIOS, RESPUESTAS, MOLECULA, INTERCAMBIO, MAR, MODOS, INICIAL, CERTEZAS, NOTAS, RECORRIDO };', ctx);
 const { CO2, TABLAS, VISTAS, TIEMPOS, FECHAS, EJE, RITMO, LITROS, CANTIDADES, AIRES, ESTUDIOS, RESPUESTAS, MOLECULA, INTERCAMBIO, MAR, MODOS, INICIAL, CERTEZAS, NOTAS, RECORRIDO } = ctx.X;
 

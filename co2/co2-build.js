@@ -12,7 +12,7 @@ require('../base/base-build.js').buildAll({
   parts: {
     CSS: ['co2-styles.css', '../base/base-idioma.css', '../base/base-errores.css'],
     BASE: ['../base/base-fmt.js', '../base/base-idioma.js', '../base/base-errores.js'],
-    FIS: 'co2-fis.js',
+    FIS: ['../base/base-azar.js', 'co2-fis.js'],
     DATA: ['co2-tablas.js', 'co2-data.js'],
     HITOS: hitos,                                                /* los sucesos de «Hace cuánto» de hace menos de 100 000 años */
     APP: 'co2-app.js',

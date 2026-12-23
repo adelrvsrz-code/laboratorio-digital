@@ -10,7 +10,7 @@ const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
 
 /* 1. catálogo, reinos e iconos */
 const ctx = {}; vm.createContext(ctx);
-vm.runInContext(read('escalas-data.js') + '\n' + read('escalas-imagenes.js') + '\n' + read('escalas-icons.js') + '\nthis.OBJECTS=OBJECTS;this.CATS=CATS;this.REALMS=REALMS;this.ICON=ICON;this.IMAGENES=IMAGENES;', ctx);
+vm.runInContext(read('escalas-data.js') + '\n' + read('escalas-imagenes.js') + '\n' + read('../base/base-azar.js') + '\n' + read('escalas-icons.js') + '\nthis.OBJECTS=OBJECTS;this.CATS=CATS;this.REALMS=REALMS;this.ICON=ICON;this.IMAGENES=IMAGENES;', ctx);
 const { OBJECTS, CATS, REALMS, ICON, IMAGENES } = ctx;
 const sorted = OBJECTS.slice().sort((a, b) => a.s - b.s);
 const ids = new Set();

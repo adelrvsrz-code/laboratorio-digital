@@ -1,6 +1,6 @@
 /* Comprueba la base compartida sin navegador: los formateadores de base-fmt.js en cada idioma, el extractor de
    cifras de base-cifras.js, la cabecera, la comprobación y el mapa de base-sitio.js, el enlace entre exposiciones
-   de base-build.js y la atmósfera de referencia de base-atm.js.
+   de base-build.js, la atmósfera de referencia de base-atm.js y el azar con semilla de base-azar.js.
    Uso: node base-check.js
    Cada caso lleva el resultado esperado en cada idioma, en el orden de LANGS. En esos textos, «_» representa
    el espacio fino de los miles (U+202F) y «~», el espacio sin salto que va delante del símbolo de una unidad y de
@@ -405,6 +405,27 @@ let nAtm = 0; const atm = (ok, ...a) => { nAtm++; if (!ok) fail('atmósfera:', .
   atm(salta, 'por encima del techo no hay temperatura que dar');
 }
 
+/* ---------- el azar con semilla (base-azar.js) ---------- */
+/* Los primeros números de unas semillas, guardados: si cambian, cambian todas las tiradas de las exposiciones, también las
+   de los enlaces ya compartidos. Están multiplicados por 2³², que es como salen del generador: enteros exactos. */
+let nAz = 0; const az = (ok, ...a) => { nAz++; if (!ok) fail('azar:', ...a); };
+{
+  const c = {}; vm.createContext(c);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, 'base-azar.js'), 'utf8') + '\nthis.BASEAZAR = BASEAZAR;', c);
+  const { azar } = c.BASEAZAR, saca = (f, n) => Array.from({ length: n }, f), enteros = (s, n = 4) => saca(azar(s), n).map(x => x * 2 ** 32).join();
+  for (const [s, want] of [[0, '1144304738,1416247,958946056,627933444'], [1, '2693262067,11749833,2265367787,4213581821'], [42, '2581720956,1925393290,3661312704,2876485805'], [4294967295, '3850105811,813802916,3073704848,4054706436']]) az(enteros(s) === want, 'la semilla', s, 'empieza por', enteros(s), 'y no por', want);
+  az(enteros(1) !== enteros(2) && enteros(2 ** 32 + 7) === enteros(7), 'dos semillas distintas dan la misma serie, o la semilla no se lee en 32 bits');
+  /* saltar es sacar y tirar: también más allá de los 32 bits del contador, donde la serie vuelve a empezar */
+  for (const s of [1, 42, 4000000000]) for (const salto of [0, 1, 13, 1000, 131072]) { const f = azar(s); for (let i = 0; i < salto; i++) f(); az(saca(f, 20).join() === saca(azar(s, salto), 20).join(), 'saltar', salto, 'números no es sacarlos, con la semilla', s); }
+  az(saca(azar(5, 2 ** 32 - 3), 6).slice(3).join() === saca(azar(5), 3).join(), 'la serie no se repite a los 2³² números');
+  /* reparte por igual: en veinte cajones, y sin que un número diga nada del siguiente. Con 200 000 números, la chi cuadrado de
+     19 grados pasa de 44 menos de una vez de cada mil, y la correlación, de 0,0074 una de cada mil; la tirada es fija */
+  const N = 200000, f = azar(2026), v = saca(f, N), cajon = Array(20).fill(0); for (const x of v) cajon[Math.floor(x * 20)]++;
+  az(v.every(x => x >= 0 && x < 1) && cajon.length === 20, 'da números fuera de [0, 1)');
+  az(cajon.reduce((s, k) => s + (k - N / 20) ** 2 / (N / 20), 0) < 44, 'no reparte por igual:', cajon.join());
+  let cor = 0; for (let i = 1; i < N; i++) cor += (v[i] - .5) * (v[i - 1] - .5); az(Math.abs(cor / (N - 1) * 12) < .0074, 'un número anuncia el siguiente:', cor / (N - 1) * 12);
+}
+
 /* ---------- teclado: el manejador general de cada exposición ---------- */
 /* Se ejecuta sin navegador, con lo demás fingido, y se mira a qué teclas les quita lo que harían solas: la barra
    espaciadora y la tecla Intro son del botón que tiene el foco, y la tecla Intro, también del enlace; con Ctrl, Alt o
@@ -437,5 +458,5 @@ let nTec = 0; const tec = (ok, ...a) => { nTec++; if (!ok) fail('teclado:', ...a
   }
 }
 
-console.log('base: formato,', CASES.length, 'casos en', LANGS.join(' y ') + '; unidades de', nTextos, 'textos; cifras,', SAME.length, 'pares; sitio,', nSitio, 'casos; ensamblado,', nBuild, 'casos; atmósfera,', nAtm, 'casos; teclado,', nTec, 'casos', bad ? `PROBLEMAS: ${bad}` : 'sin problemas');
+console.log('base: formato,', CASES.length, 'casos en', LANGS.join(' y ') + '; unidades de', nTextos, 'textos; cifras,', SAME.length, 'pares; sitio,', nSitio, 'casos; ensamblado,', nBuild, 'casos; atmósfera,', nAtm, 'casos; azar,', nAz, 'casos; teclado,', nTec, 'casos', bad ? `PROBLEMAS: ${bad}` : 'sin problemas');
 process.exit(bad ? 1 : 0);

@@ -19,7 +19,7 @@ function cargar(files, names) {
 function lista(lang) {
   const idioma = fs.existsSync(aqui('../tiempo/tiempo-textos.' + lang + '.js')) ? lang : 'es';
   const t = cargar(['../tiempo/tiempo-mat.js', '../tiempo/tiempo-data.js', '../tiempo/tiempo-textos.' + idioma + '.js'], ['TMP', 'SUCESOS', 'HOY', 'T']);
-  const { EJE } = cargar(['co2-fis.js', 'co2-data.js'], ['EJE']), hoy = t.TMP.anoDecimal(t.HOY), dos = x => Math.round(x * 100) / 100;
+  const { EJE } = cargar(['../base/base-azar.js', 'co2-fis.js', 'co2-data.js'], ['EJE']), hoy = t.TMP.anoDecimal(t.HOY), dos = x => Math.round(x * 100) / 100;
   return { hoy: dos(hoy), lista: t.SUCESOS.map(s => { const f = t.TMP.aAnos(s, hoy); return { id: s.id, n: t.T.sucesos[s.id].n, t: dos(f.t), v: dos(f.viejo), j: dos(f.joven) }; }).filter(h => h.t >= 5 && h.t <= EJE.max) };
 }
 const hitos = lang => 'const HITOS = ' + JSON.stringify(lista(lang)).replace(/</g, '\\u003c') + ';';

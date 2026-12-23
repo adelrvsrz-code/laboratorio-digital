@@ -17,7 +17,7 @@ const j = x => JSON.stringify(x);
 
 const NOMBRES = ['ABU', 'VISTAS', 'HOY', 'CERTEZAS', 'NACE', 'ANOS', 'G', 'EJE', 'Y', 'CENSO', 'ONU', 'ONU_1950', 'NACIDOS', 'DURA', 'MUNDO', 'MUNDO_TOPE', 'REAL', 'PUEBLO', 'CHANG', 'MAPA', 'HERENCIA', 'COOP', 'MEDIA', 'FUENTES', 'EUROPA', 'CITAS', 'NOTAS', 'RECORRIDO'];
 const ctx = {}; vm.createContext(ctx);
-vm.runInContext(['abuelos-mat.js', 'abuelos-data.js'].map(read).join('\n;') + '\nthis.X = { ' + NOMBRES.join(', ') + ' };', ctx);
+vm.runInContext(['../base/base-azar.js', 'abuelos-mat.js', 'abuelos-data.js'].map(read).join('\n;') + '\nthis.X = { ' + NOMBRES.join(', ') + ' };', ctx);
 const { ABU, VISTAS, HOY, CERTEZAS, NACE, ANOS, G, EJE, Y, CENSO, ONU, ONU_1950, NACIDOS, DURA, MUNDO, MUNDO_TOPE, REAL, PUEBLO, CHANG, MAPA, HERENCIA, COOP, MEDIA, FUENTES, EUROPA, CITAS, NOTAS, RECORRIDO } = ctx.X;
 const idOk = id => /^[a-z][a-z0-9]*$/.test(id);
 

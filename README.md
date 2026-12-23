@@ -55,6 +55,8 @@ base/                        lo que comparten las exposiciones
   base-fmt.js                formato de números y unidades según el idioma (funciones puras)
   base-atm.js                la atmósfera de referencia (U.S. Standard Atmosphere 1976: presión, temperatura, densidad y gravedad con la altitud);
                              la usan la herramienta de «El espectro» y la física de «Por qué el cielo es azul» (funciones puras)
+  base-azar.js               azar con semilla: la misma semilla da siempre la misma serie, así que una tirada se puede enlazar. Lo usan
+                             las que tiran dados; un cambio aquí cambia todas las tiradas, también las de los enlaces ya compartidos
   base-idioma.js             enlace de cambio de idioma y aviso; base-idioma.css, sus estilos y los del enlace a la portada
   base-errores.js            añade la dirección de la vista al correo del aviso de errores; base-errores.css, los estilos del aviso
   base-build.js              ensamblado común: un HTML por idioma, con sus textos, su cabecera para el sitio, enlace de idioma,
@@ -66,7 +68,7 @@ base/                        lo que comparten las exposiciones
   base-compartir.json        con qué textos se generó cada imagen (lo escribe base-compartir-gen.js)
   base-cifras.js             extrae las cifras de un texto en cada idioma (solo para las comprobaciones)
   base-check.js              comprobaciones de la base sin navegador (formato, cifras, sitio, enlaces entre exposiciones, la atmósfera
-                             contra los valores tabulados de su norma y las teclas que cada exposición deja al navegador)
+                             contra los valores tabulados de su norma, el azar y las teclas que cada exposición deja al navegador)
 escalas/                     exposición «Órdenes de magnitud»
   escalas-data.js            catálogo de objetos (tamaños, categorías, iconos) y reinos; sin texto
   escalas-textos.es.js       textos en español, el original: interfaz, frases y fichas
