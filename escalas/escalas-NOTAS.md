@@ -176,10 +176,110 @@ El tipo `image` (`i: ['image', { src: 'data:image/webp;base64,…', round: true,
 - **Los atajos del navegador son del navegador** (22-12-2026). Una tecla con Ctrl, Alt o Cmd ya no la coge la exposición. Antes sí: Ctrl + R saltaba a un objeto al azar en vez de recargar, Ctrl + C abría el comparador en vez de copiar, Ctrl + «+» acercaba el zoom de la exposición y no el de la página, y Alt + ← pasaba de objeto en vez de volver atrás. Le pasaba también a El espectro, y se ha arreglado a la vez; las otras once ya lo hacían bien. Con Ctrl + F se abre ahora el buscador del navegador; el de la exposición sigue en la lupa y en «/». Lo vigila la misma comprobación.
 - **Un arrastre rápido ya no se come el toque siguiente** (23-12-2026). Chromium lo tomaba por un impulso, creía que el toque de después era para frenarlo y se lo callaba, así que había que pulsar dos veces. Les pasaba a todas las exposiciones y lo resuelve la base (`base/base-toque.js`; README, «Arrastres rápidos»). Aquí pasaba en el dibujo, en la regla y, si el arrastre iba de lado, en la ficha y en los resultados del buscador, que llevaban `touch-action: pan-y`. Los dos llevan ahora `pan-x pan-y`: se desplazan lo mismo, un pellizco encima sigue sin ampliar la página, y el navegador, al ver que de lado no hay nada que mover, no se queda con ningún impulso pendiente. Medido con dedos emulados: de doce toques en la ✕ de la ficha detrás de un arrastre rápido no llegaba ninguno, y ahora llegan los doce.
 - **Se vuelve a abrir donde se dejó, también si se sale enseguida** (23-12-2026). Es el arreglo de El espectro (el porqué, en su decisión de ese día, en `espectro/espectro-NOTAS.md`). Aquí todo el movimiento se suaviza, y mientras frena da tiempo a guardar adonde iba: dejándola quieta volvía a su sitio en los 20 gestos probados. Pero saliendo enseguida no volvía en cuatro de cada cinco: de un arrastre rápido de 0,46 órdenes de magnitud faltaban 0,41. Ahora la posición (`om:logS`) se guarda también al salir y al cambiar de pestaña, y vuelve en los 40. `escalas-check.js` lo vigila igual.
+- **Cotejo de cifras con las fuentes** (24-12-2026, con el visto bueno del autor). Se buscó de dónde sale cada tamaño y lo que dicen las fichas. Casi todos los tamaños estaban bien: cambian dos, y el texto de nueve fichas. La fuente de cada tamaño, en la tabla de más abajo.
+  - *Cúmulo de Virgo.* Los 7,2 millones de años luz eran el radio, no el diámetro (Fouqué y otros, 2001: «within 8 degrees from the cluster center (2.2 Mpc radius)»). Ahora son 14,4, y va detrás del Grupo Local. El borde de un cúmulo es un convenio. La nota de la imagen lo sigue: M87 mide 7,2 minutos de arco en un cúmulo de 16°, menos de un 1 %.
+  - *Electrón.* La ficha dice que la cifra es la cota que fijan las medidas más precisas, y había una mejor: un radio menor de 2,8 × 10⁻¹⁹ m. De 1,05 × 10⁻¹⁸ m pasa a 5,6 × 10⁻¹⁹, y va delante del quark.
+  - *Galaxia de Andrómeda.* Decía que chocará con la Vía Láctea dentro de unos 4 500 millones de años. [Sawala y otros (2025)](https://arxiv.org/abs/2408.00064), con las medidas de Gaia y del Hubble, calculan cerca de un 50 % de probabilidad de que no se fundan en los próximos 10 000 millones de años. Y sus 220 000 años luz, junto a los 100 000 de la nuestra, eran dos varas: los primeros cuentan el disco más tenue. Por el brillo del borde son 152 000 y 87 400, que la ficha redondea.
+  - *Distancia Tierra–Luna.* Los demás planetas en fila no caben a la distancia media. Con los radios medios del JPL suman 380 015 km, y entre las dos superficies hay 376 292: caben solo si se cuenta de centro a centro. Desde unos 388 100 km de distancia sí, y la Luna llega a unos 405 500.
+  - *Elefante.* Los «40 000 músculos» de la trompa son una cifra que se repite sin recuento detrás. Longren y otros ([*Current Biology*, 2023](https://doi.org/10.1016/j.cub.2023.09.007)) contaron con tomografía unos 90 000 fascículos, y fue en una cría de elefante asiático: la ficha, que es la del africano, lo dice.
+  - *Tres frases que la propia página desmentía.* La Estación Espacial (109 m) es más larga que el campo del catálogo (105), no «casi tan larga»; el átomo de uranio es unas veinte mil veces mayor que su núcleo, no diez mil; y la célula más grande del cuerpo no es el óvulo: las fibras musculares lo son más, como cuenta «El censo de tu cuerpo».
+  - *Microondas.* No hacen vibrar el agua, que es cosa del infrarrojo: el campo la hace girar de un lado a otro, y al chocar con las vecinas se calienta.
+  - *Secuoya.* El General Sherman es el árbol con más volumen de tronco (Servicio de Parques Nacionales), no el ser vivo más grande: hay bosques que brotan de una sola raíz.
+  - Lo que una ficha dice comparándose con otra (los planetas en fila, el campo, el uranio, M87) lo recalcula `escalas-check.js`.
+
+## De dónde sale cada tamaño
+
+El catálogo se escribió sin apuntar sus fuentes. Estas se buscaron después, el 23 y el 24 de diciembre de 2026, para comprobarlo: no son las que se usaron al hacerlo. En la última columna:
+
+- **leída**: la fuente se ha abierto y da esa cifra de eso mismo;
+- **segunda mano**: la da una obra que cita a otra (una enciclopedia, una base de datos, un curso, la prensa);
+- **cuenta** o **norma**: sale de una operación o de una definición, que se dicen;
+- **sin buscar**: es una cifra corriente que nadie ha contrastado aquí.
+
+Lo que remite a «decisión» o a la guía está en estas mismas NOTAS o en `escalas-IMAGENES.md` («Qué está contrastado y qué no»), con sus enlaces. «Lista» es [la de longitudes de Wikipedia](https://en.wikipedia.org/wiki/Orders_of_magnitude_(length)). La comprobación exige que todos los objetos del catálogo tengan sitio en esta tabla: uno nuevo entra con su fuente.
+
+| Objeto (`id`) | En el catálogo | Lo que dice la fuente | Cómo |
+|---|---|---|---|
+| `planck` | 1,616 × 10⁻³⁵ m | 1,616 × 10⁻³⁵ m (lista) | segunda mano |
+| `cuerda` | 10⁻³⁴ m | Hipotética: no hay medida | sin buscar |
+| `electron` | 5,6 × 10⁻¹⁹ m | Cota: radio menor de 2,8 × 10⁻¹⁹ m, del acelerador LEP ([Bourilkov, 2025](https://arxiv.org/abs/2506.02450), tabla 1); de diámetro, el doble | leída |
+| `quark` | 10⁻¹⁸ m | Cota: radio menor de 0,43 × 10⁻¹⁸ m, del acelerador HERA ([colaboración ZEUS, 2016](https://arxiv.org/abs/1604.01280)); de diámetro, 0,86, que el catálogo redondea | leída |
+| `proton` | 1,7 × 10⁻¹⁵ m | Radio de 0,85 × 10⁻¹⁵ m (lista) | segunda mano |
+| `carbono-n`, `uranio-n` | 5,5 y 15 × 10⁻¹⁵ m | Radio de un núcleo: 1,2 × 10⁻¹⁵ m por la raíz cúbica de sus nucleones. De diámetro, 5,5 y 14,9 | cuenta |
+| `gamma`, `rayosx`, `uv`, `visible` | 1 pm, 0,1 nm, 300 y 550 nm | Una longitud de onda corriente de cada banda, no una medida; en los 550 nm está el máximo del ojo | sin buscar |
+| `microondas`, `fm`, `am` | 12,2 cm, 3 y 300 m | La velocidad de la luz entre 2,45 GHz, 100 MHz y 1 MHz | cuenta |
+| `hidrogeno` | 0,106 nm | Dos radios de Bohr, de 0,0529 nm | cuenta |
+| `agua`, `fulereno`, `glucosa` | 0,275, 0,71 y 0,9 nm | Ver la decisión de su geometría y «El tamaño de una molécula depende de qué se mida» | cuenta |
+| `cesio` | 0,53 nm | | sin buscar |
+| `adn` | 2 nm | 2 nm (dos cursos; guía) | segunda mano |
+| `hemoglobina` | 6 nm | 6,8 nm (lista) | segunda mano |
+| `anticuerpo` | 12 nm | De punta a punta, 16,1 ± 0,8 nm (Lu y otros, 2007) y 14,7 (Blech y otros, 2019; guía). El catálogo se queda corto | leída |
+| `transistor` | 20 nm | Largo de la puerta: 18 nm como mínimo en el proceso de 10 nm de Intel (WikiChip; guía) | segunda mano |
+| `ribosoma` | 25 nm | El de E. coli, 21 nm (BioNumbers; guía); el nuestro es mayor, de 25 a 30 | segunda mano |
+| `rinovirus` | 30 nm | Unos 30 nm (Dong y otros, 2017; guía) | leída |
+| `coronavirus` | 100 nm | 91 ± 11 nm hasta la membrana, sin contar las espículas, de unos 20 (Ke y otros, 2020; guía) | leída |
+| `fago` | 200 nm | El T4, unos 235 nm sumando sus partes (Yap y Rossmann, 2014; guía). El catálogo se queda corto | leída |
+| `mitocondria` | 1 µm | De largo, unas 2 µm ([BioNumbers](https://bionumbers.hms.harvard.edu/bionumber.aspx?id=101798)); de grueso, de 0,5 a 1 (guía) | segunda mano |
+| `ecoli` | 2 µm | 1,78 ± 0,54 µm (Yamada y otros, 2017; guía) | segunda mano |
+| `globulo` | 7,5 µm | Unas 8 µm (Rosen, 1967; guía) y 7 (lista) | segunda mano |
+| `polen` | 30 µm | De 26 a 50 µm el de *Helianthus tuberosus* (PalDat; guía); cambia con la especie | leída |
+| `pixel` | 60 µm | Una pulgada, 25,4 mm, entre 420 píxeles | cuenta |
+| `cabello`, `hormiga`, `arroz` | 70 µm, 3 y 7 mm | | sin buscar |
+| `ovulo` | 0,12 mm | 0,12 mm (lista) | segunda mano |
+| `acaro`, `tardigrado`, `arena` | 0,3, 0,4 y 0,5 mm | De 0,25 a 0,3, 0,5 y 0,5 mm (lista) | segunda mano |
+| `moneda` | 23,25 mm | La medida oficial, la misma en toda la zona del euro | sin buscar |
+| `tenis`, `balon` | 6,7 y 22 cm | Los reglamentos que cita su ficha: de 6,54 a 6,86 cm, y de 68 a 70 cm de circunferencia, que son de 21,6 a 22,3 de diámetro | sin buscar |
+| `movil`, `gato`, `humano`, `coche`, `elefante` | 15 y 46 cm; 1,7, 4,5 y 6,5 m | Tamaños corrientes, no una medida | sin buscar |
+| `trex` | 12 m | De 11,6 a 12,3 m en cuatro esqueletos de adulto ([Hutchinson y otros, 2011](https://pmc.ncbi.nlm.nih.gov/articles/PMC3192160)) | leída |
+| `ballena` | 27 m | Las mayores, 33 m (lista). El catálogo da una corriente | segunda mano |
+| `a380`, `libertad`, `iss`, `burj` | 73, 93, 109 y 828 m | Las mismas (lista) | segunda mano |
+| `secuoya` | 84 m | 274,9 pies, 83,8 m ([Servicio de Parques Nacionales de EE. UU.](https://www.nps.gov/seki/learn/nature/sherman.htm)) | leída |
+| `campo` | 105 m | La medida recomendada; ver la decisión del campo | leída |
+| `piramide` | 230 m | | sin buscar |
+| `eiffel` | 330 m | 1 083 pies, 330 m (la sociedad que la explota; guía) | leída |
+| `bennu` | 490 m | 490,06 ± 0,16 m de diámetro medio ([Lauretta y otros, 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6557581)) | leída |
+| `everest` | 8 849 m | 8 848 m (lista); los 8 849 son la medida de 2020, redondeada | segunda mano |
+| `marianas` | 10,9 km | De 10 908 a 10 994 m; ver la decisión de la fosa | segunda mano |
+| `manhattan`, `iberia` | 21,6 y 1 100 km | 21,1 y 1 080 km en el mapa; ver la decisión de sus contornos | cuenta |
+| `fobos`, `luna`, `ganimedes` | 22,2, 3 474 y 5 268 km | El doble del radio medio: 22,16, 3 474,8 y 5 262,4 km ([JPL, satélites](https://ssd.jpl.nasa.gov/sats/phys_par/)) | leída |
+| `olympus` | 600 km | Unos 600 km (USGS, 2021; guía) | leída |
+| `ceres` | 940 km | El medio; el mayor de sus tres ejes, 974,6 (lista) | segunda mano |
+| `barrera` | 2 300 km | Siguiendo el arrecife; ver la decisión de su mapa | segunda mano |
+| `pluton`, `mercurio`, `marte`, `tierra`, `neptuno`, `jupiter` | 2 377, 4 879, 6 779, 12 742, 49 240 y 139 820 km | El doble del radio medio: 2 377, 4 879, 6 779, 12 742, 49 244 y 139 822 km ([JPL, planetas](https://ssd.jpl.nasa.gov/planets/phys_par.html)) | leída |
+| `saturno` | 120 540 km | El doble del radio en el ecuador, 60 268 km (la misma tabla del JPL). Los demás planetas llevan el medio, que aquí son 116 464 | leída |
+| `tierra-luna` | 384 400 km | La distancia media de centro a centro | segunda mano |
+| `sol` | 1 391 400 km | El doble del radio nominal de la Unión Astronómica Internacional, 695 700 km ([Prša y otros, 2016](https://arxiv.org/abs/1605.09788)) | leída |
+| `sirio` | 2,38 × 10⁹ m | 1,711 ± 0,013 soles ([Kervella y otros, 2003](https://arxiv.org/abs/astro-ph/0306604)) | leída |
+| `sgra` | 2,4 × 10¹⁰ m | 4,0 (+1,1 −0,6) millones de masas solares ([EHT, 2022](https://arxiv.org/abs/2311.08680)); el horizonte de un agujero negro sin giro mide 4GM/c² | leída, y cuenta |
+| `arturo` | 3,53 × 10¹⁰ m | 25,4 ± 0,2 soles ([Ramírez y Allende Prieto, 2011](https://arxiv.org/abs/1109.4425)) | leída |
+| `aldebaran` | 6,12 × 10¹⁰ m, 44 soles | 44,2 ± 0,9 soles ([Farr y otros, 2018](https://arxiv.org/abs/1802.09812)); antes, 45,1 ± 0,1, sin contar el error de la distancia ([Hatzes y otros, 2015](https://arxiv.org/abs/1505.03454)) | leída |
+| `rigel` | 1,1 × 10¹¹ m, 79 soles | 78,9 ± 7,4 soles ([Moravveji y otros, 2012](https://arxiv.org/abs/1201.0843)) | leída |
+| `ua` | 149 597 870 700 m | Exacta: es su definición desde 2012 | norma |
+| `betelgeuse` | 1,1 × 10¹² m, 790 soles | 764 (+116 −62) soles ([Joyce y otros, 2020](https://arxiv.org/abs/2006.09837)) | leída |
+| `stephenson` | 3 × 10¹² m, 2 150 soles | Unos 2 200 ± 1 100 soles, muy dudoso ([Wikipedia](https://en.wikipedia.org/wiki/Stephenson_2-18)) | segunda mano |
+| `sistema-solar` | 60 UA | La órbita de Neptuno; ver la decisión de su mapa | leída |
+| `dia-luz`, `anio-luz` | 2,59 × 10¹³ y 9,4607 × 10¹⁵ m | La velocidad de la luz por 86 400 segundos y por 365,25 días | cuenta |
+| `heliosfera` | 240 UA | Dos veces las 120 a las que la cruzaron las Voyager; ver la decisión de su mapa | leída |
+| `m87` | 3,8 × 10¹³ m | 6 500 ± 700 millones de masas solares ([EHT, 2019](https://arxiv.org/abs/1906.11238)), y la misma cuenta que en `sgra` | leída, y cuenta |
+| `oort` | 3,2 años luz | El borde, entre 1,6 y 3,2 años luz del Sol ([Wikipedia](https://en.wikipedia.org/wiki/Oort_cloud)). El catálogo toma el corto | segunda mano |
+| `proxima` | 4,25 años luz | Paralaje de 768,50 ± 0,20 milisegundos de arco, 1,3012 pársecs, que son 4,24 años luz ([Faria y otros, 2022](https://arxiv.org/abs/2202.05188)) | leída |
+| `cangrejo` | 11 años luz | 13,3 por 9,5 (catálogo de Green; guía): los 11 son la media | leída |
+| `orion` | 24 años luz | 66 por 60 minutos de arco (SEDS; guía), que a 1 300 años luz son 25 por 23 | segunda mano |
+| `burbuja`, `brazo` | 1 000 y 3 500 años luz | Ver las decisiones de sus mapas. La anchura del brazo no sale de los autores que se citan ahí | leída, y segunda mano |
+| `nube-magallanes` | 31 700 años luz | 32 200, por el brillo de su borde ([Wikipedia](https://en.wikipedia.org/wiki/Large_Magellanic_Cloud)) | segunda mano |
+| `via-lactea` | 105 700 años luz | La cifra redonda es 100 000; por el brillo de su borde, 87 400 ([Wikipedia](https://en.wikipedia.org/wiki/Milky_Way)) | segunda mano |
+| `andromeda` | 222 000 años luz | Más de 220 000 con su disco extendido ([observatorio Keck, 2005](https://keckobservatory.org/andromeda_galaxy_three_times_bigger_in_diameter_than_previously_thought/)); por el brillo de su borde, 152 000 ([Wikipedia](https://en.wikipedia.org/wiki/Andromeda_Galaxy)) | leída |
+| `dist-andromeda` | 2,51 millones de años luz | 761 ± 11 kilopársecs, 2,48 ± 0,04 millones de años luz ([Li y otros, 2021](https://arxiv.org/abs/2107.08029)) | leída |
+| `grupo-local` | 10 millones de años luz | La cifra clásica. Wikipedia da hoy 17: depende de dónde se ponga el borde | segunda mano |
+| `virgo` | 14,4 millones de años luz | 2,2 megapársecs de radio, 8° de cielo ([Fouqué y otros, 2001](https://arxiv.org/abs/astro-ph/0106261)) | leída |
+| `bootes` | 330 millones de años luz | 31/h megapársecs de radio ([Kirshner y otros, 1987](https://articles.adsabs.harvard.edu/pdf/1987ApJ...314..493K)); con la constante de hoy, unos 290 millones de años luz de diámetro | leída |
+| `laniakea` | 520 millones de años luz | 160 megapársecs de diámetro ([Tully y otros, 2014](https://arxiv.org/abs/1409.0880)). Wikipedia da hoy 404 para su eje mayor; la ficha dice que el límite se discute | leída |
+| `muralla` | 10 000 millones de años luz | La longitud que dan sus autores; ver la decisión de su mapa. Que exista está en discusión, y la ficha lo dice | segunda mano |
+| `universo` | 93 000 millones de años luz | Entre 92 000 y 93 000 millones, con las medidas del satélite Planck; la cuenta, en `notas/notas-NOTAS.md` | cuenta |
 
 ## Límites conocidos
 
-- Los tamaños son valores de referencia redondeados; en partículas elementales es la cota superior experimental y en estrellas gigantes o estructuras cósmicas la estimación más citada (indicado en `sub`).
+- Los tamaños son valores de referencia redondeados; en partículas elementales es la cota superior experimental y en estrellas gigantes o estructuras cósmicas la estimación más citada (indicado en `sub`). Dieciocho de los 106 siguen sin fuente buscada: son los que dicen «sin buscar» en «De dónde sale cada tamaño».
 - **El perfil de la fosa de las Marianas es un esquema**, comprimido a lo ancho para que la fosa se vea: la de verdad es una hendidura mucho más ancha que honda (se suele dar una anchura media de unos 69 km, cifra sin contrastar con una fuente primaria), y el relieve de los lados no sale de una batimetría. La ficha lo dice. Las cifras de las marcas no se traducen ni cambian de formato con el idioma, porque son de una sola cifra o dos.
 - **El tamaño de una molécula depende de qué se mida.** El catálogo da 2,75 Å para el agua y 9 Å para la glucosa, que son tamaños con la nube de electrones incluida (el diámetro molecular del agua; en la glucosa, los 6,8 Å entre los núcleos más alejados más un radio de van der Waals a cada lado), y 7,1 Å para el fulereno, que es de núcleo a núcleo. Por eso el agua y la glucosa no llenan su cuadro y el fulereno sí. Sin unificar.
 - **El mapa de la Gran Barrera llega hasta donde llegan sus datos.** Natural Earth acaba los arrecifes en el grupo Capricornio (23,5° S) y no trae la isla Lady Elliot (24,1° S), que es el extremo sur que suele darse; qué arrecifes son de la Gran Barrera lo decide un polígono trazado a mano, no el límite oficial del parque marino.
@@ -197,7 +297,7 @@ El tipo `image` (`i: ['image', { src: 'data:image/webp;base64,…', round: true,
 - Otras cosas de las imágenes dichas en la guía y sin resolver: el cuadro del elefante es todo su ancho, del colmillo a la cola; Sirio y Rigel salieron un 1,1 % más altos que anchos, y Andrómeda, más alargada (3,5 de largo por ancho) de lo que dan los catálogos (2,8).
 - Las fuentes de Google requieren red; sin ella se usa la tipografía del sistema.
 - Los tamaños que se muestran en años luz salen de convertir un dato en metros y enseñan más cifras de las que tiene: la ficha de Andrómeda dice «221 971 años luz» junto a una descripción que dice «unos 220 000». Se arreglaría guardando esos tamaños como múltiplos del año luz.
-- Las descripciones de las fichas no llevan registro de contraste con fuentes primarias. Contrastado hasta ahora: la rotación y el día de Mercurio (ficha del NSSDC de la NASA).
+- De lo que dicen las descripciones, aparte del tamaño, solo está contrastado lo que cuentan las decisiones de estas NOTAS, el número de hormigas (Schultheiss y otros, 2022), la Gran Mancha Roja, mayor que la Tierra (NASA, octubre de 2024), y la rotación y el día de Mercurio (ficha del NSSDC de la NASA).
 - **Los mapas del 14-12-2026 dicen menos de lo que parece.**
   - *Laniakea*: el cuadro mide los 520 millones de años luz de Tully et al. (2014), pero la cuenca que se dibuja es la de Cosmicflows-4, que es mayor (1,95 millones de (Mpc/h)³, como una esfera de unos 680 millones de años luz) y se sale del cuadro por un lado. Con las galaxias agrupadas, el mismo método nos mete en una cuenca mucho mayor, y Valade et al. (2024) encuentran una ligera preferencia por que Laniakea sea parte de la de Shapley: la ficha dice que el límite está en discusión. Las líneas son una proyección de trayectorias en tres dimensiones (el atractor queda 48 Mpc/h por encima del plano) y siguen el campo de velocidades de hoy, no el camino que harán las galaxias. La orientación de las rejillas no viene en los archivos y se dedujo (ver la cabecera de la herramienta). Las condiciones de uso de esos datos son «citar el artículo»; no llevan licencia explícita.
   - *Bootes*: el centro y el tamaño son los de 1987 y la distancia sale de la ley de Hubble con H₀ = 70; el radio de 62 Mpc que suele citarse corresponde, si no me equivoco, a H₀ = 50, y no he leído el artículo original. Es un mapa en desplazamiento al rojo, así que los movimientos propios de las galaxias meten y sacan algunas de la rebanada. El límite de brillo es el del catálogo: hay galaxias más débiles que no salen.
