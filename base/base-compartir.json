@@ -14,6 +14,11 @@
     "sub": "La tabla periódica como mapa de procedencias: qué parte de cada elemento salió del Big Bang o de estrellas que se apagan o estallan, y cuánto de seguro es lo que se sabe.",
     "nombre": "Escalario"
   },
+  "compartir/dos-mareas-al-dia.jpg": {
+    "titulo": "Dos mareas al día",
+    "sub": "Por qué el mar sube también por el lado contrario a la Luna, y por qué tu playa no hace caso al dibujo de los libros.",
+    "nombre": "Escalario"
+  },
   "compartir/el-arbol-que-no-cabe.jpg": {
     "titulo": "El árbol que no cabe",
     "sub": "Dos padres, cuatro abuelos, ocho bisabuelos… Sigue doblando y, unos siglos atrás, tu árbol tiene más puestos que gente había en el mundo. Dónde se rompe la cuenta y qué pasa entonces.",
@@ -97,6 +102,11 @@
   "compartir/en-notes-why-greenland-looks-as-big-as-africa.jpg": {
     "titulo": "Why Greenland looks as big as Africa",
     "sub": "On the map we all know, Greenland takes up as much room as Africa. On the Earth, Africa is 14 times its size: the map is not badly made, but it chose what to preserve, and it was not sizes.",
+    "nombre": "Escalario"
+  },
+  "compartir/en-notes-why-the-mediterranean-has-almost-no-tides.jpg": {
+    "titulo": "Why the Mediterranean has almost no tides",
+    "sub": "On 24 December 2026, the sea rises and falls 3.16 m in Cádiz and 20 cm in Alicante. The Moon is the same. What changes is the sea: the Mediterranean is short, and its door is narrow.",
     "nombre": "Escalario"
   },
   "compartir/en-notes-why-the-moon-looks-upside-down-in-the-southern-hemisphere.jpg": {
@@ -194,6 +204,11 @@
     "sub": "A moving clock runs slow. If it leaves and comes back, the difference stays: the traveller returns younger than whoever waited.",
     "nombre": "Escalario"
   },
+  "compartir/en-two-tides-a-day.jpg": {
+    "titulo": "Two tides a day",
+    "sub": "Why the sea also rises on the side away from the Moon, and why your beach ignores the textbook drawing.",
+    "nombre": "Escalario"
+  },
   "compartir/en-we-are-all-cousins.jpg": {
     "titulo": "We are all cousins",
     "sub": "Pick two living things and travel back to their common ancestor",
@@ -247,6 +262,11 @@
   "compartir/notas-por-que-el-gemelo-que-viaja-vuelve-mas-joven.jpg": {
     "titulo": "Por qué el gemelo que viaja vuelve más joven",
     "sub": "Un gemelo se queda en casa y el otro viaja a 0,8 veces la velocidad de la luz hasta una estrella a 4 años luz, y vuelve. En casa han pasado 10 años; a bordo, 6.",
+    "nombre": "Escalario"
+  },
+  "compartir/notas-por-que-el-mediterraneo-casi-no-tiene-mareas.jpg": {
+    "titulo": "Por qué el Mediterráneo casi no tiene mareas",
+    "sub": "El 24 de diciembre de 2026, el mar sube y baja 3,16 m en Cádiz y 20 cm en Alicante. La Luna es la misma. Lo que cambia es el mar: el Mediterráneo es corto y tiene la puerta estrecha.",
     "nombre": "Escalario"
   },
   "compartir/notas-por-que-el-sistema-solar-esta-mejor-fechado-que-nuestra-especie.jpg": {
