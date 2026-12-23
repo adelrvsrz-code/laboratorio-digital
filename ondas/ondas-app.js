@@ -695,6 +695,8 @@ if (window.ResizeObserver) {
   ro.observe(arriba); ro.observe(dock);
 }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); });
+/* un peso de letra que solo usa el dibujo se pide al escribir con él y llega cuando ya está pintado: hay que volver a pintar */
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { measure(); });
 (function start() {
   montarControles(); setN(N_INICIAL); ponerForma('trazo');
   let o = leer(location.hash.slice(1));

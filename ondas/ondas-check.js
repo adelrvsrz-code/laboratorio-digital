@@ -150,6 +150,8 @@ const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]
 const uiApp = [...new Set([...app.matchAll(/T\.ui\[['"]([^'"]+)['"]\]/g)].map(m => m[1]))];
 const fApp = [...new Set([...app.matchAll(/T\.f\.(\w+)/g)].map(m => m[1]))];
 if (/[áéíóúñ¿¡]/i.test(app.replace(/\/\*[\s\S]*?\*\//g, ''))) fail('ondas-app.js parece llevar texto en español fuera de los comentarios (va en ondas-textos.<idioma>.js)');
+/* los rótulos del dibujo usan un peso de letra que nada más pide: cuando llega, hay que volver a pintar */
+if (!/document\.fonts\.addEventListener\('loadingdone', \(\) => \{ measure\(\); \}\)/.test(app)) fail('la lógica debe volver a medir y a pintar cada vez que acaba de cargar una tipografía');
 
 /* ---------- 4. textos: un archivo por idioma; el español es la referencia ---------- */
 const base = {}; vm.createContext(base);
