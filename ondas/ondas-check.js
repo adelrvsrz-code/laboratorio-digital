@@ -145,7 +145,9 @@ for (const p of RECORRIDO) {
 const tpl = read('ondas-template.html'), app = read('ondas-app.js');
 for (const m of ['CSS', 'BASE', 'TEXTOS', 'MAT', 'DATA', 'APP', 'EXPO:encuesta']) if (tpl.split('{{' + m + '}}').length !== 2) fail('la plantilla debe tener una vez el marcador', m);
 if (!tpl.includes('<html lang="{{LANG}}">')) fail('la plantilla debe declarar el idioma con el marcador LANG');
-if (!/<p class="lee">[^\n]*\{\{EXPO:encuesta\}\}/.test(tpl) || !app.includes("$$('#d-help p:not(.errores):not(.lee), #d-help dd')) el.textContent")) fail('el enlace de la ayuda con «Cuánto margen tiene una encuesta» va en un párrafo .lee, y la lógica no debe reescribirlo: lo dejaría sin enlace');
+if (!/<p class="lee">[^\n]*\{\{EXPO:encuesta\}\}/.test(tpl) || !app.includes("$$('#d-help p:not(.errores):not(.lee):not(.tuto), #d-help dd')) el.textContent")) fail('el enlace de la ayuda con «Cuánto margen tiene una encuesta» va en un párrafo .lee, y la lógica no debe reescribirlo: lo dejaría sin enlace');
+/* el tutorial en vídeo va dos veces porque el de la cabecera no se ve en todas partes: con el móvil tumbado, o por debajo de 344 px, solo queda el de la ayuda */
+if (tpl.split('{{TUTORIAL}}').length !== 3 || !/\{\{IDIOMA\}\}\s*\{\{TUTORIAL\}\}/.test(tpl) || !/<dialog id="d-help"[^>]*>[^\0]*?<\/h2>\s*\{\{TUTORIAL\}\}\s*<p>/.test(tpl)) fail('el marcador TUTORIAL va detrás de los enlaces de la cabecera y al principio de la ayuda');
 const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]))];
 const uiApp = [...new Set([...app.matchAll(/T\.ui\[['"]([^'"]+)['"]\]/g)].map(m => m[1]))];
 const fApp = [...new Set([...app.matchAll(/T\.f\.(\w+)/g)].map(m => m[1]))];

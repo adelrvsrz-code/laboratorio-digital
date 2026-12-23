@@ -1,0 +1,21 @@
+/* Base compartida: el enlace al tutorial en vídeo (.tuto), en las exposiciones que lo tienen. En la cabecera va con los
+   enlaces de base-idioma.css y como ellos; dónde queda en cada tamaño lo decide la exposición. En un diálogo, el de la
+   ayuda, lleva siempre el texto largo. Usa los tokens de la exposición: --ink, --dust, --line y --tint. */
+.tuto{display:flex;align-items:baseline;margin:4px 0 0;font-size:12.5px;line-height:1.2}
+.tuto a{position:relative;display:flex;align-items:baseline;gap:5px;padding:5px 0;color:var(--dust);text-decoration:none;white-space:nowrap}
+.tuto a:hover{color:var(--ink)}
+.tuto a::before{content:"";position:absolute;inset:-9.5px -4px}      /* responde en 44 px de alto y se dibuja en 25 */
+.tuto svg{width:15px;height:15px;flex:none;align-self:center}
+.tuto-t{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.tuto-c{display:none}
+.tuto-y{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:760px){
+  .tuto-l{display:none}
+  .tuto-c{display:inline}
+  .aviso~.tuto{display:none}      /* donde el aviso de idioma no deja sitio, espera a que se cierre */
+}
+dialog .tuto{margin:0 0 12px;font-size:14px}
+dialog .tuto a{color:var(--ink)}
+dialog .tuto-t{text-decoration-color:var(--tint)}
+dialog .tuto-l{display:inline}
+dialog .tuto-c{display:none}

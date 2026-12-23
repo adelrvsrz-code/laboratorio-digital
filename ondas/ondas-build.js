@@ -8,7 +8,7 @@ require('../base/base-build.js').buildAll({
   template: 'ondas-template.html',
   texts: lang => 'ondas-textos.' + lang + '.js',
   parts: {
-    CSS: ['ondas-styles.css', '../base/base-idioma.css', '../base/base-errores.css'],
+    CSS: ['ondas-styles.css', '../base/base-idioma.css', '../base/base-tutorial.css', '../base/base-errores.css'],
     BASE: ['../base/base-fmt.js', '../base/base-idioma.js', '../base/base-errores.js'],
     MAT: 'ondas-mat.js', DATA: 'ondas-data.js', APP: 'ondas-app.js',
   },
@@ -16,4 +16,5 @@ require('../base/base-build.js').buildAll({
   routes: { es: 'suma-de-ondas/', en: 'en/sum-of-waves/' },            /* ruta pública */
   notas: 'ondas',                                                      /* su id en notas/notas-data.js */
   vecinas: ['encuesta'],                                               /* la ayuda enlaza con otra curva que solo se conoce por unas muestras */
+  tutorial: { es: { id: 'ymSq-zofyBc', dura: '2:33' } },               /* el vídeo de YouTube, solo en los idiomas en que está grabado */
 }, process.argv.slice(2));

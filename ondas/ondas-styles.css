@@ -31,11 +31,14 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 /* cabecera, salas, leyenda y cartela: una columna fija arriba; ondas-app.js mide dónde acaba */
 .arriba{position:fixed;left:0;right:0;top:0;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 0;display:flex;flex-direction:column;gap:10px;pointer-events:none;z-index:5}
 .arriba>*{pointer-events:auto}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+.top{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
 .top>*{pointer-events:auto}
+/* el título y el subtítulo, cada uno en su línea; debajo, los enlaces, juntos en una */
+.brand{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:13px}
+.brand h1,.brand .sub{flex:0 0 100%}
 .brand h1{font-size:19px;font-weight:800;letter-spacing:-.02em}
-.brand .sub{margin:2px 0 0;font-size:12.5px;color:var(--dust);max-width:120ch}
-.tools{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.brand .sub{margin:2px 0 0;font-size:12.5px;color:var(--dust)}
+.tools{flex:none;display:flex;gap:4px}
 /* cada icono lleva su nombre debajo; el círculo es el propio dibujo */
 .ib{position:relative;flex:none;min-width:48px;padding:0;border:0;border-radius:12px;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
 .ib svg{width:40px;height:40px;padding:10px;border-radius:999px;border:1px solid var(--line);background:var(--glass);transition:background .15s,transform .15s}
@@ -206,8 +209,9 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .salas button{padding:6px 12px 6px 7px;font-size:13.5px}
   .leyenda{margin-left:0;width:100%;gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .leyenda::-webkit-scrollbar{display:none}
-  .idioma a::before{inset:-16px -4px -7px}      /* aquí, los enlaces de la cabecera también tienen los botones más cerca */
-  .con-cartela .idioma a::before{top:-22px}
+  .idioma a::before,.brand .tuto a::before{inset:-16px -4px -7px}      /* aquí, los enlaces de la cabecera también tienen los botones más cerca */
+  .con-cartela .idioma a::before,.con-cartela .brand .tuto a::before{top:-22px}
+  .brand .tuto{margin-right:-8px}      /* que entre en la línea de los otros enlaces aunque roce el hueco que hay antes de los iconos */
   .seg{margin-bottom:2px}
   .oir{padding:4px 7px 4px 8px;gap:6px;font-size:12.5px}
   #cartela{padding:8px 6px 10px 12px}
@@ -228,10 +232,20 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .transporte{flex:1 1 0}
   #hint{white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 48px);border-radius:16px}
 }
+/* El tutorial en vídeo. En un móvil no cabe en la línea de los otros enlaces, y otra línea le quitaría alto al dibujo: va a
+   la derecha de las pestañas, donde sobra sitio. Si el recorrido las retira, se va con ellas. Por debajo de 344 px, y con
+   el móvil tumbado, que no tiene cabecera, queda el de la ayuda. */
+@media (max-width:443px){
+  .brand .tuto,.brand .aviso~.tuto{position:absolute;right:0;top:calc(100% + 16.5px);display:flex;margin:0}
+  .brand .tuto a::before,.con-cartela .brand .tuto a::before{inset:-9.5px -4px}
+  .ap1 .brand .tuto{top:calc(100% + 14.5px)}
+  .ap1.con-cartela .top .brand .tuto{display:none}
+}
 @media (max-width:389px){
+  .brand .tuto-d{display:none}
   .top{gap:8px}
   .brand h1{font-size:14px;white-space:nowrap}
-  .tools{flex-wrap:nowrap;gap:2px}
+  .tools{gap:2px}
   .ib svg{width:32px;height:32px;padding:8px}
   .brand .idioma.aviso{padding-left:8px;font-size:11.5px}      /* para que quepa al lado de los iconos */
 }
@@ -244,6 +258,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .ib span{display:none}
 }
 @media (max-width:343px){
+  .top .brand .tuto{display:none}
   .brand .idioma.aviso{margin:36px -64px 0 0}      /* ni así cabe: va por debajo de los iconos */
   .ap3 .brand .idioma.aviso{margin-top:19px}
 }
@@ -276,7 +291,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .low .arriba{padding-top:calc(5px + env(safe-area-inset-top,0px));gap:6px}
 .low .top{position:absolute;right:18px;top:calc(5px + env(safe-area-inset-top,0px));left:auto}
 .low .brand{display:none}
-.low .tools{flex-wrap:nowrap;gap:10px}
+.low .tools{gap:10px}
 .low .ib{min-width:0}
 .low .ib svg{width:34px;height:34px;padding:8px}
 .low .ib span{display:none}

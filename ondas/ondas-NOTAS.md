@@ -1,6 +1,6 @@
 # Suma de ondas — notas de la exposición
 
-Una curva dibujada a mano se reconstruye sumando ondas simples, con una rueda por cada una, y después se mide a saltos para ver cuándo las muestras cuentan una onda que no estaba. Un HTML autocontenido por idioma (unos 120 KB cada uno) generado a partir de los archivos `ondas-*` y de la base compartida (`base/`). Versión 1, de diciembre de 2026; revisada el 22 y el 23 de diciembre, antes de grabar un tutorial en vídeo (ver «Retoques antes del tutorial» y «Segunda pasada»). Es la primera exposición que nace bilingüe.
+Una curva dibujada a mano se reconstruye sumando ondas simples, con una rueda por cada una, y después se mide a saltos para ver cuándo las muestras cuentan una onda que no estaba. Un HTML autocontenido por idioma (unos 130 KB cada uno) generado a partir de los archivos `ondas-*` y de la base compartida (`base/`). Versión 1, de diciembre de 2026; revisada el 22 y el 23 de diciembre, antes de grabar un tutorial en vídeo (ver «Retoques antes del tutorial» y «Segunda pasada»), y enlazada con él el 23 (ver «El tutorial en vídeo»). Es la primera exposición que nace bilingüe.
 
 | Idioma | En local | Publicado |
 |---|---|---|
@@ -24,7 +24,7 @@ Elemento memorable: la cadena de ruedas que dibuja el trazo del visitante. En la
 | `ondas-mat.js` | Matemáticas: transformada, síntesis, energía, frecuencia aparente, plegado, muestreo y codificación del trazo. Funciones puras, sin DOM |
 | `ondas-textos.es.js`, `ondas-textos.en.js` | Todo lo que se lee, un archivo por idioma con las mismas claves |
 | `ondas-app.js` | Estado, medidas, dibujo, barras, controles, sonido, recorrido, enlace, entrada, arranque. Sin texto visible |
-| `ondas-styles.css`, `ondas-template.html` | Estilos (derivados de `espectro-styles.css`) y esqueleto con los marcadores `{{CSS}} {{BASE}} {{TEXTOS}} {{MAT}} {{DATA}} {{APP}}`, `{{LANG}} {{SITIO}} {{CABECERA}} {{IDIOMA}} {{ERRORES}}` y `{{t:clave}}` |
+| `ondas-styles.css`, `ondas-template.html` | Estilos (derivados de `espectro-styles.css`) y esqueleto con los marcadores `{{CSS}} {{BASE}} {{TEXTOS}} {{MAT}} {{DATA}} {{APP}}`, `{{LANG}} {{SITIO}} {{CABECERA}} {{IDIOMA}} {{TUTORIAL}} {{ERRORES}} {{NOTAS}} {{EXPO:encuesta}}` y `{{t:clave}}` |
 | `ondas-build.js`, `ondas-check.js` | Ensamblado (un HTML por idioma, con `base/base-build.js`) y comprobaciones sin navegador |
 
 `ondas-mat.js` se carga antes que los datos y no los lee: recibe lo que necesita como argumentos.
@@ -158,6 +158,18 @@ Con los retoques publicados, el autor pasó un segundo brief, de cinco puntos. A
 - **La cabecera estrecha.** Los tres iconos solo miden 44 px de ancho por debajo de 360 px si se quedan sin nombre. El aviso de idioma encoge medio punto para caber a su lado; por debajo de 344 px no cabe y pasa a la línea siguiente. A 320 px, hasta que se cierra, le quita al dibujo entre 10 y 27 px más que antes; lo menos que le deja son 106, a 320×460.
 - **De paso, dos fallos que ya estaban.** Un clic en el borde de «Mover» se perdía, porque el botón encoge al apretarlo y su zona encogía con él. Y con movimiento reducido el deslizador del cursor nacía a veces en la mitad, con el cursor al principio.
 
+### El tutorial en vídeo (23 de diciembre de 2026)
+
+Publicado el tutorial en YouTube, el autor pidió enlazarlo desde la página en español. El enlace es de la base, para que lo pueda llevar cualquier otra exposición (ver «Tutoriales en vídeo» en el README); aquí se decide dónde va:
+
+- **En ordenador y en tableta, detrás de «Más exposiciones»**, con el texto entero: «Ver el tutorial en vídeo (2:33)». Está con los demás enlaces que sacan de la página y lejos de los controles.
+- **En un móvil, a la derecha de las pestañas**, con el texto corto: «Tutorial (2:33)», y solo «Tutorial» por debajo de 390 px. En la línea de los otros enlaces no cabe, y una línea más le quitaba 25 px al dibujo; ahí sobraba sitio, y la cabecera mide lo mismo que antes en todos los tamaños probados. De 444 a 760 px de ancho vuelve a la línea de los enlaces, porque junto a las pestañas van los dos pasos de la sala 2. Con el recorrido abierto, si las pestañas se retiran, se va con ellas.
+- **También en la ayuda, lo primero.** Es donde mira quien se atasca, y el único sitio donde está con el móvil tumbado, que no tiene cabecera, y por debajo de 344 px de ancho, donde no cabe ni el corto.
+- **Sin parámetros `utm_`**, aunque el brief los pedía: YouTube no se los enseña al dueño del canal. Las visitas que salen de aquí se ven en YouTube Studio, como tráfico externo de `escalario.com`.
+- **Solo en español.** La versión inglesa no lo enlaza: el vídeo está en español. Cuando lo haya en inglés, es una línea en `ondas-build.js`.
+- **La duración está escrita a mano** en `ondas-build.js` y es la que dio el autor. Si se cambia el vídeo por otro, hay que cambiar las dos cosas.
+- **De paso, dos fallos.** En una tableta en vertical (de 761 a 830 px de ancho) el icono «Ayuda» bajaba a otra línea desde que los iconos llevan nombre, y le quitaba 20 px al dibujo: ahora los tres van siempre juntos y es el subtítulo el que se parte. Y con el cursor parado o con movimiento reducido, al pasar de «un tono» a otra vista en un móvil o en una tableta, el rótulo del ciclo podía quedarse escrito con la letra del sistema, porque la suya se pedía entonces y llegaba después de pintar.
+
 ## Qué es exacto y qué no
 
 - **Exacto.** La descomposición y la suma (10⁻⁹), la energía, la frecuencia aparente, el plegado y la reconstrucción a partir de las muestras.
@@ -190,6 +202,7 @@ La nota de Fourier dice que Lagrange y Laplace «pusieron objeciones»: es lo qu
 - El enlace guarda una copia del trazo, no el trazo, y no guarda barras quitadas más allá de la 32.
 - Lo deshecho no se rehace, y la lista de pasos se pierde al recargar o al abrir la versión en el otro idioma.
 - Las barras miden unos 29 px de ancho en un móvil, menos de los 44 que se recomiendan para un dedo: con ocho barras llegarían, pero harían falta más para ver el armónico 11, el del rizo. En las pantallas más bajas (320×460 siempre; 375×548, un iPhone SE en Safari, y 360×560 en los estados con más texto) las filas de controles se juntan y los deslizadores y las formas responden en 35 a 37 px de alto; a 320 px de ancho, el × del aviso de idioma puede quedarse en 28.
+- El enlace al tutorial solo está en la ayuda con el móvil tumbado y por debajo de 344 px de ancho. De 444 a 760 px, mientras está puesto el aviso de idioma, el de la cabecera espera a que se cierre, igual que «Más exposiciones».
 - La marca del límite y la lectura de «tu trazo» tratan aparte el armónico que cae justo en la mitad de las muestras; la frase de la lectura puede nombrarlo como destino de un plegado.
 - En el iPhone, el interruptor de silencio calla también este sonido.
 - En los móviles más pequeños (375×548, un iPhone SE en Safari) al dibujo le quedan entre 130 y 175 px de alto, «tu trazo» de la sala 2 no enseña las formas de partida (se eligen en la sala 1) y, en los estados con más texto, la lectura se queda en su conclusión. Por debajo de 460 px de alto en vertical, o de 540×360 en apaisado, el recorrido puede dejar menos de 100 px de dibujo: es lo que pasa en un Android pequeño tumbado con las barras del navegador (800×304), con 80 a 98 px.
