@@ -58,6 +58,7 @@ const T = {
     'co2': 'Cuánto tarda en irse el CO₂',
     'cuerpo': 'El censo de tu cuerpo',
     'encuesta': 'Cuánto margen tiene una encuesta',
+    'mareas': 'Dos mareas al día',
   },
 
   cert: {
@@ -69,6 +70,65 @@ const T = {
   },
 
   notas: {
+    'mediterraneo': {
+      titulo: 'Por qué el Mediterráneo casi no tiene mareas',
+      descripcion: c => `El mismo día, el mar sube y baja ${c.cadiz} m en Cádiz y ${c.alicante} cm en Alicante. Por qué la marea se queda en la puerta del Mediterráneo, y los dos rincones donde no.`,
+      entrada: c => `El 24 de diciembre de 2026, el mar sube y baja ${c.cadiz} m en Cádiz y ${c.alicante} cm en Alicante. La Luna es la misma. Lo que cambia es el mar: el Mediterráneo es corto y tiene la puerta estrecha.`,
+      cuerpo: c => [
+        ['h', 'Lo que no sabían los de Julio César'],
+        ['p', 'Una noche de luna llena del año 55 a. C., la marea inundó los barcos de guerra que Julio César había subido a una playa de Britania, y el temporal castigó a los que estaban fondeados. Lo cuenta él mismo, y da la razón: con luna llena llegan [las mayores mareas del océano](#vivas), y eso los suyos no lo sabían. En su mar casi no había dónde aprenderlo.'],
+        ['h', 'La marea se queda en la puerta'],
+        ['p', `El 24 de diciembre de 2026 también hay luna llena. Ese día, la marea es de [${c.cadiz} m en Cádiz](#cadiz) y de ${c.tarifa} en Tarifa. En Málaga se queda en ${c.malaga} cm, y [en Alicante](#alicante), en ${c.alicante}.`],
+        ['fig', 'apagan'],
+        ['p', `El Estrecho de Gibraltar mide 14 km en lo más angosto, y por ahí tiene que pasar toda el agua que levante el Mediterráneo. En cada marea entran de ${c.entra} a ${c.entraMas} km³. Es muchísima: en todos los embalses de la España peninsular caben 56. Pero, repartida por 2,5 millones de km², sube el mar unos ${c.sube} cm. Para subirlo un metro harían falta ${c.metro} km³.`],
+        ['h', 'Un mar demasiado corto'],
+        ['p', `La Luna también tira del agua de dentro. Pero lo que levanta una marea no es que tire, sino [que tire más de un sitio que de otro](#caer), y de Gibraltar al Líbano hay ${c.largo} km, menos de la décima parte de la vuelta al mundo. Un mar cerrado de ese tamaño se inclinaría como el agua de una bañera: unos ${c.punta} cm en cada punta y casi nada en medio.`],
+        ['p', `El de verdad no es tan ordenado, pero también se mueve poco. En ${c.parte} de cada 10 partes del Mediterráneo, la Luna sube y baja el mar menos de ${c.poco} cm.`],
+        ['h', 'Dos rincones donde sí'],
+        ['p', `A cualquiera se le ha derramado el café al andar: si el paso coincide con el vaivén de la taza, cada empujón suma. Al Adriático le pasa algo así. Es un pasillo cerrado por el fondo, y su agua va y viene sola en unas 22 horas, o en unas 11 con un vaivén más corto. Las mareas que llegan a su boca empujan cada 24 y cada 12 horas, poco más o menos: casi al compás. [En Venecia](#venecia), ese mismo 24 de diciembre, la marea es de ${c.venecia} m.`],
+        ['p', 'El golfo de Gabes, en Túnez, tiene muy poco fondo, y ahí la marea crece hasta casi 2 m. Es la mayor del Mediterráneo.'],
+        ['fig', 'rincones'],
+        ['h', 'Lo que sí mueve ese mar'],
+        ['p', `En Alicante, la mayor marea de todo 2027 es de ${c.ano} cm. El aire puede más: cada hectopascal que baja la presión deja subir el mar 1 cm, así que pasar de 1 030 a 1 000 lo levanta 30.`],
+        ['p', 'Un mar tan quieto es buen sitio para poner el cero. Las alturas de la España peninsular se cuentan desde allí: de 1870 a 1874 se fue apuntando el nivel del mar en una regla del puerto de Alicante, y la media de aquellos años es el cero de los mapas. Se eligió por su mar, por su clima y porque el tren ya la unía con Madrid.'],
+        ['p', '[En la exposición](#expo) está el mapa entero, con la marea dando vueltas a los océanos. Mira el Estrecho: a un lado, el mar cambia de color cada seis horas; al otro, casi no cambia.'],
+      ],
+      figs: {
+        'apagan': {
+          alt: c => `La curva de la marea en cuatro puertos, uno debajo de otro y a la misma escala, el 24 y el 25 de diciembre de 2026. En Cádiz, cuatro pleamares altas, de ${c.cadiz} m de arriba abajo; en Tarifa, menos de la mitad; en Málaga, una ondulación, y en Alicante, casi una raya. En los tres primeros, la pleamar llega poco después de cada paso de la Luna.`,
+          pie: c => 'La misma Luna y cuatro puertos, a la misma escala. El disco marca cuándo pasa la Luna por encima, y el aro, cuándo pasa por el otro lado de la Tierra. De Cádiz a Málaga, la marea llega casi a la vez y cada vez más baja. En Alicante, casi no llega.',
+          r: c => ({ cadiz: ['Cádiz', `${c.cadiz} m`], tarifa: ['Tarifa', `${c.tarifa} m`], malaga: ['Málaga', `${c.malaga} cm`], alicante: ['Alicante', `${c.alicante} cm`], dias: ['24 de diciembre', '25 de diciembre'] }),
+        },
+        'rincones': {
+          alt: c => `Mapa del Mediterráneo, con el mar más claro cuanto más lo mueve la Luna. En el Atlántico, más de 80 cm. Pasado el Estrecho, el color se apaga, y casi todo el Mediterráneo se queda por debajo de ${c.poco} cm. Se aclara un poco frente a Nápoles y frente al Líbano, y del todo en el fondo del Adriático, junto a Venecia, y en el golfo de Gabes.`,
+          pie: c => 'Lo que la onda mayor de la Luna sube y baja el mar, de la pleamar a la bajamar, según el atlas de satélites EOT20. El Sol y las demás ondas suman algo más, sobre todo con luna llena y con luna nueva.',
+          r: c => ({ estrecho: 'Estrecho', alicante: 'Alicante', venecia: 'Venecia', gabes: 'Gabes', atlantico: 'Atlántico', leyenda: 'Lo que sube y baja' }),
+        },
+      },
+      boton: 'El mapa del mundo con todo el mar moviéndose, y la marea de cien puertos, hora a hora.',
+      cifras: c => [
+        [`${c.cadiz} m, ${c.tarifa} m, ${c.malaga} cm y ${c.alicante} cm`, 'La marea del 24 de diciembre de 2026 en Cádiz, Tarifa, Málaga y Alicante: de una pleamar a la bajamar vecina, la mayor del día. Sale de las ondas medidas en cada puerto; las de Alicante, de un atlas de satélites. El viento y la presión van aparte.', 'est'],
+        [`de ${c.entra} a ${c.entraMas} km³`, 'El agua que entra por el Estrecho con la onda mayor de la Luna, desde que empieza a entrar hasta que se da la vuelta. Los dos números son los de dos estudios, que en el momento de más miden 2,96 y 3,6 millones de m³ por segundo.', 'est'],
+        ['56 km³', 'Lo que cabe en los embalses de la España peninsular, según el Ministerio para la Transición Ecológica: 56 043 hectómetros cúbicos.', 'ref'],
+        [`unos ${c.sube} cm`, 'Lo que sube el Mediterráneo con esa agua, repartida por sus 2,5 millones de km².', 'est'],
+        [`unos ${c.punta} cm`, 'Lo que se inclinaría de arriba abajo, en cada punta, un Mediterráneo cerrado que siguiera a la Luna al momento. Es una cuenta propia, con la forma que tiene en el atlas y contando con que el suelo también cede.', 'est'],
+        [`${c.parte} de cada 10`, `La parte del Mediterráneo, por superficie, donde la onda mayor de la Luna mueve el mar menos de ${c.poco} cm de arriba abajo, según el atlas.`, 'est'],
+        ['unas 22 y unas 11 horas', 'Los vaivenes propios del Adriático cuando algo lo mueve entero, por lo general el viento.', 'ref'],
+        ['casi 2 m', 'La mayor marea del golfo de Gabes.', 'ref'],
+        ['1 cm por hectopascal', 'Lo que sube el mar al bajar la presión, si el cambio es lento y el agua tiene por dónde llegar. En un mar casi cerrado es algo menos exacto.', 'est'],
+        ['de 1870 a 1874', 'Los años de lecturas que fijaron el cero de las alturas de la España peninsular, el nivel medio del mar en Alicante.', 'conv'],
+      ],
+      fuentes: [
+        'Hart-Davis y otros, _Earth System Science Data_ (2021): el atlas de satélites EOT20, con licencia Creative Commons (CC BY). De él salen el mapa, la marea de Alicante y las cuentas de todo el Mediterráneo.',
+        'TICON-4, colección de mareógrafos que publica [SEANOE](https://doi.org/10.17882/109129), con licencia Creative Commons (CC BY): las ondas de Cádiz, Tarifa, Málaga y Venecia.',
+        'García Lafuente y otros, _Journal of Geophysical Research_ (2000): el caudal de la marea en el Estrecho. El segundo, de Bryden, Candela y Kinder (1994), se toma de este artículo, que lo cita. Sánchez Garrido y otros, en la misma revista (2011): lo que mide en lo más angosto.',
+        'Arabelos y otros, _Ocean Science_ (2011): por qué la marea del océano no entra. Ursella, Kovačević y Gačić, _Ocean Science_ (2014): los vaivenes del Adriático, que toman de Cushman-Roisin y otros (2001). Bouzaiene y otros, _Ocean Science_ (2025): el golfo de Gabes.',
+        'Julio César, _La guerra de las Galias_, libro 4, capítulo 29, en [la edición comentada](https://dcc.dickinson.edu/node/76) del Dickinson College.',
+        'Instituto Geográfico Nacional, [folleto de la estación de Alicante](https://www.ign.es/web/resources/docs/IGNCnig/folletos/Estacion_Mareografica_Geodesica_Alicante.pdf) y [apuntes de geodesia](https://datos-geodesia.ign.es/Documentos/GDS-Teoria-Geodesia.pdf): el cero de las alturas y lo que mueve la presión.',
+        'Agencia Europea de Medio Ambiente, _Europe’s biodiversity_ (2002): la superficie del Mediterráneo. Ministerio para la Transición Ecológica, nota del 18 de agosto de 2026: lo que cabe en los embalses.',
+        'Las cuentas son las de la exposición; la comprobación del laboratorio las repite por otro camino.',
+      ],
+    },
     'honradas': {
       titulo: 'Por qué dos encuestas honradas no coinciden',
       descripcion: c => `Dos encuestas bien hechas, el mismo día y al mismo país, solo dan lo mismo ${c.iguales} de cada 100 veces. Cuánto las separa el azar y cuándo la diferencia quiere decir algo.`,

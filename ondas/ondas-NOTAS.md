@@ -24,7 +24,7 @@ Elemento memorable: la cadena de ruedas que dibuja el trazo del visitante. En la
 | `ondas-mat.js` | Matemáticas: transformada, síntesis, energía, frecuencia aparente, plegado, muestreo y codificación del trazo. Funciones puras, sin DOM |
 | `ondas-textos.es.js`, `ondas-textos.en.js` | Todo lo que se lee, un archivo por idioma con las mismas claves |
 | `ondas-app.js` | Estado, medidas, dibujo, barras, controles, sonido, recorrido, enlace, entrada, arranque. Sin texto visible |
-| `ondas-styles.css`, `ondas-template.html` | Estilos (derivados de `espectro-styles.css`) y esqueleto con los marcadores `{{CSS}} {{BASE}} {{TEXTOS}} {{MAT}} {{DATA}} {{APP}}`, `{{LANG}} {{SITIO}} {{CABECERA}} {{IDIOMA}} {{TUTORIAL}} {{ERRORES}} {{NOTAS}} {{EXPO:encuesta}}` y `{{t:clave}}` |
+| `ondas-styles.css`, `ondas-template.html` | Estilos (derivados de `espectro-styles.css`) y esqueleto con los marcadores `{{CSS}} {{BASE}} {{TEXTOS}} {{MAT}} {{DATA}} {{APP}}`, `{{LANG}} {{SITIO}} {{CABECERA}} {{IDIOMA}} {{TUTORIAL}} {{ERRORES}} {{NOTAS}} {{EXPO:encuesta}} {{EXPO:mareas}}` y `{{t:clave}}` |
 | `ondas-build.js`, `ondas-check.js` | Ensamblado (un HTML por idioma, con `base/base-build.js`) y comprobaciones sin navegador |
 
 `ondas-mat.js` se carga antes que los datos y no los lee: recibe lo que necesita como argumentos.
@@ -125,6 +125,7 @@ Lo que mide `ondas-check.js`:
 - **Sin modo claro real**, como en el resto del laboratorio: la escena es una pantalla de osciloscopio. Los tokens existen; los colores del `canvas` van en el código (violeta en la sala 1, naranja en la 2).
 - **Enlace a las notas del sitio.** El diálogo «Fuera de la pantalla» acaba con el enlace a las notas del laboratorio que salen de esta exposición. No es texto de la exposición: lo pone el build en el marcador `{{NOTAS}}` de la plantilla a partir de `notas/notas-data.js` (opción `notas: 'ondas'` de `ondas-build.js`), y queda vacío en un HTML suelto.
 - **Enlace con «Cuánto margen tiene una encuesta»**, desde el 23 de diciembre de 2026. Es una línea en la ayuda: en la sala 2, de la curva solo se conocen unas cuantas muestras, y una encuesta hace eso mismo con un país. Ella enlaza con esa sala (`#muestras`).
+- **Enlace con «Dos mareas al día»**, desde el 23 de diciembre de 2026. Otra línea en la ayuda, debajo de la anterior: la marea de un puerto es una suma de ondas con los ritmos de la Luna y del Sol. Lleva a su mapa (`#mar`), donde se ve la curva de cada puerto. Ella enlaza con la vista de la curva dibujada (`#curva`).
 
 ### Retoques antes del tutorial (22 de diciembre de 2026)
 

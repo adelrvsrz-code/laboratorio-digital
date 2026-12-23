@@ -75,10 +75,10 @@ ${todas || portada ? '' : icon}</div></body></html>`);
   for (const p of pags) {
     await page.setContent(pagina(p), { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
-    /* encoge título y subtítulo hasta que quepan en su caja */
+    /* encoge título y subtítulo hasta que quepan en su caja, también a lo ancho: una palabra larga se metería en el icono */
     const ok = await page.evaluate(() => {
       const box = document.querySelector('.c'), h1 = document.querySelector('h1'), sub = document.querySelector('p');
-      const fits = () => box.scrollHeight <= box.clientHeight + 1 && [...document.fonts].every(f => f.status !== 'error');
+      const fits = () => box.scrollHeight <= box.clientHeight + 1 && h1.scrollWidth <= h1.clientWidth + 1 && [...document.fonts].every(f => f.status !== 'error');
       for (let i = 0; i < 40 && !fits(); i++) {
         h1.style.fontSize = Math.max(48, parseFloat(getComputedStyle(h1).fontSize) - 3) + 'px';
         sub.style.fontSize = Math.max(22, parseFloat(getComputedStyle(sub).fontSize) - 1) + 'px';

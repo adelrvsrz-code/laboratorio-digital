@@ -123,6 +123,8 @@ const T = {
     'ayuda.exacto.titulo': 'Qué es exacto y qué no',
     'ayuda.exacto': 'Las posiciones del Sol y la Luna se calculan en tu navegador con series abreviadas: comparadas con efemérides de referencia entre 1950 y 2075, la Luna se desvía unos 10 segundos de arco como mucho y el giro del disco, menos de una décima de grado. Las horas de salida y puesta suponen un horizonte despejado al nivel del mar y la refracción estándar: pueden diferir un par de minutos de las reales.',
     'ayuda.dibujo': 'La Tierra se dibuja con costas simplificadas (Natural Earth, 1:110 millones). El relieve de la Luna es un dibujo esquemático con los mares en su sitio, no una fotografía. Las horas son las de tu dispositivo, salvo las que acompañan a una ciudad, que usan su hora oficial; en un lugar sin ciudad se indica la hora solar media.',
+    'ayuda.mareas': 'Las fases se notan también en el mar: en la mayoría de las costas, la marea sube y baja más alrededor de la luna llena y de la luna nueva. El porqué está en',
+    'ayuda.mareas.ver': 'Dos mareas al día',
     'tecla.mayus': 'Mayús',
     'tecla.avpag': 'Av Pág',
     'tecla.repag': 'Re Pág',

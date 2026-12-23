@@ -433,8 +433,9 @@ const GE = paso('ecuador').c ? GEO.medida(FIG.groenlandia, GEO.giro(paso('ecuado
 
 /* ---------- 9. plantilla y lógica: qué textos piden ---------- */
 const tpl = read('mapa-template.html'), app = read('mapa-app.js'), build = read('mapa-build.js');
-for (const m of ['CSS', 'BASE', 'TEXTOS', 'GEO', 'DATA', 'APP', 'NOTAS', 'CABECERA', 'IDIOMA']) if (tpl.split('{{' + m + '}}').length !== 2) fail('la plantilla debe tener una vez el marcador', m);
+for (const m of ['CSS', 'BASE', 'TEXTOS', 'GEO', 'DATA', 'APP', 'NOTAS', 'CABECERA', 'IDIOMA', 'EXPO:mareas']) if (tpl.split('{{' + m + '}}').length !== 2) fail('la plantilla debe tener una vez el marcador', m);
 if (!tpl.includes('<html lang="{{LANG}}">')) fail('la plantilla debe declarar el idioma con el marcador LANG');
+if (!/<p class="lee">[^\n]*\{\{EXPO:mareas\}\}/.test(tpl) || !app.includes("$$('#d-help p:not(.errores):not(.lee), #d-help dd')) el.textContent")) fail('el enlace de la ayuda con «Dos mareas al día» va en un párrafo .lee, y la lógica no debe reescribirlo: lo dejaría sin enlace');
 if (tpl.indexOf('{{BASE}}') > tpl.indexOf('{{TEXTOS}}') || tpl.indexOf('{{TEXTOS}}') > tpl.indexOf('{{GEO}}') || tpl.indexOf('{{GEO}}') > tpl.indexOf('{{DATA}}') || tpl.indexOf('{{DATA}}') > tpl.indexOf('{{APP}}')) fail('la plantilla debe cargar BASE, TEXTOS, GEO, DATA y APP en ese orden');
 for (const v of VISTAS) if (!tpl.includes('id="t-' + v + '"')) fail('la plantilla debe tener la pestaña de la sala', v);
 for (const id of ['f-piezas', 'f-precio', 'f-cascara']) if (!tpl.includes('id="' + id + '"')) fail('la plantilla debe tener la fila de controles', id);
@@ -527,6 +528,7 @@ const DEBE = {
   'ui «ayuda.flechas»': [sala('pieza'), PASO.mucho, sala('precio'), sala('cascara')],
   'ui «ayuda.lados»': [sala('pieza'), sala('precio'), sala('cascara')],
   'ui «ayuda.ot»': [sala('precio')],
+  'ui «ayuda.mareas.ver»': [2],
   'ui «ayuda.m»': [sala('cascara')],
   'pasos.mapa.d': [veces(REAL)],
   'pasos.ecuador.d': [veces(G0.f), veces(GE.f)],
