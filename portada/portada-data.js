@@ -16,9 +16,11 @@
      grande   lo mismo para el hueco grande, con la proporción de MEDIDAS.grande. Solo lo lleva la primera
      rotulos  true: el dibujo conserva sus rótulos (los símbolos de los elementos, que son los mismos en todos los
               idiomas). En las demás se quitan: así una imagen vale para todos los idiomas, y a este tamaño no se leerían
-     cajas    false: quita también las cajas de los rótulos, que sin ellos se quedarían vacías */
+     cajas    false: quita también las cajas de los rótulos, que sin ellos se quedarían vacías
+     calidad  la del WebP, de 0 a 1, si no es la de todas: un dibujo de miles de puntos pesa el doble y no la necesita */
 const LISTA = [
-  { id: 'co2', hash: 'pulso&t=1000', ventana: [1280, 1000], recorte: [404, 207, 480, 300], grande: [36, 180, 884, 649] },
+  { id: 'cuerpo', hash: 'censo', ventana: [1280, 1000], recorte: [171, 222, 640, 400], grande: [45, 210, 892, 655], calidad: .6 },
+  { id: 'co2', hash: 'pulso&t=1000', ventana: [1280, 1000], recorte: [404, 207, 480, 300] },
   { id: 'mapa', hash: 'precio&m=winkel', ventana: [1280, 800], recorte: [244, 137, 790, 494] },
   { id: 'cielo', hash: 'cielo&sol=-4', ventana: [1280, 800], recorte: [200, 270, 600, 375] },
   { id: 'abuelos', hash: 'herencia', ventana: [640, 620], recorte: [16, 230, 286, 179] },

@@ -14,6 +14,7 @@ const T = {
   },
 
   frases: {
+    'cuerpo': 'Cuenta tus células, pésalas y mira cuántas ya estaban ahí hace siete años.',
     'co2': 'Suelta cien granos y mira cuántos siguen en el aire 100 000 años después.',
     'mapa': 'Arrastra Groenlandia hasta el ecuador y mírala encoger.',
     'cielo': 'Arrastra el Sol por un cielo calculado, del mediodía a la hora azul.',

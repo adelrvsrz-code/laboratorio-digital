@@ -24,7 +24,7 @@ ok(claves(EXPOS) === junto(ids), 'las exposiciones de LISTA no son las de EXPOS 
 const forma = m => m[0] / m[1], cerca = (a, b, tol) => Math.abs(a / b - 1) <= tol;
 LISTA.forEach((x, i) => {
   const w = 'LISTA, «' + x.id + '»: ', [W, H] = x.ventana || [0, 0];
-  for (const k of Object.keys(x)) ok(['id', 'hash', 'ventana', 'recorte', 'grande', 'rotulos', 'cajas'].includes(k), w + 'no se sabe qué es «' + k + '»');
+  for (const k of Object.keys(x)) ok(['id', 'hash', 'ventana', 'recorte', 'grande', 'rotulos', 'cajas', 'calidad'].includes(k), w + 'no se sabe qué es «' + k + '»');
   ok(typeof x.hash === 'string' && EXPOS[x.id] && (x.hash === '' || EXPOS[x.id].vale(N.expo(x.id), x.hash)), w + 'la exposición no entiende la vista «' + x.hash + '»');
   ok(W >= 300 && W <= 1600 && H >= 300 && H <= 1000, w + 'ventana de ' + W + ' × ' + H);
   ok(i ? x.grande === undefined : Array.isArray(x.grande), w + (i ? 'solo la primera lleva recorte grande' : 'a la primera le falta el recorte grande'));
@@ -35,6 +35,7 @@ LISTA.forEach((x, i) => {
     ok(r[2] * 2 >= m[0] * .85, w + 'el ' + k + ' es pequeño: ampliado hasta ' + m[0] + ' px se vería borroso');   /* se captura a doble densidad */
   }
   ok([undefined, true].includes(x.rotulos) && [undefined, false].includes(x.cajas) && !(x.rotulos && x.cajas === false), w + 'rotulos o cajas mal puestos');
+  ok(x.calidad === undefined || (x.calidad >= .5 && x.calidad < 1), w + 'la calidad tiene que estar entre 0,5 y 1');
 });
 ok(MUESTRA.length === 8 && new Set(MUESTRA).size === 8 && MUESTRA.every(id => ids.includes(id)), 'MUESTRA debe tener ocho exposiciones distintas de LISTA');
 ok(claves(ICONOS) === junto(ids), 'los iconos no son los de las exposiciones de LISTA');
@@ -62,10 +63,10 @@ for (const f of hay) ok(deben.some(m => m.archivo === f), 'site/portada/' + f + 
 ok(junto(langs) === claves(S.PORTADAS), 'hay rutas de portada para idiomas sin archivo de textos');
 const T = Object.fromEntries(langs.map(l => [l, P.textos(l)]));
 /* las cifras de las frases salen de las cuentas de su exposición, las mismas que usa su nota; las del CO₂, de los granos que
-   hay en el aire el día que se sueltan y de hasta dónde llega el tiempo */
+   hay en el aire el día que se sueltan y de hasta dónde llega el tiempo; la del cuerpo, de los años con los que se abre */
 const cuenta = (id, k, d = 0) => +N.crudas(NOTAS.find(x => x.id === id))[k][0].toFixed(d);
 const { CO2, TABLAS, ESTUDIOS, EJE } = N.expo('co2'), granos = CO2.granos(TABLAS, ESTUDIOS, 0).aire.reduce((a, b) => a + b);
-const CIFRAS = { gemelos: [cuenta('gemelos', 'nave'), cuenta('gemelos', 'casa')], reloj: [cuenta('gps', 'neto', 1)], primos: [2], co2: [granos, EJE.max] };
+const CIFRAS = { gemelos: [cuenta('gemelos', 'nave'), cuenta('gemelos', 'casa')], reloj: [cuenta('gps', 'neto', 1)], primos: [2], co2: [granos, EJE.max], cuerpo: [parseInt(N.expo('cuerpo').INICIAL.hace, 10)] };
 const AMERICANO = /\b((met|cent|lit|fib)er(s|ed)?\b|(col|neighb|fav|harb)or|gray|analyz|(travel|model|label)(ed|ing)\b)/i;
 for (const l of langs) {
   ok(claves(T[l].ui) === claves(T.es.ui), l + ': ui no tiene las mismas claves que en español');
