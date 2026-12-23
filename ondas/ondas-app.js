@@ -42,7 +42,8 @@ const AU = { ctx: null, gain: null, osc: null, pend: false };
 const HIST = [];                            /* deshacer: la curva y los armónicos encendidos antes de cada trazo y de cada barra cambiada */
 const foto = () => ({ forma: S.forma, mio: Float64Array.from(S.mio), propio: S.propio, n: S.n, on: Uint8Array.from(S.on) });
 function apuntar() { HIST.push(foto()); if (HIST.length > 40) HIST.shift(); }
-function reponer(f) { S.mio = Float64Array.from(f.mio); S.propio = f.propio; ponerForma(f.forma); S.n = f.n; S.on.set(f.on); }
+/* si hay un trazo o una barra a medias, se acaba ahí: lo que quedara por arrastrar ya no cuenta */
+function reponer(f) { lapiz = arr = null; S.mio = Float64Array.from(f.mio); S.propio = f.propio; ponerForma(f.forma); S.n = f.n; S.on.set(f.on); }
 
 /* ---------- modelo: la curva, su espectro y lo que se enciende ---------- */
 function setN(n) { S.n = n; for (let k = 1; k <= K; k++) S.on[k] = k <= n ? 1 : 0; }
@@ -80,7 +81,7 @@ const conSalto = nAct => (S.forma === 'cuadrada' || S.forma === 'sierra') && nAc
    parada se empieza de cero; si solo ha cambiado el alto del pie, que es la lectura (apretar === true), no se afloja,
    para que la interfaz no baile mientras se mueve un control. */
 const cv = $('#scene'), ctx = cv.getContext('2d'), stage = $('#stage'), dock = $('#dock'), barras = $('#barras'), arriba = $('.arriba');
-const APRIETO = [['ap1', 170, 200], ['ap2', 150, 150], ['ap3', 125, 125], ['ap4', 125, 125]];
+const APRIETO = [['ap1', 170, 200], ['ap2', 150, 150], ['ap3', 125, 125], ['ap4', 125, 125], ['ap5', 120, 125]];
 let dpr = 1;
 /* «Deshacer» y «Empezar de nuevo» van donde no gastan una fila: en la sala 1, detrás del cursor; en la 2, que no lo
    tiene, detrás de las formas o, en columna, junto al filtro. En un móvil, el segundo cierra la fila de formas. Y la
@@ -570,7 +571,7 @@ function frame(t) {
   if (AU.pend) { AU.pend = false; afinar(); }
   if (S.dirty) {
     draw(); S.dirty = false;
-    if (t - S.faseT > 90 && document.activeElement !== rFase) { rFase.value = Math.round(S.fase * 1000); S.faseT = t; }
+    if ((!S.play || t - S.faseT > 90) && document.activeElement !== rFase) { rFase.value = Math.round(S.fase * 1000); S.faseT = t; }
   }
   if (S.guardar && t > S.guardar) guardar();
   requestAnimationFrame(frame);
@@ -617,7 +618,14 @@ const abrir = sel => { const d = $(sel); if (!d.open) d.showModal(); };
 addEventListener('keydown', e => {
   const tag = (e.target.tagName || '').toLowerCase(), k = e.key;
   if (k === 'Escape') { const ds = $$('dialog[open]'); if (ds.length) for (const d of ds) d.close(); else cerrarRecorrido(); return; }
-  if ($('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if ($('dialog[open]')) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) {
+    /* los atajos son del navegador, salvo Ctrl + Z con «Deshacer» a la vista y algo que deshacer: pulsa ese botón. Si la
+       tecla se queda pulsada no deshace más, que no hay manera de rehacer */
+    const des = $('#b-des');
+    if (/^z$/i.test(k) && !e.altKey && !e.shiftKey && (e.repeat || !des.disabled && des.offsetParent)) { if (!e.repeat) des.click(); e.preventDefault(); }
+    return;
+  }
   if (tag === 'input' && (e.target.type === 'range' ? /^(Arrow|Home|End|Page)/.test(k) : k === ' ')) return;      /* lo que el control ya usa */
   if ((k === ' ' || k === 'Enter') && (tag === 'button' || tag === 'a')) return;
   if (k === '1') setVista('curva');

@@ -408,11 +408,13 @@ let nAtm = 0; const atm = (ok, ...a) => { nAtm++; if (!ok) fail('atmósfera:', .
 /* ---------- teclado: el manejador general de cada exposición ---------- */
 /* Se ejecuta sin navegador, con lo demás fingido, y se mira a qué teclas les quita lo que harían solas: la barra
    espaciadora y la tecla Intro son del botón que tiene el foco, y la tecla Intro, también del enlace; con Ctrl, Alt o
-   Cmd, cualquier tecla es un atajo del navegador (recargar, copiar, ampliar la letra, volver atrás). */
+   Cmd, cualquier tecla es un atajo del navegador (recargar, copiar, ampliar la letra, volver atrás). La excepción es
+   Ctrl + Z, o Cmd + Z, donde hay un botón de deshacer (#b-des): lo pulsa, y solo cuando se puede pulsar. */
 let nTec = 0; const tec = (ok, ...a) => { nTec++; if (!ok) fail('teclado:', ...a); };
 {
   const raiz = path.join(__dirname, '..'), nada = new Proxy(function () {}, { get: (_, p) => p === Symbol.toPrimitive ? () => 0 : nada, apply: () => nada, set: () => true });
-  const hay = { document: { querySelector: () => null, querySelectorAll: () => [] }, $: s => /^dialog/.test(s) ? null : nada, $$: () => [] };      /* ninguna ventana abierta */
+  const des = { disabled: true, offsetParent: nada, veces: 0, click() { this.veces++; } };
+  const hay = { document: { querySelector: () => null, querySelectorAll: () => [] }, $: s => /^dialog/.test(s) ? null : s === '#b-des' ? des : nada, $$: () => [] };      /* ninguna ventana abierta */
   const mundo = new Proxy({}, { has: (_, p) => !(p in globalThis), get: (_, p) => p === Symbol.unscopables ? undefined : p in hay ? hay[p] : nada, set: () => true });
   for (const p of Object.keys(require('../notas/notas-lib.js').datos().EXPOS)) {
     const m = [...fs.readFileSync(path.join(raiz, p, p + '-app.js'), 'utf8').matchAll(/^addEventListener\('keydown', (e => \{\n[^]*?^\})\);$/gm)];
@@ -421,7 +423,17 @@ let nTec = 0; const tec = (ok, ...a) => { nTec++; if (!ok) fail('teclado:', ...a
     const quita = (key, tagName, mas) => { let q = false; h({ key, target: { tagName }, preventDefault() { q = true; }, stopPropagation() {}, ...mas }); return q; };
     tec(quita('?', 'BODY'), p + ': «?» no abre la ayuda');       /* o el manejador no se está ejecutando de verdad */
     for (const [key, tag, que] of [[' ', 'BUTTON', 'la barra espaciadora no pulsa el botón que tiene el foco'], ['Enter', 'BUTTON', 'la tecla Intro no pulsa el botón que tiene el foco'], ['Enter', 'A', 'la tecla Intro no sigue el enlace que tiene el foco']]) tec(!quita(key, tag), p + ':', que);
-    for (const mod of ['ctrlKey', 'altKey', 'metaKey']) { const mal = [...'abcdefghijklmnopqrstuvwxyz0123456789+-=/', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].filter(t => quita(t, 'BODY', { [mod]: true })); tec(!mal.length, p + ': coge atajos del navegador,', mod, 'con', mal.join(' ')); }
+    const boton = fs.readFileSync(path.join(raiz, p, p + '-template.html'), 'utf8').includes(' id="b-des"');
+    for (const mod of ['ctrlKey', 'altKey', 'metaKey']) for (const puede of [false, true]) {
+      Object.assign(des, { disabled: !puede, veces: 0 }); const debe = boton && puede && mod !== 'altKey';
+      const mal = [...'abcdefghijklmnopqrstuvwxyz0123456789+-=/', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].filter(t => quita(t, 'BODY', { [mod]: true }) !== (debe && t === 'z'));
+      tec(!mal.length && des.veces === +debe, p + ':', debe ? 'con algo que deshacer, no pulsa el botón o coge atajos del navegador,' : 'coge atajos del navegador,', mod, 'con', mal.join(' '));
+    }
+    if (!boton) continue;
+    const pulsa = (mas, b) => { Object.assign(des, { disabled: false, offsetParent: nada, veces: 0 }, b); return [quita(mas.shiftKey ? 'Z' : 'z', 'BODY', { ctrlKey: true, ...mas }), des.veces].join(); };
+    tec(pulsa({ shiftKey: true }) === 'false,0', p + ': coge Ctrl + Mayúsculas + Z, que es rehacer');
+    tec(pulsa({}, { offsetParent: null }) === 'false,0', p + ': deshace con el botón fuera de la vista');
+    tec(pulsa({ repeat: true }) === 'true,0', p + ': con la tecla pulsada, o deshace más de una vez, o las repeticiones llegan al navegador');
   }
 }
 

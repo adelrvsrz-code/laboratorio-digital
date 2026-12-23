@@ -86,6 +86,7 @@ const T = {
     'ayuda.sonido': 'Cada línea se puede oír pulsando su nombre, arriba. El ciclo se repite 220 veces por segundo; el tono de la sala 2 se oye con un ritmo de 2 000 muestras por segundo.',
     'ayuda.arrastrar': 'Arrastrar sobre la curva',
     'ayuda.arrastrar.que': 'Dibujar el trazo',
+    'ayuda.deshacer': 'Deshacer, igual que el botón',
     'ayuda.vistas': 'La curva, un tono, tu trazo a saltos',
     'ayuda.control': 'Más o menos armónicos, frecuencia o muestras',
     'ayuda.cursor': 'Mover el cursor por el ciclo',
