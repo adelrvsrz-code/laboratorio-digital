@@ -373,7 +373,7 @@ function dibTortilla() {
   linea(X(u), Y(u.con), X(v) + 13, Y(u.con), DE_A, 1.2, [3, 4]);
   for (const c of CIS) {
     const on = c === u || c === v, col = c === u ? DE_A : c === v ? DE_B : COL.gris, g = on ? 13 : 9, x = X(c), arriba = Y(c.con + c.margen); ctx.save(); ctx.globalAlpha = on ? .34 : .3; capsulaV(x, arriba, Y(c.con - c.margen), g, col); ctx.restore();
-    disco(x, Y(c.con), on ? 5.5 : 4.5, col); fuente(on ? 13.5 : 12.5, on ? 700 : 500); rotuloSobre(F.pct(c.con / 100, 1), x, arriba - 6, on ? TINTA : TENUE, 'center'); fuente(12.5, on ? 700 : 500); rotulo(c.id, x, a.y1 + 16, on ? col : TENUE, 'center');
+    disco(x, Y(c.con), on ? 5.5 : 4.5, col); fuente(on ? 13.5 : 12.5, on ? 700 : 500); rotuloSobre(F.pct(c.con / 100, 1), x, c === v && v.con < u.con ? Y(c.con - c.margen) + 16 : arriba - 6, on ? TINTA : TENUE, 'center');          /* si la flecha baja hasta él, la cifra va al otro lado */ fuente(12.5, on ? 700 : 500); rotulo(c.id, x, a.y1 + 16, on ? col : TENUE, 'center');
   }
   /* de una a otra */
   const p = losPares(), d = Math.abs(p.d), xs = X(v) + 13, y1 = Y(u.con), y2 = Y(v.con), hacia = y2 < y1 ? -1 : 1; linea(xs, y1, xs, y2, DE_B, 1.6); if (Math.abs(y2 - y1) > 7) { ctx.beginPath(); ctx.moveTo(xs, y2); ctx.lineTo(xs - 4, y2 - hacia * 6); ctx.lineTo(xs + 4, y2 - hacia * 6); ctx.fillStyle = DE_B; ctx.fill(); }
@@ -385,9 +385,9 @@ function dibTortilla() {
   for (let i = 0; i < van; i++) { const c = cajaPar(p.l[i]), k = ya.get(c) || 0, no = Math.abs(p.l[i]) >= corteP; ya.set(c, k + 1); if (no) fuera++; disco(b.cx + c * b.d, b.base - b.d / 2 - 1 - k * paso, b.d * .46, no ? DE_B : 'rgba(150,160,206,.75)'); }
   for (const s of [-1, 1]) linea(enP(s * d), b.base + 3, enP(s * d), b.base - Math.min(b.alto, 74), DE_B, 1.3, [4, 4]);
   marcas([[enP(p.d), signo(p.d), DE_B, 700], [b.cx, dec(0), TINTA, 600], [enP(-p.d), signo(-p.d), DE_B, 500], ...[-5, 5, -4, 4, -3, 3, -2, 2].map(q => [enP(q), (q > 0 ? '+' : '') + ent(q), TENUE])], b.base + 16, b.x - 4, b.x + b.w + 4);
-  /* la cuenta, en la esquina que el montón deja libre */
-  const ancha = Math.max(...[...todas].filter(([, n]) => n * paso > b.alto * .3).map(([c]) => Math.abs(c))) * b.d + 14, w = b.w / 2 - ancha; if (van && w > 60) {
-    const px = S.mob || S.low ? 17 : 24, m = b.y + (S.low ? 40 : 46); cifra(T.f.cvDe(ent(fuera), ent(van)), b.x + b.w, m, w, DE_B, px, [[[[T.f.cvSeparan(dec(d)), T.f.cvSeparanC(dec(d)), T.f.cvSeparanCC(dec(d))]]], ...(van === PARES ? [[[[T.f.cvUna(deCada(p.q)), T.f.cvUnaC(deCada(p.q))]], TINTA]] : [])], 'right');
+  /* la cuenta, en la esquina que el montón deja libre; si lo que dice no cabe entero, la dice solo la lectura */
+  const ancha = Math.max(...[...todas].filter(([, n]) => n * paso > b.alto * .3).map(([c]) => Math.abs(c))) * b.d + 14, w = b.w / 2 - ancha; fuente(S.mob ? 12.5 : 13.5); const que = cabe([T.f.cvSeparan(dec(d)), T.f.cvSeparanC(dec(d))], w); if (van && que) {
+    const px = S.mob || S.low ? 17 : 24, m = b.y + (S.low ? 40 : 46); cifra(T.f.cvDe(ent(fuera), ent(van)), b.x + b.w, m, w, DE_B, px, [[[que]], ...(van === PARES ? [[[[T.f.cvUna(deCada(p.q)), T.f.cvUnaC(deCada(p.q))]], TINTA]] : [])], 'right');
   }
 }
 /* una barra vertical de puntas redondas */
@@ -554,7 +554,8 @@ function ponR(i) { S.r = deMando(clamp(i, -PASOS, PASOS)); recalc(); }
 
 /* ---------- fichas ---------- */
 const dFicha = $('#d-ficha');
-const tablaHTML = (cab, filas) => '<tr>' + cab.map(s => `<th scope="col">${esc(prose(s))}</th>`).join('') + '</tr>' + filas.map(f => '<tr>' + f.map(s => `<td>${esc(prose(s))}</td>`).join('') + '</tr>').join('');
+/* una casilla puede llevar debajo algo más pequeño: [lo grande, lo pequeño] */
+const tablaHTML = (cab, filas) => '<tr>' + cab.map(s => `<th scope="col">${esc(prose(s))}</th>`).join('') + '</tr>' + filas.map(f => '<tr>' + f.map(s => { const [a, b] = [].concat(s); return `<td>${esc(prose(a))}${b ? ` <small>${esc(prose(b))}</small>` : ''}</td>`; }).join('') + '</tr>').join('');
 /* lo que escribió la gente y lo que hace una moneda, en tanto por ciento */
 function tablaGente() {
   const de = f => 100 * ESCRITAS.reduce((c, n, i) => c + (f(comoSerie(i)) ? n : 0), 0) / QUIENES, k = MONEDA.n / 2;
@@ -563,7 +564,7 @@ function tablaGente() {
     [T.f.taReparto(ent(k), ent(k)), de(s => ENC.cruces(s) === k), 100 * ENC.pmf(MONEDA.n, k, .5)], [T.ui['ta.cara'], de(s => s[0] === '0'), 50],
   ].map(([s, a, b]) => [s, pct(a, 0), pct(b, 0)]));
 }
-const tablaCis = () => tablaHTML(['ano', 'fechas', 'entrevistas', 'con', 'sin', 'igual', 'margen'].map(k => T.ui['ta.' + k]), CIS.map(c => [c.id, T.f.dias(c.de, c.a), ent(c.n), dec(c.con), dec(c.sin), dec(c.igual), T.f.mas(dec(c.margen))]));
+const tablaCis = () => tablaHTML(['ano', 'entrevistas', 'con', 'sin', 'igual', 'margen'].map(k => T.ui['ta.' + k]), CIS.map(c => [[c.id, T.f.dias(c.de, c.a)], ent(c.n), dec(c.con), dec(c.sin), dec(c.igual), T.f.mas(dec(c.margen))]));
 /* lo que se dice de cada encuesta enorme: cuánta gente, qué margen le tocaba, cuánto se fue y por cuánta gente bien sorteada vale */
 function datosGrande(g) {
   const q = g.votos ? parte(g.votos) / 100 : .5, e = falloDe(g), l = [['gente', T.f.personas(ent(g.n))], ['suyo', T.f.mas(T.f.puntos(F.fixed(ENC.margen(q, g.n), 2), false))], ['fallo', puntos(e)]];

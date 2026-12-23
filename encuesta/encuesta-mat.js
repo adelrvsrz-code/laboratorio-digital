@@ -108,15 +108,17 @@ const sesgo = (p, r) => 100 * (p * r / (p * r + 1 - p) - p), veces = (p, q) => q
 const vale = (p, e) => p * (1 - p) / (e / 100) ** 2;
 
 /* ---------- los datos ---------- */
+/* Los signos con que se escriben: los de base 64, seis bits cada uno */
+const SIGNOS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+function bytes(s) { const l = []; let v = 0, n = 0; for (const c of s) { const k = SIGNOS.indexOf(c); if (k < 0) break; v = (v << 6 | k) & 0xffff; n += 6; if (n >= 8) { n -= 8; l.push(v >> n & 255); } } return l; }
 /* Las encuestas que se pudieron comprobar, de menos a más gente. De cada una, cuánta gente contó más que la anterior (en grupos
    de siete bits, el último sin marca) y, en dos bytes, los puntos de más o de menos en centésimas */
 function urnas(s) {
-  const b = typeof atob === 'function' ? atob(s) : Buffer.from(s, 'base64').toString('latin1'), m = [], e = []; let i = 0, ya = 0;
-  while (i < b.length) { let d = 0, k = 1, x; do { x = b.charCodeAt(i++); d += (x & 127) * k; k *= 128; } while (x > 127); ya += d; const y = b.charCodeAt(i++) << 8 | b.charCodeAt(i++); m.push(ya); e.push((y > 32767 ? y - 65536 : y) / 100); }
+  const b = bytes(s), m = [], e = []; let i = 0, ya = 0;
+  while (i < b.length) { let d = 0, k = 1, x; do { x = b[i++]; d += (x & 127) * k; k *= 128; } while (x > 127); ya += d; const y = b[i++] << 8 | b[i++]; m.push(ya); e.push((y > 32767 ? y - 65536 : y) / 100); }
   return { m: Uint32Array.from(m), e: Float32Array.from(e), n: m.length };
 }
 /* una lista de números de 0 a 4 095, con dos signos cada uno */
-const SIGNOS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 const cuentas = s => { const l = []; for (let i = 0; i < s.length; i += 2) l.push(SIGNOS.indexOf(s[i]) * 64 + SIGNOS.indexOf(s[i + 1])); return l; };
 const escribe = l => l.map(x => SIGNOS[x >> 6] + SIGNOS[x & 63]).join('');
 

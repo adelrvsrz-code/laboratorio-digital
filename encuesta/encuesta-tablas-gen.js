@@ -28,9 +28,8 @@
          node encuesta-tablas-gen.js <carpeta> --escribe   escribe encuesta-tablas.js */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const ctx = { Buffer }; vm.createContext(ctx);
-vm.runInContext(['../base/base-azar.js', 'encuesta-mat.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n') + '\nthis.X = { BASEAZAR, ENC };', ctx);
-const { BASEAZAR, ENC } = ctx.X;
+/* sin contexto aparte, donde estas cuentas van diez veces más despacio */
+const { BASEAZAR, ENC } = vm.runInThisContext('(() => {' + ['../base/base-azar.js', 'encuesta-mat.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n') + '\nreturn { BASEAZAR, ENC }; })()');
 
 const ARCHIVOS = { encuestas: 'raw_polls.csv', tiradas: 'trials.csv' };
 const TIPOS = ['Pres-G', 'Sen-G', 'Gov-G'], DIAS = 21, TIRADAS = 12, MUESTRA = 100;

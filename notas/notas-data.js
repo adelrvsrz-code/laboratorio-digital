@@ -133,6 +133,26 @@ const EXPOS = {
       const admite = { modo: x => MODOS.includes(x), nucleo: x => x === '0' || x === '1', edad, hace: x => TIEMPOS.some(t => t.id === x && (t.d === Infinity || t.d <= tope)) };
       return VISTAS.includes(v) && Object.keys(o).every(k => Object.keys(admite).includes(k) && admite[k](o[k]));
     } },
+  encuesta: { rutas: { es: 'cuanto-margen-tiene-una-encuesta/', en: 'en/how-far-off-a-poll-can-be/' }, tinte: '#5ee0ff',
+    fuentes: ['../base/base-azar.js', '../encuesta/encuesta-mat.js', '../encuesta/encuesta-tablas.js', '../encuesta/encuesta-data.js'], da: ['ENC', 'TABLAS', 'VISTAS', 'MONEDA', 'PAISES', 'VERDAD', 'MAX', 'CIS', 'REDONDEO', 'RESPONDE', 'DESDE', 'INICIAL', 'SEMILLAS'],
+    /* la sala y, tras «&», lo suyo. En la de la moneda: t (las tiradas escritas; 0, cara; 1, cruz), ver (1, los muros sin haber
+       escrito nada), s y u (las semillas de los muros y de la tirada suelta). En la de la encuesta: n (a cuánta gente), p (la
+       verdad, en %), pais, s y k (cuántas encuestas). En la de las dos: a y b (dos veranos, el más antiguo primero) y s; o bien
+       modo=urnas, con desde (a partir de qué tamaño) y r (cuántas veces más contestan los de un lado; con signo menos, los del
+       otro) */
+    vale: ({ ENC, VISTAS, MONEDA, PAISES, VERDAD, MAX, CIS, RESPONDE, DESDE, INICIAL, SEMILLAS }, h) => {
+      const [v, ...resto] = h.split('&'), o = Object.create(null);
+      for (const kv of resto) { const i = kv.indexOf('='); if (i < 1) return false; o[kv.slice(0, i)] = kv.slice(i + 1); }
+      const entero = (a, b) => x => /^[1-9]\d*$/.test(x) && +x >= a && +x <= b, corte = (a, b) => x => entero(a, b)(x) && ENC.CORTES.includes(+x), semilla = entero(1, SEMILLAS);
+      const pais = id => PAISES.find(p => p.id === id), verano = x => CIS.some(c => c.id === x), pasos = x => (Math.abs(x) - 1) / RESPONDE.paso;
+      const admite = {
+        moneda: { t: x => /^[01]+$/.test(x) && x.length <= MONEDA.n, ver: x => x === '1', s: semilla, u: semilla },
+        encuesta: { n: x => corte(1, (pais(o.pais) || pais(INICIAL.pais)).N)(x), p: entero(VERDAD.min, VERDAD.max), pais: x => !!pais(x), s: semilla, k: entero(1, MAX) },
+        dos: 'modo' in o ? { modo: x => x === 'urnas', desde: corte(DESDE.min, DESDE.max), r: x => /^-?\d(\.\d{1,2})?$/.test(x) && Math.abs(x) >= 1 && Math.abs(x) <= RESPONDE.max && Math.abs(pasos(x) - Math.round(pasos(x))) < 1e-6 }
+          : { a: x => verano(x) && x < (o.b || INICIAL.b), b: x => verano(x) && x > (o.a || INICIAL.a), s: semilla },
+      };
+      return VISTAS.includes(v) && Object.keys(o).every(k => Object.keys(admite[v]).includes(k) && admite[v][k](o[k]));
+    } },
 };
 
 /* Rutas públicas de la sección por idioma: el índice, y cada nota en <índice><slug>/. */
