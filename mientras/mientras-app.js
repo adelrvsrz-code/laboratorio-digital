@@ -516,7 +516,12 @@ function seguir(dt) {
     const r = V.ir; r.t = Math.min(r.ms, r.t + dt); const f = suave(r.t / r.ms);
     S.z = Math.exp(Math.log(r.z0) + (Math.log(r.z) - Math.log(r.z0)) * f); S.c = r.c0 + (r.c - r.c0) * f; if (r.t >= r.ms) { S.c = r.c; S.z = r.z; V.ir = null; } S.dirty = S.lee = true;
   } else if (V.v) {
-    S.c += V.v * dt; V.v *= Math.exp(-dt / ROCE); tope(); S.dirty = S.lee = true; if (Math.abs(V.v) * ppa() < .03) { V.v = 0; asentar(); }
+    /* El impulso es del dibujo. Donde el dibujo ya no puede moverse, junto a los extremos, se acaba: la línea no sigue sola, que
+       parecería que se escapa. Un arrastre rápido se para donde se para el dibujo, como al llegar al final de una lista, y quien
+       suelta con la línea fuera de su sitio la deja donde está */
+    const [p, q] = MTT.corteCasa(ppa(), L.xc, L.lo, L.hi, C0, C1);
+    if (S.c < p || S.c > q) V.v = 0; else { S.c = clamp(S.c + V.v * dt, p, q); V.v = S.c > p && S.c < q ? V.v * Math.exp(-dt / ROCE) : 0; }
+    tope(); S.dirty = S.lee = true; if (Math.abs(V.v) * ppa() < .03) { V.v = 0; asentar(); }
   }
 }
 /* al soltar, el corte se queda en mitad del año que marca */

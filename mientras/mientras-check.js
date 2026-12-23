@@ -74,7 +74,8 @@ for (let e = -3; e <= 2; e += .1) { const px = 10 ** e, p = MTT.paso(px, 90), k 
    no sale de sus límites, no retrocede ni corre más que el tiempo (así el dibujo nunca va hacia atrás), está en su sitio mientras
    el dibujo puede moverse y, fuera de él, el primer año o el de hoy están justo en su límite: nunca se ve el vacío de antes ni
    el de después. Lo contrario (el año que deja la línea donde la suelta quien se la lleva) devuelve el mismo año. El rótulo
-   conserva su sitio a un lado. Y donde se anuncia que «Todo» conserva el año, la historia entera cabe con el corte en cualquiera */
+   conserva su sitio a un lado. Y donde se anuncia que «Todo» conserva el año, la historia entera cabe con el corte en cualquiera.
+   Los años en que la línea está en su sitio son los que dice MTT.corteCasa, y solo esos: son los únicos en que hay impulso */
 { const c0 = num(EJE.min) + .5, c1 = HOY + .5, anos = HOY + 1 - num(EJE.min), cerca = (a, b) => Math.abs(a - b) < 1e-6, clamp = (x, a, b) => Math.min(b, Math.max(a, x)); let giran = 0, quietas = 0;
   for (let W = 320; W <= 2600; W += W < 800 ? 3 : 29) for (const junto of W <= 760 ? [true] : W < 1000 ? [false, true] : [false]) for (const zt of [11, 14.5]) {
     const xl = junto ? 0 : 158, xn = junto ? 22 + 6.6 * zt : xl + 6, aire = 19 * zt, { xc, lo, hi, gira } = MTT.linea(xl, W, xn, aire, junto, anos, EJE.zMax), en = `con ${W} px${junto ? ', nombres sobre las filas' : ''}`;
@@ -83,13 +84,15 @@ for (let e = -3; e <= 2; e += .1) { const px = 10 ** e, p = MTT.paso(px, 90), k 
     if (gira ? Math.min(W - 20 - xc, Math.max(W - 20 - (W - 11 + xn) / 2, (W - 11 + xn) / 2 - 9 - xn)) < aire - 1e-9 : hi > xc && W - 20 - hi < aire - 1e-9) fail('el rótulo del corte se queda sin su sitio', en);
     if (gira) giran++; else if (hi === xc) quietas++;
     for (const z of [EJE.zMin, 137, EJE.ini, EJE.ir, 3000, 5000, EJE.zMax]) {
-      const A = (W - xl) / z, f = c => MTT.corteX(c, A, xc, lo, hi, c0, c1), entera = (c1 - c0) * A <= hi - lo, d = z < 1000 ? 3 : 11; let antes = f(c0), mal = '';
+      const A = (W - xl) / z, f = c => MTT.corteX(c, A, xc, lo, hi, c0, c1), entera = (c1 - c0) * A <= hi - lo, d = z < 1000 ? 3 : 11, [p, q] = MTT.corteCasa(A, xc, lo, hi, c0, c1); let antes = f(c0), mal = '';
       if (!cerca(antes, lo) || !entera && !cerca(f(c1), hi)) mal = 'no llega a sus límites';
+      else if (entera ? p < q - 1e-6 : p > q || p < c0 - 1e-9 || q > c1 + 1e-9 || !cerca(f(p), xc) || !cerca(f(q), xc) || lo < xc && f(p - 1) > xc - A / 2 || hi > xc && f(q + 1) < xc + A / 2 || lo === xc && p !== c0 || hi === xc && q !== c1) mal = 'no está en su sitio de donde a donde dice corteCasa';
       for (let c = c0; c <= c1 && !mal; c += d) {
         const x = f(c), ini = x - (c - c0) * A, fin = x + (c1 - c) * A, lado = x > xc ? 1 : -1;
         if (x < lo - 1e-9 || x > hi + 1e-9) mal = 'se sale de sus límites';
         else if (x < antes - 1e-9 || x - antes > A * d + 1e-9) mal = 'retrocede o corre más que el tiempo';
         else if (x !== xc ? !cerca(ini, lo) && !cerca(fin, hi) : !entera && (ini > lo + 1e-6 || fin < hi - 1e-6)) mal = 'deja ver el vacío de antes o el de después';
+        else if (c > p + 1e-6 && c < q - 1e-6 ? !cerca(x, xc) : (c < p - 1e-6 || c > q + 1e-6) && cerca(x, xc)) mal = 'está en su sitio en años que corteCasa no dice, o al revés';
         else if (x !== xc && !cerca(MTT.corteAno(x, A, xc, lo, hi, c0, c1, lado), c)) mal = 'quien se la lleva no la deja en el año que marca';
         else if (MTT.aIzquierda(x, W, xn, gira) && x - 9 - xn < aire - 1e-9 || !MTT.aIzquierda(x, W, xn, gira) && x > xc && W - 20 - x < aire - 1e-9) mal = 'deja a su rótulo sin sitio';
         antes = x;
@@ -369,6 +372,11 @@ if ((app.match(/\naddEventListener\('keydown', e => \{/g) || []).length !== 1 ||
   if (!/document\.fonts\.ready\.then\(\(\) => measure\(\)\)/.test(app) || !/document\.fonts\.addEventListener\('loadingdone', \(\) => measure\(\)\)/.test(app)) fail('mientras-app.js debe volver a medir y a pintar cuando llega una tipografía');
   if (!/\nstage\.addEventListener\('touchend', e => \{\s*if \(atendido && e\.cancelable\) e\.preventDefault\(\);\s*\}, \{ passive: false \}\);/.test(app) || !/\naddEventListener\('pointerdown', \(\) => \{\s*atendido = 0;\s*\}, true\)/.test(app)) fail('mientras-app.js: falta anular lo que el navegador manda detrás de un toque ya atendido, o ponerlo a cero con cada toque nuevo');
   if (!/atendido = 0;/.test(quita) || !/e\.target !== stage/.test(quita) || !/e\.stopPropagation\(\)/.test(quita) || !/e\.preventDefault\(\)/.test(quita)) fail('mientras-app.js: falta el «click» en captura que descarta el que llega tras un toque atendido y no cae en el visor'); }
+/* el impulso que deja el dedo es del dibujo: se acaba donde el dibujo ya no puede moverse, y la línea no sigue sola. Y cogida,
+   la línea no lo tiene */
+{ const sigue = (/\nfunction seguir\(dt\) \{\n([\s\S]*?)\n\}\n/.exec(codigo) || [])[1] || '', fin = (/\nfunction finArr\(e\) \{\n([\s\S]*?)\n\}\n/.exec(codigo) || [])[1] || '';
+  if (!sigue.includes('const [p, q] = MTT.corteCasa(ppa(), L.xc, L.lo, L.hi, C0, C1);') || !sigue.includes('if (S.c < p || S.c > q) V.v = 0; else { S.c = clamp(S.c + V.v * dt, p, q); V.v = S.c > p && S.c < q ? V.v * Math.exp(-dt / ROCE) : 0; }') || (codigo.match(/V\.v \*=|V\.v = V\.v \*/g) || []).length) fail('mientras-app.js: el impulso debe acabarse donde el dibujo no puede moverse (MTT.corteCasa), y solo ahí se mueve el corte con él');
+  if (!fin.includes("if (!a.lin && !calma.matches && e.type === 'pointerup' && Math.abs(v) > .25) V.v = ")) fail('mientras-app.js: la línea cogida no debe tener impulso, ni quien pide menos movimiento'); }
 /* la frase de un suceso nombra primero a quien reinaba donde pasó, y siempre a alguien de otro lugar */
 if (!codigo.includes("antes = MTT.deCasa(T, LS, en, a, v.map(fraS).join(' ')).slice(0, n - 1); return MTT.elige(LS, a, n, en.filter(i => !antes.includes(i)), ya, antes);")) fail('mientras-app.js: la lectura de un suceso debe empezar por quien reinaba donde pasó (MTT.deCasa) y dejar sitio a alguien de otro lugar');
 /* los pasos de aprieto y sus mínimos: cada clase existe en los estilos, y los mínimos bajan */
