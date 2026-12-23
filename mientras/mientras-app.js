@@ -249,11 +249,11 @@ function lecturas() {
   if (a === b) {
     const hs = delAno(a), ca = !!S.sel && !justo(S.sel);
     const sin = hs.length ? hs[0].en : [], imp = MTT.imperios(LS, a), cerca = SUC.filter(h => !hs.includes(h) && Math.abs(h.y - a) <= Math.max(12, 34 / ppa())).sort((p, q) => Math.abs(p.y - a) - Math.abs(q.y - a) || p.p - q.p);
-    const quien = (k, n) => T.f.corte(B(fAno(y)), hs.slice(0, k).map(fraS), quienes(MTT.elige(LS, a, n, sin)), ca);
+    const quien = (k, n, i) => T.f.corte(B(fAno(y)), hs.slice(0, k).map(fraS), quienes(MTT.elige(LS, a, n, sin, imp.slice(0, i).map(q => q.c))), ca);
     const ocupa = k => imp.slice(0, k).map(q => T.f.ocupa(B(T.f.imperio(q.c, MTT.ano(y))), q.en.map(i => T.lugares[i].s || T.lugares[i].n))).join(' ');
     const lejos = k => cerca.length ? T.f.cerca(cerca.slice(0, k).map(h => T.f.suceso(nomS(h), fEx(h.x)))) : '';
     const solos = (n, breve) => T.f.vez(B(fAno(y)), MTT.elige(LS, a, n, sin).map(x => B(breve ? nombre(x.r || x.e).c : x.r ? nombre(x.r).n : nombre(x.e).f)), ca);
-    return [...[[2, 6, 2, 3], [2, 5, 2, 2], [2, 5, 2, 0], [2, 5, 1, 0], [2, 4, 1, 0], [2, 4, 0, 0], [1, 4, 0, 0], [0, 5, 0, 0], [0, 4, 0, 0], [0, 3, 0, 0], [0, 2, 0, 0]].map(([k, n, i, c]) => [quien(k, n), i && ocupa(i), c && lejos(c)].filter(Boolean).join(' ')), solos(3), solos(2), quien(0, 1), solos(1), solos(1, true)];
+    return [...[[2, 6, 2, 3], [2, 5, 2, 2], [2, 5, 2, 0], [2, 5, 1, 0], [2, 4, 1, 0], [2, 4, 0, 0], [1, 4, 0, 0], [0, 5, 0, 0], [0, 4, 0, 0], [0, 3, 0, 0], [0, 2, 0, 0]].map(([k, n, i, c]) => [quien(k, n, i), i && ocupa(i), c && lejos(c)].filter(Boolean).join(' ')), solos(3), solos(2), quien(0, 1), solos(1), solos(1, true)];
   }
   const s = dura() ? S.sel : null, cuenta = LS.map(l => ({ l: l.id, n: MTT.quien(l, a, b).R.length })).filter(x => x.n && !(s && x.l === s.en) && !falta(DE[x.l], a, b)).sort((p, q) => q.n - p.n), dentro = SUC.filter(h => h.y >= a && h.y < b && (!s || h.x !== s.i && h.x !== s.z)).sort((p, q) => p.p - q.p);
   const abre = s ? T.f.elegido(B(nombre(s).f), fEx(s.i), s.z ? fEx(s.z) : T.ui.hoy, fDura(s)) : T.f.vida(B(T.f.deA(fAno(a), b > hoy ? T.ui.hoy : fAno(b))), VIDA);

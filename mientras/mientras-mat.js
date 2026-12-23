@@ -41,12 +41,12 @@ function leeReino(s) {
   return { i, z };
 }
 
-/* un extremo: a y b, los años entre los que caen sus lecturas; ca, si alguna es aproximada */
-const extremo = L => ({ L, a: Math.min(...L.map(l => l.a)), b: Math.max(...L.map(l => l.b)), ca: L.some(l => l.ca) });
+/* un extremo: a y b, los años entre los que caen sus lecturas; ca, si ninguna lo da sin un «hacia» */
+const extremo = L => ({ L, a: Math.min(...L.map(l => l.a)), b: Math.max(...L.map(l => l.b)), ca: L.every(l => l.ca) });
 
 /* Lo firme que es un extremo. casa(código): la institución de esa fuente; dos páginas de la misma casa son una lectura.
-   una: solo una casa la da; difieren: no dan los mismos años; hacia: dan los mismos y alguna los da por aproximados; igual:
-   dos o más casas, el mismo año */
+   una: solo una casa la da; difieren: no dan los mismos años; hacia: dan los mismos y todas, por aproximados; igual: dan los
+   mismos y alguna, sin «hacia» */
 function certeza(x, casa) {
   if (new Set(x.L.flatMap(l => l.de.map(casa))).size < 2) return 'una';
   if (x.L.some(l => l.a !== x.L[0].a || l.b !== x.L[0].b)) return 'difieren';
@@ -117,8 +117,11 @@ function monta({ LUGARES, HITOS, ESTADOS, REINADOS }, hoy) {
       const e = LS[k].E.find(x => x.id === id);
       for (const r of de[otro].R) if (r.en === otro && r.zm > e.im && r.im < e.zm && (!solo || solo.includes(r.id)) && (!sin || !sin.includes(r.id))) LS[k].R.push(Object.assign({}, r, { en: l.id, im: Math.max(r.im, e.im), zm: Math.min(r.zm, e.zm) }));
     }
-    LS[k].R.sort((x, y) => x.im - y.im || x.zm - y.zm); filas(LS[k].R);
   });
+  for (const l of LS) {
+    for (const r of l.R) if (r.durante && r.en === r.lugar) { const e = l.E.find(x => x.id === r.durante); r.im = Math.max(r.im, e.im); r.zm = Math.min(r.zm, e.zm); }
+    l.R.sort((x, y) => x.im - y.im || x.zm - y.zm); filas(l.R);
+  }
   return { LS, H };
 }
 
@@ -129,15 +132,18 @@ const quien = (l, a, b) => ({ E: l.E.filter(e => toca(e, a, b)), R: l.R.filter(r
 /* A quién nombrar en un año cuando solo caben n: un reinado antes que un estado, y los lugares por este orden, que reparte los
    continentes. Solo se nombra a quien todas sus fuentes dan por presente ese año (firme): el dibujo puede enseñar una duda, y una
    frase no. Fuera, los lugares de `sin`; los que reina otro (ya se le nombra en su casa), y los estados que hoy se llaman como su
-   lugar (v: -1). Con varios estados a la vez, el que lleva v: 1. Devuelve [{ l, r, e }], de oeste a este */
+   lugar (v: -1). Con varios estados a la vez, el que lleva v: 1. Un imperio que está en varios lugares se nombra una vez, y
+   ninguna si ya lo dice otra frase (ya). Devuelve [{ l, r, e }], de oeste a este */
 const firme = (x, a) => x.i1 <= a && a <= x.z0;
 const PREFIERE = ['mex', 'chi', 'ana', 'and', 'ind', 'esp', 'jap', 'egi', 'ira', 'ita', 'fra', 'sah', 'mes'];
-function elige(LS, a, n, sin = []) {
+function elige(LS, a, n, sin = [], ya = []) {
   const v = LS.filter(l => !sin.includes(l.id)).map((l, k) => {
     const q = quien(l, a, a), R = q.R.filter(x => firme(x, a)), r = R[R.length - 1], e = q.E.filter(x => firme(x, a)).sort((x, y) => (y.v || 0) - (x.v || 0) || x.o - y.o)[0];
     return { l: l.id, k, r, e, ok: r ? r.en === r.lugar : !!e && e.v !== -1 };
-  }).filter(x => x.ok);
-  return v.sort((x, y) => !x.r - !y.r || PREFIERE.indexOf(x.l) - PREFIERE.indexOf(y.l)).slice(0, n).sort((x, y) => x.k - y.k);
+  }).filter(x => x.ok).sort((x, y) => !x.r - !y.r || PREFIERE.indexOf(x.l) - PREFIERE.indexOf(y.l));
+  const dicho = new Set(ya), sale = [];
+  for (const x of v) { const c = x.e && x.e.c; if (sale.length === n) break; if (c && !x.r && dicho.has(c)) continue; if (c) dicho.add(c); sale.push(x); }
+  return sale.sort((x, y) => x.k - y.k);
 }
 
 /* Cuántos años duró: [como poco, como mucho]. Lo que sigue hoy, hasta la mitad de este año, como todo lo demás */

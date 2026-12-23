@@ -28,8 +28,8 @@ for (const s of ['', 'met', 'met:', ':1492', 'met:0', 'met:-5/0', 'met:1492,5', 
 for (const s of ['met:1400', 'met:..', 'met:1400..1450..1500', 'met:1400.1500', 'met:1400..0']) if (!peta(MTT.leeReino, s)) fail('da por bueno un reinado mal escrito:', s);
 /* lo firme que es una fecha: dos páginas de una misma casa son una sola lectura */
 { const c = q => ({ a1: 'A', a2: 'A', b: 'B' })[q], x = s => MTT.extremo(MTT.lee(s)), e = x('a1:1492 b:~1480/1500');
-  if (e.a !== 1480 || e.b !== 1500 || !e.ca || x('a1:1492 b:1493').ca) fail('un extremo no va de su lectura más antigua a la más reciente');
-  for (const [s, v] of [['a1:1492', 'una'], ['a1+a2:1492', 'una'], ['a1:1492 a2:1493', 'una'], ['a1+b:1492', 'igual'], ['a1+a2+b:1492', 'igual'], ['a1:1492 b:~1492', 'hacia'], ['a1+b:~1490/1495', 'hacia'], ['a1:1492 b:1493', 'difieren'], ['a1:1492 b:1492/1493', 'difieren']]) if (MTT.certeza(x(s), c) !== v) fail('la certeza de', s, 'no es', v); }
+  if (e.a !== 1480 || e.b !== 1500 || e.ca || !x('a1:~1492 b:~1480/1500').ca) fail('un extremo no va de su lectura más antigua a la más reciente, o es aproximado sin que lo digan todas');
+  for (const [s, v] of [['a1:1492', 'una'], ['a1+a2:1492', 'una'], ['a1:1492 a2:1493', 'una'], ['a1+b:1492', 'igual'], ['a1+a2+b:1492', 'igual'], ['a1:1492 b:~1492', 'igual'], ['a1:~1492 b:~1492', 'hacia'], ['a1+b:~1490/1495', 'hacia'], ['a1:1492 b:1493', 'difieren'], ['a1:1492 b:1492/1493', 'difieren']]) if (MTT.certeza(x(s), c) !== v) fail('la certeza de', s, 'no es', v); }
 /* dónde cae cada extremo: lo que pasa en un año, en su mitad; una era china, que cuenta años enteros, de punta a punta; y lo que
    sigue hoy, hasta el final de este año. Los años que duró, del uno al otro */
 const tramo = (i, z, eras) => MTT.coloca({ i: i && MTT.extremo(MTT.lee('a:' + i)), z: z && MTT.extremo(MTT.lee('a:' + z)) }, 2026, eras);
@@ -140,10 +140,13 @@ const COINCIDEN = {
   '-2540': 'egi egi-antiguo/keops, mes sumerias, ira elam, ind indo, jap jomon',
   '-1250': 'egi egi-nuevo/ramses2, ana hititas, mes casitas, mex olmecas, ind vedico, chi shang, ira elam',
   '-480': 'ira aquemenidas/jerjes, mes mes-persa, egi egi-persa, ana ana-persa, ita roma-republica, esp iberos, fra hallstatt, ind ganges',
+  '-331': 'ira aquemenidas, ita roma-republica, chi combatientes, ind ganges, esp iberos',
+  '-325': 'ira ira-seleucidas/alejandro, mes mes-seleucidas/alejandro, egi ptolomeos/alejandro, ana ana-helenisticos/alejandro, ita roma-republica, chi combatientes, esp iberos, fra galos',
+  '-300': 'ira ira-seleucidas/-, mes mes-seleucidas/-, egi ptolomeos/-, ana ana-helenisticos/-, ind maurya, ita roma-republica, chi combatientes, jap jomon',
   '-250': 'ita roma-republica, egi ptolomeos, ana ana-helenisticos, mes mes-seleucidas, ira ira-seleucidas, ind maurya/asoka, chi combatientes, fra galos',
   '-44': 'ita roma-republica, fra galia, esp hispania, ana ana-roma, egi ptolomeos/cleopatra7, ira partos, mes mes-partos, ind kushan, chi han, jap yayoi',
   '100': 'ita roma-imperio/trajano, esp hispania, fra galia, ana ana-roma, egi egi-roma, mes mes-partos, ira partos, ind kushan, chi han, mex teotihuacan, and moche',
-  '476': 'ita odoacro, ana bizancio, esp visigodos, fra galia, egi egi-bizancio, mes mes-sasanidas, ira sasanidas, ind gupta, chi jin, jap kofun, mex teotihuacan, sah ghana',
+  '476': 'ita odoacro, ana bizancio, esp visigodos, fra galia, egi egi-bizancio, mes mes-sasanidas, ira sasanidas, ind gupta, chi norte-y-sur, jap kofun, mex teotihuacan, sah ghana',
   '732': 'fra merovingios, esp al-andalus-califal, esp asturias, ita lombardos, ana bizancio, egi egi-califato, mes mes-califato, ira ira-califato, chi tang/xuanzong, jap nara, and wari',
   '800': 'fra carolingios, ita italia-carolingia, ita estados-pontificios, esp cordoba, esp asturias, ana bizancio, egi egi-califato, mes mes-califato/harun, ind pratihara, chi tang, jap heian, sah ghana, and tiwanaku',
   '1000': 'fra capetos, ita sacro-imperio, esp cordoba, ana bizancio/basilio2, egi fatimies, mes mes-califato, ira dinastias-iranias, chi song, chi liao, jap heian, mex tula',
@@ -153,18 +156,18 @@ const COINCIDEN = {
   '1402': 'ira timuridas/timur, esp castilla, esp aragon, esp granada, fra valois/carlos6, ita sicilia/bonifacio9, egi mamelucos/faraj, mes yalayeries/ahmad-yalayir, ind delhi/mahmud-tughluq, chi ming/jianwen, jap muromachi/yoshimochi, mex tenochtitlan/huitzilihuitl',
   '1431': 'mex azteca/itzcoatl, fra valois/carlos7, esp castilla/juan2, ita sicilia/eugenio4, ana otomano/murad2, egi mamelucos/barsbay, ira timuridas/shahruj, ira ira-qara/iskandar, ind delhi/mubarak, chi ming/xuande, jap muromachi/yoshinori',
   '1453': 'ana otomano/mehmed2, mex azteca/moctezuma1, and inca/pachacutec, esp castilla/juan2, fra valois/carlos7, ita ciudades-italia/nicolas5, egi mamelucos/inal, ira ira-qara/jahan-shah, ind delhi/bahlul, chi ming/jingtai, jap muromachi/yoshimasa',
-  '1492': 'esp reyes-catolicos/isabel-y-fernando, mex azteca/ahuitzotl, and inca/tupac-yupanqui, sah songhai/sonni-ali, fra valois/carlos8, ita ciudades-italia/alejandro6, ana otomano/bayaceto2, egi mamelucos/qaitbay, mes mes-aq, ind delhi/sikandar, ind vijayanagar, chi ming/hongzhi, jap muromachi/yoshitane',
-  '1519': 'mex azteca/moctezuma2, and inca/huayna-capac, esp austrias/carlos1, fra valois/francisco1, ita estados-pontificios/leon10, ana otomano/selim1, egi egi-otomano/selim1, mes mes-safavidas/ismail1, ira safavidas/ismail1, ind delhi/ibrahim-lodi, chi ming/zhengde, sah songhai/askia-mohamed',
+  '1492': 'ita sicilia, esp reyes-catolicos/isabel-y-fernando, mex azteca/ahuitzotl, and inca/tupac-yupanqui, sah songhai/sonni-ali, fra valois/carlos8, ita ciudades-italia/alejandro6, ana otomano/bayaceto2, egi mamelucos/qaitbay, mes mes-aq, ind delhi/sikandar, ind vijayanagar, chi ming/hongzhi, jap muromachi/yoshitane',
+  '1519': 'mex azteca/moctezuma2, and inca/huayna-capac, esp austrias/carlos1, fra valois/francisco1, ita estados-pontificios/leon10, ana otomano/selim1, egi egi-otomano/selim1, mes mes-safavidas/ismail1, ira safavidas/ismail1, ind delhi/ibrahim-lodi, chi ming/zhengde, sah songhai/askia-mohamed, ita italia-espanola',
   '1571': 'esp austrias/felipe2, mex nueva-espana/felipe2, and peru-virreinato/felipe2, fra valois/carlos9, ita italia-espanola/pio5, ana otomano/selim2, egi egi-otomano/selim2, mes mes-otomano/selim2, ira safavidas/tahmasp1, ind mogol/akbar, chi ming/longqing, jap muromachi/yoshiaki, sah songhai/askia-daud',
   '1601': 'esp austrias/felipe3, fra borbones-francia/enrique4-francia, ita ciudades-italia/clemente8, ana otomano/mehmed3, mes mes-otomano/mehmed3, ira safavidas/abas1, ind mogol/akbar, chi ming/wanli, jap momoyama, sah pachas',
   '1631': 'ind mogol/shah-jahan, esp austrias/felipe4, fra borbones-francia/luis13, ita estados-pontificios/urbano8, ana otomano/murad4, mes mes-safavidas2/safi1, ira safavidas/safi1, chi ming/chongzhen, jap edo/iemitsu',
   '1656': 'esp austrias/felipe4, fra borbones-francia/luis14, ita italia-espanola/alejandro7, ana otomano/mehmed4, ira safavidas/abas2, ind mogol/shah-jahan, chi qing/shunzhi, jap edo/ietsuna',
   '1683': 'ana otomano/mehmed4, esp austrias/carlos2, fra borbones-francia/luis14, ita ciudades-italia/inocencio11, mes mes-otomano2/mehmed4, ira safavidas/soleiman1, ind mogol/aurangzeb, chi qing/kangxi, jap edo/tsunayoshi, mex nueva-espana/carlos2',
   '1750': 'esp borbones-espana/fernando6, fra borbones-francia/luis15, ita estados-pontificios/benedicto14, ana otomano/mahmud1, ira afsaries-y-zand/karim-jan, ind mogol/ahmad-shah, chi qing/qianlong, jap edo/ieshige, sah segu/biton',
-  '1776': 'esp borbones-espana/carlos3, and peru-virreinato/carlos3, fra borbones-francia/luis16, ita ciudades-italia/pio6, ana otomano/abdulhamid1, egi egi-otomano/abdulhamid1, ira afsaries-y-zand/karim-jan, ind compania/shah-alam2, chi qing/qianlong, jap edo/ieharu, sah segu/ngolo',
+  '1776': 'esp borbones-espana/carlos3, and peru-virreinato/carlos3, fra borbones-francia/luis16, ita ciudades-italia/pio6, ita napoles, ana otomano/abdulhamid1, egi egi-otomano/abdulhamid1, ira afsaries-y-zand/karim-jan, ind compania/shah-alam2, chi qing/qianlong, jap edo/ieharu, sah segu/ngolo',
   '1789': 'fra borbones-francia/luis16, esp borbones-espana/carlos4, ita estados-pontificios/pio6, ana otomano/selim3, ira afsaries-y-zand/lotf-ali, ind mogol/shah-alam2, chi qing/qianlong, jap edo/ienari, mex nueva-espana/carlos4',
   '1810': 'fra revolucion-y-napoleon/napoleon, esp borbones-espana/jose1, mex nueva-espana/-, and peru-virreinato/-, ita italia-napoleon/pio7, ana otomano/mahmud2, egi dinastia-de-mehmet-ali/mehmet-ali, ira kayar/fath-ali, ind compania/akbar2, chi qing/jiaqing, jap edo/ienari, sah segu/da-monzon',
-  '1848': 'ita restauracion-italia/pio9, esp borbones-espana/isabel2, ana otomano/abdulmecid1, ira kayar/nasereddin, ind mogol/bahadur2, chi qing/daoguang, jap edo/ieyoshi, fra republica2, mex mexico, and peru',
+  '1848': 'ita restauracion-italia/pio9, ita napoles, esp borbones-espana/isabel2, ana otomano/abdulmecid1, ira kayar/nasereddin, ind mogol/bahadur2, chi qing/daoguang, jap edo/ieyoshi, fra republica2, mex mexico, and peru',
   '1869': 'egi dinastia-de-mehmet-ali, esp sexenio, fra imperio2/napoleon3, ita reino-de-italia/pio9, ita estados-pontificios, ana otomano/abdulaziz, ira kayar/nasereddin, ind raj, chi qing/tongzhi, jap meiji, sah tukulor',
   '1900': 'esp restauracion-espana/alfonso13, fra republica3, ita reino-de-italia, ana otomano/abdulhamid2, egi egi-britanico, mes mes-otomano2/abdulhamid2, ira kayar/mozafareddin, ind raj, chi qing/guangxu, jap meiji, sah mali-frances',
   '1914': 'esp restauracion-espana/alfonso13, fra republica3, ana otomano/mehmed5, egi egi-britanico, mes mes-otomano2/mehmed5, ira kayar/ahmad-kayar, ind raj, chi republica-china, jap taisho, sah mali-frances',
@@ -294,8 +297,13 @@ const DEBE = {
   'hitos.machu-picchu.q': [dato('machu-picchu', 'a'), 1438],              /* 1438 es el año en que los libros ponen la expansión inca */
   'sobre.azteca': [3], 'sobre.huascar-y-atahualpa': [DOS], 'sobre.cordoba': [dato('emirato-de-cordoba'), dato('califato-de-cordoba')], 'sobre.castilla': [DOS], 'sobre.reyes-catolicos': [DOS],
   'sobre.isabel-y-fernando': [reina('esp', 'isabel-y-fernando', 'i'), dato('castilla-y-aragon')], 'sobre.juana': [1555],       /* murió en Tordesillas en 1555 */
-  'sobre.borbones-espana': [reina('esp', 'jose1', 'i'), reina('esp', 'jose1', 'z')], 'sobre.republica4': [1946], 'sobre.sicilia': [DOS], 'sobre.egi-bizancio': [7], 'sobre.mogol': [18], 'sobre.jin': [5],                  /* siglos */
+  'sobre.borbones-espana': [reina('esp', 'jose1', 'i'), reina('esp', 'jose1', 'z')], 'sobre.republica4': [1946], 'sobre.sicilia': [DOS], 'sobre.egi-bizancio': [7], 'sobre.mogol': [18], 'sobre.jin': [317], 'sobre.alejandro': [336], 'sobre.ptolomeos': [323], 'sobre.mes-seleucidas': [312],                  /* siglos */
   'sobre.mehmed2a': [reina('ana', 'mehmed2', 'i')],
+  'sobre.nueva-espana': [1535], 'sobre.peru-virreinato': [1542], 'sobre.mes-britanico': [1920],            /* los virreinatos y el mandato, en las mismas páginas que sus bandas: Met 08/ca, Met 08/sac y Larousse, Irak */
+  'sobre.ghana': [DOS, 1076, 1982],                                       /* Conrad y Fisher, «The Conquest That Never Was», History in Africa 9 (1982) */
+  'sobre.visigodos': [dato('barbaros-en-hispania'), 585],                 /* Larousse, Wisigoths */
+  'sobre.italia-espanola': [dato('espanoles-en-napoles'), 1516, 1559],    /* Met 08/eusts: Sicilia, y la paz de Cateau-Cambrésis */
+  'sobre.napoles': [DOS, 1734, 1816],                                     /* Larousse, royaume de Naples */
   'sobre.egi-britanico': [dato('britanicos-en-egipto'), 1914],            /* el protectorado, al empezar la guerra */
   'sobre.humayun': [reina('ind', 'humayun2', 'i')], 'sobre.song': [1127], 'sobre.republica-china': [dato('republica-popular')], 'sobre.zhengtong': [reina('chi', 'zhengtong', 'z'), reina('chi', 'tianshun', 'i')],
   'sobre.yoshitane': [reina('jap', 'yoshitane', 'z'), reina('jap', 'yoshitane2', 'i')], 'sobre.muromachi': [dato('muromachi', 'b'), DOS],
@@ -322,6 +330,11 @@ const ARGS = (F, T) => {
     caben: [[[{ n: n(12), uno: false, l: 'ita', en: L[5].en }, { n: n(3), uno: false, l: 'esp', en: L[3].en }, { n: n(1), uno: true, l: 'fra', en: L[4].en }]], [[{ n: n(1), uno: true, l: 'ita', en: L[5].en }]], [[{ n: n(1), uno: true, l: 'esp', en: L[3].en }]]], entretanto: [[['s1', 's2']], [['s3']]],
     aLaVez: [[['q1', 'q2', 'q3']], [['q1']]], lectura: [[a(1492), false], [a(-44), true]], irAlAno: [[a(1492)], [a(-44)]], enAno: [[a(1492)], [a(-44)]], cuandoEmpieza: [[a(1492)], [a(-44)]], cuandoAcaba: [[a(1492)], [a(-44)]],
   };
+};
+/* los nombres propios por los que empieza un suceso */
+const PROPIOS = {
+  es: 'Abás Abderramán Alejandro Aragón Asurbanipal Augusto Babur Cambises Carlomagno Carlos Castilla China Ciro Clodoveo Colón Copérnico César Egipto Elcano Eratóstenes España Estados Francia Galileo Harsha Hugo Irak Ismail Italia Japón Justiniano Leonardo León Machu Mahmud Malí Mansa Marruecos Mehmet Miguel Murad México Nader Napoleón Nápoles Otón Perú Pipino Pizarro Pérgamo Qin Roger Roma Saladino Sargón Solimán Tamerlán Teodorico Turquía Vasco Velázquez «El'.split(' '),
+  en: 'Abbas Abd Alexander Aragon Ashurbanipal Assyria Augustus Babur Baghdad Caesar Cambyses Castile Charlemagne Charles China Cleopatra Clovis Columbus Constantinople Copernicus Cyrus Djenné-Djeno Egypt Elam Elcano Eratosthenes France Franco Frederick Galileo Granada Gutenberg Harsha Hugh India Iraq Ismail Italy Japan Joan Justinian Las Leonardo León Lima Luther Lydia Machu Mahmud Mali Mansa Mehmed Mexico Michelangelo Mongol Morocco Murad Nader Naples Napoleon Newton Nineveh Otto Pepin Pergamon Perry Peru Phrygia Pizarro Qin Roger Rome Saladin Sargon Segu Spain Suebi Suleiman Tartessos Tenochtitlan Teotihuacan Theodoric Timur Tiwanaku Tula Turkey Tutankhamun Ur Vasco Velázquez Vesuvius Vijayanagara Watt Zheng “Don “On'.split(' '),
 };
 const SIGLOS = { es: [[1, 'I'], [100, 'I'], [101, 'II'], [1492, 'XV'], [1900, 'XIX'], [1901, 'XX'], [2026, 'XXI'], [-1, 'I'], [-100, 'I'], [-101, 'II'], [-3400, 'XXXIV'], [-2540, 'XXVI']], en: [[1, '1st'], [100, '1st'], [101, '2nd'], [250, '3rd'], [1100, '11th'], [1200, '12th'], [1300, '13th'], [1492, '15th'], [1900, '19th'], [2026, '21st'], [-44, '1st'], [-2199, '22nd'], [-2299, '23rd'], [-3400, '34th']] };
 const texts = {}, summary = [], figSummary = [];
@@ -358,6 +371,10 @@ for (const lang of langs) {
     if (v.q) for (const x of cifras(v.q, lang)) if (!(DEBE[`hitos.${h.id}.q`] || h.x.L.flatMap(l => [l.a, l.b]).map(Math.abs)).includes(x)) err('hitos.' + h.id + '.q', 'dice', x, 'y ninguna de sus fuentes da ese año');
   }
   for (const [k, v] of Object.entries(T.sobre)) { str(v, 'sobre.' + k, 15); const n = LS.flatMap(l => l.E.concat(propios(l))).filter(x => x.id === k).length; if (n !== 1) err('sobre.' + k, n ? 'vale para dos cosas distintas' : 'no es de ningún estado ni reinado'); }
+  /* dentro de una frase, el nombre de un suceso solo conserva la mayúscula si empieza por un nombre propio */
+  for (const [id, n] of Object.entries(T.hitos).map(([k, h]) => [k, h.n]).concat(sucesos(lang).map(s => [s.id, s.n]))) if (n) {
+    const w = /^[^\s,’]+/.exec(n)[0], m = T.f.min(n); if (m === n !== (PROPIOS[lang] || []).includes(w) || m.toLowerCase() !== n.toLowerCase()) err('hitos.' + id, 'en una frase quedaría así:', m);
+  }
   /* las frases, con dos juegos de argumentos o más: dicen las cifras que reciben, y usan todo lo que reciben */
   const args = ARGS(F, T), otro = v => typeof v === 'string' ? '§' + v : typeof v === 'boolean' ? !v : Array.isArray(v) ? v.concat(typeof v[0] === 'object' ? [Object.assign({}, v[0], { n: '§' })] : ['§']) : v + 101;
   for (const k of Object.keys(T.f)) {
@@ -382,7 +399,7 @@ for (const lang of langs) {
     if (/["']/.test(s)) err(what, 'lleva comillas o apóstrofos rectos');
     if (lang === 'en' && /\b(colou?r(ed)?|cent(er|re)s?|gr[ae]y|theat(er|re)|toward|labou?r|honou?r)\b/i.test(s) && /\b(color|colored|center|centers|gray|theater|toward|labor|honor)\b/i.test(s)) err(what, 'no lleva la ortografía británica');
     /* los nombres y las fechas van sin adjetivos: ni quién fue mejor, ni quién era bárbaro */
-    if (!/^(ui|f|notas|fuentes)\b/.test(what) && /(?<!\p{L})(gran(de|des)?|glorios[oa]s?|esplendor|decadencias?|decadentes?|atrasad\w+|avanzad\w+|civilizad\w+|b[áa]rbar\w+|salvajes?|primitiv\w+|great|greatest|glorious|splend\w+|declin\w+|backward|advanced|civili[sz]ed|barbari\w+|savage|primitive|golden)(?!\p{L})/iu.test(s) && what !== 'hitos.gloriosa.n') err(what, 'lleva un adjetivo de los que aquí no se ponen:', s);
+    if (!/^(ui|f|notas|fuentes)\b/.test(what) && /(?<!\p{L})(gran(de|des)?|glorios[oa]s?|esplendor|decadencias?|decadentes?|atrasad\w+|avanzad\w+|civilizad\w+|b[áa]rbar\w+|salvajes?|primitiv\w+|great|greatest|glorious|splend\w+|declin\w+|backward|advanced|civili[sz]ed|barbari\w+|savage|primitive|golden)(?!\p{L})/iu.test(s) && !['hitos.gloriosa.n', 'reinos.alejandro'].includes(what)) err(what, 'lleva un adjetivo de los que aquí no se ponen:', s);
   }
   if (tref && T !== tref) {
     for (const g of ['ui', 'f', 'sobre']) if (!same(Object.keys(T[g]), Object.keys(tref[g]))) err(g, 'no tiene las mismas claves que el español:', Object.keys(tref[g]).filter(k => !(k in T[g])).concat(Object.keys(T[g]).filter(k => !(k in tref[g]))).join(', '));
