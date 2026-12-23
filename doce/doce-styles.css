@@ -28,19 +28,23 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 #stage.mano{cursor:ew-resize}
 #stage.dedo{cursor:pointer}
 
-/* cabecera, salas, sonido y cartela: una columna fija arriba; doce-app.js mide dónde acaba */
+/* cabecera, salas y cartela: una columna fija arriba; doce-app.js mide dónde acaba */
 .arriba{position:fixed;left:0;right:0;top:0;padding:calc(14px + env(safe-area-inset-top,0px)) calc(18px + env(safe-area-inset-right,0px)) 0 calc(18px + env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:10px;pointer-events:none;z-index:5}
 .arriba>*{pointer-events:auto}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
 .top>*{pointer-events:auto}
 .brand h1{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.brand{min-width:0}
 .brand .sub{margin:2px 0 0;font-size:12.5px;color:var(--dust);max-width:70ch}
-.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.ib{width:40px;height:40px;flex:none;border-radius:999px;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center;cursor:pointer;transition:background .15s,transform .15s}
-.ib:hover{background:rgba(255,255,255,.1)}
-.ib:active{transform:scale(.95)}
-.ib[aria-pressed="true"]{background:var(--tint);color:#071020;border-color:transparent}
-.ib svg{width:18px;height:18px}
+.tools{display:flex;flex:none;gap:8px;justify-content:flex-end}
+/* cada botón de la cabecera lleva su nombre debajo; en las pantallas bajas y en las más estrechas, donde no cabe, solo el dibujo */
+.ib{flex:none;min-width:48px;padding:0;border:0;border-radius:12px;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.ib svg{width:40px;height:40px;padding:10px;border-radius:999px;border:1px solid var(--line);background:var(--glass);transition:background .15s,transform .15s}
+.ib span{font-size:12px;line-height:1.1;color:var(--dust);white-space:nowrap}
+.ib:hover svg{background:rgba(255,255,255,.1)}
+.ib:hover span{color:var(--ink)}
+.ib:active svg{transform:scale(.95)}
+.ib[aria-pressed="true"] svg{background:var(--tint);color:#071020;border-color:transparent}
 
 .banda{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;pointer-events:none}
 .banda>*{pointer-events:auto}
@@ -53,15 +57,11 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .seg button[aria-pressed="true"]{background:rgba(255,255,255,.14);color:var(--ink)}
 .seg.sm{background:transparent;flex:none}
 .seg.sm button{padding:5px 11px;font-size:13px;font-weight:500}
-body:not([data-vista="quintas"]):not([data-vista="partes"]) #paso2{display:none}
-/* el sonido: apagado hasta que se pide */
-.oir{display:inline-flex;align-items:center;gap:8px;margin-left:auto;padding:7px 14px 7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--glass);cursor:pointer;font-size:13.5px;font-weight:600;white-space:nowrap;transition:background .15s,border-color .15s}
-.oir:hover{background:rgba(255,255,255,.1)}
-.oir svg{width:18px;height:18px;flex:none;color:var(--dust)}
-.oir .w{opacity:.25}
-.oir[aria-pressed="true"]{background:var(--tint);color:#071020;border-color:transparent}
-.oir[aria-pressed="true"] svg{color:#071020}
-.oir[aria-pressed="true"] .w{opacity:1}
+.rot{font-size:12.5px;color:var(--dust);white-space:nowrap}
+/* los dos modos de la sala 2, con su rótulo: no son otra sala */
+.grupo{display:flex;align-items:center;gap:8px;min-width:0}
+#g-paso2{margin-left:6px}
+body:not([data-vista="quintas"]):not([data-vista="partes"]) #g-paso2{display:none}
 
 /* el aviso de idioma de la base, en una línea aunque el título sea estrecho */
 .idioma.aviso{white-space:nowrap}
@@ -81,12 +81,35 @@ body:not([data-vista="quintas"]):not([data-vista="partes"]) #paso2{display:none}
 .btn.ghost:hover{background:rgba(255,255,255,.08)}
 .btn:disabled{opacity:.35;cursor:default}
 
-/* pie: barras o teclado, controles de la sala y lectura */
-.dock{position:fixed;left:0;right:0;bottom:0;padding:10px calc(18px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px));background:var(--void);border-top:1px solid var(--line);z-index:5;display:flex;flex-direction:column;gap:8px}
+/* Pie: lo primero, pegada al dibujo, la lectura; después, las barras o el teclado y los mandos de la sala. Entre los
+   centros de dos filas de mandos hay 44 px o más, para que las zonas donde responden no se pisen */
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px calc(18px + env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px));background:var(--void);border-top:1px solid var(--line);z-index:5;display:flex;flex-direction:column;gap:10px}
 .dock>*{width:100%;max-width:1180px;margin-left:auto;margin-right:auto}
+/* La lectura son dos textos: el titular, que dice lo principal de la escena, y el detalle. Ocupan siempre los renglones
+   de --lt y --ld, los llenen o no, para que el dibujo no cambie de alto al mover un control; de cada uno, doce-app.js
+   pone lo más largo que cabe entero en ellos */
+.lectura{--lt:1;--ld:2;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t x" "d d";gap:2px 16px;align-items:center;-webkit-user-select:text;user-select:text}
+.lectura p{margin:0;min-width:0;overflow:hidden}
+.lec-t{grid-area:t;font-size:20px;line-height:26px;height:calc(var(--lt)*26px);font-weight:600;letter-spacing:-.01em}
+.lec-d{grid-area:d;font-size:14px;line-height:20px;height:calc(var(--ld)*20px);color:var(--dust)}
+#b-cero{grid-area:x}
+#b-cero svg{width:15px;height:15px}
+#b-cero[aria-disabled="true"]{opacity:.55;cursor:default}
+#b-cero[aria-disabled="true"]:hover{color:var(--dust);background:transparent}
+.con-cartela #b-cero{display:none}
+/* con el recorrido abierto, las salas y los modos donde no caben en todas las paradas (lo mide doce-app.js) */
+.sin-salas .salas,.sin-salas #g-paso2{display:none}
+@media (min-width:1000px){body[data-vista="cuerda"] .lectura,body[data-vista="teclado"] .lectura{--ld:1}}
+/* en una tableta de pie, el titular algo menor y «Empezar de nuevo» solo con su dibujo: así caben en un renglón */
+@media (max-width:900px){
+  .lec-t{font-size:18px}
+  #b-cero{width:36px;height:36px;padding:0;justify-content:center}
+  #b-cero svg{width:17px;height:17px}
+  #b-cero span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+}
 
 /* sala 2: una barra por cada número de quintas o de partes. i, la barra llena; u, la hueca (la tercera, en «partes») */
-.barras{position:relative;display:flex;align-items:stretch;gap:2px;height:74px;padding-bottom:16px;touch-action:none}
+.barras{position:relative;display:flex;align-items:stretch;gap:2px;height:76px;padding-bottom:18px;touch-action:none}
 .barra{position:relative;flex:1 1 0;min-width:0;border:0;padding:0;background:transparent;border-radius:3px;cursor:pointer}
 @media (hover:hover){.barra:hover{background:rgba(255,255,255,.06)}}
 .barra::before{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line)}
@@ -96,46 +119,61 @@ body:not([data-vista="quintas"]):not([data-vista="partes"]) #paso2{display:none}
 .barra.rec i{background:var(--tint)}
 .barra[aria-pressed="true"]{background:rgba(255,255,255,.13)}
 .barra[aria-pressed="true"] i{background:var(--mal)}
-.barra.rot::after,.barra[aria-pressed="true"]::after{content:attr(data-k);position:absolute;left:-8px;right:-8px;bottom:-16px;font-size:10.5px;line-height:14px;color:var(--dust);text-align:center;font-variant-numeric:tabular-nums}
-.barra[aria-pressed="true"]::after{color:var(--ink);font-weight:600;background:var(--void);left:-6px;right:-6px;z-index:1}
+.barra.rot::after,.barra[aria-pressed="true"]::after{content:attr(data-k);position:absolute;left:-9px;right:-9px;bottom:-17px;font-size:12px;line-height:15px;color:var(--dust);text-align:center;font-variant-numeric:tabular-nums}
+.barra[aria-pressed="true"]::after{color:var(--ink);font-weight:600;background:var(--void);left:-7px;right:-7px;z-index:1}
 .barra:focus-visible{outline-offset:1px;z-index:2}
 body[data-vista="partes"] .barra u{display:block}
 
 /* sala 3: un teclado de una octava */
-.teclas{position:relative;display:flex;gap:2px;height:66px;max-width:540px;touch-action:manipulation}
+.teclas{position:relative;display:flex;gap:2px;flex:1 1 360px;max-width:540px;min-width:0;height:74px;touch-action:manipulation}
 .tecla{position:relative;flex:1 1 0;min-width:0;border:1px solid rgba(255,255,255,.2);background:rgba(238,240,255,.1);border-radius:0 0 7px 7px;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding:0 0 5px;font-size:12px;line-height:1;color:var(--dust);transition:background .12s}
-.tecla.negra{position:absolute;top:0;left:calc((100% + 2px)/7*var(--b) - 1px - (100% - 12px)/7*.3);width:calc((100% - 12px)/7*.6);height:60%;background:var(--void2);border-color:rgba(255,255,255,.26);border-radius:0 0 5px 5px;z-index:1;font-size:10.5px;padding-bottom:4px}
+.tecla.negra{position:absolute;top:0;left:calc((100% + 2px)/7*var(--b) - 1px - (100% - 12px)/7*.3);width:calc((100% - 12px)/7*.6);height:60%;background:var(--void2);border-color:rgba(255,255,255,.26);border-radius:0 0 5px 5px;z-index:1;padding-bottom:4px}
 @media (hover:hover){.tecla:hover{background:rgba(238,240,255,.2)}.tecla.negra:hover{background:#1b2452}}
 .tecla.miembro{box-shadow:inset 0 -5px 0 var(--tint);color:var(--ink)}
 .tecla[aria-pressed="true"],.tecla.negra[aria-pressed="true"]{background:var(--tint);color:#071020;border-color:transparent;font-weight:700}
 .tecla:focus-visible{z-index:2}
 
-.fila{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.mandos{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px}
+.fila{display:contents}      /* sus controles y los del sonido se reparten las mismas filas */
 .campo{display:flex;align-items:center;gap:10px;flex:1 1 300px;min-width:0}
 .campo.corto{flex:0 1 250px}
 .campo label{font-size:12.5px;color:var(--dust);white-space:nowrap}
 .campo output{font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:9.5ch;text-align:right}
 #o-parciales,#o-n{min-width:2.5ch}
-input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:28px;margin:0;min-width:60px;flex:1;cursor:pointer}
+/* el mando ocupa 44 px de alto y 8 más por cada lado, que es donde responde; se dibuja donde siempre. width:0: que su
+   ancho propio no cuente al repartir la fila */
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:44px;margin:-7px -8px;padding:0 8px;width:0;min-width:76px;flex:1;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--tint);border:2px solid var(--void);margin-top:-7px}
 input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}
 input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--tint);border:2px solid var(--void)}
-input[type=range]:focus-visible{outline-offset:0;border-radius:8px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chipb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--dust);transition:background .15s,color .15s}
-.chipb small{font-size:11.5px;font-variant-numeric:tabular-nums;opacity:.8}
+input[type=range]:focus-visible{outline-offset:-8px;border-radius:16px}
+.chips{display:flex;flex-wrap:wrap;gap:14px 6px}
+.chipb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;line-height:18px;cursor:pointer;white-space:nowrap;color:var(--dust);transition:background .15s,color .15s}
+.chipb small{font-size:12px;font-variant-numeric:tabular-nums;opacity:.85}
 .chipb svg{width:26px;height:14px;flex:none}
 .chipb:hover{color:var(--ink);background:rgba(255,255,255,.06)}
 .chipb[aria-pressed="true"]{color:var(--ink);border-color:var(--tint);background:rgba(255,255,255,.1)}
-.pie{display:flex;align-items:center}
-.lectura{flex:1;min-width:0;margin:0;font-size:13.5px;line-height:1.45;color:var(--dust);min-height:2.9em;display:flex;align-items:center;-webkit-user-select:text;user-select:text}
+
+/* El sonido, todo junto: el botón que lo enciende, lo que decide qué suena y un renglón que, apagado, pide cuidado con
+   el volumen y, encendido, dice llano lo que se está oyendo. Ese renglón guarda su sitio como la lectura (--ls) */
+.son{--ls:2;display:flex;align-items:center;gap:10px;flex:none;max-width:100%}
+.oir{flex:none;display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 11px;border-radius:999px;border:1px solid var(--tint);background:transparent;cursor:pointer;font-size:13.5px;line-height:20px;font-weight:600;white-space:nowrap;transition:background .15s,border-color .15s}
+.oir:hover{background:rgba(255,255,255,.1)}
+.oir svg{width:18px;height:18px;flex:none}
+.oir .si{display:none}
+.oir[aria-pressed="true"]{background:var(--tint);color:#071020}
+.oir[aria-pressed="true"] .si{display:inline}
+.oir[aria-pressed="true"] .no{display:none}
+.son-txt{margin:0;flex:none;width:208px;font-size:12.5px;line-height:17px;height:calc(var(--ls)*17px);color:var(--dust);overflow:hidden}
 
 /* qué se ve en cada vista */
 body[data-vista="cuerda"] #barras,body[data-vista="cuerda"] #teclas,body[data-vista="cuerda"] #f-quintas,body[data-vista="cuerda"] #f-teclado{display:none}
-body[data-vista="quintas"] #teclas,body[data-vista="quintas"] #f-cuerda,body[data-vista="quintas"] #f-teclado,body[data-vista="quintas"] #s-oye{display:none}
+body[data-vista="quintas"] #teclas,body[data-vista="quintas"] #f-cuerda,body[data-vista="quintas"] #f-teclado{display:none}
 body[data-vista="partes"] #teclas,body[data-vista="partes"] #f-cuerda,body[data-vista="partes"] #f-teclado{display:none}
 body[data-vista="teclado"] #barras,body[data-vista="teclado"] #f-cuerda,body[data-vista="teclado"] #f-quintas{display:none}
+body:not([data-vista="cuerda"]) #s-voz,body:not([data-vista="partes"]) #s-oye,body:not([data-vista="teclado"]) #s-modo{display:none}
+body[data-vista="cuerda"] #b-escala,body[data-vista="teclado"] #b-escala{display:none}
 
 /* diálogos */
 dialog{background:var(--glass2);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:20px;width:min(580px,calc(100vw - 32px));max-height:min(84vh,760px);box-shadow:0 30px 80px rgba(0,0,0,.5);-webkit-user-select:text;user-select:text}
@@ -159,6 +197,13 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 #hint{position:fixed;left:50%;top:40%;transform:translate(-50%,0);background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13.5px;pointer-events:none;z-index:4;transition:opacity .6s;white-space:nowrap}
 #hint.off{opacity:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* Lo que se pulsa responde en 44 px, con el ratón y con el dedo, aunque se dibuje más pequeño: la zona de más no se ve ni
+   ocupa. Los enlaces de la cabecera crecen sobre todo hacia arriba, sobre el título, que no se pulsa */
+.ib,.salas button,.seg button,.chipb,.oir,.btn,.idioma-x,.idioma a,.mas,#cartela .x{position:relative}
+.ib::after,.salas button::after,.seg button::after,.chipb::after,.oir::after,.btn::after,.x::after{content:"";position:absolute;inset:min(0px,calc((100% - 44px)/2))}
+.idioma a::before,.mas::before{content:"";position:absolute;inset:-13px -4px -10px}
+.idioma-x::after{content:"";position:absolute;inset:-19px -9px 0}
+.salas,.seg{position:relative;z-index:1}
 
 /* en columna: pantalla estrecha, salvo la apaisada y baja, que es de las de abajo (la misma cuenta que hace doce-app.js) */
 @media (max-width:760px) and (min-height:560px),(max-width:760px) and (orientation:portrait){
@@ -166,110 +211,179 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .arriba{padding-left:calc(12px + env(safe-area-inset-left,0px));padding-right:calc(12px + env(safe-area-inset-right,0px));gap:8px}
   .brand .sub{display:none}
   .brand h1{font-size:16px;line-height:1.15}
-  .tools{flex-wrap:nowrap;gap:6px}
-  .ib{width:36px;height:36px}
-  .ib svg{width:16px;height:16px}
+  .tools{gap:6px}
+  .ib{min-width:44px}
+  .ib svg{width:36px;height:36px;padding:9px}
+  .idioma a::before,.mas::before{inset:-16px -4px -6px}
   .salas button{padding:6px 11px 6px 7px;font-size:13px;gap:6px}
-  .salas b{width:20px;height:20px;font-size:11px}
+  .salas b{width:20px;height:20px}
   .seg button{padding:5px 11px;font-size:13px}
-  .oir{padding:6px 11px 6px 9px;font-size:13px}
-  .oir svg{width:16px;height:16px}
+  .banda{gap:6px 12px}
+  #g-paso2{margin-left:0}
   #cartela{padding:8px 6px 10px 12px}
   #cartela.open{grid-template-areas:"cab nav" "txt txt";gap:4px 8px}
   #c-tit{font-size:15.5px}
   #c-txt{font-size:13.5px;padding-right:6px}
   .c-nav{align-self:start;gap:4px}
   .c-nav .btn{padding:6px 11px;font-size:13px}
-  .dock{padding:8px calc(12px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));gap:6px}
-  .barras{height:64px;gap:1px}
-  .teclas{height:58px}
-  .fila{gap:6px 10px}
-  .campo,.campo.corto{flex:1 1 100%}
-  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-12px;padding-right:12px;flex:1 1 100%}
+  #cartela .x{margin-left:1px}      /* la zona de la equis llega hasta «Siguiente» sin quitarle nada, y por el otro lado, hasta el borde de la cartela */
+  #cartela .x::after{inset:-6px -7px -6px -5px}
+  .dock{padding:8px calc(12px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));gap:6px}
+  /* la lectura, con letra algo menor y más renglones */
+  .lectura{--lt:2;--ld:4;gap:2px 10px}
+  body[data-vista="cuerda"] .lectura,body[data-vista="teclado"] .lectura{--ld:2}
+  .lec-t{font-size:16px;line-height:20px;height:calc(var(--lt)*20px)}
+  .lec-d{font-size:13px;line-height:17px;height:calc(var(--ld)*17px)}
+  .barras{height:60px;gap:1px}
+  .teclas{height:64px;flex:1 1 100%;max-width:none}
+  .mandos{gap:11px 10px}
+  .campo{flex:1 1 100%;min-height:36px}
+  .campo.corto{flex:1 1 180px}      /* «Armónicos» y qué versión del intervalo, en una fila */
+  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:-7px -12px -7px 0;padding:7px 12px 7px 0;flex:1 1 100%}      /* el margen por dentro: la tira recorta lo que se sale de ella, y las zonas de 44 px se salen */
   .chips::-webkit-scrollbar{display:none}
-  .seg.sm button{padding:5px 9px;font-size:12.5px}
-  .lectura{font-size:13px;min-height:4.3em;align-items:flex-start}
+  .seg.sm button{padding:5px 9px;font-size:12.5px;line-height:18px}
+  /* el sonido, a lo ancho: sus botones en una fila y el renglón debajo */
+  .son{--ls:1;flex:1 1 100%;flex-wrap:wrap;gap:5px 7px}
+  .oir{padding:6px 12px 6px 10px;gap:7px}
+  .son .chipb{padding:5px 10px}
+  .son-txt{width:100%;line-height:16px;height:calc(var(--ls)*16px)}
   #hint{white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 48px);border-radius:16px}
+}
+/* en columna, pero con el ancho de una tableta pequeña, la lectura cabe en menos renglones */
+@media (min-width:660px) and (max-width:760px) and (min-height:560px){.lectura{--lt:1;--ld:2}}
+@media (max-width:389px){
+  .son .chipb svg{display:none}      /* «Oír la escala», sin su dibujo: así cabe al lado de los demás */
+  /* el aviso de idioma, por debajo de los nombres de los botones, que a este ancho ya toca; su aspa crece hacia abajo */
+  .top .idioma.aviso{margin:16px 0 10px}
+  .idioma-x::after{inset:-3px -9px -15px}
 }
 @media (max-width:380px){
   .brand h1{font-size:15px}
   .tools{gap:5px}
-  .ib{width:32px;height:32px}
+  .ib svg{width:32px;height:32px;padding:8px}
   .salas button{padding:6px 8px 6px 6px;font-size:12.5px;gap:5px}
-  .oir span{display:none}
-  .oir{padding:7px 9px}
+  .lec-t{font-size:15px;line-height:19px;height:calc(var(--lt)*19px)}
 }
-/* y en las más estrechas (320 px) las salas van sin número, que si no no caben */
+/* y en las más estrechas (320 px) las salas van sin número y los botones de la cabecera sin nombre, que si no no caben */
 @media (max-width:350px){
   .salas b{display:none}
   .salas button{padding:6px 10px}
+  .seg button{padding:5px 8px}
+  .seg.sm button{padding:5px 7px;min-width:44px}
+  .campo.corto{flex-basis:150px;gap:8px}
+  .grupo{gap:6px}
+  .ib{min-width:0}
+  .ib span{display:none}
+  .tools{gap:12px}
+  .top .idioma.aviso{margin-top:8px}
+  .idioma-x::after{inset:-6px -9px -12px}
+  .banda{row-gap:7px}
+}
+/* en 320 px, el botón del sonido, solo con su dibujo: así los controles de cada sala caben en su fila */
+@media (max-width:330px){
+  .oir{padding:7px 12px}
+  .oir span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 }
 /* Cuando el dibujo se queda sin alto, doce-app.js aprieta la interfaz por pasos hasta que quepa (APRIETO dice con
    cuántos píxeles salta cada uno); cada clase se suma a las anteriores. Con el recorrido abierto se retira antes lo
    que la cartela ya explica. Los controles marcados .sec son los que una sala puede perder sin quedarse sin manejo. */
-/* paso 1: todo más prieto y sin subtítulo; con el recorrido, sin salas (la cartela ya lleva de una a otra) */
-.ap1 .arriba{gap:6px}
-.ap1 .dock{gap:4px}
-.ap1 .barras{height:56px}
-.ap1 .teclas{height:50px}
-.ap1 .brand .sub{display:none}
-.ap1 .lectura{min-height:0;font-size:12.5px;line-height:1.4}
-.ap1 #c-txt{font-size:13px;line-height:1.4}
-.ap1.con-cartela:not(.low) .salas,.ap1.con-cartela:not(.low) #paso2{display:none}
-/* paso 2: con el recorrido, sin lectura */
-.ap2 .lectura{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.ap2.con-cartela .pie{display:none}
-/* paso 3: barras y teclado más bajos y la lectura en dos líneas; con el recorrido, sin controles secundarios */
-.ap3 .barras{height:46px}
-.ap3 .teclas{height:44px}
-.ap3 .lectura{-webkit-line-clamp:2}
-.ap3.con-cartela .sec{display:none}
-/* paso 4, el último: sin controles secundarios; con el recorrido, sin cabecera (la cartela tiene su propio botón de cerrar) */
-.ap4 .sec{display:none}
-.ap4.con-cartela .top{display:none}
+/* pasos 1 y 2: en la sala 2, el detalle de la lectura en dos renglones y luego en uno, con las barras más bajas */
+.ap1 body:is([data-vista="quintas"],[data-vista="partes"]) .lectura{--ld:2}
+.ap2 body:is([data-vista="quintas"],[data-vista="partes"]) .lectura{--ld:1}
+.ap2 .barras{height:54px}
+/* paso 3: todo más prieto y sin subtítulo; con el recorrido, sin lectura: ahí el dibujo hace más falta que repetir lo que
+   ya cuenta la cartela */
+.ap3 .arriba{gap:6px}
+.ap3 .dock{gap:5px}
+.ap3 .teclas{height:54px}
+.ap3 .brand .sub{display:none}
+.ap3.con-cartela .lectura{display:none}
+.ap3 #c-txt{font-size:13px;line-height:1.4}
+.ap3.low.con-cartela .sec{display:none}      /* ahí la cartela llega hasta el pie: lo que este encoge lo gana su texto */
+/* paso 4: las barras, más bajas todavía; en las salas 1 y 3, cuyo detalle no cabe en un renglón, sin él */
+.ap4 .barras{height:48px}
+.ap4 body:is([data-vista="cuerda"],[data-vista="teclado"]) .lec-d{display:none}
+/* paso 5: el teclado, más bajo y la lectura, sin detalle en ninguna sala; con el recorrido, sin controles secundarios */
+.ap5 .teclas{height:46px}
+.ap5 .lec-d{display:none}
+.ap5.con-cartela .sec{display:none}
+/* paso 6, el último: sin controles secundarios; con el recorrido, sin cabecera (la cartela tiene su propio botón de
+   cerrar). El botón del sonido y su aviso no se quitan nunca */
+.ap6 .sec{display:none}
+.ap6.con-cartela .top{display:none}
 /* pantallas bajas (móvil apaisado): cabecera y pie mínimos para que quede dibujo */
 .low .arriba{padding-top:calc(8px + env(safe-area-inset-top,0px));gap:6px}
 .low .top{position:absolute;right:calc(18px + env(safe-area-inset-right,0px));top:calc(8px + env(safe-area-inset-top,0px));left:auto}
 .low .brand{display:none}
-.low .tools{flex-wrap:nowrap}
-.low .ib{width:34px;height:34px}
-.low .banda{padding-right:130px;gap:6px 8px}
-.low .oir{margin-left:0}
+.low .tools{gap:10px}
+.low .ib{min-width:0}
+.low .ib svg{width:34px;height:34px;padding:8px}
+.low .ib span{display:none}
+.low .banda{padding-right:144px;gap:6px 8px}
+.low #g-paso2{margin-left:0}
 .low .salas button{padding:5px 12px 5px 6px}
 .low .seg button{padding:5px 10px}
-.low .dock{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px));gap:4px}
-.low .barras{height:44px}
-.low .teclas{height:40px;max-width:420px}
-.low .campo{flex-basis:240px}
-.low .campo.corto{flex-basis:190px}
-.low .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:1 1 200px}
-.low .lectura{display:block;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.low .dock{padding-top:5px;padding-bottom:calc(5px + env(safe-area-inset-bottom,0px));gap:4px}
+.low .barras{height:42px;padding-bottom:16px;margin-bottom:3px}
+.low .teclas{height:46px;flex:1 1 290px;max-width:420px}
+.low .mandos{gap:11px 14px;min-height:34px}
+.low .campo{flex-basis:160px}
+.low #c-puente,.low #c-q{flex-basis:236px}
+.low .campo.corto{flex-basis:176px}
+.low .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:1 1 150px;min-width:0;margin-block:-7px;padding-block:7px}
+/* en la sala 3 el sonido va al lado del teclado, con su renglón debajo de los botones; la fila de abajo, a 22 px del
+   borde de la pantalla, que es donde se acaba lo que se puede pulsar */
+.low body[data-vista="teclado"] .dock{padding-bottom:calc(7px + env(safe-area-inset-bottom,0px))}
+.low:not(.ap6):not(.ap3.con-cartela) body[data-vista="teclado"] .son{--ls:1;flex-wrap:wrap;gap:2px 8px;width:356px}
+.low:not(.ap6):not(.ap3.con-cartela) body[data-vista="teclado"] .son-txt{width:100%;line-height:15px;height:15px;font-size:12px}
+/* la lectura, a lo ancho: el titular y, a su lado, el detalle en dos renglones */
+.low body .lectura{--lt:1;--ld:2;grid-template-columns:minmax(0,max-content) minmax(0,1fr) auto;grid-template-areas:"t d x";gap:0 18px}
+.low body .lec-d{display:block}      /* aquí va al lado del titular: no quita alto */
+.low .lec-t{font-size:16px;line-height:21px;height:21px}
+.low .lec-d{font-size:12.5px;line-height:16px;height:calc(var(--ld)*16px)}
+.low #b-cero{width:28px;height:28px;padding:0;justify-content:center}
+.low #b-cero::after{inset:-21px -10px 2px}      /* hacia el dibujo: justo debajo está ya la zona de los mandos */
+.low #b-cero span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 /* si además es estrecha, de las salas que no se están viendo queda solo el número (el nombre sigue ahí para quien no
-   mira la pantalla) y el botón del sonido se queda en su icono: así salas, paso y sonido caben en una fila */
+   mira la pantalla): así caben en una fila con los modos de la sala 2 */
 @media (max-width:899px){
-  .low .salas button[aria-selected="false"]{padding:5px 6px}
+  .low .salas button[aria-selected="false"]{padding:5px 11px}
   .low .salas button[aria-selected="false"] span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 }
 @media (max-width:759px){
-  .low .oir span{display:none}
-  .low .oir{padding:7px 9px}
+  .low #g-paso2 .rot{display:none}
+  /* y todo el sonido, en la fila del mando: el botón, solo con su dibujo, y el renglón, en su versión corta */
+  .low .oir{padding:6px 10px}
+  .low .oir span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .low .son .chipb svg{display:none}
+  .low .son .chipb{padding:5px 10px}
+  .low .son-txt{width:164px;font-size:12px;line-height:16px;height:calc(var(--ls)*16px)}
+  .low:not(.ap6):not(.ap3.con-cartela) body[data-vista="teclado"] .son{width:302px}
+  .low #c-n{flex-basis:140px}
+  .low #l-n{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}      /* qué cuenta el mando lo dicen el modo y el titular */
 }
-/* Con el recorrido se retiran las salas, que la cartela ya lleva de una a otra, y la lectura; el sonido recupera su
-   nombre. Y si hay ancho (560 px, la misma cuenta que hace doce-app.js), la cartela se pone de lado: una columna a la
-   derecha, bajo las herramientas y hasta el pie (--pie lo mide doce-app.js), y el dibujo se queda con el resto. El
-   texto, si no cabe, se desplaza dentro de la cartela. La columna se ajusta a su texto donde el navegador aplica
-   align-self a una caja de posición fija (la cartela lo trae puesto); donde no, ocupa todo el alto, que también vale.
-   Ajustada a su texto, la caja no se encoge sola hasta el hueco que hay (su alto mínimo es el del texto entero): el
-   tope de alto es lo que la detiene antes del pie y hace que el texto se desplace. */
-.low.con-cartela .salas,.low.con-cartela #paso2,.low.con-cartela .pie{display:none}
-.low.con-cartela .oir span{display:inline}
-.low.con-cartela .oir{padding:7px 14px 7px 11px}
+/* y en la sala 2 de las más estrechas, tampoco el nombre de la que se ve: los de sus modos ya lo dicen, y así no hace
+   falta otra fila */
+@media (max-width:639px){
+  .low body:is([data-vista="quintas"],[data-vista="partes"]) .salas button{padding:5px 12px}
+  .low body:is([data-vista="quintas"],[data-vista="partes"]) .salas button span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+}
+@media (max-width:500px){.low .lec-t{font-size:13px;letter-spacing:-.015em}}      /* que el titular quepa entero en un renglón */
+/* Con el recorrido se retira también la lectura. Y si hay ancho (560 px, la
+   misma cuenta que hace doce-app.js), la cartela se pone de lado: una columna a la derecha, bajo las herramientas y
+   hasta el pie (--pie lo mide doce-app.js), y el dibujo se queda con el resto. El texto, si no cabe, se desplaza dentro
+   de la cartela. La columna se ajusta a su texto donde el navegador aplica align-self a una caja de posición fija (la
+   cartela lo trae puesto); donde no, ocupa todo el alto, que también vale. Ajustada a su texto, la caja no se encoge
+   sola hasta el hueco que hay (su alto mínimo es el del texto entero): el tope de alto es lo que la detiene antes del
+   pie y hace que el texto se desplace. */
+.low.con-cartela .lectura{display:none}
 .low #cartela.open{grid-template-areas:"cab nav" "txt txt";padding:8px 8px 8px 12px}
 .low #c-tit{font-size:15.5px}
 .low #c-txt{font-size:13px;line-height:1.4}
 .low .c-nav{align-self:start;gap:4px}
 .low .c-nav .btn{padding:5px 10px;font-size:13px}
-.low #cartela .x{width:28px;height:28px}
+.low #cartela .x{width:28px;height:28px;margin-left:3px}
+.low #cartela .x::after{inset:-8px -9px -8px -7px}      /* hasta «Siguiente», sin quitarle nada, y hasta el borde de la cartela */
 @media (min-width:560px){
   .low #cartela.open{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));top:calc(50px + env(safe-area-inset-top,0px));bottom:var(--pie,120px);max-height:calc(100% - 50px - env(safe-area-inset-top,0px) - var(--pie,120px));width:clamp(270px,42%,360px);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"num nav" "tit tit" "txt txt";gap:2px 8px}
   .low .c-cab{display:contents}

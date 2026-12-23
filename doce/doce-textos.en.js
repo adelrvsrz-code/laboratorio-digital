@@ -2,7 +2,8 @@
    translation: same keys, same figures (doce-check.js enforces both), British spelling.
      ui          fixed texts: those of the template (t:key markers) and those doce-app.js asks for
      f           sentences with data in them; functions, because word order changes with the language.
-                 Figures arrive already written in this language's format (base-fmt.js), unit included
+                 Figures arrive already written in this language's format (base-fmt.js), unit included.
+                 Names ending in «Corta» say the same in less room: doce-app.js shows the longest that fits
      solfa       names of the seven notes, C to B; doce-app.js adds sharps and flats
      intervalos  name of each interval in room 1
      afinaciones name of each tuning in room 3
@@ -24,27 +25,36 @@ const T = {
     'herramientas': 'Tools',
     'cerrar': 'Close',
     'recorrido': 'Guided tour',
+    'recorrido.corto': 'Tour',
     'recorrido.tip': 'Guided tour (r)',
     'recorrido.cerrar': 'Close the tour',
     'anterior': 'Back',
     'siguiente': 'Next',
     'fin': 'Finish',
     'fuera': 'Beyond the screen',
+    'fuera.corto': 'Notes',
+    'fuera.boton': 'Notes: beyond the screen',
     'fuera.tip': 'Beyond the screen (i)',
     'fuera.titulo': 'Beyond the screen',
     'fuera.texto': 'Where all this comes from, and how certain each figure is.',
     'ayuda': 'Help',
+    'ayuda.corto': 'Help',
     'ayuda.tip': 'Help (?)',
+    'cero': 'Start again',
+    'cero.tip': 'Put the room back as it opens',
 
     'salas': 'Rooms',
     'sala.cuerda': 'The string',
     'sala.quintas': 'The fifths',
     'sala.teclado': 'Sharing it out',
     'pasos2': 'How the octave is divided',
+    'pasos2.rot': 'In this room:',
     'paso.quintas': 'Pure fifths',
     'paso.partes': 'Equal parts',
     'sonido': 'Sound',
     'sonido.tip': 'Turn the sound on or off (s)',
+    'son.apagado': 'Off. Start with the volume low; headphones work best.',
+    'son.apagado.corto': 'Start with the volume low; headphones work best.',
 
     'barras': 'A bar for each number of fifths or of parts. The arrow keys move from bar to bar.',
     'teclas': 'A keyboard spanning an octave. The arrow keys move from key to key.',
@@ -83,6 +93,7 @@ const T = {
     'lec.unisono': 'With the string unshortened, both give the same note.',
     'lec.nada': 'No harmonic of either note falls near a harmonic of the other.',
     'lec.seno': 'With a single harmonic per note there is nothing left to clash: the beating all but vanishes.',
+    'lec.entera': 'The whole octave, undivided.',
     'lec.record': 'No shorter chain gets this close.',
     'lec.recordp': 'No smaller division does this well with the fifth.',
     'lec.lobo': 'This is the wolf fifth.',
@@ -114,37 +125,70 @@ const T = {
     barraP: (n, q, t) => `${n} parts: the fifth, ${q} from pure; the third, ${t}`,
 
     cuerdaPura: (nombre, razon, parte) => `Pure ${nombre}, ${razon}: the short string is ${parte} the length of the whole string.`,
+    cuerdaPuraCorta: (nombre, razon, parte) => `Pure ${nombre}, ${razon}: ${parte} of the string.`,
     cuerdaTemp: (nombre, cents, dif, mas) => `Tempered ${nombre}: ${cents}, ${dif} ${mas ? 'more' : 'less'} than the pure interval.`,
+    cuerdaTempCorta: (nombre, dif, mas) => `Tempered ${nombre}: ${dif} ${mas ? 'more' : 'less'} than the pure interval.`,
     cuerdaCerca: (cents, dif, mas, nombre) => `The short string sounds ${cents} above the whole string: ${dif} ${mas ? 'more' : 'less'} than a pure ${nombre}.`,
+    cuerdaCercaCorta: (cents, dif, mas, nombre) => `${cents}: ${dif} ${mas ? 'more' : 'less'} than a pure ${nombre}.`,
     cuerdaLibre: cents => `The short string sounds ${cents} above the whole string.`,
     mayus: s => s.charAt(0).toUpperCase() + s.slice(1),
 
     coincide: (k, m, f) => `Harmonic ${k} of the lower note and harmonic ${m} of the higher note meet at ${f}: no beating.`,
-    bate: (k, m, f1, f2, veces) => `Harmonic ${k} of the lower note (${f1}) and harmonic ${m} of the higher (${f2}) beat ${veces} times a second.`,
-    bateLento: (k, m, f1, f2, seg) => `Harmonic ${k} of the lower note (${f1}) and harmonic ${m} of the higher (${f2}) give a beat every ${seg} seconds.`,
+    /* how many times a second, or every how many seconds, also when the figure is 1 */
+    veces: x => x === '1' ? 'once a second' : `${x} times a second`,
+    cada: x => x === '1' ? 'every second' : `every ${x} seconds`,
+    unas: x => 'about ' + T.f.veces(x),
+    bate: (k, m, f1, f2, x) => `Harmonic ${k} of the lower note (${f1}) and harmonic ${m} of the higher (${f2}) beat ${T.f.veces(x)}.`,
+    bateLento: (k, m, f1, f2, x) => `Harmonic ${k} of the lower note (${f1}) and harmonic ${m} of the higher (${f2}) give a beat ${T.f.cada(x)}.`,
     aspero: (k, m, dif) => `Harmonic ${k} of the lower note and harmonic ${m} of the higher lie ${dif} apart: too far to count beats, so it sounds rough.`,
-    notasBaten: (f1, f2, veces) => `The notes, at ${f1} and ${f2}, beat ${veces} times a second.`,
-    notasLento: (f1, f2, seg) => `The notes, at ${f1} and ${f2}, give a beat every ${seg} seconds.`,
+    notasBaten: (f1, f2, x) => `The notes, at ${f1} and ${f2}, beat ${T.f.veces(x)}.`,
+    notasLento: (f1, f2, x) => `The notes, at ${f1} and ${f2}, give a beat ${T.f.cada(x)}.`,
     notasAspero: (f1, f2) => `The notes, at ${f1} and ${f2}, are too close to sound clean and too far apart for beats to be counted.`,
 
-    cadena: (n, dist, encima, una) => `After ${una ? 'a single pure fifth' : n + ' pure fifths'} you land ${dist} ${encima ? 'above' : 'below'} where you started.`,
+    caben: (n, oct, dist, sobra, una, unaOct) => `${una ? 'A single pure fifth' : n + ' pure fifths'} ${sobra ? una ? 'does not fit into' : 'do not fit into' : una ? 'falls short of' : 'fall short of'} ${unaOct ? 'an octave' : oct + ' octaves'}: ${dist} ${sobra ? 'left over' : 'missing'}.`,
+    repartidos: (hueco, n, parte, menos) => `Shared out: ${hueco}\u00A0÷\u00A0${n}\u00A0=\u00A0${parte} ${menos ? 'less' : 'more'} in each fifth.`,
     pasos2: (n, v1, c1, v2, c2) => `The ${n} notes leave steps of two sizes: ${v1} of ${c1} and ${v2} of ${c2}.`,
     pasos3: (n, v1, c1, v2, c2, v3, c3) => `The ${n} notes leave steps of three sizes: ${v1} of ${c1}, ${v2} of ${c2} and ${v3} of ${c3}.`,
 
+    iguales: (n, oct, hueco, parte, menos, unaOct) => `${n} equal fifths do ${menos ? 'fit into' : 'reach'} ${unaOct ? 'an octave' : oct + ' octaves'}: ${hueco}\u00A0÷\u00A0${n}\u00A0=\u00A0${parte} ${menos ? 'less' : 'more'} each.`,
+    repartoCorto: (hueco, n, parte, menos) => `${hueco}\u00A0÷\u00A0${n}\u00A0=\u00A0${parte} ${menos ? 'less' : 'more'} in each fifth.`,
     partes: (n, paso) => `The octave in ${n} equal parts of ${paso}.`,
-    parteQ: (m, dif, larga) => `The closest fifth, ${m} steps, is ${dif} ${larga ? 'wide' : 'narrow'}.`,
-    parteT: (m, dif, larga) => `The major third, ${m} steps, ${dif} ${larga ? 'wide' : 'narrow'}.`,
+    parteQ: (m, dif, larga, uno) => `The closest fifth, ${m} ${uno ? 'step' : 'steps'}, is ${dif} ${larga ? 'wide' : 'narrow'}.`,
+    parteT: (m, dif, larga, uno) => `The major third, ${m} ${uno ? 'step' : 'steps'}, ${dif} ${larga ? 'wide' : 'narrow'}.`,
 
     afPura: (a, b, dif) => `Eleven pure fifths; the fifth that closes the circle, ${a} to ${b}, ends up ${dif} narrow.`,
+    afPuraCorta: (a, b, dif) => `Eleven pure fifths; the closing fifth, ${a} to ${b}, ${dif} narrow.`,
+    afPuraMinima: dif => `Eleven pure fifths; the last, ${dif} narrow.`,
     afIgual: dif => `All twelve fifths alike: ${dif} narrow each. No wolf.`,
+    afIgualCorta: dif => `All twelve fifths, ${dif} narrow. No wolf.`,
     afGeneral: (dif, largas, a, b, lobo, loboLargo) => `Eleven fifths ${dif} ${largas ? 'wide' : 'narrow'}; the fifth that closes the circle, ${a} to ${b}, comes out ${lobo} ${loboLargo ? 'wide' : 'narrow'}.`,
+    afGeneralCorta: (dif, largas, a, b, lobo, loboLargo) => `Eleven fifths ${dif} ${largas ? 'wide' : 'narrow'}; the closing fifth, ${a} to ${b}, ${lobo} ${loboLargo ? 'wide' : 'narrow'}.`,
+    afGeneralMinima: (dif, largas, lobo, loboLargo) => `Eleven fifths ${dif} ${largas ? 'wide' : 'narrow'}; the last, ${lobo} ${loboLargo ? 'wide' : 'narrow'}.`,
     desv: (dif, larga) => dif == null ? 'pure' : `${dif} ${larga ? 'wide' : 'narrow'}`,
     selNota: (nota, f) => `${nota} sounds, at ${f}.`,
     selQuinta: (a, b, desv) => `From ${a} to ${b}, the fifth is ${desv}.`,
     selTercera: (a, b, desv) => `From ${a} to ${b}, the major third is ${desv}.`,
     selAcorde: (nota, q, t) => `${nota} major: fifth ${q}; third ${t}.`,
-    ritmo: (tipo, x) => tipo === 'quieto' ? 'no beating' : tipo === 'lento' ? `a beat every ${x} seconds` : tipo === 'bate' ? `${x} beats a second` : 'rough',
+    ritmo: (tipo, x) => tipo === 'quieto' ? 'no beating' : tipo === 'lento' ? `a beat ${T.f.cada(x)}` : tipo === 'bate' ? `beats ${T.f.veces(x)}` : 'rough',
     acordeBate: (q, t) => `The fifth: ${q}. The third: ${t}.`,
+
+    /* what there is to hear, in plain words: next to the sound button and above the strip that draws the beating */
+    seOye: (tipo, x) => tipo === 'quieto' ? 'The sound holds still: there is no pulse to hear.'
+      : tipo === 'muylento' ? `You hear a very slow pulse, ${T.f.cada(x)}.`
+      : tipo === 'lento' ? `You hear a slow pulse, ${T.f.unas(x)}.`
+      : tipo === 'rapido' ? `You hear a fast pulse, ${T.f.unas(x)}.`
+      : tipo === 'aspero' ? 'It sounds rough: the pulse is too fast to count.'
+      : tipo === 'una' ? 'A single note sounds: with no other beside it, there is no pulse.'
+      : 'Both notes sound, with hardly any pulse between them.',
+    seOyeDebil: (seg, x) => `It sounds rough and pulses faintly, ${seg ? `once ${T.f.cada(x)}` : T.f.unas(x)}.`,
+    seOyeCorto: (tipo, x) => tipo === 'quieto' ? 'There is no pulse to hear.' : tipo === 'muylento' ? `It pulses ${T.f.cada(x)}.`
+      : tipo === 'lento' || tipo === 'rapido' ? `It pulses ${T.f.unas(x)}.` : tipo === 'aspero' ? 'It sounds rough.' : tipo === 'una' ? 'A single note sounds.' : 'There is hardly any pulse.',
+    late: (tipo, x) => tipo === 'quieto' ? 'does not pulse' : tipo === 'lento' ? `pulses ${T.f.cada(x)}` : tipo === 'bate' ? `pulses ${T.f.veces(x)}` : 'sounds rough',
+    lateCorto: (tipo, x) => tipo === 'quieto' ? 'no pulse' : tipo === 'lento' ? T.f.cada(x) : tipo === 'bate' ? `${x} a second` : 'rough',
+    seOyeAcorde: (q, t) => `The fifth ${q}; the third ${t}.`,
+    seOyeAcordeCorto: (q, t) => `Fifth: ${q}. Third: ${t}.`,
+    cvBate: (f1, f2, lento, x) => `${f1} + ${f2} · rises and falls ${lento ? `once ${T.f.cada(x)}` : T.f.veces(x)}`,
+    cvBateCorto: (f1, f2, lento, x) => `${f1} + ${f2} · ${lento ? `once ${T.f.cada(x)}` : T.f.veces(x)}`,
   },
 
   solfa: ['C', 'D', 'E', 'F', 'G', 'A', 'B'],

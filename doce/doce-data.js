@@ -3,6 +3,10 @@
 /* vistas: la sala 1 es «cuerda»; la sala 2 tiene dos pasos, «quintas» (puras, apiladas) y «partes» (la octava en
    partes iguales); la sala 3 es «teclado». Son también el enlace (#teclado). */
 const VISTAS = ['cuerda', 'quintas', 'partes', 'teclado'];
+/* otros nombres con los que un enlace puede abrir una vista: el de la pestaña de la sala 3 es «El reparto» y quien
+   teclea la dirección prueba #reparto. La página sigue escribiendo el de VISTAS. Sin prototipo: lo que llega en un
+   enlace no puede encontrar aquí nada que no se haya puesto */
+const ALIAS = Object.assign(Object.create(null), { reparto: 'teclado' });
 
 /* Altura de referencia: el la de 440 Hz (ISO 16). De él salen, por semitonos iguales, la cuerda entera de la sala 1
    (el la una octava más grave), el fa del que parte la cadena de quintas de la sala 2 y el do del teclado de la
@@ -50,8 +54,9 @@ const AFINACIONES = [
 
 /* batidos, en veces por segundo: por debajo de `quieto` (uno cada medio minuto largo) dos armónicos coinciden; hasta
    `corte` el batido se puede contar; hasta `aspero` ya solo se nota como aspereza. Los dos últimos son límites
-   aproximados, que cambian con la altura y con quien escucha (ver doce-NOTAS.md) */
-const BATIDO = { quieto: .03, corte: 15, aspero: 60 };
+   aproximados, que cambian con la altura y con quien escucha (ver doce-NOTAS.md). lento: hasta cuántas veces por
+   segundo se le llama lento al decirlo llano */
+const BATIDO = { quieto: .03, lento: 4, corte: 15, aspero: 60 };
 /* la tira que dibuja el batido: batidos que caben y duración mínima y máxima, en segundos */
 const TIRA = { ciclos: 5, min: 1.5, max: 6 };
 /* sonido: volumen; escala, segundos que dura una escala entera; pasoMin y pasoMax, lo que dura cada nota */
