@@ -65,9 +65,15 @@ const T = {
     'vec.tiempo': 'Y antes de la historia:',
     'vec.tiempo.n': 'Hace cuánto',
     'pista': 'Arrastra el tiempo',
+    /* el aviso de entrada, de más largo a más corto: va el más largo que cabe entero. *Así*, en negrita */
+    'aviso': 'Cómo se lee el dibujo',
+    'aviso.cerrar': 'Cerrar el aviso',
+    'aviso.1': 'Cada fila es *un lugar del mapa de hoy*, no un país de entonces. Solo llevan *color* los imperios que ocuparon tres lugares o más: el color dice «es el mismo», no «es más importante».',
+    'aviso.2': 'Cada fila es *un lugar del mapa de hoy*, no un país de entonces. Solo llevan *color* los imperios que ocuparon tres lugares o más.',
+    'aviso.3': 'Cada fila es *un lugar de hoy*, no un país de entonces. Llevan *color* los imperios que ocuparon tres o más.',
     'hoy': 'hoy',
     'otros': 'En otros lugares',
-    'nada': 'Nada en este dibujo',
+    'nada': 'sin estados fechados',      /* una fila sin nada bajo el corte, en el dibujo y en «Lugar por lugar»; la ayuda lo cita tal cual */
 
     'reinado': 'reinado',
     'papado': 'papa',
@@ -87,6 +93,8 @@ const T = {
     'ayuda.que': 'Cada fila es un lugar del mapa de hoy, no un país de entonces. Las bandas son los estados que lo ocuparon; si dos coinciden, se reparten la fila. Debajo asoman los reinados cuando te acercas. Los puntos son sucesos, y una puntada une los que tocan a dos lugares.',
     'ayuda.color': 'Solo llevan color los imperios que tienen banda en tres o más de los trece lugares, el mismo en todos ellos. Los demás van en gris: el color dice «es el mismo», no «es más importante».',
     'ayuda.duda': 'Un borde que se desvanece es una fecha en la que las fuentes no coinciden: mide lo que va de la una a la otra. En el corte, cada gobernante lleva entre paréntesis su estado, y lo que no es seguro ese año se escribe más apagado.',
+    'ayuda.frase': 'La frase nombra a seis como mucho, y los lugares se turnan de año en año para que ninguno quede siempre fuera. Al final dice en cuántos más hay algo, y eso abre «Lugar por lugar», donde están todos con sus fechas.',
+    'ayuda.vacio': 'A los gobernantes se les sigue uno a uno entre 1400 y 1800, donde se conocen; antes y después solo salen algunos, y donde no hay ninguno se nombra el estado. Una fila que dice «sin estados fechados» no es un lugar vacío: es que no hemos encontrado un estado con fechas que poner en ella.',
     'ayuda.arrastrar': 'Arrastrar',
     'ayuda.arrastrar.que': 'mover el tiempo',
     'ayuda.rueda': 'Rueda o pellizco',
@@ -132,10 +140,16 @@ const T = {
     imperio: (c, y) => c === 'roma' && y > 476 ? 'el Imperio bizantino' : T.imperios[c],
 
     /* La lectura de un año: qué ocurrió y quiénes coincidían. m dice cómo es ese año: 'hacia', si la fecha del suceso elegido es
-       dudosa; 'hoy', si es el año en curso, y entonces el verbo va en presente. Un año de menos de cuatro cifras se dice «el año 1» */
+       dudosa; 'hoy', si es el año en curso, y entonces el verbo va en presente. Un año de menos de cuatro cifras se dice «el año 1».
+       mas: lo que va detrás de los nombres, ya escrito (f.mas), o nada */
     elAno: a => /^\*?\d{1,3}\*?$/.test(a) ? `el año ${a}` : a,
-    corte: (ano, cuando, quienes, m) => `${m === 'hacia' ? 'Hacia' : 'En'} ${T.f.elAno(ano)}${cuando.length ? `, cuando ${T.f.lista(cuando)}` : ''}${quienes.length ? `${cuando.length ? ',' : ''} ${T.f.hubo(quienes, m === 'hoy')}` : ''}.`,
-    vez: (ano, quienes, m) => `${m === 'hacia' ? 'Hacia' : 'En'} ${T.f.elAno(ano)}${quienes.length ? ' ' + T.f.hubo(quienes, m === 'hoy') : ''}.`,      /* sin sus lugares, para cuando no caben */
+    corte: (ano, cuando, quienes, m, mas) => `${m === 'hacia' ? 'Hacia' : 'En'} ${T.f.elAno(ano)}${cuando.length ? `, cuando ${T.f.lista(cuando)}` : ''}${quienes.length ? `${cuando.length ? ',' : ''} ${T.f.hubo(quienes, m === 'hoy')}${mas ? `, ${mas}` : ''}` : ''}.`,
+    vez: (ano, quienes, m, mas) => `${m === 'hacia' ? 'Hacia' : 'En'} ${T.f.elAno(ano)}${quienes.length ? ` ${T.f.hubo(quienes, m === 'hoy')}${mas ? `, ${mas}` : ''}` : ''}.`,      /* sin sus lugares, para cuando no caben */
+    /* con sus lugares pero sin verbo, para un móvil estrecho: es lo último que se prueba antes de quitar los lugares */
+    escueta: (ano, quienes, m, mas) => `${m === 'hacia' ? 'Hacia' : 'En'} ${T.f.elAno(ano)}: ${T.f.lista(quienes)}${mas ? `, ${mas}` : ''}.`,
+    /* lo que la frase calla (mas): en cuántos lugares más hay algo. Va detrás de los nombres, y abre «Lugar por lugar». La breve es
+       para cuando la entera no deja sitio a los lugares de los que sí se nombran */
+    mas: (n, breve) => breve ? `y ${n} más` : n === 1 ? 'y 1 lugar más' : `y ${n} lugares más`,
     /* uno solo puede ser plural: «estaban los Reyes Católicos», «estaban Huáscar y Atahualpa» y «estaba el reino de Asturias y León» */
     hubo: (v, hoy) => `${v.length > 1 ? (hoy ? 'coinciden' : 'coincidían') : /^\*?(los|las) /.test(v[0]) || !/^\*?(el|la) /.test(v[0]) && / y /.test(v[0]) ? (hoy ? 'están' : 'estaban') : hoy ? 'está' : 'estaba'} ${T.f.lista(v)}`,
     ocupa: (imperio, lugares) => `${T.f.may(imperio)} ${/^\*?los /.test(imperio) ? 'estaban' : 'estaba'} en ${T.f.lista(lugares)}.`,
@@ -144,13 +158,14 @@ const T = {
     /* la de un tramo: lo que dura lo elegido, o una vida */
     elegido: (n, i, z, dura) => `${T.f.may(n)}: ${T.f.deA(i, z)}, ${dura}.`,
     elegidoBreve: (n, dura) => `${T.f.may(n)}, ${dura}.`,
-    vida: (tramo, n) => `${T.f.may(tramo)}, lo que dura una vida de ${n} años.`,
-    caben: v => `En ese tiempo hubo ${T.f.lista(v.map((x, i) => x.l === 'ita' ? `${x.n} papas` : `${x.n}${v.slice(0, i).some(q => q.l !== 'ita') ? '' : ' reinados'} ${x.en}`))}.`,
+    vida: (tramo, n) => `${T.f.may(tramo)}, una vida de ${n} años.`,
+    caben: v => `Hubo ${T.f.lista(v.map((x, i) => x.l === 'ita' ? `${x.n} papas` : `${x.n}${v.slice(0, i).some(q => q.l !== 'ita') ? '' : ' reinados'} ${x.en}`))}.`,
     entero: v => `A la vez: ${T.f.lista(v)}.`,
     entretanto: v => `Entretanto: ${v.join('; ')}.`,
 
     aLaVez: v => `${T.f.may(T.f.lista(v))}.`,
     lectura: (fecha, ca) => ca ? `hacia ${fecha}` : fecha,
+    hacia: fecha => `h.\u00a0${fecha}`,      /* en corto, para la lista de un corte: «h. 1200» */
     irAlAno: s => `Ir al año ${s}`,
     enAno: s => `En ${T.f.elAno(s)}`,
     cuandoEmpieza: s => `A la vez, cuando empezó (${s})`,

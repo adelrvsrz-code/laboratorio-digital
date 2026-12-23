@@ -70,8 +70,22 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 #c-tit{font-size:17px;line-height:1.2;margin-top:1px}
 #c-txt{grid-area:txt;margin:0;font-size:14px;line-height:1.45;color:var(--ink)}
 .c-nav{grid-area:nav;align-self:end;display:flex;align-items:center;gap:8px}
-#cartela .x{position:relative;width:32px;height:32px;flex:none;border-radius:999px;border:0;background:transparent;color:var(--dust);font-size:22px;line-height:1;cursor:pointer}
-#cartela .x:hover{background:rgba(255,255,255,.1);color:var(--ink)}
+#cartela .x,.entrada .x{position:relative;width:32px;height:32px;flex:none;border-radius:999px;border:0;background:transparent;color:var(--dust);font-size:22px;line-height:1;cursor:pointer}
+#cartela .x:hover,.entrada .x:hover{background:rgba(255,255,255,.1);color:var(--ink)}
+/* El aviso de entrada (.entrada; .aviso es el de idioma, de la base): cómo se lee el dibujo, hasta que se cierra. No le quita sitio al dibujo ni lo tapa, y mientras-app.js
+   decide, midiendo, dónde va y con cuál de sus versiones. En la cabecera, en el hueco entre el título y las herramientas (--ar,
+   --ay y --aw: dónde acaba, dónde empieza y cuánto puede medir). Si no cabe ahí, en el sitio del pie: lo cubre entero, con su mismo
+   relleno, y la lectura y los mandos esperan debajo sin verse ni responder; si ni la versión más corta cabe en ese alto, sube lo
+   que le falte */
+.entrada{display:flex;align-items:center;gap:6px;-webkit-user-select:text;user-select:text}
+.entrada p{margin:0;flex:1 1 auto;min-width:0;max-width:96ch;color:#c9cfee;font-size:14px;line-height:1.4}
+.entrada b{color:var(--ink);font-weight:600}
+.entrada .x{margin-left:auto}
+.top>.entrada{position:fixed;right:var(--ar,0px);top:var(--ay,0px);width:max-content;max-width:min(var(--aw,0px),640px);padding:7px 5px 7px 14px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(rgba(94,224,255,.07),rgba(94,224,255,.07)),var(--void2)}
+.top>.entrada p{font-size:13px;line-height:18px}
+.dock>.entrada{position:absolute;left:0;right:0;bottom:0;min-height:100%;padding:inherit;background:linear-gradient(rgba(94,224,255,.07),rgba(94,224,255,.07)),var(--void);box-shadow:0 -1px 0 var(--line);z-index:1}
+.aviso-pie .dock>:not(.entrada){visibility:hidden}
+.con-cartela .entrada{display:none}
 .btn{border-radius:999px;padding:8px 16px;border:1px solid transparent;background:var(--tint);color:#071020;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .3s}
 .btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
 .btn.ghost:hover{background:rgba(255,255,255,.08)}
@@ -81,9 +95,17 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .dock{position:fixed;left:0;right:0;bottom:0;padding:10px calc(18px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px));background:var(--void);border-top:1px solid var(--line);z-index:5;display:flex;flex-direction:column;gap:9px}
 /* La lectura tiene un alto fijo: --lin líneas. mientras-app.js pone en ella la versión más larga que cabe entera, de modo que el
    dibujo no sube ni baja mientras se arrastra. */
-.pie{--lin:2;--alto:1.45}
-.lectura{margin:0;max-width:128ch;font-size:15px;line-height:var(--alto);height:calc(var(--lin)*var(--alto)*1em);color:#c9cfee;overflow:hidden;-webkit-user-select:text;user-select:text}
+.pie{position:relative;--lin:2;--alto:1.45}
+.lectura{margin:0;max-width:128ch;font-size:15px;line-height:var(--alto);height:calc(var(--lin)*var(--alto)*1em);color:#c9cfee;-webkit-user-select:text;user-select:text}
+.lectura.rebosa{overflow:hidden}      /* solo si no cabe ni la versión más corta: recortada, la zona de «y 7 lugares más» no saldría de la lectura */
+.lectura.medida{position:absolute;left:0;top:0;overflow:hidden;visibility:hidden;pointer-events:none}      /* la gemela en que se mide cada versión */
 .lectura b{color:var(--ink);font-weight:600}
+/* «y 7 lugares más», al final de los nombres: abre «Lugar por lugar». Es un botón con aspecto de enlace; mientras-app.js le pone,
+   midiendo, los 44 px de alto en que responde (--arr y --aba: lo que sube y lo que baja su zona), y si no hay de dónde sacarlos lo
+   deja en texto (un span) */
+.mas-l{white-space:nowrap}
+button.mas-l{position:relative;display:inline;border:0;background:none;padding:0;margin:0;font:inherit;line-height:inherit;color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-color:var(--tint);text-underline-offset:3px}
+button.mas-l::after{content:"";position:absolute;left:-8px;right:-8px;top:var(--arr,0px);bottom:var(--aba,0px)}
 .fila{display:flex;align-items:center;gap:12px}
 .seg{position:relative;z-index:1;display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--glass);flex:none}
 .seg button{border:0;background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-weight:600;font-size:13.5px;color:var(--dust);white-space:nowrap;transition:background .2s,color .2s}
@@ -135,12 +157,16 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .ficha dd a:hover{text-decoration-color:var(--tint)}
 /* los nombres que abren otra ficha: botones con aspecto de enlace */
 .ficha .ir{position:relative;border:0;background:transparent;padding:0;font-weight:600;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--tint);text-underline-offset:3px}
-/* la lista de un corte: cada nombre mide 44 px de alto, y los de un lugar van seguidos mientras quepan */
+/* la lista de un corte: cada nombre lleva debajo de cuándo a cuándo y mide con ello 44 px de alto (5 + 20 + 15 + 4), y los de un
+   lugar van seguidos mientras quepan. El lugar y «sin estados fechados» van a la altura de los nombres */
 #d-lista dl{display:grid;grid-template-columns:minmax(74px,auto) 1fr;gap:0 14px}
 #d-lista :is(dt,dd){padding:0;margin:0;border-top:1px solid var(--line);font-size:14px;line-height:20px}
 #d-lista dd{display:flex;flex-wrap:wrap;gap:0 16px}
-#d-lista :is(dt,dd span,.ir){padding:12px 0}
-#d-lista :is(dd span,.estado){color:var(--dust)}
+#d-lista :is(dt,dd>span){padding:5px 0 19px}
+#d-lista .ir{padding:5px 0 4px;text-decoration:none}
+#d-lista .ir span{display:block;text-decoration:underline;text-decoration-color:var(--tint);text-underline-offset:3px}
+#d-lista .ir small{display:block;margin:0;font-size:11.5px;line-height:15px;font-weight:400;color:var(--dust);white-space:nowrap}
+#d-lista :is(dd>span,.estado){color:var(--dust)}
 #d-lista .ir::after{content:"";position:absolute;inset:0 -8px}
 .fi-nav{display:flex;flex-wrap:wrap;gap:12px 8px;margin-top:4px}
 
@@ -269,6 +295,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .low .chipb .largo{display:none}
 .low .chipb .corto{display:inline}
 .low #hint{padding:3px 11px;font-size:12.5px;line-height:18px}
+.low .entrada p{font-size:12.5px;line-height:17px}
 @media (max-width:700px){
   .low .cuando .largo{display:none}
   .low .cuando .corto{display:inline}
