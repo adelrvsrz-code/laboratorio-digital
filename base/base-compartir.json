@@ -64,9 +64,19 @@
     "sub": "Four years, a hundred, a thousand? It depends what you count. Release a hundred grains and see where they end up.",
     "nombre": "Escalario"
   },
+  "compartir/en-meanwhile.jpg": {
+    "titulo": "Meanwhile",
+    "sub": "Thirteen places side by side. Put a year under the cut and see who was around at the same time.",
+    "nombre": "Escalario"
+  },
   "compartir/en-notes-how-the-universe-can-be-93-billion-light-years-across.jpg": {
     "titulo": "Why the universe is 93 billion light-years across",
     "sub": "The oldest light has been travelling for 13.8 billion years, but whatever emitted it is now much further away: while the light was on its way, the space behind it kept growing.",
+    "nombre": "Escalario"
+  },
+  "compartir/en-notes-when-does-an-empire-begin.jpg": {
+    "titulo": "When does an empire begin?",
+    "sub": "It depends what you count. Tokugawa Japan begins in 1600, in 1603 or in 1615, depending on which book you open, and all three are right.",
     "nombre": "Escalario"
   },
   "compartir/en-notes-where-the-atoms-in-your-body-came-from.jpg": {
@@ -224,9 +234,19 @@
     "sub": "Todo el planeta ve la misma fase. Lo que cambia de un lugar a otro es cómo aparece girada.",
     "nombre": "Escalario"
   },
+  "compartir/mientras-tanto.jpg": {
+    "titulo": "Mientras tanto",
+    "sub": "Trece lugares en paralelo. Pon un año bajo el corte y mira quién coincidía.",
+    "nombre": "Escalario"
+  },
   "compartir/notas-como-puede-medir-93000-millones-de-anos-luz-el-universo.jpg": {
     "titulo": "Por qué el universo mide 93 000 millones de años luz",
     "sub": "La luz más antigua lleva 13 800 millones de años de viaje, pero lo que la emitió está hoy mucho más lejos: mientras viajaba, el espacio que dejaba atrás siguió creciendo.",
+    "nombre": "Escalario"
+  },
+  "compartir/notas-cuando-empieza-un-imperio.jpg": {
+    "titulo": "Cuándo empieza un imperio",
+    "sub": "Depende de qué cuentes. El Japón de los Tokugawa empieza en 1600, en 1603 o en 1615, según el libro que abras, y los tres tienen razón.",
     "nombre": "Escalario"
   },
   "compartir/notas-de-donde-vienen-los-atomos-de-tu-cuerpo.jpg": {

@@ -60,7 +60,7 @@ El autor quiere poder agrupar por categorías más adelante. Con quince no hace 
 | Universo | Órdenes de magnitud, Dónde se forjó cada elemento |
 | Cielo y Tierra | La misma Luna, Por qué el cielo es azul, El mapa que miente, Cuánto tarda en irse el CO₂ |
 | Luz y sonido | El espectro, Suma de ondas, Por qué doce notas |
-| Tiempo | Hace cuánto, El reloj que adelanta, El gemelo que vuelve más joven |
+| Tiempo | Hace cuánto, Mientras tanto, El reloj que adelanta, El gemelo que vuelve más joven |
 | Vida y gente | Todos somos primos, El árbol que no cabe, El censo de tu cuerpo |
 
 Lo que hay que saber para hacerlo: cada entrada de `LISTA` llevaría su tema, y los nombres irían en los textos. El filtro no puede guardarse en el hash de la raíz, que redirige a Órdenes de magnitud (`…/#tierra`, de cuando era la única exposición); tendría que ir en la consulta (`?tema=…`). Y al filtrar, la primera de lo que queda pasa a ser la grande o se quita el hueco grande: solo la más reciente tiene imagen de ese tamaño.

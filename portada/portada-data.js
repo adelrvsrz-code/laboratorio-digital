@@ -19,7 +19,8 @@
      cajas    false: quita también las cajas de los rótulos, que sin ellos se quedarían vacías
      calidad  la del WebP, de 0 a 1, si no es la de todas: un dibujo de miles de puntos pesa el doble y no la necesita */
 const LISTA = [
-  { id: 'encuesta', hash: 'encuesta&k=100', ventana: [1280, 900], recorte: [41, 152, 912, 570], grande: [102, 156, 790, 580] },
+  { id: 'mientras', hash: '117&z=2400', ventana: [1280, 800], recorte: [352, 304, 400, 250], grande: [240, 232, 604, 444] },
+  { id: 'encuesta', hash: 'encuesta&k=100', ventana: [1280, 900], recorte: [41, 152, 912, 570] },
   { id: 'cuerpo', hash: 'censo', ventana: [1280, 1000], recorte: [171, 222, 640, 400], calidad: .6 },
   { id: 'co2', hash: 'pulso&t=1000', ventana: [1280, 1000], recorte: [404, 207, 480, 300] },
   { id: 'mapa', hash: 'precio&m=winkel', ventana: [1280, 800], recorte: [244, 137, 790, 494] },

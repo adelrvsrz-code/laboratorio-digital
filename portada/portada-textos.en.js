@@ -10,6 +10,7 @@ const T = {
   },
 
   frases: {
+    'mientras': 'Pick a year and see what was going on, all at once, in thirteen parts of the world.',
     'encuesta': 'Run a hundred polls in one country and see how far apart they land with nobody at fault.',
     'cuerpo': 'Count your cells, weigh them and see how many were already there seven years ago.',
     'co2': 'Release a hundred grains and see how many are still in the air 100 000 years on.',
