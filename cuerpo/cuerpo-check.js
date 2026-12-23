@@ -256,7 +256,7 @@ const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]
 /* los textos que pide la lógica: los que nombra y los que salen de una clave calculada, que van aquí uno a uno */
 const CALCULADAS = {
   'T.ui[t]': ['infancia', 'hoy', 'partes.contar', 'partes.nucleo', 'partes.pesar', 'partes.ademas', 'partes.queda', 'partes.materia'], "T.ui['escena.' + v]": VISTAS.map(v => 'escena.' + v), "T.ui['cv.' + otro]": MODOS.map(m => 'cv.' + m),
-  "T.ui['ficha.' + k]": ['son', 'pesan', 'granos', 'siguen', 'quien', 'kilos', 'celulas', 'bacterias', 'razon'].map(k => 'ficha.' + k), "T.ui['cv.g.' + b.g]": ['rojos', 'sangre', 'organos', 'grasa', 'musculo'].map(g => 'cv.g.' + g),
+  "T.ui['ficha.' + k]": ['son', 'pesan', 'granos', 'siguen', 'quien', 'kilos', 'celulas', 'bacterias', 'razon', 'hueso', 'antes'].map(k => 'ficha.' + k), "T.ui['cv.g.' + b.g]": ['rojos', 'sangre', 'organos', 'grasa', 'musculo'].map(g => 'cv.g.' + g),
   'T.ui[s]': ['correr', 'parar'], "T.ui[s + '.tip']": ['correr.tip', 'parar.tip'],
 };
 const pide = [...codigo.matchAll(/T\.ui\[(?:'([^']+)'|[^\]]+)\]/g)].map(m => [m[0], /^T\.ui\['[^']+'\]$/.test(m[0]) ? m[1] : null]);
@@ -375,7 +375,7 @@ const ARGS = (F, T) => {
     lecCenso: [[N(38e12), N(30e12)], [N(44e12), N(21e12)]], lecRojos: [['84'], ['79']], lecNucleo: [[N(3.3e12), '11'], [N(2.4e12), '18']], lecPesar: [[g(200), kg(70), '8'], [g(150), kg(63), '6']], lecCarne: [[pc(71), pc(.2, 1)], [pc(64), pc(.3, 1)]], lecFuera: [[kg(24)], [kg(21)]],
     lecQueda: queda, lecQuedaKg: queda, lecNino: nino, lecNinoKg: nino, lecSin: [['3'], ['12']], lecSinKg: [['11'], ['84']], lecHoy: [[N(3.6e11)], [N(3.5e11)]],
     ariaEdad: [[y(40)], [y(71)]], fiSon: [[N(2.49e13), pc(84)], [N(2.5e8), pc(.1, 1)]], fiPesan: [[kg(2.5), pc(5.4, 1)], [kg(19.8), pc(43)]], fiGranos: [['151', '52'], ['0', '790']], fiSiguen: [[pc(50), hace(y(7))], [pc(13), hace(d(80))]], fiSin: [[]],
-    cvTu: [[kg(46)], [kg(41)]], cvPorCelula: [[F.fixed(1.3, 1)], ['11']], cvMargen: [[pc(25)], [pc(30)]], cvMargenC: [[pc(25)], [pc(30)]], cvMargenCC: [[pc(25)], [pc(30)]], cvGrano: [[N(1e10)], [N(2e10)]], cvGranoKg: [[g(25)], [g(50)]],
+    cvTu: [[kg(46)], [kg(41)]], cvPorCelula: [[F.fixed(1.3, 1)], [F.fixed(2.2, 1)]], cvPorNucleo: [['11'], ['18']], cvPorNucleoC: [['11'], ['18']], cvMargen: [[pc(25)], [pc(30)]], cvMargenC: [[pc(25)], [pc(30)]], cvMargenCC: [[pc(25)], [pc(30)]], cvGrano: [[N(1e10)], [N(2e10)]], cvGranoKg: [[g(25)], [g(50)]],
     cvYa: [[hace(y(7))], [hace(d(80))]], cvYaKg: [[hace(y(7))], [hace(d(80))]], cvYaC: [[hace(y(7))], [hace(d(80))]], cvNino: [[]], cvNinoKg: [[]], cvNinoC: [[]], cvHoy: [[]], cvHoySin: [[]],
     cvEstudios: [['41', '63'], ['13', '36']], cvEstudiosC: [['41', '63'], ['13', '36']], cvSin: [['3'], ['12']], cvSinKg: [['11'], ['84']], cvSinC: [['11'], ['84']],
     prNeuronas: [['1973', '1974'], ['1968', '1970']], prTendon: [['1958', '2000', '1962', '1972', '1998'], ['1949', '2003', '1961', '1975', '2001']],
@@ -384,7 +384,7 @@ const ARGS = (F, T) => {
 /* las cifras que una frase pone por su cuenta, además de las que recibe */
 const PONE = { lecRojos: [100], cvGrano: [1], cvGranoKg: [1], prNeuronas: [14], prTendon: [14] };
 /* lo mismo dicho de más largo a más corto: el dibujo pone lo primero que cabe */
-const CORTAS = [['ui', 'cv.bacterias', 'cv.bacterias.c', 'cv.bacterias.m'], ['ui', 'cv.renovadas', 'cv.renovadas.c'], ['f', 'cvYa', 'cvYaC'], ['f', 'cvYaKg', 'cvYaC'], ['f', 'cvNino', 'cvNinoC'], ['f', 'cvNinoKg', 'cvNinoC'], ['f', 'cvEstudios', 'cvEstudiosC'], ['f', 'cvSin', 'cvSinC'], ['f', 'cvSinKg', 'cvSinC'], ['f', 'cvMargen', 'cvMargenC', 'cvMargenCC']];
+const CORTAS = [['ui', 'cv.bacterias', 'cv.bacterias.c', 'cv.bacterias.m'], ['ui', 'cv.renovadas', 'cv.renovadas.c'], ['f', 'cvPorNucleo', 'cvPorNucleoC'], ['f', 'cvYa', 'cvYaC'], ['f', 'cvYaKg', 'cvYaC'], ['f', 'cvNino', 'cvNinoC'], ['f', 'cvNinoKg', 'cvNinoC'], ['f', 'cvEstudios', 'cvEstudiosC'], ['f', 'cvSin', 'cvSinC'], ['f', 'cvSinKg', 'cvSinC'], ['f', 'cvMargen', 'cvMargenC', 'cvMargenCC']];
 /* los textos que se escriben en el dibujo: ninguno puede llevar «₂», que las tipografías no traen */
 const DEL_LIENZO = /^(ui «cv\.|f\.(cv|pr|hace|decada)|fichas\.\w+\.n|nino\.)/;
 const texts = {}, summary = [], figSummary = [];

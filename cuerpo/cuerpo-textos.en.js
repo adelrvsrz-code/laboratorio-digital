@@ -154,6 +154,8 @@ const T = {
 
     cvTu: kg => `is your weight, ${kg} of it cells`,
     cvPorCelula: r => `${r} for each cell of yours`,
+    cvPorNucleo: r => `${r} for each cell with a nucleus`,
+    cvPorNucleoC: r => `${r} per nucleated cell`,
     cvMargen: p => `the outlines: ${p} more and ${p} fewer`,
     cvMargenC: p => `± ${p}: the outlines`,
     cvMargenCC: p => `± ${p}`,

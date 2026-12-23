@@ -165,6 +165,8 @@ const T = {
 
     cvTu: kg => `pesas, ${kg} de células`,
     cvPorCelula: r => `${r} por cada célula tuya`,
+    cvPorNucleo: r => `${r} por cada célula con núcleo`,
+    cvPorNucleoC: r => `${r} por célula con núcleo`,
     cvMargen: p => `los contornos: un ${p} más y un ${p} menos`,
     cvMargenC: p => `± ${p}: los contornos`,
     cvMargenCC: p => `± ${p}`,

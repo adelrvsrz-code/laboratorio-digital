@@ -28,7 +28,10 @@ const sigue = f => f > 0 && f < .005 ? '< ' + F.pct(.01) : f < 1 && f >= .995 ? 
 
 /* ---------- datos ---------- */
 /* cada parte tiene el color de su grupo; lo apagado es lo que se ha renovado */
-const COL = { rojos: '#ff7d6e', sangre: '#ffc2b0', musculo: '#e884ea', grasa: '#ffd166', cerebro: '#5ee0ff', organos: '#b794f6', corazon: '#ff5c8a', otras: '#8394dc', liquido: '#2f4a86', solido: '#e6eaff', bacterias: '#7ee8a2', apagado: '#1d2750' };
+const COL = {
+  rojos: '#ff7d6e', sangre: '#ffc2b0', musculo: '#e884ea', grasa: '#ffd166', cerebro: '#5ee0ff', organos: '#b794f6', corazon: '#ff5c8a', otras: '#8394dc',
+  liquido: '#2f4a86', solido: '#e6eaff', bacterias: '#7ee8a2', apagado: '#1d2750',
+};
 const TINTE = { censo: COL.rojos, queda: COL.cerebro };                               /* acento de cada sala */
 const TINTA = 'rgba(238,240,255,.95)', TENUE = 'rgba(160,169,210,.98)', REJA = 'rgba(255,255,255,.1)', RAYA = 'rgba(255,255,255,.42)', AMBAR = '#ffd166';
 const FT = '"Instrument Sans",ui-sans-serif,system-ui,sans-serif', FD = '"Syne",ui-sans-serif,system-ui,sans-serif';
@@ -63,15 +66,26 @@ function cuenta(c) { const base = c.q[1] < 1.5 ? 1000 : 100, r = x => Math.round
 /* de la que más dura a la que menos, contadas y pesadas: por cuánto de cada una va quedando a lo largo de la regla. Detrás, las
    que nadie ha medido, como vienen */
 const DURAN = Object.create(null);
-for (const m of MODOS) { const T0 = TIEMPOS.filter(t => t.d <= limite(INICIAL.edad)), w = p => { const v = CUE.dura(p, m); return v ? T0.reduce((s, t) => s + CUE.queda(v, t.d, INICIAL.edad, 1), 0) : -1; }; DURAN[m] = PARTES.map(p => [w(p), p.id]).sort((a, b) => b[0] - a[0]).map(q => q[1]); }
+for (const m of MODOS) {
+  const regla = TIEMPOS.filter(t => t.d <= limite(INICIAL.edad)), queda = p => { const v = CUE.dura(p, m); return v ? regla.reduce((s, t) => s + CUE.queda(v, t.d, INICIAL.edad, 1), 0) : -1; };
+  DURAN[m] = PARTES.map(p => [queda(p), p.id]).sort((a, b) => b[0] - a[0]).map(q => q[1]);
+}
 const nombre = i => { const t = TIEMPOS[i].id; return t === 'infancia' || t === 'hoy' ? T.ui[t] : F.withWord(parseInt(t, 10), t.endsWith('a') ? 'y' : 'd'); };
 const cuando = i => i === 0 || i === ULTIMO ? nombre(i) : T.f.hace(nombre(i));
 
 /* los granos: su sitio, en centímetros, y qué tramo de la lista es de cada parte. Dentro de cada una van de los que más duran a
    los que menos, así que los que siguen son los primeros */
-const suelta = g => { const b = atob(g.p), n = b.length / 3, E = GRANOS.escala, X = new Float32Array(n), Y = new Float32Array(n); for (let i = 0; i < n; i++) { const p = b.charCodeAt(3 * i), q = b.charCodeAt(3 * i + 1), r = b.charCodeAt(3 * i + 2); X[i] = E.x0 + (p << 4 | q >> 4) / 4095 * E.w; Y[i] = E.y0 + ((q & 15) << 8 | r) / 4095 * E.h; } return { X, Y, n, paso: g.paso }; };
+function suelta(g) {
+  const b = atob(g.p), n = b.length / 3, E = GRANOS.escala, X = new Float32Array(n), Y = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const p = b.charCodeAt(3 * i), q = b.charCodeAt(3 * i + 1), r = b.charCodeAt(3 * i + 2); X[i] = E.x0 + (p << 4 | q >> 4) / 4095 * E.w; Y[i] = E.y0 + ((q & 15) << 8 | r) / 4095 * E.h; }
+  return { X, Y, n, paso: g.paso };
+}
 const CUERPO = {};
-for (const modo of MODOS) { const c = CUERPO[modo] = suelta(GRANOS[modo]); let k = 0; c.tramos = PARTES.map(p => p.id).concat(modo === 'pesar' ? ['liquido', 'solido'] : []).map((id, i) => { const n = GRANOS[modo].n[i], t = { id, p: PARTE[id], desde: k, n, col: COL[id] || COL[PARTE[id].g] }; k += n; return t; }); c.de = []; for (const t of c.tramos) for (let i = 0; i < t.n; i++) c.de.push(t.id); }
+for (const modo of MODOS) {
+  const c = CUERPO[modo] = suelta(GRANOS[modo]), ids = PARTES.map(p => p.id).concat(modo === 'pesar' ? ['liquido', 'solido'] : []); let k = 0;
+  c.tramos = ids.map((id, i) => { const n = GRANOS[modo].n[i], t = { id, p: PARTE[id], desde: k, n, col: COL[id] || COL[PARTE[id].g] }; k += n; return t; });
+  c.de = c.tramos.flatMap(t => Array(t.n).fill(t.id));                                /* de quién es cada grano */
+}
 const BICHOS = suelta(GRANOS.bacterias);
 const granosDe = (id, modo) => { const t = CUERPO[modo].tramos.find(t => t.id === id); return t ? t.n : 0; };
 const SUELO = 170, SILUETA = new Path2D(); { const c = GRANOS.contorno; for (let i = 0; i < c.length; i += 2) if (i) SILUETA.lineTo(c[i], c[i + 1]); else SILUETA.moveTo(c[0], c[1]); SILUETA.closePath(); }
@@ -247,11 +261,16 @@ function cifraCuerpo(o, grande, lineas) {
   titulo(px); rotulo(g, o.x, y - 19, TINTA, 'center'); l.forEach(([s, peso], i) => { fuente(13, peso); rotulo(s, o.x, y + 17 * i, i ? TENUE : TINTA, 'center'); });
 }
 function rotulosCenso(modo) {
-  const pesar = modo === 'pesar', nucleo = !pesar && S.nucleo, n = nucleo ? CON : TODO.contar, [a, b] = L.rot, m = F.pct(BACTERIAS.err);
-  cifraCuerpo(a, pesar ? peso(HOMBRE.peso) : cuantas(n, 2), [[pesar ? [T.f.cvTu(peso(HOMBRE.kg))] : nucleo ? [T.ui['cv.nucleo'], T.ui['cv.tuyas']] : [T.ui['cv.tuyas']], 600]]);
-  const razon = BACTERIAS.n / n; cifraCuerpo(pesar ? { x: b.x, y: L.t ? b.y : L.bi.y - CUERPO.pesar.paso * L.bi.k * 6.4 - 8, w: b.w } : b, pesar ? peso(BACTERIAS.kg) : cuantas(BACTERIAS.n, 2),
-    pesar ? [[[T.ui['cv.mismas']], 600]] : [[[T.ui['cv.bacterias'], T.ui['cv.bacterias.c'], T.ui['cv.bacterias.m']], 600], [[T.f.cvPorCelula(razon < 9.5 ? F.fixed(razon, 1) : ent(razon)) ], 500]]);
-  fuente(12.5); const g = pesar ? T.f.cvGranoKg(peso(GRANO.kg)) : T.f.cvGrano(cuantas(GRANO.n)), margen = pesar ? [] : [T.f.cvMargen(m), T.f.cvMargenC(m)], q = cabe(margen, (G.xR - G.xL) - ancho(g) - 40);
+  const pesar = modo === 'pesar', nucleo = !pesar && S.nucleo, n = nucleo ? CON : TODO.contar, [a, b] = L.rot, m = F.pct(BACTERIAS.err), razon = BACTERIAS.n / n, r = razon < 9.5 ? F.fixed(razon, 1) : ent(razon);
+  if (pesar) {
+    cifraCuerpo(a, peso(HOMBRE.peso), [[[T.f.cvTu(peso(HOMBRE.kg))], 600]]);
+    cifraCuerpo({ x: b.x, y: L.t ? b.y : L.bi.y - CUERPO.pesar.paso * L.bi.k * 6.4 - 8, w: b.w }, peso(BACTERIAS.kg), [[[T.ui['cv.mismas']], 600]]);
+  } else {
+    cifraCuerpo(a, cuantas(n, 2), [[nucleo ? [T.ui['cv.nucleo'], T.ui['cv.tuyas']] : [T.ui['cv.tuyas']], 600]]);
+    cifraCuerpo(b, cuantas(BACTERIAS.n, 2), [[[T.ui['cv.bacterias'], T.ui['cv.bacterias.c'], T.ui['cv.bacterias.m']], 600], [nucleo ? [T.f.cvPorNucleo(r), T.f.cvPorNucleoC(r)] : [T.f.cvPorCelula(r)], 500]]);
+  }
+  const g = pesar ? T.f.cvGranoKg(peso(GRANO.kg)) : T.f.cvGrano(cuantas(GRANO.n)), margen = pesar ? [] : [T.f.cvMargen(m), T.f.cvMargenC(m)];
+  fuente(12.5); const q = cabe(margen, (G.xR - G.xL) - ancho(g) - 40);
   rotulo(q ? g + '   ·   ' + q : g, L.pie.x, L.pie.y, TENUE, 'center');
   if (!pesar && !q && !L.t) { const k = L.bi.k * MAS; rotulo(T.f.cvMargenCC(m), L.bi.x + 11 * k, L.bi.y - 156 * k, COL.bacterias); }          /* si la leyenda no cabe, junto a la cabeza del contorno */
 }
@@ -295,10 +314,13 @@ function cifraQueda(modo) {
 const GX = (o, u) => o.x0 + (o.x1 - o.x0) * u, GY = (o, v) => o.y0 - (o.y0 - o.y1) * v / 100;
 function trazo(P) { ctx.beginPath(); P.forEach((p, i) => { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); }
 const banda = (A, B) => { trazo(A.concat(B.slice().reverse())); ctx.closePath(); };
-function rayas(x0, y1, x1, y0, col, paso = 6) { ctx.save(); ctx.clip(); ctx.beginPath(); const h = y0 - y1; for (let x = x0 - h; x < x1; x += paso) { ctx.moveTo(x, y0); ctx.lineTo(x + h, y1); } ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.stroke(); ctx.restore(); }
+function rayas(x0, y1, x1, y0, col, paso = 6) {
+  const h = y0 - y1; ctx.save(); ctx.clip(); ctx.beginPath(); for (let x = x0 - h; x < x1; x += paso) { ctx.moveTo(x, y0); ctx.lineTo(x + h, y1); }
+  ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.stroke(); ctx.restore();
+}
 function reja(o, valores, tit) {
   fuente(12); ctx.lineWidth = 1; if (tit) rotulo(cabe(tit, o.x1 - o.x0 + 30), o.x0, o.y1 - 9, TENUE);
-  for (const v of valores) { const y = Math.round(GY(o, v)) + .5; ctx.beginPath(); ctx.moveTo(o.x0, y); ctx.lineTo(o.x1, y); ctx.strokeStyle = v ? REJA : RAYA; ctx.stroke(); rotulo(F.pct(v / 100), o.x0 - 7, y + 4, TENUE, 'right'); }
+  for (const v of valores) { const y = Math.round(GY(o, v)) + .5; trazo([[o.x0, y], [o.x1, y]]); ctx.strokeStyle = v ? REJA : RAYA; ctx.stroke(); rotulo(F.pct(v / 100), o.x0 - 7, y + 4, TENUE, 'right'); }
 }
 /* las marcas del eje de abajo: [x, texto], por orden de preferencia. Cada una se escribe si no pisa a las ya puestas */
 function marcas(o, lista, xL, xR) {
@@ -332,9 +354,13 @@ function dibTiempo(modo) {
   const o = marco(L.graf), X = u => GX(o, u), Y = v => GY(o, v), s = serie(modo), otro = modo === 'contar' ? 'pesar' : 'contar', x0 = X(s[0].u), alta = o.y0 - o.y1, xn = X(EJE.nino), a0 = ctx.globalAlpha;
   reja(o, alta < 110 ? [0, 50, 100] : [0, 25, 50, 75, 100], T.ui['cv.eje']);
   /* los años en que aún se crecía: ahí la cuenta no vale */
-  const xa = xn + 15; if (x0 - xa > 4) { ctx.beginPath(); ctx.rect(xa, o.y1, x0 - xa, alta); rayas(xa, o.y1, x0, o.y0, 'rgba(255,255,255,.07)', 7); fuente(12); const c = T.ui['cv.crecias']; if (ancho(c) + 12 < x0 - xa) rotuloSobre(c, (xa + x0) / 2, (o.y1 + o.y0) / 2 + 4, TENUE, 'center'); }
+  const xa = xn + 15; if (x0 - xa > 4) {
+    ctx.beginPath(); ctx.rect(xa, o.y1, x0 - xa, alta); rayas(xa, o.y1, x0, o.y0, 'rgba(255,255,255,.07)', 7);
+    fuente(12); const c = T.ui['cv.crecias']; if (ancho(c) + 12 < x0 - xa) rotuloSobre(c, (xa + x0) / 2, (o.y1 + o.y0) / 2 + 4, TENUE, 'center');
+  }
   /* lo que ya estaba, por colores, de lo que más dura a lo que menos */
-  const suelo = s.map(() => 0), bordes = PILA.map((g, i) => { const de = s.map((p, j) => [X(p.u), Y(suelo[j])]); s.forEach((p, j) => { suelo[j] += p.g[i]; }); return { g, de, a: s.map((p, j) => [X(p.u), Y(suelo[j])]) }; });
+  const suelo = s.map(() => 0), borde = () => s.map((p, j) => [X(p.u), Y(suelo[j])]);
+  const bordes = PILA.map((g, i) => { const de = borde(); s.forEach((p, j) => { suelo[j] += p.g[i]; }); return { g, de, a: borde() }; });
   for (const b of bordes) { banda(b.a, b.de); ctx.fillStyle = COL[b.g]; ctx.globalAlpha = a0 * .82; ctx.fill(); } ctx.globalAlpha = a0;
   /* lo que nadie ha medido, rayado y colgando de arriba */
   const ys = Y(100 - s[0].sin); ctx.beginPath(); ctx.rect(x0, o.y1, o.x1 - x0, ys - o.y1); rayas(x0, o.y1, o.x1, ys, 'rgba(131,148,220,.75)', 5);
@@ -344,14 +370,17 @@ function dibTiempo(modo) {
   /* la misma pregunta hecha de la otra manera */
   const so = serie(otro), discon = so.map(p => [X(p.u), Y(p.q[1])]); trazo(discon); ctx.setLineDash([3, 5]); ctx.strokeStyle = 'rgba(238,240,255,.6)'; ctx.lineWidth = 1.6; ctx.stroke(); ctx.setLineDash([]);
   /* la infancia, en su columna: lo que se ha medido y, rayado, lo que no */
-  const n = CUE.infancia(PARTES, modo), xi = xn - 7; ctx.beginPath(); ctx.rect(xi, Y(100), 14, Y(100 - n.sin) - Y(100)); rayas(xi, Y(100), xi + 14, Y(100 - n.sin), 'rgba(131,148,220,.75)', 5); const yn = Math.min(Y(n.q[1]), o.y0 - 2); ctx.fillStyle = COL.cerebro; ctx.fillRect(xi, yn, 14, o.y0 - yn); ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 1; ctx.strokeRect(xi + .5, o.y1 + .5, 13, alta - 1);
+  const n = CUE.infancia(PARTES, modo), xi = xn - 7, yn = Math.min(Y(n.q[1]), o.y0 - 2);
+  ctx.beginPath(); ctx.rect(xi, Y(100), 14, Y(100 - n.sin) - Y(100)); rayas(xi, Y(100), xi + 14, Y(100 - n.sin), 'rgba(131,148,220,.75)', 5);
+  ctx.fillStyle = COL.cerebro; ctx.fillRect(xi, yn, 14, o.y0 - yn); ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 1; ctx.strokeRect(xi + .5, o.y1 + .5, 13, alta - 1);
   /* los nombres: cada uno, donde cabe entero sin salirse ni pisar el cursor ni otro nombre y, a ser posible, sin que lo cruce la
      línea de puntos. sitios: [x, y, alineación], por orden de preferencia */
   const xc = X(V.u), cajas = [[xc - 4, o.y1, xc + 4, o.y0]];
   const pon = (t, sitios, col, sobre) => {
     const w = ancho(t), caja = ([x, y, al]) => { const a = al === 'right' ? x - w : al === 'left' ? x : x - w / 2; return [a, y - 11, a + w, y + 3]; };
-    const libres = sitios.filter(q => { const c = caja(q); return c[0] >= x0 + 2 && c[2] <= o.x1 - 2 && c[1] >= o.y1 && c[3] <= o.y0 && !cajas.some(b => c[0] < b[2] + 4 && c[2] > b[0] - 4 && c[1] < b[3] + 1 && c[3] > b[1] - 1); });
-    const limpio = libres.find(q => { const c = caja(q); return !(sobre ? discon : discon.concat(linea)).some(p => p[0] > c[0] - 6 && p[0] < c[2] + 6 && p[1] > c[1] - 3 && p[1] < c[3] + 3); }), q = limpio || (sobre ? libres[0] : null);
+    const pisa = (c, b) => c[0] < b[2] + 4 && c[2] > b[0] - 4 && c[1] < b[3] + 1 && c[3] > b[1] - 1, cruza = (c, p) => p[0] > c[0] - 6 && p[0] < c[2] + 6 && p[1] > c[1] - 3 && p[1] < c[3] + 3;
+    const libres = sitios.filter(q => { const c = caja(q); return c[0] >= x0 + 2 && c[2] <= o.x1 - 2 && c[1] >= o.y1 && c[3] <= o.y0 && !cajas.some(b => pisa(c, b)); });
+    const limpio = libres.find(q => !(sobre ? discon : discon.concat(linea)).some(p => cruza(caja(q), p))), q = limpio || (sobre ? libres[0] : null);
     if (!q) return false; cajas.push(caja(q)); rotuloSobre(t, q[0], q[1], col, q[2] || 'center'); return true;
   };
   fuente(12.5, 600);
@@ -359,13 +388,16 @@ function dibTiempo(modo) {
     const t = T.ui['cv.g.' + b.g]; if (!t) continue; const w = ancho(t) + 8, l = [];
     for (let i = 0; i < s.length; i += 2) {
       let j = i; while (j < s.length && b.a[j][0] - b.a[i][0] < w) j++; if (j >= s.length) break;
-      const te = Math.max(...b.a.slice(i, j + 1).map(p => p[1])), su = Math.min(...b.de.slice(i, j + 1).map(p => p[1])); if (su - te > 15) l.push([su - te, (b.a[i][0] + b.a[j][0]) / 2, (su + te) / 2 + 4]);
+      const te = Math.max(...b.a.slice(i, j + 1).map(p => p[1])), su = Math.min(...b.de.slice(i, j + 1).map(p => p[1]));
+      if (su - te > 15) l.push([su - te, (b.a[i][0] + b.a[j][0]) / 2, (su + te) / 2 + 4]);
     }
-    const g = Math.max(...l.map(q => q[0])), gordas = l.filter(q => q[0] > .8 * g), m = gordas.reduce((x, q) => x + q[1], 0) / gordas.length;          /* donde es casi todo lo grueso que llega a ser, de en medio hacia los lados */
+    /* donde es casi todo lo grueso que llega a ser, de en medio hacia los lados */
+    const g = Math.max(...l.map(q => q[0])), gordas = l.filter(q => q[0] > .8 * g), m = gordas.reduce((x, q) => x + q[1], 0) / gordas.length;
     pon(t, gordas.sort((p, q) => Math.abs(p[1] - m) - Math.abs(q[1] - m)).map(q => [q[1], q[2]]), TINTA, true);
   }
   { const k = otro === 'pesar' ? [18, 30, 45, 60] : [70, 80, 88, 60]; pon(T.ui['cv.' + otro], k.flatMap(i => [[discon[i][0], discon[i][1] - 8], [discon[i][0] - 6, discon[i][1] + 18]]), TENUE, true); }
-  fuente(12.5, 500); const alto = ys - o.y1, hueco = [24, 14, 34, 44, 8].flatMap(i => { const a = Y(100 - s[i].sin), b = Y(s[i].q[2]); return b - a > 26 ? [.5, .28, .72].map(f => [X(s[i].u), mezcla(a, b, f) + 4]) : []; });
+  const alto = ys - o.y1, hueco = [24, 14, 34, 44, 8].flatMap(i => { const a = Y(100 - s[i].sin), b = Y(s[i].q[2]); return b - a > 26 ? [.5, .28, .72].map(f => [X(s[i].u), mezcla(a, b, f) + 4]) : []; });
+  fuente(12.5, 500);
   for (const t of [T.ui['cv.renovadas'], T.ui['cv.renovadas.c']]) if (pon(t, hueco, TENUE)) break;
   if (alto > 15) pon(T.ui['cv.sinmedir'], [[o.x1 - 8, o.y1 + alto / 2 + 4.5, 'right'], [x0 + 8, o.y1 + alto / 2 + 4.5, 'left']], TINTA, true);
   marcas(o, marcasTiempo(X), L.graf.x, L.graf.x + L.graf.w + 6);
@@ -412,13 +444,19 @@ function dibPrueba(c, id) {
   for (const v of [0, 500]) { const y = Math.round(Y(v)) + .5; trazo([[o.x0, y], [o.x1, y]]); ctx.strokeStyle = v ? REJA : RAYA; ctx.lineWidth = 1; ctx.stroke(); }
   banda(linea, [[linea[0][0], cero], [linea[linea.length - 1][0], cero]]); ctx.fillStyle = 'rgba(255,209,102,.13)'; ctx.fill();
   trazo(linea); ctx.strokeStyle = AMBAR; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.stroke();
-  for (const [a, s] of rayas) { trazo([[X(a), o.y1 - 2], [X(a), cero]]); ctx.setLineDash([2, 4]); ctx.strokeStyle = 'rgba(238,240,255,.65)'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([]); rotulo(s, clamp(X(a), o.x0 + ancho(s) / 2, o.x1 - ancho(s) / 2), o.y1 - 7, TENUE, 'center'); }
+  for (const [a, s] of rayas) {
+    trazo([[X(a), o.y1 - 2], [X(a), cero]]); ctx.setLineDash([2, 4]); ctx.strokeStyle = 'rgba(238,240,255,.65)'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([]);
+    rotulo(s, clamp(X(a), o.x0 + ancho(s) / 2, o.x1 - ancho(s) / 2), o.y1 - 7, TENUE, 'center');
+  }
   rotuloSobre(T.ui['cv.mitadmas'], o.x0, Y(500) - 5, TENUE); rotulo(T.ui['cv.normal'], o.x0, cero + 14, TENUE);
   const puestos = [];
   for (const l of P.lee) {
     const col = colDe(l.id), y = Y(l.c14), son = [l.ano].concat(l.o || []), ult = X(Math.max(...son)), n = T.fichas[l.id].n;
     trazo([[o.x1, y], [X(Math.min(...son)), y]]); ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
-    for (const a of son) { trazo([[X(a), y], [X(a), o.y0]]); ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.stroke(); punto(X(a), y, col, 4.5); fuente(12, 600); rotulo(String(Math.floor(a)), enEje(a), o.y0 + 17, TINTA, 'center'); puestos.push(enEje(a)); }
+    for (const a of son) {
+      trazo([[X(a), y], [X(a), o.y0]]); ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.stroke(); punto(X(a), y, col, 4.5);
+      fuente(12, 600); rotulo(String(Math.floor(a)), enEje(a), o.y0 + 17, TINTA, 'center'); puestos.push(enEje(a));
+    }
     fuente(12.5, 600); rotuloSobre(cabe([n, n.split(' ').slice(-3).join(' ')], o.x1 - ult - 12), o.x1, y - 6, TINTA, 'right');
   }
   fuente(12); for (const a of [1950, 2010, 1980, 1990, 1960, 1970, 2000]) if (!puestos.some(q => Math.abs(q - enEje(a)) < 34)) { puestos.push(enEje(a)); rotulo(String(a), enEje(a), o.y0 + 17, TENUE, 'center'); }
@@ -447,9 +485,12 @@ function restos() {
 }
 /* junto al ratón, el nombre de lo que hay debajo */
 function globo() {
-  const r = S.raton; if (!r || !r.id || arr) return; const s = T.fichas[r.id].n; fuente(13, 600); const w = ancho(s) + 34, x = clamp(r.x + 14, G.xL, G.xR - w), y = clamp(r.y - 34, G.top, G.bot - 28);
+  const r = S.raton; if (!r || !r.id || arr) return; const s = T.fichas[r.id].n; fuente(13, 600);
+  const w = ancho(s) + 34, x = clamp(r.x + 14, G.xL, G.xR - w), y = clamp(r.y - 34, G.top, G.bot - 28);
   ctx.beginPath(); ctx.roundRect(x, y, w, 26, 13); ctx.fillStyle = 'rgba(13,18,46,.95)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 1; ctx.stroke();
-  ctx.beginPath(); ctx.arc(x + 14, y + 13, 4.5, 0, TAU); if (hueca(r.id)) { ctx.strokeStyle = colDe(r.id); ctx.lineWidth = 2.4; ctx.stroke(); } else { ctx.fillStyle = colDe(r.id); ctx.fill(); } rotulo(s, x + 24, y + 17.5, TINTA);
+  ctx.beginPath(); ctx.arc(x + 14, y + 13, 4.5, 0, TAU);
+  if (hueca(r.id)) { ctx.strokeStyle = colDe(r.id); ctx.lineWidth = 2.4; ctx.stroke(); } else { ctx.fillStyle = colDe(r.id); ctx.fill(); }
+  rotulo(s, x + 24, y + 17.5, TINTA);
 }
 function disponer() {
   const x = G.xL, y = G.top, w = G.xR - G.xL, h = G.bot - G.top;
@@ -461,8 +502,8 @@ function escena(modo) {
   const censo = clamp(1 - 2 * V.q, 0, 1); if (censo && L.bi) { ctx.save(); ctx.globalAlpha = censo; figuraBacterias(modo, L.bi); ctx.restore(); }
   ctx.save();
   if (S.vista === 'censo') { ctx.globalAlpha = censo; rotulosCenso(modo); } else {
-    restos(); ctx.globalAlpha = clamp(1.6 * V.q - .6, 0, 1); cifraQueda(modo);
-    if (!L.graf); else if (S.prueba) dibPrueba({ x: L.graf.x, y: L.graf.y + 6, w: L.graf.w, h: Math.min(L.graf.h - 6, 330) }, S.prueba); else if (diasEn(V.u) === Infinity) dibNino(); else dibTiempo(modo);
+    restos(); ctx.globalAlpha = clamp(1.6 * V.q - .6, 0, 1); cifraQueda(modo); const o = L.graf;
+    if (o) { if (S.prueba) dibPrueba({ x: o.x, y: o.y + 6, w: o.w, h: Math.min(o.h - 6, 330) }, S.prueba); else if (diasEn(V.u) === Infinity) dibNino(); else dibTiempo(modo); }
   }
   ctx.restore();
 }
@@ -480,12 +521,18 @@ function montarControles() {
   $('#fechas').innerHTML = FECHAS.map(id => { const i = TIEMPOS.findIndex(t => t.id === id); return ficha(id, i ? nombre(i) : T.ui['infancia.c'], 'chipb'); }).join('');
   for (const k of Object.keys(CH)) CH[k] = $$('#' + k + ' button');
   rE.min = EDAD.min; rE.max = EDAD.max;
-  $('#notas').innerHTML = NOTAS.map(o => { const t = T.notas[o.id], z = T.cert[o.z]; return `<article class="nota"><h3>${rico(prose(t.n))}</h3><span class="cz"><b>${rico(z[0])}</b>${rico(z[1])}</span><p>${rico(prose(t.d))}</p></article>`; }).join('');
+  $('#notas').innerHTML = NOTAS.map(o => {
+    const t = T.notas[o.id], z = T.cert[o.z];
+    return `<article class="nota"><h3>${rico(prose(t.n))}</h3><span class="cz"><b>${rico(z[0])}</b>${rico(z[1])}</span><p>${rico(prose(t.d))}</p></article>`;
+  }).join('');
   /* los textos que ya venían en la plantilla: las cifras que no se parten y el dos de «CO₂». Se mira texto a texto, sin tocar
      las etiquetas */
   const w = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, n => n.parentNode.closest('script,style,sub') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT), todos = [];
   while (w.nextNode()) todos.push(w.currentNode);
-  for (const n of todos) { const s = prose(n.nodeValue); if (s.includes('₂')) { const e = document.createElement('span'); e.innerHTML = rico(s); n.replaceWith(...e.childNodes); } else if (s !== n.nodeValue) n.nodeValue = s; }
+  for (const n of todos) {
+    const s = prose(n.nodeValue);
+    if (s.includes('₂')) { const e = document.createElement('span'); e.innerHTML = rico(s); n.replaceWith(...e.childNodes); } else if (s !== n.nodeValue) n.nodeValue = s;
+  }
 }
 /* en las filas que se desplazan de lado, deja a la vista la elegida */
 function aLaVista(c) {
@@ -500,14 +547,17 @@ function marcar(lista, v) { for (const c of lista) { const on = c.dataset.v === 
 let enLista = [], montada = '';
 function ordenLista() {
   if (S.vista === 'queda') return [['partes.queda', DURAN[S.modo]], ['partes.materia', MATERIA.map(m => m.id)]];
-  const nucleo = S.modo === 'contar' && S.nucleo, l = PARTES.slice().sort((a, b) => (nucleo ? (a.nucleo === false) - (b.nucleo === false) : 0) || CUE.tanto(b, S.modo) - CUE.tanto(a, S.modo)).map(p => p.id);
+  const nucleo = S.modo === 'contar' && S.nucleo, detras = p => nucleo && p.nucleo === false ? 1 : 0;
+  const l = PARTES.slice().sort((a, b) => detras(a) - detras(b) || CUE.tanto(b, S.modo) - CUE.tanto(a, S.modo)).map(p => p.id);
   return [[nucleo ? 'partes.nucleo' : 'partes.' + S.modo, l], ['partes.ademas', (S.modo === 'pesar' ? ['fuera'] : []).concat('bacterias', 'cuerpos')]];
 }
 /* la cifra de cada renglón, y qué parte de la barra llena (sin barra, null) */
 function valorLista(id) {
   const p = PARTE[id];
   if (S.vista === 'queda') { if (!p) return [T.fichas[id].v, null]; const f = quedan(p, S.modo, TIEMPOS[S.i].d); return f === null ? [T.ui['sinmedir'], null] : [sigue(f), 100 * f]; }
-  if (id === 'cuerpos') return ['', null]; if (id === 'bacterias') return [S.modo === 'pesar' ? peso(BACTERIAS.kg) : cuantas(BACTERIAS.n, 2), null]; if (id === 'fuera') return [peso(HOMBRE.fuera), null];
+  if (id === 'cuerpos') return ['', null];
+  if (id === 'bacterias') return [S.modo === 'pesar' ? peso(BACTERIAS.kg) : cuantas(BACTERIAS.n, 2), null];
+  if (id === 'fuera') return [peso(HOMBRE.fuera), null];
   if (S.modo === 'pesar') return [peso(p.kg), 100 * p.kg / TODO.pesar];
   if (S.nucleo) return p.nucleo === false ? [T.ui['sinnucleo'], null] : [porc(100 * p.n / CON), 100 * p.n / CON];
   return [porc(100 * p.n / TODO.contar), 100 * p.n / TODO.contar];
@@ -516,10 +566,16 @@ function pintarLista() {
   const o = ordenLista(), clave = JSON.stringify(o);
   if (clave !== montada) {
     const f = document.activeElement, id = f && partesEl.contains(f) ? f.dataset.v : null; montada = clave; enLista = o[0][1].concat(o[1][1]);
-    partesEl.innerHTML = o.map(([t, l]) => `<h2>${rico(T.ui[t])}</h2>` + l.map(id => `<button type="button" class="pz${hueca(id) && S.vista === 'queda' ? ' hueco' : ''}" data-v="${id}" aria-haspopup="dialog" style="--c:${colDe(id)}"><i></i><span>${rico(T.fichas[id].n)}</span><b></b><u></u></button>`).join('')).join('');
-    if (id) { const b = $(`[data-v="${id}"]`, partesEl); if (b) b.focus({ preventScroll: true }); } partesEl.scrollLeft = 0; if (!S.ancha) partesEl.scrollTop = 0;
+    const boton = id => `<button type="button" class="pz${hueca(id) && S.vista === 'queda' ? ' hueco' : ''}" data-v="${id}" aria-haspopup="dialog" style="--c:${colDe(id)}">`
+      + `<i></i><span>${rico(T.fichas[id].n)}</span><b></b><u></u></button>`;
+    partesEl.innerHTML = o.map(([t, l]) => `<h2>${rico(T.ui[t])}</h2>` + l.map(boton).join('')).join('');
+    if (id) { const b = $(`[data-v="${id}"]`, partesEl); if (b) b.focus({ preventScroll: true }); }
+    partesEl.scrollLeft = 0; if (!S.ancha) partesEl.scrollTop = 0;
   }
-  for (const b of $$('.pz', partesEl)) { const [s, p] = valorLista(b.dataset.v); txt($('b', b), s); b.classList.toggle('sinbarra', p === null); b.classList.toggle('poco', p !== null && p < .5); b.style.setProperty('--p', (p === null ? 0 : p) + '%'); }
+  for (const b of $$('.pz', partesEl)) {
+    const [s, p] = valorLista(b.dataset.v); txt($('b', b), s);
+    b.classList.toggle('sinbarra', p === null); b.classList.toggle('poco', p !== null && p < .5); b.style.setProperty('--p', (p === null ? 0 : p) + '%');
+  }
 }
 function senalar() { const id = S.ficha || S.encima || S.guia || (S.raton && S.raton.id); for (const b of $$('.pz', partesEl)) b.classList.toggle('viva', b.dataset.v === id); }
 
@@ -528,8 +584,10 @@ function lectura() {
   const pesar = S.modo === 'pesar', s = [];
   if (S.vista === 'censo') {
     const carne = [PARTE.musculo, PARTE.grasa];
-    if (pesar) s.push(T.f.lecPesar(peso(BACTERIAS.kg), peso(HOMBRE.peso), ent(BACTERIAS.kg / GRANO.kg)), T.f.lecCarne(porc(100 * suma(carne, 'kg') / TODO.pesar), porc(100 * suma(carne, 'n') / TODO.contar)), T.f.lecFuera(peso(HOMBRE.fuera)));
-    else if (S.nucleo) s.push(T.f.lecNucleo(cuantas(CON, 2), ent(BACTERIAS.n / CON)));
+    if (pesar) {
+      s.push(T.f.lecPesar(peso(BACTERIAS.kg), peso(HOMBRE.peso), ent(BACTERIAS.kg / GRANO.kg)));
+      s.push(T.f.lecCarne(porc(100 * suma(carne, 'kg') / TODO.pesar), porc(100 * suma(carne, 'n') / TODO.contar)), T.f.lecFuera(peso(HOMBRE.fuera)));
+    } else if (S.nucleo) s.push(T.f.lecNucleo(cuantas(CON, 2), ent(BACTERIAS.n / CON)));
     else s.push(T.f.lecCenso(cuantas(BACTERIAS.n, 2), cuantas(TODO.contar, 2)), T.f.lecRojos(ent(100 * PARTE.rojos.n / TODO.contar)), T.ui['lec.menos']);
     return s;
   }
@@ -553,7 +611,8 @@ function pintar() {
   body.dataset.modo = S.modo; marcar(CH.modos, S.modo); $('#b-nu').setAttribute('aria-pressed', S.nucleo && S.modo === 'contar');
   if (S.vista === 'queda') {
     const p = primero(S.edad), v = S.i === 0 ? 0 : S.i - p + 1; rT.min = 0; rT.max = ULTIMO - p + 1; if (+rT.value !== v) rT.value = v;
-    txt($('#o-t'), cuando(S.i)); rT.setAttribute('aria-valuetext', cuando(S.i)); marcar(CH.fechas, TIEMPOS[S.i].id); for (const b of CH.fechas) b.disabled = MOMENTO[b.dataset.v].d !== Infinity && MOMENTO[b.dataset.v].d > limite(S.edad) + .5;
+    txt($('#o-t'), cuando(S.i)); rT.setAttribute('aria-valuetext', cuando(S.i)); marcar(CH.fechas, TIEMPOS[S.i].id);
+    for (const b of CH.fechas) { const { d } = MOMENTO[b.dataset.v]; b.disabled = d !== Infinity && d > limite(S.edad) + .5; }
     if (+rE.value !== S.edad) rE.value = S.edad; txt($('#o-e'), anos(S.edad)); rE.setAttribute('aria-valuetext', T.f.ariaEdad(anos(S.edad)));
   }
   pintarLista(); senalar(); frases = lectura().map(prose); ajustarLectura(); if (S.ficha) pintarFicha();
@@ -574,21 +633,31 @@ function setVista(v, salto) {
 const dFicha = $('#d-ficha');
 /* un lienzo de la ficha: del ancho que tenga, con el alto que se le da; dib dibuja con las mismas funciones que la escena */
 function enLienzo(sel, alto, etiqueta, dib) {
-  const c = $(sel), w = Math.round(c.parentNode.clientWidth) || 300, d = Math.min(devicePixelRatio || 1, 2); c.style.setProperty('--h', alto + 'px'); c.setAttribute('aria-label', etiqueta);
-  c.width = Math.round(w * d); c.height = Math.round(alto * d); const antes = ctx; ctx = c.getContext('2d'); ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, w, alto); try { dib({ x: 0, y: 0, w, h: alto }); } finally { ctx = antes; }
+  const c = $(sel), w = Math.round(c.parentNode.clientWidth) || 300, d = Math.min(devicePixelRatio || 1, 2), antes = ctx;
+  c.style.setProperty('--h', alto + 'px'); c.setAttribute('aria-label', etiqueta); c.width = Math.round(w * d); c.height = Math.round(alto * d);
+  ctx = c.getContext('2d'); ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, w, alto);
+  try { dib({ x: 0, y: 0, w, h: alto }); } finally { ctx = antes; }
 }
+const cabecera = (k, mas = '') => `<th scope="col"${mas}>${rico(prose(T.ui['ficha.' + k]))}</th>`;
+const tablaCuerpos = () => '<tr>' + ['quien', 'kilos', 'celulas', 'bacterias', 'razon'].map(k => cabecera(k)).join('') + '</tr>' + CUERPOS.map(c =>
+  `<tr><td>${rico(T.personas[c.id])}</td><td>${F.withUnit(F.num(c.kg), 'kg')}</td><td>${F.fmtCount(c.n * 1e12)}</td><td>${F.fmtCount(c.b * 1e12)}</td><td>${F.fixed(c.r, 1)}</td></tr>`).join('');
+const tablaHuesos = () => '<tr>' + cabecera('hueso') + cabecera('antes', ' colspan="2"') + '</tr>' + HUESOS.map(h =>
+  `<tr><td>${rico(T.huesos[h.id])}</td><td class="ba"><u style="--p:${h.v}%"></u></td><td>${F.pct(h.v / 100, 1)}</td></tr>`).join('');
 function pintarFicha() {
   const id = S.ficha, t = T.fichas[id], p = PARTE[id], z = T.cert[CERTEZA[id]], d = TIEMPOS[S.i].d, tabla = $('#fi-tabla'), dl = $('#fi-dl');
-  $('#fi-tit').innerHTML = `<i${hueca(id) ? ' class="hueco"' : ''} style="--c:${colDe(id)}"></i>${rico(mayus(t.n))}`; $('#fi-cz').innerHTML = `<b>${rico(z[0])}</b>${rico(z[1])}`; txt($('#fi-d'), prose(t.d)); txt($('#fi-fuente'), prose(t.f));
-  const filas = p ? [['son', T.f.fiSon(cuantas(p.n), porc(100 * p.n / TODO.contar))], ['pesan', T.f.fiPesan(peso(p.kg), porc(100 * p.kg / TODO.pesar))], ['granos', T.f.fiGranos(ent(granosDe(id, 'contar')), ent(granosDe(id, 'pesar')))]] : [];
+  $('#fi-tit').innerHTML = `<i${hueca(id) ? ' class="hueco"' : ''} style="--c:${colDe(id)}"></i>${rico(mayus(t.n))}`; $('#fi-cz').innerHTML = `<b>${rico(z[0])}</b>${rico(z[1])}`;
+  txt($('#fi-d'), prose(t.d)); txt($('#fi-fuente'), prose(t.f));
+  const filas = p ? [
+    ['son', T.f.fiSon(cuantas(p.n), porc(100 * p.n / TODO.contar))], ['pesan', T.f.fiPesan(peso(p.kg), porc(100 * p.kg / TODO.pesar))],
+    ['granos', T.f.fiGranos(ent(granosDe(id, 'contar')), ent(granosDe(id, 'pesar')))],
+  ] : [];
   if (p && S.vista === 'queda' && d > 0) { const f = quedan(p, S.modo, d); filas.push(['siguen', f === null ? T.f.fiSin() : T.f.fiSiguen(sigue(f), cuando(S.i))]); }
   dl.hidden = !filas.length; dl.innerHTML = filas.map(([k, v]) => `<dt>${rico(T.ui['ficha.' + k])}</dt><dd>${rico(v)}</dd>`).join('');
   const conCurva = !!(p && CUE.dura(p, S.modo)), pr = PRUEBA_DE[id]; $('#fi-curva').hidden = !conCurva; $('#fi-prueba').hidden = !pr;
   if (pr) { const s = prose(textoPrueba(pr)); txt($('#fi-prueba-t'), s); enLienzo('#cv-prueba', 206, s, o => dibPrueba(o, pr)); }
   if (conCurva) { txt($('#fi-curva-t'), T.ui['ficha.curva']); enLienzo('#cv-curva', 118, T.ui['ficha.curva'], o => dibCurva(o, p)); }
   tabla.hidden = id !== 'cuerpos' && id !== 'huesos';
-  if (id === 'cuerpos') tabla.innerHTML = '<tr>' + ['quien', 'kilos', 'celulas', 'bacterias', 'razon'].map(k => `<th scope="col">${rico(T.ui['ficha.' + k])}</th>`).join('') + '</tr>' + CUERPOS.map(c => `<tr><td>${rico(T.personas[c.id])}</td><td>${F.withUnit(F.num(c.kg), 'kg')}</td><td>${rico(F.fmtCount(c.n * 1e12))}</td><td>${rico(F.fmtCount(c.b * 1e12))}</td><td>${F.fixed(c.r, 1)}</td></tr>`).join('');
-  if (id === 'huesos') tabla.innerHTML = `<tr><th scope="col">${rico(T.ui['ficha.hueso'])}</th><th scope="col" colspan="2">${rico(prose(T.ui['ficha.antes']))}</th></tr>` + HUESOS.map(h => `<tr><td>${rico(T.huesos[h.id])}</td><td class="ba"><u style="--p:${h.v}%"></u></td><td>${F.pct(h.v / 100, 1)}</td></tr>`).join('');
+  if (id === 'cuerpos') tabla.innerHTML = tablaCuerpos(); if (id === 'huesos') tabla.innerHTML = tablaHuesos();
 }
 function abrirFicha(id) { if (!(id in FICHA)) return; S.ficha = id; quitarPista(); abrir('#d-ficha'); pintarFicha(); dFicha.scrollTop = 0; senalar(); S.dirty = true; }
 const vecina = d => { const l = enLista.includes(S.ficha) ? enLista : enLista.concat(S.ficha); abrirFicha(l[(l.indexOf(S.ficha) + d + l.length) % l.length]); };
@@ -606,7 +675,10 @@ function irPaso(i) {
   cartela.classList.add('open'); root.classList.add('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'true');
   quitarPista(); setVista(p.vista); if (nuevo) $('#c-next').focus({ preventScroll: true });           /* el foco entra en la cartela y, al cerrarla, vuelve a su botón */
 }
-function cerrarRecorrido() { if (S.paso < 0) return; S.paso = -1; S.guia = S.prueba = null; cartela.classList.remove('open'); root.classList.remove('con-cartela'); const b = $('#b-tour'); b.setAttribute('aria-pressed', 'false'); measure(); recalc(); b.focus({ preventScroll: true }); }
+function cerrarRecorrido() {
+  if (S.paso < 0) return; S.paso = -1; S.guia = S.prueba = null; cartela.classList.remove('open'); root.classList.remove('con-cartela');
+  const b = $('#b-tour'); b.setAttribute('aria-pressed', 'false'); measure(); recalc(); b.focus({ preventScroll: true });
+}
 const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irPaso(S.paso + 1);
 
 /* ---------- enlace y memoria ---------- */
@@ -640,7 +712,10 @@ function guardar() {
   try { history.replaceState(null, '', '#' + s); } catch (e) {}
   try { localStorage.setItem(CLAVE, s); } catch (e) {}
 }
-addEventListener('hashchange', () => { const s = location.hash.slice(1), o = leer(s); if (!o || s === S.hash) return; S.hash = s; const m = S.modo; aplicar(o); if (m !== S.modo) V.m = calma.matches ? 1 : 0; setVista(S.vista); });
+addEventListener('hashchange', () => {
+  const s = location.hash.slice(1), o = leer(s), m = S.modo; if (!o || s === S.hash) return;
+  S.hash = s; aplicar(o); if (m !== S.modo) V.m = calma.matches ? 1 : 0; setVista(S.vista);
+});
 /* el enlace de idioma toma el hash de la página al pulsarlo: que esté al día */
 for (const ev of ['pointerdown', 'focusin']) document.addEventListener(ev, e => { if (S.guardar && e.target.closest && e.target.closest('.idioma')) guardar(); }, true);
 
@@ -694,7 +769,10 @@ function ponModo(m) { if (m === S.modo) return; S.modo = m; V.m = calma.matches 
 function ponNucleo() { if (S.modo === 'pesar') { S.nucleo = true; ponModo('contar'); return; } S.nucleo = !S.nucleo; quitarPista(); recalc(); }
 /* Qué hay en un punto del dibujo: 'graf', la gráfica del tiempo; el id de una ficha; o nada. Un grano se busca hasta a `r`
    píxeles, y gana el más cercano; de las bacterias vale cualquier sitio de su figura */
-const dentro = (b, x, y, k) => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const X = L.t ? (b.y - y) / k : (x - b.x) / k, Y = L.t ? (x - b.x) / k + SUELO : (y - b.y) / k + SUELO, si = ctx.isPointInPath(SILUETA, X, Y); ctx.restore(); return si; };
+function dentro(b, x, y, k) {
+  const X = L.t ? (b.y - y) / k : (x - b.x) / k, Y = L.t ? (x - b.x) / k + SUELO : (y - b.y) / k + SUELO;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const si = ctx.isPointInPath(SILUETA, X, Y); ctx.restore(); return si;
+}
 function zona(x, y, r) {
   if (S.vista === 'queda') {
     const o = L.graf; for (const id of ['cristalino', 'esmalte', 'tendon']) for (const [X, Y] of SITIO[id]) if (Math.hypot(enX(V.yo, X, Y) - x, enY(V.yo, X, Y) - y) < Math.max(7, r * .6)) return id;
@@ -709,7 +787,10 @@ function zona(x, y, r) {
   return id === 'liquido' || id === 'solido' ? 'fuera' : id;
 }
 /* lleva el momento a donde señala el puntero */
-function llevar(x) { const o = marco(L.graf), u = clamp((x - o.x0) / (o.x1 - o.x0), 0, 1), i = cercano(u); S.prueba = null; V.u = i === 0 ? PASOS[0] : Math.max(u, aEje(limite(S.edad))); if (i !== S.i) { S.i = i; recalc(); } else { V.ya = false; S.dirty = true; } }
+function llevar(x) {
+  const o = marco(L.graf), u = clamp((x - o.x0) / (o.x1 - o.x0), 0, 1), i = cercano(u); S.prueba = null;
+  V.u = i === 0 ? PASOS[0] : Math.max(u, aEje(limite(S.edad))); if (i !== S.i) { S.i = i; recalc(); } else { V.ya = false; S.dirty = true; }
+}
 /* En la gráfica, el puntero lleva el tiempo desde que se apoya. En el cuerpo, un toque abre la ficha de lo que haya debajo: se
    atiende al levantar el dedo, si no se ha movido. */
 let arr = null, atendido = 0;
@@ -718,8 +799,10 @@ stage.addEventListener('pointerdown', e => {
   parar(); arr = { id: e.pointerId, x: e.clientX, y: e.clientY, z, lleva: z === 'graf' }; stage.setPointerCapture(e.pointerId); quitarPista(); if (arr.lleva) llevar(e.clientX);
 });
 stage.addEventListener('pointermove', e => {
-  if (!arr) { if (e.pointerType === 'mouse') { const z = zona(e.clientX, e.clientY, 10); stage.className = z === 'graf' ? 'mueve' : z ? 'pulsa' : ''; const id = z && z !== 'graf' ? z : null, ya = S.raton && S.raton.id; S.raton = id ? { x: e.clientX, y: e.clientY, id } : null; if (id || ya) S.dirty = true; if (id !== ya) senalar(); } return; }
-  if (e.pointerId === arr.id && arr.lleva) llevar(e.clientX);
+  if (arr) { if (e.pointerId === arr.id && arr.lleva) llevar(e.clientX); return; }
+  if (e.pointerType !== 'mouse') return;
+  const z = zona(e.clientX, e.clientY, 10), id = z && z !== 'graf' ? z : null, ya = S.raton && S.raton.id; stage.className = z === 'graf' ? 'mueve' : z ? 'pulsa' : '';
+  S.raton = id ? { x: e.clientX, y: e.clientY, id } : null; if (id || ya) S.dirty = true; if (id !== ya) senalar();
 });
 stage.addEventListener('pointerleave', () => { if (S.raton) { S.raton = null; S.dirty = true; senalar(); } });
 function finArr(e) {
