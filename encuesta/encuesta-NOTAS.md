@@ -1,6 +1,6 @@
 # Cuánto margen tiene una encuesta — notas de diseño
 
-Decimosexta exposición del laboratorio. Prefijo `encuesta-`, rutas `/cuanto-margen-tiene-una-encuesta/` y `/en/how-far-off-a-poll-can-be/`. Versión 1, del 23 de diciembre de 2026. Sale de una idea que el autor trajo a la bolsa, «La moneda no tiene memoria», y de la que se le propuso a partir de ella: poner delante dos encuestas honradas que no coinciden. El autor pidió el plan y, de los tres alcances que se le propusieron, eligió «Tres salas». El título, el prefijo, las rutas y el título de la nota asociada iban en el plan y no los objetó; siguen sin confirmar expresamente. Lo que cambió al construirla está en «Cambios respecto al plan».
+Decimosexta exposición del laboratorio. Prefijo `encuesta-`, rutas `/cuanto-margen-tiene-una-encuesta/` y `/en/how-far-off-a-poll-can-be/`. Versión 1, del 23 de diciembre de 2026. Sale de una idea que el autor trajo a la bolsa, «La moneda no tiene memoria», y de la que se le propuso a partir de ella: poner delante dos encuestas honradas que no coinciden. El autor pidió el plan y, de los tres alcances que se le propusieron, eligió «Tres salas». El título, el prefijo, las rutas y el título de la nota asociada iban en el plan y no los objetó; quedaron fijados al fusionar él el PR 40, el 23 de diciembre de 2026. Lo que cambió al construirla está en «Cambios respecto al plan».
 
 ## La idea que organiza todo
 
