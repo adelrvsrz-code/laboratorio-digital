@@ -278,13 +278,15 @@ function reparte(x, y, w, h, prop, ley, parte, comodo) {
   const wd = Math.min(w, (h - ley) * prop); return { dib: { x: x + (w - wd) / 2, y: y + (h - ley - wd / prop) / 2, w: wd, h: wd / prop }, pan: null };
 }
 /* las rayas de la altura: cero y unas cuantas a cada lado, con su cifra; si no caben todas, solo la de más arriba y la de más abajo. La
-   que caería encima de otra cosa, que va en evita ([desde qué x, a qué altura]), no se escribe. Devuelve dónde ha quedado cada una:
-   hasta qué x y a qué altura */
-function rejaAltura(o, tope, evita) {
+   que caería encima de otra cosa, que va en evita ([desde qué x, a qué altura]), no se escribe. x0: desde dónde se escriben. Devuelve de
+   cada una hasta qué x llega, a qué altura va, qué dice y x0, porque se escriben después de la curva (cifrasReja): si no, la curva las
+   tacha */
+function rejaAltura(o, tope, evita, x0 = o.x + 1) {
   const puestas = [], paso = [.25, .5, 1, 2, 4, 5].find(p => tope / p <= 2.01) || 6, n = floor(tope / paso + 1e-9), cada = paso / tope * o.a >= 22 ? 1 : n; fuente(12);
-  for (let i = n; i >= -n; i--) { const z = i * paso, y = o.ym - z / tope * o.a; linea(o.x, y, o.x + o.w, y, i ? REJA : RAYA); if (i && !(i % cada)) { const s = U(signo(z, paso < .5 ? 2 : paso < 1 ? 1 : 0), 'm'), b = i > 0 ? y + 12 : y - 4, x1 = o.x + 1 + ancho(s); if (evita.some(([x, v]) => x < x1 + 4 && abs(v - b) < 14) || puestas.some(([, v]) => abs(v - b) < 12)) continue; rotuloSobre(s, o.x + 1, b, TENUE); puestas.push([x1, b]); } }
+  for (let i = n; i >= -n; i--) { const z = i * paso, y = o.ym - z / tope * o.a; linea(o.x, y, o.x + o.w, y, i ? REJA : RAYA); if (i && !(i % cada)) { const s = U(signo(z, paso < .5 ? 2 : paso < 1 ? 1 : 0), 'm'), b = i > 0 ? y + 12 : y - 4, x1 = x0 + ancho(s); if (evita.some(([x, v]) => x < x1 + 4 && abs(v - b) < 14) || puestas.some(([, v]) => abs(v - b) < 12)) continue; puestas.push([x1, b, s, x0]); } }
   return puestas;
 }
+function cifrasReja(l) { fuente(12); for (const [, y, s, x] of l) rotuloSobre(s, x, y, TENUE); }
 /* una curva entre dos bordes, como un trazo: f da la altura en cada píxel */
 function trazo(o, f, tope, paso = 2) { const p = new Path2D(); for (let x = 0; x <= o.w + paso; x += paso) { const X = Math.min(x, o.w), y = o.ym - clamp(f(X) / tope, -1.05, 1.05) * o.a; if (x) p.lineTo(o.x + X, y); else p.moveTo(o.x + X, y); } return p; }
 /* el mar bajo la curva, con los colores del mapa: cian por encima de su nivel medio y naranja por debajo */
@@ -338,8 +340,9 @@ function dibMes() {
   const xt = X(V.t), mete = (x, a) => clamp(x, o.x + a, o.x + o.w - a); fuente(12.5, 600);
   const marcas = [[m.viva, TINTA], [m.muerta, TENUE]].map(([[t, z], col]) => { const n = m2(z), a = ancho(n) / 2, x = X(t); return [n, mete(abs(x - xt) < a + 6 ? xt + (x < xt && xt - o.x > 2 * a + 7 || o.x + o.w - xt < 2 * a + 7 ? -1 : 1) * (a + 7) : x, a), Math.min(o.ym + Math.min(o.a, z / 2 / q.tope * o.a) + 15, o.base - 2), col, a]; }), [p1, p2] = marcas;
   if (abs(p1[1] - p2[1]) < p1[4] + p2[4] + 6 && abs(p1[2] - p2[2]) < 14) p2[1] = mete(p1[1] + (p1[4] + p2[4] + 8) * (p2[1] < p1[1] && p1[1] - o.x > p1[4] + 2 * p2[4] + 8 || p1[1] + p1[4] + 2 * p2[4] + 8 > o.x + o.w ? -1 : 1), p2[4]);
-  rejaAltura(o, q.tope, marcas.map(([, x, y, , a]) => [x - a, y])); ctx.drawImage(hoja.c, o.x, o.y - 2, hoja.c.width / dpr, hoja.c.height / dpr);
+  const eje = rejaAltura(o, q.tope, marcas.map(([, x, y, , a]) => [x - a, y]), xt < o.x + 40 ? xt + 6 : undefined); ctx.drawImage(hoja.c, o.x, o.y - 2, hoja.c.width / dpr, hoja.c.height / dpr);          /* los primeros días, sus cifras van al otro lado de la raya */
   for (const [t, e] of m.fases) { const x = clamp(X(t), o.x + 8, o.x + o.w - 8); linea(x, o.y - 2, x, o.base, 'rgba(238,240,255,.28)', 1, [2, 4]); fase(x, o.y - 11, 7, e, q.lat < 0); }
+  cifrasReja(eje);
   /* los días */
   fuente(12.5, 700); const hoy = String(new Date(local(V.t, q.tz)).getUTCDate()), ah = ancho(hoy) / 2 + 5, xh = clamp(xt, o.x + ah, o.x + o.w - ah); rotulo(hoy, xh, o.base + 15, TINTA, 'center'); fuente(12);
   for (const d of [1, 5, 10, 15, 20, 25, 30]) { const x = X(m.a + (d - .5) * DIA), s = String(d); if (d <= m.n && abs(x - xh) > ah + ancho(s) / 2 + 2 && x < o.x + o.w - 4) rotulo(s, x, o.base + 15, TENUE, 'center'); }
@@ -419,6 +422,7 @@ function dibTira() {
   const esta = trazo(o, x => f === 1 ? q.z(ms(x)) : f === 0 ? D(ms(x)) : mezcla(D(ms(x)), q.z(ms(x)), f), q.tope), otra = trazo(o, x => f > .5 ? D(ms(x)) : q.z(ms(x)), q.tope); rellena(ctx, o, esta);
   ctx.setLineDash([3, 4]); ctx.strokeStyle = OTRA; ctx.lineWidth = 1.2; ctx.stroke(otra); ctx.setLineDash([]); ctx.strokeStyle = '#e4e8ff'; ctx.lineWidth = 1.8; ctx.lineJoin = 'round'; ctx.stroke(esta);
   for (const [u, lado] of pasos(q, t)) { const x = X(u); if (x < o.x + 6 || x > o.x + o.w - 6) continue; linea(x, o.y - 3, x, o.base, 'rgba(238,240,255,.3)', 1, [2, 4]); if (lado > 0) luna(x, o.y - 11, 6.5); else aro(x, o.y - 11, 6, '#fff', 1.2, [2.5, 2.5]); }
+  cifrasReja(eje);
   /* las horas: cada seis; a medianoche, el día */
   const M0 = medianoche(t, q.tz), puestos = []; for (let d = -2; d <= 3; d++) { const a = desdeLocal(local(M0, q.tz) + d * DIA, q.tz), x = X(a), s = diaSem(a, q.tz); fuente(12, 600); const w = ancho(s) / 2; if (x > o.x - w * .2 && x < o.x + o.w - 4) { linea(x, o.base - 4, x, o.base + 3, TENUE); const c = clamp(x, o.x + w, o.x + o.w - w); rotulo(s, c, o.base + 15, TINTA, 'center'); puestos.push([c, w]); } }
   fuente(12); for (let d = -2; d <= 3; d++) for (const k of [6, 12, 18]) { const a = desdeLocal(local(M0, q.tz) + d * DIA + k * HORA, q.tz), x = X(a), s = k + ':00', w = ancho(s) / 2; if (x < o.x + w || x > o.x + o.w - w || puestos.some(([c, v]) => abs(c - x) < v + w + 5)) continue; linea(x, o.base - 3, x, o.base + 2, TENUE); rotulo(s, x, o.base + 15, TENUE, 'center'); puestos.push([x, w]); }
