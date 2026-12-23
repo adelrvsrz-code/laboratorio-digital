@@ -265,7 +265,7 @@ const DEBE = {
   'estados.tres-reinos': [3], 'estados.tres-reinos.1': [3], 'estados.cinco-dinastias': [5], 'estados.cinco-dinastias.1': [5],
   'estados.republica-espana.2': [2], 'estados.republica2.2': [2], 'estados.imperio2.2': [2], 'estados.republica3.2': [3], 'estados.republica4.2': [4], 'estados.republica5.2': [5],
   'hitos.incas-se-expanden.q': [1438, 16],                                /* la crónica de Cabello Balboa, de 1586, de donde sale el año */
-  'hitos.roma-en-hispania.d': [DOS], 'hitos.gloriosa.n': [dato('gloriosa')], 'hitos.dos-de-mayo.n': [DOS], 'hitos.cien-anos-acaba.n': [100], 'hitos.cien-anos-acaba.c': [100],
+  'hitos.asiria-crece.q': [-dato('asiria-crece', 'a'), -dato('asiria-crece', 'b')], 'hitos.roma-en-hispania.d': [DOS], 'hitos.gloriosa.n': [dato('gloriosa')], 'hitos.dos-de-mayo.n': [DOS], 'hitos.cien-anos-acaba.n': [100], 'hitos.cien-anos-acaba.c': [100],
   'hitos.quijote.d': [1615],                                              /* la segunda parte */
   'hitos.taj-mahal.d': [1648],                                            /* Unesco: el mausoleo, acabado en 1648 */
   'hitos.cae-napoleon.q': [100, dato('cae-napoleon', 'a')], 'hitos.cae-roma.d': [dato('constantinopla-cae')], 'hitos.egipto-bizantino.q': [DOS],
@@ -277,7 +277,7 @@ const DEBE = {
   'sobre.egi-britanico': [dato('britanicos-en-egipto'), 1914],            /* el protectorado, al empezar la guerra */
   'sobre.humayun': [reina('ind', 'humayun2', 'i')], 'sobre.song': [1127], 'sobre.republica-china': [dato('republica-popular')], 'sobre.zhengtong': [reina('chi', 'zhengtong', 'z'), reina('chi', 'tianshun', 'i')],
   'sobre.yoshitane': [reina('jap', 'yoshitane', 'z'), reina('jap', 'yoshitane2', 'i')], 'sobre.muromachi': [dato('muromachi', 'b'), DOS],
-  'fuentes.ww1': [1914, 1918],
+  'fuentes.ww1': [1914, 1918], 'fuentes.earlymodern': [1450, 1789],
   'pasos.corte.n': [N], 'pasos.corte.d': [N, libro(H.america.y)], 'pasos.azteca.d': [ANOS_AZTECA, PAPAS], 'pasos.dos.n': [DOS], 'pasos.dos.d': [dato('constantinopla-cae'), 100], 'pasos.roma.n': [ROMA.length], 'pasos.roma.d': [parada('roma').y],
   'pasos.mongoles.n': [MONGOLES.length], 'pasos.mongoles.d': [parada('mongoles').y], 'pasos.vida.d': [parada('vida').y, VIDA], 'pasos.duda.d': [1438], 'pasos.todo.d': [HASTA_CLEO, DESDE_CLEO],
   'notas.0.d': [N], 'notas.1.d': [1492], 'notas.3.d': [1400, 1800], 'notas.4.d': [dato('carlos-en-espana')], 'notas.5.t': [DOS], 'notas.5.d': [DOS], 'notas.6.d': [0, 1, DOS],
@@ -295,8 +295,8 @@ const ARGS = (F, T) => {
     ano: [[1492], [-44]], tramo: [[a(1492), a(1503), false], [a(-58), a(-51), true], [a(-27), a(14), false]], deA: [[a(1492), a(1503)], [a(-27), a(14)]], entre: [[a(1492), a(1503)], [a(-27), a(14)]], hace: [[0, n(0)], [1, n(1)], [534, n(534)], [4577, n(4577)]],
     anos: [[80], [93]], unaVida: [[80], [75]], dura: [[n(11), n(11), 0, 11], [n(9), n(18), 9, 18], [n(0), n(0), 0, 0], [n(1), n(1), 0, 1]], siglo: [[1492], [-44], [1900], [2]], paso: [[1, 8], [8, 9]], etiqueta: [[T.estados.azteca], [T.estados.partos]],
     min: [[T.hitos.bastilla.n], [T.hitos['constantinopla-cae'].n]], may: [['*xa*'], ['za']], lista: [[['A', 'B', 'C']], [['A', 'B']], [['A']]], lista2: [[['A', 'B']], [['C']]], yMas: [[['A', 'B'], 3], [['A'], 0]], puntos3: [['A'], ['B']],
-    alguien: [['X', L[0].en], ['Y', L[1].en]], imperio: [['roma', 400], ['roma', 1200], ['mongol', 1279]], corte: [[a(1492), ['c1', 'c2'], ['q1', 'q2']], [a(-44), [], ['q1']], [a(800), ['c1'], []]], ocupa: [[T.f.imperio('mongol', 1279), [L[8].n, L[9].n]], [T.f.imperio('roma', 117), [L[3].n]]],
-    cerca: [[['s1', 's2']], [['s3']]], suceso: [[T.hitos.bastilla.n, a(1789)], [T.hitos.vesubio.n, a(79)]], elegido: [[T.estados.azteca, a(1427), a(1521), T.f.dura(n(93), n(94), 1, 94)], [T.estados.partos, a(-247), a(224), T.f.dura(n(470), n(470), 0, 470)]], vida: [[T.f.deA(a(1492), a(1572)), 80], [T.f.deA(a(-44), a(37)), 75]],
+    alguien: [['X', L[0].en], ['Y', L[1].en]], imperio: [['roma', 400], ['roma', 1200], ['mongol', 1279]], corte: [[a(1492), ['c1', 'c2'], ['q1', 'q2'], false], [a(-44), [], ['q1'], true], [a(800), ['c1'], [], false]], vez: [[a(1492), ['q1', 'q2'], false], [a(-44), ['q1'], true], [a(800), [], false]], ocupa: [[T.f.imperio('mongol', 1279), [L[8].n, L[9].n]], [T.f.imperio('roma', 117), [L[3].n]]],
+    cerca: [[['s1', 's2']], [['s3']]], suceso: [[T.hitos.bastilla.n, a(1789)], [T.hitos.vesubio.n, a(79)]], elegido: [[T.estados.azteca, a(1427), a(1521), T.f.dura(n(93), n(94), 1, 94)], [T.estados.partos, a(-247), a(224), T.f.dura(n(470), n(470), 0, 470)]], elegidoBreve: [[T.estados.azteca, T.f.dura(n(93), n(94), 1, 94)], [T.estados.partos, T.f.dura(n(470), n(470), 0, 470)]], vida: [[T.f.deA(a(1492), a(1572)), 80], [T.f.deA(a(-44), a(37)), 75]],
     caben: [[[{ n: n(12), uno: false, l: 'ita', en: L[5].en }, { n: n(3), uno: false, l: 'esp', en: L[3].en }, { n: n(1), uno: true, l: 'fra', en: L[4].en }]], [[{ n: n(1), uno: true, l: 'ita', en: L[5].en }]], [[{ n: n(1), uno: true, l: 'esp', en: L[3].en }]]], entretanto: [[['s1', 's2']], [['s3']]],
     aLaVez: [[['q1', 'q2', 'q3']], [['q1']]], lectura: [[a(1492), false], [a(-44), true]], irAlAno: [[a(1492)], [a(-44)]], enAno: [[a(1492)], [a(-44)]], cuandoEmpieza: [[a(1492)], [a(-44)]], cuandoAcaba: [[a(1492)], [a(-44)]],
   };

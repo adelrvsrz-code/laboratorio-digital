@@ -130,7 +130,8 @@ function draw() {
   cabecera(a, b);
 }
 function regla(A) {
-  const P = MTT.paso(A, L.junto ? 78 : 96), k0 = Math.floor(ANO(L.xl) / P) - 1, k1 = Math.ceil(ANO(L.xr) / P) + 1, z = 12.5, fin = Math.min(L.xr, X(hoy + 1));
+  let P = MTT.paso(A, L.junto ? 78 : 96); if (ancho(prose(fAno(-1000)), 12.5, 500) + 8 > A * P) P *= 2;      /* en lo más estrecho, con la historia entera, los rótulos se tocarían */
+  const k0 = Math.floor(ANO(L.xl) / P) - 1, k1 = Math.ceil(ANO(L.xr) / P) + 1, z = 12.5, fin = Math.min(L.xr, X(hoy + 1));
   for (let k = k0; k <= k1; k++) {
     const y = MTT.num(k * P || 1), x = X(y + .5); if (x < L.xl || x > fin || y < MTT.num(EJE.min)) continue;
     ctx.fillStyle = 'rgba(153,162,204,.16)'; ctx.fillRect(x - .5, L.reg + 15, 1, L.y1 - L.reg - 15);
@@ -159,16 +160,24 @@ function lugar(l, i, a, b) {
     }
   }
   if (f.hr > 1) l.R.forEach((r, k) => {
-    const x0 = X(r.im), x1 = Math.max(X(r.zm), x0 + 1); if (x1 < L.xl || x0 > L.xr) return;      /* quien reinó y murió el mismo año también se ve */
-    const luz = MTT.toca(r, a, b), p = Math.max(x0, L.xl), q = Math.min(x1 - Math.min(1.5, (x1 - x0) * .3), L.xr); if (q <= p) return;
-    ctx.fillStyle = elegido && r.id === elegido.id && elegido.tipo === 'r' && r.lugar === elegido.lugar ? COL.cian : luz ? 'rgba(238,240,255,.92)' : `rgba(196,204,240,${k % 2 ? .24 : .34})`; ctx.fillRect(p, f.yr, q - p, f.hr);
-    ZONAS.push({ x0: p, x1: q, y0: f.yr - 1, y1: f.yr + f.hr + 2, o: r });
-    if (f.hr >= 12) { const s = nombre(r).n; if (ancho(s, 11.5, 600) + 9 < q - p) { letra(11.5, 600); ctx.fillStyle = luz ? '#0b1130' : 'rgba(226,231,255,.92)'; ctx.fillText(s, p + 5, f.yr + f.hr / 2 + 4); } }
+    if (X(r.zm) < L.xl || X(r.im) > L.xr) return;
+    const luz = MTT.toca(r, a, b), color = elegido && r.id === elegido.id && elegido.tipo === 'r' && r.lugar === elegido.lugar ? COL.cian : luz ? 'rgba(238,240,255,.92)' : `rgba(196,204,240,${k % 2 ? .24 : .34})`; let mejor = null;
+    /* si dos reinan a la vez, se reparten el alto; quien reinó y murió el mismo año también se ve */
+    for (const t of r.tramos.length ? r.tramos : [{ a: r.im, b: r.zm, k: 0, n: 1 }]) {
+      const h = f.hr / t.n - (t.n > 1 ? .75 : 0), y = f.yr + t.k * f.hr / t.n, x0 = X(t.a), x1 = Math.max(X(t.b), x0 + 1), p = Math.max(x0, L.xl), q = Math.min(t.b === r.zm ? x1 - Math.min(1.5, (x1 - x0) * .3) : x1, L.xr);
+      if (q <= p) continue;
+      ctx.fillStyle = color; ctx.fillRect(p, y, q - p, h); ZONAS.push({ x0: p, x1: q, y0: y - (t.k ? 0 : 1), y1: y + h + (t.k + 1 < t.n ? 0 : 2), o: r });
+      if (h >= 12 && (!mejor || q - p > mejor.w)) mejor = { w: q - p, x: p, y, h };
+    }
+    if (mejor) { const s = nombre(r).n; if (ancho(s, 11.5, 600) + 9 < mejor.w) { letra(11.5, 600); ctx.fillStyle = luz ? '#0b1130' : 'rgba(226,231,255,.92)'; ctx.fillText(s, mejor.x + 5, mejor.y + mejor.h / 2 + 4); } }
   });
 }
 /* Un suceso es un punto en su lugar; si toca a dos, una puntada los une. Los de otros lugares van en su propia fila, o en la regla
    si no hay sitio para ella */
 const enCorte = (h, a, b) => S.sel === h || (a === b ? Math.abs(h.y - a) < .51 || h.y0 <= a && a <= h.y1 : h.y >= a && h.y < b);
+/* El dibujo enciende un suceso en todos los años de su duda; una frase, solo si todas sus fuentes lo ponen en ese año. El que se ha
+   elegido se dice siempre y, si es dudoso, con un «hacia» */
+const justo = h => h.y0 === h.y1 && !h.x.ca, delAno = a => SUC.filter(h => S.sel === h || justo(h) && enCorte(h, a, a)).sort((p, q) => (q === S.sel) - (p === S.sel) || p.p - q.p);
 function sucesos(a, b) {
   for (const h of SUC) {
     const x = X(h.y); if (x < L.xl - 6 || x > L.xr + 6) continue;
@@ -220,12 +229,12 @@ function cabecera(a, b) {
   const inst = a === b, s = dura() ? S.sel : null, y = anoDe(), v = b > hoy + .6;
   const t = prose(inst ? fAno(y) : s ? (s.i.a === s.i.b && (!s.z || s.z.a === s.z.b) ? T.f.tramo(fEx(s.i), s.z ? fEx(s.z) : T.ui.hoy, s.z && s.z.a < 0) : T.f.entre(fEx(s.i), s.z ? fEx(s.z) : T.ui.hoy)) : T.f.tramo(fAno(a), v ? T.ui.hoy : fAno(b - 1 + 1), a < 0 && b < 0));
   const d = prose(inst ? T.f.hace(hoy - y, ent(hoy - y)) : s ? (L.junto ? '' : nombre(s).n + ', ') + fDura(s) : L.junto ? T.f.anos(VIDA) : T.f.unaVida(VIDA));
-  const zd = L.junto ? 13.5 : 15, x = L.xc + 8, Y = L.cab + (L.junto ? 23 : 28); let z = L.junto ? 23 : 30;
+  const zd = L.junto ? 13.5 : 15, x = L.junto && !inst ? 12 : L.xc + 8, Y = L.cab + (L.junto ? 23 : 28); let z = L.junto ? 23 : 30;
   while (z > 13 && x + ancho(t, z, 800, FD) + 12 + ancho(d, zd, 400) > L.xh - 10) z--;
   letra(z, 800, FD); escribe(t, x, Y, inst ? TINTA : COL.cian); let u = x + ancho(t, z, 800, FD) + 12;
   if (u + ancho(d, zd, 400) < L.xh - 6) { letra(zd, 400); escribe(d, u, Y, TENUE); u += ancho(d, zd, 400) + 18; }
   if (L.junto || !inst) return;
-  const h = S.sel || SUC.filter(h => enCorte(h, a, b)).sort((p, q) => p.p - q.p)[0]; if (!h) return;
+  const h = delAno(a)[0]; if (!h) return;
   const n = nomS(h); if (u + ancho(n, zd, 600) < L.xr - 20) { letra(zd, 600); escribe(n, u, Y, h.filas.length ? COL.ambar : COL.cian); }
 }
 
@@ -238,35 +247,37 @@ const quienes = v => v.map(x => T.f.alguien(B(nombre(x.r || x.e).f), enLugar(x.l
 function lecturas() {
   const [a, b] = corte(), y = anoDe();
   if (a === b) {
-    const hs = SUC.filter(h => enCorte(h, a, b)).sort((p, q) => (q === S.sel) - (p === S.sel) || p.p - q.p);
+    const hs = delAno(a), ca = !!S.sel && !justo(S.sel);
     const sin = hs.length ? hs[0].en : [], imp = MTT.imperios(LS, a), cerca = SUC.filter(h => !hs.includes(h) && Math.abs(h.y - a) <= Math.max(12, 34 / ppa())).sort((p, q) => Math.abs(p.y - a) - Math.abs(q.y - a) || p.p - q.p);
-    const quien = (k, n) => T.f.corte(B(fAno(y)), hs.slice(0, k).map(fraS), quienes(MTT.elige(LS, a, n, sin)));
+    const quien = (k, n) => T.f.corte(B(fAno(y)), hs.slice(0, k).map(fraS), quienes(MTT.elige(LS, a, n, sin)), ca);
     const ocupa = k => imp.slice(0, k).map(q => T.f.ocupa(B(T.f.imperio(q.c, MTT.ano(y))), q.en.map(i => T.lugares[i].s || T.lugares[i].n))).join(' ');
     const lejos = k => cerca.length ? T.f.cerca(cerca.slice(0, k).map(h => T.f.suceso(nomS(h), fEx(h.x)))) : '';
-    return [[2, 6, 2, 3], [2, 5, 2, 2], [2, 5, 2, 0], [2, 5, 1, 0], [2, 4, 1, 0], [2, 4, 0, 0], [1, 4, 0, 0], [0, 5, 0, 0], [0, 4, 0, 0], [0, 3, 0, 0], [0, 2, 0, 0], [0, 1, 0, 0]].map(([k, n, i, c]) => [quien(k, n), i && ocupa(i), c && lejos(c)].filter(Boolean).join(' '));
+    const solos = (n, breve) => T.f.vez(B(fAno(y)), MTT.elige(LS, a, n, sin).map(x => B(breve ? nombre(x.r || x.e).c : x.r ? nombre(x.r).n : nombre(x.e).f)), ca);
+    return [...[[2, 6, 2, 3], [2, 5, 2, 2], [2, 5, 2, 0], [2, 5, 1, 0], [2, 4, 1, 0], [2, 4, 0, 0], [1, 4, 0, 0], [0, 5, 0, 0], [0, 4, 0, 0], [0, 3, 0, 0], [0, 2, 0, 0]].map(([k, n, i, c]) => [quien(k, n), i && ocupa(i), c && lejos(c)].filter(Boolean).join(' ')), solos(3), solos(2), quien(0, 1), solos(1), solos(1, true)];
   }
   const s = dura() ? S.sel : null, cuenta = LS.map(l => ({ l: l.id, n: MTT.quien(l, a, b).R.length })).filter(x => x.n && !(s && x.l === s.en) && !falta(DE[x.l], a, b)).sort((p, q) => q.n - p.n), dentro = SUC.filter(h => h.y >= a && h.y < b && (!s || h.x !== s.i && h.x !== s.z)).sort((p, q) => p.p - q.p);
   const abre = s ? T.f.elegido(B(nombre(s).f), fEx(s.i), s.z ? fEx(s.z) : T.ui.hoy, fDura(s)) : T.f.vida(B(T.f.deA(fAno(a), b > hoy ? T.ui.hoy : fAno(b))), VIDA);
   const caben = k => { const v = cuenta.slice(0, k); return v.length ? T.f.caben(v.map(x => ({ n: B(ent(x.n)), uno: x.n === 1, l: x.l, en: enLugar(x.l) }))) : ''; };
   const pasa = k => dentro.length ? T.f.entretanto(dentro.slice(0, k).sort((p, q) => p.y - q.y).map(h => T.f.suceso(nomS(h), fEx(h.x)))) : '';
   const V = []; for (const [k, m] of [[5, 5], [5, 4], [4, 3], [3, 3], [3, 2], [2, 2], [2, 1], [0, 2], [0, 1], [2, 0], [1, 0], [0, 0]]) V.push([abre, k && caben(k), m && pasa(m)].filter(Boolean).join(' '));
+  if (s) V.push(T.f.elegidoBreve(B(nombre(s).f), fDura(s)), T.f.elegidoBreve(B(nombre(s).c), fDura(s)));
   return V;
 }
 /* si a un lugar le faltan reinados en ese tramo, no se cuentan: el número engañaría */
 const falta = (l, a, b) => MTT.huecos(l, a, Math.min(b, hoy), 1).reduce((s, [p, q]) => s + q - p, 0) > Math.max(3, (b - a) * .08);
 function leer1() {
   const clave = [corte().join(), S.sel ? S.sel.tipo + S.sel.id : '', S.W, S.H, root.className].join('|'); if (clave === leido) return; leido = clave;
+  ponerSuceso(); ponerMandos();      /* antes de medir: los mandos cambian el sitio que le queda a la lectura */
   const V = lecturas(), alto = lecturaEl.clientHeight + 1; let k = 0;
   if (!lecturaEl.offsetParent) { htm(lecturaEl, negrita(V[0])); } else for (; k < V.length; k++) { htm(lecturaEl, negrita(V[k])); if (lecturaEl.scrollHeight <= alto) break; }
-  ponerSuceso(); ponerMandos();
 }
 /* el suceso del corte, en la pregunta de arriba */
 const bBuscar = $('#b-buscar'), sucesoEl = $('#suceso');
-function delAno() { const [a, b] = corte(); if (a !== b) return null; if (S.sel) return S.sel; return SUC.filter(h => enCorte(h, a, b)).sort((p, q) => p.p - q.p)[0] || null; }
-function ponerSuceso() { const h = delAno(); txt(sucesoEl, h ? fraS(h) : T.ui['elige']); bBuscar.classList.toggle('vacio', !h); }
+const suceso = () => { const [a, b] = corte(); return a === b ? delAno(a)[0] || null : null; };
+function ponerSuceso() { const h = suceso(); txt(sucesoEl, h ? fraS(h) : T.ui['elige']); bBuscar.classList.toggle('vacio', !h); const f = sucesoEl.parentNode; bBuscar.classList.remove('dos'); bBuscar.classList.toggle('dos', f.scrollWidth > f.clientWidth + 1); }
 function ponerMandos() {
   for (const b of $$('#cortes button')) b.setAttribute('aria-pressed', String(!S.sel || S.sel.tipo === 'h' ? b.dataset.v === (S.sel ? 'ano' : S.corte) : false));
-  const h = S.sel || delAno(); $('#b-ficha').hidden = !h; root.classList.toggle('con-sel', !!h);
+  const h = S.sel || suceso(); $('#b-ficha').hidden = !h; root.classList.toggle('con-sel', !!h);
   const y = ahora(); $('#b-ant').disabled = !SUC.some(q => q.y < y - .5); $('#b-sig').disabled = !SUC.some(q => q.y > y + .5);
 }
 
@@ -335,7 +346,7 @@ function verFicha() { const o = ficha; dFicha.close(); if (o.tipo !== 'h' && S.s
 function pintarLista() {
   const [a, b] = corte(), s = dura() ? S.sel : null; let k = 0; items = [];
   txt($('#li-tit'), prose(a === b ? T.f.enAno(fAno(anoDe())) : s ? nombre(s).n : T.f.deA(fAno(a), b > hoy ? T.ui.hoy : fAno(b))));
-  const h = a === b && delAno(); txt($('#li-que'), prose(s ? T.f.deA(fEx(s.i), s.z ? fEx(s.z) : T.ui.hoy) + ' · ' + fDura(s) : h ? nomS(h) : a === b ? T.f.hace(hoy - anoDe(), ent(hoy - anoDe())) : T.f.unaVida(VIDA)));
+  const h = a === b && suceso(); txt($('#li-que'), prose(s ? T.f.deA(fEx(s.i), s.z ? fEx(s.z) : T.ui.hoy) + ' · ' + fDura(s) : h ? nomS(h) : a === b ? T.f.hace(hoy - anoDe(), ent(hoy - anoDe())) : T.f.unaVida(VIDA)));
   const boton = o => { items.push(o); return `<button type="button" class="ir" data-k="${k++}">${esc(nombre(o).n)}</button>`; };
   htm($('#li-dl'), LS.map(l => {
     const q = MTT.quien(l, a, b), E = q.E.slice().sort((x, y) => x.o - y.o || x.im - y.im), R = q.R;
@@ -366,7 +377,7 @@ function buscar() {
   res.innerHTML = h || `<li class="nada">${esc(T.ui['buscar.nada'])}</li>`;
 }
 function abrirBuscador() {
-  q.value = ''; buscar(); abrir('#d-buscar'); quitarPista(); const h = delAno(), b = h && res.querySelector(`[data-id="${h.id}"]`); res.scrollTop = 0;
+  q.value = ''; buscar(); abrir('#d-buscar'); quitarPista(); const h = suceso(), b = h && res.querySelector(`[data-id="${h.id}"]`); res.scrollTop = 0;
   if (b) res.scrollTop = b.offsetTop - res.offsetTop - res.clientHeight / 2; if (!matchMedia('(pointer:coarse)').matches) q.focus(); else (b || $('button', res)).focus({ preventScroll: true });
 }
 res.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#d-buscar').close(); if (b.dataset.y) { S.corte = 'ano'; ponAno(MTT.num(+b.dataset.y)); } else elegir(H[b.dataset.id]); });
@@ -526,7 +537,7 @@ addEventListener('keydown', e => {
   else if (k === 'ArrowDown' || k === '-') acercar(1.5);
   else if (k === ',' || k === '.') otroSuceso(k === '.' ? 1 : -1);
   else if (k === 'v') ponCorte(S.corte === 'vida' && !S.sel ? 'ano' : 'vida');
-  else if (k === 'Enter') { const o = S.sel || delAno(); if (!o) return; abrirFicha(o); }
+  else if (k === 'Enter') { const o = S.sel || suceso(); if (!o) return; abrirFicha(o); }
   else if (k === 'b' || k === '/') abrirBuscador();
   else if (k === 'l') abrirLista();
   else if (k === 't') todo();
@@ -539,7 +550,7 @@ addEventListener('keydown', e => {
   e.preventDefault(); quitarPista(); di();
 });
 $('#cortes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) ponCorte(b.dataset.v === 'vida' && S.corte === 'vida' && !S.sel ? 'ano' : b.dataset.v); });
-for (const [s, f] of [['#b-buscar', abrirBuscador], ['#b-ant', () => otroSuceso(-1)], ['#b-sig', () => otroSuceso(1)], ['#b-lista', abrirLista], ['#b-ficha', () => abrirFicha(S.sel || delAno())], ['#b-mas', () => acercar(1 / 1.7)], ['#b-menos', () => acercar(1.7)], ['#b-todo', todo],
+for (const [s, f] of [['#b-buscar', abrirBuscador], ['#b-ant', () => otroSuceso(-1)], ['#b-sig', () => otroSuceso(1)], ['#b-lista', abrirLista], ['#b-ficha', () => abrirFicha(S.sel || suceso())], ['#b-mas', () => acercar(1 / 1.7)], ['#b-menos', () => acercar(1.7)], ['#b-todo', todo],
   ['#fi-prev', () => vecina(-1)], ['#fi-next', () => vecina(1)], ['#fi-ver', verFicha], ['#b-tour', () => { if (S.paso >= 0) cerrarRecorrido(); else irPaso(0); }], ['#b-notas', () => abrir('#d-notas')], ['#b-help', () => abrir('#d-help')],
   ['#c-prev', () => { if (S.paso > 0) irPaso(S.paso - 1); }], ['#c-next', siguiente], ['#c-close', cerrarRecorrido]]) $(s).addEventListener('click', f);
 for (const b of $$('dialog .x')) b.addEventListener('click', () => b.closest('dialog').close());
