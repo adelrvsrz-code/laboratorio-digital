@@ -10,6 +10,7 @@
      MTT.quien(lugar, a, b)          quién había en un año (a = b) o a lo largo de un tramo
      MTT.cuantos(lugar, a, b)        cuántos reinados hubo en un tramo, donde no falta ninguno en la lista
      MTT.firme(cosa, a)              si todas sus fuentes la dan por presente en ese año
+     MTT.deQuien(reinado, lugar, a)  de cuál de los estados de su fila es un reinado en ese año, si se sabe
      MTT.elige(LS, a, n, sin)        a quién nombrar en un año, cuando no caben los trece lugares
      MTT.deCasa(T, LS, en, a, dicho) de los lugares de un suceso, en cuáles hay que decir quién reinaba
      MTT.enteros(LS, a, b, n, sin)   lo mismo, entre quienes estuvieron todo un tramo
@@ -59,12 +60,14 @@ function certeza(x, casa) {
 
 /* Coloca un tramo en el eje. i0 e i1: entre qué dos puntos empieza; z0 y z1: entre qué dos acaba; ic y zc, sus centros. im y
    zm: desde dónde y hasta dónde se le da por presente, que es lo más ancho que dicen sus fuentes; un relevo lo ajusta
-   (relevo). `eras`: los años de la lista son enteros (en China, la era que acaba en 1449 dura todo ese año) */
+   (relevo). fi y fz: desde dónde y hasta dónde lo dan por presente todas (firme); los estrecha el estado al que se ata un
+   reinado (durante, o el de otro lugar que lo presta). `eras`: los años de la lista son enteros (en China, la era que acaba en
+   1449 dura todo ese año) */
 function coloca(o, hoy, eras) {
   const m = eras ? 0 : .5, f = eras ? 1 : .5;
   o.i0 = o.i ? num(o.i.a) + m : -Infinity; o.i1 = o.i ? num(o.i.b) + m : -Infinity; o.ic = o.i ? (o.i0 + o.i1) / 2 : -Infinity;
   o.z0 = o.z ? num(o.z.a) + f : hoy + 1; o.z1 = o.z ? num(o.z.b) + f : hoy + 1; o.zc = (o.z0 + o.z1) / 2;
-  o.im = o.i0; o.zm = o.z1;
+  o.im = o.i0; o.zm = o.z1; o.fi = o.i1; o.fz = o.z0;
   return o;
 }
 /* Cuando uno releva a otro, los dos se reparten la duda por la mitad: ningún año queda sin nadie ni con los dos */
@@ -100,7 +103,8 @@ function conTiempo(HITOS, DE, EN) {
 }
 
 /* Los trece lugares listos para dibujar, y los hitos. Cada estado y cada reinado: { id, lugar, tipo: 'e' | 'r', i, z, im, zm…,
-   tramos }; los reinados de otro lugar que se le prestan a este llevan `en`, dónde se dibujan. Cada hito: { id, en, p, x, y } */
+   tramos }; los reinados de otro lugar que se le prestan a este llevan `en`, dónde se dibujan, y `de`, el estado que los trae.
+   Cada hito: { id, en, p, x, y } */
 function monta({ LUGARES, HITOS, ESTADOS, REINADOS }, hoy) {
   const H = Object.create(null);
   for (const [id, [en, lecturas, op]] of Object.entries(HITOS)) {
@@ -119,11 +123,11 @@ function monta({ LUGARES, HITOS, ESTADOS, REINADOS }, hoy) {
   LUGARES.forEach((l, k) => {
     for (const [otro, id, { solo, sin } = {}] of l.prestado || []) {
       const e = LS[k].E.find(x => x.id === id);
-      for (const r of de[otro].R) if (r.lugar === otro && r.zm > e.im && r.im < e.zm && (!solo || solo.includes(r.id)) && (!sin || !sin.includes(r.id))) LS[k].R.push(Object.assign({}, r, { en: l.id, im: Math.max(r.im, e.im), zm: Math.min(r.zm, e.zm) }));
+      for (const r of de[otro].R) if (r.lugar === otro && r.zm > e.im && r.im < e.zm && (!solo || solo.includes(r.id)) && (!sin || !sin.includes(r.id))) LS[k].R.push(Object.assign({}, r, { en: l.id, de: id, im: Math.max(r.im, e.im), zm: Math.min(r.zm, e.zm), fi: Math.max(r.fi, e.fi), fz: Math.min(r.fz, e.fz) }));
     }
   });
   for (const l of LS) {
-    for (const r of l.R) if (r.durante && r.en === r.lugar) { const e = l.E.find(x => x.id === r.durante); r.im = Math.max(r.im, e.im); r.zm = Math.min(r.zm, e.zm); }
+    for (const r of l.R) if (r.durante && r.en === r.lugar) { const e = l.E.find(x => x.id === r.durante); r.im = Math.max(r.im, e.im); r.zm = Math.min(r.zm, e.zm); r.fi = Math.max(r.fi, e.fi); r.fz = Math.min(r.fz, e.fz); }
     l.R.sort((x, y) => x.im - y.im || x.zm - y.zm); filas(l.R);
   }
   return { LS, H };
@@ -139,11 +143,11 @@ const cuantos = (l, a, b) => l.todos.some(([p, q]) => num(p) <= a && (q === unde
 
 /* A quién nombrar en un año cuando solo caben n: un reinado antes que un estado, y los lugares por este orden, que reparte los
    continentes. Solo se nombra a quien todas sus fuentes dan por presente ese año (firme): el dibujo puede enseñar una duda, y una
-   frase no. Fuera, los lugares de `sin`; los que reina otro (ya se le nombra en su casa), y los estados que hoy se llaman como su
-   lugar (v: -1). Con varios estados a la vez, el que lleva v: 1. Un estado que está en varios lugares se nombra una vez, y
-   ninguna si ya lo dice otra frase (ya). Los lugares de `antes` van delante de todos los demás. Devuelve [{ l, r, e }], de oeste
-   a este */
-const firme = (x, a) => x.i1 <= a && a <= x.z0;
+   frase no. Tampoco es firme nunca el estado que su propia fuente no da por confirmado (d). Fuera, los lugares de `sin`; los que
+   reina otro (ya se le nombra en su casa), y los estados que hoy se llaman como su lugar (v: -1). Con varios estados a la vez,
+   el que lleva v: 1. Un estado que está en varios lugares se nombra una vez, y ninguna si ya lo dice otra frase (ya). Los lugares
+   de `antes` van delante de todos los demás. Devuelve [{ l, r, e }], de oeste a este */
+const firme = (x, a) => !x.d && x.fi <= a && a <= x.fz;
 const mismo = x => x.c || x.m || x.id;                    /* lo que es: su imperio, el estado de otro lugar que es este mismo (m), o él */
 const PREFIERE = ['mex', 'chi', 'ana', 'and', 'ind', 'esp', 'jap', 'egi', 'ira', 'ita', 'fra', 'sah', 'mes'];
 const reina = (l, a) => quien(l, a, a).R.filter(x => firme(x, a)).pop();      /* de los que reinaban, el que llegó el último */
@@ -158,7 +162,7 @@ function elige(LS, a, n, sin = [], ya = [], antes = []) {
 }
 
 /* Con quién coincidió de principio a fin algo que fue de a a b: quienes estuvieron todo ese tramo, según todas sus fuentes */
-const enteros = (LS, a, b, n, sin, ya) => { const todo = x => x.i1 <= a && b <= x.z0; return elige(LS.map(l => ({ id: l.id, E: l.E.filter(todo), R: l.R.filter(todo) })), (a + b) / 2, n, sin, ya); };
+const enteros = (LS, a, b, n, sin, ya) => { const todo = x => !x.d && x.fi <= a && b <= x.fz; return elige(LS.map(l => ({ id: l.id, E: l.E.filter(todo), R: l.R.filter(todo) })), (a + b) / 2, n, sin, ya); };
 
 /* Cuántos años duró: [como poco, como mucho]. Lo que sigue hoy, hasta la mitad de este año, como todo lo demás */
 const dura = x => { const f = x.z ? 0 : .5; return [Math.round(x.z0 - f - x.i1), Math.round(x.z1 - f - x.i0)]; };
@@ -184,10 +188,27 @@ function deCasa(T, LS, en, a, dicho) {
   return en.filter(i => { const r = reina(LS.find(l => l.id === i), a); return r && r.en === r.lugar && !pila(nombre(T, r).n).some(w => ya.includes(w)); });
 }
 
-/* Los imperios que están en dos lugares o más en un instante, del que más tiene al que menos: [{ c, en }] */
+/* De cuál de los estados de su fila (l) es un reinado en un instante, para decirlo en el rótulo del corte; null, si de ninguno o
+   si no se sabe: mejor no unirlos que unirlos mal.
+   Si lo dicen los datos (de, durante, o el estado de aquí que lo trae prestado), ese, mientras alguna de sus fuentes lo dé por
+   presente: aunque el corte no haya llegado aún a él o lo haya dejado atrás, en la duda de un relevo. ajeno: reina aquí sin ser de
+   ninguno de los estados de la fila (Alejandro no es un seléucida, ni José I un Borbón).
+   Si no lo dicen, se deduce de quién hay en ese instante: el único estado o, entre varios, el único que lleva r. Y solo cuando él
+   y el reinado son firmes ese año y lo son a la vez más de un instante: en el año de un relevo, el que se va no es del estado que
+   llega (Cuauhtémoc no es de Nueva España) */
+function deQuien(r, l, a) {
+  if (r.ajeno) return null;
+  const id = r.de || r.durante; if (id) { const e = l.E.find(x => x.id === id); return e && e.i0 <= a && a <= e.z1 ? e : null; }
+  const E = l.E.filter(x => toca(x, a, a)), v = E.length > 1 ? E.filter(x => x.r) : E, e = v.length === 1 ? v[0] : null;
+  return e && firme(r, a) && firme(e, a) && Math.min(r.fz, e.fz) > Math.max(r.fi, e.fi) ? e : null;
+}
+
+/* Los imperios que están en dos lugares o más en un instante, del que más tiene al que menos: [{ c, en }]. Como en una frase,
+   solo donde todas las fuentes lo dan por presente: en la duda de un relevo no se dice que ya esté. Salvo que el relevo sea entre
+   dos bandas del mismo imperio (el Egipto romano y el bizantino, de 330 a 395): ahí lo que se duda es el nombre, y el imperio está */
 function imperios(LS, a) {
-  const m = Object.create(null);
-  for (const l of LS) for (const e of quien(l, a, a).E) if (e.c) (m[e.c] = m[e.c] || []).includes(l.id) || m[e.c].push(l.id);
+  const m = Object.create(null), seguido = (x, y) => x.c === y.c && !x.d && !y.d && x.hz && x.hz === y.hi && x.fi <= a && a <= y.fz;
+  for (const l of LS) for (const e of quien(l, a, a).E) if (e.c && (firme(e, a) || l.E.some(x => seguido(x, e) || seguido(e, x)))) (m[e.c] = m[e.c] || []).includes(l.id) || m[e.c].push(l.id);
   return Object.entries(m).filter(([, en]) => en.length > 1).sort((p, q) => q[1].length - p[1].length).map(([c, en]) => ({ c, en }));
 }
 
@@ -215,6 +236,6 @@ function pagina(LUGARES, c, lugar, y) {
 const PASOS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
 const paso = (px, min) => PASOS.find(p => p * px >= min) || 1000;
 
-return { num, ano, lee, leeReino, extremo, certeza, coloca, relevo, filas, conTiempo, monta, toca, quien, cuantos, firme, mismo, elige, enteros, dura, tramo, nombre, deCasa, imperios, huecos, pagina, paso, ROCE, PASOS, PREFIERE };
+return { num, ano, lee, leeReino, extremo, certeza, coloca, relevo, filas, conTiempo, monta, toca, quien, cuantos, firme, deQuien, mismo, elige, enteros, dura, tramo, nombre, deCasa, imperios, huecos, pagina, paso, ROCE, PASOS, PREFIERE };
 })();
 if (typeof module !== 'undefined') module.exports = MTT;
