@@ -118,7 +118,7 @@ function monta({ LUGARES, HITOS, ESTADOS, REINADOS }, hoy) {
   LUGARES.forEach((l, k) => {
     for (const [otro, id, { solo, sin } = {}] of l.prestado || []) {
       const e = LS[k].E.find(x => x.id === id);
-      for (const r of de[otro].R) if (r.en === otro && r.zm > e.im && r.im < e.zm && (!solo || solo.includes(r.id)) && (!sin || !sin.includes(r.id))) LS[k].R.push(Object.assign({}, r, { en: l.id, im: Math.max(r.im, e.im), zm: Math.min(r.zm, e.zm) }));
+      for (const r of de[otro].R) if (r.lugar === otro && r.zm > e.im && r.im < e.zm && (!solo || solo.includes(r.id)) && (!sin || !sin.includes(r.id))) LS[k].R.push(Object.assign({}, r, { en: l.id, im: Math.max(r.im, e.im), zm: Math.min(r.zm, e.zm) }));
     }
   });
   for (const l of LS) {

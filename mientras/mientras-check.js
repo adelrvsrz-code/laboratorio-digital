@@ -53,6 +53,18 @@ for (const l of LS) {
     }
   }
 }
+/* dos que coinciden se reparten el alto, por su orden (o) y, si no lo tienen, por el que llegó antes; un roce de menos de seis años
+   es de las fuentes y no parte la banda */
+{ const f = (...v) => MTT.filas(v.map(([im, zm, o = 0]) => ({ im, zm, o }))).map(e => e.tramos.map(t => [t.a, t.b, t.k, t.n]));
+  if (j(f([0, 104], [100, 200])) !== j([[[0, 104, 0, 1]], [[104, 200, 0, 1]]]) || j(f([0, 110], [100, 200])) !== j([[[0, 100, 0, 1], [100, 110, 0, 2]], [[100, 110, 1, 2], [110, 200, 0, 1]]]) || j(f([0, 110, 1], [100, 200])) !== j([[[0, 100, 0, 1], [100, 110, 1, 2]], [[100, 110, 0, 2], [110, 200, 0, 1]]])) fail('los que coinciden no se reparten la banda como deben'); }
+/* lo que se monta con tres lugares inventados: `a` tiene dos reyes, y el segundo no pasa del fin de su estado (durante); `b` toma los
+   de `a` y tiene uno suyo; `c` toma los de `b`, y solo el suyo. Un rey se cuenta en su casa, y no lo que no fue un reinado (g) */
+{ const M = g => MTT.monta({ LUGARES: [{ id: 'a', todos: [[100, 200]] }, { id: 'b', todos: [[100, 200]], prestado: [['a', 'eb']] }, { id: 'c', prestado: [['b', 'ec']] }], HITOS: { u: ['a b c', 'x:100'], v: ['a b c', 'x:200'] }, ESTADOS: { a: [['ea', 'u', 'v']], b: [['eb', 'u', 'v']], c: [['ec', 'u', 'v']] },
+    REINADOS: { a: [['r1', 'x:120..150', g ? { g } : {}], ['r2', 'x:190..230', { durante: 'ea' }]], b: [['r3', 'x:130..140']], c: [] } }, 2026).LS, [a, b, c] = M(), de = l => l.R.map(r => [r.id, r.en, r.im, r.zm]);
+  if (j(de(a)) !== j([['r1', 'a', 120.5, 150.5], ['r2', 'a', 190.5, 200.5]]) || j(de(b)) !== j([['r1', 'b', 120.5, 150.5], ['r3', 'b', 130.5, 140.5], ['r2', 'b', 190.5, 200.5]]) || j(de(c)) !== j([['r3', 'c', 130.5, 140.5]])) fail('los reinados propios o los prestados no son los que deben:', j([a, b, c].map(de)));
+  if (j([MTT.cuantos(a, 110, 199), MTT.cuantos(b, 110, 199), MTT.cuantos(c, 110, 199), MTT.cuantos(M(true)[0], 110, 199), MTT.cuantos(a, 90, 199), MTT.cuantos(a, 110, 202)]) !== j([2, 1, 0, 1, 0, 0])) fail('los reinados no se cuentan como deben'); }
+/* los sucesos de «Hace cuánto», con su «hacia» y su intervalo */
+{ const H2 = MTT.conTiempo({}, [{ id: 'x', a: -5, b: -3 }, { id: 'y', a: 7, b: 7, ca: true }], { x: ['esp', 2], y: ['', 1] }); if (j(H2) !== j({ x: ['esp', 'tiempo:-5/-3', { p: 2, t: true }], y: ['', 'tiempo:~7', { p: 1, t: true }] })) fail('los sucesos de «Hace cuánto» no llegan como están allí:', j(H2)); }
 /* quién coincide, contado uno a uno */
 for (const l of LS) for (let a = num(EJE.min) + .5; a < HOY; a += 37) for (const b of [a, a + VIDA]) { const q = MTT.quien(l, a, b), esta = x => a === b ? !(x.im > a) && x.zm > a : [a, b].some(t => x.im < t && t < x.zm) || x.im > a && x.im < b || x.zm > a && x.zm < b || x.im === a && x.zm === b; if (j(q.E.map(x => x.id)) !== j(l.E.filter(esta).map(x => x.id)) || j(q.R.map(x => x.id)) !== j(l.R.filter(esta).map(x => x.id))) { fail('no coinciden los que tienen que coincidir en', l.id, libro(a), libro(b)); break; } }
 { const l = { R: [[0, 10], [12, 20], [20.5, 30], [15, 18]].map(([im, zm]) => ({ im, zm })) }; if (j(MTT.huecos(l, 0, 40)) !== j([[10, 12], [30, 40]]) || j(MTT.huecos(l, 5, 25)) !== j([[10, 12]]) || j(MTT.huecos({ R: [] }, 0, 5)) !== j([[0, 5]])) fail('los años sin reinado no son los suyos'); }
@@ -67,6 +79,9 @@ for (let e = -3; e <= 2; e += .1) { const px = 10 ** e, p = MTT.paso(px, 90), k 
 /* a quién se nombra cuando no caben todos: solo a quien todas sus fuentes dan por presente, de oeste a este, y con un sitio más no
    se cae nadie de los que ya estaban */
 if (!same(MTT.PREFIERE, LUGARES.map(l => l.id))) fail('falta algún lugar en PREFIERE');
+{ const x = (id, op) => Object.assign({ id, o: 0, im: 0, zm: 100, i1: 0, z0: 100 }, op), e = (id, op) => x(id, Object.assign({ tipo: 'e' }, op)), r = en => x('rey', { tipo: 'r', lugar: 'esp', en }), l = (id, E, R = []) => ({ id, E, R });
+  const V = [l('mex', [e('a', { c: 'I' })]), l('esp', [e('b', { c: 'I' })], [r('esp')]), l('fra', [e('d'), e('f', { v: 1 })]), l('ita', [e('g', { v: -1 })]), l('ana', [e('h', { m: 'd' })]), l('egi', [e('k')], [r('egi')])], q = (...a) => j(MTT.elige(V, 50, ...a).map(y => (y.r || y.e).id));
+  if (q(9) !== j(['rey', 'f', 'h']) || q(1) !== j(['rey']) || q(9, [], ['I', 'd']) !== j(['rey', 'f']) || q(9, ['esp']) !== j(['a', 'f', 'h'])) fail('no se nombra a quien se debe: una vez cada imperio, salvo que reine alguien; en su casa; y el estado que se prefiere:', q(9), q(1), q(9, [], ['I', 'd']), q(9, ['esp'])); }
 for (let a = num(EJE.min) + .5; a <= HOY + .5; a += 7) {
   let antes = []; const sin = a % 2 > 1 ? ['chi', 'esp'] : [];
   for (let n = 1; n <= 13; n++) {
@@ -126,16 +141,19 @@ for (const l of LS) for (const r of l.R) if (!l.E.some(e => e.im < r.zm && e.zm 
 /* donde se cuentan los reinados no falta ninguno: entre qué años, los que hubo y los años sin nadie. Contado aparte: del papa
    206 al 255; del sultán 5 al 36, y tres que reinaron dos veces; diecisiete eras Ming y diez Qing. Los que duraron días también
    están (Pío III, Taichang, Cuitláhuac) */
-const COMPLETOS = { mex: [[1372, 1521, 11]], and: [[1438, 1533, 4]], esp: [[1406, 1868, 19], [1406, HOY, 24]], fra: [[1380, 1792, 15], [1799, 1870, 5]], ita: [[1417, 1878, 255 - 206 + 1], [1521, 1821, 35]], ana: [[1413, 1922, 36 - 5 + 1 + 3], [1521, 1821, 22]],
+const COMPLETOS = { mex: [[1372, 1521, 11]], and: [[1438, 1533, 4]], esp: [[1406, 1868, 19], [1406, HOY, 24]], fra: [[1380, 1792, 15], [1799, 1870, 5], [1380, 1870, 15 + 5]], ita: [[1417, 1878, 255 - 206 + 1], [1521, 1821, 35]], ana: [[1413, 1922, 36 - 5 + 1 + 3], [1521, 1821, 22]],
   ira: [[1501, 1722, 9]], ind: [[1414, 1553, 11]], chi: [[1368, 1911, 17 + 10], [1521, 1821, 13]], jap: [[1368, 1573, 14], [1603, 1868, 15]] };
+const HASTA = { mex: 1521, and: 1533, ita: 1878, ira: 1722, ind: 1553, jap: 1868 };                      /* las demás llegan a hoy, o al último que reinó */
 const SIN_NADIE = { esp: [[1868, 1870], [1931, 1975]], fra: [[1848, 1852]], jap: [[1425, 1429], [1443, 1449], [1565, 1568], [1598, 1603]] };
 if (!same(LUGARES.filter(l => l.todos).map(l => l.id), Object.keys(COMPLETOS))) fail('no son los lugares donde se cuentan los reinados');
 for (const [id, v] of Object.entries(COMPLETOS)) {
-  const l = lugar(id), a0 = v[0][0], fin = l.todos[0][1] || HOY; if (l.todos.length !== 1 || l.todos[0][0] !== a0) fail('la lista completa de', id, 'debería empezar en', a0);
+  const l = lugar(id), a0 = v[0][0], fin = l.todos[0][1] || HOY; if (l.todos[0][1] !== HASTA[id]) fail('la lista completa de', id, 'debería acabar en', HASTA[id] || 'hoy'); if (l.todos.length !== 1 || l.todos[0][0] !== a0) fail('la lista completa de', id, 'debería empezar en', a0);
   for (const [a, b, n] of v) if (MTT.cuantos(l, num(a) + .5, num(b) + .5) !== n) fail('entre', a, 'y', b, 'reinaron en', id, n + ', y salen', MTT.cuantos(l, num(a) + .5, num(b) + .5));
   if (MTT.cuantos(l, num(a0) - .5, num(a0) + 9.5) || l.todos[0][1] && MTT.cuantos(l, fin - 9.5, fin + 1.5)) fail('se cuentan reinados de', id, 'fuera de los años en que la lista está completa');
   const h = MTT.huecos({ R: propios(l) }, a0 + .5, Math.min(fin, Math.max(...propios(l).filter(r => !r.g).map(r => r.zm))) + .5).map(p => p.map(libro)).filter(p => p[1] - p[0] > 1); if (j(h) !== j(SIN_NADIE[id] || [])) fail('los años sin nadie en', id, 'son', j(h));
 }
+/* cuánto duró un reinado: de año a año y, las eras chinas, por años enteros. La de Kangxi, 61, la más larga; la de Qianlong, 60 */
+for (const [l, id, n] of [['chi', 'kangxi', 61], ['chi', 'qianlong', 60], ['chi', 'taichang', 1], ['esp', 'felipe2', 42], ['fra', 'luis14', 72], ['ita', 'leon11', 0]]) if (j(MTT.dura(rey(lugar(l), id))) !== j([n, n])) fail('el reinado', id, 'no duró', n, 'sino', j(MTT.dura(rey(lugar(l), id))));
 if (MTT.cuantos(lugar('egi'), 1500.5, 1510.5) || MTT.cuantos(lugar('mex'), 1600.5, 1700.5)) fail('se cuentan reinados de un lugar sin la lista completa, o los de quien reina en otro');
 /* el suceso que abre o cierra un reinado y el reinado dicen lo mismo, o al menos sus dudas se tocan. i, empieza; z, acaba */
 const PAREJAS = `augusto-emperador i augusto, roma-en-egipto z cleopatra7, sargon-de-acad i sargon, persepolis-cae z dario3, harsha i harshavardhana, harsha-muere z harshavardhana, tamerlan i timur, mamelucos i aybak, saladino-en-egipto i saladino,
@@ -165,7 +183,7 @@ const COINCIDEN = {
   '-2540': 'egi egi-antiguo/keops, mes sumerias, ira elam, ind indo, jap jomon',
   '-1250': 'egi egi-nuevo/ramses2, ana hititas, mes casitas, mex olmecas, ind vedico, chi shang, ira elam',
   '-480': 'ira aquemenidas/jerjes, mes mes-persa, egi egi-persa, ana ana-persa, ita roma-republica, esp iberos, fra hallstatt, ind ganges',
-  '-331': 'ira aquemenidas, ita roma-republica, chi combatientes, ind ganges, esp iberos',
+  '-331': 'ira aquemenidas/-, ita roma-republica, chi combatientes, ind ganges, esp iberos',
   '-325': 'ira ira-seleucidas/alejandro, mes mes-seleucidas/alejandro, egi ptolomeos/alejandro, ana ana-helenisticos/alejandro, ita roma-republica, chi combatientes, esp iberos, fra galos',
   '-300': 'ira ira-seleucidas/-, mes mes-seleucidas/-, egi ptolomeos/-, ana ana-helenisticos/-, ind maurya, ita roma-republica, chi combatientes, jap jomon',
   '-250': 'ita roma-republica, egi ptolomeos, ana ana-helenisticos, mes mes-seleucidas, ira ira-seleucidas, ind maurya/asoka, chi combatientes, fra galos',
@@ -315,6 +333,7 @@ const DEBE = {
   'estados.tres-reinos': [3], 'estados.tres-reinos.1': [3], 'estados.cinco-dinastias': [5], 'estados.cinco-dinastias.1': [5],
   'estados.republica-espana.2': [2], 'estados.republica2.2': [2], 'estados.imperio2.2': [2], 'estados.republica3.2': [3], 'estados.republica4.2': [4], 'estados.republica5.2': [5],
   'hitos.incas-se-expanden.q': [1438, 16],                                /* la crónica de Cabello Balboa, de 1586, de donde sale el año */
+  'hitos.yuan.q': [dato('yuan', 'a'), dato('song-acaba')],                /* el año siguiente, el que da Larousse, no se dice con cifras */
   'hitos.asiria-crece.q': [-dato('asiria-crece', 'a'), -dato('asiria-crece', 'b')], 'hitos.roma-en-hispania.d': [DOS], 'hitos.gloriosa.n': [dato('gloriosa')], 'hitos.dos-de-mayo.n': [DOS], 'hitos.cien-anos-acaba.n': [100], 'hitos.cien-anos-acaba.c': [100],
   'hitos.quijote.d': [1615],                                              /* la segunda parte */
   'hitos.taj-mahal.d': [1648],                                            /* Unesco: el mausoleo, acabado en 1648 */
@@ -365,6 +384,8 @@ const PROPIOS = {
   es: 'Abás Abderramán Alejandro Aragón Asurbanipal Augusto Babur Cambises Carlomagno Carlos Castilla China Ciro Clodoveo Colón Copérnico César Egipto Elcano Eratóstenes España Estados Francia Galileo Harsha Hugo Irak Ismail Italia Japón Justiniano Leonardo León Machu Mahmud Malí Mansa Marruecos Mehmet Miguel Murad México Nader Napoleón Nápoles Otón Perú Pipino Pizarro Pérgamo Qin Roger Roma Saladino Sargón Solimán Tamerlán Teodorico Turquía Vasco Velázquez «El'.split(' '),
   en: 'Abbas Abd Alexander Aragon Ashurbanipal Assyria Augustus Babur Baghdad Caesar Cambyses Castile Charlemagne Charles China Cleopatra Clovis Columbus Constantinople Copernicus Cyrus Djenné-Djeno Egypt Elam Elcano Eratosthenes France Franco Frederick Galileo Granada Gutenberg Harsha Hugh India Iraq Ismail Italy Japan Joan Justinian Las Leonardo León Lima Luther Lydia Machu Mahmud Mali Mansa Mehmed Mexico Michelangelo Mongol Morocco Murad Nader Naples Napoleon Newton Nineveh Otto Pepin Pergamon Perry Peru Phrygia Pizarro Qin Roger Rome Saladin Sargon Segu Spain Suebi Suleiman Tartessos Tenochtitlan Teotihuacan Theodoric Timur Tiwanaku Tula Turkey Tutankhamun Ur Vasco Velázquez Vesuvius Vijayanagara Watt Zheng “Don “On'.split(' '),
 };
+const DURO = { es: [[[0, 0], 'menos de un año'], [[1, 1], '1 año'], [[11, 11], '11 años'], [[9, 18], 'entre 9 y 18 años'], [[0, 2], '2 años como mucho'], [[0, 1], '1 año como mucho']],
+  en: [[[0, 0], 'less than a year'], [[1, 1], '1 year'], [[11, 11], '11 years'], [[9, 18], '9 to 18 years'], [[0, 2], '2 years at most'], [[0, 1], '1 year at most']] };
 const SIGLOS = { es: [[1, 'I'], [100, 'I'], [101, 'II'], [1492, 'XV'], [1900, 'XIX'], [1901, 'XX'], [2026, 'XXI'], [-1, 'I'], [-100, 'I'], [-101, 'II'], [-3400, 'XXXIV'], [-2540, 'XXVI']], en: [[1, '1st'], [100, '1st'], [101, '2nd'], [250, '3rd'], [1100, '11th'], [1200, '12th'], [1300, '13th'], [1492, '15th'], [1900, '19th'], [2026, '21st'], [-44, '1st'], [-2199, '22nd'], [-2299, '23rd'], [-3400, '34th']] };
 const texts = {}, summary = [], figSummary = [];
 for (const lang of langs) {
@@ -415,6 +436,8 @@ for (const lang of langs) {
     args[k][0].forEach((_, n) => { if (!usados.has(n)) err('f.' + k, 'no usa su argumento número', n + 1); });
   }
   for (const [y, s] of SIGLOS[lang] || []) if (!T.f.siglo(y).split(/[\s\u00a0]/).includes(s)) err('el siglo de', y, 'no es', s + ':', T.f.siglo(y)); if (!SIGLOS[lang]) err('mientras-check.js no sabe contar siglos en', lang);
+  /* lo que duró, en los casos raros */
+  for (const [[a, b], s] of DURO[lang] || []) if (T.f.dura(String(a), String(b), b - a, b) !== s) err('f.dura', 'no dice', s + ', sino', T.f.dura(String(a), String(b), b - a, b)); if (!DURO[lang]) err('mientras-check.js no sabe cómo se dice lo que duró algo en', lang);
   T.todos = Object.fromEntries(todos);
   /* cada texto dice las cifras que salen de los datos, y ninguna más */
   for (const what of Object.keys(DEBE)) if (!(what in T.todos)) err('no existe el texto', what);
