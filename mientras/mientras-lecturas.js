@@ -249,6 +249,8 @@ module.exports = {
   kuna: `heisei 1989, reiwa 2019`,
   louv: `gioconda 1503/1519`,
   bneq: `quijote 1605`,
+  mjom: `jomon ~-10500`,
+  cjom: `jomon ~-10500`,
   teta: `tartessos-empieza ~-800, tartessos-acaba ~-500`,
   tesi: `iberos-empiezan ~-700/-601`,
   arma: `pachas-acaban 1737`,

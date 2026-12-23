@@ -71,7 +71,7 @@ const FUENTES = {
   grif: ['griffith', 'https://tutankhamun.griffith.ox.ac.uk/seasons/1st-season-1922-1923'], cver: ['versalles', 'https://en.chateauversailles.fr/discover/history/key-dates/versailles-capital-kingdom-1682'],
   mtut: ['met', 'https://www.metmuseum.org/met-publications/tutankhamuns-tomb-the-thrill-of-discovery'], mseg: ['met', 'https://www.metmuseum.org/essays/the-bamana-segou-state'], arch: ['archaeology', 'https://archaeology.org/news/2021/08/05/210805-machu-picchu-date/'],
   emod: ['modeurope', 'https://www.encyclopedia.com/history/encyclopedias-almanacs-transcripts-and-maps/venice-0'], eris: ['modeurope', 'https://www.encyclopedia.com/history/encyclopedias-almanacs-transcripts-and-maps/risorgimento-italian-unification'], eutr: ['earlymodern', 'https://www.encyclopedia.com/history/modern-europe/treaties-and-alliances/peace-utrecht'], bnfv: ['bnf', 'https://passerelles.essentiels.bnf.fr/fr/image/95446af2-99dc-41bd-ad05-d6640f6502f3-louis-xiv-s-installe-versailles'],
-  napo: ['napoleon', 'https://www.napoleon.org/en/history-of-the-two-empires/timelines/the-egyptian-campaign/'], nam1: ['nam', 'https://www.nam.ac.uk/explore/decisive-events-indian-mutiny'], arma: ['legado', 'https://www.legadoandalusi.es/magazine/the-story-of-the-arma/?lang=en'], teta: ['tesauro', 'https://tesauros.cultura.gob.es/tesauros/contextosculturales/1013729.html'], tesi: ['tesauro', 'https://tesauros.cultura.gob.es/tesauros/contextosculturales/1000533'], bneq: ['bne', 'https://www.bne.es/es/colecciones/cervantes/ingenioso-hidalgo-don-quixote-mancha'], louv: ['louvre', 'https://collections.louvre.fr/en/ark:/53355/cl010062370'], kuna: ['kunaicho', 'https://www.kunaicho.go.jp/en/learn/institution/seido/seido10.html'], quir: ['quirinale', 'https://www.quirinale.it/page/2giugno1946-2016'], sard: ['sardis', 'https://sardisexpedition.org/en/essays/latw-greenewalt-introduction'], ccar: ['catholic', 'https://www.newadvent.org/cathen/03625a.htm'], mvat: ['museosvaticanos', 'https://www.museivaticani.va/content/museivaticani/es/collezioni/musei/cappella-sistina/storia-cappella-sistina.html'], mmig: ['met', 'https://www.metmuseum.org/exhibitions/listings/2017/michelangelo/exhibition-galleries'],
+  napo: ['napoleon', 'https://www.napoleon.org/en/history-of-the-two-empires/timelines/the-egyptian-campaign/'], nam1: ['nam', 'https://www.nam.ac.uk/explore/decisive-events-indian-mutiny'], arma: ['legado', 'https://www.legadoandalusi.es/magazine/the-story-of-the-arma/?lang=en'], teta: ['tesauro', 'https://tesauros.cultura.gob.es/tesauros/contextosculturales/1013729.html'], tesi: ['tesauro', 'https://tesauros.cultura.gob.es/tesauros/contextosculturales/1000533'], mjom: ['met', 'https://www.metmuseum.org/essays/jomon-culture-ca-10500-ca-300-b-c'], cjom: ['columbia', 'https://afe.easia.columbia.edu/tps/to4000bce_jp.htm'], bneq: ['bne', 'https://www.bne.es/es/colecciones/cervantes/ingenioso-hidalgo-don-quixote-mancha'], louv: ['louvre', 'https://collections.louvre.fr/en/ark:/53355/cl010062370'], kuna: ['kunaicho', 'https://www.kunaicho.go.jp/en/learn/institution/seido/seido10.html'], quir: ['quirinale', 'https://www.quirinale.it/page/2giugno1946-2016'], sard: ['sardis', 'https://sardisexpedition.org/en/essays/latw-greenewalt-introduction'], ccar: ['catholic', 'https://www.newadvent.org/cathen/03625a.htm'], mvat: ['museosvaticanos', 'https://www.museivaticani.va/content/museivaticani/es/collezioni/musei/cappella-sistina/storia-cappella-sistina.html'], mmig: ['met', 'https://www.metmuseum.org/exhibitions/listings/2017/michelangelo/exhibition-galleries'],
   hsg: ['estado', 'https://history.state.gov/milestones/all'],
   whe: ['whe', 'https://www.worldhistory.org/timeline/Mali_Empire/'], wson: ['whe', 'https://www.worldhistory.org/Songhai_Empire/'], embmali: ['embmali', 'https://ambassademali.de/fr/histoire/'],
   hson: ['historyfiles', 'https://www.historyfiles.co.uk/KingListsAfrica/AfricaSonghai.htm'], hazt: ['historyfiles', 'https://www.historyfiles.co.uk/KingListsAmericas/CentralAztecEmperors.htm'],
@@ -355,6 +355,7 @@ const HITOS = {
   'republica-de-china': ['chi', 'mchi:1911 cchi:1911/1912 lchi:1911/1912', { p: 3 }],
   'republica-popular': ['chi', 'cchi+lchi+hsg:1949', { p: 2 }],
   /* Japón */
+  'jomon': ['jap', 'mjom+cjom:~-10500'],                                 /* antes de que empiece la línea: su banda ya está ahí */
   'yayoi': ['jap', 'cjap:~-300 ljap:-300/-201'],
   'kofun': ['jap', 'cjap:250 ljap:~250'],
   'asuka': ['jap', 'met+cjap:538 ljap:~550'],
@@ -660,7 +661,7 @@ const ESTADOS = {
     ['china-popular', 'republica-popular'],
   ],
   jap: [
-    ['jomon', null, 'yayoi'],
+    ['jomon', 'jomon', 'yayoi'],
     ['yayoi', 'yayoi', 'kofun'],
     ['kofun', 'kofun', 'asuka'],
     ['asuka', 'asuka', 'nara'],
