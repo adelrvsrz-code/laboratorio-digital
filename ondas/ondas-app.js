@@ -366,7 +366,7 @@ function montarControles() {
   for (const c of CHIPS) c.addEventListener('click', () => { ponerForma(c.dataset.f); recalc(); asomar(); });
   rN.max = PASOS_N.length - 1; rM.min = MUESTRAS.min; rM.max = MUESTRAS.max;
   $('#notas').innerHTML = NOTAS.map(o => { const t = T.notas[o.id], z = T.cert[o.z]; return `<article class="nota"><h3>${esc(t.n)}</h3><span class="cz"><b>${esc(z[0])}</b>${esc(z[1])}</span><p>${esc(prose(t.d))}</p></article>`; }).join('');
-  for (const el of $$('#d-help p:not(.errores):not(.lee), #d-help dd')) el.textContent = prose(el.textContent);   /* esos dos párrafos llevan un enlace, que se perdería */
+  for (const el of $$('#d-help p:not(.errores):not(.lee):not(.tuto), #d-help dd')) el.textContent = prose(el.textContent);   /* esos tres párrafos llevan un enlace, que se perdería */
 }
 /* pone en los controles lo que dice el estado */
 function sincronizar() {
@@ -695,6 +695,8 @@ if (window.ResizeObserver) {
   ro.observe(arriba); ro.observe(dock);
 }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); });
+/* un peso de letra que solo usa el dibujo se pide al escribir con él y llega cuando ya está pintado: hay que volver a pintar */
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { measure(); });
 (function start() {
   montarControles(); setN(N_INICIAL); ponerForma('trazo');
   let o = leer(location.hash.slice(1));

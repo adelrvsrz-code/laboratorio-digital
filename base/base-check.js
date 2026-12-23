@@ -273,6 +273,16 @@ sit((S.enlaceIdioma([{ lang: 'en', href: 'x' }, { lang: 'es', href: 'y' }]).matc
   sit(solo === '<p class="idioma">' + mas + '</p>', 'enlace a la portada mal formado:', solo);
   sit(dos === S.enlaceIdioma([{ lang: 'en', href: 'x' }]).replace('</p>', ' ' + mas + '</p>'), 'el enlace a la portada debe ir detrás del de idioma:', dos); }
 for (const f of [() => S.enlaceIdioma([{ lang: 'xx', href: 'x' }]), () => S.enlaceIdioma([], { lang: 'xx', href: 'x' })]) { let salta = false; try { f(); } catch (e) { salta = true; } sit(salta, 'enlaceIdioma acepta un idioma que no conoce'); }
+/* enlace al tutorial en vídeo: lo que se lee con el texto largo y con el corto, que se elige en base-tutorial.css, y lo
+   que oye quien usa un lector de pantalla; a la dirección del vídeo tal cual y en otra pestaña; y nada si no hay tutorial */
+{ const v = { id: 'ab-cd_EFgh1', dura: '2:33' }, sin = (h, c) => h.replace(new RegExp('<span class="' + c + '">[^<]*</span>', 'g'), '').replace(/<[^>]*>/g, '');
+  for (const [l, largo, corto] of [['es', 'Ver el tutorial en vídeo (2:33), en YouTube, en otra pestaña', 'Tutorial (2:33), vídeo en YouTube, en otra pestaña'], ['en', 'Watch the video tutorial (2:33), on YouTube, in a new tab', 'Tutorial (2:33), video on YouTube, in a new tab']]) {
+    const h = S.enlaceTutorial(l, v);
+    sit(sin(h, 'tuto-c') === largo && sin(h, 'tuto-l') === corto, 'enlace al tutorial en', l + ':', sin(h, 'tuto-c'), '/', sin(h, 'tuto-l'));
+    sit(/^<p class="tuto"><a href="https:\/\/www\.youtube\.com\/watch\?v=ab-cd_EFgh1" target="_blank" rel="noopener"><svg [^>]*aria-hidden="true">/.test(h) && !/utm_|noreferrer/.test(h), 'el enlace al tutorial va al vídeo sin más parámetros, en otra pestaña y diciendo de qué web sale:', h);
+    sit(S.enlaceTutorial(l, undefined) === '', 'sin tutorial no debe haber enlace');
+  }
+  for (const [l, t] of [['xx', v], ['es', { id: v.id + '&t=5', dura: v.dura }], ['es', { id: 'https://youtu.be/' + v.id, dura: v.dura }], ['es', { id: v.id }], ['es', { id: v.id, dura: '2:3' }], ['es', { id: v.id, dura: '2:33 min' }]]) { let salta = false; try { S.enlaceTutorial(l, t); } catch (e) { salta = true; } sit(salta, 'enlaceTutorial acepta', l, JSON.stringify(t)); } }
 /* el dos de «CO₂»: un subíndice donde se lee, el carácter en un atributo, y de vuelta al leer el subtítulo de una página */
 { const h = '<a title="CO₂">El CO₂ y <em>más CO₂</em></a>', c = S.conSubindices(h);
   sit(c === '<a title="CO₂">El CO<sub>2</sub> y <em>más CO<sub>2</sub></em></a>' && S.sinSubindices(c) === h, 'conSubindices solo debe cambiar el texto, y sinSubindices deshacerlo:', c);
@@ -350,7 +360,8 @@ put('en/ab/', S.rellenar(tpl.replace('lang="es"', 'lang="en"'), { lang: 'en', ro
 sit(S.comprobar(tmp, S.paginas(tmp)).some(e => /no enlaza de vuelta/.test(e)), 'la comprobación no ve un hreflang sin vuelta');
 fs.rmSync(tmp, { recursive: true, force: true });
 
-/* ---------- ensamblado: el enlace de una exposición a otra ({{EXPO:id}} y la opción vecinas de base-build.js) ---------- */
+/* ---------- ensamblado: el enlace de una exposición a otra ({{EXPO:id}} y la opción vecinas de base-build.js) y el del
+   tutorial en vídeo ({{TUTORIAL}} y la opción tutorial) ---------- */
 let nBuild = 0; const bld = (ok, ...a) => { nBuild++; if (!ok) fail('ensamblado:', ...a); };
 {
   const B = require('./base-build.js'), raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'lab-build-')), d = path.join(raiz, 'expo');
@@ -379,6 +390,19 @@ let nBuild = 0; const bld = (ok, ...a) => { nBuild++; if (!ok) fail('ensamblado:
   plantilla('<a id="v" href="#">{{t:x}}</a>');
   callado(() => B.buildAll(opciones(undefined), []));
   bld(href(path.join(raiz, 'dist', 'ab.html')) === '#', 'una plantilla sin vecinas se ensambla como siempre');
+  /* el tutorial sale en cada marcador, solo en los idiomas en que está grabado; sin él, los marcadores se quedan en nada */
+  fs.writeFileSync(path.join(d, 't.en.js'), "const T = { lang: 'en', ui: { x: 'y' } };"); fs.writeFileSync(path.join(d, 'base-tutorial.css'), '.tuto{}'); fs.writeFileSync(path.join(d, 'x.css'), '');
+  const v = { id: 'ab-cd_EFgh1', dura: '2:33' }, dos = (tutorial, css = ['x.css', 'base-tutorial.css']) => ({ dir: d, template: 'p.html', parts: { CSS: css }, texts: l => 't.' + l + '.js', names: { es: 'ab', en: 'cd' }, routes: { es: 'ab/', en: 'en/cd/' }, tutorial });
+  const tutos = f => { const h = fs.readFileSync(path.join(raiz, 'dist', f + '.html'), 'utf8'); return h.includes('{{') ? 'queda un marcador' : (h.match(/<p class="tuto">.*?<\/p>/g) || []).join('\n'); };
+  plantilla('<style>{{CSS}}</style>{{TUTORIAL}}<dialog>{{TUTORIAL}}</dialog>{{t:x}}');
+  callado(() => B.buildAll(dos({ es: v }), []));
+  bld(tutos('ab') === [1, 2].map(() => S.enlaceTutorial('es', v)).join('\n') && tutos('cd') === '', 'el tutorial debe salir en cada marcador de su idioma, y en los demás idiomas nada:', tutos('ab'), '/', tutos('cd'));
+  callado(() => B.buildAll(dos(undefined, ['x.css']), []));
+  bld(tutos('ab') === '' && tutos('cd') === '', 'una exposición sin tutorial se ensambla sin enlace:', tutos('ab'), '/', tutos('cd'));
+  falla(() => B.buildAll(dos({ fr: v }), []), 'se ensambla un tutorial en un idioma que la exposición no tiene');
+  falla(() => B.buildAll(dos({ es: v }, ['x.css']), []), 'se ensambla un tutorial sin sus estilos');
+  plantilla('<style>{{CSS}}</style>{{t:x}}');
+  falla(() => B.buildAll(dos({ es: v }), []), 'se ensambla un tutorial que la plantilla no pone en ningún sitio');
   fs.rmSync(raiz, { recursive: true, force: true });
 }
 

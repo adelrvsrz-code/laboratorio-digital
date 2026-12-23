@@ -7,6 +7,7 @@
    - avisoErrores(): el aviso que llevan todas las páginas para que quien vea un error lo comunique por correo.
    - enlaceIdioma(): el enlace a las otras versiones de una página, que base-idioma.js convierte en aviso si hace falta;
      en una exposición lleva al lado el enlace a la portada.
+   - enlaceTutorial(): el enlace al tutorial en vídeo de una exposición, si lo tiene.
    - rellenar(): sustituye en una plantilla ya con sus textos los marcadores {{SITIO}} (nombre del laboratorio),
      {{CABECERA}} (ese bloque) y, donde esté, {{ERRORES}} (ese aviso). Lo usan base-build.js y la portada; las notas
      llaman a avisoErrores() al componer su pie.
@@ -38,13 +39,16 @@ if (CONFIG.cfBeacon && !/^[0-9a-f]{32}$/.test(CONFIG.cfBeacon)) throw new Error(
    escrito en ese idioma porque se dirige a quien lo lee; mas: el enlace de una exposición a la portada; locale: el de
    Open Graph; imagen e imagenPortada: el texto alternativo de la imagen para compartir, en el idioma de la página;
    errores: el aviso para comunicar un error (recibe el enlace al correo, ya en HTML) y asunto: el asunto con el que nace
-   ese correo (recibe el título de la página).
+   ese correo (recibe el título de la página); tutorial: el enlace al tutorial en vídeo, con su texto largo, el corto, para
+   donde no cabe el otro, y lo que solo oye quien usa un lector de pantalla (video, donde se lee el corto, que no lo dice).
    XDEFAULT: la versión para quien no habla ninguno. */
 const LANGS = {
   es: { name: 'Español', also: 'También en español', close: 'Cerrar el aviso', mas: 'Más exposiciones', locale: 'es_ES', imagen: t => t + ': título e icono de la exposición', imagenPortada: t => t + ': nombre del laboratorio e imágenes de sus exposiciones',
-    errores: a => '¿Ves un error en una cifra, un texto o un dibujo? Escribe a ' + a + '.', asunto: t => 'Error en «' + t + '»' },
+    errores: a => '¿Ves un error en una cifra, un texto o un dibujo? Escribe a ' + a + '.', asunto: t => 'Error en «' + t + '»',
+    tutorial: { largo: 'Ver el tutorial en vídeo', corto: 'Tutorial', video: 'vídeo', oido: 'en YouTube, en otra pestaña' } },
   en: { name: 'English', also: 'Also available in English', close: 'Dismiss', mas: 'More exhibits', locale: 'en_GB', imagen: t => t + ': title and icon of the exhibit', imagenPortada: t => t + ': name of the lab and pictures of its exhibits',
-    errores: a => 'Spotted a mistake in a number, a sentence or a drawing? Write to ' + a + '.', asunto: t => 'Mistake in “' + t + '”' },
+    errores: a => 'Spotted a mistake in a number, a sentence or a drawing? Write to ' + a + '.', asunto: t => 'Mistake in “' + t + '”',
+    tutorial: { largo: 'Watch the video tutorial', corto: 'Tutorial', video: 'video', oido: 'on YouTube, in a new tab' } },
 };
 const XDEFAULT = 'en';
 const IMG = { w: 1200, h: 630 };
@@ -104,6 +108,22 @@ function enlaceIdioma(alt, portada) {
   const otros = alt.map(a => `<a href="${escHtml(a.href)}" hreflang="${a.lang}" lang="${a.lang}" data-largo="${escHtml(LANGS[a.lang].also)}" data-cerrar="${escHtml(LANGS[a.lang].close)}">${escHtml(LANGS[a.lang].name)}</a>`).join(' · ');
   const mas = portada ? `<a class="mas" href="${escHtml(portada.href)}">${escHtml(LANGS[portada.lang].mas)}</a>` : '';
   return otros || mas ? '<p class="idioma">' + [otros, mas].filter(Boolean).join(' ') + '</p>' : '';
+}
+
+/* Enlace al tutorial en vídeo de una exposición. tutorial: { id, dura }, el vídeo de YouTube y lo que dura («2:33»); lo da
+   el build de la exposición para cada idioma en que está grabado. Sin él, cadena vacía. Los estilos, en base-tutorial.css.
+   - Se abre en otra pestaña: quien lo pulsa puede tener algo a medias en la página.
+   - No lleva parámetros utm_, porque YouTube no se los enseña al dueño del canal. Lo que YouTube Studio sí dice es de qué
+     web llegan las visitas de cada vídeo, y lo sabe por la dirección que manda el navegador: noopener, y no noreferrer. */
+function enlaceTutorial(lang, tutorial) {
+  if (!LANGS[lang]) throw new Error('base-sitio.js no conoce el idioma «' + lang + '»');
+  if (!tutorial) return '';
+  if (!/^[\w-]{11}$/.test(tutorial.id)) throw new Error('el id de un vídeo de YouTube son 11 caracteres, sin lo demás de la dirección: ' + tutorial.id);
+  if (!/^\d{1,2}:[0-5]\d$/.test(tutorial.dura)) throw new Error('lo que dura el tutorial va en minutos y segundos, como «2:33»: ' + tutorial.dura);
+  const t = LANGS[lang].tutorial;
+  return `<p class="tuto"><a href="https://www.youtube.com/watch?v=${tutorial.id}" target="_blank" rel="noopener">`
+    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="4"/><path d="M10 9v6l5-3z" fill="currentColor"/></svg>'
+    + `<span class="tuto-t"><span class="tuto-l">${escHtml(t.largo)}</span><span class="tuto-c">${escHtml(t.corto)}</span><span class="tuto-d"> (${tutorial.dura})</span></span><span class="tuto-y">, <span class="tuto-c">${escHtml(t.video)} </span>${escHtml(t.oido)}</span></a></p>`;
 }
 
 /* Bloque de cabecera de una página publicada. title y description llegan ya escapados para HTML (salen de la plantilla);
@@ -278,7 +298,7 @@ function sitio(dir) {
   if (errs.length) process.exit(1);
 }
 
-module.exports = { CONFIG, LANGS, XDEFAULT, IMG, PORTADAS, esPortada, escHtml, unescHtml, conSubindices, sinSubindices, imagen, cabecera, avisoErrores, enlaceIdioma, rellenar, leerPagina, paginas, comprobar, sitemap, robots, tarjeta, imagenesViejas, COMPARTIR_JSON };
+module.exports = { CONFIG, LANGS, XDEFAULT, IMG, PORTADAS, esPortada, escHtml, unescHtml, conSubindices, sinSubindices, imagen, cabecera, avisoErrores, enlaceIdioma, enlaceTutorial, rellenar, leerPagina, paginas, comprobar, sitemap, robots, tarjeta, imagenesViejas, COMPARTIR_JSON };
 
 if (require.main === module) {
   const argv = process.argv.slice(2);

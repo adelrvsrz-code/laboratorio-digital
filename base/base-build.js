@@ -12,16 +12,19 @@
      {{ERRORES}}    aviso con el correo para comunicar un error (base-sitio.js); al menos una vez, y en todos los modos
      {{NOTAS}}      opcional: enlace a las notas del laboratorio que salen de la exposición (notas/notas-lib.js); vacío si
                     no tiene ninguna o si se ensambla un HTML suelto. La exposición da su id con la opción notas
+     {{TUTORIAL}}   opcional: enlace al tutorial en vídeo de la exposición (base-sitio.js), en los idiomas en que está
+                    grabado; vacío en los demás. La exposición lo da con la opción tutorial, { es: { id, dura } }, y pone
+                    base-tutorial.css entre sus estilos
      {{EXPO:id}}    opcional: la dirección de otra exposición del laboratorio en el mismo idioma, para enlazarla (va en
                     un href). id es el suyo en notas/notas-data.js y la exposición lo declara en la opción vecinas. En
                     el sitio es una ruta relativa; en dist/, el archivo vecino; en un HTML suelto, la dirección pública
-   Uso desde <prefijo>-build.js: require('../base/base-build.js').buildAll({ dir, template, parts, texts, names, routes, notas, vecinas }, process.argv.slice(2))
+   Uso desde <prefijo>-build.js: require('../base/base-build.js').buildAll({ dir, template, parts, texts, names, routes, notas, vecinas, tutorial }, process.argv.slice(2))
      node <prefijo>-build.js                   todos los idiomas en ../dist/, enlazados entre sí como archivos vecinos
      node <prefijo>-build.js --sitio <dir>     todos los idiomas en <dir>/<ruta pública>/index.html, con su cabecera
      node <prefijo>-build.js --suelto [dir]    todos los idiomas sin enlace entre ellos (para probar como artefacto); por defecto ../dist/sueltos/ */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 
-const { CONFIG, LANGS, XDEFAULT, escHtml, enlaceIdioma, rellenar } = require('./base-sitio.js');
+const { CONFIG, LANGS, XDEFAULT, escHtml, enlaceIdioma, enlaceTutorial, rellenar } = require('./base-sitio.js');
 
 /* lee un archivo de textos (define «const T = {…}») y devuelve T */
 function loadTexts(file) {
@@ -33,8 +36,8 @@ function loadTexts(file) {
 /* Ensambla un idioma. alt: las otras versiones, [{ lang, href, route }]: href es el enlace desde esta página y route su
    ruta pública; route: la ruta pública de esta página. Sin alt no hay enlace de idioma; sin route, la cabecera para el
    sitio (canonical, hreflang, Open Graph) queda vacía. vecinas: { id: dirección } de las exposiciones que enlaza;
-   portada: la dirección de la portada desde esta página. */
-function build({ dir, template, parts, texts, lang, out, alt = [], route, notas = '', vecinas = {}, portada }) {
+   portada: la dirección de la portada desde esta página; tutorial: { id, dura } del tutorial en vídeo en este idioma. */
+function build({ dir, template, parts, texts, lang, out, alt = [], route, notas = '', vecinas = {}, portada, tutorial }) {
   const read = f => fs.readFileSync(path.resolve(dir, f), 'utf8');
   const textsFile = path.resolve(dir, texts);
   if (!fs.existsSync(textsFile)) throw new Error('no hay textos para el idioma «' + lang + '»: falta ' + texts);
@@ -48,7 +51,7 @@ function build({ dir, template, parts, texts, lang, out, alt = [], route, notas 
   html = html.replace(/\{\{t:([^{}]*)\}\}/g, (m, k) => {
     if (typeof T.ui[k] !== 'string') throw new Error('la plantilla pide el texto «' + k + '» y ' + texts + ' no lo tiene');
     return escHtml(T.ui[k]);
-  }).replace(/\{\{(LANG|IDIOMA)\}\}/g, (m, k) => fixed[k]).replace(/\{\{NOTAS\}\}/g, () => notas).replace(/\{\{EXPO:(\w+)\}\}/g, (m, k) => {
+  }).replace(/\{\{(LANG|IDIOMA)\}\}/g, (m, k) => fixed[k]).replace(/\{\{NOTAS\}\}/g, () => notas).replace(/\{\{TUTORIAL\}\}/g, () => enlaceTutorial(lang, tutorial)).replace(/\{\{EXPO:(\w+)\}\}/g, (m, k) => {
     if (typeof vecinas[k] !== 'string') throw new Error('la plantilla enlaza con la exposición «' + k + '» y su build no la declara en vecinas');
     return escHtml(vecinas[k]);
   });
@@ -74,10 +77,16 @@ function build({ dir, template, parts, texts, lang, out, alt = [], route, notas 
 
 /* Ensambla todos los idiomas de una exposición. names: nombre del archivo en dist/ por idioma; routes: ruta pública por
    idioma, relativa a la raíz del sitio y acabada en «/». Solo cuentan los idiomas que tienen archivo de textos.
-   notas: su id en notas/notas-data.js, si tiene notas; vecinas: los ids, allí mismo, de las exposiciones que enlaza. */
-function buildAll({ dir, template, parts, texts, names, routes, notas, vecinas }, argv = []) {
+   notas: su id en notas/notas-data.js, si tiene notas; vecinas: los ids, allí mismo, de las exposiciones que enlaza;
+   tutorial: su tutorial en vídeo, { idioma: { id, dura } }, solo en los idiomas en que está grabado. */
+function buildAll({ dir, template, parts, texts, names, routes, notas, vecinas, tutorial = {} }, argv = []) {
   const langs = Object.keys(names).filter(l => fs.existsSync(path.resolve(dir, texts(l))));
   if (!langs.includes('es')) throw new Error('falta el archivo de textos en español: ' + texts('es'));
+  for (const l of Object.keys(tutorial)) if (!langs.includes(l)) throw new Error('el build da un tutorial en el idioma «' + l + '», que la exposición no tiene');
+  if (Object.keys(tutorial).length) {
+    if (!fs.readFileSync(path.resolve(dir, template), 'utf8').includes('{{TUTORIAL}}')) throw new Error('el build da un tutorial en vídeo y la plantilla no tiene el marcador {{TUTORIAL}}');
+    if (![].concat(parts.CSS || []).some(f => typeof f === 'string' && path.basename(f) === 'base-tutorial.css')) throw new Error('el build da un tutorial en vídeo y no pone base-tutorial.css entre sus estilos');
+  }
   const mode = argv[0] === '--sitio' ? 'sitio' : argv[0] === '--suelto' ? 'suelto' : argv.length ? null : 'dist';
   if (!mode || (mode === 'sitio' && !argv[1])) throw new Error('uso: node ' + path.basename(process.argv[1] || 'build.js') + ' [--sitio <dir> | --suelto [dir]]');
   const root = mode === 'dist' ? path.join(dir, '..', 'dist') : path.resolve(argv[1] || path.join(dir, '..', 'dist', 'sueltos'));
@@ -85,7 +94,7 @@ function buildAll({ dir, template, parts, texts, names, routes, notas, vecinas }
   const N = require('../notas/notas-lib.js');
   for (const lang of langs) {
     const others = langs.filter(l => l !== lang), aqui = { route: routes[lang], file: names[lang] + '.html' };
-    const common = { dir, template, parts, texts: texts(lang), lang, portada: N.href(mode, aqui, N.lugar.portada(lang)) };
+    const common = { dir, template, parts, texts: texts(lang), lang, tutorial: tutorial[lang], portada: N.href(mode, aqui, N.lugar.portada(lang)) };
     if (notas) common.notas = N.enlacesExpo(notas, lang, mode, routes[lang]);
     if (vecinas) common.vecinas = Object.fromEntries(vecinas.map(id => [id, N.href(mode, aqui, N.lugar.expo(id, lang))]));
     if (mode === 'sitio') build(Object.assign(common, { out: path.join(root, routes[lang], 'index.html'), route: routes[lang], alt: others.map(l => ({ lang: l, href: rel(routes[lang], routes[l]), route: routes[l] })) }));
