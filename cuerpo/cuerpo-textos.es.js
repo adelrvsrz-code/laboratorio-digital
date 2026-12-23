@@ -127,7 +127,7 @@ const T = {
     'ayuda.arrastrar.que': 'en la gráfica de la sala 2, mover el tiempo',
     'ayuda.m': 'contar o pesar',
     'ayuda.vistas': 'cambiar de sala',
-    'ayuda.flechas': 'en la sala 2, más atrás en el tiempo o más cerca de hoy (con mayúsculas, de diez en diez)',
+    'ayuda.flechas': 'en la sala 2, más atrás en el tiempo o más cerca de hoy (con mayúsculas, a saltos de diez)',
     'ayuda.altos': 'en la sala 2, tu edad',
     'tecla.espacio': 'espacio',
     'ayuda.espacio': 'en la sala 2, dejar pasar el tiempo o pararlo',
@@ -140,7 +140,6 @@ const T = {
   f: {
     paso: (i, n) => `${i} de ${n}`,
     hace: n => `hace ${n}`,
-    entre: (a, b) => `entre ${a} y ${b}`,
     decada: (n, base) => `${n} de cada ${base}`,
 
     lecCenso: (b, c) => `Unos ${b} de bacterias, casi todas en el colon, frente a unos ${c} de células tuyas.`,
@@ -166,8 +165,8 @@ const T = {
 
     cvTu: kg => `pesas, ${kg} de células`,
     cvPorCelula: r => `${r} por cada célula tuya`,
-    cvMargen: p => `los dos contornos: un ${p} más y un ${p} menos`,
-    cvMargenC: p => `± ${p}: los dos contornos`,
+    cvMargen: p => `los contornos: un ${p} más y un ${p} menos`,
+    cvMargenC: p => `± ${p}: los contornos`,
     cvMargenCC: p => `± ${p}`,
     cvGrano: n => `1 grano = ${n} de células`,
     cvGranoKg: g => `1 grano = ${g}`,
@@ -186,7 +185,7 @@ const T = {
     cvSinC: n => `y ${n} sin medir`,
 
     prNeuronas: (nace, ano) => `Una persona nacida en ${nace}. El ADN de las neuronas de su corteza lleva el carbono 14 que había en el aire en ${ano}: son las de nacer.`,
-    prTendon: (nace, toma, a, b, m) => `Una mujer nacida en ${nace}, con una muestra de ${toma}. El interior de su tendón de Aquiles lleva el carbono 14 de ${a} o de ${b}, porque la curva pasa por ahí dos veces. El músculo, el de ${m}.`,
+    prTendon: (nace, toma, a, b, m) => `Una mujer nacida en ${nace}, con una muestra de ${toma}. El interior de su tendón de Aquiles lleva el carbono 14 de ${a} o de ${b}, porque la curva pasa por ahí al subir y al bajar. El músculo, el de ${m}.`,
   },
 
   modos: { contar: 'contar', pesar: 'pesar' },
@@ -203,7 +202,7 @@ const T = {
     epidermis: { n: 'epidermis', d: 'La capa de fuera de la piel. Sus células nacen en el fondo, suben y acaban en la superficie, ya muertas, hasta que se caen. Todo el viaje dura unos 39 días.', f: 'Weinstein y otros, 1984.' },
     neuronas: { n: 'neuronas', d: 'Las de la corteza del cerebro tienen tu edad: en 7 personas, su ADN era del año en que nacieron, meses arriba o abajo. Las del cerebelo son de los primeros años. Salvo quizá unas pocas, es la parte de ti que no se cambia.', f: 'La corteza, Bhardwaj y otros, 2006. El cerebelo, Spalding y otros, 2005.' },
     glia: { n: 'glía', d: 'Las células que acompañan a las neuronas. Solo se ha fechado una clase, la que envuelve los cables. En la corteza se cambia un 2,5 % al año; en la sustancia blanca, solo 1 de cada 300.', f: 'Yeung y otros, 2014.' },
-    grasa: { n: 'grasa', d: 'Cada año se cambia un 8 % de las células que guardan la grasa, peses lo que peses: de media tienen 9,5 años. La grasa que llevan dentro es más nueva: pasa allí 1,6 años.', f: 'Las células, Spalding y otros, 2008. Las dos edades, Arner y otros, 2011.' },
+    grasa: { n: 'grasa', d: 'Cada año se cambia un 8 % de las células que guardan la grasa, peses lo que peses: de media tienen 9,5 años. La grasa que llevan dentro es más nueva: pasa allí 1,6 años.', f: 'Las células, Spalding y otros, 2008. Las edades, Arner y otros, 2011.' },
     dermis: { n: 'dermis', d: 'La capa que da firmeza a la piel, debajo de la epidermis. Tiene pocas células y mucho colágeno. Nadie ha medido en personas cuánto duran.', f: 'El censo, de Sender y otros, 2016.' },
     intestino: { n: 'estómago e intestino', d: 'El forro se cambia entero en 3,5 días: es lo que menos dura de este censo. La pared que lo sostiene, no: en 3 personas de unos 35 años, sus células tenían casi 16 de media.', f: 'El forro, Darwich y otros, 2014, con 265 personas. La pared, Spalding y otros, 2005.' },
     rinon: { n: 'riñones', d: 'Las células de los filtros y de los tubos por los que se hace la orina. Nadie ha medido en personas cuánto duran.', f: 'El censo, de Sender y otros, 2016.' },
@@ -261,7 +260,7 @@ const T = {
   pasos: {
     censo: { n: 'Un cuerpo hecho de granos', d: 'Cada grano son 10 000 millones de células. Un hombre de 70 kg tiene unos 30 billones: son 2 967 granos. El otro cuerpo son sus bacterias, casi todas en el colon, con los mismos granos: unos 38 billones. Les da para un cuerpo una cabeza más alto.' },
     sangre: { n: 'Casi todo es sangre', d: 'De cada 100 células, 84 son glóbulos rojos, diminutos y sin núcleo. El músculo ni se ve: en todo el cuerpo hay unos 250 millones de fibras, y con ellas no se llena un grano.' },
-    margen: { n: '¿Más bacterias que células?', d: 'Por término medio, algo más: 1,3 por cada una. Pero la cuenta tiene un margen del 25 %, el de los dos contornos, y cada visita al baño se lleva entre la cuarta y la tercera parte. Va tan igualado que con eso puede darse la vuelta.' },
+    margen: { n: '¿Más bacterias que células?', d: 'Por término medio, algo más: 1,3 por cada una. Pero la cuenta tiene un margen del 25 %, el que marcan los contornos, y cada visita al baño se lleva entre la cuarta y la tercera parte. Va tan igualado que con eso puede darse la vuelta.' },
     diez: { n: '¿Y el diez a uno?', d: 'Quizá hayas oído que llevas diez bacterias por cada célula. La cifra venía de una cuenta al vuelo de 1972. Solo se le parece si no cuentas las que no tienen núcleo: quedan 3,3 billones de células, y salen 11 bacterias por cada una.' },
     pesar: { n: 'Ahora, a la balanza', d: 'Un grano pasa a ser 25 g. El músculo y la grasa, que eran el 0,2 % de las células, son el 71 % de su peso, y todas tus bacterias, ocho granos: 200 g. Es el mismo cuerpo. Lo que ha cambiado es la pregunta.' },
     infancia: { n: 'Lo que queda de tu infancia', d: 'La segunda pregunta: cuánto de ti ya estaba ahí hace un tiempo. De la infancia siguen contigo las neuronas, más de la mitad del músculo del corazón, el centro del cristalino, el esmalte de los dientes y el interior del tendón de Aquiles. Del resto, o se ha ido o nadie lo ha medido.' },

@@ -45,12 +45,11 @@ const alHueso = (x, y) => Math.min(...HUESOS.map(h => capsula(Math.abs(x), y, ..
 /* Reparte N granos por dentro de la silueta, todos a la misma distancia más o menos: una red de triángulos con un temblor, que
    después se deja asentar empujándose cada grano con sus vecinos sin salirse del borde. Devuelve los sitios y el paso entre
    dos granos, en cm */
+const SUPERFICIE = (() => { const Q = .5; let s = 0; for (let y = 0; y < 172; y += Q) for (let x = -40; x < 40; x += Q) if (dist(x, y) < 0) s += Q * Q; return s; })();          /* de la figura, en cm² */
 function sitios(N, semilla, vueltas = 80) {
-  const az = azar(semilla), Q = .5; let area = 0;
-  for (let y = 0; y < 172; y += Q) for (let x = -40; x < 40; x += Q) if (dist(x, y) < 0) area += Q * Q;
-  const paso = Math.sqrt(area / N * 2 / Math.sqrt(3)), borde = paso * .42;
+  const az = azar(semilla), paso = Math.sqrt(SUPERFICIE / N * 2 / Math.sqrt(3)), borde = paso * .42;
   const red = q => { const l = []; for (let j = 0, y = 0; y < 172; y += q * Math.sqrt(3) / 2, j++) for (let x = -40 + (j % 2) * q / 2; x < 40; x += q) if (dist(x, y) < -borde * .6) l.push([x, y]); return l; };
-  let a = paso * .7, b = paso * 1.3; for (let k = 0; k < 40; k++) { const m = (a + b) / 2; if (red(m).length > N) a = m; else b = m; }
+  let a = paso * .7, b = paso * 1.3; for (let k = 0; k < 14; k++) { const m = (a + b) / 2; if (red(m).length > N) a = m; else b = m; }
   const base = red(a); while (base.length > N) base.splice(Math.floor(az() * base.length), 1);
   while (base.length < N) { const x = az() * 80 - 40, y = az() * 172; if (dist(x, y) < -borde) base.push([x, y]); }
   const P = base.map(p => [p[0] + (az() - .5) * paso * .6, p[1] + (az() - .5) * paso * .6]);

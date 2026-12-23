@@ -23,8 +23,8 @@ const BACTERIAS = { n: 38.235, err: .25, var: .52, kg: .2 };
 
 /* Las diecisiete partes del censo. g: su color. n: billones de células; kg: lo que pesan (de una célula, con su grasa dentro).
    nucleo: false, si no tienen. v: cuánto duran (cuerpo-mat.js dice cómo se escribe), siempre lo de un estudio concreto; vkg,
-   si por peso no es lo mismo. nino: qué parte se sabe que sigue ahí desde la infancia; null, si no se ha medido; ninokg, si
-   por peso no es lo mismo. prueba: si su ficha enseña una fecha sacada del carbono 14 (PRUEBAS).
+   si por peso no es lo mismo. nino: qué parte se sabe que sigue ahí desde la infancia (0, nada o casi nada); null, si no se ha
+   medido; ninokg, si por peso no es lo mismo. prueba: si su ficha enseña una fecha sacada del carbono 14 (PRUEBAS).
 
      rojos       Khera y otros (2015): nueve adultos, 106 ± 21 días (dos desviaciones). Dentro de una persona no duran todas lo
                  mismo: en una, de 70 a 140 días (Franco, 2012, con el trabajo de Cohen y otros, 2008); de ahí cv
@@ -56,7 +56,7 @@ const PARTES = [
   { id: 'medula', g: 'sangre', n: .753, kg: 1.6566, v: { k: 'fija', d: [6.6, 6.6, 6.6] }, nino: 0 },
   { id: 'vasos', g: 'organos', n: .76455, kg: .2045, v: { k: 'azar', r: [1 / 6, 1 / 6, 0] }, nino: null },
   { id: 'linfocitos', g: 'sangre', n: .46, kg: .1014, v: { k: 'mezcla', de: [[5 / 8, { k: 'azar', r: [365.25 / 311, 365.25 / 484, 365.25 / 1245] }], [3 / 8, { k: 'azar', r: [.029 * 365.25, .019 * 365.25, .009 * 365.25] }]] }, nino: 0 },
-  { id: 'otras', g: 'otras', n: .42995, kg: 4.6876, v: null, nino: null },
+  { id: 'otras', g: 'otras', n: .43005, kg: 4.6869, v: null, nino: null },
   { id: 'pulmon', g: 'organos', n: .2745, kg: .3022, v: null, nino: null },
   { id: 'higado', g: 'organos', n: .241, kg: 1.299, v: { k: 'azar', r: [.77, 1 / 3, .11] }, nino: 0 },
   { id: 'epidermis', g: 'organos', n: .137, kg: .2939, v: { k: 'fija', d: [39, 39, 39] }, nino: 0 },

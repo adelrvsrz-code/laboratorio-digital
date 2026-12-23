@@ -129,7 +129,6 @@ const T = {
   f: {
     paso: (i, n) => `${i} of ${n}`,
     hace: n => `${n} ago`,
-    entre: (a, b) => `between ${a} and ${b}`,
     decada: (n, base) => `${n} in every ${base}`,
 
     lecCenso: (b, c) => `Some ${b} bacteria, almost all in the colon, against some ${c} cells of your own.`,
@@ -175,7 +174,7 @@ const T = {
     cvSinC: n => `and ${n} not measured`,
 
     prNeuronas: (nace, ano) => `Someone born in ${nace}. The DNA in the neurons of their cortex carries the carbon-14 that was in the air in ${ano}: they are the ones they were born with.`,
-    prTendon: (nace, toma, a, b, m) => `A woman born in ${nace}, with a sample from ${toma}. The core of her Achilles tendon carries the carbon-14 of ${a} or ${b}, because the curve goes through that value twice. The muscle, that of ${m}.`,
+    prTendon: (nace, toma, a, b, m) => `A woman born in ${nace}, with a sample from ${toma}. The core of her Achilles tendon carries the carbon-14 of ${a} or ${b}, because the curve goes through that value on the way up and on the way down. The muscle, that of ${m}.`,
   },
 
   modos: { contar: 'count', pesar: 'weigh' },
@@ -192,7 +191,7 @@ const T = {
     epidermis: { n: 'epidermis', d: 'The outer layer of the skin. Its cells are born at the bottom, move up and end at the surface, dead by then, until they flake off. The whole journey takes some 39 days.', f: 'Weinstein and others, 1984.' },
     neuronas: { n: 'neurons', d: 'Those of the cerebral cortex are your age: in 7 people, their DNA was from the year of birth, give or take a few months. Those of the cerebellum are from the first years. Apart perhaps from a few, it is the part of you that is never replaced.', f: 'The cortex, Bhardwaj and others, 2006. The cerebellum, Spalding and others, 2005.' },
     glia: { n: 'glia', d: 'The cells that keep neurons company. Only one kind has been dated, the kind that wraps the wiring. In the cortex 2.5% are replaced each year; in the white matter, only 1 in every 300.', f: 'Yeung and others, 2014.' },
-    grasa: { n: 'fat', d: 'Every year 8% of the cells that store fat are replaced, whatever you weigh: on average they are 9.5 years old. The fat they hold is newer: it stays there for 1.6 years.', f: 'The cells, Spalding and others, 2008. Both ages, Arner and others, 2011.' },
+    grasa: { n: 'fat', d: 'Every year 8% of the cells that store fat are replaced, whatever you weigh: on average they are 9.5 years old. The fat they hold is newer: it stays there for 1.6 years.', f: 'The cells, Spalding and others, 2008. The ages, Arner and others, 2011.' },
     dermis: { n: 'dermis', d: 'The layer that makes skin firm, under the epidermis. It has few cells and a lot of collagen. Nobody has measured in people how long they last.', f: 'The census, by Sender and others, 2016.' },
     intestino: { n: 'stomach and gut', d: 'The whole lining is replaced in 3.5 days: nothing else in this census lasts so little. The wall that holds it is another matter: in 3 people of about 35, its cells were almost 16 years old on average.', f: 'The lining, Darwich and others, 2014, with 265 people. The wall, Spalding and others, 2005.' },
     rinon: { n: 'kidneys', d: 'The cells of the filters and of the tubes where urine is made. Nobody has measured in people how long they last.', f: 'The census, by Sender and others, 2016.' },

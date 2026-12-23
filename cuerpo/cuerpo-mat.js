@@ -64,7 +64,7 @@ function queda(v, t, edad, i) {
     case 'mezcla': return v.de.reduce((s, [p, w]) => s + p * queda(w, t, edad, i), 0);
     case 'entre': return i === 1 ? (queda(v.de[0], t, edad, 1) + queda(v.de[1], t, edad, 1)) / 2 : queda(v.de[i / 2], t, edad, i);
   }
-  throw new Error('duración desconocida: ' + v.k);
+  throw new Error('clase de plazo desconocida: ' + v.k);
 }
 /* qué parte se cambia cada día */
 function alDia(v, edad, i) {
@@ -112,8 +112,5 @@ function reparto(pesos, total) {
   for (let k = 0; k < faltan; k++) n[orden[k][1]]++;
   return n;
 }
-/* de n granos ordenados por cuándo se renuevan, los que siguen si queda la parte f */
-const siguen = (n, f) => Math.round(n * f);
-
-return { ANO, cola, fija, azar, baja, alAno, edadMedia, tasa, queda, alDia, tanto, dura, cuerpo, infancia, nuevas, reparto, siguen };
+return { ANO, cola, fija, azar, baja, alAno, edadMedia, tasa, queda, alDia, tanto, dura, cuerpo, infancia, nuevas, reparto };
 })();
