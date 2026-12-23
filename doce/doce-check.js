@@ -12,8 +12,8 @@ const igual = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol;
 
 const ctx = {}; vm.createContext(ctx);
 vm.runInContext(read('doce-mat.js') + '\n' + read('doce-son.js') + '\n' + read('doce-data.js')
-  + '\nthis.X = { MAT, SON, VISTAS, LA, REF, TECLAS, NEGRAS, CADENA, INTERVALOS, CUERDA, PARCIALES, VOCES, QUINTAS, TECLADO, AFINACIONES, BATIDO, TIRA, SONIDO, CERTEZAS, NOTAS, RECORRIDO };', ctx);
-const { MAT, SON, VISTAS, LA, REF, TECLAS, NEGRAS, CADENA, INTERVALOS, CUERDA, PARCIALES, VOCES, QUINTAS, TECLADO, AFINACIONES, BATIDO, TIRA, SONIDO, CERTEZAS, NOTAS, RECORRIDO } = ctx.X;
+  + '\nthis.X = { MAT, SON, VISTAS, ALIAS, LA, REF, TECLAS, NEGRAS, CADENA, INTERVALOS, CUERDA, PARCIALES, VOCES, QUINTAS, TECLADO, AFINACIONES, BATIDO, TIRA, SONIDO, CERTEZAS, NOTAS, RECORRIDO };', ctx);
+const { MAT, SON, VISTAS, ALIAS, LA, REF, TECLAS, NEGRAS, CADENA, INTERVALOS, CUERDA, PARCIALES, VOCES, QUINTAS, TECLADO, AFINACIONES, BATIDO, TIRA, SONIDO, CERTEZAS, NOTAS, RECORRIDO } = ctx.X;
 const { QUINTA, TERCERA, COMA_PIT, COMA_SIN, TAU } = MAT;
 
 /* ---------- 1. matemáticas ---------- */
@@ -55,6 +55,18 @@ for (let n = QUINTAS.min; n <= QUINTAS.max; n++) for (const c of [QUINTA, TERCER
   const o = MAT.mejor(n, c);
   if (!Number.isInteger(o.m) || !igual(o.c, o.m * 1200 / n) || !igual(o.e, o.c - c) || Math.abs(o.e) > 600 / n + 1e-9) fail('mejor(' + n + ') no da el paso más cercano');
 }
+/* La cuenta de la sala 2. n quintas puras se separan de octavas(n) octavas en el hueco; repartido entre las n, cada una
+   queda como la quinta de n partes iguales: por eso «quintas» y «partes» dicen la misma división. Y la división que se
+   escribe sale a mano: lo escrito a la izquierda, entre n, da lo escrito a la derecha con sus decimales */
+for (let n = QUINTAS.min; n <= QUINTAS.max; n++) {
+  const g = MAT.hueco(n), o = MAT.octavas(n), k = MAT.cuenta(n), h = Number(k.h.toFixed(k.dh)), q = Number(k.q.toFixed(k.dq));
+  if (!igual(n * QUINTA, 1200 * o + g, 1e-8) || Math.abs(g) > 600) fail('octavas(' + n + ') no son las que más se acercan a', n, 'quintas puras');
+  if (MAT.mejor(n, QUINTA).m !== o || !igual(MAT.mejor(n, QUINTA).e, -g / n, 1e-8)) fail('la quinta de', n, 'partes no es la pura con su parte del hueco');
+  if (!igual(k.h, Math.abs(g)) || !igual(k.q, k.h / n) || k.menos !== g > 0) fail('cuenta(' + n + ') mal hecha');
+  if (Math.abs(h / n - q) > .5 / 10 ** k.dq + 1e-9) fail('la división que se escribe con', n, 'quintas no sale:', h, '÷', n, '=', q);
+  if (k.dq !== MAT.decimales(k.q) || k.dh < MAT.decimales(k.h) || k.dh > MAT.decimales(k.h) + 1) fail('decimales inesperados en la cuenta de', n, 'quintas');
+}
+if (MAT.octavas(12) !== 7 || MAT.cuenta(12).h.toFixed(MAT.cuenta(12).dh) !== '23.46' || MAT.cuenta(12).q.toFixed(MAT.cuenta(12).dq) !== '1.96') fail('la cuenta de las doce quintas debe ser 23,46 ÷ 12 = 1,96, con siete octavas');
 if (!igual(MAT.mejor(12, QUINTA).e, -COMA_PIT / 12) || MAT.mejor(12, QUINTA).m !== 7 || MAT.mejor(12, TERCERA).m !== 4) fail('la quinta de 12 partes no es la pura menos un doceavo de coma');
 /* doce notas: once quintas iguales y la que cierra; pitagórica, igual y mesotónico de cuarto de coma */
 if (JSON.stringify(MAT.CADENA.map(k => TECLAS[k])) !== JSON.stringify(['Eb', 'Bb', 'F', 'C', 'G', 'D', 'A', 'E', 'B', 'F#', 'C#', 'G#'])) fail('MAT.CADENA no recorre las teclas de mi bemol a sol sostenido');
@@ -148,6 +160,10 @@ for (const [nombre, frecs, P, k, m, seg] of [
 
 /* ---------- 2. datos ---------- */
 if (!same(VISTAS, ['cuerda', 'quintas', 'partes', 'teclado'])) fail('VISTAS debe tener cuerda, quintas, partes y teclado');
+/* los otros nombres con que un enlace puede llamar a una vista; #reparto va en vídeos ya publicados: no se quita */
+if (Object.getPrototypeOf(ALIAS) !== null) fail('ALIAS debe ir sin prototipo: lo que trae un enlace se busca en él');
+for (const [k, v] of Object.entries(ALIAS)) if (!/^[a-z]+$/.test(k) || VISTAS.includes(k) || !VISTAS.includes(v)) fail('ALIAS mal definido:', k, '→', v);
+if (ALIAS.reparto !== 'teclado') fail('#reparto debe abrir la sala 3');
 if (LA !== 440 || !igual(REF.cuerda, LA / 2) || !igual(REF.quintas, LA * 2 ** (-16 / 12)) || !igual(REF.teclado, LA * 2 ** (-9 / 12))) fail('REF debe salir del la de 440 Hz por semitonos iguales');
 const clase = id => ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 })[id[0]] + (id[1] === '#' ? 1 : id[1] === 'b' ? -1 : 0);
 if (TECLAS.length !== 12 || TECLAS.some((id, k) => !/^[A-G][#b]?$/.test(id) || (clase(id) + 12) % 12 !== k)) fail('TECLAS debe nombrar las doce teclas desde el do');
@@ -171,7 +187,7 @@ const afIds = new Set(AFINACIONES.map(o => o.id));
 if (afIds.size !== AFINACIONES.length || !same([...afIds], ['pitagorica', 'igual', 'mesotonico'])) fail('AFINACIONES debe tener pitagorica, igual y mesotonico');
 for (const o of AFINACIONES) if (!['pit', 'sin'].includes(o.coma) || !(DELTA[o.id] >= TECLADO.min && DELTA[o.id] <= TECLADO.max)) fail('la afinación', o.id, 'cae fuera del mando');
 if (!afIds.has(TECLADO.inicial) || !TECLADO.modos.includes(TECLADO.modo) || !same(TECLADO.modos, ['nota', 'quinta', 'tercera', 'acorde']) || !(TECLADO.tecla >= 0 && TECLADO.tecla < 12)) fail('TECLADO mal definido');
-if (!(0 < BATIDO.quieto && BATIDO.quieto < 1 && 1 < BATIDO.corte && BATIDO.corte < BATIDO.aspero)) fail('BATIDO mal ordenado');
+if (!(0 < BATIDO.quieto && BATIDO.quieto < 1 && 1 < BATIDO.lento && BATIDO.lento < BATIDO.corte && BATIDO.corte < BATIDO.aspero)) fail('BATIDO mal ordenado');
 if (!(TIRA.min < TIRA.max && TIRA.ciclos >= 2)) fail('TIRA mal definida');
 if (!(SONIDO.volumen > 0 && SONIDO.volumen * 1.9 * Math.sqrt(SON.VOCES) < 1)) fail('SONIDO.volumen: cuatro notas a la vez podrían saturar');
 if (!(REF.teclado * 2 * 1.6 * PARCIALES.max < 20000)) fail('los armónicos más altos pasan de lo que cabe en un altavoz');
@@ -216,16 +232,71 @@ if (!tpl.includes('<html lang="{{LANG}}">')) fail('la plantilla debe declarar el
 if (tpl.indexOf('{{MAT}}') > tpl.indexOf('{{SON}}') || tpl.indexOf('{{SON}}') > tpl.indexOf('{{DATA}}') || tpl.indexOf('{{DATA}}') > tpl.indexOf('{{APP}}')) fail('la plantilla debe cargar MAT, SON, DATA y APP en ese orden');
 const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]))];
 /* los textos que doce-app.js pide con la clave escrita entera, T.ui['clave'], y los que elige entre varias claves,
-   T.ui[condición ? 'una' : 'otra']; mayus y desv son frases que solo usan otras frases */
+   T.ui[condición ? 'una' : 'otra']; mayus, veces, cada y unas son frases que solo usan otras frases */
 const eleccion = [...app.matchAll(/T\.ui\[([^\]]*\?[^\]]*)\]/g)].flatMap(m => [...m[1].matchAll(/'([a-z.0-9]+)'/g)].map(x => x[1])).filter(k => k.includes('.'));
 const uiApp = [...new Set([...app.matchAll(/T\.ui\[['"]([^'"]+)['"]\]/g)].map(m => m[1]).concat(eleccion))];
-const fApp = [...new Set([...app.matchAll(/T\.f\.(\w+)/g)].map(m => m[1]))].concat(['mayus', 'desv']);
+const fApp = [...new Set([...app.matchAll(/T\.f\.(\w+)/g)].map(m => m[1]))].concat(['mayus', 'veces', 'cada', 'unas']);
 for (const [nombre, src] of [['doce-app.js', app], ['doce-mat.js', read('doce-mat.js')], ['doce-son.js', read('doce-son.js')], ['doce-data.js', read('doce-data.js')]]) {
   if (/[áéíóúñ¿¡]/i.test(src.replace(/\/\*[\s\S]*?\*\//g, ''))) fail(nombre, 'parece llevar texto en español fuera de los comentarios (va en doce-textos.<idioma>.js)');
 }
 if (/[áéíóúñ]/i.test(tpl.replace(/\{\{t:[^{}]*\}\}/g, '').replace(/<!--[\s\S]*?-->/g, ''))) fail('la plantilla parece llevar texto en español fuera de los marcadores');
 
-/* ---------- 4. textos: un archivo por idioma; el español es la referencia ---------- */
+/* ---------- 4. interfaz: lo que se puede comprobar sin abrir la página ---------- */
+{
+  const css = read('doce-styles.css'), sinNotas = s => s.replace(/\/\*[\s\S]*?\*\//g, ''), app0 = sinNotas(app), css0 = sinNotas(css);
+  /* un peso que solo usa el dibujo puede llegar cuando las demás tipografías ya están: hay que volver a medir entonces */
+  if (!/document\.fonts\.addEventListener\('loadingdone', \(\) => \{ measure\(\); \}\)/.test(app0) || !/document\.fonts\.ready\.then\(\(\) => \{ measure\(\); \}\)/.test(app0)) fail('doce-app.js debe volver a medir en fonts.ready y en cada loadingdone');
+  /* ninguna letra por debajo de 12 px, ni en el dibujo ni en la interfaz */
+  const letras = [...app0.matchAll(/\bfuente\(([^,)]+)/g)].flatMap(m => m[1].replace(/^[^?]*\?/, '').split(':').map(Number)), tallas = [...css0.matchAll(/font-size:([\d.]+)px/g)].map(m => +m[1]);
+  if (letras.length < 8 || letras.some(x => !(x >= 12))) fail('el dibujo tiene letra de menos de 12 px:', letras.join(' '));
+  if (tallas.length < 20 || tallas.some(x => x < 12)) fail('la interfaz tiene letra de menos de 12 px:', tallas.filter(x => x < 12).join(' '));
+  /* los pasos con que se aprieta la interfaz: los mismos en la lógica y en los estilos, y cada vez con menos dibujo */
+  const pasos = [...(/const APRIETO = \[(.*?)\];/.exec(app0) || ['', ''])[1].matchAll(/\['(ap\d)', (\d+)\]/g)].map(m => [m[1], +m[2]]);
+  if (!pasos.length || pasos.some((p, i) => i && p[1] > pasos[i - 1][1]) || !same(pasos.map(p => p[0]), [...new Set([...css0.matchAll(/\.(ap\d)\b/g)].map(m => m[1]))])) fail('APRIETO y doce-styles.css no tienen los mismos pasos, o no van de más a menos');
+  /* «Empezar de nuevo» borra, sala por sala, todo lo que guarda el enlace: si se añade algo a uno, falta en el otro */
+  const guarda = [...app0.matchAll(/p\.push\('([a-z]+)=/g)].map(m => m[1]), propio = [...(/const PROPIO = \{(.*?)\};/.exec(app0) || ['', ''])[1].matchAll(/(\w+): \[(.*?)\]/g)].map(m => [m[1], [...m[2].matchAll(/'([a-z]+)'/g)].map(x => x[1])]);
+  if (!guarda.length || !same(propio.map(p => p[0]), VISTAS) || !same([...new Set(propio.flatMap(p => p[1]))], [...new Set(guarda)])) fail('PROPIO no reparte entre las vistas lo mismo que guarda estado()');
+  /* lo que se pulsa responde en 44 px aunque se dibuje más pequeño: cada botón de la plantilla está en la regla de los
+     estilos que pone esa zona, y los mandos, que no pueden llevarla, los miden */
+  const zona = ((/\n([^\n{}]+)\{content:"";position:absolute;inset:min\(0px,calc\(\(100% - 44px\)\/2\)\)\}/.exec(css) || [])[1] || '').split(',').map(x => x.replace(/::after$/, '')), botones = [...tpl.matchAll(/<button\b([^>]*)>/g)];
+  if (zona.length < 6 || botones.length < 20) fail('la comprobación ya no encuentra las zonas de 44 px de los estilos o los botones de la plantilla:', zona.length, botones.length);
+  for (const [todo, at] of botones) {
+    const cl = ((/class="([^"]*)"/.exec(at) || [])[1] || '').split(' ').filter(Boolean).map(x => '.' + x);
+    if (!(/role="tab"/.test(at) ? zona.includes('.salas button') : /data-v=|id="p-/.test(at) ? zona.includes('.seg button') : cl.some(x => zona.includes(x)))) fail('un botón de la plantilla no responde en 44 px:', todo.slice(0, 80));
+  }
+  if (!/\ninput\[type=range\]\{[^}]*height:44px/.test(css)) fail('los mandos deben medir 44 px de alto');
+  /* El enlace, ejecutado tal como está en la lógica: lo que se escribe se lee igual; cada vista se abre a secas como
+     siempre; «Empezar de nuevo» la deja así y no toca las demás; y un nombre que no es una vista no abre nada */
+  const trozo = (de, a) => { const i = app.indexOf(de), k = app.indexOf(a, i + 1); if (i < 0 || k < 0) { fail('la comprobación ya no encuentra en doce-app.js:', de.trim()); return ''; } return app.slice(i, k); };
+  try {
+    const c = { ...ctx.X, PURO: Object.fromEntries(INTERVALOS.map(o => [o.id, MAT.cents(o.n / o.d)])), DELTA, S: { ult2: 'quintas' }, sincronizar() {}, recalc() {} }; vm.createContext(c);
+    vm.runInContext(trozo('\nconst mil = ', '\nfunction guardarLuego()') + '\nthis.E = { estado, leer, aplicar, enCero, empezar };', c);
+    const { estado, leer, aplicar, enCero, empezar } = c.E, S = c.S, abre = h => { const o = leer(h); if (!o) fail('el enlace #' + h + ' no abre nada'); else aplicar(o); return !!o; };
+    const deEntrada = { cuerda: () => S.c === c.PURO[CUERDA.inicial] && S.tipo === 'pura' && S.P === 8 && S.voz === 'ab', quintas: () => S.n === 12, partes: () => S.n === 12 && S.oye === 'q', teclado: () => S.d === DELTA.igual && S.k === 0 && S.modo === 'acorde' };
+    for (const h of [...VISTAS, ...Object.keys(ALIAS)]) { const v = ALIAS[h] || h; if (abre(h) && (S.vista !== v || !deEntrada[v]() || estado() !== v || !enCero())) fail('el enlace #' + h + ' no abre su sala como siempre'); }
+    for (const h of ['cuerda&c=400&tp=t&p=12&v=a', 'quintas&n=53', 'partes&n=31&o=t', 'teclado&d=-5.377&k=8&m=quinta', 'cuerda&c=316.9&n=5&o=t&d=-1.5&k=3&m=nota', 'partes&c=1200&p=1&n=1&k=11']) {
+      if (!abre(h)) continue; if (estado() !== h) fail('el enlace #' + h + ' se vuelve a escribir como #' + estado());
+      const v = S.vista, otras = VISTAS.filter(x => x !== v && !(/quintas|partes/.test(x) && /quintas|partes/.test(v))), como = () => { const r = {}; for (const x of otras) { S.vista = x; r[x] = estado().split('&').slice(1).filter(kv => ({ cuerda: /^(c|tp|p|v)=/, quintas: /^n=/, partes: /^[no]=/, teclado: /^[dkm]=/ })[x].test(kv)).join('&'); } S.vista = v; return JSON.stringify(r); }, antes = como();
+      empezar(); if (S.vista !== v || !deEntrada[v]() || !enCero()) fail('«Empezar de nuevo» no deja la vista', v, 'como se abre, viniendo de #' + h); if (como() !== antes) fail('«Empezar de nuevo» en', v, 'toca otra sala');
+    }
+    for (const h of ['', 'constructor', '__proto__', 'toString', 'temperamento', 'reparto2']) if (leer(h)) fail('#' + h + ' no debería abrir una vista');
+  } catch (e) { fail('la comprobación no puede ejecutar el enlace de doce-app.js:', e.message); }
+  /* lo que oye quien no ve la página: al cambiar algo, la frase de antes se borra en el acto; la nueva se dice cuando el
+     cambio se asienta, una sola aunque haya varios seguidos, y luego se quita */
+  try {
+    const el = { textContent: '' }, espera = [], v = { el, espera }; vm.createContext(v);
+    vm.runInContext('const S = { frase: "", anuncio: 0 }, $ = () => el, txt = (e, s) => { e.textContent = s; }, clearTimeout = () => { espera.length = 0; }, setTimeout = (f, ms) => { espera.push([f, ms]); return 1; };' + trozo('\nfunction decir(frase) {', '\n}\n') + '\n}\nthis.decir = decir;', v);
+    const pasa = () => { const [f] = espera.shift() || [() => fail('decir: no queda nada por decir')]; f(); }, es = (s, cuando) => { if (el.textContent !== s) fail('la frase para lector de pantalla,', cuando + ', dice', JSON.stringify(el.textContent), 'y no', JSON.stringify(s)); };
+    v.decir('una'); es('', 'recién cambiado algo'); pasa(); es('una', 'cuando el cambio se asienta');
+    v.decir('otra'); es('', 'al cambiar otra vez'); v.decir('la tercera'); es('', 'con dos cambios seguidos'); if (espera.length !== 1) fail('decir: dos cambios seguidos deben anunciar solo el último');
+    pasa(); es('la tercera', 'tras dos cambios seguidos'); pasa(); es('', 'pasado un momento');
+  } catch (e) { fail('la comprobación no puede ejecutar decir() de doce-app.js:', e.message); }
+  /* el sonido, junto: su botón, su aviso y lo que decide qué suena van en el mismo grupo */
+  const son = (/<div class="son"[\s\S]*?<p class="son-txt"[^>]*><\/p>\s*<\/div>/.exec(tpl) || [''])[0];
+  for (const id of ['b-son', 's-voz', 's-oye', 's-modo', 'b-escala', 'son-txt']) if (!son.includes('id="' + id + '"')) fail('en la plantilla,', id, 'debe ir en el grupo del sonido');
+}
+
+/* ---------- 5. textos: un archivo por idioma; el español es la referencia ---------- */
 const base = {}; vm.createContext(base);
 vm.runInContext(fs.readFileSync(path.join(here, '..', 'base', 'base-fmt.js'), 'utf8') + '\nthis.BASEFMT = BASEFMT;', base);
 const langs = fs.readdirSync(here).map(f => (f.match(/^doce-textos\.([a-z]{2})\.js$/) || [])[1]).filter(Boolean).sort((a, b) => (b === 'es') - (a === 'es') || a.localeCompare(b));
@@ -257,6 +328,15 @@ const DEBE = {
   'pasos.igual.d': [12, ct(COMA_PIT / 12), ct(400 - TERCERA), sig2(bat([fd, fd * MAT.razon(afI[4]), fd * MAT.razon(afI[7])], 5, 4))],
 };
 for (const o of NOTAS) DEBE['notas.' + o.id + '.d'] = o.cifras;
+/* la cuenta de las doce quintas, la que cita el vídeo: el primer caso de cada frase de ARGS */
+{
+  const k = MAT.cuenta(12), h = Number(k.h.toFixed(k.dh)), q = Number(k.q.toFixed(k.dq));
+  Object.assign(DEBE, { 'f.caben (caso 1)': [12, MAT.octavas(12), h], 'f.repartidos (caso 1)': [h, 12, q], 'f.iguales (caso 1)': [12, MAT.octavas(12), h, 12, q], 'f.repartoCorto (caso 1)': [h, 12, q], 'f.afIgual (caso 1)': [12, q], 'f.afPura (caso 1)': [11, h] });
+}
+/* las frases que tienen otra más corta, de más larga a más corta. Caso a caso, la corta no dice cifras que la larga no
+   diga, y es más corta */
+const CORTAS = [['cuerdaPura', 'cuerdaPuraCorta'], ['cuerdaTemp', 'cuerdaTempCorta'], ['cuerdaCerca', 'cuerdaCercaCorta'], ['repartidos', 'repartoCorto'], ['iguales', 'repartoCorto'], ['afPura', 'afPuraCorta', 'afPuraMinima'], ['afIgual', 'afIgualCorta'],
+  ['afGeneral', 'afGeneralCorta', 'afGeneralMinima'], ['seOye', 'seOyeCorto'], ['seOyeAcorde', 'seOyeAcordeCorto'], ['cvBate', 'cvBateCorto']];
 /* y lo que afirman con palabras varias paradas */
 if (MAT.records(40, MAT.hueco).pop() !== 12) fail('parada cincuenta-y-tres: hasta las 41 quintas el mejor cierre debe ser el de 12');
 if (recP.filter(n => Math.abs(MAT.mejor(n, QUINTA).e) < 5)[0] !== 12) fail('parada treinta-y-una: 12 debe ser la primera división con una quinta casi exacta');
@@ -267,15 +347,22 @@ const ARGS = F => {
   const c = x => F.fmtCents(x, Math.abs(x) < 29.995 ? 2 : 1), hz = f => F.fmtHz(f, 1), e = n => F.num(String(n));
   return {
     paso: [[3, 15]], cvLarga: [[hz(220)]], cvCorta: [[hz(329.63)]], tecla: [['x']], barraQ: [[e(12), c(23.46)]], barraP: [[e(12), c(1.955), c(13.686)]],
-    cuerdaPura: [['x', '3:2', '2/3']], cuerdaTemp: [['x', c(700), c(1.955), false], ['x', c(400), c(13.686), true]], cuerdaCerca: [[c(705), c(3.045), true, 'x'], [c(380), c(6.31), false, 'x']], cuerdaLibre: [[c(650)]], mayus: [['x']],
-    coincide: [[3, 2, hz(660)]], bate: [[5, 4, hz(1100), hz(1108.73), F.sig(8.73, 2)]], bateLento: [[3, 2, hz(660), hz(659.26), F.sig(1.342, 2)]], aspero: [[3, 2, F.fmtHz(26, 0)]],
+    cuerdaPura: [['x', '3:2', '2/3']], cuerdaPuraCorta: [['x', '3:2', '2/3']], cuerdaTemp: [['x', c(700), c(1.955), false], ['x', c(400), c(13.686), true]], cuerdaTempCorta: [['x', c(1.955), false], ['x', c(13.686), true]],
+    cuerdaCerca: [[c(705), c(3.045), true, 'x'], [c(380), c(6.31), false, 'x']], cuerdaCercaCorta: [[c(705), c(3.045), true, 'x'], [c(380), c(6.31), false, 'x']], cuerdaLibre: [[c(650)]], mayus: [['x']],
+    veces: [[F.sig(2.38, 2)], [F.sig(1.02, 2)]], cada: [[F.sig(1.342, 2)], [F.sig(1.02, 2)]], unas: [[F.sig(2.38, 2)], [F.sig(1.02, 2)]], coincide: [[3, 2, hz(660)]], bate: [[5, 4, hz(1100), hz(1108.73), F.sig(8.73, 2)]], bateLento: [[3, 2, hz(660), hz(659.26), F.sig(1.342, 2)]], aspero: [[3, 2, F.fmtHz(26, 0)]],
     notasBaten: [[hz(174.61), hz(177), F.sig(2.38, 2)]], notasLento: [[hz(174.61), hz(174.98), F.sig(2.74, 2)]], notasAspero: [[hz(174.61), hz(196.4)]],
-    cadena: [[e(12), c(23.46), true, false], [e(5), c(90.22), false, false], [e(1), c(498.04), false, true]],
+    caben: [[e(12), e(7), c(23.46), true, false, false], [e(5), e(3), c(90.22), false, false, false], [e(2), e(1), c(203.91), true, false, true], [e(1), e(1), c(498.04), false, true, true]],
+    repartidos: [[F.fixed(23.46, 2), e(12), c(1.955), true], [F.fixed(90.2, 1), e(5), c(18.04), false]], repartoCorto: [[F.fixed(23.46, 2), e(12), c(1.955), true], [F.fixed(90.2, 1), e(5), c(18.04), false]],
+    iguales: [[e(12), e(7), F.fixed(23.46, 2), c(1.955), true, false], [e(5), e(3), F.fixed(90.2, 1), c(18.04), false, false], [e(2), e(1), F.fixed(203.9, 1), c(101.96), true, true]],
     pasos2: [[e(12), e(5), c(113.69), e(7), c(90.22)]], pasos3: [[e(4), e(1), c(498.04), e(1), c(294.13), e(2), c(203.91)]],
-    partes: [[e(12), c(100)]], parteQ: [[e(7), c(1.955), false], [e(3), c(18.04), true]], parteT: [[e(4), c(13.686), true], [e(6), c(7.37), false]],
-    afPura: [['x', 'y', c(23.46)]], afIgual: [[c(1.955)]], afGeneral: [[c(5.377), false, 'x', 'y', c(35.68), true], [c(.7), true, 'x', 'y', c(31.16), false]],
+    partes: [[e(12), c(100)]], parteQ: [[e(7), c(1.955), false, false], [e(3), c(18.04), true, false], [e(1), c(498.04), true, true]], parteT: [[e(4), c(13.686), true, false], [e(6), c(7.37), false, false], [e(1), c(213.69), true, true]],
+    afPura: [['x', 'y', c(23.46)]], afPuraCorta: [['x', 'y', c(23.46)]], afPuraMinima: [[c(23.46)]], afIgual: [[c(1.955)]], afIgualCorta: [[c(1.955)]],
+    afGeneral: [[c(5.377), false, 'x', 'y', c(35.68), true], [c(.7), true, 'x', 'y', c(31.16), false]], afGeneralCorta: [[c(5.377), false, 'x', 'y', c(35.68), true], [c(.7), true, 'x', 'y', c(31.16), false]], afGeneralMinima: [[c(5.377), false, c(35.68), true], [c(.7), true, c(31.16), false]],
     desv: [[null], [c(5.377), false], [c(13.686), true]], selNota: [['x', hz(261.63)]], selQuinta: [['x', 'y', 'z']], selTercera: [['x', 'y', 'z']], selAcorde: [['x', 'y', 'z']],
     ritmo: [['quieto'], ['lento', F.sig(1.13, 2)], ['bate', F.sig(10.4, 2)], ['aspero']], acordeBate: [['x', 'y']],
+    ...Object.fromEntries(['seOye', 'seOyeCorto'].map(k => [k, [['quieto'], ['muylento', F.sig(1.342, 2)], ['lento', F.sig(2.38, 2)], ['rapido', F.sig(8.7, 2)], ['aspero'], ['una'], ['nada']]])), seOyeDebil: [[false, F.sig(8.7, 2)], [true, F.sig(2.5, 2)]],
+    ...Object.fromEntries(['late', 'lateCorto'].map(k => [k, [['quieto'], ['lento', F.sig(1.13, 2)], ['bate', F.sig(10.4, 2)], ['aspero']]])), seOyeAcorde: [['x', 'y']], seOyeAcordeCorto: [['x', 'y']],
+    ...Object.fromEntries(['cvBate', 'cvBateCorto'].map(k => [k, [[hz(174.61), hz(177), false, F.sig(2.38, 2)], [hz(660), hz(659.26), true, F.sig(1.342, 2)]]])),
   };
 };
 const texts = {}, summary = [], figSummary = [];
@@ -315,6 +402,18 @@ for (const lang of langs) {
     args[k].forEach((a, i) => { const s = T.f[k](...a); if (typeof s !== 'string' || !s.trim() || /undefined|NaN|\[object/.test(s)) err('f.' + k, 'no da un texto válido:', s); todos.push([`f.${k} (caso ${i + 1})`, s]); });
   }
   T.todos = Object.fromEntries(todos);
+  /* los nombres que se ven bajo los iconos: cada botón lleva el suyo, y el nombre completo lo contiene */
+  for (const m of tpl.matchAll(/<button class="ib"([^>]*)>[\s\S]*?<\/button>/g)) {
+    const largo = (/aria-label="\{\{t:([^}]*)\}\}"/.exec(m[1]) || [])[1], corto = (/<span aria-hidden="true">\{\{t:([^}]*)\}\}<\/span>/.exec(m[0]) || [])[1];
+    if (!largo || !corto || !(T.ui[largo] || '').toLowerCase().includes((T.ui[corto] || '-').toLowerCase())) err('un botón de la cabecera no lleva su nombre debajo, o el nombre completo no lo contiene:', largo, corto);
+  }
+  for (const serie of CORTAS) for (let j = 1; j < serie.length; j++) args[serie[j]].forEach((_, i) => {
+    const [a, b] = [serie[j - 1], serie[j]].map(k => T.todos[`f.${k} (caso ${i + 1})`]), fa = figures(a, lang), falta = figures(b, lang).filter(x => !fa.includes(x));
+    if (falta.length) err('f.' + serie[j], 'dice una cifra que f.' + serie[j - 1], 'no dice:', falta.join(', '));
+    if (b.length >= a.length) err('f.' + serie[j], 'debería ser más corta que f.' + serie[j - 1] + ':', b);
+  });
+  /* la división no se parte entre dos renglones */
+  for (const k of ['repartidos', 'repartoCorto', 'iguales']) if (!/\d\u00A0÷\u00A0\d+\u00A0=\u00A0\d/.test(T.todos[`f.${k} (caso 1)`])) err('f.' + k, 'debe escribir la división con espacios que no se partan');
   /* cada texto que cita un dato debe decir su cifra */
   for (const [what, nums] of Object.entries(DEBE)) {
     const s = T.todos[what]; if (typeof s !== 'string') { err('no existe el texto', what); continue; }

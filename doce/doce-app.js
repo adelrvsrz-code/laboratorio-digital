@@ -15,8 +15,8 @@ const root = document.documentElement, body = document.body;
    dos decimales por debajo de 30 y uno por encima: «23,46 cents», «701,96» no: «702,0 cents». */
 const F = BASEFMT(T.lang), prose = F.prose;
 const entero = x => F.num(String(Math.round(x)));
-const ct = c => F.fmtCents(c, Math.abs(c) < 29.995 ? 2 : 1);
-const cts = c => F.fmtCents(c, Math.abs(c) < 29.995 ? 2 : 1, true);           /* con signo: «+23,46 cents» */
+const ct = c => F.fmtCents(c, MAT.decimales(c));
+const cts = c => F.fmtCents(c, MAT.decimales(c), true);                        /* con signo: «+23,46 cents» */
 const hz = f => F.fmtHz(f, 1);
 const dos = x => F.sig(x, 2);                                                  /* batidos por segundo o segundos por batido */
 const nombre = id => T.solfa['CDEFGAB'.indexOf(id[0])] + (id[1] === '#' ? '♯' : id[1] === 'b' ? '♭' : '');
@@ -41,14 +41,15 @@ const S = {
   c: PURO[CUERDA.inicial], tipo: 'pura', P: PARCIALES.inicial, voz: 'ab',
   n: QUINTAS.inicial, oye: 'q',
   d: DELTA[TECLADO.inicial], k: TECLADO.tecla, modo: TECLADO.modo,
-  sonido: false, esc: null, paso: -1, dirty: true, guardar: 0, listo: false, hash: null, voz2: 0,
+  sonido: false, esc: null, paso: -1, dirty: true, guardar: 0, listo: false, hash: null, frase: '', anuncio: 0,
   cajas: [0, 0], remide: 0,                 /* dónde acababa la cabecera y empezaba el pie en la última medida */
+  salas: null,                              /* con el recorrido abierto, si caben las salas; null, sin mirar aún */
 };
 /* lo que se deduce del estado: par, las dos notas que se comparan; frecs, las que suenan; pares, las parejas de
    armónicos cercanos de `par`; suenan, las de `frecs` que baten */
 const D = { amps: MAT.timbre(PARCIALES.inicial), par: [], frecs: [], pares: [], suenan: [], g: 0, q: null, t: null, af: null, i7: 0, i4: 0 };
-const G = { top: 0, bot: 1, xL: 0, xR: 1 };          /* el hueco entre la cabecera y el pie */
-const L = { tiras: [] };                             /* dónde va cada cosa del dibujo */
+const G = { top: 0, bot: 1, xL: 0, xR: 1, xT: 1 };   /* el hueco entre la cabecera y el pie; xT, hasta dónde llega un rótulo */
+const L = { tiras: [], k: 1 };                       /* dónde va cada cosa del dibujo; k, cuánto crecen sus letras en una pantalla grande */
 const AU = { ctx: null, m: null, lat: 0 };
 const VIS = MAT.fases(SON.VOCES);                    /* las fases que lleva el dibujo cuando no hay sonido */
 
@@ -83,41 +84,56 @@ function recalc() { derivar(); afinar(); S.dirty = true; pintar(); guardarLuego(
 /* Tres disposiciones, las mismas que en doce-styles.css: baja (apaisada y con poco alto), en columna (estrecha) y en
    filas. Si aun así el dibujo se queda sin alto, la interfaz se aprieta por pasos: cada clase de APRIETO retira algo
    más (doce-styles.css dice qué) y se aplica cuando al dibujo le quedan menos píxeles de los que la acompañan. Al
-   cambiar de tamaño, de vista o de parada se empieza de cero; si solo ha cambiado el alto del pie, que es la lectura
-   (apretar === true), no se afloja, para que la interfaz no baile mientras se mueve un control.
+   cambiar de tamaño, de vista o de parada se empieza de cero; si solo ha cambiado el alto del pie (apretar === true),
+   no se afloja, para que la interfaz no baile mientras se mueve un control. La lectura ocupa siempre los renglones que
+   le da doce-styles.css, así que se ajusta a ellos después de medir.
+   Con el recorrido abierto, las salas y los modos se retiran si en alguna parada no fueran a caber, y siempre en las
+   disposiciones baja y en columna (la cartela ya lleva de una a otra). Se decide una vez para todas las paradas, al
+   abrirlo o al cambiar de tamaño: si no, «Siguiente» cambiaría de sitio de una a otra.
    En la disposición baja la cartela del recorrido no va encima del dibujo sino a su derecha, en una columna que
    llega hasta el pie (--pie), y el dibujo acaba donde ella empieza. Los márgenes del dibujo salen de los de la
    cabecera, que ya cuentan con la zona segura de las pantallas con muesca. */
 const cv = $('#scene'), ctx = cv.getContext('2d'), stage = $('#stage'), dock = $('#dock'), arriba = $('.arriba'), cartela = $('#cartela');
 const barras = $('#barras'), teclas = $('#teclas');
-const APRIETO = [['ap1', 200], ['ap2', 175], ['ap3', 150], ['ap4', 150]];
+const APRIETO = [['ap1', 345], ['ap2', 241], ['ap3', 200], ['ap4', 175], ['ap5', 146], ['ap6', 140]];
 let dpr = 1;
+const hueco = () => dock.getBoundingClientRect().top - arriba.getBoundingClientRect().bottom;
+function cabenSalas() {                     /* con los dos primeros pasos dados y sitio para dos renglones más en la cartela */
+  root.classList.add(APRIETO[0][0], APRIETO[1][0]);
+  const si = VISTAS.every(v => { body.dataset.vista = v; return hueco() >= APRIETO[2][1] + 40; });
+  body.dataset.vista = S.vista; root.classList.remove(APRIETO[0][0], APRIETO[1][0]);
+  return si;
+}
 function measure(apretar) {
   S.W = innerWidth; S.H = innerHeight; S.low = S.H < 560 && S.W > S.H; S.mob = S.W <= 760 && !S.low;
   root.classList.toggle('low', S.low); if (apretar !== true) root.classList.remove(...APRIETO.map(a => a[0]));
-  for (const [c, min] of APRIETO) { if (dock.getBoundingClientRect().top - arriba.getBoundingClientRect().bottom >= min) break; root.classList.add(c); }
+  if (S.paso < 0) S.salas = null; else if (S.salas === null) { root.classList.remove('sin-salas'); S.salas = !S.low && !S.mob && cabenSalas(); }
+  root.classList.toggle('sin-salas', S.salas === false);
+  for (const [c, min] of APRIETO) { if (hueco() >= min) break; root.classList.add(c); }
   const top = arriba.getBoundingClientRect().bottom, bot = dock.getBoundingClientRect().top;
   const cs = getComputedStyle(arriba), mas = S.mob ? 0 : 6, lado = S.low && S.W >= 560 && S.paso >= 0;
   S.cajas = [Math.round(top), Math.round(bot)];
   root.style.setProperty('--pie', Math.round(S.H - bot + 8) + 'px');
   G.top = top + 8; G.bot = Math.max(G.top + 60, bot - 8); G.xL = (parseFloat(cs.paddingLeft) || 0) + mas;
   G.xR = lado ? cartela.getBoundingClientRect().left - 16 : S.W - (parseFloat(cs.paddingRight) || 0) - mas;
+  G.xT = lado ? G.xR + 10 : S.W - 6;
+  L.k = clamp(Math.min(S.W / 1100, S.H / 640), 1, 1.3);
   dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (S.W * S.H)));
   const cw = Math.round(S.W * dpr), ch = Math.round(S.H * dpr);
   if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  disponer();
+  disponer(); ajustar();
   if (hint) hint.style.top = Math.max(G.top + 4, (G.top + G.bot) / 2 - 18) + 'px';
   S.dirty = true;
 }
 /* Reparte el hueco. Sala 1: las cuerdas arriba, el peine de armónicos en medio y, si cabe, la tira del batido.
    Las demás: el círculo y hasta dos tiras (lupa y batido; en la sala 3, el batido de la quinta y el de la tercera),
-   a la derecha si la pantalla es ancha y debajo si no. */
+   a la derecha si ahí les queda ancho y debajo si no. */
 function disponer() {
-  const v = S.vista, w = G.xR - G.xL, h = G.bot - G.top;
+  const v = S.vista, w = G.xR - G.xL, h = G.bot - G.top, K = L.k;
   L.tiras = [];
   if (v === 'cuerda') {
-    const hT = h >= 215 ? clamp(h * .19, 40, 76) : 0, h2 = h - (hT ? hT + 26 : 0), hS = clamp(h2 * .5, 62, 170);
+    const hT = h >= 205 ? clamp(h * .19, 40, 76) : 0, h2 = h - (hT ? hT + 26 * K : 0), hS = clamp(h2 * .5, 62, 170 * K);
     L.x0 = G.xL + 2; L.x1 = G.xR - 2; L.amp = clamp(hS * .085, 4, 11);
     L.yA = G.top + hS * .27; L.yB = G.top + hS * .7;
     const hC = h2 - hS; L.yE = G.top + hS + hC * .5; L.pua = clamp(hC * .36, 9, 46);
@@ -127,21 +143,28 @@ function disponer() {
   const tipos = v === 'teclado' ? ['batido', 'batido'] : ['lupa', 'batido'];
   const cual = i => tipos.slice(0, i).filter(t => t === 'batido').length;        /* qué pareja dibuja cada tira de batido */
   if (w >= 640 && w >= h * 1.45) {
-    const pie = v === 'teclado' ? 26 : 0, R = Math.max(26, Math.min((h - 50 - pie) / 2, w * .25)), n = h >= 170 ? 2 : 1, hT = clamp((h - 20) / n - 34, 30, 84);
-    L.R = R; L.cx = G.xL + R + clamp(w * .07, 40, 110); L.cy = G.top + (h - pie) / 2 + 2;
-    /* en «partes iguales» los rótulos de las dos metas (3:2 y 5:4, con su error) salen a la derecha del círculo */
-    const x = L.cx + R + clamp(w * .08, 60, 130) + (v === 'partes' ? 70 : 0), y0 = G.top + (h - n * hT - (n - 1) * 34) / 2 + 9;
-    for (let i = 0; i < n; i++) L.tiras.push({ x, y: y0 + i * (hT + 34), w: Math.min(G.xR - x, 620), h: hT, tipo: tipos[i], i: cual(i) });
-  } else {
-    const n = h >= 350 ? 2 : h >= 240 ? 1 : 0, hT = n ? clamp(h * .12, 32, 58) : 0, ocupa = n * (hT + 30);
-    const R = Math.max(26, Math.min((h - ocupa - 50) / 2, (w - 84) / 2));
-    L.R = R; L.cx = G.xL + w / 2; L.cy = G.top + 26 + R + Math.max(0, (h - ocupa - 50 - 2 * R) / 2);
-    for (let i = 0; i < n; i++) L.tiras.push({ x: G.xL, y: G.bot - ocupa + i * (hT + 30) + 28, w, h: hT, tipo: tipos[i], i: cual(i) });
+    /* a los lados del círculo se guarda el sitio de sus rótulos más largos: en «partes», las dos metas con su error; en
+       la sala 3, la quinta del lobo; en «quintas», lo que falta o sobra */
+    const pie = v === 'teclado' ? 26 * K : 0, R = Math.max(26, Math.min((h - 50 * K - pie) / 2, w * .25));
+    const izda = v === 'partes' ? 116 * K + .51 * (R + 19 * K) : v === 'teclado' ? 80 * K + .966 * (R + 33 * K) : 0;
+    const cx = Math.max(G.xL + R + clamp(w * .07, 40, 110), izda);
+    const x = cx + R + clamp(w * .08, (v === 'quintas' ? 96 : 60) * K, 130 * K) + (v === 'partes' ? 70 * K : 0), ancho = Math.min(G.xR - x, 620 * K);
+    if (ancho >= 250 * K) {
+      const n = h >= 170 ? 2 : 1, hT = clamp((h - 20) / n - 34 * K, 30, 84 * K), y0 = G.top + (h - n * hT - (n - 1) * 34 * K) / 2 + 9 * K;
+      L.R = R; L.cx = cx; L.cy = G.top + (h - pie) / 2 + 2;
+      for (let i = 0; i < n; i++) L.tiras.push({ x, y: y0 + i * (hT + 34 * K), w: ancho, h: hT, tipo: tipos[i], i: cual(i) });
+      return;
+    }
   }
+  const n = h >= 350 ? 2 : h >= 225 ? 1 : 0, hT = n ? clamp(h * .12, 32, 58 * K) : 0, fT = hT + 28 * K, ocupa = n * fT, orla = 46 * K;
+  const R = Math.max(26, Math.min((h - ocupa - orla) / 2, (w - 84 * K) / 2));
+  L.R = R; L.cx = G.xL + w / 2; L.cy = G.top + 24 * K + R + Math.max(0, (h - ocupa - orla - 2 * R) / 2);
+  for (let i = 0; i < n; i++) L.tiras.push({ x: G.xL, y: G.bot - ocupa + i * fT + 26 * K, w, h: hT, tipo: tipos[i], i: cual(i) });
 }
 
 /* ---------- dibujo ---------- */
-const fuente = (px, peso) => { ctx.font = `${peso || 500} ${px}px ${FT}`; };
+/* la letra del dibujo no baja de 12 px y en una pantalla grande crece con ella (L.k) */
+const fuente = (px, peso) => { ctx.font = `${peso || 500} ${px * L.k}px ${FT}`; };
 function rotulo(s, x, y, col, al, base) { ctx.fillStyle = col; ctx.textAlign = al || 'left'; ctx.textBaseline = base || 'alphabetic'; ctx.fillText(s, x, y); }
 function linea(x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
 function circulo(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke(); }
@@ -152,11 +175,11 @@ function punto(x, y, r, col, aro) {
 /* en los círculos, una octava es una vuelta: los cents se cuentan desde arriba y en el sentido de las agujas */
 const polar = (cx, cy, r, c) => [cx + r * Math.sin(c / 1200 * TAU), cy - r * Math.cos(c / 1200 * TAU)];
 function arco(cx, cy, r, c0, c1) { ctx.beginPath(); ctx.arc(cx, cy, r, c0 / 1200 * TAU - Math.PI / 2, c1 / 1200 * TAU - Math.PI / 2, c1 < c0); ctx.stroke(); }
-/* un rótulo junto a un punto del círculo, hacia fuera, sin salirse de la pantalla */
+/* un rótulo junto a un punto del círculo, hacia fuera, sin salirse de la pantalla ni meterse bajo la cartela */
 function rotuloPolar(s, cx, cy, r, c, col) {
   const [x, y] = polar(cx, cy, r, c), sx = Math.sin(c / 1200 * TAU), w = ctx.measureText(s).width;
   const al = sx > .25 ? 'left' : sx < -.25 ? 'right' : 'center';
-  let xx = x; if (al === 'left') xx = Math.min(x, S.W - 6 - w); else if (al === 'right') xx = Math.max(x, 6 + w); else xx = clamp(x, 6 + w / 2, S.W - 6 - w / 2);
+  let xx = x; if (al === 'left') xx = Math.min(x, G.xT - w); else if (al === 'right') xx = Math.max(x, 6 + w); else xx = clamp(x, 6 + w / 2, G.xT - w / 2);
   rotulo(s, xx, Math.abs(xx - x) > 2 ? y + (y > cy ? 16 : -16) : y, col, al, 'middle');     /* si hubo que meterlo, un renglón más allá, para no pisar la marca */
 }
 
@@ -173,7 +196,7 @@ const desfase = (p, rel) => p.m * rel.fase(p.j) - p.k * rel.fase(p.i);
    peine: los armónicos de la entera hacia arriba y los de la corta hacia abajo, sobre la misma regla de frecuencias;
    la altura de cada púa es la amplitud del armónico. Un punto une las parejas que coinciden o baten. */
 function dibCuerda(rel) {
-  const tint = TINTE.cuerda, { x0, x1, yA, yB, amp, yE, pua } = L, w = x1 - x0, [fa, fb] = D.par;
+  const tint = TINTE.cuerda, { x0, x1, yA, yB, amp, yE, pua, k: K } = L, w = x1 - x0, [fa, fb] = D.par;
   const p = 1 / MAT.razon(S.c), xb = x1 - w * p, t = reduced ? 0 : performance.now() / 1000, N = 36;
   const cuerda = (y, xa, col, viva, vel) => {
     const A = viva ? amp : 0, s = reduced ? 0 : Math.sin(TAU * vel * t), X = u => xa + (x1 - xa) * u;
@@ -194,25 +217,24 @@ function dibCuerda(rel) {
   ctx.strokeStyle = 'rgba(153,162,204,.45)'; ctx.lineWidth = 1; linea(x0, yB, xb, yB);
   cuerda(yA, x0, '#eef0ff', S.voz !== 'b', 1.1); cuerda(yB, xb, tint, S.voz !== 'a', 1.1 / p);
   /* dónde caen los intervalos puros: los rótulos van debajo, en una fila o en dos, y el que no cabe se calla */
-  fuente(11);
-  const filas = yE - pua - 18 - (yB + amp) >= 34 ? 2 : 1, ult = [Infinity, Infinity];
+  fuente(12);
+  const filas = yE - pua - 18 * K - (yB + amp) >= 34 * K ? 2 : 1, ult = [Infinity, Infinity];
   for (const o of INTERVALOS) {
-    const x = x1 - w * o.d / o.n, cerca = Math.abs(x - xb) < 3, f = ult[0] - x >= 24 ? 0 : filas > 1 && ult[1] - x >= 24 ? 1 : -1;
+    const x = x1 - w * o.d / o.n, cerca = Math.abs(x - xb) < 3, f = ult[0] - x >= 22 * K ? 0 : filas > 1 && ult[1] - x >= 22 * K ? 1 : -1;
     ctx.strokeStyle = cerca ? tint : 'rgba(153,162,204,.7)'; ctx.lineWidth = 1; linea(x + .5, yB - amp - 1, x + .5, yB + amp + 1);
-    if (f >= 0) { ult[f] = x; rotulo(o.n + ':' + o.d, x, yB + amp + 14 + 13 * f, cerca ? tint : TENUE, 'center'); }
+    if (f >= 0) { ult[f] = x; rotulo(o.n + ':' + o.d, x, yB + amp + 2 + (12 + 13 * f) * K, cerca ? tint : TENUE, 'center'); }
   }
   /* el puente, con el tirador por encima de la cuerda */
   ctx.strokeStyle = '#eef0ff'; ctx.lineWidth = 2.5; linea(xb, yB - amp - 5, xb, yB + amp + 2);
   ctx.fillStyle = '#eef0ff'; ctx.beginPath(); ctx.moveTo(xb, yB - amp - 4); ctx.lineTo(xb - 6.5, yB - amp - 15); ctx.lineTo(xb + 6.5, yB - amp - 15); ctx.closePath(); ctx.fill();
-  fuente(11.5);
   rotulo(T.f.cvLarga(hz(fa)), x0 + 4, yA - amp - 8, TENUE);
   rotulo(T.f.cvCorta(hz(fb)), x1 - 4, yB - amp - 8, hexA(tint, .95), 'right');
 
   /* el peine */
   const P = S.P, fmax = Math.max(P + .6, 2.15) * fa, X = f => x0 + w * f / fmax, vivo = S.voz === 'ab';
   ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.lineWidth = 1; linea(x0, yE + .5, x1, yE + .5);
-  fuente(10.5); ctx.lineCap = 'butt';
-  const numA = w * fa / fmax >= 13, numB = w * fb / fmax >= 13;
+  ctx.lineCap = 'butt';
+  const numA = w * fa / fmax >= 15 * K, numB = w * fb / fmax >= 15 * K;
   for (let k = 1; k <= P; k++) {
     const x = X(k * fa), a = Math.max(3, pua * D.amps[k - 1]);
     ctx.strokeStyle = 'rgba(238,240,255,.85)'; ctx.lineWidth = 2; linea(x, yE, x, yE - a);
@@ -221,7 +243,7 @@ function dibCuerda(rel) {
   for (let m = 1; m <= P && m * fb <= fmax; m++) {
     const x = X(m * fb), a = Math.max(3, pua * D.amps[m - 1]);
     ctx.strokeStyle = tint; ctx.lineWidth = 2; linea(x, yE, x, yE + a);
-    if (numB) rotulo(String(m), x, yE + a + 12, hexA(tint, .85), 'center');
+    if (numB) rotulo(String(m), x, yE + a + 2 + 10 * K, hexA(tint, .85), 'center');
   }
   for (const pr of D.pares) {
     if (pr.f1 > fmax || pr.f2 > fmax) continue;
@@ -235,7 +257,7 @@ function dibCuerda(rel) {
 /* Sala 2, quintas puras. El círculo es una octava. Cada quinta es un trazo; las doce primeras notas van en el anillo
    de fuera y cada doce más, en uno más pequeño. El arco naranja es lo que falta, o sobra, para volver al principio. */
 function dibQuintas() {
-  const tint = TINTE.quintas, { cx, cy, R } = L, n = S.n, g = D.g;
+  const tint = TINTE.quintas, { cx, cy, R, k: K } = L, n = S.n, g = D.g;
   const vuelta = k => k < 1 ? 0 : Math.floor((k - 1) / 12), rad = k => R * (1 - QUINTAS.anillo * vuelta(k));
   const P = k => polar(cx, cy, rad(k), MAT.punto(k));
   ctx.setLineDash([]); ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
@@ -251,20 +273,20 @@ function dibQuintas() {
   punto(cx, cy - R, 4.5, '#eef0ff');
   punto(...P(n), 4.5, FONDO, MAL);
   marcaEscala(cx, cy, R);
-  /* rótulos: el principio, las notas de la primera vuelta si caben y, en lugar del nombre de la última, lo que falta */
-  fuente(11.5);
+  /* rótulos: el principio, las notas de la primera vuelta si caben y, en lugar del nombre de la última, lo que falta, que
+     es la cifra de esta sala y va más grande */
   const junto = Math.abs(g) < 70, ini = nombre(CADENA[0]);
-  if (junto) {
-    rotulo(ini, cx - (g > 0 ? 9 : -9), cy - R - 10, TINTA, g > 0 ? 'right' : 'left');
-    rotulo(cts(g), cx + (g > 0 ? 9 : -9), cy - R - 10, MAL, g > 0 ? 'left' : 'right');
-  } else { rotulo(ini, cx, cy - R - 10, TINTA, 'center'); rotuloPolar(cts(g), cx, cy, R + 13, MAT.punto(n), MAL); }
-  if (n <= 12 && R >= 60) for (let k = 1; k < n; k++) rotuloPolar(nombre(CADENA[k]), cx, cy, R + 13, MAT.punto(k), TENUE);
+  fuente(12); rotulo(ini, junto ? cx - (g > 0 ? 9 : -9) : cx, cy - R - 12, TINTA, !junto ? 'center' : g > 0 ? 'right' : 'left');
+  if (n <= 12 && R >= 48 * K) for (let k = 1; k < n; k++) rotuloPolar(nombre(CADENA[k]), cx, cy, R + 13 * K, MAT.punto(k), TENUE);
+  fuente(14, 600);
+  if (junto) rotulo(cts(g), cx + (g > 0 ? 9 : -9), cy - R - 12, MAL, g > 0 ? 'left' : 'right');
+  else rotuloPolar(cts(g), cx, cy, R + 13 * K, MAT.punto(n), MAL);
 }
 
 /* Sala 2, partes iguales. Las marcas son las n partes; los triángulos, la quinta y la tercera mayor puras; el punto
    naranja, el paso que más se les acerca. La estrella es la cadena de quintas de n partes, que sí cierra. */
 function dibPartes() {
-  const tint = TINTE.partes, { cx, cy, R } = L, n = S.n, paso = 1200 / n, m = D.q.m, visita = n / mcd(m, n);
+  const tint = TINTE.partes, { cx, cy, R, k: K } = L, n = S.n, paso = 1200 / n, m = D.q.m, visita = n / mcd(m, n);
   ctx.setLineDash([]); ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
   ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.18)'; circulo(cx, cy, R);
   ctx.strokeStyle = hexA(tint, n > 24 ? .2 : .42); ctx.lineWidth = 1.1; ctx.beginPath();
@@ -274,15 +296,15 @@ function dibPartes() {
   for (let j = 0; j < n; j++) { const [xa, ya] = polar(cx, cy, R - (n > 31 ? 4 : 6), j * paso), [xz, yz] = polar(cx, cy, R + 1.5, j * paso); linea(xa, ya, xz, yz); }
   punto(cx, cy - R, 4.5, '#eef0ff');
   marcaEscala(cx, cy, R);
-  fuente(11.5); rotulo(nombre(CADENA[0]), cx, cy - R - 10, TINTA, 'center');
+  fuente(12); rotulo(nombre(CADENA[0]), cx, cy - R - 10, TINTA, 'center');
   for (const [id, c, o, lab] of [['q', QUINTA, D.q, '3:2'], ['t', TERCERA, D.t, '5:4']]) {
     const sel = S.oye === id, a = c / 1200 * TAU, [xt, yt] = polar(cx, cy, R + 4, c), ux = Math.sin(a), uy = -Math.cos(a);
     ctx.strokeStyle = hexA(MAL, sel ? 1 : .55); ctx.lineWidth = 3.5; arco(cx, cy, R, c, o.c);
     punto(...polar(cx, cy, R, o.c), sel ? 4.5 : 3.5, FONDO, hexA(MAL, sel ? 1 : .6));
     ctx.fillStyle = sel ? '#eef0ff' : TENUE; ctx.beginPath(); ctx.moveTo(xt, yt);                     /* triángulo que señala el intervalo puro */
     ctx.lineTo(xt + ux * 9 - uy * 4.5, yt + uy * 9 + ux * 4.5); ctx.lineTo(xt + ux * 9 + uy * 4.5, yt + uy * 9 - ux * 4.5); ctx.closePath(); ctx.fill();
-    fuente(11.5, sel ? 600 : 500);
-    rotuloPolar(lab + '  ' + cts(o.e), cx, cy, R + 19, c, sel ? TINTA : TENUE);
+    fuente(sel ? 13 : 12, sel ? 600 : 500);
+    rotuloPolar(lab + '  ' + cts(o.e), cx, cy, R + 15 + 4 * K, c, sel ? TINTA : TENUE);
   }
 }
 /* mientras se oye la escala, un aro marca la nota que suena */
@@ -297,7 +319,7 @@ function marcaEscala(cx, cy, R) {
    mayor de cada nota: azul si es corta, naranja si es larga, más grueso cuanto más se desvía. El triángulo une las
    notas que suenan. */
 function dibTeclado() {
-  const tint = TINTE.teclado, { cx, cy, R } = L, af = D.af, r2 = R * .76, r3 = R * .52;
+  const tint = TINTE.teclado, { cx, cy, R, k: K } = L, af = D.af, r2 = R * .76, r3 = R * .52;
   const col = d => Math.abs(d) < .05 ? TINTA : d < 0 ? CORTA : MAL, gro = d => 2.2 + 7 * Math.min(1, Math.abs(d) / 42);
   const ir = ORDEN.indexOf(S.k), lobo = MAT.lobo(QUINTA + S.d) - QUINTA;
   ctx.setLineDash([]); ctx.lineJoin = 'round';
@@ -307,10 +329,15 @@ function dibTeclado() {
     ctx.strokeStyle = col(d5); ctx.lineWidth = gro(d5); arco(cx, cy, R, i * 100 + 18, i * 100 + 82);
     ctx.strokeStyle = col(d3); ctx.lineWidth = gro(d3); arco(cx, cy, r2, i * 100 - 30, i * 100 + 30);
     punto(...polar(cx, cy, R, i * 100), i === ir ? 4.5 : 2.2, i === ir ? tint : TENUE);
-    fuente(11.5, i === ir ? 700 : 500);
-    rotuloPolar(nombre(TECLAS[k]), cx, cy, R + 15, i * 100, i === ir ? '#eef0ff' : TENUE);
+    fuente(12, i === ir ? 700 : 500);
+    rotuloPolar(nombre(TECLAS[k]), cx, cy, R + 15 * K, i * 100, i === ir ? '#eef0ff' : TENUE);
   }
-  if (Math.abs(lobo - S.d) > .5 && R >= 54) { fuente(11.5, 600); rotuloPolar(cts(lobo), cx, cy, R + 33, 850, lobo > 0 ? MAL : CORTA); }
+  /* cuánto se desvía la quinta del lobo: junto a su arco, a media altura entre los nombres de sus notas; si taparía el
+     arco, se calla, que ya lo dice la lectura */
+  if (Math.abs(lobo - S.d) > .5 && R >= 40 * K) {
+    fuente(12.5, 600); const s = cts(lobo), x = Math.max(cx - .966 * (R + 33 * K), 6 + ctx.measureText(s).width);
+    if (x < cx - .966 * R - 12) rotulo(s, x, cy + (R + 15 * K) / 4, lobo > 0 ? MAL : CORTA, 'right', 'middle');
+  }
   /* las notas que suenan */
   const V = i => polar(cx, cy, r3, ((ir + i) % 12) * 100), raiz = V(0), tercera = V(4), quinta = V(1);
   const lado = (a, b, d) => { ctx.strokeStyle = col(d); ctx.lineWidth = 2.2; linea(a[0], a[1], b[0], b[1]); };
@@ -322,8 +349,9 @@ function dibTeclado() {
   if (S.modo === 'acorde' || S.modo === 'quinta') punto(quinta[0], quinta[1], 3.5, '#eef0ff');
   punto(raiz[0], raiz[1], 5, tint, FONDO);
   /* qué es cada anillo, si queda sitio debajo */
-  const s = T.ui['cv.fuera'] + ' · ' + T.ui['cv.dentro'], y = cy + R + 42, tope = L.tiras.length && L.tiras[0].x < cx + R ? L.tiras[0].y - 24 : G.bot + 4;
-  fuente(11); if (y < tope && ctx.measureText(s).width < 2 * R + 170) rotulo(s, cx, y, hexA('#99a2cc', .85), 'center');
+  const s = T.ui['cv.fuera'] + ' · ' + T.ui['cv.dentro'], y = cy + R + 42 * K, tope = L.tiras.length && L.tiras[0].x < cx + R ? L.tiras[0].y - 24 : G.bot + 4;
+  fuente(12); const ancho = ctx.measureText(s).width;
+  if (y < tope && ancho < 2 * R + 190 * K) rotulo(s, clamp(cx, G.xL + ancho / 2, G.xR - ancho / 2), y, TENUE, 'center');
 }
 
 /* La pareja de armónicos que dibuja cada tira: en la sala 3 con un acorde, la quinta en la primera y la tercera en
@@ -343,7 +371,7 @@ function dibTira(o, rel) {
   const { x, y, w, h } = o, p = q.p;
   ctx.setLineDash([]); ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
   ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 1; linea(x, y + h + .5, x + w, y + h + .5);
-  fuente(11.5);
+  fuente(12);
   if (q.e !== 'bate') {
     const col = q.e === 'aspero' ? MAL : TINTE[S.vista];
     if (q.e === 'aspero') { ctx.fillStyle = hexA(MAL, .2); ctx.fillRect(x, y + 2, w, h - 2); ctx.strokeStyle = hexA(MAL, .5); ctx.setLineDash([1, 3]); for (const f of [.25, .5, .75]) linea(x, y + h * f, x + w, y + h * f); ctx.setLineDash([]); }
@@ -357,34 +385,37 @@ function dibTira(o, rel) {
   ctx.fillStyle = hexA(MAL, .22); ctx.fill();
   ctx.strokeStyle = MAL; ctx.lineWidth = 1.8; ctx.beginPath(); for (let i = 0; i <= n; i++) { if (i) ctx.lineTo(x + w * i / n, Y(i / n)); else ctx.moveTo(x, Y(0)); } ctx.stroke();
   punto(x, Y(0), 4, '#eef0ff', FONDO);
-  rotulo(hz(p.f1) + ' + ' + hz(p.f2), x, y - 7, TENUE); rotulo(F.withUnit(dos(Tw), 's'), x + w, y - 7, TENUE, 'right');
+  /* encima, qué dos frecuencias son, a qué ritmo suben y bajan juntas y, al otro lado, cuánto tiempo abarca la tira. Si
+     no cabe todo, el ritmo se dice más corto y, si tampoco, solo las frecuencias */
+  const seg = F.withUnit(dos(Tw), 's'), hueco = w - ctx.measureText(seg).width - 14, a = [hz(p.f1), hz(p.f2), r < 1, dos(r < 1 ? 1 / r : r)];
+  rotulo([T.f.cvBate(...a), T.f.cvBateCorto(...a)].find(s => ctx.measureText(s).width <= hueco) || a[0] + ' + ' + a[1], x, y - 7, TENUE); rotulo(seg, x + w, y - 7, TENUE, 'right');
 }
 /* la lupa: unos pocos cents a cada lado de lo que importa. En «quintas», alrededor del principio, con el número de
    cada quinta que cae cerca; en «partes», alrededor del intervalo puro, con los pasos de la división */
 function dibLupa(o) {
-  const { x, y, w, h } = o, M = QUINTAS.lupa, X = c => x + w * (c + M) / (2 * M), yb = y + h - 14, tint = TINTE[S.vista], q = S.vista === 'quintas';
+  const { x, y, w, h } = o, K = L.k, M = QUINTAS.lupa, X = c => x + w * (c + M) / (2 * M), yb = y + h - 14 * K, tint = TINTE[S.vista], q = S.vista === 'quintas';
   ctx.setLineDash([]); ctx.lineCap = 'butt';
   ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1; linea(x, yb + .5, x + w, yb + .5);
   ctx.strokeStyle = 'rgba(153,162,204,.6)'; for (let c = -M; c <= M; c += 10) { const xx = Math.round(X(c)) + .5; linea(xx, yb, xx, yb + (c % 50 ? 3 : 6)); }
-  fuente(10.5);
-  for (const c of [-50, 0, 50]) rotulo(c ? F.fixed(c, 0) : '0', X(c), yb + 17, TENUE, 'center');
-  fuente(11.5); rotulo(T.ui[q ? 'cv.lupa' : S.oye === 'q' ? 'cv.lupa.q' : 'cv.lupa.t'], x, y - 7, TENUE);
+  fuente(12);
+  for (const c of [-50, 0, 50]) rotulo(c ? F.fixed(c, 0) : '0', X(c), yb + 4 + 13 * K, TENUE, 'center');
+  rotulo(T.ui[q ? 'cv.lupa' : S.oye === 'q' ? 'cv.lupa.q' : 'cv.lupa.t'], x, y - 7, TENUE);
   rotulo(F.fmtCents(2 * M, 0), x + w, y - 7, TENUE, 'right');
-  const alto = h - 22;
+  const alto = h - 22 * K;
   ctx.strokeStyle = '#eef0ff'; ctx.lineWidth = 2; linea(X(0), yb, X(0), yb - alto);            /* el principio o el intervalo puro */
   if (q) {
     for (let k = 1; k <= S.n; k++) {
       const g = MAT.hueco(k); if (Math.abs(g) > M) continue;
       const ult = k === S.n, xx = X(g);
       ctx.strokeStyle = ult ? MAL : hexA(tint, .8); ctx.lineWidth = ult ? 2.5 : 1.5; linea(xx, yb, xx, yb - alto * .72);
-      fuente(11, ult ? 700 : 500); rotulo(String(k), xx, yb - alto * .72 - 4, ult ? MAL : TENUE, 'center');
+      fuente(12, ult ? 700 : 500); rotulo(String(k), xx, yb - alto * .72 - 4, ult ? MAL : TENUE, 'center');
     }
   } else {
     const obj = S.oye === 'q' ? D.q : D.t, puro = obj.c - obj.e, paso = 1200 / S.n;
     for (let j = Math.ceil((puro - M) / paso); j * paso <= puro + M; j++) {
       const e = j * paso - puro, sel = j === obj.m, xx = X(e);
       ctx.strokeStyle = sel ? MAL : hexA(tint, .8); ctx.lineWidth = sel ? 2.5 : 1.5; linea(xx, yb, xx, yb - alto * .72);
-      if (sel) { fuente(11, 700); rotulo(cts(e), xx + (e < 0 ? -6 : 6), yb - alto * .5, MAL, e < 0 ? 'right' : 'left', 'middle'); }
+      if (sel) { fuente(12, 700); rotulo(cts(e), xx + (e < 0 ? -6 : 6), yb - Math.max(alto * .5, 9 * K), MAL, e < 0 ? 'right' : 'left', 'middle'); }
     }
   }
 }
@@ -458,7 +489,7 @@ teclas.addEventListener('keydown', e => {
 });
 
 /* ---------- interfaz: controles y lectura ---------- */
-const rPuente = $('#r-puente'), rParciales = $('#r-parciales'), rN = $('#r-n'), rQ = $('#r-q'), bSon = $('#b-son'), lecturaEl = $('#lectura');
+const rPuente = $('#r-puente'), rParciales = $('#r-parciales'), rN = $('#r-n'), rQ = $('#r-q'), bSon = $('#b-son'), bCero = $('#b-cero');
 let CH_IV = [], CH_AF = [];
 const seg = (sel, v) => { for (const b of $$(sel + ' button')) b.setAttribute('aria-pressed', b.dataset.v === v); };
 function montarControles() {
@@ -476,12 +507,12 @@ function montarControles() {
 /* pone en los controles lo que dice el estado */
 function sincronizar() { rPuente.value = S.c; rParciales.value = S.P; rN.value = S.n; rQ.value = S.d; }
 
-/* lo que hace la pareja de armónicos más fuerte entre las notas i y j, en pocas palabras */
+/* lo que hace la pareja de armónicos más fuerte entre las notas i y j: [quieto, lento, bate o aspero, su cifra] */
 function ritmoDe(i, j) {
   const p = D.pares.find(p => p.i === i && p.j === j && Math.abs(p.df) < BATIDO.corte);
-  if (!p) return T.f.ritmo('aspero');
+  if (!p) return ['aspero'];
   const r = Math.abs(p.df);
-  return r < BATIDO.quieto ? T.f.ritmo('quieto') : r < 1 ? T.f.ritmo('lento', dos(1 / r)) : T.f.ritmo('bate', dos(r));
+  return r < BATIDO.quieto ? ['quieto'] : r < 1 ? ['lento', dos(1 / r)] : ['bate', dos(r)];
 }
 /* y con todas sus cifras: de las parejas cercanas, la más fuerte de las que se pueden contar; si no hay, la más fuerte */
 function lecBatido() {
@@ -493,44 +524,83 @@ function lecBatido() {
   if (una) return r < 1 ? T.f.notasLento(hz(p.f1), hz(p.f2), dos(1 / r)) : T.f.notasBaten(hz(p.f1), hz(p.f2), dos(r));
   return r < 1 ? T.f.bateLento(p.k, p.m, hz(p.f1), hz(p.f2), dos(1 / r)) : T.f.bate(p.k, p.m, hz(p.f1), hz(p.f2), dos(r));
 }
+/* Lo mismo, dicho llano, para quien lo está oyendo: lo que hace la pareja más fuerte de las que suenan. Si es de las que
+   van demasiado rápido y otra más débil se puede contar, se dice que es débil. De más largo a más corto. */
+function seOye() {
+  const di = (tipo, x) => [T.f.seOye(tipo, x), T.f.seOyeCorto(tipo, x)];
+  if (D.frecs.length < 2) return di('una');
+  if (S.vista === 'teclado' && S.modo === 'acorde') {
+    const q = ritmoDe(0, 2), t = ritmoDe(0, 1);
+    return [T.f.seOyeAcorde(T.f.late(...q), T.f.late(...t)), T.f.seOyeAcordeCorto(T.f.lateCorto(...q), T.f.lateCorto(...t))];
+  }
+  const p = D.suenan[0]; if (!p) return di(D.pares.length ? 'aspero' : 'nada');
+  const r = Math.abs(p.df), seg = r < 1, x = dos(seg ? 1 / r : r);
+  if (r < BATIDO.quieto) return di('quieto');
+  if (Math.abs(D.pares[0].df) >= BATIDO.corte) return [T.f.seOyeDebil(seg, x), T.f.seOyeCorto('aspero')];
+  return di(seg ? 'muylento' : r < BATIDO.lento ? 'lento' : 'rapido', x);
+}
+
+/* La lectura tiene dos partes. t, el titular: lo principal de la escena en una frase y, detrás, las mismas más cortas si
+   hacen falta. d, el detalle: frases sueltas en el orden en que se leen, cada una con un número; si no caben todas se
+   quitan enteras, empezando por la del número más alto, y la del 1, la última, puede llevar detrás otra más corta. */
+const cuentaDe = (k, n) => [F.fixed(k.h, k.dh), entero(n), F.fmtCents(k.q, k.dq), k.menos];      /* «23,46», «12», «1,96 cents» */
 function lectura() {
-  const v = S.vista;
+  const v = S.vista, e = entero;
   if (v === 'cuerda') {
-    const c = S.c; if (c < .005) return T.ui['lec.unisono'];
-    const nm = nombrado(c); let s;
-    if (nm && nm.pura) s = T.f.cuerdaPura(T.intervalos[nm.o.id], nm.o.n + ':' + nm.o.d, nm.o.d + '/' + nm.o.n);
-    else if (nm) s = T.f.cuerdaTemp(T.intervalos[nm.o.id], ct(c), ct(Math.abs(c - PURO[nm.o.id])), c > PURO[nm.o.id]);
+    const c = S.c; if (c < .005) return { t: [T.ui['lec.unisono']], d: [] };
+    const nm = nombrado(c); let t;
+    if (nm && nm.pura) { const a = [T.intervalos[nm.o.id], nm.o.n + ':' + nm.o.d, nm.o.d + '/' + nm.o.n]; t = [T.f.cuerdaPura(...a), T.f.cuerdaPuraCorta(...a)]; }
+    else if (nm) { const n = T.intervalos[nm.o.id], a = [ct(Math.abs(c - PURO[nm.o.id])), c > PURO[nm.o.id]]; t = [T.f.cuerdaTemp(n, ct(c), ...a), T.f.cuerdaTempCorta(n, ...a)]; }
     else {
       let o = null; for (const x of INTERVALOS) if (Math.abs(c - PURO[x.id]) < CUERDA.cerca && (!o || Math.abs(c - PURO[x.id]) < Math.abs(c - PURO[o.id]))) o = x;
-      s = o ? T.f.cuerdaCerca(ct(c), ct(Math.abs(c - PURO[o.id])), c > PURO[o.id], T.intervalos[o.id]) : T.f.cuerdaLibre(ct(c));
+      const a = o && [ct(c), ct(Math.abs(c - PURO[o.id])), c > PURO[o.id], T.intervalos[o.id]];
+      t = o ? [T.f.cuerdaCerca(...a), T.f.cuerdaCercaCorta(...a)] : [T.f.cuerdaLibre(ct(c))];
     }
-    return s + ' ' + lecBatido();
+    return { t, d: [[lecBatido(), 1]] };
   }
   if (v === 'quintas') {
-    const n = S.n, g = D.g, ps = MAT.pasos(n), e = entero;
-    let s = T.f.cadena(e(n), ct(Math.abs(g)), g > 0, n === 1);
-    if (n > 2 && REC_Q.includes(n)) s += ' ' + T.ui['lec.record'];
-    if (ps.length === 2) s += ' ' + T.f.pasos2(e(n), e(ps[0].veces), ct(ps[0].c), e(ps[1].veces), ct(ps[1].c));
-    else if (ps.length === 3) s += ' ' + T.f.pasos3(e(n), e(ps[0].veces), ct(ps[0].c), e(ps[1].veces), ct(ps[1].c), e(ps[2].veces), ct(ps[2].c));
-    return S.sonido ? s + ' ' + lecBatido() : s;
+    const n = S.n, k = MAT.cuenta(n), oct = MAT.octavas(n), ps = MAT.pasos(n), d = [];
+    if (n > 1) { const a = cuentaDe(k, n); d.push([T.f.repartidos(...a), 1, T.f.repartoCorto(...a)]); }
+    if (n > 2 && REC_Q.includes(n)) d.push([T.ui['lec.record'], 2]);
+    if (ps.length === 2) d.push([T.f.pasos2(e(n), e(ps[0].veces), ct(ps[0].c), e(ps[1].veces), ct(ps[1].c)), 3]);
+    else if (ps.length === 3) d.push([T.f.pasos3(e(n), e(ps[0].veces), ct(ps[0].c), e(ps[1].veces), ct(ps[1].c), e(ps[2].veces), ct(ps[2].c)), 3]);
+    if (S.sonido) d.push([lecBatido(), 4]);
+    return { t: [T.f.caben(e(n), e(oct), ct(k.h), k.menos, n === 1, oct === 1)], d };
   }
   if (v === 'partes') {
-    const n = S.n, q = D.q, t = D.t;
-    let s = T.f.partes(entero(n), ct(1200 / n)) + ' ' + T.f.parteQ(entero(q.m), ct(Math.abs(q.e)), q.e > 0) + ' ' + T.f.parteT(entero(t.m), ct(Math.abs(t.e)), t.e > 0);
-    if (n > 3 && REC_P.includes(n)) s += ' ' + T.ui['lec.recordp'];
-    return S.sonido ? s + ' ' + lecBatido() : s;
+    const n = S.n, q = D.q, t = D.t, oct = MAT.octavas(n), [h, m, parte, menos] = cuentaDe(MAT.cuenta(n), n), d = [];
+    if (n > 1) d.push([T.f.partes(m, ct(1200 / n)), 1]);
+    d.push([T.f.parteQ(e(q.m), ct(Math.abs(q.e)), q.e > 0, q.m === 1), 3], [T.f.parteT(e(t.m), ct(Math.abs(t.e)), t.e > 0, t.m === 1), 2]);
+    if (n > 3 && REC_P.includes(n)) d.push([T.ui['lec.recordp'], 4]);
+    if (S.sonido) d.push([lecBatido(), 5]);
+    return { t: n > 1 ? [T.f.iguales(m, e(oct), h, parte, menos, oct === 1), T.f.repartoCorto(h, m, parte, menos)] : [T.ui['lec.entera']], d };
   }
-  const lobo = MAT.lobo(QUINTA + S.d) - QUINTA, a = nombre(TECLAS[8]), b = nombre(TECLAS[3]), k = S.k;
-  let s = Math.abs(S.d) < 2e-3 ? T.f.afPura(a, b, ct(Math.abs(lobo))) : Math.abs(lobo - S.d) < 2e-3 ? T.f.afIgual(ct(Math.abs(S.d)))
-    : T.f.afGeneral(ct(Math.abs(S.d)), S.d > 0, a, b, ct(Math.abs(lobo)), lobo > 0);
+  const lobo = MAT.lobo(QUINTA + S.d) - QUINTA, a = nombre(TECLAS[8]), b = nombre(TECLAS[3]), k = S.k, d = [];
+  const once = [ct(Math.abs(S.d)), S.d > 0], cierra = [ct(Math.abs(lobo)), lobo > 0];
+  const t = Math.abs(S.d) < 2e-3 ? [T.f.afPura(a, b, cierra[0]), T.f.afPuraCorta(a, b, cierra[0]), T.f.afPuraMinima(cierra[0])]
+    : Math.abs(lobo - S.d) < 2e-3 ? [T.f.afIgual(once[0]), T.f.afIgualCorta(once[0])]
+    : [T.f.afGeneral(...once, a, b, ...cierra), T.f.afGeneralCorta(...once, a, b, ...cierra), T.f.afGeneralMinima(...once, ...cierra)];
   const d5 = D.i7 - QUINTA, d3 = D.i4 - TERCERA, des = d => Math.abs(d) < 5e-3 ? T.f.desv(null) : T.f.desv(ct(Math.abs(d)), d > 0);
   const nk = nombre(TECLAS[k]), n5 = nombre(TECLAS[(k + 7) % 12]), n3 = nombre(TECLAS[(k + 4) % 12]);
-  if (S.modo === 'nota') return s + ' ' + T.f.selNota(nk, hz(D.frecs[0]));
-  if (S.modo === 'quinta') { s += ' ' + T.f.selQuinta(nk, n5, des(d5)); if (k === 8 && Math.abs(lobo - S.d) > .5) s += ' ' + T.ui['lec.lobo']; }
-  else if (S.modo === 'tercera') s += ' ' + T.f.selTercera(nk, n3, des(d3));
-  else s += ' ' + T.f.selAcorde(nk, des(d5), des(d3));
-  if (S.sonido) s += ' ' + (S.modo === 'acorde' ? T.f.acordeBate(ritmoDe(0, 2), ritmoDe(0, 1)) : lecBatido());
-  return s;
+  if (S.modo === 'nota') return { t, d: [[T.f.selNota(nk, hz(D.frecs[0])), 1]] };
+  if (S.modo === 'quinta') { d.push([T.f.selQuinta(nk, n5, des(d5)), 1]); if (k === 8 && Math.abs(lobo - S.d) > .5) d.push([T.ui['lec.lobo'], 2]); }
+  else if (S.modo === 'tercera') d.push([T.f.selTercera(nk, n3, des(d3)), 1]);
+  else d.push([T.f.selAcorde(nk, des(d5), des(d3)), 1]);
+  if (S.sonido) d.push([S.modo === 'acorde' ? T.f.acordeBate(T.f.ritmo(...ritmoDe(0, 2)), T.f.ritmo(...ritmoDe(0, 1))) : lecBatido(), 3]);
+  return { t, d };
+}
+/* De cada texto se pone la versión más larga que cabe entera en el sitio que le da doce-styles.css. Del titular y del
+   renglón del sonido siempre queda uno, el más corto; el detalle, si no cabe ni una frase, se calla. */
+let LEC = { t: [''], d: [''], s: [''] };
+const lecT = $('#lec-t'), lecD = $('#lec-d'), sonTxt = $('#son-txt');
+const cabe = el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 2;
+function ajustar() { for (const [el, vs] of [[lecT, LEC.t], [lecD, LEC.d], [sonTxt, LEC.s]]) for (const s of vs) { txt(el, s); if (cabe(el)) break; } }
+/* lo que se anuncia a quien no mira la pantalla: todo, también lo que no ha cabido, cuando el cambio se asienta. Se
+   borra después, para que quien recorra la página no lo encuentre repetido */
+function decir(frase) {
+  if (frase === S.frase) return;
+  const voz = $('#live'); S.frase = frase; clearTimeout(S.anuncio); txt(voz, '');
+  S.anuncio = setTimeout(() => { txt(voz, frase); S.anuncio = setTimeout(() => txt(voz, ''), 5000); }, 700);
 }
 
 function pintar() {
@@ -546,9 +616,12 @@ function pintar() {
     for (const c of CH_AF) c.setAttribute('aria-pressed', c.dataset.v === a);
     seg('#s-modo', S.modo); pintarTeclas();
   } else { txt($('#l-n'), T.ui[v === 'quintas' ? 'n.quintas' : 'n.partes']); txt($('#o-n'), entero(S.n)); seg('#s-oye', S.oye); pintarBarras(); }
-  bSon.setAttribute('aria-pressed', S.sonido);
-  const s = lectura(); txt(lecturaEl, s);
-  clearTimeout(S.voz2); S.voz2 = setTimeout(() => txt($('#live'), s), 700);        /* se anuncia cuando el cambio se asienta */
+  bSon.setAttribute('aria-pressed', S.sonido); bCero.setAttribute('aria-disabled', enCero());
+  const { t, d } = lectura(), oye = S.sonido ? seOye() : [T.ui['son.apagado'], T.ui['son.apagado.corto']], tope = Math.max(0, ...d.map(x => x[1]));
+  const ds = Array.from({ length: tope }, (_, i) => d.filter(x => x[1] <= tope - i).map(x => x[0]).join(' '));
+  LEC = { t, d: [...ds, ...d.filter(x => x[2]).map(x => x[2]), ''], s: oye };
+  ajustar();
+  decir([t[0], ...d.map(x => x[0]), ...(S.sonido ? [oye[0]] : [])].join(' '));
 }
 
 function setVista(v) {
@@ -596,8 +669,9 @@ function oirEscala() {
 document.addEventListener('visibilitychange', () => { if (document.hidden && S.sonido) sonar(false); });
 
 /* ---------- recorrido guiado ---------- */
+/* al abrirse, el foco va a «Siguiente»; al cerrarse, vuelve al botón que lo abre */
 function irPaso(i) {
-  const p = RECORRIDO[i], t = T.pasos[p.id]; S.paso = i;
+  const p = RECORRIDO[i], t = T.pasos[p.id], abre = S.paso < 0; S.paso = i;
   if (p.tipo) S.tipo = p.tipo;
   if (p.iv) { const o = INTERVALOS.find(x => x.id === p.iv); S.c = S.tipo === 'pura' ? PURO[o.id] : 100 * o.s; }
   if (p.P != null) S.P = p.P;
@@ -610,16 +684,20 @@ function irPaso(i) {
   txt($('#c-num'), T.f.paso(i + 1, RECORRIDO.length)); txt($('#c-tit'), t.n); txt($('#c-txt'), prose(t.d));
   $('#c-prev').disabled = i === 0; txt($('#c-next'), i === RECORRIDO.length - 1 ? T.ui['fin'] : T.ui['siguiente']);
   cartela.classList.add('open'); root.classList.add('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'true');
-  quitarPista(); sincronizar(); setVista(p.vista);
+  quitarPista(); sincronizar(); setVista(p.vista); if (abre) $('#c-next').focus();
 }
-function cerrarRecorrido() { if (S.paso < 0) return; S.paso = -1; cartela.classList.remove('open'); root.classList.remove('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'false'); measure(); }
+function cerrarRecorrido() {
+  if (S.paso < 0) return;
+  S.paso = -1; cartela.classList.remove('open'); root.classList.remove('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'false');
+  measure(); $('#b-tour').focus();
+}
 const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irPaso(S.paso + 1);
 
 /* ---------- enlace y memoria ---------- */
 /* El estado es una cadena: la vista y, tras «&», lo que no vale lo de siempre. Va en el hash (#teclado&d=-5.377&k=8)
-   y, igual, en localStorage. c: cents del puente; tp: versión de los intervalos; p: armónicos; v: cuerdas que suenan;
-   n: quintas o partes; o: intervalo que suena en «partes»; d: cents de cada quinta respecto a la pura; k: tecla;
-   m: qué suena con ella. */
+   y, igual, en localStorage. Un enlace puede llamar a una vista por otro nombre (ALIAS: #reparto es #teclado). c: cents
+   del puente; tp: versión de los intervalos; p: armónicos; v: cuerdas que suenan; n: quintas o partes; o: intervalo que
+   suena en «partes»; d: cents de cada quinta respecto a la pura; k: tecla; m: qué suena con ella. */
 const mil = x => String(Math.round(x * 1000) / 1000);
 function estado() {
   const p = [S.vista];
@@ -636,8 +714,8 @@ function estado() {
 }
 function leer(str) {
   if (!str) return null;
-  const [v, ...resto] = str.split('&'); if (!VISTAS.includes(v)) return null;
-  const o = { vista: v };
+  const [v, ...resto] = str.split('&'), vista = ALIAS[v] || v; if (!VISTAS.includes(vista)) return null;
+  const o = { vista };
   for (const kv of resto) { const i = kv.indexOf('='); if (i > 0) o[kv.slice(0, i)] = kv.slice(i + 1); }
   return o;
 }
@@ -655,6 +733,15 @@ function aplicar(o) {
   S.k = Number.isInteger(k) && k >= 0 && k < 12 ? k : TECLADO.tecla;
   S.modo = TECLADO.modos.includes(o.m) ? o.m : TECLADO.modo;
   S.vista = o.vista; if (o.vista === 'quintas' || o.vista === 'partes') S.ult2 = o.vista;
+}
+/* «Empezar de nuevo» deja la sala como la abre su enlace a secas: a lo que guarda el estado se le quita lo que es de esa
+   vista (PROPIO), y lo que falta lo pone aplicar(). No toca las otras salas ni el sonido */
+const PROPIO = { cuerda: ['c', 'tp', 'p', 'v'], quintas: ['n'], partes: ['n', 'o'], teclado: ['d', 'k', 'm'] };
+const enCero = () => { const o = leer(estado()); return !PROPIO[S.vista].some(k => k in o); };
+function empezar() {
+  if (enCero()) return;
+  const o = leer(estado()); for (const k of PROPIO[S.vista]) delete o[k];
+  S.esc = null; aplicar(o); sincronizar(); recalc();
 }
 function guardarLuego() { if (S.listo) S.guardar = performance.now() + 500; }
 function guardar() {
@@ -753,6 +840,7 @@ alPulsar('#s-oye', v => { S.oye = v; recalc(); });
 alPulsar('#afinaciones', v => { S.d = DELTA[v]; sincronizar(); recalc(); });
 alPulsar('#s-modo', v => { S.modo = v; recalc(); });
 $('#b-escala').addEventListener('click', oirEscala);
+bCero.addEventListener('click', empezar);
 $('#b-tour').addEventListener('click', () => { if (S.paso >= 0) cerrarRecorrido(); else irPaso(0); });
 $('#b-notas').addEventListener('click', () => abrir('#d-notas'));
 $('#b-help').addEventListener('click', () => abrir('#d-help'));
@@ -768,7 +856,7 @@ function quitarPista() { if (!hint) return; const h = hint; hint = null; h.class
 setTimeout(quitarPista, 12000);
 
 /* ---------- arranque ---------- */
-addEventListener('resize', measure);
+addEventListener('resize', () => { S.salas = null; measure(); });
 /* la cabecera y el pie cambian de alto sin que cambie la ventana (la lectura, el aviso de idioma al cerrarlo): cuando
    pasa, se vuelve a medir */
 if (window.ResizeObserver) {
@@ -782,7 +870,10 @@ if (window.ResizeObserver) {
   });
   ro.observe(arriba); ro.observe(dock);
 }
+/* cuando llegan las tipografías se vuelve a medir y a dibujar. fonts.ready se cumple con las que pide la página al
+   abrirse; un peso que solo usa el canvas puede llegar después, y de eso avisa loadingdone */
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); });
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { measure(); });
 (function start() {
   montarControles();
   let o = leer(location.hash.slice(1));

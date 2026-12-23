@@ -30,6 +30,18 @@ function pasos(n) {
   }
   return out.sort((a, b) => b.c - a.c);
 }
+/* octavas(n): las octavas que más se acercan a n quintas puras; hueco(n) es lo que sobra, o falta, para que sean justas */
+const octavas = n => Math.round(n * QUINTA / OCTAVA);
+/* decimales con que se escriben unos cents: dos por debajo de 30 y uno por encima */
+const decimales = c => Math.abs(c) < 29.995 ? 2 : 1;
+/* cuenta(n): el hueco de n quintas puras repartido entre ellas, h ÷ n = q, para enseñarlo. menos: hay que estrechar cada
+   quinta (sobra hueco) y no ensancharla. dh y dq son los decimales de h y de q: los de siempre, salvo que con h así
+   escrito no salga la q escrita; entonces h lleva uno más, para que la cuenta le salga a quien la repita */
+function cuenta(n) {
+  const g = hueco(n), h = Math.abs(g), q = h / n, dq = decimales(q), sale = d => Math.abs(h.toFixed(d) / n - q.toFixed(dq)) <= .5 / 10 ** dq + 1e-9;
+  let dh = decimales(h); if (!sale(dh)) dh++;
+  return { h, q, dh, dq, menos: g > 0 };
+}
 /* los n, de 1 a max, en los que |f(n)| es menor que en todos los anteriores */
 function records(max, f) {
   const out = []; let m = Infinity;
@@ -89,6 +101,6 @@ function fases(n) {
   };
 }
 
-return { TAU, OCTAVA, QUINTA, TERCERA, COMA_PIT, COMA_SIN, CADENA, cents, razon, plegar, cerca, punto, hueco, escala, pasos, records, convergentes,
+return { TAU, OCTAVA, QUINTA, TERCERA, COMA_PIT, COMA_SIN, CADENA, cents, razon, plegar, cerca, punto, hueco, escala, pasos, octavas, decimales, cuenta, records, convergentes,
   mejor, afinacion, intervalo, lobo, timbre, pares, nivel, fases };
 })();

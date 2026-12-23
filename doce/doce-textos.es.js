@@ -2,7 +2,8 @@
    tienen las mismas claves y dicen las mismas cifras: lo comprueba doce-check.js.
      ui          textos fijos: los de la plantilla (marcadores t:clave) y los que pide doce-app.js
      f           frases con datos dentro; son funciones porque el orden de las palabras cambia con el idioma.
-                 Las cifras llegan ya escritas en el formato del idioma (base-fmt.js), con su unidad
+                 Las cifras llegan ya escritas en el formato del idioma (base-fmt.js), con su unidad. Las que
+                 acaban en «Corta» dicen lo mismo en menos sitio: doce-app.js pone la más larga que cabe
      solfa       nombre de las siete notas, de do a si; los sostenidos y bemoles los añade doce-app.js
      intervalos  nombre de cada intervalo de la sala 1
      afinaciones nombre de cada afinación de la sala 3
@@ -24,27 +25,36 @@ const T = {
     'herramientas': 'Herramientas',
     'cerrar': 'Cerrar',
     'recorrido': 'Recorrido guiado',
+    'recorrido.corto': 'Recorrido',
     'recorrido.tip': 'Recorrido guiado (r)',
     'recorrido.cerrar': 'Cerrar el recorrido',
     'anterior': 'Anterior',
     'siguiente': 'Siguiente',
     'fin': 'Terminar',
     'fuera': 'Fuera de la pantalla',
+    'fuera.corto': 'Notas',
+    'fuera.boton': 'Notas: fuera de la pantalla',
     'fuera.tip': 'Fuera de la pantalla (i)',
     'fuera.titulo': 'Fuera de la pantalla',
     'fuera.texto': 'De dónde sale todo esto y con qué grado de certeza se da cada cifra.',
     'ayuda': 'Ayuda',
+    'ayuda.corto': 'Ayuda',
     'ayuda.tip': 'Ayuda (?)',
+    'cero': 'Empezar de nuevo',
+    'cero.tip': 'Dejar la sala como se abre',
 
     'salas': 'Salas',
     'sala.cuerda': 'La cuerda',
     'sala.quintas': 'Las quintas',
     'sala.teclado': 'El reparto',
     'pasos2': 'Cómo se parte la octava',
+    'pasos2.rot': 'En esta sala:',
     'paso.quintas': 'Quintas puras',
     'paso.partes': 'Partes iguales',
     'sonido': 'Sonido',
     'sonido.tip': 'Encender o apagar el sonido (s)',
+    'son.apagado': 'Apagado. Empieza con poco volumen; mejor con auriculares.',
+    'son.apagado.corto': 'Empieza con poco volumen; mejor con auriculares.',
 
     'barras': 'Una barra por cada número de quintas o de partes. Con las flechas se cambia de barra.',
     'teclas': 'Teclado de una octava. Con las flechas se cambia de tecla.',
@@ -83,6 +93,7 @@ const T = {
     'lec.unisono': 'Sin acortar la cuerda, ambas dan la misma nota.',
     'lec.nada': 'Ningún armónico de una nota cae cerca de uno de la otra.',
     'lec.seno': 'Con un solo armónico por nota no queda nada que pueda chocar: el batido casi desaparece.',
+    'lec.entera': 'La octava entera, sin partir.',
     'lec.record': 'Ninguna cadena más corta se acerca tanto.',
     'lec.recordp': 'Ninguna división menor acierta tanto con la quinta.',
     'lec.lobo': 'Es la quinta del lobo.',
@@ -114,37 +125,70 @@ const T = {
     barraP: (n, q, t) => `${n} partes: la quinta, a ${q} de la pura; la tercera, a ${t}`,
 
     cuerdaPura: (nombre, razon, parte) => `${T.f.mayus(nombre)} pura, ${razon}: la cuerda corta mide ${parte} de la entera.`,
+    cuerdaPuraCorta: (nombre, razon, parte) => `${T.f.mayus(nombre)} pura, ${razon}: ${parte} de la cuerda.`,
     cuerdaTemp: (nombre, cents, dif, mas) => `${T.f.mayus(nombre)} temperada: ${cents}, ${dif} ${mas ? 'más' : 'menos'} que la pura.`,
+    cuerdaTempCorta: (nombre, dif, mas) => `${T.f.mayus(nombre)} temperada: ${dif} ${mas ? 'más' : 'menos'} que la pura.`,
     cuerdaCerca: (cents, dif, mas, nombre) => `La cuerda corta suena ${cents} por encima de la entera: ${dif} ${mas ? 'más' : 'menos'} que la ${nombre} pura.`,
+    cuerdaCercaCorta: (cents, dif, mas, nombre) => `${cents}: ${dif} ${mas ? 'más' : 'menos'} que la ${nombre} pura.`,
     cuerdaLibre: cents => `La cuerda corta suena ${cents} por encima de la entera.`,
     mayus: s => s.charAt(0).toUpperCase() + s.slice(1),
 
     coincide: (k, m, f) => `El armónico ${k} de la nota grave y el ${m} de la aguda coinciden en ${f}: sin batido.`,
-    bate: (k, m, f1, f2, veces) => `El armónico ${k} de la grave (${f1}) y el ${m} de la aguda (${f2}) baten ${veces} veces por segundo.`,
-    bateLento: (k, m, f1, f2, seg) => `El armónico ${k} de la grave (${f1}) y el ${m} de la aguda (${f2}) dan un batido cada ${seg} segundos.`,
+    /* cuántas veces por segundo o cada cuántos segundos, también cuando la cifra es 1 */
+    veces: x => x === '1' ? 'una vez por segundo' : `${x} veces por segundo`,
+    cada: x => x === '1' ? 'cada segundo' : `cada ${x} segundos`,
+    unas: x => (x === '1' ? '' : 'unas ') + T.f.veces(x),
+    bate: (k, m, f1, f2, x) => `El armónico ${k} de la grave (${f1}) y el ${m} de la aguda (${f2}) baten ${T.f.veces(x)}.`,
+    bateLento: (k, m, f1, f2, x) => `El armónico ${k} de la grave (${f1}) y el ${m} de la aguda (${f2}) dan un batido ${T.f.cada(x)}.`,
     aspero: (k, m, dif) => `El armónico ${k} de la grave y el ${m} de la aguda quedan a ${dif}: demasiado para contar batidos, se oye aspereza.`,
-    notasBaten: (f1, f2, veces) => `Las notas, de ${f1} y ${f2}, baten ${veces} veces por segundo.`,
-    notasLento: (f1, f2, seg) => `Las notas, de ${f1} y ${f2}, dan un batido cada ${seg} segundos.`,
+    notasBaten: (f1, f2, x) => `Las notas, de ${f1} y ${f2}, baten ${T.f.veces(x)}.`,
+    notasLento: (f1, f2, x) => `Las notas, de ${f1} y ${f2}, dan un batido ${T.f.cada(x)}.`,
     notasAspero: (f1, f2) => `Las notas, de ${f1} y ${f2}, están demasiado cerca para sonar limpias y demasiado lejos para contar batidos.`,
 
-    cadena: (n, dist, encima, una) => `Tras ${una ? 'una quinta pura' : n + ' quintas puras'} caes ${dist} por ${encima ? 'encima' : 'debajo'} de donde empezaste.`,
+    caben: (n, oct, dist, sobra, una, unaOct) => `${una ? 'Una quinta pura' : n + ' quintas puras'} no ${sobra ? una ? 'cabe en' : 'caben en' : una ? 'llega a' : 'llegan a'} ${unaOct ? 'una octava' : oct + ' octavas'}: ${sobra ? 'sobran' : 'faltan'} ${dist}.`,
+    repartidos: (hueco, n, parte, menos) => `Al repartirlos: ${hueco}\u00A0÷\u00A0${n}\u00A0=\u00A0${parte} ${menos ? 'menos' : 'más'} en cada quinta.`,
     pasos2: (n, v1, c1, v2, c2) => `Las ${n} notas dejan pasos de dos tamaños: ${v1} de ${c1} y ${v2} de ${c2}.`,
     pasos3: (n, v1, c1, v2, c2, v3, c3) => `Las ${n} notas dejan pasos de tres tamaños: ${v1} de ${c1}, ${v2} de ${c2} y ${v3} de ${c3}.`,
 
+    iguales: (n, oct, hueco, parte, menos, unaOct) => `${n} quintas iguales sí ${menos ? 'caben en' : 'llegan a'} ${unaOct ? 'una octava' : oct + ' octavas'}: ${hueco}\u00A0÷\u00A0${n}\u00A0=\u00A0${parte} ${menos ? 'menos' : 'más'} cada una.`,
+    repartoCorto: (hueco, n, parte, menos) => `${hueco}\u00A0÷\u00A0${n}\u00A0=\u00A0${parte} ${menos ? 'menos' : 'más'} en cada quinta.`,
     partes: (n, paso) => `La octava en ${n} partes iguales de ${paso}.`,
-    parteQ: (m, dif, larga) => `La quinta más parecida, ${m} pasos, queda ${dif} ${larga ? 'larga' : 'corta'}.`,
-    parteT: (m, dif, larga) => `La tercera mayor, ${m} pasos, ${dif} ${larga ? 'larga' : 'corta'}.`,
+    parteQ: (m, dif, larga, uno) => `La quinta más parecida, ${m} ${uno ? 'paso' : 'pasos'}, queda ${dif} ${larga ? 'larga' : 'corta'}.`,
+    parteT: (m, dif, larga, uno) => `La tercera mayor, ${m} ${uno ? 'paso' : 'pasos'}, ${dif} ${larga ? 'larga' : 'corta'}.`,
 
     afPura: (a, b, dif) => `Once quintas puras; la que cierra el círculo, de ${a} a ${b}, queda ${dif} corta.`,
+    afPuraCorta: (a, b, dif) => `Once quintas puras; la que cierra, de ${a} a ${b}, ${dif} corta.`,
+    afPuraMinima: dif => `Once quintas puras; la última, ${dif} corta.`,
     afIgual: dif => `Las doce quintas, iguales: ${dif} cortas cada una. No hay lobo.`,
+    afIgualCorta: dif => `Las doce quintas, ${dif} cortas. No hay lobo.`,
     afGeneral: (dif, largas, a, b, lobo, loboLargo) => `Once quintas ${dif} ${largas ? 'largas' : 'cortas'}; la que cierra el círculo, de ${a} a ${b}, sale ${lobo} ${loboLargo ? 'larga' : 'corta'}.`,
+    afGeneralCorta: (dif, largas, a, b, lobo, loboLargo) => `Once quintas ${dif} ${largas ? 'largas' : 'cortas'}; la que cierra, de ${a} a ${b}, ${lobo} ${loboLargo ? 'larga' : 'corta'}.`,
+    afGeneralMinima: (dif, largas, lobo, loboLargo) => `Once quintas ${dif} ${largas ? 'largas' : 'cortas'}; la última, ${lobo} ${loboLargo ? 'larga' : 'corta'}.`,
     desv: (dif, larga) => dif == null ? 'pura' : `${dif} ${larga ? 'larga' : 'corta'}`,
     selNota: (nota, f) => `Suena el ${nota}, a ${f}.`,
     selQuinta: (a, b, desv) => `De ${a} a ${b}, quinta ${desv}.`,
     selTercera: (a, b, desv) => `De ${a} a ${b}, tercera mayor ${desv}.`,
     selAcorde: (nota, q, t) => `${T.f.mayus(nota)} mayor: quinta ${q}; tercera ${t}.`,
-    ritmo: (tipo, x) => tipo === 'quieto' ? 'no bate' : tipo === 'lento' ? `un batido cada ${x} segundos` : tipo === 'bate' ? `${x} batidos por segundo` : 'áspera',
+    ritmo: (tipo, x) => tipo === 'quieto' ? 'no bate' : tipo === 'lento' ? `un batido ${T.f.cada(x)}` : tipo === 'bate' ? `bate ${T.f.veces(x)}` : 'áspera',
     acordeBate: (q, t) => `La quinta: ${q}. La tercera: ${t}.`,
+
+    /* lo que se oye, dicho llano: junto al botón del sonido y sobre la tira que dibuja el batido */
+    seOye: (tipo, x) => tipo === 'quieto' ? 'El sonido se queda quieto: no se oye ninguna pulsación.'
+      : tipo === 'muylento' ? `Se oye una pulsación muy lenta, una ${T.f.cada(x)}.`
+      : tipo === 'lento' ? `Se oye una pulsación lenta, ${T.f.unas(x)}.`
+      : tipo === 'rapido' ? `Se oye una pulsación rápida, ${T.f.unas(x)}.`
+      : tipo === 'aspero' ? 'Suena áspero: la pulsación va demasiado rápido para contarla.'
+      : tipo === 'una' ? 'Suena una sola nota: sin otra al lado no hay pulsación.'
+      : 'Suenan ambas notas y apenas se nota pulsación entre ellas.',
+    seOyeDebil: (seg, x) => `Suena áspero y late débilmente, ${seg ? `una vez ${T.f.cada(x)}` : T.f.unas(x)}.`,
+    seOyeCorto: (tipo, x) => tipo === 'quieto' ? 'No se oye ninguna pulsación.' : tipo === 'muylento' ? `Late una vez ${T.f.cada(x)}.`
+      : tipo === 'lento' || tipo === 'rapido' ? `Late ${T.f.unas(x)}.` : tipo === 'aspero' ? 'Suena áspero.' : tipo === 'una' ? 'Suena una sola nota.' : 'Apenas se nota pulsación.',
+    late: (tipo, x) => tipo === 'quieto' ? 'no late' : tipo === 'lento' ? `late ${T.f.cada(x)}` : tipo === 'bate' ? `late ${T.f.veces(x)}` : 'suena áspera',
+    lateCorto: (tipo, x) => tipo === 'quieto' ? 'no late' : tipo === 'lento' ? T.f.cada(x) : tipo === 'bate' ? `${x} por segundo` : 'áspera',
+    seOyeAcorde: (q, t) => `La quinta ${q}; la tercera ${t}.`,
+    seOyeAcordeCorto: (q, t) => `Quinta: ${q}. Tercera: ${t}.`,
+    cvBate: (f1, f2, lento, x) => `${f1} + ${f2} · sube y baja ${lento ? `una vez ${T.f.cada(x)}` : T.f.veces(x)}`,
+    cvBateCorto: (f1, f2, lento, x) => `${f1} + ${f2} · ${lento ? `una vez ${T.f.cada(x)}` : T.f.veces(x)}`,
   },
 
   solfa: ['do', 're', 'mi', 'fa', 'sol', 'la', 'si'],

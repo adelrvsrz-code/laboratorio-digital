@@ -25,9 +25,9 @@
       {{IDIOMA}}
     </div>
     <nav class="tools" aria-label="{{t:herramientas}}">
-      <button class="ib" id="b-tour" title="{{t:recorrido.tip}}" aria-label="{{t:recorrido}}" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="5.5" r="2"/><path d="M8 18.5h6.5a3.25 3.25 0 0 0 0-6.5h-5a3.25 3.25 0 0 1 0-6.5H16"/></svg></button>
-      <button class="ib" id="b-notas" title="{{t:fuera.tip}}" aria-label="{{t:fuera}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg></button>
-      <button class="ib" id="b-help" title="{{t:ayuda.tip}}" aria-label="{{t:ayuda}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button>
+      <button class="ib" id="b-tour" title="{{t:recorrido.tip}}" aria-label="{{t:recorrido}}" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="5.5" r="2"/><path d="M8 18.5h6.5a3.25 3.25 0 0 0 0-6.5h-5a3.25 3.25 0 0 1 0-6.5H16"/></svg><span aria-hidden="true">{{t:recorrido.corto}}</span></button>
+      <button class="ib" id="b-notas" title="{{t:fuera.tip}}" aria-label="{{t:fuera.boton}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg><span aria-hidden="true">{{t:fuera.corto}}</span></button>
+      <button class="ib" id="b-help" title="{{t:ayuda.tip}}" aria-label="{{t:ayuda}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span aria-hidden="true">{{t:ayuda.corto}}</span></button>
     </nav>
   </header>
 
@@ -37,11 +37,13 @@
       <button role="tab" id="t-quintas" aria-selected="false" aria-controls="dock" tabindex="-1"><b>2</b><span>{{t:sala.quintas}}</span></button>
       <button role="tab" id="t-teclado" aria-selected="false" aria-controls="dock" tabindex="-1"><b>3</b><span>{{t:sala.teclado}}</span></button>
     </div>
-    <div class="seg" id="paso2" role="group" aria-label="{{t:pasos2}}">
-      <button id="p-quintas" aria-pressed="true">{{t:paso.quintas}}</button>
-      <button id="p-partes" aria-pressed="false">{{t:paso.partes}}</button>
+    <div class="grupo" id="g-paso2">
+      <span class="rot">{{t:pasos2.rot}}</span>
+      <div class="seg" id="paso2" role="group" aria-label="{{t:pasos2}}">
+        <button id="p-quintas" aria-pressed="true">{{t:paso.quintas}}</button>
+        <button id="p-partes" aria-pressed="false">{{t:paso.partes}}</button>
+      </div>
     </div>
-    <button class="oir" id="b-son" aria-pressed="false" title="{{t:sonido.tip}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4H4z"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path class="w" d="M18 6.5a7.8 7.8 0 0 1 0 11"/></svg><span>{{t:sonido}}</span></button>
   </div>
 
   <aside id="cartela" aria-label="{{t:recorrido}}" aria-live="polite">
@@ -52,42 +54,50 @@
 </div>
 
 <section class="dock" id="dock" role="tabpanel" aria-labelledby="t-cuerda">
+  <div class="lectura" id="lectura">
+    <p class="lec-t" id="lec-t"></p>
+    <p class="lec-d" id="lec-d"></p>
+    <button class="chipb" id="b-cero" type="button" title="{{t:cero.tip}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5V10h5.5"/><path d="M4.6 10a8 8 0 1 1-.4 4.5"/></svg><span>{{t:cero}}</span></button>
+  </div>
   <div class="barras" id="barras" role="group" aria-label="{{t:barras}}"></div>
-  <div class="teclas" id="teclas" role="group" aria-label="{{t:teclas}}"></div>
-  <div class="fila" id="f-cuerda">
-    <div class="campo" id="c-puente"><label for="r-puente">{{t:puente}}</label><input type="range" id="r-puente" step="1"><output id="o-puente" for="r-puente"></output></div>
-    <div class="chips sec" id="intervalos" role="group" aria-label="{{t:intervalos}}"></div>
-    <div class="campo corto sec" id="c-parciales"><label for="r-parciales">{{t:parciales}}</label><input type="range" id="r-parciales" step="1"><output id="o-parciales" for="r-parciales"></output></div>
-    <div class="seg sm sec" id="s-tipo" role="group" aria-label="{{t:tipo}}">
-      <button data-v="pura" aria-pressed="true">{{t:pura}}</button>
-      <button data-v="temperada" aria-pressed="false">{{t:temperada}}</button>
+  <div class="mandos">
+    <div class="teclas" id="teclas" role="group" aria-label="{{t:teclas}}"></div>
+    <div class="fila" id="f-cuerda">
+      <div class="campo" id="c-puente"><label for="r-puente">{{t:puente}}</label><input type="range" id="r-puente" step="1"><output id="o-puente" for="r-puente"></output></div>
+      <div class="chips sec" id="intervalos" role="group" aria-label="{{t:intervalos}}"></div>
+      <div class="campo corto sec" id="c-parciales"><label for="r-parciales">{{t:parciales}}</label><input type="range" id="r-parciales" step="1"><output id="o-parciales" for="r-parciales"></output></div>
+      <div class="seg sm sec" id="s-tipo" role="group" aria-label="{{t:tipo}}">
+        <button data-v="pura" aria-pressed="true">{{t:pura}}</button>
+        <button data-v="temperada" aria-pressed="false">{{t:temperada}}</button>
+      </div>
     </div>
-    <div class="seg sm sec" id="s-voz" role="group" aria-label="{{t:voz}}">
-      <button data-v="a" aria-pressed="false">{{t:voz.a}}</button>
-      <button data-v="b" aria-pressed="false">{{t:voz.b}}</button>
-      <button data-v="ab" aria-pressed="true">{{t:voz.ab}}</button>
+    <div class="fila" id="f-quintas">
+      <div class="campo" id="c-n"><label for="r-n" id="l-n"></label><input type="range" id="r-n" step="1"><output id="o-n" for="r-n"></output></div>
     </div>
-  </div>
-  <div class="fila" id="f-quintas">
-    <div class="campo" id="c-n"><label for="r-n" id="l-n"></label><input type="range" id="r-n" step="1"><output id="o-n" for="r-n"></output></div>
-    <div class="seg sm sec" id="s-oye" role="group" aria-label="{{t:oye}}">
-      <button data-v="q" aria-pressed="true">{{t:oye.q}}</button>
-      <button data-v="t" aria-pressed="false">{{t:oye.t}}</button>
+    <div class="son" id="son" role="group" aria-label="{{t:sonido}}">
+      <button class="oir" id="b-son" type="button" aria-pressed="false" aria-describedby="son-txt" title="{{t:sonido.tip}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4H4z"/><path class="si" d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path class="si" d="M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="no" d="m16 9.5 5 5M21 9.5l-5 5"/></svg><span>{{t:sonido}}</span></button>
+      <div class="seg sm sec" id="s-voz" role="group" aria-label="{{t:voz}}">
+        <button data-v="a" aria-pressed="false">{{t:voz.a}}</button>
+        <button data-v="b" aria-pressed="false">{{t:voz.b}}</button>
+        <button data-v="ab" aria-pressed="true">{{t:voz.ab}}</button>
+      </div>
+      <div class="seg sm sec" id="s-oye" role="group" aria-label="{{t:oye}}">
+        <button data-v="q" aria-pressed="true">{{t:oye.q}}</button>
+        <button data-v="t" aria-pressed="false">{{t:oye.t}}</button>
+      </div>
+      <div class="seg sm sec" id="s-modo" role="group" aria-label="{{t:modo}}">
+        <button data-v="nota" aria-pressed="false">{{t:modo.nota}}</button>
+        <button data-v="quinta" aria-pressed="false">{{t:modo.quinta}}</button>
+        <button data-v="tercera" aria-pressed="false">{{t:modo.tercera}}</button>
+        <button data-v="acorde" aria-pressed="true">{{t:modo.acorde}}</button>
+      </div>
+      <button class="chipb sec" id="b-escala" type="button"><svg viewBox="0 0 26 14" aria-hidden="true"><path d="M2 12h4V9.5h4V7h4V4.5h4V2h6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>{{t:escala}}</button>
+      <p class="son-txt" id="son-txt"></p>
     </div>
-    <button class="chipb sec" id="b-escala"><svg viewBox="0 0 26 14" aria-hidden="true"><path d="M2 12h4V9.5h4V7h4V4.5h4V2h6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>{{t:escala}}</button>
-  </div>
-  <div class="fila" id="f-teclado">
-    <div class="campo" id="c-q"><label for="r-q">{{t:cadaquinta}}</label><input type="range" id="r-q"><output id="o-q" for="r-q"></output></div>
-    <div class="chips sec" id="afinaciones" role="group" aria-label="{{t:afinaciones}}"></div>
-    <div class="seg sm sec" id="s-modo" role="group" aria-label="{{t:modo}}">
-      <button data-v="nota" aria-pressed="false">{{t:modo.nota}}</button>
-      <button data-v="quinta" aria-pressed="false">{{t:modo.quinta}}</button>
-      <button data-v="tercera" aria-pressed="false">{{t:modo.tercera}}</button>
-      <button data-v="acorde" aria-pressed="true">{{t:modo.acorde}}</button>
+    <div class="fila" id="f-teclado">
+      <div class="campo" id="c-q"><label for="r-q">{{t:cadaquinta}}</label><input type="range" id="r-q"><output id="o-q" for="r-q"></output></div>
+      <div class="chips sec" id="afinaciones" role="group" aria-label="{{t:afinaciones}}"></div>
     </div>
-  </div>
-  <div class="pie">
-    <p class="lectura" id="lectura"></p>
   </div>
 </section>
 
