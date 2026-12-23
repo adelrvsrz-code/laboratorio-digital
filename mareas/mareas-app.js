@@ -222,11 +222,16 @@ function tramo(q, t, modo) { const d = floor(t / DIA); return guardado(['tramo',
 function pasos(q, t) { const d = floor(t / DIA); return guardado(['pasos', q.id, d].join(), () => MAREA.pasos(q.lon, (d - 2) * DIA, (d + 3) * DIA)); }
 const cercano = (l, t) => l.reduce((m, e) => m && abs(m[0] - t) <= abs(e[0] - t) ? m : e, null);
 /* z: la altura; sube: si va para arriba; alta: la pleamar más cercana; paso: el paso de la Luna más cercano a ella, y va: cuánto le
-   saca, en ms; mueve: lo que va de una pleamar a la bajamar vecina, la mayor de ese día */
+   saca, en ms */
 function marea(q, t, modo) {
   const f = cual(modo)(q), E = tramo(q, t, modo), z = f(t), alta = cercano(E.filter(e => e[2] > 0), t), paso = alta && cercano(pasos(q, t), alta[0]);
-  let mueve = 0; for (let i = 1; i < E.length; i++) if (E[i][0] > t - 13 * HORA && E[i - 1][0] < t + 13 * HORA) mueve = Math.max(mueve, abs(E[i][1] - E[i - 1][1]));
-  return { z, sube: f(t + 5 * MIN) > f(t - 5 * MIN), alta, paso, va: alta && paso ? alta[0] - paso[0] : null, mueve };
+  return { z, sube: f(t + 5 * MIN) > f(t - 5 * MIN), alta, paso, va: alta && paso ? alta[0] - paso[0] : null };
+}
+/* la marea de un día, de medianoche a medianoche en ese puerto: lo que va de una pleamar a la bajamar vecina, la mayor de las que
+   lo tocan */
+function delDia(q, t) {
+  const a = medianoche(t, q.tz), b = medianoche(a + 1.2 * DIA, q.tz), E = tramo(q, a + DIA / 2, 'real'); let m = 0;
+  for (let i = 1; i < E.length; i++) if (E[i][0] > a && E[i - 1][0] < b) m = Math.max(m, abs(E[i][1] - E[i - 1][1])); return m;
 }
 /* el mes del calendario de un puerto, con sus fases de la Luna y la marea de cada día */
 function elMes(q, t) {
@@ -234,7 +239,7 @@ function elMes(q, t) {
   return guardado(['mes', q.id, y, m].join(), () => {
     const a = desdeLocal(Date.UTC(y, m, 1), q.tz), b = desdeLocal(Date.UTC(y, m + 1, 1), q.tz), n = round((b - a) / DIA), fases = [], dias = [];
     for (let u = a - DIA, i = 0; i < 6; i++) { let s = null; for (const e of [0, 90, 180, 270]) { const v = ASTRO.phaseTime(u, e, 1); if (!s || v < s[0]) s = [v, e]; } if (s[0] >= b) break; if (s[0] >= a) fases.push(s); u = s[0] + DIA; }
-    for (let i = 0; i < n; i++) dias.push([a + (i + .5) * DIA, marea(q, a + (i + .5) * DIA, 'real').mueve]);
+    for (let i = 0; i < n; i++) dias.push([a + (i + .5) * DIA, delDia(q, a + (i + .5) * DIA)]);
     const ordena = dias.slice().sort((p, r) => r[1] - p[1]); return { a, b, n, fases, dias, viva: ordena[0], muerta: ordena[n - 1] };
   });
 }
@@ -418,7 +423,7 @@ function disponer() {
 /* las cifras del panel, cuando hay sitio */
 function dibCifras() {
   const p = L.pan; if (!p || !p.cifras) return; const q = P(), w = (p.w - 24) / 2, y = p.y + TIT + 38, px = 30, caja = (i, s, que) => cifra(s, p.x + i * (w + 24), y, w, TINTA, px, prose(que));
-  if (S.vista === 'luna-y-sol') { const c = cielo(V.t); caja(0, enCm(MAREA.recorrido(c.A.dl, c.A.ds, c.e)), T.ui['cv.recorrido']); caja(1, m2(marea(q, S.t, 'real').mueve), T.f.cvHoy(nombre(q.id))); return; }
+  if (S.vista === 'luna-y-sol') { const c = cielo(V.t); caja(0, enCm(MAREA.recorrido(c.A.dl, c.A.ds, c.e)), T.ui['cv.recorrido']); caja(1, m2(delDia(q, S.t)), T.f.cvHoy(nombre(q.id))); return; }
   if (S.mar === 'acierto') { caja(0, porCien() ? T.f.cvDe(porCien()) : '…', T.ui['cv.partes']); caja(1, q.una ? T.ui['cv.una'] : rato(retrasoDe(q), 5), q.una ? T.f.cvUna(nombre(q.id)) : T.f.cvRetraso(nombre(q.id), retrasoDe(q) > 0)); return; }
   const d = marea(q, V.t, S.mar); caja(0, altura(V.real === 0 || V.real === 1 ? d.z : marea(q, V.t, 'real').z), T.f.cvAhora(nombre(q.id), d.sube));
   if (S.mar === 'real' && q.una) caja(1, T.ui['cv.una'], T.f.cvUna(nombre(q.id))); else if (d.va !== null) caja(1, rato(d.va, 5), T.f.cvVa(reloj(d.alta[0], q.tz), d.va > 0));
@@ -457,7 +462,7 @@ function lectura() {
   const q = P(), n = nombre(S.p);
   if (S.vista === 'luna-y-sol') {
     const c = cielo(S.t), m = elMes(q, S.t), k = faseDe(c.e), a = MAREA.recorrido(c.A.dl, c.A.ds, c.e), que = ['nueva', 'llena'].includes(k) ? 'juntos' : k.startsWith('cuarto') ? 'cruzados' : 'entre';
-    return [T.f.lecDibujo(T.fases[k], que, enCm(a)), T.f.lecMes(n, m2(marea(q, S.t, 'real').mueve), escribe(local(m.viva[0], q.tz), { day: 'numeric' }), m2(m.viva[1]), escribe(local(m.muerta[0], q.tz), { day: 'numeric' }), m2(m.muerta[1])), T.ui['lec.tarda']];
+    return [T.f.lecDibujo(T.fases[k], que, enCm(a)), T.f.lecMes(n, m2(delDia(q, S.t)), escribe(local(m.viva[0], q.tz), { day: 'numeric' }), m2(m.viva[1]), escribe(local(m.muerta[0], q.tz), { day: 'numeric' }), m2(m.muerta[1])), T.ui['lec.tarda']];
   }
   if (S.mar === 'acierto') return [porCien() ? T.f.lecAcierto(porCien()) : '', T.ui['lec.azar'], q.una ? T.f.lecUnaAlDia(n) : T.f.lecRetraso(n, rato(retrasoDe(q), 5), abs(retrasoDe(q)) < 2.5 * MIN ? 0 : retrasoDe(q))].filter(Boolean);
   const d = marea(q, S.t, S.mar), s = S.juega ? [] : [T.f.lecAltura(n, altura(d.z), d.sube, S.mar === 'dibujo')];          /* con el mar andando, la altura la dice la curva */

@@ -116,7 +116,7 @@ const T = {
 
     'lec.quieta': 'La Tierra está suelta, pero aún no le ha dado tiempo a caer.',
     'lec.choca': 'No se estrella porque, además de caer, va de lado: eso es dar vueltas con la Luna.',
-    'lec.dos': 'Al girar, cada costa pasa por los dos: dos mareas al día.',
+    'lec.dos': 'Al girar, cada costa pasa por ambos: dos mareas al día.',
     'lec.metros': 'Son gotas sueltas. El agua del mar pesa y casi no se deja: en el dibujo de los libros, la Luna la mueve medio metro.',
     'lec.tarda': 'Las mayores suelen llegar un día o dos después de la luna llena o de la nueva.',
     'lec.promete': 'Es el mar de los libros: cubre toda la Tierra y obedece al momento.',
@@ -129,7 +129,7 @@ const T = {
 
     'ayuda.titulo': 'Cómo se usa',
     'ayuda.caer': 'Caer. La Tierra empieza clavada, con un solo bulto de agua. Al soltarla, cae hacia la Luna con todo su mar. Se puede mirar desde fuera o desde la propia Tierra, y llevar la Luna de donde más se acerca a donde más se aleja.',
-    'ayuda.luna-y-sol': 'La Luna y el Sol. El mar del dibujo, estirado por los dos: la raya blanca es la parte de la Luna, y la amarilla, la del Sol. La curva es un mes de mareas de verdad en el puerto que elijas, con las fases de la Luna.',
+    'ayuda.luna-y-sol': 'La Luna y el Sol. El mar del dibujo, estirado por ambos: la raya blanca es la parte de la Luna, y la amarilla, la del Sol. La curva es un mes de mareas de verdad en el puerto que elijas, con las fases de la Luna.',
     'ayuda.mar': 'El mar. El mismo mapa y la misma hora, con el mar del dibujo o con el de verdad: cian, por encima de su nivel medio, y naranja, por debajo. La raya amarilla va por donde es pleamar en ese momento. En la curva del puerto, la Luna marca cuándo pasa por encima, y el círculo de puntos, cuándo pasa por el otro lado del mundo.',
     'ayuda.arrastrar': 'Arrastrar',
     'ayuda.arrastrar.que': 'la Luna, para cambiar el día o la hora; la curva, para lo mismo',
@@ -234,7 +234,7 @@ const T = {
   },
 
   fichas: {
-    caida: { n: 'Lo que cae cada cosa', d: ['La Luna tira más de lo que tiene más cerca. El agua de delante está 6 371 km más cerca de ella que el centro de la Tierra, y la de detrás, 6 371 km más lejos: por eso una se adelanta y la otra se queda atrás. La de los costados se junta un poco hacia el centro, y ahí el mar baja.', 'Es una cuenta con gotas sueltas. El agua del mar pesa: lo que la Luna estira es una parte entre 8,7 millones de ese peso, y con eso el mar del dibujo solo sube y baja medio metro.'],
+    caida: { n: 'Lo que cae cada cosa', d: ['La Luna tira más de lo que tiene más cerca. El agua de delante está 6 371 km más cerca de ella que el centro de la Tierra, y la de detrás, 6 371 km más lejos: por eso una se adelanta y la otra se queda atrás. La de los costados se junta un poco hacia el centro, y ahí el mar baja.', 'Es una cuenta con gotas sueltas. El agua del mar pesa: lo que la Luna estira es una parte entre 8,7 millones de ese peso, y con eso el mar del dibujo solo sube y baja medio metro.', 'Con la Tierra clavada se cuenta un tirón igual para toda el agua, que se amontona hasta que su peso lo aguanta: 21,5 m con la Luna a su distancia media.'],
       f: 'Cuenta propia: la ley de la gravitación, con las masas de la Tierra y la Luna de las efemérides DE440 del JPL.' },
     dibujo: { n: 'El mar de los libros', d: ['Es la marea de equilibrio, una idea que viene de Newton: la que tendría un mar que cubriera la Tierra entera y se pusiera en su sitio al momento. La cuenta es exacta; lo que no existe es ese mar.', 'Suma dos estirones, el de la Luna y el del Sol. El Sol tira 179 veces más que la Luna, pero casi por igual de toda la Tierra, y lo que estira el mar es la diferencia: por eso su marea no llega a la mitad de la de la Luna.'],
       f: 'Cuenta propia, con las posiciones de la Luna y el Sol de «La misma Luna».' },
@@ -249,7 +249,7 @@ const T = {
   notas: {
     navegar: { n: 'No sirve para navegar', d: 'A estas curvas les faltan el viento y la presión del aire. Por cada hectopascal que baja la presión, el mar sube cerca de 1 cm, y un temporal de viento puede subirlo mucho más. Para salir al mar o para ir a la playa están las tablas oficiales de cada puerto: en España, las del Instituto Hidrográfico de la Marina.' },
     centrifuga: { n: 'Sin fuerza centrífuga', d: 'El bulto de detrás se explica a menudo con la fuerza centrífuga: la Tierra y la Luna giran una alrededor de la otra y el agua de fuera saldría despedida. No hace falta y, tomado al pie de la letra, lleva a error. Basta con que la Tierra caiga y con que la Luna tire menos de lo que tiene más lejos. Si la Tierra cayera derecha hacia la Luna, sin dar vueltas, habría los mismos dos bultos.' },
-    maestros: { n: 'El bulto que casi nadie dibuja', d: 'En un estudio de 2022, a 111 estudiantes de Magisterio de la Universidad de Cádiz se les pidió que explicaran las mareas y las dibujaran. De cada 100, 71 pusieron un solo bulto de agua, 23 ninguno y 5 los dos. En Cádiz hay dos mareas al día.' },
+    maestros: { n: 'El bulto que casi nadie dibuja', d: 'En un estudio de 2022, a 111 estudiantes de Magisterio de la Universidad de Cádiz se les pidió que explicaran las mareas y las dibujaran. De cada 100, 71 pusieron un solo bulto de agua; 23, ninguno, y 5, ambos. En Cádiz hay dos mareas al día.' },
     galileo: { n: 'Galileo tampoco acertó', d: 'Galileo creía que las mareas demostraban que la Tierra se mueve: el agua se balancearía en sus cuencas porque la Tierra gira y avanza a la vez. Con su teoría salía una sola marea al día. Y le extrañaba que Kepler creyera en el poder de la Luna sobre el agua. Las mareas iban a estar en el título del libro que le costó el juicio; se lo prohibieron.' },
     canal: { n: 'El mar no llega a tiempo', d: 'En el ecuador, el punto que queda debajo de la Luna corre a 448 m/s. Una ola tan larga como la marea, en un mar de 3 682 m de hondo, que es la media, va a 190 m/s: no puede seguirla. En un canal así que diera la vuelta a la Tierra, la marea saldría al revés que en el dibujo, con bajamar debajo de la Luna. Para seguirla harían falta más de 20 km de agua.' },
     fundy: { n: 'Bahías que exageran', d: 'El agua de una bahía se balancea como la de una bañera, y cada bahía tiene su tiempo. La de Fundy, en Canadá, tarda unas 13 horas en ir y volver, casi lo mismo que tarda en volver la marea: cada una llega a tiempo de empujar a la anterior, y allí se ven mareas de 16 m.' },
@@ -265,14 +265,14 @@ const T = {
   pasos: {
     clavada: { n: 'Una sola marea', d: 'Si algo sujetara la Tierra y dejara suelto el mar, la Luna se llevaría el agua hacia su lado: un solo bulto y una sola marea al día. Pero en casi todas las costas hay dos.' },
     suelta: { n: 'Todo cae', d: 'A la Tierra no la sujeta nada, y cae hacia la Luna con todo su mar. El agua de delante está más cerca y cae más deprisa; la de detrás está más lejos y cae más despacio.' },
-    tierra: { n: 'El segundo bulto', d: 'Nosotros caemos con la Tierra, así que solo notamos la diferencia. Al bulto de detrás no lo empuja nadie: es agua que se queda rezagada. La Tierra gira por debajo de los dos, y de ahí salen dos mareas al día.' },
+    tierra: { n: 'El segundo bulto', d: 'Nosotros caemos con la Tierra, así que solo notamos la diferencia. Al bulto de detrás no lo empuja nadie: es agua que se queda rezagada. La Tierra gira por debajo de ambos, y de ahí salen dos mareas al día.' },
     vivas: { n: 'Luna llena, mareas vivas', d: 'El Sol también hace su marea. Tira 179 veces más que la Luna, pero casi por igual de toda la Tierra, y lo que cuenta es la diferencia: la suya no llega a la mitad. Con luna llena o nueva, las dos se suman.' },
     muertas: { n: 'Mareas muertas', d: 'Una semana antes, el Sol estira el mar cruzado con la Luna, y su marea se resta. En el dibujo quedan 25 cm de los 93 que habrá con la luna llena; en Cádiz, la mitad: 1,54 m en vez de 3,16.' },
-    empate: { n: 'El puerto donde la marea se apaga', d: 'En Port Adelaide, en Australia, el Sol mueve el mar tanto como la Luna, y cuando tiran cruzados casi se anulan. El 15 de mayo de 2027 la marea será de 52 cm; una semana antes habrá sido de 2,52 m.' },
+    empate: { n: 'El puerto donde la marea se apaga', d: 'En Port Adelaide, en Australia, el Sol mueve el mar tanto como la Luna, y cuando tiran cruzados casi se anulan. El 15 de mayo de 2027 la marea será de 52 cm; ocho días antes habrá sido de 2,52 m.' },
     dibujo: { n: 'El mar de los libros', d: 'El dibujo de siempre, puesto sobre el mapa: un bulto debajo de la Luna, otro en el lado contrario y la Tierra girando. Si el mar fuera así, en cada costa sería pleamar al pasar la Luna.' },
     real: { n: 'El mar de verdad', d: 'Y este es el mar a esa misma hora. Hay continentes en medio, y el agua no corre tanto como la Luna. Cada océano se balancea a su manera, y la pleamar da vueltas alrededor de unos puntos donde la Luna no mueve el mar.' },
     acierto: { n: 'Dónde acierta el dibujo', d: 'En verde, el mar donde la pleamar llega con la Luna, con una hora de margen: 16 de cada 100 partes. Con las horas repartidas al azar saldrían las mismas. El dibujo no dice cuándo sube el mar en tu playa.' },
-    panama: { n: 'Dos orillas de Panamá', d: 'En Colón, en el Caribe, la marea del 24 de diciembre de 2026 es de 51 cm. A 56 km, en Balboa, en el Pacífico, es de 5,11 m, diez veces más. La Luna es la misma; la costa, no.' },
-    compas: { n: 'La Luna pone el ritmo', d: 'Ese día, la marea de Alicante es de 19 cm, y la de Tasiujaq, en Canadá, pasa de 13 m. Pero en casi todas las costas la pleamar vuelve cada 12 h 25 min, al paso de la Luna. Ella pone el ritmo; cada costa, la hora, la altura y hasta cuántas hay al día.' },
+    panama: { n: 'Dos orillas de Panamá', d: 'En Colón, en el Caribe, la marea del 24 de diciembre de 2026 es de 52 cm. A 56 km, en Balboa, en el Pacífico, es de 5,11 m, diez veces más. La Luna es la misma; la costa, no.' },
+    compas: { n: 'La Luna pone el ritmo', d: 'Ese día, la marea de Alicante es de 20 cm, y la de Tasiujaq, en Canadá, pasa de 13 m. Pero en casi todas las costas la pleamar vuelve cada 12 h 25 min, al paso de la Luna. Ella pone el ritmo; cada costa, la hora, la altura y hasta cuántas hay al día.' },
   },
 };
