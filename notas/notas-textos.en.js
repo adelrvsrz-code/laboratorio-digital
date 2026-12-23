@@ -79,8 +79,8 @@ const T = {
       ],
       figs: {
         'apagan': {
-          alt: c => `The tide curve in four ports, one below another and to the same scale, on 24 and 25 December 2026. In Cádiz, four tall high tides, ${c.cadiz} m from top to bottom; in Tarifa, less than half that; in Málaga, a ripple; and in Alicante, almost a straight line. In the first three, high tide comes shortly after each pass of the Moon.`,
-          pie: c => 'The same Moon and four ports, to the same scale. The disc marks when the Moon passes overhead, and the ring, when it passes on the other side of the Earth. From Cádiz to Málaga, the tide arrives at almost the same time and lower and lower. In Alicante it hardly arrives.',
+          alt: c => `The tide curve in four harbours, one below another and to the same scale, on 24 and 25 December 2026. In Cádiz, four tall high tides, ${c.cadiz} m from top to bottom; in Tarifa, less than half that; in Málaga, a ripple; and in Alicante, almost a straight line. In the first three, high tide comes shortly after each pass of the Moon.`,
+          pie: c => 'The same Moon and four harbours, to the same scale. The disc marks when the Moon passes overhead, and the ring, when it passes on the other side of the Earth. From Cádiz to Málaga, the tide arrives at almost the same time and lower and lower. In Alicante it hardly arrives.',
           r: c => ({ cadiz: ['Cádiz', `${c.cadiz} m`], tarifa: ['Tarifa', `${c.tarifa} m`], malaga: ['Málaga', `${c.malaga} cm`], alicante: ['Alicante', `${c.alicante} cm`], dias: ['24 December', '25 December'] }),
         },
         'rincones': {
@@ -89,9 +89,9 @@ const T = {
           r: c => ({ estrecho: 'Strait', alicante: 'Alicante', venecia: 'Venice', gabes: 'Gabes', atlantico: 'Atlantic', leyenda: 'Rise and fall' }),
         },
       },
-      boton: 'The map of the world with the whole sea moving, and the tide in a hundred ports, hour by hour.',
+      boton: 'The map of the world with the whole sea moving, and the tide in a hundred harbours, hour by hour.',
       cifras: c => [
-        [`${c.cadiz} m, ${c.tarifa} m, ${c.malaga} cm and ${c.alicante} cm`, 'The tide of 24 December 2026 in Cádiz, Tarifa, Málaga and Alicante: from one high tide to the low tide next to it, the largest of the day. It comes from the waves measured in each port; those of Alicante, from a satellite atlas. Wind and pressure are separate.', 'est'],
+        [`${c.cadiz} m, ${c.tarifa} m, ${c.malaga} cm and ${c.alicante} cm`, 'The tide of 24 December 2026 in Cádiz, Tarifa, Málaga and Alicante: from one high tide to the low tide next to it, the largest of the day. It comes from the waves measured in each harbour; those of Alicante, from a satellite atlas. Wind and pressure are separate.', 'est'],
         [`from ${c.entra} to ${c.entraMas} km³`, 'The water that comes in through the Strait with the Moon’s largest wave, from when it starts to flow in until it turns. The two numbers are those of two studies, which at the peak give 2.96 and 3.6 million m³ per second.', 'est'],
         ['56 km³', 'What the reservoirs of mainland Spain hold, according to the Spanish ministry for the ecological transition: 56 043 cubic hectometres.', 'ref'],
         [`about ${c.sube} cm`, 'How much the Mediterranean rises with that water, spread over its 2.5 million km².', 'est'],
