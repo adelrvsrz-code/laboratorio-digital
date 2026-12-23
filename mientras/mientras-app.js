@@ -347,11 +347,10 @@ function pintarLista() {
   const [a, b] = corte(), s = dura() ? S.sel : null; let k = 0; items = [];
   txt($('#li-tit'), prose(a === b ? T.f.enAno(fAno(anoDe())) : s ? nombre(s).n : T.f.deA(fAno(a), b > hoy ? T.ui.hoy : fAno(b))));
   const h = a === b && suceso(); txt($('#li-que'), prose(s ? T.f.deA(fEx(s.i), s.z ? fEx(s.z) : T.ui.hoy) + ' · ' + fDura(s) : h ? nomS(h) : a === b ? T.f.hace(hoy - anoDe(), ent(hoy - anoDe())) : T.f.unaVida(VIDA)));
-  const boton = o => { items.push(o); return `<button type="button" class="ir" data-k="${k++}">${esc(nombre(o).n)}</button>`; };
+  const boton = o => { items.push(o); return `<button type="button" class="ir${o.tipo === 'e' ? ' estado' : ''}" data-k="${k++}">${esc(nombre(o).n)}</button>`; };
   htm($('#li-dl'), LS.map(l => {
-    const q = MTT.quien(l, a, b), E = q.E.slice().sort((x, y) => x.o - y.o || x.im - y.im), R = q.R;
-    const e = E.map(boton).join(', '), r = R.map(boton).join(', ');
-    return `<dt>${esc(prose(T.lugares[l.id].n))}</dt><dd>${r && e ? r + '<br><span>' + e + '</span>' : r || e || '<span>' + esc(prose(T.ui.nada)) + '</span>'}</dd>`;
+    const q = MTT.quien(l, a, b), E = q.E.slice().sort((x, y) => x.o - y.o || x.im - y.im);      /* primero, quién reina */
+    return `<dt>${esc(prose(T.lugares[l.id].n))}</dt><dd>${q.R.concat(E).map(boton).join('') || '<span>' + esc(prose(T.ui.nada)) + '</span>'}</dd>`;
   }).join(''));
 }
 let items = [];
