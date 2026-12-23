@@ -108,7 +108,7 @@ Los años sin reinado son de tres clases, y la ficha «Los reinados» lo dice: n
 14. **Y «Hace cuánto» gana una frase.** Las fichas de esos 24 sucesos dicen quién había a la vez y llevan un botón al mismo año de esta exposición. La frase la escribe `mientras-partes.js` con los textos de aquí, así que nunca dice otra cosa.
 15. **Se abre en 1492**, con la llegada de Colón. Es el año del encargo, y en el que casi todo el mundo tiene un sitio donde apoyarse.
 16. **«Una vida» son 80 años**, y no la esperanza de vida de cada época. La idea es que se pruebe con la de uno mismo. Ochenta es lo que dice el texto en cada sitio.
-17. **El toque se atiende al levantar el dedo**, y el visor anula lo que el navegador manda detrás, como en el resto del laboratorio (`tiempo-NOTAS.md`, decisión 16).
+17. **El toque se atiende al levantar el dedo**, y el visor anula lo que el navegador manda detrás, como en el resto del laboratorio (`tiempo-NOTAS.md`, decisión 16). Anula también el `touchmove`: aunque con `touch-action: none` la página no se desplaza, Chromium toma un arrastre rápido por un impulso y se calla el toque siguiente. Lo vio primero la exposición de las mareas; aquí, donde lo normal es lanzar los años y pulsar un botón, se perdían 83 de cada 160 toques.
 18. **Las tipografías que llegan tarde.** Se vuelve a medir y a pintar en cada `loadingdone`, y no solo en `fonts.ready`.
 
 ### Cambios respecto al plan
@@ -185,7 +185,7 @@ Todas el 23 de diciembre de 2026, en Chromium sin cabeza, con las tipografías r
 - **La comprobación, comprobada.** 530 errores metidos a propósito, uno a uno: 305 en fechas y fuentes, y los demás en las cuentas, la lógica, los textos, la plantilla, los estilos y el ensamblado. Al principio se le escapaban 19, y de ahí salieron las pruebas con lugares inventados. Ahora se le escapan dos, y ninguno cambia una fecha.
 - **Los 549 estados y reinados, elegidos uno a uno**, en los dos idiomas, en escritorio y en móvil: la frase los nombra, la ficha es la suya y no hay errores. De ahí salió el fallo más grave de la construcción: elegir un reinado de menos de un año paraba la página.
 - **Barrido.** 2 838 pantallas en los dos idiomas, de 320 × 480 a 2 560 × 1 300, con las ocho paradas del recorrido: ningún rótulo pisado, cortado ni fuera, ningún control encima de otro y ningún error de consola.
-- **Manejo.** Teclado, ratón, dedo con radio, pellizco, recorrido, buscador, listas y enlaces de ida y vuelta; y pulsar, arrastrar y abrir al azar, con semilla, unas 2 600 cosas por tirada.
+- **Manejo.** Teclado, ratón, dedo con radio, pellizco, recorrido, buscador, listas y enlaces de ida y vuelta; y pulsar, arrastrar y abrir al azar, con semilla, unas 2 600 cosas por tirada. Y un botón pulsado entre 30 y 600 ms después de un arrastre rápido, 160 veces: responden las 160.
 - **Tipografías.** Con cada peso de letra llegando tarde, uno cada vez, ocho vistas acaban igual que si hubieran llegado todos a tiempo.
 - **Las 24 fichas de «Hace cuánto»**, en los dos idiomas: la frase, el botón y la vuelta.
 
