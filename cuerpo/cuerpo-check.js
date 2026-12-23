@@ -354,7 +354,8 @@ const DEBE = {
   'notas.margen': [100 * BACTERIAS.err, HOMBRE.peso, 100 * BACTERIAS.var],
   'notas.materia': [SALA2, 7, M.grasa.celula, M.grasa.dentro, M.musculo.anos], 'notas.bombas': [14, MAXIMO], 'notas.modelo': [EDAD.crece], 'notas.rango': [o80[0], o80[2]],
   'notas.musculo': [pct(PARTE.musculo.kg, TODO.pesar), 2, ...M.musculo.en], 'notas.nadie': [...SIN, 100],
-  'notas.siete': [2005, 7, 10],                                                                        /* CORDIS, 12 de agosto de 2005: «7 to 10 years» */
+  /* Household Words, 23 de diciembre de 1854, pág. 456: «a perfectly new body once in every seven years, or even less». CORDIS, 12 de agosto de 2005: «7 to 10 years» */
+  'notas.siete': [1854, 2005, 7, 10],
   'notas.ochenta': [80, 2021, 330e9, 100, 30e12],                                                      /* Scientific American, abril de 2021 */
   'notas.hipocampo': [2013, 700, 2018, 2025],                                                          /* Spalding (2013), Sorrells (2018) y Dumitru (2025) */
   'notas.ovulos': [14], 'notas.granos': [GRN, G25, SALA2], 'notas.fuera': [],

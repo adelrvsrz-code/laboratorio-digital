@@ -40,6 +40,7 @@ const T = {
     'cielo': 'Why the sky is blue',
     'mapa': 'The map that lies',
     'co2': 'How long CO₂ stays in the air',
+    'cuerpo': 'A census of your body',
   },
 
   cert: {
@@ -51,6 +52,62 @@ const T = {
   },
 
   notas: {
+    'siete': {
+      titulo: 'Why your body doesn’t replace itself every seven years',
+      descripcion: c => 'Counted, nearly all your cells are under seven years old. Weighed, half of them were already there. And some neurons have been with you since birth.',
+      entrada: c => `They say you get a new body every seven years. Count your cells and it is nearly true: ${c.n7} are left from then. Weigh them, and half are. And some of your neurons were born with you.`,
+      cuerpo: c => [
+        ['h', 'Nearly new, if you count the cells'],
+        ['p', `A man of ${c.kg} kg has some ${c.celulas} cells, and ${c.rojos} in every 100 are red blood cells, which last some ${c.vida} days. Platelets, the second most numerous, last fewer than ten. Blood is made and unmade without a break, and since it is nearly the whole census, the count moves fast: after four months, [only ${c.n120}](#meses) of the cells you had are left, and after seven years, ${c.n7}. By number, if anything, the saying understates it.`],
+        ['h', 'Half of you, if you weigh them'],
+        ['p', `But a red blood cell weighs next to nothing. Muscle and fat are ${c.carneN} of your cells and ${c.carneKg} of their weight, and they go much more slowly. Of the cells that store fat, some ${c.grasa} are replaced each year. Those of muscle were ${c.musculo} years old on average in two people aged 37 and 38, which is very few people for something that weighs so much.`],
+        ['p', `That is why, at 40, [half the weight of your cells](#pesar) is in cells that were already there seven years ago. The sum gives ${c.p7}, and anything between ${c.p7a} and ${c.p7b} depending on whether you take the shortest or the longest lifetimes the studies give.`],
+        ['fig', 'quedan'],
+        ['p', `Mind what is being weighed: cells, not their matter. An old cell never stops changing its parts, and half of all the water in your body is replaced in ${c.agua} days. What has been with you for seven years is the cell, not each one of its molecules.`],
+        ['h', 'Every part at its own pace'],
+        ['p', `There is no single deadline for the whole body. The lining of the gut is replaced in ${c.forro} days; the epidermis, in ${c.piel}; the cells of the liver are under three years old on average. At the other end, the heart changes so little that at 50 years old ${c.nacer} of its muscle cells are the ones you were born with. And the neurons in the cortex of the brain [are not replaced](#infancia).`],
+        ['fig', 'mitades'],
+        ['p', 'We know because of the atomic bombs. Nuclear tests almost doubled the carbon-14 in the air around 1964, and it has been falling ever since. From the air it passes into plants, and from plants into you. When a cell divides, it copies its DNA with that year’s carbon, and that DNA is not touched again. All it takes is to compare it with the curve for the air: in seven people, that of the neurons in the cortex was from the year they were born.'],
+        ['p', `What nobody has measured is kept apart. For the lungs, the kidneys, the dermis and a few other cells, there is no record of how long they last in people. They are ${c.sin} of the weight, and they have not been counted here among what is left.`],
+        ['h', 'Where the seven years come from'],
+        ['p', 'The saying is old. In December 1854, the magazine Charles Dickens edited was already telling its readers that we get “a perfectly new body” every seven years, “or even less”. There was no way of checking it then. In 2005, Jonas Frisén’s group, in Stockholm, dated human cells with the carbon from the bombs for the first time, and Frisén worked out that the average age of all those in an adult might be 7 to 10 years. It seemed to bear the saying out.'],
+        ['p', 'But an average is not a deadline. A newborn and a grandmother of 80 are, between the two of them, 40 on average, and neither of them is that age. Your body is a family like that: blood a few months old and neurons as old as you are.'],
+        ['p', `The modern version, a new body every 80 days, stumbles somewhere else. In that time [you do make almost as many cells as you have](#nuevas), but most of them are blood, which is made over and over while the rest waits. By the end of it, ${c.n80} of the cells are still there, and ${c.p80} of their weight.`],
+        ['p', '[In the exhibit](#expo) you can set your age and see, grain by grain, how much of you was already there a month ago, seven years ago or in childhood, counting and weighing.'],
+      ],
+      figs: {
+        'quedan': {
+          alt: c => `Chart of the last 20 years. Two lines show what share of today’s cells was already there at each moment. The one for counting stays close to the floor until the last year, and then shoots up to the total. The one for weighing climbs little by little inside a wide band. Seven years ago, the first stands at ${c.n7} and the second at ${c.p7}.`,
+          pie: c => 'Of the cells a person of 40 has today, those that were already there at each moment of the last 20 years. The light line weighs them, with the margin the studies leave; it falls short of the total because what nobody has measured is missing. The coloured one counts them. It comes from a model that uses the measured lifetimes.',
+          r: c => ({ eje: 'what was already there', pesar: 'by weight', contar: 'by number', hoy: 'today', siete: 'seven years ago' }),
+        },
+        'mitades': {
+          alt: c => 'Nine parts of the body on a time axis that runs from one day to a hundred years, with a line at seven. Before the line, half is replaced of the lining of the gut, the platelets, the epidermis, the red blood cells and the liver. After it, half of the fat and half of the muscle. Half of the heart would take more than 50 years, and the neurons in the cortex are not replaced.',
+          pie: c => 'How long it takes to replace half the cells of each part. The bar runs from the shortest to the longest lifetime the studies give. From one mark to the next, time is multiplied by ten, except from 100 days to a year.',
+          r: c => ({ intestino: 'gut lining', plaquetas: 'platelets', epidermis: 'epidermis', rojos: 'red blood cells', higado: 'liver', grasa: 'fat', musculo: 'muscle', corazon: 'heart', neuronas: 'neurons in the cortex', siete: 'seven years', nunca: 'not replaced' }),
+        },
+      },
+      boton: 'A body made of grains: set your age, switch between counting and weighing, and let time go by.',
+      cifras: c => [
+        [`${c.n7} and ${c.p7}`, `Of the cells of a person of 40, those that were already there seven years ago, by number and by weight. It comes from a simple model: each part lasts what its study says, and the body replaces what it loses. With all the shortest lifetimes or all the longest, between ${c.n7a} and ${c.n7b}, and between ${c.p7a} and ${c.p7b}.`, 'est'],
+        [`${c.n120}, ${c.n80} and ${c.p80}`, 'With the same model, what is left by number after 120 and after 80 days, and by weight after 80.', 'est'],
+        [`${c.rojos} in every 100, ${c.carneN} and ${c.carneKg}`, `In the census of a man of ${c.kg} kg, the red blood cells, by number, and muscle and fat, by number and by weight. The weight is that of the cells, with the fat they hold inside.`, 'est'],
+        [`${c.vida}, ${c.piel} and ${c.forro} days`, 'How long red blood cells last, on average in 9 adults; how long the epidermis, outer layer included, takes to renew itself completely; and how long the lining of the gut lasts, with data from 265 people.', 'est'],
+        [`${c.musculo} years and ${c.grasa} a year`, 'The average age of muscle cells in 2 people, and the share of fat cells replaced each year, which can differ a great deal from one person to another.', 'est'],
+        [`${c.nacer}`, 'The muscle cells of the heart that at 50 years old are still the ones you were born with, according to the sums of the study that dated them.', 'est'],
+        [`${c.agua} days`, 'The time it takes to replace half of all the water in the body. In a study of more than 5 000 people, adults aged 18 to 40 replaced 9.9% of it a day.', 'ref'],
+        ['7 to 10 years', 'The average age of an adult’s cells, according to Frisén. He said so when presenting his 2005 work, but it is not in the paper.', 'est'],
+      ],
+      fuentes: [
+        'Sender, Fuchs and Milo, _PLOS Biology_ (2016): the census and what each part weighs.',
+        'Spalding and others, _Cell_ (2005): how a cell is dated and the age of muscle. Bhardwaj and others, _PNAS_ (2006): the neurons in the cortex. Bergmann and others, _Science_ (2009): the heart. Spalding and others, _Nature_ (2008): the fat cells. Heinke and others, _Cell Systems_ (2022): the liver.',
+        'Khera and others, _American Journal of Hematology_ (2015): red blood cells. Wessels and others, _European Journal of Nuclear Medicine_ (1985): platelets. Weinstein and others, _Journal of Investigative Dermatology_ (1984): the epidermis. Darwich and others, _Drug Metabolism and Disposition_ (2014): the lining of the gut.',
+        'Graven and others, _Geoscientific Model Development_ (2017): carbon-14 in the air. Yamada and others, _Science_ (2022): water.',
+        '_Household Words_, 23 December 1854, page 456 of volume X, at [Dickens Journals Online](https://djo.org.uk/household-words/volume-x/page-456.html). What Frisén said, at [CORDIS](https://cordis.europa.eu/article/id/24286), the European Union’s research news service, 12 August 2005.',
+        'The 80-day version, in _Scientific American_, April 2021.',
+        'The sums are those of the exhibit; the lab’s checks repeat them by another route.',
+      ],
+    },
     'cuatro': {
       titulo: 'Why a CO₂ molecule lasts 4 years in the air and the excess, thousands',
       descripcion: c => `A CO₂ molecule spends about ${c.vida0} years in the air, and the excess takes thousands to go. Both figures are true: they answer different questions.`,
