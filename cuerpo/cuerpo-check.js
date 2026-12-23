@@ -264,7 +264,7 @@ for (const x of new Set(pide.filter(q => q[1] === null).map(q => q[0]))) if (!(x
 for (const x of Object.keys(CALCULADAS)) if (!pide.some(q => q[0] === x)) fail('cuerpo-app.js ya no pide textos con', x);
 const uiApp = [...new Set(pide.map(q => q[1]).filter(Boolean).concat(...Object.values(CALCULADAS)))];
 const porModo = [...codigo.matchAll(/\bf\('(\w+)', '(\w+)'\)/g)].flatMap(m => [m[1], m[2]]), fApp = [...new Set([...codigo.matchAll(/T\.f\.(\w+)/g)].map(m => m[1]).concat(porModo))];
-if (!/f = \(a, b\) => pesar \? T\.f\[b\] : T\.f\[a\]/.test(codigo) || (codigo.match(/T\.f\[/g) || []).length !== 2 || porModo.length !== 6) fail('cuerpo-app.js elige frases de una manera que esta comprobación no sigue');
+if (!/f = \(a, b\) => pesar \? T\.f\[b\] : T\.f\[a\]/.test(codigo) || (codigo.match(/T\.f\[/g) || []).length !== 2 || porModo.length !== 10) fail('cuerpo-app.js elige frases de una manera que esta comprobación no sigue');
 for (const nombre of ['cuerpo-app.js', 'cuerpo-mat.js', 'cuerpo-data.js']) if (/[áéíóúñ¿¡]/i.test(read(nombre).replace(/\/\*[\s\S]*?\*\//g, ''))) fail(nombre, 'parece llevar texto en español fuera de los comentarios (va en cuerpo-textos.<idioma>.js)');
 /* fuera de los marcadores, de los scripts y de los estilos, la plantilla no lleva más letras que los nombres de las teclas
    (<kbd>) y los números de las salas; y los rótulos que no se ven (aria-label, title…) son marcadores */
@@ -382,7 +382,8 @@ const ARGS = (F, T) => {
     lecQueda: queda, lecQuedaKg: queda, lecNino: nino, lecNinoKg: nino, lecSin: [['3'], ['12']], lecSinKg: [['11'], ['84']], lecHoy: [[N(3.6e11)], [N(3.5e11)]],
     ariaEdad: [[y(40)], [y(71)]], fiSon: [[N(2.49e13), pc(84)], [N(2.5e8), pc(.1, 1)]], fiPesan: [[kg(2.5), pc(5.4, 1)], [kg(19.8), pc(43)]], fiGranos: [['151', '52'], ['0', '790']], fiSiguen: [[pc(50), hace(y(7))], [pc(13), hace(d(80))]], fiSin: [[]],
     cvTu: [[kg(46)], [kg(41)]], cvPorCelula: [[F.fixed(1.3, 1)], [F.fixed(2.2, 1)]], cvPorNucleo: [['11'], ['18']], cvPorNucleoC: [['11'], ['18']], cvMargen: [[pc(25)], [pc(30)]], cvMargenC: [[pc(25)], [pc(30)]], cvMargenCC: [[pc(25)], [pc(30)]], cvGrano: [[N(1e10)], [N(2e10)]], cvGranoKg: [[g(25)], [g(50)]],
-    cvYa: [[hace(y(7))], [hace(d(80))]], cvYaKg: [[hace(y(7))], [hace(d(80))]], cvYaC: [[hace(y(7))], [hace(d(80))]], cvNino: [[]], cvNinoKg: [[]], cvNinoC: [[]], cvHoy: [[]], cvHoySin: [[]],
+    cvYa: [[hace(y(7))], [hace(d(80))]], cvYaKg: [[hace(y(7))], [hace(d(80))]], cvYaC: [[hace(y(7))], [hace(d(80))]], cvYaKgC: [[hace(y(7))], [hace(d(80))]], cvYaCC: [[hace(y(7))], [hace(d(80))]],
+    cvNino: [[]], cvNinoKg: [[]], cvNinoC: [[]], cvNinoKgC: [[]], cvHoy: [[]], cvHoySin: [[]],
     cvEstudios: [['41', '63'], ['13', '36']], cvEstudiosC: [['41', '63'], ['13', '36']], cvSin: [['3'], ['12']], cvSinKg: [['11'], ['84']], cvSinC: [['11'], ['84']],
     prNeuronas: [['1973', '1974'], ['1968', '1970']], prTendon: [['1958', '2000', '1962', '1972', '1998'], ['1949', '2003', '1961', '1975', '2001']],
   };
@@ -390,7 +391,7 @@ const ARGS = (F, T) => {
 /* las cifras que una frase pone por su cuenta, además de las que recibe */
 const PONE = { lecRojos: [100], cvGrano: [1], cvGranoKg: [1], prNeuronas: [14], prTendon: [14] };
 /* lo mismo dicho de más largo a más corto: el dibujo pone lo primero que cabe */
-const CORTAS = [['ui', 'cv.bacterias', 'cv.bacterias.c', 'cv.bacterias.m'], ['ui', 'cv.renovadas', 'cv.renovadas.c'], ['f', 'cvPorNucleo', 'cvPorNucleoC'], ['f', 'cvYa', 'cvYaC'], ['f', 'cvYaKg', 'cvYaC'], ['f', 'cvNino', 'cvNinoC'], ['f', 'cvNinoKg', 'cvNinoC'], ['f', 'cvEstudios', 'cvEstudiosC'], ['f', 'cvSin', 'cvSinC'], ['f', 'cvSinKg', 'cvSinC'], ['f', 'cvMargen', 'cvMargenC', 'cvMargenCC']];
+const CORTAS = [['ui', 'cv.bacterias', 'cv.bacterias.c', 'cv.bacterias.m'], ['ui', 'cv.renovadas', 'cv.renovadas.c'], ['f', 'cvPorNucleo', 'cvPorNucleoC'], ['f', 'cvYa', 'cvYaC', 'cvYaCC'], ['f', 'cvYaKg', 'cvYaKgC', 'cvYaCC'], ['f', 'cvNino', 'cvNinoC'], ['f', 'cvNinoKg', 'cvNinoKgC'], ['f', 'cvEstudios', 'cvEstudiosC'], ['f', 'cvSin', 'cvSinC'], ['f', 'cvSinKg', 'cvSinC'], ['f', 'cvMargen', 'cvMargenC', 'cvMargenCC']];
 /* los textos que se escriben en el dibujo: ninguno puede llevar «₂», que las tipografías no traen */
 const DEL_LIENZO = /^(ui «cv\.|f\.(cv|pr|hace|decada)|fichas\.\w+\.n|nino\.)/;
 const texts = {}, summary = [], figSummary = [];
@@ -427,6 +428,8 @@ for (const lang of langs) {
       const dice = figures(s, lang), quiere = enOrden(a.flatMap(v => figures(String(v), lang)).concat(PONE[k] || [])); if (!iguales([...new Set(dice)], [...new Set(quiere)])) err('f.' + k, 'dice', j(dice), 'y debería decir', j(quiere)); });
   }
   for (const [g, ...ks] of CORTAS) { const l = ks.map(k => g === 'ui' ? T.ui[k] : T.f[k](...args[k][0])); if (l.some((s, i) => i && s.length >= l[i - 1].length)) err(ks.join(', '), 'deben ir de más largo a más corto'); }
+  /* bajo la cifra grande, al pesar, lo que se acorta no es la unidad */
+  for (const k of ['cvYaKg', 'cvYaKgC', 'cvNinoKg', 'cvNinoKgC']) if (!/\bkilos\b/.test(T.f[k](...args[k][0]))) err('f.' + k, 'no dice que son kilos');
   T.todos = Object.fromEntries(todos);
   /* cada texto dice las cifras que salen de los datos, y ninguna más. De cada nota, el título y el texto juntos */
   const cabe = (x, n) => typeof x === typeof n && (typeof x === 'string' ? x === n : rel(x, n)), mira = (what, s, nums) => { const figs = figures(s, lang);
