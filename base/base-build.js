@@ -2,6 +2,7 @@
    Lo llama el build de cada exposición. No transpila ni minifica: solo sustituye marcadores de la plantilla.
      {{CLAVE}}      contenido de un archivo fuente, o de varios seguidos; o lo que devuelva una función, si el build de
                     la exposición tiene que generar esa parte (las imágenes de «Órdenes de magnitud», cada una en su <script>)
+     {{BASE}}       los archivos de la base que pida la exposición y, detrás, siempre base-toque.js, sin que tenga que pedirlo
      {{TEXTOS}}     el archivo de textos del idioma
      {{LANG}}       código del idioma («es»)
      {{t:clave}}    texto fijo de la plantilla: T.ui[clave] del archivo de textos, escapado para HTML
@@ -58,9 +59,11 @@ function build({ dir, template, parts, texts, lang, out, alt = [], route, notas 
   for (const k of Object.keys(vecinas)) if (!read(template).includes('{{EXPO:' + k + '}}')) throw new Error('el build declara la exposición vecina «' + k + '» y la plantilla no la enlaza');
   html = rellenar(html, route === undefined ? { lang } : { lang, route, alt: alt.map(a => ({ lang: a.lang, route: a.route })) });
 
-  /* 2. archivos: cada marcador que queda debe tener su archivo, y cada archivo su marcador */
-  const content = {};
-  for (const [k, files] of Object.entries(Object.assign({}, parts, { TEXTOS: texts }))) {
+  /* 2. archivos: cada marcador que queda debe tener su archivo, y cada archivo su marcador. En BASE, detrás de lo que pide la
+     exposición, va siempre base-toque.js: así ninguna tiene que acordarse */
+  const content = {}, todo = Object.assign({}, parts, { TEXTOS: texts });
+  if (todo.BASE) todo.BASE = [].concat(todo.BASE, path.join(__dirname, 'base-toque.js'));
+  for (const [k, files] of Object.entries(todo)) {
     if (typeof files === 'function') { content[k] = String(files(lang)); continue; }   /* HTML ya montado por el build de la exposición */
     content[k] = [].concat(files).map(read).join('\n');
     if (/<\/script/i.test(content[k])) throw new Error('hay una etiqueta </script> dentro de ' + k);

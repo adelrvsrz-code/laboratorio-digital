@@ -730,9 +730,6 @@ stage.addEventListener('pointerup', finArr); stage.addEventListener('pointercanc
    visor ya ha atendido el toque, así que anula lo que el navegador iba a mandar detrás («preventDefault» en el «touchend»). Por si
    un navegador no hace caso, el click que llegue sin otro toque de por medio y no caiga en el visor se descarta. */
 stage.addEventListener('touchend', e => { if (atendido && e.cancelable) e.preventDefault(); }, { passive: false });
-/* Y el arrastre también es del visor. Con «touch-action: none» el navegador no desplaza la página, pero Chromium sigue tomando un
-   arrastre rápido por un impulso, cree que el toque siguiente es para frenarlo y se lo calla: el botón que se pulsa detrás no responde. */
-stage.addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
 addEventListener('pointerdown', () => { atendido = 0; }, true);
 addEventListener('click', e => {
   const t = atendido; atendido = 0;

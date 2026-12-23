@@ -1,6 +1,7 @@
 /* Comprueba la base compartida sin navegador: los formateadores de base-fmt.js en cada idioma, el extractor de
    cifras de base-cifras.js, la cabecera, la comprobación y el mapa de base-sitio.js, el enlace entre exposiciones
-   de base-build.js, la atmósfera de referencia de base-atm.js y el azar con semilla de base-azar.js.
+   de base-build.js, la atmósfera de referencia de base-atm.js, el azar con semilla de base-azar.js y, en cada
+   exposición, las teclas que deja al navegador y los sitios que cubre base-toque.js.
    Uso: node base-check.js
    Cada caso lleva el resultado esperado en cada idioma, en el orden de LANGS. En esos textos, «_» representa
    el espacio fino de los miles (U+202F) y «~», el espacio sin salto que va delante del símbolo de una unidad y de
@@ -403,6 +404,13 @@ let nBuild = 0; const bld = (ok, ...a) => { nBuild++; if (!ok) fail('ensamblado:
   falla(() => B.buildAll(dos({ es: v }, ['x.css']), []), 'se ensambla un tutorial sin sus estilos');
   plantilla('<style>{{CSS}}</style>{{t:x}}');
   falla(() => B.buildAll(dos({ es: v }), []), 'se ensambla un tutorial que la plantilla no pone en ningún sitio');
+  /* base-toque.js va siempre en BASE, detrás de lo que pide la exposición, aunque su build no lo nombre */
+  fs.writeFileSync(path.join(d, 'b.js'), '/* b */');
+  plantilla('{{t:x}}<script>{{BASE}}</script>');
+  for (const BASE of ['b.js', ['b.js']]) {
+    callado(() => B.buildAll(Object.assign(opciones(undefined), { parts: { BASE } }), []));
+    bld(fs.readFileSync(path.join(raiz, 'dist', 'ab.html'), 'utf8').includes('<script>/* b */\n' + fs.readFileSync(path.join(__dirname, 'base-toque.js'), 'utf8') + '</script>'), 'el ensamblado no pone base-toque.js detrás de lo que la exposición pide en BASE');
+  }
   fs.rmSync(raiz, { recursive: true, force: true });
 }
 
@@ -482,5 +490,40 @@ let nTec = 0; const tec = (ok, ...a) => { nTec++; if (!ok) fail('teclado:', ...a
   }
 }
 
-console.log('base: formato,', CASES.length, 'casos en', LANGS.join(' y ') + '; unidades de', nTextos, 'textos; cifras,', SAME.length, 'pares; sitio,', nSitio, 'casos; ensamblado,', nBuild, 'casos; atmósfera,', nAtm, 'casos; azar,', nAz, 'casos; teclado,', nTec, 'casos', bad ? `PROBLEMAS: ${bad}` : 'sin problemas');
+/* ---------- el toque que sigue a un arrastre rápido (base-toque.js) ---------- */
+/* Se ejecuta sin navegador, con un documento fingido que apunta quién escucha el arrastre y qué hace con él. Y se mira, exposición
+   por exposición, que no quede ningún sitio donde el navegador tenga prohibido desplazar («touch-action») sin cubrir. */
+let nToq = 0; const toq = (ok, ...a) => { nToq++; if (!ok) fail('toque:', ...a); };
+{
+  const oye = {}, MANDO = 'input[type=range]', raiz = path.join(__dirname, '..');
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'base-toque.js'), 'utf8'), { Math, document: { querySelectorAll: sel => sel.split(',').map(s => ({ addEventListener(ev, f, op) { ((oye[s.trim()] = oye[s.trim()] || {})[ev] = oye[s.trim()][ev] || []).push({ f, op }); } })) } });
+  const uno = (s, ev, pasivo) => { const l = (oye[s] || {})[ev] || []; return l.length === 1 && l[0].op && l[0].op.passive === pasivo; }, lista = Object.keys(oye).filter(s => s !== MANDO);
+  /* un gesto: en cada paso, dónde está cada dedo, y el último es el que se mueve; devuelve cuáles de sus movimientos se anulan */
+  const gesto = (s, pasos, cancelable = true) => pasos.map(([ev, ...dedos]) => { const touches = dedos.map(([clientX, clientY]) => ({ clientX, clientY })); let n = 0; for (const l of (oye[s] || {})[ev] || []) l.f({ cancelable, touches, changedTouches: touches.slice(-1), preventDefault() { n++; } }); return ev === 'touchmove' ? n : ''; }).join('');
+  toq(lista.includes('#stage') && lista.every(s => uno(s, 'touchmove', false) && uno(s, 'touchstart', true)), 'lo que se arrastra debe escuchar una vez el «touchmove», y no como pasivo (con uno pasivo el navegador no espera a nadie), y una vez el «touchstart», como pasivo');
+  for (const s of lista) {
+    toq(gesto(s, [['touchstart', [100, 100]], ['touchmove', [108.1, 100]], ['touchmove', [140, 100]], ['touchmove', [101, 100]]]) === '111', s + ': un arrastre se anula desde el primer movimiento que Chromium enseña, a 8 px de donde se puso el dedo, y hasta que se levanta');
+    toq(gesto(s, [['touchstart', [100, 100]], ['touchmove', [100, 92]], ['touchmove', [100, 91.9]]]) === '11' && gesto(s, [['touchstart', [100, 100]], ['touchmove', [105.7, 105.7]]]) === '1', s + ': el arrastre se mide en cualquier dirección');
+    toq(gesto(s, [['touchstart', [100, 100]], ['touchmove', [103, 100]], ['touchmove', [103, 103]], ['touchmove', [100, 104]], ['touchmove', [100, 100]]]) === '0000', s + ': un dedo que tiembla no arrastra: si se le anula el movimiento, Safari deja sin «click» el toque');
+    toq(gesto(s, [['touchstart', [100, 100]], ['touchmove', [102, 100]], ['touchmove', [120, 100]], ['touchmove', [101, 100]], ['touchstart', [300, 300]], ['touchmove', [301, 300]]]) === '0110', s + ': lo que empieza temblando y luego arrastra se anula desde que arrastra, y el toque siguiente empieza de cero');
+    toq(gesto(s, [['touchstart', [100, 100]], ['touchstart', [100, 100], [200, 200]], ['touchmove', [100, 100], [200, 201]]]) === '1' && gesto(s, [['touchstart', [100, 100]], ['touchmove', [101, 100], [400, 400]]]) === '1', s + ': con dos dedos se anula siempre, se muevan lo que se muevan');
+    toq(gesto(s, [['touchstart', [100, 100]], ['touchmove', [200, 100]], ['touchmove', [300, 100]]], false) === '00', s + ': lo que no se puede anular no se anula (el navegador avisa en la consola)');
+  }
+  toq(uno(MANDO, 'touchmove', false) && !oye[MANDO].touchstart && gesto(MANDO, [['touchmove', [100, 100]], ['touchmove', [300, 100]]]) === '00', 'base-toque.js debe escuchar los mandos deslizantes sin anular nada: si lo anula, no se mueven');
+  for (const p of Object.keys(require('../notas/notas-lib.js').datos().EXPOS)) {
+    const lee = f => fs.readFileSync(path.join(raiz, p, p + f), 'utf8'), tpl = lee('-template.html'), app = lee('-app.js'), reglas = [...lee('-styles.css').replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(([, sel, r]) => { const v = /(?:^|;)\s*touch-action\s*:\s*([^;]+?)\s*(?:;|$)/.exec(r); return v ? sel.split(',').map(s => [s.trim(), v[1]]) : []; });
+    toq(/\bBASE:/.test(lee('-build.js')), p + ': su build no pide nada en BASE, y ahí es donde va base-toque.js');
+    toq(reglas.some(([s, v]) => s === '#stage' && v === 'none'), p + ': el visor debe llevar «touch-action: none»');
+    for (const [s, v] of reglas) {
+      if (v === 'none') toq(lista.includes(s), p + ':', s, 'lleva «touch-action: none» y no está en base-toque.js: tras un arrastre rápido, el toque siguiente se pierde');
+      else toq(/^(auto|manipulation|pan-x pan-y( pinch-zoom)?)$/.test(v), p + ':', s, 'lleva «touch-action:', v + '»: en la dirección que falta, un arrastre rápido se come el toque siguiente. Para un panel que se desplaza, «pan-x pan-y»');
+    }
+    /* base-toque.js busca una sola vez, antes de que arranque la exposición: lo que se arrastra tiene que estar ya en la plantilla */
+    for (const [s, v] of reglas) if (v === 'none') { const i = tpl.search(s[0] === '#' ? new RegExp(' id="' + s.slice(1) + '"') : new RegExp(' class="([^"]* )?' + s.slice(1) + '[ "]')); toq(i > 0 && i < tpl.indexOf('{{BASE}}'), p + ':', s, 'debe estar en la plantilla, y antes que BASE'); }
+    toq(tpl.lastIndexOf('type="range"') < tpl.indexOf('{{BASE}}') && !/\btype\s*(=(?!=)|:)\s*\\?["'`]?range|["'`]type["'`]\s*,\s*["'`]range/.test(app), p + ': los mandos deslizantes deben estar en la plantilla, antes que BASE, y no crearlos la lógica');
+    toq(!/\btouchAction\b|["'`]touch-action["'`]/.test(app), p + '-app.js cambia «touch-action» por su cuenta: revisar esta comprobación');
+  }
+}
+
+console.log('base: formato,', CASES.length, 'casos en', LANGS.join(' y ') + '; unidades de', nTextos, 'textos; cifras,', SAME.length, 'pares; sitio,', nSitio, 'casos; ensamblado,', nBuild, 'casos; atmósfera,', nAtm, 'casos; azar,', nAz, 'casos; teclado,', nTec, 'casos; toque,', nToq, 'casos', bad ? `PROBLEMAS: ${bad}` : 'sin problemas');
 process.exit(bad ? 1 : 0);
