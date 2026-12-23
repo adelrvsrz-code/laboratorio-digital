@@ -535,7 +535,7 @@ const rotularEscena = () => stage.setAttribute('aria-label', T.ui['escena.' + S.
 /* ---------- lo que se puede hacer ---------- */
 function parar() { if (!S.juega) return; S.juega = false; if (S.vista !== 'caer') S.t = redondo(S.t); lecturaDe = ''; }
 function andar() {
-  if (S.juega) { parar(); recalc(); return; } quitarPista(); S.vivo = false;
+  if (S.juega) { parar(); recalc(); return; } quitarPista(); if (S.vista !== 'caer') S.vivo = false;
   if (S.vista === 'caer') { if (S.caer === 'clavada') { ponCaer('suelta'); return; } if (S.h >= CAIDA.max) V.h = S.h = 0; }
   S.juega = true; recalc();
 }
@@ -683,7 +683,7 @@ function zona(x, y, r) {
 }
 let arr = null, atendido = 0;
 function llevar(e) {
-  const x = e.clientX, y = e.clientY, a = arr, o = L.corro || L.mapa, c = L.cur; S.vivo = false;
+  const x = e.clientX, y = e.clientY, a = arr, o = L.corro || L.mapa, c = L.cur; if (S.vista !== 'caer') S.vivo = false;
   if (a.z.q === 'caida') S.h = clamp(round((a.h + (x - a.x) / (.6 * L.caer.w) * CAIDA.max) / CAIDA.paso) * CAIDA.paso, 0, CAIDA.max);
   else if (a.z.q === 'mes') { const q = P(), m = elMes(q, a.t), d = clamp(floor((x - c.x) / c.w * m.n), 0, m.n - 1); S.t = redondo(desdeLocal(local(m.a, q.tz) + d * DIA + local(a.t, q.tz) % DIA, q.tz)); }
   else if (a.z.q === 'tira') S.t = clamp(a.t - (x - a.x) / c.pxh * HORA, T0, T1);
@@ -696,19 +696,24 @@ stage.addEventListener('pointerdown', e => {
   arr = { id: e.pointerId, x: e.clientX, y: e.clientY, t: S.t, h: S.h, z, va: z.q === 'mes' }; stage.setPointerCapture(e.pointerId); quitarPista(); S.raton = null; if (z.q !== 'puerto') { parar(); arr.t = S.t; arr.h = S.h; } if (arr.va) llevar(e);
 });
 stage.addEventListener('pointermove', e => {
-  if (arr) { if (e.pointerId !== arr.id || arr.z.q === 'puerto') return; if (!arr.va && hypot(e.clientX - arr.x, e.clientY - arr.y) > 5) arr.va = true; if (arr.va) llevar(e); return; }
+  if (arr) {
+    if (e.pointerId !== arr.id) return; const p = arr.z.q === 'puerto'; if (!arr.va && hypot(e.clientX - arr.x, e.clientY - arr.y) > (p ? 12 : 5)) arr.va = true;
+    if (arr.va && !p) llevar(e); return;                                 /* arrastrar por el mapa no es pulsar en él: no elige puerto */
+  }
   if (e.pointerType !== 'mouse') return;
   const z = zona(e.clientX, e.clientY, 18), id = !z ? null : z.q === 'luna' ? 'luna' : z.q === 'puerto' && z.d < 26 ? z.id : null; stage.className = !z ? '' : z.q === 'puerto' ? 'pulsa' : z.q === 'luna' ? 'coge' : 'lado';
   if (id !== S.raton) { S.raton = id; S.dirty = true; }
 });
 stage.addEventListener('pointerleave', () => { if (S.raton) { S.raton = null; S.dirty = true; } });
+/* donde queda lo que se suelta: la hora, en punto de diez minutos; en la sala 2, la Luna, en un día entero, a la misma hora del reloj */
+function soltarla(a) {
+  if (a.z.q === 'luna' && S.vista === 'luna-y-sol') { const q = P(); S.t = redondo(desdeLocal(local(a.t, q.tz) + round((S.t - a.t) / DIA) * DIA, q.tz)); } else if (a.z.q !== 'caida') S.t = redondo(S.t);
+  recalc();
+}
 function finArr(e) {
   if (!arr || e.pointerId !== arr.id) return; const a = arr; arr = null;
-  if (a.va) {
-    /* en la sala 2 la Luna se suelta en un día entero, a la misma hora del reloj */
-    if (a.z.q === 'luna' && S.vista === 'luna-y-sol') { const q = P(); S.t = redondo(desdeLocal(local(a.t, q.tz) + round((S.t - a.t) / DIA) * DIA, q.tz)); } else if (a.z.q !== 'caida') S.t = redondo(S.t);
-    recalc();
-  } else if (e.type === 'pointerup') { if (a.z.q === 'puerto') ponPuerto(a.z.id); else if (a.z.q === 'tira') ponT(S.t + (a.x - L.cur.xc) / L.cur.pxh * HORA); }
+  if (a.va) { if (a.z.q !== 'puerto') soltarla(a); }
+  else if (e.type === 'pointerup') { if (a.z.q === 'puerto') ponPuerto(a.z.id); else if (a.z.q === 'tira') ponT(S.t + (a.x - L.cur.xc) / L.cur.pxh * HORA); }
   if (e.pointerType !== 'touch') return;
   const f = document.activeElement; if (f && f !== body && !dFicha.open) f.blur();           /* lo que haría el «mousedown» que se anula aquí debajo */
   atendido = performance.now();
@@ -718,6 +723,9 @@ stage.addEventListener('pointerup', finArr); stage.addEventListener('pointercanc
    visor ya ha atendido el toque, así que anula lo que el navegador iba a mandar detrás («preventDefault» en el «touchend»). Por si
    un navegador no hace caso, el click que llegue sin otro toque de por medio y no caiga en el visor se descarta. */
 stage.addEventListener('touchend', e => { if (atendido && e.cancelable) e.preventDefault(); }, { passive: false });
+/* Y el arrastre también es del visor. Con «touch-action: none» el navegador no desplaza la página, pero Chromium sigue tomando un
+   arrastre rápido por un impulso, cree que el toque siguiente es para frenarlo y se lo calla: el botón que se pulsa detrás no responde. */
+stage.addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
 addEventListener('pointerdown', () => { atendido = 0; }, true);
 addEventListener('click', e => {
   const t = atendido; atendido = 0;

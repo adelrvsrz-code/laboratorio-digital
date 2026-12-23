@@ -77,7 +77,14 @@ if (peor.velocidad > 2e-6) fail('una onda no va a su velocidad:', peor.velocidad
 { const c = x => Math.cos(x * RAD), s = x => Math.sin(x * RAD), D = { M2: N => [1.0004 - .0373 * c(N) + .0002 * c(2 * N), -2.14 * s(N)], O1: N => [1.0089 + .1871 * c(N) - .0147 * c(2 * N) + .0014 * c(3 * N), 10.8 * s(N) - 1.34 * s(2 * N) + .19 * s(3 * N)], K1: N => [1.006 + .115 * c(N) - .0088 * c(2 * N) + .0006 * c(3 * N), -8.86 * s(N) + .68 * s(2 * N) - .07 * s(3 * N)],
   K2: N => [1.0241 + .2863 * c(N) + .0083 * c(2 * N) - .0015 * c(3 * N), -17.74 * s(N) + .68 * s(2 * N) - .04 * s(3 * N)], J1: N => [1.0129 + .1676 * c(N) - .017 * c(2 * N) + .0016 * c(3 * N), -12.94 * s(N) + 1.34 * s(2 * N) - .19 * s(3 * N)], OO1: N => [1.1027 + .6504 * c(N) + .0317 * c(2 * N) - .0014 * c(3 * N), -36.68 * s(N) + 4.02 * s(2 * N) - .57 * s(3 * N)] };
   for (const k in D) for (let N = -720; N <= 720; N += 5) { const m = MAREA.nodo(N, 33)[k], d = D[k](N); apunta('nodoF', m[0] - d[0]); apunta('nodoU', m[1] - d[1]); }
-  if (peor.nodoF > .003 || peor.nodoU > .2) fail('las correcciones del nodo no son las suyas:', peor.nodoF, peor.nodoU); }
+  if (peor.nodoF > .003 || peor.nodoU > .2) fail('las correcciones del nodo no son las suyas:', peor.nodoF, peor.nodoU);
+  /* la de la onda de tres al día, que esas series no traen, es la de la Luna elevada a uno y medio */
+  for (let N = 0; N < 360; N += 30) { const m = MAREA.nodo(N, 33); if (!rel(m.M3[0], m.M2[0] ** 1.5) || !igual(m.M3[1], 1.5 * m.M2[1])) { fail('la corrección de la onda de tres al día no es la suya'); break; } } }
+/* y los números de las dos fuentes, tecleados otra vez: uno mal copiado en la cuarta cifra no lo vería ninguna de esas cuentas. Las
+   longitudes, de Meeus; las correcciones, de Schureman */
+{ const m = read('mareas-mat.js'), falta = (de, l, n = 1) => l.filter(x => (m.match(new RegExp('(?<![\\d.])' + x.replace(/\./g, '\\.') + '(?!\\d)', 'g')) || []).length !== n).forEach(x => fail('en mareas-mat.js no está, o no las veces que debe, el número', x, 'de', de));
+  falta('Meeus', ['218.3164477', '280.46646', '83.3532465', '125.0445479', '1934.1362891', '282.93735']); falta('Meeus', ['481267.88123421', '36000.76983', '4069.0137287', '1.71946'], 2);
+  falta('Schureman', ['.9137', '.03569', '.08968', '1.01883', '.64412', '.91544', '.37988', '.72137', '.016358', '.8965', '.6001', '.1006', '.3347', '19.0444', '2.7702', '.0981', '.0727']); }
 /* Los ángulos: el mar del dibujo a 45° N, 0° sale de dónde están la Luna y el Sol, sin ninguna onda. Se descompone en las suyas (369
    días, hora a hora, por mínimos cuadrados) y cada una tiene que medir lo que la teoría dice que mide en un mar que cubriera la
    Tierra (Cartwright y Tayler, 1971; en metros, con lo que toca a 45°) y llegar a su hora: sin retraso */
@@ -107,7 +114,10 @@ for (const id of ['cadiz', 'las-palmas', 'brest', 'saint-malo', 'cuxhaven', 'nue
   const media = va[0] + suma(va.map(x => { const d = x - va[0]; return d - 12.4206 * Math.round(d / 12.4206); })) / va.length, d = media - r; apunta('retraso', d - 12.4206 * Math.round(d / 12.4206));
 }
 if (peor.retraso > .1) fail('lo que la pleamar le saca a la Luna no es lo suyo:', peor.retraso, 'horas');
-for (const [o, f] of [[{ M2: [1, 0], S2: [.5, 0], K1: [.2, 0], O1: [.1, 0] }, .2], [{ M2: [.1, 0], K1: [.3, 0] }, 3]]) if (!rel(MAREA.forma(o), f)) fail('la proporción entre las ondas de una al día y las de dos no es la suya');
+for (const [o, f] of [[{ M2: [1, 0], S2: [.5, 0], K1: [.2, 0], O1: [.4, 0] }, .4], [{ M2: [.1, 0], K1: [.3, 0] }, 3]]) if (!rel(MAREA.forma(o), f)) fail('la proporción entre las ondas de una al día y las de dos no es la suya');
+
+/* La marea de un día es la mayor de las que lo tocan, aunque empiece la víspera o acabe al día siguiente */
+{ const E = [[0, 0, -1], [10, 5, 1], [20, 1, -1], [30, 2, 1]]; for (const [a, b, m] of [[2, 8, 5], [12, 18, 4], [8, 12, 5], [22, 28, 1], [15, 25, 4], [31, 40, 0]]) if (MAREA.mayor(E, a, b) !== m) fail('la marea de un rato no es la mayor de las que lo tocan:', a, b, MAREA.mayor(E, a, b)); }
 
 /* ---------- 2. contra quien lo sabe: las predicciones oficiales de la NOAA y el atlas de satélites ---------- */
 /* Predicciones de la NOAA (Center for Operational Oceanographic Products and Services, https://tidesandcurrents.noaa.gov), leídas el 23
@@ -152,6 +162,8 @@ for (const id in ATLAS) { const { lat, lon, km } = ATLAS[id], [d, m] = cerca(lat
 /* La proyección, contra la de «El mapa que miente», y de vuelta */
 { const ee = GEO.equalEarth(), o = [0, 0], az = dado(5); for (let i = 0; i < 2000; i++) { const la = 180 * az() - 90, lo = 360 * az() - 180; ee.fwd(lo * RAD, la * RAD, o); const [x, y] = MAPA.plano(la, lo); apunta('proyeccion', x - (o[0] / ee.W + 1) / 2); apunta('proyeccion', y - (1 - o[1] / ee.H) / 2); const [u, w] = MAPA.donde(la, lo), q = MAPA.lugar(u, w); if (Math.abs(la) < 89 && (!q || grados(la, lo, ...q) > 1e-4)) fail('el mapa no vuelve al sitio del que salió:', la, lo, q); }
   if (peor.proyeccion > 1e-9 || !rel(MAPA.ASPECTO, ee.W / ee.H, 1e-9)) fail('el mapa no es el Equal Earth de «El mapa que miente»:', peor.proyeccion); if (MAPA.lugar(.01, .02) || MAPA.lugar(.5, 1.2)) fail('el mapa da un sitio fuera de sus bordes'); }
+/* El borde cae en el estrecho de Bering, entre los cabos Dezhniov (169,65° O) y Príncipe de Gales (168,1° O): no parte ni Siberia ni Alaska */
+if (!(MAPA.LON0 - 180 > -169.65 && MAPA.LON0 - 180 < -168.1)) fail('el borde del mapa no cae en el estrecho de Bering:', MAPA.LON0);
 /* Cada píxel, en su celda; y el mapa conserva las superficies: el trozo verde ocupa en él la parte del mar que dice la cuenta */
 const W = 720, H = Math.round(W / MAPA.ASPECTO), Q = MAPA.lienzo(W, H), VERDES = new Uint32Array(W * H);
 { const az = dado(3); for (let i = 0; i < 4000; i++) { const x = Math.floor(az() * W), y = Math.floor(az() * H), p = y * W + x, q = MAPA.lugar((x + .5) / W, (y + .5) / H); if (!q) continue; const la = 89.5 - Math.floor(Q.c[p] / NX) - Q.fy[p], lo = Q.c[p] % NX - 179.5 + Q.fx[p]; if (Q.c[p] < 0 || Math.abs(q[0]) < 88.9 && grados(la, lo, ...q) > .01) { fail('un píxel del mapa mira donde no es:', x, y, q, la, lo); break; } } }
@@ -167,7 +179,7 @@ if (ANCHO_VERDE !== 1 || !igual(VERDE, MAPA.parte(M), 1e-4) || !igual(TROPICO, M
 /* La raya amarilla: donde está, es pleamar. Se mira la altura un rato antes y un rato después */
 { const t = Date.UTC(2026, 11, 24, 5), hora = (f, tope) => { for (let q = -tope; q <= tope; q += 5) { const x = f(t + q * MIN); if (x > f(t + (q - 5) * MIN) && x >= f(t + (q + 5) * MIN)) return true; } return false; };
   MAPA.alturasDibujo(M, t); let C = MAPA.crestas(M, false), n = 0, si = 0; for (let i = 0; i < C.length; i += 4) { const v = ASTRO.vecOf((C[i] + C[i + 2]) / 2, (C[i + 1] + C[i + 3]) / 2); n++; if (hora(u => MAREA.dibujo(v, u), 10)) si++; } if (n < 100 || si !== n) fail('en el dibujo, la raya amarilla no va por donde es pleamar:', si, 'de', n);
-  MAPA.alturas(M, t); C = MAPA.crestas(M, true); n = si = 0; const FF = new Map(), fz = u => { if (!FF.has(u)) FF.set(u, MAREA.fases(u)); return FF.get(u); };
+  MAPA.alturas(M, t); C = MAPA.crestas(M, true); n = si = 0; if (C.some((x, i) => i % 2 === 0 && Math.abs(x) > 66)) fail('la raya amarilla pasa de los 66 grados, donde ya no miden los satélites'); const FF = new Map(), fz = u => { if (!FF.has(u)) FF.set(u, MAREA.fases(u)); return FF.get(u); };
   for (let i = 0; i < C.length; i += 4) { const la = (C[i] + C[i + 2]) / 2, lo = (C[i + 1] + C[i + 3]) / 2, m = Math.floor(90 - la) * NX + ((Math.floor(lo + 180) % NX) + NX) % NX; if (!M.ok[m] || altoDe(m, 'M2') < .1) continue; n++; if (hora(u => suma(M.ondas.map(k => { const [a, b] = enCelda(m, k), f = fz(u)[k]; return f[1] * (a * Math.cos(f[0]) + b * Math.sin(f[0])); })), 45)) si++; } if (n < 100 || si < .95 * n) fail('en el mar de verdad, la raya amarilla no va por donde es pleamar:', si, 'de', n); }
 /* Los puntos donde la Luna no mueve el mar, contra los del atlas entero, celda a celda de un octavo de grado (contados aparte, en Python):
    dónde están y hacia dónde gira la pleamar a su alrededor */
@@ -183,11 +195,22 @@ const QUIETOS = [[49.3, -40.2, -1], [27.6, -137.7, -1], [17.1, -64.5, -1], [1.7,
 const sinRepetir = l => new Set(l).size === l.length, IDS = PUERTOS.map(p => p.id), sitio = id => MEDIDOS[id] || ATLAS[id], CUANTOS = PUERTOS.length;
 if (j(VISTAS) !== j(['caer', 'luna-y-sol', 'mar']) || j(MODOS) !== j({ caer: ['clavada', 'suelta', 'tierra'], mar: ['dibujo', 'real', 'acierto'] })) fail('las salas, o sus maneras de mirar, han cambiado: revisar esta comprobación');
 for (const [que, l, z] of [['fichas', FICHAS, true], ['notas', NOTAS, true], ['paradas', RECORRIDO], ['puertos', PUERTOS]]) { if (!sinRepetir(l.map(x => x.id))) fail('hay', que, 'repetidas'); if (z) for (const x of l) if (!CERTEZAS.includes(x.z)) fail('la certeza de', x.id, 'no existe:', x.z); }
+/* qué certeza tiene cada cosa, tecleada otra vez: una cuenta no se da por medida, ni un modelo por una cuenta */
+const CERTEZA_DE = { caida: 'cal', dibujo: 'mod', puerto: 'med', atlas: 'mod', acierto: 'cal', navegar: 'convenio', centrifuga: 'cal', maestros: 'doc', galileo: 'doc', canal: 'cal', fundy: 'doc', una: 'cal', suelo: 'mod', kelvin: 'doc', satelites: 'mod', relojes: 'cal', fuera: 'convenio' };
+for (const x of FICHAS.concat(NOTAS)) if (CERTEZA_DE[x.id] !== x.z) fail('la certeza de', x.id, 'ha cambiado: revisar esta comprobación:', x.z);
 if (!same(IDS, Object.keys(MEDIDOS).concat(Object.keys(ATLAS))) || Object.keys(MEDIDOS).length + Object.keys(ATLAS).length !== CUANTOS) fail('los puertos de la lista no son los que tienen ondas');
 /* cada puerto, en un huso que el navegador conoce y que va con su longitud; y su eje, con sitio para la suma de sus ondas */
 const formato = {}, partes = (ms, tz) => Object.fromEntries((formato[tz] = formato[tz] || new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' })).formatToParts(ms).map(q => [q.type, +q.value])), adelanto = (ms, tz) => { const q = partes(ms, tz); return Date.UTC(q.year, q.month - 1, q.day, q.hour, q.minute) - Math.floor(ms / MIN) * MIN; };
 for (const { id, tz } of PUERTOS) { try { const v = adelanto(Date.UTC(2026, 11, 24), tz) / HORA - sitio(id).lon / 15; if (Math.abs(v - 24 * Math.round(v / 24)) > 2.6) fail('el huso de', id, 'no va con dónde está:', tz, v.toFixed(1)); } catch (e) { fail('el huso de', id, 'no existe:', tz); } if (suma(Object.values(ondas(id)).map(w => w[0])) > TOPES[TOPES.length - 1]) fail('la marea de', id, 'no cabe en ningún eje'); }
-if (TOPES.some((t, i) => i && t <= TOPES[i - 1])) fail('los topes de los ejes no van de menos a más');
+if (TOPES.some((t, i) => i && t <= TOPES[i - 1]) || TOPES[0] !== .5) fail('los topes de los ejes no van de menos a más, o el primero no es medio metro: una marea de nada tiene que verse como lo que es');
+/* y la hora de cada sitio, tecleada otra vez: cuánto va por delante de la universal en enero y en julio de 2025. El huso que va con su
+   longitud no basta: Galápagos y Lima caerían bien con el del otro */
+const RELOJ = { '1 2': 'santander bilbao gijon coruna vigo huelva cadiz tarifa algeciras malaga alicante valencia barcelona palma ceuta brest saint-malo marsella napoles venecia ijmuiden cuxhaven bergen estocolmo', '0 1': 'arrecife las-palmas tenerife cascais newlyn avonmouth southampton dover liverpool leith dublin', '-1 0': 'ponta-delgada', '0 0': 'reikiavik dakar',
+  '-5 -4': 'tasiujaq boston nueva-york miami', '-4 -3': 'spencers-island saint-john', '-8 -7': 'vancouver los-angeles san-francisco seattle san-felipe', '-6 -5': 'pensacola', '-10 -10': 'honolulu papeete', '-7 -7': 'mazatlan', '-6 -6': 'acapulco veracruz progreso puerto-limon galapagos', '-5 -5': 'balboa colon cartagena buenaventura la-libertad callao', '-4 -4': 'san-juan puerto-plata la-guaira',
+  '-3 -4': 'antofagasta valparaiso puerto-montt', '-5 -6': 'pascua', '-3 -3': 'ushuaia puerto-madryn mar-del-plata buenos-aires rio fortaleza', '2 3': 'alejandria', '2 2': 'ciudad-del-cabo durban', '3 3': 'zanzibar', '4 4': 'mascate', '5 5': 'karachi', '5.5 5.5': 'colombo', '8 8': 'singapur manila hong-kong fremantle broome', '7 7': 'yakarta hon-dau', '9 9': 'tokio',
+  '10.5 9.5': 'port-adelaide', '11 10': 'melbourne sidney', '10 10': 'cairns karumba', '9.5 9.5': 'darwin', '13 12': 'auckland wellington' };
+if (!same(IDS, Object.values(RELOJ).join(' ').split(' '))) fail('en la lista de los relojes sobra o falta algún puerto');
+for (const k in RELOJ) for (const id of RELOJ[k].split(' ')) { const p = PUERTOS.find(q => q.id === id); try { const v = p && [0, 6].map(m => adelanto(Date.UTC(2025, m, 15, 12), p.tz) / HORA).join(' '); if (v !== k) fail('la hora de', id, 'no es la de su sitio:', v, 'en vez de', k); } catch (e) {} }
 for (const id in MEDIDOS) { const q = MEDIDOS[id]; if (!(q.de in QUIEN) || !(q.a[0] >= 1840 && q.a[1] >= q.a[0] && q.a[1] <= 2025) || !(Math.abs(q.lat) < 66.6) || !(Math.abs(q.lon) <= 180)) fail('la ficha de', id, 'no vale:', j([q.de, q.a, q.lat, q.lon])); }
 for (const k in QUIEN) if (!Object.values(MEDIDOS).some(q => q.de === k)) fail('sobra', k, 'entre quienes midieron');
 for (const f of ['mareas-mar.js', 'mareas-puertos.js']) { const t = read(f); if (!/con licencia CC BY 4\.0/.test(t) || !/Cambios respecto al original/.test(t) || !/https:\/\/doi\.org\/10\.17882\/(79489|109129)/.test(t)) fail(f, 'debe decir de quién son los datos, con qué licencia y qué se ha cambiado'); }
@@ -202,6 +225,10 @@ for (const p of RECORRIDO) {
   if (p.vista !== 'luna-y-sol' && !MODOS[p.vista].includes(p.v) || p.vista !== 'caer' && (!IDS.includes(p.p) || !vale(p.t || '')) || 'h' in p && !enPaso(p.h, CAIDA)) fail('la parada', p.id, 'pone algo que no vale');
 }
 if (RECORRIDO.map(p => VISTAS.indexOf(p.vista)).some((v, i, l) => i && v < l[i - 1]) || RECORRIDO[0].id !== 'clavada') fail('el recorrido no va de sala en sala, o no empieza por la Tierra clavada');
+/* cada parada enseña lo que cuenta su texto: su manera de mirar, su puerto y, en el reloj de ese puerto, su día y su hora */
+const ENSENA = { clavada: 'clavada', suelta: 'suelta', tierra: 'tierra', vivas: 'cadiz 24-12-2026 2:30', muertas: 'cadiz 17-12-2026 7:00', empate: 'port-adelaide 15-5-2027 12:00', dibujo: 'dibujo cadiz 24-12-2026 2:00', real: 'real cadiz 24-12-2026 2:00', acierto: 'acierto cadiz 24-12-2026 6:00', panama: 'real colon 24-12-2026 15:00', compas: 'real alicante 24-12-2026 13:00' };
+if (!same(RECORRIDO.map(p => p.id), Object.keys(ENSENA))) fail('las paradas no son las que esta comprobación tiene tecleadas');
+for (const p of RECORRIDO) { let v = [p.v, p.p].filter(Boolean).join(' '); if (p.t && IDS.includes(p.p)) { const q = partes(Date.parse(p.t + 'Z'), PUERTOS.find(x => x.id === p.p).tz); v += ` ${q.day}-${q.month}-${q.year} ${q.hour}:${String(q.minute).padStart(2, '0')}`; } if ('h' in p) v += ' ' + p.h; if (v !== ENSENA[p.id]) fail('la parada', p.id, 'ya no enseña lo que cuenta su texto:', v); }
 /* y no acaba en que la Luna no pinta nada: la última parada dice que el ritmo es suyo */
 if (RECORRIDO[RECORRIDO.length - 1].id !== 'compas') fail('el recorrido no acaba en el ritmo que pone la Luna');
 
@@ -259,6 +286,8 @@ for (const [que, l] of [['fi.', CALCULADAS["T.ui['fi.' + k]"]], ['', FRASES['T.f
 if (/=\s*T\.(ui|f)\s*[,;]/.test(codigo) || [...codigo.matchAll(/T\.f\[[^\]]*\]/g)].some(m => !(m[0] in FRASES))) fail('mareas-app.js pide textos de una manera que esta comprobación no sigue');
 const uiApp = [...new Set(pide.map(q => q[1]).filter(Boolean).concat(...Object.values(CALCULADAS)))], fApp = [...new Set([...codigo.matchAll(/T\.f\.(\w+)/g)].map(m => m[1]).concat(...Object.values(FRASES)))];
 for (const nombre of ['mareas-app.js', 'mareas-mat.js', 'mareas-mapa.js', 'mareas-data.js', 'mareas-mar.js']) if (/[áéíóúñ¿¡]/i.test(read(nombre).replace(/\/\*[\s\S]*?\*\//g, ''))) fail(nombre, 'parece llevar texto en español fuera de los comentarios (va en mareas-textos.<idioma>.js)');
+/* y sin tildes: ninguna cadena de la lógica empieza como una frase ni lleva dos palabras seguidas, salvo los nombres de las teclas y las letras */
+for (const [, a, b] of codigo.matchAll(/'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`/g)) { const s = (a === undefined ? b.replace(/\$\{(?:[^{}]|\{[^{}]*\})*\}/g, '§').replace(/<[^<>]*>/g, ' ') : a.replace(/<[^<>]*>/g, ' ')).trim(); if (a !== undefined && /^(use strict|"Instrument Sans",ui-sans-serif,system-ui,sans-serif|Escape|Enter|Arrow(Left|Right)|Page(Down|Up)?)$/.test(s)) continue; if (/^\p{Lu}\p{Ll}{2,}/u.test(s) || a !== undefined && /\p{L}{2,} \p{L}{2,}/u.test(s)) fail('mareas-app.js parece llevar texto (va en mareas-textos.<idioma>.js):', s.slice(0, 60)); }
 /* fuera de los marcadores, de los scripts y de los estilos, la plantilla no lleva más letras que los nombres de las teclas
    (<kbd>) y los números de las salas; y los rótulos que no se ven (aria-label, title…) son marcadores */
 { const limpio = tpl.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->|<kbd>[^<]*<\/kbd>/g, '');
@@ -285,6 +314,9 @@ for (const nombre of ['mareas-app.js', 'mareas-mat.js', 'mareas-mapa.js', 'marea
   /* un peso de letra que solo usa el dibujo llega cuando ya está pintado: sin esto, algún rótulo se queda con la letra del sistema */
   if (!/document\.fonts\.ready\.then\(\(\) => \{ measure\(\); \}\)/.test(app) || !/document\.fonts\.addEventListener\('loadingdone', \(\) => \{ measure\(\); \}\)/.test(app) || !/clave = \[[^\]]*\bletras\]/.test(app) || !/\bletras\+\+;/.test(app)) fail('mareas-app.js debe volver a pintar cuando llega una tipografía, también lo que guarda ya dibujado');
   if (!/\nstage\.addEventListener\('touchend', e => \{\s*if \(atendido && e\.cancelable\) e\.preventDefault\(\);\s*\}, \{ passive: false \}\);/.test(app) || !/\naddEventListener\('pointerdown', \(\) => \{\s*atendido = 0;\s*\}, true\)/.test(app)) fail('mareas-app.js: falta anular lo que el navegador manda detrás de un toque ya atendido, o ponerlo a cero con cada toque nuevo');
+  /* y anula el arrastre: si no, Chromium cree que el toque que sigue a un arrastre rápido es para frenarlo, y se lo calla */
+  if (!/\nstage\.addEventListener\('touchmove', e => \{\s*if \(e\.cancelable\) e\.preventDefault\(\);\s*\}, \{ passive: false \}\);/.test(app)) fail('mareas-app.js: el visor debe anular el «touchmove»: sin eso, el toque que sigue a un arrastre rápido se pierde');
+  if (!/if \(arr\.va && !p\) llevar\(e\)/.test(app) || !/if \(a\.va\) \{ if \(a\.z\.q !== 'puerto'\) soltarla\(a\); \}\n\s*else if \(e\.type === 'pointerup'\)/.test(app)) fail('mareas-app.js: arrastrar por el mapa no debe elegir un puerto');
   if (!/atendido = 0;/.test(quita) || !/e\.target !== stage/.test(quita) || !/e\.stopPropagation\(\)/.test(quita) || !/e\.preventDefault\(\)/.test(quita)) fail('mareas-app.js: falta el «click» en captura que descarta el que llega tras un toque atendido y no cae en el visor'); }
 /* los pasos de aprieto y sus mínimos: cada clase existe en los estilos, y los mínimos bajan */
 { const m = /const APRIETO = \[([^\]]*)\], MINIMO = \{([^}]*)\}, BAJO = \[([\d, ]+)\]/.exec(app), clases = m ? [...m[1].matchAll(/'(\w+)'/g)].map(x => x[1]) : [], bajan = s => { const n = (s || '').split(',').map(Number); return n.length === clases.length && n.every((x, i) => x > 0 && (!i || x < n[i - 1])); };
@@ -360,6 +392,12 @@ const CALLA = { lecRetraso: a => a[2] === 0 ? [] : a, lecAltura: a => a[2] === 0
 const CORTAS = [['ui', 'cv.navega', 'cv.navega.c'], ['ui', 'cv.atlas', 'cv.atlas.c'], ['ui', 'cv.pleamar', 'cv.pleamar.c'], ['ui', 'cv.quieto', 'cv.quieto.c'], ['f', 'cvAcierto', 'cvAciertoC']];
 /* lo que no puede faltar por mucho que se acorte: que no sirve para navegar y que la curva es de satélite */
 const DICE = { es: { navegar: /no sirve para navegar/i, satelite: /satélite/, luna: /con la Luna/ }, en: { navegar: /not for navigation/i, satelite: /satellite/, luna: /with the Moon/ } };
+/* los puertos que nombra cada texto, en los dos idiomas los mismos; si nombra uno que no está aquí, o deja de nombrarlo, se dice */
+const NOMBRA = { 'historias.alicante': 'alicante', 'historias.tarifa': 'cadiz malaga', 'historias.balboa': 'colon', 'historias.colon': 'balboa', 'notas.maestros.d': 'cadiz', 'notas.relojes.d': 'alicante hong-kong ijmuiden san-felipe vigo', 'pasos.muertas.d': 'cadiz', 'pasos.empate.d': 'port-adelaide', 'pasos.panama.d': 'balboa colon', 'pasos.compas.d': 'alicante tasiujaq' };
+/* las cuentas dichas con palabras, que no se ven como cifras: en qué textos están. Son las que «creer» acaba de repasar */
+const PALABRAS = { es: [[/medio metro/i, 'ui «lec.metros»', 'fichas.caida.d', 'notas.suelo.d'], [/la mitad/i, 'fichas.dibujo.d', 'pasos.vivas.d', 'pasos.muertas.d']], en: [[/half a metre/i, 'ui «lec.metros»', 'fichas.caida.d', 'notas.suelo.d'], [/\bhalf\b(?! a metre| an hour)/i, 'fichas.dibujo.d', 'pasos.vivas.d', 'pasos.muertas.d']] };
+/* de quién son los datos y con qué licencia: sin esto no se pueden usar */
+const DE_QUIEN = [['fichas.atlas.f', /EOT20.*Hart-Davis.*2021.*Creative Commons.*\(CC BY\).*Natural Earth/], ['fichas.acierto.f', /EOT20.*Hart-Davis.*2021/], ['f.midio (caso 1)', /TICON-4.*Hart-Davis.*2025.*Creative Commons.*\(CC BY\)/], ['fichas.caida.f', /DE440.*JPL|JPL.*DE440/]];
 const texts = {}, summary = [], figSummary = [], junto = d => [].concat(d).join(' | ');
 for (const lang of langs) {
   const file = 'mareas-textos.' + lang + '.js', T = texts[lang] = loadTexts(path.join(here, file)), tref = texts.es, err = (...a) => fail(file + ':', ...a);
@@ -416,15 +454,20 @@ for (const lang of langs) {
     for (const x of figs) if (!nums.some(n => cabe(x, n))) err(what, 'dice una cifra que esta comprobación no calcula:', x); };
   for (const what of Object.keys(DEBE)) if (!/^notas\.\w+$/.test(what) && !(what in T.todos)) err('no existe el texto', what);
   for (const [what, s] of todos) if (typeof s === 'string' && !/^(f|notas)\./.test(what)) mira(what, s, DEBE[what] || []);
+  { const limpio = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), nombra = s => IDS.filter(id => new RegExp('(?<![\\p{L}-])' + limpio(T.puertos[id][0]) + '(?![\\p{L}-])', 'u').test(s)).sort();
+    for (const [what, s] of todos) { if (typeof s !== 'string' || /^(f|puertos)\.|^historias\.(?!alicante|tarifa|balboa|colon)/.test(what)) continue; const n = nombra(s).join(' '); if (n !== (NOMBRA[what] || '')) err(what, 'nombra', n || 'ningún puerto', 'y debería nombrar', NOMBRA[what] || 'ninguno'); }
+    for (const [re, ...donde] of PALABRAS[lang]) { const hay = todos.filter(q => typeof q[1] === 'string' && re.test(q[1])).map(q => q[0]); if (!same(hay, donde)) err('lo que se dice con palabras ha cambiado de sitio:', String(re), j(hay)); }
+    for (const [what, re] of DE_QUIEN) if (!re.test(T.todos[what] || '')) err(what, 'no dice de quién son los datos, o con qué licencia'); }
   for (const o of NOTAS) mira('notas.' + o.id, T.notas[o.id].n + ' | ' + T.notas[o.id].d, DEBE['notas.' + o.id] || [NaN]);
   for (const [what, s] of todos) {
     if (typeof s !== 'string') continue;
     /* el mapa, la curva, la lectura y los botones cambian de sitio con la pantalla: ningún texto puede decir dónde están. Lo que está por
        encima o por debajo de su nivel medio es el mar, y eso sí se dice */
-    if (/\b(a la (izquierda|derecha)|al lado del|(on|to) the (left|right)|(left|right)-hand|next to|beside)\b/i.test(s) || /(dibujo|mapa|curvas?|lectura|cifras?|botón|botones|mandos?|lista) (de |más )?(arriba|abajo|encima|debajo|al lado)/i.test(s) || /\b(above|below|under|beneath) the (drawing|map|curves?|reading|figures?|buttons?|sliders?|list)\b|\b(drawing|map|curves?|reading|figures?|buttons?|sliders?|list) (above|below)\b/i.test(s)) err(what, 'dice dónde está algo, y eso cambia con la pantalla');
+    if (/\b(a la (izquierda|derecha)|al lado del|(on|to) the (left|right)|(left|right)-hand|next to|beside)\b/i.test(s) || /(dibujo|mapa|curvas?|lectura|cifras?|botón|botones|mandos?|lista|rayas?|círculos?|rótulos?) (de |más )?(arriba|abajo|encima|debajo|al lado)/i.test(s) || /\b(above|below|under|beneath) the (drawing|map|curves?|reading|figures?|buttons?|sliders?|list|lines?|circles?|labels?)\b|\b(drawing|map|curves?|reading|figures?|buttons?|sliders?|list|lines?|circles?|labels?) (above|below)\b/i.test(s)) err(what, 'dice dónde está algo, y eso cambia con la pantalla');
     if (/\d{5,}/.test(s.replace(/\d[.,]\d+/g, ''))) err(what, 'tiene una cifra larga sin separar los miles');
     if (lang === 'es' && /(?<!\p{L})(de|a) el(?!\p{L})/iu.test(s)) err(what, 'dice «de el» o «a el» en vez de «del» o «al»');
     if (/["']/.test(s)) err(what, 'lleva comillas o apóstrofos rectos');
+    if (lang === 'en' && /\b(centers?|meters?|(kilo|centi)meters?|colors?|colored|gray|favor(ite)?|neighbors?|harbors?|traveled|modeled|labeled|analyze[ds]?)\b/i.test(s)) err(what, 'no lleva la ortografía británica');
     /* aquí se cae: la fuerza centrífuga solo sale en la nota que dice por qué no hace falta */
     if (/centr[ií]fug/i.test(s) && !what.startsWith('notas.centrifuga.')) err(what, 'habla de la fuerza centrífuga, y el segundo bulto no se explica con ella');
   }

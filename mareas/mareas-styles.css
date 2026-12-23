@@ -177,6 +177,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .ficha .fi-f{font-size:13px;line-height:1.4;margin-bottom:10px}
 .ficha .fi-f b{font-weight:500;color:var(--ink)}
 .fi-nav{display:flex;gap:8px}
+.fi-nav .chipb{min-width:40px;justify-content:center}
 
 /* varios */
 #hint{position:fixed;left:50%;top:50%;transform:translate(-50%,0);background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13.5px;pointer-events:none;z-index:4;transition:opacity .6s;white-space:nowrap}
@@ -220,7 +221,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   /* un deslizador ocupa 28 px de alto y un botón, 36: con 12 entre filas, sus centros quedan a 44; dos deslizadores seguidos piden 16 */
   .fila{gap:12px 12px}
   .pie{display:flow-root;margin-top:-3px}
-  #b-datos{float:right;margin:3px 0 3px 12px}
+  #b-datos{float:right;margin:6px 0 3px 12px}      /* 6 px: con menos, su zona pisaría la del mando de encima */
   .btn{padding:7px 14px}
   .campo{flex:1 1 150px;max-width:none;min-width:0;gap:8px}
   #c-t label,#c-h label{display:none}
@@ -235,7 +236,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 @media (max-width:380px){
   .brand h1{font-size:13.5px}
   .tools{gap:12px}
-  .ib{width:32px;height:32px}
+  .tools .ib{width:32px;height:32px}      /* el de andar se queda en 36: junto al mando no le cabe más zona */
   .salas button{padding:6px 7px 6px 4px;font-size:12.5px;gap:4px}
   .salas b{width:18px;height:18px}
   .seg button{padding:5px 8px;font-size:12.5px}
@@ -277,7 +278,8 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .low .top{position:absolute;right:calc(18px + env(safe-area-inset-right,0px));top:calc(8px + env(safe-area-inset-top,0px));left:auto}
 .low .brand{display:none}
 .low .tools{gap:10px}
-.low .ib{width:34px;height:34px}
+.low .tools .ib{width:34px;height:34px}
+.low .anda{width:36px;height:36px}
 .low .banda{padding-right:140px;gap:6px 8px}
 .low .salas button{padding:5px 12px 5px 6px}
 .low .seg button{padding:4px 11px;font-size:13px}
