@@ -79,7 +79,7 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .ficha-m .hueco{fill:var(--tint)}
 
 /* pie: controles de la sala y lectura */
-.dock{position:fixed;left:0;right:0;bottom:0;padding:10px calc(18px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px));background:var(--void);border-top:1px solid var(--line);z-index:5;display:flex;flex-direction:column;gap:10px}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px calc(18px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px));background:var(--void);border-top:1px solid var(--line);z-index:5;display:flex;flex-direction:column;gap:11.5px}
 .dock>*{width:100%;max-width:1240px;margin-left:auto;margin-right:auto}
 /* Un campo (rótulo, mando y valor) no se encoge por debajo de lo que ocupa su contenido: si no cabe junto a lo demás, lo
    demás baja a otra línea. */
@@ -90,7 +90,10 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 #c-n,#c-d{flex:1 1 260px}
 #c-p{flex:1 1 180px;max-width:320px}
 #c-r{flex:1 1 300px;max-width:440px}
+/* el sitio del valor más largo, para que el mando no cambie de ancho mientras se arrastra */
 #o-p{min-width:5ch}
+#o-r{min-width:16.2ch}
+.par{display:contents}      /* los veranos y su botón: en columna, los dos en su propia línea */
 /* el deslizador responde en 44 px de alto y ocupa 28: lo que le sobra, y 8 px a cada lado, se lo quita el margen */
 input[type=range]{-webkit-appearance:none;appearance:none;position:relative;background:transparent;height:44px;margin:-8px;padding:0 8px;width:136px;min-width:76px;flex:1 1 136px;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}
@@ -103,7 +106,7 @@ input[type=range]:focus-visible{outline-offset:-8px;border-radius:16px}
 .chipb:hover{color:var(--ink);background:rgba(255,255,255,.06)}
 .chipb[aria-pressed="true"]{color:var(--ink);border-color:var(--tint);background:rgba(255,255,255,.1)}
 .chipb.redondo{padding:5px 11px;font-size:15px;line-height:1.2}
-.pie{display:flex;align-items:center;gap:20px}
+.pie{display:flex;align-items:center;gap:20px;min-height:36px}      /* aunque la lectura sea corta, el botón queda a 44 px de los de encima */
 /* La lectura no se corta a media frase: donde tiene tope de alto, encuesta-app.js le quita frases enteras, las últimas,
    hasta que cabe. */
 .lectura{flex:1;min-width:0;margin:0;font-size:13.5px;line-height:1.45;color:var(--dust);min-height:2.9em;overflow:hidden;-webkit-user-select:text;user-select:text}
@@ -196,18 +199,24 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .c-nav .btn{padding:6px 11px;font-size:13px}
   #cartela .x{margin-left:2px}
   .idioma a::before,.mas::before{inset:-16px -4px -6px}
-  .dock{padding:8px calc(12px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));gap:9.5px}
-  .fila{gap:9.5px 10px}
+  .dock{padding:8px calc(12px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));gap:12px}
+  /* un deslizador ocupa 28 px de alto y un botón, 36: con 12 entre filas, sus centros quedan a 44; dos deslizadores seguidos piden 16 */
+  .fila{gap:12px 10px}
+  #f-urnas{row-gap:16px}
+  .pie{margin-top:-3px}
   .btn{padding:7px 14px}
   .ficha-m{padding:5px 16px 5px 7px}
   .campo{flex:1 1 100%;max-width:none;min-width:0}
   .campo output{min-width:0}
   #c-n,#c-d,#c-r{flex:1 1 100%;max-width:none}
-  #c-p{flex:1 1 150px;gap:7px}
+  #c-p{flex:1 1 150px;max-width:none;gap:7px}
   #c-p input{min-width:64px}
-  #o-n,#o-d{min-width:14ch}
+  #o-n,#o-d{min-width:12.3ch}
+  #o-p{min-width:4ch}
+  #o-r{min-width:16.2ch}
+  .par{display:flex;flex-wrap:wrap;align-items:center;gap:12px 10px;flex:1 0 100%}
   /* «De dónde sale» sube a la primera línea de las salas 2 y 3, que tiene sitio, y la lectura se queda con todo el ancho */
-  body:not([data-vista="moneda"]) #b-datos{position:absolute;top:13px;right:calc(12px + env(safe-area-inset-right,0px))}
+  body:not([data-vista="moneda"]) #b-datos{position:absolute;top:11px;right:calc(12px + env(safe-area-inset-right,0px))}
   .seg button{padding:5px 9.5px;font-size:13px}
   .seg button small{display:none}
   .chipb{padding:5px 10px}
@@ -236,6 +245,11 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .salas b{display:none}
   .salas button{padding:6px 9px}
   body:not([data-vista="moneda"]) #b-datos{position:relative;top:0;right:0}
+  .pie{margin-top:0}
+  /* quién contesta más, en dos líneas: lo que se dice y el mando */
+  #c-r{flex-wrap:wrap;row-gap:4px}
+  #c-r output{margin-left:auto}
+  #c-r input{order:1;flex-basis:100%}
 }
 /* Cuando el dibujo se queda sin alto, encuesta-app.js aprieta la interfaz por pasos hasta que quepa (MINIMO dice con cuántos
    píxeles salta cada uno); cada clase se suma a las anteriores. Con el recorrido abierto se retira antes lo que la cartela
@@ -266,7 +280,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .low .salas button{padding:5px 12px 5px 6px}
 .low .seg button{padding:4px 11px;font-size:13px}
 .low .seg button small{display:none}
-.low .dock{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px));gap:5px}
+.low .dock{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px));gap:10.5px}
 .low .fila{gap:4px 12px;flex-wrap:nowrap}
 .low .btn{padding:5px 13px;font-size:13.5px}
 .low .ficha-m{padding:3px 14px 3px 5px}
@@ -274,12 +288,19 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .low .chipb{padding:4px 10px}
 .low .chips{flex-wrap:nowrap}
 .low .vec{display:none}
-.low .campo{min-width:0;flex:1 1 150px;max-width:none;gap:8px}
-.low .campo output{min-width:0}
-.low .campo input{min-width:64px;flex-basis:64px}
+.low .campo{flex:1 1 150px;max-width:none;gap:8px}
+.low #o-n,.low #o-d{min-width:12.3ch}
+.low .campo input{width:64px;min-width:64px;flex-basis:64px}
 .low #c-n{flex:1 1 166px}
 .low #c-p{flex:1 1 184px}
-.low #o-p{min-width:0}
+.low #o-p{min-width:4ch}
+/* Si los mandos no caben en su línea (lo mide encuesta-app.js, ESTRECHA), primero sobra el del corte; después, el valor de la
+   verdad, que está en el eje del dibujo, y algo de aire */
+.low.es1 .sec{display:none}
+.low.es2 #o-p{display:none}
+.low.es2 .fila{column-gap:8px}
+.low.es2 .btn{padding:5px 10px}
+.low.es2 .seg button{padding:4px 8px}
 .low #c-r{flex:1.4 1 300px}
 .low #c-n label,.low #c-d label{display:none}
 @media (max-width:620px){
@@ -290,6 +311,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 }
 /* los botones y los mandos de una sala, en la misma línea */
 .low body:is([data-vista="encuesta"],[data-vista="dos"][data-modo="urnas"]) .dock{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px}
+.low.es2 body:is([data-vista="encuesta"],[data-vista="dos"][data-modo="urnas"]) .dock{column-gap:9px}
 .low .dock>.pie{grid-column:1/-1}
 .low .lectura{min-height:0;font-size:12.5px;line-height:18px;max-height:36px}
 .low.ap4 .lectura{max-height:18px}

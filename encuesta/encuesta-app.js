@@ -117,15 +117,16 @@ function losPares() {
    aprieta por pasos: cada clase de APRIETO retira algo más (encuesta-styles.css dice qué) y se aplica cuando al dibujo le quedan
    menos píxeles de los que la acompañan en la lista de su sala, o en BAJO si es la baja. Al cambiar de tamaño, de sala o de parada se empieza de cero;
    si solo ha cambiado el alto del pie, que es la lectura (apretar === true), no se afloja, para que la interfaz no baile. El
-   aprieto se decide con la lectura entera y después se le quitan las frases que no quepan. En la disposición baja la cartela del
-   recorrido va al lado del dibujo, en una columna que llega hasta el pie (--pie). */
+   aprieto se decide con la lectura entera y después se le quitan las frases que no quepan. En la disposición baja los controles van
+   en una sola línea, y si no caben se retira algo por pasos (ESTRECHA); la cartela del recorrido va al lado del dibujo, en una columna
+   que llega hasta el pie (--pie). */
 const cv = $('#scene'), stage = $('#stage'), dock = $('#dock'), arriba = $('.arriba'), cartela = $('#cartela');
 let ctx = cv.getContext('2d'), dpr = 1;
-const APRIETO = ['ap1', 'ap2', 'ap3', 'ap4'], MINIMO = { moneda: [420, 380, 330, 280], encuesta: [390, 350, 300, 250], dos: [400, 360, 310, 260] }, BAJO = [300, 270, 240, 205], ANCHA = 980;
+const APRIETO = ['ap1', 'ap2', 'ap3', 'ap4'], MINIMO = { moneda: [420, 380, 330, 280], encuesta: [390, 350, 300, 250], dos: [400, 360, 310, 260] }, BAJO = [300, 270, 240, 205], ANCHA = 980, ESTRECHA = ['es1', 'es2'], FILAS = $$('.dock .fila');
 function measure(apretar) {
   S.W = innerWidth; S.H = innerHeight; S.low = S.H < 560 && S.W > S.H; S.mob = S.W <= 760 && !S.low; S.ancha = S.W >= ANCHA && !S.low;
   root.classList.toggle('low', S.low); root.classList.toggle('ancha', S.ancha);
-  if (apretar !== true) { root.classList.remove(...APRIETO); txt(lecturaEl, frases.join(' ')); }
+  if (apretar !== true) { root.classList.remove(...APRIETO, ...ESTRECHA); txt(lecturaEl, frases.join(' ')); if (S.low) ESTRECHA.some(c => FILAS.every(f => f.scrollWidth <= f.clientWidth + 1) || (root.classList.add(c), false)); }
   APRIETO.some((c, i) => { if (dock.getBoundingClientRect().top - arriba.getBoundingClientRect().bottom >= (S.low ? BAJO : MINIMO[S.vista])[i]) return true; root.classList.add(c); });
   ajustarLectura();
   const top = arriba.getBoundingClientRect().bottom, bot = dock.getBoundingClientRect().top;
@@ -352,7 +353,7 @@ function dibEncuesta() {
 /* las cifras: en una ventana ancha, a un lado; si no, junto al montón */
 function cifrasEncuesta(fin, sel, m) {
   const o = L.emb, t = L.pila, c = L.col, r = fin && !subiendo() ? resultados() : null, e = r && sel !== null ? r.e[sel] : null, unas = S.k < TANDA / 5;
-  const una = e === null ? null : [pct(S.p + e), COL.ambar, T.f.cvEsta(puntos(e), Math.round(e * 10))], todas = r && !unas ? [T.f.cvDe(ent(r.dentro), ent(S.k)), COL.cian, T.ui['cv.dentro'], S.k - r.dentro ? T.f.cvFuera(ent(S.k - r.dentro)) : ''] : null;
+  const una = e === null ? null : [pct(S.p + e), COL.ambar, T.f.cvEsta(puntos(e), Math.round(e * 10))], todas = r && !unas ? [T.f.cvDe(ent(r.dentro), ent(S.k)), COL.cian, [T.ui['cv.dentro'], T.ui['cv.dentro.c']], S.k - r.dentro ? T.f.cvFuera(ent(S.k - r.dentro)) : ''] : null;
   if (c) {
     const px = S.low ? 19 : 28; let y = L.emb.y + (S.low ? 14 : 34); y += cifra(T.f.mas(puntos(m)), c.x, y, c.w, TINTA, px, [[[[T.f.cvAl(muchas(S.n)), T.f.cvAlC(muchas(S.n))]]], ...(S.low ? [] : [[renglones(T.ui['cv.noventa'], c.w)]])]) + (S.low ? 28 : 54);
     if (todas) y += cifra(todas[0], c.x, y, c.w, todas[1], px, [[[todas[2]]], ...(todas[3] ? [[[todas[3]], COL.naranja]] : [])]) + (S.low ? 28 : 54);
@@ -381,7 +382,7 @@ function dibTortilla() {
   linea(X(u), Y(u.con), X(v) + 13, Y(u.con), DE_A, 1.2, [3, 4]);
   for (const c of CIS) {
     const on = c === u || c === v, col = c === u ? DE_A : c === v ? DE_B : COL.gris, g = on ? 13 : 9, x = X(c), arriba = Y(c.con + c.margen); ctx.save(); ctx.globalAlpha = on ? .34 : .3; capsulaV(x, arriba, Y(c.con - c.margen), g, col); ctx.restore();
-    disco(x, Y(c.con), on ? 5.5 : 4.5, col); fuente(on ? 13.5 : 12.5, on ? 700 : 500); rotuloSobre(F.pct(c.con / 100, 1), x, c === v && v.con < u.con ? Y(c.con - c.margen) + 16 : arriba - 6, on ? TINTA : TENUE, 'center');          /* si la flecha baja hasta él, la cifra va al otro lado */ fuente(12.5, on ? 700 : 500); rotulo(c.id, x, a.y1 + 16, on ? col : TENUE, 'center');
+    disco(x, Y(c.con), on ? 5.5 : 4.5, col); fuente(on ? 13.5 : 12.5, on ? 700 : 500); rotuloSobre(F.pct(c.con / 100, 1), x, c === v && v.con < u.con ? Math.min(Y(c.con - c.margen) + 16, a.y1 + 3) : arriba - 6, on ? TINTA : TENUE, 'center');          /* si la flecha baja hasta él, la cifra va al otro lado */ fuente(12.5, on ? 700 : 500); rotulo(c.id, x, a.y1 + 16, on ? col : TENUE, 'center');
   }
   /* de una a otra */
   const p = losPares(), d = Math.abs(p.d), xs = X(v) + 13, y1 = Y(u.con), y2 = Y(v.con), hacia = y2 < y1 ? -1 : 1; linea(xs, y1, xs, y2, DE_B, 1.6); if (Math.abs(y2 - y1) > 7) { ctx.beginPath(); ctx.moveTo(xs, y2); ctx.lineTo(xs - 4, y2 - hacia * 6); ctx.lineTo(xs + 4, y2 - hacia * 6); ctx.fillStyle = DE_B; ctx.fill(); }
@@ -434,9 +435,10 @@ function dibUrnas() {
   /* las que preguntaron a muchísima gente */
   corte(o, S.desde, T.f.cvDesde(muchas(S.desde)));
   escala(o, [100, 1000, 10000, 100000, 1000000], S.desde, GRANDES.map(q => [enX(o, falloDe(q)), enY(o, q.n)]));
-  for (const q of GRANDES) {
+  const puestos = []; for (const q of GRANDES) {
     const e = falloDe(q), X = enX(o, clamp(e, -EMBUDO.puntos, EMBUDO.puntos)), y = enY(o, q.n), on = S.raton && S.raton.id === q.id || S.ficha === q.id; disco(X, y, 5, '#fff'); aro(X, y, on ? 11 : 9, '#fff', on ? 2.4 : 1.6); fuente(S.mob ? 12.5 : 13.5, 600);
-    const der = e < 0 || X + 14 + ancho(T.grandes[q.id]) < o.x + o.w; rotuloSobre(T.grandes[q.id], X + (der ? 15 : -15), y + 4.5, '#fff', der ? 'left' : 'right');
+    /* su nombre, si no pisa a otro */
+    const s = T.grandes[q.id], a = ancho(s), der = e < 0 || X + 14 + a < o.x + o.w, x0 = der ? X + 15 : X - 15 - a; if (puestos.some(([p, w, v]) => Math.abs(v - y) < 14 && x0 < p + w + 4 && p < x0 + a + 4)) continue; puestos.push([x0, a, y]); rotuloSobre(s, x0, y + 4.5, '#fff');
   }
   marcas([[o.cx, dec(0), TINTA, 700], ...[-20, 20].map(q => [enX(o, q), (q < 0 ? T.f.cvMenos : T.f.cvMas)(ent(Math.abs(q)))]), ...[-10, 10].map(q => [enX(o, q), (q > 0 ? '+' : '') + ent(q)])], t.base + 17, o.x - 6, o.x + o.w + 6);
   /* cuántas acertaron */

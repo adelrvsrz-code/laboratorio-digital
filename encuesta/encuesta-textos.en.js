@@ -52,8 +52,8 @@ const T = {
     'anos': 'The two summers compared',
     'mil': 'A new thousand',
     'desde': 'At least',
-    'responde': 'Who answers more',
-    'datos': 'Where it’s from',
+    'responde': 'Answers more',
+    'datos': 'Sources',
 
     'vec.abuelos': 'Another draw you can repeat:',
     'vec.abuelos.n': 'The tree that doesn’t fit',
