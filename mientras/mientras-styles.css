@@ -27,6 +27,7 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 #stage{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab}
 #stage.tira{cursor:grabbing}
 #stage.pulsa{cursor:pointer}
+#stage.coge{cursor:ew-resize}   /* la línea del corte, cuando está fuera de su sitio y se deja llevar */
 
 /* cabecera, la pregunta y la cartela: una columna fija arriba; mientras-app.js mide dónde acaba */
 .arriba{position:fixed;left:0;right:0;top:0;padding:calc(14px + env(safe-area-inset-top,0px)) calc(18px + env(safe-area-inset-right,0px)) 0 calc(18px + env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:10px;pointer-events:none;z-index:5}

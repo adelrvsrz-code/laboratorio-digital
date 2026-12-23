@@ -232,10 +232,39 @@ function pagina(LUGARES, c, lugar, y) {
   return url(String(hay).padStart(2, '0'), met[hay]);
 }
 
+/* Dónde cae en la pantalla la línea del corte, en píxeles. Casi siempre está en su sitio (x0) y lo que se mueve bajo ella es el
+   tiempo. Junto a los extremos de la historia es al revés: el dibujo se queda quieto, sin enseñar nada de antes del primer año
+   ni de después de hoy, y la que se mueve es la línea: hasta lo, con el corte en el primer año (c0), y hasta hi, con el corte en
+   hoy (c1). A: píxeles por año. Si la historia entera es más estrecha que lo que va de lo a hi, se queda pegada al principio */
+const corteX = (c, A, x0, lo, hi, c0, c1) => Math.min(Math.max(x0, hi - (c1 - c) * A), lo + (c - c0) * A);
+/* Lo contrario, para quien coge la línea y se la lleva: el año que deja el corte en x. La línea solo se deja llevar fuera de su
+   sitio, así que hay que decir de qué lado estaba (lado: −1, hacia el primer año; 1, hacia hoy): viniendo de un lado no pasa de
+   su sitio, donde el año ya no depende de ella. Si la historia entera cabe entre lo y hi, no tiene sitio donde pararse */
+const corteAno = (x, A, x0, lo, hi, c0, c1, lado) => {
+  const suelta = (c1 - c0) * A <= hi - lo;
+  return Math.min(c1, Math.max(c0, suelta || lado < 0 ? c0 + ((suelta ? x : Math.min(x, x0)) - lo) / A : c1 - (hi - Math.max(x, x0)) / A));
+};
+/* El sitio de la línea (xc) y hasta dónde puede irse, de lo que mide el dibujo: de xl a xr, con xn como el punto desde el que
+   se puede escribir a su izquierda y aire como el sitio que su rótulo tiene que conservar a un lado. junto: la disposición que
+   escribe los nombres de los lugares sobre las filas, a la izquierda de la línea (la estrecha y la baja); ahí la línea no se
+   mueve hacia el primer año. Hacia hoy llega hasta el borde (gira) si su rótulo puede pasarse al otro lado: va del lado en que
+   tiene más sitio, y eso vale cuando en el peor punto, con la línea a medio camino, le queda el suyo a los dos. Si no, se para
+   donde al rótulo le queda ese sitio a la derecha. El margen del final (para la palabra «hoy» o, con el dedo, para poder coger
+   la línea sin salirse de la pantalla) no pasa de lo que sobra con la historia entera (anos) en lo más alejado (zMax): así
+   cabe de un extremo al otro */
+const linea = (xl, xr, xn, aire, junto, anos, zMax) => {
+  const xc = junto ? Math.min(118, Math.round(xr * .32)) : xl + Math.round((xr - xl) * .34), gira = (xr - 29 - xn) / 2 >= aire;
+  const fin = xr - Math.min(Math.max(Math.floor((xr - xl) * (1 - anos / zMax)) - 2, 16), junto ? 44 : 72);
+  return { xc, lo: junto ? xc : xl + 2, hi: gira ? fin : Math.max(xc, Math.min(xr - 20 - aire, fin)), gira };
+};
+/* de qué lado de la línea va el rótulo del corte: a la izquierda (true) cuando puede pasarse y ahí tiene más sitio */
+const aIzquierda = (x, xr, xn, gira) => gira && x - 9 - xn > xr - 20 - x;
+/* con la línea en x, si se ve la historia entera entre xl y xr: de medio año antes de c0 a medio año después de c1 */
+const seVeTodo = (c, A, x, xl, xr, c0, c1) => x - (c - c0 + .5) * A >= xl - .5 && x + (c1 + .5 - c) * A <= xr + .5;
 /* La marca más fina de la regla que deja al menos `min` píxeles entre dos */
 const PASOS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
 const paso = (px, min) => PASOS.find(p => p * px >= min) || 1000;
 
-return { num, ano, lee, leeReino, extremo, certeza, coloca, relevo, filas, conTiempo, monta, toca, quien, cuantos, firme, deQuien, mismo, elige, enteros, dura, tramo, nombre, deCasa, imperios, huecos, pagina, paso, ROCE, PASOS, PREFIERE };
+return { num, ano, lee, leeReino, extremo, certeza, coloca, relevo, filas, conTiempo, monta, toca, quien, cuantos, firme, deQuien, mismo, elige, enteros, dura, tramo, nombre, deCasa, imperios, huecos, pagina, paso, corteX, corteAno, linea, aIzquierda, seVeTodo, ROCE, PASOS, PREFIERE };
 })();
 if (typeof module !== 'undefined') module.exports = MTT;

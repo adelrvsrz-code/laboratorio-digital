@@ -11,8 +11,9 @@
 
 /* El eje. min y max: los años en que empieza y acaba (hoy es el año en que se abre la página, si es posterior). zMin, zMax:
    cuántos años se ven de lado a lado, lo que más se acerca y lo que más se aleja; ini: con qué se empieza; ir: lo más ancho
-   que se deja la vista al ir a un suceso; todo: el año del corte con el que la historia entera cabe en la línea; entrada: con qué
-   se abre la página, escrito como en su dirección. VIDA: los años de la vida que puede durar el corte */
+   que se deja la vista al ir a un suceso; todo: el año al que va el corte para enseñar la historia entera donde la línea no puede
+   moverse (un móvil de pie), y el de la última parada del recorrido; entrada: con qué se abre la página, escrito como en su
+   dirección. VIDA: los años de la vida que puede durar el corte */
 const HOY = 2026, VIDA = 80;
 const EJE = { min: -3400, max: HOY, zMin: 40, zMax: 5800, ini: 330, ir: 1200, ms: 750, todo: -1700, entrada: '1492&e=america' };
 
