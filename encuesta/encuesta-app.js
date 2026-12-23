@@ -577,7 +577,7 @@ function tablaGente() {
 const tablaCis = () => tablaHTML(['ano', 'entrevistas', 'con', 'sin', 'igual', 'margen'].map(k => T.ui['ta.' + k]), CIS.map(c => [[c.id, T.f.dias(c.de, c.a)], ent(c.n), dec(c.con), dec(c.sin), dec(c.igual), T.f.mas(dec(c.margen))]));
 /* lo que se dice de cada encuesta enorme: cuánta gente, qué margen le tocaba, cuánto se fue y por cuánta gente bien sorteada vale */
 function datosGrande(g) {
-  const q = g.votos ? parte(g.votos) / 100 : .5, e = falloDe(g), l = [['gente', T.f.personas(ent(g.n))], ['suyo', T.f.mas(T.f.puntos(F.fixed(ENC.margen(q, g.n), 2), false))], ['fallo', puntos(e)]];
+  const q = g.votos ? parte(g.votos) / 100 : .5, e = falloDe(g), m = ENC.margen(q, g.n), l = [['gente', T.f.personas(ent(g.n))], ['suyo', T.f.mas(T.f.puntos(F.fixed(m, m < 1 ? 2 : 1), false))], ['fallo', puntos(e)]];
   if (g.votos) l.splice(1, 0, ['dijo', pct(parte(g.conto))], ['salio', pct(parte(g.votos))]); if (g.votos) l.push(['vale', T.f.personas(ent(ENC.vale(q, e)))], ['veces', T.f.vecesMas(dec(ENC.veces(parte(g.conto) / 100, q)))]); return l;
 }
 function datosFicha(id) {
@@ -834,6 +834,8 @@ if (window.ResizeObserver) {
   ro.observe(arriba); ro.observe(dock);
 }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); });
+/* un peso de letra que solo usa el dibujo se pide al escribir con él y llega cuando ya está pintado: hay que volver a pintar */
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { measure(); });
 (function start() {
   montarControles();
   let o = leer(location.hash.slice(1)); if (!o) { try { o = leer(localStorage.getItem(CLAVE)); } catch (e) {} }

@@ -37,7 +37,7 @@ No hay imágenes ni sonido. Cada página pesa unos 215 KB (81 comprimida); las t
 ## Modelo de datos (`encuesta-data.js`)
 
 - `MONEDA`: cuántas tiradas se piden, desde cuántas seguidas se marca una racha y cuántas series lleva cada muro.
-- `PAISES`, `VERDAD`, `TANDA`, `MAX`: el pueblo (5 000), la ciudad (100 000) y el país (49 millones); entre qué valores se mueve la verdad; cuántas encuestas salen de golpe y cuántas se ven como mucho.
+- `PAISES`, `VERDAD`, `TANDA`, `MAX`: el pueblo (5 000), la ciudad (100 000) y el país (50 millones); entre qué valores se mueve la verdad; cuántas encuestas salen de golpe y cuántas se ven como mucho.
 - `EMBUDO`: cuántos puntos caben a cada lado y de cuánta gente a cuánta va, en logaritmos, el de la sala 2 y el de las urnas.
 - `CIS`: los cuatro veranos, cada cifra como la publica su ficha. `PARES` y `REDONDEO`: cuántas parejas se repiten y la media décima que se pierde al redondear.
 - `GRANDES`: las tres que se señalan en las urnas. `RESPONDE` y `DESDE`: hasta dónde llegan sus dos mandos.
@@ -115,6 +115,8 @@ Los que se usaron, bajados el 23 de diciembre de 2026, tienen estas huellas SHA-
 
 - *Cuántas son.* El archivo trae 52 708 series, y todas tienen doce. El artículo de Boger y Yousif parte de esas mismas 52 708 personas y deja fuera a 2 281 «con menos de 8 respuestas». En el archivo no hay ninguna así. Son justo las que se quedan en menos de ocho cifras si una serie que empieza por ceros se lee como un número. No se ha preguntado a los autores, así que aquí solo se apunta: la exposición usa las 52 708 y sus propias cuentas.
 
+**Las cifras del CIS** no salen de un archivo: son cuatro filas tecleadas de sus informes, dos veces, en los datos y en la comprobación. El CIS deja reutilizar lo que publica, también con fines comerciales, si se le cita, no se desvirtúa lo que dice y no se da a entender que participa ([condiciones](https://www.cis.es/en/conditions-reusing-cis-data)). La ficha lo nombra, da los números de los estudios y dice que la comparación es cosa de esta página.
+
 Las dos selecciones se repitieron aparte, en Python y sin mirar el código de la herramienta, y dan lo mismo: 6 789 encuestas, 1 006 elecciones, 6 453 881 personas y las mismas sumas de fallos; y 52 708 series con las mismas rachas y los mismos repartos.
 
 ## Cómo funciona la aplicación (`encuesta-app.js`)
@@ -124,6 +126,7 @@ Las dos selecciones se repitieron aparte, en Python y sin mirar el código de la
 - **Las 6 789** van en dos lienzos, uno vivo y otro tenue, y la escena copia de cada uno lo que queda a un lado del corte.
 - **El montón** lleva columnas de medio punto. Si la más alta no cabe, los puntos se montan unos sobre otros.
 - **El corte** se mueve desde que se apoya el puntero en la línea o cerca. Lo demás (una encuesta del montón, un verano, una de las enormes) es un toque, y se atiende al levantar.
+- **Las tipografías que llegan tarde.** Un peso de letra que solo usa el dibujo se pide al escribir con él, y puede llegar cuando ya está pintado: `document.fonts.ready` ya se ha cumplido y el rótulo se queda con la letra del sistema. Por eso se vuelve a medir y a pintar también en cada `loadingdone`. Lo descubrió una prueba que fallaba una vez de cada treinta.
 - **La lectura** va frase a frase, de más a menos necesaria. Donde tiene tope de alto se le quitan frases enteras, y quien usa un lector de pantalla la oye siempre completa.
 - **Los enlaces.** `#moneda&t=010110010110` (0, cara; 1, cruz), `&ver=1`, `&s=`, `&u=`; `#encuesta&n=4000&p=60&pais=pueblo&s=5&k=100`; `#dos&a=2025&b=2026&s=9`; `#dos&modo=urnas&desde=2000&r=-2.2`. Lo que vale lo de siempre no se escribe. Todo se valida contra los catálogos, sin prototipo.
 - **El teclado.** Las flechas de lado escriben cara y cruz en la sala 1 y mueven la verdad o quién contesta más en las otras; las de alto mueven el corte, y con mayúsculas, a saltos de diez; la barra repite; `c`, otras cien; `t`, el tamaño del país o de la tortilla a las urnas. `Ctrl + Z` deshace en la sala 1.
@@ -164,6 +167,7 @@ Las dos selecciones se repitieron aparte, en Python y sin mirar el código de la
 
 - **Una de cada 3 300, y no una de cada 3 000.** El plan contaba desde 3,7 puntos y con una sola cifra; ahora, desde 3,65, porque el CIS redondea, y con dos cifras. Si la muestra valiera por dos tercios sale una de cada 310, y no 300.
 - **La ciudad tiene 100 000 habitantes**, y no 85 000. Es el número redondo a partir del que el margen con 1 000 personas ya no se distingue del de un país entero.
+- **El país tiene 50 millones**, y no 49. Es un país inventado y conviene un número redondo; además, España ya ronda esa cifra.
 - **El final.** El plan cerraba con las encuestas demasiado iguales, de vuelta en la moneda. Al construirla encajaba mejor delante del montón de la sala 2, y el recorrido acaba con las vacunas de 2021, que era lo que el plan prometía para no dejar una idea falsa.
 - **Las tres enormes se ven siempre**, también Ipsos, que en el plan solo salía en el texto.
 - **Tres cuentas del plan no se usan**: que habría que multiplicar el margen por 1,9 para que cupieran 95; que con 51 a 49 una de cada cuatro encuestas da ganador al otro (se ve en la sala 2 al poner la verdad cerca de la mitad); y que de las menores de 500 cayeran dentro 81 de cada 100.
@@ -179,10 +183,39 @@ En la disposición baja los mandos van en una línea. Si no caben se retira algo
 
 ## Qué está contrastado y qué no
 
+El 23 de diciembre de 2026 se cotejó con su fuente cada cifra que dicen los textos, y también a qué se refiere. Los dos archivos de datos y el artículo de Boger y Yousif se bajaron enteros. Lo demás está en sitios a los que no llega el entorno en el que se construyó la exposición: se leyó con una herramienta que abre la página o el PDF y contesta con citas cortas, y a la que se le pidió cada cifra con su frase.
+
 | Cifra o hecho | Fuente | Dónde se ha leído |
 |---|---|---|
+| Los cuatro veranos del CIS: la pregunta, los porcentajes, las entrevistas, las fechas, las cuotas de sexo y edad y el margen | CIS, estudios [3419](https://www.cis.es/en/surveys/turismo-y-gastronomia), [3471](https://cis.es/documents/d/cis/es3471marMT_a), [3521](https://www.cis.es/documents/d/cis/es3521mar) (y su [ficha técnica](https://www.cis.es/documents/d/cis/FT3521)) y [3573](https://www.cis.es/documents/d/guest/es3573marMT_a-pdf) | Los cuatro informes, las cuatro fichas técnicas y el cuestionario del primero |
 | Las 6 789 encuestas y sus resultados | FiveThirtyEight, [`pollster-ratings`](https://github.com/fivethirtyeight/data/tree/master/pollster-ratings) | El archivo y su `README` |
-| Las 52 708 series | The Pudding, [`random`](https://github.com/the-pudding/data/tree/master/random) | El archivo, su `README` y el código del experimento |
+| Las 52 708 series, qué se le pedía a la gente y que 0 es cara | The Pudding, [`random`](https://github.com/the-pudding/data/tree/master/random) y [`sixty`](https://github.com/the-pudding/sixty) | El archivo, su `README` y el código y los textos del experimento |
+| Las 2 281 personas que otros dejan fuera | Boger y Yousif, _Open Mind_ 10, 2026, [10.1162/OPMI.a.404](https://doi.org/10.1162/OPMI.a.404) | El artículo |
+| 350 757 lanzamientos; 50,8 de cada 100 caen del lado del que salieron, y caras y cruces por igual | Bartoš y otros, _JASA_, 2025, [10.1080/01621459.2025.2516210](https://doi.org/10.1080/01621459.2025.2516210) | El resumen, en [arXiv](https://arxiv.org/abs/2310.04153) |
+| 1936: diez millones de papeletas, y 1 293 669 y 972 897 de las que volvieron | _The Literary Digest_, 31 de octubre de 1936 | La transcripción de [History Matters](https://historymatters.gmu.edu/d/5168) |
+| 1936: 27 750 866 y 16 679 683 votos | [The American Presidency Project](https://www.presidency.ucsb.edu/statistics/elections/1936) | Su tabla |
+| 1936: por qué falló, y siete de cada diez puntos | Lusinchi, [_Social Science History_ 36, 2012](https://www.cambridge.org/core/journals/social-science-history/article/president-landon-and-the-1936-literary-digest-poll/E360C38884D77AA8D71555E7AB6B822C) | El artículo, en una copia para clase |
+| 2021: 250 000 respuestas por semana, 17 puntos y un sorteo de 10 personas; unas 1 000, 4,2 puntos y 10 de 11 veces | Bradley y otros, [_Nature_ 600, 2021](https://www.nature.com/articles/s41586-021-04198-4) | El artículo |
+| 2021: que Facebook la enseñaba a sus usuarios | Salomon y otros, [_PNAS_ 118, 2021](https://www.stat.cmu.edu/~ryantibs/papers/covidcast-ctis-pnas.pdf) | El artículo |
+| Más de 4 000 encuestas, 3,5 puntos y cerca del doble que el azar | Shirani-Mehr y otros, [2018](https://5harad.com/papers/polling-errors.pdf) | El artículo |
+| El 60 de cada 100 que se cita aquí, en las notas | Kotak y Moore, [2022](https://escholarship.org/content/qt8p8546c6/qt8p8546c6.pdf) | El artículo |
+| 249 encuestas, 193 con 2,5 puntos o menos y el 55 % que tocaría | Nate Silver, [1 de noviembre de 2024](https://www.natesilver.net/p/theres-more-herding-in-swing-state) | El artículo |
+| 46 de cada 100 prohibirían y 62 no permitirían | Rugg, _Public Opinion Quarterly_ 5, 1941 | **No el original**, sino dos que dan sus cifras: [Bradburn](https://www.norc.org/content/dam/norc-org/pdfs/BradburnN_Ques_Design_2000.pdf) y [Herek](https://herek.net/blog/camp-act/) |
+| 867 entrevistas y cinco resultados | Nate Cohn, _The New York Times_, 20 de septiembre de 2016 | **No el original**, sino [uno de los equipos](https://andrewgelman.com/2016/09/23/trump-1-in-florida-or-a-quick-comment-on-that-5-groups-analyze-the-same-poll-exercise/) y [quien lo contó ese día](https://politicalwire.com/2016/09/20/four-pollsters-with-same-data-had-different-results/) |
+
+**Lo que el cotejo cambió.**
+
+- *La pregunta de 1941.* Casi todo el mundo cita 54 y 75, y así estaba. Son los porcentajes sin contar a quienes no opinaban. Con todos, 46 de cada 100 querían prohibir esos discursos y 62, no permitirlos (39 y 21, lo contrario). Van estos, y la diferencia es de 16 puntos y no de 21. La comprobación lo dice al lado.
+- *La revista de 1936.* El texto ponía al mismo nivel a quién escribió y quién contestó. Lusinchi, con una encuesta de Gallup de 1937, estima que entre los dueños de coche o de teléfono también ganaba Roosevelt (53,9 % de los votos de los dos) y que, de 19,6 puntos de fallo, 5,9 los puso la lista y 13,7, quién contestó. Es una estimación, y la ficha lo dice.
+- *Ipsos.* Decía «la misma pregunta», y no lo era: preguntaba por la vacuna con otras palabras. Y decía que falló por más que su margen. Falló por más que el de un sorteo puro (3,1), pero el intervalo que ella daba, más ancho, contuvo el dato oficial en 10 de 11 oleadas. Es de lo mejor que se puede decir de una encuesta pequeña, y ahora está.
+- *Shirani-Mehr y otros* escriben «unos 3,5» y «cerca del doble», y así se dice ahora.
+- *Los cinco equipos de Florida.* «De una manera razonable» era una opinión de la casa. El periódico los presentó como encuestadores muy respetados, y es lo que queda.
+
+**Lo que no cuadra o no se sabe.**
+
+- *Los votos de 1936* cambian unos miles de una recopilación a otra. El reparto entre los dos, no: 62,46 % en todas las que se miraron.
+- *Cuánto pierde el CIS al ponderar* no está en sus fichas técnicas. La nota «Corregir cuesta margen» pone un caso, un tercio, y dice que es un supuesto.
+- *Bartoš y otros* encuentran que la ventaja del lado de salida cambia mucho de una persona a otra. Aquí se da la media.
 
 ## Límites conocidos
 
@@ -201,3 +234,27 @@ En la disposición baja los mandos van en una línea. Si no caben se retira algo
 - **Una tabla más nueva de FiveThirtyEight.** El proyecto cerró en 2025 y la tabla no va a crecer. Con otra fuente, `encuesta-tablas-gen.js` tendría que leer sus columnas.
 - **Otra parada.** `RECORRIDO` y sus textos en `pasos`; si dice una cifra, su cuenta en `DEBE`, en la comprobación. La última tiene que seguir siendo la de las vacunas.
 - **Otro idioma.** Un `encuesta-textos.<idioma>.js` con las mismas claves; la comprobación exige las mismas cifras.
+
+## Pruebas hechas
+
+Todas el 23 de diciembre de 2026, en Chromium sin cabeza, con las tipografías reales servidas en local.
+
+- `node encuesta/encuesta-check.js`, sin problemas: las cuentas contra las mismas hechas de otra manera (la binomial, la normal y la racha más larga, contra las 4 096 series una a una), el margen contra miles de encuestas simuladas, las dos tablas contra sus totales, el CIS y las enormes contra sus fuentes, tecleadas otra vez, los datos, la plantilla, los enlaces, el manejo del toque y los textos, con cada cifra vuelta a calcular o a teclear y la misma en los dos idiomas (328 textos).
+- **La comprobación, comprobada.** 192 errores metidos a propósito, uno a uno, en los datos, las cuentas, las tablas, la lógica, los textos, la plantilla, los estilos y el ensamblado. Se le escapan cuatro, y ninguno cambia nada de lo que se ve o se dice.
+- **Barrido.** 3 440 pantallas, en los dos idiomas, de 320 × 480 a 2 560 × 1 300, con las trece paradas del recorrido: ningún rótulo pisado, cortado ni fuera de la pantalla, ningún control encima de otro ni fuera del margen, y ningún error de consola. Además, 516 con el aviso de idioma puesto. Lo único que avisa es el hueco del dibujo en 320 × 480 con el recorrido abierto, que está en los límites.
+- **Manejo.** Teclado (160 comprobaciones), ratón (41, con las 28 fichas abiertas desde el dibujo y la lista), dedo con radio (54 en cada idioma), recorrido y movimiento reducido (76), y enlaces de ida y vuelta (67): lo que se ve al abrir un enlace es, punto por punto, lo que se veía al copiarlo.
+- **Tipografías.** Con cada peso de letra llegando casi un segundo tarde, uno cada vez, las cuatro vistas acaban igual que si hubieran llegado todos a tiempo, en el ordenador y en el móvil.
+- **Zona de toque.** 44 × 44 px medidos en once tamaños, con ratón y con dedo.
+- **Fluidez**, sin tarjeta gráfica: a 1 366 × 768, a 390 × 664 y a 2 560 × 1 440, menos de 1,5 ms por fotograma de mediana en todo lo que se mueve. Quieta, no pinta.
+- **El sitio entero**, ensamblado como en el despliegue y recorrido de la portada a la exposición, a la nota, a las dos vecinas y vuelta.
+
+Los guiones con que se hicieron no están en el repositorio.
+
+## Ideas pendientes
+
+- Una prueba en dispositivos reales, en Firefox y en Safari, y con un lector de pantalla.
+- El verano de 2027, si el CIS repite la pregunta. Es una fila.
+- **La letra pequeña de los grupos.** De una encuesta a 1 000 personas, un grupo de edad puede ser de 80, y su margen, de 11 puntos. Es lo que más se olvida al leer un cruce por edades o por comunidades, y se podría enseñar en la sala 2 partiendo los hilos.
+- **Juntar encuestas.** La media de varias, en el mismo montón: con solo azar se estrecha; con un fallo que comparten, se estrecha en el sitio equivocado. Hoy lo cuenta la nota asociada.
+- **Cuotas y pesos en el país inventado**, para ver cuánto ensanchan el embudo: hoy la sala 2 es un sorteo puro.
+- Los nombres bajo los iconos de la cabecera, cuando el autor los lleve a esta.

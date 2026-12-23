@@ -9,7 +9,7 @@ const MONEDA = { n: 12, racha: 4, muro: 100 };
 
 /* La sala 2: el país inventado. p: qué parte la quiere con cebolla, en %; por debajo de la mitad sería lo mismo del otro lado.
    PAISES: cuánta gente hay. max: cuántas encuestas llegan a verse a la vez; tanda, las que se piden de golpe */
-const PAISES = [{ id: 'pueblo', N: 5000 }, { id: 'ciudad', N: 100000 }, { id: 'pais', N: 49000000 }];
+const PAISES = [{ id: 'pueblo', N: 5000 }, { id: 'ciudad', N: 100000 }, { id: 'pais', N: 50000000 }];
 const VERDAD = { min: 50, max: 95 }, TANDA = 100, MAX = 200;
 /* El embudo: cuántos puntos de más o de menos caben a cada lado, y de cuánta gente a cuánta va cada uno, en logaritmos: el de
    la sala 2 y el de las encuestas de verdad */
@@ -31,7 +31,7 @@ const PARES = 1000, REDONDEO = .05;
 /* Las que preguntaron a muchísima gente y no a toda por igual, y una pequeña bien sorteada. n: cuántas respuestas; e: cuántos
    puntos se fueron; votos: lo que contó la revista y lo que contaron las urnas, [Landon, Roosevelt] */
 const GRANDES = [
-  { id: 'digest', ano: 1936, n: 2266566, conto: [1293669, 972897], votos: [16679491, 27751841] },
+  { id: 'digest', ano: 1936, n: 2266566, conto: [1293669, 972897], votos: [16679683, 27750866] },
   { id: 'facebook', ano: 2021, n: 250000, e: 17 },
   { id: 'ipsos', ano: 2021, n: 1000, e: 4.2 },
 ];

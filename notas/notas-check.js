@@ -419,7 +419,7 @@ const RENUEVA = (() => {
    con enteros largos. Lo que dio el CIS va tecleado de sus resultados, y las encuestas de Estados Unidos se leen de la tabla con
    el decodificador de Node */
 const HONRADAS = (() => {
-  const x = N.expo('encuesta'), caso = D.NOTAS.find(e => e.id === 'honradas').caso(x), P = .72, GENTE = 49e6, SEMILLA = 814, SALTO = 131072n, lf = [0];
+  const x = N.expo('encuesta'), caso = D.NOTAS.find(e => e.id === 'honradas').caso(x), P = .72, GENTE = 50e6, SEMILLA = 814, SALTO = 131072n, lf = [0];
   for (let i = 1; i <= 7000; i++) lf[i] = lf[i - 1] + Math.log(i);
   const bin = (n, p) => Array.from({ length: n + 1 }, (_, k) => Math.exp(lf[n] - lf[k] - lf[n - k] + k * Math.log(p) + (n - k) * Math.log(1 - p)));
   const lejos = (n, m, p, d) => { const a = bin(n, p), b = bin(m, p); let s = 0; a.forEach((q, i) => { if (q > 1e-14) for (let j = 0; j <= m; j++) if (100 * Math.abs(i / n - j / m) >= d - 1e-9) s += q * b[j]; }); return s; };

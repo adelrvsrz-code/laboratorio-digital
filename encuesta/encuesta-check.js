@@ -46,7 +46,7 @@ for (const [N, K, n] of [[40, 28, 10], [40, 28, 39], [25, 5, 12], [60, 43, 30]])
   if (!igual(m, K / N, 1e-12) || !rel(ENC.margen(K / N, n, N), 196 * Math.sqrt(v), 1e-9)) fail('el margen en un país pequeño no es el suyo:', N, K, n);
 }
 if (ENC.margen(.72, 5000, 5000) !== 0) fail('preguntar a todos no debería tener margen');
-if (!rel(ENC.margen(.5, 1000), 100 * 1.96 * Math.sqrt(.25 / 1000), 1e-12) || !(Math.abs(ENC.margen(.72, 1000, 49e6) - ENC.margen(.72, 1000)) < 1e-3)) fail('el margen en un país enorme no es el de la fórmula');
+if (!rel(ENC.margen(.5, 1000), 100 * 1.96 * Math.sqrt(.25 / 1000), 1e-12) || !(Math.abs(ENC.margen(.72, 1000, 50e6) - ENC.margen(.72, 1000)) < 1e-3)) fail('el margen en un país enorme no es el de la fórmula');
 const abarca = (n, p) => { const m = ENC.margen(p, n) / 100 + 1e-12; let s = 0; for (let k = 0; k <= n; k++) if (Math.abs(k / n - p) <= m) s += binom(n, k, p); return s; };
 for (const [n, p] of [[100, .72], [1000, .72], [4000, .72], [1000, .5]]) if (Math.abs(abarca(n, p) - .95) > .01) fail('el margen no abarca a 95 de cada 100 encuestas:', n, p, abarca(n, p));
 /* Cada encuesta: a la misma semilla, lo mismo; seguir preguntando no cambia lo ya preguntado; nadie contesta más de una vez, así
@@ -105,11 +105,15 @@ for (const c of CIS) {
   const mio = [c.est, c.pre, c.de[1] + '-' + c.de[0], c.a[1] + '-' + c.a[0], c.n, c.con, c.sin, c.igual, c.margen]; if (j(mio) !== j(TECLEADAS[c.id])) fail('la encuesta del CIS de', c.id, 'no es la de su fuente:', j(mio));
   if (redondo(200 * Math.sqrt(.25 / c.n), 1) !== c.margen) fail('el margen del CIS de', c.id, 'no sale de su tamaño'); const suman = c.con + c.sin + c.igual; if (!(suman > 98.5 && suman <= 100)) fail('la encuesta del CIS de', c.id, 'no suma bien:', suman);
 }
-/* Literary Digest (1936), con los votos del recuento; Bradley y otros (2021), los otros dos */
-if (j(GRANDES) !== j([{ id: 'digest', ano: 1936, n: 2266566, conto: [1293669, 972897], votos: [16679491, 27751841] }, { id: 'facebook', ano: 2021, n: 250000, e: 17 }, { id: 'ipsos', ano: 2021, n: 1000, e: 4.2 }])) fail('las encuestas enormes no son las de sus fuentes');
+/* Literary Digest (1936), con los votos que da The American Presidency Project; Bradley y otros (2021), los otros dos */
+if (j(GRANDES) !== j([{ id: 'digest', ano: 1936, n: 2266566, conto: [1293669, 972897], votos: [16679683, 27750866] }, { id: 'facebook', ano: 2021, n: 250000, e: 17 }, { id: 'ipsos', ano: 2021, n: 1000, e: 4.2 }])) fail('las encuestas enormes no son las de sus fuentes');
 const [DIGEST] = GRANDES, deRoosevelt = ([a, b]) => b / (a + b); if (suma(DIGEST.conto) !== DIGEST.n) fail('las papeletas de la revista no suman las que son');
 const DIJO = 100 * deRoosevelt(DIGEST.conto), SALIO = 100 * deRoosevelt(DIGEST.votos), VECES = ENC.veces(SALIO / 100, DIJO / 100) ** -1;
-if (j(PAISES) !== j([{ id: 'pueblo', N: 5000 }, { id: 'ciudad', N: 100000 }, { id: 'pais', N: 49000000 }])) fail('los tamaños de país han cambiado: revisar los textos');
+/* Lusinchi (2012): en las urnas, Roosevelt sacó 62,5 de cada 100 votos de los dos; entre la gente a la que se escribió habría tenido
+   56,6, y en las papeletas que volvieron, 42,9. Lo que va de 56,6 a 42,9 lo pone quién contestó */
+const LUSINCHI = { urnas: 62.5, lista: 56.6, papeletas: 42.9 }, DE_DIEZ = Math.round(10 * (LUSINCHI.lista - LUSINCHI.papeletas) / (LUSINCHI.urnas - LUSINCHI.papeletas));
+if (redondo(SALIO, 1) !== LUSINCHI.urnas || redondo(DIJO, 1) !== LUSINCHI.papeletas) fail('las cuentas de 1936 no son las de Lusinchi:', SALIO, DIJO);
+if (j(PAISES) !== j([{ id: 'pueblo', N: 5000 }, { id: 'ciudad', N: 100000 }, { id: 'pais', N: 50000000 }])) fail('los tamaños de país han cambiado: revisar los textos');
 
 /* ---------- 4. lo que se ve con las semillas elegidas, y lo que dicen los textos ---------- */
 const MONEDAS = Array.from({ length: MONEDA.muro }, (_, i) => ENC.serie(INICIAL.moneda, i, MONEDA.n)), cuantas = (l, f) => l.filter(f).length, conRacha = s => masLarga(s) >= MONEDA.racha;
@@ -215,6 +219,8 @@ for (const nombre of ['encuesta-app.js', 'encuesta-mat.js', 'encuesta-data.js', 
 { const fin = (/\nfunction finArr\(e\) \{\n([\s\S]*?)\n\}\n/.exec(app) || [])[1] || '', quita = (/\naddEventListener\('click', e => \{([^]*?)\}, true\);/.exec(app) || [])[1] || '';
   if (!/if \(e\.pointerType !== 'touch'\) return;[\s\S]*atendido = performance\.now\(\);\s*$/.test(fin) || !/\nstage\.addEventListener\('pointerup', finArr\); stage\.addEventListener\('pointercancel', finArr\);/.test(app)) fail('encuesta-app.js: el visor debe acabar el toque en «pointerup» y en «pointercancel» y, si es un dedo, apuntar la hora en «atendido»');
   if (/(cv|stage|\$\('#stage'\)|\$\('#scene'\))\.addEventListener\('click'/.test(app)) fail('encuesta-app.js: el visor no debe escuchar «click»');
+  /* un peso de letra que solo usa el dibujo llega cuando ya está pintado: sin esto, algún rótulo se queda con la letra del sistema */
+  if (!/document\.fonts\.ready\.then\(\(\) => \{ measure\(\); \}\)/.test(app) || !/document\.fonts\.addEventListener\('loadingdone', \(\) => \{ measure\(\); \}\)/.test(app)) fail('encuesta-app.js debe volver a pintar cuando llega una tipografía');
   if (!/\nstage\.addEventListener\('touchend', e => \{\s*if \(atendido && e\.cancelable\) e\.preventDefault\(\);\s*\}, \{ passive: false \}\);/.test(app) || !/\naddEventListener\('pointerdown', \(\) => \{\s*atendido = 0;\s*\}, true\)/.test(app)) fail('encuesta-app.js: falta anular lo que el navegador manda detrás de un toque ya atendido, o ponerlo a cero con cada toque nuevo');
   if (!/atendido = 0;/.test(quita) || !/e\.target !== stage/.test(quita) || !/e\.stopPropagation\(\)/.test(quita) || !/e\.preventDefault\(\)/.test(quita)) fail('encuesta-app.js: falta el «click» en captura que descarta el que llega tras un toque atendido y no cae en el visor'); }
 /* los pasos de aprieto y sus mínimos: cada clase existe en los estilos, y los mínimos bajan */
@@ -265,12 +271,12 @@ const DEBE = {
   'ui «ayuda.moneda»': [N12, CIEN, R4], 'ui «ayuda.dos»': [DOS, MIL], 'ui «ayuda.altos»': [10], 'ui «ayuda.espacio»': [MIL], 'ui «ayuda.c»': [CIEN], 'ui «ayuda.rigor»': [SALA2, MIL],
   'fichas.gente.n': [N12], 'fichas.gente.d': [2022, N12, GENTE, CIEN], 'fichas.gente.f': [2026],
   'fichas.sorteo.d': [4000, 1000, 3000], 'fichas.sorteo.f': [95, 100], 'fichas.cis.d': [CIS.length, DOS], 'fichas.cis.f': CIS.map(c => c.est), 'fichas.urnas.d': [21, DOS],
-  'fichas.digest.n': [1936], 'fichas.digest.d': [10e6, 2], 'fichas.digest.f': [2012],                  /* papeletas enviadas y devueltas, en millones: Lusinchi (2012) */
-  'fichas.facebook.n': [2021], 'fichas.facebook.d': [250000, 2021, 17, 10], 'fichas.facebook.f': [2021], 'fichas.ipsos.n': [2021], 'fichas.ipsos.d': [1000, 4.2], 'fichas.ipsos.f': [2021],
+  'fichas.digest.n': [1936], 'fichas.digest.d': [10e6, 2, DE_DIEZ, 10], 'fichas.digest.f': [2012],     /* papeletas enviadas y devueltas, en millones: Lusinchi (2012) */
+  'fichas.facebook.n': [2021], 'fichas.facebook.d': [250000, 2021, 17, 10], 'fichas.facebook.f': [2021], 'fichas.ipsos.n': [2021], 'fichas.ipsos.d': [1000, 4.2, redondo(ENC.margen(.5, 1000), 1), 10, 11], 'fichas.ipsos.f': [2021],
   'grandes.digest': [1936], 'grandes.facebook': [2021], 'grandes.ipsos': [2021],
   'notas.suelo': [2018, 4000, 3.5],                                                                    /* Shirani-Mehr y otros (2018): 4 221 encuestas, 3,5 puntos, el doble que el azar */
   'notas.ventaja': [1000, 52, 48, ANCHO.uno, ANCHO.ventaja, 4], 'notas.sigmas': [95.5, 2, 95, 1000, ANCHO.sigmas, redondo(ENC.margen(.5, 1000), 1)], 'notas.peso': [2025, 2026, PONDERADA, TRES_MIL],
-  'notas.pregunta': [1940, 54, 75, 100, 75 - 54, 1941],                                                /* Rugg (1941) */
+  'notas.pregunta': [46, 100, 62, 62 - 46, 1941],                                                      /* Rugg (1941); sin quienes no opinaban son 54 y 75, que es como más se cita */
   'notas.corregir': [5, 2016, 4, 867, 1],                                                              /* The New York Times, 20 de septiembre de 2016: +4, +3, +1, +1 y -1 */
   'notas.iguales': [2024, SILVER.todas, SILVER.juntas, SILVER.puntos, Math.round(SILVER.toca * SILVER.todas)],
   'notas.moneda': [350757, 50.8, 100, 2025],                                                           /* Bartoš y otros (2025) */
