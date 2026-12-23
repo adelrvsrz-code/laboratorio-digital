@@ -26,7 +26,7 @@ Que el sitio se encuentre y se comparta. Una exposición interactiva apenas tien
 - **Feed Atom por idioma**, con título, fecha y descripción de cada nota, no el texto entero: las figuras son SVG con estilos de la página y un lector de feeds no las pintaría bien.
 - **Autoría.** Los datos estructurados y el feed firman con el nombre del laboratorio, no con el de una persona.
 - **Bilingüe siempre.** Una nota se escribe en los dos idiomas aunque su exposición esté solo en español; la versión inglesa enlaza entonces a la exposición española y lo avisa (`cta.soloEs`). Decisión del autor, 11 de diciembre de 2026. Desde que La misma Luna y El espectro tienen versión inglesa ninguna nota está en ese caso; el mecanismo se queda para la próxima exposición que nazca en un solo idioma.
-- **El enlace desde la exposición** va en su diálogo de información o de ayuda. La plantilla de la exposición lleva el marcador `{{NOTAS}}` y su build, la opción `notas` con su id. Las quince exposiciones lo tienen.
+- **El enlace desde la exposición** va en su diálogo de información o de ayuda. La plantilla de la exposición lleva el marcador `{{NOTAS}}` y su build, la opción `notas` con su id. Lo tienen todas las exposiciones.
 - **Una nota por exposición antes de la segunda de ninguna.** Las cinco primeras reparten la atención y prueban el mecanismo con matemáticas muy distintas (cents, efemérides, atenuación, plegado, cosmología).
 - **Un enlace puede calcularse.** `enlaces` puede ser una función de lo que da la exposición: la nota de la Luna abre la exposición en el instante que ella misma calcula (el paso por el meridiano), no en uno tecleado. `EXPOS.<id>.vale` dice si un hash es un estado que la exposición entiende, y la comprobación lo exige de cada enlace y de que el texto los use todos.
 - **Formatos de cifra en un solo sitio** (`FORMATOS` en `notas-lib.js`): número, porcentaje, cents, cantidades, años y años luz con su palabra de escala, año del calendario (sin separador de miles) y hora local en una zona. Los títulos pasan también por el formato de miles.
@@ -325,6 +325,28 @@ Lo que afirma sin dar cifra: que en 80 días se fabrican casi tantas células co
 
 `notas-check.js` no usa ni los datos ni las cuentas de la exposición: teclea el censo y las duraciones de cada estudio, suma por tandas lo que queda de lo que vive un plazo y saca el recambio del músculo siguiendo su edad media paso a paso. Coincide con la exposición en una décima de punto en once momentos, contando y pesando.
 
+### Cuándo empieza un imperio (`imperio`, de Mientras tanto)
+
+Los años, quién da cada uno y las cuentas de la segunda figura salen de los datos de la exposición y cambian con ella. Van tecleados en el texto 1468, 1586 y 1945, los mil kilómetros de Cuzco al alto Loa y los cuatro que mandaban en 1603; la comprobación vuelve a medir la distancia y a mirar que los cuatro reinaran todo ese año. De dónde sale cada fecha está en `mientras/mientras-NOTAS.md`.
+
+| Dato | Nivel | Fuente |
+|---|---|---|
+| 1600, 1603 y 1615, el principio del sogunato Tokugawa | Referencia | Los hechos: Universidad de Columbia, «Japón se unifica», y Nippon.com para el castillo de Osaka. Que cada institución empiece en uno: las líneas de tiempo de Columbia (1600), Larousse (1603) y la cronología del museo Met (1615) |
+| De 252 principios y finales de estados, en 113 las fuentes no coinciden | Exacto | Cuenta propia sobre las lecturas de la exposición. Dos páginas de una misma casa son una fuente |
+| Cuando no coinciden, la mitad se separa 50 años o más antes del año 1000, y 1 desde 1500 | Estimación | La misma cuenta. Con otras fuentes saldrían otros números |
+| Safávidas, 1722 y 1736; Vijayanagar, 1565 y 1646; Malí, hasta 1645 | Referencia | Las fichas de la exposición |
+| Los songhai le quitan a Malí casi todas sus tierras en 1468 | Referencia | World History Encyclopedia, cronología del Imperio de Malí. Una sola fuente, y de divulgación |
+| Kublai proclama la dinastía Yuan en 1271 y acaba con los Song en 1279 | Referencia | Museo Nacional de Arte Asiático, Smithsonian |
+| 1438, de una crónica de 1586 que Rowe prefirió en 1945 | En debate | Ogburn, *Radiocarbon* 54, 2012: Rowe dio preferencia a Miguel Cabello Balboa |
+| Los incas, en el alto Loa entre 1401 y 1437 | En debate | Murphy y otros, *Radiocarbon* 66, 2024: intervalo del 95 %, con la mediana en 1420. Fecha la llegada a esa comarca, y no el principio del imperio |
+| 476 y 1453, las dos caídas de Roma | Convenio | Las fichas de la exposición; cómo se llamaban a sí mismos los bizantinos, en el museo Met |
+
+Lo que afirma sin dar cifra: que la fecha de un principio depende de qué se cuente es la lectura propia de esos 113 casos, y no de un estudio. Se han repasado uno a uno los cuatro que desde 1500 siguen separándose diez años o más; los demás, solo por programa.
+
+`notas-check.js` no usa ni el lector de fechas ni las cuentas de la exposición: parte de `mientras-lecturas.js`, que es la segunda copia de las lecturas, y decide por su cuenta qué dos fuentes no coinciden, la distancia a la que llega la mitad y cuáles quedan. Si una lectura nueva cambia los nombres que la nota da, falla.
+
+La segunda figura pone la distancia en escala logarítmica, porque va de 1 a 800 años. Las rayas marcan la mitad de los que no coinciden, y no la de todos: 139 de los 252 coinciden y no están dibujados, y el pie lo dice.
+
 ## Cómo escribir una nota nueva
 
 1. En `notas-data.js`, una entrada al principio de `NOTAS` (van de la más reciente a la más antigua): `id`, `expo`, `fecha`, `slug` en cada idioma, `enlaces` (al menos `expo`, el del botón final), `figuras` y `cifras`. Si la exposición no declara aún `fuentes` y `da` en `EXPOS`, se añaden: son sus archivos de matemáticas y datos, y los nombres que definen.
@@ -351,3 +373,4 @@ Al revisar una nota ya publicada se le pone `cambio` con la fecha: va al mapa de
 - La nota del cielo da dos porcentajes que dependen de un convenio que la tabla del final dice y la entrada no: dónde acaba el violeta y empieza el azul (450 nm). Y su azul de 476 nm sale de un modelo de aire limpio: el cielo de un día concreto, con bruma, es más pálido.
 - La nota del mapa dice «el mapa de siempre» y «casi todos» los mapas de internet: lo primero es una manera de hablar y lo segundo viene de una fuente secundaria. Su primera figura enseña Equal Earth con las dos piezas en su sitio, lejos del meridiano central; allí ese mapa, además de aplastar, inclina, y el pie solo dice que aplasta.
 - La nota del CO₂ se apoya en un presupuesto de carbono que aún es un manuscrito en discusión, y cita por su resumen el artículo de 2017 que critica. Las dos cosas están en sus fuentes; el texto no las repite.
+- La nota de los imperios cuenta desacuerdos entre las fuentes que se leyeron, que son las que se dejaban leer: con las de un especialista en cada lugar habría otros. Lo que no depende de cuáles sean es lo que afirma, que muchos son de definición y que se estrechan al acercarse a hoy.
