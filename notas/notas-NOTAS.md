@@ -335,7 +335,7 @@ Los años, quién da cada uno y las cuentas de la segunda figura salen de los da
 | Dato | Nivel | Fuente |
 |---|---|---|
 | 1600, 1603 y 1615, el principio del sogunato Tokugawa | Referencia | Los hechos: Universidad de Columbia, «Japón se unifica», y Nippon.com para el castillo de Osaka. Que cada institución empiece en uno: las líneas de tiempo de Columbia (1600), Larousse (1603) y la cronología del museo Met (1615) |
-| De 252 principios y finales de estados, en 113 las fuentes no coinciden | Exacto | Cuenta propia sobre las lecturas de la exposición. Dos páginas de una misma casa son una fuente |
+| De 252 principios y finales de estados, en 113 las fuentes no coinciden | Exacto | Cuenta propia sobre las lecturas de la exposición, en los lugares que enseña al entrar. Dos páginas de una misma casa son una fuente |
 | Cuando no coinciden, la mitad se separa 50 años o más antes del año 1000, y 1 desde 1500 | Estimación | La misma cuenta. Con otras fuentes saldrían otros números |
 | Safávidas, 1722 y 1736; Vijayanagar, 1565 y 1646; Malí, hasta 1645 | Referencia | Las fichas de la exposición |
 | Los songhai le quitan a Malí casi todas sus tierras en 1468 | Referencia | World History Encyclopedia, cronología del Imperio de Malí. Una sola fuente, y de divulgación |
@@ -349,6 +349,8 @@ Lo que afirma sin dar cifra: que la fecha de un principio depende de qué se cue
 `notas-check.js` no usa ni el lector de fechas ni las cuentas de la exposición: parte de `mientras-lecturas.js`, que es la segunda copia de las lecturas, y decide por su cuenta qué dos fuentes no coinciden, la distancia a la que llega la mitad y cuáles quedan. Si una lectura nueva cambia los nombres que la nota da, falla.
 
 La segunda figura pone la distancia en escala logarítmica, porque va de 1 a 800 años. Las rayas marcan la mitad de los que no coinciden, y no la de todos: 139 de los 252 coinciden y no están dibujados, y el pie lo dice.
+
+Desde el 24 de diciembre de 2026 la exposición tiene más lugares de los que enseña al entrar (los de la reserva, que se ponen en «Lugar por lugar»), y la nota cuenta solo los de partida (`DEFECTO`): lo dice en su segundo párrafo y en la tabla de cifras, y por eso lleva `cambio`. Con Inglaterra y Corea dentro, sus cifras eran otras, y desde 1500 quedaba un quinto caso, el final de la dinastía Joseon (1897 o 1910), que el texto no nombra: la comprobación fallaba. Se podía reescribir con los quince; se ha preferido que un lugar que entra en la reserva no le cambie las cifras a una nota publicada, y revisarla cuando se decida qué lugares se ven de partida. `notas-check.js` hace el mismo recorte por su cuenta. Sus enlaces a la exposición no dicen qué lugares se ven; la validación de los enlaces a «Mientras tanto» (`vale`, en `notas-data.js`) admite ya los que lo digan (`l=`, con `MTT.pide` y escrito como lo escribe la página).
 
 ### Por qué el Mediterráneo casi no tiene mareas (`mediterraneo`, de Dos mareas al día)
 

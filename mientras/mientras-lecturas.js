@@ -1,6 +1,6 @@
 /* Lo que dice cada fuente de «Mientras tanto», tecleado otra vez desde los apuntes que se tomaron al leerlas y sin mirar
    mientras-data.js: la comprobación exige que las dos listas digan lo mismo, en los dos sentidos. Es un módulo de Node y no
-   entra en el HTML. Todas se leyeron el 23 de diciembre de 2026.
+   entra en el HTML. Se leyeron el 23 de diciembre de 2026; las de Corea y las de Inglaterra, el 24.
 
    Cada fuente lleva sus lecturas separadas por comas: «han -206», un suceso; «trajano 98..117», un reinado, y «juana 1504..»,
    solo uno de sus extremos. Los signos son los de los datos: ~, la fuente dice «hacia»; a/b, da un intervalo (o una expresión
@@ -60,7 +60,7 @@ module.exports = {
   'met 05/eac': `tres-reinos 220, jin 265, jin-acaba 420`,
   'met 05/eusi': `barbaros-en-hispania 409`,
   'met 05/sac': `paracas-acaba 100, moche-empieza 100, nazca-empieza 100, tiwanaku-empieza 400, wari-empieza 400`,
-  'met 05/euw': `clodoveo 482`,
+  'met 05/euw': `clodoveo 482, roma-en-britania 43, anglos-y-sajones ~430`,
   'met 05/eust': `vesubio 79, coliseo 80, edicto-de-milan 313, saqueo-de-roma 410, teodorico 493`,
   'met 05/ssa': `kushan-acaba 201/300, gupta ~318/321, gupta-acaba ~500`,
   'met 05/waa': `constantinopla 330`,
@@ -339,6 +339,58 @@ module.exports = {
   koyd: `yoshihide 1568..1568`,
   waraku: `edo 1603, ieyasu 1603..1605, hidetada 1605..1623, iemitsu 1623..1651, ietsuna 1651..1680, tsunayoshi 1680..1709, ienobu 1709..1712, ietsugu 1713..1716, yoshimune 1716..1745, ieshige 1745..1760, ieharu 1760..1786,
     ienari 1787..1837, ieyoshi 1837..1853, iesada 1853..1858, iemochi 1859..1866, yoshinobu 1867..1868`,
+  /* ---------- Inglaterra: leídas el 24 de diciembre de 2026 (la página 05/euw del Met, arriba, con las de Francia) ---------- */
+  'met 06/euwb': `roma-deja-britania 410, alfredo 871..899, athelstan 924..939`,
+  'met 07/euwb': `hastings 1066, plantagenet 1154, carta-magna 1215`,
+  'met 08/euwb': `tudor 1485, iglesia-de-inglaterra 1534, estuardo 1603`,
+  'met 09/euwb': `carlos1-ejecutado 1649, restauracion-inglesa 1660, incendio-de-londres 1666`,
+  'met 11/euwb': `hannover 1714, sajonia-coburgo 1901, windsor 1910`,
+  meur: `plantagenet 1154, tudor 1485, estuardo 1603, carlos1-ejecutado 1649, restauracion-inglesa 1660, hannover 1714, sajonia-coburgo 1901, windsor 1910,
+    guillermo1 1066..1087, guillermo2 1087..1100, enrique1 1100..1135, esteban 1135..1154, enrique2-inglaterra 1154..1189, ricardo1 1189..1199, juan-sin-tierra 1199..1216, enrique3-inglaterra 1216..1272,
+    eduardo1 1272..1307, eduardo2 1307..1327, eduardo3 1327..1377, ricardo2 1377..1399, enrique4-inglaterra 1399..1413, enrique5 1413..1422, enrique6 1422..1461, enrique6b 1470..1471,
+    eduardo4 1461.., eduardo4b ..1483, eduardo5 1483..1483, ricardo3 1483..1485, enrique7 1485..1509, enrique8 1509..1547, eduardo6 1547..1553, maria1 1553..1558, isabel1 1558..1603,
+    jacobo1 1603..1625, carlos1-inglaterra 1625..1649, carlos2-inglaterra 1660..1685, jacobo2 1685..1688, guillermo-y-maria 1689..1694, guillermo3 1694..1702, ana-estuardo 1702..1714,
+    jorge1 1714..1727, jorge2 1727..1760, jorge3 1760..1820, jorge4 1820..1830, guillermo4 1830..1837, victoria 1837..1901, eduardo7 1901..1910, jorge5 1910..1936, eduardo8 1936..1936,
+    jorge6 1936..1952, isabel2-inglaterra 1952..`,
+  ruk: `hastings 1066, plantagenet 1154, tudor 1485, estuardo 1603, carlos1-ejecutado 1649, restauracion-inglesa 1660, hannover 1714, sajonia-coburgo 1901, windsor 1910,
+    guillermo1 1066..1087, guillermo2 1087..1100, enrique1 1100..1135, esteban 1135..1154, enrique2-inglaterra 1154..1189, ricardo1 1189..1199, juan-sin-tierra 1199..1216, enrique3-inglaterra 1216..1272,
+    eduardo1 1272..1307, eduardo2 1307..1327, eduardo3 1327..1377, ricardo2 1377..1399, enrique4-inglaterra 1399..1413, enrique5 1413..1422, enrique6 1422..1461, enrique6b 1470..1471,
+    eduardo4 1461..1470, eduardo4b 1471..1483, eduardo5 1483..1483, ricardo3 1483..1485, enrique7 1485..1509, enrique8 1509..1547, eduardo6 1547..1553, juana-grey 1553..1553, maria1 1553..1558,
+    isabel1 1558..1603, jacobo1 1603..1625, carlos1-inglaterra 1625..1649, carlos2-inglaterra 1660..1685, jacobo2 1685..1688, guillermo-y-maria 1689..1694, guillermo3 ..1702, ana-estuardo 1702..1714,
+    jorge1 1714..1727, jorge2 1727..1760, jorge3 1760..1820, jorge4 1820..1830, guillermo4 1830..1837, victoria 1837..1901, eduardo7 1901..1910, jorge5 1910..1936, eduardo8 1936..1936,
+    jorge6 1936..1952`,
+  rsax: `athelstan 924..939`,
+  rkin: `isabel2-inglaterra 1952..2022, carlos3-inglaterra 2022..`,
+  pc3: `isabel2-inglaterra ..2022, carlos3-inglaterra 2022..`,
+  lgb: `roma-deja-britania 407, anglos-y-sajones 401/500, alfredo 871..899, hastings 1066, carta-magna 1215, iglesia-de-inglaterra 1534, estuardo 1603, carlos1-ejecutado 1649, restauracion-inglesa 1660,
+    incendio-de-londres 1666, revolucion-1688 1688, union-con-escocia 1707, hannover 1714, sajonia-coburgo 1901`,
+  eher: `roma-en-britania 43, roma-deja-britania ~410, hastings 1066, tudor 1485, estuardo 1603, hannover 1714, sajonia-coburgo 1901`,
+  bmrb: `roma-en-britania 43, roma-deja-britania 411`,
+  pkd: `revolucion-1688 1688`,
+  pau: `union-con-escocia 1707`,
+
+  /* ---------- Corea: leídas el 24 de diciembre de 2026 ---------- */
+  'met 04/eak': `gojoseon -400/-301, han-en-corea -108, tres-reinos-corea -57`,
+  'met 05/eak': `lelang-cae 313, budismo-en-corea 372`,
+  'met 06/eak': `silla-unifica 676, goryeo 918, wang-geon 918.., silla-cae 935`,
+  'met 07/eak': `mongoles-en-corea 1231, tripitaka 1236/1251, joseon 1392`,
+  'met 08/eak': `hangul 1446, joseon-acaba 1910`,
+  'met 11/eak': `japon-en-corea 1910, corea-liberada 1945, guerra-de-corea 1950`,
+  mkor: `tres-reinos-corea -57, silla-unifica 668, goryeo 918, silla-cae 935, joseon 1392, joseon-acaba 1910, wang-geon 918..943,
+    taejo 1392..1398, jeongjong 1398..1400, taejong 1400..1418, sejong 1418..1450, munjong 1450..1452, danjong 1452..1455, sejo 1455..1468, yejong 1468..1469, seongjong 1469..1494,
+    yeonsangun 1494..1506, jungjong 1506..1544, injong 1544..1545, myeongjong 1545..1567, seonjo 1567..1608, gwanghaegun 1608..1623, injo 1623..1649, hyojong 1649..1659, hyeonjong 1659..1674,
+    sukjong 1674..1720, gyeongjong 1720..1724, yeongjo 1724..1776, jeongjo 1776..1800, sunjo 1800..1834, heonjong 1834..1849, cheoljong 1849..1863, gojong 1863..1907, sunjong 1907..1910`,
+  ckor: `gojoseon ~-300, han-en-corea ~-108, tres-reinos-corea ~-50, lelang-cae 313, silla-unifica 668, goryeo 918, silla-cae 936, mongoles-en-corea 1231, joseon 1392, sejong 1418..1450, corea 1592,
+    yeongjo 1724.., jeongjo ..1800, joseon-acaba 1897, japon-en-corea 1910, corea-liberada 1945, dos-coreas 1948, guerra-de-corea 1950`,
+  lcor: `han-en-corea -108, tres-reinos-corea -100/-1, budismo-en-corea 372, silla-unifica 660/668, goryeo 918, wang-geon 918.., silla-cae 935, mongoles-en-corea 1231, joseon 1392, corea 1592,
+    joseon-acaba 1910, japon-en-corea 1910, dos-coreas 1948, guerra-de-corea 1950`,
+  wjos: `taejo 1392..1398, jeongjong 1398..1400, taejong 1400..1418, sejong 1418..1450, munjong 1450..1452, danjong 1452..1455, sejo 1455..1468, yeonsangun 1494..1506, jungjong 1506..1544,
+    injong 1544..1545, myeongjong 1545..1567`,
+  uhan: `hangul 1446`,
+  ujik: `jikji 1377`,
+  bjik: `jikji 1377, gojong 1863..1907`,
+  utri: `tripitaka 1237/1248`,
+  npmk: `japon-en-corea 1910`,
 };
 
 /* Los papas: el Vaticano y la Catholic Encyclopedia coinciden en todos los años */

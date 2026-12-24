@@ -418,12 +418,14 @@ const RENUEVA = (() => {
 })();
 /* imperio: los principios y finales de «Mientras tanto», contados otra vez con las lecturas que se teclearon aparte
    (mientras-lecturas.js) y sin las cuentas de la exposición: ni su lector de fechas ni su manera de decidir si dos fuentes
-   coinciden. Cada año se cuenta desde el nacimiento de la era, sin año cero. Los años que el texto cita uno a uno van tecleados */
+   coinciden. Cada año se cuenta desde el nacimiento de la era, sin año cero. Los años que el texto cita uno a uno van tecleados.
+   Se cuentan los de los lugares que la exposición enseña al entrar (DEFECTO), que es lo que dice la nota: con los de la reserva
+   saldrían otras cifras y, desde 1500, un caso más (el final de Joseon, entre 1897 y 1910) */
 const IMPERIOS = (() => {
   const x = N.expo('mientras'), dicen = new Map(), seguido = a => a < 0 ? a + 1 : a, casa = c => /^met |^m(isl|sur|chi|rom|biz|mes|jap|far|tut|seg)$/.test(c) ? 'met' : x.FUENTES[c][0];
   for (const [c, l] of Object.entries(require('../mientras/mientras-lecturas.js'))) for (const [id, f] of l.split(',').map(t => t.trim().split(' '))) if (!f.includes('..')) {
     const [a, b = a] = f.replace(/~/g, '').split('/').map(Number); dicen.set(id, [...dicen.get(id) || [], { c: casa(c), a: seguido(a), b: seguido(b) }]); }
-  const ids = new Set(); for (const l of Object.values(x.ESTADOS)) for (const [, i, z] of l) for (const id of [i, z]) if (id) ids.add(id);
+  const ids = new Set(); for (const [k, l] of Object.entries(x.ESTADOS)) if (x.DEFECTO.includes(k)) for (const [, i, z] of l) for (const id of [i, z]) if (id) ids.add(id);
   const no = [...ids].filter(id => { const l = dicen.get(id); return new Set(l.map(q => q.c)).size > 1 && l.some(q => q.a !== l[0].a || q.b !== l[0].b); }).map(id => { const l = dicen.get(id), a = Math.min(...l.map(q => q.a)), b = Math.max(...l.map(q => q.b)); return { id, a, b, d: b - a }; });
   /* la distancia que supera la mitad: la mayor a la que llega al menos una de cada dos */
   const mitad = l => Math.max(...l.map(q => q.d).filter(d => l.filter(q => q.d >= d).length >= l.length / 2)), antes = no.filter(q => q.b < 1000), desde = no.filter(q => q.a >= 1500), quedan = desde.filter(q => q.d >= 10);

@@ -263,15 +263,16 @@ const IMPERIO = { antes: 1000, desde: 1500, lejos: 10, corte: 1603 };
 
 const NOTAS = [
   {
-    id: 'imperio', expo: 'mientras', fecha: '2026-12-23',
+    id: 'imperio', expo: 'mientras', fecha: '2026-12-23', cambio: '2026-12-24',
     slug: { es: 'cuando-empieza-un-imperio', en: 'when-does-an-empire-begin' },
     /* el caso. lee(id): lo que dice cada fuente de un suceso, de la que da el año más temprano a la que da el más tardío.
        extremos: los principios y finales de los estados de la exposición, cada uno con el primer año y el último que dan sus
        fuentes (a y b, contados seguidos: el 1 a. C. es el 0), lo que va de uno a otro (d) y si no coinciden (no). mitad(l): de una
-       lista, la distancia que supera la mitad */
-    caso: ({ MTT, HITOS, ESTADOS, FUENTES }) => {
+       lista, la distancia que supera la mitad. Los estados son los de los lugares de partida (DEFECTO), que son los que enseña
+       la exposición al entrar y de los que habla la nota: los lugares que se añadan a la reserva no le cambian las cifras */
+    caso: ({ MTT, HITOS, ESTADOS, FUENTES, DEFECTO }) => {
       const casa = c => FUENTES[c] ? FUENTES[c][0] : 'met', lee = id => MTT.lee(HITOS[id][1]).sort((p, q) => p.a - q.a || p.b - q.b);
-      const ids = [...new Set(Object.values(ESTADOS).flat().flatMap(e => [e[1], e[2]]).filter(Boolean))];
+      const ids = [...new Set(Object.entries(ESTADOS).filter(([l]) => DEFECTO.includes(l)).flatMap(([, v]) => v).flatMap(e => [e[1], e[2]]).filter(Boolean))];
       const extremos = ids.map(id => { const x = MTT.extremo(MTT.lee(HITOS[id][1])), a = MTT.num(x.a), b = MTT.num(x.b); return { id, a, b, d: b - a, no: MTT.certeza(x, casa) === 'difieren' }; });
       const no = extremos.filter(x => x.no), { antes, desde, lejos } = IMPERIO;
       return { lee, extremos, no, antes: no.filter(x => x.b < antes), desde: no.filter(x => x.a >= desde), lejos: no.filter(x => x.a >= desde && x.d >= lejos), mitad: l => l.map(x => x.d).sort((p, q) => q - p)[Math.ceil(l.length / 2) - 1] };

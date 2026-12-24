@@ -81,7 +81,7 @@ const T = {
         ['fig', 'tokugawa'],
         ['p', 'Nadie discute en qué año fue cada cosa. Lo que cambia es cuál de las tres vale como principio: ganar, que te lo reconozcan o quedarte sin rival. Eso no lo decide un calendario.'],
         ['h', 'Cuanto más cerca, menos se separan'],
-        ['p', `La exposición tiene ${c.extremos} principios y finales, de las primeras ciudades a hoy, y casi todos se han leído en dos fuentes o en más. En ${c.difieren} no dan el mismo año. En lo anterior al año ${c.antes} es lo que cabe esperar, porque se fecha con listas de reyes, capas de tierra y radiocarbono: cuando no coinciden, la mitad de las veces se separan ${c.mitadAntes} años o más. Desde ${c.desde}, lo normal es que se separen ${c.mitadDesde} año.`],
+        ['p', `Los lugares que la exposición enseña al entrar tienen ${c.extremos} principios y finales, de las primeras ciudades a hoy, y casi todos se han leído en dos fuentes o en más. En ${c.difieren} no dan el mismo año. En lo anterior al año ${c.antes} es lo que cabe esperar, porque se fecha con listas de reyes, capas de tierra y radiocarbono: cuando no coinciden, la mitad de las veces se separan ${c.mitadAntes} años o más. Desde ${c.desde}, lo normal es que se separen ${c.mitadDesde} año.`],
         ['fig', 'separan'],
         ['p', `Y aun así quedan ${c.quedan} que se separan ${c.lejos} años o más: el principio de los Tokugawa y tres finales. En Irán, los afganos tomaron la capital de los safávidas en ${c.capital}, pero hubo sahs de esa familia, ya solo de nombre, hasta ${c.sahs}. En la India, Vijayanagar fue saqueada en ${c.saqueo} y su dinastía siguió en otro sitio hasta ${c.dinastia}. Y al Imperio de Malí, al que los songhai le quitaron casi todas sus tierras en 1468, hay quien lo da por vivo hasta ${c.mali}. Ahí no se discute qué pasó. Se discute a qué llamar final.`],
         ['h', 'Ponerse nombre antes de ganar'],
@@ -109,7 +109,7 @@ const T = {
       boton: 'Trece lugares en el mismo año: mueve el corte y mira quién había en cada uno.',
       cifras: c => [
         [`${c.batalla}, ${c.titulo} y ${c.rival}`, 'La batalla de Sekigahara, el título de sogún y la toma del castillo de Osaka.', 'ref'],
-        [`${c.difieren} de ${c.extremos}`, 'Los principios y finales de estados de la exposición en que las fuentes leídas no dan los mismos años. Dos páginas de una misma casa cuentan como una fuente.', 'mat'],
+        [`${c.difieren} de ${c.extremos}`, 'Los principios y finales de estados, en los lugares que la exposición enseña al entrar, en que las fuentes leídas no dan los mismos años. Dos páginas de una misma casa cuentan como una fuente.', 'mat'],
         [`${c.mitadAntes} años y ${c.mitadDesde}`, `Cuando no coinciden, la distancia que supera la mitad: antes del año ${c.antes} y desde ${c.desde}. Con otras fuentes saldrían otros números, pero no otra historia.`, 'est'],
         [`${c.nombre} y ${c.vence}`, 'Kublai proclama la dinastía Yuan; cae la de los Song del sur.', 'ref'],
         [`${c.inca}, y de ${c.chileA} a ${c.chileB}`, 'El año que sale de la crónica, y el intervalo del 95 % para la llegada de los incas al alto Loa, en el norte de Chile. Lo más probable es hacia 1420. Cuándo empezó el imperio se está revisando.', 'deb'],

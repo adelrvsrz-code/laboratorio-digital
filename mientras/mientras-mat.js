@@ -324,7 +324,12 @@ const visibles = (quiere, orden, n) => { const v = quiere.slice(0, n); return or
 const esperan = (quiere, n) => quiere.slice(n);
 const pon = (quiere, id, defecto) => quiere.includes(id) ? quiere : enOrden([...quiere, id], defecto);
 const quita = (quiere, id) => quiere.length <= MIN_LUGARES ? quiere : quiere.filter(x => x !== id);
+/* Lo que la frase dice por su cuenta. Un suceso de un lugar que no está en pantalla se dibuja con los de otros lugares y se puede
+   elegir, pero la frase habla de las filas que se ven y no lo saca ella: así, un lugar que entra en la reserva no le cambia la
+   frase a quien no lo ha puesto. Los que no son de ningún lugar de la lista (la Reforma) y los que vienen de «Hace cuánto» (t)
+   se dicen siempre, como antes de que los lugares se pudieran quitar y poner. ix: las filas que se ven, por lugar */
+const seDice = (h, ix) => !h.en.length || !!h.t || h.en.some(k => k in ix);
 
-return { num, ano, lee, leeReino, extremo, certeza, coloca, relevo, filas, conTiempo, monta, toca, quien, cuantos, firme, deQuien, mismo, elige, enteros, dura, tramo, nombre, deCasa, imperios, huecos, pagina, paso, corteX, corteAno, corteCasa, linea, aIzquierda, seVeTodo, ROCE, PASOS, rueda, turno, callados, alto, raya, fila, REINOS, FILA, MIN_LUGARES, caben, pide, escribe, visibles, esperan, pon, quita };
+return { num, ano, lee, leeReino, extremo, certeza, coloca, relevo, filas, conTiempo, monta, toca, quien, cuantos, firme, deQuien, mismo, elige, enteros, dura, tramo, nombre, deCasa, imperios, huecos, pagina, paso, corteX, corteAno, corteCasa, linea, aIzquierda, seVeTodo, ROCE, PASOS, rueda, turno, callados, alto, raya, fila, REINOS, FILA, MIN_LUGARES, caben, pide, escribe, visibles, esperan, pon, quita, seDice };
 })();
 if (typeof module !== 'undefined') module.exports = MTT;
