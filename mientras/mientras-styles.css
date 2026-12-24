@@ -158,11 +158,23 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 /* los nombres que abren otra ficha: botones con aspecto de enlace */
 .ficha .ir{position:relative;border:0;background:transparent;padding:0;font-weight:600;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--tint);text-underline-offset:3px}
 /* la lista de un corte: cada nombre lleva debajo de cuándo a cuándo y mide con ello 44 px de alto (5 + 20 + 15 + 4), y los de un
-   lugar van seguidos mientras quepan. El lugar y «sin estados fechados» van a la altura de los nombres */
+   lugar van seguidos mientras quepan. El lugar y «sin estados fechados» van a la altura de los nombres.
+   Debajo del nombre de cada lugar, donde los demás llevan sus fechas, va «Quitar» o «Poner» (.qp): un botón con aspecto de
+   enlace que responde en toda la casilla del lugar, que mide esos mismos 44 px. Con el recorrido abierto no lo hay (.solo) */
 #d-lista dl{display:grid;grid-template-columns:minmax(74px,auto) 1fr;gap:0 14px}
 #d-lista :is(dt,dd){padding:0;margin:0;border-top:1px solid var(--line);font-size:14px;line-height:20px}
 #d-lista dd{display:flex;flex-wrap:wrap;gap:0 16px}
-#d-lista :is(dt,dd>span){padding:5px 0 19px}
+#d-lista dt{position:relative;padding:5px 0 4px}
+#d-lista :is(dt.solo,dd>span){padding:5px 0 19px}
+#d-lista dt span{display:block}
+.qp{display:block;border:0;background:none;padding:0;margin:0;font:inherit;font-size:12px;line-height:15px;color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-color:var(--tint);text-underline-offset:3px}
+.qp::after{content:"";position:absolute;inset:0 -6px 0 0}
+.qp:disabled{opacity:.45;cursor:default;text-decoration:none}
+/* cuántos se ven y si cabe alguno más; y los que no se ven, que se leen igual */
+#d-lista .li-cuenta{margin:8px 0 10px;color:var(--dust);font-size:13.5px;line-height:1.45}
+#d-lista .li-h{margin:18px 0 8px;font-family:var(--f-text);font-size:13px;font-weight:600;letter-spacing:0;color:var(--tint)}
+#d-lista .li-lleno{margin:-4px 0 8px;font-size:13px}
+#li-partida{margin-top:14px}
 #d-lista .ir{padding:5px 0 4px;text-decoration:none}
 #d-lista .ir span{display:block;text-decoration:underline;text-decoration-color:var(--tint);text-underline-offset:3px}
 #d-lista .ir small{display:block;margin:0;font-size:11.5px;line-height:15px;font-weight:400;color:var(--dust);white-space:nowrap}

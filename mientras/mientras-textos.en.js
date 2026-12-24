@@ -8,7 +8,7 @@ const T = {
     'titulo': 'Meanwhile',
     'descripcion': 'What was happening in the rest of the world when Granada fell, when the first pyramid went up or when anyone you like was born: thirteen places side by side, from 3400 BC to today, and a cut that says who was around at the same time.',
     'subtitulo': 'Thirteen places side by side. Put a year under the cut and see who was around at the same time.',
-    'escena': 'The drawing: thirteen places, one per row, with their states as bands and their reigns underneath; events are dots, and a line cuts all thirteen at the same year. Everything it shows is also under “Place by place”.',
+    'escena': 'The drawing: the places, one per row, with their states as bands and their reigns underneath; events are dots, and a line cuts them all at the same year. Everything it shows is also under “Place by place”.',
     'herramientas': 'Tools',
     'cerrar': 'Close',
     'recorrido': 'Guided tour',
@@ -42,6 +42,13 @@ const T = {
     'ficha': 'Details',
     'lista': 'Place by place',
     'lista.corto': 'Places',
+    /* under “Place by place”: taking a place off the screen and adding one of those not shown */
+    'lista.quitar': 'Remove',
+    'lista.poner': 'Add',
+    'lista.fuera': 'Not on screen',
+    'lista.lleno': 'To add any, remove another first.',
+    'lista.partida': 'Back to the starting places',
+    'lista.recorrido': 'While the tour is open you see the starting places.',
     'menos': 'Zoom out',
     'mas': 'Zoom in',
     'todo': 'All of it',
@@ -74,7 +81,7 @@ const T = {
 
     'ayuda.titulo': 'How it works',
     'ayuda.que': 'Each row is a place on today’s map, not a country of the time. The bands are the states that held it; if two overlap, they share the row. Reigns appear underneath as you zoom in. The dots are events, and a stitch joins those that touch two places.',
-    'ayuda.color': 'Only the empires with a band in three or more of the thirteen places are coloured, with the same colour in all of them. The rest are grey: colour says “it is the same one”, not “it matters more”.',
+    'ayuda.color': 'Only the empires with a band in three places or more, on screen or not, are coloured, with the same colour in all of them. The rest are grey: colour says “it is the same one”, not “it matters more”.',
     'ayuda.duda': 'An edge that fades is a date on which the sources disagree: it is as wide as the gap between them. On the cut, each ruler is followed by their state in brackets, and whatever is not certain that year is written fainter.',
     'ayuda.frase': 'The sentence names six at most, and the places take turns from year to year so that none is always left out. At the end it says in how many others there is something, and that opens “Place by place”, where they all are, with their dates.',
     'ayuda.vacio': 'Rulers are followed one by one between 1400 and 1800, where they are known; before and after, only a few appear, and where there is none the state is named. A row that says “no dated states” is not an empty place: we have found no state with dates to put in it.',
@@ -143,6 +150,16 @@ const T = {
     enAno: s => `In ${T.f.elAno(s)}`,
     cuandoEmpieza: s => `At the same time, when it began (${s})`,
     cuandoAcaba: s => `And when it ended (${s})`,
+
+    /* “Place by place”: removing and adding. n, the name of the place */
+    quitar: n => `Remove ${n}`,
+    poner: n => `Add ${n}`,
+    /* how many places are on screen (n) of those there are (total), and how many more fit (sitio); esperan: the names of those asked for that do not fit */
+    enPantalla: (n, total, sitio, esperan) => n === total ? `On screen: all ${total} places.` : `On screen: ${n} places of ${total}. ${esperan.length ? `There is no room for more: ${T.f.lista(esperan)} ${esperan.length > 1 ? 'are' : 'is'} waiting for space.` : !sitio ? 'There is no room for more.' : sitio === total - n ? (sitio === 1 ? 'There is room for the missing place.' : `There is room for the ${sitio} missing places.`) : sitio === 1 ? 'There is room for one more.' : `There is room for ${sitio} more.`}`,
+    /* the notice that some of the places asked for do not fit on this screen */
+    noCaben: n => n === 1 ? 'No room for one more place' : `No room for ${n} more places`,
+    /* in the help: how many places there are and how many you start with */
+    hayLugares: (total, partida) => `There are ${total} places, and you start with ${partida} of them. You add the others, and remove any, under “Place by place”: as many fit as leave each row room for its reigns. The page link remembers the ones you chose.`,
   },
 
   lugares: {
@@ -322,7 +339,7 @@ const T = {
   },
 
   notas: [
-    { t: 'The places that are not here', d: 'There is no row for the Maya, the Khmer, Ethiopia, England, Germany, Russia, Korea or almost anywhere else. Thirteen is what fits on a phone before the bands stop being legible, and choosing them was up to us: they are not the thirteen that matter most. Events from elsewhere go in a row of their own, or on the ruler if there is no room.' },
+    { t: 'The places that are not here', d: 'There is no row for the Maya, the Khmer, Ethiopia, Germany, Russia or almost anywhere else. You start with thirteen, which is what fits on a phone before the bands stop being legible, and choosing them was up to us: they are not the thirteen that matter most. The others there are can be added under “Place by place”. Events from elsewhere go in a row of their own, or on the ruler if there is no room.' },
     { t: 'What a band says', d: 'That this state ruled over a good part of what is that place today, not over all of it, nor everywhere at once. Borders are not drawn: they would take one map per year. The names are today’s, because they are the ones that help people find their way; in 1492 there was no Iraq, and no Italy.' },
     { t: 'What is not measured', d: 'Neither population, nor wealth, nor who was more powerful. A longer band lasted longer, and nothing more.' },
     { t: 'The reigns', d: 'Between 1400 and 1800 they follow one another in the places where they are known, although in some of them those that lasted only months are missing. Before and after, only a few well-known ones. Where there are none it is because nobody reigned over the whole place, because there was a war for the throne or because we have not found a source that says so. They are only counted where the list is complete. The list for Italy is that of the popes and, before them, of a few Roman emperors.' },

@@ -39,6 +39,10 @@ const LUGARES = [
   { id: 'jap', todos: [[1368, 1868]], met: { 2: 'eaj', 3: 'eaj', 4: 'eaj', 5: 'eaj', 6: 'eaj', 7: 'eaj', 8: 'eaj', 9: 'eaj', 10: 'eaj', 11: 'eaj' } },
 ];
 
+/* Los de partida: los que se ven al abrir la página, y de los que hablan el recorrido y la línea «A la vez» de «Hace cuánto».
+   Los demás están en la reserva, y se ponen y se quitan en «Lugar por lugar» (MTT.pide y compañía). En el orden de LUGARES */
+const DEFECTO = ['mex', 'and', 'sah', 'esp', 'fra', 'ita', 'ana', 'egi', 'mes', 'ira', 'ind', 'chi', 'jap'];
+
 /* Las fuentes: la institución que responde de ella (su nombre, en los textos) y su página. «met» no está en la lista: su
    dirección sale del lugar y del año (MTT.pagina) */
 const LAR = 'https://www.larousse.fr/encyclopedie/', MLI = 'https://www.metmuseum.org/toah/hd/', COA = 'http://afe.easia.columbia.edu/timelines/', KOT = 'https://kotobank.jp/word/%E8%B6%B3%E5%88%A9%E7%BE%A9', LCR = 'https://www.larousse.fr/dictionnaires/chronologie/', HAR = 'https://timelinesouthasianhistory.hsites.harvard.edu/';
