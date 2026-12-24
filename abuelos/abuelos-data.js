@@ -58,7 +58,8 @@ const NACIDOS = { n: 117020448575, hasta: 2022, desde: -190000 };
 
 /* Cuánto dura una generación (la edad media de los padres cuando nace un hijo), en tres estudios. quebec: genealogías
    de Saguenay (Tremblay y Vézina, 2000); islandia: linajes de madre a hija y de padre a hijo, cada uno en dos cohortes
-   (Helgason y otros, 2003); largo: la media de los últimos 250 000 años deducida de las mutaciones (Wang y otros, 2023). */
+   (Helgason y otros, 2003); largo: la media de los últimos 250 000 años deducida de las mutaciones (Wang y otros, 2023), con el
+   método en discusión. */
 const DURA = {
   quebec: { todo: 31.7, madre: 28.9, padre: 34.5 },
   islandia: { madre: [28.12, 28.72], padre: [31.13, 31.93] },
@@ -160,8 +161,9 @@ const MEDIA = [null, 2, 4, 8, 16, 31.99, 63.60, 121.52, 210.37, 320.64, 436.08, 
 /* ---------- fuera de la pantalla y recorrido ---------- */
 /* Lo que los textos citan de los estudios y no dibuja ninguna sala. ano: el año de cada publicación. EUROPA: Ralph y
    Coop (2013) compararon los genomas de 2 257 europeos y estiman que dos cualesquiera comparten «millones» de
-   antepasados de los últimos 1 000 años. CITAS: de las 23 personas del árbol de Carlos II que llevan a sus padres en
-   el dibujo, el árbol de la Wikipedia en inglés cita una fuente para los de 20; la más reciente, la Britannica de 1911. */
+   antepasados de los últimos 1 000 años. Cuentan caminos del árbol, o sea puestos: personas distintas son, como poco,
+   miles. CITAS: de las 23 personas del árbol de Carlos II que llevan a sus padres en el dibujo, el árbol de la Wikipedia
+   en inglés cita una fuente para los de 20; la más reciente, la Britannica de 1911. */
 const FUENTES = { censo: 2025, onu: 2024, prb: 2022, wang: 2023, chang: 1999, rohde: 2004, ralph: 2013, coop: 2013, bherer: 2017 };
 const EUROPA = { n: 2257, anos: 1000 };
 const CITAS = { con: 20, de: 23, britannica: 1911 };

@@ -78,7 +78,7 @@ No hay imágenes ni sonido.
 6. **Las fechas, a la decena.** Nadie sabe en qué año cae la generación 29; «hacia 1130» dice lo que se sabe. Lo reciente (menos de 200 años) sí lleva su año.
 7. **El mando de la generación va al revés.** Lo antiguo queda a la izquierda en el dibujo, y el mando hace lo mismo (`dir="rtl"`, con sus flechas atendidas a mano para que todos los navegadores hagan igual). Como los otros dos mandos van al derecho, sin más parecía un error: sus dos cabos lo dicen, «más atrás» y «tus padres».
 8. **Los sucesos de «Hace cuánto» se leen, no se copian.** `abuelos-partes.js` los toma de los archivos de `tiempo-*` al ensamblar, con sus cuentas, y marca en el eje los 24 que caen dentro. Se rotulan los que caben, por su preferencia de allí. El enlace a «Hace cuánto» lleva a la fecha de la generación elegida, y su dirección la pone el ensamblado.
-9. **Las fechas del modelo del mundo solo aparecen al alejarse.** Son de otra clase (un modelo, y muy tentativo) y de otra escala (milenios). Van como dos barras, una por juego de supuestos, con un punto lleno en el antepasado común y uno hueco donde cada cual lo es de todos o de nadie, y una leyenda si cabe.
+9. **Las fechas del modelo del mundo solo aparecen al alejarse.** Son de otra clase (salen de un modelo) y de otra escala (milenios). Van como dos barras, una por juego de supuestos, con un punto lleno en el antepasado común y uno hueco donde cada cual lo es de todos o de nadie, y una leyenda si cabe.
 10. **La raya de los nacidos.** Es una estimación gruesa, pero sirve de techo que no depende de ninguna fecha: desde la generación 37 hay más puestos que personas han existido.
 11. **La sala 2 abre con un árbol que consta.** Primero lo documentado y después lo simulado, para que el modelo no parezca un truco. Carlos II porque su árbol está escrito, es corto de contar (62 puestos, 32 personas) y el plegado se ve en cinco generaciones. Cada casilla es un puesto; el color marca a quien aparece más de una vez.
 12. **El pueblo es el modelo de Chang con dos sexos y con distancia.** Con todo el pueblo al alcance es el modelo publicado; el mando «Buscan pareja en» lo aleja de él a propósito, para enseñar que la distancia retrasa el resultado y no lo impide. Los alcances son todo el pueblo, un quinto y un décimo del corro.
@@ -134,6 +134,14 @@ El autor pasó un brief de once puntos antes de publicar un vídeo corto sobre l
 
 Lo que le cuesta al dibujo, en la sala 1, en píxeles de alto (antes y después): 689 y 672 a 1 920 × 959; 498 y 481 a 1 366 × 768; 403 y 332 a 412 × 732; 317 y 264 a 390 × 664; 276 y 243 a 360 × 640; 216 y 225 a 375 × 553; 204 y 203 a 844 × 340. En los móviles verticales es lo que piden las filas separadas a 44 px. En las otras dos salas pierde menos: a 390 × 664, de 419 a 396 en el árbol y de 315 a 308 en el pueblo. La rejilla de la herencia pasaba ahí de 224 a 192 px de lado, porque la casilla se redondeaba a píxeles enteros de la página; ahora se redondea a los de la pantalla y se queda en 208.
 
+### Segundo cotejo (24 de diciembre de 2026)
+
+Todas las cifras coinciden con su fuente. Cambiaron tres frases que le hacían decir algo que no dice:
+
+- **Los «millones de antepasados» que comparten dos europeos son puestos.** Es la decisión 2, y aquí se había escapado: la nota copiaba bien el resumen de Ralph y Coop, pero al final del artículo cuentan cada camino hacia atrás y aseguran, de personas distintas, miles como poco.
+- **Las fechas del modelo del mundo ya no son «muy tentativas».** Sus autores lo dicen de otras dos. La nota da ahora los dos avisos que sí hacen de estas, y la parada dice «fechas de un modelo».
+- **La media de 26,9 años lleva su discusión al lado.** Ninguna cuenta de la página la usa.
+
 ## Qué está contrastado y qué no
 
 Leído el 16 de diciembre de 2026, salvo que se diga otra cosa.
@@ -145,10 +153,10 @@ Leído el 16 de diciembre de 2026, salvo que se diga otra cosa.
 | 117 020 448 575 nacidos hasta 2022, desde el 190 000 a. C., «semicientífica» | Kaneda y Haub, Population Reference Bureau (2022) | En su página |
 | 31,7 años por generación; 28,9 y 34,5 | Tremblay y Vézina, *American Journal of Human Genetics* (2000) | En el artículo |
 | 28,12–28,72 y 31,13–31,93 años | Helgason y otros, *American Journal of Human Genetics* (2003) | En el artículo |
-| 26,9 ± 3,4 años en 250 000 años | Wang y otros, *Science Advances* (2023) | En el artículo |
+| 26,9 ± 3,4 años en 250 000 años | Wang y otros, *Science Advances* (2023) | En el artículo. Está discutido: [Ragsdale y Thornton](https://pmc.ncbi.nlm.nih.gov/articles/PMC10404577), *Molecular Biology and Evolution* (2023), lo atribuyen sobre todo a ruido y sesgos de los datos de entrada; los autores [contestaron](https://www.biorxiv.org/content/10.1101/2023.07.20.549788.full.pdf) y lo mantienen. La nota lo dice |
 | log₂ n; 1,77 · log₂ n; 0,20319 | Chang, *Advances in Applied Probability* (1999) | En una versión de 1998 del artículo y en el resumen de la revista. `chang()` recalcula las constantes |
-| 1415 a. C. y 5353 a. C.; 55 d. C. y 2158 a. C.; tope de 55 millones | Rohde, Olson y Chang, *Nature* (2004) | En el artículo, tablas incluidas. Su prueba de un solo nodo con 1 000 personas (10,8 y 20,8 generaciones) cuadra con la simulación de aquí (10,55 y 21,00 en 40 tiradas) |
-| 2 257 europeos; millones de antepasados comunes en 1 000 años | Ralph y Coop, *PLoS Biology* (2013) | En el artículo, dos veces. No nombra a Carlomagno ni a ninguna persona |
+| 1415 a. C. y 5353 a. C.; 55 d. C. y 2158 a. C.; tope de 55 millones | Rohde, Olson y Chang, *Nature* (2004) | En el artículo, tablas incluidas. Su prueba de un solo nodo con 1 000 personas (10,8 y 20,8 generaciones) cuadra con la simulación de aquí (10,55 y 21,00 en 40 tiradas). Lo de «muy tentativas» (*extremely tentative*) lo dicen de otras dos fechas, hacia el 300 y el 3000 a. C., de un modelo de diez nodos. De estas, que la del antepasado común no se puede precisar; y que, si Tasmania quedó aislada hace entre 9 000 y 12 000 años, la de «todos o nadie» es anterior a eso |
+| 2 257 europeos; millones de antepasados comunes en 1 000 años | Ralph y Coop, *PLoS Biology* (2013) | En el artículo, tres veces. No nombra a Carlomagno ni a ninguna persona. Los millones son caminos hacia atrás, es decir, puestos: «these must still represent at least thousands of distinct individuals» («Numbers of common ancestors», al final) |
 | 22 pares y 33 cortes; 475 de 1 024 | Coop, gcbias.org (2013) | En su página. `aprox()` da 474,8 |
 | Padres y fechas de 33 personas | Wikidata y el árbol de antepasados de Carlos II de la Wikipedia en inglés | Persona a persona. No se han leído las obras que la Wikipedia cita (Wurzbach, la *Neue Deutsche Biographie*, la Britannica de 1911) |
 | Longitud genética de los 22 autosomas, por sexo | Bhérer, Campbell y Auton, *Nature Communications* (2017) | En los mapas que depositaron con el artículo: la última posición de cada uno |
