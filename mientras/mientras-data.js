@@ -42,7 +42,7 @@ const LUGARES = [
 ];
 
 /* Los de partida: los que se ven al abrir la página, y de los que hablan el recorrido y la línea «A la vez» de «Hace cuánto».
-   Los demás están en la reserva, y se ponen y se quitan en «Lugar por lugar» (MTT.pide y compañía). En el orden de LUGARES */
+   Los demás están en la reserva, y se ponen y se quitan en la lista de lugares (MTT.pide y compañía). En el orden de LUGARES */
 const DEFECTO = ['mex', 'and', 'sah', 'esp', 'fra', 'ita', 'ana', 'egi', 'mes', 'ira', 'ind', 'chi', 'jap'];
 
 /* Las fuentes: la institución que responde de ella (su nombre, en los textos) y su página. «met» no está en la lista: su

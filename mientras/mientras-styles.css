@@ -100,7 +100,7 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .lectura.rebosa{overflow:hidden}      /* solo si no cabe ni la versión más corta: recortada, la zona de «y 7 lugares más» no saldría de la lectura */
 .lectura.medida{position:absolute;left:0;top:0;overflow:hidden;visibility:hidden;pointer-events:none}      /* la gemela en que se mide cada versión */
 .lectura b{color:var(--ink);font-weight:600}
-/* «y 7 lugares más», al final de los nombres: abre «Lugar por lugar». Es un botón con aspecto de enlace; mientras-app.js le pone,
+/* «y 7 lugares más», al final de los nombres: abre la lista de lugares. Es un botón con aspecto de enlace; mientras-app.js le pone,
    midiendo, los 44 px de alto en que responde (--arr y --aba: lo que sube y lo que baja su zona), y si no hay de dónde sacarlos lo
    deja en texto (un span) */
 .mas-l{white-space:nowrap}
@@ -118,6 +118,11 @@ button.mas-l::after{content:"";position:absolute;left:-8px;right:-8px;top:var(--
 .chipb[aria-pressed="true"]{background:var(--tint);color:#071020;border-color:transparent}      /* «Todo», mientras se ve la historia entera */
 .chipb.redondo{width:36px;height:36px;padding:0;font-size:17px;line-height:1}
 .zoom{display:flex;gap:8px;margin-left:auto;flex:none}
+/* El botón de la lista dice cuántos lugares se ven («13 de 15 lugares»). Si no cabe en su fila por unos píxeles, mientras-app.js
+   la aprieta (ponerLista): menos aire entre los mandos y dentro de ellos, el mismo que ya tienen en los móviles más estrechos */
+.fila.prieta{gap:6px}
+.fila.prieta .chipb:not(.redondo){padding-left:8px;padding-right:8px}
+.fila.prieta .seg button{padding-left:6px;padding-right:6px}
 /* la exposición vecina: la misma historia en una regla logarítmica */
 .vec{flex:none;font-size:13.5px;line-height:1.35;color:var(--ink);text-decoration:none;padding:5px 0 5px 14px;margin-left:8px;border-left:2px solid var(--line)}
 .vec small{display:block;font-size:12.5px;color:var(--dust)}
@@ -247,8 +252,6 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .chipb{padding:6px 11px;font-size:13px}
   #b-todo,.vec{display:none}
   .seg [data-v="ano"]{display:none}     /* «Una vida» queda sola: se pulsa otra vez para volver a un año */
-  .chipb .largo{display:none}
-  .chipb .corto{display:inline}
   #hint{white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 48px);border-radius:16px;padding:3px 11px;font-size:12.5px;line-height:18px}      /* más pequeño, 26 px de alto: tiene que caber en el renglón de una fila, detrás de su rótulo, sin rozar los de las vecinas (24 px entre filas en 320 × 568) */
   dialog.ficha{margin:auto auto 0;width:100%;max-width:100%;max-height:min(76vh,640px);border-radius:20px 20px 0 0;border-width:1px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 }
@@ -304,8 +307,6 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .low .chipb:not(.redondo){padding:5px 11px;font-size:13px}
 .low :is(.vec,#b-todo){display:none}
 .low .seg [data-v="ano"]{display:none}
-.low .chipb .largo{display:none}
-.low .chipb .corto{display:inline}
 .low #hint{padding:3px 11px;font-size:12.5px;line-height:18px}
 .low .entrada p{font-size:12.5px;line-height:17px}
 @media (max-width:700px){
