@@ -411,7 +411,7 @@ const NOTAS = [
     },
   },
   {
-    id: 'groenlandia', expo: 'mapa', fecha: '2026-12-22',
+    id: 'groenlandia', expo: 'mapa', fecha: '2026-12-22', cambio: '2026-12-24',
     slug: { es: 'por-que-groenlandia-parece-tan-grande-como-africa', en: 'why-greenland-looks-as-big-as-africa' },
     /* el caso: las dos piezas con las que se abre la exposición, en el mapa de Mercator. mercator: ese mapa. a, b: la
        pieza que se arrastra y la que se compara, cada una con sus anillos, su centro, su figura en el marco propio

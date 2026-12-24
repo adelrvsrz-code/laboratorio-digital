@@ -402,7 +402,7 @@ exige('familia', [MAPAS.find(m => m.id === 'lambert').p, MAPAS.find(m => m.id ==
 exige('mapas', [1855, 1973, 45, 2018, 1921]);
 exige('circulos', [CIRCULOS.radio]);
 exige('ruta', [2, Math.round(KM_CORTO), Math.round(KM_FIJO), Math.round(DEMAS * 100)]);                /* «dos puntos de una esfera» */
-exige('cascara', [1827, 1969, sala('cascara')]);
+exige('cascara', [1775, 1827, 1969, sala('cascara')]);
 exige('onu', [4, 2026, 164, 1, 6]);
 exige('fuera', []);
 if (MAPAS.find(m => m.id === 'mercator').p !== -1) fail('nota de la familia: el exponente de Mercator es −1');

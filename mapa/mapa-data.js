@@ -129,7 +129,7 @@ const NOTAS = [
   { id: 'mapas', z: 'ref', cifras: [1855, 1973, 45, 2018, 1921] },               /* Gall y Peters, su paralelo; Equal Earth; Winkel */
   { id: 'circulos', z: 'mat', cifras: [700] },                                   /* km de radio */
   { id: 'ruta', z: 'calc', cifras: [2, 10762, 12559, 17] },                      /* «dos puntos»; km por el camino más corto y con rumbo fijo; % de más */
-  { id: 'cascara', z: 'mat', cifras: [1827, 1969, 3] },                          /* Gauss; Milnor; la sala */
+  { id: 'cascara', z: 'mat', cifras: [1775, 1827, 1969, 3] },                    /* Euler; Gauss; Milnor; la sala */
   { id: 'onu', z: 'doc', cifras: [4, 2026, 164, 1, 6] },                         /* el día y el año; los votos */
   { id: 'fuera', z: 'convenio', cifras: [] },
 ];
