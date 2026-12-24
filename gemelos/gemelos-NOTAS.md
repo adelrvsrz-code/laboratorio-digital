@@ -71,9 +71,12 @@ Las tomó quien construyó la exposición; el autor aprobó el enfoque («Los ge
 10. **Capas en vez de todo a la vez.** «El ahora» (líneas de simultaneidad de la nave y, en naranja, los años de casa que se salta al dar la vuelta) y «destellos» (lo que cada uno ve) contestan a dos preguntas distintas y se pisan si se dibujan juntas.
 11. **La media vuelta es instantánea** y se dice. La nota «Una esquina imposible» da lo que tardaría a 1 g, y «No es la aceleración» explica por qué no cambia el argumento, con los muones del CERN y la versión de los tres relojes.
 12. **El recorrido acaba en un experimento hecho** (el anillo de muones del CERN), para que la paradoja no quede como juego mental.
-13. **Los muones de Frisch y Smith: «unos 30»**, cálculo propio con los datos de la nota (563 por hora arriba, 1 917 m a 0,995 c, vida media de 2,2 µs: 30,2). La fuente secundaria consultada dice que el artículo da 27; no se ha podido leer el artículo, y la exposición da la cifra que la comprobación sabe reproducir.
+13. **Los muones de Frisch y Smith: «unos 30»**, cálculo propio con los datos de la nota (563 por hora arriba, 1 917 m a 0,995 c, vida media de 2,2 µs: 30,2). La fuente secundaria consultada dice que el artículo da 27; no se ha podido leer el artículo, y la exposición da la cifra que la comprobación sabe reproducir. Desde el cotejo (decisión 16), la nota dice también que al bajar pierden velocidad.
 14. **Apriete por sala.** La sala 1 necesita alto para dos dibujos y la 2, para un diagrama que no se puede achatar: cada una tiene su lista de mínimos. Con el recorrido abierto y poco alto, la sala 2 retira sus dos mandos (la parada ya fija el viaje) y deja el punto de vista y la capa.
 15. **Sin sonido.** Nada de lo que se afirma se oye.
+16. **El cotejo con las fuentes: el LHC, en pasado, y los muones que frenan al bajar.** El 23 de diciembre de 2026 se releyeron 7 de los 10 datos que dependen de una fuente externa y se rehicieron aparte las cuentas. Ninguna cifra estaba mal copiada. El autor aprobó las dos correcciones el 24.
+    - **El LHC ya no está en marcha.** La nota decía «cada protón lleva 6,8 TeV». Las últimas vueltas fueron el 27 de junio de 2026 y la parada larga empezó el 29; el CERN espera volver a mediados de 2030. Ahora va en pasado y con sus años, «entre 2022 y 2026», que seguirá siendo verdad cuando vuelva. La parada «El techo» dice «a pleno rendimiento» y se queda en presente, porque habla de lo que le pasa a un protón con esa energía.
+    - **Los muones de la montaña.** A 0,995 c el factor es 10, y es el de arriba. Abajo llegan ya a unos 0,989 c, porque el aire los frena, y el factor medio que midieron Frisch y Smith fue 8,8 ± 0,8, frente a los 8,4 ± 2 que calcularon. La nota da el medido, con su margen, y la comprobación mira que con él salgan los 412 que contaron. El mando y la lectura no cambian: su velocidad con nombre es la de arriba.
 
 ## Qué es exacto y qué no
 
@@ -94,10 +97,10 @@ Contrastado el 13 de diciembre de 2026 salvo donde se dice.
 | Anillo del CERN, 1977: γ = 29,33; 64,419(58) y 64,368(29) µs; acuerdo de 2 × 10⁻³ | Medida | Bailey y otros, *Nature* 268, 301 (1977) | Sí, el resumen, en el registro del CERN |
 | El imán del anillo, 14 m de diámetro | Referencia | F. J. M. Farley, «Muons, gravity and time», arXiv:1508.02339 (2015) | Sí |
 | 10¹⁸ g en el anillo | Cálculo propio | γ²v²/r con r = 7 m: 1,1 × 10¹⁸ g | La comprobación lo acota |
-| Frisch y Smith, 1963: monte Washington, 1 917 m; 0,995 c; 563 y 412 muones por hora | Medida | *American Journal of Physics* 31, 342 (1963) | **No**: leído en Wikipedia; el artículo no se ha podido leer |
+| Frisch y Smith, 1963: monte Washington, 1 917 m; 0,995 c; 563 y 412 muones por hora; factor medio, 8,8 ± 0,8 | Medida | *American Journal of Physics* 31, 342 (1963) | **No**: leído en [Wikipedia](https://en.wikipedia.org/wiki/Experimental_testing_of_time_dilation); el artículo no se ha podido leer |
 | «Habrían llegado unos 30» | Cálculo propio | 563·exp(−t/τ), con t = 1 917 m a 0,995 c | La comprobación lo repite; la fuente secundaria atribuye 27 al artículo |
-| LHC: 6,8 TeV por protón | Referencia | CERN (home.cern), energía de los haces desde 2022 | Sí |
-| Masa del protón: 0,93827208816 GeV | Referencia | CODATA 2018 | **No**, de memoria; un cambio en la décima cifra no mueve nada de lo que se enseña |
+| LHC: 6,8 TeV por protón, de 2022 a 2026 | Referencia | CERN (home.cern), energía de los haces desde 2022; el final, en el [CERN Courier](https://cerncourier.com/a/the-lhc-completes-its-third-run/) y en la [página de la parada larga](https://home.cern/science/long-shutdown-3/) | Sí |
+| Masa del protón: 0,93827208816 GeV | Referencia | CODATA 2018 | Sí, contra el de 2022 ([arXiv:2409.03787](https://arxiv.org/abs/2409.03787)), que da 0,93827208943(29): cambia la novena cifra, y nada de lo que se enseña |
 | Factor 7 250; le faltan 2,85 m/s; un segundo dura 2 horas; 120 veces c con la fórmula corta | Cálculo | Con los dos datos anteriores | La comprobación lo repite |
 | Media vuelta a 1 g desde 0,8 c: 2,1 años de a bordo y 2,6 de casa | Cálculo propio | Aceleración propia constante | La comprobación lo integra paso a paso |
 | Michelson y Morley, 1887; el metro, 1983 | Referencia | Hechos documentados | **No**, de memoria |
