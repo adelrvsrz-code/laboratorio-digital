@@ -74,13 +74,15 @@ function mirar(semilla, dia, { cifra, escena, dibujado, encima }) {
   const etiqueta = () => T((q('#stage') || document.body).getAttribute('aria-label'));
   const rotulo = () => [etiqueta(), ...(escena ? qq(escena).filter(seVe).map(e => T(e.textContent)) : [])].join(' · ');
   const estado = () => ({ hash: location.hash, lectura: lectura(), principal: principal(), elegidos: elegidos(), rotulo: rotulo(), dialogo: (q('dialog[open]') || {}).id || '' });
-  /* espera a que lo que se lee y lo que ocupa lleven `ms` sin cambiar */
+  /* espera a que lo que se lee y lo que ocupa lleven `ms` sin cambiar, y a que después la página haya dibujado un par de veces: en
+     una máquina lenta, lo que hace al dibujar (escribir su dirección, por ejemplo) llega más tarde de lo que dice el reloj */
   const huella = () => JSON.stringify([estado(), document.documentElement.className, pie() && caja(pie()).top, qq('aside').map(a => [a.className, caja(a).top, T(a.innerText).length]), qq('dialog[open] *').length]);
   const quieto = (ms, max) => new Promise(si => {
-    const t0 = performance.now(); let antes = '', t = t0;
+    const t0 = performance.now(); let antes = '', t = t0, dibujos = 0;
     (function mira() {
-      const h = huella(), ya = performance.now(); if (h !== antes) { antes = h; t = ya; }
-      if (ya - t >= ms || ya - t0 >= max) si(ya - t >= ms); else setTimeout(mira, 25);
+      const h = huella(), ya = performance.now(); if (h !== antes) { antes = h; t = ya; dibujos = 0; }
+      const ok = ya - t >= ms && ++dibujos > 2;
+      if (ok || ya - t0 >= max) si(ok); else requestAnimationFrame(() => setTimeout(mira, 9));
     })();
   });
   /* cada texto que pasa por la región viva */
