@@ -1,0 +1,38 @@
+# Prueba el laboratorio en un navegador de verdad, antes de fusionar.
+# En cada pull request, y a mano: repite las comprobaciones del despliegue, ensambla el sitio en una carpeta temporal y usa cada
+# exposición con Chrome, en los dos idiomas, con el dedo y con el ratón. Qué se prueba, en base/base-pruebas.js.
+# No publica nada, y el despliegue (pages.yml) no lo espera.
+name: Probar en el navegador
+
+on:
+  pull_request:
+    paths-ignore: ['**.md']      # las notas y el README no salen en ninguna página
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Con un push nuevo en la misma rama, lo anterior ya no interesa.
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      # El runner ya trae Node y Chrome, y el laboratorio no tiene dependencias: no hace falta instalar nada.
+      - name: Probar todas las exposiciones
+        run: node base/base-pruebas.js --fotos fallos
+
+      - name: Guardar las capturas de lo que ha fallado
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fallos
+          path: fallos
+          if-no-files-found: ignore
+          retention-days: 14
