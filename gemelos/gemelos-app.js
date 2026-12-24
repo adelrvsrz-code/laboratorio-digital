@@ -28,7 +28,7 @@ const estadoDe = o => o.v != null ? REL.deV(o.v) : o.mph != null ? REL.deV(o.mph
   : o.vueltas != null ? REL.deV(FIS.velocidad(FIS.radioDe(FIS.DIA_SID * o.dias / o.vueltas))) : o.h != null ? REL.deV(FIS.velocidad(FIS.RE + o.h * 1e3))
   : o.beta != null ? REL.deBeta(o.beta) : o.gamma != null ? REL.deGamma(o.gamma) : REL.deEnergia(o.E, o.m);
 const VELS = VELOCIDADES.map(o => { const st = estadoDe(o); return { id: o.id, st, w: Math.log10(st.g1) }; });
-const WDE = Object.fromEntries(VELS.map(o => [o.id, o.w]));
+const WDE = Object.assign(Object.create(null), Object.fromEntries(VELS.map(o => [o.id, o.w])));
 const aMando = w => Math.round(VEL.pasos * (w - VEL.min) / (VEL.max - VEL.min));          /* el mando es lineal en log₁₀(γ − 1) */
 const deMando = u => VEL.min + (VEL.max - VEL.min) * u / VEL.pasos;
 const LOGC = Math.log10(REL.C), Y0 = Math.log10(GRAFICA.vMin) - LOGC;                      /* el pie de la gráfica, en log₁₀(v/c) */

@@ -28,7 +28,7 @@ ALL.forEach((o, i) => {
   o.idx = i; o.lg = log10(o.s); o.col = CATS[o.c].col;
   const g = IMAGENES[o.id]; o.viene = !!g; o.ex = g ? [Math.max(.5, (50 - g.r[0]) / 100), Math.max(.5, (g.r[0] + g.r[2] - 50) / 100)] : MEDIO;
 });
-const byId = Object.fromEntries(ALL.map(o => [o.id, o]));
+const byId = Object.assign(Object.create(null), Object.fromEntries(ALL.map(o => [o.id, o])));
 const LG0 = ALL[0].lg - .5, LG1 = ALL[ALL.length - 1].lg + .5;
 
 const realmOf = lg => { for (let i = 0; i < REALMS.length; i++) if (lg < REALMS[i][0]) return i; return REALMS.length - 1; };

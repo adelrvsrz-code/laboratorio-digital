@@ -44,7 +44,7 @@ const ALL = ITEMS.map(o => {
   const tx = T.fichas[o.id];
   return Object.assign({}, o, { n: prose(tx.n), d: prose(tx.d), lo, hi, rng: r, l0: log10(lo), l1: log10(hi), lg: (log10(lo) + log10(hi)) / 2, col: CATS[o.c].col, obs: o.alt != null });
 }).sort((a, b) => a.lg - b.lg);
-const byId = Object.fromEntries(ALL.map(o => [o.id, o]));
+const byId = Object.assign(Object.create(null), Object.fromEntries(ALL.map(o => [o.id, o])));
 const SKY = ALL.filter(o => o.obs);
 const ORDER = ALL.slice().sort((a, b) => a.p - b.p || a.lg - b.lg);   // orden estable para repartir rótulos
 BANDS.forEach((b, i) => { b.n = T.bandas[b.id].n; b.sub = T.bandas[b.id].sub; b.l0 = i ? log10(BANDS[i - 1].hasta) : F0; b.l1 = isFinite(b.hasta) ? log10(b.hasta) : F1; });

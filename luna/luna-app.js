@@ -49,7 +49,7 @@ function skyState(o) {
 }
 
 /* ---------- datos ---------- */
-const byId = Object.fromEntries(CITIES.map(c => [c.id, c]));
+const byId = Object.assign(Object.create(null), Object.fromEntries(CITIES.map(c => [c.id, c])));
 const MASK = RENDER.landMask(LAND, 2048);
 let mapJob = RENDER.moonMapJob(MOON, innerWidth <= 760 ? 768 : 1024), mapVer = 0;
 const MAP = mapJob.map;
