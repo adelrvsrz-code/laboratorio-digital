@@ -34,7 +34,11 @@ D.NOTAS.forEach((nota, i) => {
   ok(/^[a-z0-9-]+$/.test(nota.id) && !ids.has(nota.id), w + 'id repetido o mal escrito'); ids.add(nota.id);
   ok(D.EXPOS[nota.expo], w + 'exposición desconocida «' + nota.expo + '»');
   ok(fechaOk(nota.fecha), w + 'fecha mal escrita');
-  if (nota.cambio !== undefined) ok(fechaOk(nota.cambio) && nota.cambio >= nota.fecha, w + 'la fecha de cambio está mal escrita o es anterior a la de publicación');
+  if (nota.cambio !== undefined) {   /* una fecha para todos los idiomas, o una por cada idioma revisado */
+    const unaPorIdioma = typeof nota.cambio === 'object', quienes = unaPorIdioma ? Object.keys(nota.cambio) : [];
+    ok((unaPorIdioma ? Object.values(nota.cambio) : [nota.cambio]).every(f => fechaOk(f) && f >= nota.fecha), w + 'la fecha de cambio está mal escrita o es anterior a la de publicación');
+    ok(!unaPorIdioma || (quienes.length && quienes.every(l => langs.includes(l))), w + 'la fecha de cambio nombra un idioma que no hay');
+  }
   if (i) ok(D.NOTAS[i - 1].fecha >= nota.fecha, w + 'las notas van de la más reciente a la más antigua');
   for (const l of langs) {
     const s = nota.slug[l];
