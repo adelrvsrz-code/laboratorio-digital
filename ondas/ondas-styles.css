@@ -231,6 +231,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   body[data-vista="muestras"] .rotulo{display:none}      /* allí está la marca del límite */
   .barras{height:66px;gap:2px}
   .fila{column-gap:14px}
+  .chk{min-height:30px}      /* con el recorrido abierto se queda sola en su renglón, el último: así sigue a 44 px del mando de encima y su zona no se sale de la pantalla */
   .campo{flex-basis:100%}
   .formas{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-12px;padding-right:12px;flex:1 1 100%}
   .formas::-webkit-scrollbar{display:none}

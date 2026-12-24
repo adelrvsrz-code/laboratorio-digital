@@ -133,9 +133,10 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 #fi-abuelos,#fi-co2,#fi-mientras{white-space:normal;text-align:left;border-radius:16px}   /* sus rótulos son frases con cifras: en un móvil estrecho ocupan dos líneas */
 #fi-co2 sub{font-size:.68em;line-height:0;position:relative;bottom:-.24em;vertical-align:baseline}   /* sin alto propio, para que no separe las líneas */
 a.chipb{text-decoration:none}
-.buscar input{width:100%;font:inherit;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
-.buscar ul{list-style:none;margin:10px 0 0;padding:0;max-height:min(50vh,420px);overflow-y:auto}
-.buscar li button{display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:100%;text-align:left;border:0;background:transparent;border-radius:10px;padding:7px 10px;cursor:pointer}
+/* el campo y las filas se dibujan de 44 px: van seguidas y no hay hueco donde crecer */
+.buscar input{width:100%;min-height:44px;font:inherit;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.buscar ul{list-style:none;margin:10px 0 0;padding:0;max-height:min(56vh,84vh - 132px,470px);overflow-y:auto}      /* 84vh es el alto de la ventana y 132 px lo que hay encima y debajo */
+.buscar li button{display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:100%;text-align:left;border:0;background:transparent;border-radius:10px;padding:12px 10px;cursor:pointer}
 .buscar li button:hover,.buscar li button:focus-visible{background:rgba(255,255,255,.08)}
 .buscar li small{color:var(--dust);font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .buscar .nada{color:var(--dust);padding:7px 10px;font-size:14px}

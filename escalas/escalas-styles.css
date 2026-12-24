@@ -112,7 +112,7 @@ dialog .x{position:absolute;top:12px;right:12px;width:32px;height:32px;border-ra
 dialog .x:hover{background:rgba(255,255,255,.1);color:var(--ink)}
 dialog p{margin:0 0 10px;color:var(--dust);font-size:14px}
 dialog .lee a{color:var(--ink);text-decoration-color:var(--tint);text-underline-offset:3px}
-input[type=search],select{width:100%;font:inherit;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px 14px;outline:none}
+input[type=search],select{width:100%;min-height:44px;font:inherit;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px 14px;outline:none}
 input[type=search]:focus,select:focus{border-color:var(--tint)}
 input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
 select option{background:#0e1330;color:var(--ink)}
@@ -124,7 +124,8 @@ select option{background:#0e1330;color:var(--ink)}
 .res .rn{flex:1;font-weight:500}
 .res .rs{font-size:12.5px;color:var(--dust);font-variant-numeric:tabular-nums}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
-.chip-f{border-radius:999px;padding:7px 13px;border:1px solid var(--line);background:transparent;cursor:pointer;display:inline-flex;gap:8px;align-items:center;font-size:13.5px}
+.chip-f{position:relative;min-height:36px;border-radius:999px;padding:7px 13px;border:1px solid var(--line);background:transparent;cursor:pointer;display:inline-flex;gap:8px;align-items:center;font-size:13.5px}
+.chip-f::after{content:"";position:absolute;inset:min(0px,calc((100% - 44px)/2))}      /* responde en 44 px: 36 dibujados y los 8 que hay hasta la fila de al lado */
 .chip-f::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
 .chip-f[aria-pressed="false"]{opacity:.4;text-decoration:line-through}
 .cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}

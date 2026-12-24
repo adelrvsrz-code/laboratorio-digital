@@ -54,7 +54,7 @@ input[type=range]:focus-visible{outline-offset:-8px;border-radius:16px}
   .idioma-x::after{bottom:-18px}      /* aquí el aviso queda debajo de los iconos: su aspa crece hacia el dibujo */
   .lectura b{display:block;font-size:14px;line-height:18px;text-wrap:balance}
   #cartela .x{margin-left:2px}      /* la zona del aspa del recorrido empieza donde acaba «Siguiente» */
-  .chips{padding-block:7px;margin-block:-7px;padding-left:3px;margin-left:-3px}      /* una tira que se desplaza de lado recorta lo que se sale: el sitio de la zona va dentro */
+  :where(.arriba,.dock) .chips{padding-block:7px;margin-block:-7px;padding-left:3px;margin-left:-3px}      /* una tira que se desplaza de lado recorta lo que se sale: el sitio de la zona va dentro. Las de una ventana o un panel no se desplazan */
 }
 /* .top.dos, para una cabecera de seis iconos: con sus nombres no caben al lado del título. En el móvil de pie van en una fila
    propia, y el título y los enlaces comparten la de arriba */
@@ -82,7 +82,7 @@ input[type=range]:focus-visible{outline-offset:-8px;border-radius:16px}
   .tools .ib span{display:none}
   .lectura b{font-size:14px}
   #cartela .x{margin-left:4px}
-  .chips{padding-block:8px;margin-block:-8px;padding-inline:3px;margin-inline:-3px}
+  :where(.arriba,.dock) .chips{padding-block:8px;margin-block:-8px;padding-inline:3px;margin-inline:-3px}
 }
 @media (max-height:559.98px) and (max-width:720px) and (orientation:landscape){.lectura b{font-size:13px}}      /* los móviles tumbados más pequeños: la lectura tiene un renglón */
 @media (prefers-reduced-motion:reduce){.tools .ib svg{transition:none}}
