@@ -81,11 +81,12 @@ function coloca(o, hoy, eras) {
 function relevo(x, y) { const c = (Math.min(x.z0, y.i0) + Math.max(x.z1, y.i1)) / 2; x.zm = c; y.im = c; }
 
 /* Reparte el alto de la banda entre los que coinciden en un mismo lugar: cada uno guarda sus tramos { a, b, k, n }, el hueco k
-   de n. Un solape de menos de seis años es de las fuentes, no de la historia, y no parte la banda */
+   de n. Un solape de menos de seis años es de las fuentes, no de la historia, y no parte la banda; salvo entre dos reyes de
+   sedes distintas (sede: dos ciudades mayas), que reinan a la vez de verdad aunque coincidan un año */
 const ROCE = 6;
 function filas(V) {
   const T = V.map(e => ({ e, a: e.im, b: e.zm }));
-  for (const t of T) for (const u of T) if (u !== t && u.a < t.a && u.b > t.a && u.b < t.b && u.b - t.a < ROCE) t.a = u.b;
+  for (const t of T) for (const u of T) if (u !== t && u.e.sede === t.e.sede && u.a < t.a && u.b > t.a && u.b < t.b && u.b - t.a < ROCE) t.a = u.b;
   const P = [...new Set(T.flatMap(t => [t.a, t.b]))].sort((x, y) => x - y);
   for (const e of V) e.tramos = [];
   for (let i = 0; i + 1 < P.length; i++) {
@@ -123,7 +124,7 @@ function monta({ LUGARES, HITOS, ESTADOS, REINADOS }, hoy) {
     const E = ESTADOS[l.id].map(([id, hi, hz, op]) => coloca(Object.assign({ id, lugar: l.id, en: l.id, tipo: 'e', o: 0, hi, hz, i: hi ? pide(hi).x : null, z: hz ? pide(hz).x : null }, op), hoy));
     for (const x of E) for (const y of E) if (x.hz && x.hz === y.hi) relevo(x, y);
     const R = REINADOS[l.id].map(([id, s, op]) => { const v = leeReino(s); return coloca(Object.assign({ id, lugar: l.id, en: l.id, tipo: 'r', o: 0, i: extremo(v.i), z: v.z.length ? extremo(v.z) : null }, op), hoy, l.eras); });
-    R.forEach((y, k) => { const x = R[k - 1]; if (x && y.i0 - x.z1 <= 1 && x.z0 - y.i1 <= 1) relevo(x, y); });   /* si el segundo empieza a mitad del primero, no lo releva: reinan a la vez */
+    R.forEach((y, k) => { const x = R[k - 1]; if (x && x.sede === y.sede && y.i0 - x.z1 <= 1 && x.z0 - y.i1 <= 1) relevo(x, y); });   /* si el segundo empieza a mitad del primero, o reina en otra ciudad, no lo releva: reinan a la vez */
     return { id: l.id, todos: l.todos || [], E: filas(E), R };
   });
   const de = Object.fromEntries(LS.map(l => [l.id, l]));

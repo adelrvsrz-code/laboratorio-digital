@@ -55,7 +55,7 @@ let relevos = 0;
 const uno = (x, y, que) => { relevos++; for (let n = Math.floor(Math.min(x.z0, y.i0)) - 2; n <= Math.max(x.z1, y.i1) + 2; n++) { const t = n + .5; if (t < x.i1 || t >= y.z0) continue; if (MTT.toca(x, t, t) === MTT.toca(y, t, t)) { fail('en el relevo de', x.id, 'a', y.id, 'el año', libro(t), 'se queda sin nadie o con los dos', que); return; } } };
 for (const l of LS) {
   for (const x of l.E) for (const y of l.E) if (x.hz && x.hz === y.hi) uno(x, y, '');
-  REINADOS[l.id].forEach(([id], k, v) => { const y = rey(l, id), x = k && rey(l, v[k - 1][0]); if (x && y.i0 - x.z1 <= 1 && x.z0 - y.i1 <= 1) uno(x, y, ''); else if (x && (x.zm !== x.z1 && !v.slice(k).length || y.im > y.zm)) fail(y.id, 'no se coloca bien'); });
+  REINADOS[l.id].forEach(([id], k, v) => { const y = rey(l, id), x = k && rey(l, v[k - 1][0]); if (x && x.sede === y.sede && y.i0 - x.z1 <= 1 && x.z0 - y.i1 <= 1) uno(x, y, ''); else if (x && (x.zm !== x.z1 && !v.slice(k).length || y.im > y.zm)) fail(y.id, 'no se coloca bien'); });
   for (const V of [l.E, l.R]) {
     const P = [...new Set(V.flatMap(e => e.tramos.flatMap(t => [t.a, t.b])))].sort((a, b) => a - b);
     for (let i = 0; i + 1 < P.length; i++) {
@@ -65,8 +65,13 @@ for (const l of LS) {
   }
 }
 /* dos que coinciden se reparten el alto, por su orden (o) y, si no lo tienen, por el que llegó antes; un roce de menos de seis años
-   es de las fuentes y no parte la banda */
-{ const f = (...v) => MTT.filas(v.map(([im, zm, o = 0]) => ({ im, zm, o }))).map(e => e.tramos.map(t => [t.a, t.b, t.k, t.n]));
+   es de las fuentes y no parte la banda, salvo entre dos reyes de sedes distintas, que reinan a la vez de verdad */
+{ const f = (...v) => MTT.filas(v.map(([im, zm, o = 0, sede]) => ({ im, zm, o, sede }))).map(e => e.tramos.map(t => [t.a, t.b, t.k, t.n]));
+  if (j(f([0, 104, 0, 'p'], [100, 200, 0, 'q'])) !== j([[[0, 100, 0, 1], [100, 104, 0, 2]], [[100, 104, 1, 2], [104, 200, 0, 1]]]) || j(f([0, 104, 0, 'p'], [100, 200, 0, 'p'])) !== j([[[0, 104, 0, 1]], [[104, 200, 0, 1]]]) || j(f([0, 104, 0, 'p'], [100, 200])) !== j(f([0, 104, 0, 'p'], [100, 200, 0, 'q']))) fail('dos reyes de sedes distintas no se reparten la banda el poco tiempo en que coinciden');
+  /* y, seguidos, no se relevan: si uno acaba entre 710 y 712 y el otro empieza entre esos años, en la duda reinan los dos. De la
+     misma ciudad, o sin ciudad, se la reparten por la mitad, como cualquier relevo */
+  const R = (p, q) => MTT.monta({ LUGARES: [{ id: 'x' }], HITOS: {}, ESTADOS: { x: [] }, REINADOS: { x: [['a', 'f:700..710 g:700..712', p && { sede: p }], ['b', 'f:710..720 g:712..720', q && { sede: q }]] } }, 2026).LS[0].R.map(r => [r.im, r.zm]);
+  if (j(R('p', 'q')) !== j([[700.5, 712.5], [710.5, 720.5]]) || j(R('p', 'p')) !== j([[700.5, 711.5], [711.5, 720.5]]) || j(R()) !== j(R('p', 'p'))) fail('dos reyes seguidos de sedes distintas se relevan, o dos de la misma no:', j(R('p', 'q')), j(R('p', 'p')), j(R()));
   if (j(f([0, 104], [100, 200])) !== j([[[0, 104, 0, 1]], [[104, 200, 0, 1]]]) || j(f([0, 110], [100, 200])) !== j([[[0, 100, 0, 1], [100, 110, 0, 2]], [[100, 110, 1, 2], [110, 200, 0, 1]]]) || j(f([0, 110, 1], [100, 200])) !== j([[[0, 100, 0, 1], [100, 110, 1, 2]], [[100, 110, 0, 2], [110, 200, 0, 1]]])) fail('los que coinciden no se reparten la banda como deben'); }
 /* lo que se monta con tres lugares inventados: `a` tiene dos reyes, y el segundo no pasa del fin de su estado (durante); `b` toma los
    de `a` y tiene uno suyo; `c` toma los de `b`, y solo el suyo. Un rey se cuenta en su casa, y no lo que no fue un reinado (g) */
@@ -263,24 +268,35 @@ if (!same(Object.keys(EN_TIEMPO), sucesos('es').map(s => s.id))) fail('EN_TIEMPO
 /* En qué lugar pasa cada suceso es una decisión, no una lectura, y de ella sale que tenga fila o vaya a «En otros lugares». La
    de los lugares que se han añadido va tecleada aparte: los suyos, los que ya estaban y ganan un segundo lugar (la Armada, el
    final de la guerra de los Cien Años, Plassey, la guerra del Opio, los cipayos, la Corona en la India, su independencia y la
-   guerra de Corea de 1592) y los cinco de ciencia de «Hace cuánto» que ganan fila con Inglaterra. La máquina de vapor, no */
+   guerra de Corea de 1592) y los cinco de ciencia de «Hace cuánto» que ganan fila con Inglaterra. La máquina de vapor, no.
+   Los del área maya y los de Etiopía van solo allí, también los que tocan a un lugar de partida (Alvarado y Montejo, a España;
+   Adua y la invasión de 1935, a Italia): ponerlos además en él cambiaría lo que se ve de partida (decisión 62 de las NOTAS) */
 const EN_LUGAR = {
   ing: 'adn anglos-y-sajones armada carlos1-ejecutado carta-magna cien-anos-acaba cipayos corona-britanica estuardo hannover hastings iglesia-de-inglaterra incendio-de-londres india-independiente opio origen penicilina plantagenet plassey principia restauracion-inglesa revolucion-1688 roma-deja-britania roma-en-britania sajonia-coburgo tudor union-con-escocia vacuna windsor',
   cor: 'budismo-en-corea corea corea-liberada dos-coreas gojoseon goryeo guerra-de-corea han-en-corea hangul japon-en-corea jikji joseon joseon-acaba lelang-cae mongoles-en-corea silla-cae silla-unifica tres-reinos-corea tripitaka',
+  may: 'alvarado-vence-a-los-quiches auto-de-mani chichen-itza clasico-maya clasico-maya-acaba estela-29 guerra-de-castas maya-independiente mayapan mayapan-cae montejo-en-yucatan preclasico-maya quiches tayasal-cae teotihuacan-en-tikal',
+  eti: 'adua aksum-acaba aksum-cristiana aksum-empieza derg-cae eritrea-independiente etiopia-liberada gondar gran-muere haile-selassie-cae iglesias-de-lalibela italia-invade-etiopia salomonica-empieza zague-empieza',
 };
 { const de = id => [...Object.entries(HITOS).filter(([, v]) => v[0].split(' ').includes(id)).map(([k]) => k), ...Object.entries(EN_TIEMPO).filter(([, v]) => v[0].split(' ').includes(id)).map(([k]) => k)].sort().join(' ');
   if (j(Object.keys(EN_LUGAR).sort()) !== j(LUGARES.map(l => l.id).filter(id => !DEFECTO.includes(id)).sort())) fail('mientras-check.js no tiene tecleados los sucesos de cada lugar que no es de partida');
   for (const [id, v] of Object.entries(EN_LUGAR)) if (de(id) !== v) fail('los sucesos que pasan en', id, 'no son los tecleados:', de(id));
   if (j(Object.values(H).filter(h => h.t).map(h => [h.id, h.en.join(' ')])) !== j(Object.entries(EN_TIEMPO).map(([k, v]) => [k, v[0]]))) fail('los sucesos de «Hace cuánto» no están en los lugares que dice EN_TIEMPO'); }
 for (const l of LS) for (const x of l.E.concat(l.R)) if (x.z && (x.i && (x.i.a > x.z.a || x.i.b > x.z.b) || x.zm < x.im)) fail(x.id, 'acaba antes de empezar');
-/* los años sin ningún estado: solo estos, entre lo último que dice una fuente del que acaba y lo primero del que empieza */
-const HUECOS_E = { mex: [[800, 856]], ana: [[-1166, -800]], mes: [[-2150, -2112], [-1153, -911]], ind: [[300, 318], [550, 606], [647, 700]] };
+/* los años sin ningún estado: solo estos, entre lo último que dice una fuente del que acaba y lo primero del que empieza. En el
+   área maya, del 950 en que Larousse cierra el Clásico al 967 en que la Unesco pone, como pronto, a los toltecas en Chichén Itzá;
+   en Etiopía, del siglo VIII en que acaba Aksum a los zagüe, hacia 1137 */
+const HUECOS_E = { mex: [[800, 856]], may: [[950, 967]], ana: [[-1166, -800]], eti: [[800, 1137]], mes: [[-2150, -2112], [-1153, -911]], ind: [[300, 318], [550, 606], [647, 700]] };
 for (const l of LS) { const v = MTT.huecos({ R: l.E }, l.E.reduce((m, e) => Math.min(m, e.zm), 1e9), HOY + 1).map(p => p.map(libro)); if (j(v) !== j(HUECOS_E[l.id] || [])) fail('los años sin estado de', l.id, 'son', j(v)); }
-/* y sin reinado, entre 1400 y 1800, solo estos: nadie reinaba, había guerra por el trono o no hemos encontrado quién lo diga */
-const HUECOS_R = { and: [[1400, 1438]], sah: [[1400, 1464], [1591, 1712], [1755, 1770], [1787, 1790]], esp: [[1400, 1406]], ing: [[1649, 1660]], ita: [[1415, 1417]], ana: [[1403, 1413]], egi: [[1496, 1501]], mes: [[1410, 1469], [1490, 1508]], ira: [[1490, 1501], [1747, 1750], [1794, 1796]], ind: [[1412, 1414]], jap: [[1425, 1429], [1443, 1449], [1565, 1568], [1598, 1603]] };
+/* y sin reinado, entre 1400 y 1800, solo estos: nadie reinaba, había guerra por el trono o no hemos encontrado quién lo diga. En
+   el área maya, hasta que llegan los reyes de España con Alvarado (1524 o 1530: a medias, 1527). En Etiopía, los cinco tramos
+   para los que ninguna fuente leída da emperador: de Dawit I a Zara Yaqob, de Baeda Maryam a Naod, los años de Minas (Larousse
+   los imprime con una errata), de Iyasu I a Bakaffa y, desde Iyoas, el «periodo de los príncipes» */
+const HUECOS_R = { may: [[1400, 1527]], and: [[1400, 1438]], sah: [[1400, 1464], [1591, 1712], [1755, 1770], [1787, 1790]], esp: [[1400, 1406]], ing: [[1649, 1660]], ita: [[1415, 1417]], ana: [[1403, 1413]], egi: [[1496, 1501]], eti: [[1412, 1434], [1478, 1494], [1559, 1563], [1706, 1721], [1769, 1800]], mes: [[1410, 1469], [1490, 1508]], ira: [[1490, 1501], [1747, 1750], [1794, 1796]], ind: [[1412, 1414]], jap: [[1425, 1429], [1443, 1449], [1565, 1568], [1598, 1603]] };
 for (const l of LS) { const v = MTT.huecos(l, 1400.5, 1800.5).map(p => p.map(libro)); if (j(v) !== j(HUECOS_R[l.id] || [])) fail('los años sin reinado de', l.id, 'entre 1400 y 1800 son', j(v)); }
-/* dos reinados a la vez en un lugar, solo si allí mandaban dos a la vez */
-const A_LA_VEZ = ['tutmosis3+hatshepsut', 'shahruj+qara-yusuf', 'shahruj+iskandar', 'shahruj+jahan-shah'], juntos = [];
+/* dos reinados a la vez en un lugar, solo si allí mandaban dos a la vez. En el área maya, los reyes de ciudades distintas: Pakal
+   (Palenque, 615-683) con Yuknoom Ch'een II (Calakmul, 636-686) y, un año, con Jasaw Chan K'awiil (Tikal, 682-734); este con
+   Yuknoom, con 18 Conejo (Copán, 695-738) y con K'ak' Tiliw (Quiriguá, desde 723 o 724), y los dos últimos entre sí */
+const A_LA_VEZ = ['pakal+yuknoom-cheen', 'pakal+jasaw-chan-kawiil', 'yuknoom-cheen+jasaw-chan-kawiil', 'jasaw-chan-kawiil+waxaklajuun', 'jasaw-chan-kawiil+kak-tiliw', 'waxaklajuun+kak-tiliw', 'tutmosis3+hatshepsut', 'shahruj+qara-yusuf', 'shahruj+iskandar', 'shahruj+jahan-shah'], juntos = [];
 for (const l of LS) for (const x of propios(l)) for (const y of propios(l)) if (x !== y && x.im <= y.im && y.im < x.zm && y.im < y.zm) juntos.push(x.id + '+' + y.id);
 if (!same(juntos, A_LA_VEZ)) fail('reinan a la vez en un mismo lugar', juntos.join(', '));
 for (const l of LS) for (const r of l.R) if (!l.E.some(e => e.im < r.zm && e.zm > r.im)) fail('el reinado', r.id, 'cae en', l.id, 'donde no hay ningún estado');
@@ -330,14 +346,20 @@ for (const l of LS) for (const e of l.E) if (e.c && !IMPERIOS[e.c]) fail(e.id, '
 const DE_COLOR = {
   persia: 'ana.ana-persa egi.egi-persa egi.egi-persa2 mes.mes-persa ira.aquemenidas', roma: 'esp.hispania ing.britania fra.galia ita.roma-republica ita.roma-imperio ita.italia-bizantina ana.ana-roma ana.bizancio egi.egi-roma egi.egi-bizancio',
   califato: 'esp.al-andalus-califal egi.egi-califato egi.egi-califato2 mes.mes-califato ira.ira-califato', mongol: 'mes.mes-mongoles ira.ira-mongoles chi.yuan', otoman: 'ana.otomano egi.egi-otomano mes.mes-otomano mes.mes-otomano2',
-  hispana: 'mex.nueva-espana and.peru-virreinato esp.reyes-catolicos esp.austrias esp.borbones-espana ita.italia-espanola', britan: 'ing.hannover ing.sajonia-coburgo ing.windsor egi.egi-britanico mes.mes-britanico ind.compania ind.raj',
+  hispana: 'mex.nueva-espana may.maya-espanol and.peru-virreinato esp.reyes-catolicos esp.austrias esp.borbones-espana ita.italia-espanola', britan: 'ing.hannover ing.sajonia-coburgo ing.windsor egi.egi-britanico mes.mes-britanico ind.compania ind.raj',
 };
 if (!same(Object.keys(DE_COLOR), Object.keys(IMPERIOS))) fail('mientras-check.js no tiene tecleadas las bandas de cada imperio');
 for (const [c, v] of Object.entries(DE_COLOR)) { const w = LS.flatMap(l => l.E.filter(e => e.c === c).map(e => l.id + '.' + e.id)).join(' '); if (w !== v) fail('las bandas con el color de', c, 'no son las tecleadas:', w); }
 /* Y cuáles se llaman como su lugar y por eso ninguna frase las nombra (v: -1): sin eso, con Corea en pantalla la frase de hoy
    nombraría «las dos Coreas», que es decir otra vez el lugar */
-const COMO_SU_LUGAR = 'mex.mexico and.peru sah.mali-republica ita.italia ana.turquia egi.egipto mes.irak ind.india cor.dos-coreas';
+const COMO_SU_LUGAR = 'mex.mexico may.maya-hoy and.peru sah.mali-republica ita.italia ana.turquia egi.egipto eti.etiopia mes.irak ind.india cor.dos-coreas';
 { const w = LS.flatMap(l => l.E.filter(e => e.v === -1).map(e => l.id + '.' + e.id)).join(' '); if (w !== COMO_SU_LUGAR) fail('los estados que se llaman como su lugar no son los tecleados:', w); }
+/* Cuando dos bandas coinciden en una fila, cuál va debajo (o: 1). En los dos lugares de la segunda tanda, tecleado aparte: en el
+   área maya, los reinos de las tierras altas, al sur, bajo los del norte de Yucatán, como los ordena el Met; en Etiopía, la
+   ocupación italiana bajo la dinastía, que no se interrumpe. Sin eso iría arriba la que llegó antes */
+const DEBAJO = { may: 'quiches', eti: 'etiopia-italiana' };
+for (const [k, v] of Object.entries(DEBAJO)) { const l = LS.find(l => l.id === k), w = l.E.filter(e => e.o).map(e => e.id).join(' '), t = l.E.flatMap(e => e.tramos.filter(t => t.n > 1).map(t => [e.id, t.k]));
+  if (w !== v || !t.some(([id]) => id === v) || t.some(([id, n]) => (id === v) !== (n > 0))) fail('en', k, 'no va debajo la banda tecleada (' + v + ') cuando coincide con otra:', w, j(t)); }
 /* lo que se presta: los reinados de otro lugar, durante un estado de aquí */
 for (const l of LUGARES) for (const [otro, id, op = {}] of l.prestado || []) if (!lugar(otro) || !ESTADOS[l.id].some(e => e[0] === id) || Object.keys(op).some(k => !['solo', 'sin'].includes(k)) || (op.solo || op.sin || []).some(r => !REINADOS[otro].some(x => x[0] === r))) fail(l.id, 'pide prestado algo que no existe:', otro, id);
 
@@ -397,8 +419,22 @@ const COINCIDEN_2 = {
   '1900': 'ing hannover/victoria, cor joseon/gojong', '1905': 'ing sajonia-coburgo/eduardo7, cor joseon/gojong', '1914': 'ing windsor/jorge5, cor corea-japonesa/-', '1937': 'ing windsor/jorge6, cor corea-japonesa/-', '1946': 'ing windsor/jorge6, cor corea-ocupada/-',
   '1969': 'ing windsor/isabel2-inglaterra, cor dos-coreas/-', '2000': 'ing windsor/isabel2-inglaterra, cor dos-coreas', '2025': 'ing windsor/carlos3-inglaterra, cor dos-coreas',
 };
+/* y las del área maya y de Etiopía, tecleadas del cuaderno de lecturas. En el área maya reinan varios a la vez, cada uno en su
+   ciudad: hacia 650, Pakal y Yuknoom Ch'een II; en 732, Jasaw Chan K'awiil, 18 Conejo y K'ak' Tiliw. Con el dominio español
+   reinan los de España, menos José I. En Etiopía, «-» en los años para los que ninguna fuente leída da emperador (1375, 1431,
+   1492, de 1769 a 1855, 1869 y 1914, entre Menelik II y Zauditu); bajo la ocupación italiana sigue contando Haile Selassie */
+const COINCIDEN_3 = {
+  '-250': 'may mayas-preclasico', '-44': 'may mayas-preclasico', '100': 'may mayas-preclasico, eti aksum', '340': 'may mayas-clasico/-, eti aksum/ezana', '430': 'may mayas-clasico/yax-kuk-mo', '476': 'may mayas-clasico/-, eti aksum/-',
+  '650': 'may mayas-clasico/pakal, may mayas-clasico/yuknoom-cheen', '700': 'may mayas-clasico/jasaw-chan-kawiil, may mayas-clasico/waxaklajuun', '732': 'may mayas-clasico/jasaw-chan-kawiil, may mayas-clasico/waxaklajuun, may mayas-clasico/kak-tiliw, eti aksum',
+  '760': 'may mayas-clasico/kak-tiliw', '800': 'may mayas-clasico/-', '1100': 'may chichen-itza/-', '1200': 'eti zague/lalibela', '1274': 'may mayapan, may quiches, eti salomonica/yekuno-amlak', '1324': 'may mayapan, may quiches, eti salomonica/amda-seyon',
+  '1375': 'may mayapan, eti salomonica/-', '1402': 'may mayapan/-, may quiches, eti salomonica/dawit1', '1431': 'may mayapan/-, may quiches, eti salomonica/-', '1453': 'may yucatan-provincias, may quiches, eti salomonica/zara-yaqob',
+  '1492': 'may yucatan-provincias/-, may quiches, eti salomonica/-', '1519': 'may yucatan-provincias/-, may quiches, eti salomonica/lebna-dengel', '1571': 'may maya-espanol/felipe2, eti salomonica/sarsa-dengel', '1601': 'may maya-espanol/felipe3, eti salomonica/yaqob',
+  '1631': 'may maya-espanol/felipe4, eti salomonica/susenyos', '1656': 'may maya-espanol/felipe4, eti salomonica/fasilides', '1683': 'may maya-espanol/carlos2, eti salomonica/iyasu1', '1750': 'may maya-espanol/fernando6, eti salomonica/iyasu2',
+  '1789': 'may maya-espanol/carlos4, eti salomonica/-', '1810': 'may maya-espanol/-, eti salomonica/-', '1848': 'may maya-hoy, eti salomonica/-', '1869': 'may maya-hoy, eti salomonica/-', '1900': 'may maya-hoy, eti salomonica/menelik2', '1914': 'eti salomonica/-',
+  '1937': 'eti salomonica/haile-selassie, eti etiopia-italiana', '1969': 'may maya-hoy, eti salomonica/haile-selassie', '1980': 'eti derg/-', '2000': 'may maya-hoy, eti etiopia/-', '2025': 'may maya-hoy/-, eti etiopia/-',
+};
 let coinciden = 0;
-for (const [y, s] of Object.entries(COINCIDEN).concat(Object.entries(COINCIDEN_2))) for (const t of s.split(',')) {
+for (const [y, s] of Object.entries(COINCIDEN).concat(Object.entries(COINCIDEN_2), Object.entries(COINCIDEN_3))) for (const t of s.split(',')) {
   const [, l, e, r] = /^(\w+) ([\w-]+?)(?:\/([\w-]+))?$/.exec(t.trim()) || [], q = l && lugar(l) && MTT.quien(lugar(l), num(+y) + .5, num(+y) + .5); coinciden++;
   if (!q || !q.E.some(x => x.id === e) || r && (r === '-' ? q.R.length : !q.R.some(x => x.id === r))) fail('en', y + ', en', l, 'debería estar', e, r || '', 'y está', q ? q.E.concat(q.R).map(x => x.id).join(', ') : 'nada');
 }
@@ -422,12 +458,18 @@ for (const [y, s] of Object.entries(COINCIDEN).concat(Object.entries(COINCIDEN_2
   if (en(LS, 'britan', 1900) !== j(['ing', 'egi', 'ind']) || en(LS, 'britan', 1925) !== j(['ing', 'mes', 'ind']) || en(LS, 'britan', 1946) !== j(['ing', 'ind']) || en(LS, 'britan', 1947) !== '[]' || en(LSP, 'britan', 1900) !== j(['egi', 'ind']) || en(LSP, 'britan', 1946) !== '[]'
     || en(LS, 'roma', 117) !== j(['esp', 'ing', 'fra', 'ita', 'ana', 'egi']) || en(LS, 'roma', 409) !== j(['fra', 'ita', 'ana', 'egi'])) fail('el Imperio británico o Roma no están donde deben con Inglaterra en la reserva:', [1900, 1925, 1946, 1947].map(y => en(LS, 'britan', y)).join(' '), en(LSP, 'britan', 1900), en(LS, 'roma', 117), en(LS, 'roma', 409));
 }
+/* La sede: en el área maya no hubo un estado sino muchas ciudades, y cada rey lleva la suya. Tecleadas aparte: Copán tiene dos
+   reyes, y los demás, uno. Donde un rey la lleva, la llevan todos los de su lugar; y la dice también su nombre, en cada idioma
+   (más abajo, con los textos) */
+const SEDES = { may: { 'yax-kuk-mo': 'copan', 'pakal': 'palenque', 'yuknoom-cheen': 'calakmul', 'jasaw-chan-kawiil': 'tikal', 'waxaklajuun': 'copan', 'kak-tiliw': 'quirigua' } };
+const CIUDAD = { copan: 'Copán', palenque: 'Palenque', calakmul: 'Calakmul', tikal: 'Tikal', quirigua: 'Quiriguá' };      /* como se escriben, que es igual en los dos idiomas */
+for (const [k, v] of Object.entries(REINADOS)) { const w = Object.fromEntries(v.filter(r => (r[2] || {}).sede).map(r => [r[0], r[2].sede])); if (j(w) !== j(SEDES[k] || {})) fail('las sedes de los reyes de', k, 'no son las tecleadas:', j(w)); if (Object.keys(w).length && Object.keys(w).length !== v.length) fail('en', k, 'unos reyes llevan sede y otros no'); }
 /* En el rótulo del corte cada gobernante va con su estado y solo con el suyo (MTT.deQuien). Lo que dicen los datos existe: de y
    durante nombran un estado de su fila, y quien es ajeno a todos no es de ninguno. Año a año: donde hay un reinado firme y varios
    estados firmes, y no es el año de un relevo, se sabe de cuál es. Y de quién es cada uno, tecleado aparte para los casos que se
    prestan a error: «-», de ninguno */
 { for (const [k, v] of Object.entries(REINADOS)) for (const [id, , op = {}] of v) {
-    if (Object.keys(op).some(q => !['t', 'g', 'durante', 'de', 'ajeno'].includes(q)) || op.ajeno && op.de) fail('el reinado', id, 'lleva una opción que no existe, o es ajeno y de un estado a la vez');
+    if (Object.keys(op).some(q => !['t', 'g', 'durante', 'de', 'ajeno', 'sede'].includes(q)) || op.ajeno && op.de) fail('el reinado', id, 'lleva una opción que no existe, o es ajeno y de un estado a la vez');
     for (const q of ['de', 'durante']) if (op[q] && !ESTADOS[k].some(e => e[0] === op[q])) fail('el reinado', id, 'dice ser de un estado que no está en su fila:', op[q]);
   }
   for (const l of LS) for (let a = num(EJE.min) + .5; a <= HOY + .5; a++) { const q = MTT.quien(l, a, a), E = q.E.filter(e => MTT.firme(e, a)); if (E.length < 2 || E.some(e => e.fi === a || e.fz === a)) continue;
@@ -533,7 +575,7 @@ if (!codigo.includes("antes = MTT.deCasa(T, LS, en, a, v.map(fraS).join(' ')).sl
    frase decía antes de haber reserva ha dejado de decirse: los de un lugar de partida y los que no son de ninguno */
 { const ix = V => { const o = Object.create(null); V.forEach((l, i) => { o[l.id] = i; }); return o; }, P = ix(LSP), SUCESOS = Object.values(H).filter(h => h.p);
   const callados = SUCESOS.filter(h => !MTT.seDice(h, P)).map(h => h.id).sort();
-  const CALLADOS = 'budismo-en-corea carlos1-ejecutado carta-magna guerra-de-corea hangul hastings iglesia-de-inglaterra incendio-de-londres jikji mongoles-en-corea revolucion-1688 tripitaka union-con-escocia';
+  const CALLADOS = 'adua aksum-cristiana alvarado-vence-a-los-quiches auto-de-mani budismo-en-corea carlos1-ejecutado carta-magna clasico-maya-acaba eritrea-independiente estela-29 gondar gran-muere guerra-de-castas guerra-de-corea haile-selassie-cae hangul hastings iglesia-de-inglaterra iglesias-de-lalibela incendio-de-londres italia-invade-etiopia jikji mongoles-en-corea revolucion-1688 tayasal-cae teotihuacan-en-tikal tripitaka union-con-escocia';
   if (callados.join(' ') !== CALLADOS) fail('con los lugares de partida, la frase calla otros sucesos que los tecleados:', callados.join(' '));
   if (callados.some(id => H[id].t || !H[id].en.length || H[id].en.some(k => DEFECTO.includes(k)))) fail('la frase calla un suceso que debería decir');
   if (SUCESOS.some(h => !MTT.seDice(h, ix(LS)))) fail('con todos los lugares a la vista, la frase calla algún suceso');
@@ -549,7 +591,7 @@ for (const trozo of ['const ids = S.paso >= 0 ? DEFECTO : MTT.visibles(QUIERE, O
   "function estado(q = QUIERE) {", "const l = MTT.escribe(q, DEFECTO); if (l) p.push('l=' + l);", 'const q = MTT.abre(o.l, ORDEN, DEFECTO); if (q.join() !== QUIERE.join()) { QUIERE = q; measure(); }',
   'const ORDEN = TODOS.map(l => l.id); let LS = [], QUIERE = DEFECTO.slice(), MIOS = QUIERE;', 'MIOS = MTT.abre(g ? g.l : undefined, ORDEN, DEFECTO);', 'aplicar(o || g || leer(EJE.entrada));', 'if (!o && !g) darPista();', 'QUIERE = MIOS = quiere; measure(); guardarLuego();',
   'const s = estado(), m = estado(MIOS); if (s === S.hash && m === S.mio) return;', "if (s !== S.hash) { S.hash = s; try { history.replaceState(null, '', '#' + s); } catch (e) {} }", 'S.mio = m; try { localStorage.setItem(CLAVE, m); } catch (e) {}',
-  "mudar(q.dataset.q === 'pon' ? MTT.pon(QUIERE, q.dataset.l, DEFECTO) : MTT.quita(QUIERE, q.dataset.l), q)", "(pon ? sitio > 0 : QUIERE.length > MTT.MIN_LUGARES) ? '' : ' disabled'", 'hay = LS[i].R.length && L.hb >= MTT.REINOS', 'T.f.enPantalla(LS.length, TODOS.length, sitio, espera.map(id => T.lugares[id].n), QUIERE.length <= MTT.MIN_LUGARES)'])
+  "mudar(q.dataset.q === 'pon' ? MTT.pon(QUIERE, q.dataset.l, DEFECTO) : MTT.quita(QUIERE, q.dataset.l), q)", "(pon ? sitio > 0 : QUIERE.length > MTT.MIN_LUGARES) ? '' : ' disabled'", 'hay = LS[i].R.length && L.hb >= MTT.REINOS', 'T.f.enPantalla(LS.length, TODOS.length, sitio, espera.map(id => T.lugares[id].s || T.lugares[id].n), QUIERE.length <= MTT.MIN_LUGARES)'])
   if (!codigo.includes(trozo)) fail('mientras-app.js ya no elige los lugares que se ven como se comprueba aquí:', trozo);
 if ((codigo.match(/\bMIOS = /g) || []).length !== 3 || /\.l = g\.l/.test(codigo) || (codigo.match(/localStorage\.setItem\(CLAVE, /g) || []).length !== 1) fail('mientras-app.js: los lugares del visitante solo deben cambiar al arrancar y al quitar o poner, un enlace no debe tomar los guardados, y el estado se guarda en un solo sitio');
 /* El botón que abre la lista dice cuántos lugares se ven y, donde cabe, que se pueden cambiar: de sus versiones se prueba primero
@@ -657,7 +699,25 @@ const ORDEN_Q = {
   'silla-cae': [935, 936],                                                /* Met y Larousse: 935; Columbia: 936 */
   'joseon-acaba': [1897, 1910],                                           /* Columbia: 1897; Met y Larousse: 1910 */
   'tripitaka': [1236, 1251, 1237, 1248],                                  /* Met 07/eak: 1236–1251; Unesco: 1237–1248 */
+  'preclasico-maya': [2000, 1500, 1800, 1800, 1500],                      /* Larousse: 2000 a. C. («Guatemala») y hacia 1500 a. C. («Mayas»); Met 04/caa: «ca. 1800 B.C.»; ELAHC: «1800–1500 bce» */
+  'clasico-maya-acaba': [900, 950],                                       /* Met 06/caa y ELAHC: 900; Larousse y World History Encyclopedia: 950 */
+  'chichen-itza': [967, 987, 1000],                                       /* Unesco: «between 967 A.D. and 987 A.D.»; Met 07/caa: «ca. 1000» */
+  'mayapan': [1200, 1204, 1224, 1221],                                    /* Met y WHE: hacia 1200; Larousse: «entre 1204 et 1224»; ELAHC: «broken in ce 1221» */
+  'mayapan-cae': [1441, 1450, 1450],                                      /* Met 08/cana: 1441; Larousse: «vers 1450»; ELAHC: «Shortly before ce 1450» */
+  'alvarado-vence-a-los-quiches': [1524, 1530],                           /* Larousse y WHE: 1524; Met 08/cana: 1530 */
+  'montejo-en-yucatan': [1527, 1527, 1528],                               /* Met y ELAHC: 1527; Larousse: «à partir de 1527-1528» */
+  'aksum-empieza': [1, 500],                                              /* Met, Unesco y WHE: el siglo I; Larousse: «aux alentours de 500 avant J.-C.» */
+  'aksum-cristiana': [330, 350],                                          /* Met 06/afa: «in 330»; WHE: «c. 350 CE». La Unesco da solo el siglo IV, que no añade nada a las otras dos: no se apunta */
 };
+/* ORDEN_D: lo mismo para las fichas y los detalles de los lugares de la segunda tanda que dicen dos cifras o más. DEBE mira que
+   estén, no dónde: «lo depusieron en 1705 y lo mataron en 1706» valdría con los dos años cambiados de sitio. De dónde sale cada
+   una lo dice DEBE */
+const ORDEN_D = {
+  'sobre.mayas-preclasico': [1800, 1000], 'sobre.quiches': [1280, 1470], 'sobre.maya-espanol': [1527, 1542, 1697], 'hitos.estela-29.d': [8, 292], 'hitos.clasico-maya-acaba.d': [9, 900], 'hitos.guerra-de-castas.d': [1855, 1901],
+  'sobre.aksum': [270, 7], 'sobre.salomonica': [18, 1769, 1855, 1916], 'sobre.etiopia-italiana': [1935, 1936, 1941], 'sobre.yaqob-b': [10, 1607, 1606], 'sobre.iyasu1': [1705, 1706], 'sobre.zewditu': [1916, 11, 1917], 'sobre.haile-selassie': [1936, 1941],
+  'hitos.iglesias-de-lalibela.d': [12, 13],
+};
+const SEGUNDA = ['may', 'eti'], DE_SEGUNDA = new Set([...SEGUNDA.flatMap(l => ESTADOS[l].concat(REINADOS[l]).map(x => 'sobre.' + x[0])), ...Object.entries(HITOS).filter(([, v]) => v[0].split(' ').some(l => SEGUNDA.includes(l))).map(([id]) => 'hitos.' + id + '.d')]);
 const DEBE = {
   'ui.descripcion': [N, -EJE.min], 'ui.subtitulo': [N], 'ui.fuera.texto': [N], 'ui.buscar.nada': [1492, 44], 'ui.ayuda.que': [DOS], 'ui.ayuda.color': [3], 'ui.ayuda.lados': [10], 'ui.aviso.1': [3], 'ui.aviso.2': [3], 'ui.aviso.3': [3], 'ui.ayuda.frase': [NOMBRES], 'ui.ayuda.vacio': [1400, 1800],
   'estados.tres-reinos': [3], 'estados.tres-reinos.1': [3], 'estados.cinco-dinastias': [5], 'estados.cinco-dinastias.1': [5],
@@ -712,10 +772,42 @@ const DEBE = {
   'sobre.tres-reinos-corea': [562],                                       /* Met 05/eak: «Gaya Federation, 42–562 A.D.» */
   'sobre.silla': [698, 926],                                              /* Met 06/eak: Barhae */
   'sobre.joseon': [dato('joseon-acaba', 'a')], 'sobre.gojong': [dato('joseon-acaba', 'a')],       /* el Imperio de Corea, que Columbia cuenta ya fuera de Joseon; lo fecha el Museo Nacional del Palacio */
+  /* El área maya */
+  'reinos.waxaklajuun': [18], 'reinos.waxaklajuun.1': [18], 'reinos.waxaklajuun.2': [18], 'sobre.kak-tiliw': [18],                    /* Met 06/caa: «Waxaklajuun Ub'aah K'awiil (18 Rabbit, r. 695–738)» */
+  'hitos.clasico-maya-acaba.d': [9, dato('clasico-maya-acaba', 'a')],     /* Met 06/caa: «Early in the ninth century, the dynasties of the central region begin to collapse»; ELAHC: «collapsed in the ninth century ce» */
+  'hitos.estela-29.n': [29], 'hitos.estela-29.c': [29], 'hitos.estela-29.d': [8, dato('estela-29')],       /* Met 05/caa: Estela 29 de Tikal, 8.12.14.8.15 (8 de julio de 292) */
+  'hitos.teotihuacan-en-tikal.d': [DOS],
+  'hitos.tayasal-cae.d': [13],                                            /* ELAHC, «Tayasal»: Martín de Ursúa la toma el 13 de marzo de 1697 */
+  'hitos.guerra-de-castas.d': [1855, 1901],                               /* Larousse, «Mayas»: «de 1847 à 1855»; ELAHC, «Caste War of Yucatán»: el estado de los cruzob, vencido «in 1901» */
+  'sobre.mayas-preclasico': [1800, 1000],                                 /* Met 04/caa: «Pacific… Preclassic cultures, ca. 1800 B.C.–250 A.D.» y «Lowland Preclassic cultures, ca. 1000 B.C.–250 A.D.» */
+  'sobre.mayas-clasico': [REINADOS.may.length],
+  'sobre.chichen-itza': [750],                                            /* World History Encyclopedia, cronología de Chichén Itzá: «c. 750 CE - c. 1200 CE» */
+  'sobre.quiches': [1280, 1470],                                          /* Met 07/caa: «ca. 1280», el estado quiché; Met 08/cana: «ca. 1470», el cakchiquel */
+  'sobre.yucatan-provincias': [16],                                       /* Met 08/cana, hacia 1441: al menos dieciséis provincias autónomas */
+  'sobre.maya-espanol': [dato('montejo-en-yucatan', 'a'), 1542, dato('tayasal-cae')],       /* Met 08/cana: «1542», la capital en Mérida */
+  'sobre.pakal': [12],                                                    /* Met 06/caa: sube al trono a los doce años */
+  'sobre.yuknoom-cheen': [reina('may', 'yuknoom-cheen', 'z') - reina('may', 'yuknoom-cheen', 'i')],      /* Met 06/caa: reina cincuenta años */
+  'sobre.jasaw-chan-kawiil': [695],                                       /* Met 06/caa, «ca. 695», y World History Encyclopedia, cronología de Tikal, «695 CE» */
+  'sobre.waxaklajuun': [reina('may', 'waxaklajuun', 'z')],
+  /* Etiopía */
+  'hitos.aksum-empieza.q': [1, 500],                                      /* el siglo I (Met, Unesco y WHE) y el año que da Larousse */
+  'hitos.iglesias-de-lalibela.d': [12, 13],                               /* Unesco: «in the 12th century» en el texto y «this 13th-century 'New Jerusalem'» en la descripción corta */
+  'hitos.gondar.d': [1864],                                               /* Unesco, Fasil Ghebbi: «centre of the Ethiopian government until 1864» */
+  'sobre.aksum': [270, 7],                                                /* Met 06/afa: «In 270 A.D., Aksum begins minting its own gold coins»; «Aksum declines in the seventh century, when Islamic Persians take control of the trade routes upon which it depends» */
+  'sobre.salomonica': [18, reina('eti', 'iyoas', 'z'), reina('eti', 'tewodros2', 'i'), 1916],      /* Larousse: «Au milieu du XVIIIe siècle s'ouvre la période des princes»; Lij Iyasu, depuesto en 1916 (Larousse, EBSCO, Pankhurst) */
+  'sobre.etiopia-italiana': [dato('italia-invade-etiopia'), 1936, dato('etiopia-liberada')],       /* Pankhurst: los italianos ocupan Adís Abeba el 5 de mayo de 1936 */
+  'sobre.derg': [1977],                                                   /* Larousse: Mengistu, presidente «le 11 février 1977» */
+  'sobre.etiopia': [1995],                                                /* Larousse: república federal «En 1995» */
+  'sobre.yaqob': [reina('eti', 'yaqob', 'z')],
+  'sobre.yaqob-b': [10, reina('eti', 'yaqob-b', 'z', 'b'), reina('eti', 'yaqob-b', 'z')],       /* DACB y Hamburgo: vencido el 10 de marzo de 1607; EBSCO: «r. 1604-1606» */
+  'sobre.susenyos': [reina('eti', 'susenyos', 'z')],
+  'sobre.iyasu1': [reina('eti', 'iyasu1', 'z'), reina('eti', 'iyasu1', 'z', 'b')],
+  'sobre.zewditu': [reina('eti', 'zewditu', 'i'), 11, reina('eti', 'zewditu', 'i', 'b')],       /* DACB: en el trono «on February 11, 1917» */
+  'sobre.haile-selassie': [1936, dato('etiopia-liberada')],               /* Pankhurst: deja Adís Abeba el 2 de mayo de 1936 y vuelve a entrar el 5 de mayo de 1941 */
   'fuentes.ww1': [1914, 1918], 'fuentes.earlymodern': [1450, 1789],
   'pasos.corte.n': [N], 'pasos.corte.d': [N, libro(H.america.y)], 'pasos.azteca.d': [ANOS_AZTECA, PAPAS], 'pasos.dos.n': [DOS], 'pasos.dos.d': [dato('constantinopla-cae'), 100], 'pasos.roma.n': [ROMA.length], 'pasos.roma.d': [parada('roma').y],
   'pasos.mongoles.n': [MONGOLES.length], 'pasos.mongoles.d': [dato('song-acaba'), parada('mongoles').y], 'pasos.vida.d': [parada('vida').y, VIDA], 'pasos.duda.d': [1438], 'pasos.todo.d': [HASTA_CLEO, DESDE_CLEO],
-  'notas.0.d': [N], 'notas.1.d': [1492], 'notas.3.d': [1400, 1800], 'notas.4.d': [dato('carlos-en-espana')], 'notas.5.t': [DOS], 'notas.5.d': [DOS, dato('triple-alianza', 'a'), dato('triple-alianza', 'b'), dato('edo', 'a'), dato('edo', 'b')], 'notas.6.d': [0, 1, DOS],
+  'notas.0.d': [N], 'notas.1.d': [1492], 'notas.3.d': [1400, 1800, REINADOS.may.length, new Set(REINADOS.may.map(r => r[2].sede)).size], 'notas.4.d': [dato('carlos-en-espana')], 'notas.5.t': [DOS], 'notas.5.d': [DOS, dato('triple-alianza', 'a'), dato('triple-alianza', 'b'), dato('edo', 'a'), dato('edo', 'b')], 'notas.6.d': [0, 1, DOS],
 };
 /* los siglos y los ordinales cortos van en romanos en español y en cifras en inglés («siglo XVI», «16th-century»; «II República»,
    «2nd Republic»): aquí se cuentan igual */
@@ -735,13 +827,13 @@ const ARGS = (F, T) => {
     caben: [[[{ n: n(12), l: 'ita', en: L.ita.en }, { n: n(3), l: 'esp', en: L.esp.en }, { n: n(2), l: 'fra', en: L.fra.en }]], [[{ n: n(5), l: 'esp', en: L.esp.en }, { n: n(4), l: 'ita', en: L.ita.en }]]], entero: [[['q1', 'q2']], [['q1']]], entretanto: [[['s1', 's2']], [['s3']]],
     aLaVez: [[['q1', 'q2', 'q3']], [['q1']]], lectura: [[a(1492), false], [a(-44), true]], hacia: [[a(1492)], [a(-44)]], irAlAno: [[a(1492)], [a(-44)]], enAno: [[a(1492)], [a(-44)]], cuandoEmpieza: [[a(1492)], [a(-44)]], cuandoAcaba: [[a(1492)], [a(-44)]],
     deLugares: [[13, 15, true], [13, 15, false], [9, 17, true], [2, 2, false]], quitar: [[L.mex.n], [L.and.n]], poner: [[L.cor.n], [L.ing.n]], noCaben: [[1], [2], [5]], hayLugares: [[15, 13], [21, 13]], subtitulo: [[2], [3], [4], [5], [6], [7], [8], [9], [10], [11], [12], [13], [14], [15], [16], [17], [18], [19], [20], [30], [31]],      /* del veintiuno al veintinueve no: el lector de cifras de la base no lee los compuestos del inglés */
-    enPantalla: [[13, 13, 0, [], false], [13, 15, 0, [], false], [13, 15, 1, [], false], [12, 15, 2, [], false], [14, 15, 1, [], false], [13, 15, 2, [], false], [11, 15, 3, [], false], [9, 15, 0, [L.ing.n, L.cor.n], false], [9, 15, 0, [L.sah.n], false], [2, 15, 13, [], true], [2, 15, 11, [], true]],
+    enPantalla: [[13, 13, 0, [], false], [13, 15, 0, [], false], [13, 15, 1, [], false], [12, 15, 2, [], false], [14, 15, 1, [], false], [13, 15, 2, [], false], [11, 15, 3, [], false], [9, 15, 0, [L.ing.n, L.cor.n], false], [9, 15, 0, [L.sah.n], false], [13, 17, 0, [L.cor.n, L.may.s], false], [13, 17, 0, [L.may.s], false], [2, 15, 13, [], true], [2, 15, 11, [], true]],
   };
 };
 /* los nombres propios por los que empieza un suceso */
 const PROPIOS = {
-  es: 'Abás Abderramán Alejandro Aragón Asurbanipal Augusto Babur Biton Cambises Carlomagno Carlos Castilla China Ciro Clodoveo Colón Copérnico César Egipto Elcano Enrique Eratóstenes España Estados Francia Galileo Goguryeo Harsha Hugo Inglaterra Irak Ismail Italia Japón Justiniano Leonardo León Machu Mahmud Malí Mansa Marruecos Mehmet Miguel Murad México Nader Napoleón Nápoles Otón Perú Pipino Pizarro Pérgamo Qin Roger Roma Saladino Sargón Silla Solimán Tamerlán Teodorico Turquía Vasco Velázquez Wang Yi «El'.split(' '),
-  en: 'Abbas Abd Alexander Aragon Ashurbanipal Assyria Augustus Babur Baghdad Biton Buddhism Caesar Cambyses Castile Charlemagne Charles China Cleopatra Clovis Columbus Constantinople Copernicus Cyrus Djenné-Djeno Egypt Elam Elcano England Eratosthenes France Franco Frederick Galileo Goguryeo Gojoseon Granada Gutenberg Harsha Henry Hugh India Iraq Ismail Italy James Japan Joan Justinian King Las Leonardo León Lima Luther Lydia Machu Magna Mahmud Mali Mansa Mehmed Mexico Michelangelo Mongol Morocco Murad Nader Naples Napoleon Newton Nineveh Otto Pepin Pergamon Perry Peru Phrygia Pizarro Qin Queen Roger Rome Saladin Sargon Segu Silla South Spain Suebi Suleiman Tartessos Tenochtitlan Teotihuacan Theodoric Timur Tiwanaku Tula Turkey Tutankhamun Ur Vasco Velázquez Vesuvius Vijayanagara Wang Watt Yi Zheng “Don “On'.split(' '),
+  es: 'Abás Abderramán Alejandro Alvarado Aragón Asurbanipal Augusto Babur Biton Cambises Carlomagno Carlos Castilla Chichén China Ciro Clodoveo Colón Copérnico César Egipto Elcano Enrique Eratóstenes Eritrea España Estados Etiopía Francia Galileo Goguryeo Gondar Harsha Hugo Inglaterra Irak Ismail Italia Japón Justiniano Leonardo León Machu Mahmud Malí Mansa Marruecos Mayapán Mehmet Miguel Montejo Murad México Nader Napoleón Nápoles Otón Perú Pipino Pizarro Pérgamo Qin Roger Roma Saladino Sargón Silla Solimán Tamerlán Teodorico Teotihuacan Turquía Vasco Velázquez Wang Yi «El'.split(' '),
+  en: 'Abbas Abd Ahmad Alexander Alvarado Aragon Ashurbanipal Assyria Augustus Babur Baghdad Biton Buddhism Caesar Cambyses Castile Charlemagne Charles Chichén China Cleopatra Clovis Columbus Constantinople Copernicus Cyrus Djenné-Djeno Egypt Elam Elcano England Eratosthenes Eritrea Ethiopia France Franco Frederick Galileo Goguryeo Gojoseon Gondar Granada Gutenberg Haile Harsha Henry Hugh India Iraq Ismail Italy James Japan Joan Justinian King Las Leonardo León Lima Luther Lydia Machu Magna Mahmud Mali Mansa Mayapán Mehmed Mexico Michelangelo Mongol Montejo Morocco Murad Nader Naples Napoleon Newton Nineveh Otto Pepin Pergamon Perry Peru Phrygia Pizarro Qin Queen Roger Rome Saladin Sargon Segu Silla South Spain Spanish Suebi Suleiman Tartessos Tayasal Tenochtitlan Teotihuacan Theodoric Timur Tiwanaku Tula Turkey Tutankhamun Ur Vasco Velázquez Vesuvius Vijayanagara Wang Watt Yi Zheng “Don “On'.split(' '),
 };
 const DURO = { es: [[[0, 0], 'menos de un año'], [[1, 1], '1 año'], [[11, 11], '11 años'], [[9, 18], 'entre 9 y 18 años'], [[0, 2], '2 años como mucho'], [[0, 1], '1 año como mucho']],
   en: [[[0, 0], 'less than a year'], [[1, 1], '1 year'], [[11, 11], '11 years'], [[9, 18], '9 to 18 years'], [[0, 2], '2 years at most'], [[0, 1], '1 year at most']] };
@@ -758,9 +850,13 @@ const FECHAS_DE = { es: { 'cor.joseon': '1392 a 1897 o 1910', 'mex.azteca': '142
 /* de un suceso, los lugares donde se dice quién reinaba. No los que ya nombra su frase: ni Carlos I si saquean Roma «las tropas de
    Carlos V», ni Nader Shah si es él quien saquea Delhi; pero sí Muhammad Shah, que solo comparte con él el título. En Lima, tampoco:
    Carlos I reina en España. Ni el rey Juan, que es quien acepta la Carta Magna, ni Sejong, ni Enrique VIII, ni Jacobo II cuando
-   cae; y al ejecutar a Carlos I ya no reina nadie. De la Armada, los dos: Felipe II e Isabel I */
+   cae; y al ejecutar a Carlos I ya no reina nadie. De la Armada, los dos: Felipe II e Isabel I.
+   En Etiopía se dice quién reinaba cuando el suceso no lo nombra: Ezana («el rey de Aksum»), Galawdewos al morir Ahmad Grañ, Fasilides
+   al pasar la capital a Gondar, Menelik II en Adua y Haile Selassie cuando Italia invade; no cuando cae, que ya lo dice el suceso, ni
+   Lalibela, que da nombre a sus iglesias. En el área maya, nadie: Felipe II y Carlos II reinan en España, no allí */
 const CASA = { america: 'esp', lima: '', 'constantinopla-cae': 'ana', lepanto: 'ita ana', 'saco-de-roma': 'ita', 'atahualpa-preso': 'esp', 'nader-en-delhi': 'ind', 'mansa-musa-en-el-cairo': 'egi', 'napoleon-emperador': '', 'tenochtitlan-se-funda': '', imprenta: '',
-  hastings: 'ing', 'carta-magna': '', hangul: '', 'iglesia-de-inglaterra': '', 'revolucion-1688': '', 'carlos1-ejecutado': '', armada: 'esp ing', 'cien-anos-acaba': 'fra ing', corea: 'jap chi cor', plassey: 'ind ing', 'corona-britanica': 'ing', 'union-con-escocia': 'ing', principia: 'ing', 'guerra-de-corea': '' };
+  hastings: 'ing', 'carta-magna': '', hangul: '', 'iglesia-de-inglaterra': '', 'revolucion-1688': '', 'carlos1-ejecutado': '', armada: 'esp ing', 'cien-anos-acaba': 'fra ing', corea: 'jap chi cor', plassey: 'ind ing', 'corona-britanica': 'ing', 'union-con-escocia': 'ing', principia: 'ing', 'guerra-de-corea': '',
+  'aksum-cristiana': 'eti', 'iglesias-de-lalibela': '', 'gran-muere': 'eti', gondar: 'eti', adua: 'eti', 'italia-invade-etiopia': 'eti', 'haile-selassie-cae': '', 'auto-de-mani': '', 'tayasal-cae': '' };
 const HUBO = { es: [[['*los Reyes Católicos* en España'], 'estaban *los'], [['Huáscar y Atahualpa'], 'estaban Hu'], [['las ciudades del valle de México'], 'estaban las'], [['*el reino de Asturias y León*'], 'estaba *el'], [['*Ahuítzotl* en México'], 'estaba *Ah'], [['Ahuítzotl', 'los Reyes Católicos'], 'coincidían Ah'], [['Felipe VI', 'la Quinta República'], 'coinciden Fe', true], [['*Felipe VI* en España'], 'está *Fe', true], [['*los Reyes Católicos*'], 'están *los', true]],
   en: [[['A', 'B'], 'you would have found A'], [['A', 'B'], 'you find A', true]] };
 const SIGLOS = { es: [[1, 'I'], [100, 'I'], [101, 'II'], [1492, 'XV'], [1900, 'XIX'], [1901, 'XX'], [2026, 'XXI'], [-1, 'I'], [-100, 'I'], [-101, 'II'], [-3400, 'XXXIV'], [-2540, 'XXVI']], en: [[1, '1st'], [100, '1st'], [101, '2nd'], [250, '3rd'], [1100, '11th'], [1200, '12th'], [1300, '13th'], [1492, '15th'], [1900, '19th'], [2026, '21st'], [-44, '1st'], [-2199, '22nd'], [-2299, '23rd'], [-3400, '34th']] };
@@ -839,6 +935,15 @@ for (const lang of langs) {
     /* y las dice en el orden tecleado: con las mismas cifras cambiadas de sitio, la nota le daría a una fuente el año de otra */
     if (v.q) { const van = [...llano(v.q, lang).matchAll(/\d+/g)].map(m => +m[0]); if (j(van) !== j(ORDEN_Q[h.id] || [])) err('hitos.' + h.id + '.q', 'no dice las cifras tecleadas, o no en su orden:', j(van), 'frente a', j(ORDEN_Q[h.id] || [])); }
   }
+  /* quien tiene sede la dice al final de su nombre, en sus dos formas: «Pakal de Palenque», "Pakal of Palenque" */
+  /* la etiqueta y la forma de la frase acaban con la ciudad; la corta, para donde la larga no cabe (el rótulo del corte en un móvil
+     estrecho, la versión más breve de la frase), es el mismo nombre sin ella, y tiene que estar: sin ella el rótulo se sale */
+  for (const v of Object.values(SEDES)) for (const [id, sede] of Object.entries(v)) { const [n, f, c] = T.reinos[id].split('|'), cola = ({ es: ' de ', en: ' of ' })[lang] + CIUDAD[sede];
+    for (const x of [n, f || n]) if (!x.endsWith(cola)) err('reinos.' + id, 'no acaba con el nombre de su ciudad,', CIUDAD[sede] + ':', x);
+    if (c !== n.slice(0, -cola.length) || !c) err('reinos.' + id, 'su nombre corto no es el largo sin la ciudad:', c); }
+  /* dónde se dice que está alguien (en) es la preposición y el nombre del lugar como va dentro de una frase (s; o n, si es el mismo):
+     «en el área maya». Con él se reparten también los imperios: «estaba en México, el área maya y los Andes» */
+  for (const [k, v] of Object.entries(T.lugares)) if (v.en !== ({ es: 'en ', en: 'in ' })[lang] + (v.s || v.n)) err('lugares.' + k, 'no dice lo mismo en «en» que en su nombre:', v.en, 'frente a', v.s || v.n);
   for (const [k, v] of Object.entries(T.sobre)) { str(v, 'sobre.' + k, 15); const n = LS.flatMap(l => l.E.concat(propios(l))).filter(x => x.id === k).length; if (n !== 1) err('sobre.' + k, n ? 'vale para dos cosas distintas' : 'no es de ningún estado ni reinado'); }
   /* dentro de una frase, el nombre de un suceso solo conserva la mayúscula si empieza por un nombre propio */
   for (const [id, n] of Object.entries(T.hitos).map(([k, h]) => [k, h.n]).concat(sucesos(lang).map(s => [s.id, s.n]))) if (n) {
@@ -866,6 +971,8 @@ for (const lang of langs) {
   T.todos = Object.fromEntries(todos);
   /* cada texto dice las cifras que salen de los datos, y ninguna más */
   for (const what of Object.keys(DEBE)) if (!(what in T.todos)) err('no existe el texto', what);
+  for (const what of new Set([...Object.keys(ORDEN_D), ...DE_SEGUNDA])) { const t = T.todos[what], van = typeof t === 'string' ? [...llano(t, lang).matchAll(/\d+/g)].map(m => +m[0]) : [], son = ORDEN_D[what] || [];
+    if (what in ORDEN_D ? j(van) !== j(son) : van.length > 1) err(what, 'no dice las cifras tecleadas (ORDEN_D), o no en su orden:', j(van), 'frente a', j(son)); }
   for (const [what, s] of todos) {
     if (typeof s !== 'string') continue; const figs = cifras(s, lang), nums = DEBE[what];
     if (nums) { for (const n of nums) if (!figs.includes(n)) err(what, 'debería decir la cifra', n, 'y dice', j(figs)); for (const x of figs) if (!nums.includes(x)) err(what, 'dice una cifra que esta comprobación no calcula:', x); }
