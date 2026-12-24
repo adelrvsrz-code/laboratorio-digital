@@ -154,6 +154,7 @@ const T = {
     lecReaccionar: (p, a) => `Con ${p} en el aire, de cada 100 se quedan ${a} cuando el mar entero se ha puesto al día.`,
     lecCarbonato: pct => `Al mar le queda el ${pct} del carbonato que tenía antes de la industria.`,
     lecCaliza: (p, a) => `Con ${p} en el aire, y cuando la caliza del fondo ha repuesto el carbonato, se quedan ${a} de cada 100. Eso tarda miles de años.`,
+    lecCalizaBreve: a => `Cuando la caliza repone el carbonato, en el aire se quedan ${a} de cada 100. Eso tarda miles de años.`,
     lecModelos: (a, d) => `Los modelos, que además cuentan la tierra y el calentamiento, dan ${a} ± ${d} a los 1 000 años.`,
   },
 

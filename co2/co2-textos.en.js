@@ -144,6 +144,7 @@ const T = {
     lecReaccionar: (p, a) => `With ${p} in the air, ${a} of every 100 stay there once the whole sea has caught up.`,
     lecCarbonato: pct => `The sea has ${pct} of its pre-industrial carbonate left.`,
     lecCaliza: (p, a) => `With ${p} in the air, and once limestone from the sea floor has replaced the carbonate, ${a} of every 100 stay there. That takes thousands of years.`,
+    lecCalizaBreve: a => `Once limestone has replaced the carbonate, ${a} of every 100 stay in the air. That takes thousands of years.`,
     lecModelos: (a, d) => `The models, which also count the land and the warming, give ${a} ± ${d} after 1 000 years.`,
   },
 
