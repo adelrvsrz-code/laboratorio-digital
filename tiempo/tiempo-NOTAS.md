@@ -25,7 +25,7 @@ La sala 2 deshace el truco del logaritmo: una regla uniforme, con todo comprimid
 - `PRIMOS`: los sucesos cuya ficha enlaza con «Todos somos primos», y con qué pareja de seres vivos de allí (decisión 15).
 - `ABUELOS`: los sucesos cuya ficha enlaza con «El árbol que no cabe», y con qué generación de allí (decisión 17).
 - `CO2`: los sucesos cuya ficha enlaza con «Cuánto tarda en irse el CO₂», y con qué momento de allí (decisión 26).
-- `A_LA_VEZ` no está en este archivo: la escribe `mientras-partes.js` al ensamblar, y da a cada suceso de historia escrita quién había a la vez y el año del enlace con «Mientras tanto» (decisión 27).
+- `A_LA_VEZ` no está en este archivo: la escribe `mientras-partes.js` al ensamblar, y da a cada suceso de historia escrita quién había a la vez y el año del enlace con «Mientras tanto» (decisión 27). Desde la tercera tanda de aquella exposición, los lugares que nombra se turnan de año en año, como allí: la línea de 1492 ya no es la del ejemplo de la decisión 27, sino «Ahuítzotl en México, el papa Alejandro VI en Italia, los Aq Qoyunlu en Irak y el emperador Hongzhi en China». Cambiaron 21 de las 24.
 - `HOY`: el día en que se cerró el catálogo. La aplicación cuenta «hace» desde el día en que se abre la página, si es posterior; la comprobación usa `HOY` y repite las cuentas de los textos diez años después (decisión 9).
 
 ## Cuentas (`tiempo-mat.js`)
@@ -189,7 +189,7 @@ Contrastado el 15 de diciembre de 2026, leyendo la cifra en la fuente o en su re
 - El enlace con «Todos somos primos» se ha probado en Chromium sin cabeza, en los dos idiomas: aparece en los siete sucesos, no en los demás, y cada uno abre su pareja. Las fechas de aquellos antepasados son de allí y tienen sus propias fuentes (`primos-NOTAS.md`).
 - El enlace con «El árbol que no cabe» se ha probado en Chromium sin cabeza, en los dos idiomas: aparece en los tres sucesos, no en los demás, y cada uno abre su generación.
 - El enlace con «Cuánto tarda en irse el CO₂» se ha probado en Chromium sin cabeza, en los dos idiomas y en cuatro tamaños: aparece en los cuatro sucesos y no en otros tres que se miraron; en 390×664, además, cada uno abre su momento y desde allí el enlace de vuelta lleva al mismo suceso.
-- El enlace con «Mientras tanto» se ha probado en Chromium sin cabeza, en los dos idiomas: las 24 fichas de historia escrita llevan su línea y su pastilla, las demás no, y cada una abre su año con su suceso. En 390×664, la línea y la pastilla ocupan de 76 a 119 px: de las 24 fichas, 14 no caben enteras y hay que desplazarlas (antes eran 5); a nueve de ellas les falta menos de un renglón.
+- El enlace con «Mientras tanto» se ha probado en Chromium sin cabeza, en los dos idiomas: las 24 fichas de historia escrita llevan su línea y su pastilla, las demás no, y cada una abre su año con su suceso. En 390×664, la línea y la pastilla ocupan de 76 a 119 px: de las 24 fichas, 15 no caben enteras en español y 11 en inglés, y hay que desplazarlas (eran 5 antes de la línea, y 14 y 10 hasta que los lugares se turnan en ella); a ocho de las 15 les falta un renglón o menos, 23 px.
 - No tiene sonido.
 
 ## Cómo ampliar

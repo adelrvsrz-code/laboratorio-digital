@@ -109,18 +109,33 @@ for (let e = -3; e <= 2; e += .1) { const px = 10 ** e, p = MTT.paso(px, 90), k 
   for (const [W, antes] of [[320, 102], [360, 115], [390, 118]]) { const { xc, lo, hi } = MTT.linea(0, W, 22 + 6.6 * 13.5, 19 * 13.5, true, anos, EJE.zMax), A = W / EJE.zMax; if (lo !== xc || hi !== xc || xc !== antes) fail('en un móvil de', W, 'px la línea del corte no debería moverse, ni estar en otro sitio que a', antes, 'px, donde estaba'); if (!MTT.seVeTodo(num(EJE.todo) + .5, A, xc, 0, W, c0, c1) || MTT.seVeTodo(1431.5, A, xc, 0, W, c0, c1) || MTT.seVeTodo(c0, A, xc, 0, W, c0, c1)) fail('en un móvil de', W, 'px la historia entera no se ve con el corte en el año de «Todo», o se ve con cualquiera'); }
   if (!giran || !quietas) fail('la prueba de la línea del corte no ha pasado por pantallas en que gira el rótulo y por otras en que no se mueve');
 }
-/* con quién coincidió algo de principio a fin. De León XI, en 1605, ni el rey de la India ni el sogún: los dos cambiaron ese año. Y a la fuerza bruta, con cada estado y cada reinado */
-{ const v = MTT.enteros(LS, 1605, 1606, 4, ['ita']).map(x => (x.r || x.e).id); if (j(v) !== j(['felipe3', 'ahmed1', 'abas1', 'wanli'])) fail('todo 1605 estuvieron', j(v));
+/* con quién coincidió algo de principio a fin. De León XI, en 1605, ni el rey de la India ni el sogún: los dos cambiaron ese año, y de la India se nombra el estado. Si solo caben cuatro, son cuatro de esos. Y a la fuerza bruta, con cada estado y cada reinado */
+{ const v = MTT.enteros(LS, 1605, 1606, LUGARES.length, ['ita']).map(x => (x.r || x.e).id), w = MTT.enteros(LS, 1605, 1606, 4, ['ita']).map(x => (x.r || x.e).id); if (j(v) !== j(['pachas', 'felipe3', 'enrique4-francia', 'ahmed1', 'abas1', 'mogol', 'wanli']) || w.length !== 4 || w.some(x => !v.includes(x))) fail('todo 1605 estuvieron', j(v), j(w));
   for (const l of LS) for (const x of l.E.concat(propios(l))) { const a = Math.min(MTT.tramo(x)[0], x.i0), b = Math.max(MTT.tramo(x)[1], x.z1); for (const q of MTT.enteros(LS, a, b, 5, [l.id])) { const y = q.r || q.e; if (q.l === l.id || !MTT.firme(y, a) || !MTT.firme(y, b)) fail(y.id, 'no estuvo todo el tiempo que duró', x.id); } } }
 /* cómo se llama cada cosa */
 { const T = { estados: { a: 'el Reino', b: 'Larga|la larga|L' }, reinos: { p: 'Pío X', q: 'Wudi|el emperador Wudi' }, f: { etiqueta: s => s.replace('el ', ''), trato: { papa: s => 'el papa ' + s } } };
   for (const [o, v] of [[{ tipo: 'e', id: 'a' }, ['Reino', 'el Reino', 'Reino']], [{ tipo: 'e', id: 'b' }, ['Larga', 'la larga', 'L']], [{ tipo: 'r', id: 'p', t: 'papa' }, ['Pío X', 'el papa Pío X', 'Pío X']], [{ tipo: 'r', id: 'q', t: 'papa' }, ['Wudi', 'el emperador Wudi', 'Wudi']]]) { const n = MTT.nombre(T, o); if (j([n.n, n.f, n.c]) !== j(v)) fail('un nombre no sale como debe:', j(n)); } }
-/* a quién se nombra cuando no caben todos: solo a quien todas sus fuentes dan por presente, de oeste a este, y con un sitio más no
-   se cae nadie de los que ya estaban */
-if (!same(MTT.PREFIERE, LUGARES.map(l => l.id))) fail('falta algún lugar en PREFIERE');
+/* A quién se nombra cuando no caben todos. Los lugares se turnan en una rueda (MTT.rueda) que pasa por todos, sean los que sean, y
+   en la que dos turnos seguidos no caen en lugares vecinos; cada año va delante el siguiente (MTT.turno), antes y después de
+   Cristo, y en tantos años seguidos como lugares, cada uno una vez. Con los trece, el orden es el que dicen las NOTAS */
+for (let n = 1; n <= 40; n++) {
+  const p = MTT.rueda(n), o = []; p.forEach((q, k) => { o[q] = k; });
+  if (p.length !== n || !same(p, [...Array(n).keys()])) { fail('la rueda de los turnos no pasa una vez por cada lugar, con', n); continue; }
+  const mcd = (a, b) => b ? mcd(b, a % b) : a, sePuede = [...Array(n).keys()].some(s => s > 1 && s < n - 1 && mcd(s, n) === 1);      /* con 2, 3, 4 o 6 lugares no hay salto que pase por todos sin ir de vecino en vecino */
+  if (sePuede && o.some((k, i) => { const d = Math.abs(k - o[(i + 1) % n]); return Math.min(d, n - d) < 2; })) fail('en la rueda de los turnos hay dos lugares vecinos seguidos, con', n);
+  for (const a of [-3400.5, -7.5, -.5, .5, 1491.5, 1492.5, 2026.5]) {
+    const t = p.map((_, k) => MTT.turno(k, a, n));
+    if (!same(t, [...Array(n).keys()]) || t.some((x, k) => MTT.turno(k, a + 1, n) !== (x + n - 1) % n || MTT.turno(k, a + n, n) !== x)) fail('los turnos no avanzan un lugar cada año, con', n, 'lugares, en', a);
+  }
+}
+{ const ids = LUGARES.map(l => l.id), p = MTT.rueda(ids.length); if (j(ids.slice().sort((x, y) => p[ids.indexOf(x)] - p[ids.indexOf(y)])) !== j(['mex', 'ita', 'ind', 'sah', 'egi', 'jap', 'fra', 'ira', 'and', 'ana', 'chi', 'esp', 'mes'])) fail('la rueda de los turnos no lleva el orden que dicen las NOTAS'); }
 { const x = (id, op) => Object.assign({ id, o: 0, im: 0, zm: 100, i1: 0, z0: 100, fi: 0, fz: 100 }, op), e = (id, op) => x(id, Object.assign({ tipo: 'e' }, op)), r = en => x('rey', { tipo: 'r', lugar: 'esp', en }), l = (id, E, R = []) => ({ id, E, R });
-  const V = [l('mex', [e('a', { c: 'I' })]), l('esp', [e('b', { c: 'I' })], [r('esp')]), l('fra', [e('d'), e('f', { v: 1 })]), l('ita', [e('g', { v: -1 })]), l('ana', [e('h', { m: 'd' })]), l('egi', [e('k')], [r('egi')])], q = (...a) => j(MTT.elige(V, 50, ...a).map(y => (y.r || y.e).id));
-  if (q(9) !== j(['rey', 'f', 'h']) || q(1) !== j(['rey']) || q(9, [], ['I', 'd']) !== j(['rey', 'f']) || q(9, ['esp']) !== j(['a', 'f', 'h']) || q(1, [], [], ['fra']) !== j(['f']) || q(2, [], [], ['fra']) !== j(['rey', 'f'])) fail('no se nombra a quien se debe: una vez cada imperio, salvo que reine alguien; en su casa; y el estado que se prefiere:', q(9), q(1), q(9, [], ['I', 'd']), q(9, ['esp'])); }
+  const V = [l('mex', [e('a', { c: 'I' })]), l('esp', [e('b', { c: 'I' })], [r('esp')]), l('fra', [e('d'), e('f', { v: 1 })]), l('ita', [e('g', { v: -1 })]), l('ana', [e('h', { m: 'd' })]), l('egi', [e('k')], [r('egi')])], en = (a, ...v) => j(MTT.elige(V, a, ...v).map(y => (y.r || y.e).id)), q = (...v) => en(50, ...v);
+  /* con seis lugares la rueda va de cinco en cinco: mex, egi, ana, ita, fra, esp. En el año 50 empieza por ana, y cada año, por el
+     siguiente. De ellos, ita no tiene a quién nombrar (su estado se llama como él) ni egi (su rey es de esp); y mex, que solo tiene
+     el imperio del rey de esp, no sale nunca, le toque antes o después que a él */
+  if (q(9) !== j(['rey', 'f', 'h']) || q(1) !== j(['h']) || q(9, [], ['I', 'd']) !== j(['rey', 'f']) || q(9, ['esp']) !== j(['a', 'f', 'h']) || q(1, [], [], ['fra']) !== j(['f']) || q(2, [], [], ['fra']) !== j(['f', 'h'])) fail('no se nombra a quien se debe: una vez cada imperio, salvo que reine alguien; en su casa; y el estado que se prefiere:', q(9), q(1), q(9, [], ['I', 'd']), q(9, ['esp']), q(2, [], [], ['fra']));
+  if (j([50, 51, 52, 53, 54, 55, 56].map(a => en(a, 1))) !== j([['h'], ['f'], ['f'], ['rey'], ['h'], ['h'], ['h']].map(j)) || en(54, 9) !== j(['rey', 'f', 'h']) || en(50.5, 1) !== en(50, 1)) fail('los lugares inventados no se turnan como deben:', [50, 51, 52, 53, 54, 55, 56].map(a => en(a, 1)).join(' '), en(54, 9)); }
 for (let a = num(EJE.min) + .5; a <= HOY + .5; a += 7) {
   let antes = []; const sin = a % 2 > 1 ? ['chi', 'esp'] : [];
   for (let n = 1; n <= 13; n++) {
@@ -131,6 +146,32 @@ for (let a = num(EJE.min) + .5; a <= HOY + .5; a += 7) {
     if (v.some(x => !x.r && v.some(y => y !== x && y.e && MTT.mismo(y.e) === MTT.mismo(x.e))) || w.some(x => !x.r && ya.includes(MTT.mismo(x.e)))) { fail('se nombra dos veces lo mismo en', libro(a), n, j(ids)); n = 99; a = 1e9; }
     antes = ids;
   }
+}
+/* y con los de verdad, año a año: si al lugar al que le toca se le puede nombrar, se le nombra aunque solo quepa uno */
+for (let a = num(EJE.min) + .5; a <= HOY + .5; a++) {
+  const k = LUGARES.findIndex((_, i) => !MTT.turno(i, a, LUGARES.length)), id = LUGARES[k].id, uno = MTT.elige(LS, a, 1);
+  if (MTT.elige(LS, a, LUGARES.length).some(x => x.l === id) && (uno.length !== 1 || uno[0].l !== id)) { fail('en', libro(a), 'le toca a', id, 'y no se le nombra el primero'); break; }
+}
+/* Lo que la frase calla (MTT.callados): los lugares donde hay algo ese año, firme o no, y que no están entre los dichos. Con cinco
+   lugares inventados: uno con un estado, uno sin nada, uno con un estado que aún no es firme, uno con solo un reinado, que acaba
+   en el año 50, y uno con un estado que empieza ese año (medio año antes aún no está: se mira un instante, no un tramo). Y con
+   los de verdad: en 1492, con seis nombres, callan siete; en el 3000 a. C. calla Egipto, cuyo principio no es firme todavía; y
+   año a año, nombrados y callados suman los lugares que tienen algo, contados aquí de otra manera */
+{ const o = (id, im, zm, op) => Object.assign({ id, o: 0, im, zm, i1: im, z0: zm, fi: im, fz: zm }, op), l = (id, E, R = []) => ({ id, E, R });
+  const V = [l('a', [o('e1', 0, 100)]), l('b', []), l('c', [o('e2', 0, 100, { fi: 60, fz: 70 })]), l('d', [], [o('r1', 40, 50)]), l('e', [o('e3', 50, 100)])], c = (a, d) => j(MTT.callados(V, a, d));
+  if (c(45, []) !== j(['a', 'c', 'd']) || c(49.5, []) !== j(['a', 'c', 'd']) || c(45, ['a']) !== j(['c', 'd']) || c(45, ['b', 'e']) !== j(['a', 'c', 'd']) || c(45, ['a', 'c', 'd']) !== j([]) || c(50, []) !== j(['a', 'c', 'e']) || c(100, []) !== j([])) fail('lo que la frase calla no son los lugares con algo que no se han dicho:', c(45, []), c(45, ['a']), c(50, []), c(100, []));
+  const hay = a => LS.filter(l => l.E.concat(l.R).some(x => x.im <= a && a < x.zm)).map(l => l.id), de = (a, n) => MTT.elige(LS, a, n).map(x => x.l);
+  if (de(1492.5, 6).length !== 6 || MTT.callados(LS, 1492.5, de(1492.5, 6)).length !== 7 || j(MTT.callados(LS, -2999.5, de(-2999.5, 6))) !== j(['egi'])) fail('en 1492, con seis nombres, la frase debe callar siete lugares, y en el 3000 a. C., Egipto:', j(MTT.callados(LS, 1492.5, de(1492.5, 6))), j(MTT.callados(LS, -2999.5, de(-2999.5, 6))));
+  for (let a = num(EJE.min) + .5; a <= HOY + .5; a++) for (const n of [0, 1, 2, 6, 13]) { const v = de(a, n), k = MTT.callados(LS, a, v); if (k.some(id => v.includes(id)) || j([...v, ...k].sort()) !== j(hay(a).sort())) { fail('en', libro(a), 'los lugares nombrados y los callados no suman los que tienen algo, con', n, 'nombres'); a = 1e9; break; } } }
+/* Las bandas que se reparten una fila: cuánto mide cada una (MTT.alto) y en qué franja responde al dedo (MTT.raya). En un barrido
+   de medidas, de menos de un píxel a una tableta, y de una a seis bandas: una banda mide siempre algo, nunca más que su parte, y
+   el hueco es de 1 px donde cabe; la franja de la última acaba donde acaban las bandas, ninguna franja empieza por debajo de su
+   banda ni mide menos que lo que les toca (7 px, o lo que quepa entre las bandas y el hueco del rótulo), no se salen de su fila
+   y, donde las bandas ya miden eso, la franja es la banda */
+for (const hs of [.6, 2, 3.8, 4, 4.8, 9.7, 11.5, 21.5, 37, 60]) for (const ht of [10, 12.5, 16.5, 25]) for (let n = 1; n <= 6; n++) {
+  const yb = 100, min = 7, e = 1e-9, parte = hs / n, h = MTT.alto(hs, n), r = [...Array(n + 1).keys()].map(k => MTT.raya(k, n, yb, hs, ht, min)), toca = Math.min(min, (hs + ht - 2) / n);
+  if (!(h > 0) || h > parte + e || (n === 1 ? h !== hs : h < parte * .75 - e || parte >= 4 && Math.abs(parte - h - 1) > e)) fail('una banda que comparte fila no mide lo que debe: con', hs, 'px entre', n, 'mide', h);
+  if (Math.abs(r[n] - yb - hs) > e || r.some((y, k) => k && y - r[k - 1] < toca - e) || r[0] < yb - (ht - 2) - e || r.some((y, k) => y > yb + k * parte + e) || parte >= min && r.some((y, k) => Math.abs(y - yb - k * parte) > e)) fail('las franjas en que responden al dedo las bandas de una fila no son las que deben: con', hs, 'px entre', n, 'y', ht, 'de rótulo,', j(r));
 }
 for (const l of LS) for (const x of l.E.concat(l.R)) for (const e of ['i', 'z']) if (x[e]) for (const r of x[e].L) { const m = num(r.a) + (l.id === 'chi' && x.tipo === 'r' ? 0 : .5), d = e === 'i' ? -1 : 1; if (MTT.firme(x, m + d * 1.01)) { fail(x.id, 'se da por firme un año en el que una de sus fuentes no lo da'); break; } }
 /* los imperios que están en varios lugares a la vez, contados estado a estado; como en una frase, solo donde todas sus fuentes lo
@@ -379,6 +420,34 @@ if ((app.match(/\naddEventListener\('keydown', e => \{/g) || []).length !== 1 ||
   if (!fin.includes("if (!a.lin && !calma.matches && e.type === 'pointerup' && Math.abs(v) > .25) V.v = ")) fail('mientras-app.js: la línea cogida no debe tener impulso, ni quien pide menos movimiento'); }
 /* la frase de un suceso nombra primero a quien reinaba donde pasó, y siempre a alguien de otro lugar */
 if (!codigo.includes("antes = MTT.deCasa(T, LS, en, a, v.map(fraS).join(' ')).slice(0, n - 1); return MTT.elige(LS, a, n, en.filter(i => !antes.includes(i)), ya, antes);")) fail('mientras-app.js: la lectura de un suceso debe empezar por quien reinaba donde pasó (MTT.deCasa) y dejar sitio a alguien de otro lugar');
+/* la cola de la frase cuenta con MTT.callados los lugares que no nombran ni ella ni la frase de los imperios; y las bandas que
+   comparten fila miden lo que dice MTT.alto, responden en su tramo y, con el dedo, en la franja de MTT.raya */
+if (!codigo.includes("const mas = (v, i, breve) => { const n = MTT.callados(LS, a, [...v.map(x => x.l), ...imp.slice(0, i).flatMap(q => q.en)]).length; return v.length && n ? M(T.f.mas(n, !!breve)) : ''; };")) fail('mientras-app.js: lo que la frase calla debe contarse con MTT.callados, sin los lugares que ya nombra la frase de los imperios, y no decirse si no se nombra a nadie');
+if (!codigo.includes('const DEDO = 14, MIN_DEDO = DEDO / 2;') || !codigo.includes('const raya = (k, n) => MTT.raya(k, n, f.yb, f.hs, L.ht, MIN_DEDO);') || !codigo.includes('h = MTT.alto(f.hs, t.n), y = f.yb + t.k * f.hs / t.n;')
+  || !codigo.includes('const p = Math.max(X(t.a), L.xl), q = Math.min(X(t.b), L.xr); if (q > p) ZONAS.push(t.n > 1 ? { x0: p, x1: q, y0: y, y1: y + h, o: e, t0: raya(t.k, t.n), t1: raya(t.k + 1, t.n) } : { x0: p, x1: q, y0: y, y1: y + h, o: e });')
+  || !codigo.includes('const f = dedo && z.t1 !== undefined, dx = Math.max(z.x0 - x, 0, x - z.x1), dy = Math.max((f ? z.t0 : z.y0) - y, 0, y - (f ? z.t1 : z.y1))') || !codigo.includes("const dedo = e.pointerType === 'touch', z = zona(e.clientX, e.clientY, dedo ? DEDO : 3, dedo)")) fail('mientras-app.js: las bandas que comparten fila deben medir lo que dice MTT.alto, responder en su tramo y, con el dedo, en la franja de MTT.raya');
+/* de las versiones de la frase de un año, las últimas: sin verbo antes de quitar los lugares, y la cola es lo último que se quita */
+if (!codigo.includes('escueta(2), solos(3), solos(2), quien(0, 1), solos(1), solos(1, true), solos(1, true, true)];') || !codigo.includes("const solos = (n, breve, sinMas) => { const v = elige(n); return T.f.vez(") || !codigo.includes("sinMas ? '' : mas(v, 0)") || !codigo.includes('const escueta = n => { const v = elige(n); return T.f.escueta(B(fAno(y)), quienes(v), ca, mas(v, 0, true)); };')) fail('mientras-app.js: la frase de un año debe probar la versión sin verbo antes de quitar los lugares, y quitar lo que calla solo en la última');
+/* el aviso de entrada sale hasta que se cierra, también para quien llega por un enlace, y no con el recorrido abierto; cerrarlo se
+   guarda; y de sus versiones se prueba primero la más larga */
+if (!codigo.includes("let avisado = false; try { avisado = !!localStorage.getItem(AVISO); } catch (e) {}") || !codigo.includes("const ve = !avisado && S.paso < 0; avisoEl.hidden = !ve;") || !codigo.includes("const V = [T.ui['aviso.1'], T.ui['aviso.2'], T.ui['aviso.3']].map(s => negrita(s));") || !codigo.includes("avisado = true; try { localStorage.setItem(AVISO, '1'); } catch (e) {}")
+  || (codigo.match(/for \(const s of V\) \{ htm\(avisoTxt, s\); if \(avisoEl\.offsetHeight <= /g) || []).length !== 2) fail('mientras-app.js: el aviso de entrada debe salir hasta que se cierra, salvo con el recorrido abierto, guardar que se cerró y poner, midiendo, la versión más larga que cabe');
+/* una fila sin nada bajo el corte lo dice solo si cabe y no pisa a nadie, y guarda la línea del corte */
+if (!codigo.includes("if (!t) { ocupa[i].push([L.x - 4, L.x + 4]); vacias.push([i, xn]); return; }") || !codigo.includes("if (izq ? x < xn : x + w > L.xr - 6) continue; if (!libre(ocupa[i].slice(1), c[0], c[1])) continue;") || !codigo.includes("letra(z, 400); escribe(s, x, y, APAGADO); ocupa[i].push(c);") || (codigo.match(/\bnada\(\);/g) || []).length !== 2) fail('mientras-app.js: una fila sin nada bajo el corte debe decirlo donde iría su rótulo, la última en la preferencia, solo si cabe y sin pisar a nadie');
+/* las clases que la lógica escribe están en los estilos */
+for (const c of ['mas-l', 'aviso-pie', 'rebosa', 'medida']) if (!codigo.includes("'" + c + "'") && !codigo.includes('"' + c + '"') || !new RegExp('\\.' + c + '[ .:{>,]').test(css)) fail('mientras-app.js y mientras-styles.css no hablan de la misma clase:', c);
+/* «aviso» es la clase que la base le pone al enlace de idioma cuando lo convierte en aviso: aquí solo se le da estilo a ese
+   (.idioma.aviso). El aviso de entrada se llama de otra manera (.entrada); con el mismo nombre, sus reglas le cambiaban el
+   aspecto al de idioma y lo escondían con el recorrido abierto */
+{ const mal = [...sinNotas(css).matchAll(/([^{}]*)\{/g)].map(m => m[1].trim()).filter(x => /\.aviso(?![\w-])/.test(x.replace(/\.idioma\.aviso(?![\w-])/g, '')));
+  if (mal.length) fail('mientras-styles.css da estilo a «.aviso», que es el aviso de idioma de la base:', mal.join(' | '));
+  if (!/<aside class="entrada" id="aviso"/.test(tpl) || !/\.entrada\{/.test(css)) fail('el aviso de entrada debe llevar la clase «entrada» en la plantilla y en los estilos'); }
+/* las fechas de «Lugar por lugar»: las tres líneas que las componen se leen aquí para probarlas con los textos de cada idioma */
+const INVENTADAS = (() => { const ex = (a, b, ca) => ({ a, b, ca }), o = [];
+  for (const i of [ex(1200, 1200, false), ex(1200, 1250, false), ex(1200, 1200, true), ex(1200, 1250, true), ex(-300, -300, false), ex(-300, -250, false), ex(-300, -300, true), ex(-300, -250, true), ex(-30, 40, false)])
+    for (const z of i.a > 0 ? [null, ex(1300, 1300, false), ex(1300, 1350, false), ex(1300, 1300, true), ex(1300, 1350, true)] : [null, ex(-200, -200, false), ex(-200, -150, false), ex(-200, -200, true), ex(-200, -150, true), ex(100, 100, false), ex(100, 150, false), ex(100, 100, true), ex(-20, 60, true)]) o.push({ id: 'la inventada ' + j([i, z]), i, z });
+  return o; })();
+const FECHAS = (() => { const v = ['fAno', 'fHacia', 'fechas'].map(n => (new RegExp('\\nconst ' + n + ' = [^\\n]*').exec(app) || [''])[0]); if (v.some(x => !x)) { fail('mientras-app.js ya no compone las fechas de «Lugar por lugar» como se leen aquí'); return null; } return T => new Function('T', 'MTT', v.join('\n') + '\nreturn fechas;')(T, MTT); })();
 /* los pasos de aprieto y sus mínimos: cada clase existe en los estilos, y los mínimos bajan */
 { const m = /const APRIETO = \[([^\]]*)\], MINIMO = \[([\d, ]+)\], BAJO = \[([\d, ]+)\]/.exec(app), clases = m ? [...m[1].matchAll(/'(\w+)'/g)].map(x => x[1]) : [], bajan = s => { const n = (s || '').split(',').map(Number); return n.length === clases.length && n.every((x, i) => x > 0 && (!i || x < n[i - 1])); };
   if (clases.length < 3 || clases.some(c => !css.includes('.' + c + ' ') && !css.includes('.' + c + '.'))) fail('mientras-app.js y mientras-styles.css no hablan de los mismos pasos de aprieto');
@@ -415,9 +484,11 @@ const langs = fs.readdirSync(here).map(f => (f.match(/^mientras-textos\.([a-z]{2
 if (langs[0] !== 'es') fail('falta mientras-textos.es.js');
 /* Las cifras que dice cada texto, vueltas a calcular o tecleadas otra vez de su fuente. Son todas: un texto que diga una cifra que
    no esté aquí es un error. Las de una explicación de por qué no coinciden las fuentes (hitos.….q) son años de sus lecturas */
+/* NOMBRES: a cuántos nombra la frase como mucho; se lee de las versiones que prepara mientras-app.js */
+const NOMBRES = (() => { const m = /return \[\.\.\.(\[\[\d[\d, \[\]]*\]\])\.map\(\(\[k, n, i, c, b\]\)/.exec(read('mientras-app.js')); if (!m) { fail('mientras-app.js ya no prepara las versiones de la frase como se leen aquí'); return 0; } return Math.max(...JSON.parse(m[1]).map(v => v[1])); })();
 const N = LUGARES.length, DOS = 2, dato = (id, k) => { const h = H[id].x; if (h.a !== h.b && k === undefined) fail('la fecha de', id, 'no es una sola'); return k ? h[k] : h.a; }, reina = (l, id, e, k = 'a') => rey(lugar(l), id)[e][k];
 const DEBE = {
-  'ui.descripcion': [N, -EJE.min], 'ui.subtitulo': [N], 'ui.escena': [N], 'ui.fuera.texto': [N], 'ui.buscar.nada': [1492, 44], 'ui.ayuda.que': [DOS], 'ui.ayuda.color': [3, N], 'ui.ayuda.lados': [10],
+  'ui.descripcion': [N, -EJE.min], 'ui.subtitulo': [N], 'ui.escena': [N], 'ui.fuera.texto': [N], 'ui.buscar.nada': [1492, 44], 'ui.ayuda.que': [DOS], 'ui.ayuda.color': [3, N], 'ui.ayuda.lados': [10], 'ui.aviso.1': [3], 'ui.aviso.2': [3], 'ui.aviso.3': [3], 'ui.ayuda.frase': [NOMBRES], 'ui.ayuda.vacio': [1400, 1800],
   'estados.tres-reinos': [3], 'estados.tres-reinos.1': [3], 'estados.cinco-dinastias': [5], 'estados.cinco-dinastias.1': [5],
   'estados.republica-espana.2': [2], 'estados.republica2.2': [2], 'estados.imperio2.2': [2], 'estados.republica3.2': [3], 'estados.republica4.2': [4], 'estados.republica5.2': [5],
   'hitos.incas-se-expanden.q': [1438, 16],                                /* la crónica de Cabello Balboa, de 1586, de donde sale el año */
@@ -464,10 +535,10 @@ const ARGS = (F, T) => {
     ano: [[1492], [-44]], tramo: [[a(1492), a(1503), false], [a(-58), a(-51), true], [a(-27), a(14), false], [a(1605), a(1605), false]], deA: [[a(1492), a(1503)], [a(-27), a(14)], [a(1605), a(1605)]], entre: [[a(1492), a(1503)], [a(-27), a(14)]], hace: [[0, n(0)], [1, n(1)], [534, n(534)], [4577, n(4577)]],
     anos: [[80], [93]], unaVida: [[80], [75]], dura: [[n(11), n(11), 0, 11], [n(9), n(18), 9, 18], [n(0), n(0), 0, 0], [n(1), n(1), 0, 1], [n(0), n(1), 1, 1], [n(0), n(2), 2, 2]], siglo: [[1492], [-44], [1900], [2]], paso: [[1, 8], [8, 9]], etiqueta: [[T.estados.azteca], [T.estados.partos]],
     min: [[T.hitos.bastilla.n], [T.hitos['constantinopla-cae'].n]], may: [['*xa*'], ['za']], lista: [[['A', 'B', 'C']], [['A', 'B']], [['A']]], lista2: [[['A', 'B']], [['C']]], yMas: [[['A', 'B'], 3], [['A'], 0]], puntos3: [['A'], ['B']],
-    alguien: [['X', L[0].en], ['Y', L[1].en]], imperio: [['roma', 400], ['roma', 1200], ['mongol', 1279]], elAno: [[a(1)], [a(800)], [a(1492)], [a(-44)]], corte: [[a(1492), ['c1', 'c2'], ['q1', 'q2'], ''], [a(-44), [], ['q1'], 'hacia'], [a(800), ['c1'], [], ''], [a(2026), [], ['q1', 'q2'], 'hoy']], vez: [[a(1492), ['q1', 'q2'], ''], [a(-44), ['q1'], 'hacia'], [a(800), [], ''], [a(2026), ['q1'], 'hoy']], hubo: [[['q1', 'q2'], false], [['q1'], true]], ocupa: [[T.f.imperio('mongol', 1279), [L[8].n, L[9].n]], [T.f.imperio('roma', 117), [L[3].n]]],
+    alguien: [['X', L[0].en], ['Y', L[1].en]], imperio: [['roma', 400], ['roma', 1200], ['mongol', 1279]], elAno: [[a(1)], [a(800)], [a(1492)], [a(-44)]], corte: [[a(1492), ['c1', 'c2'], ['q1', 'q2'], '', 'm1'], [a(-44), [], ['q1'], 'hacia', ''], [a(800), ['c1'], [], '', 'm2'], [a(2026), [], ['q1', 'q2'], 'hoy', '']], vez: [[a(1492), ['q1', 'q2'], '', 'm1'], [a(-44), ['q1'], 'hacia', ''], [a(800), [], '', 'm2'], [a(2026), ['q1'], 'hoy', '']], mas: [[7, false], [1, false], [7, true], [1, true]], escueta: [[a(1492), ['q1', 'q2'], '', 'm1'], [a(-44), ['q1'], 'hacia', ''], [a(2026), ['q1', 'q2'], 'hoy', 'm2']], hubo: [[['q1', 'q2'], false], [['q1'], true]], ocupa: [[T.f.imperio('mongol', 1279), [L[8].n, L[9].n]], [T.f.imperio('roma', 117), [L[3].n]]],
     cerca: [[['s1', 's2']], [['s3']]], suceso: [[T.hitos.bastilla.n, a(1789)], [T.hitos.vesubio.n, a(79)]], elegido: [[T.estados.azteca, a(1427), a(1521), T.f.dura(n(93), n(94), 1, 94)], [T.estados.partos, a(-247), a(224), T.f.dura(n(470), n(470), 0, 470)], [T.reinos.leon11, a(1605), a(1605), T.f.dura(n(0), n(0), 0, 0)]], elegidoBreve: [[T.estados.azteca, T.f.dura(n(93), n(94), 1, 94)], [T.estados.partos, T.f.dura(n(470), n(470), 0, 470)]], vida: [[T.f.deA(a(1492), a(1572)), 80], [T.f.deA(a(-44), a(37)), 75]],
     caben: [[[{ n: n(12), l: 'ita', en: L[5].en }, { n: n(3), l: 'esp', en: L[3].en }, { n: n(2), l: 'fra', en: L[4].en }]], [[{ n: n(5), l: 'esp', en: L[3].en }, { n: n(4), l: 'ita', en: L[5].en }]]], entero: [[['q1', 'q2']], [['q1']]], entretanto: [[['s1', 's2']], [['s3']]],
-    aLaVez: [[['q1', 'q2', 'q3']], [['q1']]], lectura: [[a(1492), false], [a(-44), true]], irAlAno: [[a(1492)], [a(-44)]], enAno: [[a(1492)], [a(-44)]], cuandoEmpieza: [[a(1492)], [a(-44)]], cuandoAcaba: [[a(1492)], [a(-44)]],
+    aLaVez: [[['q1', 'q2', 'q3']], [['q1']]], lectura: [[a(1492), false], [a(-44), true]], hacia: [[a(1492)], [a(-44)]], irAlAno: [[a(1492)], [a(-44)]], enAno: [[a(1492)], [a(-44)]], cuandoEmpieza: [[a(1492)], [a(-44)]], cuandoAcaba: [[a(1492)], [a(-44)]],
   };
 };
 /* los nombres propios por los que empieza un suceso */
@@ -508,6 +579,22 @@ for (const lang of langs) {
   /* los nombres van de una a tres maneras, y la corta no es más larga que la etiqueta; la de la frase va sin comas, porque acaba en una lista */
   for (const g of ['estados', 'reinos']) for (const [k, v] of Object.entries(T[g])) { const p = v.split('|'); if (p.length > 3 || p.some(x => !x || x !== x.trim())) err(`${g}.${k}`, 'debe ir de una a tres maneras'); p.forEach((x, i) => str(x, `${g}.${k}${i ? '.' + i : ''}`)); if (p[2] && p[2].length > p[0].length) err(`${g}.${k}`, 'la forma corta es más larga que la etiqueta'); if (/,/.test(p[1] || p[0])) err(`${g}.${k}`, 'la forma de la frase lleva una coma'); }
   for (const l of LS) for (const r of propios(l)) if (r.t && !T.f.trato[r.t]) err('falta el trato de', r.t);
+  /* las fechas de «Lugar por lugar», las de cada estado y cada reinado: llevan todos los años de sus lecturas; la marca de
+     aproximado («h.», «c.»), una vez por cada extremo que todas sus fuentes dan por aproximado, y ninguna más; «antes de Cristo»,
+     una vez si el tramo es de un año a otro y los dos lo son, y una por extremo si no; van de un año a otro con una raya solo si
+     los dos extremos son un año y ninguno es aproximado, y si no, cada extremo con su duda; y lo que sigue acaba en «hoy».
+     Detrás de las de verdad van unas inventadas, con todas las maneras de combinarse un principio y un final */
+  if (FECHAS) { const fechas = FECHAS(T), marca = T.f.hacia('§').split('§')[0], era = T.f.ano(-2).replace(/^\d+/, ''), une = T.f.entre('§', '§').slice(1, -1), veces = (t, x) => t.split(x).length - 1; let n = 0;
+    if (!marca.trim() || !era.trim() || !une.trim() || T.f.ano(2).replace(/\d/g, '')) err('la marca de aproximado, la de antes de Cristo o lo que une dos extremos no se leen como espera esta comprobación');
+    else for (const o of LS.flatMap(l => l.E.concat(propios(l))).concat(INVENTADAS)) { const t = fechas(o), exacto = o.i.a === o.i.b && !o.i.ca && (!o.z || o.z.a === o.z.b && !o.z.ca), ext = [o.i, o.z].filter(Boolean); n++;
+      if (ext.some(x => [x.a, x.b].some(y => !t.includes(T.f.ano(y).replace(era, '')))) || veces(t, marca) !== ext.filter(x => x.ca).length || veces(t, era) !== (exacto ? +(o.i.a < 0) : ext.filter(x => x.a < 0).length) || t.includes(une) === exacto || !o.z !== t.endsWith(T.ui.hoy)) { err('las fechas de', o.id, 'en «Lugar por lugar» no dicen lo que sus lecturas:', t); break; } }
+    if (n < 500) err('se han comprobado pocas fechas de «Lugar por lugar»:', n); }
+  if (!(T.ui['aviso.1'].length > T.ui['aviso.2'].length && T.ui['aviso.2'].length > T.ui['aviso.3'].length)) err('las versiones del aviso de entrada deben ir de la más larga a la más corta');
+  /* lo que la frase calla tiene una versión breve, que lo es; la frase sin verbo es más corta que la que lo lleva; y la ayuda
+     cita tal cual lo que dice una fila vacía */
+  if ([1, 2, 7, 12].some(n => !(T.f.mas(n, true).length < T.f.mas(n, false).length))) err('f.mas: la versión breve debe ser más corta');
+  { const q = ['*X* ' + T.lugares.esp.en, '*Y* ' + T.lugares.chi.en]; for (const m of ['', 'hacia', 'hoy']) if (!(T.f.escueta('1492', q, m, T.f.mas(7, true)).length < T.f.corte('1492', [], q, m, T.f.mas(7, true)).length)) err('f.escueta debe ser más corta que f.corte con lo mismo'); }
+  if (!T.ui['ayuda.vacio'].includes(T.ui.nada)) err('ui.ayuda.vacio debe citar tal cual lo que dice una fila vacía (ui.nada)');
   if (!same(Object.keys(T.f.trato), [...new Set(LS.flatMap(l => l.R.map(r => r.t)).filter(Boolean))])) err('los tratos no son los de los datos:', Object.keys(T.f.trato).join(', '));
   /* de cada suceso: su nombre (el de «Hace cuánto» viene de allí), cómo se dice detrás de «cuando…» si se ofrece, y por qué no
      coinciden sus fuentes solo si no coinciden */

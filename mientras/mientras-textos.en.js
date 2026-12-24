@@ -48,9 +48,15 @@ const T = {
     'vec.tiempo': 'And before written history:',
     'vec.tiempo.n': 'How long ago',
     'pista': 'Drag time along',
+    /* the entry note, from longest to shortest: the longest that fits whole is shown. *Like this*, in bold */
+    'aviso': 'How to read the drawing',
+    'aviso.cerrar': 'Close this note',
+    'aviso.1': 'Each row is *a place on today’s map*, not a country of the time. Only the empires that held three or more of these places are *coloured*: colour says “it is the same one”, not “it matters more”.',
+    'aviso.2': 'Each row is *a place on today’s map*, not a country of the time. Only the empires that held three or more of these places are *coloured*.',
+    'aviso.3': 'Each row is *a place on today’s map*, not a country of the time. *Colour* marks the empires that held three or more.',
     'hoy': 'today',
     'otros': 'Elsewhere',
-    'nada': 'Nothing in this drawing',
+    'nada': 'no dated states',      /* a row with nothing under the cut, in the drawing and in “Place by place”; the help quotes it as it is */
 
     'reinado': 'reign',
     'papado': 'pope',
@@ -70,6 +76,8 @@ const T = {
     'ayuda.que': 'Each row is a place on today’s map, not a country of the time. The bands are the states that held it; if two overlap, they share the row. Reigns appear underneath as you zoom in. The dots are events, and a stitch joins those that touch two places.',
     'ayuda.color': 'Only the empires with a band in three or more of the thirteen places are coloured, with the same colour in all of them. The rest are grey: colour says “it is the same one”, not “it matters more”.',
     'ayuda.duda': 'An edge that fades is a date on which the sources disagree: it is as wide as the gap between them. On the cut, each ruler is followed by their state in brackets, and whatever is not certain that year is written fainter.',
+    'ayuda.frase': 'The sentence names six at most, and the places take turns from year to year so that none is always left out. At the end it says in how many others there is something, and that opens “Place by place”, where they all are, with their dates.',
+    'ayuda.vacio': 'Rulers are followed one by one between 1400 and 1800, where they are known; before and after, only a few appear, and where there is none the state is named. A row that says “no dated states” is not an empty place: we have found no state with dates to put in it.',
     'ayuda.arrastrar': 'Drag',
     'ayuda.arrastrar.que': 'move through time',
     'ayuda.rueda': 'Wheel or pinch',
@@ -111,21 +119,26 @@ const T = {
 
     /* m: 'hacia', the date of the chosen event is uncertain; 'hoy', it is the current year, and the verb goes in the present */
     elAno: a => /^\*?\d{1,3}\*?$/.test(a) ? `the year ${a}` : a,
-    corte: (ano, cuando, quienes, m) => `${m === 'hacia' ? 'Around' : 'In'} ${T.f.elAno(ano)}${cuando.length ? `, when ${T.f.lista(cuando)}` : ''}${quienes.length ? `${cuando.length ? ',' : ''} ${T.f.hubo(quienes, m === 'hoy')}` : ''}.`,
-    vez: (ano, quienes, m) => `${m === 'hacia' ? 'Around' : 'In'} ${T.f.elAno(ano)}${quienes.length ? `: ${T.f.lista(quienes)}` : ''}.`,
+    corte: (ano, cuando, quienes, m, mas) => `${m === 'hacia' ? 'Around' : 'In'} ${T.f.elAno(ano)}${cuando.length ? `, when ${T.f.lista(cuando)}` : ''}${quienes.length ? `${cuando.length ? ',' : ''} ${T.f.hubo(quienes, m === 'hoy')}${mas ? `, ${mas}` : ''}` : ''}.`,
+    vez: (ano, quienes, m, mas) => `${m === 'hacia' ? 'Around' : 'In'} ${T.f.elAno(ano)}${quienes.length ? `: ${T.f.lista(quienes)}${mas ? `, ${mas}` : ''}` : ''}.`,
+    /* with their places but without a verb, for a narrow phone: the last thing tried before the places are dropped */
+    escueta: (ano, quienes, m, mas) => `${m === 'hacia' ? 'Around' : 'In'} ${T.f.elAno(ano)}: ${T.f.lista(quienes)}${mas ? `, ${mas}` : ''}.`,
+    /* what the sentence leaves unsaid (mas): in how many other places there is something. It follows the names and opens “Place by place” */
+    mas: (n, breve) => breve ? `and ${n} more` : n === 1 ? 'and 1 more place' : `and ${n} more places`,
     hubo: (v, hoy) => `${hoy ? 'you find' : 'you would have found'} ${T.f.lista(v)}`,
     ocupa: (imperio, lugares) => `${T.f.may(imperio)} ${/^\*?the Mongols/.test(imperio) ? 'were' : 'was'} in ${T.f.lista(lugares)}.`,
     cerca: v => `Around that year: ${v.join('; ')}.`,
     suceso: (n, fecha) => `${T.f.min(n)} (${fecha})`,
     elegido: (n, i, z, dura) => `${T.f.may(n)}: ${T.f.deA(i, z)}, ${dura}.`,
     elegidoBreve: (n, dura) => `${T.f.may(n)}, ${dura}.`,
-    vida: (tramo, n) => `${T.f.may(tramo)}, the span of a lifetime of ${n} years.`,
+    vida: (tramo, n) => `${T.f.may(tramo)}, a lifetime of ${n} years.`,
     caben: v => `That took in ${T.f.lista(v.map((x, i) => x.l === 'ita' ? `${x.n} popes` : `${x.n}${v.slice(0, i).some(q => q.l !== 'ita') ? '' : ' reigns'} ${x.en}`))}.`,
     entero: v => `At the same time: ${T.f.lista(v)}.`,
     entretanto: v => `Meanwhile: ${v.join('; ')}.`,
 
     aLaVez: v => `${T.f.may(T.f.lista(v))}.`,
     lectura: (fecha, ca) => ca ? `about ${fecha}` : fecha,
+    hacia: fecha => `c.\u00a0${fecha}`,      /* in short, for the list of a cut: “c. 1200” */
     irAlAno: s => `Go to the year ${s}`,
     enAno: s => `In ${T.f.elAno(s)}`,
     cuandoEmpieza: s => `At the same time, when it began (${s})`,

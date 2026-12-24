@@ -18,8 +18,13 @@ const F = BASEFMT(T.lang), prose = F.prose, ent = n => F.fixed(n, 0);
 /* un año de la cuenta seguida, como se escribe; de un tramo, sus dos años */
 const fAno = n => T.f.ano(MTT.ano(Math.floor(n))), fEx = x => x.a === x.b ? T.f.ano(x.a) : T.f.tramo(T.f.ano(x.a), T.f.ano(x.b), x.a < 0 && x.b < 0);
 const fDura = o => { const [m, x] = MTT.dura(o); return T.f.dura(ent(m), ent(x), x - m, x); };
-/* de los textos: *así*, en negrita */
-const negrita = s => esc(prose(s)).replace(/\*([^*]+)\*/g, '<b>$1</b>'), llano = s => prose(s).replace(/\*/g, '');
+/* De cuándo a cuándo, en corto, para la lista: «1474–1504» si cada extremo es un año y nadie lo da por aproximado; si no, cada
+   uno con su duda, «h. 1200 a 1521» o «1516–1521 a 1556» */
+const fHacia = x => x.ca ? T.f.hacia(fEx(x)) : fEx(x);
+const fechas = o => o.i.a === o.i.b && !o.i.ca && (!o.z || o.z.a === o.z.b && !o.z.ca) ? T.f.tramo(fEx(o.i), o.z ? fEx(o.z) : T.ui.hoy, !!o.z && o.z.a < 0) : T.f.entre(fHacia(o.i), o.z ? fHacia(o.z) : T.ui.hoy);
+/* de los textos: *así*, en negrita; y {así}, lo que abre «Lugar por lugar»: un botón o, si no tiene sitio para responder en 44 px
+   (ponerMas), solo texto */
+const negrita = (s, llana) => esc(prose(s)).replace(/\*([^*]+)\*/g, '<b>$1</b>').replace(/\{([^{}]+)\}/g, llana ? '<span class="mas-l">$1</span>' : '<button type="button" class="mas-l">$1</button>'), llano = s => prose(s).replace(/[*{}]/g, '');
 
 /* ---------- datos ---------- */
 const COL = { cian: '#5ee0ff', ambar: '#ffd166', gris: '#8b95bd' };
@@ -59,7 +64,7 @@ const dura = () => S.sel && S.sel.tipo !== 'h', corte = () => dura() ? MTT.tramo
    MINIMO o, en la baja, en BAJO. Al cambiar de tamaño o de parada se empieza de cero; si solo ha cambiado el alto del pie
    (apretar === true), no se afloja, para que no baile. En la baja, la cartela del recorrido va al lado del dibujo (LADO) y llega
    hasta el pie (--pie). */
-const cv = $('#scene'), stage = $('#stage'), dock = $('#dock'), arriba = $('.arriba'), cartela = $('#cartela'), lecturaEl = $('#lectura'), pasosEl = $('.pasos');
+const cv = $('#scene'), stage = $('#stage'), dock = $('#dock'), arriba = $('.arriba'), cartela = $('#cartela'), lecturaEl = $('#lectura'), filaEl = $('.fila', dock), pasosEl = $('.pasos');
 let ctx = cv.getContext('2d'), dpr = 1;
 const APRIETO = ['ap1', 'ap2', 'ap3', 'ap4'], MINIMO = [432, 404, 376, 344], BAJO = [262, 250, 240, 232], ANCHA = 980, LADO = 560;
 const AIRE = 19;                                /* el sitio que el rótulo del corte tiene que conservar a un lado de la línea cuando esta se mueve, en veces el cuerpo de su letra: con menos se quedaría corto uno de cada veinte */
@@ -74,8 +79,33 @@ function measure(apretar) {
   dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (S.W * S.H)));
   const cw = Math.round(S.W * dpr), ch = Math.round(S.H * dpr);
   if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
-  disponer(lado ? cartela.getBoundingClientRect().left - 12 : S.W); ANCHOS = new Map(); leido = null; S.lee = true; S.dirty = true; ponerPista();
+  disponer(lado ? cartela.getBoundingClientRect().left - 12 : S.W); ANCHOS = new Map(); leido = null; S.lee = true; S.dirty = true; ponerPista(); ponerAviso();
 }
+/* El aviso de entrada: cómo se lee el dibujo, en dos frases, hasta que se cierra con su botón; también para quien llega por un
+   enlace a un año. No le quita sitio al dibujo ni lo tapa. Si cabe en el hueco de la cabecera, entre el título y las herramientas,
+   va ahí; si no, ocupa el sitio del pie, cuya lectura y cuyos mandos esperan debajo, sin verse ni responder, a que se cierre
+   (mientras-styles.css). De sus versiones va la más larga que cabe entera. Con el recorrido abierto no sale: la cartela ya explica
+   lo suyo y se lleva el sitio */
+const avisoEl = $('#aviso'), avisoTxt = $('#av-txt'), topEl = $('.top'), brandEl = $('.brand'), toolsEl = $('.tools'), bandaEl = $('.banda'), AVISO = 'mientras:aviso', AIRE_AVISO = 20, HUECO = 240;
+let avisado = false; try { avisado = !!localStorage.getItem(AVISO); } catch (e) {}
+function ponerAviso() {
+  const ve = !avisado && S.paso < 0; avisoEl.hidden = !ve; root.classList.remove('aviso-pie'); if (!ve) return;
+  const V = [T.ui['aviso.1'], T.ui['aviso.2'], T.ui['aviso.3']].map(s => negrita(s));
+  const b = brandEl.getBoundingClientRect(), t = toolsEl.getBoundingClientRect(), c = topEl.getBoundingClientRect(), hueco = b.width && c.width ? t.left - b.right - 2 * AIRE_AVISO : 0;
+  if (hueco >= HUECO) {
+    if (avisoEl.parentNode !== topEl) topEl.insertBefore(avisoEl, toolsEl);
+    const alto = (bandaEl.offsetParent ? bandaEl.getBoundingClientRect().top : c.bottom) - c.top - 2;
+    avisoEl.style.setProperty('--aw', Math.floor(hueco) + 'px'); avisoEl.style.setProperty('--ar', Math.round(S.W - t.left + AIRE_AVISO) + 'px'); avisoEl.style.setProperty('--ay', Math.round(c.top) + 'px');
+    for (const s of V) { htm(avisoTxt, s); if (avisoEl.offsetHeight <= alto) return; }
+  }
+  if (avisoEl.parentNode !== dock) dock.prepend(avisoEl);
+  root.classList.add('aviso-pie'); for (const s of V) { htm(avisoTxt, s); if (avisoEl.offsetHeight <= dock.clientHeight + 1) return; }
+}
+/* cerrado, no vuelve a salir en ese navegador; lo que dice sigue en la ayuda. El foco pasa a lo que tiene al lado */
+$('#av-x').addEventListener('click', () => {
+  const enPie = avisoEl.parentNode === dock; avisado = true; try { localStorage.setItem(AVISO, '1'); } catch (e) {}
+  ponerAviso(); const b = enPie ? $$('button', filaEl).find(x => !x.hidden && x.offsetParent) : $('#b-tour'); if (b) b.focus({ preventScroll: true });
+});
 /* si ese borde ya no está donde se midió */
 const movido = (el, lado, i) => Math.round(el.getBoundingClientRect()[lado]) !== S.cajas[i];
 /* Reparte el alto: el año del corte (cab), la regla (reg), la fila de los sucesos de otros lugares y los trece lugares. De cada
@@ -152,18 +182,24 @@ function regla(A) {
   }
   if (X(hoy + 1) < L.xr) { ctx.fillStyle = 'rgba(153,162,204,.4)'; ctx.fillRect(X(hoy + 1), L.reg + 4, 1, L.y1 - L.reg - 4); letra(z, 500); if (X(hoy + 1) + 60 < L.xr) { ctx.fillStyle = TENUE; ctx.fillText(T.ui.hoy, X(hoy + 1) + 6, L.reg + 12.5); } }
 }
+/* Las bandas que se reparten una fila: cuánto mide cada una (MTT.alto) y, con el dedo, que no acierta en una raya, en qué franja
+   responde (MTT.raya): MIN_DEDO píxeles por lo menos, que es medio dedo. Con el ratón responde lo dibujado */
+const DEDO = 14, MIN_DEDO = DEDO / 2;
 function lugar(l, i, a, b) {
   const f = fila(i), elegido = dura() ? S.sel : null, fin = Math.min(L.xr, X(hoy + 1)), ini = Math.max(L.xl, X(MTT.num(EJE.min)));
+  const raya = (k, n) => MTT.raya(k, n, f.yb, f.hs, L.ht, MIN_DEDO);
   if (fin > ini) { ctx.fillStyle = 'rgba(255,255,255,.035)'; ctx.fillRect(ini, f.yb, fin - ini, L.hb); }
   for (const e of l.E) {
     if (X(e.z1) < L.xl || X(e.i0) > L.xr) continue;
     const luz = MTT.toca(e, a, b), hex = e.c ? IMPERIOS[e.c] : COL.gris, al = e.c ? (luz ? .92 : .36) : e.d ? (luz ? .34 : .13) : (luz ? .64 : .22); let mejor = null;      /* d: sin confirmar, más tenue */
     e.tramos.forEach((t, k) => {
-      const pri = k === 0, ult = k === e.tramos.length - 1, h = f.hs / t.n - (t.n > 1 ? 1 : 0), y = f.yb + t.k * f.hs / t.n;
+      const pri = k === 0, ult = k === e.tramos.length - 1, h = MTT.alto(f.hs, t.n), y = f.yb + t.k * f.hs / t.n;
       const x0 = X(pri ? e.i0 : t.a), x1 = X(pri ? Math.min(e.i1, t.b) : t.a), x2 = X(ult ? Math.max(e.z0, t.a) : t.b), x3 = X(ult ? e.z1 : t.b), hueco = ult && x3 - x0 > 5 ? 1.5 : 0;
       banda(x0, x1, x2 - (x3 - x2 > 1 ? 0 : hueco), x3 - hueco, y, h, hex, al);
       if (e === elegido) { ctx.strokeStyle = COL.cian; ctx.lineWidth = 1.5; const p = Math.max(X(Math.max(e.ic, t.a)), L.xl - 4), q = Math.min(X(Math.min(e.zc, t.b)), L.xr + 4); if (q > p) ctx.strokeRect(p + .75, y + .75, q - p - hueco - 1.5, h - 1.5); }
-      const p = Math.max(x0, L.xl), q = Math.min(x3, L.xr); if (q > p) ZONAS.push({ x0: p, x1: q, y0: y, y1: y + h, o: e });
+      /* responde en su tramo, no en todo lo dibujado: en un relevo de fechas dudosas las dos bandas se funden una en otra, y hasta
+         la mitad responde quien se va y desde la mitad quien llega, que es lo que dice el corte */
+      const p = Math.max(X(t.a), L.xl), q = Math.min(X(t.b), L.xr); if (q > p) ZONAS.push(t.n > 1 ? { x0: p, x1: q, y0: y, y1: y + h, o: e, t0: raya(t.k, t.n), t1: raya(t.k + 1, t.n) } : { x0: p, x1: q, y0: y, y1: y + h, o: e });
       const p2 = Math.max(pri ? x1 : x0, L.xl), q2 = Math.min(ult ? x2 : x3, L.xr); if (h >= 11.5 && (!mejor || q2 - p2 > mejor.w)) mejor = { w: q2 - p2, x: p2, y, h };
     });
     if (mejor) {
@@ -197,7 +233,8 @@ function sucesos(a, b) {
     const x = X(h.y); if (x < L.xl - 6 || x > L.xr + 6) continue;
     const luz = enCorte(h, a, b), pone = (y, r) => ZONAS.push({ x0: x - r, x1: x + r, y0: y - r, y1: y + r, o: h, punto: true });
     if (!h.filas.length) {
-      const y = L.ho ? L.otros + L.ho - 9 : L.reg + 17, r = luz ? 6 : 4.6; ctx.fillStyle = FONDO; rombo(x, y, r + 1.6); ctx.fillStyle = luz ? COL.cian : 'rgba(94,224,255,.6)'; rombo(x, y, r); pone(y, 9); continue;
+      /* en su fila, debajo de los nombres (rotulos) */
+      const y = L.ho ? L.otros + L.ho - 6 : L.reg + 17, r = luz ? 6 : 4.6; ctx.fillStyle = FONDO; rombo(x, y, r + 1.6); ctx.fillStyle = luz ? COL.cian : 'rgba(94,224,255,.6)'; rombo(x, y, r); pone(y, 9); continue;
     }
     const ys = h.filas.map(i => L.y0 + i * L.lh + L.ht + .5);
     if (ys.length > 1) { ctx.strokeStyle = alfa(COL.ambar, luz ? .95 : .34); ctx.lineWidth = luz ? 2 : 1.2; ctx.beginPath(); ctx.moveTo(x, ys[0]); ctx.lineTo(x, ys[ys.length - 1]); ctx.stroke(); }
@@ -242,29 +279,43 @@ function dicho(l, a, b, max) {
 }
 function rotulos(a, b) {
   /* el rótulo de cada lugar va a la derecha de la línea; cuando esta se ha ido hacia hoy y ya le deja más sitio al otro lado, a
-     la izquierda, acabado en ella */
-  const ocupa = LS.map(() => []), z = L.zt, der = L.xr - L.x - 20, izq = MTT.aIzquierda(L.x, L.xr, L.xn, L.gira);
+     la izquierda, acabado en ella. Con un corte ancho (una vida, lo que duró lo elegido) el rótulo es una lista, y no pasa del
+     final de la franja del corte: es de ella de quien habla, y así deja ver lo que viene después. Si la franja es estrecha, tiene
+     al menos el sitio que se le guarda al rótulo de un año (AIRE); quien quiera más nombres se acerca, o abre «Lugar por lugar» */
+  const ocupa = LS.map(() => []), z = L.zt, izq = MTT.aIzquierda(L.x, L.xr, L.xn, L.gira), der = Math.min(L.xr - L.x - 20, a === b ? Infinity : Math.max(X(b) - L.x - 14, AIRE * z)), vacias = [];
+  const libre = (v, p, q) => v.every(([s, t]) => q <= s || p >= t);
+  /* Una fila sin nada bajo el corte lo dice, apagado, donde iría su rótulo: no es un fallo ni un lugar vacío, es que no hay un
+     estado con fechas que poner. Es lo último en la preferencia: solo si cabe y no pisa el nombre de un suceso. La línea del
+     corte se guarda desde el principio, como en «En otros lugares», para que ningún nombre la cruce (es lo primero de `ocupa`) */
+  const nada = () => { for (const [i, xn] of vacias) {
+    const s = T.ui.nada, w = ancho(s, z, 400), y = L.y0 + i * L.lh + L.ht - 4.5, x = izq ? L.x - 9 - w : L.x + 9, c = izq ? [x - 12, L.x + 4] : [L.x - 4, x + w + 12];
+    if (izq ? x < xn : x + w > L.xr - 6) continue; if (!libre(ocupa[i].slice(1), c[0], c[1])) continue;
+    letra(z, 400); escribe(s, x, y, APAGADO); ocupa[i].push(c); CAJAS.push([x, x + w, y - z, y + 4]);
+  } };
   LS.forEach((l, i) => {
     const y = L.y0 + i * L.lh + L.ht - 4.5; let xn = L.xn;
     if (L.junto) { const s = lugarDe(i), w = ancho(s, z - .5, 500); letra(z - .5, 500); escribe(s, 12, y, TENUE); CAJAS.push([12, 12 + w, y - z, y + 4]); xn = 22 + w; } else { letra(z, 600); ctx.fillStyle = TENUE; ctx.fillText(T.lugares[l.id].n, 20, L.y0 + i * L.lh + L.ht + L.hb / 2 + 1); }
-    const t = dicho(l, a, b, izq ? L.x - 9 - xn : der); if (!t) return;
+    const t = dicho(l, a, b, izq ? L.x - 9 - xn : der); if (!t) { ocupa[i].push([L.x - 4, L.x + 4]); vacias.push([i, xn]); return; }
     const x0 = izq ? L.x - 9 - t.reduce((s, [u, w]) => s + ancho(u, z, w), 0) : L.x + 9; let x = x0;
     for (const [u, w, c] of t) { letra(z, w); escribe(u, x, y, c); x += ancho(u, z, w); }
     ocupa[i].push(izq ? [x0 - 12, L.x + 4] : [L.x - 4, x + 12]); CAJAS.push(izq ? [x0, L.x + 4, y - z, y + 4] : [L.x - 4, x, y - z, y + 4]);
   });
-  if (L.junto) return;
+  if (L.junto) { nada(); return; }
   /* los nombres de los sucesos, donde caben, por orden de preferencia y, con la misma, del más cercano al corte al más lejano */
-  const otros = [[L.x - 4, L.x + 4]], libre = (v, p, q) => v.every(([s, t]) => q <= s || p >= t), zs = 12.5;
-  letra(z, 600); ctx.fillStyle = TENUE; ctx.fillText(T.ui.otros, 20, L.otros + L.ho - 5);
+  /* En «En otros lugares», como en las filas de los lugares, los rombos van en su línea y los nombres encima: escritos a su
+     altura, un nombre tapaba los rombos de los sucesos vecinos (dos de cada tres nombres tapaban alguno) */
+  const otros = [[L.x - 4, L.x + 4]], zs = 12.5;
+  letra(z, 600); ctx.fillStyle = TENUE; ctx.fillText(T.ui.otros, 20, L.otros + L.ho - 2);
   for (const h of SUC.filter(h => X(h.y) > L.xl + 4 && X(h.y) < L.xr - 4).sort((p, q) => p.p - q.p || Math.abs(p.y - S.c) - Math.abs(q.y - S.c))) {
     const x = X(h.y), s = nomS(h), w = ancho(s, zs, 500), luz = enCorte(h, a, b);
     if (h.filas.length && L.lh < 29) continue;
     for (const i of h.filas.length ? h.filas : [-1]) {
-      const v = i < 0 ? otros : ocupa[i], y = i < 0 ? L.otros + L.ho - 5 : L.y0 + i * L.lh + L.ht - 6, der = x + 9 + w < L.xr - 6 && libre(v, x + 4, x + 14 + w), izq = !der && x - 9 - w > L.xl + 4 && libre(v, x - 14 - w, x - 4);
+      const v = i < 0 ? otros : ocupa[i], y = i < 0 ? L.otros + L.ho - 15 : L.y0 + i * L.lh + L.ht - 6, der = x + 9 + w < L.xr - 6 && libre(v, x + 4, x + 14 + w), izq = !der && x - 9 - w > L.xl + 4 && libre(v, x - 14 - w, x - 4);
       if (!der && !izq) continue;
       const p = der ? x + 9 : x - 9 - w; v.push([p - 5, p + w + 8]); CAJAS.push([Math.min(p, x - 6), Math.max(p + w, x + 6), y - zs, y + 4]); letra(zs, 500); escribe(s, p, y, i < 0 ? alfa(COL.cian, luz ? 1 : .85) : alfa(COL.ambar, luz ? 1 : .85)); break;
     }
   }
+  nada();
 }
 /* El año, o el tramo cuando el corte es más ancho; y lo que hace de él, o lo que dura */
 function cabecera(a, b) {
@@ -290,7 +341,7 @@ function cabecera(a, b) {
 /* Lo que dice el corte, de la versión más larga a la más corta: se pone la primera que cabe entera en las líneas que tiene. Las
    cortas dejan fuera el suceso, que ya está en la pregunta, antes que a la gente */
 let leido = null;
-const enLugar = id => T.lugares[id].en, B = s => '*' + s + '*';
+const enLugar = id => T.lugares[id].en, B = s => '*' + s + '*', M = s => '{' + s + '}';
 const quienes = v => v.map(x => T.f.alguien(B(nombre(x.r || x.e).f), enLugar(x.l)));
 function lecturas() {
   const [a, b] = corte(), y = anoDe();
@@ -300,11 +351,19 @@ function lecturas() {
        fuera los demás; pero el último sitio es siempre para alguien de otro lugar */
     const elige = (n, k, ya) => { const v = hs.slice(0, k || 1), en = [...new Set(v.flatMap(h => h.en))], antes = MTT.deCasa(T, LS, en, a, v.map(fraS).join(' ')).slice(0, n - 1); return MTT.elige(LS, a, n, en.filter(i => !antes.includes(i)), ya, antes); };
     const imp = MTT.imperios(LS, a), cerca = SUC.filter(h => !hs.includes(h) && Math.abs(h.y - a) <= Math.max(12, 34 / ppa())).sort((p, q) => Math.abs(p.y - a) - Math.abs(q.y - a) || p.p - q.p);
-    const quien = (k, n, i) => T.f.corte(B(fAno(y)), hs.slice(0, k).map(fraS), quienes(elige(n, k, imp.slice(0, i).map(q => q.c))), ca);
+    /* Lo que la frase calla: en cuántos lugares más hay algo bajo el corte. No cuentan los que nombra ni los de los imperios que
+       reparte (ocupa); los del suceso del año, si no los nombra, sí. Así, en todas las versiones, nombrados y callados suman los
+       lugares que tienen algo. Va al final de la lista de nombres, y abre «Lugar por lugar» */
+    const mas = (v, i, breve) => { const n = MTT.callados(LS, a, [...v.map(x => x.l), ...imp.slice(0, i).flatMap(q => q.en)]).length; return v.length && n ? M(T.f.mas(n, !!breve)) : ''; };
+    const quien = (k, n, i, breve) => { const v = elige(n, k, imp.slice(0, i).map(q => q.c)); return T.f.corte(B(fAno(y)), hs.slice(0, k).map(fraS), quienes(v), ca, mas(v, i || 0, breve)); };      /* sin `i` no reparte ningún imperio: sus lugares cuentan en la cola */
     const ocupa = k => imp.slice(0, k).map(q => T.f.ocupa(B(T.f.imperio(q.c, MTT.ano(y))), q.en.map(i => T.lugares[i].s || T.lugares[i].n))).join(' ');
     const lejos = k => cerca.length ? T.f.cerca(cerca.slice(0, k).map(h => T.f.suceso(nomS(h), fEx(h.x)))) : '';
-    const solos = (n, breve) => T.f.vez(B(fAno(y)), elige(n).map(x => { const q = nombre(x.r || x.e); return B(breve ? q.c : x.r && x.r.t ? q.n : q.f); }), ca);
-    return [...[[2, 6, 2, 3], [2, 5, 2, 2], [2, 5, 2, 0], [2, 5, 1, 0], [2, 4, 1, 0], [2, 4, 0, 0], [1, 4, 0, 0], [0, 5, 0, 0], [0, 4, 0, 0], [0, 3, 0, 0], [0, 2, 0, 0]].map(([k, n, i, c]) => [quien(k, n, i), i && ocupa(i), c && lejos(c)].filter(Boolean).join(' ')), solos(3), solos(2), quien(0, 1), solos(1), solos(1, true)];
+    const escueta = n => { const v = elige(n); return T.f.escueta(B(fAno(y)), quienes(v), ca, mas(v, 0, true)); };
+    const solos = (n, breve, sinMas) => { const v = elige(n); return T.f.vez(B(fAno(y)), v.map(x => { const q = nombre(x.r || x.e); return B(breve ? q.c : x.r && x.r.t ? q.n : q.f); }), ca, sinMas ? '' : mas(v, 0)); };
+    /* de más larga a más corta. Con tres nombres o dos, antes de quitarles sus lugares se acorta la cola («y 7 más») y, si aun
+       así no cabe, se quita el verbo («En 1492: A en X y B en Y, y 11 más»): en un móvil estrecho la cola entera dejaba sin
+       lugares a una frase de cada cinco, y en inglés, a dos de cada tres */
+    return [...[[2, 6, 2, 3], [2, 5, 2, 2], [2, 5, 2, 0], [2, 5, 1, 0], [2, 4, 1, 0], [2, 4, 0, 0], [1, 4, 0, 0], [0, 5, 0, 0], [0, 4, 0, 0], [0, 3, 0, 0], [0, 3, 0, 0, 1], [0, 2, 0, 0], [0, 2, 0, 0, 1]].map(([k, n, i, c, b]) => [quien(k, n, i, b), i && ocupa(i), c && lejos(c)].filter(Boolean).join(' ')), escueta(2), solos(3), solos(2), quien(0, 1), solos(1), solos(1, true), solos(1, true, true)];
   }
   const s = dura() ? S.sel : null, cuenta = LS.map(l => ({ l: l.id, n: MTT.cuantos(l, a, b) })).filter(x => x.n > 1 && !(s && x.l === s.en)).sort((p, q) => q.n - p.n), dentro = SUC.filter(h => h.y >= a && h.y < b && (!s || h.x !== s.i && h.x !== s.z)).sort((p, q) => p.p - q.p);
   const abre = s ? T.f.elegido(B(nombre(s).f), fEx(s.i), s.z ? fEx(s.z) : T.ui.hoy, fDura(s)) : T.f.vida(B(T.f.deA(fAno(a), b > hoy ? T.ui.hoy : fAno(b))), VIDA);
@@ -313,16 +372,42 @@ function lecturas() {
   const todo = n => MTT.enteros(LS, s ? Math.min(a, s.i0) : a, s ? Math.max(b, s.z1) : b, n, s ? [s.en] : [], s ? [MTT.mismo(s)] : []), varios = cuenta.length < 2 && todo(3).length === 3;
   const con = k => cuenta.length > 1 ? T.f.caben(cuenta.slice(0, k).map(x => ({ n: B(ent(x.n)), l: x.l, en: enLugar(x.l) }))) : varios ? T.f.entero(quienes(todo(k))) : '';
   const pasa = k => dentro.length ? T.f.entretanto(dentro.slice(0, k).sort((p, q) => p.y - q.y).map(h => T.f.suceso(nomS(h), fEx(h.x)))) : '';
-  const V = []; for (const [k, m] of [[5, 5], [5, 4], [4, 3], [3, 3], [3, 2], [2, 2], [2, 1], [0, 2], [0, 1], [2, 0], [1, 0], [0, 0]]) V.push([abre, k && con(k), m && pasa(m)].filter(Boolean).join(' '));
+  /* de más larga a más corta. Cuando hay poco sitio van por delante los recuentos, que hablan de todo el tramo: un suceso solo, el
+     primero, suele ser el del año en que empieza */
+  const V = []; for (const [k, m] of [[5, 5], [5, 4], [4, 3], [3, 3], [3, 2], [2, 2], [2, 1], [3, 0], [1, 1], [2, 0], [0, 2], [1, 0], [0, 1], [0, 0]]) V.push([abre, k && con(k), m && pasa(m)].filter(Boolean).join(' '));
   if (s) V.push(T.f.elegidoBreve(B(nombre(s).f), fDura(s)), T.f.elegidoBreve(B(nombre(s).c), fDura(s)));
   return V;
 }
 function leer1() {
   const clave = [corte().join(), S.sel ? S.sel.tipo + S.sel.id : '', S.W, S.H, root.className].join('|'); if (clave === leido) return; leido = clave;
   ponerSuceso(); ponerMandos();      /* antes de medir: los mandos cambian el sitio que le queda a la lectura */
-  const V = lecturas(), alto = lecturaEl.clientHeight + 1; let k = 0;
-  if (!lecturaEl.offsetParent) { htm(lecturaEl, negrita(V[0])); } else for (; k < V.length; k++) { htm(lecturaEl, negrita(V[k])); if (lecturaEl.scrollHeight <= alto) break; }
+  const V = lecturas(), f = document.activeElement, foco = !!f && f.classList.contains('mas-l') && lecturaEl.contains(f); let k = 0;
+  /* Se mide en una gemela que no se ve, con el mismo ancho y la misma letra, y la lectura se escribe una vez y solo si cambia: así
+     «y 7 lugares más» sigue siendo el mismo botón mientras la frase no cambie, y el foco vuelve a él al cerrar la lista */
+  if (lecturaEl.offsetParent) {
+    const alto = lecturaEl.clientHeight + 1; medida.style.width = lecturaEl.getBoundingClientRect().width + 'px';
+    for (; k < V.length; k++) { medida.innerHTML = negrita(V[k]); if (medida.scrollHeight <= alto) break; }
+    medida.textContent = '';
+  }
+  const s = V[Math.min(k, V.length - 1)];
+  lecturaEl.classList.toggle('rebosa', k === V.length); htm(lecturaEl, negrita(s)); ponerMas(s, foco);      /* si no cabe ni la más corta, se recorta */
 }
+const medida = lecturaEl.cloneNode(false); medida.removeAttribute('id'); medida.classList.add('medida'); medida.setAttribute('aria-hidden', 'true'); lecturaEl.after(medida);
+/* «y 7 lugares más» responde en 44 px de alto, como todo lo que se pulsa. Los que le faltan a la lectura los toma de lo que queda
+   libre encima y debajo de ella, midiendo: por arriba, hasta el borde del pie; por abajo, hasta donde empieza la zona de los
+   mandos que tenga debajo o, si no tiene ninguno, hasta el final del pie. Si ni así llega (con la lectura en una línea), se queda
+   en texto: el botón de «Lugar por lugar» está al lado. Quien lo tenía enfocado lo sigue teniendo cuando la frase cambia */
+const ZONA = 44;
+function ponerMas(s, foco) {
+  const b = $('button.mas-l', lecturaEl); if (!b || !lecturaEl.offsetParent) return;
+  const r = lecturaEl.getBoundingClientRect(), q = b.getBoundingClientRect(), d = dock.getBoundingClientRect(), falta = Math.max(0, ZONA - r.height), arriba = Math.max(0, r.top - d.top); let abajo = Math.max(0, d.bottom - r.bottom);
+  for (const c of $$('button, a', filaEl)) { const k = c.getBoundingClientRect(), mx = Math.max(0, (ZONA - k.width) / 2), my = Math.max(0, (ZONA - k.height) / 2); if (k.width && k.top >= r.bottom - 1 && k.left - mx < q.right + 8 && k.right + mx > q.left - 8) abajo = Math.max(0, Math.min(abajo, k.top - my - r.bottom)); }
+  if (arriba + abajo < falta - .05) { htm(lecturaEl, negrita(s, true)); return; }
+  const sube = clamp(falta / 2, falta - abajo, arriba);
+  b.style.setProperty('--arr', (r.top - sube - q.top).toFixed(2) + 'px'); b.style.setProperty('--aba', (q.bottom - r.bottom - falta + sube).toFixed(2) + 'px');
+  if (foco) b.focus({ preventScroll: true });
+}
+lecturaEl.addEventListener('click', e => { if (e.target.closest('button.mas-l')) abrirLista(); });
 /* el suceso del corte, en la pregunta de arriba */
 const bBuscar = $('#b-buscar'), sucesoEl = $('#suceso');
 const suceso = () => { const [a, b] = corte(); return a === b ? delAno(a)[0] || null : null; };
@@ -414,12 +499,13 @@ function vecina(d) {
 /* el botón de la ficha: lleva a su año, o cambia entre cortar por lo que dura y cortar por un año */
 function verFicha() { const o = ficha; dFicha.close(); if (o.tipo !== 'h' && S.sel && S.sel.tipo === o.tipo && S.sel.id === o.id) { S.corte = 'ano'; ponAno(Math.floor(o.ic)); } else elegir(o); }
 
-/* Los trece lugares, uno a uno: la misma lectura que el dibujo, entera y sin límite de sitio. Cada nombre abre su ficha */
+/* Los trece lugares, uno a uno: la misma lectura que el dibujo, entera y sin límite de sitio. Cada nombre abre su ficha, y debajo
+   lleva de cuándo a cuándo, dentro del mismo botón de 44 px para que la lista no se alargue */
 function pintarLista() {
   const [a, b] = corte(), s = dura() ? S.sel : null; let k = 0; items = [];
   txt($('#li-tit'), prose(a === b ? T.f.enAno(fAno(anoDe())) : s ? nombre(s).n : T.f.deA(fAno(a), b > hoy ? T.ui.hoy : fAno(b))));
   const h = a === b && suceso(); txt($('#li-que'), prose(s ? T.f.deA(fEx(s.i), s.z ? fEx(s.z) : T.ui.hoy) + ' · ' + fDura(s) : h ? nomS(h) : a === b ? T.f.hace(hoy - anoDe(), ent(hoy - anoDe())) : T.f.unaVida(VIDA)));
-  const boton = o => { items.push(o); return `<button type="button" class="ir${o.tipo === 'e' ? ' estado' : ''}" data-k="${k++}">${esc(nombre(o).n)}</button>`; };
+  const boton = o => { items.push(o); return `<button type="button" class="ir${o.tipo === 'e' ? ' estado' : ''}" data-k="${k++}"><span>${esc(nombre(o).n)}</span><small>${esc(prose(fechas(o)))}</small></button>`; };
   htm($('#li-dl'), LS.map(l => {
     const q = MTT.quien(l, a, b), E = q.E.slice().sort((x, y) => x.o - y.o || x.im - y.im), de = r => a === b ? MTT.deQuien(r, l, a) : null, v = [];
     const R = q.R.filter(de).concat(q.R.filter(r => !de(r)));      /* como en el rótulo del corte: primero, quién reina con su estado detrás; después, quien no es de ninguno */
@@ -545,10 +631,11 @@ function frame(t) {
 let dicha = null; const bTodo = $('#b-todo');
 
 /* ---------- entrada ---------- */
-/* Lo que hay en un punto, a r píxeles como mucho: gana lo más cercano y, a igual distancia, un suceso */
-function zona(x, y, r) {
+/* Lo que hay en un punto, a r píxeles como mucho: gana lo más cercano y, a igual distancia, un suceso. Con el dedo, una banda que
+   comparte la fila con otras responde en su franja (t0 a t1), no en la raya que mide */
+function zona(x, y, r, dedo) {
   let m = null, d = r + 1e-6;
-  for (const z of ZONAS) { const dx = Math.max(z.x0 - x, 0, x - z.x1), dy = Math.max(z.y0 - y, 0, y - z.y1), k = Math.hypot(dx, dy) - (z.punto ? 3 : 0); if (dx <= r && dy <= r && (k < d || k === d && z.punto)) { d = k; m = z; } }
+  for (const z of ZONAS) { const f = dedo && z.t1 !== undefined, dx = Math.max(z.x0 - x, 0, x - z.x1), dy = Math.max((f ? z.t0 : z.y0) - y, 0, y - (f ? z.t1 : z.y1)), k = Math.hypot(dx, dy) - (z.punto ? 3 : 0); if (dx <= r && dy <= r && (k < d || k === d && z.punto)) { d = k; m = z; } }
   return m;
 }
 const dedos = new Map(); let arr = null, atendido = 0;
@@ -579,7 +666,7 @@ function finArr(e) {
   if (a.mov) {
     const u = a.ult, n = u && u.length > 1 ? u[u.length - 1] : null, v = n && e.timeStamp - n[0] < 60 && n[0] > u[0][0] ? (n[1] - u[0][1]) / (n[0] - u[0][0]) : 0;
     if (!a.lin && !calma.matches && e.type === 'pointerup' && Math.abs(v) > .25) V.v = -clamp(v, -4, 4) / ppa(); else asentar();
-  } else if (e.type === 'pointerup') { const z = zona(e.clientX, e.clientY, e.pointerType === 'touch' ? 14 : 3), o = z && z.o; tocar(o); }
+  } else if (e.type === 'pointerup') { const dedo = e.pointerType === 'touch', z = zona(e.clientX, e.clientY, dedo ? DEDO : 3, dedo), o = z && z.o; tocar(o); }
   if (e.pointerType !== 'touch') return;
   const f = document.activeElement; if (f && f !== body && !$('dialog[open]')) f.blur();           /* lo que haría el «mousedown» que se anula aquí debajo */
   atendido = performance.now();

@@ -11,7 +11,7 @@
      MTT.cuantos(lugar, a, b)        cuántos reinados hubo en un tramo, donde no falta ninguno en la lista
      MTT.firme(cosa, a)              si todas sus fuentes la dan por presente en ese año
      MTT.deQuien(reinado, lugar, a)  de cuál de los estados de su fila es un reinado en ese año, si se sabe
-     MTT.elige(LS, a, n, sin)        a quién nombrar en un año, cuando no caben los trece lugares
+     MTT.elige(LS, a, n, sin)        a quién nombrar en un año, cuando no caben los trece lugares: se turnan (MTT.turno)
      MTT.deCasa(T, LS, en, a, dicho) de los lugares de un suceso, en cuáles hay que decir quién reinaba
      MTT.enteros(LS, a, b, n, sin)   lo mismo, entre quienes estuvieron todo un tramo
      MTT.dura(cosa)                  cuántos años duró, como poco y como mucho
@@ -141,28 +141,41 @@ const quien = (l, a, b) => ({ E: l.E.filter(e => toca(e, a, b)), R: l.R.filter(r
    cuenta de los que hubo. Un rey se cuenta en su casa, y no otra vez donde también reina */
 const cuantos = (l, a, b) => l.todos.some(([p, q]) => num(p) <= a && (q === undefined || b <= num(q) + 1)) ? quien(l, a, b).R.filter(r => r.en === r.lugar && !r.g).length : 0;
 
-/* A quién nombrar en un año cuando solo caben n: un reinado antes que un estado, y los lugares por este orden, que reparte los
-   continentes. Solo se nombra a quien todas sus fuentes dan por presente ese año (firme): el dibujo puede enseñar una duda, y una
-   frase no. Tampoco es firme nunca el estado que su propia fuente no da por confirmado (d). Fuera, los lugares de `sin`; los que
-   reina otro (ya se le nombra en su casa), y los estados que hoy se llaman como su lugar (v: -1). Con varios estados a la vez,
-   el que lleva v: 1. Un estado que está en varios lugares se nombra una vez, y ninguna si ya lo dice otra frase (ya). Los lugares
-   de `antes` van delante de todos los demás. Devuelve [{ l, r, e }], de oeste a este */
+/* A quién nombrar en un año cuando solo caben n. Los lugares se turnan: van por una rueda que avanza un puesto cada año (turno),
+   de modo que ninguno es siempre el último, y en trece años seguidos pasan todos por delante. Dentro de su turno da igual que
+   haya un reinado o solo un estado: de unos lugares se conocen los gobernantes uno a uno y de otros no, y eso no los hace menos.
+   Solo se nombra a quien todas sus fuentes dan por presente ese año (firme): el dibujo puede enseñar una duda, y una frase no.
+   Tampoco es firme nunca el estado que su propia fuente no da por confirmado (d). Fuera, los lugares de `sin`; los que reina
+   otro (ya se le nombra en su casa), y los estados que hoy se llaman como su lugar (v: -1). Con varios estados a la vez, el que
+   lleva v: 1. Un estado que está en varios lugares se nombra una vez; ninguna, si ya lo dice otra frase (ya) o si ese año se
+   puede nombrar a quien lo gobierna, que es quien lo dice. Los lugares de `antes` van delante de todos los demás. Devuelve
+   [{ l, r, e }], de oeste a este.
+   La rueda (rueda): los lugares están escritos de oeste a este, y se recorren a saltos de algo más de un tercio de la lista (el
+   primero que no comparte divisor con ella, para pasar por todos): así dos turnos seguidos caen lejos uno de otro. Con trece, de
+   cinco en cinco: México, Italia, la India, África occidental, Egipto, Japón, Francia, Irán, los Andes, Turquía, China, España
+   e Irak. Devuelve el puesto de cada lugar en ella */
 const firme = (x, a) => !x.d && x.fi <= a && a <= x.fz;
 const mismo = x => x.c || x.m || x.id;                    /* lo que es: su imperio, el estado de otro lugar que es este mismo (m), o él */
-const PREFIERE = ['mex', 'chi', 'ana', 'and', 'ind', 'esp', 'jap', 'egi', 'ira', 'ita', 'fra', 'sah', 'mes'];
+const mcd = (a, b) => b ? mcd(b, a % b) : a, RUEDAS = {};
+const rueda = n => RUEDAS[n] || (RUEDAS[n] = (() => { let s = Math.max(1, Math.round(n * .382)); while (mcd(s, n) > 1) s++; const p = []; for (let i = 0; i < n; i++) p[i * s % n] = i; return p; })());
+const turno = (k, a, n) => { const t = (rueda(n)[k] - Math.floor(a)) % n; return t < 0 ? t + n : t; };      /* cuántos lugares van delante del lugar k ese año */
 const reina = (l, a) => quien(l, a, a).R.filter(x => firme(x, a)).pop();      /* de los que reinaban, el que llegó el último */
 function elige(LS, a, n, sin = [], ya = [], antes = []) {
-  const v = LS.filter(l => !sin.includes(l.id)).map((l, k) => {
+  const v = LS.map((l, k) => {
+    if (sin.includes(l.id)) return { ok: false };
     const r = reina(l, a), e = quien(l, a, a).E.filter(x => firme(x, a)).sort((x, y) => (y.v || 0) - (x.v || 0) || x.o - y.o)[0];
-    return { l: l.id, k, r, e, ok: r ? r.en === r.lugar : !!e && e.v !== -1 };
-  }).filter(x => x.ok).sort((x, y) => antes.includes(y.l) - antes.includes(x.l) || !x.r - !y.r || PREFIERE.indexOf(x.l) - PREFIERE.indexOf(y.l));
-  const dicho = new Set(ya), sale = [];
+    return { l: l.id, k, r, e, ok: r ? r.en === r.lugar : !!e && e.v !== -1, t: turno(k, a, LS.length) };
+  }).filter(x => x.ok).sort((x, y) => antes.includes(y.l) - antes.includes(x.l) || x.t - y.t);
+  const dicho = new Set(ya), sale = []; for (const x of v) if (x.r && x.e) dicho.add(mismo(x.e));
   for (const x of v) { const c = x.e && mismo(x.e); if (sale.length === n) break; if (!x.r && dicho.has(c)) continue; dicho.add(c); sale.push(x); }
-  return sale.sort((x, y) => x.k - y.k);
+  return sale.map(({ l, k, r, e }) => ({ l, k, r, e })).sort((x, y) => x.k - y.k);
 }
 
 /* Con quién coincidió de principio a fin algo que fue de a a b: quienes estuvieron todo ese tramo, según todas sus fuentes */
 const enteros = (LS, a, b, n, sin, ya) => { const todo = x => !x.d && x.fi <= a && b <= x.fz; return elige(LS.map(l => ({ id: l.id, E: l.E.filter(todo), R: l.R.filter(todo) })), (a + b) / 2, n, sin, ya); };
+/* Lo que la frase calla: los lugares donde hay algo ese año, firme o no (lo que enseña «Lugar por lugar»), y que no están entre
+   los dichos. Es la cuenta de «y 7 lugares más»: nombrados y callados suman siempre los lugares que tienen algo */
+const callados = (LS, a, dichos) => LS.filter(l => !dichos.includes(l.id) && (q => q.E.length + q.R.length > 0)(quien(l, a, a))).map(l => l.id);
 
 /* Cuántos años duró: [como poco, como mucho]. Lo que sigue hoy, hasta la mitad de este año, como todo lo demás */
 const dura = x => { const f = x.z ? 0 : .5; return [Math.round(x.z0 - f - x.i1), Math.round(x.z1 - f - x.i0)]; };
@@ -268,6 +281,17 @@ const seVeTodo = (c, A, x, xl, xr, c0, c1) => x - (c - c0 + .5) * A >= xl - .5 &
 const PASOS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
 const paso = (px, min) => PASOS.find(p => p * px >= min) || 1000;
 
-return { num, ano, lee, leeReino, extremo, certeza, coloca, relevo, filas, conTiempo, monta, toca, quien, cuantos, firme, deQuien, mismo, elige, enteros, dura, tramo, nombre, deCasa, imperios, huecos, pagina, paso, corteX, corteAno, corteCasa, linea, aIzquierda, seVeTodo, ROCE, PASOS, PREFIERE };
+/* Las bandas que se reparten una fila. A cada una de las n le toca hs / n de alto, menos el hueco que la separa de la siguiente:
+   1 px, o la cuarta parte de lo que le toca si es menos (a cuatro que coinciden en un móvil les tocan 0,95 px, y con el hueco
+   entero no se dibujaban) */
+const alto = (hs, n) => hs / n - (n > 1 ? Math.min(1, hs / n / 4) : 0);
+/* Y dónde responde cada una al dedo, que no acierta en una raya: en una franja de `min` píxeles por lo menos, contados desde
+   abajo. La de abajo no puede crecer hacia los reinados, así que coge por arriba lo que le falta, y las de encima se corren
+   hacia el hueco del rótulo (ht), que es de su fila; si no hay sitio para tanto, se reparten lo que hay a partes iguales. Donde
+   las bandas ya miden eso, la franja es la banda. Devuelve dónde empieza la franja de la banda k, que acaba donde empieza la de
+   k + 1; yb es donde empiezan las bandas, y hs, lo que ocupan entre todas */
+const raya = (k, n, yb, hs, ht, min) => Math.min(yb + k * hs / n, yb + hs - (n - k) * Math.min(min, (hs + ht - 2) / n));
+
+return { num, ano, lee, leeReino, extremo, certeza, coloca, relevo, filas, conTiempo, monta, toca, quien, cuantos, firme, deQuien, mismo, elige, enteros, dura, tramo, nombre, deCasa, imperios, huecos, pagina, paso, corteX, corteAno, corteCasa, linea, aIzquierda, seVeTodo, ROCE, PASOS, rueda, turno, callados, alto, raya };
 })();
 if (typeof module !== 'undefined') module.exports = MTT;
