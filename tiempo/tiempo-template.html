@@ -47,6 +47,14 @@
 </div>
 
 <section class="dock" id="dock" role="tabpanel" aria-labelledby="t-linea">
+  <div class="pie" id="pie">
+    <p class="lectura" id="lectura"><span id="lec"><b id="lec-t"></b> <span id="lec-d"></span></span></p>
+    <div class="acciones" id="acciones" hidden>
+      <button class="chipb fuerte" id="b-ficha" type="button">{{t:ficha}}</button>
+      <button class="chipb" id="b-aqui" type="button">{{t:aqui}}</button>
+      <button class="chipb redondo" id="b-quitar" type="button" aria-label="{{t:quitar}}" title="{{t:quitar}}">×</button>
+    </div>
+  </div>
   <div class="fila" id="f-linea">
     <div class="chips sec" id="reinos" role="group" aria-label="{{t:reinos}}"></div>
     <div class="zoom">
@@ -67,14 +75,6 @@
     <div class="zoom" id="tiras">
       <button class="chipb redondo" id="b-lejos" type="button" aria-label="{{t:lejos}}" title="{{t:lejos}}">↑</button>
       <button class="chipb redondo" id="b-cerca" type="button" aria-label="{{t:cerca}}" title="{{t:cerca}}">↓</button>
-    </div>
-  </div>
-  <div class="pie" id="pie">
-    <p class="lectura" id="lectura"><span id="lec"></span></p>
-    <div class="acciones" id="acciones" hidden>
-      <button class="chipb fuerte" id="b-ficha" type="button">{{t:ficha}}</button>
-      <button class="chipb" id="b-aqui" type="button">{{t:aqui}}</button>
-      <button class="chipb redondo" id="b-quitar" type="button" aria-label="{{t:quitar}}" title="{{t:quitar}}">×</button>
     </div>
   </div>
 </section>

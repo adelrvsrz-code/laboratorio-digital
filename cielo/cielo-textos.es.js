@@ -80,11 +80,9 @@ const T = {
     'tono.casiblanco': 'casi blanco',
     'lec.blanco': 'Lo desviado se ve tan blanco como la luz que entra.',
     'lec.casiblanco': 'Lo desviado se ve casi blanco.',
-    'lec.gris': 'Con un aire que desviara todos los colores por igual.',
     'lec.plano': 'Con un Sol que diera la misma luz en todos los colores.',
     'lec.puesta': 'Sol en el horizonte.',
     'lec.sinaire': 'Por encima de todo el aire.',
-    'lec.sinozono': 'Sin ozono.',
     'lec.negro': 'El cielo es negro: no queda aire que desvíe la luz.',
     'lec.tapado': 'El Sol queda bajo el horizonte.',
 
@@ -116,6 +114,7 @@ const T = {
 
     lecRayo: (alt, veces) => `Con el Sol a ${alt} sobre el horizonte, su luz cruza ${veces} el aire que tenemos encima.`,
     lecRecto: (pa, na, pr, nr) => `Sigue recto el ${pa} del azul de ${na} y el ${pr} del rojo de ${nr}.`,
+    lecGris: p => `Con un aire que desvía todos los colores por igual, sigue recto el ${p}.`,
     lecTono: (tono, nm, parte) => `Lo desviado se ve como un ${tono} puro de ${nm} mezclado con blanco: el ${tono} pone el ${parte} del brillo.`,
 
     lecSol: alt => `Sol a ${alt} sobre el horizonte.`,
@@ -123,6 +122,7 @@ const T = {
     lecLugar: (alt, parte) => `Desde ${alt} de altitud, donde queda encima el ${parte} del aire.`,
     lecMasAire: veces => `Con ${veces} el aire de la Tierra.`,
     lecCenit: (cd, color) => `Cenit: ${cd}, ${color}.`,
+    lecCenitSin: (cd, color) => `Cenit sin ozono: ${cd}, ${color}.`,
     lecHorizonte: (cd, color, veces) => `Horizonte: ${cd}, ${color}; hacia él la mirada cruza ${veces} más aire que hacia el cenit.`,
     lecDisco: color => `Disco del Sol: ${color}.`,
   },

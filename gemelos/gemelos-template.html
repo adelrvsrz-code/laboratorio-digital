@@ -47,6 +47,9 @@
 </div>
 
 <section class="dock" id="dock" role="tabpanel" aria-labelledby="t-luz">
+  <div class="pie">
+    <p class="lectura" id="lectura"><b id="lec-t"></b> <span id="lec-d"></span></p>
+  </div>
   <div class="fila" id="f-luz">
     <div class="campo" id="c-vel"><label for="r-vel">{{t:velocidad}}</label><input type="range" id="r-vel" step="1"><output id="o-vel" for="r-vel"></output></div>
     <div class="chips sec" id="velocidades" role="group" aria-label="{{t:velocidades}}"></div>
@@ -65,9 +68,6 @@
       <button data-v="ahora" aria-pressed="false">{{t:capa.ahora}}</button>
       <button data-v="luz" aria-pressed="false">{{t:capa.luz}}</button>
     </div>
-  </div>
-  <div class="pie">
-    <p class="lectura" id="lectura"></p>
   </div>
 </section>
 

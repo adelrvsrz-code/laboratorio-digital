@@ -106,10 +106,12 @@ const T = {
     'cv.hoy': 'hoy',
     'cv.origen': 'sigue hasta el origen',
     'cv.red': 'la mitocondria',
-    'lec.hoy': 'Hoy. Cada línea es un linaje: al retroceder se le van uniendo los de sus parientes, hasta que las líneas se juntan.',
-    'lec.hoy.corta': 'Hoy. Cada línea es un linaje.',                         /* donde la otra no cabe entera */
+    /* en la lectura, un salto de renglón separa el titular, con la cifra, del detalle */
+    'lec.hoy': 'Hoy.\nCada línea es un linaje: al retroceder se le van uniendo los de sus parientes, hasta que las líneas se juntan.',
+    'lec.hoy.corta': 'Hoy.\nCada línea es un linaje.',                        /* donde la otra no cabe entera */
     'lec.debate': 'Este parentesco está en debate.',
     'lec.debate.varios': 'El orden de alguna de estas ramas está en debate.',
+    'lec.debate.corta': 'El orden está en debate.',
     /* la invitación a añadir, para quien aún no ha añadido ninguno: va detrás de la lectura del encuentro de dos, la
        más larga que quepa sin darle más alto */
     'lec.anade': 'Añade más seres vivos, hasta seis, para ver dónde se juntan.',
@@ -130,15 +132,18 @@ const T = {
     cvUno: v => `${v} Ma`,
     cvEntre: (a, b) => `${a}–${b} Ma`,
     regla: v => `${v} Ma`,
-    lecEncuentro: (par, cuando, nivel) => `${par}: su último antepasado común vivió ${cuando}. ${nivel}.`,
+    /* sin par, donde la frase entera no cabe: quiénes son está en el dibujo y debajo; y las que acaban en Corta, donde ni así */
+    lecEncuentro: (par, cuando, nivel) => `${par ? par + ': su' : 'Su'} último antepasado común vivió ${cuando}.\n${nivel}.`,
+    lecEncuentroCorta: (cuando, nivel) => `Antepasado común: ${cuando}.\n${nivel}.`,
     /* La lectura de tres o más, en dos frases que la aplicación pone seguidas: quiénes son los más cercanos y cuándo
        vivieron los antepasados. Donde no cabe entera se queda en la primera, que las fechas ya las llevan los rótulos
        del dibujo. r: «si» o «no», lo que se respondió en la sala 2, o «ver» si se enseña sin preguntar. n: cuántos
        son; fuera llega sin la unidad, que ya se ha dicho. */
     lecCercanos: (r, par) => `${{ si: 'Sí: los', no: 'No: los', ver: 'Los' }[r]} parientes más cercanos son ${par}.`,
-    lecFechas: (dentro, n, fuera) => `Su antepasado común vivió ${dentro}; el de los ${['', '', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'][n] || n}, ${fuera}.`,
-    lecViaje: (hace, n) => `${hace}. ` + (n === 0 ? 'Todavía no se les ha unido ningún otro ser vivo del catálogo.' : n === 1 ? 'Por el camino se les ha unido 1 ser vivo más del catálogo.' : `Por el camino se les han unido ${n} seres vivos más del catálogo.`),
-    lecTrioAntes: tres => `${tres}: dos de ellos comparten un antepasado que el tercero no tiene.`,
+    lecCercanosCorta: (r, par) => `${{ si: 'Sí. Más', no: 'No. Más', ver: 'Más' }[r]} cercanos: ${par}.`,
+    lecFechas: (dentro, n, fuera) => `Su antepasado común vivió ${dentro}${fuera ? `; el de los ${['', '', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'][n] || n}, ${fuera}` : ''}.`,
+    lecViaje: (hace, n) => `${hace}.\n` + (n === 0 ? 'Todavía no se les ha unido ningún otro ser vivo del catálogo.' : n === 1 ? 'Por el camino se les ha unido 1 ser vivo más del catálogo.' : `Por el camino se les han unido ${n} seres vivos más del catálogo.`),
+    lecTrioAntes: tres => `${tres ? tres + ': dos' : 'Dos'} de ellos comparten un antepasado que el tercero no tiene.`,
     quien: g => `El último antepasado que comparten ${g}.`,
     lados: (a, b) => `En el catálogo: de un lado, ${a}; del otro, ${b}.`,
     yMas: (lista, n) => `${lista} y ${n} más`,

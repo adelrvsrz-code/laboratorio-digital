@@ -65,7 +65,7 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .btn.ghost:hover{background:rgba(255,255,255,.08)}
 .btn:disabled{opacity:.35;cursor:default}
 
-/* pie: controles de la sala y lectura */
+/* pie: lectura y controles de la sala */
 .dock{position:fixed;left:0;right:0;bottom:0;padding:10px calc(18px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px));background:var(--void);border-top:1px solid var(--line);z-index:5;display:flex;flex-direction:column;gap:14px}      /* entre los centros de dos filas de controles, 44 px o más (base-controles.css) */
 .dock>*{width:100%;max-width:1180px;margin-left:auto;margin-right:auto}
 .fila{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px}
@@ -73,9 +73,10 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .chipb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--dust);transition:background .15s,color .15s}
 .chipb:hover{color:var(--ink);background:rgba(255,255,255,.06)}
 .chipb[aria-pressed="true"]{color:var(--ink);border-color:var(--tint);background:rgba(255,255,255,.1)}
-/* La lectura y, con un suceso elegido, sus botones, a su lado. La caja de la lectura tiene un alto fijo: --lin líneas
-   de --alto. tiempo-app.js pone en ella la versión más larga del texto que cabe entera (#lec), de modo que el pie
-   mide lo mismo con un suceso elegido que sin él y el dibujo no se mueve al elegir. */
+/* La lectura, su titular (base-controles.css) y el detalle, y, con un suceso elegido, sus botones, a su lado. La caja de
+   la lectura tiene un alto fijo: --lin líneas de --alto. tiempo-app.js pone en ella la versión más larga del texto que
+   cabe entera (#lec), de modo que el pie mide lo mismo con un suceso elegido que sin él y el dibujo no se mueve al
+   elegir. Como el alto está contado, el detalle sigue al titular en su mismo renglón también en el móvil. */
 .pie{--lin:2;--alto:1.45;display:flex;align-items:center;gap:6px 12px;min-height:32px;font-size:13.5px;line-height:var(--alto)}
 .acciones{display:flex;gap:6px;flex:none;margin-left:auto}
 .acciones[hidden]{display:none}
@@ -89,6 +90,7 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .chipb i{width:9px;height:9px;border-radius:50%;flex:none}
 .lectura{flex:1 1 0;min-width:0;margin:0;color:var(--dust);height:calc(var(--lin)*var(--alto)*1em);overflow:hidden;display:flex;align-items:center;-webkit-user-select:text;user-select:text}
 #lec{display:block;flex:1 1 0;min-width:0}
+#lec b{display:inline;line-height:1.1}
 #lec.corta{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}   /* si no cabe ni la versión más corta: puntos suspensivos, no media línea (las líneas las pone tiempo-app.js) */
 
 /* qué se ve en cada vista */
@@ -219,6 +221,7 @@ a.chipb{text-decoration:none}
 .low .seg button{padding:5px 10px}
 .low .dock{padding-top:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));gap:4px}
 .low .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:1 1 200px}
+.low .acciones .chipb::after{top:min(0px,calc(100% - 45px));bottom:0}      /* la fila de abajo queda a 4 px: lo que les falta para 44 lo toman de arriba */
 /* en la más estrecha de las bajas (480 px), la lectura comparte fila con los botones del suceso elegido y no le queda
    ancho: «Empezar aquí» se queda en la ficha y en la tecla o */
 @media (max-width:520px){.low #b-aqui{display:none}}

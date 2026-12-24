@@ -343,7 +343,7 @@ for (const m of app.matchAll(/\$\$?\('#([\w-]*\w)['\s>]/g)) if (!tpl.includes('i
   if (/#b-anadir span[,{]/.test(css)) fail('primos-styles.css: la palabra del botón de añadir no se quita por ancho de pantalla: lo decide la medida (.signo)');
   if (!/<button class="chipb" id="b-anadir" type="button" aria-label="\{\{t:anadir\}\}"[^>]*><svg[^>]*>.*?<\/svg><span>\{\{t:anadir\.corto\}\}<\/span><\/button>/.test(tpl)) fail('la plantilla: el botón de añadir lleva el signo, la palabra y, para quien no lo ve, su nombre entero');
   if (!/if \(recien\) apuntarAnadido\(\);/.test(app) || !/const invitar = \(\) => !anadido && /.test(app)) fail('primos-app.js: la invitación a añadir deja de salir al añadir un ser vivo (elegirSer) y solo sale mientras no se ha añadido ninguno');
-  if (!/if \(S\.lec\) txt\(lecturaEl, S\.lec\[S\.lecInv\]\);/.test(app)) fail('primos-app.js: el apuro de la interfaz se decide con la lectura sin la invitación a añadir, que no puede quitarle alto al dibujo');
+  if (!/if \(S\.lec\) escribir\(S\.lec\[0\]\);/.test(app) || !/for \(const v of S\.inv\)[^\n]*height <= alto/.test(app)) fail('primos-app.js: el apuro de la interfaz se decide con la lectura sin la invitación a añadir, que no puede quitarle alto al dibujo');
 }
 const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]))];
 /* la aplicación pide un texto con su clave escrita, o eligiendo entre dos escritas; una sola se compone: la clase de
@@ -454,7 +454,7 @@ const ARGS = F => {
   return {
     paso: [[3, 6]], par: [['x', 'z']], tres: [['x', 'z', 'w']], cambiar: [['x']], hace: [[n(36)], [n(1)], [n(1200)]], entre: [[n(4520), n(4320)], [n(9.84), n(8.18)]], hacia: [[n(649)]], entreCorto: [[n(465), n(438)]], haciaCorto: [[n(649)]],
     cvUno: [[n(649)]], cvEntre: [[n(1707), n(1125)]], regla: [[n(2000)]],
-    lecEncuentro: [['x', 'z', 'w']], lecCercanos: [['si', 'x'], ['no', 'x'], ['ver', 'x']], lecFechas: [['z', 3, 'w'], ['z', TOPE, 'w']], lecViaje: [['x', 0], ['x', 1], ['x', 7]], lecTrioAntes: [['x']],
+    lecEncuentro: [['x', 'z', 'w'], ['', 'z', 'w']], lecEncuentroCorta: [['z', 'w']], lecCercanos: [['si', 'x'], ['no', 'x'], ['ver', 'x']], lecCercanosCorta: [['si', 'x'], ['no', 'x'], ['ver', 'x']], lecFechas: [['z', 3, 'w'], ['z', TOPE, 'w'], ['z', 3, '']], lecViaje: [['x', 0], ['x', 1], ['x', 7]], lecTrioAntes: [['x'], ['']],
     quien: [['x']], lados: [['x', 'z']], yMas: [['x', 19]], central: [[n(458)]], fuente: [['x', 'z', 2017]], otra: [['x', 'z']], fosil: [[n(552.85)]], caminoDe: [['x']], con: [['x', 'z']], caminoJuntos: [['x']], quitar: [['x']], unidos: [[32]],
   };
 };

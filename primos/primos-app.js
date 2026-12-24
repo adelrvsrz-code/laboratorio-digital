@@ -66,14 +66,14 @@ window.FOTO = (id, b64) => {
    respondida ([i, j], posiciones en trio), «ver» si se enseña sin preguntar, o null si aún no se ha respondido. c y z:
    el centro de lo que se ve de la regla y las décadas que abarca. p: cuánto se ha viajado, de 0 (hoy) a 1 (el
    antepasado). red: se dibuja además el hilo de la mitocondria (solo en el recorrido). lec: lo que puede decir la
-   lectura, de más largo a más corto; las lecInv primeras llevan además la invitación a añadir. */
+   lectura, de más largo a más corto; inv: la invitación a añadir que la acompaña, si toca, también de larga a corta. */
 const S = {
   W: 1, H: 1, mob: false, low: false, vista: VISTAS[0],
   enc: INICIO.encuentro.slice(), trio: INICIO.trio.slice(), resp: null, nTrio: 0,
   c: TODO.c, z: TODO.z, p: 1, red: false,
   paso: -1, dirty: true, guardar: 0, listo: false, hash: null, voz2: 0,
   cajas: [0, 0], remide: 0,                 /* dónde acababa la cabecera y empezaba el pie en la última medida */
-  lec: null, lecInv: 0,
+  lec: null, inv: [],
 };
 const AN = { on: false, c0: 0, z0: 0, c1: 0, z1: 0, t0: 0 };    /* el paso de un encuadre a otro */
 const VJ = { on: false, t0: 0, p0: 0, ms: 1 };                  /* el viaje en marcha */
@@ -148,13 +148,13 @@ function responder(i, j) {
    del pie, que es la lectura (apretar === true), no se afloja, para que la interfaz no baile. En la disposición baja
    la cartela del recorrido no va encima del dibujo sino a su lado, en una columna que llega hasta el pie (--pie). */
 const cv = $('#scene'), ctx = cv.getContext('2d'), stage = $('#stage'), dock = $('#dock'), arriba = $('.arriba'), cartela = $('#cartela');
-const APRIETO = ['ap1', 'ap2', 'ap3', 'ap4'], MINIMO = { encuentro: [230, 215, 200, 170], trio: [250, 232, 212, 176] }, POR_FILA = [34, 30, 27, 24];
+const APRIETO = ['ap1', 'ap2', 'ap3', 'ap4'], MINIMO = { encuentro: [230, 215, 195, 170], trio: [250, 232, 212, 176] }, POR_FILA = [34, 30, 27, 24];
 const minimo = i => MINIMO[S.vista][i] + (S.vista === 'encuentro' ? Math.max(0, S.enc.length - 2) * POR_FILA[i] : 0);
 let dpr = 1;
 function measure(apretar) {
   S.W = innerWidth; S.H = innerHeight; S.low = S.H < 560 && S.W > S.H; S.mob = S.W <= 760 && !S.low;
   root.classList.toggle('low', S.low); if (apretar !== true) root.classList.remove(...APRIETO);
-  if (S.lec) txt(lecturaEl, S.lec[S.lecInv]);                                  /* el apuro se decide con la lectura entera (sin la invitación a añadir, que no le quita alto al dibujo), y después se ajusta */
+  if (S.lec) escribir(S.lec[0]);                                               /* el apuro se decide con la lectura entera (sin la invitación a añadir, que no le quita alto al dibujo), y después se ajusta */
   ajustarAnadir();
   APRIETO.some((c, i) => { if (dock.getBoundingClientRect().top - arriba.getBoundingClientRect().bottom >= minimo(i)) return true; root.classList.add(c); });
   ajustarAnadir();                                                             /* el último paso retira «Al azar» y deja más sitio en la fila */
@@ -481,9 +481,13 @@ function montarControles() {
 const cuandoCruce = id => cuando(ARB.nodo[id].e);
 /* Lo que dice la lectura, de más largo a más corto: donde tiene las líneas contadas (primos-styles.css) se pone lo
    más largo que quepa entero, que una frase cortada por la mitad no dice nada. Con tres o más son tres frases: quiénes
-   son los más cercanos, cuándo vivieron los antepasados y, si lo hay, el aviso de debate. Lo primero que se quita es
-   el cuándo, que ya lo llevan los rótulos del dibujo; el aviso no se quita, que no está en ningún otro sitio a la vista. */
-const frases = (quien, cuando, aviso) => aviso ? [`${quien} ${cuando} ${aviso}`, `${quien} ${aviso}`] : [`${quien} ${cuando}`, quien];
+   son los más cercanos, cuándo vivieron los antepasados y, si lo hay, el aviso de debate. Lo primero que se quita son
+   las fechas, que ya las llevan los rótulos del dibujo, y antes la del antepasado de todos; el aviso no se quita, que no está en ningún otro sitio a la vista.
+   En cada una, un salto de renglón separa el titular del detalle; si empieza por él, no lleva titular. */
+function frases(r, par, dentro, n, fuera, aviso, corto) {
+  const quien = T.f.lecCercanos(r, par), con = (t, a) => t + (a ? ' ' + a : '');
+  return [con(`${quien}\n${T.f.lecFechas(dentro, n, fuera)}`, aviso), con(`${quien}\n${T.f.lecFechas(dentro, n, '')}`, aviso), aviso ? `${quien}\n${aviso}` : quien, T.f.lecCercanosCorta(r, par) + (corto ? '\n' + corto : '')];
+}
 /* Quien todavía no ha añadido ningún ser vivo lee además, al final del encuentro de dos, que puede hacerlo: es lo que
    menos se ve al llegar. La invitación deja de salir en cuanto se añade uno, y se apunta (CLAVE_ANADIDO) para que no
    vuelva en otra visita. Con el recorrido abierto no sale, que sus paradas cuentan otra cosa. */
@@ -494,28 +498,34 @@ function lecturas() {
   if (S.vista === 'encuentro') {
     if (S.p <= 0) return [T.ui['lec.hoy'], T.ui['lec.hoy.corta']];
     if (S.p < 1) { const t = Math.pow(10, L0 + S.p * (M.lFin - L0)); let n = 0; for (const r in M.cam) n += PRI.unidos(M.cam[r], t); return [T.f.lecViaje(mayus(T.f.hace(ma(redondo(t, 2)))), n)]; }
-    if (M.hojas.length === 2) return [T.f.lecEncuentro(T.f.par(Nombre(S.enc[0]), nombre(S.enc[1])), cuandoCruce(M.fin), T.cert[ARB.nodo[M.fin].z][0])];
+    if (M.hojas.length === 2) {
+      const cu = cuandoCruce(M.fin), nivel = T.cert[ARB.nodo[M.fin].z][0];
+      return [T.f.lecEncuentro(T.f.par(Nombre(S.enc[0]), nombre(S.enc[1])), cu, nivel), T.f.lecEncuentro('', cu, nivel), T.f.lecEncuentroCorta(cu, nivel)];
+    }
     /* con más de dos: los dos más cercanos (los que junta el cruce más reciente) y el antepasado de todos; y, si el
        árbol pequeño depende en algún punto de un grupo en debate, se dice */
     const c = M.cruces[0];
-    return frases(T.f.lecCercanos('ver', T.f.par(nombre(c.de[0]), nombre(c.de[1]))), T.f.lecFechas(cuandoCruce(c.id), M.hojas.length, cuandoCorto(ARB.nodo[M.fin].e)), M.cruces.every(x => x.firme) ? '' : T.ui['lec.debate.varios']);
+    const firme = M.cruces.every(x => x.firme);
+    return frases('ver', T.f.par(nombre(c.de[0]), nombre(c.de[1])), cuandoCruce(c.id), M.hojas.length, cuandoCorto(ARB.nodo[M.fin].e), firme ? '' : T.ui['lec.debate.varios'], firme ? '' : T.ui['lec.debate.corta']);
   }
-  if (S.resp == null) return [T.f.lecTrioAntes(T.f.tres(Nombre(S.trio[0]), nombre(S.trio[1]), nombre(S.trio[2])))];
+  if (S.resp == null) return [T.f.tres(Nombre(S.trio[0]), nombre(S.trio[1]), nombre(S.trio[2])), ''].map(tres => '\n' + T.f.lecTrioAntes(tres));
   const t = M.tr;
-  return frases(T.f.lecCercanos(S.resp === 'ver' ? 'ver' : M.acierto ? 'si' : 'no', T.f.par(nombre(t.par[0]), nombre(t.par[1]))), T.f.lecFechas(cuandoCruce(t.dentro), 3, cuandoCorto(ARB.nodo[t.fuera].e)), t.firme ? '' : T.ui['lec.debate']);
+  const aviso = t.firme ? '' : T.ui['lec.debate'];
+  return frases(S.resp === 'ver' ? 'ver' : M.acierto ? 'si' : 'no', T.f.par(nombre(t.par[0]), nombre(t.par[1])), cuandoCruce(t.dentro), 3, cuandoCorto(ARB.nodo[t.fuera].e), aviso, aviso);
 }
 /* Pone la lectura más larga que cabe entera; si no cabe ninguna, la más corta, que se corta donde diga la hoja de
-   estilos. La invitación a añadir (las lecInv primeras) se prueba después y con otra vara: solo se queda si cabe en el
+   estilos. La invitación a añadir (S.inv) se prueba después y con otra vara: solo se queda, detrás, si cabe en el
    sitio que la lectura ya ocupa sin ella, de modo que no le quita ni una línea al dibujo ni mueve el pie. */
+const escribir = s => { const [t, d = ''] = s.split('\n'); txt($('#lec-t'), t); txt($('#lec-d'), d); };
 const cabeLectura = () => lecturaEl.scrollHeight <= lecturaEl.clientHeight + 2;
 function ajustarLectura() {
   const ls = S.lec; if (!ls) return;
-  let i = S.lecInv;
-  for (; i < ls.length; i++) { txt(lecturaEl, ls[i]); if (i === ls.length - 1 || cabeLectura()) break; }
-  if (!S.lecInv || i > S.lecInv) return;                                       /* si lo demás ya va recortado, no hay sitio para invitar */
+  let i = 0;
+  for (; i < ls.length; i++) { escribir(ls[i]); if (i === ls.length - 1 || cabeLectura()) break; }
+  if (!S.inv.length) return;
   const alto = lecturaEl.getBoundingClientRect().height + .5;
-  for (let k = 0; k < S.lecInv; k++) { txt(lecturaEl, ls[k]); if (cabeLectura() && lecturaEl.getBoundingClientRect().height <= alto) return; }
-  txt(lecturaEl, ls[i]);
+  for (const v of S.inv) { escribir(`${ls[i]} ${v}`); if (cabeLectura() && lecturaEl.getBoundingClientRect().height <= alto) return; }
+  escribir(ls[i]);
 }
 /* un botón con dos largos de texto, el corto para donde el largo no cabe (lo decide primos-styles.css), y su nombre
    entero para quien no lo ve */
@@ -541,8 +551,9 @@ function pintar() {
   $('#b-mas').disabled = zv <= EJE.zMin + 1e-9; $('#b-menos').disabled = zv >= TODO.z - 1e-9;
   /* la lectura solo se vuelve a ajustar si dice otra cosa (o si cambia la disposición: measure); a quien no ve el
      dibujo se le dice entera */
-  const sin = lecturas(), inv = invitar() ? [T.ui['lec.anade'], T.ui['lec.anade.corta']].map(t => `${sin[0]} ${t}`) : [], ls = inv.concat(sin), s = ls[0];
-  if (!S.lec || ls.join('\n') !== S.lec.join('\n')) { S.lec = ls; S.lecInv = inv.length; ajustarLectura(); }
+  const ls = lecturas(), inv = invitar() ? [T.ui['lec.anade'], T.ui['lec.anade.corta']] : [], s = [ls[0].replace('\n', ' ').trim(), ...inv.slice(0, 1)].join(' ');
+  lecturaEl.classList.toggle('pareja', !trio && M.hojas.length === 2);
+  if (!S.lec || ls.join('|') !== S.lec.join('|') || inv.length !== S.inv.length) { S.lec = ls; S.inv = inv; ajustarLectura(); }
   stage.setAttribute('aria-label', s);
   clearTimeout(S.voz2); if (!VJ.on) S.voz2 = setTimeout(() => txt($('#live'), s), 700);   /* se anuncia cuando el cambio se asienta */
 }

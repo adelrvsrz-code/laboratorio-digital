@@ -261,9 +261,9 @@ const ARGS = F => {
   return {
     paso: [[3, 10]], mayus: [['x']], tics: [['1'], ['12']], casiC: [[F.fmtVel(2.85)]],
     cvCasa: [[anos(10)]], cvNave: [[anos(6)]], cvMarca: [[anos(5)]],
-    lecVel: [[F.fmtC(.8), 'x'], [F.fmtVel(3873.8), '']],
-    lecLento: [[F.fmtTime(8.35e-11), F.fmtTime(7.21e-6), F.fmtCount(1.198e10)]], lecRapido: [[F.fmtTime(5 / 3), F.fmtTime(51840)]],
-    lecViaje: [[F.fmtC(.8, 2), al(4), anos(10), anos(6)]], lecCasa: [[al(2.4)]],
+    lecLento: [[F.fmtTime(7.21e-6), 'x'], [F.fmtTime(2.24e-6), '']], lecTic: [[F.fmtVel(3873.8), F.fmtTime(8.35e-11), F.fmtCount(1.198e10)]],
+    lecRapido: [[F.fmtTime(5 / 3), 'x'], [F.fmtTime(1.25), '']], lecDia: [[F.fmtC(.8), F.fmtTime(51840)]],
+    lecViaje: [[anos(10), anos(6)]], lecTrayecto: [[F.fmtC(.8, 2), al(4)]], lecCasa: [[al(2.4)]],
     lecIda: [[F.fmtC(.8, 2), F.fmtC(40 / 41, 3)]], lecVuelta: [[F.fmtC(.8, 2), F.fmtC(40 / 41, 3)]],
     lecAhora: [[F.auto(1.8), F.auto(8.2), anos(6.4)]], lecLuz: [[F.fmtTimes(3)]],
   };
@@ -312,7 +312,7 @@ for (const lang of langs) {
   }
   /* el dibujo de la sala 2 gira según la pantalla: lo que se lee junto a él (sus paradas, su lectura, los rótulos y
      la ayuda de la sala) no puede decir hacia dónde corre el tiempo */
-  for (const [what, s] of todos) if (typeof s === 'string' && (/^(f\.(cv|lec[VCIAL])|desde\.|ui «(cv\.|ayuda\.viaje))/.test(what) || RECORRIDO.some(p => p.vista === 'viaje' && what.startsWith('pasos.' + p.id + '.'))) && /\b(arriba|abajo|izquierda|derecha|horizontal|vertical|up|upwards?|down|downwards?|left|right|leftwards?|rightwards?)\b/i.test(s)) err(what, 'dice hacia dónde va algo en un dibujo que cambia de orientación con la pantalla');
+  for (const [what, s] of todos) if (typeof s === 'string' && (/^(f\.(cv|lec[VCIALT])|desde\.|ui «(cv\.|ayuda\.viaje))/.test(what) || RECORRIDO.some(p => p.vista === 'viaje' && what.startsWith('pasos.' + p.id + '.'))) && /\b(arriba|abajo|izquierda|derecha|horizontal|vertical|up|upwards?|down|downwards?|left|right|leftwards?|rightwards?)\b/i.test(s)) err(what, 'dice hacia dónde va algo en un dibujo que cambia de orientación con la pantalla');
   /* ninguna cifra con más de cuatro dígitos seguidos sin el espacio de los miles (los años no llegan) */
   for (const [what, s] of todos) if (typeof s === 'string' && /\d{5,}/.test(s.replace(/\d[.,]\d+/g, ''))) err(what, 'tiene una cifra larga sin separar los miles');
   if (ref && T !== ref) {

@@ -135,11 +135,11 @@ function recalc() { derivar(); S.dirty = true; pintar(); guardarLuego(); }
    lado, en una columna que llega hasta el pie (--pie), y el dibujo acaba donde ella empieza. Los márgenes del
    dibujo salen de los de la cabecera, que ya cuentan con la zona segura de las pantallas con muesca. */
 const cv = $('#scene'), ctx = cv.getContext('2d'), stage = $('#stage'), dock = $('#dock'), arriba = $('.arriba'), cartela = $('#cartela');
-const APRIETO = ['ap1', 'ap2', 'ap3', 'ap4'], MINIMO = { rayo: [300, 280, 250, 180], cielo: [250, 235, 215, 160] };
+const APRIETO = ['ap1', 'ap2', 'ap3', 'ap4'], MINIMO = { rayo: [300, 280, 250, 180], cielo: [250, 250, 215, 160] };
 let dpr = 1;
 function measure(apretar) {
   S.W = innerWidth; S.H = innerHeight; S.low = S.H < 560 && S.W > S.H; S.mob = S.W <= 760 && !S.low;
-  root.classList.toggle('low', S.low); if (apretar !== true) { root.classList.remove(...APRIETO); txt(lecturaEl, frases.join(' ')); }
+  root.classList.toggle('low', S.low); if (apretar !== true) { root.classList.remove(...APRIETO); escribir(frases); }
   APRIETO.some((c, i) => { if (dock.getBoundingClientRect().top - arriba.getBoundingClientRect().bottom >= MINIMO[S.vista][i]) return true; root.classList.add(c); });
   if (apretar !== true) ajustarLectura();
   const top = arriba.getBoundingClientRect().bottom, bot = dock.getBoundingClientRect().top;
@@ -418,26 +418,29 @@ function marcar(lista, v) { for (const c of lista) { const on = c.dataset.v === 
    sale. */
 function lectura() {
   if (S.vista === 'rayo') {
-    const s = [T.f.lecRayo(F.fmtDeg(Q.alt, Q.alt < 10 && !Number.isInteger(Q.alt) ? 1 : 0), F.fmtTimes(S.m))];
-    if (S.gris) s.push(T.ui['lec.gris']); if (S.plano) s.push(T.ui['lec.plano']);
-    s.push(T.f.lecRecto(F.pct(Q.pa, Q.pa < .1 ? Q.pa < .001 ? 2 : 1 : 0), F.fmtNm(COLOR.azul), F.pct(Q.pr, Q.pr < .1 ? 1 : 0), F.fmtNm(COLOR.rojo)));
+    const pa = F.pct(Q.pa, Q.pa < .1 ? Q.pa < .001 ? 2 : 1 : 0), s = [S.gris ? T.f.lecGris(pa) : T.f.lecRecto(pa, F.fmtNm(COLOR.azul), F.pct(Q.pr, Q.pr < .1 ? 1 : 0), F.fmtNm(COLOR.rojo))];
+    if (S.plano) s.push(T.ui['lec.plano']);
+    s.push(T.f.lecRayo(F.fmtDeg(Q.alt, Q.alt < 10 && !Number.isInteger(Q.alt) ? 1 : 0), F.fmtTimes(S.m)));
     s.push(conTono(Q.cD) ? T.f.lecTono(T.tonos[Q.cD.tono], F.fmtNm(Q.cD.lam), F.pct(Q.cD.parte)) : Q.cD.tono && Q.cD.pureza >= PUREZA.blanco / 10 ? T.ui['lec.casiblanco'] : T.ui['lec.blanco']);
     return s;
   }
-  const s = [S.sol > 0 ? T.f.lecSol(grados(S.sol)) : S.sol < 0 ? T.f.lecSolBajo(grados(-S.sol)) : T.ui['lec.puesta']];
+  const negro = !(Q.cen.cd > 0), s = [negro ? T.ui['lec.negro'] : (S.ozono ? T.f.lecCenit : T.f.lecCenitSin)(F.fmtLum(Q.cen.cd), nombre(Q.cen))];
+  s.push(S.sol > 0 ? T.f.lecSol(grados(S.sol)) : S.sol < 0 ? T.f.lecSolBajo(grados(-S.sol)) : T.ui['lec.puesta']);
   if (S.f <= 0) s.push(T.ui['lec.sinaire']); else if (S.f < 1) s.push(T.f.lecLugar(F.fmtLen(I.mL.z0 * 1000), parteAire(S.f))); else if (S.f > 1) s.push(T.f.lecMasAire(F.fmtTimes(S.f)));
-  if (!S.ozono && S.f > 0) s.push(T.ui['lec.sinozono']);
-  if (!(Q.cen.cd > 0)) s.push(T.ui['lec.negro']);
-  else { s.push(T.f.lecCenit(F.fmtLum(Q.cen.cd), nombre(Q.cen))); s.push(T.f.lecHorizonte(F.fmtLum(Q.hor.cd), nombre(Q.hor), F.fmtTimes(Q.veces))); }
+  if (!negro) s.push(T.f.lecHorizonte(F.fmtLum(Q.hor.cd), nombre(Q.hor), F.fmtTimes(Q.veces)));
   s.push(Q.dis ? T.f.lecDisco(nombre(Q.dis)) : T.ui['lec.tapado']);
   return s;
 }
-/* Donde la lectura tiene tope de alto (las pantallas bajas y los pasos de aprieto), no se corta a media frase: se
-   le quitan frases enteras, las últimas, hasta que cabe. Entera se le dice siempre a quien usa un lector de pantalla. */
-let frases = [];
+/* La primera frase es el titular: lo principal de la escena, con su cifra y, si la cambia, con el supuesto que se ha puesto. Donde la lectura tiene tope de alto (las
+   pantallas bajas y los pasos de aprieto), no se corta a media frase: detrás del titular van, por orden, las frases que
+   caben enteras. Entera se le dice siempre a quien usa un lector de pantalla. */
+let frases = [''];
+const escribir = l => { txt($('#lec-t'), l[0]); txt($('#lec-d'), l.slice(1).join(' ')); }, sobra = () => lecturaEl.scrollHeight > lecturaEl.clientHeight + 1;
 function ajustarLectura() {
-  let n = frases.length; txt(lecturaEl, frases.join(' '));
-  while (n > 1 && lecturaEl.scrollHeight > lecturaEl.clientHeight + 1) txt(lecturaEl, frases.slice(0, --n).join(' '));
+  escribir(frases); if (!sobra()) return;
+  let l = [frases[0]];
+  for (const f of frases.slice(1)) { escribir(l.concat(f)); if (!sobra()) l = l.concat(f); }
+  escribir(l);
 }
 
 function pintar() {

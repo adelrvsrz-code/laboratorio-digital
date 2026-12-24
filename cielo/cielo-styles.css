@@ -61,7 +61,7 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .btn.ghost:hover{background:rgba(255,255,255,.08)}
 .btn:disabled{opacity:.35;cursor:default}
 
-/* pie: controles de la sala y lectura */
+/* pie: lectura y controles de la sala */
 .dock{position:fixed;left:0;right:0;bottom:0;padding:10px calc(18px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px));background:var(--void);border-top:1px solid var(--line);z-index:5;display:flex;flex-direction:column;gap:14px}      /* entre los centros de dos filas de controles, 44 px o más (base-controles.css) */
 .dock>*{width:100%;max-width:1180px;margin-left:auto;margin-right:auto}
 /* Cada sala tiene su fila de controles. Un campo (rótulo, mando y valor) no se encoge por debajo de lo que ocupa su
@@ -103,10 +103,9 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 /* un interruptor: lleva una luz que dice si está puesto */
 .chipb.conmuta::before{content:"";width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor;flex:none}
 .chipb.conmuta[aria-pressed="true"]::before{background:var(--tint);border-color:var(--tint)}
-.pie{display:flex;align-items:center}
-/* La lectura no se corta a media frase: donde tiene tope de alto, cielo-app.js le quita frases enteras, las
-   últimas, hasta que cabe. */
-.lectura{flex:1;min-width:0;margin:0;font-size:13.5px;line-height:1.45;color:var(--dust);min-height:2.9em;display:flex;align-items:center;overflow:hidden;-webkit-user-select:text;user-select:text}
+/* La lectura: su titular (base-controles.css) y el detalle. No se corta a media frase: donde tiene tope de alto,
+   cielo-app.js pone el titular y las frases que caben enteras. */
+.lectura{margin:0;font-size:13.5px;line-height:1.45;color:var(--dust);min-height:2.9em;overflow:hidden;-webkit-user-select:text;user-select:text}
 
 /* qué se ve en cada vista */
 body[data-vista="rayo"] #f-cielo,body[data-vista="cielo"] #f-rayo{display:none}
@@ -166,7 +165,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
      para que se vean enteros los dos */
   #supuestos{overflow:visible;margin-right:0;padding-right:0}
   #supuestos .chipb{flex:1 1 0;min-width:0;white-space:normal;line-height:1.2;border-radius:16px;padding:6px 11px}
-  .lectura{font-size:13px;min-height:4.3em;align-items:flex-start}
+  .lectura{font-size:13px;min-height:4.3em}
   #hint{white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 48px);border-radius:16px}
 }
 @media (max-width:380px){
@@ -188,10 +187,10 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .ap1 .lectura{min-height:0;font-size:12.5px;line-height:18px}
 .ap1 #c-txt{font-size:13px;line-height:1.4}
 .ap1.con-cartela:not(.low) .salas{display:none}
-/* paso 2: la lectura, en tres líneas como mucho; con el recorrido, sin ella */
-.ap2 .lectura{display:block;max-height:54px}
+/* paso 2: la lectura, en cuatro líneas como mucho; con el recorrido, sin ella */
+.ap2 .lectura{max-height:72px}
 .ap2.con-cartela .pie{display:none}
-/* paso 3: la lectura en dos líneas; con el recorrido, sin controles secundarios ni el mando del aire de la sala 2
+/* paso 3: la lectura en dos líneas, las de su titular; con el recorrido, sin controles secundarios ni el mando del aire de la sala 2
    (la parada ya lo fija; quedan el Sol, el ozono y el teclado) */
 .ap3 .lectura{max-height:36px}
 .ap3.con-cartela .sec,.ap3.con-cartela #c-aire{display:none}
@@ -216,7 +215,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .low .chips::-webkit-scrollbar{display:none}
 .low #alturas{flex:100 1 120px;max-width:max-content}
 .low #supuestos{flex-wrap:wrap;overflow:visible}
-.low .lectura{display:block;min-height:0;font-size:12.5px;line-height:18px;max-height:18px}
+.low .lectura{min-height:0;font-size:12.5px;line-height:18px;max-height:18px}
 /* Con el recorrido se retiran las salas, que la cartela ya lleva de una a otra, y la lectura. Y si hay ancho (560 px,
    la misma cuenta que hace cielo-app.js), la cartela se pone de lado: una columna a la
    derecha, bajo las herramientas y hasta el pie (--pie lo mide cielo-app.js), y el dibujo se queda con el resto. El

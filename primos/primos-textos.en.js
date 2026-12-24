@@ -106,10 +106,11 @@ const T = {
     'cv.hoy': 'today',
     'cv.origen': 'on to the origin',
     'cv.red': 'the mitochondrion',
-    'lec.hoy': 'Today. Each line is a lineage: going back, those of its relatives keep joining it, until the lines themselves meet.',
-    'lec.hoy.corta': 'Today. Each line is a lineage.',                        /* where the other does not fit whole */
+    'lec.hoy': 'Today.\nEach line is a lineage: going back, those of its relatives keep joining it, until the lines themselves meet.',
+    'lec.hoy.corta': 'Today.\nEach line is a lineage.',                       /* where the other does not fit whole */
     'lec.debate': 'This kinship is debated.',
     'lec.debate.varios': 'The order of some of these branches is debated.',
+    'lec.debate.corta': 'The order is debated.',
     /* the invitation to add, for those who have not added one yet: it follows the reading of a meeting of two, the
        longest that fits without making it taller */
     'lec.anade': 'Add more living things, up to six, to see where they join.',
@@ -129,15 +130,17 @@ const T = {
     cvUno: v => `${v} Ma`,
     cvEntre: (a, b) => `${a}–${b} Ma`,
     regla: v => `${v} Ma`,
-    lecEncuentro: (par, cuando, nivel) => `${par}: their last common ancestor lived ${cuando}. ${nivel}.`,
+    lecEncuentro: (par, cuando, nivel) => `${par ? par + ': their' : 'Their'} last common ancestor lived ${cuando}.\n${nivel}.`,
+    lecEncuentroCorta: (cuando, nivel) => `Common ancestor: ${cuando}.\n${nivel}.`,
     /* The reading for three or more, in two sentences that the app sets one after the other: who the closest ones are
        and when the ancestors lived. Where the whole does not fit it keeps the first, since the labels in the drawing
        already carry the dates. r: “si” or “no”, the answer given in room 2, or “ver” when it is shown without asking.
        n: how many there are; fuera arrives without the unit, which has just been said. */
     lecCercanos: (r, par) => `${{ si: 'Yes: the', no: 'No: the', ver: 'The' }[r]} closest relatives are ${par}.`,
-    lecFechas: (dentro, n, fuera) => `Their common ancestor lived ${dentro}; that of all ${['', '', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || n}, ${fuera}.`,
-    lecViaje: (hace, n) => `${hace}. ` + (n === 0 ? 'No other living thing in the catalogue has joined them yet.' : n === 1 ? '1 more living thing from the catalogue has joined them along the way.' : `${n} more living things from the catalogue have joined them along the way.`),
-    lecTrioAntes: tres => `${tres}: two of them share an ancestor that the third does not have.`,
+    lecCercanosCorta: (r, par) => `${{ si: 'Yes. Closest', no: 'No. Closest', ver: 'Closest' }[r]}: ${par}.`,
+    lecFechas: (dentro, n, fuera) => `Their common ancestor lived ${dentro}${fuera ? `; that of all ${['', '', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || n}, ${fuera}` : ''}.`,
+    lecViaje: (hace, n) => `${hace}.\n` + (n === 0 ? 'No other living thing in the catalogue has joined them yet.' : n === 1 ? '1 more living thing from the catalogue has joined them along the way.' : `${n} more living things from the catalogue have joined them along the way.`),
+    lecTrioAntes: tres => `${tres ? tres + ': two' : 'Two'} of them share an ancestor that the third does not have.`,
     quien: g => `The last ancestor shared by ${g}.`,
     lados: (a, b) => `In the catalogue: on one side, ${a}; on the other, ${b}.`,
     yMas: (lista, n) => `${lista} and ${n} more`,

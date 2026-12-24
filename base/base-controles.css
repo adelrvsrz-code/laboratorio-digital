@@ -1,8 +1,9 @@
-/* Base compartida: lo que se pulsa en una exposición. La pide la exposición en su build, detrás de sus propios estilos, y
-   trae tres cosas que son iguales en todas:
+/* Base compartida: lo que se pulsa en una exposición y su lectura. La pide la exposición en su build, detrás de sus propios
+   estilos, y trae cuatro cosas que son iguales en todas:
      1. los iconos de la cabecera, cada uno con su nombre debajo;
      2. 44 px para lo que se pulsa, con el ratón y con el dedo, sin dibujarlo más grande;
-     3. la opción elegida de un conmutador, con el acento.
+     3. la opción elegida de un conmutador, con el acento;
+     4. el titular de la lectura, donde la cifra de la escena no está ya en grande en el dibujo.
    La plantilla pone el nombre: <button class="ib" … aria-label="…"><svg…/><span aria-hidden="true">Ayuda</span></button>, y
    el nombre accesible contiene el que se ve (base-check.js lo exige). Usa los tokens de la exposición: --ink, --dust, --line,
    --glass y --tint. */
@@ -38,6 +39,10 @@ input[type=range]:focus-visible{outline-offset:-8px;border-radius:16px}
    las opciones para saber cuál era. Una exposición con otro color para esto lo dice en --elegido */
 .seg button[aria-pressed="true"]{background:var(--elegido,var(--tint));color:#071020}
 
+/* 4. La lectura: <p class="lectura"><b></b> <span></span></p>. En <b>, el titular: lo principal de la escena, con su cifra. En
+   <span>, el detalle, más tenue. Va lo primero del pie, pegada al dibujo: si crece un renglón, los mandos no se mueven */
+.lectura b{font-size:16px;line-height:1.1;font-weight:600;color:var(--ink)}
+
 /* en columna: la misma cuenta que hace la lógica de cada exposición */
 @media (max-width:760px) and (min-height:560px),(max-width:760px) and (orientation:portrait){
   .top{gap:8px}
@@ -47,6 +52,7 @@ input[type=range]:focus-visible{outline-offset:-8px;border-radius:16px}
   .tools .ib svg{width:36px;height:36px;padding:9px}
   .idioma a::before,.mas::before{inset:-16px -4px -6px}
   .idioma-x::after{bottom:-18px}      /* aquí el aviso queda debajo de los iconos: su aspa crece hacia el dibujo */
+  .lectura b{display:block;font-size:14px;line-height:18px;text-wrap:balance}
   #cartela .x{margin-left:2px}      /* la zona del aspa del recorrido empieza donde acaba «Siguiente» */
   .chips{padding-block:7px;margin-block:-7px;padding-left:3px;margin-left:-3px}      /* una tira que se desplaza de lado recorta lo que se sale: el sitio de la zona va dentro */
 }
@@ -74,7 +80,9 @@ input[type=range]:focus-visible{outline-offset:-8px;border-radius:16px}
   .tools .ib{min-width:0}
   .tools .ib svg{width:34px;height:34px;padding:8px}
   .tools .ib span{display:none}
+  .lectura b{font-size:14px}
   #cartela .x{margin-left:4px}
   .chips{padding-block:8px;margin-block:-8px;padding-inline:3px;margin-inline:-3px}
 }
+@media (max-height:559.98px) and (max-width:720px) and (orientation:landscape){.lectura b{font-size:13px}}      /* los móviles tumbados más pequeños: la lectura tiene un renglón */
 @media (prefers-reduced-motion:reduce){.tools .ib svg{transition:none}}

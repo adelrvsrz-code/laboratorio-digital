@@ -102,11 +102,13 @@ const T = {
     cvNave: a => `on board: ${a}`,
     cvMarca: a => `a dot every ${a}`,
 
-    lecVel: (vel, nombre) => nombre ? `${nombre}, at ${vel}.` : `At ${vel}.`,
-    lecLento: (mas, dia, cada) => `Each second of its clock lasts ${mas} longer: it loses ${dia} a day, a tick in every ${cada}.`,
-    lecRapido: (dura, dia) => `Each second of its clock lasts ${dura}: while the clock at rest counts a day, it counts ${dia}.`,
+    lecLento: (dia, nombre) => nombre ? `${nombre}: its clock loses ${dia} a day.` : `The passing clock loses ${dia} a day.`,
+    lecTic: (vel, mas, cada) => `At ${vel}, each second of its clock lasts ${mas} longer: it loses a tick in every ${cada}.`,
+    lecRapido: (dura, nombre) => nombre ? `${nombre}: each second of its clock lasts ${dura}.` : `Each second of the passing clock lasts ${dura}.`,
+    lecDia: (vel, dia) => `At ${vel}, while the clock at rest counts a day, it counts ${dia}.`,
 
-    lecViaje: (vel, dist, casa, nave) => `At ${vel} to a star ${dist} away, and back: ${casa} go by at home and ${nave} on board.`,
+    lecViaje: (casa, nave) => `${casa} go by at home and ${nave} on board.`,
+    lecTrayecto: (vel, dist) => `At ${vel} to a star ${dist} away, and back.`,
     lecCasa: dNave => `Measured from the ship, the star is ${dNave} away.`,
     lecIda: (vel, reg) => `For someone riding along with the outbound ship, it is the Earth that recedes at ${vel}, and the returning ship chases it at ${reg}.`,
     lecVuelta: (vel, reg) => `For someone riding along with the returning ship, the Earth comes to meet it at ${vel}, and the outbound ship was receding at ${reg}.`,

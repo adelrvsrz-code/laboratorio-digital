@@ -81,11 +81,9 @@ const T = {
     'tono.casiblanco': 'almost white',
     'lec.blanco': 'The scattered light looks as white as the incoming light.',
     'lec.casiblanco': 'The scattered light looks almost white.',
-    'lec.gris': 'With an air that scattered all colours alike.',
     'lec.plano': 'With a Sun that gave the same light in every colour.',
     'lec.puesta': 'Sun on the horizon.',
     'lec.sinaire': 'Above all the air.',
-    'lec.sinozono': 'Without ozone.',
     'lec.negro': 'The sky is black: there is no air left to scatter the light.',
     'lec.tapado': 'The Sun is below the horizon.',
 
@@ -117,6 +115,7 @@ const T = {
 
     lecRayo: (alt, veces) => `With the Sun ${alt} above the horizon, its light crosses ${veces} the air above us.`,
     lecRecto: (pa, na, pr, nr) => `${pa} of the ${na} blue and ${pr} of the ${nr} red go straight on.`,
+    lecGris: p => `With air that scatters all colours alike, ${p} goes straight on.`,
     lecTono: (tono, nm, parte) => `The scattered light looks like a pure ${nm} ${tono} mixed with white: the ${tono} gives ${parte} of the brightness.`,
 
     lecSol: alt => `Sun ${alt} above the horizon.`,
@@ -124,6 +123,7 @@ const T = {
     lecLugar: (alt, parte) => `From an altitude of ${alt}, where ${parte} of the air is left above.`,
     lecMasAire: veces => `With ${veces} the Earth’s air.`,
     lecCenit: (cd, color) => `Zenith: ${cd}, ${color}.`,
+    lecCenitSin: (cd, color) => `Zenith without ozone: ${cd}, ${color}.`,
     lecHorizonte: (cd, color, veces) => `Horizon: ${cd}, ${color}; towards it the line of sight crosses ${veces} more air than towards the zenith.`,
     lecDisco: color => `Sun’s disc: ${color}.`,
   },

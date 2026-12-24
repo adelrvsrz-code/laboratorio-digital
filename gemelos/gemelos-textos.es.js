@@ -102,11 +102,14 @@ const T = {
     cvNave: a => `a bordo: ${a}`,
     cvMarca: a => `un punto cada ${a}`,
 
-    lecVel: (vel, nombre) => nombre ? `${nombre}, a ${vel}.` : `A ${vel}.`,
-    lecLento: (mas, dia, cada) => `Cada segundo de su reloj dura ${mas} más: atrasa ${dia} al día y pierde un tic de cada ${cada}.`,
-    lecRapido: (dura, dia) => `Cada segundo de su reloj dura ${dura}: mientras el reloj quieto marca un día, el suyo marca ${dia}.`,
+    /* cada sala tiene un titular (lecLento, lecRapido; lecViaje), y lo demás es el detalle */
+    lecLento: (dia, nombre) => nombre ? `${nombre}: su reloj atrasa ${dia} al día.` : `El reloj que pasa atrasa ${dia} al día.`,
+    lecTic: (vel, mas, cada) => `A ${vel}, cada segundo de su reloj dura ${mas} más: pierde un tic de cada ${cada}.`,
+    lecRapido: (dura, nombre) => nombre ? `${nombre}: cada segundo de su reloj dura ${dura}.` : `Cada segundo del reloj que pasa dura ${dura}.`,
+    lecDia: (vel, dia) => `A ${vel}, mientras el reloj quieto marca un día, el suyo marca ${dia}.`,
 
-    lecViaje: (vel, dist, casa, nave) => `A ${vel} hasta una estrella a ${dist}, y vuelta: en casa pasan ${casa} y a bordo, ${nave}.`,
+    lecViaje: (casa, nave) => `En casa pasan ${casa} y a bordo, ${nave}.`,
+    lecTrayecto: (vel, dist) => `A ${vel} hasta una estrella a ${dist}, y vuelta.`,
     lecCasa: dNave => `Medida desde la nave, la estrella queda a ${dNave}.`,
     lecIda: (vel, reg) => `Para quien acompaña a la nave a la ida, es la Tierra la que se aleja a ${vel}, y la nave que vuelve la persigue a ${reg}.`,
     lecVuelta: (vel, reg) => `Para quien acompaña a la nave a la vuelta, la Tierra viene a su encuentro a ${vel}, y la nave que iba se alejaba a ${reg}.`,

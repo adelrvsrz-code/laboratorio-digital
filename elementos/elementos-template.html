@@ -46,6 +46,10 @@
 </div>
 
 <section class="dock" id="dock" role="tabpanel" aria-labelledby="t-tabla">
+  <div class="pie">
+    <p class="lectura" id="lectura"><b id="lec-t"></b> <span id="lec-d"></span></p>
+    <button class="btn ghost" id="b-ficha" type="button" title="{{t:ficha.tip}}" hidden>{{t:ficha}}</button>
+  </div>
   <div class="fila" id="f-tabla">
     <div class="chips" id="fraguas" role="group" aria-label="{{t:fraguas}}"></div>
     <div class="seg sm sec" id="s-capa" role="group" aria-label="{{t:capa}}">
@@ -59,10 +63,6 @@
       <button data-v="masa" aria-pressed="true">{{t:modo.masa}}</button>
       <button data-v="atomos" aria-pressed="false">{{t:modo.atomos}}</button>
     </div>
-  </div>
-  <div class="pie">
-    <p class="lectura" id="lectura"></p>
-    <button class="btn ghost" id="b-ficha" type="button" title="{{t:ficha.tip}}" hidden>{{t:ficha}}</button>
   </div>
 </section>
 

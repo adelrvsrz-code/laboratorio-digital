@@ -302,7 +302,7 @@ for (const m of app.matchAll(/\$\('#([\w-]+)'\)/g)) if (!tpl.includes('id="' + m
    propio dialog, sino al pulsar fuera de su caja (NOTAS, decisiones 18, 19 y 21) */
 {
   const aj = (/\nfunction ajustarLectura\(\) \{\n([\s\S]*?)\n\}\n/.exec(app) || [])[1] || '';
-  if (!/for \(const s of LEC\)/.test(aj) || !/txt\(lec, s\)/.test(aj) || (app.match(/txt\(lec,/g) || []).length !== 1 || /txt\(lecturaEl/.test(app)) fail('tiempo-app.js: la lectura del pie solo la escribe ajustarLectura, que pone la versión más larga que cabe entera');
+  if (!/for \(const s of LEC\)/.test(aj) || !/txt\(lecT, t\); txt\(lecD, d\);/.test(aj) || (app.match(/txt\(lec[TD],/g) || []).length !== 2 || /txt\((lec|lecturaEl),/.test(app)) fail('tiempo-app.js: la lectura del pie solo la escribe ajustarLectura, que pone la versión más larga que cabe entera');
   if (!/tocado\(e\.clientX, e\.clientY, e\.pointerType !== 'touch'\)/.test(app)) fail('tiempo-app.js: finGesto debe decirle a «tocado» si el puntero es un dedo o apunta fino (ratón, lápiz)');
   if (/if \(e\.target === d\) d\.close\(\)/.test(app)) fail('tiempo-app.js: una ventana se cierra al pulsar fuera de su caja, no con cualquier click en el dialog');
 }
@@ -330,9 +330,9 @@ const ARGS = (F, lang) => {
   const a = x => F.withWord(x, 'y'), n = 'x';
   return {
     paso: [[3, 11]], hace: [[F.num(315000), 'x']], entre: [[F.num(4100), F.num(3480), 'x']], minimo: [['x']], unos: [[F.num(5300)]], cita: [['nombre']],
-    cvEntre: [[F.num(4510), F.num(4350), 'x']], cvUno: [[F.num(13787), 'x']], margen: [[a(34000), F.pct(.11)]], redondeo: [[a(5000)]],
+    cvEntre: [[F.num(4510), F.num(4350), 'x']], cvUno: [[F.num(13787), 'x']], margen: [[a(34000), F.pct(.11)]], margenCorto: [[a(34000)]], redondeo: [[a(5000)]],
     conFecha: [['x', 'y']], fechaLarga: [[20, 'x', 1969]], abarca: [[a(37.8e6)]],
-    lecVista: [[a(1.5e10), a(1)]], lecSuceso: [[n, 'cuando', 'certeza', 'corto']],
+    lecVista: [[a(1.5e10), a(1)]], lecSuceso: [[n, 'la fecha', 'Duda.', 'certeza', 'corto', 'Duda.'], [n, 'la fecha', '', 'certeza', 'corto', '']],
     lecAno: [[n, 'x', a(37.8e6), a(1.57e6), a(437)]], lecDia: [[n, 'x', a(190e6), a(3.2e6), a(52900)]], lecHora: [[n, 'x', a(5250), a(87.5)]],
     lecCae: [[n, 'x', F.fmtTime(720)]], lecCaeMargen: [[n, 'x', F.fmtTime(720), F.fmtTime(78)]], lecCaeMin: [[n, 'cuando', F.fmtTime(120)]], tope: [['x']],
     lecCaeEntre: [[n, 'x', 'y']], lecAntes: [[n]], lecPrincipio: [[n]],
@@ -345,10 +345,11 @@ const ARGS = (F, lang) => {
   };
 };
 /* Las lecturas del pie (las frases «lec…») dan una lista: la misma frase de más larga a más corta, y tiempo-app.js
-   pone la más larga que cabe entera. Lo que avisa de cuánto se sabe no es lo que se quita: SIEMPRE dice qué dato de
-   la frase tiene que estar en todas sus versiones (su lugar entre los argumentos): el nivel de certeza de un suceso y
-   el momento de una edad mínima, que llega ya con su «o antes». */
-const SIEMPRE = { lecSuceso: 2, lecCaeMin: 1 };
+   pone la más larga que cabe entera. Lo que avisa de cuánto se sabe no es lo que se quita: SIEMPRE dice qué datos de
+   la frase tienen que estar en todas sus versiones (su lugar entre los argumentos): la duda de la fecha de un suceso
+   (que en la versión corta llega más breve, y aquí es la misma) y su nivel de certeza, el margen comprimido y el
+   momento de una edad mínima, que llega ya con su «o antes». */
+const SIEMPRE = { lecSuceso: [2, 3], lecCaeMargen: [3], lecCaeMin: [1] };
 const texts = {}, summary = [], figSummary = [];
 for (const lang of langs) {
   const file = 'tiempo-textos.' + lang + '.js', T = texts[lang] = loadTexts(path.join(here, file)), ref = texts.es;
@@ -407,7 +408,9 @@ for (const lang of langs) {
         if (typeof s !== 'string' || !s.trim() || /undefined|NaN|\[object/.test(s)) { err(cual, 'no da un texto válido:', s); return; }
         if (j && !(s.length < vs[j - 1].length)) err(cual, 'no es más corta que la anterior');
         if (lista && (s !== s.trim() || !/\.$/.test(s))) err(cual, 'debe acabar en punto y sin espacios de más');
-        if (k in SIEMPRE && !s.includes(a[SIEMPRE[k]])) err(cual, 'ha perdido lo que no se puede quitar:', a[SIEMPRE[k]]);
+        if (lista && !/^[^\n]+\.(\n[^\n]+)?$/.test(s)) err(cual, 'debe ser un titular que acaba en punto y, tras un solo salto de renglón, su detalle');
+        if (!lista && s.includes('\n')) err(cual, 'lleva un salto de renglón, que solo separa el titular del detalle en las lecturas del pie');
+        for (const q of SIEMPRE[k] || []) if (!s.includes(a[q])) err(cual, 'ha perdido lo que no se puede quitar:', a[q]);
         todos.push([`f.${k} (caso ${i + 1}${lista ? ', versión ' + (j + 1) : ''})`, s]);
       });
     });

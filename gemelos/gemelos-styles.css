@@ -70,7 +70,7 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .btn.ghost:hover{background:rgba(255,255,255,.08)}
 .btn:disabled{opacity:.35;cursor:default}
 
-/* pie: controles de la sala y lectura */
+/* pie: lectura y controles de la sala */
 .dock{position:fixed;left:0;right:0;bottom:0;padding:10px calc(18px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px));background:var(--void);border-top:1px solid var(--line);z-index:5;display:flex;flex-direction:column;gap:14px}      /* entre los centros de dos filas de controles, 44 px o más (base-controles.css) */
 .dock>*{width:100%;max-width:1180px;margin-left:auto;margin-right:auto}
 
@@ -92,8 +92,9 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .chipb svg{width:26px;height:14px;flex:none}
 .chipb:hover{color:var(--ink);background:rgba(255,255,255,.06)}
 .chipb[aria-pressed="true"]{color:var(--ink);border-color:var(--tint);background:rgba(255,255,255,.1)}
-.pie{display:flex;align-items:center}
-.lectura{flex:1;min-width:0;margin:0;font-size:13.5px;line-height:1.45;color:var(--dust);min-height:2.9em;display:flex;align-items:center;-webkit-user-select:text;user-select:text}
+/* La lectura: su titular (base-controles.css) y el detalle. No se corta a media frase: donde tiene tope de alto,
+   gemelos-app.js pone el titular y las frases que caben enteras. */
+.lectura{margin:0;font-size:13.5px;line-height:1.45;color:var(--dust);min-height:2.9em;overflow:hidden;-webkit-user-select:text;user-select:text}
 
 /* qué se ve en cada vista */
 body[data-vista="luz"] #f-viaje,body[data-vista="viaje"] #f-luz,body[data-vista="viaje"] #b-pausa,.quieto #b-pausa,.quieto #b-cero{display:none}
@@ -144,7 +145,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-12px;padding-right:12px;flex:1 1 100%}
   .chips::-webkit-scrollbar{display:none}
   .seg.sm button{padding:5px 9px;font-size:12.5px}
-  .lectura{font-size:13px;min-height:4.3em;align-items:flex-start}
+  .lectura{font-size:13px;min-height:4.3em}
   #hint{white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 48px);border-radius:16px}
 }
 @media (max-width:380px){
@@ -164,15 +165,15 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 /* paso 1: todo más prieto y sin subtítulo; con el recorrido, sin salas (la cartela ya lleva de una a otra) */
 .ap1 .arriba{gap:6px}
 .ap1 .brand .sub{display:none}
-.ap1 .lectura{min-height:0;font-size:12.5px;line-height:1.4}
+.ap1 .lectura{min-height:0;font-size:12.5px;line-height:18px}
 .ap1 #c-txt{font-size:13px;line-height:1.4}
 .ap1.con-cartela:not(.low) .salas{display:none}
-/* paso 2: con el recorrido, sin lectura */
-.ap2 .lectura{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+/* paso 2: la lectura, en cuatro líneas como mucho; con el recorrido, sin ella */
+.ap2 .lectura{max-height:72px}
 .ap2.con-cartela .pie{display:none}
-/* paso 3: la lectura en dos líneas; con el recorrido, sin controles secundarios ni los dos mandos de la sala 2 (la
+/* paso 3: la lectura en dos líneas, las de su titular; con el recorrido, sin controles secundarios ni los dos mandos de la sala 2 (la
    parada ya fija el viaje; quedan el punto de vista y la capa, y el teclado) */
-.ap3 .lectura{-webkit-line-clamp:2}
+.ap3 .lectura{max-height:36px}
 .ap3.con-cartela .sec,.ap3.con-cartela #f-viaje .campo{display:none}
 /* paso 4, el último: sin controles secundarios; con el recorrido, sin cabecera (la cartela tiene su propio botón de cerrar) */
 .ap4 .dock,.ap4 .fila{row-gap:4px}      /* las filas, más juntas de lo que piden sus zonas: solo en las pantallas más bajas */
@@ -190,7 +191,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .low .campo{flex-basis:200px}
 .low .campo.corto{flex-basis:236px}
 .low .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:1 1 200px}
-.low .lectura{display:block;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.low .lectura{min-height:0;font-size:12.5px;line-height:18px;max-height:18px}
 /* si además es estrecha, de las salas que no se están viendo queda solo el número (el nombre sigue ahí para quien no
    mira la pantalla) y el botón de pausa se queda en su icono: así caben en una fila */
 @media (max-width:899px){

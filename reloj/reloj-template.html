@@ -47,6 +47,9 @@
 </div>
 
 <section class="dock" id="dock" role="tabpanel" aria-labelledby="t-relojes">
+  <div class="pie">
+    <p class="lectura" id="lectura"><b id="lec-t"></b> <span id="lec-d"></span></p>
+  </div>
   <div class="fila" id="f-relojes">
     <div class="campo" id="c-altura"><label for="r-altura">{{t:altura}}</label><input type="range" id="r-altura"><output id="o-altura" for="r-altura"></output></div>
     <div class="chips sec" id="orbitas" role="group" aria-label="{{t:orbitas}}"></div>
@@ -59,9 +62,6 @@
       <button data-v="perfecto" aria-pressed="true">{{t:rx.perfecto}}</button>
       <button data-v="real" aria-pressed="false">{{t:rx.real}}</button>
     </div>
-  </div>
-  <div class="pie">
-    <p class="lectura" id="lectura"></p>
   </div>
 </section>
 
