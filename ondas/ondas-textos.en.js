@@ -79,7 +79,7 @@ const T = {
     'ayuda.titulo': 'What you are looking at',
     'ayuda.curva': 'The dashed line is one cycle of your curve; its repeats show at either side. The solid line is the sum of the harmonics that are switched on: simple waves that fit one, two, three times… into the cycle. Each harmonic is a wheel: its radius is its amplitude, and it turns as many times per cycle as its number says. Stacked one on another, the height of the tip of the last wheel is the height of the curve.',
     'ayuda.barras': 'Each bar is the amplitude of one harmonic. Press it to remove the harmonic or put it back; drag it to change its height, and the curve changes with it. The curve and the bars are two ways of writing the same thing.',
-    'ayuda.muestras': 'In room 2 the signal is only looked at at equal intervals. The solid line is the slowest curve that passes through every sample: what an ideal reconstruction would give back. In “Your curve”, the hollow bar is the harmonic in the curve and the filled bar is the one the samples report.',
+    'ayuda.muestras': 'In room 2 the signal is looked at only at equal intervals. The solid line is the slowest curve that passes through every sample: what an ideal reconstruction would give back. In “Your curve”, the hollow bar is the harmonic in the curve and the filled bar is the one the samples report.',
     'ayuda.sonido': 'Each line can be heard by pressing its name, at the top. The cycle repeats 220 times a second; the tone in room 2 is heard at a rate of 2 000 samples a second. Start with the volume low; headphones work best.',
     'ayuda.arrastrar': 'Drag over the curve',
     'ayuda.arrastrar.que': 'Draw your curve',
@@ -153,7 +153,7 @@ const T = {
     'cd': { n: 'The compact disc', d: 'It stores 44 100 samples of sound every second, so it cannot hold anything higher than half that: 22 050 Hz. The figure is a convention: it had to exceed twice what we can hear, and the exact value was inherited from the video equipment on which digital sound was recorded.' },
     'oido': { n: 'The ear', d: 'A young, healthy ear reaches from about 20 Hz to about 20 000 Hz. The upper limit falls with age: in an adult it usually stops a little short of that.' },
     'telefono': { n: 'The telephone voice', d: 'Classic digital telephony takes 8 000 samples a second, so nothing above 4 000 Hz can travel through it. In fact it only lets the voice through between 300 and 3 400 Hz, which is why it sounds “like a telephone”.' },
-    'cine': { n: 'The wheel that turns backwards', d: 'Cinema takes 24 frames a second, and each frame is a sample. If the spokes of a wheel advance almost a whole gap between two frames, on screen they seem to slip back a little. It is what happens to the tone in room 2.' },
+    'cine': { n: 'The wheel that turns backwards', d: 'A film camera takes 24 frames a second, and each frame is a sample. If the spokes of a wheel advance almost a whole gap between two frames, on screen they seem to slip back a little. It is what happens to the tone in room 2.' },
   },
 
   pasos: {
