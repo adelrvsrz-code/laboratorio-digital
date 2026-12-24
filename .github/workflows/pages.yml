@@ -37,6 +37,9 @@ jobs:
           node --check base/base-build.js
           node --check base/base-sitio.js
           node --check base/base-compartir-gen.js
+          node --check base/base-navegador.js
+          node --check base/base-mirar.js
+          node --check base/base-pruebas.js
           node base/base-check.js
           node --check escalas/escalas-data.js
           node --check escalas/escalas-imagenes.js

@@ -24,7 +24,7 @@ const TINTA = 'rgba(238,240,255,.92)', TENUE = 'rgba(153,162,204,.95)', OSCURO =
 const FT = '"Instrument Sans",ui-sans-serif,system-ui,sans-serif', FD = '"Syne",ui-sans-serif,system-ui,sans-serif';
 const CLAVE = 'elementos:estado';
 const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
-const FR = Object.fromEntries(FRAGUAS.map(f => [f.id, f]));
+const FR = Object.assign(Object.create(null), Object.fromEntries(FRAGUAS.map(f => [f.id, f])));
 const D0 = { LIGEROS, SRP, REGLA, SOLAR, PESOS };
 const aSegs = rep => FRAGUAS.filter(f => rep[f.id]).map(f => ({ f: f.id, p: rep[f.id] / 100 }));
 /* cada elemento: s, su símbolo; Z; pos, su sitio en la tabla; rep, su reparto en % (null si no tiene); segs, el mismo
@@ -36,7 +36,7 @@ const EL = SIMBOLOS.map((s, i) => {
   return { s, Z, pos: MAT.posicion(Z), rep, segs: rep ? aSegs(rep) : [], sin: SIN.cadena.includes(Z) ? 'cadena' : SIN.lab.includes(Z) ? 'lab' : null,
     niv: !rep ? null : NIVEL.ref.includes(s) ? 'ref' : NIVEL.deb.includes(s) ? 'deb' : 'est', r: { x: 0, y: 0, w: 0, h: 0, a: 0 }, de: null, a: null, en: false };
 });
-const POR = Object.fromEntries(EL.map(e => [e.s, e]));
+const POR = Object.assign(Object.create(null), Object.fromEntries(EL.map(e => [e.s, e])));
 const EN_TABLA = {}; for (const e of EL) EN_TABLA[e.pos.col + ',' + e.pos.fila] = e;
 const CUANTOS = { total: EL.length, con: EL.filter(e => e.rep).length, sin: EL.filter(e => !e.rep).length };
 for (const n of NIVELES) CUANTOS[n] = EL.filter(e => e.niv === n).length;
