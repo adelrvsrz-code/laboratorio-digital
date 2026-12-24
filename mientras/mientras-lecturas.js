@@ -1,6 +1,6 @@
 /* Lo que dice cada fuente de «Mientras tanto», tecleado otra vez desde los apuntes que se tomaron al leerlas y sin mirar
    mientras-data.js: la comprobación exige que las dos listas digan lo mismo, en los dos sentidos. Es un módulo de Node y no
-   entra en el HTML. Se leyeron el 23 de diciembre de 2026; las de Corea y las de Inglaterra, el 24.
+   entra en el HTML. Se leyeron el 23 de diciembre de 2026; las de Corea, Inglaterra, Etiopía y el área maya, el 24.
 
    Cada fuente lleva sus lecturas separadas por comas: «han -206», un suceso; «trajano 98..117», un reinado, y «juana 1504..»,
    solo uno de sus extremos. Los signos son los de los datos: ~, la fuente dice «hacia»; a/b, da un intervalo (o una expresión
@@ -391,6 +391,59 @@ module.exports = {
   bjik: `jikji 1377, gojong 1863..1907`,
   utri: `tripitaka 1237/1248`,
   npmk: `japon-en-corea 1910`,
+
+  /* ---------- el área maya: leídas el 24 de diciembre de 2026 ---------- */
+  'met 04/caa': `preclasico-maya ~-1800`,
+  'met 05/caa': `clasico-maya ~250, estela-29 292, teotihuacan-en-tikal 378, yax-kuk-mo 426..~437`,
+  'met 06/caa': `clasico-maya-acaba ~900, chichen-itza ~1000, pakal 615..683, yuknoom-cheen 636..686, jasaw-chan-kawiil 682..734, waxaklajuun 695..738, kak-tiliw 724..785`,
+  'met 07/caa': `mayapan ~1200, quiches ~1200`,
+  'met 08/cana': `mayapan-cae 1441, montejo-en-yucatan 1527, alvarado-vence-a-los-quiches 1530, auto-de-mani ~1562, maya-independiente 1821`,
+  lmay: `preclasico-maya ~-1500, clasico-maya 250, clasico-maya-acaba 950, estela-29 292, mayapan 1204/1224, mayapan-cae ~1450, tayasal-cae 1697, guerra-de-castas 1847`,
+  lgua: `preclasico-maya -2000, clasico-maya 250, clasico-maya-acaba 950, alvarado-vence-a-los-quiches 1524, maya-independiente 1821`,
+  lyuc: `montejo-en-yucatan 1527/1528`,
+  wmay: `clasico-maya 250, clasico-maya-acaba 950, pakal 615..683, alvarado-vence-a-los-quiches 1524, auto-de-mani 1562`,
+  wtik: `estela-29 ~292, teotihuacan-en-tikal 378, jasaw-chan-kawiil 682..734`,
+  wchi: `mayapan ~1200`,
+  wcop: `yax-kuk-mo 426..437, waxaklajuun 695..738`,
+  wpal: `pakal 615..683`,
+  uchi: `chichen-itza 967/987`,
+  uqui: `kak-tiliw 723..784`,
+  emay: `preclasico-maya -1800/-1500, clasico-maya 250, clasico-maya-acaba 900, mayapan 1221, mayapan-cae ~1450, montejo-en-yucatan 1527, tayasal-cae 1697, guerra-de-castas 1847`,
+  etay: `tayasal-cae 1697`,
+  ecas: `guerra-de-castas 1847`,
+
+  /* ---------- Etiopía: leídas el 24 de diciembre de 2026 ---------- */
+  'met 06/afa': `aksum-empieza 1/100, aksum-acaba 701/800, aksum-cristiana 330`,
+  'met 07/afa': `zague-empieza ~1137, iglesias-de-lalibela ~1101/1300`,
+  'met 08/afa': `salomonica-empieza 1270, zara-yaqob 1434..1468`,
+  'met 09/afa': `fasilides 1632..1667, yohannes1 1667..1682, iyasu1 1682..`,
+  'met 10/afa': `tewodros2 1855..1868, yohannes4 1872..1889, menelik2 1889..1913, adua 1896`,
+  'met 11/afa': `italia-invade-etiopia 1935`,
+  maks: `ezana 320..350`,
+  leti: `aksum-empieza ~-500, ezana ~320.., lalibela 1190..1225, salomonica-empieza ~1270, yekuno-amlak 1270..1285, lebna-dengel 1508..1540, gran-muere 1543, galawdewos 1540..1559, sarsa-dengel 1563..1597, susenyos 1607..1632,
+    fasilides 1632..1667, gondar 1636, iyasu2 1730..1755, tewodros2 1855..1868, yohannes4 1872..1889, menelik2 1889..1913, adua 1896, zewditu 1916.., haile-selassie 1930..1974, italia-invade-etiopia 1935, etiopia-liberada 1941,
+    haile-selassie-cae 1974, derg-cae 1991, eritrea-independiente 1993`,
+  wabi: `aksum-empieza 1/100, aksum-acaba 701/800, aksum-cristiana ~350, zague-empieza 1137, salomonica-empieza ~1270, yekuno-amlak 1270..1285, amda-seyon 1314..1344, zara-yaqob 1434..1468, gondar 1636, adua 1896,
+    menelik2 1889..1913, haile-selassie 1930..1974, haile-selassie-cae 1974`,
+  ebs1: `zara-yaqob 1434..1468, baeda-maryam 1468..1478, naod 1494..1508, lebna-dengel 1508..1540, galawdewos 1540..1559, gran-muere 1543`,
+  ebs2: `za-dengel 1603..1604, yaqob-b 1604..1606, susenyos 1607..1632, fasilides 1632..1667, yohannes1 1667..1682, iyasu1 1682..1706`,
+  ebs3: `menelik2 1889..1913, zewditu 1916..1930, haile-selassie 1930..1974`,
+  epan: `adua 1896, menelik2 ..1913, zewditu 1916..1930, haile-selassie 1930.., italia-invade-etiopia 1935, etiopia-liberada 1941, derg-cae 1991, eritrea-independiente 1993`,
+  uaks: `aksum-empieza 1/100, aksum-acaba 701/800`,
+  ugon: `gondar 1636`,
+  ulal: `iglesias-de-lalibela 1101/1300`,
+  dsus: `lebna-dengel 1508..1540, sarsa-dengel 1563..1597, yaqob 1597..1603, za-dengel 1603..1604, yaqob-b ..1607, susenyos 1607..1632, fasilides 1632..1667`,
+  dzar: `dawit1 1380..1412, zara-yaqob 1434..1468`,
+  diya: `iyasu1 1682..1705`,
+  dyoh: `fasilides 1632..1667, yohannes1 1667..1682, iyasu1 1682..1705`,
+  dhai: `tewodros2 1855..1868, menelik2 1889..1913, zewditu 1917..1930, haile-selassie 1930..1974, italia-invade-etiopia 1935, etiopia-liberada 1941, haile-selassie-cae 1974`,
+  dmen: `bakaffa 1721..1730, iyasu2 1730..1755, iyoas 1755..1769`,
+  bsus: `yaqob-b ..1607, susenyos 1607..1632`,
+  bamd: `amda-seyon 1314..1344`,
+  bwed: `wedem-raad 1299..1314`,
+  bsay: `sayfa-arad 1344..1371`,
+  dkal: `kaleb ~514..~543`,
+  pemm: `naod 1494..1508, lebna-dengel 1508..1540, sarsa-dengel 1563..1597, menelik2 1889..1913`,
 };
 
 /* Los papas: el Vaticano y la Catholic Encyclopedia coinciden en todos los años */

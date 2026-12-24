@@ -25,6 +25,7 @@ const EJE = { min: -3400, max: HOY, zMin: 40, zMax: 5800, ini: 330, ir: 1200, ms
    ninguno de los que reinaron, ni los de unos días: solo ahí se cuentan (MTT.cuantos) */
 const LUGARES = [
   { id: 'mex', todos: [[1372, 1521]], met: { 4: 'cam', 5: 'cam', 6: 'cam', 7: 'cam', 8: 'canm' }, prestado: [['esp', 'nueva-espana', { sin: ['jose1'] }]] },
+  { id: 'may', met: { 4: 'caa', 5: 'caa', 6: 'caa', 7: 'caa', 8: 'cana' }, prestado: [['esp', 'maya-espanol', { sin: ['jose1'] }]] },
   { id: 'and', todos: [[1438, 1533]], met: { 4: 'sac', 5: 'sac', 6: 'sac', 7: 'sac', 8: 'sanc' }, prestado: [['esp', 'peru-virreinato', { sin: ['jose1'] }]] },
   { id: 'sah', met: { 6: 'afu', 7: 'afu', 8: 'afu', 9: 'afu', 10: 'afu', 11: 'afu' } },
   { id: 'esp', todos: [[1406]], met: { 4: 'eusi', 5: 'eusi', 6: 'eusi', 7: 'eusi', 8: 'eusi', 9: 'eusi', 11: 'eusi' } },
@@ -33,6 +34,7 @@ const LUGARES = [
   { id: 'ita', todos: [[1417, 1878]], met: { 4: 'eust', 5: 'eust', 6: 'eust', 7: 'eust', 8: 'eustc', 9: 'eusts', 11: 'eust' } },
   { id: 'ana', todos: [[1413]], met: { 2: 'waa', 3: 'waa', 4: 'waa', 5: 'waa', 6: 'waa', 7: 'waa', 8: 'waa', 9: 'waa', 10: 'waa', 11: 'waa' }, prestado: [['ira', 'ana-helenisticos', { solo: ['alejandro'] }]] },
   { id: 'egi', met: { 2: 'afe', 3: 'afe', 4: 'afe', 5: 'afe', 6: 'afe', 7: 'afe', 8: 'afe', 9: 'afe', 10: 'afe', 11: 'afe' }, prestado: [['ira', 'ptolomeos', { solo: ['alejandro'] }], ['ana', 'egi-otomano']] },
+  { id: 'eti', met: { 6: 'afa', 7: 'afa', 8: 'afa', 9: 'afa', 10: 'afa', 11: 'afa' } },
   { id: 'mes', met: { 2: 'wam', 3: 'wam', 4: 'wam', 5: 'wam', 6: 'wam', 7: 'wam', 8: 'wam', 9: 'wam' }, prestado: [['ira', 'mes-seleucidas', { solo: ['alejandro'] }], ['ira', 'mes-aq', { solo: ['uzun-hasan', 'yaqub'] }], ['ira', 'mes-safavidas'], ['ira', 'mes-safavidas2'], ['ana', 'mes-otomano'], ['ana', 'mes-otomano2']] },
   { id: 'ira', todos: [[1501, 1722]], met: { 2: 'wai', 3: 'wai', 4: 'wai', 5: 'wai', 6: 'wai', 7: 'wai', 8: 'wai', 9: 'wai', 10: 'wai', 11: 'wai' } },
   { id: 'ind', todos: [[1414, 1553]], met: { 2: 'ssa', 3: 'ssa', 4: 'ssa', 5: 'ssa', 6: 'ssn', 7: 'ssn', 8: 'ssa', 9: 'ssa', 10: 'ssa', 11: 'ssa' } },
@@ -47,7 +49,7 @@ const DEFECTO = ['mex', 'and', 'sah', 'esp', 'fra', 'ita', 'ana', 'egi', 'mes', 
 
 /* Las fuentes: la institución que responde de ella (su nombre, en los textos) y su página. «met» no está en la lista: su
    dirección sale del lugar y del año (MTT.pagina) */
-const LAR = 'https://www.larousse.fr/encyclopedie/', MLI = 'https://www.metmuseum.org/toah/hd/', COA = 'http://afe.easia.columbia.edu/timelines/', KOT = 'https://kotobank.jp/word/%E8%B6%B3%E5%88%A9%E7%BE%A9', LCR = 'https://www.larousse.fr/dictionnaires/chronologie/', HAR = 'https://timelinesouthasianhistory.hsites.harvard.edu/';
+const LAR = 'https://www.larousse.fr/encyclopedie/', DAC = 'https://dacb.org/stories/ethiopia/', WHT = 'https://www.worldhistory.org/timeline/', ENC = 'https://www.encyclopedia.com/humanities/encyclopedias-almanacs-transcripts-and-maps/', MLI = 'https://www.metmuseum.org/toah/hd/', COA = 'http://afe.easia.columbia.edu/timelines/', KOT = 'https://kotobank.jp/word/%E8%B6%B3%E5%88%A9%E7%BE%A9', LCR = 'https://www.larousse.fr/dictionnaires/chronologie/', HAR = 'https://timelinesouthasianhistory.hsites.harvard.edu/';
 const FUENTES = {
   /* museo Met: listas de gobernantes */
   misl: ['met', MLI + 'isru/hd_isru.htm'], msur: ['met', MLI + 'ssar/hd_ssar.htm'], mchi: ['met', MLI + 'chem/hd_chem.htm'], mrom: ['met', MLI + 'roru/hd_roru.htm'],
@@ -114,6 +116,17 @@ const FUENTES = {
   mkor: ['met', MLI + 'koru/hd_koru.htm'], lcor: ['larousse', LAR + 'autre-region/Cor%C3%A9e/114666'], ckor: ['columbia', COA + 'korea_timeline.htm'], wjos: ['whe', 'https://www.worldhistory.org/timeline/Early_Joseon_Period'],
   uhan: ['unesco', 'https://media.unesco.org/sites/default/files/webform/mow001/republic_of_korea_hunmin_chongum.pdf'], ujik: ['unesco', 'https://media.unesco.org/sites/default/files/webform/mow001/korea_buljo_jikj_simch_yo_jeol.pdf'], utri: ['unesco', 'https://whc.unesco.org/en/list/737/'],
   bjik: ['bnf', 'https://www.bnf.fr/en/jikji-treasure-world-printing'], npmk: ['gogung', 'https://artsandculture.google.com/story/vAWx0SorD9W3Kg'],
+  /* el área maya */
+  lmay: ['larousse', LAR + 'divers/Mayas/132427'], lgua: ['larousse', LAR + 'pays/Guatemala/122493'], lyuc: ['larousse', LAR + 'autre-region/Yucat%C3%A1n/150389'],
+  wmay: ['whe', WHT + 'Maya_Civilization/'], wtik: ['whe', WHT + 'Tikal/'], wchi: ['whe', WHT + 'Chichen_Itza/'], wcop: ['whe', WHT + 'Copan/'], wpal: ['whe', WHT + 'Palenque/'],
+  uchi: ['unesco', 'https://whc.unesco.org/en/list/483/'], uqui: ['unesco', 'https://whc.unesco.org/en/list/149/'],
+  emay: ['latam', ENC + 'maya'], etay: ['latam', ENC + 'tayasal'], ecas: ['latam', ENC + 'caste-war-yucatan'],
+  /* Etiopía */
+  leti: ['larousse', LAR + 'pays/%C3%89thiopie/118584'], maks: ['met', 'https://www.metmuseum.org/essays/foundations-of-aksumite-civilization-and-its-christian-legacy-1st-7th-century'], wabi: ['whe', 'https://www.worldhistory.org/Kingdom_of_Abyssinia/'],
+  ebs1: ['ebsco', 'https://www.ebsco.com/research-starters/history/ethiopias-early-solomonic-period'], ebs2: ['ebsco', 'https://www.ebsco.com/research-starters/history/decline-solomonid-dynasty'], ebs3: ['ebsco', 'https://www.ebsco.com/research-starters/history/haile-selassie-crowned-emperor-ethiopia/'], epan: ['modeurope', 'https://www.encyclopedia.com/history/encyclopedias-almanacs-transcripts-and-maps/ethiopia-2'],
+  uaks: ['unesco', 'https://whc.unesco.org/en/list/15/'], ugon: ['unesco', 'https://whc.unesco.org/en/list/19/'], ulal: ['unesco', 'https://whc.unesco.org/en/list/18/'],
+  dsus: ['dacb', DAC + 'susneyos/'], dzar: ['dacb', DAC + 'zara-yakub/'], diya: ['dacb', DAC + 'iyasu/'], dyoh: ['dacb', DAC + 'yohannes-i'], dhai: ['dacb', DAC + 'haile-selassie2/'], dmen: ['dacb', DAC + 'mentewab/'], dkal: ['dacb', DAC + 'kaleb2/'],
+  bsus: ['hamburgo', 'https://betamasaheft.eu/PRS9038Susenyos'], bamd: ['hamburgo', 'https://betamasaheft.eu/PRS1854Amdase'], bwed: ['hamburgo', 'https://betamasaheft.eu/PRS10111WedemR'], bsay: ['hamburgo', 'https://betamasaheft.eu/PRS8595SayfaAr'], pemm: ['princeton', 'https://pemm.princeton.edu/research/research-and-lessons/28'],
   jref: ['jref', 'https://jref.com/articles/ashikaga-clan.256/'], waraku: ['waraku', 'https://intojapanwaraku.com/rock/culture-rock/186491/'],
 };
 
@@ -133,6 +146,17 @@ const HITOS = {
   'templo-mayor': ['mex', 'met:~1487 lazt:1487', { p: 3 }],
   'tenochtitlan-cae': ['mex esp', 'met+lmex+lazt:1521', { p: 1 }],
   'mexico-independiente': ['mex esp', 'met+lmex:1821', { p: 2 }],
+  /* el área maya */
+  'preclasico-maya': ['may', 'lgua:-2000 met:~-1800 emay:-1800/-1500 lmay:~-1500'],
+  'clasico-maya': ['may', 'met:~250 lmay+lgua+wmay+emay:250'],
+  'clasico-maya-acaba': ['may', 'met:~900 emay:900 lmay+lgua+wmay:950', { p: 2 }],
+  'chichen-itza': ['may', 'uchi:967/987 met:~1000'],
+  'mayapan': ['may', 'met+wchi:~1200 lmay:1204/1224 emay:1221'],
+  'quiches': ['may', 'met:~1200'],
+  'mayapan-cae': ['may', 'met:1441 lmay+emay:~1450'],
+  'alvarado-vence-a-los-quiches': ['may', 'lgua+wmay:1524 met:1530', { p: 2 }],
+  'montejo-en-yucatan': ['may', 'met+emay:1527 lyuc:1527/1528'],
+  'maya-independiente': ['may', 'met+lgua:1821'],
   /* los Andes */
   'chavin-empieza': ['and', 'lprec:-1300 met:-1000 lper:-1000/-901 menil:~-900'],
   'chavin-acaba': ['and', 'met:~-500 lprec:-300 menil:~-200'],
@@ -291,6 +315,15 @@ const HITOS = {
   'britanicos-en-egipto': ['egi', 'met+legi+bpb:1882'],
   'egipto-independiente': ['egi', 'legi+bpb:1922'],
   'republica-egipcia': ['egi', 'legi+bpb:1953'],
+  /* Etiopía */
+  'aksum-empieza': ['eti', 'leti:~-500 met+uaks+wabi:1/100'],
+  'aksum-acaba': ['eti', 'met+uaks+wabi:701/800'],
+  'zague-empieza': ['eti', 'met:~1137 wabi:1137'],
+  'salomonica-empieza': ['eti', 'met.08afa:1270 leti+wabi:~1270'],
+  'italia-invade-etiopia': ['eti', 'leti+met+epan+dhai:1935', { p: 2 }],
+  'etiopia-liberada': ['eti', 'leti+epan+dhai:1941'],
+  'haile-selassie-cae': ['eti', 'leti+wabi+dhai:1974', { p: 3 }],
+  'derg-cae': ['eti', 'leti+epan:1991'],
   /* Irak */
   'uruk-empieza': ['mes', 'met:~-4000 lmes:~-3750'],
   'uruk-acaba': ['mes', 'met:~-3100 lmes:~-3150'],
@@ -420,11 +453,15 @@ const HITOS = {
   /* Sucesos que no abren ni cierran ningún estado, por orden de fecha */
   'roma-se-funda': ['ita', 'met:~-753 lcr2:-753', { p: 2 }],
   'coliseo': ['ita', 'met+lcr2:80', { p: 2 }],
+  'estela-29': ['may', 'met+lmay:292 wtik:~292', { p: 3 }],
   'edicto-de-milan': ['ita', 'met+lcr2:313', { p: 3 }],
+  'aksum-cristiana': ['eti', 'met:330 wabi:~350', { p: 2 }],
   'budismo-en-corea': ['cor', 'met+lcor:372', { p: 3 }],
+  'teotihuacan-en-tikal': ['may', 'met+wtik:378', { p: 2 }],
   'saqueo-de-roma': ['ita', 'met+lcr2:410', { p: 3 }],
   'poitiers': ['fra esp', 'met+lmar:732', { p: 3 }],
   'carlomagno-emperador': ['ita fra', 'met+lfra+lcr3:800', { p: 1 }],
+  'iglesias-de-lalibela': ['eti', 'met:~1101/1300 ulal:1101/1300', { p: 2 }],
   'navas': ['esp', 'met+lesp+lalh+lcr3:1212', { p: 3 }],
   'carta-magna': ['ing', 'met+lgb:1215', { p: 1 }],
   'mongoles-en-corea': ['cor', 'met+ckor+lcor:1231', { p: 3 }],
@@ -450,7 +487,9 @@ const HITOS = {
   'iglesia-de-inglaterra': ['ing', 'met+lgb:1534', { p: 2 }],
   'lima': ['and', 'met:~1535 lper:1535', { p: 3 }],
   'portugueses-en-japon': ['jap', 'met:1543 ljap:1542', { p: 3 }],
+  'gran-muere': ['eti', 'leti+ebs1:1543', { p: 3 }],
   'potosi': ['and', 'met:~1545 upot:1545', { p: 3 }],
+  'auto-de-mani': ['may', 'wmay:1562 met:~1562', { p: 3 }],
   'lepanto': ['ita ana', 'lcr4+nele:1571', { p: 2 }],
   'san-bartolome': ['fra', 'met+lcr4:1572', { p: 3 }],
   'armada': ['esp ing', 'met+lcr4:1588', { p: 1 }],
@@ -458,11 +497,13 @@ const HITOS = {
   'nantes': ['fra', 'met+lcr4:1598', { p: 3 }],
   'quijote': ['esp', 'lcr4+bneq:1605', { p: 1 }],
   'taj-mahal': ['ind', 'lcr4:1631 utaj:1631/1632', { p: 1 }],
+  'gondar': ['eti', 'leti+wabi+ugon:1636', { p: 3 }],
   'meninas': ['esp', 'pmen:1656 lcr4:~1656', { p: 1 }],
   'incendio-de-londres': ['ing', 'met+lgb:1666', { p: 3 }],
   'versalles': ['fra', 'cver+bnfv:1682', { p: 2 }],
   'viena': ['ana', 'met+lkah:1683', { p: 2 }],
   'revolucion-1688': ['ing', 'lgb+pkd:1688', { p: 2 }],
+  'tayasal-cae': ['may', 'lmay+emay+etay:1697', { p: 2 }],
   'union-con-escocia': ['ing', 'lgb+pau:1707', { p: 3 }],
   'nader-en-delhi': ['ira ind', 'inad+eisl:1739', { p: 3 }],
   'lisboa': ['', 'met.esp+ulis:1755', { p: 2 }],
@@ -474,10 +515,12 @@ const HITOS = {
   'haiti': ['', 'lcr5+hsg:1791', { p: 2 }],
   'dos-de-mayo': ['esp fra', 'lesp+pdos:1808', { p: 2 }],
   'opio': ['chi ing', 'lchi+hsg:1839', { p: 2 }],
+  'guerra-de-castas': ['may', 'lmay+emay+ecas:1847', { p: 3 }],
   'perry': ['jap', 'ljap+hsg:1853', { p: 2 }],
   'cipayos': ['ind ing', 'lind+nam1:1857', { p: 3 }],
   'suez': ['egi', 'met+legi+lcr5:1869', { p: 1 }],
   'torre-eiffel': ['fra', 'met+lcr5:1889', { p: 1 }],
+  'adua': ['eti', 'leti+met+wabi+epan:1896', { p: 2 }],
   'cuba': ['esp', 'lesp+hsg:1898', { p: 2 }],
   'revolucion-mexicana': ['mex', 'lmex+locr:1910', { p: 1 }],
   'primera-guerra': ['', 'lcr6+iwm1:1914', { p: 1 }],
@@ -488,6 +531,7 @@ const HITOS = {
   'hiroshima': ['jap', 'lcr6+iwm2:1945', { p: 1 }],
   'guerra-de-corea': ['cor', 'met+ckor+lcor:1950', { p: 2 }],
   'muro-de-berlin': ['', 'lcr6+iwmf:1989', { p: 1 }],
+  'eritrea-independiente': ['eti', 'leti+epan:1993', { p: 3 }],
 };
 
 
@@ -509,6 +553,16 @@ const ESTADOS = {
     ['azteca', 'triple-alianza', 'tenochtitlan-cae'],
     ['nueva-espana', 'tenochtitlan-cae', 'mexico-independiente', { c: 'hispana' }],
     ['mexico', 'mexico-independiente', null, { v: -1 }],
+  ],
+  may: [
+    ['mayas-preclasico', 'preclasico-maya', 'clasico-maya'],
+    ['mayas-clasico', 'clasico-maya', 'clasico-maya-acaba'],
+    ['chichen-itza', 'chichen-itza', 'mayapan'],
+    ['mayapan', 'mayapan', 'mayapan-cae'],
+    ['quiches', 'quiches', 'alvarado-vence-a-los-quiches', { o: 1 }],
+    ['yucatan-provincias', 'mayapan-cae', 'montejo-en-yucatan'],
+    ['maya-espanol', 'alvarado-vence-a-los-quiches', 'maya-independiente', { c: 'hispana' }],
+    ['maya-hoy', 'maya-independiente', null, { v: -1 }],
   ],
   and: [
     ['chavin', 'chavin-empieza', 'chavin-acaba'],
@@ -650,6 +704,14 @@ const ESTADOS = {
     ['egi-britanico', 'britanicos-en-egipto', 'egipto-independiente', { o: 1, c: 'britan' }],
     ['egipto', 'republica-egipcia', null, { v: -1 }],
   ],
+  eti: [
+    ['aksum', 'aksum-empieza', 'aksum-acaba'],
+    ['zague', 'zague-empieza', 'salomonica-empieza'],
+    ['salomonica', 'salomonica-empieza', 'haile-selassie-cae', { r: 1 }],
+    ['etiopia-italiana', 'italia-invade-etiopia', 'etiopia-liberada', { o: 1 }],
+    ['derg', 'haile-selassie-cae', 'derg-cae'],
+    ['etiopia', 'derg-cae', null, { v: -1 }],
+  ],
   mes: [
     ['uruk', 'uruk-empieza', 'uruk-acaba'],
     ['yemdet-nasr', 'uruk-acaba', 'ciudades-sumerias'],
@@ -777,7 +839,8 @@ const IMPERIOS = { persia: '#a486d7', roma: '#b8492e', califato: '#b49a2f', mong
    su estado ya no está (Pío IX, papa hasta 1878, no es del Reino de Italia) o empieza antes que él (Ciro reinaba ya bajo los
    medos), o las fuentes no coinciden en cuándo llega su estado (Ieyasu y el sogunato de Edo). ajeno: reina aquí sin ser de ninguno
    de los estados de la fila, y el rótulo del corte no lo une a ninguno (Alejandro no es un seléucida, ni José I un Borbón, ni Sher
-   Shah un mogol). Quien reinó dos veces lleva dos líneas. En China cada línea es una era, no una persona: Zhengtong y Tianshun son el mismo emperador. Se dibujan debajo de su estado. Donde un lugar pasa a manos de otro
+   Shah un mogol). sede: la ciudad en que reina, donde no hubo un estado sino muchas ciudades, cada una con su rey (el área maya):
+   dos de sedes distintas reinan a la vez de verdad, por poco que coincidan, y ninguno releva al otro. Quien reinó dos veces lleva dos líneas. En China cada línea es una era, no una persona: Zhengtong y Tianshun son el mismo emperador. Se dibujan debajo de su estado. Donde un lugar pasa a manos de otro
    (Nueva España, Egipto otomano…), reinan los de aquel: `prestado`, en LUGARES */
 const S1 = { t: 'sogun' }, TK = { t: 'sogun', de: 'edo' }, QQ = { de: 'ira-qara' }, AQ = { de: 'ira-aq' }, ML = { de: 'mali' }, SF = { de: 'safavidas' }, AJ = { ajeno: 1 }, REY = { t: 'rey' };
 const REINADOS = {
@@ -785,6 +848,9 @@ const REINADOS = {
     ['acamapichtli', 'met:~1372/1375..~1391/1395 ucsd+hazt:1372..1391 lazt:~1372..~1391'], ['huitzilihuitl', 'met.07cam:~1391/1396..1417 ucsd:1391..1414 hazt:1391..1416'], ['chimalpopoca', 'ucsd:1415..1426 hazt:1416..1427'],
     ['itzcoatl', 'ucsd+cdmx+hazt:1427..1440'], ['moctezuma1', 'met+lazt:1440..1469 ucsd+hazt:1440..1468'], ['axayacatl', 'ucsd+laxa:1469..1481 hazt:1468..1481'], ['tizoc', 'hazt:1481..1486 ucsd:..1486 met:~1481..'], ['ahuitzotl', 'met+lazt+ucsd+cdmx:1486..1502'],
     ['moctezuma2', 'met+lazt:1502..1520 ucsd:1503..1520 cdmx:1502..'], ['cuitlahuac', 'ucsd+hazt:1520..1520'], ['cuauhtemoc', 'ucsd:1520..1522 hazt:1520..1521 met:..1521'],
+  ],
+  may: [
+    ['yax-kuk-mo', 'met:426..~437 wcop:426..437', { sede: 'copan' }], ['pakal', 'met+wmay+wpal:615..683', { sede: 'palenque' }], ['yuknoom-cheen', 'met:636..686', { sede: 'calakmul' }], ['jasaw-chan-kawiil', 'met+wtik:682..734', { sede: 'tikal' }], ['waxaklajuun', 'met+wcop:695..738', { sede: 'copan' }], ['kak-tiliw', 'met:724..785 uqui:723..784', { sede: 'quirigua' }],
   ],
   and: [
     ['pachacutec', 'met:~1438..~1471 linc:1438..1471'], ['tupac-yupanqui', 'met:~1471..~1493 linc:~1471..1493'], ['huayna-capac', 'met:~1493..~1527 linc:1493..1525/1527 lprec:1493..1525 lper:..~1525'],
@@ -840,6 +906,13 @@ const REINADOS = {
     ['saladino', 'misl:1169..1193 legi:1171..1193'], ['baybars', 'misl+lmam+petry+legi:1260..1277'], ['qalawun', 'misl:1280..1290 lmam+petry:1279..1290'], ['nasir-muhammad', 'misl:1309..1340 petry:1310..1341'], ['barquq', 'misl+petry:1382..1399'],
     ['faraj', 'misl+met:1399..1412'], ['shaykh', 'misl+petry+met:1412..1421'], ['barsbay', 'misl+met:1422..1437 petry:1422..1438'], ['jaqmaq', 'misl+icoi:1438..1453'], ['inal', 'misl:1453..1461'], ['jushqadam', 'misl:1461..1467'], ['qaitbay', 'misl+petry+met:1468..1496'], ['qansuh', 'misl+met:1501..1517 petry:1501..1516'],
     ['mehmet-ali', 'met+legi:1805..1848'],
+  ],
+  eti: [
+    ['ezana', 'maks:320..350 leti:~320..'], ['kaleb', 'dkal:~514..~543'], ['lalibela', 'leti:1190..1225'], ['yekuno-amlak', 'leti+wabi:1270..1285'], ['wedem-raad', 'bwed:1299..1314'], ['amda-seyon', 'wabi+bamd:1314..1344'], ['sayfa-arad', 'bsay:1344..1371'], ['dawit1', 'dzar:1380..1412'],
+    ['zara-yaqob', 'met+wabi+ebs1+dzar:1434..1468'], ['baeda-maryam', 'ebs1:1468..1478'], ['naod', 'ebs1+pemm:1494..1508'], ['lebna-dengel', 'leti+ebs1+dsus+pemm:1508..1540'], ['galawdewos', 'leti+ebs1:1540..1559'],
+    ['sarsa-dengel', 'leti+dsus+pemm:1563..1597'], ['yaqob', 'dsus:1597..1603'], ['za-dengel', 'dsus+ebs2:1603..1604'], ['yaqob-b', 'ebs2:1604..1606 dsus+bsus:..1607'], ['susenyos', 'leti+ebs2+dsus+bsus:1607..1632'],
+    ['fasilides', 'leti+met+ebs2+dsus+dyoh:1632..1667'], ['yohannes1', 'met+ebs2+dyoh:1667..1682'], ['iyasu1', 'met:1682.. ebs2:1682..1706 diya+dyoh:1682..1705'], ['bakaffa', 'dmen:1721..1730'], ['iyasu2', 'leti+dmen:1730..1755'], ['iyoas', 'dmen:1755..1769'],
+    ['tewodros2', 'leti+met+dhai:1855..1868'], ['yohannes4', 'leti+met:1872..1889'], ['menelik2', 'leti+met.10afa+wabi+dhai+pemm+ebs3:1889..1913 epan:..1913'], ['zewditu', 'leti:1916.. ebs3+epan:1916..1930 dhai:1917..1930'], ['haile-selassie', 'leti+wabi+dhai+ebs3:1930..1974 epan:1930..'],
   ],
   mes: [
     ['sargon', 'mmes:-2340..-2285'], ['hammurabi', 'mmes:-1792..-1750 lmes:-1793..-1750'], ['asurnasirpal2', 'mmes+lmes:-883..-859'], ['asurbanipal', 'mmes:-668..-627 lmes:-669..~-627'], ['nabucodonosor2', 'mmes:-604..-562 lmes:-605..-562'],

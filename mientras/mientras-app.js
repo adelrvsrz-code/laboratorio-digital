@@ -448,7 +448,7 @@ function ponerMandos() {
   const y = ahora(); $('#b-ant').disabled = !SUC.some(q => q.y < y - .5); $('#b-sig').disabled = !SUC.some(q => q.y > y + .5);
 }
 
-/* El botón que abre la lista dice cuántos lugares se ven, de cuántos hay, y que se pueden cambiar: «13 de 15 lugares · Cambiar».
+/* El botón que abre la lista dice cuántos lugares se ven, de cuántos hay, y que se pueden cambiar: «13 de 17 lugares · Cambiar».
    Es lo único que lo anuncia siempre: el subtítulo no sale en un móvil ni en una ventana baja. De sus versiones va la más larga
    que cabe entera en su fila, midiendo: con «Cambiar», sin él y, si tampoco, apretando la fila un par de píxeles (.prieta); si ni
    así, el nombre solo, como antes. Donde la lectura comparte renglón con los mandos (un móvil tumbado de más de 700 px de ancho)
@@ -553,7 +553,7 @@ function verFicha() { const o = ficha; dFicha.close(); if (o.tipo !== 'h' && S.s
    lleva de cuándo a cuándo, dentro del mismo botón de 44 px para que la lista no se alargue.
    Primero van los que se ven, con «Quitar» debajo de su nombre; después, los que no, que se leen igual, con «Poner». Caben los que
    caben (L.tope): con la pantalla llena no se pone ninguno hasta quitar otro, y nunca quedan menos de dos. Arriba se dice cuántos
-   se ven, de cuántos, y si cabe alguno más; si alguno de los pedidos espera sitio; y, cuando quedan dos, que no se quitan más. Con el recorrido abierto se ven los de
+   se ven, de cuántos, y si cabe alguno más; si alguno de los pedidos espera sitio, con su nombre como va en una frase («el área maya», y no el rótulo de su fila); y, cuando quedan dos, que no se quitan más. Con el recorrido abierto se ven los de
    partida, y aquí ni se quita ni se pone */
 function pintarLista() {
   const [a, b] = corte(), s = dura() ? S.sel : null, fijo = S.paso >= 0; let k = 0; items = [];
@@ -569,7 +569,7 @@ function pintarLista() {
     return `<dt${fijo ? ' class="solo"' : ''}><span>${esc(prose(T.lugares[l.id].n))}</span>${mando(l, pon)}</dt><dd>${v.concat(E.filter(e => !v.includes(e))).map(boton).join('') || '<span>' + esc(prose(T.ui.nada)) + '</span>'}</dd>`;
   };
   htm($('#li-dl'), LS.map(l => fila(l, false)).join('')); htm($('#li-dl2'), fuera.map(l => fila(l, true)).join(''));
-  txt($('#li-cuenta'), prose(fijo ? T.ui['lista.recorrido'] : T.f.enPantalla(LS.length, TODOS.length, sitio, espera.map(id => T.lugares[id].n), QUIERE.length <= MTT.MIN_LUGARES)));
+  txt($('#li-cuenta'), prose(fijo ? T.ui['lista.recorrido'] : T.f.enPantalla(LS.length, TODOS.length, sitio, espera.map(id => T.lugares[id].s || T.lugares[id].n), QUIERE.length <= MTT.MIN_LUGARES)));
   $('#li-fuera').hidden = !fuera.length; $('#li-lleno').hidden = fijo || sitio > 0 || !fuera.length; $('#li-partida').hidden = fijo || !MTT.escribe(QUIERE, DEFECTO);
 }
 let items = [];
