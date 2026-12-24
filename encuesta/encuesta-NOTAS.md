@@ -163,6 +163,7 @@ Las dos selecciones se repitieron aparte, en Python y sin mirar el código de la
 28. **Niveles de certeza propios.** `med` (lo publica quien lo midió), `cal` (cuenta exacta), `mod` (sorteo hecho en la página), `est` (con pocos casos detrás), `deb` (en debate) y `convenio` (una elección declarada).
 29. **En inglés.** *Poll* para la encuesta, *funnel* para el embudo, *heap* para el montón, *series* para la serie de doce, *toss* para la tirada, *run* para la racha y *real polls* para las que se pudieron comprobar. La tortilla es *omelette*, y el CIS se presenta como «Spain’s CIS».
 30. **Los nombres bajo los iconos.** Desde el 24 de diciembre de 2026 los iconos de la cabecera llevan su nombre debajo, como en Suma de ondas. Las zonas de 44 px ya las tenía; ahora salen, como los nombres, de `base/base-controles.css`, que la comprobación de la base exige (README, «Estilos»). La opción elegida de un conmutador sigue en blanco (`--elegido`), que aquí el acento es el de la sala que se ve. El dibujo mide lo mismo o hasta 4 px más.
+31. **La lectura acaba diciendo lo que ha salido.** En la sala 2, al cambiar la verdad o el país se vuelve a preguntar, y mientras tanto la lectura dice «Otra encuesta al mismo país…». Hasta el 24 de diciembre de 2026 se quedaba ahí, y con ella la frase accesible: los hilos de antes del cambio contaban como terminados, así que nadie avisaba de que ya estaban los nuevos. `listas()` comprueba ahora que son los de esta encuesta y de este tamaño (`claveCapa`).
 
 ### Cambios respecto al plan
 

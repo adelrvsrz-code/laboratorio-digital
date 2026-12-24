@@ -301,16 +301,18 @@ function hilo(g, h, a, z, ox, oy) {
   g.stroke();
 }
 const LG9 = Math.log10(9), subiendo = () => V.g < Math.log10(S.n) - 1e-9;              /* la última encuesta aún está preguntando */
+/* de qué encuestas y para qué tamaño son los hilos */
+const claveCapa = () => [S.se, S.p, S.pais, L.emb.w, L.emb.h, dpr].join();
 /* lleva todos los hilos hasta la fila `tope`, sin pasar de `ms` en cada fotograma; dice si ha terminado */
 function tejer(tope, ms) {
-  const o = L.emb, clave = [S.se, S.p, S.pais, o.w, o.h, dpr].join(), l = encuestas(), k = S.k - (subiendo() ? 1 : 0), t0 = performance.now();
+  const o = L.emb, clave = claveCapa(), l = encuestas(), k = S.k - (subiendo() ? 1 : 0), t0 = performance.now();
   if (capa.clave !== clave || capa.k > k) { capa.c.width = Math.ceil(o.w * dpr); capa.c.height = Math.ceil(o.h * dpr); capa.g = capa.c.getContext('2d'); Object.assign(capa, { clave, j: 0, k: 0 }); capa.g.scale(dpr, dpr); capa.g.strokeStyle = HILO; capa.g.lineWidth = .9; capa.g.lineJoin = 'round'; }
   for (; capa.k < k; capa.k++) { l[capa.k].sigue(ENC.REJILLA[capa.j]); hilo(capa.g, l[capa.k], 0, capa.j, o.x, o.y); }
   while (capa.j < tope) { const z = Math.min(tope, capa.j + (capa.j < 700 ? 40 : 6)); for (let i = 0; i < capa.k; i++) { l[i].sigue(ENC.REJILLA[z]); hilo(capa.g, l[i], capa.j, z, o.x, o.y); } capa.j = z; if (performance.now() - t0 > ms) break; }
   return capa.j >= tope;
 }
-/* hasta qué fila han llegado las que salieron de golpe, y si ya están todas */
-const llegan = () => Math.min(capa.j, fila(S.n), V.f === Infinity ? 1e9 : filaHasta(V.f)), listas = () => capa.k === S.k && llegan() === fila(S.n);
+/* hasta qué fila han llegado las que salieron de golpe, y si ya están todas: las de ahora, no las de antes de cambiar algo */
+const llegan = () => Math.min(capa.j, fila(S.n), V.f === Infinity ? 1e9 : filaHasta(V.f)), listas = () => capa.clave === claveCapa() && capa.k === S.k && llegan() === fila(S.n);
 /* El montón: el sitio de cada encuesta. Van en columnas de medio punto; si la más alta no cabe, se montan unas sobre otras. Las
    que caen fuera del dibujo se quedan en su borde */
 const M = { x: new Float32Array(MAX), y: new Float32Array(MAX), si: new Uint8Array(MAX), paso: 1 };
