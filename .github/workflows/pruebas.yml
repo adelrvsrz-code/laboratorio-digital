@@ -19,6 +19,11 @@ concurrency:
 
 jobs:
   pruebas:
+    # los dos idiomas a la vez, cada uno en su máquina: en una sola tardaban más de ocho minutos
+    strategy:
+      fail-fast: false
+      matrix:
+        idioma: [es, en]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -26,13 +31,13 @@ jobs:
 
       # El runner ya trae Node y Chrome, y el laboratorio no tiene dependencias: no hace falta instalar nada.
       - name: Probar todas las exposiciones
-        run: node base/base-pruebas.js --fotos fallos
+        run: node base/base-pruebas.js --idioma ${{ matrix.idioma }} --fotos fallos
 
       - name: Guardar las capturas de lo que ha fallado
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: fallos
+          name: fallos-${{ matrix.idioma }}
           path: fallos
           if-no-files-found: ignore
           retention-days: 14
