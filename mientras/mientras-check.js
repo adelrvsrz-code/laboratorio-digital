@@ -34,6 +34,13 @@ for (const s of ['met:1400', 'met:..', 'met:1400..1450..1500', 'met:1400.1500', 
 { const c = q => ({ a1: 'A', a2: 'A', b: 'B' })[q], x = s => MTT.extremo(MTT.lee(s)), e = x('a1:1492 b:~1480/1500');
   if (e.a !== 1480 || e.b !== 1500 || e.ca || !x('a1:~1492 b:~1480/1500').ca) fail('un extremo no va de su lectura más antigua a la más reciente, o es aproximado sin que lo digan todas');
   for (const [s, v] of [['a1:1492', 'una'], ['a1+a2:1492', 'una'], ['a1:1492 a2:1493', 'una'], ['a1+b:1492', 'igual'], ['a1+a2+b:1492', 'igual'], ['a1:1492 b:~1492', 'igual'], ['a1:~1492 b:~1492', 'hacia'], ['a1+b:~1490/1495', 'hacia'], ['a1:1492 b:1493', 'difieren'], ['a1:1492 b:1492/1493', 'difieren']]) if (MTT.certeza(x(s), c) !== v) fail('la certeza de', s, 'no es', v); }
+/* La duda de un extremo se escribe como uno u otro («1897 o 1910») solo si cada lectura da un año y entre todas dan dos. Con un
+   intervalo de su fuente, con tres años o con uno solo es un tramo o un año; y una lectura suelta, que no lleva otras dentro,
+   nunca es una duda entre dos */
+{ const x = s => MTT.extremo(MTT.lee(s));
+  for (const [s, v] of [['a:1897 b:1910', true], ['a:1897 b:1910 c:1897', true], ['a:~1427 b:1428', true], ['a:~-2670 b:~-2649', true], ['a:-50 b:8', true], ['a+b:1492', false], ['a:1492 b:~1492', false], ['a:1600 b:1615 c:1603', false], ['a:1232 b:1212/1248', false],
+    ['a:-219/-19', false], ['a:1814 b:1814/1815', false], ['a:1075/1076 b:1076/1077', false]]) if (MTT.unoUOtro(x(s)) !== v) fail('la duda de', s, v ? 'debe ser entre dos años sueltos' : 'no es entre dos años sueltos');
+  if (MTT.unoUOtro({ a: 1897, b: 1910, ca: false }) || MTT.unoUOtro(MTT.lee('a:1204/1224')[0]) || MTT.unoUOtro(MTT.lee('a:1897')[0])) fail('una lectura suelta no es una duda entre dos años'); }
 /* dónde cae cada extremo: lo que pasa en un año, en su mitad; una era china, que cuenta años enteros, de punta a punta; y lo que
    sigue hoy, hasta el final de este año. Los años que duró, del uno al otro */
 const tramo = (i, z, eras) => MTT.coloca({ i: i && MTT.extremo(MTT.lee('a:' + i)), z: z && MTT.extremo(MTT.lee('a:' + z)) }, 2026, eras);
@@ -195,12 +202,18 @@ for (const V of [LSP, LS]) for (let a = num(EJE.min) + .5; a <= HOY; a += 11) { 
   if (p('a,c,d') !== es(...D) || p('d,a,c') !== es(...D) || p('e,a,b') !== es('a', 'e', 'b') || p('b,e,d,a') !== es('a', 'd', 'b', 'e') || p('a,a,c') !== es('a', 'c') || p('a,x,c,constructor,__proto__,') !== es('a', 'c')
     || [' a,c', 'a', '', 'x,y', 'a,x', 'a,a', 'constructor,toString', 'A,C', 'a;c'].some(t => MTT.pide(t, O, D) !== null)) fail('lo que trae un enlace no se convierte en los lugares que pide, o vale con menos de dos');
   if (MTT.escribe(D, D) !== '' || MTT.escribe(['a', 'c'], D) !== 'a,c' || MTT.escribe(['a', 'c', 'd', 'e'], D) !== 'a,c,d,e') fail('los lugares de partida no deben escribirse en el enlace, y los demás van con comas');
+  /* Un enlace abre siempre lo mismo (MTT.abre): los lugares que trae y, si no los trae o no valen, los de partida; nunca otros.
+     Y los de partida, en una lista nueva: con la misma, quitar un lugar se lo quitaría también a la de partida */
+  { const a = t => j(MTT.abre(t, O, D));
+    if (a(undefined) !== es(...D) || a('') !== es(...D) || a('a') !== es(...D) || a('x,y') !== es(...D) || a('constructor,toString') !== es(...D) || a('a,c,d') !== es(...D) || a('d,a,c') !== es(...D) || a('e,a,b') !== es('a', 'e', 'b') || a('a,x,c') !== es('a', 'c')
+      || MTT.abre(undefined, O, D) === D || MTT.abre('a', O, D) === D) fail('un enlace no abre los lugares que trae o, si no los trae o no valen, los de partida'); }
   if (j(MTT.pon(['a', 'd', 'e'], 'c', D)) !== es('a', 'c', 'd', 'e') || j(MTT.pon(['a', 'd', 'e'], 'b', D)) !== es('a', 'd', 'e', 'b') || MTT.pon(D, 'a', D) !== D || j(MTT.quita(D, 'c')) !== es('a', 'd') || j(MTT.quita(['a', 'd'], 'a')) !== es('a', 'd')
     || j(MTT.visibles(['a', 'd', 'e', 'b'], O, 3)) !== es('a', 'd', 'e') || j(MTT.esperan(['a', 'd', 'e', 'b'], 3)) !== es('b') || j(MTT.visibles(['a', 'd', 'e', 'b'], O, 4)) !== es('a', 'b', 'd', 'e') || MTT.esperan(['a', 'd', 'e', 'b'], 4).length) fail('quitar y poner lugares no deja la lista que debe, o no se ven los primeros que caben');
   /* todas las listas a las que se llega quitando y poniendo, que son 34: escrita y vuelta a leer, cada una es la misma; los de
      partida van delante y en su orden; se ven de oeste a este los primeros que caben, y entre esos y los que esperan están todos */
   const hechas = new Set(), ver = Q => { const k = Q.join(); if (hechas.has(k)) return; hechas.add(k);
     const t = MTT.escribe(Q, D), primero = Q.findIndex(x => !D.includes(x)); if (t ? j(MTT.pide(t, O, D)) !== j(Q) : k !== D.join()) fail('una lista de lugares no se lee como se escribió:', k);
+    if (j(MTT.abre(t || undefined, O, D)) !== j(Q)) fail('el enlace de una lista de lugares no abre esa lista:', k);
     if (Q.length < MTT.MIN_LUGARES || new Set(Q).size !== Q.length || j(Q.filter(x => D.includes(x))) !== j(D.filter(x => Q.includes(x))) || primero >= 0 && Q.slice(primero).some(x => D.includes(x))) fail('en una lista de lugares los de partida no van delante y en su orden, o quedan menos de dos:', k);
     for (let n = 1; n <= O.length + 1; n++) { const v = MTT.visibles(Q, O, n), w = MTT.esperan(Q, n); if (v.length !== Math.min(n, Q.length) || j(v) !== j(O.filter(x => v.includes(x))) || j(w) !== j(Q.slice(n)) || w.some(x => v.includes(x))) fail('no se ven de oeste a este los primeros que caben:', k, n); }
     for (const id of O) { ver(MTT.pon(Q, id, D)); ver(MTT.quita(Q, id)); } };
@@ -526,13 +539,30 @@ if (!codigo.includes("antes = MTT.deCasa(T, LS, en, a, v.map(fraS).join(' ')).sl
   if (SUCESOS.some(h => !MTT.seDice(h, ix(LS)))) fail('con todos los lugares a la vista, la frase calla algún suceso');
   for (const id of ['principia', 'vacuna', 'origen', 'penicilina', 'adn', 'america', 'lutero', 'revolucion-rusa', 'armada', 'corea', 'plassey']) if (!H[id] || !H[id].p || !MTT.seDice(H[id], P)) fail('con los lugares de partida, la frase debe seguir diciendo', id); }
 /* Los lugares que se ven son los que caben de los pedidos (MTT.caben, MTT.visibles) y, con el recorrido abierto, los de partida;
-   el suceso de un lugar que no se ve va con los de otros lugares; lo que trae el enlace se busca en el catálogo (MTT.pide), y lo
-   que se escribe en él calla los de partida (MTT.escribe); se quita y se pone con MTT.quita y MTT.pon, y no se pone si no hay
-   sitio ni se quita si quedan dos; y los reinados asoman con el alto que se le guarda a cada fila (MTT.REINOS) */
+   el suceso de un lugar que no se ve va con los de otros lugares; lo que se escribe en el enlace calla los de partida
+   (MTT.escribe); se quita y se pone con MTT.quita y MTT.pon, y no se pone si no hay sitio ni se quita si quedan dos; y los
+   reinados asoman con el alto que se le guarda a cada fila (MTT.REINOS).
+   Un enlace abre lo que dice, lo abra quien lo abra (MTT.abre): al llegar y con la página ya abierta. Los lugares del visitante
+   (MIOS) son los que se guardan: salen de lo guardado, vuelven con la dirección sin enlace y solo cambian al quitar o poner; por
+   eso lo que se guarda lleva sus lugares, y no los de la vista, y se guarda también cuando el hash no cambia */
 for (const trozo of ['const ids = S.paso >= 0 ? DEFECTO : MTT.visibles(QUIERE, ORDEN, tope);', 'for (const h of SUC) h.filas = h.en.filter(k => k in IX).map(k => IX[k]).sort((a, b) => a - b);', 'L.tope = MTT.caben(G.bot - L.y0, DEFECTO.length); ponerLugares(L.tope);',
-  "const l = MTT.escribe(QUIERE, DEFECTO); if (l) p.push('l=' + l);", 'if (o.l !== undefined) { const q = MTT.pide(o.l, ORDEN, DEFECTO); if (q && q.join() !== QUIERE.join()) { QUIERE = q; measure(); } }', 'else if ((o.l === undefined || !MTT.pide(o.l, ORDEN, DEFECTO)) && g && g.l !== undefined) o.l = g.l;',
+  "function estado(q = QUIERE) {", "const l = MTT.escribe(q, DEFECTO); if (l) p.push('l=' + l);", 'const q = MTT.abre(o.l, ORDEN, DEFECTO); if (q.join() !== QUIERE.join()) { QUIERE = q; measure(); }',
+  'const ORDEN = TODOS.map(l => l.id); let LS = [], QUIERE = DEFECTO.slice(), MIOS = QUIERE;', 'MIOS = MTT.abre(g ? g.l : undefined, ORDEN, DEFECTO);', 'aplicar(o || g || leer(EJE.entrada));', 'if (!o && !g) darPista();', 'QUIERE = MIOS = quiere; measure(); guardarLuego();',
+  'const s = estado(), m = estado(MIOS); if (s === S.hash && m === S.mio) return;', "if (s !== S.hash) { S.hash = s; try { history.replaceState(null, '', '#' + s); } catch (e) {} }", 'S.mio = m; try { localStorage.setItem(CLAVE, m); } catch (e) {}',
   "mudar(q.dataset.q === 'pon' ? MTT.pon(QUIERE, q.dataset.l, DEFECTO) : MTT.quita(QUIERE, q.dataset.l), q)", "(pon ? sitio > 0 : QUIERE.length > MTT.MIN_LUGARES) ? '' : ' disabled'", 'hay = LS[i].R.length && L.hb >= MTT.REINOS', 'T.f.enPantalla(LS.length, TODOS.length, sitio, espera.map(id => T.lugares[id].n), QUIERE.length <= MTT.MIN_LUGARES)'])
   if (!codigo.includes(trozo)) fail('mientras-app.js ya no elige los lugares que se ven como se comprueba aquí:', trozo);
+if ((codigo.match(/\bMIOS = /g) || []).length !== 3 || /\.l = g\.l/.test(codigo) || (codigo.match(/localStorage\.setItem\(CLAVE, /g) || []).length !== 1) fail('mientras-app.js: los lugares del visitante solo deben cambiar al arrancar y al quitar o poner, un enlace no debe tomar los guardados, y el estado se guarda en un solo sitio');
+/* El botón que abre la lista dice cuántos lugares se ven y, donde cabe, que se pueden cambiar: de sus versiones se prueba primero
+   la más larga; con el recorrido abierto no se prueba la de «Cambiar»; y donde la lectura comparte renglón con los mandos va el
+   nombre solo, que es también lo último, para no quitarle ancho a la frase. Se vuelve a medir cuando cambia lo que hay en su fila */
+for (const trozo of ["const h = S.sel || suceso(); $('#b-ficha').hidden = !h; root.classList.toggle('con-sel', !!h); ponerLista();", 'const junto = S.low && !!lecturaEl.offsetParent, cambiar = S.paso < 0, n = LS.length, m = TODOS.length, k = [n, cambiar, junto, $(\'#b-ficha\').hidden, root.className].join(); if (k === listaDe) return; listaDe = k;', 'if (!junto) {',
+  "for (const s of cambiar ? [T.f.deLugares(n, m, true), T.f.deLugares(n, m, false)] : [T.f.deLugares(n, m, false)]) { txt(listaEl, prose(s)); if (cabeFila()) return; }", "filaEl.classList.add('prieta'); if (cabeFila()) return;",
+  "filaEl.classList.remove('prieta');\n  }\n  txt(listaEl, T.ui['lista.corto']);", 'leido = listaDe = null;',
+  'const cabeFila = () => { const v = [...filaEl.children].filter(c => !c.hidden && c.offsetParent), u = v[v.length - 1]; return !u || u.getBoundingClientRect().right <= dock.getBoundingClientRect().right - parseFloat(getComputedStyle(dock).paddingRight) + .5; };'])
+  if (!codigo.includes(trozo)) fail('mientras-app.js ya no pone en el botón de la lista cuántos lugares se ven como se comprueba aquí:', trozo);
+/* la fila apretada: menos aire entre los mandos y dentro de ellos, sin tocar los redondos, que ya miden lo justo */
+for (const regla of ['.fila.prieta{gap:6px}', '.fila.prieta .chipb:not(.redondo){padding-left:8px;padding-right:8px}', '.fila.prieta .seg button{padding-left:6px;padding-right:6px}']) if (!css.includes(regla)) fail('mientras-styles.css ya no aprieta la fila de los mandos como se midió:', regla);
+if (!tpl.includes('id="b-lista" aria-haspopup="dialog"><span id="l-lista">{{t:lista.corto}}</span></button>')) fail('la plantilla debe traer el botón de la lista con su nombre solo: lo demás lo pone mientras-app.js midiendo');
 if (!codigo.includes('const suyo = () => { const n = B(nombre(s).f); return s.en in IX ? n : T.f.alguien(n, enLugar(s.en)); };') || !codigo.includes('T.f.elegido(suyo(), ') || !codigo.includes('T.f.elegidoBreve(suyo(), fDura(s))')) fail('mientras-app.js ya no dice de dónde es lo elegido cuando su fila no está en pantalla');
 if (!codigo.includes("const fuera = !!s && L.junto && !(s.en in IX);") || !codigo.includes("s ? (L.junto && !fuera ? '' : nombre(s).n + ', ') + fDura(s)") || !codigo.includes("if (fuera && !cabe(zt, con)) for (const o of [d, nombre(s).n, prose(fDura(s))]) { d = o; con = 12 + ancho(d, zd, 400); if (cabe(17, con)) break; }")) fail('mientras-app.js ya no pone junto a los años del corte, en el móvil tumbado, el nombre de lo elegido cuando su fila no está en pantalla');
 if (!codigo.includes("if (LS.length !== S.nsub) { S.nsub = LS.length; txt(subEl, prose(T.f.subtitulo(LS.length))); if (!otra) measure(apretar, true); }") || !codigo.includes('nsub: DEFECTO.length }')) fail('mientras-app.js ya no pone en el subtítulo los lugares que se ven, o lo toca con los de partida');
@@ -555,19 +585,19 @@ if (!codigo.includes("let avisado = false; try { avisado = !!localStorage.getIte
 /* una fila sin nada bajo el corte lo dice solo si cabe y no pisa a nadie, y guarda la línea del corte */
 if (!codigo.includes("if (!t) { ocupa[i].push([L.x - 4, L.x + 4]); vacias.push([i, xn]); return; }") || !codigo.includes("if (izq ? x < xn : x + w > L.xr - 6) continue; if (!libre(ocupa[i].slice(1), c[0], c[1])) continue;") || !codigo.includes("letra(z, 400); escribe(s, x, y, APAGADO); ocupa[i].push(c);") || (codigo.match(/\bnada\(\);/g) || []).length !== 2) fail('mientras-app.js: una fila sin nada bajo el corte debe decirlo donde iría su rótulo, la última en la preferencia, solo si cabe y sin pisar a nadie');
 /* las clases que la lógica escribe están en los estilos */
-for (const c of ['mas-l', 'aviso-pie', 'rebosa', 'medida']) if (!codigo.includes("'" + c + "'") && !codigo.includes('"' + c + '"') || !new RegExp('\\.' + c + '[ .:{>,]').test(css)) fail('mientras-app.js y mientras-styles.css no hablan de la misma clase:', c);
+for (const c of ['mas-l', 'aviso-pie', 'rebosa', 'medida', 'prieta']) if (!codigo.includes("'" + c + "'") && !codigo.includes('"' + c + '"') || !new RegExp('\\.' + c + '[ .:{>,]').test(css)) fail('mientras-app.js y mientras-styles.css no hablan de la misma clase:', c);
 /* «aviso» es la clase que la base le pone al enlace de idioma cuando lo convierte en aviso: aquí solo se le da estilo a ese
    (.idioma.aviso). El aviso de entrada se llama de otra manera (.entrada); con el mismo nombre, sus reglas le cambiaban el
    aspecto al de idioma y lo escondían con el recorrido abierto */
 { const mal = [...sinNotas(css).matchAll(/([^{}]*)\{/g)].map(m => m[1].trim()).filter(x => /\.aviso(?![\w-])/.test(x.replace(/\.idioma\.aviso(?![\w-])/g, '')));
   if (mal.length) fail('mientras-styles.css da estilo a «.aviso», que es el aviso de idioma de la base:', mal.join(' | '));
   if (!/<aside class="entrada" id="aviso"/.test(tpl) || !/\.entrada\{/.test(css)) fail('el aviso de entrada debe llevar la clase «entrada» en la plantilla y en los estilos'); }
-/* las fechas de «Lugar por lugar»: las tres líneas que las componen se leen aquí para probarlas con los textos de cada idioma */
+/* las fechas de la lista de lugares: las tres líneas que las componen se leen aquí para probarlas con los textos de cada idioma */
 const INVENTADAS = (() => { const ex = (a, b, ca) => ({ a, b, ca }), o = [];
   for (const i of [ex(1200, 1200, false), ex(1200, 1250, false), ex(1200, 1200, true), ex(1200, 1250, true), ex(-300, -300, false), ex(-300, -250, false), ex(-300, -300, true), ex(-300, -250, true), ex(-30, 40, false)])
     for (const z of i.a > 0 ? [null, ex(1300, 1300, false), ex(1300, 1350, false), ex(1300, 1300, true), ex(1300, 1350, true)] : [null, ex(-200, -200, false), ex(-200, -150, false), ex(-200, -200, true), ex(-200, -150, true), ex(100, 100, false), ex(100, 150, false), ex(100, 100, true), ex(-20, 60, true)]) o.push({ id: 'la inventada ' + j([i, z]), i, z });
   return o; })();
-const FECHAS = (() => { const v = ['fAno', 'fHacia', 'fechas'].map(n => (new RegExp('\\nconst ' + n + ' = [^\\n]*').exec(app) || [''])[0]); if (v.some(x => !x)) { fail('mientras-app.js ya no compone las fechas de «Lugar por lugar» como se leen aquí'); return null; } return T => new Function('T', 'MTT', v.join('\n') + '\nreturn fechas;')(T, MTT); })();
+const FECHAS = (() => { const v = ['fAno', 'fHacia', 'fechas'].map(n => (new RegExp('\\nconst ' + n + ' = [^\\n]*').exec(app) || [''])[0]); if (v.some(x => !x)) { fail('mientras-app.js ya no compone las fechas de la lista de lugares como se leen aquí'); return null; } return T => new Function('T', 'MTT', v.join('\n') + '\nreturn fechas;')(T, MTT); })();
 /* los pasos de aprieto y sus mínimos: cada clase existe en los estilos, y los mínimos bajan */
 { const m = /const APRIETO = \[([^\]]*)\], MINIMO = \[([\d, ]+)\], BAJO = \[([\d, ]+)\]/.exec(app), clases = m ? [...m[1].matchAll(/'(\w+)'/g)].map(x => x[1]) : [], bajan = s => { const n = (s || '').split(',').map(Number); return n.length === clases.length && n.every((x, i) => x > 0 && (!i || x < n[i - 1])); };
   if (clases.length < 3 || clases.some(c => !css.includes('.' + c + ' ') && !css.includes('.' + c + '.'))) fail('mientras-app.js y mientras-styles.css no hablan de los mismos pasos de aprieto');
@@ -685,7 +715,7 @@ const DEBE = {
   'fuentes.ww1': [1914, 1918], 'fuentes.earlymodern': [1450, 1789],
   'pasos.corte.n': [N], 'pasos.corte.d': [N, libro(H.america.y)], 'pasos.azteca.d': [ANOS_AZTECA, PAPAS], 'pasos.dos.n': [DOS], 'pasos.dos.d': [dato('constantinopla-cae'), 100], 'pasos.roma.n': [ROMA.length], 'pasos.roma.d': [parada('roma').y],
   'pasos.mongoles.n': [MONGOLES.length], 'pasos.mongoles.d': [dato('song-acaba'), parada('mongoles').y], 'pasos.vida.d': [parada('vida').y, VIDA], 'pasos.duda.d': [1438], 'pasos.todo.d': [HASTA_CLEO, DESDE_CLEO],
-  'notas.0.d': [N], 'notas.1.d': [1492], 'notas.3.d': [1400, 1800], 'notas.4.d': [dato('carlos-en-espana')], 'notas.5.t': [DOS], 'notas.5.d': [DOS], 'notas.6.d': [0, 1, DOS],
+  'notas.0.d': [N], 'notas.1.d': [1492], 'notas.3.d': [1400, 1800], 'notas.4.d': [dato('carlos-en-espana')], 'notas.5.t': [DOS], 'notas.5.d': [DOS, dato('triple-alianza', 'a'), dato('triple-alianza', 'b'), dato('edo', 'a'), dato('edo', 'b')], 'notas.6.d': [0, 1, DOS],
 };
 /* los siglos y los ordinales cortos van en romanos en español y en cifras en inglés («siglo XVI», «16th-century»; «II República»,
    «2nd Republic»): aquí se cuentan igual */
@@ -697,14 +727,14 @@ for (const [y, l, r] of [[1492, 'mex', 'ahuitzotl'], [1492, 'and', 'tupac-yupanq
 const ARGS = (F, T) => {
   const n = x => F.fixed(x, 0), a = T.f.ano, L = T.lugares;
   return {
-    ano: [[1492], [-44]], tramo: [[a(1492), a(1503), false], [a(-58), a(-51), true], [a(-27), a(14), false], [a(1605), a(1605), false]], deA: [[a(1492), a(1503)], [a(-27), a(14)], [a(1605), a(1605)]], entre: [[a(1492), a(1503)], [a(-27), a(14)]], hace: [[0, n(0)], [1, n(1)], [534, n(534)], [4577, n(4577)]],
+    ano: [[1492], [-44]], tramo: [[a(1492), a(1503), false], [a(-58), a(-51), true], [a(-27), a(14), false], [a(1605), a(1605), false]], uOtro: [[1897, 1910], [-2670, -2649], [700, 800], [-50, 8]], deA: [[a(1492), a(1503)], [a(-27), a(14)], [a(1605), a(1605)]], entre: [[a(1492), a(1503)], [a(-27), a(14)]], hace: [[0, n(0)], [1, n(1)], [534, n(534)], [4577, n(4577)]],
     anos: [[80], [93]], unaVida: [[80], [75]], dura: [[n(11), n(11), 0, 11], [n(9), n(18), 9, 18], [n(0), n(0), 0, 0], [n(1), n(1), 0, 1], [n(0), n(1), 1, 1], [n(0), n(2), 2, 2]], siglo: [[1492], [-44], [1900], [2]], paso: [[1, 8], [8, 9]], etiqueta: [[T.estados.azteca], [T.estados.partos]],
     min: [[T.hitos.bastilla.n], [T.hitos['constantinopla-cae'].n]], may: [['*xa*'], ['za']], lista: [[['A', 'B', 'C']], [['A', 'B']], [['A']]], lista2: [[['A', 'B']], [['C']]], yMas: [[['A', 'B'], 3], [['A'], 0]], puntos3: [['A'], ['B']],
     alguien: [['X', L.mex.en], ['Y', L.and.en]], imperio: [['roma', 400], ['roma', 1200], ['mongol', 1279]], elAno: [[a(1)], [a(800)], [a(1492)], [a(-44)]], corte: [[a(1492), ['c1', 'c2'], ['q1', 'q2'], '', 'm1'], [a(-44), [], ['q1'], 'hacia', ''], [a(800), ['c1'], [], '', 'm2'], [a(2026), [], ['q1', 'q2'], 'hoy', '']], vez: [[a(1492), ['q1', 'q2'], '', 'm1'], [a(-44), ['q1'], 'hacia', ''], [a(800), [], '', 'm2'], [a(2026), ['q1'], 'hoy', '']], mas: [[7, false], [1, false], [7, true], [1, true]], escueta: [[a(1492), ['q1', 'q2'], '', 'm1'], [a(-44), ['q1'], 'hacia', ''], [a(2026), ['q1', 'q2'], 'hoy', 'm2']], hubo: [[['q1', 'q2'], false], [['q1'], true]], ocupa: [[T.f.imperio('mongol', 1279), [L.mes.n, L.ira.n]], [T.f.imperio('roma', 117), [L.esp.n]]],
     cerca: [[['s1', 's2']], [['s3']]], suceso: [[T.hitos.bastilla.n, a(1789)], [T.hitos.vesubio.n, a(79)]], elegido: [[T.estados.azteca, a(1427), a(1521), T.f.dura(n(93), n(94), 1, 94)], [T.estados.partos, a(-247), a(224), T.f.dura(n(470), n(470), 0, 470)], [T.reinos.leon11, a(1605), a(1605), T.f.dura(n(0), n(0), 0, 0)]], elegidoBreve: [[T.estados.azteca, T.f.dura(n(93), n(94), 1, 94)], [T.estados.partos, T.f.dura(n(470), n(470), 0, 470)]], vida: [[T.f.deA(a(1492), a(1572)), 80], [T.f.deA(a(-44), a(37)), 75]],
     caben: [[[{ n: n(12), l: 'ita', en: L.ita.en }, { n: n(3), l: 'esp', en: L.esp.en }, { n: n(2), l: 'fra', en: L.fra.en }]], [[{ n: n(5), l: 'esp', en: L.esp.en }, { n: n(4), l: 'ita', en: L.ita.en }]]], entero: [[['q1', 'q2']], [['q1']]], entretanto: [[['s1', 's2']], [['s3']]],
     aLaVez: [[['q1', 'q2', 'q3']], [['q1']]], lectura: [[a(1492), false], [a(-44), true]], hacia: [[a(1492)], [a(-44)]], irAlAno: [[a(1492)], [a(-44)]], enAno: [[a(1492)], [a(-44)]], cuandoEmpieza: [[a(1492)], [a(-44)]], cuandoAcaba: [[a(1492)], [a(-44)]],
-    quitar: [[L.mex.n], [L.and.n]], poner: [[L.cor.n], [L.ing.n]], noCaben: [[1], [2], [5]], hayLugares: [[15, 13], [21, 13]], subtitulo: [[2], [3], [4], [5], [6], [7], [8], [9], [10], [11], [12], [13], [14], [15], [16], [17], [18], [19], [20], [30], [31]],      /* del veintiuno al veintinueve no: el lector de cifras de la base no lee los compuestos del inglés */
+    deLugares: [[13, 15, true], [13, 15, false], [9, 17, true], [2, 2, false]], quitar: [[L.mex.n], [L.and.n]], poner: [[L.cor.n], [L.ing.n]], noCaben: [[1], [2], [5]], hayLugares: [[15, 13], [21, 13]], subtitulo: [[2], [3], [4], [5], [6], [7], [8], [9], [10], [11], [12], [13], [14], [15], [16], [17], [18], [19], [20], [30], [31]],      /* del veintiuno al veintinueve no: el lector de cifras de la base no lee los compuestos del inglés */
     enPantalla: [[13, 13, 0, [], false], [13, 15, 0, [], false], [13, 15, 1, [], false], [12, 15, 2, [], false], [14, 15, 1, [], false], [13, 15, 2, [], false], [11, 15, 3, [], false], [9, 15, 0, [L.ing.n, L.cor.n], false], [9, 15, 0, [L.sah.n], false], [2, 15, 13, [], true], [2, 15, 11, [], true]],
   };
 };
@@ -715,6 +745,16 @@ const PROPIOS = {
 };
 const DURO = { es: [[[0, 0], 'menos de un año'], [[1, 1], '1 año'], [[11, 11], '11 años'], [[9, 18], 'entre 9 y 18 años'], [[0, 2], '2 años como mucho'], [[0, 1], '1 año como mucho']],
   en: [[[0, 0], 'less than a year'], [[1, 1], '1 year'], [[11, 11], '11 years'], [[9, 18], '9 to 18 years'], [[0, 2], '2 years at most'], [[0, 1], '1 year at most']] };
+/* Dos años sueltos: «o», y «u» ante el que se lee empezando por «o» (ocho, once, ochenta, ochocientos); «antes de Cristo», una
+   vez si lo son los dos */
+const U_OTRO = { es: [[[1897, 1910], '1897 o 1910'], [[1427, 1428], '1427 o 1428'], [[700, 800], '700 u 800'], [[10, 11], '10 u 11'], [[7, 8], '7 u 8'], [[79, 80], '79 u 80'], [[80, 110], '80 o 110'], [[1799, 1800], '1799 o 1800'], [[811, 1811], '811 o 1811'], [[1100, 1180], '1100 o 1180'],
+    [[-2670, -2649], '2670 o 2649\u00a0a.\u00a0C.'], [[-850, -800], '850 u 800\u00a0a.\u00a0C.'], [[-50, 8], '50\u00a0a.\u00a0C. u 8'], [[-50, 50], '50\u00a0a.\u00a0C. o 50']],
+  en: [[[1897, 1910], '1897 or 1910'], [[700, 800], '700 or 800'], [[10, 11], '10 or 11'], [[-2670, -2649], '2670 or 2649\u00a0BC'], [[-50, 8], '50\u00a0BC or 8']] };
+/* Y las fechas de la lista de algunos, tecleadas: el final de Joseon y el principio del Imperio azteca, que sus fuentes dan en uno
+   de dos años; Edo, que empieza en uno de tres, y eso es un tramo; los almohades, con las dos cosas (llegan en 1145 o en 1147, y
+   una fuente da su final como un intervalo), y la unión de Castilla y Aragón, sin ninguna duda */
+const FECHAS_DE = { es: { 'cor.joseon': '1392 a 1897 o 1910', 'mex.azteca': '1427 o 1428 a 1521', 'jap.edo': '1600–1615 a 1868', 'esp.almohades': '1145 o 1147 a 1212–1248', 'esp.reyes-catolicos': '1479–1516' },
+  en: { 'cor.joseon': '1392 to 1897 or 1910', 'mex.azteca': '1427 or 1428 to 1521', 'jap.edo': '1600–1615 to 1868', 'esp.almohades': '1145 or 1147 to 1212–1248', 'esp.reyes-catolicos': '1479–1516' } };
 /* de un suceso, los lugares donde se dice quién reinaba. No los que ya nombra su frase: ni Carlos I si saquean Roma «las tropas de
    Carlos V», ni Nader Shah si es él quien saquea Delhi; pero sí Muhammad Shah, que solo comparte con él el título. En Lima, tampoco:
    Carlos I reina en España. Ni el rey Juan, que es quien acepta la Carta Magna, ni Sejong, ni Enrique VIII, ni Jacobo II cuando
@@ -748,7 +788,7 @@ for (const lang of langs) {
   /* los nombres van de una a tres maneras, y la corta no es más larga que la etiqueta; la de la frase va sin comas, porque acaba en una lista */
   for (const g of ['estados', 'reinos']) for (const [k, v] of Object.entries(T[g])) { const p = v.split('|'); if (p.length > 3 || p.some(x => !x || x !== x.trim())) err(`${g}.${k}`, 'debe ir de una a tres maneras'); p.forEach((x, i) => str(x, `${g}.${k}${i ? '.' + i : ''}`)); if (p[2] && p[2].length > p[0].length) err(`${g}.${k}`, 'la forma corta es más larga que la etiqueta'); if (/,/.test(p[1] || p[0])) err(`${g}.${k}`, 'la forma de la frase lleva una coma'); }
   for (const l of LS) for (const r of propios(l)) if (r.t && !T.f.trato[r.t]) err('falta el trato de', r.t);
-  /* las fechas de «Lugar por lugar», las de cada estado y cada reinado: llevan todos los años de sus lecturas; la marca de
+  /* las fechas de la lista de lugares, las de cada estado y cada reinado: llevan todos los años de sus lecturas; la marca de
      aproximado («h.», «c.»), una vez por cada extremo que todas sus fuentes dan por aproximado, y ninguna más; «antes de Cristo»,
      una vez si el tramo es de un año a otro y los dos lo son, y una por extremo si no; van de un año a otro con una raya solo si
      los dos extremos son un año y ninguno es aproximado, y si no, cada extremo con su duda; y lo que sigue acaba en «hoy».
@@ -756,8 +796,23 @@ for (const lang of langs) {
   if (FECHAS) { const fechas = FECHAS(T), marca = T.f.hacia('§').split('§')[0], era = T.f.ano(-2).replace(/^\d+/, ''), une = T.f.entre('§', '§').slice(1, -1), veces = (t, x) => t.split(x).length - 1; let n = 0;
     if (!marca.trim() || !era.trim() || !une.trim() || T.f.ano(2).replace(/\d/g, '')) err('la marca de aproximado, la de antes de Cristo o lo que une dos extremos no se leen como espera esta comprobación');
     else for (const o of LS.flatMap(l => l.E.concat(propios(l))).concat(INVENTADAS)) { const t = fechas(o), exacto = o.i.a === o.i.b && !o.i.ca && (!o.z || o.z.a === o.z.b && !o.z.ca), ext = [o.i, o.z].filter(Boolean); n++;
-      if (ext.some(x => [x.a, x.b].some(y => !t.includes(T.f.ano(y).replace(era, '')))) || veces(t, marca) !== ext.filter(x => x.ca).length || veces(t, era) !== (exacto ? +(o.i.a < 0) : ext.filter(x => x.a < 0).length) || t.includes(une) === exacto || !o.z !== t.endsWith(T.ui.hoy)) { err('las fechas de', o.id, 'en «Lugar por lugar» no dicen lo que sus lecturas:', t); break; } }
-    if (n < 500) err('se han comprobado pocas fechas de «Lugar por lugar»:', n); }
+      if (ext.some(x => [x.a, x.b].some(y => !t.includes(T.f.ano(y).replace(era, '')))) || veces(t, marca) !== ext.filter(x => x.ca).length || veces(t, era) !== (exacto ? +(o.i.a < 0) : ext.filter(x => x.a < 0).length) || t.includes(une) === exacto || !o.z !== t.endsWith(T.ui.hoy)) { err('las fechas de', o.id, 'en la lista de lugares no dicen lo que sus lecturas:', t); break; } }
+    if (n < 500) err('se han comprobado pocas fechas de la lista de lugares:', n);
+    /* un extremo en duda va como uno u otro si sus fuentes dan dos años sueltos, y como tramo si no; y las tecleadas dicen eso */
+    let dos = 0, tramos = 0;
+    for (const o of LS.flatMap(l => l.E.concat(propios(l)))) for (const x of [o.i, o.z]) { if (!x || x.a === x.b) continue; const t = fechas(o), u = T.f.uOtro(x.a, x.b), r = T.f.tramo(T.f.ano(x.a), T.f.ano(x.b), x.a < 0 && x.b < 0), es2 = MTT.unoUOtro(x); es2 ? dos++ : tramos++;
+      if (!t.includes(es2 ? u : r) || t.includes(es2 ? r : u)) { err('las fechas de', o.id, 'no escriben su duda como', es2 ? 'uno u otro' : 'un tramo', '(' + t + ')'); break; } }
+    if (dos < 100 || tramos < 80) err('se han comprobado pocas dudas en las fechas de la lista:', dos, tramos);
+    for (const [k, v] of Object.entries(FECHAS_DE[lang] || {})) { const [l, id] = k.split('.'), o = lugar(l).E.find(e => e.id === id); if (!o || fechas(o) !== v.replace(/ /g, ' ')) err('las fechas de', k, 'en la lista deberían ser', v, 'y son', o && fechas(o)); }
+    if (!FECHAS_DE[lang]) err('mientras-check.js no tiene tecleadas las fechas de la lista en', lang); }
+  for (const [[a, b], s] of U_OTRO[lang] || []) if (T.f.uOtro(a, b) !== s) err('f.uOtro', 'no dice', s + ', sino', T.f.uOtro(a, b)); if (!U_OTRO[lang]) err('mientras-check.js no sabe cómo se dicen dos años sueltos en', lang);
+  /* la nota «Dos fuentes por fecha» pone un ejemplo de cada manera de escribir una duda, y son de verdad: el principio del Imperio
+     azteca, que sus fuentes dan en uno de dos años, y el del sogunato Tokugawa, que dan en tres. Van como los escribe la página */
+  if (FECHAS) { const ej = id => new Function('T', 'MTT', (/\nconst fAno = [^\n]*/.exec(app) || [''])[0] + '\nreturn fEx;')(T, MTT)(H[id].x), [u, t] = [ej('triple-alianza'), ej('edo')], cita = T.notas[5].d.match(/[«“]([^»”]*\d[^»”]*)[»”]/g) || [];
+    if (!MTT.unoUOtro(H['triple-alianza'].x) || MTT.unoUOtro(H.edo.x) || H.edo.x.a === H.edo.x.b) err('notas.5.d', 'sus ejemplos ya no son una duda de cada clase');
+    if (cita.length !== 2 || cita[0].slice(1, -1) !== u || cita[1].slice(1, -1) !== t) err('notas.5.d', 'debería citar, por este orden,', u, 'y', t + ', y cita', j(cita)); }
+  /* el botón de la lista: con «Cambiar» es el mismo texto y algo más, y el nombre solo es lo más corto */
+  { const a = T.f.deLugares(13, 15, true), b = T.f.deLugares(13, 15, false); if (!a.startsWith(b) || a.length <= b.length || T.ui['lista.corto'].length >= T.f.deLugares(2, 2, false).length || !/13\D+15/.test(b)) err('f.deLugares', 'debe decir cuántos de cuántos, lo mismo con «Cambiar» y sin él, y ser más largo que el nombre solo'); }
   if (!(T.ui['aviso.1'].length > T.ui['aviso.2'].length && T.ui['aviso.2'].length > T.ui['aviso.3'].length)) err('las versiones del aviso de entrada deben ir de la más larga a la más corta');
   /* lo que la frase calla tiene una versión breve, que lo es; la frase sin verbo es más corta que la que lo lleva; y la ayuda
      cita tal cual lo que dice una fila vacía */

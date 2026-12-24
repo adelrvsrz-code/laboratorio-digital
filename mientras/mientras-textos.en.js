@@ -8,7 +8,7 @@ const T = {
     'titulo': 'Meanwhile',
     'descripcion': 'What was happening in the rest of the world when Granada fell, when the first pyramid went up or when anyone you like was born: thirteen places side by side, from 3400 BC to today, and a cut that says who was around at the same time.',
     'subtitulo': 'Thirteen places side by side. Put a year under the cut and see who was around at the same time.',
-    'escena': 'The drawing: the places, one per row, with their states as bands and their reigns underneath; events are dots, and a line cuts them all at the same year. Everything it shows is also under “Place by place”.',
+    'escena': 'The drawing: the places, one per row, with their states as bands and their reigns underneath; events are dots, and a line cuts them all at the same year. Everything it shows is also in the list of places.',
     'herramientas': 'Tools',
     'cerrar': 'Close',
     'recorrido': 'Guided tour',
@@ -40,9 +40,9 @@ const T = {
     'corte.ano': 'One year',
     'corte.vida': 'A lifetime',
     'ficha': 'Details',
-    'lista': 'Place by place',
+    /* the button that opens the list of places, when it has no room to say how many are on screen (f.deLugares) */
     'lista.corto': 'Places',
-    /* under “Place by place”: taking a place off the screen and adding one of those not shown */
+    /* in the list of places: taking a place off the screen and adding one of those not shown */
     'lista.quitar': 'Remove',
     'lista.poner': 'Add',
     'lista.fuera': 'Not on screen',
@@ -63,7 +63,7 @@ const T = {
     'aviso.3': 'Each row is *a place on today’s map*, not a country of the time. *Colour* marks the empires that held three or more.',
     'hoy': 'today',
     'otros': 'Elsewhere',
-    'nada': 'no dated states',      /* a row with nothing under the cut, in the drawing and in “Place by place”; the help quotes it as it is */
+    'nada': 'no dated states',      /* a row with nothing under the cut, in the drawing and in the list of places; the help quotes it as it is */
 
     'reinado': 'reign',
     'papado': 'pope',
@@ -83,7 +83,7 @@ const T = {
     'ayuda.que': 'Each row is a place on today’s map, not a country of the time. The bands are the states that held it; if two overlap, they share the row. Reigns appear underneath as you zoom in. The dots are events, and a stitch joins those that touch two places.',
     'ayuda.color': 'Only the empires with a band in three places or more, on screen or not, are coloured, with the same colour in all of them. The rest are grey: colour says “it is the same one”, not “it matters more”.',
     'ayuda.duda': 'An edge that fades is a date on which the sources disagree: it is as wide as the gap between them. On the cut, each ruler is followed by their state in brackets, and whatever is not certain that year is written fainter.',
-    'ayuda.frase': 'The sentence names six at most, and the places take turns from year to year so that none is always left out. At the end it says in how many others there is something, and that opens “Place by place”, where they all are, with their dates.',
+    'ayuda.frase': 'The sentence names six at most, and the places take turns from year to year so that none is always left out. At the end it says in how many others there is something, and that opens the list of places, where they all are, with their dates.',
     'ayuda.vacio': 'Rulers are followed one by one between 1400 and 1800, where they are known; before and after, only a few appear, and where there is none the state is named. A row that says “no dated states” is not an empty place: we have found no state with dates to put in it.',
     'ayuda.arrastrar': 'Drag',
     'ayuda.arrastrar.que': 'move through time',
@@ -95,7 +95,7 @@ const T = {
     'ayuda.altos': 'zoom in or out',
     'ayuda.sucesos': 'previous or next event',
     'ayuda.v': 'cut by one year or by a lifetime',
-    'ayuda.bl': 'search; place by place',
+    'ayuda.bl': 'search; the list of places',
     'ayuda.t': 'see all of written history; again, go back',
     'ayuda.ri': 'tour; what is left out',
     'ayuda.cerrar': 'close, or let go of what is chosen',
@@ -105,6 +105,8 @@ const T = {
   f: {
     ano: y => { const n = Math.abs(y), s = n < 1e4 ? String(n) : `${Math.floor(n / 1000)}\u202f${String(n % 1000).padStart(3, '0')}`; return y < 0 ? `${s}\u00a0BC` : s; },
     tramo: (a, b, antes) => a === b ? a : `${antes ? a.replace(/\u00a0BC$/, '') : a}–${b}`,
+    /* two separate years, when the sources give one or the other and not a span: “1897 or 1910” */
+    uOtro: (a, b) => { const s = T.f.ano(a); return `${a < 0 && b < 0 ? s.replace(/\u00a0BC$/, '') : s} or ${T.f.ano(b)}`; },
     deA: (a, b) => a === b ? a : `${a} to ${b}`,
     entre: (a, b) => `${a} to ${b}`,
     hace: (n, s) => n === 0 ? 'this year' : n === 1 ? '1 year ago' : `${s} years ago`,
@@ -130,7 +132,7 @@ const T = {
     vez: (ano, quienes, m, mas) => `${m === 'hacia' ? 'Around' : 'In'} ${T.f.elAno(ano)}${quienes.length ? `: ${T.f.lista(quienes)}${mas ? `, ${mas}` : ''}` : ''}.`,
     /* with their places but without a verb, for a narrow phone: the last thing tried before the places are dropped */
     escueta: (ano, quienes, m, mas) => `${m === 'hacia' ? 'Around' : 'In'} ${T.f.elAno(ano)}: ${T.f.lista(quienes)}${mas ? `, ${mas}` : ''}.`,
-    /* what the sentence leaves unsaid (mas): in how many other places there is something. It follows the names and opens “Place by place” */
+    /* what the sentence leaves unsaid (mas): in how many other places there is something. It follows the names and opens the list of places */
     mas: (n, breve) => breve ? `and ${n} more` : n === 1 ? 'and 1 more place' : `and ${n} more places`,
     hubo: (v, hoy) => `${hoy ? 'you find' : 'you would have found'} ${T.f.lista(v)}`,
     ocupa: (imperio, lugares) => `${T.f.may(imperio)} ${/^\*?the Mongols/.test(imperio) ? 'were' : 'was'} in ${T.f.lista(lugares)}.`,
@@ -151,7 +153,9 @@ const T = {
     cuandoEmpieza: s => `At the same time, when it began (${s})`,
     cuandoAcaba: s => `And when it ended (${s})`,
 
-    /* “Place by place”: removing and adding. n, the name of the place */
+    /* the button that opens the list of places: how many are on screen (n) of those there are (total) and, where it fits, that they can be changed */
+    deLugares: (n, total, cambiar) => `${n} of ${total} places${cambiar ? ' · Change' : ''}`,
+    /* in the list: removing and adding. n, the name of the place */
     quitar: n => `Remove ${n}`,
     poner: n => `Add ${n}`,
     /* how many places are on screen (n) of those there are (total), and how many more fit (sitio); esperan: the names of those asked for that do not fit */
@@ -162,7 +166,7 @@ const T = {
        places than words, the figure goes instead */
     subtitulo: n => `${['Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty', 'Twenty-one', 'Twenty-two', 'Twenty-three', 'Twenty-four', 'Twenty-five', 'Twenty-six', 'Twenty-seven', 'Twenty-eight', 'Twenty-nine', 'Thirty'][n - 2] || n} places side by side. Put a year under the cut and see who was around at the same time.`,
     /* in the help: how many places there are and how many you start with */
-    hayLugares: (total, partida) => `There are ${total} places, and you start with ${partida} of them. You add the others, and remove any, under “Place by place”: as many fit as leave each row room for its reigns. The page link remembers the ones you chose. What happened in a place that is not on screen is drawn with the events from elsewhere, and the sentence only mentions it if you choose it.`,
+    hayLugares: (total, partida) => `There are ${total} places, and you start with ${partida} of them. You add the others, and remove any, with the places button: as many fit as leave each row room for its reigns. The page link carries the ones you chose, and whoever opens it sees those. A link that names no places opens the ones you start with. Yours are remembered, and come back when you open the page without a link. What happened in a place that is not on screen is drawn with the events from elsewhere, and the sentence only mentions it if you choose it.`,
   },
 
   lugares: {
@@ -370,12 +374,12 @@ const T = {
   },
 
   notas: [
-    { t: 'The places that are not here', d: 'There is no row for the Maya, the Khmer, Ethiopia, Germany, Russia or almost anywhere else. You start with thirteen, which is what fits on a phone before the bands stop being legible, and choosing them was up to us: they are not the thirteen that matter most. The others there are can be added under “Place by place”. Events from elsewhere go in a row of their own, or on the ruler if there is no room.' },
+    { t: 'The places that are not here', d: 'There is no row for the Maya, the Khmer, Ethiopia, Germany, Russia or almost anywhere else. You start with thirteen, which is what fits on a phone before the bands stop being legible, and choosing them was up to us: they are not the thirteen that matter most. The others there are can be added with the places button. Events from elsewhere go in a row of their own, or on the ruler if there is no room.' },
     { t: 'What a band says', d: 'That this state ruled over a good part of what is that place today, not over all of it, nor everywhere at once. Borders are not drawn: they would take one map per year. The names are today’s, because they are the ones that help people find their way; in 1492 there was no Iraq, and no Italy.' },
     { t: 'What is not measured', d: 'Neither population, nor wealth, nor who was more powerful. A longer band lasted longer, and nothing more.' },
     { t: 'The reigns', d: 'Between 1400 and 1800 they follow one another in the places where they are known, although in some of them those that lasted only months are missing. Before and after, only a few well-known ones. Where there are none it is because nobody reigned over the whole place, because there was a war for the throne or because we have not found a source that says so. They are only counted where the list is complete. The list for Italy is that of the popes and, before them, of a few Roman emperors.' },
     { t: 'Who wins in a changeover year', d: 'Whoever arrives. In 1516 the cut says Charles I, not Joanna or Ferdinand. An event is drawn in the middle of its year, because for many of them the day is not known.' },
-    { t: 'Two sources per date', d: 'Each date has been read, whenever possible, in two different institutions, and the details say which. Nothing is averaged. When they disagree, it is often not about the year but about what each one counts as the beginning. Those we have found in only one say so.' },
+    { t: 'Two sources per date', d: 'Each date has been read, whenever possible, in two different institutions, and the details say which. Nothing is averaged. When they disagree, the two years are written: “1427 or 1428”. When there are more than two, or a source itself gives a span, the date runs from the first to the last: “1600–1615”. Often the difference is not in the year but in what each one counts as the beginning. Those we have found in only one say so.' },
     { t: 'The calendars', d: 'The Chinese and Muslim years do not begin on 1 January, and one of theirs falls across two of ours: that is why two sources can be a year apart without either being wrong. In China what is counted is eras, which begin on the new year after the death of the previous emperor. And there was no year zero: 1 BC is followed by 1.' },
     { t: 'The events', d: 'They are the ones that open or close a state and a few more, chosen because they are the ones people use as landmarks. Those from science come from “How long ago”, with their dates and sources.' },
   ],

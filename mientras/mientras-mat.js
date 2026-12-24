@@ -5,6 +5,7 @@
      MTT.leeReino(texto)             las de un reinado, «desde..hasta»: { i, z }
      MTT.extremo(lecturas)           de la más antigua a la más reciente: lo que mide el extremo de una banda
      MTT.certeza(extremo, casa)      cómo de firme es ese extremo, según lo que dicen sus lecturas
+     MTT.unoUOtro(extremo)           si su duda es entre dos años sueltos («1897 o 1910») y no un tramo («1212–1248»)
      MTT.conTiempo(HITOS, DE, EN)    los hitos de aquí y los que vienen de «Hace cuánto», juntos
      MTT.monta(datos, hoy)           los lugares, con sus estados y sus reinados colocados en el eje
      MTT.quien(lugar, a, b)          quién había en un año (a = b) o a lo largo de un tramo
@@ -22,7 +23,7 @@
      MTT.pagina(LUGARES, c, l, ano)  la página del museo Met de la lectura `c` de un año en ese lugar
      MTT.paso(px, min)               cada cuántos años lleva una marca la regla
      MTT.fila(alto)                  lo que mide una fila por dentro: su rótulo, su letra y sus bandas
-     MTT.caben, pide, escribe, visibles, esperan, pon, quita      los lugares que se ven, de todos los que hay (más abajo)
+     MTT.caben, pide, abre, escribe, visibles, esperan, pon, quita      los lugares que se ven, de todos los que hay (más abajo)
    Un año es un tramo: el 1492 va de 1492,0 a 1493,0. Lo que ocurre en un año se coloca en su mitad, y un corte por un año
    pasa por ahí. Si ese año hubo un relevo, el corte da a quien llega. */
 const MTT = (() => {
@@ -59,6 +60,10 @@ function certeza(x, casa) {
   if (x.L.some(l => l.a !== x.L[0].a || l.b !== x.L[0].b)) return 'difieren';
   return x.ca ? 'hacia' : 'igual';
 }
+/* Cómo se escribe la duda de un extremo. Si cada lectura da un año y entre todas dan dos, es uno u otro: «1897 o 1910», que es
+   lo que dicen las fuentes. Si alguna da un intervalo (la conquista duró de 219 a 19 a. C.) o entre todas dan tres años o más,
+   es un tramo, y va con raya: «1212–1248». Una lectura suelta no tiene lecturas dentro, y la suya es un tramo */
+const unoUOtro = x => !!x.L && x.L.every(l => l.a === l.b) && new Set(x.L.map(l => l.a)).size === 2;
 
 /* Coloca un tramo en el eje. i0 e i1: entre qué dos puntos empieza; z0 y z1: entre qué dos acaba; ic y zc, sus centros. im y
    zm: desde dónde y hasta dónde se le da por presente, que es lo más ancho que dicen sus fuentes; un relevo lo ajusta
@@ -175,7 +180,7 @@ function elige(LS, a, n, sin = [], ya = [], antes = []) {
 
 /* Con quién coincidió de principio a fin algo que fue de a a b: quienes estuvieron todo ese tramo, según todas sus fuentes */
 const enteros = (LS, a, b, n, sin, ya) => { const todo = x => !x.d && x.fi <= a && b <= x.fz; return elige(LS.map(l => ({ id: l.id, E: l.E.filter(todo), R: l.R.filter(todo) })), (a + b) / 2, n, sin, ya); };
-/* Lo que la frase calla: los lugares donde hay algo ese año, firme o no (lo que enseña «Lugar por lugar»), y que no están entre
+/* Lo que la frase calla: los lugares donde hay algo ese año, firme o no (lo que enseña la lista de lugares), y que no están entre
    los dichos. Es la cuenta de «y 7 lugares más»: nombrados y callados suman siempre los lugares que tienen algo */
 const callados = (LS, a, dichos) => LS.filter(l => !dichos.includes(l.id) && (q => q.E.length + q.R.length > 0)(quien(l, a, a))).map(l => l.id);
 
@@ -306,6 +311,7 @@ const fila = lh => { const ht = lh >= 42 ? 19 : lh >= 29.5 ? 16.5 : lh >= 22 ? 1
    los primeros que se quedan sin sitio cuando la pantalla encoge, y esperan a que lo haya.
      caben(alto, fijo)            cuántas filas caben en ese alto guardándole FILA píxeles a cada una; nunca menos que las de partida (fijo)
      pide(texto, orden, defecto)  la lista que trae un enlace («mex,esp,cor»), ya en su orden; null si no vale: menos de MIN_LUGARES conocidos
+     abre(texto, orden, defecto)  los lugares con que se abre un enlace, o lo guardado: los que dice y, si no los dice o no valen, los de partida
      escribe(quiere, defecto)     la lista como va en el enlace; nada si es la de partida, que no se escribe
      visibles(quiere, orden, n)   de la lista, los n primeros, de oeste a este
      esperan(quiere, n)           los que no caben
@@ -319,6 +325,9 @@ function pide(s, orden, defecto) {
   for (const id of String(s).split(',')) if (hay[id] && !v.includes(id)) v.push(id);
   return v.length < MIN_LUGARES ? null : enOrden(v, defecto);
 }
+/* Un enlace abre siempre lo mismo, lo abra quien lo abra: sus lugares o, si no los trae, los de partida; nunca los que tuviera
+   guardados quien lo abre, que solo vuelven con la dirección sin enlace (mientras-app.js). texto: lo que trae («l=»), o undefined */
+const abre = (s, orden, defecto) => pide(s, orden, defecto) || defecto.slice();
 const escribe = (quiere, defecto) => quiere.join() === defecto.join() ? '' : quiere.join(',');
 const visibles = (quiere, orden, n) => { const v = quiere.slice(0, n); return orden.filter(id => v.includes(id)); };
 const esperan = (quiere, n) => quiere.slice(n);
@@ -330,6 +339,6 @@ const quita = (quiere, id) => quiere.length <= MIN_LUGARES ? quiere : quiere.fil
    se dicen siempre, como antes de que los lugares se pudieran quitar y poner. ix: las filas que se ven, por lugar */
 const seDice = (h, ix) => !h.en.length || !!h.t || h.en.some(k => k in ix);
 
-return { num, ano, lee, leeReino, extremo, certeza, coloca, relevo, filas, conTiempo, monta, toca, quien, cuantos, firme, deQuien, mismo, elige, enteros, dura, tramo, nombre, deCasa, imperios, huecos, pagina, paso, corteX, corteAno, corteCasa, linea, aIzquierda, seVeTodo, ROCE, PASOS, rueda, turno, callados, alto, raya, fila, REINOS, FILA, MIN_LUGARES, caben, pide, escribe, visibles, esperan, pon, quita, seDice };
+return { num, ano, lee, leeReino, extremo, certeza, unoUOtro, coloca, relevo, filas, conTiempo, monta, toca, quien, cuantos, firme, deQuien, mismo, elige, enteros, dura, tramo, nombre, deCasa, imperios, huecos, pagina, paso, corteX, corteAno, corteCasa, linea, aIzquierda, seVeTodo, ROCE, PASOS, rueda, turno, callados, alto, raya, fila, REINOS, FILA, MIN_LUGARES, caben, pide, abre, escribe, visibles, esperan, pon, quita, seDice };
 })();
 if (typeof module !== 'undefined') module.exports = MTT;

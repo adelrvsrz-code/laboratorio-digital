@@ -26,7 +26,7 @@ const T = {
     'titulo': 'Mientras tanto',
     'descripcion': 'Qué pasaba en el resto del mundo cuando cayó Granada, cuando se levantó la primera pirámide o cuando nació quien tú quieras: trece lugares en paralelo, del 3400 antes de Cristo a hoy, y un corte que dice quién coincidía.',
     'subtitulo': 'Trece lugares en paralelo. Pon un año bajo el corte y mira quién coincidía.',
-    'escena': 'El dibujo: los lugares, uno por fila, con sus estados como bandas y sus reinados debajo; los sucesos son puntos, y una línea los corta todos por el mismo año. Todo lo que muestra está también en «Lugar por lugar».',
+    'escena': 'El dibujo: los lugares, uno por fila, con sus estados como bandas y sus reinados debajo; los sucesos son puntos, y una línea los corta todos por el mismo año. Todo lo que muestra está también en la lista de lugares.',
     'herramientas': 'Herramientas',
     'cerrar': 'Cerrar',
     'recorrido': 'Recorrido guiado',
@@ -58,9 +58,9 @@ const T = {
     'corte.ano': 'Un año',
     'corte.vida': 'Una vida',
     'ficha': 'Ficha',
-    'lista': 'Lugar por lugar',
+    /* el botón que abre la lista de lugares, cuando no le cabe decir cuántos se ven (f.deLugares) */
     'lista.corto': 'Lugares',
-    /* en «Lugar por lugar»: quitar un lugar de la pantalla y poner otro de los que no se ven */
+    /* en la lista de lugares: quitar un lugar de la pantalla y poner otro de los que no se ven */
     'lista.quitar': 'Quitar',
     'lista.poner': 'Poner',
     'lista.fuera': 'No están en pantalla',
@@ -81,7 +81,7 @@ const T = {
     'aviso.3': 'Cada fila es *un lugar de hoy*, no un país de entonces. Llevan *color* los imperios que ocuparon tres o más.',
     'hoy': 'hoy',
     'otros': 'En otros lugares',
-    'nada': 'sin estados fechados',      /* una fila sin nada bajo el corte, en el dibujo y en «Lugar por lugar»; la ayuda lo cita tal cual */
+    'nada': 'sin estados fechados',      /* una fila sin nada bajo el corte, en el dibujo y en la lista de lugares; la ayuda lo cita tal cual */
 
     'reinado': 'reinado',
     'papado': 'papa',
@@ -101,7 +101,7 @@ const T = {
     'ayuda.que': 'Cada fila es un lugar del mapa de hoy, no un país de entonces. Las bandas son los estados que lo ocuparon; si dos coinciden, se reparten la fila. Debajo asoman los reinados cuando te acercas. Los puntos son sucesos, y una puntada une los que tocan a dos lugares.',
     'ayuda.color': 'Solo llevan color los imperios que tienen banda en tres lugares o más, se vean o no, el mismo en todos ellos. Los demás van en gris: el color dice «es el mismo», no «es más importante».',
     'ayuda.duda': 'Un borde que se desvanece es una fecha en la que las fuentes no coinciden: mide lo que va de la una a la otra. En el corte, cada gobernante lleva entre paréntesis su estado, y lo que no es seguro ese año se escribe más apagado.',
-    'ayuda.frase': 'La frase nombra a seis como mucho, y los lugares se turnan de año en año para que ninguno quede siempre fuera. Al final dice en cuántos más hay algo, y eso abre «Lugar por lugar», donde están todos con sus fechas.',
+    'ayuda.frase': 'La frase nombra a seis como mucho, y los lugares se turnan de año en año para que ninguno quede siempre fuera. Al final dice en cuántos más hay algo, y eso abre la lista de lugares, donde están todos con sus fechas.',
     'ayuda.vacio': 'A los gobernantes se les sigue uno a uno entre 1400 y 1800, donde se conocen; antes y después solo salen algunos, y donde no hay ninguno se nombra el estado. Una fila que dice «sin estados fechados» no es un lugar vacío: es que no hemos encontrado un estado con fechas que poner en ella.',
     'ayuda.arrastrar': 'Arrastrar',
     'ayuda.arrastrar.que': 'mover el tiempo',
@@ -113,7 +113,7 @@ const T = {
     'ayuda.altos': 'acercar o alejar',
     'ayuda.sucesos': 'suceso anterior o siguiente',
     'ayuda.v': 'cortar por un año o por una vida',
-    'ayuda.bl': 'buscar; lugar por lugar',
+    'ayuda.bl': 'buscar; la lista de lugares',
     'ayuda.t': 'ver toda la historia escrita; otra vez, volver',
     'ayuda.ri': 'recorrido; qué queda fuera',
     'ayuda.cerrar': 'cerrar o soltar lo elegido',
@@ -125,6 +125,9 @@ const T = {
     ano: y => { const n = Math.abs(y), s = n < 1e4 ? String(n) : `${Math.floor(n / 1000)}\u202f${String(n % 1000).padStart(3, '0')}`; return y < 0 ? `${s}\u00a0a.\u00a0C.` : s; },     /* los millares, separados desde cinco cifras */
     /* de un año a otro; si es el mismo, se dice una vez */
     tramo: (a, b, antes) => a === b ? a : `${antes ? a.replace(/\u00a0a\.\u00a0C\.$/, '') : a}–${b}`,
+    /* dos años sueltos, cuando las fuentes dan uno u otro y no un tramo: «1897 o 1910»; y «700 u 800», porque se lee «ochocientos»
+       (con años de hasta cuatro cifras, empiezan por «o» los que empiezan por 8, y el 11) */
+    uOtro: (a, b) => { const n = Math.abs(b), s = T.f.ano(a); return `${a < 0 && b < 0 ? s.replace(/\u00a0a\.\u00a0C\.$/, '') : s} ${n === 11 || String(n)[0] === '8' ? 'u' : 'o'} ${T.f.ano(b)}`; },
     deA: (a, b) => a === b ? a : `de ${a} a ${b}`,
     entre: (a, b) => `${a} a ${b}`,
     hace: (n, s) => n === 0 ? 'este año' : n === 1 ? 'hace 1 año' : `hace ${s} años`,
@@ -155,7 +158,7 @@ const T = {
     vez: (ano, quienes, m, mas) => `${m === 'hacia' ? 'Hacia' : 'En'} ${T.f.elAno(ano)}${quienes.length ? ` ${T.f.hubo(quienes, m === 'hoy')}${mas ? `, ${mas}` : ''}` : ''}.`,      /* sin sus lugares, para cuando no caben */
     /* con sus lugares pero sin verbo, para un móvil estrecho: es lo último que se prueba antes de quitar los lugares */
     escueta: (ano, quienes, m, mas) => `${m === 'hacia' ? 'Hacia' : 'En'} ${T.f.elAno(ano)}: ${T.f.lista(quienes)}${mas ? `, ${mas}` : ''}.`,
-    /* lo que la frase calla (mas): en cuántos lugares más hay algo. Va detrás de los nombres, y abre «Lugar por lugar». La breve es
+    /* lo que la frase calla (mas): en cuántos lugares más hay algo. Va detrás de los nombres, y abre la lista de lugares. La breve es
        para cuando la entera no deja sitio a los lugares de los que sí se nombran */
     mas: (n, breve) => breve ? `y ${n} más` : n === 1 ? 'y 1 lugar más' : `y ${n} lugares más`,
     /* uno solo puede ser plural: «estaban los Reyes Católicos», «estaban Huáscar y Atahualpa» y «estaba el reino de Asturias y León» */
@@ -179,7 +182,9 @@ const T = {
     cuandoEmpieza: s => `A la vez, cuando empezó (${s})`,
     cuandoAcaba: s => `Y cuando acabó (${s})`,
 
-    /* «Lugar por lugar»: quitar y poner. n, el nombre del lugar */
+    /* el botón que abre la lista de lugares: cuántos se ven (n) de los que hay (total) y, donde cabe, que se pueden cambiar */
+    deLugares: (n, total, cambiar) => `${n} de ${total} lugares${cambiar ? ' · Cambiar' : ''}`,
+    /* en la lista: quitar y poner. n, el nombre del lugar */
     quitar: n => `Quitar ${n}`,
     poner: n => `Poner ${n}`,
     /* cuántos lugares se ven (n) de los que hay (total), y cuántos más caben (sitio); esperan: los nombres de los pedidos que no caben */
@@ -190,7 +195,7 @@ const T = {
        palabras, va la cifra */
     subtitulo: n => `${['Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siete', 'Ocho', 'Nueve', 'Diez', 'Once', 'Doce', 'Trece', 'Catorce', 'Quince', 'Dieciséis', 'Diecisiete', 'Dieciocho', 'Diecinueve', 'Veinte', 'Veintiún', 'Veintidós', 'Veintitrés', 'Veinticuatro', 'Veinticinco', 'Veintiséis', 'Veintisiete', 'Veintiocho', 'Veintinueve', 'Treinta'][n - 2] || n} lugares en paralelo. Pon un año bajo el corte y mira quién coincidía.`,
     /* en la ayuda: cuántos lugares hay y cuántos se ven de partida */
-    hayLugares: (total, partida) => `Hay ${total} lugares, y de partida se ven ${partida}. Los demás se ponen, y cualquiera se quita, en «Lugar por lugar»: caben los que dejan a cada fila sitio para sus reinados. El enlace de la página recuerda los que has elegido. Lo que pasó en un lugar que no está en pantalla se dibuja con los sucesos de otros lugares, y la frase solo lo dice si lo eliges.`,
+    hayLugares: (total, partida) => `Hay ${total} lugares, y de partida se ven ${partida}. Los demás se ponen, y cualquiera se quita, con el botón de los lugares: caben los que dejan a cada fila sitio para sus reinados. El enlace de la página lleva los que has elegido, y quien lo abre ve esos. Un enlace que no dice lugares abre los de partida. Los tuyos se recuerdan, y vuelven al entrar en la página sin enlace. Lo que pasó en un lugar que no está en pantalla se dibuja con los sucesos de otros lugares, y la frase solo lo dice si lo eliges.`,
   },
 
   lugares: {
@@ -398,12 +403,12 @@ const T = {
   },
 
   notas: [
-    { t: 'Los lugares que no están', d: 'No hay fila para los mayas, los jemeres, Etiopía, Alemania, Rusia ni casi ningún otro sitio. De partida se ven trece, que es lo que cabe en un móvil sin que las bandas dejen de leerse, y elegirlos es cosa nuestra: no son los trece más importantes. Los demás que hay se ponen en «Lugar por lugar». Los sucesos de fuera van en su propia fila, o en la regla si no hay sitio.' },
+    { t: 'Los lugares que no están', d: 'No hay fila para los mayas, los jemeres, Etiopía, Alemania, Rusia ni casi ningún otro sitio. De partida se ven trece, que es lo que cabe en un móvil sin que las bandas dejen de leerse, y elegirlos es cosa nuestra: no son los trece más importantes. Los demás que hay se ponen con el botón de los lugares. Los sucesos de fuera van en su propia fila, o en la regla si no hay sitio.' },
     { t: 'Qué dice una banda', d: 'Que ese estado mandaba en buena parte de lo que hoy es ese lugar, no en todo ni en todas partes a la vez. Las fronteras no se dibujan: piden un mapa por año. Los nombres son los de hoy, porque son los que sirven para situarse; en 1492 no había Irak, ni Italia.' },
     { t: 'Lo que no se mide', d: 'Ni la población, ni la riqueza, ni quién era más poderoso. Una banda más ancha dura más, y nada más.' },
     { t: 'Los reinados', d: 'Entre 1400 y 1800 van uno detrás de otro en los lugares en que se conocen, aunque en algunos faltan los que duraron meses. Antes y después, solo unos cuantos muy conocidos. Donde no hay ninguno es porque nadie reinaba sobre todo el lugar, porque hubo una guerra por el trono o porque no hemos encontrado una fuente que lo diga. Solo se cuentan donde la lista está completa. La lista de Italia es la de los papas y, antes, la de algunos emperadores romanos.' },
     { t: 'Quién gana en un año de relevo', d: 'Quien llega. En 1516 el corte dice Carlos I, y no Juana ni Fernando. Un suceso se pinta en la mitad de su año, porque de muchos no se sabe el día.' },
-    { t: 'Dos fuentes por fecha', d: 'Cada fecha se ha leído, siempre que ha sido posible, en dos instituciones distintas, y la ficha dice cuáles. Nada se promedia. Si no coinciden, muchas veces no es por el año, sino por lo que cada una cuenta como principio. Las que solo hemos encontrado en una lo dicen.' },
+    { t: 'Dos fuentes por fecha', d: 'Cada fecha se ha leído, siempre que ha sido posible, en dos instituciones distintas, y la ficha dice cuáles. Nada se promedia. Si no coinciden, se escriben los dos años: «1427 o 1428». Si son más de dos, o una fuente da ya un tramo, la fecha va del primero al último: «1600–1615». Muchas veces la diferencia no está en el año, sino en lo que cada una cuenta como principio. Las que solo hemos encontrado en una lo dicen.' },
     { t: 'Los calendarios', d: 'El año chino y el musulmán no empiezan el 1 de enero, y uno suyo cae en dos de los nuestros: por eso dos fuentes pueden llevarse un año sin que ninguna se equivoque. En China se cuentan eras, que empiezan el año nuevo siguiente a la muerte del emperador anterior. Y no hubo año cero: del 1 a. C. se pasa al 1.' },
     { t: 'Los sucesos', d: 'Son los que abren o cierran un estado y unos cuantos más, elegidos porque son los que se usan de referencia. Los de ciencia vienen de «Hace cuánto», con su fecha y su fuente.' },
   ],
