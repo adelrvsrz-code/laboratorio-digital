@@ -107,10 +107,10 @@ const SERES = [
 ];
 
 /* Los estudios de los que sale cada fecha. a: primer autor; rev: revista; ano: año.
-   t: qué es el intervalo que publica. «ic»: el intervalo de credibilidad de su análisis; «comp»: el que abarca todos
-   los análisis del estudio. d: con cuántos decimales se escriben sus fechas, donde alguna acaba en cero y al guardarla
-   como número se perdería («48,10», «514,0»); son los del estudio y, en alv22 y stiller24, los de las fechas que da
-   el texto del artículo, con los que aquí se redondea su árbol. Lo leído de cada uno, y dónde, está en
+   t: qué es el intervalo que publica. «ic»: el intervalo de credibilidad de su análisis; «comp»: el que abarca los
+   análisis que sus autores dan por buenos. d: con cuántos decimales se escriben sus fechas, donde alguna acaba en cero
+   y al guardarla como número se perdería («48,10», «514,0»); son los del estudio y, en alv22 y stiller24, los de las
+   fechas que da el texto del artículo, con los que aquí se redondea su árbol. Lo leído de cada uno, y dónde, está en
    primos-NOTAS.md. */
 const FUENTES = {
   alv22: { a: 'Álvarez-Carretero', rev: 'Nature', ano: 2022, t: 'ic', d: 2 },
@@ -132,6 +132,8 @@ const FUENTES = {
   zeng14: { a: 'Zeng', rev: 'Nature Communications', ano: 2014, t: 'comp' },
   mah23: { a: 'Mahendrarajah', rev: 'Nature Communications', ano: 2023, t: 'ic' },
   moody24: { a: 'Moody', rev: 'Nature Ecology & Evolution', ano: 2024, t: 'ic' },
+  foley23: { a: 'Foley', rev: 'Science', ano: 2023, t: 'ic', d: 1 },
+  yoo25: { a: 'Yoo', rev: 'Nature', ano: 2025, t: 'comp', d: 1 },
 };
 
 /* Niveles de certeza de la fecha de un cruce. est: estimación, la de un estudio con su intervalo; cota: el estudio no
@@ -155,9 +157,9 @@ const CERTEZAS = ['est', 'cota', 'deb'];
 const CRUCES = [
   /* mamíferos: los dieciocho, del árbol fechado de Álvarez-Carretero y otros (media e intervalo del 95 % de cada nodo);
      primos-mamiferos.js los vuelve a sacar del árbol publicado */
-  { id: 'homininos', h: ['humano', 'chimpance'], z: 'est', e: { f: 'alv22', v: 9.07, r: [9.84, 8.18] }, o: [{ f: 'kud23', r: [9.0, 6.9] }] },
+  { id: 'homininos', h: ['humano', 'chimpance'], z: 'deb', e: { f: 'alv22', v: 9.07, r: [9.84, 8.18] }, o: [{ f: 'kud23', r: [9.0, 6.9] }, { f: 'yoo25', r: [6.3, 5.5] }] },
   { id: 'homininae', h: ['homininos', 'gorila'], z: 'est', e: { f: 'alv22', v: 11.58, r: [12.35, 10.59] } },
-  { id: 'euarcontoglires', h: ['homininae', 'raton'], z: 'est', e: { f: 'alv22', v: 69.81, r: [71.37, 68.33] } },
+  { id: 'euarcontoglires', h: ['homininae', 'raton'], z: 'deb', e: { f: 'alv22', v: 69.81, r: [71.37, 68.33] }, o: [{ f: 'foley23', v: 80.7, r: [88.3, 75.0] }] },
   { id: 'feliformes', h: ['gato', 'hiena'], z: 'est', e: { f: 'alv22', v: 35.71, r: [38.90, 32.75] } },
   { id: 'caniformes', h: ['perro', 'foca'], z: 'est', e: { f: 'alv22', v: 46.18, r: [48.10, 44.26] } },
   { id: 'carnivoros', h: ['feliformes', 'caniformes'], z: 'est', e: { f: 'alv22', v: 51.73, r: [53.72, 49.72] } },
@@ -166,11 +168,11 @@ const CRUCES = [
   { id: 'cetruminantes', h: ['whippomorfos', 'vaca'], z: 'est', e: { f: 'alv22', v: 50.89, r: [51.66, 50.22] } },
   { id: 'ferungulados', h: ['carnivoros', 'cetruminantes'], z: 'est', dt: true, e: { f: 'alv22', v: 66.66, r: [67.65, 65.18] } },
   { id: 'escrotiferos', h: ['murcielago', 'ferungulados'], z: 'est', e: { f: 'alv22', v: 70.06, r: [71.80, 68.24] } },
-  { id: 'boreoeuterios', h: ['euarcontoglires', 'escrotiferos'], z: 'est', e: { f: 'alv22', v: 75.14, r: [77.44, 73.18] } },
+  { id: 'boreoeuterios', h: ['euarcontoglires', 'escrotiferos'], z: 'deb', e: { f: 'alv22', v: 75.14, r: [77.44, 73.18] }, o: [{ f: 'foley23', v: 96, r: [105.9, 86.5] }] },
   { id: 'tetiterios', h: ['elefante', 'manati'], z: 'est', dt: true, e: { f: 'alv22', v: 56.76, r: [62.59, 52.70] } },
   { id: 'paenungulados', h: ['tetiterios', 'daman'], z: 'est', e: { f: 'alv22', v: 60.33, r: [66.43, 56.33] } },
-  { id: 'atlantogenatos', h: ['paenungulados', 'armadillo'], z: 'est', dt: true, e: { f: 'alv22', v: 78.78, r: [81.62, 76.27] } },
-  { id: 'placentarios', h: ['boreoeuterios', 'atlantogenatos'], z: 'est', e: { f: 'alv22', v: 80.29, r: [83.33, 77.63] } },
+  { id: 'atlantogenatos', h: ['paenungulados', 'armadillo'], z: 'est', dt: true, e: { f: 'alv22', v: 78.78, r: [81.62, 76.27] }, o: [{ f: 'foley23', v: 94, r: [108.2, 80.5] }] },
+  { id: 'placentarios', h: ['boreoeuterios', 'atlantogenatos'], z: 'deb', e: { f: 'alv22', v: 80.29, r: [83.33, 77.63] }, o: [{ f: 'foley23', v: 102, r: [114.5, 90.4] }] },
   { id: 'terios', h: ['placentarios', 'canguro'], z: 'est', e: { f: 'alv22', v: 141.84, r: [166.22, 123.28] } },
   { id: 'mamiferos', h: ['terios', 'ornitorrinco'], z: 'est', e: { f: 'alv22', v: 202.34, r: [250.79, 164.88] } },
   /* aves: las cuatro, del árbol fechado de Stiller y otros (media e intervalo del 95 % de cada nodo, redondeados a

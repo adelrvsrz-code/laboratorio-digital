@@ -137,7 +137,8 @@ const FUENTE = {
 };
 /* las otras estimaciones de un cruce, en su orden */
 const OTRAS = {
-  homininos: [['kud23', 9, 6.9, null]], cetaceos: [['mcg20', null, null, 36.72]], whippomorfos: [['mcg20', null, null, 53.92]], aves: [['prum15', 79.45, 66.96, 72.72]],
+  homininos: [['kud23', 9, 6.9, null], ['yoo25', 6.3, 5.5, null]], euarcontoglires: [['foley23', 88.3, 75, 80.7]], boreoeuterios: [['foley23', 105.9, 86.5, 96]],
+  atlantogenatos: [['foley23', 108.2, 80.5, 94]], placentarios: [['foley23', 114.5, 90.4, 102]], cetaceos: [['mcg20', null, null, 36.72]], whippomorfos: [['mcg20', null, null, 53.92]], aves: [['prum15', 79.45, 66.96, 72.72]],
   mesangiospermas: [['morris18', 180.4, 139.5, null]],
   arqueplastidos: [['betts18', 1667, 1118, null]], eucariotas: [['parfrey11', 1954, 1601, null], ['mah23', 1930, 1840, null], ['betts18', 1842, 1210, null]],
   luca: [['betts18', 4519, 4477, null], ['moody24', 4330, 4090, null]],
@@ -280,19 +281,26 @@ if (!(veces > 9 && veces < 10)) fail('juntar al delfín con el tiburón ya no qu
 if (!par(['delfin', 'tiburon', 'hipopotamo'], 'delfin', 'hipopotamo') || !par(['gallina', 'cocodrilo', 'lagarto'], 'gallina', 'cocodrilo') || !par(['humano', 'champinon', 'roble'], 'humano', 'champinon') || !par(['celacanto', 'rana', 'atun'], 'celacanto', 'rana')) fail('un trío de los que cuentan los textos ya no sale como dicen');
 if (ARB.comun('ballena', 'hipopotamo') !== 'whippomorfos' || ARB.comun('gallina', 'cocodrilo') !== 'arcosaurios' || ARB.comun('humano', 'champinon') !== 'opistocontos' || ARB.comun('humano', 'ecoli') !== 'luca' || ARB.comun('humano', 'chimpance') !== 'homininos' || ARB.comun('humano', 'raton') !== 'euarcontoglires') fail('un cruce de los que cuentan los textos ya no es el que dicen');
 if (!(PRI.viejo(e('arcosaurios')) <= PRI.viejo(e('saurios')) && e('arcosaurios').v < e('saurios').v)) fail('el antepasado de aves y cocodrilos ya no es posterior al que los une con los lagartos');
-if (!(NODO.homininos.o[0].r[1] < e('homininos').r[1])) fail('la otra estimación de humanos y chimpancés ya no acerca la fecha');
+const acercan = NODO.homininos.o;
+if (!(acercan.length === 2 && acercan[0].r[1] < e('homininos').r[1] && acercan[1].r[0] < acercan[0].r[1] && FUENTES[acercan[1].f].ano > FUENTES[acercan[0].f].ano)) fail('las otras dos estimaciones de humanos y chimpancés ya no acercan la fecha como cuenta la primera parada');
+/* la ficha de las bacterias dice de Betts y otros (2018), que no dan intervalo en su texto, que las ponen «hace menos de 3 400 millones de años» */
+const BACTERIAS_BETTS = 3400;
+if (!(BACTERIAS_BETTS < e('bacterias').r[1])) fail('la otra fecha de las bacterias ya no es posterior a la dibujada');
+/* las dos manchas de las que su ficha dice que son estrechas porque las fija el fósil: su extremo reciente es la edad mínima del fósil */
+for (const id of ['arcosaurios', 'lepidosaurios']) if (NODO[id].fos !== e(id).r[1] || !(e(id).r[0] - e(id).r[1] < 12)) fail('la mancha de', id, 'ya no es estrecha ni acaba en la edad de su fósil');
 if (NODO.eucariotas.z !== 'deb' || NODO.bacterias.z !== 'deb') fail('la nota del orden de las ramas dice que la raíz de eucariotas y bacterias está en debate');
 const moody = estDe('luca', 'moody24').r;
 const DEBE = {
   'ui «ayuda.encuentro»': [TOPE],
   'ui «lec.anade»': [TOPE],
   'ui «lec.anade.corta»': [TOPE],
-  'pasos.cerca.d': [M(e('homininos').r[0]), M(e('homininos').r[1]), ESPECIES_ALV, M(NODO.homininos.o[0].r[1])],
+  'pasos.cerca.d': [M(e('homininos').r[0]), M(e('homininos').r[1]), ESPECIES_ALV, acercan.length, acercan[0].r[1], acercan[1].r[0], acercan[1].r[1]],
   'pasos.aspecto.d': [M(e('whippomorfos').r[0]), M(e('whippomorfos').r[1]), 10, M(e('gnatostomados').r[0]), M(e('gnatostomados').r[1])],
   'pasos.reptiles.d': [M(e('arcosaurios').r[0]), M(e('arcosaurios').r[1])],
   'pasos.hongo.d': [M(e('opistocontos').r[0]), M(e('opistocontos').r[1])],
   'pasos.fondo.d': [M(e('luca').r[0]), M(e('luca').r[1]), moody[0], moody[1]],
   'pasos.red.d': [M(RED.r[0]), M(RED.r[1])],
+  'cruces.bacterias.d': [2021, 2018, M(BACTERIAS_BETTS)],
   'notas.niveles.n': [CERTEZAS.length],
   'notas.red.d': [M(RED.r[0]), M(RED.r[1]), RED.o[0].r[0], RED.o[0].r[1], M(RED.cloro.r[0]), M(RED.cloro.r[1])],
   'notas.catalogo.n': [SERES.length],
@@ -510,7 +518,8 @@ for (const lang of langs) {
   {
     const sabidas = new Set(); for (const c of CRUCES) for (const x of [c.e].concat(c.o || [])) for (const v of (x.r || []).concat(x.v != null ? [x.v] : [])) sabidas.add(v);
     for (const v of RED.r.concat(RED.o[0].r, RED.cloro.r)) sabidas.add(v);
-    for (const [what, s] of todos) if (/^(notas|pasos|cruces)\./.test(what) && typeof s === 'string') for (const x of figures(s, lang)) if (typeof x === 'number' && x >= 1e6 && ![...sabidas].some(v => rel(v * 1e6, x))) err(what, 'da una fecha que no está en los datos:', x / 1e6, 'Ma');
+    const deTexto = { 'cruces.bacterias.d': [BACTERIAS_BETTS] };   /* la única que solo está en una frase: su estudio no da intervalo */
+    for (const [what, s] of todos) if (/^(notas|pasos|cruces)\./.test(what) && typeof s === 'string') for (const x of figures(s, lang)) if (typeof x === 'number' && x >= 1e6 && ![...sabidas].concat(deTexto[what] || []).some(v => rel(v * 1e6, x))) err(what, 'da una fecha que no está en los datos:', x / 1e6, 'Ma');
   }
   /* ninguna cifra con más de cuatro dígitos seguidos sin el espacio de los miles */
   for (const [what, s] of todos) if (typeof s === 'string' && /\d{5,}/.test(s.replace(/\d[.,]\d+/g, ''))) err(what, 'tiene una cifra larga sin separar los miles');
