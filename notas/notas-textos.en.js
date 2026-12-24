@@ -654,7 +654,7 @@ const T = {
     },
     'gps': {
       titulo: 'Why GPS clocks gain 38 microseconds a day',
-      descripcion: c => `A clock on a GPS satellite gains ${c.neto} microseconds a day: altitude speeds it up by ${c.gana} and speed slows it down by ${c.pierde}. Satellite clocks leave the factory already corrected.`,
+      descripcion: c => `A clock on a GPS satellite gains ${c.neto} microseconds a day: altitude speeds it up by ${c.gana} and speed slows it down by ${c.pierde}. The clocks leave the factory already corrected.`,
       entrada: c => `A clock runs faster the higher it sits and slower the faster it moves. On a GPS satellite, altitude wins: the clock gains ${c.neto} microseconds a day compared with one on the ground.`,
       cuerpo: c => [
         ['h', 'Two effects, pulling opposite ways'],
@@ -740,21 +740,21 @@ const T = {
     },
     'luna-sur': {
       titulo: 'Why the Moon looks upside down from the southern hemisphere',
-      descripcion: c => `The Moon is the same and so is its phase. What changes is which way you face and what you call up: from Madrid to Cape Town, the disc turns ${c.giro}°.`,
-      entrada: () => 'The Moon does not change: you do. Someone looking at it from the south faces north, with a different vertical, and sees the same disc turned half a circle.',
+      descripcion: c => `The Moon is the same and so is its phase. What changes is which way you face and which way is up for you: from Madrid to Cape Town, the disc turns ${c.giro}°.`,
+      entrada: () => 'The Moon does not change: you do. Someone looking at it from the south faces north, with a different vertical, and sees the same disc turned through half a circle.',
       cuerpo: c => [
-        ['h', 'The same disc, another vertical'],
+        ['h', 'The same disc, a different vertical'],
         ['p', `On ${c.dia} March 2027 the Moon will be at first quarter. In Madrid it will reach the highest point of its path at ${c.horaMadrid}, ${c.altMadrid}° above the southern horizon, with its right half lit and its north pole almost at the top, ${c.norteMadrid}° from the vertical.`],
-        ['p', `That same day, in Cape Town, it will reach its highest point at ${c.horaCabo}, ${c.altCabo}° above the northern horizon. The lit half will be the left one and the Moon’s north pole will be at the bottom, ${c.norteCabo}° from the vertical. From one city to the other, the disc turns ${c.giro}°.`],
+        ['p', `That same day, in Cape Town, it will reach its highest point at ${c.horaCabo}, ${c.altCabo}° above the northern horizon. The lit half will be the left, and the Moon’s north pole will be at the bottom, ${c.norteCabo}° from the vertical. From one city to the other, the disc turns ${c.giro}°.`],
         ['fig', 'discos'],
         ['p', `Nothing has happened to the Moon between one look and the other. Everyone calls “up” the direction that points away from the centre of the Earth, and Madrid and Cape Town are ${c.latitudes}° of latitude apart. On top of that, one looks south to find the Moon and the other looks north. It is as if two people lay on the floor, head to head, looking at the same drawing on the ceiling: what is the right way up for one is upside down for the other.`],
         ['h', 'The boundary is not the equator'],
         ['p', `What separates the two ways of seeing it is not the equator but the point on Earth that has the Moon directly overhead. Anyone north of that point looks for it towards the south; anyone south of it, towards the north. That day the point will be at ${c.frontera}° north, close to the furthest it ever gets from the equator, about ${c.tope}°.`],
         ['p', 'That is why at mid-latitudes the rule never fails: Madrid always sees it one way and Cape Town the other. [Between the tropics, and up to some five degrees beyond, it depends on the day](#frontera), and there are nights when the Moon passes through the zenith and has no clear “up”.'],
-        ['h', 'It also turns through the night'],
+        ['h', 'It also turns during the night'],
         ['p', `There is a third case, and it does not take a change of hemisphere. In [Quito](#quito), on the equator, that Moon will set at ${c.horaQuito} with its north pole ${c.norteQuito}° from the vertical: lying on its side, lit part towards the horizon, like a bowl.`],
         ['p', 'Anywhere on Earth the Moon turns as it crosses the sky, because the Earth rotates and the observer changes position with respect to it. What tells one hemisphere from the other is the direction: seen from the north it turns clockwise; from the south, the other way.'],
-        ['p', 'The phase, on the other hand, is the same for everyone at the same instant: it depends on how the Sun, the Earth and the Moon are arranged, not on the place. In the exhibit you can put [Madrid](#madrid) next to [Cape Town](#cabo) and move the clock.'],
+        ['p', 'The phase, on the other hand, is the same for everyone at the same instant: it depends on how the Sun, the Earth and the Moon are arranged, not on where you are. In the exhibit you can put [Madrid](#madrid) next to [Cape Town](#cabo) and change the time.'],
       ],
       figs: {
         'discos': {
@@ -765,7 +765,7 @@ const T = {
       },
       boton: 'Madrid and Cape Town, side by side, that same evening. At a single instant the turn is not exactly half a circle: each city has the Moon at a different point of its path across the sky.',
       cifras: c => [
-        [`${c.giro}°`, `Turn of the disc between Madrid and Cape Town, each when the Moon crosses its meridian on ${c.dia} March 2027. Calculated with the exhibit’s series; the error is under a degree.`, 'est'],
+        [`${c.giro}°`, `Turn of the disc between Madrid and Cape Town, each taken when the Moon crosses its meridian on ${c.dia} March 2027. Calculated with the exhibit’s series; the error is under a degree.`, 'est'],
         [`${c.horaMadrid}, ${c.horaCabo} and ${c.horaQuito}`, 'Local times of the meridian crossing in Madrid and in Cape Town, and of moonset in Quito, already after midnight. Calculated; they may be out by a couple of minutes.', 'est'],
         [`${c.altMadrid}° and ${c.altCabo}°`, 'Height of the Moon above the horizon at those two crossings, not counting refraction.', 'est'],
         [`${c.frontera}°`, 'Latitude of the point that will have the Moon at the zenith at the moment of first quarter. Calculated.', 'est'],
