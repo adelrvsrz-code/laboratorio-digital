@@ -818,7 +818,7 @@ const T = {
     },
     'ruedas': {
       titulo: 'Why wheels spin backwards on video',
-      descripcion: c => `A camera does not watch the wheel turn: it looks ${c.fps} times a second. If between two looks each spoke nearly reaches the place of the next, it seems to go backwards.`,
+      descripcion: c => `A camera does not watch the wheel turn: it looks ${c.fps} times a second. If, between one look and the next, each spoke almost reaches the place of the one ahead, the wheel seems to go backwards.`,
       entrada: () => 'A camera does not see motion: it takes separate pictures. If between one picture and the next each spoke almost reaches the place of the spoke ahead, it seems to have slipped back a little.',
       cuerpo: c => [
         ['h', 'Separate pictures'],
@@ -827,12 +827,12 @@ const T = {
         ['fig', 'muestras'],
         ['h', 'At what speed it happens'],
         ['p', `With an ordinary wheel, ${c.diam} cm across and ${c.perim} m around, and a camera at ${c.fps} frames a second, that happens at about ${c.vAtras} km/h. The wheel makes ${c.vueltas} turns a second and on screen appears to make ${c.vistas}, the wrong way.`],
-        ['p', `A little faster, at ${c.vQuieta} km/h, each spoke lands exactly where the previous one was and the wheel [seems to stand still](#quieta) while the car moves on. At ${c.vAdelante} km/h it turns forwards again, slowly. And the cycle repeats: at ${c.vQuieta2} km/h it stops once more.`],
-        ['p', `Below ${c.vLimite} km/h there is no trick. Up to there the spokes advance less than half a gap per frame and the short path is the true one. It is the general rule of sampling: to follow something that repeats you need more than 2 samples per cycle. [With fewer](#limite), the samples tell a different story.`],
+        ['p', `A little faster, at ${c.vQuieta} km/h, each spoke lands exactly where the one ahead was, and the wheel [seems to stand still](#quieta) while the car moves on. At ${c.vAdelante} km/h it turns forwards again, slowly. And the cycle repeats: at ${c.vQuieta2} km/h it stops once more.`],
+        ['p', `Below ${c.vLimite} km/h there is no trick. Up to that speed the spokes advance less than half a gap per frame, and the short path is the true one. This is the general rule of sampling: to follow something that repeats you need more than 2 samples per cycle. [With fewer](#limite), the samples tell a different story.`],
         ['fig', 'plegado'],
         ['h', 'It is not about wheels'],
-        ['p', 'The same thing happens to any signal measured in steps. A sound recorded with too few samples a second does not lose its high notes: it turns them into low ones that were never there. That is why a CD takes 44 100 samples a second, more than twice the 20 000 Hz a young ear can reach, and why whatever does not fit is filtered out before sampling.'],
-        ['p', 'The speeds in this note hold for that tyre, that wheel and that camera. With another number of spokes, another size or another frame rate they all change, and if each frame lasts long enough the spokes come out blurred and there is nothing to mistake. This note is only about cameras: what people sometimes think they see with the naked eye is a different discussion.'],
+        ['p', 'The same thing happens to any signal measured at intervals. A sound recorded with too few samples a second does not lose its high notes: it turns them into low ones that were never there. That is why a CD holds 44 100 samples a second, more than twice the 20 000 Hz a young ear can hear, and why whatever does not fit is filtered out before sampling.'],
+        ['p', 'The speeds in this note hold for that tyre, that wheel and that camera. With a different number of spokes, a different size or a different frame rate they all change, and if each frame lasts long enough the spokes come out blurred and there is nothing to mistake. This note is only about cameras: what people sometimes think they see with the naked eye is another matter.'],
         ['p', 'In the exhibit the same trick is played on a wave: [a tone almost as fast as the samples](#expo) leaves in them a slow wave going the other way.'],
       ],
       figs: {
@@ -851,11 +851,11 @@ const T = {
       cifras: c => [
         [`${c.fps} a second`, 'Frames in cinema. It is an industry convention; video uses other rates.', 'conv'],
         [`${c.diam} cm`, `Diameter of a 205/55 R16 tyre, calculated from its nominal dimensions; it is ${c.perim} m around. Rolling under load it measures slightly less.`, 'est'],
-        [`${c.vAtras}, ${c.vQuieta} and ${c.vAdelante} km/h`, `Speeds at which that wheel, with ${c.radios} spokes and at ${c.fps} frames a second, appears to go backwards, stand still and go forwards. At ${c.vAtras} km/h it turns ${c.real}° per frame and appears to turn ${c.visto}°, out of the ${c.hueco}° between two spokes; it makes ${c.vueltas} turns a second and appears to make ${c.vistas}. It is seen standing still again at ${c.vQuieta2} km/h.`, 'est'],
-        [`${c.vLimite} km/h`, 'Speed up to which that wheel is seen turning as it does: the spokes advance less than half a gap per frame.', 'est'],
+        [`${c.vAtras}, ${c.vQuieta} and ${c.vAdelante} km/h`, `Speeds at which that wheel, with ${c.radios} spokes and at ${c.fps} frames a second, appears to go backwards, stand still and go forwards. At ${c.vAtras} km/h it turns ${c.real}° per frame and appears to turn ${c.visto}°, out of the ${c.hueco}° between two spokes; it makes ${c.vueltas} turns a second and appears to make ${c.vistas}. It appears to stand still again at ${c.vQuieta2} km/h.`, 'est'],
+        [`${c.vLimite} km/h`, 'Speed up to which that wheel appears to turn as it really does: the spokes advance less than half a gap per frame.', 'est'],
         ['More than 2 per cycle', 'The samples needed to avoid mistaking a wave for a slower one. This is the sampling theorem.', 'mat'],
         ['44 100 a second', 'Samples on an audio CD.', 'conv'],
-        ['20 000 Hz', 'Roughly the highest pitch a young ear can reach.', 'est'],
+        ['20 000 Hz', 'Roughly the highest pitch a young ear can hear.', 'est'],
       ],
       fuentes: [
         'The rotations and speeds are our own calculation, with the same sampling functions the exhibit uses.',
