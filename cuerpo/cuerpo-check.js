@@ -375,8 +375,8 @@ const ARGS = (F, T) => {
   const queda = [['6', '100', hace(d(120)), '5', '13'], ['12', mil, hace(y(10)), '11', '36']], nino = [['3', mil], ['2', '100']];
   return {
     paso: [[3, 12], [11, 12]], hace: [[y(10)], [d(80)]], decada: [['50', '100'], ['3', mil]],
-    lecCenso: [[N(38e12), N(30e12)], [N(44e12), N(21e12)]], lecRojos: [['84'], ['79']], lecNucleo: [[N(3.3e12), '11'], [N(2.4e12), '18']], lecPesar: [[g(200), kg(70), '8'], [g(150), kg(63), '6']], lecCarne: [[pc(71), pc(.2, 1)], [pc(64), pc(.3, 1)]], lecFuera: [[kg(24)], [kg(21)]],
-    lecQueda: queda, lecQuedaKg: queda, lecNino: nino, lecNinoKg: nino, lecSin: [['3'], ['12']], lecSinKg: [['11'], ['84']], lecHoy: [[N(3.6e11)], [N(3.5e11)]],
+    lecCenso: [[N(38e12), N(30e12)], [N(44e12), N(21e12)]], lecRojos: [['84'], ['79']], lecNucleo: [[N(3.3e12), '11'], [N(2.4e12), '18']], lecNucleoC: [[N(3.3e12), '11'], [N(2.4e12), '18']], lecPesar: [[g(200), kg(70), '8'], [g(150), kg(63), '6']], lecCarne: [[pc(71), pc(.2, 1)], [pc(64), pc(.3, 1)]], lecFuera: [[kg(24)], [kg(21)]],
+    lecQueda: queda, lecQuedaC: queda, lecQuedaKg: queda, lecQuedaKgC: queda, lecNino: nino, lecNinoC: nino, lecNinoKg: nino, lecNinoKgC: nino, lecSin: [['3'], ['12']], lecSinKg: [['11'], ['84']], lecHoy: [[N(3.6e11)], [N(3.5e11)]],
     ariaEdad: [[y(40)], [y(71)]], fiSon: [[N(2.49e13), pc(84)], [N(2.5e8), pc(.1, 1)]], fiPesan: [[kg(2.5), pc(5.4, 1)], [kg(19.8), pc(43)]], fiGranos: [['151', '52'], ['0', '790']], fiSiguen: [[pc(50), hace(y(7))], [pc(13), hace(d(80))]], fiSin: [[]],
     cvTu: [[kg(46)], [kg(41)]], cvPorCelula: [[F.fixed(1.3, 1)], [F.fixed(2.2, 1)]], cvPorNucleo: [['11'], ['18']], cvPorNucleoC: [['11'], ['18']], cvMargen: [[pc(25)], [pc(30)]], cvMargenC: [[pc(25)], [pc(30)]], cvMargenCC: [[pc(25)], [pc(30)]], cvGrano: [[N(1e10)], [N(2e10)]], cvGranoKg: [[g(25)], [g(50)]],
     cvYa: [[hace(y(7))], [hace(d(80))]], cvYaKg: [[hace(y(7))], [hace(d(80))]], cvYaC: [[hace(y(7))], [hace(d(80))]], cvYaKgC: [[hace(y(7))], [hace(d(80))]], cvYaCC: [[hace(y(7))], [hace(d(80))]],
@@ -387,8 +387,9 @@ const ARGS = (F, T) => {
 };
 /* las cifras que una frase pone por su cuenta, además de las que recibe */
 const PONE = { lecRojos: [100], cvGrano: [1], cvGranoKg: [1], prNeuronas: [14], prTendon: [14] };
-/* lo mismo dicho de más largo a más corto: el dibujo pone lo primero que cabe */
-const CORTAS = [['ui', 'cv.bacterias', 'cv.bacterias.c', 'cv.bacterias.m'], ['ui', 'cv.renovadas', 'cv.renovadas.c'], ['f', 'cvPorNucleo', 'cvPorNucleoC'], ['f', 'cvYa', 'cvYaC', 'cvYaCC'], ['f', 'cvYaKg', 'cvYaKgC', 'cvYaCC'], ['f', 'cvNino', 'cvNinoC'], ['f', 'cvNinoKg', 'cvNinoKgC'], ['f', 'cvEstudios', 'cvEstudiosC'], ['f', 'cvSin', 'cvSinC'], ['f', 'cvSinKg', 'cvSinC'], ['f', 'cvMargen', 'cvMargenC', 'cvMargenCC']];
+/* lo mismo dicho de más largo a más corto: el dibujo, y la lectura si no le cabe ni la primera frase, ponen lo primero que cabe */
+const CORTAS = [['ui', 'cv.bacterias', 'cv.bacterias.c', 'cv.bacterias.m'], ['ui', 'cv.renovadas', 'cv.renovadas.c'], ['f', 'cvPorNucleo', 'cvPorNucleoC'], ['f', 'cvYa', 'cvYaC', 'cvYaCC'], ['f', 'cvYaKg', 'cvYaKgC', 'cvYaCC'], ['f', 'cvNino', 'cvNinoC'], ['f', 'cvNinoKg', 'cvNinoKgC'], ['f', 'cvEstudios', 'cvEstudiosC'], ['f', 'cvSin', 'cvSinC'], ['f', 'cvSinKg', 'cvSinC'], ['f', 'cvMargen', 'cvMargenC', 'cvMargenCC'],
+  ['f', 'lecNucleo', 'lecNucleoC'], ['f', 'lecQueda', 'lecQuedaC'], ['f', 'lecQuedaKg', 'lecQuedaKgC'], ['f', 'lecNino', 'lecNinoC'], ['f', 'lecNinoKg', 'lecNinoKgC']];
 /* los textos que se escriben en el dibujo: ninguno puede llevar «₂», que las tipografías no traen */
 const DEL_LIENZO = /^(ui «cv\.|f\.(cv|pr|hace|decada)|fichas\.\w+\.n|nino\.)/;
 const texts = {}, summary = [], figSummary = [];
@@ -425,8 +426,8 @@ for (const lang of langs) {
       const dice = figures(s, lang), quiere = enOrden(a.flatMap(v => figures(String(v), lang)).concat(PONE[k] || [])); if (!iguales([...new Set(dice)], [...new Set(quiere)])) err('f.' + k, 'dice', j(dice), 'y debería decir', j(quiere)); });
   }
   for (const [g, ...ks] of CORTAS) { const l = ks.map(k => g === 'ui' ? T.ui[k] : T.f[k](...args[k][0])); if (l.some((s, i) => i && s.length >= l[i - 1].length)) err(ks.join(', '), 'deben ir de más largo a más corto'); }
-  /* bajo la cifra grande, al pesar, lo que se acorta no es la unidad */
-  for (const k of ['cvYaKg', 'cvYaKgC', 'cvNinoKg', 'cvNinoKgC']) if (!/\bkilos\b/.test(T.f[k](...args[k][0]))) err('f.' + k, 'no dice que son kilos');
+  /* bajo la cifra grande y en la lectura, al pesar, lo que se acorta no es la unidad */
+  for (const k of ['cvYaKg', 'cvYaKgC', 'cvNinoKg', 'cvNinoKgC', 'lecQuedaKgC', 'lecNinoKgC']) if (!/\bkilos\b/.test(T.f[k](...args[k][0]))) err('f.' + k, 'no dice que son kilos');
   T.todos = Object.fromEntries(todos);
   /* cada texto dice las cifras que salen de los datos, y ninguna más. De cada nota, el título y el texto juntos */
   const cabe = (x, n) => typeof x === typeof n && (typeof x === 'string' ? x === n : rel(x, n)), mira = (what, s, nums) => { const figs = figures(s, lang);

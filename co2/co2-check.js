@@ -307,7 +307,7 @@ const DEBE = {
   'ui «cv.bomba»': [14],
   'ui «cv.bomba.c»': [14],
   'ui «cv.modelos1000»': [EJE.cambio],
-  'ui «lec.bomba.fin»': [14, BOMBA.desde + BOMBA.v.length - 1],
+  'ui «lec.dia0»': [100], 'ui «lec.bomba.fin»': [14, BOMBA.desde + BOMBA.v.length - 1],
   'ui «ayuda.pulso»': [100, MAR.gtc * 1e9],
   'ui «ayuda.mar»': [100, MODOS.length],
   'ui «ayuda.arrastrar.que»': [sala('mar')],
@@ -349,8 +349,8 @@ const ARGS = (F, T) => {
   const y = t => F.withWord(t, 'y'), ppm = p => F.withUnit(F.fixed(p, 0), 'ppm'), pc = x => F.pct(x / 100), kg = x => F.withUnit(F.fixed(x, 0), 'kg'), t = x => F.withWord(x, 't');
   return {
     paso: [[3, 15], [12, 15]], mas: [['13'], ['9']], entre: [['14', '19'], ['2', kg(8)]], alos: [[y(1)], [y(1000)]], unos: [[kg(48)], [t(1.8e10)]], despues: [[y(1)], [y(35)]],
-    lecDia0: [[kg(117) + ' ' + T.cantidades.deposito.q], [t(42.8e9) + ' ' + T.cantidades.mundo.q]], lecAire: [[y(100), '41', '13'], [y(20), '60', '14']], lecCuanto: [[kg(117), '48', '15'], [t(42.8e9), F.fmtCount(1.8e10), F.fmtCount(5.6e9)]],
-    lecResto: [['33', '12', '24', '23'], ['59', '12', '16', '14']], lecLargo: [[y(1e4), '6', '11'], [y(2000), '13', '16']], lecCuantoEntre: [[kg(117), '7', '13'], [t(366e9), F.fmtCount(6.6e9), F.fmtCount(2.5e10)]],
+    lecDia0: [[kg(117) + ' ' + T.cantidades.deposito.q], [t(42.8e9) + ' ' + T.cantidades.mundo.q]], lecAire: [[y(100), '41', '13'], [y(20), '60', '14']], lecAireBreve: [[y(100), '41', '13'], [y(20), '60', '14']], lecCuanto: [[kg(117), '48', '15'], [t(42.8e9), F.fmtCount(1.8e10), F.fmtCount(5.6e9)]],
+    lecResto: [['33', '12', '24', '23'], ['59', '12', '16', '14']], lecLargo: [[y(1e4), '6', '11'], [y(2000), '13', '16']], lecLargoBreve: [[y(1e4), '6', '11'], [y(2000), '13', '16']], lecCuantoEntre: [[kg(117), '7', '13'], [t(366e9), F.fmtCount(6.6e9), F.fmtCount(2.5e10)]],
     cvDemas: [['47'], ['28']], cvTodos: [['47'], ['52']], cvTuyos: [['28', '8'], ['19', '3']], cvIdos: [['39'], ['44']], cvIdosC: [['39'], ['44']], cvGrano: [['99'], ['87']], cvGranoC: [[]],
     lecMol0: [['389', '47'], ['426', '52']], lecMol: [[y(20), '28', '8'], [y(1), '45', '40']], lecMolSin: [[y(20), '28'], [y(1), '45']], lecBomba: [[y(20), '1964', pc(27)], [y(1), '1965', pc(91)]], lecBomba0: [['1964'], ['1965']],
     lecDisolver: [['70'], ['68']], lecReaccionar: [[ppm(426), '27'], [ppm(1000), '51']], lecCarbonato: [[pc(72)], [pc(58)]], lecCaliza: [[ppm(426), '7'], [ppm(280), '6']], lecCalizaBreve: [['7'], ['6']], lecModelos: [['25', '9'], ['15', '5']],

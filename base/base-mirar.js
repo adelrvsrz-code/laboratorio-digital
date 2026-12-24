@@ -5,8 +5,8 @@
 'use strict';
 
 /* `semilla`, el azar de la visita; en negativo, el contrario: donde uno saca un número bajo, el otro lo saca alto. `dia`, el día en
-   que ocurre. Lo demás, de la ficha de la exposición (FICHA, en base-pruebas.js). */
-function mirar(semilla, dia, { cifra, escena, dibujado, encima }) {
+   que ocurre. `letras`: ya están, como para quien vuelve. Lo demás, de la ficha de la exposición (FICHA, en base-pruebas.js). */
+function mirar(semilla, dia, { cifra, escena, dibujado, encima, letras }) {
   /* ---------- el mismo azar y el mismo día en todas las visitas: un fallo se repite ---------- */
   let s = Math.abs(semilla) >>> 0;
   Math.random = () => {
@@ -18,6 +18,10 @@ function mirar(semilla, dia, { cifra, escena, dibujado, encima }) {
     constructor(...a) { a.length ? super(...a) : super(Reloj.now() + salto); }
     static now() { return Reloj.now() + salto; }
   };
+  /* Si las letras llegan tarde, la página vuelve a medir y tapa lo que no midió a tiempo. Quien vuelve ya las tiene: lo que la página
+     deja para dentro de un momento ocurre después de que lleguen */
+  const luego = window.setTimeout;
+  if (letras) window.setTimeout = (f, ms, ...a) => luego(async () => { if (document.fonts.status === 'loading') { await document.fonts.ready; await new Promise(si => luego(si)); } f(...a); }, ms);
   /* cuántas veces se ha preparado para sonar */
   let sonidos = 0;
   if (window.AudioContext) window.AudioContext = class extends AudioContext { constructor(...a) { super(...a); sonidos++; } };
@@ -98,10 +102,11 @@ function mirar(semilla, dia, { cifra, escena, dibujado, encima }) {
   const controles = () => qq(PULSA, marco()).filter(e => enMarco(e) && seVe(e) && !e.closest('[inert]') && caja(e).width >= 3 && caja(e).height >= 3);
   const apagado = e => e.disabled || e.getAttribute('aria-disabled') === 'true';
   const enParrafo = e => e.tagName === 'A' && !!e.closest('p,dd,li') && !e.closest('.idioma');      // un enlace dentro de un texto mide lo que su letra
-  /* la parte de la pantalla en la que se ve un elemento: lo que asoma de las cajas en las que está; `tira`, si alguna se desplaza */
-  const ventana = e => {
+  /* la parte de la pantalla en la que se ve un elemento: lo que asoma de las cajas en las que está; `tira`, si alguna se desplaza.
+     Lo que lleva escrito, además, está en la suya: `ventana(e, e)` */
+  const ventana = (e, desde = e.parentElement) => {
     const v = { l: 0, t: 0, r: ANCHO(), b: ALTO(), tira: false };
-    for (let f = e.parentElement; f && f !== document.documentElement; f = f.parentElement) {
+    for (let f = desde; f && f !== document.documentElement; f = f.parentElement) {
       const c = estilo(f), modo = c.overflowX + c.overflowY;
       if (/auto|scroll|hidden|clip/.test(modo)) { const r = caja(f); v.l = Math.max(v.l, r.left); v.t = Math.max(v.t, r.top); v.r = Math.min(v.r, r.right); v.b = Math.min(v.b, r.bottom); }
       if (/auto|scroll/.test(modo)) v.tira = true;
@@ -173,7 +178,7 @@ function mirar(semilla, dia, { cifra, escena, dibujado, encima }) {
     for (const e of [m, ...qq('*', m)]) {
       if (e.closest('svg,script,style,.sr,canvas') || (dibujado && e.closest(dibujado)) || !enMarco(e) || !seVe(e)) continue;
       const textos = [...e.childNodes].filter(t => t.nodeType === 3 && T(t.data)); if (!textos.length) continue;
-      const v = ventana(e), k = recorte(e); if (k.r - k.l < 3 || k.b - k.t < 3) continue;      // escondido a propósito: solo se oye
+      const v = ventana(e, e), k = recorte(e); if (k.r - k.l < 3 || k.b - k.t < 3) continue;      // escondido a propósito: solo se oye
       let bloque = e; while (bloque.parentElement && estilo(bloque).display.startsWith('inline') && !bloque.matches('button,a.mas')) bloque = bloque.parentElement;
       for (const t of textos) {
         const g = document.createRange(); g.selectNodeContents(t);
@@ -197,7 +202,7 @@ function mirar(semilla, dia, { cifra, escena, dibujado, encima }) {
     return { n, mal: mal.filter((x, i) => mal.findIndex(y => y.join() === x.join()) === i), dibujo };
   }
 
-  window.__mira = { T, q, qq, seVe, apagado, asoma, centro, campo, como, controles, estado, grupos, marcada, mandos, quieto, oir, sonidos: () => sonidos, tactil, nombres, cabe };
+  window.__mira = { T, q, qq, seVe, apagado, asoma, centro, campo, como, controles, cabecera, estado, grupos, marcada, mandos, quieto, oir, sonidos: () => sonidos, tactil, nombres, cabe };
 }
 
 module.exports = { mirar };

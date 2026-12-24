@@ -479,33 +479,38 @@ function montarControles() {
 }
 const marcar = (lista, ...v) => { for (const c of lista) c.setAttribute('aria-pressed', v.includes(c.dataset.v)); };
 
-/* La lectura, frase a frase y de más a menos necesaria. Mientras se pregunta, el resultado aún no se dice */
+/* La lectura, frase a frase y de más a menos necesaria, y en `breve`, lo que se dice donde no cabe ni la primera. Mientras se
+   pregunta, el resultado aún no se dice */
 function lectura() {
+  breve = '';
   if (S.vista === 'moneda') {
-    if (!visto()) return [T.f.lecEscribe(ent(QUIENES))];
+    if (!visto()) return [T.f.lecEscribe(ent(QUIENES)), T.ui['lec.cuando']];
     const s = [], toca = ent(TOCA.racha), hay = ent(ESCRITAS.reduce((c, n, i) => c + (ENC.larga(comoSerie(i)) >= MONEDA.racha ? n : 0), 0) / QUIENES * 100);
-    if (S.t.length === MONEDA.n) { const l = ENC.larga(S.t), corta = l < MONEDA.racha, q = corta ? 1 - ENC.pLarga(MONEDA.n, l + 1) : ENC.pLarga(MONEDA.n, l), n = ESCRITAS[numeroDe(S.t)]; s.push(T.f.lecTuya(l, corta, q < .01 ? deCada(q) : ent(100 * q), q < .01), T.f.lecIguales(n, ent(n), ent(QUIENES), ent(TOCA.igual))); }
-    s.push(T.f.lecRachas(hay, toca)); return s;
+    if (S.t.length === MONEDA.n) { const l = ENC.larga(S.t), corta = l < MONEDA.racha, q = corta ? 1 - ENC.pLarga(MONEDA.n, l + 1) : ENC.pLarga(MONEDA.n, l), n = ESCRITAS[numeroDe(S.t)]; s.push(T.f.lecTuya(l), T.f.lecMoneda(corta, q < .01 ? deCada(q) : ent(100 * q), q < .01), T.f.lecIguales(n, ent(n), ent(QUIENES), ent(TOCA.igual))); }
+    s.push(T.f.lecRachas(hay, toca)); breve = T.ui['lec.evita']; return s;
   }
   if (S.vista === 'encuesta') {
     const r = V.f < 9 || subiendo() ? null : resultados(), m = puntos(margen()), N = habitantes(), s = [], e = r && S.sel !== null && S.sel < S.k ? r.e[S.sel] : null;
     if (!r) s.push(T.f.lecPreguntando(muchas(S.n), S.k > 1 && !subiendo() ? ent(S.k) : ''));
-    else if (S.k >= TANDA / 5) s.push(T.f.lecCien(ent(r.dentro), ent(S.k), S.k - r.dentro ? puntos(Math.max(r.max, -r.min)) : ''));
+    else if (S.k >= TANDA / 5) { s.push(T.f.lecCien(ent(r.dentro), ent(S.k), S.k - r.dentro ? puntos(Math.max(r.max, -r.min)) : '')); breve = T.f.lecCien(ent(r.dentro), ent(S.k), ''); }
     else if (e !== null) s.push(T.f.lecUna(pct(S.p + e), puntos(e), Math.round(10 * e)));
-    s.push(T.f.lecMargen(muchas(S.n), m)); if (r && r.otro) s.push(T.f.lecOtro(r.otro, ent(r.otro))); if (S.n > N / 20) s.push(T.f.lecPueblo(muchas(N), F.pct(S.n / N))); else if (N > 1e6) s.push(T.ui['lec.pais']); return s;
+    s.push(T.f.lecMargen(muchas(S.n), m)); breve = breve || T.f.lecMargenC(muchas(S.n), m); if (r && r.otro) s.push(T.f.lecOtro(r.otro, ent(r.otro))); if (S.n > N / 20) s.push(T.f.lecPueblo(muchas(N), F.pct(S.n / N))); else if (N > 1e6) s.push(T.ui['lec.pais']); return s;
   }
   if (S.modo === 'tortilla') { const p = losPares(); return [T.f.lecTortilla(S.a, S.b, puntos(p.d), Math.round(10 * p.d)), T.f.lecAzar(deCada(p.q)), T.ui[p.q > .05 ? 'lec.puede' : 'lec.no'], T.ui['lec.cis']]; }
-  const i = desdeQue(S.desde), n = URNAS.n - i, [c, de] = deCien(aciertan(i), n), s = [];
-  if (S.r !== 1) s.push(T.f.lecResponde(F.num(Math.abs(S.r)), S.r > 0, puntos(irse(S.r))), T.ui['lec.mas']); s.push(T.f.lecUrnas(ent(n), i ? muchas(S.desde) : '', c, de), T.ui['lec.solo']); return s;
+  const i = desdeQue(S.desde), n = URNAS.n - i, [c, de] = deCien(aciertan(i), n), son = [ent(n), i ? muchas(S.desde) : '', c, de], s = [];
+  if (S.r !== 1) s.push(T.f.lecResponde(F.num(Math.abs(S.r)), S.r > 0, puntos(irse(S.r))), T.ui['lec.mas']); s.push(T.f.lecUrnas(...son), T.ui['lec.solo']);
+  breve = S.r !== 1 ? T.f.lecRespondeC(S.r > 0, puntos(irse(S.r))) : T.f.lecUrnasC(...son); return s;
 }
 /* Donde la lectura tiene tope de alto (las pantallas bajas y los pasos de aprieto), no se corta a media frase: se le quitan
-   frases enteras, las últimas, hasta que cabe; y si no cabe ni la primera, nada: lo que diría está en el dibujo. Entera se le
-   dice siempre a quien usa un lector de pantalla. */
-let frases = [];
+   frases enteras, las últimas, hasta que cabe; si no cabe ni la primera, se pone la breve; y si tampoco, nada: lo que diría está
+   en el dibujo. Entera se le dice siempre a quien usa un lector de pantalla. */
+let frases = [], breve = '';
 function ajustarLectura() {
   const sobra = () => lecturaEl.scrollHeight > lecturaEl.clientHeight + 1;
   let n = frases.length; txt(lecturaEl, frases.join(' '));
-  while (n > 0 && sobra()) txt(lecturaEl, frases.slice(0, --n).join(' '));
+  while (n > 1 && sobra()) txt(lecturaEl, frases.slice(0, --n).join(' '));
+  if (breve && sobra()) txt(lecturaEl, prose(breve));
+  if (sobra()) txt(lecturaEl, '');
 }
 /* un mando y su valor */
 const poner = (r, sal, v, s, mas) => { if (+r.value !== v) r.value = v; txt(sal, s); r.setAttribute('aria-valuetext', mas || s); };

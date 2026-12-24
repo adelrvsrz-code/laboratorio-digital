@@ -175,11 +175,13 @@ const T = {
     lecSuelta: (r, c, a, b) => `En ${r}, la Tierra cae ${c} hacia la Luna. El agua de delante, que está más cerca, cae ${a}; la de detrás, ${b}.`,
     lecTierra: (r, a, b) => `En ${r}, el agua de delante le saca ${a} a la Tierra y la de detrás se queda ${b} atrás: son dos bultos.`,
     lecDibujo: (fase, que, a, l) => que === 'juntos' ? `Con ${fase}, la Luna y el Sol estiran el mar en la misma dirección: son las mareas vivas, de ${a} en el dibujo.` : que === 'cruzados' ? `En ${fase}, el Sol estira el mar cruzado con la Luna y le quita una parte: son las mareas muertas, de ${a} en el dibujo.` : `Con ${fase}, el Sol ${que === 'igual' ? 'ni ayuda ni estorba' : que === 'suma' ? 'ayuda' : 'estorba'} a la Luna: la marea del dibujo es de ${a}, ` + (que === 'igual' ? 'con él o sin él.' : `y sin él sería de ${l}.`),
+    lecDibujoC: (fase, que, a) => (que === 'juntos' ? `Con ${fase}, mareas vivas: ` : que === 'cruzados' ? `En ${fase}, mareas muertas: ` : `Con ${fase}, el Sol ${que === 'igual' ? 'ni ayuda ni estorba' : que === 'suma' ? 'ayuda' : 'estorba'} a la Luna: `) + `${a} en el dibujo.`,
     lecMes: (n, z, d1, m1, d2, m2) => `En ${n}, ese día, es de ${z}. La mayor del mes, el ${d1}, es de ${m1}; la menor, el ${d2}, de ${m2}.`,
     lecAcierto: n => `En verde, el mar donde la pleamar llega con la Luna, con una hora de margen: ${n} de cada 100 partes.`,
     lecRetraso: (n, r, va) => va === 0 ? `En ${n} sí llega con ella.` : `En ${n} llega, de media, ${r} ${va > 0 ? 'después' : 'antes'}.`,
     lecUnaAlDia: n => `En ${n} muchos días solo hay una marea, y no va con el paso de la Luna.`,
     lecAltura: (n, z, lado, si, dibujo) => (dibujo ? `Si hiciera caso al dibujo, el mar en ${n} estaría ` : `En ${n}, el mar está `) + (lado ? `${z} ${lado > 0 ? 'sobre' : 'bajo'}` : 'en') + ' su nivel medio, y ' + (dibujo ? si ? 'subiendo.' : 'bajando.' : si ? 'sube.' : 'baja.'),
+    lecAlturaC: (z, lado, dibujo) => (dibujo ? 'Según el dibujo, el mar estaría ' : 'El mar está ') + (lado ? `${z} ${lado > 0 ? 'sobre' : 'bajo'}` : 'en') + ' su nivel medio.',
     lecVa: (h, r, va) => `La pleamar de ${/^1:/.test(h) ? 'la' : 'las'} ${h} ` + (va === 0 ? 'llega con la Luna.' : `llega ${r} ${va > 0 ? 'después de pasar la Luna' : 'antes de pasar la Luna'}.`),
 
     retraso: (r, va) => va === 0 ? 'llega con la Luna' : `${r} ${va > 0 ? 'después de la Luna' : 'antes que la Luna'}, de media`,
