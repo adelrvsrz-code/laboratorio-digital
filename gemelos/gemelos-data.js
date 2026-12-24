@@ -19,7 +19,7 @@ const VISTAS = ['luz', 'viaje'];
    Parker Solar Probe en su paso más cercano al Sol, el 24 de diciembre de 2024 (NASA). litio: los iones de litio de
    Botermann y otros (2014). nave: la de la sala 2. muon: los muones de la atmósfera que midieron Frisch y Smith
    (1963). anillo: los muones del anillo de almacenamiento del CERN (Bailey y otros, 1977). lhc: un protón del LHC
-   a 6,8 TeV; su masa, 0,93827208816 GeV, es la de CODATA 2018. */
+   a 6,8 TeV, los que llevó de 2022 a 2026; su masa, 0,93827208816 GeV, es la de CODATA 2018. */
 const VELOCIDADES = [
   { id: 'optico', v: 10 },
   { id: 'avion', v: 250 },
@@ -67,11 +67,12 @@ const CAMBIO = { ms: 1100 };
    MUON: vida media en reposo, en segundos (Particle Data Group, 2025). ANILLO: el anillo de muones del CERN: vidas
    medias medidas, en microsegundos, de los muones positivos y negativos (Bailey y otros, 1977), y su radio en metros
    (un imán de 14 m de diámetro). MONTE: Frisch y Smith (1963): altura del monte Washington sobre el nivel del mar,
-   en metros, y muones por hora arriba y abajo. Los que cabría esperar abajo si su reloj no atrasara no se teclean:
-   los calcula la comprobación. */
+   en metros, muones por hora arriba y abajo, y el factor medio que midieron, con su margen: menor que el de arriba,
+   porque el aire los frena al bajar. Los que cabría esperar abajo si su reloj no atrasara no se teclean: los calcula
+   la comprobación. */
 const MUON = { vida: 2.1969811e-6 };
 const ANILLO = { mas: 64.419, menos: 64.368, radio: 7 };
-const MONTE = { alto: 1917, arriba: 563, abajo: 412 };
+const MONTE = { alto: 1917, arriba: 563, abajo: 412, factor: 8.8, mas: 0.8 };
 
 /* Niveles de certeza de las notas: exacto, resultado exacto de las fórmulas, que la comprobación mide; calc, cálculo
    a partir de datos de referencia, que la comprobación repite; ref, dato de referencia; med, medida experimental. */
@@ -86,13 +87,13 @@ const NOTAS = [
   { id: 'optico', z: 'med', cifras: [2010, 2, 10, 36] },                                     /* año, relojes, m/s, km/h */
   { id: 'parker', z: 'calc', cifras: [24, 2024, 192, 17.8] },                                /* día y año, km/s, milisegundos al día */
   { id: 'litio', z: 'med', cifras: [2014, 0.338, 2.3, 1000e6] },                             /* año, v/c, partes en mil millones */
-  { id: 'muones', z: 'med', cifras: [1963, 0.995, 1917, 563, 412, 30, 2.2] },                /* año, v/c, metros, muones por hora, microsegundos */
+  { id: 'muones', z: 'med', cifras: [1963, 0.995, 1917, 563, 412, 30, 2.2, 8.8, 0.8] },      /* año, v/c, metros, muones por hora, microsegundos, factor y margen */
   { id: 'anillo', z: 'med', cifras: [1977, 14, 29.33, 2.2, 64.4, 2, 1000] },                 /* año, metros, factor, µs en reposo y en el anillo, acuerdo */
   { id: 'aceleracion', z: 'calc', cifras: [1e18, 3] },                                       /* veces la gravedad; tres relojes */
   { id: 'esquina', z: 'calc', cifras: [0.8, 1, 2.1, 2.6] },                                  /* v/c, g, años de a bordo y de casa */
   { id: 'contraccion', z: 'exacto', cifras: [0.8, 4, 2.4, 3, 1] },                           /* v/c, años luz, años luz desde la nave, años de ida; la sala 1 */
   { id: 'ver', z: 'exacto', cifras: [0.8, 3] },                                              /* v/c y el factor Doppler */
-  { id: 'lhc', z: 'calc', cifras: [6.8, 7250, 2.85, 2, 120] },                                /* TeV, factor, m/s que faltan, horas por segundo, veces c */
+  { id: 'lhc', z: 'calc', cifras: [2022, 2026, 6.8, 7250, 2.85, 2, 120] },                    /* años, TeV, factor, m/s que faltan, horas por segundo, veces c */
 ];
 
 /* Recorrido guiado. Cada parada fija una vista y lo que haga falta de ella. En «luz»: vel, la velocidad con nombre, y

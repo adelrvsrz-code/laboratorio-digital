@@ -141,6 +141,9 @@ const baja = MONTE.alto / (muon.beta * C), sinDilatar = MONTE.arriba * Math.exp(
 if (![ANILLO.mas, ANILLO.menos].every(x => Math.abs(x - enAnillo) / enAnillo < 2e-3)) fail('nota anillo: lo medido y γ por la vida media en reposo deberían coincidir en 2 partes en 1 000:', enAnillo);
 if (!(gAnillo > 1e18 && gAnillo < 1.5e18)) fail('nota aceleracion: la aceleración de los muones del anillo debería ser del orden de 10¹⁸ g:', gAnillo);
 if (!(conDilatar > MONTE.abajo && conDilatar < MONTE.abajo * 1.05)) fail('nota muones: con la dilatación deberían llegar poco más de los que se contaron (el aire los frena algo):', conDilatar);
+/* el factor medio que midieron, con su margen, es menor que el de arriba y da los que se contaron abajo */
+{ const llegan = s => MONTE.arriba * Math.exp(-baja / (MUON.vida * (MONTE.factor + s * MONTE.mas)));
+  if (!(MONTE.factor + MONTE.mas < muon.gamma) || !(llegan(-1) < MONTE.abajo && llegan(1) > MONTE.abajo)) fail('nota muones: el factor medio medido no cuadra con los muones contados:', llegan(-1), llegan(1)); }
 
 /* ---------- 4. datos ---------- */
 if (!same(VISTAS, ['luz', 'viaje']) || VISTAS[0] !== 'luz') fail('VISTAS debe ser luz y viaje, en ese orden');
@@ -170,7 +173,7 @@ if (!same(DESDE, ['casa', 'ida', 'vuelta']) || DESDE[0] !== 'casa' || !same(CAPA
 if (!(MARCAS.max >= 10 && MARCAS.pasos[0] === 1 && MARCAS.pasos.every((p, i) => !i || p > MARCAS.pasos[i - 1])) || 2 * D.max / V.min / MARCAS.pasos[MARCAS.pasos.length - 1] > MARCAS.max) fail('MARCAS no alcanza para el viaje más largo de los mandos');
 if (!(CAMBIO.ms >= 200 && CAMBIO.ms <= 3000)) fail('CAMBIO mal definido');
 /* lo medido, como lo dan sus fuentes (contrastado el 13 de diciembre de 2026; ver gemelos-NOTAS.md) */
-if (MUON.vida !== 2.1969811e-6 || ANILLO.mas !== 64.419 || ANILLO.menos !== 64.368 || ANILLO.radio !== 7 || MONTE.alto !== 1917 || MONTE.arriba !== 563 || MONTE.abajo !== 412) fail('MUON, ANILLO o MONTE no son los de sus fuentes');
+if (MUON.vida !== 2.1969811e-6 || ANILLO.mas !== 64.419 || ANILLO.menos !== 64.368 || ANILLO.radio !== 7 || MONTE.alto !== 1917 || MONTE.arriba !== 563 || MONTE.abajo !== 412 || MONTE.factor !== 8.8 || MONTE.mas !== .8) fail('MUON, ANILLO o MONTE no son los de sus fuentes');
 { const o = id => VELOCIDADES.find(x => x.id === id) || {};
   if (o('optico').v !== 10 || o('parker').mph !== 430000 || o('litio').beta !== .338 || o('muon').beta !== .995 || o('anillo').gamma !== 29.33 || o('lhc').E !== 6800 || o('lhc').m !== .93827208816 || o('gps').vueltas !== 2 || o('gps').dias !== 1 || o('iss').h !== 400) fail('alguna velocidad con nombre no es la que publica su fuente'); }
 
@@ -192,13 +195,13 @@ exige('satelite', [r2(ms('gps') / 1e3), r1(gps.pierde * DIA * 1e6), sig(1 / gps.
 exige('optico', [ms('optico'), ms('optico') * 3.6]);
 exige('parker', [Math.round(ms('parker') / 1e3), r1(parker.pierde * DIA * 1e3)]);
 exige('litio', [ST.litio.beta, 2.3, 1e9]);
-exige('muones', [muon.beta, MONTE.alto, MONTE.arriba, MONTE.abajo, Math.round(sinDilatar), r1(MUON.vida * 1e6)]);
+exige('muones', [muon.beta, MONTE.alto, MONTE.arriba, MONTE.abajo, Math.round(sinDilatar), r1(MUON.vida * 1e6), MONTE.factor, MONTE.mas]);
 exige('anillo', [2 * ANILLO.radio, anillo.gamma, r1(MUON.vida * 1e6), r1(enAnillo), 2, 1000]);
 exige('aceleracion', [10 ** Math.round(Math.log10(gAnillo)), 3]);
 exige('esquina', [V.inicial, 1, r1(giro.tau / ANO), r1(giro.t / ANO)]);
 exige('contraccion', [V.inicial, D.inicial, r1(vj.dNave), vj.tau / 2]);
 exige('ver', [V.inicial, vj.k]);
-exige('lhc', [6.8, Math.round(lhc.gamma / 10) * 10, r2(lhc.falta * C), Math.round(horas), Math.round(REL.betaLenta(lhc.g1))]);
+exige('lhc', [2022, 2026, 6.8, Math.round(lhc.gamma / 10) * 10, r2(lhc.falta * C), Math.round(horas), Math.round(REL.betaLenta(lhc.g1))]);
 if (!igual(1 / ST.nave.gamma, 3 / 5, 1e-15)) fail('nota factor: a 0,8 c el reloj que pasa debería dar 3 tics por cada 5');
 if (Math.round(horas * 100) / 100 !== 2.01) fail('nota lhc: un segundo del protón debería durar 2 horas:', horas);
 if (!(ms('parker') > ms('iss') * 20 && ms('optico') * 3.6 === 36)) fail('las notas de la sonda o del reloj óptico no cuadran');
