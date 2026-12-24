@@ -552,6 +552,7 @@ function setVista(v) {
   dock.setAttribute('aria-labelledby', 't-' + v);
   stage.className = '';
   if (v !== 'pieza') quitarPista();
+  R.pend = 0;                 /* lo que la otra sala tuviera por afinar ya no se ve, y lo de esta aún no se ha pintado */
   derivar(); pintar(); measure(); recalc();
 }
 

@@ -56,7 +56,7 @@ La pieza no se dibuja con trazos sino con píxeles. Una figura que se arrastra p
 
 ## Cómo funciona la aplicación (`mapa-app.js`)
 
-El estado son la sala, las dos piezas, el centro de la primera, el mapa (o un punto del mando), los círculos, la ruta, el radio y el modo de la sala 3. De él se deriva todo. Nada se mueve solo: se redibuja cuando algo cambia. Mientras se arrastra se pintan las capas con la mitad de píxeles por lado y, cuando lleva 140 ms quieto, enteras. El casquete de la sala 3 lleva su propio tope (decisión 28).
+El estado son la sala, las dos piezas, el centro de la primera, el mapa (o un punto del mando), los círculos, la ruta, el radio y el modo de la sala 3. De él se deriva todo. Nada se mueve solo: se redibuja cuando algo cambia. Mientras se arrastra se pintan las capas con la mitad de píxeles por lado y, cuando lleva 140 ms quieto, enteras. El casquete de la sala 3 lleva su propio tope (decisión 28). Al cambiar de sala, lo que quedara por afinar se descarta: es de la otra, y la nueva aún no ha medido su dibujo. Hasta el 24 de diciembre de 2026 no se hacía, y si el cambio caía justo en ese momento la página se quedaba parada hasta recargar; lo vigila una prueba de `mapa-pruebas.js`.
 
 El arrastre empieza al posar el dedo o pulsar el ratón sobre la pieza, y solo sobre ella: fuera de la pieza, un toque en el mapa no hace nada. El punto que se coge se queda bajo el dedo.
 
