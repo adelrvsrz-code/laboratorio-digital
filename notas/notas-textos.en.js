@@ -489,7 +489,7 @@ const T = {
         ['h', 'What is firm and what is not'],
         ['p', `The order in which the branches split is the firm part. The dates are not. Between ${c.opA} and ${c.opB} million years lie ${c.opAncho} million. Your common ancestor [with a shark](#tiburon) lived between ${c.tibA} and ${c.tibB} million years ago: the whole story from that fish to you fits inside that margin. It is so wide because hardly any fossils are left from that time, and the clock of the molecules is set by fossils.`],
         ['p', `The other ancestor, that of the three, is the ancestor of every living thing with a nucleus, and it fares worse. The study the exhibit draws puts it between ${c.eucA} and ${c.eucB} million years ago; three others, between ${c.parA} and ${c.parB}, between ${c.mahA} and ${c.mahB} and between ${c.betA} and ${c.betB}. Not all those margins touch, and the last overlaps almost entirely with that of the mushroom and you.`],
-        ['p', 'From the dates alone, then, it could not be said which of the two ancestors is the older. There is no need: the order comes not from the dates but from the tree. The study with the overlapping margins dates the two ancestors on a single tree, in which one descends from the other. What overlaps is the doubt about each date, not the order.'],
+        ['p', 'From the dates alone, then, it could not be said which of the two ancestors is the older. There is no need: the order comes not from the dates but from the tree. The study with the overlapping margins dates the two ancestors on a single tree, in which one descends from the other. What overlaps is the uncertainty in each date, not the order.'],
       ],
       figs: {
         'ramas': {
@@ -532,12 +532,12 @@ const T = {
         ['p', `And some dates only say “at least”. The [oldest painted scene](#pin) known, in a cave on the island of Sulawesi, is at least ${c.pin} old: what was dated is the crust of calcite that grew over it, when the painting was already there.`],
         ['h', 'The margin gets squeezed too'],
         ['p', `If the whole history of the universe, ${c.bb} million years, is put into a year, each second is worth ${c.porSeg} years. The solar system is born on ${c.solDia} September and its margin is ${c.solMin} minutes. [Our species](#ano) appears on ${c.sapDia} December at ${c.sapH}:${c.sapMin}, with ${c.faltan} minutes to go, and its margin is ${c.sapSeg} seconds.`],
-        ['p', 'In that year margins are counted in time again, and that of our species is once more the smaller. The two ways of looking are both true. The line in the exhibit shows the first: every event is as wide as the doubt about it, in proportion to its age. And the year can [start wherever you like](#aqui): with our species as the start, everything earlier is left out and the Moon landing falls on the last day.'],
+        ['p', 'In that year margins are counted in time again, and that of our species is once more the smaller. The two ways of looking are both true. The line in the exhibit shows the first: every event is as wide as its uncertainty, in proportion to its age. And the year can [start wherever you like](#aqui): with our species as the start, everything earlier is left out and the Moon landing falls on the last day.'],
       ],
       figs: {},
-      boton: 'The whole line, from the Big Bang to today, with every event as wide as the doubt about it.',
+      boton: 'The whole line, from the Big Bang to today, with every event as wide as its uncertainty.',
       cifras: c => [
-        [`${c.sol} million years`, `Age of the first solids of the solar system, measured with uranium and lead in inclusions in meteorites, with a margin of ${c.solM}. Published measurement, and a disputed one: in 2023 two teams gave between ${c.masA} and ${c.masB} million years more. Even with that doubt included, the margin would be ${c.conDuda}.`, 'ref'],
+        [`${c.sol} million years`, `Age of the first solids of the solar system, measured with uranium and lead in inclusions in meteorites, with a margin of ${c.solM}. Published measurement, and a disputed one: in 2023 two teams gave between ${c.masA} and ${c.masB} million years more. Even allowing for that disagreement, the margin would be ${c.conDuda}.`, 'ref'],
         [`${c.sap}`, `Age of the burnt flints found with the Jebel Irhoud fossils, by thermoluminescence, with a margin of ${c.sapM}. Published measurement; another dating of the same site, by another method, gives a somewhat younger, compatible age.`, 'ref'],
         [`${c.solPct} and ${c.sapPct}`, `The margin of each date divided by the date; the one is some ${c.veces} times the other. Own calculation.`, 'mat'],
         [`${c.vidaA} and ${c.vidaB} million years`, 'A zircon holding graphite that might be of biological origin, and the oldest convincing signs, those of the Dresser Formation, in Australia. The first date is under debate.', 'deb'],
@@ -791,7 +791,7 @@ const T = {
         ['h', 'Less than six minutes of sky'],
         ['p', 'That is why X-ray astronomy was born with rockets. On 18 June 1962, an Aerobee rocket carrying a detector from Riccardo Giacconi’s team spent 350 seconds above the atmosphere and found the first X-ray source outside the solar system, Scorpius X-1. In 1970 came Uhuru, a satellite devoted to nothing else.'],
         ['p', 'Chandra, in orbit since 23 July 1999, swings out to more than 100 000 km from the Earth. And even there an ordinary mirror is no use: X-rays would go straight through it, so its mirrors, almost cylindrical, deflect them at a grazing angle.'],
-        ['p', 'The atmosphere that stops us seeing them is the same one that shields us from them. The exhibit runs through all of light, from radio to gamma rays, and shows which part reaches the ground: almost none.'],
+        ['p', 'The atmosphere that stops us seeing them is the same one that shields us from them. The exhibit runs through all light, from radio to gamma rays, and shows which part of it reaches the ground: almost none.'],
       ],
       figs: {
         'altitud': {
