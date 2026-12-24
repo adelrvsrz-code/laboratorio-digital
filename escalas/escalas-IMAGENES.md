@@ -837,7 +837,7 @@ Composition: one single subject, complete and uncropped, centred in a square 1:1
 Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) filling the whole frame, with no gradient, vignette, glow, bloom, stars, dust, floor, horizon, cast shadow or reflection. No text, letters, numbers, labels, arrows, scale bars, watermarks, signatures, logos, brand marks, frames or borders.
 ```
 
-#### `mitocondria` · Mitocondria · 1 µm · grupo B
+#### `mitocondria` · Mitocondria · 1,7 µm · grupo B
 
 - **El cuadro es:** longitud: el ancho de la imagen.
 - **Qué es la imagen:** modelo de libro de texto. El interior se conoce por microscopía electrónica y el color es añadido; en la célula viva las mitocondrias forman redes que se funden y se dividen.
@@ -1630,10 +1630,10 @@ Background: pure black (#000000) filling the whole frame; the subject's light fa
 
 ### Cosmos
 
-#### `virgo` · Cúmulo de Virgo · 7,19 millones de años luz · grupo A
+#### `virgo` · Cúmulo de Virgo · 14,4 millones de años luz · grupo A
 
 - **El cuadro es:** diámetro del enjambre. El borde de un cúmulo es un convenio.
-- **Qué es la imagen:** las galaxias van dibujadas mayores de lo que les toca, para que se vean: la gigante, que hace de M87, ocupa un 16 % del ancho del cúmulo, y M87 mide en los catálogos unos 7 minutos de arco en un cúmulo de unos 10 grados, poco más de un 1 %.
+- **Qué es la imagen:** las galaxias van dibujadas mayores de lo que les toca, para que se vean: la gigante, que hace de M87, ocupa un 16 % del ancho del cúmulo, y M87 mide en los catálogos unos 7 minutos de arco en un cúmulo de 16 grados, menos de un 1 %.
 - **Comprobar:** sin arcos de lente gravitatoria, que son de cúmulos mucho más lejanos. En el lote 8 salieron alrededor de un millar de galaxias (se pedían unos cientos, y el cúmulo tiene 1 277 catalogadas), la gigante algo a la izquierda del centro y una cadena de cuatro a su derecha.
 
 ```text

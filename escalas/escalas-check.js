@@ -130,6 +130,35 @@ for (const o of OBJECTS) if (o.i[0] === 'group') {
   const anillo = gl.atomos.map((a, i) => i).filter(i => gl.atomos[i][0] !== 'H' && gl.enlaces.filter(e => e.includes(i)).map(e => e[0] === i ? e[1] : e[0]).filter(j => gl.atomos[j][0] !== 'H').length >= 2);
   if (cuenta(gl, 'O') - gl.atomos.filter((a, i) => a[0] === 'O' && gl.enlaces.some(e => e.includes(i) && e.some(j => gl.atomos[j][0] === 'H'))).length !== 1) fail('glucosa: tiene que haber un solo oxígeno sin hidrógeno, el del anillo');
 }
+/* Lo que una ficha dice comparando su tamaño con otro se vuelve a contar aquí (NOTAS, «Cotejo de cifras»). Las frases se miran
+   en los textos, más abajo (DICE) */
+const DICE = {};
+{
+  const m = id => OBJECTS.find(o => o.id === id).s, AL = 9.4607e15, cerca = (a, b, t) => Math.abs(a / b - 1) <= t;
+  /* Los demás planetas en fila entre la Tierra y la Luna: radios medios del JPL, en km (ssd.jpl.nasa.gov, «Planetary Physical
+     Parameters» y «Planetary Satellite Physical Parameters»). Venus y Urano no están en el catálogo */
+  const JPL = { mercurio: 2439.4, venus: 6051.8, marte: 3389.5, jupiter: 69911, saturno: 58232, urano: 25362, neptuno: 24622 }, tierra = 6371.0084, luna = 1737.4;
+  const enFila = 2 * Object.values(JPL).reduce((a, b) => a + b, 0), hueco = d => d - tierra - luna, falta = enFila - hueco(m('tierra-luna') / 1e3);
+  if (!cerca(falta, 3700, .01)) fail('entre la Tierra y la Luna, a los demás planetas en fila les faltan', falta.toFixed(0), 'km, y la ficha dice unos 3 700');
+  if (!(hueco(405500) > enFila && hueco(363300) < enFila)) fail('los planetas en fila tienen que caber con la Luna en el apogeo (405 500 km de media) y no en el perigeo (363 300)');
+  for (const id of ['mercurio', 'marte', 'jupiter', 'neptuno']) if (!cerca(m(id), 2e3 * JPL[id], .001)) fail(id, 'no lleva el diámetro medio del JPL');
+  if (!cerca(m('tierra'), 2e3 * tierra, .001) || !cerca(m('luna'), 2e3 * luna, .001)) fail('la Tierra o la Luna no llevan el diámetro medio del JPL');
+  DICE['tierra-luna'] = ['3 700'];
+  /* La Estación Espacial frente al campo del catálogo: «algo más larga» */
+  if (!(m('iss') > m('campo') && m('iss') < 1.1 * m('campo'))) fail('la Estación Espacial no es «algo más larga» que el campo de fútbol del catálogo');
+  /* El átomo de uranio, según qué radio se tome (156 pm el metálico, 196 el covalente), frente a su núcleo: «unas veinte mil veces» */
+  if (!(2 * 156e-12 / m('uranio-n') > 2e4 && 2 * 196e-12 / m('uranio-n') < 2.7e4)) fail('el átomo de uranio no mide unas veinte mil veces lo que su núcleo');
+  /* Virgo: el diámetro es dos veces los 2,2 Mpc de radio de Fouqué y otros (2001), que son 8° de cielo; M87 mide 7,2′ */
+  if (!cerca(m('virgo'), 2 * 2.2 * 3.0857e22, .01)) fail('el diámetro del cúmulo de Virgo no es el doble de 2,2 Mpc');
+  if (!(7.2 / (16 * 60) < .01 && 7.2 / (16 * 60) > .005)) fail('M87 no mide «menos de un 1 %» del cúmulo');
+  /* Andrómeda: la cifra redonda de la ficha es la del catálogo */
+  if (!cerca(m('andromeda') / AL, 220000, .02)) fail('la ficha de Andrómeda dice unos 220 000 años luz y el catálogo da', (m('andromeda') / AL).toFixed(0));
+  DICE.andromeda = ['220 000', '150 000', '100 000', '2025'];
+  /* El electrón: el doble del radio de 2,8 × 10⁻¹⁹ m que deja el LEP; y es menor que la cota del quark */
+  if (!cerca(m('electron'), 2 * 2.8e-19, .001) || !(m('electron') < m('quark'))) fail('la cota del electrón no es el doble de 2,8 × 10⁻¹⁹ m');
+  DICE.elefante = ['90 000'];
+}
+for (let i = 1; i < sorted.length; i++) if (sorted[i].s === sorted[i - 1].s) fail(sorted[i - 1].id, 'y', sorted[i].id, 'miden lo mismo: la página coloca y centra por tamaño, y el enlace de uno abriría el otro');
 for (let i = 1; i < sorted.length; i++) if (sorted[i].s / sorted[i - 1].s < 1.03) console.log('aviso: tamaños casi iguales,', sorted[i - 1].id, 'y', sorted[i].id);
 const realmIds = REALMS.map(r => r[1]);
 REALMS.forEach((r, i) => {
@@ -137,6 +166,14 @@ REALMS.forEach((r, i) => {
   if (realmIds.indexOf(r[1]) !== i) fail('reino repetido:', r[1]);
   if (!/^#[0-9a-f]{6}$/.test(r[2])) fail('tinte no válido en el reino', r[1]);
 });
+
+/* Cada tamaño, con su fuente: todos los objetos del catálogo tienen sitio, y uno solo, en la tabla de las NOTAS */
+{
+  const tabla = (/\n## De dónde sale cada tamaño\n([^]*?)\n## /.exec(read('escalas-NOTAS.md')) || [])[1] || '';
+  const conFuente = tabla.split('\n').filter(l => l.startsWith('| `')).flatMap(l => [...l.split('|')[1].matchAll(/`([a-z0-9-]+)`/g)].map(m => m[1]));
+  for (const id of ids) if (conFuente.filter(x => x === id).length !== 1) fail(id, 'no tiene una fila (y solo una) en «De dónde sale cada tamaño», en escalas-NOTAS.md');
+  for (const id of conFuente) if (!ids.has(id)) fail('«De dónde sale cada tamaño» nombra un objeto que no está en el catálogo:', id);
+}
 
 /* 1b. imágenes: cada fila de escalas-imagenes.js (la escribe escalas-imagenes-gen.py) con su objeto, su archivo y su fila en
    la tabla de la herramienta; el archivo, AVIF del tamaño que dice la fila y con el cuadro a 512 px; con canal alfa, salvo
@@ -257,6 +294,7 @@ for (const lang of langs) {
     const t = T.obj[o.id];
     if (!t) { err('falta el objeto', o.id); continue; }
     str(t.n, o.id + '.n'); str(t.sub, o.id + '.sub'); str(t.d, o.id + '.d (descripción)', 40);
+    for (const c of DICE[o.id] || []) if (!String(t.d).includes(c)) err(o.id + '.d', 'no dice «' + c + '», que es la cifra comprobada');
     if (norm && t.d && norm(prose(t.d)) !== norm(t.d)) err(o.id + '.d', 'no saldría en el buscador al teclear una de sus cifras');
     for (const k of Object.keys(t)) if (!['n', 'sub', 'd', 'lab', 'img'].includes(k)) err(o.id, 'tiene un campo desconocido:', k);
     if ('img' in t) { str(t.img, o.id + '.img (nota de la imagen)', 20); if (!IMAGENES[o.id]) err(o.id, 'lleva img y no tiene imagen'); }
