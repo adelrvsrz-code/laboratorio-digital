@@ -43,16 +43,15 @@ No hay imágenes ni sonido. Cada página pesa unos 210 KB (91 comprimida); los g
 Lo que dura cada parte está medido; cuántas quedan, no: lo calcula la página. Supone un adulto que repone lo que pierde, siempre con el mismo número de células. Una duración se escribe de una de estas maneras:
 
 - **`fija`**: viven un plazo y se van al llegar a viejas (glóbulos rojos, plaquetas, médula, epidermis, forro del intestino). Como cada día se va una tanda y entra otra, las hay de todas las edades por igual, y de hace *t* días queda 1 − *t*/*L*. Si unas duran algo más que otras, el final se redondea.
-- **`azar`**: cada año se cambia la misma parte, le toque a la que le toque (vasos, linfocitos, hígado, grasa).
+- **`azar`**: cada año se cambia la misma parte, le toque a la que le toque (vasos, linfocitos, hígado, grasa, corazón).
 - **`edad`**: lo que se midió es su edad media en personas de cierta edad (músculo, pared del intestino). De ahí se saca el recambio, suponiendo que el tejido crece por igual hasta los 20 años.
-- **`baja`**: al azar, pero cada vez menos (corazón).
 - **`siempre`**: no se cambian (neuronas).
 - **`mezcla`** y **`entre`**: varias clases en una parte (linfocitos T y B; forro y pared del intestino), o dos medidas que no coinciden (la glía).
 - **`null`**: nadie lo ha medido en personas.
 
 Cada una lleva tres valores: el más corto que da su estudio, el central y el más largo. El cuerpo entero se suma tres veces, una con todos los cortos, otra con los centrales y otra con todos los largos. Lo que nadie ha medido no entra en ninguna: se dice aparte.
 
-Para una persona de 40 años sale esto. Las tres cifras son la corta, la central y la larga; las de la infancia no salen del modelo.
+Sale esto, a cualquier edad adulta. Las tres cifras son la corta, la central y la larga; las de la infancia no salen del modelo.
 
 | Hace | De cada 100 células | De cada 100 kg de células |
 |---|---|---|
@@ -66,7 +65,7 @@ Para una persona de 40 años sale esto. Las tres cifras son la corta, la central
 
 Lo que nadie ha medido, y no está en esas cifras: 2,5 de cada 100 células y 11,3 de cada 100 kilos. De la infancia, 5,5 y 84, porque ahí no vale el modelo y del músculo, la grasa, los vasos y la glía tampoco se sabe.
 
-La mitad se ha cambiado a los 49 días, contando, y a los 7,04 años, pesando. Al día se hacen 362 000 millones de células, sin contar las plaquetas: 2,7 millones de glóbulos rojos por segundo.
+La mitad se ha cambiado a los 49 días, contando, y a los 7,05 años, pesando. Al día se hacen 362 000 millones de células, sin contar las plaquetas: 2,7 millones de glóbulos rojos por segundo.
 
 ## Los granos (`cuerpo-partes.js`)
 
@@ -101,8 +100,8 @@ Un grano es un sello: se dibuja una vez por color y tamaño y después solo se c
 11. **El modelo no vale para los años en que se crece.** Por eso el mando no va más atrás que los 20 años de quien mira y, de ahí, salta a la infancia, donde solo entra lo medido. En la gráfica, el hueco va rayado y dice «aún crecías».
 12. **La infancia no lleva gráfica.** Van los cinco restos que se han medido (neuronas, centro del cristalino, esmalte, corazón y tendón de Aquiles), cada uno unido a su sitio en el cuerpo, y al lado cómo se supo: la curva del carbono 14 y dónde cae una muestra en ella.
 13. **El músculo es el punto débil, y se dice.** Es el 43 % del peso de las células y su edad sale de dos personas, de 37 y 38 años, con el tejido entero, sin separar los núcleos de la fibra de los de alrededor. El estudio no da margen: los dos años arriba y abajo los pone esta exposición. Lo dicen una parada del recorrido, su ficha y una nota.
-14. **El corazón, por lo publicado.** La cuenta de la página deja a los 50 años algo más del 55 % que publica su estudio, que siguió también los años de crecer. Lo que se dice de la infancia es lo publicado.
-15. **La edad cambia poco, y se dice.** Al mover «Tu edad» solo cambian hasta dónde se puede mirar atrás y el ritmo del corazón, que es la única parte cuyo estudio lo da por edades. No hay datos para más.
+14. **El corazón, por lo que publica hoy su grupo.** Un 0,5 % al año en toda la vida adulta, y casi un 40 % en una vida entera (decisión 34). La cuenta de la página cambia algo menos, un 30 % de los 20 a los 90 años, porque deja fuera los años de crecer, en los que el corazón va más deprisa. Lo que se dice de la infancia es lo publicado: queda más de la mitad.
+15. **La edad cambia poco, y se dice.** Al mover «Tu edad» solo cambia hasta dónde se puede mirar atrás: ninguno de los estudios que usa la página da hoy un ritmo por edades, y las cuentas no la piden. Hasta el 24 de diciembre cambiaba también el ritmo del corazón (decisión 34).
 16. **Se empieza hace siete años.** Es la frase que casi todo el mundo ha oído. La página no dice que sea falsa: dice qué queda, contando y pesando.
 17. **La frase no nació en 2005.** El plan y los primeros textos la atribuían al estudio de Frisén. La contaba ya en 1854 *Household Words*, la revista que dirigía Dickens. Lo que pasó en 2005 es que Frisén calculó una edad media de 7 a 10 años, y pareció darle la razón. No se ha buscado si la frase es más antigua: el texto dice «ya la contaba».
 18. **La lista no cambia de orden mientras pasa el tiempo.** En la sala 2 va de la parte que más dura a la que menos, según la regla entera. Si se reordenara en cada momento, los renglones bailarían bajo el puntero.
@@ -111,7 +110,7 @@ Un grano es un sello: se dibuja una vez por color y tamaño y después solo se c
 21. **Colores por grupos.** Diecisiete colores no se distinguen. Van ocho, por familias, y ninguno va solo: el nombre está en la lista, en el rótulo de la gráfica y junto al puntero.
 22. **Otros cuerpos, en una ficha.** Una mujer, un bebé o alguien mayor tienen su recuento en la misma tabla, pero no su peso parte a parte: no se pueden dibujar pesados. Van en una tabla, con las cifras redondas que publica el estudio.
 23. **Los óvulos se cuentan y no se dibujan.** No consta que nadie los haya fechado con el carbono 14, y todos juntos no llenan un grano.
-24. **Las neuronas del hipocampo quedan en debate.** Tres estudios dicen tres cosas. Al ritmo del que más encontró, en una vida entera no llenarían la centésima parte de un grano: el dibujo no depende de quién tenga razón.
+24. **Las neuronas del hipocampo quedan en debate.** Dos estudios las encuentran (2013 y 2026), otro no (2018) y otro ve en algunos adultos las células que podrían fabricarlas (2025). Al ritmo del que más encontró, en una vida entera no llenarían la centésima parte de un grano: el dibujo no depende de quién tenga razón.
 25. **En la pantalla baja, el cuerpo se tumba.** De pie, en un móvil apaisado no pasaría de doscientos píxeles de alto. Por eso ningún texto dice «arriba» ni «de los pies a la cabeza», y la comprobación lo vigila.
 26. **La lectura no se corta a media frase.** Va de lo más necesario a lo menos, y donde tiene tope de alto se le quitan frases enteras. Quien usa un lector de pantalla la oye siempre entera.
 27. **El toque se atiende al levantar el dedo.** En el cuerpo abre la ficha de lo que haya debajo; en la gráfica, el dedo lleva el tiempo desde que se posa. El visor anula después lo que el navegador fabrica para ese toque, como en las demás exposiciones.
@@ -121,6 +120,11 @@ Un grano es un sello: se dibuja una vez por color y tamaño y después solo se c
 31. **Nada de consejos ni de «edad biológica».** Que un tejido se renueve deprisa o despacio no dice si está sano. La nota «Lo que queda fuera» lo dice.
 32. **En inglés.** *Count* y *weigh* para el interruptor, *grain* para el grano, *what is left of you* para la sala 2, *not measured* para lo que nadie ha medido.
 33. **Si falta sitio, la unidad es lo último que se quita.** La versión publicada el 23 de diciembre de 2026 acortaba en los móviles lo que va bajo la cifra grande y, al pesar, dejaba «50 de cada 100 ya estaban hace 7 años». Eran kilos, y la página enseña justo que no es lo mismo que contar. Corregido ese mismo día: «kilos ya estaban…» y «células ya estaban…» caben en todos los tamaños del barrido, y la comprobación exige la palabra.
+
+34. **El cotejo con las fuentes: el corazón va más despacio y al mismo ritmo toda la vida, y falta un estudio del hipocampo.** El 23 de diciembre se releyeron once de las 31 filas de la tabla de abajo, las del censo y las que más pesan en las cuentas. Ninguna cifra estaba mal copiada; dos se habían quedado atrás. El autor aprobó las correcciones el 24.
+    - **El corazón.** La ficha decía «cada vez menos: un 1 % al año a los 25 y un 0,45 % a los 75», y a los 50 años el 55 % de nacer, de Bergmann y otros (2009). El mismo grupo resume hoy sus trabajos de 2009 y 2015 de otra manera (Derks y otros, *Circulation*, 2024): «≈0.5% per year throughout adulthood», con lo que se cambia «nearly 40%» de las células del músculo «during life». Es la frase con que presenta un estudio de corazones enfermos, no una medida nueva de corazones sanos; su cuenta para los sanos usa un 0,55 % fijo.
+    - **Lo que arrastra.** El corazón se cambia al azar, como la grasa o el hígado. Con eso sobran la clase de duración que bajaba con la edad, que solo usaba él, y la edad como dato de las cuentas: se han quitado. El cuerpo entero casi no se entera, porque el corazón es el 0,4 % del peso de las células: no cambia ninguna cifra del recorrido, ni de los nueve momentos con botón, ni de las notas. En cinco de los demás la cifra sube un punto; pesando, hace 5 años quedaban 57 kilos de cada 100 y no 56. La nota «Lo que queda fuera» ya no dice que la edad cambie «el ritmo del corazón». En la gráfica de las fichas, el «50 %» va ahora debajo de su raya, como ya iba el «100 %»: encima caía el punto de lo que queda de la infancia del corazón, que ha pasado del 55 al 60 %.
+    - **El hipocampo.** La nota acababa en 2025. En febrero de 2026 *Nature* publicó otro (Disouky y otros), que encuentra neuronas recién nacidas en adultos y más en los mayores de 80 con una memoria excepcional que en los demás grupos. «Se discute» sigue siendo verdad, y «Aquí no se cuentan», también. La nota dice ahora «A 700 al día» donde decía «A ese ritmo», para que no parezca el del último.
 
 ### Cambios respecto al plan
 
@@ -166,14 +170,14 @@ Medido por toda la anchura y todo el alto de cada control, en 24 tamaños de 320
 | Grasa: 8,35 ± 6,6 % al año, sin que cuente el peso | Spalding y otros, *Nature* 453, 783 (2008), [10.1038/nature06902](https://doi.org/10.1038/nature06902) | El manuscrito, con 35 personas. El margen es la desviación media entre ellas |
 | La célula de grasa, 9,5 años; la grasa que guarda, 1,6 | Arner y otros, *Nature* 478, 110 (2011), [10.1038/nature10426](https://doi.org/10.1038/nature10426) | El artículo |
 | Forro del intestino: 3,48 ± 1,55 días, 265 personas | Darwich y otros, *Drug Metabolism and Disposition* 42, 2016 (2014), [10.1124/dmd.114.058404](https://doi.org/10.1124/dmd.114.058404) | El resumen |
-| Corazón: 1 % al año a los 25, 0,45 % a los 75 y, a los 50, el 55 % de nacer | Bergmann y otros, *Science* 324, 98 (2009), [10.1126/science.1164680](https://doi.org/10.1126/science.1164680) | Un manuscrito que da otras cifras, y las publicadas, contrastadas con un comentario del *New England Journal of Medicine* |
+| Corazón: alrededor de un 0,5 % al año en toda la vida adulta y casi un 40 % en una vida entera | Derks y otros, *Circulation* (2024), [PMC11748904](https://pmc.ncbi.nlm.nih.gov/articles/PMC11748904), que resume a Bergmann y otros, *Science* 324, 98 (2009), [10.1126/science.1164680](https://doi.org/10.1126/science.1164680), y *Cell* 161, 1566 (2015) | El artículo: las dos cifras están en su introducción, y el 0,55 % para corazones sanos, en sus resultados. El de 2009 daba un 1 % a los 25 años, un 0,45 % a los 75 y, a los 50, el 55 % de nacer |
 | Centro del cristalino, 13 personas | Lynnerup y otros, *PLOS ONE* 3, e1529 (2008), [10.1371/journal.pone.0001529](https://doi.org/10.1371/journal.pone.0001529) | El artículo. El año y medio es el margen medio, al 95 %, sin contar a la persona nacida en 1922; el centro se forma «casi por entero» en torno al nacimiento |
 | Esmalte: 33 dientes de 24 personas, 1,6 ± 1,3 años | Spalding y otros, *Nature* 437, 333 (2005), [10.1038/437333a](https://doi.org/10.1038/437333a) | El manuscrito |
 | Tendón y músculo de la misma mujer; 28 tendones | Heinemeier y otros, *FASEB Journal* 27, 2074 (2013), [10.1096/fj.12-225599](https://doi.org/10.1096/fj.12-225599) | El artículo, con su tabla |
 | Huesos | Hall, Forbes y Szpak, *American Journal of Biological Anthropology* 189, e70199 (2026), [10.1002/ajpa.70199](https://doi.org/10.1002/ajpa.70199) | El artículo, con sus tablas |
 | Cartílago, en debate | Heinemeier y otros, *Science Translational Medicine* 8, 346ra90 (2016); Nadeau y Grootes, *Radiocarbon* 67, 1021 (2025), [10.1017/RDC.2025.10117](https://doi.org/10.1017/RDC.2025.10117) | Del primero, el resumen y la noticia de la AAAS; el segundo, el artículo: un solo hombre, nacido en 1944, un 9 % al año en la zona sana |
 | Agua: 9,9 ± 3,0 % al día de los 18 a los 40 años | Yamada y otros, *Science* 378, 909 (2022), [10.1126/science.abm8668](https://doi.org/10.1126/science.abm8668) | El manuscrito |
-| Neuronas del hipocampo: 700 al día, ninguna, o quizá | Spalding y otros, *Cell* 153, 1219 (2013); Sorrells y otros, *Nature* 555, 377 (2018); Dumitru y otros, *Science* (2025), [10.1126/science.adu9575](https://doi.org/10.1126/science.adu9575) | De los dos primeros, el manuscrito; del tercero, el resumen |
+| Neuronas del hipocampo: 700 al día, ninguna, quizá, o sí | Spalding y otros, *Cell* 153, 1219 (2013); Sorrells y otros, *Nature* 555, 377 (2018); Dumitru y otros, *Science* (2025), [10.1126/science.adu9575](https://doi.org/10.1126/science.adu9575); Disouky y otros, *Nature* (2026), [10.1038/s41586-026-10169-4](https://doi.org/10.1038/s41586-026-10169-4) | De los dos primeros, el manuscrito; del tercero, el resumen; del cuarto, las notas de los NIH y de Northwestern, no el artículo |
 | El carbono 14 del aire | Graven y otros, *Geoscientific Model Development* 10, 4405 (2017), [10.5194/gmd-10-4405-2017](https://doi.org/10.5194/gmd-10-4405-2017) | Está en `co2-tablas.js`; sus NOTAS dicen cómo |
 | Un cuerpo nuevo cada 80 a 100 días | *Scientific American*, abril de 2021 | Las dos frases que se usan |
 | 330 000 millones de células al día | Sender y Milo, *Nature Medicine* 27, 45 (2021), [10.1038/s41591-020-01182-9](https://doi.org/10.1038/s41591-020-01182-9) | El artículo. Solo se citan cifras sueltas: no tiene licencia abierta |
@@ -185,7 +189,9 @@ Medido por toda la anchura y todo el alto de cada control, en 24 tamaños de 320
 - *Músculo y grasa: 71 o 75 %.* El texto de Sender, Fuchs y Milo dice que son el 75 % del peso de las células. Con su propia hoja y los 46 kg que calculan sale el 71,5. La exposición dice lo que sale de la hoja, que es lo que dibuja.
 - *Bacterias por célula con núcleo.* El artículo dice «unas diez»; con sus cifras salen 11,4. La exposición dice 11.
 - *Las células nuevas del día.* La página calcula 362 000 millones, sin plaquetas; Sender y Milo dan 330 000 ± 20 000. Cada una usa sus duraciones. La primera es la que enseña la sala, y la segunda solo sale en la nota de los 80 días, que es suya.
-- *El corazón a los 50 años.* Decisión 14.
+- *El corazón en toda una vida.* Decisión 14.
+- *El margen del censo.* Sus autores le ponen un 2 %, y avisan de que puede quedarse corto: lo dominan los glóbulos rojos, que están muy bien contados, y no recoge lo que falte por contar. La cuenta de Hatton y otros (2023) sale un 20 % más alta. La nota del censo dice las tres cosas.
+- *Los linfocitos.* La página cuenta 460 000 millones, los del censo de 2016. El mismo grupo calculó después 760 000 millones, entre 400 000 y 1,2 billones (Sender y otros, 2023, el estudio del que aquí sale cuántos son T), y Hatton y otros (2023), unos 2 billones. Se queda la del censo para que las partes sumen su total. En el dibujo cambiaría poco: serían 30 granos más, o unos 150, de 2 967.
 - *La vida de los glóbulos rojos.* Entre personas, la de Khera (106 días de media); lo que cambia dentro de una, de Franco, que habla de alguien con 115. Lo segundo se aplica a lo primero como un 15 %.
 - *El hígado.* «Menos de tres años» es una edad media, y se toma por su límite: un tercio al año. La corta y la larga son las de las dos clases de células, como si todas fueran de una o de otra.
 
@@ -207,7 +213,7 @@ Medido por toda la anchura y todo el alto de cada control, en 24 tamaños de 320
 - **De la médula solo se ha medido el plazo de los neutrófilos**, y se aplica a todas sus células. Las células madre de la sangre, que duran mucho más, son una parte mínima y no se separan.
 - **De la glía solo se ha fechado una clase**, los oligodendrocitos.
 - **Los linfocitos son un promedio de clases muy distintas.** Hay células de memoria y plasmáticas que duran décadas.
-- **Con el modelo, una persona de 70 años y una de 30 se renuevan igual**, menos el corazón.
+- **Con el modelo, una persona de 70 años y una de 30 se renuevan igual.**
 - **«Un par de años» para las proteínas del músculo** sale de cuatro muestras del estudio del tendón, y es lo que se ha renovado, no cuánto dura cada proteína.
 - **En una pantalla de 320 × 480 con el recorrido abierto** al dibujo le quedan 153 px. Los cuerpos se reconocen; los granos, no.
 

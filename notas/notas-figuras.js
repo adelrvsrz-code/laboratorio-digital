@@ -385,8 +385,8 @@ function quedan(x, r, F, v, nota) {
 }
 
 /* En cuánto se cambia la mitad de las células de cada parte, de un día a cien años en escala logarítmica: la barra va de la
-   duración más corta a la más larga de los estudios y el punto es la central. Una raya marca los siete años. El corazón lleva una
-   flecha, porque a los 50 años aún no ha llegado a la mitad, y las neuronas de la corteza, solo un letrero.
+   duración más corta a la más larga de los estudios y el punto es la central. Una raya marca los siete años. Lo que pasa de los
+   cien años, como el corazón, lleva una flecha que sale de ellos, y las neuronas de la corteza, solo un letrero.
    Rótulos: uno por parte, siete, nunca. */
 function mitades(x, r, F, v, nota) {
   const FILAS = ['intestino', 'plaquetas', 'epidermis', 'rojos', 'higado', 'grasa', 'musculo', 'corazon', 'neuronas'], W = 560, x0 = 202, x1 = 536, y1 = 58, alto = 34, ANO = x.CUE.ANO, k = nota.caso(x), MAX = 100 * ANO;
@@ -402,7 +402,7 @@ function mitades(x, r, F, v, nota) {
     const y = y1 + alto * (i + .5), [a, b, c] = k.mitad(id);
     s += texto(x0 - 16, y + 6, r[id], 'f-num', 'end');
     if (b === Infinity) s += texto(x1 + 14, y + 6, r.nunca, 'f-num', 'end');
-    else if (id === 'corazon') s += `<path d="M${n(X(k.corazon * ANO))} ${n(y)}H${x1 + 12}m-8 -5l8 5l-8 5" class="f-fina f-gruesa"/>`;
+    else if (b > MAX) s += `<path d="M${x1} ${n(y)}H${x1 + 18}m-8 -5l8 5l-8 5" class="f-fina f-gruesa"/>`;
     else s += (c > a ? `<path d="M${n(X(a))} ${n(y)}H${n(X(c))}" class="f-fina f-gruesa"/>` : '') + `<circle cx="${n(X(b))}" cy="${n(y)}" r="6" class="f-inicio"/>`;
   });
   return { w: W, h: H, svg: s };
