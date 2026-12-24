@@ -299,19 +299,19 @@ const ARGS = (F, T) => {
     cvEsta: [[pt(1.2), 12], [pt(3.6), -36], [pt(0), 0]], cvFuera: [['5'], ['7']], cvAl: [[n(1000)], [n(120)]], cvAlC: [[n(1000)], [n(120)]], cvSeparan: [[d1(1.4)], [d1(3.7)]], cvSeparanC: [[d1(1.4)], [d1(3.7)]], cvUna: [['6'], [e(3300)]], cvUnaC: [['6'], [e(3300)]],
     cvDesde: [[n(5000)], [n(700)]], cvMenos: [['20'], ['15']], cvMas: [['20'], ['15']], cvEncuestas: [[e(6789)], ['77']], cvUrnas: [[1998, 2022], [2000, 2020]].map(l => l.map(String)), cvTuerce: [[F.num(2.2), true], [F.num(1.35), false]],
     taRacha: [['4'], ['6']], taReparto: [['6', '6'], ['5', '7']],
-    lecEscribe: [[e(52708)], [e(41330)]], lecTuya: [['3', true, '45', false], ['5', false, '27', false], ['9', false, '180', true], ['1', true, e(2000), true]], lecIguales: [[587, '587', e(52708), '13'], [1, '', e(52708), '13'], [0, '', e(41330), '12']], lecRachas: [['34', '55'], ['31', '52']],
-    lecPreguntando: [[n(1000), '100'], [n(120), '']], lecCien: [['95', '100', pt(4.3)], ['40', '41', ''], ['93', '101', pt(3.6)]], lecUna: [[pc(73.2, 1), pt(1.2), 12], [pc(70, 1), pt(2), -20], [pc(72, 1), '', 0]], lecMargen: [[n(1000), pt(2.8)], [n(120), pt(8)]], lecOtro: [[1, ''], [7, '7']],
-    lecPueblo: [[n(5000), pc(20)], [n(100000), pc(6)]], lecTortilla: [['2023', '2024', pt(1.4), 14], ['2025', '2026', pt(3.7), -37]], lecAzar: [['6'], [e(3300)]], lecResponde: [[F.num(2.2), true, pt(18.8)], [F.num(1.35), false, pt(7.4)]],
-    lecUrnas: [[e(6789), '', '75', '100'], ['323', n(2000), '44', '100'], ['16', n(20000), '1', '16']],
+    lecEscribe: [[e(52708)], [e(41330)]], lecTuya: [['3'], ['5']], lecMoneda: [[true, '45', false], [false, '27', false], [false, '180', true], [true, e(2000), true]], lecIguales: [[587, '587', e(52708), '13'], [1, '', e(52708), '13'], [0, '', e(41330), '12']], lecRachas: [['34', '55'], ['31', '52']],
+    lecPreguntando: [[n(1000), '100'], [n(120), '']], lecCien: [['95', '100', pt(4.3)], ['40', '41', ''], ['93', '101', pt(3.6)]], lecUna: [[pc(73.2, 1), pt(1.2), 12], [pc(70, 1), pt(2), -20], [pc(72, 1), '', 0]], lecMargen: [[n(1000), pt(2.8)], [n(120), pt(8)]], lecMargenC: [[n(1000), pt(2.8)], [n(120), pt(8)]], lecOtro: [[1, ''], [7, '7']],
+    lecPueblo: [[n(5000), pc(20)], [n(100000), pc(6)]], lecTortilla: [['2023', '2024', pt(1.4), 14], ['2025', '2026', pt(3.7), -37]], lecAzar: [['6'], [e(3300)]], lecResponde: [[F.num(2.2), true, pt(18.8)], [F.num(1.35), false, pt(7.4)]], lecRespondeC: [[true, pt(18.8)], [false, pt(7.4)]],
+    lecUrnas: [[e(6789), '', '75', '100'], ['323', n(2000), '44', '100'], ['16', n(20000), '1', '16']], lecUrnasC: [[e(6789), '', '75', '100'], ['323', n(2000), '44', '100'], ['16', n(20000), '1', '16']],
   };
 };
 /* las cifras que una frase pone por su cuenta, además de las que recibe escritas */
-const PONE = { vaz: (c, n, de) => [n, de], paso: (i, n) => [i, n], dias: ([, a], [, b]) => [a, b], lecEscribe: () => [2022], lecTuya: (l, c, q, una) => una ? [] : [100], lecRachas: () => [4, 100], lecMargen: () => [95, 100], lecAzar: () => [2] };
-/* y las que recibe y no dice: el lado que ha caído, y lo que sobra cuando todos contestan por igual o la encuesta clava la verdad */
-const CALLA = { vaz: a => a.slice(1), veces: a => a[1] === 0 ? [] : a, cvEsta: a => a[1] === 0 ? [] : a };
-/* lo mismo dicho de más largo a más corto: el dibujo pone lo primero que cabe */
+const PONE = { vaz: (c, n, de) => [n, de], paso: (i, n) => [i, n], dias: ([, a], [, b]) => [a, b], lecEscribe: () => [2022], lecMoneda: (c, q, una) => una ? [] : [100], lecRachas: () => [4, 100], lecMargen: () => [95, 100], lecAzar: () => [2] };
+/* y las que recibe y no dice: el lado que ha caído, lo que sobra cuando todos contestan por igual o la encuesta clava la verdad, y cuántas encuestas son, que la breve calla */
+const CALLA = { vaz: a => a.slice(1), veces: a => a[1] === 0 ? [] : a, cvEsta: a => a[1] === 0 ? [] : a, lecUrnasC: a => a.slice(1) };
+/* lo mismo dicho de más largo a más corto: el dibujo, y la lectura si no le cabe ni la primera frase, ponen lo primero que cabe */
 const CORTAS = [['ui', 'cv.haz', 'cv.haz.c'], ['ui', 'cv.haz.d', 'cv.haz.dc'], ['ui', 'cv.gente', 'cv.gente.c'], ['ui', 'cv.cien', 'cv.cien.c'], ['ui', 'cv.conracha', 'cv.conracha.c', 'cv.conracha.cc'], ['ui', 'cv.dentro', 'cv.dentro.c'], ['ui', 'cv.cis', 'cv.cis.c'], ['ui', 'cv.pares', 'cv.pares.c', 'cv.pares.cc'], ['ui', 'cv.serian', 'cv.serian.c'],
-  ['f', 'cvMedias', 'cvMediasC', 'cvMediasCC'], ['f', 'cvSeparan', 'cvSeparanC'], ['f', 'cvUna', 'cvUnaC'], ['f', 'cvAl', 'cvAlC']];
+  ['f', 'cvMedias', 'cvMediasC', 'cvMediasCC'], ['f', 'cvSeparan', 'cvSeparanC'], ['f', 'cvUna', 'cvUnaC'], ['f', 'cvAl', 'cvAlC'], ['f', 'lecMargen', 'lecMargenC'], ['f', 'lecResponde', 'lecRespondeC'], ['f', 'lecUrnas', 'lecUrnasC']];
 /* los textos que se escriben en el dibujo: ninguno puede llevar «₂», que las tipografías no traen */
 const texts = {}, summary = [], figSummary = [], junto = d => [].concat(d).join(' | ');
 for (const lang of langs) {
