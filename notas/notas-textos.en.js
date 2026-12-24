@@ -654,11 +654,11 @@ const T = {
     },
     'gps': {
       titulo: 'Why GPS clocks gain 38 microseconds a day',
-      descripcion: c => `A clock on a GPS satellite gains ${c.neto} microseconds a day: altitude speeds it up by ${c.gana} and speed slows it down by ${c.pierde}. Satellites leave the factory already corrected.`,
-      entrada: c => `A clock runs faster the higher it sits and slower the faster it moves. On a GPS satellite altitude wins: the clock gains ${c.neto} microseconds a day on one on the ground.`,
+      descripcion: c => `A clock on a GPS satellite gains ${c.neto} microseconds a day: altitude speeds it up by ${c.gana} and speed slows it down by ${c.pierde}. Satellite clocks leave the factory already corrected.`,
+      entrada: c => `A clock runs faster the higher it sits and slower the faster it moves. On a GPS satellite, altitude wins: the clock gains ${c.neto} microseconds a day compared with one on the ground.`,
       cuerpo: c => [
         ['h', 'Two effects, pulling opposite ways'],
-        ['p', 'A GPS receiver knows where it is because it measures how long the signals from several satellites take to arrive. Each satellite carries atomic clocks and says what time it is transmitting, and light covers about 30 cm in a nanosecond, a billionth of a second. The whole system depends on those clocks keeping step with the ones on the ground.'],
+        ['p', 'A GPS receiver knows where it is because it measures how long the signals from several satellites take to arrive. Each satellite carries atomic clocks and says at what time it is transmitting, and light covers about 30 cm in a nanosecond, a billionth of a second. The whole system depends on those clocks keeping step with the ones on the ground.'],
         ['p', `They do not. A GPS satellite is ${c.altura} km up, moves at ${c.v} km per second and completes two orbits for every turn of the Earth. According to relativity, that changes the rate of its clock for two reasons that pull in opposite directions. Because it moves, it loses ${c.pierde} microseconds a day; a microsecond is a millionth of a second. Because it sits higher in the Earth’s gravity, it gains ${c.gana}. The difference leaves it ${c.neto} microseconds ahead every day.`],
         ['fig', 'ritmo'],
         ['p', `Whether altitude wins depends on the orbit. Close to the ground a satellite has to go much faster to stay up, and speed takes over: a clock on [the Space Station](#iss), about ${c.hIss} km up, loses ${c.iss} microseconds a day. At [an altitude of ${c.cruce} km](#cruce) the two effects cancel and the clock would run like one on the ground. From there upwards, it gains.`],
@@ -666,7 +666,7 @@ const T = {
         ['p', `As a proportion it is tiny: ${c.partes} parts in a trillion. A clock running fast by that much would take ${c.anos} years to gain a second. When NTS-2, the satellite that put the first caesium atomic clock in orbit, was launched in 1977, some people doubted that anything needed correcting. The answer was a cautious one: the clock carried a frequency corrector, switched off, which could be turned on from the ground if relativity proved right.`],
         ['p', `For about 20 days the clock ran without it. It was gaining 442.5 parts in a trillion, and the prediction was ${c.partes}. The corrector was switched on. Today the correction is built in: satellite clocks are set on the ground to ${c.fabrica} MHz so that, once in orbit, they are seen from the ground at exactly ${c.nominal} MHz.`],
         ['h', 'Eleven kilometres of error a day?'],
-        ['p', `It is often said that without that correction GPS would be out by another 11 km every day. The sum is the gain multiplied by the speed of light: ${c.neto} microseconds make ${c.km} km. And it is true that every measured distance would come out ${c.km} km shorter for each day left uncorrected. Within ${c.segundos} seconds the error would already exceed the ${c.movil} m that a phone usually manages under open sky.`],
+        ['p', `It is often said that without that correction GPS would be out by another 11 km every day. The sum is the gain multiplied by the speed of light: ${c.neto} microseconds make ${c.km} km. And it is true that every measured distance would come out ${c.km} km shorter for each day left uncorrected. Within ${c.segundos} seconds the error would already exceed the ${c.movil} m accuracy that a phone usually manages under open sky.`],
         ['p', `But a distance is not a position. With [a perfect clock in the receiver](#perfecto), in the exhibit’s flat model, the position would move about ${c.perfecto} km in a day, nearly all of it upwards. A phone has no such clock: it works out the time along with the place, which is why it needs one more satellite. Since every satellite would be fast by the same amount, [a real receiver](#real) would blame its own clock. It would get the place right, to within about ${c.real} cm, and the time wrong.`],
         ['p', `That does not make the correction any less necessary. The ground stations that watch the satellites do have atomic clocks: for them the gain has nowhere to hide, and the time GPS hands out to the world would drift with it. Besides, no orbit is a perfect circle. With an eccentricity of 0.01, a satellite’s clock gains and loses ${c.vaiven} nanoseconds on every orbit, which is ${c.vaivenM} m of distance. That part differs from one satellite to the next, and the receiver itself corrects it with a formula from the system’s specification.`],
         ['p', 'In the exhibit you can raise and lower the orbit, see at what altitude the sum changes sign and let time go by uncorrected, with either kind of receiver.'],
@@ -687,7 +687,7 @@ const T = {
         ['442.5 parts in a trillion', `Gain measured in 1977 on the caesium clock of NTS-2, over about 20 days without the corrector. The prediction was ${c.partes}; the difference was within what the clock could resolve.`, 'ref'],
         [`${c.fabrica} MHz`, `Frequency the satellite clocks are set to on the ground so that in orbit they are seen at ${c.nominal} MHz. It is laid down in the signal specification.`, 'conv'],
         [`${c.km} km a day`, `How much shorter each measured distance would come out: a day’s gain times the speed of light. It is not a position error. It exceeds a phone’s ${c.movil} m in ${c.segundos} seconds.`, 'ref'],
-        [`${c.perfecto} km and ${c.real} cm`, 'Position error after a day uncorrected, for a receiver with a perfect clock and for a real one, in the exhibit’s flat model, which has three satellites. The order of magnitude holds, not the figure.', 'est'],
+        [`${c.perfecto} km and ${c.real} cm`, 'Position error after a day uncorrected, for a receiver with a perfect clock and for a real one, in the exhibit’s flat model, which has three satellites. Trust the order of magnitude, not the exact figure.', 'est'],
         [`${c.vaiven} nanoseconds`, `How much the clock of a GPS satellite gains and loses on each orbit with an eccentricity of 0.01. Equivalent to ${c.vaivenM} m.`, 'ref'],
       ],
       fuentes: [
@@ -695,7 +695,7 @@ const T = {
         'N. Ashby, “Relativity and the Global Positioning System”, _Physics Today_, May 2002: errors of more than 11 km in a day.',
         'IS-GPS-200N (2022), the document that defines the GPS signal: the size of the adjustment and the factory frequency.',
         'GPS.gov, “GPS Accuracy”: how accurate a phone is under open sky.',
-        'The figures are our own calculation with the exhibit’s functions, and the laboratory’s checks repeat them by another route. The position errors come from its flat model.',
+        'The figures are our own calculation with the exhibit’s functions, and the lab’s checks repeat them by another route. The position errors come from its flat model.',
       ],
     },
     'universo': {
