@@ -41,7 +41,7 @@ const NOTAS = [
   { id: 'mareas', z: 'ref', cifras: [1872, 10, 4] },                 /* máquina de Thomson: año, componentes, horas por año de mareas */
   { id: 'fourier', z: 'ref', cifras: [1807, 1822] },                 /* memoria leída en el Instituto y libro */
   { id: 'gibbs', z: 'mat', cifras: [9, 1848, 1898, 1899] },          /* % del salto; Wilbraham; cartas en Nature */
-  { id: 'teorema', z: 'mat', cifras: [1928, 1949, 1915, 1933] },     /* Nyquist, Shannon, Whittaker, Kotélnikov */
+  { id: 'teorema', z: 'mat', cifras: [1920, 1933, 1949, 1915, 1928] },     /* Ogura, Kotélnikov, Shannon, Whittaker, Nyquist */
   { id: 'cd', z: 'conv', cifras: [44100, 22050] },                   /* muestras por segundo y su mitad */
   { id: 'oido', z: 'est', cifras: [20, 20000] },                     /* límites aproximados del oído joven, en Hz */
   { id: 'telefono', z: 'conv', cifras: [8000, 4000, 300, 3400] },    /* muestras por segundo, su mitad y banda de voz */
