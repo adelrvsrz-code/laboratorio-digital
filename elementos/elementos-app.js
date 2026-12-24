@@ -359,14 +359,14 @@ function parteEn(quien, x) {
   return (masa ? T.f.lecRazonMasa : T.f.lecRazonAtomos)(quien, unoDe(x), cosa.de);
 }
 function lectura() {
-  const e = S.e && POR[S.e];
+  const e = S.e && POR[S.e]; breve = '';
   if (S.vista === 'tabla') {
     if (e) {
       if (!e.rep) return [T.f.lecSin(quienEs(e)), T.sin[e.sin].d];
       if (S.capa === 'certeza') return [T.f.lecNivel(quienEs(e), NIV[e.niv][0]), NIV[e.niv][1]];
       const ps = partesDe(e.segs); return [T.f.lecElemento(quienEs(e), ps[0]), ...resto(ps), NIV[e.niv][0] + '.'];
     }
-    if (S.capa === 'certeza') return [T.f.lecCerteza(String(CUANTOS.ref), String(CUANTOS.est), String(CUANTOS.deb)), T.f.lecOtros(String(CUANTOS.sin))];
+    if (S.capa === 'certeza') { const n = [CUANTOS.ref, CUANTOS.est, CUANTOS.deb].map(String); breve = T.f.lecCertezaBreve(...n); return [T.f.lecCerteza(...n), T.f.lecOtros(String(CUANTOS.sin))]; }
     if (S.f) return [T.f.lecFragua(T.fraguas[S.f].n, String(DE_FRAGUA[S.f].algo.length), String(DE_FRAGUA[S.f].mayor.length))];
     return [T.f.lecTabla(String(CUANTOS.total), String(CUANTOS.con)), T.f.lecDuran(String(CUANTOS.sin)), T.ui['lec.casilla']];
   }
@@ -381,15 +381,16 @@ function lectura() {
 }
 /* La primera frase es el titular: lo principal de la escena, con su cifra. Donde la lectura tiene tope de alto (las
    pantallas bajas y los pasos de aprieto), no se corta a media frase: con el titular van las que caben enteras, y antes
-   que ninguna la que dice cuánto se sabe de ese reparto. Entera se le dice siempre a quien usa un lector de pantalla. */
-let frases = [''];
+   que ninguna la que dice cuánto se sabe de ese reparto. Donde no cabe ni el titular, se pone su versión breve, si la tiene.
+   Entera se le dice siempre a quien usa un lector de pantalla. */
+let frases = [''], breve = '';
 const AVISOS = Object.values(NIV).map(n => prose(n[0] + '.'));
 const escribir = l => { txt($('#lec-t'), l[0]); txt($('#lec-d'), l.slice(1).join(' ')); }, sobra = () => lecturaEl.scrollHeight > lecturaEl.clientHeight + 1;
 function ajustarLectura() {
   escribir(frases); if (!sobra()) return;
   let l = frases.filter((f, i) => !i || AVISOS.includes(f));
   for (const f of frases) if (!l.includes(f)) { const m = frases.filter(x => x === f || l.includes(x)); escribir(m); if (!sobra()) l = m; }
-  escribir(l);
+  escribir(l); if (breve && sobra()) escribir([prose(breve)]);
 }
 
 function pintar() {

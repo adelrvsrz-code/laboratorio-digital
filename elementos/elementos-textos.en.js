@@ -94,6 +94,7 @@ const T = {
     lecResto: lista => `The rest: ${lista}.`,
     lecSin: quien => `${quien}: no stable isotopes.`,
     lecCerteza: (ref, est, deb) => `The origin is established for ${ref} elements, an estimate for ${est} and still debated for ${deb}.`,
+    lecCertezaBreve: (ref, est, deb) => `Origin established for ${ref} elements, estimated for ${est}, debated for ${deb}.`,
     lecOtros: sin => `The other ${sin} have no stable isotopes.`,
     lecNivel: (quien, nivel) => `${quien}. ${nivel}.`,
     lecCuenta: (cosa, modo, mayor) => `${cosa}, ${modo}: ${mayor}.`,

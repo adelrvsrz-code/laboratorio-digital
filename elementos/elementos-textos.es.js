@@ -107,6 +107,7 @@ const T = {
     lecResto: lista => `El resto: ${lista}.`,
     lecSin: quien => `${quien}: sin isótopos estables.`,
     lecCerteza: (ref, est, deb) => `El origen está establecido en ${ref} elementos, es una estimación en ${est} y sigue en debate en ${deb}.`,
+    lecCertezaBreve: (ref, est, deb) => `Origen establecido en ${ref} elementos, estimado en ${est} y en debate en ${deb}.`,
     lecOtros: sin => `Los otros ${sin} no tienen isótopos estables.`,
     lecNivel: (quien, nivel) => `${quien}. ${nivel}.`,
     lecCuenta: (cosa, modo, mayor) => `${cosa}, ${modo}: ${mayor}.`,
