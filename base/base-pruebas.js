@@ -25,7 +25,7 @@
      propias   lo que solo tiene sentido en ella
    Nombres, tactil y cabe se miran a 390 × 664 (un iPhone con las barras de Safari) y con el dedo, en cada sala, en cada
    ventana, en cada parada del recorrido y tras pulsar cada botón. Y lo de caber, además, en un móvil pequeño, de pie y tumbado,
-   moviendo los mandos al azar. Cómo se mira cada cosa, en base-mirar.js.
+   moviendo los mandos al azar y abriendo los enlaces de donde se llega. Cómo se mira cada cosa, en base-mirar.js.
 
    Lo que una exposición tiene de particular lo dice su ficha, <prefijo>/<prefijo>-pruebas.js. */
 'use strict';
@@ -310,11 +310,12 @@ async function paseo(t, que) {
 }
 
 /* Lo que depende de por dónde se ha pasado: una frase puede caber al abrir su enlace y no caber cuando se llega a ella desde otra más
-   corta, con la interfaz ya apretada. En un móvil pequeño, de pie y tumbado, se mueven al azar los mandos de cada sala, sin recargar,
-   y tras cada movimiento se mira que quepa todo. El azar lleva semilla: lo que falla una vez falla siempre. */
+   corta, con la interfaz ya apretada, o al revés. En un móvil pequeño, de pie y tumbado, se mueven al azar los mandos de cada sala, sin
+   recargar, y tras cada movimiento se mira que quepa todo; y cada cuarenta, en un idioma, también al abrir el enlace de donde se ha
+   llegado, con las letras ya puestas. El azar lleva semilla: lo que falla una vez falla siempre. */
 async function alAzar(t) {
   const salas = await usa(t, MOVIL, { calma: true }, salasDe), tamanos = elDeSiempre() ? PEQUENOS : [MOVIL];
-  await Promise.all(tamanos.flatMap(m => salas.map((s, n) => usa(t, m, { calma: true }, async p => {
+  await Promise.all(tamanos.map(async m => { const enlaces = new Set(); await Promise.all(salas.map((s, n) => usa(t, m, { calma: true }, async p => {
     const donde = `a ${m.ancho} × ${m.alto}, ${s ? 'sala ' + nombre(s) + ', ' : ''}moviendo los mandos al azar`; await quieto(p, 250, 6000); if (s) await pulsa(p, '#' + s);
     for (let k = 0; k < PASOS; k += 20) {
       const r = await p.eval(async (pasos, semilla) => {
@@ -334,9 +335,14 @@ async function alAzar(t) {
         return sale;
       }, 20, 1 + k + 1000 * n);
       t.cuenta('cabe', r.n); for (const [i, que, quien, dice] of r.mal) t.mal('cabe', `${donde}, paso ${k + i + 1}, ${que}`, quien + ': ' + dice, p);
+      if (k % 40 && !t.segundo) { await quieto(p, ESCRITA, 2500); enlaces.add((await estado(p)).hash); }
     }
     t.sinErrores('cabe', p, donde);
-  }))));
+  })));
+  await Promise.all([...enlaces].filter(Boolean).map(hash => usa(t, m, { calma: true, hash: hash.slice(1), letras: true }, async p => {
+    const donde = `a ${m.ancho} × ${m.alto}, al abrir ${hash}`; await quieto(p, 300, 8000); const r = await p.eval(() => window.__mira.cabe(0));
+    t.cuenta('cabe', r.n); for (const [quien, dice] of r.mal) t.mal('cabe', donde, quien + ': ' + dice, p); t.sinErrores('cabe', p, donde);
+  }))); }));
 }
 
 /* Las de su ficha. Allí, `t` lleva `usa(tamaño, { hash, calma }, async p => …)` para una visita, `exige(cierto, 'qué se dice si
@@ -373,9 +379,9 @@ async function main(args) {
     const n = {}, mal = [], capturas = new Map(), ficha = fichaDe(id), t1 = Date.now();
     const t = {
       id, idioma, ficha, segundo, enlacesDelSitio: propios[id] || new Set(), url: (hash = '') => s.url + EXPOS[id].rutas[idioma] + (hash && '#' + hash),
-      async abre(m, { calma = false, hash = '', semilla = AZAR, dia = HOY } = {}) {
+      async abre(m, { calma = false, hash = '', semilla = AZAR, dia = HOY, letras = false } = {}) {
         await turno(); let p;
-        try { p = await nav.pagina({ ...m, calma, idioma, antes: { f: mirar, args: [semilla, dia, ficha] } }); await p.ir(t.url(hash)); } catch (e) { if (p) await p.cerrar(); libre(); throw e; }
+        try { p = await nav.pagina({ ...m, calma, idioma, antes: { f: mirar, args: [semilla, dia, { ...ficha, letras }] } }); await p.ir(t.url(hash)); } catch (e) { if (p) await p.cerrar(); libre(); throw e; }
         const { cerrar } = p; p.cerrar = async () => { await Promise.allSettled(capturas.values()); await cerrar(); libre(); }; return p;
       },
       cuenta(k, cuantas = 1) { n[k] = (n[k] || 0) + cuantas; },

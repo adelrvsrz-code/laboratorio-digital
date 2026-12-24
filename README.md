@@ -533,7 +533,7 @@ node base/base-pruebas.js tiempo --solo enlaces,voz --idioma es --fotos fallos
 | `voz` | Lo que cambia al arrastrar, al tocar o con el teclado se anuncia a quien no ve la pantalla, con las mismas cifras |
 | `nombres` | Todo lo que se pulsa tiene nombre, y en él está lo que se ve escrito. La opción elegida se distingue |
 | `tactil` | Todo lo que se pulsa responde en 44 × 44 px, medidos punto a punto con el dedo |
-| `cabe` | A 390 × 664 nada se sale, se corta ni se pisa, y al dibujo le queda el alto que pide su ficha. En un móvil pequeño, de pie y tumbado (375 × 548 y 640 × 331), tampoco, ni la lectura se queda en blanco, tras mover los mandos al azar, 120 veces en cada sala |
+| `cabe` | A 390 × 664 nada se sale, se corta ni se pisa, y al dibujo le queda el alto que pide su ficha. En un móvil pequeño, de pie y tumbado (375 × 548 y 640 × 331), tampoco, ni la lectura se queda en blanco, tras mover los mandos al azar, 120 veces en cada sala, ni al abrir el enlace de donde se ha llegado |
 | `propias` | Lo que solo tiene sentido en una: el aviso de volumen donde hay sonido, qué lado de la moneda apunta cada flecha |
 
 **La ficha.** Una exposición entra en las pruebas en cuanto está en `EXPOS` (`notas/notas-data.js`), y lo común no hay que decirlo. Lo que tiene de particular va en `<prefijo>/<prefijo>-pruebas.js`: qué gesto en el dibujo cambia la lectura en cada sala, cuánto mide el dibujo, qué enlaces circulan y qué se lee en ellos, qué no va en el enlace a propósito y sus propias pruebas. El formato, en `FICHA`, dentro de `base-pruebas.js`.

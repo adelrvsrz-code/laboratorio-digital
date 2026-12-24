@@ -5,8 +5,8 @@
 'use strict';
 
 /* `semilla`, el azar de la visita; en negativo, el contrario: donde uno saca un número bajo, el otro lo saca alto. `dia`, el día en
-   que ocurre. Lo demás, de la ficha de la exposición (FICHA, en base-pruebas.js). */
-function mirar(semilla, dia, { cifra, escena, dibujado, encima }) {
+   que ocurre. `letras`: ya están, como para quien vuelve. Lo demás, de la ficha de la exposición (FICHA, en base-pruebas.js). */
+function mirar(semilla, dia, { cifra, escena, dibujado, encima, letras }) {
   /* ---------- el mismo azar y el mismo día en todas las visitas: un fallo se repite ---------- */
   let s = Math.abs(semilla) >>> 0;
   Math.random = () => {
@@ -18,6 +18,10 @@ function mirar(semilla, dia, { cifra, escena, dibujado, encima }) {
     constructor(...a) { a.length ? super(...a) : super(Reloj.now() + salto); }
     static now() { return Reloj.now() + salto; }
   };
+  /* Si las letras llegan tarde, la página vuelve a medir y tapa lo que no midió a tiempo. Quien vuelve ya las tiene: lo que la página
+     deja para dentro de un momento ocurre después de que lleguen */
+  const luego = window.setTimeout;
+  if (letras) window.setTimeout = (f, ms, ...a) => luego(async () => { if (document.fonts.status === 'loading') { await document.fonts.ready; await new Promise(si => luego(si)); } f(...a); }, ms);
   /* cuántas veces se ha preparado para sonar */
   let sonidos = 0;
   if (window.AudioContext) window.AudioContext = class extends AudioContext { constructor(...a) { super(...a); sonidos++; } };
