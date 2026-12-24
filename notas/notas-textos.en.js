@@ -818,7 +818,7 @@ const T = {
     },
     'ruedas': {
       titulo: 'Why wheels spin backwards on video',
-      descripcion: c => `A camera does not watch the wheel turn: it looks ${c.fps} times a second. If, between one look and the next, each spoke almost reaches the place of the one ahead, the wheel seems to go backwards.`,
+      descripcion: c => `A camera does not watch the wheel turn: it looks ${c.fps} times a second. If each spoke almost reaches the next one’s place between two looks, the wheel seems to go backwards.`,
       entrada: () => 'A camera does not see motion: it takes separate pictures. If between one picture and the next each spoke almost reaches the place of the spoke ahead, it seems to have slipped back a little.',
       cuerpo: c => [
         ['h', 'Separate pictures'],
@@ -880,8 +880,8 @@ const T = {
         ['p', `Today’s piano takes the third way out, equal temperament: share the comma evenly among the 12 fifths. Each one ends up ${c.igual} narrow and every semitone multiplies the frequency by the same amount, the twelfth root of 2, which is ${c.raiz}. There is no wolf and every key sounds the same.`],
         ['fig', 'reparto'],
         ['h', 'What it costs'],
-        ['p', `The same means equally good and equally bad. The fifth barely shows it: at middle C, the fifth from C to G beats once every ${c.batQuinta} seconds, slowly. The major third does show it. The pure one measures ${c.pura} cents and the piano’s 400: it comes out ${c.tercera} wide, and from C to E it beats about ${c.batTercera} times a second. It is a fast shimmer we are so used to that it passes for the normal sound of a chord.`],
-        ['p', 'The beats in this note are those of ideal strings, with exact harmonics. The strings of a real piano are stiff, their harmonics come out slightly sharp and the tuner compensates by stretching the octaves a little. That changes the beats of each instrument, not the sum: the comma still has to be shared out.'],
+        ['p', `“The same” means equally good and equally bad. The fifth barely shows it: at middle C, the fifth from C to G beats once every ${c.batQuinta} seconds, slowly. The major third does show it. The pure one measures ${c.pura} cents and the piano’s 400: it comes out ${c.tercera} wide, and from C to E it beats about ${c.batTercera} times a second. It is a fast shimmer we are so used to that it passes for the normal sound of a chord.`],
+        ['p', 'The beats given here are those of ideal strings, with exact harmonics. The strings of a real piano are stiff, their harmonics come out slightly sharp and the tuner compensates by stretching the octaves a little. That changes the beats of each instrument, not the sum: the comma still has to be shared out.'],
         ['p', 'Reading about it is not enough. In the exhibit you can [stack the fifths](#quintas) until the gap shows, tune the keyboard all three ways and hear how the same chord beats in each.'],
       ],
       figs: {
@@ -903,11 +903,11 @@ const T = {
         [c.tercera, `By how much the piano’s major third, of 400 cents, exceeds the pure one, of ${c.pura}.`, 'mat'],
         [`${c.meso} and ${c.loboMeso}`, 'Quarter-comma meantone, in its textbook form: how much each of its 11 fifths is narrowed and by how much the remaining one is wide. It leaves 8 major thirds pure.', 'mat'],
         [`${c.batQuinta} s and ${c.batTercera} a second`, `Beats of the fifth and of the major third above middle C, at ${c.doHz} Hz. Exact for ideal strings; on a real piano they vary from one instrument to the next.`, 'est'],
-        ['440 Hz', 'The A that this C is derived from. It is set by the ISO 16 standard, of 1975: it could have been another.', 'conv'],
+        ['440 Hz', 'The A that this C is derived from. It is set by the ISO 16 standard of 1975; it could have been a different one.', 'conv'],
         ['16th–17th c.', 'The centuries of meantone temperament on keyboards. Pietro Aaron published a tuning of that kind in 1523 and Francisco de Salinas gave a precise description of the quarter-comma one in 1577.', 'ref'],
       ],
       fuentes: [
-        'The intervals, the commas and the beats are our own calculation, made with the same functions the exhibit uses. The laboratory’s checks repeat the comma with exact integers.',
+        'The intervals, the commas and the beats are our own calculation, made with the same functions the exhibit uses. The lab’s checks repeat the comma with exact integers.',
         'Pietro Aaron, _Thoscanello de la musica_ (Venice, 1523), book II, chapter 41; Francisco de Salinas, _De musica libri septem_ (Salamanca, 1577). Consulted through secondary sources: M. Lindley, “An historical survey of meantone temperaments to 1620”; Encyclopaedia Britannica, “Tuning and temperament”; Wikipedia, “Quarter-comma meantone”.',
         'ISO 16:1975, _Acoustics — Standard tuning frequency (Standard musical pitch)_.',
         'On the stretched octaves of a real piano: Jaatinen and Pätynen, _Journal of the Acoustical Society of America_ (2022).',
