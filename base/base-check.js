@@ -232,6 +232,7 @@ const SAME = [
   ['decenas de miles de millones de transistores de unas decenas de nanómetros', 'tens of billions of transistors tens of nanometres across', ['~1e1', '~1e10']],
   ['en 2019. Con 6 500 millones y el 99,8 %', 'in 2019. With 6.5 billion and 99.8%', [99.8, 2019, 6.5e9]],
   ['un protón y uno más: Voyager 1, M87* y A380', 'one proton and one more: Voyager 1, M87* and A380', [1, 87, 380]],
+  ['de unos milímetros a la decena de metros, y una docena de huevos', 'from a few millimetres to about ten metres, and a dozen eggs', [10, 12]],
   ['1,6 × 10⁻³⁵ m; once años luz', '1.6 × 10⁻³⁵ m; eleven light-years, going once around', [1.6e-35, 11]],
 ];
 for (const [es, en, want] of SAME) {
@@ -241,6 +242,7 @@ for (const [es, en, want] of SAME) {
 }
 /* y un error de escala debe verse: «billones» no es «billion» */
 if (!sameFigures('9,46 billones de kilómetros', 'es', '9.46 billion kilometres', 'en')) fail('el extractor no distingue billones de billion');
+if (!sameFigures('la decena de metros', 'es', 'a dozen metres or so', 'en')) fail('el extractor no distingue una decena de una docena');
 if (!sameFigures('3 474 kilómetros', 'es', '3,474 kilometres', 'en')) fail('el extractor acepta la coma de miles en inglés');
 
 /* 5. sitio (base-sitio.js): cabecera, nombres de las imágenes, comprobación de un sitio pequeño, mapa del sitio */
