@@ -580,33 +580,37 @@ function pintarLista() {
 }
 function senalar() { const id = S.ficha || S.encima || S.guia || (S.raton && S.raton.id); for (const b of $$('.pz', partesEl)) b.classList.toggle('viva', b.dataset.v === id); }
 
-/* La lectura, frase a frase y de más a menos necesaria. En el censo, las bacterias empiezan por dónde están. */
+/* La lectura, frase a frase y de más a menos necesaria, y en `breve`, lo que se dice donde no cabe ni la primera. En el censo,
+   las bacterias empiezan por dónde están. */
 function lectura() {
-  const pesar = S.modo === 'pesar', s = [];
+  const pesar = S.modo === 'pesar', s = []; breve = '';
   if (S.vista === 'censo') {
     const carne = [PARTE.musculo, PARTE.grasa];
     if (pesar) {
       s.push(T.f.lecPesar(peso(BACTERIAS.kg), peso(HOMBRE.peso), ent(BACTERIAS.kg / GRANO.kg)));
       s.push(T.f.lecCarne(porc(100 * suma(carne, 'kg') / TODO.pesar), porc(100 * suma(carne, 'n') / TODO.contar)), T.f.lecFuera(peso(HOMBRE.fuera)));
-    } else if (S.nucleo) s.push(T.f.lecNucleo(cuantas(CON, 2), ent(BACTERIAS.n / CON)));
+    } else if (S.nucleo) { const n = [cuantas(CON, 2), ent(BACTERIAS.n / CON)]; s.push(T.f.lecNucleo(...n)); breve = T.f.lecNucleoC(...n); }
     else s.push(T.f.lecCenso(cuantas(BACTERIAS.n, 2), cuantas(TODO.contar, 2)), T.f.lecRojos(ent(100 * PARTE.rojos.n / TODO.contar)), T.ui['lec.menos']);
     return s;
   }
   const d = TIEMPOS[S.i].d, c = cuenta(entero(S.modo, d)), n = [ent(c.n), F.num(c.base)];
   if (d === 0) return [T.f.lecHoy(nuevasHoy())];
-  s.push(d === Infinity ? (pesar ? T.f.lecNinoKg : T.f.lecNino)(...n) : (pesar ? T.f.lecQuedaKg : T.f.lecQueda)(...n, cuando(S.i), ent(c.a), ent(c.b)));
+  if (d === Infinity) { s.push((pesar ? T.f.lecNinoKg : T.f.lecNino)(...n)); breve = (pesar ? T.f.lecNinoKgC : T.f.lecNinoC)(...n); }
+  else { n.push(cuando(S.i), ent(c.a), ent(c.b)); s.push((pesar ? T.f.lecQuedaKg : T.f.lecQueda)(...n)); breve = (pesar ? T.f.lecQuedaKgC : T.f.lecQuedaC)(...n); }
   if (c.sin) s.push((pesar ? T.f.lecSinKg : T.f.lecSin)(ent(c.sin)));
   if (pesar && d !== Infinity) s.push(T.ui['lec.materia']);
   return s;
 }
 /* Donde la lectura tiene tope de alto (las pantallas bajas y los pasos de aprieto), no se corta a media frase: se le quitan
-   frases enteras, las últimas, hasta que cabe; y si no cabe ni la primera, nada: lo que diría está en el dibujo. Entera se le
-   dice siempre a quien usa un lector de pantalla. */
-let frases = [];
+   frases enteras, las últimas, hasta que cabe; si no cabe ni la primera, se pone la breve; y si tampoco, nada: lo que diría está
+   en el dibujo. Entera se le dice siempre a quien usa un lector de pantalla. */
+let frases = [], breve = '';
 function ajustarLectura() {
   const sobra = () => lecturaEl.scrollHeight > lecturaEl.clientHeight + 1;
   let n = frases.length; txt(lecturaEl, frases.join(' '));
-  while (n > 0 && sobra()) txt(lecturaEl, frases.slice(0, --n).join(' '));
+  while (n > 1 && sobra()) txt(lecturaEl, frases.slice(0, --n).join(' '));
+  if (breve && sobra()) txt(lecturaEl, prose(breve));
+  if (sobra()) txt(lecturaEl, '');
 }
 function pintar() {
   body.dataset.modo = S.modo; marcar(CH.modos, S.modo); $('#b-nu').setAttribute('aria-pressed', S.nucleo && S.modo === 'contar');

@@ -161,6 +161,7 @@ const T = {
     lecSuelta: (r, c, a, b) => `In ${r}, the Earth falls ${c} towards the Moon. The water in front, which is closer, falls ${a}; the water behind, ${b}.`,
     lecTierra: (r, a, b) => `In ${r}, the water in front gets ${a} ahead of the Earth and the water behind is left ${b} back: that makes two bulges.`,
     lecDibujo: (fase, que, a, l) => que === 'juntos' ? `With a ${fase}, the Moon and the Sun stretch the sea along the same line: these are spring tides, ${a} in the drawing.` : que === 'cruzados' ? `At ${fase}, the Sun stretches the sea across the Moon’s pull and takes some of it away: these are neap tides, ${a} in the drawing.` : `With a ${fase}, the Sun ${que === 'igual' ? 'neither helps nor hinders' : que === 'suma' ? 'helps' : 'hinders'} it: the drawing’s tide is ${a}, ` + (que === 'igual' ? 'with or without the Sun.' : `against ${l} without the Sun.`),
+    lecDibujoC: (fase, que, a) => (que === 'juntos' ? `With a ${fase}, spring tides: ` : que === 'cruzados' ? `At ${fase}, neap tides: ` : `With a ${fase}, the Sun ${que === 'igual' ? 'neither helps nor hinders' : que === 'suma' ? 'helps' : 'hinders'} it: `) + `${a} in the drawing.`,
     lecMes: (n, z, d1, m1, d2, m2) => {
       const th = d => d + (/^[23]?1$/.test(d) ? 'st' : /^2?2$/.test(d) ? 'nd' : /^2?3$/.test(d) ? 'rd' : 'th');
       return `In ${n}, on that day, it is ${z}. The biggest of the month, on the ${th(d1)}, is ${m1}; the smallest, on the ${th(d2)}, ${m2}.`;
@@ -169,6 +170,7 @@ const T = {
     lecRetraso: (n, r, va) => va === 0 ? `In ${n} it does arrive with it.` : `In ${n} it arrives, on average, ${r} ${va > 0 ? 'later' : 'earlier'}.`,
     lecUnaAlDia: n => `In ${n} there is only one tide on many days, and it doesn’t follow the Moon’s passing.`,
     lecAltura: (n, z, lado, si, dibujo) => (dibujo ? `If it did as the drawing says, the sea in ${n} would be ` : `In ${n}, the sea is `) + (lado ? `${z} ${lado > 0 ? 'above' : 'below'}` : 'at') + ` its mean level, and ${si ? 'rising' : 'falling'}.`,
+    lecAlturaC: (z, lado, dibujo) => (dibujo ? 'In the drawing, the sea is ' : 'The sea is ') + (lado ? `${z} ${lado > 0 ? 'above' : 'below'}` : 'at') + ' its mean level.',
     lecVa: (h, r, va) => `The ${h} high tide ` + (va === 0 ? 'arrives with the Moon.' : `comes ${r} ${va > 0 ? 'after the Moon' : 'before the Moon'}.`),
 
     retraso: (r, va) => va === 0 ? 'arrives with the Moon' : `${r} ${va > 0 ? 'after the Moon' : 'before the Moon'}, on average`,

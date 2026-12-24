@@ -586,14 +586,15 @@ function marcar(lista, v) { for (const c of lista) { const on = c.dataset.v === 
 
 /* La lectura, frase a frase y de más a menos necesaria. Sala 1: lo que queda en el aire, cuánto es de lo que se soltó y
    dónde está lo demás. Sala 2: los que hay de más y cuántos son tuyos, y el carbono 14 si se ve. Sala 3: lo que se queda en
-   el aire y, si el mar reacciona, el carbonato que tenía y lo que dan los modelos con ese aire, si lo han calculado. */
+   el aire y, si el mar reacciona, el carbonato que tenía y lo que dan los modelos con ese aire, si lo han calculado. En `breve`,
+   lo que se dice donde no cabe ni la primera frase. */
 function lectura() {
   const s = []; breve = '';
   if (S.vista === 'pulso') {
     const t = TIEMPOS[S.i], m = momento(t), c = CANT[S.q], n = anos(t), q = total(c);
-    if (!t) s.push(T.f.lecDia0(q + ' ' + T.cantidades[S.q].q));
-    else if (m.largo) s.push(T.f.lecLargo(n, ent(m.b.min), ent(m.b.max)), T.f.lecCuantoEntre(q, parte(c, m.b.min), parte(c, m.b.max)), T.ui['lec.fuera']);
-    else s.push(T.f.lecAire(n, ent(m.p.aire), ent(m.p.aireD)), T.f.lecCuanto(q, parte(c, m.p.aire), parte(c, m.p.aireD)), T.f.lecResto(ent(m.p.mar), ent(m.p.marD), ent(m.p.tierra), ent(m.p.tierraD)), T.ui['lec.duda']);
+    if (!t) { s.push(T.f.lecDia0(q + ' ' + T.cantidades[S.q].q)); breve = T.ui['lec.dia0']; }
+    else if (m.largo) { breve = T.f.lecLargoBreve(n, ent(m.b.min), ent(m.b.max)); s.push(T.f.lecLargo(n, ent(m.b.min), ent(m.b.max)), T.f.lecCuantoEntre(q, parte(c, m.b.min), parte(c, m.b.max)), T.ui['lec.fuera']); }
+    else { breve = T.f.lecAireBreve(n, ent(m.p.aire), ent(m.p.aireD)); s.push(T.f.lecAire(n, ent(m.p.aire), ent(m.p.aireD)), T.f.lecCuanto(q, parte(c, m.p.aire), parte(c, m.p.aireD)), T.f.lecResto(ent(m.p.mar), ent(m.p.marD), ent(m.p.tierra), ent(m.p.tierraD)), T.ui['lec.duda']); }
   } else if (S.vista === 'molecula') {
     const n = anos(S.y);
     if (!S.y) s.push(T.f.lecMol0(MOLECULA.aire, MOLECULA.pulso)); else if (S.tuyos) s.push(T.f.lecMol(n, deMas(S.y), mios(S.y)), T.ui['lec.otros']); else s.push(T.f.lecMolSin(n, deMas(S.y)));
@@ -606,9 +607,9 @@ function lectura() {
   return s;
 }
 /* Donde la lectura tiene tope de alto (las pantallas bajas y los pasos de aprieto), no se corta a media frase: se le quitan
-   frases enteras, las últimas, hasta que cabe. Si no cabe ni la primera, se pone su versión breve, si la tiene (la de la caliza,
-   que ocupa tres renglones); y si tampoco, nada: lo que diría está en el dibujo. Entera se le dice siempre a quien usa un lector
-   de pantalla. */
+   frases enteras, las últimas, hasta que cabe. Si no cabe ni la primera, se pone su versión breve, si la tiene: la del pulso,
+   que en un móvil tumbado comparte renglón con el enlace a «Hace cuánto», y la de la caliza, que ocupa tres. Y si tampoco, nada:
+   lo que diría está en el dibujo. Entera se le dice siempre a quien usa un lector de pantalla. */
 let frases = [], breve = '';
 function ajustarLectura() {
   const sobra = () => lecturaEl.scrollHeight > lecturaEl.clientHeight + 1;

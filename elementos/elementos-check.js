@@ -338,7 +338,7 @@ const ARGS = (F, T) => {
     parteDe: [[F.pct(.95, 0), 'x']], cvParte: [[F.pct(.95, 0), 'x']], cvCosa: [['x', 'y']], cvCuantos: [['x', '7']],
     quien: [['x', 'Au', '79']], fichaSub: [['Au', '79']], fichaFragua: [['38', '21']], fichaMayor: [['O, Ne']], fichaAlgo: [['C, N']],
     lecTabla: [['118', '83']], lecDuran: [['35']], lecFragua: [['x', '38', '21']], lecElemento: [['x', F.pct(.95, 0) + ' y']], lecResto: [[lista]], lecSin: [['x']],
-    lecCerteza: [['7', '64', '12']], lecOtros: [['35']], lecNivel: [['x', 'y']], lecCuenta: [['x', 'y', F.pct(.76, 0) + ' z']],
+    lecCerteza: [['7', '64', '12']], lecCertezaBreve: [['7', '64', '12']], lecOtros: [['35']], lecNivel: [['x', 'y']], lecCuenta: [['x', 'y', F.pct(.76, 0) + ' z']],
     deMasa: [['x']], deAtomos: [['x']], lecParte: [['x', F.pct(.61, 0), 'y']],
     lecRazonMasa: [['x', F.fmtCount(4e6), 'y']], lecRazonAtomos: [['x', F.fmtCount(1e11), 'y']], lecNada: [['x', 'y']],
     lecOrigen: [[lista]], lecAusente: [['x', 'y']],

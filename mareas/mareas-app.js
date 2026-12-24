@@ -84,9 +84,9 @@ const P = () => puerto(S.p);
    filas, si además es ancha, con las cifras junto a la curva. Si aun así el dibujo se queda sin alto, la interfaz se aprieta por
    pasos: cada clase de APRIETO retira algo más (mareas-styles.css dice qué) y se aplica cuando al dibujo le quedan menos píxeles de
    los que la acompañan en la lista de su sala, o en BAJO si es la baja; del segundo en adelante, solo si no basta con quitarle a la
-   lectura sus últimas frases. Al cambiar de tamaño, de sala o de parada se empieza de cero; si solo ha cambiado el alto del pie,
-   que es la lectura (apretar === true), no se afloja, para que la interfaz no baile. La cartela del recorrido, en la disposición
-   baja, va al lado del dibujo, en una columna que llega hasta el pie (--pie). */
+   lectura sus últimas frases. Al cambiar de tamaño, de sala, de manera de mirar o de parada se empieza de cero; si solo ha
+   cambiado el alto del pie, que es la lectura (apretar === true), no se afloja, para que la interfaz no baile. La cartela del
+   recorrido, en la disposición baja, va al lado del dibujo, en una columna que llega hasta el pie (--pie). */
 const cv = $('#scene'), stage = $('#stage'), dock = $('#dock'), arriba = $('.arriba'), cartela = $('#cartela'), titEl = $('#tit');
 let ctx = cv.getContext('2d'), dpr = 1;
 const APRIETO = ['ap1', 'ap2', 'ap3', 'ap4'], MINIMO = { caer: [330, 290, 250, 210], 'luna-y-sol': [430, 390, 350, 300], mar: [420, 380, 340, 300] }, BAJO = [250, 225, 200, 170], ANCHA = 980;
@@ -474,8 +474,9 @@ function montarControles() {
 }
 const marcar = (lista, v) => { for (const c of lista) c.setAttribute('aria-pressed', c.dataset.v === v); };
 
-/* La lectura, frase a frase y de más a menos necesaria */
+/* La lectura, frase a frase y de más a menos necesaria, y en `breve`, lo que se dice donde no cabe ni la primera */
 function lectura() {
+  breve = '';
   if (S.vista === 'caer') {
     if (S.caer === 'clavada') { const m = MAREA.clavada(S.d); return [T.f.lecClavada(m1(m)), T.f.lecUna(m0(2 * m))]; }
     if (!S.h) return [T.ui['lec.quieta']]; const cae = x => MAREA.cae(x * MAREA.RT, 0, S.d, S.h / 60)[0], c = cae(0);
@@ -486,22 +487,26 @@ function lectura() {
     const c = cielo(S.t), m = elMes(q, S.t), k = faseDe(q, S.t), a = MAREA.recorrido(c.A.dl, c.A.ds, c.e), l = 1.5 * MAREA.sube('luna', c.A.dl);
     /* los demás días, lo que hace el Sol se ve comparando: con él y sin él, en los centímetros que se leen */
     const que = ['nueva', 'llena'].includes(k) ? 'juntos' : k.startsWith('cuarto') ? 'cruzados' : ['resta', 'igual', 'suma'][1 + Math.sign(round(100 * a) - round(100 * l))];
-    return [T.f.lecDibujo(T.fases[k], que, enCm(a), enCm(l)), T.f.lecMes(n, m2(delDia(q, S.t)), escribe(local(m.viva[0], q.tz), { day: 'numeric' }), m2(m.viva[1]), escribe(local(m.muerta[0], q.tz), { day: 'numeric' }), m2(m.muerta[1])), T.ui['lec.tarda']];
+    breve = T.f.lecDibujoC(T.fases[k], que, enCm(a)); return [T.f.lecDibujo(T.fases[k], que, enCm(a), enCm(l)), T.f.lecMes(n, m2(delDia(q, S.t)), escribe(local(m.viva[0], q.tz), { day: 'numeric' }), m2(m.viva[1]), escribe(local(m.muerta[0], q.tz), { day: 'numeric' }), m2(m.muerta[1])), T.ui['lec.tarda']];
   }
   if (S.mar === 'acierto') return [porCien() ? T.f.lecAcierto(porCien()) : '', T.ui['lec.azar'], q.una ? T.f.lecUnaAlDia(n) : T.f.lecRetraso(n, rato(retrasoDe(q), 5), abs(retrasoDe(q)) < 2.5 * MIN ? 0 : retrasoDe(q))].filter(Boolean);
-  const d = marea(q, S.t, S.mar), s = S.juega ? [] : [T.f.lecAltura(n, m2(abs(d.z)), Math.sign(round(100 * d.z)), d.sube, S.mar === 'dibujo')];          /* con el mar andando, la altura la dice la curva */
+  const d = marea(q, S.t, S.mar), z = [m2(abs(d.z)), Math.sign(round(100 * d.z))], s = [];
+  if (!S.juega) { s.push(T.f.lecAltura(n, ...z, d.sube, S.mar === 'dibujo')); breve = T.f.lecAlturaC(...z, S.mar === 'dibujo'); }          /* con el mar andando, la altura la dice la curva */
   if (S.mar === 'dibujo') s.push(T.ui['lec.promete']); else if (q.una) s.push(T.f.lecUnaAlDia(n)); else if (d.va !== null) s.push(T.f.lecVa(reloj(d.alta[0], q.tz), rato(d.va, 5), abs(d.va) < 2.5 * MIN ? 0 : d.va));
   if (S.mar === 'real') s.push(T.ui[q.atlas ? 'lec.atlas' : 'lec.navega']); return s;
 }
 /* La lectura no se corta a media frase: se le quitan frases enteras, las últimas, hasta que deja sitio al dibujo. La primera solo
-   se quita si no cabe en el tope que ponen las pantallas bajas y los últimos pasos de aprieto: lo que diría está en el dibujo.
+   se cambia, por la breve, si no cabe en el tope que ponen las pantallas bajas y los últimos pasos de aprieto; y si tampoco cabe
+   la breve, no se pone nada: lo que diría está en el dibujo.
    Entera se le dice siempre a quien usa un lector de pantalla. Y su alto crece si hace falta, pero no encoge hasta la siguiente
    medida: si no, el dibujo daría saltos al arrastrar un mando. */
-let frases = [], altoLectura = 0;
+let frases = [], breve = '', altoLectura = 0;
 function ajustarLectura() {
   const m = minimo(APRIETO.filter(c => root.classList.contains(c)).length), sobra = () => lecturaEl.scrollHeight > lecturaEl.clientHeight + 1;
   let n = frases.length; txt(lecturaEl, frases.join(' '));
-  while (n > 0 && (sobra() || n > 1 && hueco() < m)) txt(lecturaEl, frases.slice(0, --n).join(' '));
+  while (n > 1 && (sobra() || hueco() < m)) txt(lecturaEl, frases.slice(0, --n).join(' '));
+  if (breve && sobra()) txt(lecturaEl, prose(breve));
+  if (sobra()) txt(lecturaEl, '');
   const h = lecturaEl.offsetHeight; if (h > altoLectura) { altoLectura = h; lecturaEl.style.minHeight = h + 'px'; }
 }
 /* un mando y su valor */
@@ -559,7 +564,7 @@ const ponAhora = () => ponT(Date.now(), true);
 function masDias(n) { const q = P(); ponT(desdeLocal(local(S.t, q.tz) + n * DIA, q.tz)); }
 function masMeses(n) { const q = P(), l = new Date(local(S.t, q.tz)), y = l.getUTCFullYear(), m = l.getUTCMonth() + n, d = Math.min(l.getUTCDate(), new Date(Date.UTC(y, m + 1, 0)).getUTCDate()); ponT(desdeLocal(Date.UTC(y, m, d) + local(S.t, q.tz) % DIA, q.tz)); }
 const salta = n => S.vista === 'mar' ? masDias(n) : masMeses(n);
-function ponMar(v) { if (v === S.mar) return; if (v === 'acierto') parar(); S.mar = v; quitarPista(); lecturaDe = ''; recalc(); }
+function ponMar(v) { if (v === S.mar) return; if (v === 'acierto') parar(); S.mar = v; quitarPista(); lecturaDe = ''; rehacer(); }          /* y se vuelve a medir: la lectura de cada manera de mirar tiene su largo */
 /* el instante más cercano a t en el que la Luna va e grados por delante del Sol */
 function conElongacion(t, e) { for (let i = 0; i < 4; i++) t += MAPA.envuelve(e - cielo(t).e) / 12.190749 * DIA; return clamp(t, T0, T1); }
 /* y aquel en el que la Luna está encima de un meridiano */
@@ -834,8 +839,9 @@ if (document.fonts && document.fonts.addEventListener) document.fonts.addEventLi
   if (o) aplicar(o);
   setVista(S.vista, true);
   S.hash = location.hash.slice(1) || null; S.listo = true;
-  /* el atlas se despliega con la página ya pintada: cuesta un rato, y solo hace falta en la sala 3 */
-  requestAnimationFrame(() => setTimeout(() => { desplegar(); mapa.ya = ''; lecturaDe = ''; recalc(); }, 30));
+  /* el atlas se despliega con la página ya pintada: cuesta un rato, y solo hace falta en la sala 3. La primera frase de «Dónde
+     coinciden» lleva una cifra que sale de él y llega ahora: hay que volver a medir */
+  requestAnimationFrame(() => setTimeout(() => { desplegar(); mapa.ya = ''; lecturaDe = ''; rehacer(); }, 30));
 })();
 requestAnimationFrame(frame);
 })();
