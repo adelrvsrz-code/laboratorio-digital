@@ -196,7 +196,8 @@ const CERTEZAS = ['mat', 'ref', 'conv', 'est', 'deb'];
 /* Las notas, de la más reciente a la más antigua.
    id       clave de sus textos
    expo     exposición a la que pertenece
-   fecha, cambio   publicación y última revisión (AAAA-MM-DD); cambio se omite mientras no se revise
+   fecha, cambio   publicación y última revisión (AAAA-MM-DD); cambio se omite mientras no se revise; si solo se ha
+            revisado un idioma, { idioma: fecha }
    slug     último tramo de su ruta, por idioma
    enlaces  estados de la exposición a los que lleva el texto: clave → hash. «expo» es el del botón final. Puede ser
             una función de lo que da la exposición, cuando el hash lleva algo calculado (un instante)
@@ -294,7 +295,7 @@ const NOTAS = [
     },
   },
   {
-    id: 'mediterraneo', expo: 'mareas', fecha: '2026-12-23',
+    id: 'mediterraneo', expo: 'mareas', fecha: '2026-12-23', cambio: { en: '2026-12-24' },
     slug: { es: 'por-que-el-mediterraneo-casi-no-tiene-mareas', en: 'why-the-mediterranean-has-almost-no-tides' },
     /* el caso, que se calcula una vez, porque abrir el atlas lleva su tiempo. puertos: los de la figura. a, b: el día, en ms. puerto(id):
        su longitud y su curva, z(ms). marea(id): lo que sube y baja ese día; mayor(id): lo más que sube y baja en el año. celdas: las del
@@ -447,7 +448,7 @@ const NOTAS = [
     },
   },
   {
-    id: 'violeta', expo: 'cielo', fecha: '2026-12-21',
+    id: 'violeta', expo: 'cielo', fecha: '2026-12-21', cambio: { en: '2026-12-24' },
     slug: { es: 'por-que-el-cielo-no-es-violeta', en: 'why-the-sky-is-not-violet' },
     /* el caso: el rayo de la sala 1 de la exposición. bandas(o): las de la luz, con un supuesto si se pide. de(B, luz):
        a qué color puro equivale una luz, con qué pureza y qué parte del brillo pone ese color, tomando por blanco la
@@ -528,7 +529,7 @@ const NOTAS = [
     },
   },
   {
-    id: 'hongos', expo: 'primos', fecha: '2026-12-15',
+    id: 'hongos', expo: 'primos', fecha: '2026-12-15', cambio: { en: '2026-12-24' },
     slug: { es: 'por-que-un-champinon-es-mas-pariente-tuyo-que-de-un-roble', en: 'why-a-mushroom-is-more-closely-related-to-you-than-to-an-oak' },
     /* el caso: el trío de la exposición (el champiñón, el roble y una persona) con sus mismas cuentas: quién queda
        fuera, el cruce de los dos parientes y el de los tres, y cada fecha como la da el catálogo. de(cruce, estudio):
@@ -577,7 +578,7 @@ const NOTAS = [
     },
   },
   {
-    id: 'gemelos', expo: 'gemelos', fecha: '2026-12-13',
+    id: 'gemelos', expo: 'gemelos', fecha: '2026-12-13', cambio: { en: '2026-12-24' },
     slug: { es: 'por-que-el-gemelo-que-viaja-vuelve-mas-joven', en: 'why-the-travelling-twin-comes-back-younger' },
     /* el caso: el viaje de partida de la exposición, con las mismas llamadas que hace ella, y los muones del anillo del CERN */
     caso: ({ REL, V, D, VELOCIDADES }) => ({ vj: REL.viaje(V.inicial, D.inicial), giro: REL.giro(V.inicial, REL.G0), anillo: REL.deGamma(VELOCIDADES.find(o => o.id === 'anillo').gamma) }),
@@ -632,7 +633,7 @@ const NOTAS = [
     },
   },
   {
-    id: 'gps', expo: 'reloj', fecha: '2026-12-11',
+    id: 'gps', expo: 'reloj', fecha: '2026-12-11', cambio: { en: '2026-12-24' },
     slug: { es: 'por-que-los-relojes-del-gps-adelantan-38-microsegundos-al-dia', en: 'why-gps-clocks-gain-38-microseconds-a-day' },
     /* el caso: la órbita del sistema de la exposición (GPS), la de la Estación Espacial y la del equilibrio, y lo que
        le pasa a la posición tras un día sin descontar el adelanto, con las mismas llamadas que hace la exposición */
@@ -664,7 +665,7 @@ const NOTAS = [
     },
   },
   {
-    id: 'universo', expo: 'escalas', fecha: '2026-12-11',
+    id: 'universo', expo: 'escalas', fecha: '2026-12-11', cambio: { en: '2026-12-24' },
     slug: { es: 'como-puede-medir-93000-millones-de-anos-luz-el-universo', en: 'how-the-universe-can-be-93-billion-light-years-across' },
     enlaces: { expo: 'universo' },
     figuras: ['distancias'],
@@ -722,7 +723,7 @@ const NOTAS = [
     },
   },
   {
-    id: 'rayos-x', expo: 'espectro', fecha: '2026-12-11',
+    id: 'rayos-x', expo: 'espectro', fecha: '2026-12-11', cambio: { en: '2026-12-24' },
     slug: { es: 'por-que-los-telescopios-de-rayos-x-estan-en-el-espacio', en: 'why-x-ray-telescopes-have-to-be-in-space' },
     enlaces: { expo: 'chandra', globo: 'globo', gtc: 'gtc' },
     figuras: ['altitud'],
@@ -742,7 +743,7 @@ const NOTAS = [
     },
   },
   {
-    id: 'ruedas', expo: 'ondas', fecha: '2026-12-11',
+    id: 'ruedas', expo: 'ondas', fecha: '2026-12-11', cambio: { en: '2026-12-24' },
     slug: { es: 'por-que-las-ruedas-giran-hacia-atras-en-los-videos', en: 'why-wheels-spin-backwards-on-video' },
     enlaces: { expo: 'tono&r=0.9', quieta: 'tono&r=1', limite: 'tono&r=0.5' },
     figuras: ['muestras', 'plegado'],
@@ -763,7 +764,7 @@ const NOTAS = [
     },
   },
   {
-    id: 'piano', expo: 'doce', fecha: '2026-12-11',
+    id: 'piano', expo: 'doce', fecha: '2026-12-11', cambio: { en: '2026-12-24' },
     slug: { es: 'por-que-un-piano-nunca-esta-afinado', en: 'why-a-piano-is-never-in-tune' },
     enlaces: { expo: 'teclado', quintas: 'quintas', lobo: 'teclado&d=0&k=8&m=quinta', mesotonico: 'teclado&d=-5.377&k=8' },
     figuras: ['circulo', 'reparto'],

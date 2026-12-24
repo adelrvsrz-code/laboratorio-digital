@@ -391,7 +391,7 @@ Para abrir el atlas, `notas-lib.js` le da a la exposición la función `atob` de
 6. `node notas/notas-check.js`; ensamblar el sitio entero en `_site` y generar las imágenes de las páginas nuevas con `node base/base-compartir-gen.js _site <ruta…>`.
 7. Probar en navegador los dos idiomas, cada enlace a la exposición y el enlace de vuelta; añadir la nota a la tabla del README y su tabla de rigor a este archivo.
 
-Al revisar una nota ya publicada se le pone `cambio` con la fecha: va al mapa del sitio, al feed y a los datos estructurados.
+Al revisar una nota ya publicada se le pone `cambio` con la fecha: va al mapa del sitio, al feed y a los datos estructurados. Si solo se ha revisado un idioma, `cambio: { en: '2026-12-24' }`: la página del otro no dice que ha cambiado. Así están las nueve que el 24 de diciembre de 2026 solo cambiaron en inglés, cuando se releyeron los 18 artículos sin el español delante (README, «Texto»).
 
 ## Límites conocidos
 

@@ -40,6 +40,8 @@ function expo(id) {
   }
   return _x[id];
 }
+/* la última revisión de una nota en un idioma: `cambio` es una fecha o, si no se han revisado todos los idiomas, { idioma: fecha } */
+const revisada = (nota, lang) => (typeof nota.cambio === 'object' ? nota.cambio[lang] : nota.cambio) || nota.fecha;
 /* los enlaces de una nota a su exposición: clave → hash. Pueden depender de lo que calcula la exposición */
 const enlacesDe = nota => typeof nota.enlaces === 'function' ? nota.enlaces(expo(nota.expo)) : nota.enlaces || {};
 /* Formatos de una cifra: (formato de números del idioma, valor, parámetro) → texto.
@@ -187,12 +189,12 @@ ${t.fuentes.map(f => `<li>${L(f)}</li>`).join('\n')}
 ${pie(mode, lang, aqui, T, true)}`;
   const url = CONFIG.url + aqui.route, descripcion = datos().BASEFMT(lang).prose(t.descripcion(c));
   const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: t.titulo, description: descripcion, inLanguage: lang, url, mainEntityOfPage: url,
-    image: CONFIG.url + S.imagen(aqui.route), datePublished: instante(nota.fecha), dateModified: instante(nota.cambio || nota.fecha),
+    image: CONFIG.url + S.imagen(aqui.route), datePublished: instante(nota.fecha), dateModified: instante(revisada(nota, lang)),
     author: { '@type': 'Organization', name: CONFIG.nombre, url: CONFIG.url }, publisher: { '@type': 'Organization', name: CONFIG.nombre, url: CONFIG.url } };
   const meta = [`<meta name="lab:expo" content="${escHtml(lugar.expo(nota.expo, lang).route)}">`, metaFeed(lang, T),
     '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>'].join('\n');
   return pagina({ lang, mode, aqui, alt: otras(mode, lang, aqui, l => lugar.nota(nota, l)), titulo: t.titulo, descripcion, tinte: E.tinte, meta, contenido,
-    articulo: { fecha: instante(nota.fecha), cambio: instante(nota.cambio || nota.fecha) } });
+    articulo: { fecha: instante(nota.fecha), cambio: instante(revisada(nota, lang)) } });
 }
 
 /* el índice de la sección en un idioma */
@@ -220,10 +222,10 @@ ${pie(mode, lang, aqui, T, false)}`;
 /* el feed Atom de un idioma: una entrada por nota, con su descripción */
 function feed(lang) {
   const D = datos(), T = textos(lang), x = escHtml, url = l => CONFIG.url + l.route;
-  const ultimo = D.NOTAS.map(n => n.cambio || n.fecha).sort().pop();
+  const ultimo = D.NOTAS.map(n => revisada(n, lang)).sort().pop();
   const entradas = D.NOTAS.map(nota => {
     const t = T.notas[nota.id], u = url(lugar.nota(nota, lang));
-    return `<entry>\n<title>${x(t.titulo)}</title>\n<id>${x(u)}</id>\n<link rel="alternate" type="text/html" href="${x(u)}"/>\n<published>${instante(nota.fecha)}</published>\n<updated>${instante(nota.cambio || nota.fecha)}</updated>\n`
+    return `<entry>\n<title>${x(t.titulo)}</title>\n<id>${x(u)}</id>\n<link rel="alternate" type="text/html" href="${x(u)}"/>\n<published>${instante(nota.fecha)}</published>\n<updated>${instante(revisada(nota, lang))}</updated>\n`
       + `<summary>${x(D.BASEFMT(lang).prose(t.descripcion(cifras(nota, lang))))}</summary>\n<category term="${x(T.expos[nota.expo])}"/>\n</entry>`;
   }).join('\n');
   return `<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="${lang}">\n<title>${x(T.ui['feed.titulo'](CONFIG.nombre))}</title>\n<subtitle>${x(T.ui['indice.descripcion'])}</subtitle>\n`
