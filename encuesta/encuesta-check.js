@@ -278,7 +278,7 @@ const DEBE = {
   'notas.ventaja': [1000, 52, 48, ANCHO.uno, ANCHO.ventaja, 4], 'notas.sigmas': [95.5, 2, 95, 1000, ANCHO.sigmas, redondo(ENC.margen(.5, 1000), 1)], 'notas.peso': [2025, 2026, PONDERADA, TRES_MIL],
   'notas.pregunta': [46, 100, 62, 62 - 46, 1941],                                                      /* Rugg (1941); sin quienes no opinaban son 54 y 75, que es como más se cita */
   'notas.corregir': [5, 2016, 4, 867, 1],                                                              /* The New York Times, 20 de septiembre de 2016: +4, +3, +1, +1 y -1 */
-  'notas.iguales': [2024, SILVER.todas, SILVER.juntas, SILVER.puntos, Math.round(SILVER.toca * SILVER.todas)],
+  'notas.iguales': [2024, SILVER.todas, SILVER.juntas, SILVER.puntos, Math.round(SILVER.toca * SILVER.todas), 2025],   /* 2025: el informe de la AAPOR */
   'notas.moneda': [350757, 50.8, 100, 2025],                                                           /* Bartoš y otros (2025) */
   'notas.inventar': [2, Math.round(100 * CAMBIA), 100, 50, 5], 'notas.pocas': [N538, CINCO, 5000, VEINTE, 20000], 'notas.tortilla': [SALA2, ...PAIS_INV], 'notas.fuera': [CIS.length],
   'pasos.inventa.d': [N12, CIEN], 'pasos.rachas.d': [CIEN, VE.gente[0], R4, VE.moneda[0], 2, 3], 'pasos.reparto.d': [CIEN, VE.gente[1], 5, 7, VE.moneda[1]],
