@@ -32,16 +32,18 @@ const principio = o => o.centro && !o.min ? cifra(o, o.t) : T.f.unos(cifra(o, o.
 const fechaDe = e => e.fecha.length === 3 ? T.f.fechaLarga(e.fecha[2], T.meses[e.fecha[1] - 1], e.fecha[0]) : String(e.fecha[0]);
 /* cuándo fue un suceso, con todo lo que se sabe de su fecha. Un margen que no es simétrico se dice con sus dos
    extremos (la comparación deja pasar el último decimal de la suma y la resta). El de una cifra redonda no es de la
-   fuente sino de su redondeo, y se dice así. */
-function cuando(e) {
-  if (e.fecha) return T.f.conFecha(hace(e, e.t), fechaDe(e));
-  if (e.min) return T.f.minimo(hace(e, e.joven));
-  if (!e.centro) return T.f.entre(cifra(e, e.viejo), cifra(e, e.joven), unidad(e));
+   fuente sino de su redondeo, y se dice así. Va en dos partes, la fecha y su duda, que la lectura separa: la fecha, en
+   el titular, y la duda, en el detalle. Si la duda se puede decir en menos palabras, la tercera parte es esa. */
+function partesDe(e) {
+  if (e.fecha) return [T.f.conFecha(hace(e, e.t), fechaDe(e))];
+  if (e.min) return [T.f.minimo(hace(e, e.joven))];
+  if (!e.centro) return [T.f.entre(cifra(e, e.viejo), cifra(e, e.joven), unidad(e))];
   const mas = e.viejo - e.t, menos = e.t - e.joven, m = (mas + menos) / 2;
-  if (Math.abs(mas - menos) > 1e-9 * e.t) return hace(e, e.t) + ', ' + T.f.entre(cifra(e, e.viejo), cifra(e, e.joven), unidad(e));
-  if (e.red) return hace(e, e.t) + ', ' + T.f.redondeo(tramo(m));
-  return m > 0 ? hace(e, e.t) + ', ' + T.f.margen(tramo(m), parte(m / e.t)) : hace(e, e.t);
+  if (Math.abs(mas - menos) > 1e-9 * e.t) return [hace(e, e.t), T.f.entre(cifra(e, e.viejo), cifra(e, e.joven), unidad(e))];
+  if (e.red) return [hace(e, e.t), T.f.redondeo(tramo(m)), T.ui['lec.redonda']];
+  return m > 0 ? [hace(e, e.t), T.f.margen(tramo(m), parte(m / e.t)), T.f.margenCorto(tramo(m))] : [hace(e, e.t)];
 }
+const cuando = e => partesDe(e).slice(0, 2).join(', ');
 /* lo mismo en corto, para el rótulo de la línea y el buscador */
 function corto(e) {
   if (e.fecha) return String(e.fecha[0]);
@@ -329,7 +331,7 @@ function draw() {
 }
 
 /* ---------- interfaz: controles y lectura ---------- */
-const lecturaEl = $('#lectura'), lec = $('#lec'), acciones = $('#acciones'), pie = $('#pie');
+const lecturaEl = $('#lectura'), lec = $('#lec'), lecT = $('#lec-t'), lecD = $('#lec-d'), acciones = $('#acciones'), pie = $('#pie');
 let tirasVistas = '';
 /* si ha cambiado lo que hay que decir en los botones de las tiras */
 function botonesTiras() { const s = S.n0 + '/' + Q.n + '/' + Q.niv.length; if (s === tirasVistas) return false; tirasVistas = s; return true; }
@@ -370,11 +372,12 @@ function caeEn(e) {
   return de === a ? { uno: de, faltan: F.fmtTime(rt), margen: 0 } : { de, a };
 }
 /* Lo que dice el pie, en versiones de la más larga a la más corta (las frases de T.f que empiezan por «lec» son
-   listas); ajustarLectura pone la más larga que cabe entera. */
+   listas); ajustarLectura pone la más larga que cabe entera. En cada una, un salto de renglón separa el titular, que
+   lleva la cifra, del detalle. */
 function lectura() {
   const e = S.sel ? DE[S.sel] : null, n = e ? T.sucesos[e.id].n : '';
   if (S.vista === 'linea') {
-    if (e) return T.f.lecSuceso(n, cuando(e), T.cert[e.z][0], corto(e));
+    if (e) { const [fecha, duda = '', breve = duda] = partesDe(e), frase = s => s && mayus(s) + '.'; return T.f.lecSuceso(n, fecha, frase(duda), T.cert[e.z][0], corto(e), frase(breve)); }
     /* la regla sigue un poco más allá del suceso más antiguo, pero antes de él no hay nada que leer: ahí la vista
        empieza en ese suceso, y se dice con su cifra */
     const v = destino(), Lg = v.c + v.z / 2, viejo = 10 ** Lg, a = EV[0];
@@ -399,7 +402,7 @@ function ajustarLectura() {
   const clave = LEC.join('\n') + '|' + root.className + '|' + lecturaEl.clientWidth + '|' + lecturaEl.clientHeight;
   if (clave === lecClave) return; lecClave = clave;
   lec.classList.remove('corta');
-  for (const s of LEC) { txt(lec, s); if (lec.offsetHeight <= lecturaEl.clientHeight + 1 && lec.scrollWidth <= lec.clientWidth + 1) return; }
+  for (const s of LEC) { const [t, d = ''] = s.split('\n'); txt(lecT, t); txt(lecD, d); if (lec.offsetHeight <= lecturaEl.clientHeight + 1 && lec.scrollWidth <= lec.clientWidth + 1) return; }
   lec.style.webkitLineClamp = Math.max(1, Math.floor((lecturaEl.clientHeight + 1) / (parseFloat(getComputedStyle(lec).lineHeight) || 19))); lec.classList.add('corta');
 }
 
@@ -417,7 +420,7 @@ function pintar() {
   acciones.hidden = !e; pie.classList.toggle('con-sel', !!e);
   $('#b-aqui').disabled = !e || e.id === S.o;
   LEC = lectura().map(mayus); ajustarLectura();
-  const s = LEC[0];                                                                 /* a quien no mira la pantalla se le dice entera */
+  const s = LEC[0].replace('\n', ' ');                                              /* a quien no mira la pantalla se le dice entera */
   clearTimeout(S.voz2); S.voz2 = setTimeout(() => txt($('#live'), s), 700);        /* se anuncia cuando el cambio se asienta */
 }
 

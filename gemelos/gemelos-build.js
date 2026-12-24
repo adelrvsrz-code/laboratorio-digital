@@ -9,7 +9,7 @@ require('../base/base-build.js').buildAll({
   template: 'gemelos-template.html',
   texts: lang => 'gemelos-textos.' + lang + '.js',
   parts: {
-    CSS: ['gemelos-styles.css', '../base/base-idioma.css', '../base/base-errores.css'],
+    CSS: ['gemelos-styles.css', '../base/base-idioma.css', '../base/base-errores.css', '../base/base-controles.css'],
     BASE: ['../base/base-fmt.js', '../base/base-idioma.js', '../base/base-errores.js'],
     FIS: ['../reloj/reloj-fis.js', 'gemelos-fis.js'], DATA: 'gemelos-data.js', APP: 'gemelos-app.js',
   },

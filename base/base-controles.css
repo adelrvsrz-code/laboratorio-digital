@@ -1,0 +1,88 @@
+/* Base compartida: lo que se pulsa en una exposición y su lectura. La pide la exposición en su build, detrás de sus propios
+   estilos, y trae cuatro cosas que son iguales en todas:
+     1. los iconos de la cabecera, cada uno con su nombre debajo;
+     2. 44 px para lo que se pulsa, con el ratón y con el dedo, sin dibujarlo más grande;
+     3. la opción elegida de un conmutador, con el acento;
+     4. el titular de la lectura, donde la cifra de la escena no está ya en grande en el dibujo.
+   La plantilla pone el nombre: <button class="ib" … aria-label="…"><svg…/><span aria-hidden="true">Ayuda</span></button>, y
+   el nombre accesible contiene el que se ve (base-check.js lo exige). Usa los tokens de la exposición: --ink, --dust, --line,
+   --glass y --tint. */
+
+/* 1. Los iconos. El círculo lo dibuja el icono, y el botón es el círculo y su nombre. Donde los nombres no caben (el móvil
+   tumbado y los de 350 px de ancho o menos) queda el icono, y el nombre sigue en el accesible y en el título */
+.tools{display:flex;flex:none;gap:8px;justify-content:flex-end}
+.tools .ib{flex:none;width:auto;height:auto;min-width:48px;padding:0;border:0;border-radius:12px;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.tools .ib svg{width:40px;height:40px;padding:10px;border-radius:999px;border:1px solid var(--line);background:var(--glass);transition:background .15s,transform .15s}
+.tools .ib span{font-size:12px;line-height:1.1;color:var(--dust);white-space:nowrap}
+.tools .ib:hover svg{background:rgba(255,255,255,.1)}
+.tools .ib:hover span{color:var(--ink)}
+.tools .ib:active{transform:none}
+.tools .ib:active svg{transform:scale(.95)}
+.tools .ib[aria-pressed="true"]{background:none;color:inherit}
+.tools .ib[aria-pressed="true"] svg{background:var(--tint);color:#071020;border-color:transparent}
+
+/* 2. La zona de lo que se pulsa: lo que le falta para 44 px se lo pone un cuadro que no se ve ni ocupa. A cambio, los centros
+   de dos filas de controles están a 44 px o más, para que sus zonas no se pisen: eso lo pone cada exposición con el hueco de
+   sus filas. Los enlaces de la cabecera crecen sobre todo hacia arriba, sobre el título, que no se pulsa */
+.ib,.salas button,.seg button,.chipb,.btn,.oir,.idioma-x,.idioma a,.mas,#cartela .x{position:relative}
+.ib::after,.salas button::after,.seg button::after,.chipb::after,.btn::after,.oir::after,.x::after{content:"";position:absolute;inset:min(0px,calc((100% - 44px)/2))}
+.ib:active::after{transform:scale(1.06)}      /* al encoger, su zona no encoge */
+.idioma a::before,.mas::before{content:"";position:absolute;inset:-13px -4px -10px}
+.idioma:not(.aviso) a:not(.mas){z-index:1}      /* si no caben en un renglón, la zona del segundo enlace no tapa el primero */
+.idioma-x::after{content:"";position:absolute;inset:-19px -9px 0}
+.salas,.seg{position:relative;z-index:1}
+/* un deslizador responde en 44 px de alto y ocupa 28: lo que le sobra, y 8 px a cada lado, se lo quita el margen */
+input[type=range]{position:relative;height:44px;margin:-8px;padding:0 8px;min-width:76px}
+input[type=range]:focus-visible{outline-offset:-8px;border-radius:16px}
+
+/* 3. La opción elegida: el acento con letra oscura, como la pestaña de la sala que se ve. Un blanco tenue obligaba a comparar
+   las opciones para saber cuál era. Una exposición con otro color para esto lo dice en --elegido */
+.seg button[aria-pressed="true"]{background:var(--elegido,var(--tint));color:#071020}
+
+/* 4. La lectura: <p class="lectura"><b></b> <span></span></p>. En <b>, el titular: lo principal de la escena, con su cifra. En
+   <span>, el detalle, más tenue. Va lo primero del pie, pegada al dibujo: si crece un renglón, los mandos no se mueven */
+.lectura b{font-size:16px;line-height:1.1;font-weight:600;color:var(--ink)}
+
+/* en columna: la misma cuenta que hace la lógica de cada exposición */
+@media (max-width:760px) and (min-height:560px),(max-width:760px) and (orientation:portrait){
+  .top{gap:8px}
+  .brand{min-width:0}      /* cede el título, no los iconos */
+  .tools{gap:4px}
+  .tools .ib{min-width:44px}
+  .tools .ib svg{width:36px;height:36px;padding:9px}
+  .idioma a::before,.mas::before{inset:-16px -4px -6px}
+  .idioma-x::after{bottom:-18px}      /* aquí el aviso queda debajo de los iconos: su aspa crece hacia el dibujo */
+  .lectura b{display:block;font-size:14px;line-height:18px;text-wrap:balance}
+  #cartela .x{margin-left:2px}      /* la zona del aspa del recorrido empieza donde acaba «Siguiente» */
+  :where(.arriba,.dock) .chips{padding-block:7px;margin-block:-7px;padding-left:3px;margin-left:-3px}      /* una tira que se desplaza de lado recorta lo que se sale: el sitio de la zona va dentro. Las de una ventana o un panel no se desplazan */
+}
+/* .top.dos, para una cabecera de seis iconos: con sus nombres no caben al lado del título. En el móvil de pie van en una fila
+   propia, y el título y los enlaces comparten la de arriba */
+@media (max-width:560px) and (orientation:portrait){
+  .top.dos{flex-wrap:wrap;gap:6px 8px;padding-left:12px;padding-right:12px}
+  .top.dos .brand{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
+  .top.dos .tools{flex:1 1 100%;justify-content:space-between}
+}
+@media (max-width:380px){
+  .tools{gap:2px}
+  .tools .ib svg{width:32px;height:32px;padding:7px}
+}
+/* a 360 px el aviso de idioma es más ancho que el sitio del título: pasa por debajo de los nombres de los iconos */
+@media (min-width:351px) and (max-width:370px){.top:not(.dos) .brand:has(.idioma.aviso) h1{min-height:41px}}
+@media (max-width:350px){
+  .tools{gap:12px}
+  .tools .ib{min-width:0}
+  .tools .ib span{display:none}
+}
+/* pantalla apaisada y baja, el móvil tumbado: la misma cuenta con la que la lógica pone .low */
+@media (max-height:559.98px) and (orientation:landscape){
+  .tools{gap:10px}
+  .tools .ib{min-width:0}
+  .tools .ib svg{width:34px;height:34px;padding:8px}
+  .tools .ib span{display:none}
+  .lectura b{font-size:14px}
+  #cartela .x{margin-left:4px}
+  :where(.arriba,.dock) .chips{padding-block:8px;margin-block:-8px;padding-inline:3px;margin-inline:-3px}
+}
+@media (max-height:559.98px) and (max-width:720px) and (orientation:landscape){.lectura b{font-size:13px}}      /* los móviles tumbados más pequeños: la lectura tiene un renglón */
+@media (prefers-reduced-motion:reduce){.tools .ib svg{transition:none}}

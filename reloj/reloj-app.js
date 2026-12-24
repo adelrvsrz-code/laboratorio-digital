@@ -93,8 +93,9 @@ const APRIETO = [['ap1', 200], ['ap2', 175], ['ap3', 150], ['ap4', 150]];
 let dpr = 1;
 function measure(apretar) {
   S.W = innerWidth; S.H = innerHeight; S.low = S.H < 560 && S.W > S.H; S.mob = S.W <= 760 && !S.low;
-  root.classList.toggle('low', S.low); if (apretar !== true) root.classList.remove(...APRIETO.map(a => a[0]));
+  root.classList.toggle('low', S.low); if (apretar !== true) { root.classList.remove(...APRIETO.map(a => a[0])); escribir(frases); }
   for (const [c, min] of APRIETO) { if (dock.getBoundingClientRect().top - arriba.getBoundingClientRect().bottom >= min) break; root.classList.add(c); }
+  ajustarLectura();      /* siempre: el paso que se acaba de añadir puede dejarle menos renglones */
   const top = arriba.getBoundingClientRect().bottom, bot = dock.getBoundingClientRect().top;
   const cs = getComputedStyle(arriba), mas = S.mob ? 0 : 6, lado = S.low && S.W >= 560 && S.paso >= 0;
   S.cajas = [Math.round(top), Math.round(bot)];
@@ -414,13 +415,24 @@ const tiempoNombre = () => (TIEMPOS.find(o => Math.abs(o.s - S.t) < 1e-6 * o.s) 
 
 function lectura() {
   if (S.vista === 'relojes') {
-    const r = D.r, s = T.f.lecOrbita(largo(S.h * 1e3), F.fmtHM(D.per), F.fmtSpeed(D.v), D.orb ? T.f.mayus(T.orbitas[D.orb]) : '');
-    if (Math.abs(r.neto * DIA * 1e6) < .05) return s + ' ' + T.f.lecIgual(alDia(r.vel));
-    return s + ' ' + (r.neto > 0 ? T.f.lecGana : T.f.lecPierde)(alDia(r.vel), alDia(r.grav), alDia(r.neto));
+    const r = D.r, n = D.orb ? T.f.mayus(T.orbitas[D.orb]) : '', orbita = T.f.lecOrbita(largo(S.h * 1e3), F.fmtHM(D.per), F.fmtSpeed(D.v));
+    if (Math.abs(r.neto * DIA * 1e6) < .05) return [T.f.lecIgual(n), T.f.lecPartesIgual(alDia(r.vel)), orbita];
+    return [(r.neto > 0 ? T.f.lecGana : T.f.lecPierde)(alDia(r.neto), n), T.f.lecPartes(alDia(r.vel), alDia(r.grav)), orbita];
   }
-  const s = T.f.lecAdelanto(lapso(S.t), lapso(D.dt), largo(FIS.C * D.dt));
-  if (S.rx !== 'real') return s + ' ' + T.f.lecPerfecto(unos(D.err));
-  return s + ' ' + (D.err < .01 ? T.f.lecRealBien(lapso(D.dt)) : T.f.lecReal(unos(D.err), lapso(D.dt)));
+  const corta = T.f.lecCorta(lapso(S.t), largo(FIS.C * D.dt));
+  if (S.rx !== 'real') return [corta, T.f.lecPerfecto(unos(D.err)), T.f.lecAdelanto(lapso(D.dt))];
+  return [D.err < .01 ? T.f.lecRealBien() : T.f.lecReal(unos(D.err)), T.f.lecAchaca(lapso(D.dt)), corta];
+}
+/* La primera frase es el titular: lo principal de la escena, con su cifra. Donde la lectura tiene tope de alto (las
+   pantallas bajas y los pasos de aprieto), no se corta a media frase: detrás del titular van, por orden, las frases que
+   caben enteras. Entera se le dice siempre a quien usa un lector de pantalla. */
+let frases = [''];
+const escribir = l => { txt($('#lec-t'), l[0]); txt($('#lec-d'), l.slice(1).join(' ')); }, sobra = () => lecturaEl.scrollHeight > lecturaEl.clientHeight + 1;
+function ajustarLectura() {
+  escribir(frases); if (!sobra()) return;
+  let l = [frases[0]];
+  for (const f of frases.slice(1)) { escribir(l.concat(f)); if (!sobra()) l = l.concat(f); }
+  escribir(l);
 }
 
 function pintar() {
@@ -435,7 +447,8 @@ function pintar() {
     seg('#s-rx', S.rx);
   }
   bPausa.setAttribute('aria-pressed', S.pausa);
-  const s = lectura(); txt(lecturaEl, s);
+  frases = lectura(); ajustarLectura();
+  const s = frases.join(' ');
   clearTimeout(S.voz2); S.voz2 = setTimeout(() => txt($('#live'), s), 700);        /* se anuncia cuando el cambio se asienta */
 }
 

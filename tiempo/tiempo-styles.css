@@ -36,12 +36,6 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
    último botón. Lo que al aviso le falta lo toma del hueco que hay entre la marca y los botones */
 .brand{min-width:0}
 .brand .sub{margin:2px 0 0;font-size:12.5px;color:var(--dust);max-width:70ch}
-.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.ib{width:40px;height:40px;flex:none;border-radius:999px;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center;cursor:pointer;transition:background .15s,transform .15s}
-.ib:hover{background:rgba(255,255,255,.1)}
-.ib:active{transform:scale(.95)}
-.ib[aria-pressed="true"]{background:var(--tint);color:#071020;border-color:transparent}
-.ib svg{width:18px;height:18px}
 
 .banda{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;pointer-events:none}
 .banda>*{pointer-events:auto}
@@ -51,7 +45,6 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .salas button:hover,.seg button:hover{color:var(--ink)}
 .salas button[aria-selected="true"]{background:var(--tint);color:#071020}
 .seg button{padding:6px 13px;font-size:13.5px}
-.seg button[aria-pressed="true"]{background:rgba(255,255,255,.14);color:var(--ink)}
 .seg.sm{background:transparent;flex:none}
 .seg.sm button{padding:5px 11px;font-size:13px;font-weight:500}
 /* el aviso de idioma de la base, en una línea aunque el título sea estrecho */
@@ -72,23 +65,24 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .btn.ghost:hover{background:rgba(255,255,255,.08)}
 .btn:disabled{opacity:.35;cursor:default}
 
-/* pie: controles de la sala y lectura */
-.dock{position:fixed;left:0;right:0;bottom:0;padding:10px calc(18px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px));background:var(--void);border-top:1px solid var(--line);z-index:5;display:flex;flex-direction:column;gap:8px}
+/* pie: lectura y controles de la sala */
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px calc(18px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px));background:var(--void);border-top:1px solid var(--line);z-index:5;display:flex;flex-direction:column;gap:14px}      /* entre los centros de dos filas de controles, 44 px o más (base-controles.css) */
 .dock>*{width:100%;max-width:1180px;margin-left:auto;margin-right:auto}
-.fila{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
+.fila{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px}
+.chips{display:flex;flex-wrap:wrap;gap:14px 6px}
 .chipb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--dust);transition:background .15s,color .15s}
 .chipb:hover{color:var(--ink);background:rgba(255,255,255,.06)}
 .chipb[aria-pressed="true"]{color:var(--ink);border-color:var(--tint);background:rgba(255,255,255,.1)}
-/* La lectura y, con un suceso elegido, sus botones, a su lado. La caja de la lectura tiene un alto fijo: --lin líneas
-   de --alto. tiempo-app.js pone en ella la versión más larga del texto que cabe entera (#lec), de modo que el pie
-   mide lo mismo con un suceso elegido que sin él y el dibujo no se mueve al elegir. */
+/* La lectura, su titular (base-controles.css) y el detalle, y, con un suceso elegido, sus botones, a su lado. La caja de
+   la lectura tiene un alto fijo: --lin líneas de --alto. tiempo-app.js pone en ella la versión más larga del texto que
+   cabe entera (#lec), de modo que el pie mide lo mismo con un suceso elegido que sin él y el dibujo no se mueve al
+   elegir. Como el alto está contado, el detalle sigue al titular en su mismo renglón también en el móvil. */
 .pie{--lin:2;--alto:1.45;display:flex;align-items:center;gap:6px 12px;min-height:32px;font-size:13.5px;line-height:var(--alto)}
 .acciones{display:flex;gap:6px;flex:none;margin-left:auto}
 .acciones[hidden]{display:none}
 .grupo{display:flex;align-items:center;gap:8px;min-width:0}
 .rot{font-size:12.5px;color:var(--dust);white-space:nowrap}
-.zoom{display:flex;gap:6px;flex:none;margin-left:auto}
+.zoom{display:flex;gap:12px;flex:none;margin-left:auto}
 .chipb.redondo{width:32px;height:32px;padding:0;justify-content:center;font-size:17px;line-height:1;color:var(--ink)}
 .chipb.fuerte{background:var(--tint);color:#071020;border-color:transparent;font-weight:600}
 .chipb.fuerte:hover{background:var(--tint);color:#071020}
@@ -96,6 +90,7 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .chipb i{width:9px;height:9px;border-radius:50%;flex:none}
 .lectura{flex:1 1 0;min-width:0;margin:0;color:var(--dust);height:calc(var(--lin)*var(--alto)*1em);overflow:hidden;display:flex;align-items:center;-webkit-user-select:text;user-select:text}
 #lec{display:block;flex:1 1 0;min-width:0}
+#lec b{display:inline;line-height:1.1}
 #lec.corta{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}   /* si no cabe ni la versión más corta: puntos suspensivos, no media línea (las líneas las pone tiempo-app.js) */
 
 /* qué se ve en cada vista */
@@ -138,9 +133,10 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 #fi-abuelos,#fi-co2,#fi-mientras{white-space:normal;text-align:left;border-radius:16px}   /* sus rótulos son frases con cifras: en un móvil estrecho ocupan dos líneas */
 #fi-co2 sub{font-size:.68em;line-height:0;position:relative;bottom:-.24em;vertical-align:baseline}   /* sin alto propio, para que no separe las líneas */
 a.chipb{text-decoration:none}
-.buscar input{width:100%;font:inherit;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
-.buscar ul{list-style:none;margin:10px 0 0;padding:0;max-height:min(50vh,420px);overflow-y:auto}
-.buscar li button{display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:100%;text-align:left;border:0;background:transparent;border-radius:10px;padding:7px 10px;cursor:pointer}
+/* el campo y las filas se dibujan de 44 px: van seguidas y no hay hueco donde crecer */
+.buscar input{width:100%;min-height:44px;font:inherit;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.buscar ul{list-style:none;margin:10px 0 0;padding:0;max-height:min(56vh,84vh - 132px,470px);overflow-y:auto}      /* 84vh es el alto de la ventana y 132 px lo que hay encima y debajo */
+.buscar li button{display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:100%;text-align:left;border:0;background:transparent;border-radius:10px;padding:12px 10px;cursor:pointer}
 .buscar li button:hover,.buscar li button:focus-visible{background:rgba(255,255,255,.08)}
 .buscar li small{color:var(--dust);font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .buscar .nada{color:var(--dust);padding:7px 10px;font-size:14px}
@@ -155,10 +151,7 @@ a.chipb{text-decoration:none}
   body{font-size:14px}
   .arriba{padding-left:calc(12px + env(safe-area-inset-left,0px));padding-right:calc(12px + env(safe-area-inset-right,0px));gap:8px}
   .brand .sub{display:none}
-  .brand h1{font-size:16px;line-height:1.15}
-  .tools{flex-wrap:nowrap;gap:6px}
-  .ib{width:36px;height:36px}
-  .ib svg{width:16px;height:16px}
+  .brand h1{font-size:15px;line-height:1.15}
   .salas button{padding:6px 11px 6px 7px;font-size:13px;gap:6px}
   .salas b{width:20px;height:20px;font-size:11px}
   .seg button{padding:5px 11px;font-size:13px}
@@ -171,8 +164,8 @@ a.chipb{text-decoration:none}
   #c-txt{font-size:13.5px;padding-right:6px}
   .c-nav{align-self:start;gap:4px}
   .c-nav .btn{padding:6px 11px;font-size:13px}
-  .dock{padding:8px calc(12px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));gap:6px}
-  .fila{gap:6px 10px}
+  .dock{padding:8px calc(12px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));gap:14px}
+  .fila{gap:14px 10px}
   .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-12px;padding-right:12px;flex:1 1 100%}
   .chips::-webkit-scrollbar{display:none}
   .seg.sm button{padding:5px 9px;font-size:12.5px}
@@ -188,10 +181,12 @@ a.chipb{text-decoration:none}
   .lectura{flex:none;height:100%}
   .pie.con-sel .lectura{height:calc((var(--lin) - 2)*var(--alto)*1em)}
 }
+/* con cuatro iconos, el aviso de idioma no cabe al lado de sus nombres en ningún móvil: pasa por debajo */
+@media (min-width:381px) and (max-width:420px) and (orientation:portrait){.brand:has(.idioma.aviso) h1{min-height:43px}}
 @media (max-width:380px){
-  .brand h1{font-size:15px;min-height:32px;display:flex;align-items:center}   /* tan alto como las herramientas: el aviso de idioma, que a 360 px es más ancho que el título, pasa por debajo de ellas */
-  .tools{gap:5px}
-  .ib{width:32px;height:32px}
+  .brand{flex:1 1 0}
+  .brand h1{font-size:14px;min-height:45px;display:flex;align-items:center}   /* tan alto como las herramientas: los enlaces y el aviso de idioma, que son más anchos que el título, pasan por debajo de ellas */
+  .brand .idioma{width:max-content}
   .salas button{padding:6px 8px 6px 6px;font-size:12.5px;gap:5px}
 }
 /* y en las más estrechas (320 px) las salas van sin número, que si no no caben */
@@ -204,7 +199,6 @@ a.chipb{text-decoration:none}
    que la cartela ya explica. Los controles marcados .sec son los que una sala puede perder sin quedarse sin manejo. */
 /* paso 1: todo más prieto y sin subtítulo; con el recorrido, sin salas (la cartela ya lleva de una a otra) */
 .ap1 .arriba{gap:6px}
-.ap1 .dock{gap:4px}
 .ap1 .brand .sub{display:none}
 .ap1 .pie{--alto:1.4;font-size:12.5px}
 .ap1 #c-txt{font-size:13px;line-height:1.4}
@@ -216,26 +210,26 @@ a.chipb{text-decoration:none}
    el teclado y los gestos) */
 .ap3.con-cartela .sec,.ap3.con-cartela .rot{display:none}
 /* paso 4, el último: sin controles secundarios; con el recorrido, sin cabecera (la cartela tiene su propio botón de cerrar) */
+.ap4 .dock,.ap4 .fila{row-gap:4px}      /* las filas, más juntas de lo que piden sus zonas: solo en las pantallas más bajas */
 .ap4 .sec{display:none}
 .ap4.con-cartela .top{display:none}
 /* pantallas bajas (móvil apaisado): cabecera y pie mínimos para que quede dibujo */
 .low .arriba{padding-top:calc(8px + env(safe-area-inset-top,0px));gap:6px}
 .low .top{position:absolute;right:calc(18px + env(safe-area-inset-right,0px));top:calc(8px + env(safe-area-inset-top,0px));left:auto}
 .low .brand{display:none}
-.low .tools{flex-wrap:nowrap}
-.low .ib{width:34px;height:34px}
 .low .banda{padding-right:180px;gap:6px 8px}
 .low .salas button{padding:5px 12px 5px 6px}
 .low .seg button{padding:5px 10px}
-.low .dock{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px));gap:4px}
+.low .dock{padding-top:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));gap:4px}
 .low .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:1 1 200px}
+.low .acciones .chipb::after{top:min(0px,calc(100% - 45px));bottom:0}      /* la fila de abajo queda a 4 px: lo que les falta para 44 lo toman de arriba */
 /* en la más estrecha de las bajas (480 px), la lectura comparte fila con los botones del suceso elegido y no le queda
    ancho: «Empezar aquí» se queda en la ficha y en la tecla o */
 @media (max-width:520px){.low #b-aqui{display:none}}
 /* si además es estrecha, de las salas que no se están viendo queda solo el número (el nombre sigue ahí para quien no
    mira la pantalla): así caben en una fila */
 @media (max-width:899px){
-  .low .salas button[aria-selected="false"]{padding:5px 6px}
+  .low .salas button[aria-selected="false"]{padding:5px 11px}
   .low .salas button[aria-selected="false"] span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 }
 /* Con el recorrido se retiran las salas, que la cartela ya lleva de una a otra, y la lectura. Y si hay ancho (560 px, la misma cuenta que hace tiempo-app.js), la cartela se pone de lado: una columna a la
@@ -259,14 +253,12 @@ a.chipb{text-decoration:none}
   .low #c-txt{overflow-y:auto;padding-right:4px;overscroll-behavior:contain}
 }
 @media (prefers-reduced-motion:reduce){
-  .ib,.btn,.chipb,.salas button,.seg button,#hint{transition:none}
+  .btn,.chipb,.salas button,.seg button,#hint{transition:none}
 }
 
 /* pantallas muy estrechas: cuatro herramientas y el título en una fila */
-@media (max-width:359px){
+@media (max-width:350px){
   .brand{flex:1 1 0;min-width:0}
-  .brand h1{font-size:13.5px;min-height:30px;display:flex;align-items:center;white-space:nowrap}   /* el aviso de idioma, más ancho que el título, pasa por debajo de las herramientas */
+  .brand h1{font-size:13.5px;line-height:1.1;min-height:30px;display:flex;align-items:center}   /* el aviso de idioma, más ancho que el título, pasa por debajo de las herramientas; a 320 px, el título ocupa sus dos líneas */
   .brand .idioma{width:max-content}
-  .tools{gap:3px}
-  .ib{width:30px;height:30px}
 }

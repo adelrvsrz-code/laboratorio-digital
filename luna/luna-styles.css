@@ -38,6 +38,7 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .cap span{display:block;font-variant-numeric:tabular-nums}
 .cap.sky b::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c,var(--a));margin-right:7px;vertical-align:1px}
 .go{position:fixed;left:0;top:0;transform:translate(-50%,-50%);z-index:3;border-radius:999px;border:1px solid var(--line);background:var(--glass2);padding:8px 16px;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.go::after{content:"";position:absolute;inset:min(0px,calc((100% - 44px)/2))}
 .go:hover{background:rgba(40,48,90,.95)}
 #cap-cmp{font-size:13px;color:var(--ink)}
 #cap-cmp b{display:inline;font-size:15px}
@@ -49,12 +50,11 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .brand .sub{margin:2px 0 0;font-size:12.5px;color:var(--dust);max-width:44ch}
 /* el aviso de idioma de la base, en una línea */
 .idioma.aviso{white-space:nowrap}
-.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.ib{width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center;cursor:pointer;transition:background .15s,transform .15s}
+/* los botones redondos del pie; los de la cabecera, con su nombre debajo, son de base-controles.css */
+.ib{border-radius:999px;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center;cursor:pointer;transition:background .15s,transform .15s}
 .ib:hover{background:rgba(255,255,255,.1)}
 .ib:active{transform:scale(.95)}
 .ib[aria-pressed="true"]{background:var(--tint);color:#071020;border-color:transparent}
-.ib svg{width:18px;height:18px}
 .ib.sm{width:36px;height:36px}
 .ib.sm svg{width:16px;height:16px}
 
@@ -71,6 +71,8 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .tctl{display:flex;gap:6px;align-items:center;justify-content:center}
 .tb{height:36px;min-width:46px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--glass);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer;white-space:nowrap;transition:background .15s}
 .tb:hover{background:rgba(255,255,255,.1)}
+.tb{position:relative}
+.tb::after{content:"";position:absolute;inset:min(0px,calc((100% - 44px)/2))}      /* la zona de 44 px que base-controles.css da a los demás */
 .tb.now{margin-left:6px}
 .tb.now[aria-pressed="true"]{background:var(--tint);color:#071020;border-color:transparent}
 .clock{text-align:right;min-width:0}
@@ -116,7 +118,7 @@ dialog h2{font-size:18px;margin-bottom:12px;padding-right:36px}
 dialog p{margin:0 0 10px;color:var(--dust);font-size:14px}
 dialog .lee a{color:var(--ink);text-decoration-color:var(--tint);text-underline-offset:3px}
 .res-list{margin-top:10px;max-height:56vh;overflow:auto;display:grid;gap:2px;touch-action:pan-x pan-y}
-.res{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:6px 10px;border-radius:10px;border:0;background:transparent;cursor:pointer}
+.res{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;text-align:left;padding:6px 10px;border-radius:10px;border:0;background:transparent;cursor:pointer}
 .res:hover,.res:focus-visible{background:rgba(255,255,255,.08)}
 .res canvas{width:30px;height:30px;flex:none}
 .res .rn{flex:1;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -142,15 +144,12 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 @media (max-width:760px){
   body{font-size:14px}
   .brand .sub{display:none}
-  .brand h1{font-size:17px}
+  .brand h1{font-size:16px}
   .top{padding-left:12px;padding-right:12px;gap:8px}
-  .tools{gap:6px}
-  .ib{width:34px;height:34px}
-  .ib svg{width:16px;height:16px}
   .bottom{padding-left:12px;padding-right:12px}
-  .readout{grid-template-columns:1fr auto;gap:6px 10px}
+  .readout{grid-template-columns:1fr auto;gap:6px 10px;margin-bottom:6px}
   .tctl{grid-column:1 / -1;grid-row:2}
-  .tb{height:32px;min-width:42px;padding:0 8px;font-size:12.5px}
+  .tb{height:32px;min-width:44px;padding:0 8px;font-size:12.5px}
   .ib.sm{width:32px;height:32px}
   .phase-name{font-size:15px}
   .clock .big{font-size:18px}
@@ -166,8 +165,9 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 }
 .tight .cap .when,.tight #cap-earth span{display:none}
 .tight #hint{display:none}
-/* en 320 px el título y los botones ceden para que estos quepan de tres en tres (dos filas en vez de tres), y el reloj, para que quepa el nombre de la fase */
-@media (max-width:340px){.brand h1{font-size:14px}.tools{gap:4px}.ib{width:32px;height:32px}.clock .big{font-size:15px}.phase-name{font-size:14px}}
+/* en los móviles más estrechos el título cede para que los enlaces quepan a su lado; y en 320 px, el reloj, para que quepa el nombre de la fase */
+@media (max-width:380px){.brand h1{font-size:14px}}
+@media (max-width:340px){.clock .big{font-size:15px}.phase-name{font-size:14px}}
 /* móvil tumbado: sin subtítulo, para que los discos no encojan cuando además está el aviso de idioma */
 @media (max-height:479px){.brand .sub{display:none}}
 @media (prefers-reduced-motion:reduce){

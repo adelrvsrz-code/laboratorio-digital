@@ -617,7 +617,7 @@ const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irP
 const enTexto = ms => new Date(ms).toISOString().slice(0, 16);
 function estado(sinHora) {
   const p = [S.vista], pon = (k, v, siempre) => { if (v !== siempre) p.push(k + '=' + v); };
-  if (S.vista === 'caer') { pon('v', S.caer, INICIAL.caer); if (S.caer !== 'clavada') pon('h', S.h, INICIAL.h); pon('d', S.d, INICIAL.d); }
+  if (S.vista === 'caer') { pon('v', S.caer, INICIAL.caer); if (S.caer !== 'clavada') pon('h', round(S.h / CAIDA.paso) * CAIDA.paso, INICIAL.h); pon('d', S.d, INICIAL.d); }
   else { pon('p', S.p, INICIAL.p); if (!S.vivo && !sinHora) p.push('t=' + enTexto(redondo(S.t))); if (S.vista === 'mar') pon('v', S.mar, INICIAL.mar); }
   return p.join('&');
 }
@@ -641,6 +641,10 @@ function guardar() {
   try { history.replaceState(null, '', '#' + s); } catch (e) {}
   try { localStorage.setItem(CLAVE, estado(true)); } catch (e) {}
 }
+/* Mientras algo anda no se guarda cada instante, pero el enlace es ya el de la escena que se ve: se escribe en cuanto cambia algo que no
+   sea la hora que corre */
+const escena = s => (s || '').replace(/&[ht]=[^&]*/g, '');
+const toca = t => !!S.guardar && t > S.guardar && (!S.juega || escena(estado()) !== escena(S.hash));
 addEventListener('hashchange', () => {
   const s = location.hash.slice(1), o = leer(s); if (!o || s === S.hash) return;
   S.hash = s; parar(); aplicar(o); asentar(); setVista(S.vista, true);
@@ -672,7 +676,7 @@ function frame(t) {
   if (S.vivo && !S.juega && t > minuto) { minuto = t + 5000; const n = ahora(); if (n !== S.t) { S.t = n; recalc(); } }          /* la hora de ahora mismo corre */
   if (!V.ya) { V.ya = !seguir(dt); S.dirty = true; }
   if (S.dirty) { if (movido(dock, 'top', 1)) measure(true); S.dirty = false; draw(); }                   /* la lectura puede haber crecido una línea */
-  if (S.guardar && t > S.guardar && !S.juega) guardar();
+  if (toca(t)) guardar();
   requestAnimationFrame(frame);
 }
 

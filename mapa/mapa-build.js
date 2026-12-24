@@ -10,7 +10,7 @@ require('../base/base-build.js').buildAll({
   template: 'mapa-template.html',
   texts: lang => 'mapa-textos.' + lang + '.js',
   parts: {
-    CSS: ['mapa-styles.css', '../base/base-idioma.css', '../base/base-errores.css'],
+    CSS: ['mapa-styles.css', '../base/base-idioma.css', '../base/base-errores.css', '../base/base-controles.css'],
     BASE: ['../base/base-fmt.js', '../base/base-idioma.js', '../base/base-errores.js'],
     GEO: ['../luna/luna-mapa.js', '../luna/luna-render.js', 'mapa-geo.js', 'mapa-ras.js'],
     DATA: ['mapa-piezas.js', 'mapa-data.js'],

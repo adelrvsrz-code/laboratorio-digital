@@ -8,7 +8,7 @@ require('../base/base-build.js').buildAll({
   template: 'luna-template.html',
   texts: lang => 'luna-textos.' + lang + '.js',
   parts: {
-    CSS: ['luna-styles.css', '../base/base-idioma.css', '../base/base-errores.css'],
+    CSS: ['luna-styles.css', '../base/base-idioma.css', '../base/base-errores.css', '../base/base-controles.css'],
     BASE: ['../base/base-fmt.js', '../base/base-idioma.js', '../base/base-errores.js'],
     DATA: 'luna-data.js', MAPA: 'luna-mapa.js', ASTRO: 'luna-astro.js', RENDER: 'luna-render.js', APP: 'luna-app.js',
   },

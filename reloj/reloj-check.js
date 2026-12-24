@@ -287,9 +287,9 @@ const ARGS = F => {
   return {
     paso: [[3, 11]], mayus: [['x']], transcurrido: [['0', '5'], ['3', '11']],
     cvFix: [[len(16000)]], cvHora: [[t(38.6e-6)]], altura: [[len(20184e3)]],
-    lecOrbita: [[len(20184e3), F.fmtHM(43082), F.fmtSpeed(3873.8), 'x'], [len(12000e3), F.fmtHM(24780), F.fmtSpeed(4660), '']],
-    lecGana: [[us(7.2e-6), us(45.8e-6), us(38.6e-6)]], lecPierde: [[us(28.3e-6), us(3.7e-6), us(24.6e-6)]], lecIgual: [[us(20.1e-6)]],
-    lecAdelanto: [[t(86400), t(38.6e-6), len(11565)]], lecPerfecto: [[len(16000)]], lecReal: [[len(.06), t(38.6e-6)]], lecRealBien: [[t(1.61e-6)]],
+    lecGana: [[us(38.6e-6), 'x'], [us(45.3e-6), '']], lecPierde: [[us(24.6e-6), 'x'], [us(3.1e-6), '']], lecIgual: [['x'], ['']],
+    lecPartes: [[us(7.2e-6), us(45.8e-6)]], lecPartesIgual: [[us(20.1e-6)]], lecOrbita: [[len(20184e3), F.fmtHM(43082), F.fmtSpeed(3873.8)]],
+    lecCorta: [[t(86400), len(11565)]], lecAdelanto: [[t(38.6e-6)]], lecPerfecto: [[len(16000)]], lecReal: [[len(.06)]], lecRealBien: [[]], lecAchaca: [[t(38.6e-6)]],
   };
 };
 const texts = {}, summary = [], figSummary = [];

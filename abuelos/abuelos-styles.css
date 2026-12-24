@@ -229,6 +229,8 @@ body[data-vista="cuenta"] #b-cero[hidden]{display:inline-flex;visibility:hidden}
   .ib svg{width:32px;height:32px;padding:8px}
   .salas button{padding:6px 8px 6px 6px;font-size:12.5px;gap:5px}
 }
+/* de 351 a 372 px, el aviso de idioma es más ancho que el sitio del título: pasa por debajo de los nombres de los iconos */
+@media (min-width:351px) and (max-width:372px){.brand:has(.idioma.aviso) h1{min-height:46px}}
 /* y en las más estrechas (320 px) las salas van sin número, que si no no caben */
 @media (max-width:350px){
   .salas b{display:none}

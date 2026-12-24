@@ -8,7 +8,7 @@ require('../base/base-build.js').buildAll({
   template: 'reloj-template.html',
   texts: lang => 'reloj-textos.' + lang + '.js',
   parts: {
-    CSS: ['reloj-styles.css', '../base/base-idioma.css', '../base/base-errores.css'],
+    CSS: ['reloj-styles.css', '../base/base-idioma.css', '../base/base-errores.css', '../base/base-controles.css'],
     BASE: ['../base/base-fmt.js', '../base/base-idioma.js', '../base/base-errores.js'],
     FIS: 'reloj-fis.js', DATA: 'reloj-data.js', APP: 'reloj-app.js',
   },

@@ -48,12 +48,10 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .top>*{pointer-events:auto}
 .brand h1{font-size:19px;font-weight:800;letter-spacing:-.02em}
 .brand .sub{margin:2px 0 0;font-size:12.5px;color:var(--dust);max-width:38ch}
-.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.ib{width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center;cursor:pointer;transition:background .15s,transform .15s}
+/* los botones redondos del pie; los de la cabecera, con su nombre debajo, son de base-controles.css */
+.ib{border-radius:999px;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center;cursor:pointer;transition:background .15s,transform .15s}
 .ib:hover{background:rgba(255,255,255,.1)}
 .ib:active{transform:scale(.95)}
-.ib[aria-pressed="true"]{background:var(--tint);color:#071020;border-color:transparent}
-.ib svg{width:18px;height:18px}
 .ib.sm{width:36px;height:36px;font-size:20px;font-weight:600;line-height:1}
 .ib:disabled{opacity:.3;cursor:default}
 .arrow{position:fixed;top:50%;transform:translateY(-50%);width:44px;height:64px;border-radius:14px;border:1px solid var(--line);background:var(--glass);cursor:pointer;display:grid;place-items:center;z-index:4}
@@ -67,7 +65,7 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .readout{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:4px;pointer-events:auto}
 .realm-name{font-family:var(--f-display);font-weight:700;font-size:16px;letter-spacing:-.01em}
 .realm-sub{font-size:12.5px;color:var(--dust)}
-.zoom{display:flex;gap:6px;align-self:center}
+.zoom{display:flex;gap:8px;align-self:center}
 .scale{text-align:right;min-width:0}
 .scale .big{font-family:var(--f-display);font-weight:800;font-size:clamp(20px,3vw,30px);letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}
 .scale .sm{font-size:12.5px;color:var(--dust);font-variant-numeric:tabular-nums}
@@ -114,7 +112,7 @@ dialog .x{position:absolute;top:12px;right:12px;width:32px;height:32px;border-ra
 dialog .x:hover{background:rgba(255,255,255,.1);color:var(--ink)}
 dialog p{margin:0 0 10px;color:var(--dust);font-size:14px}
 dialog .lee a{color:var(--ink);text-decoration-color:var(--tint);text-underline-offset:3px}
-input[type=search],select{width:100%;font:inherit;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px 14px;outline:none}
+input[type=search],select{width:100%;min-height:44px;font:inherit;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px 14px;outline:none}
 input[type=search]:focus,select:focus{border-color:var(--tint)}
 input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
 select option{background:#0e1330;color:var(--ink)}
@@ -126,7 +124,8 @@ select option{background:#0e1330;color:var(--ink)}
 .res .rn{flex:1;font-weight:500}
 .res .rs{font-size:12.5px;color:var(--dust);font-variant-numeric:tabular-nums}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
-.chip-f{border-radius:999px;padding:7px 13px;border:1px solid var(--line);background:transparent;cursor:pointer;display:inline-flex;gap:8px;align-items:center;font-size:13.5px}
+.chip-f{position:relative;min-height:36px;border-radius:999px;padding:7px 13px;border:1px solid var(--line);background:transparent;cursor:pointer;display:inline-flex;gap:8px;align-items:center;font-size:13.5px}
+.chip-f::after{content:"";position:absolute;inset:min(0px,calc((100% - 44px)/2))}      /* responde en 44 px: 36 dibujados y los 8 que hay hasta la fila de al lado */
 .chip-f::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
 .chip-f[aria-pressed="false"]{opacity:.4;text-decoration:line-through}
 .cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -157,10 +156,9 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   body{font-size:14px}
   .brand .sub{display:none}
   .brand h1{font-size:17px}
-  .ib{width:36px;height:36px}
-  .ib svg{width:16px;height:16px}
   .arrow{width:34px;height:54px;border-radius:12px}
   .arrow.left{left:6px}.arrow.right{right:6px}
+  .arrow::after{content:"";position:absolute;inset:0 -6px}      /* de 34 px de ancho a 44 de zona */
   .bottom{padding-left:12px;padding-right:12px}
   .realm-sub{display:none}
   .scale .sm:last-child{display:none}

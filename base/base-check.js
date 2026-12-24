@@ -1,7 +1,8 @@
 /* Comprueba la base compartida sin navegador: los formateadores de base-fmt.js en cada idioma, el extractor de
    cifras de base-cifras.js, la cabecera, la comprobación y el mapa de base-sitio.js, el enlace entre exposiciones
    de base-build.js, la atmósfera de referencia de base-atm.js, el azar con semilla de base-azar.js y, en cada
-   exposición, las teclas que deja al navegador y los sitios que cubre base-toque.js.
+   exposición, las teclas que deja al navegador, los sitios que cubre base-toque.js y los nombres de sus iconos
+   (base-controles.css).
    Uso: node base-check.js
    Cada caso lleva el resultado esperado en cada idioma, en el orden de LANGS. En esos textos, «_» representa
    el espacio fino de los miles (U+202F) y «~», el espacio sin salto que va delante del símbolo de una unidad y de
@@ -525,5 +526,32 @@ let nToq = 0; const toq = (ok, ...a) => { nToq++; if (!ok) fail('toque:', ...a);
   }
 }
 
-console.log('base: formato,', CASES.length, 'casos en', LANGS.join(' y ') + '; unidades de', nTextos, 'textos; cifras,', SAME.length, 'pares; sitio,', nSitio, 'casos; ensamblado,', nBuild, 'casos; atmósfera,', nAtm, 'casos; azar,', nAz, 'casos; teclado,', nTec, 'casos; toque,', nToq, 'casos', bad ? `PROBLEMAS: ${bad}` : 'sin problemas');
+/* ---------- lo que se pulsa y la lectura (base-controles.css) ---------- */
+/* Cada icono de la cabecera lleva su nombre debajo, en todos los idiomas, y ese nombre está en el accesible: quien maneja la
+   página con la voz dice lo que ve escrito. El patrón entero (los nombres, los 44 px y la opción elegida) lo da la base a quien
+   se lo pide; SUYO son las que lo estrenaron en sus propios estilos, y APARTE, las que aún no lo llevan. */
+let nCon = 0; const con = (ok, ...a) => { nCon++; if (!ok) fail('controles:', ...a); };
+{
+  const SUYO = ['ondas', 'abuelos', 'doce'], APARTE = ['mientras'], HOJA = '../base/base-controles.css', raiz = path.join(__dirname, '..');
+  for (const p of Object.keys(require('../notas/notas-lib.js').datos().EXPOS)) {
+    if (APARTE.includes(p)) continue;
+    const lee = f => fs.readFileSync(path.join(raiz, p, p + f), 'utf8'), tpl = lee('-template.html'), hojas = [...((/\bCSS:\s*\[([^\]]*)\]/.exec(lee('-build.js')) || [])[1] || '').matchAll(/'([^']+)'/g)].map(m => m[1]);
+    con(SUYO.includes(p) ? !hojas.includes(HOJA) : hojas[hojas.length - 1] === HOJA, p + ': su build debe pedir', HOJA, 'la última de CSS (o estar en SUYO, si lo trae en sus estilos)');
+    const iconos = [...((/ class="tools"[^>]*>([^]*?)<\/(?:div|nav)>/.exec(tpl) || [])[1] || '').matchAll(/<button class="ib"([^>]*)>([^]*?)<\/button>/g)];
+    con(iconos.length > 1, p + ': no se encuentran los iconos de la cabecera (class="tools"), y esta comprobación los busca en la plantilla');
+    const textos = LANGS.map(l => { const c = {}; vm.createContext(c); vm.runInContext(lee('-textos.' + l + '.js') + '\nthis.T = T;', c); return [l, c.T.ui]; });
+    for (const [, atr, dentro] of iconos) {
+      const id = (/ id="([^"]+)"/.exec(atr) || [])[1], voz = (/ aria-label="\{\{t:([^}]+)\}\}"/.exec(atr) || [])[1], ve = (/<\/svg><span aria-hidden="true">\{\{t:([^}]+)\}\}<\/span>$/.exec(dentro) || [])[1];
+      con(voz && ve, p + ': al icono', id, 'le falta su nombre debajo, <span aria-hidden="true">, o el accesible, aria-label'); if (!voz || !ve) continue;
+      for (const [l, ui] of textos) {
+        con(typeof ui[ve] === 'string' && ui[ve].length > 1 && ui[ve].length <= 10, p + ', ' + l + ': el nombre del icono', id, 'tiene que caber en 48 px, hasta 10 letras:', ui[ve]);
+        con(String(ui[voz]).toLowerCase().includes(String(ui[ve]).toLowerCase()), p + ', ' + l + ': el nombre accesible del icono', id, 'debe contener el que se ve, «' + ui[ve] + '», y es «' + ui[voz] + '»');
+      }
+    }
+    /* la lectura con titular va lo primero del pie, pegada al dibujo */
+    if (tpl.includes(' id="lec-t"')) con(/<section class="dock"[^>]*>\s*(<div class="pie"[^>]*>\s*)?<(p|div) class="lectura"/.test(tpl), p + ': la lectura con titular (#lec-t) va lo primero del pie');
+  }
+}
+
+console.log('base: formato,', CASES.length, 'casos en', LANGS.join(' y ') + '; unidades de', nTextos, 'textos; cifras,', SAME.length, 'pares; sitio,', nSitio, 'casos; ensamblado,', nBuild, 'casos; atmósfera,', nAtm, 'casos; azar,', nAz, 'casos; teclado,', nTec, 'casos; toque,', nToq, 'casos; controles,', nCon, 'casos', bad ? `PROBLEMAS: ${bad}` : 'sin problemas');
 process.exit(bad ? 1 : 0);

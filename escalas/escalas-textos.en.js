@@ -30,17 +30,23 @@ const T = {
     'cerrar': 'Close',
 
     'buscar': 'Search',
+
+    'buscar.corto': 'Search',
     'buscar.tip': 'Search for an object (/)',
     'buscar.titulo': 'Search for an object',
     'buscar.ejemplo': 'Type a name: Moon, virus, Betelgeuse…',
     'buscar.nada': 'No object matches that name. Try another word, or clear the text to browse the full list.',
 
     'filtrar': 'Filter categories',
+
+    'filtrar.corto': 'Filter',
     'filtrar.titulo': 'What to show',
     'filtrar.texto': 'Switch off the categories you are not interested in. Hidden objects disappear from the viewer and are dimmed on the ruler.',
     'filtrar.todas': 'Show all',
 
     'comparar': 'Compare',
+
+    'comparar.corto': 'Compare',
     'comparar.tip': 'Compare two objects (c)',
     'comparar.titulo': 'Compare two objects',
     'comparar.a': 'First object',
@@ -49,8 +55,11 @@ const T = {
     'comparador': 'Comparison tool',
 
     'azar': 'Random object',
+
+    'azar.corto': 'Random',
     'azar.tip': 'Random object (r)',
     'recorrido': 'Automatic tour',
+    'recorrido.corto': 'Tour',
     'recorrido.tip': 'Automatic tour (space)',
 
     'ficha.cerrar': 'Close card',
@@ -60,6 +69,8 @@ const T = {
     'ficha.generada': 'Image made with AI.',
 
     'ayuda': 'Help',
+
+    'ayuda.corto': 'Help',
     'ayuda.tip': 'Help (?)',
     'ayuda.titulo': 'How to use it',
     'ayuda.escala': 'Everything you see is to scale: when two objects appear side by side, the ratio between their sizes is the real one. When an object is too big for the screen it becomes a faint outline, and when it is too small it is left as a coloured dot.',

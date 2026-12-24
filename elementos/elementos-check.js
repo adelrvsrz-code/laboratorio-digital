@@ -287,6 +287,7 @@ for (const [nombre, src] of [['elementos-app.js', app], ['elementos-mat.js', rea
 if (/[áéíóúñ]/i.test(tpl.replace(/\{\{t:[^{}]*\}\}/g, '').replace(/<!--[\s\S]*?-->/g, ''))) fail('la plantilla parece llevar texto en español fuera de los marcadores');
 if (!app.includes("CLAVE = 'elementos:estado'")) fail('la clave de localStorage debe ser elementos:estado');
 /* el lienzo solo se dibuja cuando algo cambia: si no se entera de que ha llegado una tipografía, se queda con la de reserva */
+if (!/let l = frases\.filter\(\(f, i\) => !i \|\| AVISOS\.includes\(f\)\);/.test(app)) fail('elementos-app.js: donde la lectura no cabe entera, la frase que dice cuánto se sabe del reparto va antes que las demás');
 if (!/document\.fonts\.addEventListener\('loadingdone'/.test(app)) fail('elementos-app.js debe volver a dibujar cuando termina de cargarse una tipografía (loadingdone), no solo con fonts.ready');
 
 /* ---------- 4. textos: un archivo por idioma; el español es la referencia ---------- */
@@ -336,8 +337,8 @@ const ARGS = (F, T) => {
     paso: [[3, 13]], mayus: [['x']], lista: [[['a']], [['a', 'b']], [['a', 'b', 'c']]],
     parteDe: [[F.pct(.95, 0), 'x']], cvParte: [[F.pct(.95, 0), 'x']], cvCosa: [['x', 'y']], cvCuantos: [['x', '7']],
     quien: [['x', 'Au', '79']], fichaSub: [['Au', '79']], fichaFragua: [['38', '21']], fichaMayor: [['O, Ne']], fichaAlgo: [['C, N']],
-    lecTabla: [['118', '83', '35']], lecFragua: [['x', '38', '21']], lecElemento: [['x', lista, 'y']], lecSin: [['x', 'y.']],
-    lecCerteza: [['7', '64', '12', '35']], lecNivel: [['x', 'y', 'z.']], lecCuenta: [['x', 'y', lista, 'z.']],
+    lecTabla: [['118', '83']], lecDuran: [['35']], lecFragua: [['x', '38', '21']], lecElemento: [['x', F.pct(.95, 0) + ' y']], lecResto: [[lista]], lecSin: [['x']],
+    lecCerteza: [['7', '64', '12']], lecOtros: [['35']], lecNivel: [['x', 'y']], lecCuenta: [['x', 'y', F.pct(.76, 0) + ' z']],
     deMasa: [['x']], deAtomos: [['x']], lecParte: [['x', F.pct(.61, 0), 'y']],
     lecRazonMasa: [['x', F.fmtCount(4e6), 'y']], lecRazonAtomos: [['x', F.fmtCount(1e11), 'y']], lecNada: [['x', 'y']],
     lecOrigen: [[lista]], lecAusente: [['x', 'y']],

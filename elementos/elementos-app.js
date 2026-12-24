@@ -84,8 +84,9 @@ const SEP = .35, FILAS = 9 + SEP;                      /* el hueco sobre las dos
 let dpr = 1;
 function measure(apretar, animar) {
   S.W = innerWidth; S.H = innerHeight; S.low = S.H < 560 && S.W > S.H; S.mob = S.W <= 760 && !S.low;
-  root.classList.toggle('low', S.low); if (apretar !== true) root.classList.remove(...APRIETO.map(a => a[0]));
+  root.classList.toggle('low', S.low); if (apretar !== true) { root.classList.remove(...APRIETO.map(a => a[0])); escribir(frases); }
   for (const [c, min] of APRIETO) { if (dock.getBoundingClientRect().top - arriba.getBoundingClientRect().bottom >= min) break; root.classList.add(c); }
+  ajustarLectura();      /* siempre: el paso que se acaba de añadir puede dejarle menos renglones */
   const top = arriba.getBoundingClientRect().bottom, bot = dock.getBoundingClientRect().top;
   const cs = getComputedStyle(arriba), mas = S.mob ? 0 : 6, lado = S.low && S.W >= 560 && S.paso >= 0;
   S.cajas = [Math.round(top), Math.round(bot)];
@@ -348,7 +349,9 @@ function aLaVista(c) {
 }
 
 const quienEs = e => T.f.quien(mayus(T.elementos[e.s]), e.s, String(e.Z));
-const listaDe = segs => T.f.lista(porParte(segs).map(s => T.f.parteDe(pcR(s.p), T.fraguas[s.f].de)));
+const partesDe = segs => porParte(segs).map(s => T.f.parteDe(pcR(s.p), T.fraguas[s.f].de));
+/* de una lista de partes, de la que más puso a la que menos: la primera va en el titular y las demás, en el detalle */
+const resto = partes => partes.length > 1 ? [T.f.lecResto(T.f.lista(partes.slice(1)))] : [];
 /* la parte de algo en la cosa que se pesa, dicha como tanto por ciento o, si es muy poco, como «1 de cada» */
 function parteEn(quien, x) {
   const cosa = T.cosas[S.c], masa = S.m === 'masa';
@@ -359,22 +362,34 @@ function lectura() {
   const e = S.e && POR[S.e];
   if (S.vista === 'tabla') {
     if (e) {
-      if (!e.rep) return T.f.lecSin(quienEs(e), T.sin[e.sin].d);
-      if (S.capa === 'certeza') return T.f.lecNivel(quienEs(e), NIV[e.niv][0], NIV[e.niv][1]);
-      return T.f.lecElemento(quienEs(e), listaDe(e.segs), NIV[e.niv][0]);
+      if (!e.rep) return [T.f.lecSin(quienEs(e)), T.sin[e.sin].d];
+      if (S.capa === 'certeza') return [T.f.lecNivel(quienEs(e), NIV[e.niv][0]), NIV[e.niv][1]];
+      const ps = partesDe(e.segs); return [T.f.lecElemento(quienEs(e), ps[0]), ...resto(ps), NIV[e.niv][0] + '.'];
     }
-    if (S.capa === 'certeza') return T.f.lecCerteza(String(CUANTOS.ref), String(CUANTOS.est), String(CUANTOS.deb), String(CUANTOS.sin));
-    if (S.f) return T.f.lecFragua(T.fraguas[S.f].n, String(DE_FRAGUA[S.f].algo.length), String(DE_FRAGUA[S.f].mayor.length));
-    return T.f.lecTabla(String(CUANTOS.total), String(CUANTOS.con), String(CUANTOS.sin));
+    if (S.capa === 'certeza') return [T.f.lecCerteza(String(CUANTOS.ref), String(CUANTOS.est), String(CUANTOS.deb)), T.f.lecOtros(String(CUANTOS.sin))];
+    if (S.f) return [T.f.lecFragua(T.fraguas[S.f].n, String(DE_FRAGUA[S.f].algo.length), String(DE_FRAGUA[S.f].mayor.length))];
+    return [T.f.lecTabla(String(CUANTOS.total), String(CUANTOS.con)), T.f.lecDuran(String(CUANTOS.sin)), T.ui['lec.casilla']];
   }
   const q = CO[S.c][S.m], cosa = T.cosas[S.c];
   if (e) {
     const x = q.p[e.s];
-    return x > 0 ? parteEn(quienEs(e), x) + ' ' + T.f.lecOrigen(listaDe(segsDe(e))) : T.f.lecAusente(quienEs(e), cosa.de);
+    return x > 0 ? [parteEn(quienEs(e), x), T.f.lecOrigen(T.f.lista(partesDe(segsDe(e))))] : [T.f.lecAusente(quienEs(e), cosa.de)];
   }
-  if (S.f) { const x = q.cuenta[S.f] || 0; return x > 0 ? parteEn(T.fraguas[S.f].n, x) : T.f.lecNada(T.fraguas[S.f].n, (S.m === 'masa' ? T.f.deMasa : T.f.deAtomos)(cosa.de)); }
-  const partes = FRAGUAS.map(f => ({ f: f.id, v: q.cuenta[f.id] || 0 })).filter(o => o.v >= NADA).sort((a, b) => b.v - a.v);
-  return T.f.lecCuenta(mayus(cosa.n), MODO_TXT[S.m], T.f.lista(partes.map(o => T.f.parteDe(pc(o.v), T.fraguas[o.f].de))), cosa.d);
+  if (S.f) { const x = q.cuenta[S.f] || 0; return [x > 0 ? parteEn(T.fraguas[S.f].n, x) : T.f.lecNada(T.fraguas[S.f].n, (S.m === 'masa' ? T.f.deMasa : T.f.deAtomos)(cosa.de))]; }
+  const ps = FRAGUAS.map(f => ({ f: f.id, v: q.cuenta[f.id] || 0 })).filter(o => o.v >= NADA).sort((a, b) => b.v - a.v).map(o => T.f.parteDe(pc(o.v), T.fraguas[o.f].de));
+  return [T.f.lecCuenta(mayus(cosa.n), MODO_TXT[S.m], ps[0]), ...resto(ps), cosa.d];
+}
+/* La primera frase es el titular: lo principal de la escena, con su cifra. Donde la lectura tiene tope de alto (las
+   pantallas bajas y los pasos de aprieto), no se corta a media frase: con el titular van las que caben enteras, y antes
+   que ninguna la que dice cuánto se sabe de ese reparto. Entera se le dice siempre a quien usa un lector de pantalla. */
+let frases = [''];
+const AVISOS = Object.values(NIV).map(n => prose(n[0] + '.'));
+const escribir = l => { txt($('#lec-t'), l[0]); txt($('#lec-d'), l.slice(1).join(' ')); }, sobra = () => lecturaEl.scrollHeight > lecturaEl.clientHeight + 1;
+function ajustarLectura() {
+  escribir(frases); if (!sobra()) return;
+  let l = frases.filter((f, i) => !i || AVISOS.includes(f));
+  for (const f of frases) if (!l.includes(f)) { const m = frases.filter(x => x === f || l.includes(x)); escribir(m); if (!sobra()) l = m; }
+  escribir(l);
 }
 
 function pintar() {
@@ -383,7 +398,8 @@ function pintar() {
   seg('#s-capa', S.capa); seg('#s-modo', S.m);
   root.style.setProperty('--tint', S.f ? FR[S.f].color : ACENTO);
   bFicha.hidden = !(S.e || S.f);
-  const s = prose(lectura()); txt(lecturaEl, s);
+  frases = lectura().map(prose); ajustarLectura();
+  const s = frases.join(' ');
   clearTimeout(S.voz2); S.voz2 = setTimeout(() => txt($('#live'), s), 700);        /* se anuncia cuando el cambio se asienta */
 }
 function recalc() { S.dirty = true; pintar(); guardarLuego(); }

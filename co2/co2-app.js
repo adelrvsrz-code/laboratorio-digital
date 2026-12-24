@@ -123,7 +123,7 @@ function measure(apretar) {
   S.W = innerWidth; S.H = innerHeight; S.low = S.H < 560 && S.W > S.H; S.mob = S.W <= 760 && !S.low;
   root.classList.toggle('low', S.low); if (apretar !== true) { root.classList.remove(...APRIETO); txt(lecturaEl, frases.join(' ')); }
   APRIETO.some((c, i) => { if (dock.getBoundingClientRect().top - arriba.getBoundingClientRect().bottom >= MINIMO[S.vista][i]) return true; root.classList.add(c); });
-  if (apretar !== true) ajustarLectura();
+  ajustarLectura();      /* siempre: el paso que se acaba de añadir puede dejarle menos renglones */
   const top = arriba.getBoundingClientRect().bottom, bot = dock.getBoundingClientRect().top;
   const cs = getComputedStyle(arriba), mas = S.mob ? 0 : 6, lado = S.low && S.W >= 560 && S.paso >= 0;
   S.cajas = [Math.round(top), Math.round(bot)];
@@ -588,7 +588,7 @@ function marcar(lista, v) { for (const c of lista) { const on = c.dataset.v === 
    dónde está lo demás. Sala 2: los que hay de más y cuántos son tuyos, y el carbono 14 si se ve. Sala 3: lo que se queda en
    el aire y, si el mar reacciona, el carbonato que tenía y lo que dan los modelos con ese aire, si lo han calculado. */
 function lectura() {
-  const s = [];
+  const s = []; breve = '';
   if (S.vista === 'pulso') {
     const t = TIEMPOS[S.i], m = momento(t), c = CANT[S.q], n = anos(t), q = total(c);
     if (!t) s.push(T.f.lecDia0(q + ' ' + T.cantidades[S.q].q));
@@ -600,19 +600,22 @@ function lectura() {
     if (S.bomba) s.push(S.y >= BOMBA.length ? T.ui['lec.bomba.fin'] : S.y ? T.f.lecBomba(n, String(MOLECULA.bomba.maximo), pct(BOMBA[S.y][1])) : T.f.lecBomba0(String(MOLECULA.bomba.maximo)));
   } else {
     const p = enPpm(S.ppm), q = ent(queda3(S.modo, S.ppm)), m = modelos1000.find(o => o.ppm === S.ppm);
-    if (S.modo === 'disolver') s.push(T.f.lecDisolver(q)); else if (S.modo === 'caliza') s.push(T.f.lecCaliza(p, q));
+    if (S.modo === 'disolver') s.push(T.f.lecDisolver(q)); else if (S.modo === 'caliza') { s.push(T.f.lecCaliza(p, q)); breve = T.f.lecCalizaBreve(q); }
     else { s.push(T.f.lecReaccionar(p, q), T.f.lecCarbonato(pct(carbonato(S.modo, S.ppm)))); if (m) s.push(T.f.lecModelos(ent(m.v), ent(m.d))); }
   }
   return s;
 }
 /* Donde la lectura tiene tope de alto (las pantallas bajas y los pasos de aprieto), no se corta a media frase: se le quitan
-   frases enteras, las últimas, hasta que cabe; y si no cabe ni la primera, nada: lo que diría está en el dibujo. Entera se le
-   dice siempre a quien usa un lector de pantalla. */
-let frases = [];
+   frases enteras, las últimas, hasta que cabe. Si no cabe ni la primera, se pone su versión breve, si la tiene (la de la caliza,
+   que ocupa tres renglones); y si tampoco, nada: lo que diría está en el dibujo. Entera se le dice siempre a quien usa un lector
+   de pantalla. */
+let frases = [], breve = '';
 function ajustarLectura() {
   const sobra = () => lecturaEl.scrollHeight > lecturaEl.clientHeight + 1;
   let n = frases.length; txt(lecturaEl, frases.join(' '));
-  while (n > 0 && sobra()) txt(lecturaEl, frases.slice(0, --n).join(' '));
+  while (n > 1 && sobra()) txt(lecturaEl, frases.slice(0, --n).join(' '));
+  if (breve && sobra()) txt(lecturaEl, breve);
+  if (sobra()) txt(lecturaEl, '');
 }
 /* lo que pasó hace tanto tiempo como falta para el momento que se mira: el suceso de «Hace cuánto» más cercano, si está a
    menos de un 7 % o si su intervalo lo incluye. En la disposición en columna va junto a los granos (L.hito, que pone el

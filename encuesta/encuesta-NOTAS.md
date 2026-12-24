@@ -162,6 +162,8 @@ Las dos selecciones se repitieron aparte, en Python y sin mirar el código de la
 27. **Si falta sitio, la unidad es lo último que se quita.** Las versiones cortas de los rótulos conservan «puntos», «personas» y de qué son («95 de 100, dentro»).
 28. **Niveles de certeza propios.** `med` (lo publica quien lo midió), `cal` (cuenta exacta), `mod` (sorteo hecho en la página), `est` (con pocos casos detrás), `deb` (en debate) y `convenio` (una elección declarada).
 29. **En inglés.** *Poll* para la encuesta, *funnel* para el embudo, *heap* para el montón, *series* para la serie de doce, *toss* para la tirada, *run* para la racha y *real polls* para las que se pudieron comprobar. La tortilla es *omelette*, y el CIS se presenta como «Spain’s CIS».
+30. **Los nombres bajo los iconos.** Desde el 24 de diciembre de 2026 los iconos de la cabecera llevan su nombre debajo, como en Suma de ondas. Las zonas de 44 px ya las tenía; ahora salen, como los nombres, de `base/base-controles.css`, que la comprobación de la base exige (README, «Estilos»). La opción elegida de un conmutador sigue en blanco (`--elegido`), que aquí el acento es el de la sala que se ve. El dibujo mide lo mismo o hasta 4 px más.
+31. **La lectura acaba diciendo lo que ha salido.** En la sala 2, al cambiar la verdad o el país se vuelve a preguntar, y mientras tanto la lectura dice «Otra encuesta al mismo país…». Hasta el 24 de diciembre de 2026 se quedaba ahí, y con ella la frase accesible: los hilos de antes del cambio contaban como terminados, así que nadie avisaba de que ya estaban los nuevos. `listas()` comprueba ahora que son los de esta encuesta y de este tamaño (`claveCapa`).
 
 ### Cambios respecto al plan
 
@@ -175,7 +177,7 @@ Las dos selecciones se repitieron aparte, en Python y sin mirar el código de la
 
 ## Zona de los controles
 
-Todo lo que se pulsa responde en 44 × 44 px, con el ratón y con el dedo, sin dibujarse más grande: lo que falta lo pone un `::after` transparente. Las filas se separan lo justo para que dos zonas no se pisen: en el móvil, 12 px entre un mando y un botón y 16 entre dos mandos. Las casillas de los mandos (`input[type=range]`) miden 44 px de alto y se lo descuentan con el margen.
+Todo lo que se pulsa responde en 44 × 44 px, con el ratón y con el dedo, sin dibujarse más grande: lo que falta lo pone un `::after` transparente (el de `base/base-controles.css`). Las filas se separan lo justo para que dos zonas no se pisen: en el móvil, 12 px entre un mando y un botón y 16 entre dos mandos. Las casillas de los mandos (`input[type=range]`) miden 44 px de alto y se lo descuentan con el margen. Donde el rótulo de un mando no cabe se esconde recortándolo y no con `display:none`: así sigue siendo su nombre para un lector de pantalla.
 
 Medido por toda la anchura y todo el alto de cada control, de 320 × 568 a 1 366 × 768, con ratón y con dedo, con el aviso de idioma y sin él, en las tres salas, el recorrido, las notas, la ayuda y las fichas. Todos llegan.
 
@@ -259,4 +261,3 @@ Los guiones con que se hicieron no están en el repositorio.
 - **La letra pequeña de los grupos.** De una encuesta a 1 000 personas, un grupo de edad puede ser de 80, y su margen, de 11 puntos. Es lo que más se olvida al leer un cruce por edades o por comunidades, y se podría enseñar en la sala 2 partiendo los hilos.
 - **Juntar encuestas.** La media de varias, en el mismo montón: con solo azar se estrecha; con un fallo que comparten, se estrecha en el sitio equivocado. Hoy lo cuenta la nota asociada.
 - **Cuotas y pesos en el país inventado**, para ver cuánto ensanchan el embudo: hoy la sala 2 es un sorteo puro.
-- Los nombres bajo los iconos de la cabecera, cuando el autor los lleve a esta.

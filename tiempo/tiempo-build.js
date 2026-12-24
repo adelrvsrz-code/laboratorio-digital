@@ -8,7 +8,7 @@ require('../base/base-build.js').buildAll({
   template: 'tiempo-template.html',
   texts: lang => 'tiempo-textos.' + lang + '.js',
   parts: {
-    CSS: ['tiempo-styles.css', '../base/base-idioma.css', '../base/base-errores.css'],
+    CSS: ['tiempo-styles.css', '../base/base-idioma.css', '../base/base-errores.css', '../base/base-controles.css'],
     BASE: ['../base/base-fmt.js', '../base/base-idioma.js', '../base/base-errores.js'],
     MAT: 'tiempo-mat.js', DATA: 'tiempo-data.js', APP: 'tiempo-app.js',
     A_LA_VEZ: require('../mientras/mientras-partes.js').aLaVez,      /* quién había a la vez que cada suceso de historia escrita, en otros lugares */

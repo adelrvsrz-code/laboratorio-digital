@@ -422,6 +422,7 @@ if (!/opt\.gris \? sigma\(550\)/.test(read('cielo-fis.js'))) fail('el aire «gri
   if (usos < 2 || usos !== guardados) fail('cielo-app.js debe usar localStorage dentro de try/catch, para leer y para guardar:', usos, guardados);
   for (const k of ['ALTDE', 'LUGDE', 'SOLDE']) if (!new RegExp('\\nconst ' + k + ' = Object\\.create\\(null\\);').test(app)) fail('cielo-app.js debe buscar lo que trae un enlace en mapas sin prototipo:', k);
   if (!/\nfunction leer\(str\) \{[\s\S]*?const o = Object\.create\(null\);[\s\S]*?\n\}\n/.test(app)) fail('cielo-app.js debe leer el enlace en un objeto sin prototipo');
+  if (!/s = \[S\.gris \? T\.f\.lecGris\(/.test(app) || !/\(S\.ozono \? T\.f\.lecCenit : T\.f\.lecCenitSin\)\(/.test(app)) fail('cielo-app.js: un supuesto que cambia la cifra del titular (un aire que desvía todo por igual, sin ozono) se dice en el propio titular, que es lo único que queda en las pantallas más bajas');
   if (!/S\.m = o\.alt in ALTDE \?/.test(app) || !/S\.f = o\.aire in LUGDE \?/.test(app)) fail('cielo-app.js ya no valida la altura y el lugar del enlace contra sus mapas: revisar esta comprobación'); }
 /* El toque en el visor mueve el Sol desde que el dedo se posa. En una pantalla táctil el navegador manda detrás un
    «mousedown» y un «click» al mismo punto, y ahí puede haber ya otra cosa, porque el pie crece cuando la lectura se
@@ -489,9 +490,9 @@ const ARGS = (F, T) => {
   return {
     paso: [[3, 11]], cono: [['L']], puro: [[t, F.fmtNm(477)]], parte: [[F.pct(.16)]], pureza: [[F.pct(.38)]],
     cvAires: [[F.fmtTimes(38.1)], [F.fmtTimes(1)]], cvAire: [[F.fmtTimes(35.1)]], como: [[t, F.fmtNm(477)]], casiPuro: [[T.tonos.naranja, F.fmtNm(592)]],
-    lecRayo: [[F.fmtDeg(5), F.fmtTimes(10.3)], [F.fmtDeg(90), F.fmtTimes(1)]], lecRecto: [[F.pct(.8), F.fmtNm(450), F.pct(.96), F.fmtNm(700)]], lecTono: [[t, F.fmtNm(476), F.pct(.16)]],
+    lecRayo: [[F.fmtDeg(5), F.fmtTimes(10.3)], [F.fmtDeg(90), F.fmtTimes(1)]], lecRecto: [[F.pct(.8), F.fmtNm(450), F.pct(.96), F.fmtNm(700)]], lecGris: [[F.pct(.82)]], lecTono: [[t, F.fmtNm(476), F.pct(.16)]],
     lecSol: [[F.fmtDeg(60)]], lecSolBajo: [[F.fmtDeg(4)]], lecLugar: [[F.fmtLen(35000), F.pct(.006, 1)]], lecMasAire: [[F.fmtTimes(2)]],
-    lecCenit: [[F.fmtLum(1157), 'x']], lecHorizonte: [[F.fmtLum(8242), 'x', F.fmtTimes(35.1)]], lecDisco: [['x']],
+    lecCenit: [[F.fmtLum(1157), 'x']], lecCenitSin: [[F.fmtLum(1157), 'x']], lecHorizonte: [[F.fmtLum(8242), 'x', F.fmtTimes(35.1)]], lecDisco: [['x']],
   };
 };
 const texts = {}, summary = [], figSummary = [];

@@ -10,7 +10,7 @@ require('../base/base-build.js').buildAll({
   template: 'mareas-template.html',
   texts: lang => 'mareas-textos.' + lang + '.js',
   parts: {
-    CSS: ['mareas-styles.css', '../base/base-idioma.css', '../base/base-errores.css'],
+    CSS: ['mareas-styles.css', '../base/base-idioma.css', '../base/base-errores.css', '../base/base-controles.css'],
     BASE: ['../base/base-fmt.js', '../base/base-idioma.js', '../base/base-errores.js'],
     MAT: ['../luna/luna-astro.js', '../luna/luna-mapa.js', 'mareas-mat.js', 'mareas-mapa.js'],
     DATA: ['mareas-mar.js', 'mareas-puertos.js', 'mareas-data.js'],

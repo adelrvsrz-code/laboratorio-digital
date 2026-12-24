@@ -82,8 +82,9 @@ const APRIETO = ['ap1', 'ap2', 'ap3', 'ap4'], MINIMO = { luz: [250, 245, 240, 17
 let dpr = 1;
 function measure(apretar) {
   S.W = innerWidth; S.H = innerHeight; S.low = S.H < 560 && S.W > S.H; S.mob = S.W <= 760 && !S.low;
-  root.classList.toggle('low', S.low); if (apretar !== true) root.classList.remove(...APRIETO);
+  root.classList.toggle('low', S.low); if (apretar !== true) { root.classList.remove(...APRIETO); escribir(frases); }
   APRIETO.some((c, i) => { if (dock.getBoundingClientRect().top - arriba.getBoundingClientRect().bottom >= MINIMO[S.vista][i]) return true; root.classList.add(c); });
+  ajustarLectura();      /* siempre: el paso que se acaba de añadir puede dejarle menos renglones */
   const top = arriba.getBoundingClientRect().bottom, bot = dock.getBoundingClientRect().top;
   const cs = getComputedStyle(arriba), mas = S.mob ? 0 : 6, lado = S.low && S.W >= 560 && S.paso >= 0;
   S.cajas = [Math.round(top), Math.round(bot)];
@@ -412,15 +413,25 @@ function aLaVista(c) {
 
 function lectura() {
   if (S.vista === 'luz') {
-    const st = Q.st, s = T.f.lecVel(veloz(st), Q.nom ? T.f.mayus(T.velocidades[Q.nom]) : '');
-    if (st.g1 < LENTO) return s + ' ' + T.f.lecLento(F.fmtTime(st.g1), F.fmtTime(st.pierde * DIA), F.fmtCount(1 / st.pierde));
-    return s + ' ' + T.f.lecRapido(F.fmtTime(st.gamma), F.fmtTime(DIA / st.gamma));
+    const st = Q.st, n = Q.nom ? T.f.mayus(T.velocidades[Q.nom]) : '';
+    if (st.g1 < LENTO) return [T.f.lecLento(F.fmtTime(st.pierde * DIA), n), T.f.lecTic(veloz(st), F.fmtTime(st.g1), F.fmtCount(1 / st.pierde))];
+    return [T.f.lecRapido(F.fmtTime(st.gamma), n), T.f.lecDia(veloz(st), F.fmtTime(DIA / st.gamma))];
   }
-  const v = Q.vj, s = T.f.lecViaje(F.fmtC(v.beta, 2), al(v.d), anos(v.T), anos(v.tau));
-  if (S.capa === 'ahora') return s + ' ' + T.f.lecAhora(F.auto(v.antes), F.auto(v.despues), anos(v.salto));
-  if (S.capa === 'luz') return s + ' ' + T.f.lecLuz(F.fmtTimes(v.k));
-  if (S.desde === 'casa') return s + ' ' + T.f.lecCasa(al(v.dNave));
-  return s + ' ' + (S.desde === 'ida' ? T.f.lecIda : T.f.lecVuelta)(F.fmtC(v.beta, 2), F.fmtC(v.regreso, 3));
+  /* lo que dice la opción elegida va antes que el trayecto, que ya lo dicen los mandos */
+  const v = Q.vj, que = S.capa === 'ahora' ? T.f.lecAhora(F.auto(v.antes), F.auto(v.despues), anos(v.salto)) : S.capa === 'luz' ? T.f.lecLuz(F.fmtTimes(v.k))
+    : S.desde === 'casa' ? T.f.lecCasa(al(v.dNave)) : (S.desde === 'ida' ? T.f.lecIda : T.f.lecVuelta)(F.fmtC(v.beta, 2), F.fmtC(v.regreso, 3));
+  return [T.f.lecViaje(anos(v.T), anos(v.tau)), que, T.f.lecTrayecto(F.fmtC(v.beta, 2), al(v.d))];
+}
+/* La primera frase es el titular: lo principal de la escena, con su cifra. Donde la lectura tiene tope de alto (las
+   pantallas bajas y los pasos de aprieto), no se corta a media frase: detrás del titular van, por orden, las frases que
+   caben enteras. Entera se le dice siempre a quien usa un lector de pantalla. */
+let frases = [''];
+const escribir = l => { txt($('#lec-t'), l[0]); txt($('#lec-d'), l.slice(1).join(' ')); }, sobra = () => lecturaEl.scrollHeight > lecturaEl.clientHeight + 1;
+function ajustarLectura() {
+  escribir(frases); if (!sobra()) return;
+  let l = [frases[0]];
+  for (const f of frases.slice(1)) { escribir(l.concat(f)); if (!sobra()) l = l.concat(f); }
+  escribir(l);
 }
 
 function pintar() {
@@ -435,7 +446,8 @@ function pintar() {
     seg('#s-desde', S.desde); seg('#s-capa', S.capa);
   }
   bPausa.setAttribute('aria-pressed', S.pausa);
-  const s = lectura(); txt(lecturaEl, s);
+  frases = lectura(); ajustarLectura();
+  const s = frases.join(' ');
   clearTimeout(S.voz2); S.voz2 = setTimeout(() => txt($('#live'), s), 700);        /* se anuncia cuando el cambio se asienta */
 }
 
