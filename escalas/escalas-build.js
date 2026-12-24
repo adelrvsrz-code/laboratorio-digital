@@ -23,7 +23,7 @@ require('../base/base-build.js').buildAll({
   template: 'escalas-template.html',
   texts: lang => 'escalas-textos.' + lang + '.js',
   parts: {
-    CSS: ['escalas-styles.css', '../base/base-idioma.css', '../base/base-errores.css'],
+    CSS: ['escalas-styles.css', '../base/base-idioma.css', '../base/base-errores.css', '../base/base-controles.css'],
     BASE: ['../base/base-fmt.js', '../base/base-idioma.js', '../base/base-errores.js'],
     DATA: ['escalas-data.js', 'escalas-imagenes.js'], ICONS: ['../base/base-azar.js', 'escalas-icons.js'], APP: 'escalas-app.js',
     FOTOS: fotos,

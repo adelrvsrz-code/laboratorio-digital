@@ -35,14 +35,12 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .brand .sub{margin:2px 0 0;font-size:12.5px;color:var(--dust);max-width:60ch}
 /* la marca cede antes que los botones, que no se parten en dos filas: si el título no cabe, es él quien ocupa dos líneas */
 .brand{min-width:0}
-.tools{display:flex;gap:8px;flex:none;justify-content:flex-end}
 /* el aviso de idioma de la base, en una línea; si es más ancho que la marca, sigue por debajo de los botones */
 .idioma.aviso{white-space:nowrap}
-.ib{width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center;cursor:pointer;transition:background .15s,transform .15s}
+/* los botones redondos del pie; los de la cabecera, con su nombre debajo, son de base-controles.css */
+.ib{border-radius:999px;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center;cursor:pointer;transition:background .15s,transform .15s}
 .ib:hover{background:rgba(255,255,255,.1)}
 .ib:active{transform:scale(.95)}
-.ib[aria-pressed="true"]{background:var(--tint);color:#071020;border-color:transparent}
-.ib svg{width:18px;height:18px}
 .ib.sm{width:36px;height:36px;font-size:20px;font-weight:600;line-height:1}
 .ib:disabled{opacity:.3;cursor:default}
 .arrow{position:fixed;top:50%;transform:translateY(-50%);width:44px;height:64px;border-radius:14px;border:1px solid var(--line);background:var(--glass);cursor:pointer;display:grid;place-items:center;z-index:4}
@@ -59,7 +57,7 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .realm-name,.realm-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .realm-name{font-family:var(--f-display);font-weight:700;font-size:16px;letter-spacing:-.01em}
 .realm-sub{font-size:12.5px;color:var(--dust)}
-.zoom{display:flex;gap:6px;align-self:center}
+.zoom{display:flex;gap:8px;align-self:center}
 .scale{text-align:right;min-width:0}
 .scale .big{font-family:var(--f-display);font-weight:800;font-size:clamp(20px,3vw,30px);letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}
 .scale .sm{font-size:12.5px;color:var(--dust);font-variant-numeric:tabular-nums}
@@ -125,14 +123,11 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 @media (max-width:760px){
   body{font-size:14px}
   .brand .sub{display:none}
-  .brand h1{font-size:16px}
+  .brand h1{font-size:15px}
   .top{padding-left:12px;padding-right:12px;gap:8px}
-  .tools{gap:6px}
-  .ib{width:34px;height:34px}
-  .brand .idioma.aviso{margin-top:13px}          /* por debajo de la fila de botones, por si sigue bajo ellos */
-  .ib svg{width:16px;height:16px}
   .arrow{width:34px;height:54px;border-radius:12px}
   .arrow.left{left:6px}.arrow.right{right:6px}
+  .arrow::after{content:"";position:absolute;inset:0 -6px}      /* de 34 px de ancho a 44 de zona */
   .bottom{padding-left:12px;padding-right:12px}
   .realm-sub{display:none}
   .scale .sm{white-space:nowrap}
@@ -147,8 +142,15 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   #p-name{font-size:18px}
   #hint{white-space:normal;text-align:center;max-width:calc(100vw - 40px);border-radius:16px}
   }
-/* en móviles estrechos el título cede para caber junto a los cuatro botones («The spectrum» no cabía en 360 px) */
-@media (max-width:379px){.brand h1{font-size:15px}}
+/* con cuatro iconos, el aviso de idioma no cabe al lado de sus nombres en ningún móvil: pasa por debajo */
+@media (min-width:381px) and (max-width:420px) and (orientation:portrait){.brand:has(.idioma.aviso) h1{min-height:43px}}
+/* en móviles estrechos el título mide lo que los cuatro iconos: los enlaces y el aviso de idioma, que son más anchos que él,
+   pasan por debajo de sus nombres */
+@media (min-width:351px) and (max-width:380px) and (orientation:portrait){
+  .brand{flex:1 1 0}
+  .brand h1{min-height:41px;display:flex;align-items:center}
+  .brand .idioma{width:max-content}
+}
 /* pantallas bajas (móvil apaisado): menos cabecera y pie, ficha más alta; el enlace de idioma va junto al título para no
    quitarle alto al dibujo */
 .low .brand{display:flex;flex-wrap:wrap;align-items:center;column-gap:14px}

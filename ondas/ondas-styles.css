@@ -56,7 +56,7 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .salas button:hover,.seg button:hover{color:var(--ink)}
 .salas button[aria-selected="true"]{background:var(--tint);color:#071020}
 .seg button{padding:6px 13px;font-size:13.5px}
-.seg button[aria-pressed="true"]{background:rgba(255,255,255,.14);color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--tint);color:#071020}      /* lo elegido, como la sala que se ve: con un blanco tenue había que comparar para saber cuál era */
 body[data-vista="curva"] #paso2{display:none}
 .leyenda{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:auto}
 .leyenda>span{margin-right:2px;font-size:13px;color:var(--dust);white-space:nowrap}

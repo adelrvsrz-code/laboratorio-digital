@@ -19,19 +19,19 @@
 <div id="stage" tabindex="0" role="group" aria-label="{{t:escena}}"></div>
 <p id="live" class="sr" aria-live="polite"></p>
 
-<header class="top">
+<header class="top dos">
   <div class="brand">
     <h1>{{t:titulo}}</h1>
     <p class="sub">{{t:subtitulo}}</p>
     {{IDIOMA}}
   </div>
   <nav class="tools" aria-label="{{t:herramientas}}">
-    <button class="ib" id="b-places" title="{{t:lugares.tip}}" aria-label="{{t:lugares}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></button>
-    <button class="ib" id="b-field" title="{{t:campo.tip}}" aria-label="{{t:campo}}" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5.2a3.6 3.6 0 1 0 3.9 3.9A2.9 2.9 0 0 1 9 5.2z"/><path d="M17.5 12.7a3.3 3.3 0 1 0 3.6 3.6 2.7 2.7 0 0 1-3.6-3.6z"/><path d="M5.2 15.4a2.6 2.6 0 1 0 2.9 2.9 2.1 2.1 0 0 1-2.9-2.9z"/></svg></button>
-    <button class="ib" id="b-compare" title="{{t:comparar.tip}}" aria-label="{{t:comparar}}" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="12" r="5"/><circle cx="16" cy="12" r="5"/></svg></button>
-    <button class="ib" id="b-tour" title="{{t:recorrido.tip}}" aria-label="{{t:recorrido}}" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V5.5l14 4-14 4"/></svg></button>
-    <button class="ib" id="b-data" title="{{t:datos.tip}}" aria-label="{{t:datos}}" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg></button>
-    <button class="ib" id="b-help" title="{{t:ayuda.tip}}" aria-label="{{t:ayuda}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button>
+    <button class="ib" id="b-places" title="{{t:lugares.tip}}" aria-label="{{t:lugares}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span aria-hidden="true">{{t:lugares.corto}}</span></button>
+    <button class="ib" id="b-field" title="{{t:campo.tip}}" aria-label="{{t:campo}}" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5.2a3.6 3.6 0 1 0 3.9 3.9A2.9 2.9 0 0 1 9 5.2z"/><path d="M17.5 12.7a3.3 3.3 0 1 0 3.6 3.6 2.7 2.7 0 0 1-3.6-3.6z"/><path d="M5.2 15.4a2.6 2.6 0 1 0 2.9 2.9 2.1 2.1 0 0 1-2.9-2.9z"/></svg><span aria-hidden="true">{{t:campo.corto}}</span></button>
+    <button class="ib" id="b-compare" title="{{t:comparar.tip}}" aria-label="{{t:comparar}}" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="12" r="5"/><circle cx="16" cy="12" r="5"/></svg><span aria-hidden="true">{{t:comparar.corto}}</span></button>
+    <button class="ib" id="b-tour" title="{{t:recorrido.tip}}" aria-label="{{t:recorrido}}" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V5.5l14 4-14 4"/></svg><span aria-hidden="true">{{t:recorrido.corto}}</span></button>
+    <button class="ib" id="b-data" title="{{t:datos.tip}}" aria-label="{{t:datos}}" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span aria-hidden="true">{{t:datos.corto}}</span></button>
+    <button class="ib" id="b-help" title="{{t:ayuda.tip}}" aria-label="{{t:ayuda}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span aria-hidden="true">{{t:ayuda.corto}}</span></button>
   </nav>
 </header>
 

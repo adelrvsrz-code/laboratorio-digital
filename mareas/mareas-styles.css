@@ -4,6 +4,7 @@
   --ink:#eef0ff;--dust:#99a2cc;--line:rgba(255,255,255,.12);
   --glass:rgba(10,14,36,.78);--glass2:rgba(13,18,46,.94);
   --tint:#ff9a6a;             /* acento de la sala (lo pone mareas-app.js): naranja en la 1, el amarillo del Sol en la 2 y el cian del mar en la 3 */
+  --elegido:var(--ink);       /* la opción elegida de un conmutador, en blanco: el acento es de la sala que se ve (base-controles.css) */
   --f-display:"Syne",ui-sans-serif,system-ui,sans-serif;
   --f-text:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   box-sizing:border-box;
@@ -38,7 +39,6 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .brand{min-width:0}
 .brand h1{font-size:19px;font-weight:800;letter-spacing:-.02em}
 .brand .sub{margin:2px 0 0;font-size:12.5px;color:var(--dust);max-width:80ch}
-.tools{display:flex;gap:8px;flex:none}
 .ib{width:40px;height:40px;flex:none;border-radius:999px;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center;cursor:pointer;padding:0;transition:background .15s,transform .15s}
 .ib:hover{background:rgba(255,255,255,.1)}
 .ib:active{transform:scale(.95)}
@@ -55,7 +55,6 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 /* elegir una de varias maneras de mirar: la caída o el mar */
 .seg{flex:none}
 .seg button{padding:5px 14px;font-size:14px}
-.seg button[aria-pressed="true"]{background:var(--ink);color:#071020}
 
 /* el aviso de idioma de la base, en una línea aunque el título sea estrecho */
 .idioma.aviso{white-space:nowrap}
@@ -110,13 +109,11 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .anda:hover{background:var(--tint);filter:brightness(1.08)}
 .anda .p-para,.anda.va .p-anda{display:none}
 .anda.va .p-para{display:inline}
-/* el deslizador responde en 44 px de alto y ocupa 28: lo que le sobra, y 8 px a cada lado, se lo quita el margen */
-input[type=range]{-webkit-appearance:none;appearance:none;position:relative;background:transparent;height:44px;margin:-8px;padding:0 8px;width:136px;min-width:76px;flex:1 1 136px;cursor:pointer}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;width:136px;flex:1 1 136px;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--tint);border:2px solid var(--void);margin-top:-7px}
 input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}
 input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--tint);border:2px solid var(--void)}
-input[type=range]:focus-visible{outline-offset:-8px;border-radius:16px}
 .chipb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--dust);transition:background .15s,color .15s}
 .chipb:hover{color:var(--ink);background:rgba(255,255,255,.06)}
 .chipb.redondo{padding:5px 11px;font-size:15px;line-height:1.2}
@@ -183,23 +180,13 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 #hint{position:fixed;left:50%;top:50%;transform:translate(-50%,0);background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13.5px;pointer-events:none;z-index:4;transition:opacity .6s;white-space:nowrap}
 #hint.off{opacity:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-/* Lo que se pulsa responde en 44 px, con el ratón y con el dedo, aunque se dibuje más pequeño: la zona de más no se ve ni
-   ocupa. A cambio, los centros de dos filas de controles están a 44 px o más, para que sus zonas no se pisen. Los enlaces de
-   la cabecera crecen sobre todo hacia arriba, sobre el título, que no se pulsa. */
-.ib,.salas button,.seg button,.chipb,.btn,.idioma-x,.idioma a,.mas{position:relative}
-.ib::after,.salas button::after,.seg button::after,.chipb::after,.btn::after,.x::after{content:"";position:absolute;inset:min(0px,calc((100% - 44px)/2))}
-.ib:active::after{transform:scale(1.06)}      /* al encoger, su zona no encoge */
-.idioma a::before,.mas::before{content:"";position:absolute;inset:-13px -4px -10px}
-.idioma-x::after{content:"";position:absolute;inset:-19px -9px 0}
-.salas,.seg{position:relative;z-index:1}
 
 /* en columna: pantalla estrecha, salvo la apaisada y baja, que es de las de abajo (la misma cuenta que hace mareas-app.js) */
 @media (max-width:760px) and (min-height:560px),(max-width:760px) and (orientation:portrait){
   body{font-size:14px}
   .arriba{padding-left:calc(12px + env(safe-area-inset-left,0px));padding-right:calc(12px + env(safe-area-inset-right,0px));gap:8px}
   .brand .sub{display:none}
-  .brand h1{font-size:15.5px;line-height:1.15;max-width:15em}
-  .tools{gap:8px}
+  .brand h1{font-size:15px;line-height:1.15;max-width:15em}
   .ib{width:36px;height:36px}
   .ib svg{width:16px;height:16px}
   .salas button{padding:6px 10px 6px 5px;font-size:13px;gap:5px}
@@ -214,7 +201,6 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .c-nav{align-self:start;gap:4px}
   .c-nav .btn{padding:6px 11px;font-size:13px}
   #cartela .x{margin-left:2px}
-  .idioma a::before,.mas::before{inset:-16px -4px -6px}
   .puerto .n{font-size:17.5px}
   .navega span{font-size:13px}
   .dock{padding:8px calc(12px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));gap:12px}
@@ -235,8 +221,6 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 }
 @media (max-width:380px){
   .brand h1{font-size:13.5px}
-  .tools{gap:12px}
-  .tools .ib{width:32px;height:32px}      /* el de andar se queda en 36: junto al mando no le cabe más zona */
   .salas button{padding:6px 7px 6px 4px;font-size:12.5px;gap:4px}
   .salas b{width:18px;height:18px}
   .seg button{padding:5px 8px;font-size:12.5px}
@@ -277,8 +261,6 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .low .arriba{padding-top:calc(8px + env(safe-area-inset-top,0px));gap:6px}
 .low .top{position:absolute;right:calc(18px + env(safe-area-inset-right,0px));top:calc(8px + env(safe-area-inset-top,0px));left:auto}
 .low .brand{display:none}
-.low .tools{gap:10px}
-.low .tools .ib{width:34px;height:34px}
 .low .anda{width:36px;height:36px}
 .low .banda{padding-right:140px;gap:6px 8px}
 .low .salas button{padding:5px 12px 5px 6px}

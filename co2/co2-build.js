@@ -10,7 +10,7 @@ require('../base/base-build.js').buildAll({
   template: 'co2-template.html',
   texts: lang => 'co2-textos.' + lang + '.js',
   parts: {
-    CSS: ['co2-styles.css', '../base/base-idioma.css', '../base/base-errores.css'],
+    CSS: ['co2-styles.css', '../base/base-idioma.css', '../base/base-errores.css', '../base/base-controles.css'],
     BASE: ['../base/base-fmt.js', '../base/base-idioma.js', '../base/base-errores.js'],
     FIS: ['../base/base-azar.js', 'co2-fis.js'],
     DATA: ['co2-tablas.js', 'co2-data.js'],

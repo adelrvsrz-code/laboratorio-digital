@@ -8,7 +8,7 @@ require('../base/base-build.js').buildAll({
   template: 'elementos-template.html',
   texts: lang => 'elementos-textos.' + lang + '.js',
   parts: {
-    CSS: ['elementos-styles.css', '../base/base-idioma.css', '../base/base-errores.css'],
+    CSS: ['elementos-styles.css', '../base/base-idioma.css', '../base/base-errores.css', '../base/base-controles.css'],
     BASE: ['../base/base-fmt.js', '../base/base-idioma.js', '../base/base-errores.js'],
     MAT: 'elementos-mat.js', DATA: 'elementos-data.js', APP: 'elementos-app.js',
   },

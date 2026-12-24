@@ -36,12 +36,6 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .brand{min-width:0}
 .brand h1{font-size:19px;font-weight:800;letter-spacing:-.02em}
 .brand .sub{margin:2px 0 0;font-size:12.5px;color:var(--dust);max-width:70ch}
-.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.ib{width:40px;height:40px;flex:none;border-radius:999px;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center;cursor:pointer;transition:background .15s,transform .15s}
-.ib:hover{background:rgba(255,255,255,.1)}
-.ib:active{transform:scale(.95)}
-.ib[aria-pressed="true"]{background:var(--tint);color:#071020;border-color:transparent}
-.ib svg{width:18px;height:18px}
 
 .banda{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;pointer-events:none}
 .banda>*{pointer-events:auto}
@@ -70,29 +64,33 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .btn:disabled{opacity:.35;cursor:default}
 
 /* pie: controles de la sala y lectura */
-.dock{position:fixed;left:0;right:0;bottom:0;padding:10px calc(18px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px));background:var(--void);border-top:1px solid var(--line);z-index:5;display:flex;flex-direction:column;gap:8px}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px calc(18px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px));background:var(--void);border-top:1px solid var(--line);z-index:5;display:flex;flex-direction:column;gap:14px}      /* entre los centros de dos filas de controles, 44 px o más (base-controles.css) */
 .dock>*{width:100%;max-width:1180px;margin-left:auto;margin-right:auto}
 /* Cada sala tiene su fila de controles. Un campo (rótulo, mando y valor) no se encoge por debajo de lo que ocupa su
    contenido: si no cabe junto a lo demás, lo demás baja a otra línea. */
-.fila{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.fila{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px}
 .grupo{display:contents}
-.campo{display:flex;align-items:center;gap:10px;flex:1 0 auto;max-width:560px}
+.campo{display:flex;align-items:center;gap:10px;flex:1 0 auto;max-width:560px;min-height:31px}
 .campo label{font-size:12.5px;color:var(--dust);white-space:nowrap}
 .campo output{font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:5ch;text-align:right}
-input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:28px;margin:0;width:120px;min-width:60px;flex:1 1 120px;cursor:pointer}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;width:120px;flex:1 1 120px;cursor:pointer}
 #o-p{min-width:13ch}
 #o-r{min-width:8ch}
 /* el mando de la sala 2 no manda cuando el mapa elegido no es de su familia: se atenúa, pero moverlo vuelve a ella */
 #c-p.fuera label,#c-p.fuera input{opacity:.45}
-/* las dos listas de piezas: cada una ocupa lo suyo y se reparten la línea. Delante de cada rótulo, un punto del color
+/* las dos listas de piezas: cada una ocupa lo suyo y se reparten la línea. La lista mide
+   44 px de alto, que es donde responde, y no se ve: el contorno, de 31, lo pinta su caja. Delante de cada rótulo, un punto del color
    con que se pinta su pieza; en las pantallas más estrechas el punto se queda solo */
 .elige{flex:0 1 auto}
 .elige label{display:inline-flex;align-items:center;gap:6px}
 .pt{width:10px;height:10px;border-radius:50%;flex:none}
 .pa{background:#ffb454}
 .pb{background:#6eb2ff}
-select{font:inherit;font-size:13.5px;color:var(--ink);background-color:var(--glass);border:1px solid var(--line);border-radius:999px;padding:5px 30px 5px 12px;min-width:0;max-width:100%;cursor:pointer;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2399a2cc' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;background-size:10px 7px}
-select:hover{background-color:rgba(255,255,255,.08)}
+select{font:inherit;font-size:13.5px;color:var(--ink);position:relative;width:100%;height:44px;border:0;background-color:transparent;padding:0 31px 0 13px;min-width:0;max-width:100%;cursor:pointer;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2399a2cc' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;background-size:10px 7px}
+.lista{position:relative;display:flex;align-items:center;min-width:0;max-width:100%;height:31px}
+.lista::before{content:"";position:absolute;inset:0;border:1px solid var(--line);border-radius:999px;background:var(--glass)}
+.lista:hover::before{background:rgba(255,255,255,.08)}
+select:focus-visible{outline-offset:-5px;border-radius:22px}
 option{background:#0d1330;color:#eef0ff}
 /* el marcador: cuatro propiedades, cada una con su luz. Llena, la conserva en todo el mapa; media, solo desde un punto
    o a lo largo de unas líneas; hueca, no. La forma de la luz lo dice sin necesidad del color. */
@@ -106,8 +104,7 @@ input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;ba
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--tint);border:2px solid var(--void);margin-top:-7px}
 input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}
 input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--tint);border:2px solid var(--void)}
-input[type=range]:focus-visible{outline-offset:0;border-radius:8px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:14px 6px}
 .chipb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--dust);transition:background .15s,color .15s}
 /* lo que dice de qué son las fichas de una fila, cuando no lo dicen ellas */
 .chips .rot{align-self:center;font-size:12.5px;color:var(--dust);white-space:nowrap;margin-right:2px}
@@ -155,10 +152,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   body{font-size:14px}
   .arriba{padding-left:calc(12px + env(safe-area-inset-left,0px));padding-right:calc(12px + env(safe-area-inset-right,0px));gap:8px}
   .brand .sub{display:none}
-  .brand h1{font-size:16px;line-height:1.15}
-  .tools{flex-wrap:nowrap;gap:6px}
-  .ib{width:36px;height:36px}
-  .ib svg{width:16px;height:16px}
+  .brand h1{font-size:14.5px;line-height:1.15}
   .salas button{padding:6px 11px 6px 7px;font-size:13px;gap:6px}
   .salas b{width:20px;height:20px;font-size:11px}
   #cartela{padding:8px 6px 10px 12px}
@@ -167,8 +161,8 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   #c-txt{font-size:13.5px;padding-right:6px}
   .c-nav{align-self:start;gap:4px}
   .c-nav .btn{padding:6px 11px;font-size:13px}
-  .dock{padding:8px calc(12px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));gap:6px}
-  .fila{gap:6px 10px}
+  .dock{padding:8px calc(12px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));gap:14px}
+  .fila{gap:14px 10px}
   .campo{flex:1 1 100%;max-width:none;min-width:0}
   /* el nombre del mapa del mando ya lo dice la ficha marcada de la fila de debajo */
   #o-p{display:none}
@@ -178,7 +172,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
      recorta su nombre sin avisar cuando la aprietan («Áfric»), así que aquí no encogen: cada una mide lo que su nombre
      más largo y, si no caben las dos, pasan a dos líneas */
   .elige{flex:1 0 auto;min-width:0}
-  .elige select{flex:1 0 auto}
+  .lista{flex:1 0 auto}
   body[data-vista="precio"] #f-piezas{display:none}
   #capas,#modos,#sitios{flex:0 1 auto;overflow:visible;margin-right:0;padding-right:0}
   .marcador{gap:4px 12px}
@@ -192,9 +186,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .elige label span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 @media (max-width:380px){
-  .brand h1{font-size:15px}
-  .tools{gap:5px}
-  .ib{width:32px;height:32px}
+  .brand h1{font-size:14px}
   .salas button{padding:6px 8px 6px 6px;font-size:12.5px;gap:5px}
 }
 /* tres salas no caben con su número en un móvil: van sin él, y en los más estrechos (320 px), más prietas */
@@ -215,7 +207,6 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
    las fichas que llevan la pieza a un sitio (se arrastra, y están las teclas) y los radios con marca (está el mando). */
 /* paso 1: todo más prieto y sin subtítulo; con el recorrido, sin salas (la cartela ya lleva de una a otra) */
 .ap1 .arriba{gap:6px}
-.ap1 .dock{gap:4px}
 .ap1 .brand .sub{display:none}
 .ap1 .lectura{min-height:0;font-size:12.5px;line-height:18px}
 .ap1 #c-txt{font-size:13px;line-height:1.4}
@@ -231,20 +222,19 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .ap3.con-cartela .sec{display:none}
 /* paso 4, el último: sin controles secundarios ni marcador, y en la sala 2 sin las listas de piezas; con el recorrido,
    sin cabecera (la cartela tiene su propio botón de cerrar) */
+.ap4 .dock,.ap4 .fila{row-gap:4px}      /* las filas, más juntas de lo que piden sus zonas: solo en las pantallas más bajas */
 .ap4 .sec,.ap4 .marcador,.ap4 body[data-vista="precio"] #f-piezas{display:none}
 .ap4.con-cartela .top{display:none}
 /* pantallas bajas (móvil apaisado): cabecera y pie mínimos para que quede dibujo */
 .low .arriba{padding-top:calc(8px + env(safe-area-inset-top,0px));gap:6px}
 .low .top{position:absolute;right:calc(18px + env(safe-area-inset-right,0px));top:calc(8px + env(safe-area-inset-top,0px));left:auto}
 .low .brand{display:none}
-.low .tools{flex-wrap:nowrap}
-.low .ib{width:34px;height:34px}
 .low .banda{padding-right:130px;gap:6px 8px}
 .low .salas button{padding:5px 12px 5px 6px}
-.low .dock{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px));gap:4px}
-.low .fila{gap:4px 14px}
+.low .dock{padding-top:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));gap:4px}
+.low .fila{gap:14px}
 .low .chipb{padding:4px 10px}
-.low select{padding-top:4px;padding-bottom:4px}
+.low .lista{height:29px}
 /* las fichas van en una línea que se desplaza de lado; las de los mapas ocupan lo suyo si cabe y, si no, se encogen
    antes de bajar de línea. En la sala 2 no hay alto para las listas de piezas: se eligen en la 1. */
 .low .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0}
@@ -279,5 +269,5 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .low #c-txt{overflow-y:auto;padding-right:4px;overscroll-behavior:contain}
 }
 @media (prefers-reduced-motion:reduce){
-  .ib,.btn,.chipb,.salas button,#hint{transition:none}
+  .btn,.chipb,.salas button,#hint{transition:none}
 }

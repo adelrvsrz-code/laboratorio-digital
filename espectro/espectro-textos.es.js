@@ -28,12 +28,16 @@ const T = {
     /* cabecera */
     'herramientas': 'Herramientas',
     'buscar': 'Buscar',
+    'buscar.corto': 'Buscar',
     'buscar.tip': 'Buscar (/)',
     'azar': 'Ficha al azar',
+    'azar.corto': 'Al azar',
     'azar.tip': 'Ficha al azar (r)',
     'recorrido': 'Recorrido guiado',
+    'recorrido.corto': 'Recorrido',
     'recorrido.tip': 'Recorrido guiado (espacio)',
     'ayuda': 'Ayuda',
+    'ayuda.corto': 'Ayuda',
     'ayuda.tip': 'Ayuda (?)',
 
     /* escena y pie */

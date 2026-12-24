@@ -29,17 +29,23 @@ const T = {
     'cerrar': 'Cerrar',
 
     'buscar': 'Buscar',
+
+    'buscar.corto': 'Buscar',
     'buscar.tip': 'Buscar un objeto (/)',
     'buscar.titulo': 'Buscar un objeto',
     'buscar.ejemplo': 'Escribe un nombre: Luna, virus, Betelgeuse…',
     'buscar.nada': 'No hay ningún objeto con ese nombre. Prueba con otra palabra o explora la lista completa borrando el texto.',
 
     'filtrar': 'Filtrar categorías',
+
+    'filtrar.corto': 'Filtrar',
     'filtrar.titulo': 'Qué mostrar',
     'filtrar.texto': 'Desactiva las categorías que no te interesen. Los objetos ocultos desaparecen del visor y se atenúan en la regla.',
     'filtrar.todas': 'Mostrar todas',
 
     'comparar': 'Comparar',
+
+    'comparar.corto': 'Comparar',
     'comparar.tip': 'Comparar dos objetos (c)',
     'comparar.titulo': 'Comparar dos objetos',
     'comparar.a': 'Primer objeto',
@@ -48,8 +54,11 @@ const T = {
     'comparador': 'Comparador',
 
     'azar': 'Objeto al azar',
+
+    'azar.corto': 'Al azar',
     'azar.tip': 'Objeto al azar (r)',
     'recorrido': 'Recorrido automático',
+    'recorrido.corto': 'Recorrido',
     'recorrido.tip': 'Recorrido automático (espacio)',
 
     'ficha.cerrar': 'Cerrar ficha',
@@ -59,6 +68,8 @@ const T = {
     'ficha.generada': 'Imagen generada con IA.',
 
     'ayuda': 'Ayuda',
+
+    'ayuda.corto': 'Ayuda',
     'ayuda.tip': 'Ayuda (?)',
     'ayuda.titulo': 'Cómo se usa',
     'ayuda.escala': 'Todo lo que ves está a escala entre sí: cuando dos objetos aparecen juntos, la relación entre sus tamaños es la real. Cuando un objeto es demasiado grande para la pantalla se vuelve una silueta tenue, y cuando es demasiado pequeño queda como un punto de color.',

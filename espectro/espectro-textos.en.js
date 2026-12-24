@@ -17,12 +17,16 @@ const T = {
     /* header */
     'herramientas': 'Tools',
     'buscar': 'Search',
+    'buscar.corto': 'Search',
     'buscar.tip': 'Search (/)',
     'azar': 'Random card',
+    'azar.corto': 'Random',
     'azar.tip': 'Random card (r)',
     'recorrido': 'Guided tour',
+    'recorrido.corto': 'Tour',
     'recorrido.tip': 'Guided tour (space)',
     'ayuda': 'Help',
+    'ayuda.corto': 'Help',
     'ayuda.tip': 'Help (?)',
 
     /* scene and footer */

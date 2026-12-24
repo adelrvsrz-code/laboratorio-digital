@@ -35,12 +35,6 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
    El aviso puede salirse de la marca hacia la derecha: queda por debajo de los botones, no encima */
 .brand{min-width:0}
 .brand .sub{margin:2px 0 0;font-size:12.5px;color:var(--dust);max-width:70ch}
-.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.ib{width:40px;height:40px;flex:none;border-radius:999px;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center;cursor:pointer;transition:background .15s,transform .15s}
-.ib:hover{background:rgba(255,255,255,.1)}
-.ib:active{transform:scale(.95)}
-.ib[aria-pressed="true"]{background:var(--tint);color:#071020;border-color:transparent}
-.ib svg{width:18px;height:18px}
 
 .banda{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;pointer-events:none}
 .banda>*{pointer-events:auto}
@@ -50,7 +44,6 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .salas button:hover,.seg button:hover{color:var(--ink)}
 .salas button[aria-selected="true"]{background:var(--tint);color:#071020}
 .seg button{padding:6px 13px;font-size:13.5px}
-.seg button[aria-pressed="true"]{background:rgba(255,255,255,.14);color:var(--ink)}
 .seg.sm{background:transparent;flex:none}
 .seg.sm button{padding:5px 11px;font-size:13px;font-weight:500}
 /* el aviso de idioma de la base, en una línea aunque el título sea estrecho */
@@ -72,23 +65,22 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .btn:disabled{opacity:.35;cursor:default}
 
 /* pie: controles de la sala y lectura */
-.dock{position:fixed;left:0;right:0;bottom:0;padding:10px calc(18px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px));background:var(--void);border-top:1px solid var(--line);z-index:5;display:flex;flex-direction:column;gap:8px}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px calc(18px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px));background:var(--void);border-top:1px solid var(--line);z-index:5;display:flex;flex-direction:column;gap:14px}      /* entre los centros de dos filas de controles, 44 px o más (base-controles.css) */
 .dock>*{width:100%;max-width:1180px;margin-left:auto;margin-right:auto}
 
 
 
-.fila{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
-.campo{display:flex;align-items:center;gap:10px;flex:1 1 300px;min-width:0}
+.fila{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px}
+.campo{display:flex;align-items:center;gap:10px;flex:1 1 300px;min-width:0;min-height:31px}
 .campo.corto{flex:0 1 250px}
 .campo label{font-size:12.5px;color:var(--dust);white-space:nowrap}
 .campo output{font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:9ch;text-align:right}
-input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:28px;margin:0;min-width:60px;flex:1;cursor:pointer}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;flex:1;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--tint);border:2px solid var(--void);margin-top:-7px}
 input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}
 input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--tint);border:2px solid var(--void)}
-input[type=range]:focus-visible{outline-offset:0;border-radius:8px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:14px 6px}
 .chipb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--dust);transition:background .15s,color .15s}
 .chipb i{width:10px;height:10px;flex:none;border-radius:3px;background:var(--c,var(--dust))}
 .chipb:hover{color:var(--ink);background:rgba(255,255,255,.06)}
@@ -142,10 +134,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   body{font-size:14px}
   .arriba{padding-left:calc(12px + env(safe-area-inset-left,0px));padding-right:calc(12px + env(safe-area-inset-right,0px));gap:8px}
   .brand .sub{display:none}
-  .brand h1{font-size:16px;line-height:1.15}
-  .tools{flex-wrap:nowrap;gap:6px}
-  .ib{width:36px;height:36px}
-  .ib svg{width:16px;height:16px}
+  .brand h1{font-size:15px;line-height:1.15}
   .salas button{padding:6px 11px 6px 7px;font-size:13px;gap:6px}
   .salas b{width:20px;height:20px;font-size:11px}
   .seg button{padding:5px 11px;font-size:13px}
@@ -155,8 +144,8 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   #c-txt{font-size:13.5px;padding-right:6px}
   .c-nav{align-self:start;gap:4px}
   .c-nav .btn{padding:6px 11px;font-size:13px}
-  .dock{padding:8px calc(12px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));gap:6px}
-  .fila{gap:6px 10px}
+  .dock{padding:8px calc(12px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));gap:14px}
+  .fila{gap:14px 10px}
   .campo,.campo.corto{flex:1 1 100%}
   .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-12px;padding-right:12px;flex:1 1 100%}
   .chips::-webkit-scrollbar{display:none}
@@ -167,9 +156,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   #hint{white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 48px);border-radius:16px}
 }
 @media (max-width:380px){
-  .brand h1{font-size:15px}
-  .tools{gap:5px}
-  .ib{width:32px;height:32px}
+  .brand h1{font-size:14px}
   .salas button{padding:6px 8px 6px 6px;font-size:12.5px;gap:5px}
   /* la cartela, con el título a todo lo ancho bajo los botones: al lado de ellos se partía en tres líneas */
   #cartela.open{grid-template-areas:"num nav" "tit tit" "txt txt"}
@@ -187,7 +174,6 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
    que la cartela ya explica. Los controles marcados .sec son los que una sala puede perder sin quedarse sin manejo. */
 /* paso 1: todo más prieto y sin subtítulo; con el recorrido, sin salas (la cartela ya lleva de una a otra) */
 .ap1 .arriba{gap:6px}
-.ap1 .dock{gap:4px}
 .ap1 .brand .sub{display:none}
 .ap1 .lectura{min-height:0;font-size:12.5px;line-height:1.4}
 .ap1 #c-txt{font-size:13px;line-height:1.4}
@@ -199,19 +185,18 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .ap3 .lectura{-webkit-line-clamp:2}
 .ap3.con-cartela .sec{display:none}
 /* paso 4, el último: sin controles secundarios; con el recorrido, sin cabecera (la cartela tiene su propio botón de cerrar) */
+.ap4 .dock,.ap4 .fila{row-gap:4px}      /* las filas, más juntas de lo que piden sus zonas: solo en las pantallas más bajas */
 .ap4 .sec{display:none}
 .ap4.con-cartela .top{display:none}
 /* pantallas bajas (móvil apaisado): cabecera y pie mínimos para que quede dibujo */
 .low .arriba{padding-top:calc(8px + env(safe-area-inset-top,0px));gap:6px}
 .low .top{position:absolute;right:calc(18px + env(safe-area-inset-right,0px));top:calc(8px + env(safe-area-inset-top,0px));left:auto}
 .low .brand{display:none}
-.low .tools{flex-wrap:nowrap}
-.low .ib{width:34px;height:34px}
 .low .banda{padding-right:130px;gap:6px 8px}
 .low .pie .btn{padding:4px 11px}
 .low .salas button{padding:5px 12px 5px 6px}
 .low .seg button{padding:5px 10px}
-.low .dock{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px));gap:4px}
+.low .dock{padding-top:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));gap:4px}
 .low .campo{flex-basis:240px}
 .low .campo.corto{flex-basis:190px}
 .low .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:1 1 200px}
@@ -219,7 +204,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 /* si además es estrecha, de las salas que no se están viendo queda solo el número (el nombre sigue ahí para quien no
    mira la pantalla) */
 @media (max-width:899px){
-  .low .salas button[aria-selected="false"]{padding:5px 6px}
+  .low .salas button[aria-selected="false"]{padding:5px 11px}
   .low .salas button[aria-selected="false"] span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 }
 /* Con el recorrido se retiran las salas, que la cartela ya lleva de una a otra, y la lectura. Y si hay ancho (560 px,
@@ -244,5 +229,5 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .low #c-txt{overflow-y:auto;padding-right:4px;overscroll-behavior:contain}
 }
 @media (prefers-reduced-motion:reduce){
-  .ib,.btn,.chipb,.salas button,.seg button,#hint{transition:none}
+  .btn,.chipb,.salas button,.seg button,#hint{transition:none}
 }

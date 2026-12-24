@@ -9,7 +9,7 @@ require('../base/base-build.js').buildAll({
   template: 'encuesta-template.html',
   texts: lang => 'encuesta-textos.' + lang + '.js',
   parts: {
-    CSS: ['encuesta-styles.css', '../base/base-idioma.css', '../base/base-errores.css'],
+    CSS: ['encuesta-styles.css', '../base/base-idioma.css', '../base/base-errores.css', '../base/base-controles.css'],
     BASE: ['../base/base-fmt.js', '../base/base-idioma.js', '../base/base-errores.js'],
     MAT: ['../base/base-azar.js', 'encuesta-mat.js'],
     DATA: ['encuesta-tablas.js', 'encuesta-data.js'],

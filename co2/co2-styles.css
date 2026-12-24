@@ -39,7 +39,6 @@ sub{font-size:.68em;line-height:0;position:relative;bottom:-.24em;vertical-align
 .brand{min-width:0}
 .brand h1{font-size:19px;font-weight:800;letter-spacing:-.02em}
 .brand .sub{margin:2px 0 0;font-size:12.5px;color:var(--dust);max-width:80ch}
-.tools{display:flex;gap:8px;flex:none}
 .ib{width:40px;height:40px;flex:none;border-radius:999px;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center;cursor:pointer;padding:0;transition:background .15s,transform .15s}
 .ib:hover{background:rgba(255,255,255,.1)}
 .ib:active{transform:scale(.95)}
@@ -73,26 +72,25 @@ sub{font-size:.68em;line-height:0;position:relative;bottom:-.24em;vertical-align
 .btn:disabled{opacity:.35;cursor:default}
 
 /* pie: controles de la sala y lectura */
-.dock{position:fixed;left:0;right:0;bottom:0;padding:10px calc(18px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px));background:var(--void);border-top:1px solid var(--line);z-index:5;display:flex;flex-direction:column;gap:8px}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px calc(18px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px));background:var(--void);border-top:1px solid var(--line);z-index:5;display:flex;flex-direction:column;gap:14px}      /* entre los centros de dos filas de controles, 44 px o más (base-controles.css) */
 .dock>*{width:100%;max-width:1180px;margin-left:auto;margin-right:auto}
 /* Un campo (rótulo, mando y valor) no se encoge por debajo de lo que ocupa su contenido: si no cabe junto a lo demás, lo
    demás baja a otra línea. */
-.fila{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
-.campo{display:flex;align-items:center;gap:10px;flex:1 0 auto;max-width:560px}
+.fila{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px}
+.campo{display:flex;align-items:center;gap:10px;flex:1 0 auto;max-width:560px;min-height:31px}
 .campo label{font-size:12.5px;color:var(--dust);white-space:nowrap}
 .campo output{font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:12ch;text-align:right}
-.campo .ib{width:36px;height:36px;color:var(--tint)}
+.campo .ib{width:36px;height:36px;margin-right:3px;color:var(--tint)}      /* 3 px: junto a la zona del mando, la suya no llegaba a 44 */
 .campo .ib[aria-pressed="true"]{color:#071020}
 #b-play .i-para,#b-play[aria-pressed="true"] .i-corre{display:none}
 #b-play[aria-pressed="true"] .i-para{display:block}
 #o-p{min-width:8ch}
-input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:28px;margin:0;width:120px;min-width:60px;flex:1 1 120px;cursor:pointer}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;width:120px;flex:1 1 120px;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--tint);border:2px solid var(--void);margin-top:-7px}
 input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}
 input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--tint);border:2px solid var(--void)}
-input[type=range]:focus-visible{outline-offset:0;border-radius:8px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:14px 6px}
 .chipb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--dust);transition:background .15s,color .15s}
 /* lo que dice de qué son las fichas de una fila, cuando no lo dicen ellas */
 .chips .rot{align-self:center;font-size:12.5px;color:var(--dust);white-space:nowrap;margin-right:2px}
@@ -107,10 +105,11 @@ input[type=range]:focus-visible{outline-offset:0;border-radius:8px}
 .lectura{flex:1;min-width:0;margin:0;font-size:13.5px;line-height:1.45;color:var(--dust);min-height:2.9em;overflow:hidden;-webkit-user-select:text;user-select:text}
 /* lo que pasó hace tanto tiempo como falta para el momento que se mira: abre «Hace cuánto». Sin nada cerca, no está,
    pero guarda su sitio para que la lectura no cambie de ancho */
-.hito{flex:none;width:250px;font-size:13.5px;line-height:1.35;color:var(--ink);text-decoration:none;padding:4px 0 4px 14px;border-left:2px solid var(--line)}
+.hito{position:relative;flex:none;width:250px;font-size:13.5px;line-height:1.35;color:var(--ink);text-decoration:none;padding:4px 0 4px 14px;border-left:2px solid var(--line)}
 .hito small{display:block;font-size:12.5px;color:var(--dust)}
 .hito span{text-decoration:underline;text-decoration-color:var(--tint);text-underline-offset:3px}
 .hito:hover{border-color:var(--tint)}
+.hito::after{content:"";position:absolute;inset:min(0px,calc((100% - 44px)/2)) 0}      /* su zona de 44 px (base-controles.css) */
 .hito.nada{visibility:hidden}
 
 /* qué se ve en cada sala */
@@ -147,8 +146,6 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .arriba{padding-left:calc(12px + env(safe-area-inset-left,0px));padding-right:calc(12px + env(safe-area-inset-right,0px));gap:8px}
   .brand .sub{display:none}
   .brand h1{font-size:16px;line-height:1.15}
-  .tools{gap:6px}
-  .ib{width:36px;height:36px}
   .ib svg{width:16px;height:16px}
   .salas button{padding:6px 11px 6px 7px;font-size:13px;gap:6px}
   .salas b{width:20px;height:20px;font-size:11px}
@@ -158,8 +155,8 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   #c-txt{font-size:13.5px;padding-right:6px}
   .c-nav{align-self:start;gap:4px}
   .c-nav .btn{padding:6px 11px;font-size:13px}
-  .dock{padding:8px calc(12px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));gap:6px}
-  .fila{gap:6px 10px}
+  .dock{padding:8px calc(12px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));gap:14px}
+  .fila{gap:14px 10px}
   .campo{flex:1 1 100%;max-width:none;min-width:0}
   .campo .ib{width:34px;height:34px}
   .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-12px;padding-right:12px;flex:1 1 100%}
@@ -178,8 +175,6 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 }
 @media (max-width:380px){
   .brand h1{font-size:15px}
-  .tools{gap:5px}
-  .ib{width:32px;height:32px}
   .salas button{padding:6px 8px 6px 6px;font-size:12.5px;gap:5px}
 }
 /* tres salas no caben con su número en un móvil: van sin él, y en los más estrechos (320 px), más prietas */
@@ -196,7 +191,6 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
    a una fecha o a un aire con nombre (está el mando, se arrastra y están las teclas). */
 /* paso 1: todo más prieto y sin subtítulo; con el recorrido, sin salas (la cartela ya lleva de una a otra) */
 .ap1 .arriba{gap:6px}
-.ap1 .dock{gap:4px}
 .ap1 .brand .sub{display:none}
 .ap1 .lectura{min-height:0;font-size:12.5px;line-height:18px}
 .ap1 #c-txt{font-size:13px;line-height:1.4}
@@ -209,19 +203,19 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .ap3.con-cartela .sec{display:none}
 /* paso 4, el último: sin controles secundarios; con el recorrido, sin cabecera (la cartela tiene su propio botón de
    cerrar) y sin cuánto se suelta */
+.ap4:not(.low) .dock,.ap4:not(.low) .fila{row-gap:4px}      /* las filas, más juntas de lo que piden sus zonas: solo en las pantallas más bajas */
 .ap4 .sec{display:none}
 .ap4.con-cartela .top,.ap4.con-cartela #f-cuanto{display:none}
 /* pantallas bajas (móvil apaisado): cabecera y pie mínimos para que quede dibujo */
 .low .arriba{padding-top:calc(8px + env(safe-area-inset-top,0px));gap:6px}
 .low .top{position:absolute;right:calc(18px + env(safe-area-inset-right,0px));top:calc(8px + env(safe-area-inset-top,0px));left:auto}
 .low .brand{display:none}
-.low .ib{width:34px;height:34px}
 .low .banda{padding-right:130px;gap:6px 8px}
 .low .salas button{padding:5px 12px 5px 6px}
-.low .dock{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px));gap:4px}
-.low .fila{gap:4px 14px}
+.low .dock{padding-top:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));gap:14px}
+.low .fila{gap:16px 14px}
 .low .chipb{padding:4px 10px}
-.low .campo .ib{width:30px;height:30px}
+.low .campo .ib{width:30px;height:30px;margin-right:5px}
 /* las fichas van en una línea que se desplaza de lado */
 .low .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0}
 .low .chips::-webkit-scrollbar{display:none}
