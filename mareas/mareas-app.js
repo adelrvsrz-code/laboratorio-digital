@@ -839,8 +839,9 @@ if (document.fonts && document.fonts.addEventListener) document.fonts.addEventLi
   if (o) aplicar(o);
   setVista(S.vista, true);
   S.hash = location.hash.slice(1) || null; S.listo = true;
-  /* el atlas se despliega con la página ya pintada: cuesta un rato, y solo hace falta en la sala 3 */
-  requestAnimationFrame(() => setTimeout(() => { desplegar(); mapa.ya = ''; lecturaDe = ''; recalc(); }, 30));
+  /* el atlas se despliega con la página ya pintada: cuesta un rato, y solo hace falta en la sala 3. La primera frase de «Dónde
+     coinciden» lleva una cifra que sale de él y llega ahora: hay que volver a medir */
+  requestAnimationFrame(() => setTimeout(() => { desplegar(); mapa.ya = ''; lecturaDe = ''; rehacer(); }, 30));
 })();
 requestAnimationFrame(frame);
 })();
