@@ -228,13 +228,13 @@ const T = {
   huesos: { cubito: 'ulna', femur: 'femur', humero: 'humerus', costilla: 'rib', cadera: 'hip', vertebra: 'vertebra' },
 
   cert: {
-    med: ['Measured', 'taken in people; it says who did it'],
+    med: ['Measured', 'taken in people; the text says by whom'],
     est: ['Estimate', 'the one its source gives, with the margin it carries'],
     mod: ['Worked out by this page', 'it comes from a simple model, not from a measurement'],
     ref: ['Reference value', 'the one its source gives, cited'],
     deb: ['Debated', 'there are studies that say different things'],
     nada: ['Not measured', 'there is no record of anyone having measured it in people'],
-    convenio: ['Declared choice', 'one of several reasonable ones; it says which and why'],
+    convenio: ['Declared choice', 'one of several reasonable ones; the text says which and why'],
   },
 
   notas: {
@@ -247,10 +247,10 @@ const T = {
     rango: { n: 'What “between 13 and 36” means', d: 'It is not a margin of error like that of a poll. It is the whole body with all the shortest lifetimes the studies give, or with all the longest. Normally some will be too long and others too short, so it is a margin made wide on purpose. What nobody has measured is not in it: it is given separately.' },
     musculo: { n: 'The weak point', d: 'Muscle is 43% of the weight of your cells, and its age comes from 2 people, aged 37 and 38. What was dated in them was the whole tissue, without separating the nuclei of the fibres from those of the cells around them. The margin of 2 years is this exhibit’s own. When someone measures it better, the sum by weight is the one that may change most.' },
     nadie: { n: 'What nobody has measured', d: 'For the lungs, the kidneys, the dermis and the drawer of “other cells” there is no record of any measurement in people. Counted they are few, 2 in every 100, but they weigh: 11 of every 100 kilos. Their grains are hollow and they are given separately. Elsewhere the gap is filled with what happens in mice; not here.' },
-    siete: { n: 'Where the seven years come from', d: 'The saying is old: in 1854, the magazine Charles Dickens edited was already telling it. In 2005, Jonas Frisén’s group, in Stockholm, dated human cells with this method for the first time, and Frisén worked out that the average age of all the cells in an adult might be 7 to 10 years. It seemed to bear the saying out. But an average is not a deadline: it mixes blood, which is months old, with neurons as old as you are.' },
+    siete: { n: 'Where the seven years come from', d: 'The saying is old: in 1854, the magazine Charles Dickens edited was already telling it. In 2005, Jonas Frisén’s group, in Stockholm, dated human cells with this method for the first time, and Frisén worked out that the average age of all the cells in an adult might be 7 to 10 years. It seemed to bear the saying out. But an average is not an expiry date: it mixes blood, which is months old, with neurons as old as you are.' },
     ochenta: { n: 'A new body every 80 days', d: 'In 2021 the magazine “Scientific American” put it like this: the body replaces some 330 billion cells a day, and after 80 to 100 days it has made 30 trillion, as many as it has. The sum is right. What does not follow is that they are all different ones: almost everything that is made is blood, made and unmade over and over while the rest waits.' },
     hipocampo: { n: 'Are neurons born?', d: 'In the cortex, no, and that is measured. In the hippocampus, which plays a part in memory, it is debated: a study in 2013 worked out 700 a day; another, in 2018, found none in adults; another, in 2025, saw in some of them the cells that could make them; and another, in 2026, found new neurons in adults, and more of them in people over 80 with very good memories. They are not counted here. At 700 a day, a whole lifetime would not fill even a hundredth of a grain.' },
-    ovulos: { n: 'Egg cells', d: 'Textbooks say they are all formed before birth and that some wait for decades. If so, they would be among the oldest things in a woman’s body. But there is no record of anyone having dated them with carbon-14, so they are told here and not shown in the drawing. Besides, all of them together would not fill a single grain.' },
+    ovulos: { n: 'Egg cells', d: 'Textbooks say they are all formed before birth and that some wait for decades. If so, they would be among the oldest things in a woman’s body. But there is no record of anyone having dated them with carbon-14, so they are mentioned here and not shown in the drawing. Besides, all of them together would not fill a single grain.' },
     granos: { n: 'What a grain is', d: 'When counting, 10 billion cells; when weighing, 25 g. How many there are of each colour comes from the census. Where they fall is a guide: organs are in their place, and blood and fluid go everywhere. The chance in it has a fixed seed, so the same link always shows the same body. In room 2, which ones go out first within each part is up to the drawing; how many, is not.' },
     fuera: { n: 'What is left out', d: 'The viruses and fungi you also carry; “biological age”, which is something else and does not come out of this sum; and any advice, because whether a tissue renews itself quickly or slowly does not say if it is healthy. The figures are those of a reference adult, not yours. Setting your age only changes how far back you can look.' },
   },
