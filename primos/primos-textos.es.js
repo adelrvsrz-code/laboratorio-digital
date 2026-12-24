@@ -189,7 +189,7 @@ const T = {
   /* cruces: n, el nombre del antepasado común (el de su rama); g, quiénes descienden de él, dicho llano (sin g, los
      dos seres vivos que junta); d, algo más que conviene saber; dt, qué está en debate del orden de las ramas */
   cruces: {
-    homininos: { n: 'Humanos y chimpancés', d: 'El chimpancé y el bonobo son los parientes vivos más cercanos del humano. Ninguno desciende del otro.' },
+    homininos: { n: 'Humanos y chimpancés', d: 'El chimpancé y el bonobo son los parientes vivos más cercanos del humano. Ni nosotros descendemos de ellos ni ellos de nosotros.' },
     homininae: { n: 'Gorilas, chimpancés y humanos', g: 'gorilas, chimpancés y humanos', d: 'El gorila se separó antes: el chimpancé y el humano son más parientes entre sí que del gorila.' },
     euarcontoglires: { n: 'Primates y roedores', g: 'primates y roedores' },
     feliformes: { n: 'Feliformes', d: 'Los carnívoros con forma de gato: gatos, hienas, mangostas y ginetas. La hiena, aunque lo parezca, no es de la rama del perro.' },

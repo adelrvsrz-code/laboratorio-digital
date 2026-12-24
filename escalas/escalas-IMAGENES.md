@@ -1448,7 +1448,7 @@ Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) f
 #### `sgra` · Sagitario A* · 24 millones de km · grupo B
 
 - **El cuadro es:** diámetro del disco negro, que se dibuja con el tamaño del horizonte de sucesos. El gas de alrededor sobresale.
-- **Qué es la imagen:** ilustración. El disco negro tiene el tamaño del horizonte de sucesos, que es lo que mide el catálogo. Visto de verdad, la gravedad curva la luz y la silueta negra parecería unas 2,6 veces más ancha. La única imagen real, de 2022, es un anillo borroso de ondas de radio.
+- **Qué es la imagen:** ilustración. El disco negro tiene el tamaño del horizonte de sucesos, que es lo que mide el catálogo. En realidad, la gravedad curva la luz y la silueta negra parecería unas 2,6 veces más ancha. La única imagen real, de 2022, es un anillo borroso de ondas de radio.
 - **Comprobar:** el disco negro, redondo, liso y vacío, visto de frente; alrededor, un anillo fino y el gas, que se apaga hacia fuera. Si sale el agujero negro del cine, con el disco de gas cruzando por delante y doblado por arriba y por abajo, se descarta.
 
 ```text
@@ -1532,7 +1532,7 @@ Background: a single perfectly flat, uniform, near-black navy colour (#070b1c) f
 #### `m87` · M87* · 254 UA · grupo B
 
 - **El cuadro es:** diámetro del disco negro, que se dibuja con el tamaño del horizonte de sucesos. El gas de alrededor sobresale.
-- **Qué es la imagen:** ilustración. El disco negro tiene el tamaño del horizonte de sucesos, que es lo que mide el catálogo. Visto de verdad, la gravedad curva la luz y la silueta negra parecería unas 2,6 veces más ancha. La imagen real, de 2019, es un anillo borroso de ondas de radio, más brillante por el sur.
+- **Qué es la imagen:** ilustración. El disco negro tiene el tamaño del horizonte de sucesos, que es lo que mide el catálogo. En realidad, la gravedad curva la luz y la silueta negra parecería unas 2,6 veces más ancha. La imagen real, de 2019, es un anillo borroso de ondas de radio, más brillante por el sur.
 - **Comprobar:** el disco negro, redondo, liso y vacío; el gas, más brillante por abajo, como el anillo de la imagen de 2019. Que no repita a Sagitario A*: una conversación nueva para cada uno. Si sale el agujero negro del cine, se descarta.
 
 ```text

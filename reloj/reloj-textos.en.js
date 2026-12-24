@@ -82,7 +82,7 @@ const T = {
     'ayuda.cero': 'Reset the clocks',
     'ayuda.ri': 'Guided tour; beyond the screen',
     'ayuda.cerrar': 'Close windows and the tour',
-    'ayuda.rigor': 'What is exact and what is not. The rates follow from three reference constants and hold for circular orbits; altitudes are counted above the equator. Real orbits are slightly oval and tilted: the drawing flattens them. Room 2 is a model, a flat cross-section with three satellites where space would take four: trust its direction and its order of magnitude, not its last digit. And “uncorrected” is a supposition: the real system has allowed for the gain since before launch.',
+    'ayuda.rigor': 'What is exact and what is not. The rates follow from three reference constants and hold for circular orbits; altitudes are counted above the equator. Real orbits are slightly oval and tilted: the drawing flattens them. Room 2 is a model, a flat cross-section with three satellites where space would take four: trust its direction and its order of magnitude, not its last digit. And “uncorrected” is purely hypothetical: the real system has allowed for the gain since before launch.',
   },
 
   f: {
@@ -147,7 +147,7 @@ const T = {
     'nivel': { n: 'At sea level, all clocks run alike', d: 'At the poles you are closer to the centre of the Earth, and that slows a clock down; at the equator you are farther out, but the ground moves at 465 m/s as the Earth turns, and that slows it down too. The two things cancel exactly, because the sea spreads out until they are equal: all clocks at sea level run at the same rate. That is why “a clock on the ground” means the same thing anywhere.' },
     'movil': { n: 'Five metres', d: 'A phone under open sky usually gets its position right to within a circle 4.9 m in radius, according to the official GPS website. It is the dotted circle in room 2: uncorrected, the error in each distance outgrows it in 37 seconds.' },
     'aviones': { n: 'Clocks on airliners', d: 'In 1971 Joseph Hafele and Richard Keating made 2 trips round the world on commercial flights, one eastwards and one westwards, carrying 4 caesium atomic clocks. Compared with the ones that stayed in Washington, those on the eastward trip lost 59 nanoseconds and those on the westward trip gained 273. Theory gave 40 and 275, within the margins of error.' },
-    'optico': { n: 'A foot, a millimetre', d: 'The best clocks of today notice the difference without leaving the laboratory. In 2010, at NIST in the United States, one ran faster when it was raised 33 cm. In 2022, at the JILA institute, the change of rate was measured between the top and the bottom of a cloud of atoms a millimetre tall.' },
+    'optico': { n: 'A foot, a millimetre', d: 'The best clocks of today notice the difference without leaving the laboratory. In 2010, at NIST in the United States, one ran faster when it was raised 33 cm. In 2022, at the JILA institute, the difference in rate was measured between the top and the bottom of a cloud of atoms a millimetre tall.' },
   },
 
   pasos: {

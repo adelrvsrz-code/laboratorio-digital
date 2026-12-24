@@ -4,7 +4,7 @@
      figures('13.8 billion years', 'en')       →  [13800000000]
    Entiende, en cada idioma: el signo decimal y el espacio de los miles; la escala (larga en español: billón = 10¹²;
    corta en inglés: billion = 10⁹); los números con letra más corrientes («dos mil millones», «ten billion»,
-   «cien mil», «a thousand»); «… y medio» / «… and a half» ante una palabra de escala; los intervalos que comparten
+   «cien mil», «a thousand», «una docena», «a dozen»); «… y medio» / «… and a half» ante una palabra de escala; los intervalos que comparten
    escala («entre 100 000 y 400 000 millones», «between 100 and 400 billion»); y las cantidades vagas («decenas de
    miles de millones», «tens of billions»), que salen como «~1e10».
    No entiende, y deja pasar en los dos idiomas por igual: «un» y «one» sueltos, las fracciones con letra («un cuarto»,
@@ -16,7 +16,7 @@ const LANG = {
     dec: ',',
     num: { cero: 0, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15,
       'dieciséis': 16, diecisiete: 17, dieciocho: 18, diecinueve: 19, veinte: 20, treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70, ochenta: 80, noventa: 90,
-      cien: 100, ciento: 100, mil: 1e3 },
+      cien: 100, ciento: 100, mil: 1e3, decena: 10, docena: 12 },
     one: ['un', 'una'],                                   /* solo cuentan ante un multiplicador: «un millón» */
     mult: { mil: 1e3, 'millón': 1e6, millones: 1e6, 'billón': 1e12, billones: 1e12, 'trillón': 1e18, trillones: 1e18, 'cuatrillón': 1e24, cuatrillones: 1e24 },
     vague: { decenas: 1e1, cientos: 1e2, centenares: 1e2, miles: 1e3, millares: 1e3, millones: 1e6, billones: 1e12, trillones: 1e18 },
@@ -27,7 +27,7 @@ const LANG = {
     dec: '.',
     num: { zero: 0, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15,
       sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90,
-      hundred: 100, thousand: 1e3 },
+      hundred: 100, thousand: 1e3, dozen: 12 },
     one: ['a', 'an', 'one'],                              /* solo cuentan ante un multiplicador: «a thousand» */
     mult: { hundred: 100, thousand: 1e3, million: 1e6, billion: 1e9, trillion: 1e12, quadrillion: 1e15, quintillion: 1e18, sextillion: 1e21, septillion: 1e24, octillion: 1e27 },
     vague: { tens: 1e1, hundreds: 1e2, thousands: 1e3, millions: 1e6, billions: 1e9, trillions: 1e12, quadrillions: 1e15, quintillions: 1e18 },
