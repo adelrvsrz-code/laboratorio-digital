@@ -380,12 +380,11 @@ const CARBONO = (() => {
    posible. De la edad media del músculo y de la pared del intestino, que es lo que se midió, sale lo que se cambia al año
    siguiendo esa edad de un paso al siguiente en un tejido que crece hasta los 20 años */
 const RENUEVA = (() => {
-  const x = N.expo('cuerpo'), caso = D.NOTAS.find(e => e.id === 'siete').caso(x), ANO = 365.25, EDAD = 40, tres = f => [-1, 0, 1].map(f);
+  const x = N.expo('cuerpo'), caso = D.NOTAS.find(e => e.id === 'siete').caso(x), ANO = 365.25, tres = f => [-1, 0, 1].map(f);
   const plazo = (t, L, cv) => { let q = 0, w = 0; for (let z = -5; z <= 5; z += .01) { const vida = L * (1 + cv * z), p = Math.exp(-z * z / 2); q += p * Math.max(0, vida - t); w += p * vida; } return q / w; };
   const media = (r, T) => { let m = 0; const h = 1 / 1000; for (let t = h; t < T; t += h) m += h * (1 - m * (r + (t < 20 ? 1 / t : 0))); return m; };
   const recambio = (m, T) => { let a = 0, b = 1; for (let i = 0; i < 30; i++) { const r = (a + b) / 2; if (media(r, T) > m) a = r; else b = r; } return a; };
   const azar = r => t => r.map(y => Math.exp(-y * t / ANO)), MUSCULO = tres(s => recambio(15.1 + 2 * s, 37.5)), PARED = tres(s => recambio(15.9 + 2 * s, 34.8));
-  const corazon = t => { let s = 0; const h = t / ANO / 400; for (let i = 0; i < 400; i++) s += h * .01 * .45 ** ((EDAD - (i + .5) * h - 25) / 50); return Math.exp(-s); };
   /* cuántas, cuánto pesan y, de cada una, qué parte ya estaba hace t días; null, si nadie lo ha medido */
   const P = {
     rojos: [24.877, 2.4877, t => tres(s => plazo(t, 106 + 21 * s, .15))], plaquetas: [1.45, .0609, t => tres(s => plazo(t, (224 + 23 * s) / 24, 0))], medula: [.753, 1.6566, t => tres(() => plazo(t, 6.6, 0))],
@@ -393,7 +392,7 @@ const RENUEVA = (() => {
     higado: [.241, 1.299, azar([.77, 1 / 3, .11])], epidermis: [.137, .2939, t => tres(() => plazo(t, 39, 0))], neuronas: [.086, .5, () => [1, 1, 1]],
     glia: [.085, .5, t => { const g = Math.exp(-.025 * t / ANO), b = Math.exp(-.0032 * t / ANO); return [g, (g + b) / 2, b]; }], grasa: [.05, 13.1316, azar([.1495, .0835, .0175])],
     intestino: [.0167, .64, t => tres(s => plazo(t, 3.48 + 1.55 * s, 0)), t => azar(PARED)(t).map((q, i) => .58 * q + .42 * plazo(t, 3.48 + 1.55 * (i - 1), 0))],
-    corazon: [.006, .17, t => tres(() => corazon(t))], musculo: [.00025, 19.7579, azar(MUSCULO)],
+    corazon: [.006, .17, azar([.005, .005, .005])], musculo: [.00025, 19.7579, azar(MUSCULO)],
     pulmon: [.2745, .3022, null], dermis: [.02665, .0674, null], rinon: [.0103, .14, null], otras: [.43005, 4.6869, null],
   };
   const todo = i => Object.values(P).reduce((s, p) => s + p[i], 0), CELULAS = todo(0), PESO = todo(1), sin = i => Object.values(P).reduce((s, p) => s + (p[2] ? 0 : p[i]), 0) / todo(i);
@@ -405,13 +404,15 @@ const RENUEVA = (() => {
   /* lo que el texto y la figura de las mitades afirman sin dar la cifra */
   const mitad = id => caso.mitad(id)[1] / ANO, hoy = 24.877 / 106 + .753 / 6.6 + .137 / 39 + .0167 / 3.48 + .46 * (5 / 8 / 484 + 3 / 8 * .019), sangre = 24.877 / 106 + .753 / 6.6;
   ok(Object.values(P).filter(p => p[0] > 1.45).length === 1 && 224 / 24 < 10, 'siete: las plaquetas ya no son las segundas en número, o llegan a los diez días');
-  ok(['intestino', 'plaquetas', 'epidermis', 'rojos', 'higado'].every(id => mitad(id) < 7) && ['grasa', 'musculo'].every(id => mitad(id) > 7 && mitad(id) < 50) && mitad('neuronas') === Infinity, 'siete: la raya de los siete años ya no separa las partes que dice la figura');
+  ok(['intestino', 'plaquetas', 'epidermis', 'rojos', 'higado'].every(id => mitad(id) < 7) && ['grasa', 'musculo'].every(id => mitad(id) > 7 && mitad(id) < 50) && mitad('corazon') > 100 && mitad('neuronas') === Infinity, 'siete: la raya de los siete años ya no separa las partes que dice la figura');
+  /* en toda una vida, el corazón cambia casi un 40 %, dice el texto, y más de la mitad son las de nacer: en 90 años, sin contar que de niño va más deprisa */
+  ok(1 - Math.exp(-.005 * 90) < .4 && 1 - Math.exp(-.005 * 90) > .33, 'siete: el corazón ya no cambia en toda una vida lo que dice el texto');
   ok(Math.abs(mitad('higado') - 3 * Math.LN2) < 1e-6 && Math.abs(mitad('musculo') - Math.LN2 / MUSCULO[1]) < .03 && Math.abs(mitad('intestino') * ANO - 1.74) < 1e-6, 'siete: las mitades de la figura no son las que salen de los estudios');
   ok(80 * hoy > .9 * CELULAS && 80 * hoy < CELULAS && sangre > .5 * hoy, 'siete: en 80 días ya no se fabrican casi tantas células como hay, o la mayoría ya no son de la sangre');
   const [n7a, n7, n7b] = queda(0, 7 * ANO), [p7a, p7, p7b] = queda(1, 7 * ANO), t = 1e-3;
   return {
     kg: 70, celulas: 30e12, rojos: [2487.7 / 29.668, 1e-9], carneN: [.05025 / 29.668, 1e-9], carneKg: [32.8895 / 46, 1e-9], n7: [n7, t], n7a: [n7a, t], n7b: [n7b, t], p7: [p7, t], p7a: [p7a, t], p7b: [p7b, t],
-    n120: [queda(0, 120)[1], t], n80: [queda(0, 80)[1], t], p80: [queda(1, 80)[1], t], sin: [sin(1), 1e-9], vida: 106, piel: 39, forro: 3.48, grasa: .0835, musculo: 15.1, nacer: .55, agua: [Math.log(.5) / -.099, 1e-9],
+    n120: [queda(0, 120)[1], t], n80: [queda(0, 80)[1], t], p80: [queda(1, 80)[1], t], sin: [sin(1), 1e-9], vida: 106, piel: 39, forro: 3.48, grasa: .0835, musculo: 15.1, corazon: .005, agua: [Math.log(.5) / -.099, 1e-9],
   };
 })();
 /* imperio: los principios y finales de «Mientras tanto», contados otra vez con las lecturas que se teclearon aparte

@@ -304,17 +304,17 @@ Lo que afirma sin dar cifra: que las plantas y el mar devuelven casi todo lo que
 
 ### Por qué tu cuerpo no se renueva entero cada siete años (`siete`, de El censo de tu cuerpo)
 
-Las cifras salen de los datos y de las cuentas de la exposición y cambian con ella. Van tecleados en el texto los 37 y 38 años de las dos personas del músculo, las dos y las cinco de las neuronas, los años (1964, 1854 y 2005), los 7 a 10 años de Frisén, los 80 días y la familia del ejemplo (80 años y 40 de media). De esos, la comprobación solo mira que sean los mismos en los dos idiomas; los de las neuronas y el músculo los vigila la de la exposición, en sus fichas. Cómo se ha leído cada fuente está en `cuerpo/cuerpo-NOTAS.md`.
+Las cifras salen de los datos y de las cuentas de la exposición y cambian con ella. Van tecleados en el texto los 37 y 38 años de las dos personas del músculo, las dos y las cinco de las neuronas, los años (1964, 1854 y 2005), los 7 a 10 años de Frisén, los 80 días, el casi 40 % del corazón y la familia del ejemplo (80 años y 40 de media). De esos, la comprobación solo mira que sean los mismos en los dos idiomas; los de las neuronas y el músculo los vigila la de la exposición, en sus fichas. Cómo se ha leído cada fuente está en `cuerpo/cuerpo-NOTAS.md`.
 
 | Dato | Nivel | Fuente |
 |---|---|---|
-| De hace siete años quedan el 1,6 % de las células y el 50 % de su peso (de 1,4 a 3,8 y de 41 a 63) | Estimación | El modelo de la exposición, para una persona de 40 años. El margen no es un error estadístico: es el cuerpo entero con todas las duraciones más cortas o con todas las más largas |
+| De hace siete años quedan el 1,6 % de las células y el 50 % de su peso (de 1,4 a 3,8 y de 41 a 63) | Estimación | El modelo de la exposición. El margen no es un error estadístico: es el cuerpo entero con todas las duraciones más cortas o con todas las más largas |
 | Quedan el 6 % a los 120 días y el 26 % a los 80; pesando, el 78 % a los 80 | Estimación | El mismo modelo |
 | 30 billones de células; 84 de cada 100, glóbulos rojos; el músculo y la grasa, el 0,2 % de las células y el 71 % de su peso | Estimación | Sender, Fuchs y Milo (2016), con su hoja de cálculo. Su texto dice un 75 % del peso; con su hoja sale el 71,5 |
 | Glóbulos rojos, 106 días; plaquetas, menos de diez; epidermis, 39; forro del intestino, 3,5 | Estimación | Khera y otros (2015); Wessels y otros (1985), 224 horas; Weinstein y otros (1984); Darwich y otros (2014) |
 | Músculo, 15,1 años de media, en dos personas; grasa, un 8 % al año | Estimación | Spalding y otros (2005) y (2008): 8,35 ± 6,6 % al año |
 | Hígado, menos de tres años de media | Estimación | Heinke y otros (2022) |
-| A los 50 años, el 55 % de las células del músculo del corazón son las de nacer | Estimación | Bergmann y otros (2009) |
+| Las células del músculo del corazón se cambian un 0,5 % al año en la vida adulta y casi un 40 % en toda una vida | Estimación | Derks y otros (2024), que es como el grupo de Bergmann resume hoy sus trabajos de 2009 y 2015. Hasta el 24 de diciembre la nota decía «a los 50 años el 55 %», de 2009 |
 | Neuronas de la corteza: del año de nacer en dos personas, y sin rastro de las bombas en las otras cinco | Referencia | Bhardwaj y otros (2006), en su tabla: solo en quien nació después de las pruebas nucleares se puede leer el año |
 | El carbono 14 del aire casi se dobló hacia 1964 | Referencia | Graven y otros (2017): 1,88 veces el de 1950, en el hemisferio norte |
 | La mitad del agua, en 7 días | Referencia | Yamada y otros (2022): un 9,9 % al día de los 18 a los 40 años; ln 2 / 0,099 |

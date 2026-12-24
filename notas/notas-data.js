@@ -229,10 +229,8 @@ const MERCATOR = { lats: [60, 80] };
    Global Carbon Budget 2026, media de 2016 a 2025. La exposición no los usa; lo que baja y lo que hay sí son suyos. */
 const SUMIDEROS = { mar: 3.0, tierra: 2.5 };
 
-/* Nota del cuerpo. edad: la de quien se mira, la misma con la que se abre la exposición. corazon: los años que tardaría, como
-   poco, en cambiarse la mitad de su músculo: a los 50 todavía es de nacer más de la mitad. agua: la parte de toda el agua del
-   cuerpo que se cambia al día, según Yamada y otros (2022) */
-const CENSO = { edad: 40, corazon: 50, agua: .099 };
+/* Nota del cuerpo. agua: la parte de toda el agua del cuerpo que se cambia al día, según Yamada y otros (2022) */
+const CENSO = { agua: .099 };
 
 /* Nota de las encuestas. El país, la verdad y la semilla son los de la sala 2 de la exposición, tal como se abre. n: a cuánta
    gente pregunta cada una; grande: la otra cantidad que dice el texto; cuantas: las parejas de la figura, que son las primeras
@@ -354,15 +352,15 @@ const NOTAS = [
     },
   },
   {
-    id: 'siete', expo: 'cuerpo', fecha: '2026-12-23',
+    id: 'siete', expo: 'cuerpo', fecha: '2026-12-23', cambio: '2026-12-24',
     slug: { es: 'por-que-tu-cuerpo-no-se-renueva-entero-cada-siete-anos', en: 'why-your-body-doesnt-replace-itself-every-seven-years' },
     /* el caso: queda(modo, t), de cien células o de cien kilos de células, los que ya estaban hace t días: [con las duraciones
        más cortas, con las centrales, con las más largas]. sin: los que nadie ha medido. mitad(id): en cuántos días se cambia la
-       mitad de las células de una parte, igual, de la más corta a la más larga; Infinity, si no se cambian. corazon, el de CENSO */
+       mitad de las células de una parte, igual, de la más corta a la más larga; Infinity, si no se cambian */
     caso: ({ CUE, PARTES }) => {
-      const parte = id => PARTES.find(p => p.id === id), { edad } = CENSO, cuerpo = (modo, t) => CUE.cuerpo(PARTES, modo, t, edad);
-      const cuando = (v, i) => { let a = 0, b = 1e6; if (CUE.queda(v, b, edad, i) > .5) return Infinity; for (let k = 0; k < 60; k++) { const m = (a + b) / 2; if (CUE.queda(v, m, edad, i) > .5) a = m; else b = m; } return b; };
-      return { parte, queda: (modo, t) => cuerpo(modo, t).q, sin: modo => cuerpo(modo, 0).sin, mitad: id => [0, 1, 2].map(i => cuando(parte(id).v, i)), corazon: CENSO.corazon };
+      const parte = id => PARTES.find(p => p.id === id), cuerpo = (modo, t) => CUE.cuerpo(PARTES, modo, t);
+      const cuando = (v, i) => { let a = 0, b = 1e6; if (CUE.queda(v, b, i) > .5) return Infinity; for (let k = 0; k < 60; k++) { const m = (a + b) / 2; if (CUE.queda(v, m, i) > .5) a = m; else b = m; } return b; };
+      return { parte, queda: (modo, t) => cuerpo(modo, t).q, sin: modo => cuerpo(modo, 0).sin, mitad: id => [0, 1, 2].map(i => cuando(parte(id).v, i)) };
     },
     enlaces: { expo: 'queda', meses: 'queda&hace=120d', pesar: 'queda&modo=pesar', infancia: 'queda&hace=infancia', nuevas: 'queda&hace=80d' },
     figuras: ['quedan', 'mitades'],
@@ -376,7 +374,7 @@ const NOTAS = [
         n120: [k.queda('contar', 120)[1] / 100, 'pct', 0], n80: [k.queda('contar', 80)[1] / 100, 'pct', 0], p80: [k.queda('pesar', 80)[1] / 100, 'pct', 0],              /* y hace 120 y 80 días */
         sin: [k.sin('pesar') / 100, 'pct', 0],                                                                                                                     /* de lo que pesan, lo que nadie ha medido */
         vida: [p('rojos').v.d[1], 'num', 0], piel: [p('epidermis').v.d[1], 'num', 0], forro: [p('intestino').v.d[1], 'num', 1],                                       /* lo que duran, en días */
-        grasa: [p('grasa').v.r[1], 'pct', 0], musculo: [p('musculo').v.m[1], 'num', 1], nacer: [p('corazon').nino, 'pct', 0],                                         /* lo que se cambia al año, la edad media y lo que es de nacer a los 50 */
+        grasa: [p('grasa').v.r[1], 'pct', 0], musculo: [p('musculo').v.m[1], 'num', 1], corazon: [p('corazon').v.r[1], 'pct', 1],                                     /* lo que se cambia al año de la grasa, la edad media del músculo y lo que se cambia al año del corazón */
         agua: [Math.LN2 / CENSO.agua, 'num', 0],                                                                                                                   /* en cuántos días se cambia la mitad del agua */
       };
     },

@@ -37,10 +37,6 @@ if (peorPlazo > 2e-7 + 5e-4) fail('las que viven un plazo no se van como deben:'
 /* al azar: día a día, quitando cada vez la misma parte de las que quedan */
 const diaADia = (t, r) => { let q = 1; const n = 4000; for (let i = 0; i < n; i++) q *= 1 - r * t / ANO / n; return q; };
 for (const [t, r] of [[30, .1], [365.25, .33], [3652.5, .0835], [7305, .07]]) if (!rel(CUE.azar(t, r), diaADia(t, r), 3e-3)) fail('las que se cambian al azar no se van como deben:', t, r);
-/* cada vez menos: sumando el recambio de cada edad por la que se ha pasado */
-{ const v = PARTE.corazon.v, menos = (t, edad) => Math.exp(-area(a => CUE.alAno(v, a), edad - t / ANO, edad));
-  if (!igual(CUE.alAno(v, v.e[0]), v.r[0], 1e-12) || !igual(CUE.alAno(v, v.e[1]), v.r[1], 1e-12)) fail('el recambio del corazón no pasa por sus dos medidas');
-  for (const edad of [25, 40, 75, 90]) for (const a of [1, 7, edad - 20]) if (!igual(CUE.baja(a * ANO, edad, v), menos(a * ANO, edad), 1e-9)) fail('lo que baja con la edad no se va como debe:', a, edad); }
 /* la edad media: se sigue a cada tanda. En cada momento nacen las que hacen crecer el tejido (por igual hasta los C años) y las
    que reponen lo que se va; a los T años quedan de cada tanda las que no se han ido */
 function edadSeguida(r, T, C) {
@@ -56,8 +52,8 @@ for (const [T, C] of [[37.5, 20], [34.8, 20], [60, 18], [90, 25]]) for (const r 
 if (peorMedia > 1e-4) fail('la edad media de un tejido que crece y se renueva no es la suya:', peorMedia);
 /* las piezas pequeñas */
 if (j(CUE.reparto([1, 1, 1], 10)) !== '[4,3,3]' || j(CUE.reparto([5, 0, 5], 3)) !== '[2,0,1]' || j(CUE.reparto([.1, .9], 1)) !== '[0,1]') fail('el reparto de granos no da a cada una lo suyo');
-{ const l = [{ n: 1, kg: 3, v: { k: 'siempre' }, nino: 1 }, { n: 2, kg: 1, v: { k: 'azar', r: [2, 1, 0] }, nino: 0 }, { n: 1, kg: 4, v: null, nino: null }], c = CUE.cuerpo(l, 'contar', ANO, 40), k = CUE.cuerpo(l, 'pesar', ANO, 40), i = CUE.infancia(l, 'pesar');
-  if (!c.q.every((x, n) => igual(x, 25 + 50 * Math.exp(n - 2), 1e-9)) || c.sin !== 25 || !k.q.every((x, n) => igual(x, 37.5 + 12.5 * Math.exp(n - 2), 1e-9)) || k.sin !== 50 || j(i) !== j({ q: [37.5, 37.5, 37.5], sin: 50 }) || !igual(CUE.nuevas(l, 40), 2 / ANO, 1e-12)) fail('la cuenta del cuerpo entero no suma bien'); }
+{ const l = [{ n: 1, kg: 3, v: { k: 'siempre' }, nino: 1 }, { n: 2, kg: 1, v: { k: 'azar', r: [2, 1, 0] }, nino: 0 }, { n: 1, kg: 4, v: null, nino: null }], c = CUE.cuerpo(l, 'contar', ANO), k = CUE.cuerpo(l, 'pesar', ANO), i = CUE.infancia(l, 'pesar');
+  if (!c.q.every((x, n) => igual(x, 25 + 50 * Math.exp(n - 2), 1e-9)) || c.sin !== 25 || !k.q.every((x, n) => igual(x, 37.5 + 12.5 * Math.exp(n - 2), 1e-9)) || k.sin !== 50 || j(i) !== j({ q: [37.5, 37.5, 37.5], sin: 50 }) || !igual(CUE.nuevas(l), 2 / ANO, 1e-12)) fail('la cuenta del cuerpo entero no suma bien'); }
 
 /* ---------- 2. las fuentes, tecleadas otra vez ---------- */
 /* El censo y los pesos. Sender, Fuchs y Milo (2016), S1 Data: [billones de células, kg de célula], fila a fila. Los nombres son
@@ -102,19 +98,18 @@ const M = {
   glia: { gris: 2.5, blanca: .32 },                                 /* Yeung (2014), en % al año */
   grasa: { alAno: 8.35, mas: 6.6, celula: 9.5, dentro: 1.6 },       /* Spalding (2008), en % al año; las edades, Arner (2011) */
   intestino: { dias: 3.48, mas: 1.55, gente: 265, pared: 15.9, en: 3, con: 34.8, forro: .42 },         /* Darwich (2014); la pared, Spalding (2005) */
-  corazon: { alAno: [[25, 1], [75, .45]], nacer: 55, con: 50 },     /* Bergmann (2009), en % al año */
+  corazon: { alAno: .5, vida: 40 },                                 /* Derks (2024), del grupo de Bergmann (2009 y 2015): en % al año, y lo que se cambia, casi, en toda la vida */
   musculo: { anos: 15.1, en: [37, 38], mas: 2 },                    /* Spalding (2005); el margen, de esta exposición */
   agua: { alDia: 9.9 },                                             /* Yamada (2022), en % al día */
   cristalino: { gente: 13 }, esmalte: { dientes: 33, gente: 24, error: 1.6 }, tendon: { hasta: 17, muestras: 28 },        /* Lynnerup (2008); Spalding (2005), en Nature; Heinemeier (2013) */
   huesos: { antes: 30, murio: 72 }, cartilago: { gente: 23, alAno: 9 },                                /* Hall (2026); Heinemeier (2016) y Nadeau y Grootes (2025) */
 };
 /* de cada una, qué parte queda a los t días con las duraciones más cortas (0), las centrales (1) y las más largas (2); null, si
-   nadie lo ha medido. Contando y, donde no es lo mismo, pesando */
+   nadie lo ha medido. Contando y, donde no es lo mismo, pesando. Ninguna depende de la edad de quien mira */
 const tres = f => (t, i) => f(t, i, i - 1), porAno = r => t => Math.exp(-r * t / ANO);
 const recambio = (m, T) => { let a = 0, b = 3; for (let i = 0; i < 40; i++) { const x = (a + b) / 2; if (edadSeguida(x, T, EDAD.crece) > m) a = x; else b = x; } return a; };
 const musculo = [-1, 0, 1].map(s => recambio(M.musculo.anos + s * M.musculo.mas, (M.musculo.en[0] + M.musculo.en[1]) / 2)), pared = [-1, 0, 1].map(s => recambio(M.intestino.pared + s * M.musculo.mas, M.intestino.con));
 const forro = tres((t, i, s) => plazo(t, M.intestino.dias + s * M.intestino.mas));
-const [[E0, R0], [E1, R1]] = M.corazon.alAno, corazonAl = a => R0 / 100 * (R1 / R0) ** ((a - E0) / (E1 - E0));
 const QUEDAN = {
   rojos: tres((t, i, s) => plazo(t, M.rojos.dias + s * M.rojos.dos, .15)), plaquetas: tres((t, i, s) => plazo(t, (M.plaquetas.horas + s * M.plaquetas.mas) / 24)), medula: t => plazo(t, M.medula.dias),
   vasos: (t, i) => i === 2 ? 1 : porAno(1 / M.vasos.anos)(t), epidermis: t => plazo(t, M.epidermis.dias), neuronas: () => 1,
@@ -122,30 +117,30 @@ const QUEDAN = {
   higado: (t, i) => porAno([M.higado.deprisa / 100, 1 / M.higado.anos, M.higado.despacio / 100][i])(t),
   glia: (t, i) => { const g = porAno(M.glia.gris / 100)(t), b = porAno(M.glia.blanca / 100)(t); return [g, (g + b) / 2, b][i]; },
   grasa: tres((t, i, s) => porAno((M.grasa.alAno - s * M.grasa.mas) / 100)(t)), musculo: (t, i) => porAno(musculo[i])(t),
-  corazon: (t, i, edad) => Math.exp(-area(corazonAl, edad - t / ANO, edad, 200)), intestino: forro,
+  corazon: porAno(M.corazon.alAno / 100), intestino: forro,
 };
 const PESANDO = { intestino: (t, i) => M.intestino.forro * forro(t, i) + (1 - M.intestino.forro) * porAno(pared[i])(t) };
 let peorQueda = 0;
 for (const p of PARTES) for (const modo of MODOS) {
   const f = modo === 'pesar' && PESANDO[p.id] || QUEDAN[p.id], v = CUE.dura(p, modo);
   if (!f !== !v) { fail('de', p.id, f ? 'hay medidas y los datos no las tienen' : 'no hay medidas y los datos tienen una'); continue; } if (!v) continue;
-  for (const edad of [30, 40, 90]) for (const t of [1, 3, 9, 30, 80, 100, 120, ANO, 7 * ANO, 10 * ANO]) {
-    const q = [0, 1, 2].map(i => CUE.queda(v, t, edad, i)); q.forEach((x, i) => { const d = Math.abs(x - f(t, i, edad)); peorQueda = Math.max(peorQueda, d); if (d > 6e-4) fail('lo que queda de', p.id, 'a los', t, 'días no es lo que dice su estudio:', x, f(t, i, edad)); });
+  for (const t of [1, 3, 9, 30, 80, 100, 120, ANO, 7 * ANO, 10 * ANO, 70 * ANO]) {
+    const q = [0, 1, 2].map(i => CUE.queda(v, t, i)); q.forEach((x, i) => { const d = Math.abs(x - f(t, i)); peorQueda = Math.max(peorQueda, d); if (d > 6e-4) fail('lo que queda de', p.id, 'a los', t, 'días no es lo que dice su estudio:', x, f(t, i)); });
     if (!(q[0] <= q[1] + 1e-12 && q[1] <= q[2] + 1e-12)) fail('las duraciones de', p.id, 'no van de la más corta a la más larga');
   }
   /* cuántas se cambian al día es lo que se pierde el primer día, a ese paso */
-  for (const i of [0, 1, 2]) { const h = 1e-3, d = (1 - CUE.queda(v, h, 40, i)) / h; if (!igual(CUE.alDia(v, 40, i), d, 2e-5 + 1e-3 * d)) fail('lo que se cambia al día de', p.id, 'no cuadra con lo que queda:', CUE.alDia(v, 40, i), d); }
+  for (const i of [0, 1, 2]) { const h = 1e-3, d = (1 - CUE.queda(v, h, i)) / h; if (!igual(CUE.alDia(v, i), d, 2e-5 + 1e-3 * d)) fail('lo que se cambia al día de', p.id, 'no cuadra con lo que queda:', CUE.alDia(v, i), d); }
 }
 /* dentro de una persona, casi todos los glóbulos rojos duran entre 70 y 140 días: es de donde sale lo que se apartan unos de otros */
 { const { d, cv } = PARTE.rojos.v, [a, b] = M.rojos.una.map(x => CUE.cola((x - d[1]) / (cv * d[1]))); if (!(a - b > .95 && a - b < .99)) fail('lo que se aparta la vida de unos glóbulos rojos de la de otros no es lo que dice su estudio:', a - b); }
-/* a los 50 años la cuenta del corazón deja algo más de lo que publica su estudio, que siguió también los años de crecer: por
-   eso de la infancia se dice lo publicado */
-{ const c = CUE.baja((M.corazon.con - EDAD.crece) * ANO, M.corazon.con, PARTE.corazon.v); if (!(c > M.corazon.nacer / 100 && c < .85)) fail('la cuenta del corazón ya no deja más de lo que dice su estudio:', c); }
+/* de los 20 a los 90 años la cuenta cambia menos corazón del que dice su estudio, que cuenta la vida entera, con los años de
+   crecer: por eso de la infancia se dice lo publicado */
+{ const c = 100 * (1 - CUE.queda(PARTE.corazon.v, (EDAD.max - EDAD.crece) * ANO, 1)); if (!(c > 25 && c < M.corazon.vida)) fail('la cuenta del corazón ya no cambia algo menos de lo que dice su estudio:', c); }
 /* lo que se sabe que sigue desde la infancia: las neuronas y el corazón; de lo que se cambia en meses o en pocos años, nada; y de
    lo demás, lo que nadie ha medido */
-const NINO = { rojos: 0, plaquetas: 0, medula: 0, linfocitos: 0, higado: 0, epidermis: 0, intestino: 0, neuronas: 1, corazon: M.corazon.nacer / 100 };
+const NINO = { rojos: 0, plaquetas: 0, medula: 0, linfocitos: 0, higado: 0, epidermis: 0, intestino: 0, neuronas: 1, corazon: 1 - M.corazon.vida / 100 };
 for (const p of PARTES) if (p.nino !== (p.id in NINO ? NINO[p.id] : null) || 'ninokg' in p !== (p.id === 'intestino') || (p.id === 'intestino' && p.ninokg !== null)) fail('lo que queda de la infancia de', p.id, 'no es lo que se sabe');
-for (const p of PARTES) if (p.nino === 0 && CUE.queda(p.v, 20 * ANO, 40, 1) > .002) fail('de', p.id, 'se dice que no queda nada de la infancia y la cuenta deja algo');
+for (const p of PARTES) if (p.nino === 0 && CUE.queda(p.v, 20 * ANO, 1) > .002) fail('de', p.id, 'se dice que no queda nada de la infancia y la cuenta deja algo');
 
 /* ---------- 3. los granos ---------- */
 const PIEZAS = require('./cuerpo-partes.js'), GR = PIEZAS.calcular(), { dist } = PIEZAS, E = GR.escala;
@@ -216,7 +211,7 @@ if (j(RECORRIDO.map(p => [p.id, [p.vista, p.modo].concat(Object.entries(p).filte
 for (const p of RECORRIDO) if ((p.vista === 'queda') !== 'hace' in p || (p.hace && !(p.hace in MOM)) || (p.foco && !todoId.includes(p.foco)) || (p.prueba && !(p.prueba in PRUEBAS))) fail('la parada', p.id, 'pide algo que no existe');
 
 /* ---------- 5. lo que los textos dicen con palabras ---------- */
-const cuerpo = (modo, d, edad = EDAD.def) => CUE.cuerpo(PARTES, modo, d, edad), de = (modo, id, edad) => { const c = cuerpo(modo, MOM[id].d, edad); return c.q.map(x => Math.round(x)); };
+const cuerpo = (modo, d) => CUE.cuerpo(PARTES, modo, d), de = (modo, id) => cuerpo(modo, MOM[id].d).q.map(x => Math.round(x));
 /* cuándo quedaba la mitad */
 const mitad = modo => { let a = 0, b = 60 * ANO; for (let i = 0; i < 60; i++) { const m = (a + b) / 2; if (cuerpo(modo, m).q[1] > 50) a = m; else b = m; } return a; }, MITAD = { contar: mitad('contar'), pesar: mitad('pesar') };
 if (!(MITAD.contar < 2 * 30 && MITAD.pesar > 7 * ANO)) fail('«contando, la mitad no tiene ni dos meses; pesando, la mitad tiene más de siete años» ya no es verdad:', MITAD.contar, 'días y', MITAD.pesar / ANO, 'años');
@@ -226,13 +221,13 @@ if (!(RAZON > 1 && RAZON < 1.5) || !(RAZON * (1 - BACTERIAS.err) < 1) || !(RAZON
 { const ancho = y => { let x = 0; while (dist(x, y) < 0) x += .05; return x; }; let cuello = 16; for (let y = 16; y < 32; y += .1) if (ancho(y) < ancho(cuello)) cuello = y; const mas = HOMBRE.alto * (ALTO - 1); if (Math.abs(mas - cuello) > 3) fail('el cuerpo de las bacterias ya no es una cabeza más alto:', mas, 'cm, y la cabeza mide', cuello); }
 if (granosDe('musculo', 'contar') !== 0 || PARTE.musculo.n >= GRANO.n) fail('las fibras del músculo ya llenan un grano');
 if (!igual(BACTERIAS.kg / GRANO.kg, 8, 1e-9)) fail('las bacterias pesadas ya no son ocho granos');
-if (!(M.corazon.nacer > 50)) fail('del corazón ya no queda más de la mitad');
+if (!(M.corazon.vida < 50)) fail('del corazón ya no queda más de la mitad');
 /* hace siete años: a peso, casi todo es músculo y grasa; contando, casi todas las demás tienen meses */
-{ const d = 7 * ANO, k = son(CARNE.map(p => p.kg * CUE.queda(p.v, d, EDAD.def, 1))) / TODO.pesar * 100 / cuerpo('pesar', d).q[1], c = (cuerpo('contar', ANO).q[1] - cuerpo('contar', d).q[1] + cuerpo('contar', d).sin) / 100;
+{ const d = 7 * ANO, k = son(CARNE.map(p => p.kg * CUE.queda(p.v, d, 1))) / TODO.pesar * 100 / cuerpo('pesar', d).q[1], c = (cuerpo('contar', ANO).q[1] - cuerpo('contar', d).q[1] + cuerpo('contar', d).sin) / 100;
   if (!(k > .9) || !(c < .06)) fail('«casi todas de músculo y de grasa» o «casi todas las demás tienen meses» ya no es verdad:', k, c); }
 /* ochenta días: se hacen tantas como hay, casi todas de la sangre, y las plaquetas se cambian varias veces */
-const SIN_PLAQUETAS = PARTES.filter(p => p.id !== 'plaquetas'), HOY = CUE.nuevas(SIN_PLAQUETAS, EDAD.def), HOY_TODAS = CUE.nuevas(PARTES, EDAD.def);
-{ const sangre = CUE.nuevas(PARTES.filter(p => ['rojos', 'sangre'].includes(p.g)), EDAD.def); if (!(80 * HOY / TODO.contar > .95 && sangre / HOY_TODAS > .95 && 80 * CUE.alDia(PARTE.plaquetas.v, EDAD.def, 1) > 5)) fail('lo que se dice de los 80 días ya no es verdad:', 80 * HOY / TODO.contar, sangre / HOY_TODAS); }
+const SIN_PLAQUETAS = PARTES.filter(p => p.id !== 'plaquetas'), HOY = CUE.nuevas(SIN_PLAQUETAS), HOY_TODAS = CUE.nuevas(PARTES);
+{ const sangre = CUE.nuevas(PARTES.filter(p => ['rojos', 'sangre'].includes(p.g))); if (!(80 * HOY / TODO.contar > .95 && sangre / HOY_TODAS > .95 && 80 * CUE.alDia(PARTE.plaquetas.v, 1) > 5)) fail('lo que se dice de los 80 días ya no es verdad:', 80 * HOY / TODO.contar, sangre / HOY_TODAS); }
 /* la revista: 330 000 millones al día, y de 80 a 100 días, 30 billones */
 if (!(80 * 330e9 < 30e12 && 100 * 330e9 > 30e12)) fail('la cuenta de la revista no está bien');
 /* las neuronas nuevas del hipocampo, a 700 al día durante 90 años, no llegan a la centésima parte de un grano; ni todos los óvulos
@@ -240,9 +235,11 @@ if (!(80 * 330e9 < 30e12 && 100 * 330e9 > 30e12)) fail('la cuenta de la revista 
 if (!(700 * ANO * 90 < GRANO.n * 1e12 / 100) || !(7e6 < GRANO.n * 1e12)) fail('las neuronas del hipocampo o los óvulos ya llenan lo que se dice');
 if (!igual(Math.log(2) / (M.agua.alDia / 100), 7, .1)) fail('la mitad del agua ya no se cambia en 7 días');
 if (redondo(M.higado.deprisa / M.higado.despacio) !== 7) fail('las células del hígado con más cromosomas ya no se cambian siete veces más despacio');
-/* las cifras de las paradas valen para cualquier edad: al poner otra solo cambia el corazón */
+/* las cifras de las paradas valen para cualquier edad: al poner otra solo cambia hasta dónde se puede mirar atrás, y por eso ni
+   las cuentas ni las partes la piden */
+if (CUE.queda.length !== 3 || CUE.cuerpo.length !== 3 || CUE.nuevas.length !== 1) fail('las cuentas vuelven a pedir algo más que el tiempo: si es la edad, una nota y las NOTAS dicen que no cambia nada');
 const PIDE = { siete: ['pesar', '7a'], musculo: ['pesar', '7a'], meses: ['contar', '120d'], ochenta: ['contar', '80d'] }, FIJO = {};
-for (const id of Object.keys(PIDE)) { FIJO[id] = de(...PIDE[id]); for (let e = EDAD.crece + 7; e <= EDAD.max; e++) if (j(de(...PIDE[id], e)) !== j(FIJO[id])) fail('la parada', id, 'no dice la verdad a los', e, 'años:', j(de(...PIDE[id], e)), 'y no', j(FIJO[id])); }
+for (const id of Object.keys(PIDE)) FIJO[id] = de(...PIDE[id]);
 
 /* ---------- 6. plantilla y lógica ---------- */
 const tpl = read('cuerpo-template.html'), app = read('cuerpo-app.js'), css = read('cuerpo-styles.css'), build = read('cuerpo-build.js'), codigo = app.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -345,7 +342,7 @@ const DEBE = {
   'fichas.glia.d': [M.glia.gris, 1, redondo(1 / M.glia.blanca) * 100], 'fichas.glia.f': [2014],
   'fichas.grasa.d': [redondo(M.grasa.alAno), M.grasa.celula, M.grasa.dentro], 'fichas.grasa.f': [2008, 2011],
   'fichas.intestino.d': [redondo(M.intestino.dias, 1), M.intestino.en, redondo(M.intestino.con), redondo(M.intestino.pared)], 'fichas.intestino.f': [2014, M.intestino.gente, 2005],
-  'fichas.corazon.d': [R0, E0, R1, E1, M.corazon.con, M.corazon.nacer], 'fichas.corazon.f': [2009],
+  'fichas.corazon.d': [M.corazon.alAno, M.corazon.vida / 10, 10], 'fichas.corazon.f': [2009, 2015, 2024],
   'fichas.musculo.d': ['~1e2', 2, ...M.musculo.en, M.musculo.anos], 'fichas.musculo.f': [2005],
   'fichas.fuera.d': [HOMBRE.peso, HOMBRE.fuera, 7], 'fichas.fuera.f': [2016, 2022],
   'fichas.bacterias.d': [BACT, 100 * BACTERIAS.err, 1e3 * BACTERIAS.kg], 'fichas.bacterias.f': [2016],
@@ -362,7 +359,7 @@ const DEBE = {
   /* Household Words, 23 de diciembre de 1854, pág. 456: «a perfectly new body once in every seven years, or even less». CORDIS, 12 de agosto de 2005: «7 to 10 years» */
   'notas.siete': [1854, 2005, 7, 10],
   'notas.ochenta': [80, 2021, 330e9, 100, 30e12],                                                      /* Scientific American, abril de 2021 */
-  'notas.hipocampo': [2013, 700, 2018, 2025],                                                          /* Spalding (2013), Sorrells (2018) y Dumitru (2025) */
+  'notas.hipocampo': [2013, 700, 2018, 2025, 2026, 80, 700],                                           /* Spalding (2013), Sorrells (2018), Dumitru (2025) y Disouky (2026) */
   'notas.ovulos': [14], 'notas.granos': [GRN, G25, SALA2], 'notas.fuera': [],
   'pasos.censo.d': [GRN, HOMBRE.peso, CELULAS, son(GR.contar.n), BACT], 'pasos.sangre.d': [100, ROJOS, PARTE.musculo.n * 1e12], 'pasos.margen.d': [redondo(RAZON, 1), 100 * BACTERIAS.err],
   'pasos.diez.n': [10], 'pasos.diez.d': [10, 1972, uds(CON), NUCLEO], 'pasos.pesar.d': [G25, pct(suma(CARNE, 'n'), TODO.contar, 1), pct(suma(CARNE, 'kg'), TODO.pesar), 8, 1e3 * BACTERIAS.kg],

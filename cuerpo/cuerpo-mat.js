@@ -9,7 +9,6 @@
      { k: 'azar', r: [a, b, c] }         cada año se cambia una parte r, le toque a la que le toque
      { k: 'edad', m: [a, b, c], T, C }   lo medido es su edad media, m años, en gente de T; crecen por igual hasta los C años y
                                          después se cambian al azar. De ahí sale r
-     { k: 'baja', r: [x, y], e: [p, q] } al azar, pero cada vez menos: x al año a los p de edad, y a los q
      { k: 'siempre' }                    no se cambian
      { k: 'mezcla', de: [[peso, v], …] } de varias clases, cada una en su proporción
      { k: 'entre', de: [v, w] }          dos medidas que no coinciden: la corta, la larga y, en medio, su media
@@ -31,12 +30,6 @@ function fija(t, L, cv) {
   const s = cv * L, z = (t - L) / s; return Math.min(1, Math.max(0, s * (altura(z) - z * cola(z)) / L));
 }
 const azar = (t, r) => Math.exp(-r * t / ANO);
-/* el recambio al año baja con la edad como una exponencial: x a los p años, y a los q */
-const alAno = (v, edad) => v.r[0] * (v.r[1] / v.r[0]) ** ((edad - v.e[0]) / (v.e[1] - v.e[0]));
-function baja(t, edad, v) {
-  const k = Math.log(v.r[0] / v.r[1]) / (v.e[1] - v.e[0]);
-  return Math.exp(-(alAno(v, edad - t / ANO) - alAno(v, edad)) / k);
-}
 /* La edad media, a los T años, de las células de un tejido que ha crecido por igual hasta los C y ha cambiado siempre una
    parte r al año: la suma, para cada edad a, de la parte que ya la tiene, que es e^(−ra) y, si a pasa de T − C, además lo que
    había crecido entonces, (T − a)/C. Con r = 0 es T − C/2 */
@@ -52,30 +45,28 @@ function tasa(m, T, C) {
   yaVistas.set(clave, (a + b) / 2); return (a + b) / 2;
 }
 
-/* qué parte de las células de hoy ya estaba hace t días, a los `edad` años; null si nadie lo ha medido */
-function queda(v, t, edad, i) {
+/* qué parte de las células de hoy ya estaba hace t días; null si nadie lo ha medido. Vale igual para cualquier edad adulta */
+function queda(v, t, i) {
   if (!v) return null;
   switch (v.k) {
     case 'siempre': return 1;
     case 'fija': return fija(t, v.d[i], v.cv || 0);
     case 'azar': return azar(t, v.r[i]);
     case 'edad': return azar(t, tasa(v.m[i], v.T, v.C));
-    case 'baja': return baja(t, edad, v);
-    case 'mezcla': return v.de.reduce((s, [p, w]) => s + p * queda(w, t, edad, i), 0);
-    case 'entre': return i === 1 ? (queda(v.de[0], t, edad, 1) + queda(v.de[1], t, edad, 1)) / 2 : queda(v.de[i / 2], t, edad, i);
+    case 'mezcla': return v.de.reduce((s, [p, w]) => s + p * queda(w, t, i), 0);
+    case 'entre': return i === 1 ? (queda(v.de[0], t, 1) + queda(v.de[1], t, 1)) / 2 : queda(v.de[i / 2], t, i);
   }
   throw new Error('clase de plazo desconocida: ' + v.k);
 }
 /* qué parte se cambia cada día */
-function alDia(v, edad, i) {
+function alDia(v, i) {
   if (!v || v.k === 'siempre') return 0;
   switch (v.k) {
     case 'fija': return 1 / v.d[i];
     case 'azar': return v.r[i] / ANO;
     case 'edad': return tasa(v.m[i], v.T, v.C) / ANO;
-    case 'baja': return alAno(v, edad) / ANO;
-    case 'mezcla': return v.de.reduce((s, [p, w]) => s + p * alDia(w, edad, i), 0);
-    case 'entre': return i === 1 ? (alDia(v.de[0], edad, 1) + alDia(v.de[1], edad, 1)) / 2 : alDia(v.de[i / 2], edad, i);
+    case 'mezcla': return v.de.reduce((s, [p, w]) => s + p * alDia(w, i), 0);
+    case 'entre': return i === 1 ? (alDia(v.de[0], 1) + alDia(v.de[1], 1)) / 2 : alDia(v.de[i / 2], i);
   }
 }
 
@@ -86,11 +77,11 @@ const dura = (p, modo) => modo === 'pesar' && 'vkg' in p ? p.vkg : p.v;
 /* Todo el cuerpo, de hace t días: de cada cien células, o de cada cien kilos de células, cuántas ya estaban con las duraciones
    más cortas, con las centrales y con las más largas (q), y cuántas son de tejidos que nadie ha medido (sin), que no se
    cuentan en ninguna de las tres */
-function cuerpo(partes, modo, t, edad) {
+function cuerpo(partes, modo, t) {
   const q = [0, 0, 0]; let todo = 0, sin = 0;
   for (const p of partes) {
     const w = tanto(p, modo), v = dura(p, modo); todo += w;
-    if (v) for (let i = 0; i < 3; i++) q[i] += w * queda(v, t, edad, i); else sin += w;
+    if (v) for (let i = 0; i < 3; i++) q[i] += w * queda(v, t, i); else sin += w;
   }
   return { q: q.map(x => 100 * x / todo), sin: 100 * sin / todo };
 }
@@ -102,7 +93,7 @@ function infancia(partes, modo) {
   return { q: [q, q, q].map(x => 100 * x / todo), sin: 100 * sin / todo };
 }
 /* billones de células nuevas al día */
-const nuevas = (partes, edad) => partes.reduce((s, p) => s + p.n * alDia(p.v, edad, 1), 0);
+const nuevas = partes => partes.reduce((s, p) => s + p.n * alDia(p.v, 1), 0);
 
 /* Reparte `total` granos según lo que mide cada parte (pesos, positivos): a cada una los enteros que le tocan, y los que
    faltan, a las de mayor resto */
@@ -112,5 +103,5 @@ function reparto(pesos, total) {
   for (let k = 0; k < faltan; k++) n[orden[k][1]]++;
   return n;
 }
-return { ANO, cola, fija, azar, baja, alAno, edadMedia, tasa, queda, alDia, tanto, dura, cuerpo, infancia, nuevas, reparto };
+return { ANO, cola, fija, azar, edadMedia, tasa, queda, alDia, tanto, dura, cuerpo, infancia, nuevas, reparto };
 })();

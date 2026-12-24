@@ -46,7 +46,8 @@ const BACTERIAS = { n: 38.235, err: .25, var: .52, kg: .2 };
      grasa       Spalding y otros (2008): un 8,35 ± 6,6 % al año
      musculo     Spalding y otros (2005): 15,1 años de media en dos personas de 37 y 38 años; el margen, de dos años, es el que
                  le pone esta exposición. No se separaron los núcleos de la fibra de los de las células de alrededor
-     corazon     Bergmann y otros (2009): un 1 % al año a los 25 y un 0,45 % a los 75; a los 50, el 55 % es de nacer
+     corazon     Bergmann y otros (2009 y 2015), como los resume hoy el mismo grupo (Derks y otros, 2024): alrededor de un 0,5 % al
+                 año en toda la vida adulta; en una vida entera se cambia casi un 40 %, y lo demás es de nacer
      intestino   el forro, Darwich y otros (2014): 1,93, 3,48 y 5,03 días, con 265 personas. La pared, Spalding y otros (2005):
                  15,9 años de media en tres personas de unos 34,8 años; el 42 % de las células son del forro
      pulmon, dermis, rinon, otras   nadie los ha medido en personas
@@ -67,7 +68,7 @@ const PARTES = [
   { id: 'dermis', g: 'organos', n: .02665, kg: .0674, v: null, nino: null },
   { id: 'intestino', g: 'organos', n: .0167, kg: .64, v: { k: 'fija', d: [1.93, 3.48, 5.03] }, vkg: { k: 'mezcla', de: [[.42, { k: 'fija', d: [1.93, 3.48, 5.03] }], [.58, { k: 'edad', m: [13.9, 15.9, 17.9], T: 34.8, C: 20 }]] }, nino: 0, ninokg: null },
   { id: 'rinon', g: 'organos', n: .0103, kg: .14, v: null, nino: null },
-  { id: 'corazon', g: 'corazon', n: .006, kg: .17, v: { k: 'baja', r: [.01, .0045], e: [25, 75] }, nino: .55 },
+  { id: 'corazon', g: 'corazon', n: .006, kg: .17, v: { k: 'azar', r: [.005, .005, .005] }, nino: .6 },
   { id: 'musculo', g: 'musculo', n: .00025, kg: 19.7579, v: { k: 'edad', m: [13.1, 15.1, 17.1], T: 37.5, C: 20 }, nino: null, prueba: true },
 ];
 /* Lo que ya no son células y también tiene edad, para la sala 2. prueba, como arriba */

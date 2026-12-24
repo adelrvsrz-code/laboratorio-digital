@@ -57,17 +57,17 @@ const diasEn = u => { const lejos = aEje(limite(S.edad)); return u < (EJE.nino +
 /* qué parte de las células de una clase sigue ahí desde hace d días; null si nadie lo ha medido */
 function quedan(p, modo, d, i = 1) {
   if (d === 0) return 1; if (d === Infinity) return modo === 'pesar' && 'ninokg' in p ? p.ninokg : p.nino;
-  return CUE.queda(CUE.dura(p, modo), d, S.edad, i);
+  return CUE.queda(CUE.dura(p, modo), d, i);
 }
 /* el cuerpo entero: de cada cien, las que siguen (con las duraciones cortas, centrales y largas) y las que no se han medido */
-const entero = (modo, d) => d === 0 ? { q: [100, 100, 100], sin: 0 } : d === Infinity ? CUE.infancia(PARTES, modo) : CUE.cuerpo(PARTES, modo, d, S.edad);
+const entero = (modo, d) => d === 0 ? { q: [100, 100, 100], sin: 0 } : d === Infinity ? CUE.infancia(PARTES, modo) : CUE.cuerpo(PARTES, modo, d);
 /* la misma cuenta como se lee: de cada cien o, si son muy pocas, de cada mil */
 function cuenta(c) { const base = c.q[1] < 1.5 ? 1000 : 100, r = x => Math.round(x * base / 100); return { base, n: r(c.q[1]), a: r(c.q[0]), b: r(c.q[2]), sin: r(c.sin) }; }
 /* de la que más dura a la que menos, contadas y pesadas: por cuánto de cada una va quedando a lo largo de la regla. Detrás, las
    que nadie ha medido, como vienen */
 const DURAN = Object.create(null);
 for (const m of MODOS) {
-  const regla = TIEMPOS.filter(t => t.d <= limite(INICIAL.edad)), queda = p => { const v = CUE.dura(p, m); return v ? regla.reduce((s, t) => s + CUE.queda(v, t.d, INICIAL.edad, 1), 0) : -1; };
+  const regla = TIEMPOS.filter(t => t.d <= limite(INICIAL.edad)), queda = p => { const v = CUE.dura(p, m); return v ? regla.reduce((s, t) => s + CUE.queda(v, t.d, 1), 0) : -1; };
   DURAN[m] = PARTES.map(p => [queda(p), p.id]).sort((a, b) => b[0] - a[0]).map(q => q[1]);
 }
 const nombre = i => { const t = TIEMPOS[i].id; return t === 'infancia' || t === 'hoy' ? T.ui[t] : F.withWord(parseInt(t, 10), t.endsWith('a') ? 'y' : 'd'); };
@@ -289,7 +289,7 @@ function disponerQueda(x, y, w, h) {
   }
   if (L.graf.h < 84) { L.graf = null; if (!L.t) L.num.y = y + Math.max(0, (h - L.num.h) / 2); }          /* si no hay alto para la gráfica, la cifra sola */
 }
-const nuevasHoy = () => cuantas(CUE.nuevas(PARTES.filter(p => p.id !== 'plaquetas'), S.edad), 2);
+const nuevasHoy = () => cuantas(CUE.nuevas(PARTES.filter(p => p.id !== 'plaquetas')), 2);
 /* La cifra: cuántas de cada cien ya estaban; lo que cambia entre estudios; y las que nadie ha medido. De hoy, donde estarían
    todas, se dice cuántas se hacen. Si falta sitio, lo último que se quita es de qué son: 50 de cada 100 kilos no son 50 de
    cada 100 células */
@@ -344,8 +344,8 @@ function serie(modo) {
   const clave = modo + S.edad, ya = SERIES.get(clave); if (ya) return ya; if (SERIES.size > 60) SERIES.clear();
   const u0 = aEje(limite(S.edad)), s = [];
   for (let i = 0; i <= 120; i++) {
-    const u = mezcla(u0, 1, i / 120), d = i === 120 ? 0 : deEje(u), g = PILA.map(() => 0), c = CUE.cuerpo(PARTES, modo, d, S.edad);
-    for (const p of PARTES) { const v = CUE.dura(p, modo); if (v) g[PILA.indexOf(p.g)] += 100 * CUE.tanto(p, modo) / TODO[modo] * CUE.queda(v, d, S.edad, 1); }
+    const u = mezcla(u0, 1, i / 120), d = i === 120 ? 0 : deEje(u), g = PILA.map(() => 0), c = CUE.cuerpo(PARTES, modo, d);
+    for (const p of PARTES) { const v = CUE.dura(p, modo); if (v) g[PILA.indexOf(p.g)] += 100 * CUE.tanto(p, modo) / TODO[modo] * CUE.queda(v, d, 1); }
     s.push({ u, g, q: c.q, sin: c.sin });
   }
   SERIES.set(clave, s); return s;
@@ -466,12 +466,12 @@ function dibPrueba(c, id) {
 function dibCurva(c, p) {
   const o = { x0: c.x + 4, x1: c.x + c.w - 6, y1: c.y + 8, y0: c.y + c.h - 24 }, X = u => GX(o, u), Y = v => GY(o, 100 * v), u0 = aEje(limite(S.edad)), col = COL[p.g], v = CUE.dura(p, S.modo);
   for (const y of [0, .5, 1]) { const q = Math.round(Y(y)) + .5; ctx.beginPath(); ctx.moveTo(o.x0, q); ctx.lineTo(o.x1, q); ctx.strokeStyle = y ? REJA : RAYA; ctx.lineWidth = 1; ctx.stroke(); }
-  const U = Array.from({ length: 81 }, (_, i) => mezcla(u0, 1, i / 80)), q = i => U.map((u, j) => [X(u), Y(j === 80 ? 1 : CUE.queda(v, deEje(u), S.edad, i))]);
+  const U = Array.from({ length: 81 }, (_, i) => mezcla(u0, 1, i / 80)), q = i => U.map((u, j) => [X(u), Y(j === 80 ? 1 : CUE.queda(v, deEje(u), i))]);
   banda(q(2), q(0)); ctx.fillStyle = col; ctx.globalAlpha = .28; ctx.fill(); ctx.globalAlpha = 1; trazo(q(1)); ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.lineJoin = 'round'; ctx.stroke();
   const n = quedan(p, S.modo, Infinity); if (n !== null) punto(X(EJE.nino), Y(n), col, 4.5);
   if (S.vista === 'queda') { const x = X(PASOS[S.i]); ctx.beginPath(); ctx.moveTo(x, o.y1 - 4); ctx.lineTo(x, o.y0); ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1.2; ctx.stroke(); }
   marcas(o, marcasTiempo(X), c.x, c.x + c.w);
-  fuente(12); rotulo(F.pct(1), o.x0, Y(1) + 13, TENUE); rotulo(F.pct(.5), o.x0, Y(.5) - 4, TENUE);
+  fuente(12); for (const y of [1, .5]) rotulo(F.pct(y), o.x0, Y(y) + 13, TENUE);   /* debajo de su raya: encima de la del 50 % cae el punto del corazón */
 }
 
 /* lo que no son células y sigue ahí: ojos, dientes y talones, con un punto blanco */
