@@ -60,6 +60,8 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 body[data-vista="curva"] #paso2{display:none}
 .leyenda{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:auto}
 .leyenda>span{margin-right:2px;font-size:13px;color:var(--dust);white-space:nowrap}
+/* el aviso de volumen va donde se mira al ir a pulsar; en un móvil, en dos renglones cortos, que no piden más alto que los botones */
+.leyenda .corto{display:none;width:min-content;white-space:normal;font-size:12px;line-height:14px}
 .oir{display:inline-flex;align-items:center;gap:8px;padding:6px 10px 6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--glass);cursor:pointer;font-size:13px;white-space:nowrap;transition:background .15s,border-color .15s}
 .oir:hover{background:rgba(255,255,255,.1)}
 .oir i{width:22px;height:0;flex:none;border-top:2px dashed var(--trazo)}
@@ -209,6 +211,8 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .salas button{padding:6px 12px 6px 7px;font-size:13.5px}
   .leyenda{margin-left:0;width:100%;gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .leyenda::-webkit-scrollbar{display:none}
+  .leyenda .largo{display:none}
+  .leyenda .corto{display:block}
   .idioma a::before,.brand .tuto a::before{inset:-16px -4px -7px}      /* aquí, los enlaces de la cabecera también tienen los botones más cerca */
   .con-cartela .idioma a::before,.con-cartela .brand .tuto a::before{top:-22px}
   .brand .tuto{margin-right:-8px}      /* que entre en la línea de los otros enlaces aunque roce el hueco que hay antes de los iconos */
@@ -240,6 +244,13 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .brand .tuto a::before,.con-cartela .brand .tuto a::before{inset:-9.5px -4px}
   .ap1 .brand .tuto{top:calc(100% + 14.5px)}
   .ap1.con-cartela .top .brand .tuto{display:none}
+}
+/* la fila del sonido cabe entera, con su aviso y con 512 armónicos, hasta en 360 px de ancho */
+@media (max-width:400px){
+  .leyenda{gap:4px}
+  .oir{gap:4px;padding:5px 5px 5px 6px}
+  .oir i{width:13px}
+  .oir svg{width:18px;height:18px}
 }
 @media (max-width:389px){
   .brand .tuto-d{display:none}
@@ -297,6 +308,8 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .low .ib span{display:none}
 .low .banda{padding-right:130px}
 .low .leyenda{margin-left:0;width:auto;flex-wrap:wrap;overflow:visible}
+.low .leyenda .largo{display:none}
+.low .leyenda .corto{display:block}
 .low .oir{padding:5px 7px 5px 8px;gap:6px}
 .low .salas button{padding:5px 12px 5px 6px}
 .low .dock{--hueco:3px;padding-top:4px;padding-bottom:calc(7px + env(safe-area-inset-bottom,0px))}
