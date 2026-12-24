@@ -24,11 +24,11 @@ const T = {
     'anterior': 'Back',
     'siguiente': 'Next',
     'fin': 'Finish',
-    'fuera': 'Off the screen',
+    'fuera': 'Beyond the screen',
     'fuera.corto': 'Notes',
-    'fuera.boton': 'Notes: off the screen',
-    'fuera.tip': 'Off the screen (i)',
-    'fuera.titulo': 'Off the screen',
+    'fuera.boton': 'Notes: beyond the screen',
+    'fuera.tip': 'Beyond the screen (i)',
+    'fuera.titulo': 'Beyond the screen',
     'fuera.texto': 'Where each figure comes from, what is measured, what is worked out here and what nobody knows.',
     'ayuda': 'Help',
     'ayuda.corto': 'Help',
@@ -228,13 +228,13 @@ const T = {
   huesos: { cubito: 'ulna', femur: 'femur', humero: 'humerus', costilla: 'rib', cadera: 'hip', vertebra: 'vertebra' },
 
   cert: {
-    med: ['Measured', 'taken in people; the text says by whom'],
+    med: ['Measurement', 'taken in people; the text says by whom'],
     est: ['Estimate', 'the one its source gives, with the margin it carries'],
     mod: ['Worked out by this page', 'it comes from a simple model, not from a measurement'],
     ref: ['Reference value', 'the one its source gives, cited'],
-    deb: ['Debated', 'there are studies that say different things'],
+    deb: ['Under debate', 'there are studies that say different things'],
     nada: ['Not measured', 'there is no record of anyone having measured it in people'],
-    convenio: ['Declared choice', 'one of several reasonable ones; the text says which and why'],
+    convenio: ['Stated choice', 'one of several reasonable ones; the text says which and why'],
   },
 
   notas: {

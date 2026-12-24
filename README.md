@@ -453,6 +453,8 @@ Texto: frase corta, sin relleno. Nombres propios sin artículo en etiquetas; com
 
 El 24 de diciembre de 2026 se leyó frente al español el inglés de todas las exposiciones menos «Mientras tanto». De las cifras solo fallaba una («la decena de metros» de El espectro, que era *a dozen*); lo que se colaba eran frases que se entienden y que nadie diría así. Para no repetirlas: una *cuenta* es *calculation*, no *sum*; una datación, *a date*, no *a dating*; una gran extinción, *a mass extinction*; una regla uniforme, *a uniform ruler* (*even* es también «incluso»); un plazo no siempre es *a deadline*; «sobre el aire de 2010», *with the air of 2010* (*on the air* es «en antena»); y «más puestos que personas han nacido», *more places than people who have ever been born*.
 
+Lo que se llama igual en todas las exposiciones se llama igual también en inglés: «Fuera de la pantalla», *Beyond the screen*; «En debate», *Under debate*; «Medida», *Measurement*; «Cálculo» y «calculado», *Calculation* y *calculated*; «Valor de referencia», *Reference value*, y «Dato de referencia», *Reference fact*; «Elección declarada», *Stated choice*; «sala», *room*; «recorrido», *guided tour*; «exposición», *exhibit*.
+
 Las cifras calculadas las escribe `base/base-fmt.js` con esas reglas; si una exposición necesita una unidad que ningún formateador pone, la añade con `withUnit`, no con `+ ' km'`. En los textos escritos a mano, los miles, el «%» y las unidades se teclean con un espacio normal y la base pone al cargar el que no deja partir la cifra entre dos renglones ni separarla de su unidad. Reconoce los símbolos de una lista (`SYM`, en `base-fmt.js`): si un texto estrena uno, `base-check.js` lo avisa.
 
 ## Arquitectura común de una exposición

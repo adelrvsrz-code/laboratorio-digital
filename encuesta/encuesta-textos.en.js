@@ -24,11 +24,11 @@ const T = {
     'anterior': 'Back',
     'siguiente': 'Next',
     'fin': 'Finish',
-    'fuera': 'Off the screen',
+    'fuera': 'Beyond the screen',
     'fuera.corto': 'Notes',
-    'fuera.boton': 'Notes: off the screen',
-    'fuera.tip': 'Off the screen (i)',
-    'fuera.titulo': 'Off the screen',
+    'fuera.boton': 'Notes: beyond the screen',
+    'fuera.tip': 'Beyond the screen (i)',
+    'fuera.titulo': 'Beyond the screen',
     'fuera.texto': 'What a poll’s margin covers and what it does not, where each figure comes from, and what has been left out.',
     'ayuda': 'Help',
     'ayuda.corto': 'Help',
@@ -209,10 +209,10 @@ const T = {
 
   cert: {
     med: ['measured', 'published by whoever measured it'],
-    cal: ['worked out', 'comes from an exact calculation'],
+    cal: ['calculated', 'comes from an exact calculation'],
     mod: ['simulated', 'comes from a draw made on this page'],
     est: ['estimated', 'with few people or few cases behind it'],
-    deb: ['disputed', 'studies do not agree'],
+    deb: ['under debate', 'studies do not agree'],
     convenio: ['chosen', 'a decision, and we say which'],
   },
 

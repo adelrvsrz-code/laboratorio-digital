@@ -119,7 +119,7 @@ const T = {
   niveles: {
     ref: ['Established', 'Where it comes from is known, and no other source counts.'],
     est: ['Estimate', 'The main furnace is clear; the split comes from models and is good to the tens, not the units.'],
-    deb: ['Debated', 'More than one explanation is still standing, or the models do not match what is measured.'],
+    deb: ['Under debate', 'More than one explanation is still standing, or the models do not match what is measured.'],
   },
 
   sin: {
@@ -175,10 +175,10 @@ const T = {
 
   cert: {
     calc: ['Calculation', 'Follows from reference data by a simple sum; the exhibit’s check repeats it.'],
-    ref: ['Reference value', 'A value published by whoever measures or defines it, or a documented fact.'],
+    ref: ['Reference fact', 'A value published by whoever measures or defines it, or a documented fact.'],
     med: ['Observation', 'Something that has been seen or measured, with its margin of error.'],
     est: ['Estimate', 'Comes out of models: trust the rough size, not the last digit.'],
-    deb: ['Debated', 'More than one explanation is still standing.'],
+    deb: ['Under debate', 'More than one explanation is still standing.'],
   },
 
   notas: {
