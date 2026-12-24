@@ -148,9 +148,10 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
    pasan por debajo de sus nombres */
 @media (min-width:351px) and (max-width:380px) and (orientation:portrait){
   .brand{flex:1 1 0}
-  .brand h1{min-height:41px;display:flex;align-items:center}
+  .brand h1{min-height:45px;display:flex;align-items:center}
   .brand .idioma{width:max-content}
 }
+@media (max-width:350px){.brand:has(.idioma.aviso) h1{min-height:33px}}
 /* pantallas bajas (móvil apaisado): menos cabecera y pie, ficha más alta; el enlace de idioma va junto al título para no
    quitarle alto al dibujo */
 .low .brand{display:flex;flex-wrap:wrap;align-items:center;column-gap:14px}

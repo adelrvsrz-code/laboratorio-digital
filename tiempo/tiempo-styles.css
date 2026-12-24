@@ -182,7 +182,7 @@ a.chipb{text-decoration:none}
 @media (min-width:381px) and (max-width:420px) and (orientation:portrait){.brand:has(.idioma.aviso) h1{min-height:43px}}
 @media (max-width:380px){
   .brand{flex:1 1 0}
-  .brand h1{font-size:14px;min-height:41px;display:flex;align-items:center}   /* tan alto como las herramientas: los enlaces y el aviso de idioma, que son más anchos que el título, pasan por debajo de ellas */
+  .brand h1{font-size:14px;min-height:45px;display:flex;align-items:center}   /* tan alto como las herramientas: los enlaces y el aviso de idioma, que son más anchos que el título, pasan por debajo de ellas */
   .brand .idioma{width:max-content}
   .salas button{padding:6px 8px 6px 6px;font-size:12.5px;gap:5px}
 }
@@ -253,8 +253,8 @@ a.chipb{text-decoration:none}
 }
 
 /* pantallas muy estrechas: cuatro herramientas y el título en una fila */
-@media (max-width:359px){
+@media (max-width:350px){
   .brand{flex:1 1 0;min-width:0}
-  .brand h1{font-size:13.5px;min-height:30px;display:flex;align-items:center;white-space:nowrap}   /* el aviso de idioma, más ancho que el título, pasa por debajo de las herramientas */
+  .brand h1{font-size:13.5px;line-height:1.1;min-height:30px;display:flex;align-items:center}   /* el aviso de idioma, más ancho que el título, pasa por debajo de las herramientas; a 320 px, el título ocupa sus dos líneas */
   .brand .idioma{width:max-content}
 }
