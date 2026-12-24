@@ -91,7 +91,14 @@
   <button class="x" aria-label="{{t:cerrar}}">×</button>
   <h2 id="li-tit"></h2>
   <p class="fi-cuando" id="li-que"></p>
+  <p class="li-cuenta" id="li-cuenta" role="status"></p>
   <dl id="li-dl"></dl>
+  <div id="li-fuera" hidden>
+    <h3 class="li-h">{{t:lista.fuera}}</h3>
+    <p class="li-lleno" id="li-lleno" hidden>{{t:lista.lleno}}</p>
+    <dl id="li-dl2"></dl>
+  </div>
+  <button type="button" class="chipb" id="li-partida" hidden>{{t:lista.partida}}</button>
 </dialog>
 
 <dialog id="d-buscar" class="buscar" aria-label="{{t:cuando}}">
@@ -108,6 +115,7 @@
   <p>{{t:ayuda.color}}</p>
   <p>{{t:ayuda.duda}}</p>
   <p>{{t:ayuda.frase}}</p>
+  <p id="ay-lugares"></p>
   <p>{{t:ayuda.vacio}}</p>
   <dl>
     <dt>{{t:ayuda.arrastrar}}</dt><dd>{{t:ayuda.arrastrar.que}}</dd>

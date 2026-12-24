@@ -17,7 +17,7 @@
 const HOY = 2026, VIDA = 80;
 const EJE = { min: -3400, max: HOY, zMin: 40, zMax: 5800, ini: 330, ir: 1200, ms: 750, todo: -1700, entrada: '1492&e=america' };
 
-/* Los trece lugares, de oeste a este. met: el código de su región en la cronología del museo Met, y los de los periodos en
+/* Los lugares, de oeste a este: los trece de partida y los de la reserva (DEFECTO, más abajo). met: el código de su región en la cronología del museo Met, y los de los periodos en
    que cambia (2: hasta el 2000 a. C.; 3: hasta el 1000 a. C.; 4: hasta el año 1; 5: hasta 500; 6: 1000; 7: 1400; 8: 1600;
    9: 1800; 10: 1900; 11: hasta hoy). eras: los años de sus reinados son enteros (MTT.coloca). prestado: [otro lugar, estado de
    aquí, opciones]: durante ese estado reinan los de aquel; solo o sin, qué reinados valen (a José I no se le reconoció en
@@ -28,6 +28,7 @@ const LUGARES = [
   { id: 'and', todos: [[1438, 1533]], met: { 4: 'sac', 5: 'sac', 6: 'sac', 7: 'sac', 8: 'sanc' }, prestado: [['esp', 'peru-virreinato', { sin: ['jose1'] }]] },
   { id: 'sah', met: { 6: 'afu', 7: 'afu', 8: 'afu', 9: 'afu', 10: 'afu', 11: 'afu' } },
   { id: 'esp', todos: [[1406]], met: { 4: 'eusi', 5: 'eusi', 6: 'eusi', 7: 'eusi', 8: 'eusi', 9: 'eusi', 11: 'eusi' } },
+  { id: 'ing', todos: [[1066]], met: { 5: 'euw', 6: 'euwb', 7: 'euwb', 8: 'euwb', 9: 'euwb', 10: 'euwb', 11: 'euwb' } },
   { id: 'fra', todos: [[1380]], met: { 4: 'euw', 5: 'euw', 6: 'euwf', 7: 'euwf', 8: 'euwf', 9: 'euwf', 10: 'euwf', 11: 'euwf' } },
   { id: 'ita', todos: [[1417, 1878]], met: { 4: 'eust', 5: 'eust', 6: 'eust', 7: 'eust', 8: 'eustc', 9: 'eusts', 11: 'eust' } },
   { id: 'ana', todos: [[1413]], met: { 2: 'waa', 3: 'waa', 4: 'waa', 5: 'waa', 6: 'waa', 7: 'waa', 8: 'waa', 9: 'waa', 10: 'waa', 11: 'waa' }, prestado: [['ira', 'ana-helenisticos', { solo: ['alejandro'] }]] },
@@ -36,8 +37,13 @@ const LUGARES = [
   { id: 'ira', todos: [[1501, 1722]], met: { 2: 'wai', 3: 'wai', 4: 'wai', 5: 'wai', 6: 'wai', 7: 'wai', 8: 'wai', 9: 'wai', 10: 'wai', 11: 'wai' } },
   { id: 'ind', todos: [[1414, 1553]], met: { 2: 'ssa', 3: 'ssa', 4: 'ssa', 5: 'ssa', 6: 'ssn', 7: 'ssn', 8: 'ssa', 9: 'ssa', 10: 'ssa', 11: 'ssa' } },
   { id: 'chi', eras: true, todos: [[1368]], met: { 2: 'eac', 3: 'eac', 4: 'eac', 5: 'eac', 6: 'eac', 7: 'eac', 8: 'eac', 9: 'eac', 10: 'eac', 11: 'eac' } },
+  { id: 'cor', todos: [[1392, 1910]], met: { 4: 'eak', 5: 'eak', 6: 'eak', 7: 'eak', 8: 'eak', 9: 'eak', 10: 'eak', 11: 'eak' } },
   { id: 'jap', todos: [[1368, 1868]], met: { 2: 'eaj', 3: 'eaj', 4: 'eaj', 5: 'eaj', 6: 'eaj', 7: 'eaj', 8: 'eaj', 9: 'eaj', 10: 'eaj', 11: 'eaj' } },
 ];
+
+/* Los de partida: los que se ven al abrir la página, y de los que hablan el recorrido y la línea «A la vez» de «Hace cuánto».
+   Los demás están en la reserva, y se ponen y se quitan en «Lugar por lugar» (MTT.pide y compañía). En el orden de LUGARES */
+const DEFECTO = ['mex', 'and', 'sah', 'esp', 'fra', 'ita', 'ana', 'egi', 'mes', 'ira', 'ind', 'chi', 'jap'];
 
 /* Las fuentes: la institución que responde de ella (su nombre, en los textos) y su página. «met» no está en la lista: su
    dirección sale del lugar y del año (MTT.pagina) */
@@ -98,6 +104,16 @@ const FUENTES = {
   koyn: ['kotobank', KOT + '%E6%95%99-14303'], koym: ['kotobank', KOT + '%E6%94%BF-14305'], koyh: ['kotobank', KOT + '%E5%B0%9A-14304'], koyi: ['kotobank', KOT + '%E7%A8%99-14301'],
   koyz: ['kotobank', KOT + '%E6%BE%84-25233'], koyr: ['kotobank', KOT + '%E6%99%B4-25238'], koyt: ['kotobank', KOT + '%E8%BC%9D-14302'], koyd: ['kotobank', KOT + '%E6%A0%84-25240'],
   koto: ['kotobank', KOT + '%E6%8C%81-25244'],
+  /* Inglaterra */
+  meur: ['met', MLI + 'euru/hd_euru.htm'], lgb: ['larousse', LAR + 'divers/Grande-Bretagne_histoire/185776'],
+  ruk: ['royal', 'https://www.royal.uk/kings-and-queens-1066'], rsax: ['royal', 'https://www.royal.uk/anglo-saxon-kings'], rkin: ['royal', 'https://www.royal.uk/the-king'],
+  eher: ['englishheritage', 'https://www.english-heritage.org.uk/learn/story-of-england/'], bmrb: ['british', 'https://www.britishmuseum.org/learn/schools/ages-7-11/ancient-rome/timeline-roman-britain'],
+  pau: ['parlamento', 'https://www.parliament.uk/about/living-heritage/evolutionofparliament/legislativescrutiny/act-of-union-1707/overview/the-articles-constitution-and-trade/'],
+  pkd: ['parlamento', 'https://www.parliament.uk/about/living-heritage/evolutionofparliament/parliamentaryauthority/revolution/keydates/keydates1660-88/'], pc3: ['parlamento', 'https://commonslibrary.parliament.uk/research-briefings/cbp-9627/'],
+  /* Corea */
+  mkor: ['met', MLI + 'koru/hd_koru.htm'], lcor: ['larousse', LAR + 'autre-region/Cor%C3%A9e/114666'], ckor: ['columbia', COA + 'korea_timeline.htm'], wjos: ['whe', 'https://www.worldhistory.org/timeline/Early_Joseon_Period'],
+  uhan: ['unesco', 'https://media.unesco.org/sites/default/files/webform/mow001/republic_of_korea_hunmin_chongum.pdf'], ujik: ['unesco', 'https://media.unesco.org/sites/default/files/webform/mow001/korea_buljo_jikj_simch_yo_jeol.pdf'], utri: ['unesco', 'https://whc.unesco.org/en/list/737/'],
+  bjik: ['bnf', 'https://www.bnf.fr/en/jikji-treasure-world-printing'], npmk: ['gogung', 'https://artsandculture.google.com/story/vAWx0SorD9W3Kg'],
   jref: ['jref', 'https://jref.com/articles/ashikaga-clan.256/'], waraku: ['waraku', 'https://intojapanwaraku.com/rock/culture-rock/186491/'],
 };
 
@@ -178,6 +194,19 @@ const HITOS = {
   'segunda-republica': ['esp', 'cene+lesp:1931', { p: 3 }],
   'acaba-la-guerra-civil': ['esp', 'cene+lesp:1939'],
   'muere-franco': ['esp', 'cene+lesp+lbor:1975', { p: 3 }],
+  /* Inglaterra */
+  'roma-en-britania': ['ing', 'met+bmrb+eher:43'],
+  'roma-deja-britania': ['ing', 'met.06euwb:410 lgb:407 bmrb:411 eher:~410'],
+  'anglos-y-sajones': ['ing', 'met:~430 lgb:401/500'],
+  'hastings': ['ing', 'met+lgb+ruk+eher:1066', { p: 2 }],
+  'plantagenet': ['ing', 'met+meur+ruk:1154'],
+  'tudor': ['ing', 'met+meur+ruk+eher:1485'],
+  'estuardo': ['ing', 'met.08euwb+meur+ruk+lgb+eher:1603'],
+  'carlos1-ejecutado': ['ing', 'met+meur+lgb+ruk:1649', { p: 2 }],
+  'restauracion-inglesa': ['ing', 'met+meur+lgb+ruk:1660'],
+  'hannover': ['ing', 'met.11euwb+meur+ruk+lgb+eher:1714'],
+  'sajonia-coburgo': ['ing', 'met+meur+ruk+lgb+eher:1901'],
+  'windsor': ['ing', 'met+meur+ruk:1910'],
   /* Francia */
   'hallstatt-empieza': ['fra', 'lfer:-1000 lgau:-900/-725 met:~-750'],
   'la-tene': ['fra', 'met+lgau:~-450'],
@@ -331,8 +360,8 @@ const HITOS = {
   'vijayanagar': ['ind', 'met.07sss+lind+csur:1336 harvd:~1336'],
   'vijayanagar-cae': ['ind', 'met+lind:1565 csur:1646'],
   'panipat': ['ind', 'met+msur+lind+csur:1526 harvm:~1526', { p: 2 }],
-  'corona-britanica': ['ind', 'msur+csur+lind:1858', { p: 3 }],
-  'india-independiente': ['ind', 'csur+lind:1947', { p: 1 }],
+  'corona-britanica': ['ind ing', 'msur+csur+lind:1858', { p: 3 }],
+  'india-independiente': ['ind ing', 'csur+lind:1947', { p: 1 }],
   /* China */
   'xia': ['chi', 'met.03eac+cchi:~-2100'],
   'shang': ['chi', 'met+cchi:~-1600 lchi:~-1770'],
@@ -358,6 +387,19 @@ const HITOS = {
   'pekin-cae': ['chi', 'mchi+cchi+lchi+lmin:1644', { p: 2 }],
   'republica-de-china': ['chi', 'mchi:1911 cchi:1911/1912 lchi:1911/1912', { p: 3 }],
   'republica-popular': ['chi', 'cchi+lchi+hsg:1949', { p: 2 }],
+  /* Corea */
+  'gojoseon': ['cor', 'met:-400/-301 ckor:~-300'],
+  'han-en-corea': ['cor', 'met+lcor:-108 ckor:~-108'],
+  'lelang-cae': ['cor', 'met+ckor:313'],
+  'tres-reinos-corea': ['cor', 'met+mkor:-57 ckor:~-50 lcor:-100/-1'],
+  'silla-unifica': ['cor', 'met:676 mkor+ckor:668 lcor:660/668'],
+  'silla-cae': ['cor', 'met+mkor+lcor:935 ckor:936'],
+  'goryeo': ['cor', 'met+mkor+ckor+lcor:918'],
+  'joseon': ['cor', 'met+mkor+ckor+lcor:1392'],
+  'joseon-acaba': ['cor', 'met.08eak+mkor+lcor:1910 ckor:1897'],
+  'japon-en-corea': ['cor', 'met+ckor+lcor+npmk:1910'],
+  'corea-liberada': ['cor', 'met+ckor:1945'],
+  'dos-coreas': ['cor', 'ckor+lcor:1948'],
   /* Japón */
   'jomon': ['jap', 'mjom+cjom:~-10500'],                                 /* antes de que empiece la línea: su banda ya está ahí */
   'yayoi': ['jap', 'cjap:~-300 ljap:-300/-201'],
@@ -379,18 +421,24 @@ const HITOS = {
   'roma-se-funda': ['ita', 'met:~-753 lcr2:-753', { p: 2 }],
   'coliseo': ['ita', 'met+lcr2:80', { p: 2 }],
   'edicto-de-milan': ['ita', 'met+lcr2:313', { p: 3 }],
+  'budismo-en-corea': ['cor', 'met+lcor:372', { p: 3 }],
   'saqueo-de-roma': ['ita', 'met+lcr2:410', { p: 3 }],
   'poitiers': ['fra esp', 'met+lmar:732', { p: 3 }],
   'carlomagno-emperador': ['ita fra', 'met+lfra+lcr3:800', { p: 1 }],
   'navas': ['esp', 'met+lesp+lalh+lcr3:1212', { p: 3 }],
+  'carta-magna': ['ing', 'met+lgb:1215', { p: 1 }],
+  'mongoles-en-corea': ['cor', 'met+ckor+lcor:1231', { p: 3 }],
+  'tripitaka': ['cor', 'met:1236/1251 utri:1237/1248', { p: 3 }],
   'peste-negra': ['ita', 'met+lcr3:1347', { p: 1 }],
+  'jikji': ['cor', 'ujik+bjik:1377', { p: 2 }],
   'tamerlan-en-delhi': ['ira ind', 'met.08ssa+lind:1398', { p: 2 }],
   'ankara': ['ana ira', 'cbey+lana+lcr3:1402', { p: 3 }],
   'zheng-he': ['chi ind', 'met+cmin:1405', { p: 2 }],
   'ciudad-prohibida': ['chi', 'met+upek:1420', { p: 2 }],
   'juana-de-arco': ['fra', 'lcr3+neju:1431', { p: 1 }],
   'cupula-de-florencia': ['ita', 'met+duom:1436', { p: 3 }],
-  'cien-anos-acaba': ['fra', 'met+lcr3:1453', { p: 2 }],
+  'hangul': ['cor', 'met+uhan:1446', { p: 2 }],
+  'cien-anos-acaba': ['fra ing', 'met+lcr3:1453', { p: 2 }],
   'machu-picchu': ['and', 'arch:~1420 met:~1460', { p: 1 }],
   'gama': ['ind', 'met+lind+lcr4+csur:1498', { p: 1 }],
   'gioconda': ['ita', 'lcr4:~1503/1507 louv:1503/1519', { p: 1 }],
@@ -399,31 +447,35 @@ const HITOS = {
   'lutero': ['', 'lcr4+locl:1517', { p: 1 }],
   'elcano': ['esp', 'lcr4+locm:1522', { p: 1 }],
   'saco-de-roma': ['ita esp', 'met.08eusts+ccar:1527', { p: 3 }],
+  'iglesia-de-inglaterra': ['ing', 'met+lgb:1534', { p: 2 }],
   'lima': ['and', 'met:~1535 lper:1535', { p: 3 }],
   'portugueses-en-japon': ['jap', 'met:1543 ljap:1542', { p: 3 }],
   'potosi': ['and', 'met:~1545 upot:1545', { p: 3 }],
   'lepanto': ['ita ana', 'lcr4+nele:1571', { p: 2 }],
   'san-bartolome': ['fra', 'met+lcr4:1572', { p: 3 }],
-  'armada': ['esp', 'met+lcr4:1588', { p: 1 }],
-  'corea': ['jap chi', 'met+ljap:1592', { p: 3 }],
+  'armada': ['esp ing', 'met+lcr4:1588', { p: 1 }],
+  'corea': ['jap chi cor', 'met+ljap+ckor+lcor:1592', { p: 3 }],
   'nantes': ['fra', 'met+lcr4:1598', { p: 3 }],
   'quijote': ['esp', 'lcr4+bneq:1605', { p: 1 }],
   'taj-mahal': ['ind', 'lcr4:1631 utaj:1631/1632', { p: 1 }],
   'meninas': ['esp', 'pmen:1656 lcr4:~1656', { p: 1 }],
+  'incendio-de-londres': ['ing', 'met+lgb:1666', { p: 3 }],
   'versalles': ['fra', 'cver+bnfv:1682', { p: 2 }],
   'viena': ['ana', 'met+lkah:1683', { p: 2 }],
+  'revolucion-1688': ['ing', 'lgb+pkd:1688', { p: 2 }],
+  'union-con-escocia': ['ing', 'lgb+pau:1707', { p: 3 }],
   'nader-en-delhi': ['ira ind', 'inad+eisl:1739', { p: 3 }],
   'lisboa': ['', 'met.esp+ulis:1755', { p: 2 }],
-  'plassey': ['ind', 'lind+csur:1757', { p: 3 }],
+  'plassey': ['ind ing', 'lind+csur:1757', { p: 3 }],
   'estados-unidos': ['', 'lcr4+hsg:1776', { p: 1 }],
   'bastilla': ['fra', 'met+lcr5:1789', { p: 1 }],
   'napoleon-en-egipto': ['fra egi', 'legi+napo:1798', { p: 1 }],
   'napoleon-emperador': ['fra', 'met+cenf+lcr5:1804', { p: 1 }],
   'haiti': ['', 'lcr5+hsg:1791', { p: 2 }],
   'dos-de-mayo': ['esp fra', 'lesp+pdos:1808', { p: 2 }],
-  'opio': ['chi', 'lchi+hsg:1839', { p: 2 }],
+  'opio': ['chi ing', 'lchi+hsg:1839', { p: 2 }],
   'perry': ['jap', 'ljap+hsg:1853', { p: 2 }],
-  'cipayos': ['ind', 'lind+nam1:1857', { p: 3 }],
+  'cipayos': ['ind ing', 'lind+nam1:1857', { p: 3 }],
   'suez': ['egi', 'met+legi+lcr5:1869', { p: 1 }],
   'torre-eiffel': ['fra', 'met+lcr5:1889', { p: 1 }],
   'cuba': ['esp', 'lesp+hsg:1898', { p: 2 }],
@@ -434,6 +486,7 @@ const HITOS = {
   'guerra-civil': ['esp', 'lesp+lcr6+locj:1936', { p: 1 }],
   'segunda-guerra': ['', 'lcr6+iwm2:1939', { p: 1 }],
   'hiroshima': ['jap', 'lcr6+iwm2:1945', { p: 1 }],
+  'guerra-de-corea': ['cor', 'met+ckor+lcor:1950', { p: 2 }],
   'muro-de-berlin': ['', 'lcr6+iwmf:1989', { p: 1 }],
 };
 
@@ -504,6 +557,19 @@ const ESTADOS = {
     ['republica-espana', 'segunda-republica', 'acaba-la-guerra-civil'],
     ['franquismo', 'acaba-la-guerra-civil', 'muere-franco'],
     ['democracia', 'muere-franco'],
+  ],
+  ing: [
+    ['britania', 'roma-en-britania', 'roma-deja-britania', { c: 'roma' }],
+    ['anglosajones', 'anglos-y-sajones', 'hastings'],
+    ['normandos', 'hastings', 'plantagenet'],
+    ['plantagenet', 'plantagenet', 'tudor'],
+    ['tudor', 'tudor', 'estuardo'],
+    ['estuardo', 'estuardo', 'carlos1-ejecutado'],
+    ['republica-inglesa', 'carlos1-ejecutado', 'restauracion-inglesa'],
+    ['estuardo2', 'restauracion-inglesa', 'hannover'],
+    ['hannover', 'hannover', 'sajonia-coburgo', { c: 'britan' }],
+    ['sajonia-coburgo', 'sajonia-coburgo', 'windsor', { c: 'britan' }],
+    ['windsor', 'windsor', null, { c: 'britan' }],
   ],
   fra: [
     ['hallstatt', 'hallstatt-empieza', 'la-tene'],
@@ -672,6 +738,17 @@ const ESTADOS = {
     ['republica-china', 'republica-de-china', 'republica-popular'],
     ['china-popular', 'republica-popular'],
   ],
+  cor: [
+    ['gojoseon', 'gojoseon', 'han-en-corea'],
+    ['comandancias', 'han-en-corea', 'lelang-cae', { o: 1 }],
+    ['tres-reinos-corea', 'tres-reinos-corea', 'silla-unifica'],
+    ['silla', 'silla-unifica', 'silla-cae'],
+    ['goryeo', 'goryeo', 'joseon', { o: 1 }],
+    ['joseon', 'joseon', 'joseon-acaba'],
+    ['corea-japonesa', 'japon-en-corea', 'corea-liberada'],
+    ['corea-ocupada', 'corea-liberada', 'dos-coreas'],
+    ['dos-coreas', 'dos-coreas', null, { v: -1 }],
+  ],
   jap: [
     ['jomon', 'jomon', 'yayoi'],
     ['yayoi', 'yayoi', 'kofun'],
@@ -694,7 +771,7 @@ const ESTADOS = {
 const IMPERIOS = { persia: '#a486d7', roma: '#b8492e', califato: '#b49a2f', mongol: '#994caa', otoman: '#348dcf', hispana: '#47aa62', britan: '#ca5794' };
 
 /* Reinados y gobiernos de cada lugar, en orden: [id, lecturas de «desde..hasta», opciones]. t: el tratamiento que lleva en una
-   frase (papa, era, sogun; sus palabras, en los textos). g: no es un reinado, y no se cuenta con ellos. durante: solo vale
+   frase (papa, era, sogun, rey; sus palabras, en los textos). g: no es un reinado, y no se cuenta con ellos. durante: solo vale
    mientras dura ese estado de su lugar (Tamerlán reinaba en Samarcanda antes de entrar en Irán). de: de qué estado
    es, donde no basta con mirar cuál hay ese año: hay dos listas a la vez (los timúridas y los Qara Qoyunlu), su reinado sigue cuando
    su estado ya no está (Pío IX, papa hasta 1878, no es del Reino de Italia) o empieza antes que él (Ciro reinaba ya bajo los
@@ -702,7 +779,7 @@ const IMPERIOS = { persia: '#a486d7', roma: '#b8492e', califato: '#b49a2f', mong
    de los estados de la fila, y el rótulo del corte no lo une a ninguno (Alejandro no es un seléucida, ni José I un Borbón, ni Sher
    Shah un mogol). Quien reinó dos veces lleva dos líneas. En China cada línea es una era, no una persona: Zhengtong y Tianshun son el mismo emperador. Se dibujan debajo de su estado. Donde un lugar pasa a manos de otro
    (Nueva España, Egipto otomano…), reinan los de aquel: `prestado`, en LUGARES */
-const S1 = { t: 'sogun' }, TK = { t: 'sogun', de: 'edo' }, QQ = { de: 'ira-qara' }, AQ = { de: 'ira-aq' }, ML = { de: 'mali' }, SF = { de: 'safavidas' }, AJ = { ajeno: 1 };
+const S1 = { t: 'sogun' }, TK = { t: 'sogun', de: 'edo' }, QQ = { de: 'ira-qara' }, AQ = { de: 'ira-aq' }, ML = { de: 'mali' }, SF = { de: 'safavidas' }, AJ = { ajeno: 1 }, REY = { t: 'rey' };
 const REINADOS = {
   mex: [
     ['acamapichtli', 'met:~1372/1375..~1391/1395 ucsd+hazt:1372..1391 lazt:~1372..~1391'], ['huitzilihuitl', 'met.07cam:~1391/1396..1417 ucsd:1391..1414 hazt:1391..1416'], ['chimalpopoca', 'ucsd:1415..1426 hazt:1416..1427'],
@@ -723,6 +800,16 @@ const REINADOS = {
     ['felipe3', 'cene+prado+lesp:1598..1621 met:1598..'], ['felipe4', 'cene+prado+lesp:1621..1665'], ['carlos2', 'cene+lesp:1665..1700'], ['felipe5', 'cene+lesp+lbor:1700.. lfv+plui:..1724'], ['luis1', 'lfv+plui:1724..1724'], ['felipe5b', 'lfv+plui:1724..1746 cene+lesp:..1746'], ['fernando6', 'cene+lfe6:1746..1759'], ['carlos3', 'cene+lesp:1759..1788'],
     ['carlos4', 'cene+lesp:1788..1808 lbor:..1808'], ['fernando7a', 'cene+lesp:1808..1808'], ['jose1', 'cene:1808..1813 lesp:1808..', AJ], ['fernando7', 'cene:1813..1833 lesp:1814..1833 lbor:1814..'], ['isabel2', 'cene+lesp:1833..1868 lbor:..1868'], ['amadeo', 'cene:1870..1873 lesp:..1873'],
     ['alfonso12', 'cene:1874..1885 lbor:1874..'], ['alfonso13', 'cene:1886..1931 lbor+lesp:..1931'], ['juan-carlos1', 'cene+lbor:1975..2014'], ['felipe6', 'cene+lbor:2014..'],
+  ],
+  ing: [
+    ['alfredo', 'met+lgb:871..899'], ['athelstan', 'met+rsax:924..939'],
+    ['guillermo1', 'meur+ruk:1066..1087'], ['guillermo2', 'meur+ruk:1087..1100'], ['enrique1', 'meur+ruk:1100..1135'], ['esteban', 'meur+ruk:1135..1154'], ['enrique2-inglaterra', 'meur+ruk:1154..1189'], ['ricardo1', 'meur+ruk:1189..1199'], ['juan-sin-tierra', 'meur+ruk:1199..1216'],
+    ['enrique3-inglaterra', 'meur+ruk:1216..1272'], ['eduardo1', 'meur+ruk:1272..1307'], ['eduardo2', 'meur+ruk:1307..1327'], ['eduardo3', 'meur+ruk:1327..1377'], ['ricardo2', 'meur+ruk:1377..1399'], ['enrique4-inglaterra', 'meur+ruk:1399..1413'], ['enrique5', 'meur+ruk:1413..1422'],
+    ['enrique6', 'meur+ruk:1422..1461'], ['eduardo4', 'meur+ruk:1461.. ruk:..1470'], ['enrique6b', 'meur+ruk:1470..1471'], ['eduardo4b', 'ruk:1471.. meur+ruk:..1483'], ['eduardo5', 'meur+ruk:1483..1483'], ['ricardo3', 'meur+ruk:1483..1485'],
+    ['enrique7', 'meur+ruk:1485..1509'], ['enrique8', 'meur+ruk:1509..1547'], ['eduardo6', 'meur+ruk:1547..1553'], ['juana-grey', 'ruk:1553..1553'], ['maria1', 'meur+ruk:1553..1558'], ['isabel1', 'meur+ruk:1558..1603'],
+    ['jacobo1', 'meur+ruk:1603..1625'], ['carlos1-inglaterra', 'meur+ruk:1625..1649'], ['carlos2-inglaterra', 'meur+ruk:1660..1685'], ['jacobo2', 'meur+ruk:1685..1688'], ['guillermo-y-maria', 'meur+ruk:1689..1694'], ['guillermo3', 'meur:1694.. meur+ruk:..1702'], ['ana-estuardo', 'meur+ruk:1702..1714'],
+    ['jorge1', 'meur+ruk:1714..1727'], ['jorge2', 'meur+ruk:1727..1760'], ['jorge3', 'meur+ruk:1760..1820'], ['jorge4', 'meur+ruk:1820..1830'], ['guillermo4', 'meur+ruk:1830..1837'], ['victoria', 'meur+ruk:1837..1901'],
+    ['eduardo7', 'meur+ruk:1901..1910'], ['jorge5', 'meur+ruk:1910..1936'], ['eduardo8', 'meur+ruk:1936..1936'], ['jorge6', 'meur+ruk:1936..1952'], ['isabel2-inglaterra', 'meur+rkin:1952.. rkin+pc3:..2022'], ['carlos3-inglaterra', 'rkin+pc3:2022..'],
   ],
   fra: [
     ['carlos6', 'met+cenf+lval:1380..1422'], ['carlos7', 'met+cenf+lval:1422..1461'], ['luis11', 'cenf+lval:1461..1483'], ['carlos8', 'met+cenf+lval:1483..1498'], ['luis12', 'cenf+lval:1498..1515'], ['francisco1', 'met+cenf+lval:1515..1547'],
@@ -777,6 +864,13 @@ const REINADOS = {
       ['wanli', 1573, 1620], ['taichang', 1620, 1620], ['tianqi', 1621, 1627], ['chongzhen', 1628, 1644]].map(([id, a, b]) => [id, `mchi+bm:${a}..${b}`, { t: 'era' }]),
     ...[['shunzhi', 1644, 1661], ['kangxi', 1662, 1722], ['yongzheng', 1723, 1735], ['qianlong', 1736, 1795], ['jiaqing', 1796, 1820], ['daoguang', 1821, 1850], ['xianfeng', 1851, 1861], ['tongzhi', 1862, 1874], ['guangxu', 1875, 1908], ['puyi', 1909, 1911]].map(([id, a, b]) => [id, `mchi+nla:${a}..${b}`, { t: 'era' }]),
   ],
+  cor: [
+    ['wang-geon', 'mkor:918..943 met+lcor:918..', { t: 'rey', de: 'goryeo' }],
+    ['taejo', 'mkor+wjos:1392..1398', REY], ['jeongjong', 'mkor+wjos:1398..1400', REY], ['taejong', 'mkor+wjos:1400..1418', REY], ['sejong', 'mkor+wjos+ckor:1418..1450', REY], ['munjong', 'mkor+wjos:1450..1452', REY], ['danjong', 'mkor+wjos:1452..1455', REY], ['sejo', 'mkor+wjos:1455..1468', REY],
+    ['yejong', 'mkor:1468..1469', REY], ['seongjong', 'mkor:1469..1494', REY], ['yeonsangun', 'mkor+wjos:1494..1506', REY], ['jungjong', 'mkor+wjos:1506..1544', REY], ['injong', 'mkor+wjos:1544..1545', REY], ['myeongjong', 'mkor+wjos:1545..1567', REY], ['seonjo', 'mkor:1567..1608', REY],
+    ['gwanghaegun', 'mkor:1608..1623', REY], ['injo', 'mkor:1623..1649', REY], ['hyojong', 'mkor:1649..1659', REY], ['hyeonjong', 'mkor:1659..1674', REY], ['sukjong', 'mkor:1674..1720', REY], ['gyeongjong', 'mkor:1720..1724', REY], ['yeongjo', 'mkor:1724..1776 ckor:1724..', REY],
+    ['jeongjo', 'mkor:1776..1800 ckor:..1800', REY], ['sunjo', 'mkor:1800..1834', REY], ['heonjong', 'mkor:1834..1849', REY], ['cheoljong', 'mkor:1849..1863', REY], ['gojong', 'mkor+bjik:1863..1907'], ['sunjong', 'mkor:1907..1910'],
+  ],
   jap: [
     ['yoshimitsu', 'jref:1368..1394 lash:1367..1395', S1], ['yoshimochi', 'jref:1394..1423 koto:1394/1395..1423', S1], ['yoshikazu', 'jref:1423..1425 koto:1423..1425', S1], ['yoshinori', 'jref+koyn:1429..1441', S1], ['yoshikatsu', 'jref:1442..1443', S1], ['yoshimasa', 'jref:1449..1473 koym:1449..1473/1474', S1], ['yoshihisa', 'jref:1473..1489 koyh:1473/1474..1489', S1], ['yoshitane', 'jref+koyi:1490..1493', S1], ['yoshizumi', 'jref:1494..1508 koyz:1494/1495..1508', S1], ['yoshitane2', 'jref:1508..1521 koyi:1508..1521/1522', S1], ['yoshiharu', 'jref:1521..1546 koyr:1521/1522..1546/1547', S1], ['yoshiteru', 'jref:1546..1565 koyt:1546/1547..1565', S1], ['yoshihide', 'jref+koyd:1568..1568', S1], ['yoshiaki', 'jref+met:1568..1573 lash:..1573', S1],
     ['nobunaga', 'met+lash:1573.. met+ljap:..1582'], ['hideyoshi', 'met+ljap:1582.. ljap:..1598'],
@@ -789,8 +883,8 @@ const REINADOS = {
    allí al ensamblar (mientras-partes.js) */
 const EN_TIEMPO = {
   'escritura': ['mes', 1], 'piramide': ['egi', 1], 'mamut': ['', 3], 'eratostenes': ['egi', 2], 'imprenta': ['', 1], 'america': ['esp', 1], 'copernico': ['', 2], 'galileo': ['ita', 1],
-  'principia': ['', 1], 'vapor': ['', 2], 'vacuna': ['', 2], 'origen': ['', 1], 'tabla': ['', 3], 'vuelo': ['', 2], 'relatividad': ['', 2], 'penicilina': ['', 2], 'trinity': ['', 3],
-  'adn': ['', 2], 'sputnik': ['', 2], 'luna69': ['', 1], 'web': ['', 3], 'genoma': ['', 3], 'ondasg': ['', 3], 'agujero': ['', 3],
+  'principia': ['ing', 1], 'vapor': ['', 2], 'vacuna': ['ing', 2], 'origen': ['ing', 1], 'tabla': ['', 3], 'vuelo': ['', 2], 'relatividad': ['', 2], 'penicilina': ['ing', 2], 'trinity': ['', 3],
+  'adn': ['ing', 2], 'sputnik': ['', 2], 'luna69': ['', 1], 'web': ['', 3], 'genoma': ['', 3], 'ondasg': ['', 3], 'agujero': ['', 3],
 };
 
 /* Las paradas del recorrido: h, un suceso; e, un estado, y el corte dura lo que él; y, un año, con el corte que diga corte

@@ -32,12 +32,22 @@ const TINTA = 'rgba(238,240,255,.96)', TENUE = '#99a2cc', APAGADO = '#737ca6', F
 const FT = '"Instrument Sans",ui-sans-serif,system-ui,sans-serif', FD = '"Syne",ui-sans-serif,system-ui,sans-serif';
 const CLAVE = 'mientras:estado';
 const hoy = Math.max(HOY, new Date().getFullYear());
-const { LS, H } = MTT.monta({ LUGARES, HITOS: MTT.conTiempo(HITOS, DE_TIEMPO, EN_TIEMPO), ESTADOS, REINADOS }, hoy);
-const DE = Object.create(null), IX = Object.create(null); LS.forEach((l, i) => { DE[l.id] = l; IX[l.id] = i; });
+const { LS: TODOS, H } = MTT.monta({ LUGARES, HITOS: MTT.conTiempo(HITOS, DE_TIEMPO, EN_TIEMPO), ESTADOS, REINADOS }, hoy);
+const DE = Object.create(null), IX = Object.create(null); for (const l of TODOS) DE[l.id] = l;
 const NT = Object.create(null); for (const s of DE_TIEMPO) NT[s.id] = s.n;           /* los nombres que da «Hace cuánto» */
 /* Los sucesos que se dibujan: los que tienen preferencia (p), y los que abren o cierran algo, solo si la tienen. SUC, por fecha */
 const SUC = Object.values(H).filter(h => h.p).sort((a, b) => a.y - b.y || a.p - b.p);
-SUC.forEach(h => { h.filas = h.en.map(k => IX[k]).sort((a, b) => a - b); });
+/* Los lugares que se ven. TODOS son los que hay, de oeste a este (ORDEN); QUIERE, los que ha pedido el visitante o su enlace:
+   primero los de partida que conserva y detrás los que ha puesto, por el orden en que los puso. LS son los que caben de ellos,
+   de oeste a este: lo que se dibuja y de lo que habla la frase; IX, la fila de cada uno, y de cada suceso, las filas en que cae
+   (el de un lugar que no se ve va con los de otros lugares). Con el recorrido abierto se ven los de partida, que es de los que
+   habla. tope: cuántas filas caben (disponer) */
+const ORDEN = TODOS.map(l => l.id); let LS = [], QUIERE = DEFECTO.slice();
+function ponerLugares(tope) {
+  const ids = S.paso >= 0 ? DEFECTO : MTT.visibles(QUIERE, ORDEN, tope);
+  LS = TODOS.filter(l => ids.includes(l.id)); for (const k in IX) delete IX[k]; LS.forEach((l, i) => { IX[l.id] = i; });
+  for (const h of SUC) h.filas = h.en.filter(k => k in IX).map(k => IX[k]).sort((a, b) => a - b);
+}
 /* cómo se llama cada estado y cada reinado (MTT.nombre), con los espacios de cada idioma ya puestos */
 const nombres = Object.create(null);
 function nombre(o) { const k = o.tipo + o.id; if (!nombres[k]) { const v = MTT.nombre(T, o); nombres[k] = { n: prose(v.n), f: prose(v.f), c: prose(v.c) }; } return nombres[k]; }
@@ -49,7 +59,7 @@ const pagina = (c, lugar, l) => FUENTES[c] ? FUENTES[c][1] : MTT.pagina(LUGARES,
 /* ---------- estado ---------- */
 /* c: el año que hay bajo el corte, en la cuenta seguida y con decimales; z: cuántos años se ven de lado a lado; corte: lo que
    dura, un año o una vida; sel: lo elegido, un estado o un reinado (y entonces el corte dura lo que él) o un suceso */
-const S = { W: 1, H: 1, mob: false, low: false, ancha: false, c: 1492.5, z: EJE.ini, corte: 'ano', sel: null, raton: null, paso: -1, dirty: true, lee: true, guardar: 0, listo: false, hash: null, cajas: [0, 0], remide: 0, voz: 0, vozDe: null, todo: false };
+const S = { W: 1, H: 1, mob: false, low: false, ancha: false, c: 1492.5, z: EJE.ini, corte: 'ano', sel: null, raton: null, paso: -1, dirty: true, lee: true, guardar: 0, listo: false, hash: null, cajas: [0, 0], remide: 0, voz: 0, vozDe: null, todo: false, esperan: 0, nsub: DEFECTO.length };
 const G = { top: 0, bot: 1 };                    /* el hueco entre la cabecera y el pie */
 const L = {};                                    /* dónde va cada cosa: lo pone disponer() */
 const V = { ir: null, v: 0 };                    /* adónde se va, y el impulso que deja el dedo */
@@ -64,11 +74,11 @@ const dura = () => S.sel && S.sel.tipo !== 'h', corte = () => dura() ? MTT.tramo
    MINIMO o, en la baja, en BAJO. Al cambiar de tamaño o de parada se empieza de cero; si solo ha cambiado el alto del pie
    (apretar === true), no se afloja, para que no baile. En la baja, la cartela del recorrido va al lado del dibujo (LADO) y llega
    hasta el pie (--pie). */
-const cv = $('#scene'), stage = $('#stage'), dock = $('#dock'), arriba = $('.arriba'), cartela = $('#cartela'), lecturaEl = $('#lectura'), filaEl = $('.fila', dock), pasosEl = $('.pasos');
+const cv = $('#scene'), stage = $('#stage'), dock = $('#dock'), arriba = $('.arriba'), cartela = $('#cartela'), lecturaEl = $('#lectura'), filaEl = $('.fila', dock), pasosEl = $('.pasos'), subEl = $('.sub');
 let ctx = cv.getContext('2d'), dpr = 1;
 const APRIETO = ['ap1', 'ap2', 'ap3', 'ap4'], MINIMO = [432, 404, 376, 344], BAJO = [262, 250, 240, 232], ANCHA = 980, LADO = 560;
 const AIRE = 19;                                /* el sitio que el rótulo del corte tiene que conservar a un lado de la línea cuando esta se mueve, en veces el cuerpo de su letra: con menos se quedaría corto uno de cada veinte */
-function measure(apretar) {
+function measure(apretar, otra) {
   S.W = innerWidth; S.H = innerHeight; S.low = S.H < 560 && S.W > S.H; S.mob = S.W <= 760 && !S.low; S.ancha = S.W >= ANCHA && !S.low;
   root.classList.toggle('low', S.low); root.classList.toggle('ancha', S.ancha);
   if (apretar !== true) root.classList.remove(...APRIETO);
@@ -80,6 +90,11 @@ function measure(apretar) {
   const cw = Math.round(S.W * dpr), ch = Math.round(S.H * dpr);
   if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
   disponer(lado ? cartela.getBoundingClientRect().left - 12 : S.W); ANCHOS = new Map(); leido = null; S.lee = true; S.dirty = true; ponerPista(); ponerAviso();
+  /* si de los lugares pedidos hay más que antes sin sitio (la pantalla ha encogido, o los trae un enlace hecho en una mayor), se dice */
+  if (S.paso < 0) { const e = MTT.esperan(QUIERE, L.tope).length; if (e > S.esperan) avisar(prose(T.f.noCaben(e))); S.esperan = e; }
+  /* El subtítulo dice cuántos lugares se ven: con los de partida es el que trae la página, y no se toca. Al cambiarlo se mide otra
+     vez, una sola: una palabra más larga ensancha la marca, le quita hueco al aviso de entrada y puede partir el renglón */
+  if (LS.length !== S.nsub) { S.nsub = LS.length; txt(subEl, prose(T.f.subtitulo(LS.length))); if (!otra) measure(apretar, true); }
 }
 /* El aviso de entrada: cómo se lee el dibujo, en dos frases, hasta que se cierra con su botón; también para quien llega por un
    enlace a un año. No le quita sitio al dibujo ni lo tapa. Si cabe en el hueco de la cabecera, entre el título y las herramientas,
@@ -108,16 +123,17 @@ $('#av-x').addEventListener('click', () => {
 });
 /* si ese borde ya no está donde se midió */
 const movido = (el, lado, i) => Math.round(el.getBoundingClientRect()[lado]) !== S.cajas[i];
-/* Reparte el alto: el año del corte (cab), la regla (reg), la fila de los sucesos de otros lugares y los trece lugares. De cada
-   uno, ht es lo que se lleva el rótulo y hb, la banda. xr: hasta dónde llega; xh, hasta dónde llega el año del corte, que en la
+/* Reparte el alto: el año del corte (cab), la regla (reg), la fila de los sucesos de otros lugares y los lugares que se ven, que
+   son los que caben de los pedidos (tope: MTT.caben, guardándole a cada fila el alto con que aún asoman sus reinados). De cada
+   uno, ht es lo que se lleva el rótulo y hb, la banda (MTT.fila). xr: hasta dónde llega; xh, hasta dónde llega el año del corte, que en la
    estrecha comparte su renglón con los botones de suceso anterior y siguiente. xc: el sitio de la línea del corte.
    Junto a los extremos de la historia la línea se va de su sitio (MTT.corteX): hasta lo, hacia el primer año, y hasta hi, hacia
    hoy; gira dice si su rótulo puede pasarse a su izquierda, desde xn (MTT.linea). En un móvil de pie no hay sitio y no se mueve */
 function disponer(xr) {
-  const junto = S.mob || S.low, n = LS.length, hc = junto ? 29 : 38, ho = junto ? 0 : 25;
+  const junto = S.mob || S.low, hc = junto ? 29 : 38, ho = junto ? 0 : 25;
   L.junto = junto; L.cab = G.top; L.reg = G.top + hc; L.otros = L.reg + 20; L.ho = ho; L.y0 = L.otros + ho + 3;
-  L.lh = clamp((G.bot - L.y0) / n, 12, 62); L.y1 = L.y0 + L.lh * n; L.ht = L.lh >= 42 ? 19 : L.lh >= 29.5 ? 16.5 : L.lh >= 22 ? 15 : 12.5; L.zt = L.lh >= 36 ? 14.5 : L.lh >= 29.5 ? 13.5 : L.lh >= 22 ? 12.5 : 11;
-  L.hb = Math.max(4, L.lh - L.ht - (L.lh >= 40 ? 6 : L.lh >= 28 ? 3.5 : 2.5));
+  L.tope = MTT.caben(G.bot - L.y0, DEFECTO.length); ponerLugares(L.tope); const n = LS.length;
+  L.lh = clamp((G.bot - L.y0) / n, 12, 62); L.y1 = L.y0 + L.lh * n; Object.assign(L, MTT.fila(L.lh));
   L.xl = junto ? 0 : 158; L.xr = xr; L.xh = S.mob && pasosEl.offsetParent ? pasosEl.getBoundingClientRect().left - 2 : xr;
   const sitio = xn => MTT.linea(L.xl, L.xr, xn, AIRE * L.zt, junto, hoy + 1 - MTT.num(EJE.min), EJE.zMax);
   L.xc = sitio(0).xc; L.xn = junto ? 22 + Math.max(...LS.map((_, i) => ancho(lugarDe(i), L.zt - .5, 500))) : L.xl + 6; Object.assign(L, sitio(L.xn)); L.x = cx(S.c, S.z);
@@ -130,7 +146,7 @@ const C0 = MTT.num(EJE.min) + .5, C1 = hoy + .5;
 const ppa = () => (L.xr - L.xl) / S.z, cx = (c, z) => MTT.corteX(c, (L.xr - L.xl) / z, L.xc, L.lo, L.hi, C0, C1), X = y => L.x + (y - S.c) * ppa(), ANO = x => S.c + (x - L.x) / ppa();
 /* los reinados asoman debajo de los estados cuando la escala deja verlos */
 function fila(i) {
-  const y = L.y0 + i * L.lh, hay = LS[i].R.length && L.hb >= 8.5, k = clamp((ppa() - .5) / .5, 0, 1), hr = hay ? k * Math.min(L.hb * .45, L.hb >= 26 ? 14 : 7) : 0;
+  const y = L.y0 + i * L.lh, hay = LS[i].R.length && L.hb >= MTT.REINOS, k = clamp((ppa() - .5) / .5, 0, 1), hr = hay ? k * Math.min(L.hb * .45, L.hb >= 26 ? 14 : 7) : 0;
   return { y, yb: y + L.ht, hs: L.hb - hr - (hr > 0 ? 1.5 : 0), yr: y + L.ht + L.hb - hr, hr };
 }
 
@@ -226,8 +242,9 @@ function lugar(l, i, a, b) {
    si no hay sitio para ella */
 const enCorte = (h, a, b) => S.sel === h || (a === b ? Math.abs(h.y - a) < .51 || h.y0 <= a && a <= h.y1 : h.y >= a && h.y < b);
 /* El dibujo enciende un suceso en todos los años de su duda; una frase, solo si todas sus fuentes lo ponen en ese año. El que se ha
-   elegido se dice siempre y, si es dudoso, con un «hacia» */
-const justo = h => h.y0 === h.y1 && !h.x.ca, delAno = a => SUC.filter(h => S.sel === h || justo(h) && enCorte(h, a, a)).sort((p, q) => (q === S.sel) - (p === S.sel) || p.p - q.p);
+   elegido se dice siempre y, si es dudoso, con un «hacia». Y el de un lugar que no está en pantalla se dibuja, con los de otros
+   lugares, pero ni la frase ni la pregunta lo sacan por su cuenta (seDice): solo si se elige */
+const justo = h => h.y0 === h.y1 && !h.x.ca, seDice = h => MTT.seDice(h, IX), delAno = a => SUC.filter(h => S.sel === h || seDice(h) && justo(h) && enCorte(h, a, a)).sort((p, q) => (q === S.sel) - (p === S.sel) || p.p - q.p);
 function sucesos(a, b) {
   for (const h of SUC) {
     const x = X(h.y); if (x < L.xl - 6 || x > L.xr + 6) continue;
@@ -301,12 +318,13 @@ function rotulos(a, b) {
     ocupa[i].push(izq ? [x0 - 12, L.x + 4] : [L.x - 4, x + 12]); CAJAS.push(izq ? [x0, L.x + 4, y - z, y + 4] : [L.x - 4, x, y - z, y + 4]);
   });
   if (L.junto) { nada(); return; }
-  /* los nombres de los sucesos, donde caben, por orden de preferencia y, con la misma, del más cercano al corte al más lejano */
+  /* los nombres de los sucesos, donde caben, por orden de preferencia y, con la misma, del más cercano al corte al más lejano.
+     Los de un lugar que no está en pantalla van los últimos: se escriben donde queda sitio, y no se lo quitan a ningún otro */
   /* En «En otros lugares», como en las filas de los lugares, los rombos van en su línea y los nombres encima: escritos a su
      altura, un nombre tapaba los rombos de los sucesos vecinos (dos de cada tres nombres tapaban alguno) */
   const otros = [[L.x - 4, L.x + 4]], zs = 12.5;
   letra(z, 600); ctx.fillStyle = TENUE; ctx.fillText(T.ui.otros, 20, L.otros + L.ho - 2);
-  for (const h of SUC.filter(h => X(h.y) > L.xl + 4 && X(h.y) < L.xr - 4).sort((p, q) => p.p - q.p || Math.abs(p.y - S.c) - Math.abs(q.y - S.c))) {
+  for (const h of SUC.filter(h => X(h.y) > L.xl + 4 && X(h.y) < L.xr - 4).sort((p, q) => seDice(q) - seDice(p) || p.p - q.p || Math.abs(p.y - S.c) - Math.abs(q.y - S.c))) {
     const x = X(h.y), s = nomS(h), w = ancho(s, zs, 500), luz = enCorte(h, a, b);
     if (h.filas.length && L.lh < 29) continue;
     for (const i of h.filas.length ? h.filas : [-1]) {
@@ -321,13 +339,20 @@ function rotulos(a, b) {
 function cabecera(a, b) {
   const inst = a === b, s = dura() ? S.sel : null, y = anoDe(), v = b > hoy + .6;
   let t = prose(inst ? fAno(y) : s ? (s.i.a === s.i.b && (!s.z || s.z.a === s.z.b) ? T.f.tramo(fEx(s.i), s.z ? fEx(s.z) : T.ui.hoy, s.z && s.z.a < 0) : T.f.entre(fEx(s.i), s.z ? fEx(s.z) : T.ui.hoy)) : T.f.tramo(fAno(a), v ? T.ui.hoy : fAno(b - 1 + 1), a < 0 && b < 0));
-  const d = prose(inst ? T.f.hace(hoy - y, ent(hoy - y)) : s ? (L.junto ? '' : nombre(s).n + ', ') + fDura(s) : L.junto ? T.f.anos(VIDA) : T.f.unaVida(VIDA));
-  const zd = L.junto ? 13.5 : 15, Y = L.cab + (L.junto ? 23 : 28), zt = L.junto ? 23 : 30, con = 12 + ancho(d, zd, 400), h = !L.junto && inst ? delAno(a)[0] : null, n = h ? nomS(h) : '';
+  /* En el móvil tumbado, lo que dura va sin el nombre de lo elegido, que ya está en su banda. Si su lugar no está en pantalla no
+     hay banda que lo diga, y la lectura ahí no se ve: el nombre va aquí, y más abajo se acorta o se quita si con él no cabe */
+  const fuera = !!s && L.junto && !(s.en in IX);
+  let d = prose(inst ? T.f.hace(hoy - y, ent(hoy - y)) : s ? (L.junto && !fuera ? '' : nombre(s).n + ', ') + fDura(s) : L.junto ? T.f.anos(VIDA) : T.f.unaVida(VIDA));
+  const zd = L.junto ? 13.5 : 15, Y = L.cab + (L.junto ? 23 : 28), zt = L.junto ? 23 : 30, h = !L.junto && inst ? delAno(a)[0] : null, n = h ? nomS(h) : ''; let con = 12 + ancho(d, zd, 400);
   /* El año cuelga de la línea. Cuando esta se va hacia el borde y a su derecha ya no cabe con lo que hace de él, se queda a la
      distancia justa para caber; nunca más a la izquierda que con la línea en su sitio. El nombre del suceso no cuenta: se pone
      si después cabe, como siempre, para que el año no dé saltos al pasar de un suceso a otro */
   let x = L.junto && !inst ? 12 : L.x + 8; if (x > L.xc + 8) x = Math.max(L.xc + 8, Math.min(x, L.xh - 11 - ancho(t, zt, 800, FD) - con));
   const cabe = (z, mas) => x + ancho(t, z, 800, FD) + mas <= L.xh - 10, baja = (mas, min) => { let z = zt; while (z > min && !cabe(z, mas)) z--; return z; };
+  /* el nombre de lo que no tiene fila: si con lo que duró no cabe, ni con los años tan pequeños como se dejan para lo que duró, va
+     él solo, que lo que duró ya lo dicen los años; y lo último, lo que duró sin nombre, como cuando la fila se ve. No se usa el
+     nombre corto: está pensado para leerse en su fila («Roma», «Japón»), y aquí no hay fila */
+  if (fuera && !cabe(zt, con)) for (const o of [d, nombre(s).n, prose(fDura(s))]) { d = o; con = 12 + ancho(d, zd, 400); if (cabe(17, con)) break; }
   /* si con lo que duró la letra se queda en nada, va sola, que lo que duró ya lo dice la lectura; y si aun así no cabe, porque sus dos
      extremos están en duda, del año más antiguo al más reciente */
   let z = baja(con, 17); if (!cabe(z, con)) z = baja(0, 13);
@@ -350,7 +375,7 @@ function lecturas() {
     /* de los lugares de los `k` sucesos que cuenta la frase (o del que está en la pregunta), delante los que tienen a quién nombrar, y
        fuera los demás; pero el último sitio es siempre para alguien de otro lugar */
     const elige = (n, k, ya) => { const v = hs.slice(0, k || 1), en = [...new Set(v.flatMap(h => h.en))], antes = MTT.deCasa(T, LS, en, a, v.map(fraS).join(' ')).slice(0, n - 1); return MTT.elige(LS, a, n, en.filter(i => !antes.includes(i)), ya, antes); };
-    const imp = MTT.imperios(LS, a), cerca = SUC.filter(h => !hs.includes(h) && Math.abs(h.y - a) <= Math.max(12, 34 / ppa())).sort((p, q) => Math.abs(p.y - a) - Math.abs(q.y - a) || p.p - q.p);
+    const imp = MTT.imperios(LS, a), cerca = SUC.filter(h => !hs.includes(h) && seDice(h) && Math.abs(h.y - a) <= Math.max(12, 34 / ppa())).sort((p, q) => Math.abs(p.y - a) - Math.abs(q.y - a) || p.p - q.p);
     /* Lo que la frase calla: en cuántos lugares más hay algo bajo el corte. No cuentan los que nombra ni los de los imperios que
        reparte (ocupa); los del suceso del año, si no los nombra, sí. Así, en todas las versiones, nombrados y callados suman los
        lugares que tienen algo. Va al final de la lista de nombres, y abre «Lugar por lugar» */
@@ -365,8 +390,11 @@ function lecturas() {
        lugares a una frase de cada cinco, y en inglés, a dos de cada tres */
     return [...[[2, 6, 2, 3], [2, 5, 2, 2], [2, 5, 2, 0], [2, 5, 1, 0], [2, 4, 1, 0], [2, 4, 0, 0], [1, 4, 0, 0], [0, 5, 0, 0], [0, 4, 0, 0], [0, 3, 0, 0], [0, 3, 0, 0, 1], [0, 2, 0, 0], [0, 2, 0, 0, 1]].map(([k, n, i, c, b]) => [quien(k, n, i, b), i && ocupa(i), c && lejos(c)].filter(Boolean).join(' ')), escueta(2), solos(3), solos(2), quien(0, 1), solos(1), solos(1, true), solos(1, true, true)];
   }
-  const s = dura() ? S.sel : null, cuenta = LS.map(l => ({ l: l.id, n: MTT.cuantos(l, a, b) })).filter(x => x.n > 1 && !(s && x.l === s.en)).sort((p, q) => q.n - p.n), dentro = SUC.filter(h => h.y >= a && h.y < b && (!s || h.x !== s.i && h.x !== s.z)).sort((p, q) => p.p - q.p);
-  const abre = s ? T.f.elegido(B(nombre(s).f), fEx(s.i), s.z ? fEx(s.z) : T.ui.hoy, fDura(s)) : T.f.vida(B(T.f.deA(fAno(a), b > hoy ? T.ui.hoy : fAno(b))), VIDA);
+  const s = dura() ? S.sel : null, cuenta = LS.map(l => ({ l: l.id, n: MTT.cuantos(l, a, b) })).filter(x => x.n > 1 && !(s && x.l === s.en)).sort((p, q) => q.n - p.n), dentro = SUC.filter(h => h.y >= a && h.y < b && (!s || h.x !== s.i && h.x !== s.z) && (seDice(h) || !!s && h.en.includes(s.en))).sort((p, q) => p.p - q.p);      /* lo que pasó en el lugar de lo elegido se dice aunque ese lugar no se vea */
+  /* lo elegido lleva su lugar si su fila no está en pantalla (se llega a ello desde «Lugar por lugar» o con un enlace): sin una
+     banda marcada que lo señale, la frase dice de dónde es */
+  const suyo = () => { const n = B(nombre(s).f); return s.en in IX ? n : T.f.alguien(n, enLugar(s.en)); };
+  const abre = s ? T.f.elegido(suyo(), fEx(s.i), s.z ? fEx(s.z) : T.ui.hoy, fDura(s)) : T.f.vida(B(T.f.deA(fAno(a), b > hoy ? T.ui.hoy : fAno(b))), VIDA);
   /* cuántos reinados cupieron en ese tiempo o, si apenas hubo relevos, con quién coincidió de principio a fin; si solo fueron uno
      o dos, no se dice: parecería que no había nadie más */
   const todo = n => MTT.enteros(LS, s ? Math.min(a, s.i0) : a, s ? Math.max(b, s.z1) : b, n, s ? [s.en] : [], s ? [MTT.mismo(s)] : []), varios = cuenta.length < 2 && todo(3).length === 3;
@@ -375,7 +403,7 @@ function lecturas() {
   /* de más larga a más corta. Cuando hay poco sitio van por delante los recuentos, que hablan de todo el tramo: un suceso solo, el
      primero, suele ser el del año en que empieza */
   const V = []; for (const [k, m] of [[5, 5], [5, 4], [4, 3], [3, 3], [3, 2], [2, 2], [2, 1], [3, 0], [1, 1], [2, 0], [0, 2], [1, 0], [0, 1], [0, 0]]) V.push([abre, k && con(k), m && pasa(m)].filter(Boolean).join(' '));
-  if (s) V.push(T.f.elegidoBreve(B(nombre(s).f), fDura(s)), T.f.elegidoBreve(B(nombre(s).c), fDura(s)));
+  if (s) V.push(T.f.elegidoBreve(suyo(), fDura(s)), T.f.elegidoBreve(B(nombre(s).c), fDura(s)));
   return V;
 }
 function leer1() {
@@ -499,23 +527,44 @@ function vecina(d) {
 /* el botón de la ficha: lleva a su año, o cambia entre cortar por lo que dura y cortar por un año */
 function verFicha() { const o = ficha; dFicha.close(); if (o.tipo !== 'h' && S.sel && S.sel.tipo === o.tipo && S.sel.id === o.id) { S.corte = 'ano'; ponAno(Math.floor(o.ic)); } else elegir(o); }
 
-/* Los trece lugares, uno a uno: la misma lectura que el dibujo, entera y sin límite de sitio. Cada nombre abre su ficha, y debajo
-   lleva de cuándo a cuándo, dentro del mismo botón de 44 px para que la lista no se alargue */
+/* Los lugares, uno a uno: la misma lectura que el dibujo, entera y sin límite de sitio. Cada nombre abre su ficha, y debajo
+   lleva de cuándo a cuándo, dentro del mismo botón de 44 px para que la lista no se alargue.
+   Primero van los que se ven, con «Quitar» debajo de su nombre; después, los que no, que se leen igual, con «Poner». Caben los que
+   caben (L.tope): con la pantalla llena no se pone ninguno hasta quitar otro, y nunca quedan menos de dos. Arriba se dice cuántos
+   se ven, de cuántos, y si cabe alguno más; si alguno de los pedidos espera sitio; y, cuando quedan dos, que no se quitan más. Con el recorrido abierto se ven los de
+   partida, y aquí ni se quita ni se pone */
 function pintarLista() {
-  const [a, b] = corte(), s = dura() ? S.sel : null; let k = 0; items = [];
+  const [a, b] = corte(), s = dura() ? S.sel : null, fijo = S.paso >= 0; let k = 0; items = [];
   txt($('#li-tit'), prose(a === b ? T.f.enAno(fAno(anoDe())) : s ? nombre(s).n : T.f.deA(fAno(a), b > hoy ? T.ui.hoy : fAno(b))));
   const h = a === b && suceso(); txt($('#li-que'), prose(s ? T.f.deA(fEx(s.i), s.z ? fEx(s.z) : T.ui.hoy) + ' · ' + fDura(s) : h ? nomS(h) : a === b ? T.f.hace(hoy - anoDe(), ent(hoy - anoDe())) : T.f.unaVida(VIDA)));
   const boton = o => { items.push(o); return `<button type="button" class="ir${o.tipo === 'e' ? ' estado' : ''}" data-k="${k++}"><span>${esc(nombre(o).n)}</span><small>${esc(prose(fechas(o)))}</small></button>`; };
-  htm($('#li-dl'), LS.map(l => {
+  const fuera = TODOS.filter(l => !(l.id in IX)), sitio = Math.min(L.tope, TODOS.length) - LS.length, espera = fijo ? [] : MTT.esperan(QUIERE, L.tope);
+  const mando = (l, pon) => { const n = prose(T.lugares[l.id].n); return fijo ? '' : `<button type="button" class="qp" data-l="${l.id}" data-q="${pon ? 'pon' : 'quita'}" aria-label="${esc(pon ? T.f.poner(n) : T.f.quitar(n))}"${(pon ? sitio > 0 : QUIERE.length > MTT.MIN_LUGARES) ? '' : ' disabled'}>${esc(pon ? T.ui['lista.poner'] : T.ui['lista.quitar'])}</button>`; };
+  const fila = (l, pon) => {
     const q = MTT.quien(l, a, b), E = q.E.slice().sort((x, y) => x.o - y.o || x.im - y.im), de = r => a === b ? MTT.deQuien(r, l, a) : null, v = [];
     const R = q.R.filter(de).concat(q.R.filter(r => !de(r)));      /* como en el rótulo del corte: primero, quién reina con su estado detrás; después, quien no es de ninguno */
     R.forEach((r, j) => { v.push(r); const e = de(r); if (e && (j + 1 === R.length || de(R[j + 1]) !== e) && !v.includes(e)) v.push(e); });
-    return `<dt>${esc(prose(T.lugares[l.id].n))}</dt><dd>${v.concat(E.filter(e => !v.includes(e))).map(boton).join('') || '<span>' + esc(prose(T.ui.nada)) + '</span>'}</dd>`;
-  }).join(''));
+    return `<dt${fijo ? ' class="solo"' : ''}><span>${esc(prose(T.lugares[l.id].n))}</span>${mando(l, pon)}</dt><dd>${v.concat(E.filter(e => !v.includes(e))).map(boton).join('') || '<span>' + esc(prose(T.ui.nada)) + '</span>'}</dd>`;
+  };
+  htm($('#li-dl'), LS.map(l => fila(l, false)).join('')); htm($('#li-dl2'), fuera.map(l => fila(l, true)).join(''));
+  txt($('#li-cuenta'), prose(fijo ? T.ui['lista.recorrido'] : T.f.enPantalla(LS.length, TODOS.length, sitio, espera.map(id => T.lugares[id].n), QUIERE.length <= MTT.MIN_LUGARES)));
+  $('#li-fuera').hidden = !fuera.length; $('#li-lleno').hidden = fijo || sitio > 0 || !fuera.length; $('#li-partida').hidden = fijo || !MTT.escribe(QUIERE, DEFECTO);
 }
 let items = [];
 function abrirLista() { pintarLista(); abrir('#d-lista'); dLista.scrollTop = 0; quitarPista(); }
-$('#li-dl').addEventListener('click', e => { const b = e.target.closest('.ir'); if (b) abrirFicha(items[+b.dataset.k]); });
+/* Quitar o poner un lugar cambia el dibujo en el acto: se vuelve a medir, a pintar y a leer, y se guarda. En la lista, el foco se
+   queda en el mando que ocupa el sitio del que se ha pulsado, para seguir desde ahí; si en su parte no queda ninguno, pasa al
+   primero de la otra, y si tampoco, a cerrar */
+function mudar(quiere, b) {
+  const dl = b && b.closest('dl'), i = dl ? $$('.qp', dl).indexOf(b) : 0;
+  QUIERE = quiere; measure(); guardarLuego(); if (!dLista.open) return; pintarLista();
+  const v = dl ? $$('.qp:not(:disabled)', dl) : [], f = v[Math.min(i, v.length - 1)] || $('.qp:not(:disabled)', dLista) || $('.x', dLista); f.focus();
+}
+dLista.addEventListener('click', e => {
+  const b = e.target.closest('.ir'), q = e.target.closest('.qp'); if (b) abrirFicha(items[+b.dataset.k]);
+  else if (q && !q.disabled) mudar(q.dataset.q === 'pon' ? MTT.pon(QUIERE, q.dataset.l, DEFECTO) : MTT.quita(QUIERE, q.dataset.l), q);
+});
+$('#li-partida').addEventListener('click', () => mudar(DEFECTO.slice(), null));
 
 /* ---------- buscar un suceso o un año ---------- */
 /* La lista va por el año más temprano que dan las fuentes de cada suceso, y de ese año es el siglo bajo el que sale: por el
@@ -565,11 +614,15 @@ const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irP
 /* ---------- enlace y memoria ---------- */
 /* El estado es una cadena: el año del corte y, tras «&», lo que no vale lo de siempre. Va en el hash (#1492&e=america) y, igual, en
    localStorage. z: cuántos años se ven; v=vida, el corte de una vida; e: el suceso elegido; s: el estado o el reinado, con su
-   lugar delante (mex.azteca). Los ids no se traducen. */
+   lugar delante (mex.azteca); l: los lugares pedidos, si no son los de partida (l=mex,esp,cor). Los ids no se traducen.
+   Un enlace que no dice qué lugares no cambia los que hubiera: los de partida, para quien llega de nuevas; los suyos, para quien
+   ya había elegido otros. Y los que trae se buscan en el catálogo (MTT.pide): lo que no es un lugar no cuenta, y con menos de
+   dos no se cambia nada, ni al llegar (start) ni con la página ya abierta (aplicar) */
 function estado() {
   const s = S.sel, c = V.ir ? V.ir.c : S.c, z = Math.round(V.ir ? V.ir.z : S.z), p = [String(MTT.ano(Math.floor(c)))];
   if (z !== EJE.ini) p.push('z=' + z); if (S.corte === 'vida' && !s) p.push('v=vida');
   if (s) p.push(s.tipo === 'h' ? 'e=' + s.id : 's=' + s.lugar + '.' + s.id);
+  const l = MTT.escribe(QUIERE, DEFECTO); if (l) p.push('l=' + l);
   return p.join('&');
 }
 function leer(str) {
@@ -579,6 +632,7 @@ function leer(str) {
   return o;
 }
 function aplicar(o) {
+  if (o.l !== undefined) { const q = MTT.pide(o.l, ORDEN, DEFECTO); if (q && q.join() !== QUIERE.join()) { QUIERE = q; measure(); } }
   V.ir = null; V.v = 0; S.sel = null; S.corte = o.v === 'vida' ? 'vida' : 'ano';
   S.z = /^\d{1,4}$/.test(o.z || '') ? +o.z : EJE.ini; S.c = MTT.num(o.y) + .5; tope();
   if (o.e && o.e in H && H[o.e].p) { S.sel = H[o.e]; S.c = Math.floor(S.sel.y) + .5; S.corte = 'ano'; }
@@ -761,16 +815,19 @@ function ponerPista() {
     for (const x of xs) { const k = tapa(x, y); if (!mejor || k < mejor.k) mejor = { x, y, k }; if (!k) break; }
     if (mejor && !mejor.k) break;
   }
-  if (!mejor) mejor = { x: (L.xl + L.xr - w) / 2, y: L.y0 + L.lh * 6.2 };
+  if (!mejor) mejor = { x: (L.xl + L.xr - w) / 2, y: L.y0 + L.lh * Math.min(6.2, n * .48) };
   hint.style.left = Math.round(mejor.x + w / 2) + 'px'; hint.style.top = Math.round(mejor.y) + 'px';
 }
-function darPista() { hint.classList.remove('off'); pista = setTimeout(quitarPista, 9000); ponerPista(); }
+/* el mismo sitio sirve para decir, también un rato, que alguno de los lugares pedidos no cabe (measure) */
+function avisar(s) { txt(hint, s); hint.classList.remove('off'); clearTimeout(pista); pista = setTimeout(quitarPista, 9000); ponerPista(); }
+function darPista() { avisar(T.ui['pista']); }
 function quitarPista() { clearTimeout(pista); hint.classList.add('off'); }
 
 /* ---------- arranque ---------- */
 /* lo que queda fuera, y de dónde sale cada cosa */
 $('#notas').innerHTML = T.notas.map(n => `<div class="nota"><h3>${esc(prose(n.t))}</h3><p>${esc(prose(n.d))}</p></div>`).join('')
   + `<div class="nota"><h3>${esc(T.ui['fuentes'])}</h3><p>${[...new Set(['met', ...Object.values(FUENTES).map(f => f[0])])].filter(c => T.fuentes[c]).map(c => esc(prose(T.fuentes[c]))).join('. ')}.</p></div>`;
+txt($('#ay-lugares'), prose(T.f.hayLugares(TODOS.length, DEFECTO.length)));
 addEventListener('resize', () => measure());
 /* la cabecera y el pie cambian de alto sin que cambie la ventana (el aviso de idioma al cerrarlo, por ejemplo) */
 if (window.ResizeObserver) {
@@ -781,7 +838,8 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => meas
 /* un peso de letra que solo usa el dibujo se pide al escribir con él y llega cuando ya está pintado: hay que volver a medir y pintar */
 if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => measure());
 (function start() {
-  measure(); let o = leer(location.hash.slice(1)), nueva = false; if (!o) { try { o = leer(localStorage.getItem(CLAVE)); } catch (e) {} nueva = !o; }
+  measure(); let o = leer(location.hash.slice(1)), g = null, nueva = false; try { g = leer(localStorage.getItem(CLAVE)); } catch (e) {}
+  if (!o) { o = g; nueva = !o; } else if ((o.l === undefined || !MTT.pide(o.l, ORDEN, DEFECTO)) && g && g.l !== undefined) o.l = g.l;      /* el enlace no dice qué lugares, o los dice mal: los que uno tenía */
   aplicar(o || leer(EJE.entrada)); S.hash = location.hash.slice(1) || null; S.listo = true; if (nueva) darPista();
 })();
 requestAnimationFrame(frame);

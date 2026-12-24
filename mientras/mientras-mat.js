@@ -6,12 +6,12 @@
      MTT.extremo(lecturas)           de la más antigua a la más reciente: lo que mide el extremo de una banda
      MTT.certeza(extremo, casa)      cómo de firme es ese extremo, según lo que dicen sus lecturas
      MTT.conTiempo(HITOS, DE, EN)    los hitos de aquí y los que vienen de «Hace cuánto», juntos
-     MTT.monta(datos, hoy)           los trece lugares, con sus estados y sus reinados colocados en el eje
+     MTT.monta(datos, hoy)           los lugares, con sus estados y sus reinados colocados en el eje
      MTT.quien(lugar, a, b)          quién había en un año (a = b) o a lo largo de un tramo
      MTT.cuantos(lugar, a, b)        cuántos reinados hubo en un tramo, donde no falta ninguno en la lista
      MTT.firme(cosa, a)              si todas sus fuentes la dan por presente en ese año
      MTT.deQuien(reinado, lugar, a)  de cuál de los estados de su fila es un reinado en ese año, si se sabe
-     MTT.elige(LS, a, n, sin)        a quién nombrar en un año, cuando no caben los trece lugares: se turnan (MTT.turno)
+     MTT.elige(LS, a, n, sin)        a quién nombrar en un año, cuando no caben todos los lugares que se ven: se turnan (MTT.turno)
      MTT.deCasa(T, LS, en, a, dicho) de los lugares de un suceso, en cuáles hay que decir quién reinaba
      MTT.enteros(LS, a, b, n, sin)   lo mismo, entre quienes estuvieron todo un tramo
      MTT.dura(cosa)                  cuántos años duró, como poco y como mucho
@@ -21,6 +21,8 @@
      MTT.huecos(lugar, a, b)         los años sin reinado entre dos fechas
      MTT.pagina(LUGARES, c, l, ano)  la página del museo Met de la lectura `c` de un año en ese lugar
      MTT.paso(px, min)               cada cuántos años lleva una marca la regla
+     MTT.fila(alto)                  lo que mide una fila por dentro: su rótulo, su letra y sus bandas
+     MTT.caben, pide, escribe, visibles, esperan, pon, quita      los lugares que se ven, de todos los que hay (más abajo)
    Un año es un tramo: el 1492 va de 1492,0 a 1493,0. Lo que ocurre en un año se coloca en su mitad, y un corte por un año
    pasa por ahí. Si ese año hubo un relevo, el corte da a quien llega. */
 const MTT = (() => {
@@ -102,7 +104,7 @@ function conTiempo(HITOS, DE, EN) {
   return H;
 }
 
-/* Los trece lugares listos para dibujar, y los hitos. Cada estado y cada reinado: { id, lugar, tipo: 'e' | 'r', i, z, im, zm…,
+/* Los lugares listos para dibujar, y los hitos. Cada estado y cada reinado: { id, lugar, tipo: 'e' | 'r', i, z, im, zm…,
    tramos }; los reinados de otro lugar que se le prestan a este llevan `en`, dónde se dibujan, y `de`, el estado que los trae.
    Cada hito: { id, en, p, x, y } */
 function monta({ LUGARES, HITOS, ESTADOS, REINADOS }, hoy) {
@@ -198,7 +200,7 @@ function nombre(T, o) {
 const palabras = s => s.split(/[^\p{L}]+/u), propia = w => /^\p{Lu}/u.test(w || ''), pila = s => palabras(s).filter((w, i, v) => propia(w) && !propia(v[i - 1]));
 function deCasa(T, LS, en, a, dicho) {
   const ya = palabras(dicho);
-  return en.filter(i => { const r = reina(LS.find(l => l.id === i), a); return r && r.en === r.lugar && !pila(nombre(T, r).n).some(w => ya.includes(w)); });
+  return en.filter(i => { const l = LS.find(l => l.id === i), r = l && reina(l, a); return r && r.en === r.lugar && !pila(nombre(T, r).n).some(w => ya.includes(w)); });      /* un lugar del suceso que no está entre los que se ven no cuenta */
 }
 
 /* De cuál de los estados de su fila (l) es un reinado en un instante, para decirlo en el rótulo del corte; null, si de ninguno o
@@ -292,6 +294,42 @@ const alto = (hs, n) => hs / n - (n > 1 ? Math.min(1, hs / n / 4) : 0);
    k + 1; yb es donde empiezan las bandas, y hs, lo que ocupan entre todas */
 const raya = (k, n, yb, hs, ht, min) => Math.min(yb + k * hs / n, yb + hs - (n - k) * Math.min(min, (hs + ht - 2) / n));
 
-return { num, ano, lee, leeReino, extremo, certeza, coloca, relevo, filas, conTiempo, monta, toca, quien, cuantos, firme, deQuien, mismo, elige, enteros, dura, tramo, nombre, deCasa, imperios, huecos, pagina, paso, corteX, corteAno, corteCasa, linea, aIzquierda, seVeTodo, ROCE, PASOS, rueda, turno, callados, alto, raya };
+/* Lo que mide una fila por dentro, según su alto (lh): ht, el renglón de su rótulo; zt, el cuerpo de su letra; hb, el alto de sus
+   bandas. Los reinados asoman debajo de los estados si a las bandas les quedan REINOS píxeles, y eso pasa desde FILA píxeles de
+   fila: es lo que se le guarda a cada una al contar cuántas caben */
+const REINOS = 8.5, FILA = 26;
+const fila = lh => { const ht = lh >= 42 ? 19 : lh >= 29.5 ? 16.5 : lh >= 22 ? 15 : 12.5; return { ht, zt: lh >= 36 ? 14.5 : lh >= 29.5 ? 13.5 : lh >= 22 ? 12.5 : 11, hb: Math.max(4, lh - ht - (lh >= 40 ? 6 : lh >= 28 ? 3.5 : 2.5)) }; };
+
+/* Los lugares que se ven. Hay más de los que caben: de partida se ven unos (defecto) y los demás están en la reserva. Lo que pide
+   el visitante es una lista: primero los de partida que conserva, en su orden, y detrás los que ha puesto, por el orden en que los
+   puso. Se ven los primeros que caben, siempre de oeste a este, que es el orden del catálogo (orden); los últimos en llegar son
+   los primeros que se quedan sin sitio cuando la pantalla encoge, y esperan a que lo haya.
+     caben(alto, fijo)            cuántas filas caben en ese alto guardándole FILA píxeles a cada una; nunca menos que las de partida (fijo)
+     pide(texto, orden, defecto)  la lista que trae un enlace («mex,esp,cor»), ya en su orden; null si no vale: menos de MIN_LUGARES conocidos
+     escribe(quiere, defecto)     la lista como va en el enlace; nada si es la de partida, que no se escribe
+     visibles(quiere, orden, n)   de la lista, los n primeros, de oeste a este
+     esperan(quiere, n)           los que no caben
+     pon(quiere, id, defecto)     la lista con un lugar más
+     quita(quiere, id)            y con uno menos, si quedan al menos MIN_LUGARES */
+const MIN_LUGARES = 2;
+const caben = (alto, fijo) => Math.max(fijo, Math.floor(alto / FILA));
+const enOrden = (v, defecto) => [...defecto.filter(id => v.includes(id)), ...v.filter(id => !defecto.includes(id))];
+function pide(s, orden, defecto) {
+  const hay = Object.create(null), v = []; for (const id of orden) hay[id] = true;
+  for (const id of String(s).split(',')) if (hay[id] && !v.includes(id)) v.push(id);
+  return v.length < MIN_LUGARES ? null : enOrden(v, defecto);
+}
+const escribe = (quiere, defecto) => quiere.join() === defecto.join() ? '' : quiere.join(',');
+const visibles = (quiere, orden, n) => { const v = quiere.slice(0, n); return orden.filter(id => v.includes(id)); };
+const esperan = (quiere, n) => quiere.slice(n);
+const pon = (quiere, id, defecto) => quiere.includes(id) ? quiere : enOrden([...quiere, id], defecto);
+const quita = (quiere, id) => quiere.length <= MIN_LUGARES ? quiere : quiere.filter(x => x !== id);
+/* Lo que la frase dice por su cuenta. Un suceso de un lugar que no está en pantalla se dibuja con los de otros lugares y se puede
+   elegir, pero la frase habla de las filas que se ven y no lo saca ella: así, un lugar que entra en la reserva no le cambia la
+   frase a quien no lo ha puesto. Los que no son de ningún lugar de la lista (la Reforma) y los que vienen de «Hace cuánto» (t)
+   se dicen siempre, como antes de que los lugares se pudieran quitar y poner. ix: las filas que se ven, por lugar */
+const seDice = (h, ix) => !h.en.length || !!h.t || h.en.some(k => k in ix);
+
+return { num, ano, lee, leeReino, extremo, certeza, coloca, relevo, filas, conTiempo, monta, toca, quien, cuantos, firme, deQuien, mismo, elige, enteros, dura, tramo, nombre, deCasa, imperios, huecos, pagina, paso, corteX, corteAno, corteCasa, linea, aIzquierda, seVeTodo, ROCE, PASOS, rueda, turno, callados, alto, raya, fila, REINOS, FILA, MIN_LUGARES, caben, pide, escribe, visibles, esperan, pon, quita, seDice };
 })();
 if (typeof module !== 'undefined') module.exports = MTT;

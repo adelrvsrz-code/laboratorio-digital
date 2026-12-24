@@ -171,15 +171,17 @@ const EXPOS = {
       return VISTAS.includes(v) && Object.keys(o).every(k => Object.keys(admite[v]).includes(k) && admite[v][k](o[k]));
     } },
   mientras: { rutas: { es: 'mientras-tanto/', en: 'en/meanwhile/' }, tinte: '#5ee0ff',
-    fuentes: ['../mientras/mientras-mat.js', '../mientras/mientras-data.js'], da: ['MTT', 'HOY', 'EJE', 'LUGARES', 'FUENTES', 'HITOS', 'ESTADOS', 'REINADOS', 'EN_TIEMPO'], modulos: { PARTES: '../mientras/mientras-partes.js' },
-    /* el año del corte y, tras «&», z (cuántos años se ven), v=vida (el corte de una vida) y o bien e (un suceso de los que se
-       ofrecen, en su año) o bien s (un estado o un reinado, con su lugar delante: mex.azteca) */
-    vale: ({ MTT, HOY, EJE, HITOS, ESTADOS, REINADOS, PARTES }, h) => {
+    fuentes: ['../mientras/mientras-mat.js', '../mientras/mientras-data.js'], da: ['MTT', 'HOY', 'EJE', 'LUGARES', 'DEFECTO', 'FUENTES', 'HITOS', 'ESTADOS', 'REINADOS', 'EN_TIEMPO'], modulos: { PARTES: '../mientras/mientras-partes.js' },
+    /* el año del corte y, tras «&», z (cuántos años se ven), v=vida (el corte de una vida), o bien e (un suceso de los que se
+       ofrecen, en su año) o bien s (un estado o un reinado, con su lugar delante: mex.azteca) y l (los lugares que se ven, si no
+       son los de partida: sus ids con comas, escritos como los escribe la página) */
+    vale: ({ MTT, HOY, EJE, LUGARES, DEFECTO, HITOS, ESTADOS, REINADOS, PARTES }, h) => {
       const m = /^(-?[1-9]\d{0,3})(?:&(.+))?$/.exec(h), o = Object.create(null), tiene = (c, k) => Object.prototype.hasOwnProperty.call(c, k); if (!m || +m[1] < EJE.min || +m[1] > HOY) return false;
       for (const kv of m[2] ? m[2].split('&') : []) { const i = kv.indexOf('='), k = kv.slice(0, i); if (i < 1 || k in o) return false; o[k] = kv.slice(i + 1); }
       const suyo = ({ a, b }) => MTT.ano(Math.floor((MTT.num(a) + MTT.num(b) + 1) / 2)) === +m[1], suceso = x => PARTES.sucesos('es').some(s => s.id === x && suyo(s)) || tiene(HITOS, x) && !!(HITOS[x][2] || {}).p && suyo(MTT.extremo(MTT.lee(HITOS[x][1])));
       const de = x => { const [l, id, otro] = x.split('.'); return otro === undefined && [ESTADOS, REINADOS].some(c => tiene(c, l) && c[l].some(v => v[0] === id)); };
-      const admite = { z: x => /^[1-9]\d{1,3}$/.test(x) && +x >= EJE.zMin && +x <= EJE.zMax, v: x => x === 'vida' && !('e' in o) && !('s' in o), e: x => suceso(x) && !('s' in o), s: de };
+      const admite = { z: x => /^[1-9]\d{1,3}$/.test(x) && +x >= EJE.zMin && +x <= EJE.zMax, v: x => x === 'vida' && !('e' in o) && !('s' in o), e: x => suceso(x) && !('s' in o), s: de,
+        l: x => { const q = MTT.pide(x, LUGARES.map(l => l.id), DEFECTO); return !!q && MTT.escribe(q, DEFECTO) === x; } };
       return Object.keys(o).every(k => tiene(admite, k) && admite[k](o[k]));
     } },
 };
@@ -261,15 +263,16 @@ const IMPERIO = { antes: 1000, desde: 1500, lejos: 10, corte: 1603 };
 
 const NOTAS = [
   {
-    id: 'imperio', expo: 'mientras', fecha: '2026-12-23',
+    id: 'imperio', expo: 'mientras', fecha: '2026-12-23', cambio: '2026-12-24',
     slug: { es: 'cuando-empieza-un-imperio', en: 'when-does-an-empire-begin' },
     /* el caso. lee(id): lo que dice cada fuente de un suceso, de la que da el año más temprano a la que da el más tardío.
        extremos: los principios y finales de los estados de la exposición, cada uno con el primer año y el último que dan sus
        fuentes (a y b, contados seguidos: el 1 a. C. es el 0), lo que va de uno a otro (d) y si no coinciden (no). mitad(l): de una
-       lista, la distancia que supera la mitad */
-    caso: ({ MTT, HITOS, ESTADOS, FUENTES }) => {
+       lista, la distancia que supera la mitad. Los estados son los de los lugares de partida (DEFECTO), que son los que enseña
+       la exposición al entrar y de los que habla la nota: los lugares que se añadan a la reserva no le cambian las cifras */
+    caso: ({ MTT, HITOS, ESTADOS, FUENTES, DEFECTO }) => {
       const casa = c => FUENTES[c] ? FUENTES[c][0] : 'met', lee = id => MTT.lee(HITOS[id][1]).sort((p, q) => p.a - q.a || p.b - q.b);
-      const ids = [...new Set(Object.values(ESTADOS).flat().flatMap(e => [e[1], e[2]]).filter(Boolean))];
+      const ids = [...new Set(Object.entries(ESTADOS).filter(([l]) => DEFECTO.includes(l)).flatMap(([, v]) => v).flatMap(e => [e[1], e[2]]).filter(Boolean))];
       const extremos = ids.map(id => { const x = MTT.extremo(MTT.lee(HITOS[id][1])), a = MTT.num(x.a), b = MTT.num(x.b); return { id, a, b, d: b - a, no: MTT.certeza(x, casa) === 'difieren' }; });
       const no = extremos.filter(x => x.no), { antes, desde, lejos } = IMPERIO;
       return { lee, extremos, no, antes: no.filter(x => x.b < antes), desde: no.filter(x => x.a >= desde), lejos: no.filter(x => x.a >= desde && x.d >= lejos), mitad: l => l.map(x => x.d).sort((p, q) => q - p)[Math.ceil(l.length / 2) - 1] };

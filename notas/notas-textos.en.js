@@ -65,7 +65,7 @@ const T = {
         ['fig', 'tokugawa'],
         ['p', 'Nobody argues about the year of any of these events. What changes is which of the three counts as a beginning: winning, being recognised for it, or having no rivals left. A calendar can’t settle that.'],
         ['h', 'The closer to us, the closer they get'],
-        ['p', `The exhibit has ${c.extremos} beginnings and ends, from the first cities to today, and nearly all of them were read in two sources or more. In ${c.difieren} of them the years differ. For anything before the year ${c.antes} that is only to be expected, because the dates come from king lists, layers of earth and radiocarbon: when sources disagree, half the time they are ${c.mitadAntes} years apart or more. From ${c.desde} on, they are usually ${c.mitadDesde} year apart.`],
+        ['p', `The places the exhibit opens with have ${c.extremos} beginnings and ends, from the first cities to today, and nearly all of them were read in two sources or more. In ${c.difieren} of them the years differ. For anything before the year ${c.antes} that is only to be expected, because the dates come from king lists, layers of earth and radiocarbon: when sources disagree, half the time they are ${c.mitadAntes} years apart or more. From ${c.desde} on, they are usually ${c.mitadDesde} year apart.`],
         ['fig', 'separan'],
         ['p', `Even so, there are ${c.quedan} where the gap is ${c.lejos} years or more: the beginning of the Tokugawa and three endings. In Iran, the Afghans took the Safavid capital in ${c.capital}, but there were shahs of that family, by then in name only, until ${c.sahs}. In India, Vijayanagara was sacked in ${c.saqueo} and its dynasty carried on elsewhere until ${c.dinastia}. And the Mali Empire, which lost nearly all its land to the Songhai in 1468, is kept alive by some accounts until ${c.mali}. The argument there isn’t about what happened. It is about what to call an ending.`],
         ['h', 'Taking the name before winning'],
@@ -93,7 +93,7 @@ const T = {
       boton: 'Thirteen places in the same year: move the line and see who was in each.',
       cifras: c => [
         [`${c.batalla}, ${c.titulo} and ${c.rival}`, 'The Battle of Sekigahara, the title of shogun and the taking of Osaka Castle.', 'ref'],
-        [`${c.difieren} out of ${c.extremos}`, 'The beginnings and ends of states in the exhibit where the sources we read don’t give the same years. Two pages from the same publisher count as one source.', 'mat'],
+        [`${c.difieren} out of ${c.extremos}`, 'The beginnings and ends of states, in the places the exhibit opens with, where the sources we read don’t give the same years. Two pages from the same publisher count as one source.', 'mat'],
         [`${c.mitadAntes} years and ${c.mitadDesde}`, `When they disagree, the gap that half of them reach: before the year ${c.antes} and from ${c.desde} on. Other sources would give other numbers, but not another story.`, 'est'],
         [`${c.nombre} and ${c.vence}`, 'Kublai proclaims the Yuan dynasty; the Southern Song fall.', 'ref'],
         [`${c.inca}, and from ${c.chileA} to ${c.chileB}`, 'The year taken from the chronicle, and the 95% interval for the arrival of the Incas in the Upper Loa, in northern Chile. The likeliest is around 1420. When the empire began is being revised.', 'deb'],
