@@ -100,7 +100,7 @@ Contrastado el 13 de diciembre de 2026 salvo donde se dice.
 | Frisch y Smith, 1963: monte Washington, 1 917 m; 0,995 c; 563 y 412 muones por hora; factor medio, 8,8 ± 0,8 | Medida | *American Journal of Physics* 31, 342 (1963) | **No**: leído en [Wikipedia](https://en.wikipedia.org/wiki/Experimental_testing_of_time_dilation); el artículo no se ha podido leer |
 | «Habrían llegado unos 30» | Cálculo propio | 563·exp(−t/τ), con t = 1 917 m a 0,995 c | La comprobación lo repite; la fuente secundaria atribuye 27 al artículo |
 | LHC: 6,8 TeV por protón, de 2022 a 2026 | Referencia | CERN (home.cern), energía de los haces desde 2022; el final, en el [CERN Courier](https://cerncourier.com/a/the-lhc-completes-its-third-run/) y en la [página de la parada larga](https://home.cern/science/long-shutdown-3/) | Sí |
-| Masa del protón: 0,93827208816 GeV | Referencia | CODATA 2018 | **No**, de memoria; un cambio en la décima cifra no mueve nada de lo que se enseña |
+| Masa del protón: 0,93827208816 GeV | Referencia | CODATA 2018 | Sí, contra el de 2022 ([arXiv:2409.03787](https://arxiv.org/abs/2409.03787)), que da 0,93827208943(29): cambia la novena cifra, y nada de lo que se enseña |
 | Factor 7 250; le faltan 2,85 m/s; un segundo dura 2 horas; 120 veces c con la fórmula corta | Cálculo | Con los dos datos anteriores | La comprobación lo repite |
 | Media vuelta a 1 g desde 0,8 c: 2,1 años de a bordo y 2,6 de casa | Cálculo propio | Aceleración propia constante | La comprobación lo integra paso a paso |
 | Michelson y Morley, 1887; el metro, 1983 | Referencia | Hechos documentados | **No**, de memoria |
