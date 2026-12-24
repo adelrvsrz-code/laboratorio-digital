@@ -351,7 +351,7 @@ const DEBE = {
   'fichas.tendon.v': [M.tendon.hasta], 'fichas.tendon.d': [M.tendon.hasta], 'fichas.tendon.f': [2013, M.tendon.muestras], 'fichas.huesos.d': [M.huesos.antes, M.huesos.murio], 'fichas.huesos.f': [2026],
   'fichas.cartilago.d': [2016, M.cartilago.gente, 2025, M.cartilago.alAno], 'fichas.cartilago.f': [2016, 2025], 'nino.tendon1': [M.tendon.hasta],
   'personas.hombre': [20, 30], 'personas.mujer': [20, 30], 'personas.mes': [4], 'personas.ano': [1], 'personas.mayor': [66],
-  'notas.censo': [2016, HOMBRE.peso, HOMBRE.alto, 20, 30, CELULAS, 2023, 36e12],
+  'notas.censo': [2016, HOMBRE.peso, HOMBRE.alto, 20, 30, CELULAS, 100 * HOMBRE.err, 2023, 36e12],
   'notas.diez': [10, 1972, 1977, redondo(RAZON, 1), NUCLEO],                                           /* Luckey (1972) y Savage (1977) */
   'notas.margen': [100 * BACTERIAS.err, HOMBRE.peso, 100 * BACTERIAS.var],
   'notas.materia': [SALA2, 7, M.grasa.celula, M.grasa.dentro, M.musculo.anos], 'notas.bombas': [14, MAXIMO], 'notas.modelo': [EDAD.crece], 'notas.rango': [o80[0], o80[2]],

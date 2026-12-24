@@ -190,6 +190,8 @@ Medido por toda la anchura y todo el alto de cada control, en 24 tamaños de 320
 - *Bacterias por célula con núcleo.* El artículo dice «unas diez»; con sus cifras salen 11,4. La exposición dice 11.
 - *Las células nuevas del día.* La página calcula 362 000 millones, sin plaquetas; Sender y Milo dan 330 000 ± 20 000. Cada una usa sus duraciones. La primera es la que enseña la sala, y la segunda solo sale en la nota de los 80 días, que es suya.
 - *El corazón en toda una vida.* Decisión 14.
+- *El margen del censo.* Sus autores le ponen un 2 %, y avisan de que puede quedarse corto: lo dominan los glóbulos rojos, que están muy bien contados, y no recoge lo que falte por contar. La cuenta de Hatton y otros (2023) sale un 20 % más alta. La nota del censo dice las tres cosas.
+- *Los linfocitos.* La página cuenta 460 000 millones, los del censo de 2016. El mismo grupo calculó después 760 000 millones, entre 400 000 y 1,2 billones (Sender y otros, 2023, el estudio del que aquí sale cuántos son T), y Hatton y otros (2023), unos 2 billones. Se queda la del censo para que las partes sumen su total. En el dibujo cambiaría poco: serían 30 granos más, o unos 150, de 2 967.
 - *La vida de los glóbulos rojos.* Entre personas, la de Khera (106 días de media); lo que cambia dentro de una, de Franco, que habla de alguien con 115. Lo segundo se aplica a lo primero como un 15 %.
 - *El hígado.* «Menos de tres años» es una edad media, y se toma por su límite: un tercio al año. La corta y la larga son las de las dos clases de células, como si todas fueran de una o de otra.
 
