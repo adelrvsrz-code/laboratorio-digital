@@ -151,9 +151,10 @@ const DICE = {};
   /* Virgo: el diámetro es dos veces los 2,2 Mpc de radio de Fouqué y otros (2001), que son 8° de cielo; M87 mide 7,2′ */
   if (!cerca(m('virgo'), 2 * 2.2 * 3.0857e22, .01)) fail('el diámetro del cúmulo de Virgo no es el doble de 2,2 Mpc');
   if (!(7.2 / (16 * 60) < .01 && 7.2 / (16 * 60) > .005)) fail('M87 no mide «menos de un 1 %» del cúmulo');
-  /* Andrómeda: la cifra redonda de la ficha es la del catálogo */
+  /* Andrómeda: la cifra redonda de la ficha es la del catálogo. Y si se fundirá con la nuestra, en debate: 94,3 % en 10 000 millones de
+     años (Wu, Huang y Zhang, 2026); con la velocidad que da la colaboración Gaia, casi seguro que no (Sawala y otros, 2026) */
   if (!cerca(m('andromeda') / AL, 220000, .02)) fail('la ficha de Andrómeda dice unos 220 000 años luz y el catálogo da', (m('andromeda') / AL).toFixed(0));
-  DICE.andromeda = ['220 000', '150 000', '100 000', '2025'];
+  DICE.andromeda = ['220 000', '150 000', '100 000', '2026', /\b94[.,]3 ?%/, /en debate|under debate/];
   /* El electrón: el doble del radio de 2,8 × 10⁻¹⁹ m que deja el LEP; y es menor que la cota del quark */
   if (!cerca(m('electron'), 2 * 2.8e-19, .001) || !(m('electron') < m('quark'))) fail('la cota del electrón no es el doble de 2,8 × 10⁻¹⁹ m');
   DICE.elefante = ['90 000'];
@@ -309,7 +310,7 @@ for (const lang of langs) {
     const t = T.obj[o.id];
     if (!t) { err('falta el objeto', o.id); continue; }
     str(t.n, o.id + '.n'); str(t.sub, o.id + '.sub'); str(t.d, o.id + '.d (descripción)', 40);
-    for (const c of DICE[o.id] || []) if (!String(t.d).includes(c)) err(o.id + '.d', 'no dice «' + c + '», que es la cifra comprobada');
+    for (const c of DICE[o.id] || []) if (c instanceof RegExp ? !c.test(t.d) : !String(t.d).includes(c)) err(o.id + '.d', 'no dice «' + c + '», que es la cifra comprobada');
     if (norm && t.d && norm(prose(t.d)) !== norm(t.d)) err(o.id + '.d', 'no saldría en el buscador al teclear una de sus cifras');
     for (const k of Object.keys(t)) if (!['n', 'sub', 'd', 'lab', 'img'].includes(k)) err(o.id, 'tiene un campo desconocido:', k);
     if ('img' in t) { str(t.img, o.id + '.img (nota de la imagen)', 20); if (!IMAGENES[o.id]) err(o.id, 'lleva img y no tiene imagen'); }

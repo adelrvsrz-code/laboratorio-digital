@@ -307,6 +307,6 @@ const T = {
     magic: { n: 'MAGIC',
       d: 'Dos espejos de 17 metros en La Palma. No ven el rayo gamma, que muere a kilómetros de altura, sino el destello azulado de la cascada de partículas que deja en el aire.' },
     lhaaso: { n: 'Fotón récord',
-      d: 'El observatorio LHAASO, a 4 410 metros en Sichuan, publicó en 2021 un fotón de 1,4 petaelectronvoltios, en 2024 otro de 2,5 y en 2026 otro de 3,7, los tres llegados de la región del Cisne. El último es la luz más energética que se ha detectado.' },
+      d: 'El observatorio LHAASO, a 4 410 metros en Sichuan, publicó en 2021 un fotón de 1,4 petaelectronvoltios, en 2024 otro de 2,5 y en 2026 otro de 3,73 ± 0,41, los tres llegados de la región del Cisne. El último es la luz más energética que se ha detectado.' },
   },
 };

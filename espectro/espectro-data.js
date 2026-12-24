@@ -151,7 +151,7 @@ const ITEMS = [
   { id: 'globo', f: [_keV(30), _MeV(10)], c: 'obs', z: 'est', p: 2, alt: 40, g: 'balloon' },
   { id: 'fermi', f: [_MeV(20), _GeV(300)], c: 'obs', z: 'ref', p: 1, alt: 'esp', g: 'sat' },
   { id: 'magic', f: [_GeV(30), _TeV(100)], c: 'obs', z: 'ref', p: 1, alt: 2.2, g: 'dish' },
-  { id: 'lhaaso', f: _PeV(3.7), c: 'obs', z: 'rec', p: 1, alt: 4.41, g: 'array' },
+  { id: 'lhaaso', f: _PeV(3.73), c: 'obs', z: 'rec', p: 1, alt: 4.41, g: 'array' },
 ];
 
 /* Con qué comparar la longitud de onda: [metros, id del nombre en T.tallas], de mayor a menor. Valores
