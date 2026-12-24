@@ -250,6 +250,7 @@ exige('kilonova', [2017, 17, 130e6, 2019, 2025, 2004, 1, 10]);   /* las de 2025:
 if (Math.round(PESOS.Au / PESOS.Cu) !== 3) fail('un átomo de oro debería pesar unas tres veces lo que uno de cobre');
 if (LIGEROS.N.peq !== 75 || LIGEROS.C.peq !== 50 || LIGEROS.B.rc !== 75 || LIGEROS.F.peq !== 50) fail('los textos dicen «tres cuartas partes» del nitrógeno y del boro y «la mitad» del carbono y del flúor');
 for (const s of ['Cr', 'Mn', 'Ni']) if (JSON.stringify(LIGEROS[s]) !== JSON.stringify(LIGEROS.Fe)) fail('la nota «De dónde sale el reparto» dice que el', s, 'lleva la cifra del hierro');
+{ const s = SIMBOLOS.slice(SIMBOLOS.indexOf('O'), SIMBOLOS.indexOf('Zn') + 1), n = s.filter(e => (LIGEROS[e].gra || 0) > 50).length; if (!(n > s.length / 2 && n < s.length)) fail('entre el oxígeno y el zinc, las estrellas grandes deberían poner «la mayor parte» y no todo: mandan en', n, 'de', s.length); }
 if (!(LIGEROS.Fe.ena > 50) || !(cu('cuerpo', 'masa', 'ena') < .01)) fail('más de la mitad del hierro debería venir de enanas blancas, y en el cuerpo ser muy poco');
 if (!(rep.Au.rap >= 90 && rep.Sr.peq >= 85 && rep.Ba.peq >= 85)) fail('el oro debería venir casi todo de capturas rápidas, y el estroncio y el bario, de estrellas pequeñas');
 if (!(cu('aire', 'masa', 'peq') > .5)) fail('más de la mitad del aire, a peso, debería venir de estrellas pequeñas');
