@@ -219,6 +219,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .seg{margin-bottom:2px}
   .oir{padding:4px 7px 4px 8px;gap:6px;font-size:12.5px}
   #cartela{padding:8px 6px 10px 12px}
+  #cartela .x{margin-left:2px}      /* su zona empieza donde acaba «Siguiente» */
   #cartela.open{grid-template-areas:"cab nav" "txt txt";gap:4px 8px}
   #c-tit{font-size:15.5px}
   #c-txt{font-size:13.5px;padding-right:6px}

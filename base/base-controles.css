@@ -27,6 +27,7 @@
 .ib::after,.salas button::after,.seg button::after,.chipb::after,.btn::after,.oir::after,.x::after{content:"";position:absolute;inset:min(0px,calc((100% - 44px)/2))}
 .ib:active::after{transform:scale(1.06)}      /* al encoger, su zona no encoge */
 .idioma a::before,.mas::before{content:"";position:absolute;inset:-13px -4px -10px}
+.idioma:not(.aviso) a:not(.mas){z-index:1}      /* si no caben en un renglón, la zona del segundo enlace no tapa el primero */
 .idioma-x::after{content:"";position:absolute;inset:-19px -9px 0}
 .salas,.seg{position:relative;z-index:1}
 /* un deslizador responde en 44 px de alto y ocupa 28: lo que le sobra, y 8 px a cada lado, se lo quita el margen */
@@ -45,6 +46,8 @@ input[type=range]:focus-visible{outline-offset:-8px;border-radius:16px}
   .tools .ib{min-width:44px}
   .tools .ib svg{width:36px;height:36px;padding:9px}
   .idioma a::before,.mas::before{inset:-16px -4px -6px}
+  .idioma-x::after{bottom:-18px}      /* aquí el aviso queda debajo de los iconos: su aspa crece hacia el dibujo */
+  #cartela .x{margin-left:2px}      /* la zona del aspa del recorrido empieza donde acaba «Siguiente» */
   .chips{padding-block:7px;margin-block:-7px;padding-left:3px;margin-left:-3px}      /* una tira que se desplaza de lado recorta lo que se sale: el sitio de la zona va dentro */
 }
 /* .top.dos, para una cabecera de seis iconos: con sus nombres no caben al lado del título. En el móvil de pie van en una fila
@@ -71,6 +74,7 @@ input[type=range]:focus-visible{outline-offset:-8px;border-radius:16px}
   .tools .ib{min-width:0}
   .tools .ib svg{width:34px;height:34px;padding:8px}
   .tools .ib span{display:none}
+  #cartela .x{margin-left:4px}
   .chips{padding-block:8px;margin-block:-8px;padding-inline:3px;margin-inline:-3px}
 }
 @media (prefers-reduced-motion:reduce){.tools .ib svg{transition:none}}

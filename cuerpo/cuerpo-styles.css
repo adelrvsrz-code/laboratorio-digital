@@ -209,7 +209,6 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   #c-txt{font-size:13.5px;padding-right:6px}
   .c-nav{align-self:start;gap:4px}
   .c-nav .btn{padding:6px 11px;font-size:13px}
-  #cartela .x{margin-left:2px}
   .dock{padding:8px calc(12px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));gap:9.5px}
   .fila{gap:9.5px 10px}
   .campo{flex:1 1 100%;max-width:none;min-width:0}
@@ -297,7 +296,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .low #c-txt{font-size:13px;line-height:1.4}
 .low .c-nav{align-self:start;gap:4px}
 .low .c-nav .btn{padding:5px 10px;font-size:13px}
-.low #cartela .x{width:28px;height:28px;margin-left:4px}
+.low #cartela .x{width:28px;height:28px}
 @media (min-width:560px){
   .low #cartela.open{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));top:calc(50px + env(safe-area-inset-top,0px));bottom:var(--pie,120px);max-height:calc(100% - 50px - env(safe-area-inset-top,0px) - var(--pie,120px));width:clamp(270px,42%,360px);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"num nav" "tit tit" "txt txt";gap:2px 8px}
   .low .c-cab{display:contents}

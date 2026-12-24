@@ -226,6 +226,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .low .lectura{min-height:0;font-size:12.5px;line-height:18px;max-height:18px}
 .low .hito{width:auto;max-width:46%;font-size:12.5px;line-height:18px;padding:0 0 0 10px;white-space:nowrap;border-left-width:1px}
 .low .hito small{display:inline;font-size:12px}
+.low .hito::after{inset:-18px 0 -8px}      /* debajo está el borde de la pantalla: su zona crece hacia arriba, donde no hay nada */
 /* Con el recorrido se retiran las salas, que la cartela ya lleva de una a otra, y la lectura. Y si hay ancho (560 px, la
    misma cuenta que hace co2-app.js), la cartela se pone de lado: una columna a la derecha, bajo las herramientas y hasta el
    pie (--pie lo mide co2-app.js), y el dibujo se queda con el resto. El texto, si no cabe, se desplaza dentro de la cartela.
