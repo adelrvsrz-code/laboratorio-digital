@@ -394,17 +394,19 @@ const ARGS = (F, T) => {
     cvLuna: [[km(384400)], [km(356400)]], cvDeLuna: [[c(54)], [c(62)]], cvDeSol: [[c(25)], [c(24)]], cvDeAmbos: [[c(93)], [c(25)]], cvMas: [[m(65.8, 1)], [m(21.5, 1)]], cvMenos: [[m(62.6, 1)], [m(21.5, 1)]], cvEscala: [[m(500)], [m(50)]],
     cvDe: [['16'], ['5']], cvAcierto: [['16'], ['5']], cvAciertoC: [['16'], ['5']], cvHoy: [[a], [b]], cvUna: [[a], [b]], cvRetraso: [[a, true], [b, false]], cvAhora: [[a, true], [b, false]], cvVa: [['14:35', true], ['1:20', false]],
     lecClavada: [[m(21.5, 1)], [m(25, 1)]], lecUna: [[m(43)], [m(50)]], lecSuelta: [['3 h', m(1935), m(2001), m(1872)], [h, m(540), m(558), m(522)]], lecTierra: [['3 h', m(65.8, 1), m(62.6, 1)], [h, m(18.4, 1), m(17.5, 1)]],
-    lecDibujo: [[T.fases.llena, 'juntos', c(93), c(67)], [T.fases.cuarto1, 'cruzados', c(25), c(49)], [T.fases.crece2, 'suma', c(84), c(66)], [T.fases.crece1, 'resta', c(39), c(51)], [T.fases.mengua1, 'igual', c(60), c(60)]], lecMes: [[a, m(3.16, 2), '26', m(3.37, 2), '18', m(1.53, 2)], [b, m(6.08, 2), '1', m(7.11, 2), '23', m(2.42, 2)]],
-    lecAcierto: [['16'], ['5']], lecRetraso: [[a, h, 95], [b, r, -20], [a, r, 0]], lecUnaAlDia: [[a], [b]], lecAltura: [[a, m(1.2, 2), 1, true, false], [b, m(2.05, 2), -1, false, true], [a, m(1.2, 2), -1, false, false], [b, m(.3, 2), 1, true, true], [a, m(0, 2), 0, false, false], [b, m(0, 2), 0, true, true]], lecVa: [['14:35', h, 95], ['1:20', r, -20], ['14:35', r, 0]],
+    lecDibujo: [[T.fases.llena, 'juntos', c(93), c(67)], [T.fases.cuarto1, 'cruzados', c(25), c(49)], [T.fases.crece2, 'suma', c(84), c(66)], [T.fases.crece1, 'resta', c(39), c(51)], [T.fases.mengua1, 'igual', c(60), c(60)]],
+    lecDibujoC: [[T.fases.llena, 'juntos', c(93)], [T.fases.cuarto1, 'cruzados', c(25)], [T.fases.crece2, 'suma', c(84)], [T.fases.crece1, 'resta', c(39)], [T.fases.mengua1, 'igual', c(60)]], lecMes: [[a, m(3.16, 2), '26', m(3.37, 2), '18', m(1.53, 2)], [b, m(6.08, 2), '1', m(7.11, 2), '23', m(2.42, 2)]],
+    lecAcierto: [['16'], ['5']], lecRetraso: [[a, h, 95], [b, r, -20], [a, r, 0]], lecUnaAlDia: [[a], [b]], lecAltura: [[a, m(1.2, 2), 1, true, false], [b, m(2.05, 2), -1, false, true], [a, m(1.2, 2), -1, false, false], [b, m(.3, 2), 1, true, true], [a, m(0, 2), 0, false, false], [b, m(0, 2), 0, true, true]],
+    lecAlturaC: [[m(1.2, 2), 1, false], [m(2.05, 2), -1, true], [m(1.2, 2), -1, false], [m(.3, 2), 1, true], [m(0, 2), 0, false], [m(0, 2), 0, true]], lecVa: [['14:35', h, 95], ['1:20', r, -20], ['14:35', r, 0]],
     retraso: [[h, 95], [r, -20], [r, 0]], mayor: [[m(3.69, 2), '26'], [m(6.71, 2), '3']], anos: [[1990, 2018], [2005, 2021]], midio: [[QUIEN.IEO], [QUIEN.BOM]],
   };
 };
 /* las cifras que una frase pone por su cuenta, además de las que recibe escritas; y las que recibe y no dice: el retraso, cuando la
    pleamar llega con la Luna */
 const PONE = { paso: (i, n) => [i, n], cvDe: () => [CIEN], cvAcierto: () => [CIEN], cvAciertoC: () => [CIEN], lecAcierto: () => [CIEN], lecTierra: () => [DOS], anos: (a, b) => [a, b], midio: () => [4, 2025] };
-const CALLA = { lecDibujo: a => ['suma', 'resta'].includes(a[1]) ? [a[2], a[3]] : [a[2]], lecRetraso: a => a[2] === 0 ? [] : a, lecAltura: a => a[2] === 0 ? [] : [a[1]], lecVa: a => a[2] === 0 ? [a[0]] : a, retraso: a => a[1] === 0 ? [] : a };
-/* lo mismo dicho de más largo a más corto: el dibujo pone lo primero que cabe */
-const CORTAS = [['ui', 'cv.navega', 'cv.navega.c'], ['ui', 'cv.atlas', 'cv.atlas.c'], ['ui', 'cv.pleamar', 'cv.pleamar.c'], ['ui', 'cv.quieto', 'cv.quieto.c'], ['f', 'cvAcierto', 'cvAciertoC']];
+const CALLA = { lecDibujo: a => ['suma', 'resta'].includes(a[1]) ? [a[2], a[3]] : [a[2]], lecRetraso: a => a[2] === 0 ? [] : a, lecAltura: a => a[2] === 0 ? [] : [a[1]], lecAlturaC: a => a[1] === 0 ? [] : [a[0]], lecVa: a => a[2] === 0 ? [a[0]] : a, retraso: a => a[1] === 0 ? [] : a };
+/* lo mismo dicho de más largo a más corto: el dibujo, y la lectura si no le cabe ni la primera frase, ponen lo primero que cabe */
+const CORTAS = [['ui', 'cv.navega', 'cv.navega.c'], ['ui', 'cv.atlas', 'cv.atlas.c'], ['ui', 'cv.pleamar', 'cv.pleamar.c'], ['ui', 'cv.quieto', 'cv.quieto.c'], ['f', 'cvAcierto', 'cvAciertoC'], ['f', 'lecDibujo', 'lecDibujoC'], ['f', 'lecAltura', 'lecAlturaC']];
 /* lo que no puede faltar por mucho que se acorte: que no sirve para navegar y que la curva es de satélite; y lo que hace el Sol cada día */
 const DICE = { es: { navegar: /no sirve para navegar/i, satelite: /satélite/, luna: /con la Luna/, suma: /el Sol ayuda a la Luna/, resta: /el Sol estorba a la Luna/, igual: /el Sol ni ayuda ni estorba a la Luna/ }, en: { navegar: /not for navigation/i, satelite: /satellite/, luna: /with the Moon/, suma: /the Sun helps it:/, resta: /the Sun hinders it:/, igual: /the Sun neither helps nor hinders it:/ } };
 /* los puertos que nombra cada texto, en los dos idiomas los mismos; si nombra uno que no está aquí, o deja de nombrarlo, se dice */
@@ -458,7 +460,7 @@ for (const lang of langs) {
   for (const k of ['cv.navega', 'cv.navega.c', 'cv.atlas', 'cv.atlas.c', 'lec.navega', 'lec.atlas']) if (!DICE[lang].navegar.test(T.ui[k])) err('ui «' + k + '» no dice que no sirve para navegar');
   for (const k of ['cv.atlas', 'cv.atlas.c', 'lec.atlas']) if (!DICE[lang].satelite.test(T.ui[k])) err('ui «' + k + '» no dice que la curva sale de los satélites');
   for (const k of ['cvAcierto', 'cvAciertoC']) if (!DICE[lang].luna.test(T.f[k]('9'))) err('f.' + k, 'no dice que la pleamar llega con la Luna');
-  for (const k of ['suma', 'resta', 'igual']) if (!DICE[lang][k].test(T.f.lecDibujo(T.fases.crece1, k, '9', '5'))) err('f.lecDibujo no dice lo que hace el Sol cuando', k);
+  for (const f of ['lecDibujo', 'lecDibujoC']) for (const k of ['suma', 'resta', 'igual']) if (!DICE[lang][k].test(T.f[f](T.fases.crece1, k, ...['9', '5'].slice(0, T.f[f].length - 2)))) err('f.' + f, 'no dice lo que hace el Sol cuando', k);
   if (!/naveg|navig/.test(T.ui['ayuda.rigor'])) err('la ayuda no dice que no sirve para navegar');
   /* las horas y los ordinales: «la 1:20» y «las 14:35»; «1st», «2nd», «3rd», «11th»… */
   if (lang === 'es') { for (const f of [h => T.f.cvVa(h, true), h => T.f.lecVa(h, '20 min', 20)]) for (const [h, l] of [['1:05', 'la 1:05'], ['14:35', 'las 14:35'], ['0:10', 'las 0:10'], ['10:00', 'las 10:00'], ['21:15', 'las 21:15']]) if (!f(h).includes('de ' + l)) err('una hora no lleva su artículo:', f(h)); }
