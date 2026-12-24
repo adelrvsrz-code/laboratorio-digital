@@ -553,7 +553,7 @@ const T = {
       figs: {},
       boton: 'La línea entera, del Big Bang a hoy, con cada suceso en el ancho de su duda.',
       cifras: c => [
-        [`${c.sol} millones de años`, `Edad de los primeros sólidos del sistema solar, medida con uranio y plomo en inclusiones de meteoritos, con un margen de ${c.solM}. Medida publicada.`, 'ref'],
+        [`${c.sol} millones de años`, `Edad de los primeros sólidos del sistema solar, medida con uranio y plomo en inclusiones de meteoritos, con un margen de ${c.solM}. Medida publicada, y en discusión: en 2023, dos equipos dieron entre ${c.masA} y ${c.masB} millones de años más. Aun con esa duda dentro, el margen sería del ${c.conDuda}.`, 'ref'],
         [`${c.sap}`, `Edad de las piedras quemadas halladas junto a los fósiles de Jebel Irhoud, por termoluminiscencia, con un margen de ${c.sapM}. Medida publicada; otra datación del mismo yacimiento, con otro método, da una edad algo menor y compatible.`, 'ref'],
         [`${c.solPct} y ${c.sapPct}`, `El margen de cada fecha dividido por la fecha; entre uno y otro hay unas ${c.veces} veces. Cálculo propio.`, 'mat'],
         [`${c.vidaA} y ${c.vidaB} millones de años`, 'Un circón con grafito que podría ser de origen biológico, y las señales convincentes más antiguas, las de la formación Dresser, en Australia. La primera fecha está en debate.', 'deb'],
@@ -562,6 +562,7 @@ const T = {
       ],
       fuentes: [
         'Connelly y otros, _Science_ (2012): la edad de los primeros sólidos del sistema solar.',
+        'Desch y otros, _Icarus_ (2023), y Piralla y otros, _Icarus_ (2023): las edades algo mayores del sistema solar.',
         'Richter y otros, _Nature_ (2017): la edad de las piedras quemadas de Jebel Irhoud.',
         'Bell y otros, _PNAS_ (2015), y Djokic y otros, _Nature Communications_ (2017): las huellas de vida más antiguas.',
         'Oktaviana y otros, _Nature_ (2024): la pintura de Célebes.',

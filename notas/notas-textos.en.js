@@ -537,7 +537,7 @@ const T = {
       figs: {},
       boton: 'The whole line, from the Big Bang to today, with every event as wide as the doubt about it.',
       cifras: c => [
-        [`${c.sol} million years`, `Age of the first solids of the solar system, measured with uranium and lead in inclusions in meteorites, with a margin of ${c.solM}. Published measurement.`, 'ref'],
+        [`${c.sol} million years`, `Age of the first solids of the solar system, measured with uranium and lead in inclusions in meteorites, with a margin of ${c.solM}. Published measurement, and a disputed one: in 2023 two teams gave between ${c.masA} and ${c.masB} million years more. Even with that doubt included, the margin would be ${c.conDuda}.`, 'ref'],
         [`${c.sap}`, `Age of the burnt flints found with the Jebel Irhoud fossils, by thermoluminescence, with a margin of ${c.sapM}. Published measurement; another dating of the same site, by another method, gives a somewhat younger, compatible age.`, 'ref'],
         [`${c.solPct} and ${c.sapPct}`, `The margin of each date divided by the date; the one is some ${c.veces} times the other. Own calculation.`, 'mat'],
         [`${c.vidaA} and ${c.vidaB} million years`, 'A zircon holding graphite that might be of biological origin, and the oldest convincing signs, those of the Dresser Formation, in Australia. The first date is under debate.', 'deb'],
@@ -546,6 +546,7 @@ const T = {
       ],
       fuentes: [
         'Connelly and others, _Science_ (2012): the age of the first solids of the solar system.',
+        'Desch and others, _Icarus_ (2023), and Piralla and others, _Icarus_ (2023): the somewhat greater ages of the solar system.',
         'Richter and others, _Nature_ (2017): the age of the burnt flints of Jebel Irhoud.',
         'Bell and others, _PNAS_ (2015), and Djokic and others, _Nature Communications_ (2017): the oldest traces of life.',
         'Oktaviana and others, _Nature_ (2024): the painting in Sulawesi.',

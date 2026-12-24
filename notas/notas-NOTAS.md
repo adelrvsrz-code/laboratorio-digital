@@ -171,13 +171,14 @@ Tres frases son interpretación y no dato: que los años de en medio son «un ca
 | Dato | Nivel | Fuente |
 |---|---|---|
 | Sistema solar: 4 567,3 millones de años, con un margen de 160 000 años | Referencia | Connelly y otros, *Science*, 2012, leído el 15 de diciembre de 2026 para la exposición (ver `tiempo-NOTAS.md`) |
+| Entre 1,1 y 1,4 millones de años más, y un 0,03 % | En debate | Desch y otros, *Icarus*, 2023 (4 568,36 ± 0,20), y Piralla y otros, *Icarus*, 2023 (4 568,7), leídos el 23 de diciembre. Desde el 24, la tabla de cifras de la nota lo cuenta. No cambia la comparación: aun con esa duda dentro, el margen es unas 350 veces más estrecho que el de nuestra especie |
 | Nuestra especie: 315 000 años, con un margen de 34 000 años; otra datación algo menor y compatible | Referencia | Richter y otros, *Nature*, 2017: 315 ± 34 ka por termoluminiscencia y 286 ± 32 ka por series de uranio y resonancia de espín, leído ese día |
 | 0,0035 % y 11 %; unas 3 100 veces | Resultado exacto | División de cada margen por su fecha; la proporción, redondeada a dos cifras |
 | Vida: entre 4 100 y 3 480 millones de años; 620 de ancho | En debate | Bell y otros, *PNAS*, 2015, y Djokic y otros, *Nature Communications*, 2017, leídos ese día |
 | Pintura: al menos 51 200 años | Referencia | Oktaviana y otros, *Nature*, 2024: 53,5 ± 2,3 ka como mínimo, leído ese día |
 | Año comprimido: 437 años por segundo; 2 de septiembre, con 6 minutos de margen; 31 de diciembre a las 23:47, a 12 minutos del final, con 78 segundos de margen | Resultado exacto | Regla de tres (`TMP.comprimir` y `TMP.partes`) con 13 787 millones de años (Planck 2018) |
 
-Sin contrastar para esta nota: lo que cuenta de los métodos (dos clases de uranio que dan dos clases de plomo; la dosis de radiación acumulada desde que la piedra se calentó; que el carbono 14 no llega tan atrás). Es conocimiento general, correcto hasta donde sé, y la nota no da cifras de ello. La comparación «más de lo que llevan los animales en la Tierra» se apoya en las fechas del catálogo (574 millones de años para los primeros seres grandes).
+Sin contrastar para esta nota: lo que cuenta de los métodos (dos clases de uranio que dan dos clases de plomo; la dosis de radiación acumulada desde que la piedra se calentó; que el carbono 14 no llega tan atrás). Es conocimiento general, correcto hasta donde sé, y la nota no da cifras de ello. La comparación «más de lo que ha pasado desde que empezó el Cámbrico» se apoya en la fecha del catálogo (538,8 millones de años).
 
 `notas-check.js` vuelve a teclear las dataciones y rehace el año comprimido contando días desde su comienzo, no segundos hasta su final, que es como lo cuenta la exposición. La nota no tiene figura.
 

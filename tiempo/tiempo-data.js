@@ -89,6 +89,12 @@ const SUCESOS = [
   { id: 'agujero', reino: 'historia', fecha: [2019, 4, 10], z: 'doc', prio: 4 },
 ];
 
+/* Otras fechas publicadas de un suceso, en su misma unidad, que no se dibujan: cuánto se apartan de la del catálogo lo
+   dicen la ficha, la nota «Qué mide el ancho de cada barra» y el artículo asociado (tiempo-check.js lo recalcula). */
+const OTRAS = {
+  sol: [4568.36, 4568.7],                                                                  /* Desch y otros, 2023; Piralla y otros, 2023 */
+};
+
 /* Periodos: lo que duró algo, que en la sala 2 se dibuja como un tramo. de, a: el suceso en el que empieza y en el
    que acaba (sin a, sigue hoy); o ma: [comienzo, final], en millones de años (el Carbonífero, de la tabla de la ICS). */
 const PERIODOS = [
@@ -113,7 +119,7 @@ const UNIDADES = ['ano', 'dia', 'hora'];
    lo exige y recalcula las que salen de los datos). */
 const NOTAS = [
   { id: 'log', z: 'calc', cifras: [10, 13787e6, 5300, 2600000, 1000] },        /* cada marca; del Big Bang; la escritura; una de cada…; píxeles */
-  { id: 'ancho', z: 'calc', cifras: [4567.3e6, 160000, 0.0035, 315000, 34000, 11] },
+  { id: 'ancho', z: 'calc', cifras: [4567.3e6, 160000, 0.0035, 315000, 34000, 11, 1.1e6, 1.4e6, 6, 9, 0.03, 68, 95, 2] },   /* …; las otras dos fechas del sistema solar; los niveles de confianza */
   { id: 'modelo', z: 'ref', cifras: [13787e6, 20e6, 13797e6, 23e6] },
   { id: 'vida', z: 'deb', cifras: [3480e6, 4100e6, 620e6] },
   { id: 'luna', z: 'deb', cifras: [4510e6, 4350e6, 4420e6] },

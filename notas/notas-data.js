@@ -50,7 +50,7 @@ const EXPOS = {
       return VISTAS.includes(v) && resto.every(kv => { const i = kv.indexOf('='), k = kv.slice(0, i); return Object.keys(admite).includes(k) && admite[k].includes(kv.slice(i + 1)); });
     } },
   tiempo: { rutas: { es: 'hace-cuanto/', en: 'en/how-long-ago/' }, tinte: '#ffd166',
-    fuentes: ['../tiempo/tiempo-mat.js', '../tiempo/tiempo-data.js'], da: ['TMP', 'VISTAS', 'HOY', 'SUCESOS', 'PERIODOS', 'EJE', 'VIDA', 'ORIGENES', 'UNIDADES'],
+    fuentes: ['../tiempo/tiempo-mat.js', '../tiempo/tiempo-data.js'], da: ['TMP', 'VISTAS', 'HOY', 'SUCESOS', 'OTRAS', 'PERIODOS', 'EJE', 'VIDA', 'ORIGENES', 'UNIDADES'],
     /* la sala y, tras «&», s (un suceso), c y z (centro y zoom de la línea), o (el suceso que hace de principio), u (año, día u hora) o n (la primera tira) */
     vale: ({ VISTAS, SUCESOS, UNIDADES, EJE }, h) => {
       const [v, ...resto] = h.split('&'), es = x => SUCESOS.some(e => e.id === x);
@@ -550,20 +550,21 @@ const NOTAS = [
     },
   },
   {
-    id: 'fechas', expo: 'tiempo', fecha: '2026-12-15',
+    id: 'fechas', expo: 'tiempo', fecha: '2026-12-15', cambio: '2026-12-24',
     slug: { es: 'por-que-el-sistema-solar-esta-mejor-fechado-que-nuestra-especie', en: 'why-the-solar-system-is-better-dated-than-our-own-species' },
     /* el caso: cuatro sucesos del catálogo de la exposición, con sus mismas cuentas, y el año que empieza en el Big Bang */
-    caso: ({ TMP, SUCESOS, HOY }) => {
+    caso: ({ TMP, SUCESOS, HOY, OTRAS }) => {
       const hoy = TMP.anoDecimal(HOY), de = id => { const s = SUCESOS.find(x => x.id === id); return Object.assign({}, s, TMP.aAnos(s, hoy)); };
       const bb = de('bigbang'), seg = t => TMP.comprimir(t, bb.t, TMP.TOTAL.ano);
-      return { bb, sol: de('sol'), sap: de('sapiens'), vida: de('vida'), pin: de('pintura'), luna: de('luna69'), seg, en: e => TMP.partes(seg(e.t), 'ano') };
+      return { bb, sol: de('sol'), otras: OTRAS.sol, sap: de('sapiens'), vida: de('vida'), pin: de('pintura'), luna: de('luna69'), seg, en: e => TMP.partes(seg(e.t), 'ano') };
     },
     enlaces: { expo: 'linea', sol: 'linea&s=sol&z=0.5', sap: 'linea&s=sapiens&z=2.2', vida: 'linea&s=vida&z=0.6', pin: 'linea&s=pintura&z=2.2', ano: 'ano&s=sapiens', aqui: 'ano&o=sapiens&s=luna69' },
     figuras: [],
     cifras(x) {
-      const { bb, sol, sap, vida, pin, seg, en } = this.caso(x), m = e => (e.viejo - e.joven) / 2, rel = e => m(e) / e.t;
+      const { bb, sol, otras, sap, vida, pin, seg, en } = this.caso(x), m = e => (e.viejo - e.joven) / 2, rel = e => m(e) / e.t;
       return {
         sol: [sol.t / 1e6, 'num', sol.dec], solM: [m(sol), 'anos'], solPct: [rel(sol), 'pct', 4],            /* el sistema solar: millones de años, margen y margen relativo */
+        masA: [otras[0] - sol.ma, 'num', 1], masB: [otras[1] - sol.ma, 'num', 1], conDuda: [(otras[1] - sol.ma) / sol.ma, 'pct', 2],   /* cuánto más antiguo lo hacen otros dos equipos, y la mayor de las dos diferencias en proporción */
         sap: [sap.t, 'anos'], sapM: [m(sap), 'anos'], sapPct: [rel(sap), 'pct', 0],                     /* nuestra especie */
         veces: [Number((rel(sap) / rel(sol)).toPrecision(2)), 'num', 0],                                /* cuántas veces más ancha, en proporción */
         bb: [bb.t / 1e6, 'num', 0], porSeg: [bb.t / x.TMP.TOTAL.ano, 'num', 0],                         /* el Big Bang, en millones de años, y los años que caben en un segundo del año comprimido */

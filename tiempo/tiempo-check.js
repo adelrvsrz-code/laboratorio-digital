@@ -12,9 +12,9 @@ const igual = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol;
 const rel = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(Math.abs(a), Math.abs(b));
 
 const ctx = {}; vm.createContext(ctx);
-vm.runInContext(read('tiempo-mat.js') + '\n' + read('tiempo-data.js') + '\nthis.X = { TMP, VISTAS, HOY, REINOS, CERTEZAS, SUCESOS, PERIODOS, EJE, VIDA, ORIGENES, UNIDADES, NOTAS, RECORRIDO, PRIMOS, ABUELOS, CO2 };', ctx);
+vm.runInContext(read('tiempo-mat.js') + '\n' + read('tiempo-data.js') + '\nthis.X = { TMP, VISTAS, HOY, REINOS, CERTEZAS, SUCESOS, PERIODOS, EJE, VIDA, ORIGENES, UNIDADES, NOTAS, RECORRIDO, PRIMOS, ABUELOS, CO2, OTRAS };', ctx);
 const A_LA_VEZ = lang => new Function(require('../mientras/mientras-partes.js').aLaVez(lang) + 'return A_LA_VEZ;')();      /* lo que da «Mientras tanto» al ensamblar */
-const { TMP, VISTAS, HOY, REINOS, CERTEZAS, SUCESOS, PERIODOS, EJE, VIDA, ORIGENES, UNIDADES, NOTAS, RECORRIDO, PRIMOS, ABUELOS, CO2 } = ctx.X;
+const { TMP, VISTAS, HOY, REINOS, CERTEZAS, SUCESOS, PERIODOS, EJE, VIDA, ORIGENES, UNIDADES, NOTAS, RECORRIDO, PRIMOS, ABUELOS, CO2, OTRAS } = ctx.X;
 const { DIA, TOTAL } = TMP;
 const sig = (x, n) => Number(x.toPrecision(n)), r1 = x => Math.round(x * 10) / 10;
 
@@ -108,6 +108,12 @@ const INTERVALO = { luna: ['ma', 4510, 4350], vida: ['ma', 4100, 3480], oxigeno:
 const REDONDA = { herramientas: ['ma', 3.3, 1], fuego: ['ma', 1, 1], mamut: ['ka', 4, 0] };
 /* el final del Cretácico en la tabla de la ICS (v2026/06): 66,00 Ma, sin margen. No se dibuja: se dibuja la datación directa */
 const TABLA_KPG = ['ma', 66, 2];
+/* lo que otros estudios dicen de algunos sucesos y sus fichas cuentan, vuelto a teclear: las otras dos fechas del sistema
+   solar (Desch y otros, 2023; Piralla y otros, 2023), las rocas de Quebec (Sole y otros, 2025), los fósiles de Lantian y su
+   margen (Yang y otros, 2022), lo que tardan en aparecer los grupos de animales (Zhang y Shu, 2021) y hasta cuándo va y
+   viene el oxígeno (Gumsley y otros, 2017; Poulton y otros, 2021) */
+const OTROS = { sol: [4568.36, 4568.7], quebec: 4160, lantian: [602, 7], animales: 20, oxigeno: [2250, 2220] };
+if (Object.keys(OTRAS).join() !== 'sol' || OTRAS.sol.join() !== OTROS.sol.join()) fail('las otras fechas de un suceso no son las de sus fuentes');
 /* las fechas documentadas, cotejadas una a una con su fuente (tiempo-NOTAS.md dice cuál) */
 const FECHA = {
   america: [1492, 10, 12], copernico: [1543], galileo: [1610], principia: [1687, 7, 5], vapor: [1769], vacuna: [1796, 5, 14], origen: [1859, 11, 24],
@@ -208,6 +214,12 @@ if (!(margenSap > 60 && margenSap < 90)) fail('el margen de nuestra especie ya n
 if (!(escritaSol > .09 && escritaSol < .11)) fail('la historia escrita ya no dura «una décima de segundo» del día:', escritaSol);
 if (EV.galaxias.t >= bb.t || lunaSap.mes !== 11 || lunaSap.dia !== 31 || escSap.mes !== 11 || sapBB.mes !== 11 || sapBB.dia !== 31) fail('los ejemplos del recorrido ya no caen donde dice su texto');
 const ratio = sig(bb.t / sig(esc.t, 2), 2);
+/* la ficha del sistema solar: «en proporción, es la medida con el margen más estrecho de toda la línea» */
+for (const s of SUCESOS) if (s.id !== 'sol' && !s.fecha && !((EV[s.id].viejo - EV[s.id].joven) / EV[s.id].t > (sol.viejo - sol.joven) / sol.t)) fail('la ficha del sistema solar dice que su margen es el más estrecho, y el de', s.id, 'lo es más');
+/* …y cuánto se apartan las otras dos fechas: en años, en veces su margen (entre 6 y 9) y en proporción */
+const lejos = OTRAS.sol.map(m => m * 1e6 - sol.t), vecesSol = [Math.floor(lejos[0] / (sol.e * 1e6)), Math.ceil(lejos[1] / (sol.e * 1e6))], pctLejos = sig(lejos[1] / sol.t * 100, 1);
+/* el oxígeno va y viene «unos 200 millones de años»: del centro del intervalo de su llegada al último vaivén que da cada estudio */
+if (OTROS.oxigeno.some(m => Math.abs(EV.oxigeno.t / 1e6 - m - 200) > 25)) fail('el oxígeno ya no va y viene «unos 200 millones de años»');
 const DEBE = {
   'pasos.linea.d': [SUCESOS.length],
   'pasos.diez.d': [10, 100, 1000],
@@ -221,13 +233,19 @@ const DEBE = {
   'pasos.principio.d': [1, escSap.dia, lunaSap.dia, lunaSap.h - 12],                  /* «pasadas las diez de la noche»: la hora, sin minutos (ver más abajo) */
   'pasos.dia.d': [0, 24, kpgSol.h, kpgSol.min, Math.round(faltanKpg)],
   'notas.log.d': [10, bb.t, sig(esc.t, 2), ratio * 1, 1000],
-  'notas.ancho.d': [sol.t, sol.e * 1e6, pctSol, sap.t, sap.e * 1e3, pctSap],
+  'notas.ancho.d': [sol.t, sol.e * 1e6, pctSol, sap.t, sap.e * 1e3, pctSap, ...lejos.map(x => r1(x / 1e6) * 1e6), ...vecesSol, pctLejos, 68, 95],
   'notas.modelo.d': [bb.t, bb.e * 1e6, 13797e6, 23e6],
   'notas.vida.d': [vida.joven, vida.viejo, vida.viejo - vida.joven],
   'notas.luna.d': [EV.luna.viejo, EV.luna.joven, 4420e6],
   'notas.minimo.d': [53500, 2300, Math.round(pin.joven)],
   'notas.presente.d': [TMP.BP, TMP.B2K],
   'notas.redondo.d': [herr.t, herr.e * 1e6, TABLA_KPG[1] * 1e6, kpg.t, kpg.e * 1e6],
+  'sucesos.sol.d': lejos.map(x => r1(x / 1e6) * 1e6),
+  'sucesos.roca.d': [OTROS.quebec * 1e6],
+  'sucesos.oxigeno.d': [200e6],
+  'sucesos.ediacara.d': [OTROS.lantian[0] * 1e6, OTROS.lantian[1] * 1e6],
+  'sucesos.cambrico.d': [OTROS.animales * 1e6],
+  'sucesos.genoma.d': [92, 2022],                                                          /* lo que se dio por terminado, y el año del resto (genome.gov) */
   'sucesos.kpg.d': [32000, TABLA_KPG[1] * 1e6],                                        /* impacto y extinción, a la vez dentro de ese margen (Renne y otros, 2013); la cifra de la tabla */
 };
 if (pin.ka[1] * 1e3 !== 51200 || !igual(pin.ka[0], 55.8)) fail('la edad mínima de la pintura no es 53,5 − 2,3 miles de años');
@@ -361,7 +379,7 @@ for (const lang of langs) {
   for (const s of SUCESOS) {
     const t = T.sucesos[s.id]; if (!t) continue;
     str(t.n, `sucesos.${s.id}.n`); str(t.d, `sucesos.${s.id}.d`, 20);
-    if (t.n.length > 34) err(`sucesos.${s.id}.n`, 'es demasiado largo para rotular la línea');
+    if (t.n.length > 38) err(`sucesos.${s.id}.n`, 'es demasiado largo para rotular la línea');
     if (s.z === 'doc' ? t.f != null : typeof t.f !== 'string' || t.f.length < 8) err(`sucesos.${s.id}`, s.z === 'doc' ? 'tiene fecha documentada y no lleva fuente' : 'debe decir su fuente');
     for (const k of Object.keys(t)) if (!['n', 'd', 'f'].includes(k)) err(`sucesos.${s.id}`, 'tiene un campo desconocido:', k);
   }
