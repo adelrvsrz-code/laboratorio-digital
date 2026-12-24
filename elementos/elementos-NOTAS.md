@@ -112,6 +112,7 @@ Niveles: «establecido» son los siete que vienen de una sola fragua sin discusi
 - **Nota asociada.** «De dónde vienen los átomos de tu cuerpo» (`notas/`, id `atomos`) hace la cuenta del cuerpo con las mismas funciones que la sala 2 y la receta de `COSAS`, y enlaza a siete estados de la exposición. Si cambian `LIGEROS` o la receta, la nota cambia sola, y `notas-check.js`, que rehace la cuenta por su lado, avisa de que hay que revisarla.
 - **Sin sonido** y sin animación continua: no hay nada que se mueva si el visitante no hace algo.
 - **Lo que no entra**: isótopos uno a uno, la historia de la galaxia en el tiempo, abundancias en otras estrellas, novas y vientos como fraguas aparte, y el detalle de cada proceso nuclear.
+- **Los controles de la casa, desde la base** (24-12-2026). Los iconos de la cabecera llevan su nombre debajo, todo lo que se pulsa responde en 44 × 44 px sin dibujarse más grande y la opción elegida de un conmutador va en el acento, con letra oscura. Es lo que estrenó Suma de ondas; está en `base/base-controles.css` y la comprobación de la base lo exige (README, «Estilos»). Aquí las filas se han separado hasta dejar 44 px entre sus centros. Al dibujo le cuesta 14 px de alto en 390 × 664, 2 en 844 × 390 y 6 en 1280 × 800. En el último paso del apriete (`ap4`), el de las pantallas más bajas, las filas se vuelven a juntar y las zonas bajan de 44.
 
 ## Qué es exacto y qué no
 

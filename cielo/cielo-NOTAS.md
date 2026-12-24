@@ -92,6 +92,7 @@ No hay imágenes ni sonido. La imagen del cielo no es un archivo: se calcula en 
 23. **Enlace con El espectro en los dos sentidos.** Desde «Fuera de la pantalla» de aquí y desde la ayuda de allí: una cuenta qué luz deja pasar el aire y la otra, qué hace con la que no pasa del todo. Las direcciones las pone el ensamblado.
 24. **En inglés.** *Scatter* para desviar, *the air overhead* para el aire que tenemos encima, *zenith*, *blue hour*. *Exhibit*, como en el resto del laboratorio.
 25. **Color.** El acento es el amarillo del Sol en la sala 1 (`#ffd166`) y un azul claro en la sala 2 (`#8ec5ff`). Los tres conos llevan tres colores de leyenda (rosado, verde y azul), que no pretenden ser los colores a los que responden.
+26. **Los controles de la casa, desde la base.** Desde el 24 de diciembre de 2026 los iconos de la cabecera llevan su nombre debajo y todo lo que se pulsa responde en 44 × 44 px sin dibujarse más grande. Es lo que estrenó Suma de ondas; está en `base/base-controles.css` y la comprobación de la base lo exige (README, «Estilos»). Aquí las filas se han separado hasta dejar 44 px entre sus centros, y las pastillas más cortas se ensanchan a 38 px, que con los 6 de hueco hacen 44. Al dibujo le cuesta hasta 33 px de alto en 390 × 664, 15 en 844 × 390 y 12 en 1280 × 800. En el último paso del apriete (`ap4`), el de las pantallas más bajas, las filas se vuelven a juntar y las zonas bajan de 44.
 
 ### Cambios respecto al plan
 

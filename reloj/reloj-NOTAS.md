@@ -94,6 +94,7 @@ Un corte plano: el centro de la Tierra en el origen, el receptor en lo alto y tr
 - **El dibujo de la sala 1 no es interactivo fuera de la altura.** Arrastrar el satélite o la gráfica cambia la altura, que es lo único que hay que cambiar.
 - **Sin sonido.** No hay nada que oír que sea verdad a esta escala.
 - **Lo que no entra**: relatividad especial por sí sola (reloj de luz, gemelos, diagramas de Minkowski), ionosfera, ruido del receptor, geometría real de la constelación, órbitas inclinadas.
+- **Los controles de la casa, desde la base** (24-12-2026). Los iconos de la cabecera llevan su nombre debajo, todo lo que se pulsa responde en 44 × 44 px sin dibujarse más grande y la opción elegida de un conmutador va en el acento, con letra oscura. Es lo que estrenó Suma de ondas; está en `base/base-controles.css` y la comprobación de la base lo exige (README, «Estilos»). Aquí las filas se han separado hasta dejar 44 px entre sus centros, y las pastillas más cortas («1 s») se ensanchan a 38 px, que con los 6 de hueco hacen 44. Al dibujo le cuesta hasta 24 px de alto en 390 × 664, 3 en 844 × 390 y 6 en 1280 × 800. En el último paso del apriete (`ap4`), el de las pantallas más bajas, las filas se vuelven a juntar y las zonas bajan de 44.
 
 ## Qué es exacto y qué no
 

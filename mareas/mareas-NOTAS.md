@@ -240,6 +240,8 @@ De los 92, el desfase común a todas sus ondas frente al atlas sin resumir es de
 30. **Un nombre no se corta.** El título del panel cabe siempre entero en un renglón. Si le falta ancho, cede antes lo que se sabe por otro lado: deja de decir dónde está el puerto, después el día de la semana o el mes con todas sus letras, y solo al final encoge la letra del nombre.
 31. **En los móviles más pequeños se van antes los botones que la curva.** Con el recorrido abierto y sin sitio se retiran la cabecera y los botones de mirar de otra manera, que cada parada ya pone. La curva es lo que la parada está contando.
 32. **Cada día dice si el Sol ayuda o estorba.** Fuera de la luna llena, la nueva y los cuartos, la lectura de la sala 2 decía siempre que el Sol «ni ayuda ni estorba del todo», también la víspera de la luna llena, con la marea del dibujo casi en lo más alto. Ahora la compara con la que haría la Luna sola, en los centímetros que se leen, y dice las dos. El Sol ayuda mientras está a menos de unos 50° de la línea de la Luna: algo más de la mitad del mes.
+33. **Los nombres bajo los iconos.** Desde el 24 de diciembre de 2026 los iconos de la cabecera llevan su nombre debajo, como en Suma de ondas. Las zonas de 44 px ya las tenía; ahora salen, como los nombres, de `base/base-controles.css`, que la comprobación de la base exige (README, «Estilos»). La opción elegida de un conmutador sigue en blanco (`--elegido`), que aquí el acento es el de la sala que se ve. Al dibujo le cuesta 5 px de alto en 390 × 664, y nada en los demás tamaños.
+34. **El enlace es el de la escena que se ve, también con el mar en marcha.** Mientras algo se movía no se escribía el enlace, para no hacerlo a cada instante: quien pasaba del puerto de Brest al de Papeete sin parar el mar compartía el de Brest. Ahora se escribe en cuanto cambia algo que no sea la hora que corre (`escena` y `toca`, en `mareas-app.js`), y la altura de la caída se guarda en los pasos de su mando.
 
 ### Cambios respecto al plan
 
@@ -255,7 +257,7 @@ De los 92, el desfase común a todas sus ondas frente al atlas sin resumir es de
 
 ## Zona de los controles
 
-Todo lo que se pulsa responde en 44 × 44 px, con el ratón y con el dedo, sin dibujarse más grande: lo que falta lo pone un `::after` transparente. A cambio, los centros de dos filas de controles están a 44 px o más, para que sus zonas no se pisen. Las casillas de los mandos (`input[type=range]`) miden 44 px de alto y se lo descuentan con el margen.
+Todo lo que se pulsa responde en 44 × 44 px, con el ratón y con el dedo, sin dibujarse más grande: lo que falta lo pone un `::after` transparente (el de `base/base-controles.css`). A cambio, los centros de dos filas de controles están a 44 px o más, para que sus zonas no se pisen. Las casillas de los mandos (`input[type=range]`) miden 44 px de alto y se lo descuentan con el margen.
 
 Se ha medido por toda la anchura y todo el alto de cada control en 17 tamaños, de 320 × 568 a 1 920 × 1 080, con ratón y con dedo, en las tres salas, el recorrido, las notas, la ayuda y las fichas. Todos llegan.
 
@@ -349,4 +351,3 @@ Los guiones con que se hicieron no están en el repositorio.
 - **El mar en otro tiempo.** Con la Luna más cerca, o con los continentes de hace 300 millones de años, la marea era otra. Hay modelos publicados; habría que leer sus condiciones.
 - **La curva del año entero**, para ver los equinoccios. Hoy se llega mes a mes.
 - **Sonido.** Una marea acelerada diez millones de veces es un acorde, y el laboratorio ya sabe sintetizarlo en «Suma de ondas».
-- Los nombres bajo los iconos de la cabecera, cuando el autor los lleve a esta.
