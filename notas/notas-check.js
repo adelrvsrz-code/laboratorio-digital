@@ -94,7 +94,7 @@ const LUNA = (() => {
   const usno = (...f) => [Date.UTC(...f, 30), 60e3];
   return { dia: 15, horaMadrid: usno(2027, 2, 15, 18, 24), horaCabo: usno(2027, 2, 15, 16, 52), horaQuito: usno(2027, 2, 16, 5, 51),
     altMadrid: alt(M), altCabo: alt(K), norteMadrid: entre(-25, 25), norteCabo: entre(155, 205), giro: entre(177, 183), norteQuito: entre(65, 115),
-    latitudes: [M.lat - K.lat, 1e-9], frontera: (v, o) => v > 18 && v <= o.tope[0], tope: [23.44 + 5.145, .05] };
+    latitudes: [M.lat - K.lat, 1e-9], frontera: (v, o) => v > 18 && v <= o.tope[0], tope: [28.72, .05] };   /* el tope, en los máximos de 1969, 1987, 2006, 2025 y 2043 según la efeméride DE421 del JPL: de 28,71 a 28,73 */
 })();
 /* reloj: las fórmulas del ritmo escritas otra vez con las constantes tecleadas aquí (WGS 84 y la UAI) y la velocidad
    sacada del contorno y el periodo; donde hay valor publicado, se usa ese: la proporción y la frecuencia de fábrica de
