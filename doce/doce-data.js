@@ -77,8 +77,8 @@ const NOTAS = [
   { id: 'igual', z: 'ref', cifras: [12, 2, 1.059463, 1584, 1585, 1608, 1884] },   /* raíz duodécima de dos; Zhu Zaiyu; Stevin y su edición */
   { id: 'bach', z: 'deb', cifras: [1722, 24] },                              /* portada y tonalidades */
   { id: 'cincuenta-y-tres', z: 'ref', cifras: [53, 31, 3.62, 1872, 1873, 84] },   /* quintas, octavas, cents; armonio de Bosanquet y sus teclas por octava */
-  { id: 'consonancia', z: 'deb', cifras: [1863, 1965, 2010, 2016] },         /* Helmholtz; Plomp y Levelt; McDermott y otros */
-  { id: 'umbral', z: 'est', cifras: [3, 10, 2] },                            /* cents para distinguir dos notas seguidas; la quinta temperada */
+  { id: 'consonancia', z: 'deb', cifras: [1863, 1965, 2010, 2016, 2024, 235440] },   /* Helmholtz; Plomp y Levelt; McDermott y otros, dos; Marjieh y otros, y sus respuestas */
+  { id: 'umbral', z: 'est', cifras: [3, 10, 2] },                            /* cents para distinguir dos notas seguidas, en los agudos y en los graves; la quinta temperada, y lo que notan algunos músicos */
   { id: 'otras', z: 'conv', cifras: [22, 24, 53] },                          /* divisiones de la octava en otras teorías */
 ];
 
