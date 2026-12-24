@@ -197,7 +197,7 @@ const T = {
 
   pasos: {
     cien: { n: 'A hundred grains', d: 'You have used up a tank of 50 litres of petrol and 117 kg of CO₂ have gone into the air. Here they are a hundred grains. CO₂ does not break down in the air: it only leaves if it is taken up by the sea, the land or, in the long run, the rock. Let time pass and see where they end up.' },
-    mitad: { n: 'Half of it goes soon', d: 'After 45 years half of it has left the air: some is dissolved in the sea and some is in plants and soil. The hollow grains are the uncertain ones, which some models put there and others do not. Counting the margin, half is gone after somewhere between 15 and 143 years.' },
+    mitad: { n: 'Half of it goes soon', d: 'After 45 years half of it has left the air: some is dissolved in the sea and some is in plants and soil. The hollow grains are the doubtful ones: some models put them there, others do not. Counting the margin, half is gone after 15 to 143 years.' },
     siglo: { n: 'A hundred years later', d: 'A hundred years is the answer you hear most. But after a hundred years it has not gone: 41 grains are still in the air, give or take 13. The fast fall is over, and what is left goes more and more slowly.' },
     mil: { n: 'A thousand years later', d: 'There are 25 left, give or take 9. More than half is in the sea, and for that the deep water has had to come up to the surface and go down again, which takes centuries.' },
     salto: { n: 'Here the studies change', d: 'Hardly any model goes on beyond a thousand years. The three studies that do release the pulse into pre-industrial air, and there it goes sooner: that is why the figure drops suddenly from 25 to between 14 and 19. Nothing happens that year. Room 3 has the reason.' },
