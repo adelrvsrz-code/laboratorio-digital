@@ -175,6 +175,7 @@ Publicado el tutorial en YouTube, el autor pidió enlazarlo desde la página en 
 
 - **Donde se va a pulsar.** Por qué doce notas avisa del volumen junto a su botón de sonido, y aquí no se avisaba en ningún sitio. Ahora lo dice el rótulo de la leyenda: «Óyelo con poco volumen» o, en un móvil, «Óyelo bajito», en dos renglones cortos que no piden más alto que los botones. Está siempre, y no solo la primera vez, porque la página no sabe a qué volumen está el aparato. Ocupa más que «Oír», y en los móviles de hasta 400 px las dos líneas van más juntas: la fila cabe entera desde 360 px en los dos idiomas, hasta con 512 armónicos.
 - **El consejo de los auriculares, donde cabe:** en la ayuda y en la descripción que un lector de pantalla da de los dos botones («Empieza con poco volumen; mejor con auriculares»).
+- **De paso, dos mandos de la sala 2 y el cursor.** Con el recorrido abierto en un móvil vertical, la casilla «Filtrar antes de medir» se queda sola en el último renglón: su zona se salía de la pantalla y pisaba la del mando de encima. Ese renglón mide ahora 30 px, y al dibujo le cuesta 10 en las paradas 11 y 12. Y el cursor le dice a un lector de pantalla qué parte del ciclo lleva («43 %»), no un número de 0 a 1000.
 - **De paso, el icono de las notas.** Se veía «Notas» y un lector de pantalla decía «Fuera de la pantalla»; ahora dice las dos cosas, como en las demás. La comprobación de la base exige que el nombre que se oye contenga el que se ve.
 
 ## Qué es exacto y qué no

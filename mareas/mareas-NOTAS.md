@@ -257,7 +257,7 @@ De los 92, el desfase común a todas sus ondas frente al atlas sin resumir es de
 
 ## Zona de los controles
 
-Todo lo que se pulsa responde en 44 × 44 px, con el ratón y con el dedo, sin dibujarse más grande: lo que falta lo pone un `::after` transparente (el de `base/base-controles.css`). A cambio, los centros de dos filas de controles están a 44 px o más, para que sus zonas no se pisen. Las casillas de los mandos (`input[type=range]`) miden 44 px de alto y se lo descuentan con el margen.
+Todo lo que se pulsa responde en 44 × 44 px, con el ratón y con el dedo, sin dibujarse más grande: lo que falta lo pone un `::after` transparente (el de `base/base-controles.css`). A cambio, los centros de dos filas de controles están a 44 px o más, para que sus zonas no se pisen. Las casillas de los mandos (`input[type=range]`) miden 44 px de alto y se lo descuentan con el margen. Donde el rótulo de un mando no cabe se esconde recortándolo y no con `display:none`: así sigue siendo su nombre para un lector de pantalla.
 
 Se ha medido por toda la anchura y todo el alto de cada control en 17 tamaños, de 320 × 568 a 1 920 × 1 080, con ratón y con dedo, en las tres salas, el recorrido, las notas, la ayuda y las fichas. Todos llegan.
 

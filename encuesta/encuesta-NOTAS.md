@@ -176,7 +176,7 @@ Las dos selecciones se repitieron aparte, en Python y sin mirar el código de la
 
 ## Zona de los controles
 
-Todo lo que se pulsa responde en 44 × 44 px, con el ratón y con el dedo, sin dibujarse más grande: lo que falta lo pone un `::after` transparente (el de `base/base-controles.css`). Las filas se separan lo justo para que dos zonas no se pisen: en el móvil, 12 px entre un mando y un botón y 16 entre dos mandos. Las casillas de los mandos (`input[type=range]`) miden 44 px de alto y se lo descuentan con el margen.
+Todo lo que se pulsa responde en 44 × 44 px, con el ratón y con el dedo, sin dibujarse más grande: lo que falta lo pone un `::after` transparente (el de `base/base-controles.css`). Las filas se separan lo justo para que dos zonas no se pisen: en el móvil, 12 px entre un mando y un botón y 16 entre dos mandos. Las casillas de los mandos (`input[type=range]`) miden 44 px de alto y se lo descuentan con el margen. Donde el rótulo de un mando no cabe se esconde recortándolo y no con `display:none`: así sigue siendo su nombre para un lector de pantalla.
 
 Medido por toda la anchura y todo el alto de cada control, de 320 × 568 a 1 366 × 768, con ratón y con dedo, con el aviso de idioma y sin él, en las tres salas, el recorrido, las notas, la ayuda y las fichas. Todos llegan.
 
