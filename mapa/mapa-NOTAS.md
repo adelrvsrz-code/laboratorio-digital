@@ -141,7 +141,7 @@ Leído en su fuente:
 
 | Cifra o hecho | Fuente | Cómo se usa |
 |---|---|---|
-| Superficies de 29 países y de Groenlandia | Naciones Unidas, *Demographic Yearbook 2024*, tabla 3 | Tecleadas dos veces: en los datos y en la comprobación |
+| Superficies de 29 países y de Groenlandia | Naciones Unidas, *Demographic Yearbook 2024*, tabla 3. Hay ya anuario de 2025, y no se ha mirado si cambia alguna | Tecleadas dos veces: en los datos y en la comprobación |
 | La cifra de la India cuenta todo Jammu y Cachemira, también lo que administran Pakistán y China (78 114, 5 180 y 37 555 km²) | Gobierno de la India, MOSPI, *Statistical Abstract*, tabla 1.1 | Es el porqué de la India (decisión 5) |
 | La superficie de la tabla es tierra más aguas interiores | Notas técnicas del anuario (tabla 3) | |
 | Groenlandia, 2 166 086 km² | La misma tabla; es también la cifra de Statistics Greenland | |
@@ -152,7 +152,7 @@ Leído en su fuente:
 | Los contornos | Natural Earth 1:50m, versión 5.1.2; su licencia (dominio público) | La comprobación vuelve a medir cada silueta |
 | Mercator, 1569, hecho para navegar; Lambert, 1772; Gall, 1855, con la escala justa a 45° | Snyder y Voxland, *An Album of Map Projections* (USGS, 1989) | |
 | Un rumbo fijo es una recta en Mercator | Snyder, *Map Projections: A Working Manual* (USGS, 1987), en un extracto | |
-| La resolución de la Asamblea General del 4 de septiembre de 2026 y sus votos (164, 1 y 6) | Comunicado de prensa de la ONU GA/12779 | El texto de la resolución no se ha leído |
+| La resolución de la Asamblea General del 4 de septiembre de 2026 y sus votos (164, 1 y 6) | Comunicado de prensa de la ONU GA/12779. Que no obliga ni prohíbe el de Mercator lo dice la Oficina del Asesor Especial para África, de la propia ONU (un.org/osaa, «Correct the Map») | El texto de la resolución (A/80/L.104) no se ha leído |
 | Los mapas de internet cortan a 85,05° y usan las fórmulas de la esfera | Documentación de Google sobre coordenadas de mapas y teselas | |
 
 Comprobado contra un programa de referencia: los siete mapas coinciden con PROJ 9.8.1 hasta la novena cifra (la mayor diferencia, 4,9 × 10⁻¹⁰ radios). Los valores de PROJ están tecleados en la comprobación. Eso cubre las fórmulas de Snyder (1987) y los coeficientes de Equal Earth, que no se han leído en sus fuentes.
