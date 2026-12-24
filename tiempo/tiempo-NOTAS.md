@@ -95,6 +95,8 @@ La sala 2 deshace el truco del logaritmo: una regla uniforme, con todo comprimid
     - *Los últimos mamuts.* Los «6 000 años más que en el continente» valen para los huesos. Wang y otros (2021) leen ADN de mamut en sedimentos de Taimir, en el continente, de hace 3 900 ± 200 años; Miller y Simpson (2022) responden que puede ser de animales muertos miles de años antes.
     - *El genoma humano* de 2003 era el 92 %; el resto llegó en 2022.
     - *La primera vacuna.* Benjamin Jesty hizo lo mismo que Jenner en 1774, y lo cuenta el artículo que ya se citaba. Jenner fue el primero en probarlo y publicarlo.
+    - *Más pequeño.* La ficha de la máquina de Watt ya no dice que «empieza la era de los combustibles fósiles»: no está en su fuente, y la máquina de Newcomen ya quemaba carbón. El primer vuelo a motor es «controlado y sostenido», que es lo que lo hace primero (NPS).
+    - *Lo que se queda, y conviene saber.* **Los primeros homininos:** [Beauvilain (2008)](https://www.scielo.org.za/j/sajs/a/K4my6BMm89kzPj3XhBwqTTd/?lang=en) discute que el fósil de Sahelanthropus apareciera en la capa fechada. **La Luna:** [Nimmo y otros (2024)](https://pmc.ncbi.nlm.nih.gov/articles/PMC11655352/) leen la fecha joven, la de unos 4 350 Ma, como una refusión de la Luna y no como su origen; la barra sigue siendo el intervalo entero. **Las primeras galaxias:** ya hay una a 280 millones de años del Big Bang, y «unos 300» sigue valiendo.
 
 ## Qué está contrastado y qué no
 
@@ -112,7 +114,7 @@ Contrastado el 15 de diciembre de 2026, leyendo la cifra en la fuente o en su re
 | Vida | circón de 4,1 Ga, «potencialmente biogénico»; Dresser, 3,48 Ga | Bell y otros, *PNAS*, 2015; Djokic y otros, *Nature Communications*, 2017 | resúmenes |
 | Oxígeno | comienzo entre 2 460 y 2 426 Ma | Gumsley y otros, *PNAS*, 2017 | resumen |
 | Alga (*Bangiomorpha*) | 1,047 +0,013/−0,017 Ga | Gibson y otros, *Geology*, 2018 | resumen |
-| Primeros seres grandes y complejos | 574,17 ± 0,66 Ma (Mistaken Point) | Matthews y otros, *GSA Bulletin*, 133, 2021 | resumen |
+| Primeros seres grandes y complejos | 574,17 ± 0,66 Ma (parte alta de la formación Drook, en Terranova) | Matthews y otros, *GSA Bulletin*, 133, 2021 | resumen |
 | Primeros dinosaurios | 233,23 ± 0,73 Ma (formación Santa Maria) | Langer y otros, *Gondwana Research*, 57, 2018 | resumen |
 | Fin de los dinosaurios | 66,052 ± 0,008 Ma, y ± 0,043 con los errores sistemáticos (los dos, de 1σ): la edad de la ceniza del carbón IrZ, que queda a 1 cm por encima de la arcilla del impacto, en la región de Hell Creek (Montana). Impacto y límite, síncronos dentro de 32 000 años. En la tabla, 66,00 Ma, sin margen | Sprain y otros, *GSA Bulletin*, 130, 2018; Renne y otros, *Science*, 2013; ICS v2026/06 | artículo, en su copia de eScholarship (los primeros 100 000 caracteres); resumen; PDF |
 | Primeros homininos | 6,8 a 7,2 Ma | Lebatard y otros, *PNAS*, 2008 | resumen |

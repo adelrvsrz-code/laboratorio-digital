@@ -177,7 +177,7 @@ Tres frases son interpretación y no dato: que los años de en medio son «un ca
 | Pintura: al menos 51 200 años | Referencia | Oktaviana y otros, *Nature*, 2024: 53,5 ± 2,3 ka como mínimo, leído ese día |
 | Año comprimido: 437 años por segundo; 2 de septiembre, con 6 minutos de margen; 31 de diciembre a las 23:47, a 12 minutos del final, con 78 segundos de margen | Resultado exacto | Regla de tres (`TMP.comprimir` y `TMP.partes`) con 13 787 millones de años (Planck 2018) |
 
-Sin contrastar para esta nota: lo que cuenta de los métodos (dos clases de uranio que dan dos clases de plomo; la dosis de radiación acumulada desde que la piedra se calentó; que el carbono 14 no llega tan atrás). Es conocimiento general, correcto hasta donde sé, y la nota no da cifras de ello. La comparación «más de lo que llevan los animales en la Tierra» se apoya en las fechas del catálogo (574 millones de años para los primeros seres grandes).
+Sin contrastar para esta nota: lo que cuenta de los métodos (dos clases de uranio que dan dos clases de plomo; la dosis de radiación acumulada desde que la piedra se calentó; que el carbono 14 no llega tan atrás). Es conocimiento general, correcto hasta donde sé, y la nota no da cifras de ello. La comparación «más de lo que ha pasado desde que empezó el Cámbrico» se apoya en la fecha del catálogo (538,8 millones de años).
 
 `notas-check.js` vuelve a teclear las dataciones y rehace el año comprimido contando días desde su comienzo, no segundos hasta su final, que es como lo cuenta la exposición. La nota no tiene figura.
 
