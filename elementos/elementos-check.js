@@ -240,15 +240,16 @@ const cifrasDe = id => (NOTAS.find(o => o.id === id) || { cifras: [] }).cifras;
 const exige = (id, lista) => { for (const c of lista) if (!cifrasDe(id).some(x => igual(x, c, 1e-9 * Math.max(1, Math.abs(c))))) fail('la nota', id, 'debería declarar la cifra', c, 'y declara', cifrasDe(id).join(' ')); };
 exige('reparto', [REGLA.paso]);
 exige('helio', [HELIO.primordial * 100, SOLAR.Y * 100, LIGEROS.He.bb]);
-exige('cuerpo', [Math.round(suma(Object.values(receta('cuerpo'))) / 1e4) * 10, receta('cuerpo').H / 1e3, pcNum(parte('cuerpo', 'masa', 'H')), pcNum(parte('cuerpo', 'atomos', 'H'))]);
+exige('cuerpo', [1975, Math.round(suma(Object.values(receta('cuerpo'))) / 1e4) * 10, receta('cuerpo').H / 1e3, pcNum(parte('cuerpo', 'masa', 'H')), pcNum(parte('cuerpo', 'atomos', 'H'))]);
 exige('argon', [Math.round(receta('aire').Ar)]);
 exige('anillo', [18, 24, receta('anillo').Au, pcNum(parte('anillo', 'atomos', 'Au'))]);
 exige('nombres', [SIMBOLOS.length, con.length, sinRep.length]);
 exige('tecnecio', [1952, 4e6]);
-exige('kilonova', [2017, 17, 130e6, 2019]);
+exige('kilonova', [2017, 17, 130e6, 2019, 2025, 2004, 1, 10]);   /* las de 2025: Patel y otros, ApJL 984, L29 */
 /* y lo que notas, apuntes y paradas afirman con palabras */
 if (Math.round(PESOS.Au / PESOS.Cu) !== 3) fail('un átomo de oro debería pesar unas tres veces lo que uno de cobre');
 if (LIGEROS.N.peq !== 75 || LIGEROS.C.peq !== 50 || LIGEROS.B.rc !== 75 || LIGEROS.F.peq !== 50) fail('los textos dicen «tres cuartas partes» del nitrógeno y del boro y «la mitad» del carbono y del flúor');
+for (const s of ['Cr', 'Mn', 'Ni']) if (JSON.stringify(LIGEROS[s]) !== JSON.stringify(LIGEROS.Fe)) fail('la nota «De dónde sale el reparto» dice que el', s, 'lleva la cifra del hierro');
 if (!(LIGEROS.Fe.ena > 50) || !(cu('cuerpo', 'masa', 'ena') < .01)) fail('más de la mitad del hierro debería venir de enanas blancas, y en el cuerpo ser muy poco');
 if (!(rep.Au.rap >= 90 && rep.Sr.peq >= 85 && rep.Ba.peq >= 85)) fail('el oro debería venir casi todo de capturas rápidas, y el estroncio y el bario, de estrellas pequeñas');
 if (!(cu('aire', 'masa', 'peq') > .5)) fail('más de la mitad del aire, a peso, debería venir de estrellas pequeñas');
@@ -313,7 +314,7 @@ const DEBE = {
   'pasos.grandes.d': [8],
   'pasos.pequenas.d': [LIGEROS.N.peq / 25],
   'pasos.enanas.d': [LIGEROS.Fe.ena],
-  'pasos.rapidas.d': [2017, 130e6],
+  'pasos.rapidas.d': [2017, 130e6, 2025],
   'pasos.sin.d': [sinRep.length, 1952],
   'pasos.certeza.d': [CUANTOS.ref, CUANTOS.deb],
   'pasos.solar.d': [Math.round((SOLAR.X + SOLAR.Y) * 1000) / 10, pcNum(cu('solar', 'masa', 'bb')), 1, unoDe(cu('solar', 'masa', 'rap'))],

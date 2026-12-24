@@ -115,7 +115,7 @@ const GPS = (() => {
   };
 })();
 /* átomos: la cuenta del cuerpo hecha otra vez, sin las funciones ni los datos de la exposición. De cada elemento del
-   adulto de referencia de la ICRP 23 se teclean aquí los gramos, la masa atómica y su reparto entre las fraguas en
+   hombre de referencia de la ICRP 23 se teclean aquí los gramos, la masa atómica y su reparto entre las fraguas en
    veinteavos (el 5 % al que redondea la exposición): de Kobayashi, Karakas y Lugaro (2020), 49 % del carbono y 74 %
    del nitrógeno de estrellas pequeñas, y 39 % del calcio, 29 % del azufre y 60 % del hierro de enanas blancas. El
    yodo, de la fracción r de Prantzos et al. (2020), 0,968. La edad del sistema solar, la de Connelly et al. (2012). */

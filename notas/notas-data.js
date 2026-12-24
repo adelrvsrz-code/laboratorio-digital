@@ -597,7 +597,7 @@ const NOTAS = [
     },
   },
   {
-    id: 'atomos', expo: 'elementos', fecha: '2026-12-11',
+    id: 'atomos', expo: 'elementos', fecha: '2026-12-11', cambio: '2026-12-24',
     slug: { es: 'de-donde-vienen-los-atomos-de-tu-cuerpo', en: 'where-the-atoms-in-your-body-came-from' },
     /* el caso: el cuerpo de la sala 2 de la exposición, con las mismas llamadas que hace ella. masa y atomos: la parte
        de cada elemento; porMasa y porAtomos: la de cada fragua; rep: el reparto de un elemento, en % */
@@ -611,7 +611,7 @@ const NOTAS = [
     cifras(x) {
       const { PESOS, REGLA, VIDAS } = x, c = this.caso(x), g = c.gramos, m = c.porMasa, a = c.porAtomos, C = c.rep('C');
       return {
-        kilos: [c.total / 1e3, 'num', 0], elementos: [c.cosa.receta.length, 'num', 0],                  /* el adulto de referencia y los elementos de su lista */
+        kilos: [c.total / 1e3, 'num', 0], elementos: [c.cosa.receta.length, 'num', 0],                  /* el hombre de referencia y los elementos de su lista */
         oKg: [g.O / 1e3, 'num', 0], cKg: [g.C / 1e3, 'num', 0], hKg: [g.H / 1e3, 'num', 0], nKg: [g.N / 1e3, 'num', 1],
         cuatro: [c.masa.O + c.masa.C + c.masa.H + c.masa.N, 'pct', 0],                                    /* lo que suman esos cuatro, en peso */
         feG: [g.Fe, 'num', 1], feEna: [c.rep('Fe').ena / 100, 'pct', 0], feEnaG: [g.Fe * c.rep('Fe').ena / 100, 'num', 1],   /* el hierro, en gramos, y el de las enanas blancas */

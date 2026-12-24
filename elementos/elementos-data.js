@@ -139,7 +139,7 @@ const SOLAR = {
               (composición de referencia de Millero et al. 2008)
      aire     aire seco, % en volumen. El argón del aire no es el que hicieron las estrellas: casi todo es argón-40,
               que nace en las rocas al desintegrarse el potasio-40, y lleva el origen del potasio
-     cuerpo   el adulto de referencia de 70 kg de la ICRP (Publicación 23), gramos
+     cuerpo   el hombre de referencia de 70 kg de la ICRP (Publicación 23, de 1975), gramos
      anillo   oro de 18 quilates: 18 partes de 24 son oro; el resto, a medias plata y cobre, que es una aleación
               corriente y no la única */
 const COSAS = [
@@ -168,8 +168,8 @@ const NOTAS = [
   { id: 'helio', z: 'calc', cifras: [24.5, 27.25, 90] },             /* helio primordial, helio protosolar y su cociente */
   { id: 'litio', z: 'deb', cifras: [3] },                            /* las veces que sobra litio en la predicción */
   { id: 'tecnecio', z: 'med', cifras: [1952, 4e6] },                 /* el año de Merrill y los años que dura */
-  { id: 'kilonova', z: 'med', cifras: [2017, 17, 130e6, 2019] },     /* GW170817: la fecha, la distancia en años luz y el estroncio */
-  { id: 'cuerpo', z: 'calc', cifras: [70, 7, 10, 62] },              /* kilos, kilos de hidrógeno, % de la masa y % de los átomos */
+  { id: 'kilonova', z: 'med', cifras: [2017, 17, 130e6, 2019, 2025, 2004, 1, 10] },   /* GW170817: la fecha, la distancia en años luz y el estroncio; y el magnetar: cuándo se publicó, cuándo fue y el % que pondrían */
+  { id: 'cuerpo', z: 'calc', cifras: [1975, 70, 7, 10, 62] },        /* el año del hombre de referencia, sus kilos, los de hidrógeno, % de la masa y % de los átomos */
   { id: 'argon', z: 'ref', cifras: [40, 1] },                        /* argón-40 y potasio-40; lo que ocupa en el aire */
   { id: 'anillo', z: 'calc', cifras: [18, 24, 75, 55] },             /* quilates, % de la masa y % de los átomos */
   { id: 'nombres', z: 'ref', cifras: [118, 83, 35] },                /* elementos, con origen y sin él */
