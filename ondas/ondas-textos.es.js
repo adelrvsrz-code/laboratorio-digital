@@ -33,6 +33,7 @@ const T = {
     'notas': 'Fuera de la pantalla',
     'notas.tip': 'Fuera de la pantalla (i)',
     'notas.corto': 'Notas',
+    'notas.boton': 'Notas: fuera de la pantalla',
     'notas.titulo': 'Fuera de la pantalla',
     'notas.texto': 'Dónde aparece todo esto y con qué grado de certeza se da cada cifra.',
     'ayuda': 'Ayuda',

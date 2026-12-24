@@ -47,12 +47,12 @@ input[type=range]:focus-visible{outline-offset:-8px;border-radius:16px}
   .idioma a::before,.mas::before{inset:-16px -4px -6px}
   .chips{padding-block:7px;margin-block:-7px;padding-left:3px;margin-left:-3px}      /* una tira que se desplaza de lado recorta lo que se sale: el sitio de la zona va dentro */
 }
-/* .dos, para una cabecera de seis iconos: con sus nombres no caben al lado del título. En el móvil de pie van en una fila
+/* .top.dos, para una cabecera de seis iconos: con sus nombres no caben al lado del título. En el móvil de pie van en una fila
    propia, y el título y los enlaces comparten la de arriba */
 @media (max-width:560px) and (orientation:portrait){
-  .dos{flex-wrap:wrap;gap:6px 8px;padding-left:12px;padding-right:12px}
-  .dos .brand{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
-  .dos .tools{flex:1 1 100%;justify-content:space-between}
+  .top.dos{flex-wrap:wrap;gap:6px 8px;padding-left:12px;padding-right:12px}
+  .top.dos .brand{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
+  .top.dos .tools{flex:1 1 100%;justify-content:space-between}
 }
 @media (max-width:380px){
   .tools{gap:2px}

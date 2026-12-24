@@ -27,6 +27,7 @@ const T = {
     'notas': 'Beyond the screen',
     'notas.tip': 'Beyond the screen (i)',
     'notas.corto': 'Notes',
+    'notas.boton': 'Notes: beyond the screen',
     'notas.titulo': 'Beyond the screen',
     'notas.texto': 'Where all this turns up, and how certain each figure is.',
     'ayuda': 'Help',
