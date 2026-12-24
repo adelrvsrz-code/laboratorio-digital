@@ -113,16 +113,20 @@ vm.runInContext(fs.readFileSync(path.join(here, '..', 'base', 'base-fmt.js'), 'u
 const langs = fs.readdirSync(here).map(f => (f.match(/^luna-textos\.([a-z]{2})\.js$/) || [])[1]).filter(Boolean).sort((a, b) => (b === 'es') - (a === 'es') || a.localeCompare(b));
 const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
 /* cifras que ciertos textos deben decir porque salen de la lógica, de las tolerancias de arriba o de la referencia.
-   La latitud máxima del punto sublunar es la oblicuidad de la eclíptica más la inclinación de la órbita de la Luna. */
+   La latitud máxima del punto sublunar se mide aquí, en los años en que más se aleja del ecuador (uno de cada 18 o 19):
+   sumar la oblicuidad y la inclinación medias, 23,44 + 5,14, se queda una décima corto, porque la órbita se balancea. */
 const anos = ref.muestras.map(m => new Date(m.ms).getUTCFullYear());
 const SALTO = (/const st = e\.shiftKey \? (\d+) : (\d+);/.exec(app) || []).slice(1).map(Number);
 if (SALTO.length !== 2) fail('no encuentro en luna-app.js cuántos grados mueven las flechas');
+let TOPE = 0;
+for (const y of [1950, 1969, 1987, 2006, 2025, 2043, 2062]) for (let t = Date.UTC(y, 0, 1); t < Date.UTC(y + 1, 0, 1); t += 3 * 3600e3) TOPE = Math.max(TOPE, Math.abs(A.frame(t).sub.moon[0]));
+if (!(TOPE > 28.7 && TOPE < 28.75)) fail('el punto sublunar ya no llega a unos 28,7° del ecuador:', TOPE);
 const DEBE = {
   'ui «ayuda.flechas»': [SALTO[1]], 'ui «ayuda.flechas.fin»': [SALTO[0]],
   'ui «datos.nota»': [10, LIM.giro],
   'ui «ayuda.exacto»': [1950, 2075, 10],
   'ui «ayuda.dibujo»': [1, 110e6], 'ui «ayuda.mareas.ver»': [2],
-  'pasos.frontera.d': [Math.round((23.44 + 5.14) * 10) / 10],
+  'pasos.frontera.d': [Math.round(TOPE * 10) / 10, Math.round(TOPE - 23.44)],   /* y cuánto pasa de los trópicos */
 };
 if (Math.min(...anos) < 1950 || Math.max(...anos) > 2075) fail('las muestras de referencia se salen de los años que dice la ayuda (1950 a 2075)');
 if (!(M.moon <= 10.5)) fail('la ayuda dice que la Luna se desvía unos 10″ como mucho y el error medido es', M.moon);

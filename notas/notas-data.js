@@ -688,7 +688,7 @@ const NOTAS = [
     },
   },
   {
-    id: 'luna-sur', expo: 'luna', fecha: '2026-12-11',
+    id: 'luna-sur', expo: 'luna', fecha: '2026-12-11', cambio: '2026-12-24',
     slug: { es: 'por-que-la-luna-se-ve-del-reves-en-el-hemisferio-sur', en: 'why-the-moon-looks-upside-down-in-the-southern-hemisphere' },
     /* el ejemplo: el cuarto creciente de marzo de 2027, visto desde Madrid y Ciudad del Cabo cuando la Luna pasa por
        el meridiano de cada una, y desde Quito cuando se pone */
@@ -714,7 +714,7 @@ const NOTAS = [
         norteQuito: [c.oQ.north, 'num', 0],
         latitudes: [c.M.lat - c.K.lat, 'num', 0],                                /* grados de latitud entre Madrid y Ciudad del Cabo */
         frontera: [c.dec, 'num', 1],                                             /* latitud del punto sublunar ese día */
-        tope: [28.6, 'num', 1],                                                  /* lo más que se aleja del ecuador; valor de referencia de la exposición */
+        tope: [28.7, 'num', 1],                                                  /* lo más que se aleja del ecuador; lo mide luna-check.js */
       };
     },
   },
