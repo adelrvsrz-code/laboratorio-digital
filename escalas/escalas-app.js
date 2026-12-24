@@ -393,7 +393,7 @@ function frame(t) {
   const diff = S.target - S.logS;
   if (Math.abs(diff) > 1e-4) { S.logS += diff * (1 - Math.exp(-dt * 7)); S.dirty = true; }
   else if (S.logS !== S.target) { S.logS = S.target; S.dirty = true; }
-  if (S.dirty) { layout(); S.dirty = false; }
+  if (S.dirty) { layout(); asienta(); S.dirty = false; }
   if (t > S.saveAt) guardar();
   processQueue();
   drawScene(t, diff);
@@ -409,6 +409,17 @@ function guardar() {
 }
 const alSalir = () => { if (S.saveAt) guardar(); };
 addEventListener('pagehide', alSalir); document.addEventListener('visibilitychange', alSalir);
+/* Dónde se está se anuncia cuando el movimiento se asienta (el arrastre, la rueda, las flechas o la regla), con el objeto si se ha parado en
+   uno. No dice nada de una posición de la que ya se ha hablado: la de partida o la del objeto cuya ficha está abierta. */
+let voz = 0, dicho = null;
+function asienta() {
+  clearTimeout(voz); voz = setTimeout(() => {
+    if (S.target === dicho) return;
+    dicho = S.target; if (S.sel && logFor(S.sel) === S.target) return;
+    const t = id => $(id).textContent, r = rankOf(S.target), k = Math.round(r), o = Math.abs(r - k) < .002 && S.objs[k];
+    $('#live').textContent = `${o ? o.n + '. ' : ''}${t('#realm-name')}: ${t('#sc-big')}. ${t('#sc-light')}.`;
+  }, 700);
+}
 
 /* ---------- navegación ---------- */
 function goTo(o) { stopTour(); S.target = clamp(logFor(o), S.min, S.max); }
@@ -642,6 +653,7 @@ measure();
   if (v != null && isFinite(+v)) S.logS = S.target = clamp(+v, S.min, S.max);
   else S.logS = S.target = clamp(logFor(byId.humano), S.min, S.max);
 })();
+dicho = S.target;
 requestAnimationFrame(frame);
 /* Pasada la espera, lo que siguiera aguardando una imagen que no ha llegado enseña su icono */
 setTimeout(() => { if (S.sel && !S.sel.f) renderPanel(S.sel); if (dSearch.open) renderSearch(qIn.value); if (dCmp.open) renderCompare(); }, ESPERA + 30);

@@ -246,7 +246,7 @@ if (!tpl.includes('<html lang="{{LANG}}">')) fail('la plantilla debe declarar el
     const G = vm.runInNewContext(`(() => {
       let ahora = 0; const cajon = {}, escrito = [], oye = {}, nada = () => {}, addEventListener = (n, f) => { oye[n] = f; }, document = { addEventListener }, performance = { now: () => ahora }, location = { hash: '' };
       const localStorage = { getItem: k => k in cajon ? cajon[k] : null, setItem: (k, v) => { cajon[k] = String(v); escrito.push(cajon[k]); } }, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), byId = {}, logFor = () => 0;
-      const rankOf = nada, stopTour = nada, select = nada, layout = nada, processQueue = nada, drawScene = nada, requestAnimationFrame = nada, S = { min: -40, max: 40, logS: 0, target: 0, lastT: 0, frame: 0, dirty: true, saveAt: 0, saved: null, tour: false };
+      const rankOf = nada, stopTour = nada, select = nada, asienta = nada, layout = nada, processQueue = nada, drawScene = nada, requestAnimationFrame = nada, S = { min: -40, max: 40, logS: 0, target: 0, lastT: 0, frame: 0, dirty: true, saveAt: 0, saved: null, tour: false };
       ${guarda}${sale}${bucle}
       return { oye: n => oye[n] && oye[n](), saca: () => escrito.splice(0).join(' '), mueve: v => { S.target = v; },
         pasan: ms => { for (const fin = ahora + ms; ahora < fin;) frame(ahora += 16); }, reabre: () => { S.logS = S.target = 0; ${abre} return [S.logS, S.target].join(); } }; })()`);
@@ -257,6 +257,21 @@ if (!tpl.includes('<html lang="{{LANG}}">')) fail('la plantilla debe declarar el
     if (G.reabre() !== '0.0052,0.0052') fail('escalas-app.js: al volver a abrirse no lee la posición que guardó');
     G.pasan(5000); guardado('si nada se mueve, no vuelve a guardar', '');
     for (const [n, v] of [['pagehide', 3.25], ['visibilitychange', 4.5]]) { G.mueve(v); G.oye(n); guardado('al salir o al cambiar de pestaña («' + n + '») guarda sin esperar adonde se iba', String(v)); }
+  }
+}
+/* Dónde se está se anuncia al asentarse el movimiento, venga de donde venga; al abrir la página no se dice nada, ni se repite lo que ya
+   cuenta la ficha abierta (NOTAS). Se prueba la función de verdad con un reloj de mentira */
+{
+  const voz = (/\nlet voz = 0, dicho = null;\nfunction asienta\(\) \{\n[^]*?\n\}\n/.exec(app) || [''])[0];
+  if (!voz || !/if \(S\.dirty\) \{ layout\(\); asienta\(\); S\.dirty = false; \}/.test(app) || !/\ndicho = S\.target;\nrequestAnimationFrame\(frame\);/.test(app) || !/id="live" class="sr" role="status" aria-live="polite"/.test(tpl)) fail('escalas-app.js: falta anunciar dónde se está cuando el movimiento se asienta (asienta y #live)');
+  else {
+    const V = vm.runInNewContext(`(() => {
+      let espera = null; const setTimeout = f => { espera = f; return 1; }, clearTimeout = () => { espera = null; }, el = {}, $ = id => el[id] || (el[id] = { textContent: id }), logFor = o => o.k, rankOf = x => x, S = { target: 0, sel: null, objs: [{ n: 'cero' }, { n: 'uno' }, { n: 'dos' }] };
+      ${voz} dicho = S.target;
+      return (v, sel) => { S.target = v; S.sel = sel; $('#live').textContent = ''; asienta(); asienta(); espera(); return $('#live').textContent; }; })()`);
+    const dice = (que, v, s) => { if (v !== s) fail('escalas-app.js: ' + que + ' (dice «' + v + '»)'); };
+    dice('al abrirse no anuncia nada', V(0, null), ''); dice('entre dos objetos anuncia la escala y la cifra', V(.5, null), '#realm-name: #sc-big. #sc-light.'); dice('parado en un objeto dice cuál es', V(1, null), 'uno. #realm-name: #sc-big. #sc-light.');
+    dice('no repite lo que cuenta la ficha abierta', V(2, { k: 2 }), ''); dice('sin moverse no vuelve a anunciar', V(2, null), '');
   }
 }
 const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]))];

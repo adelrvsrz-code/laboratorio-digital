@@ -271,7 +271,7 @@ function draw(t) {
   ctx.beginPath(); ctx.arc(cx, yS, 4.5, 0, TAU); ctx.fillStyle = rgb(colorOf(S.c), 1); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
   const cn = T.causas[cause.id].n;
   const txt = km < .5 ? T.f.agujaSuelo(cause.fin === 'suelo' ? cn : '') : cause.fin === 'rebote' ? T.f.agujaRebote(cn, km < 280) : T.f.agujaAltura(fmtKm(km), cn, km >= ATMOS.techo);
-  ctx.font = `600 12.5px ${FT}`; const wt = tw(txt, ctx.font) + 20;
+  S.aguja = txt; ctx.font = `600 12.5px ${FT}`; const wt = tw(txt, ctx.font) + 20;
   let bx = S.mob ? cx - wt / 2 : cx + 12, byy = clamp(yS - (S.mob ? 34 : 13), yTop + 2, yGround - 30);
   bx = clamp(bx, 6, W - wt - 6);
   ctx.fillStyle = 'rgba(8,12,34,.92)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, byy, wt, 26, 13) : ctx.rect(bx, byy, wt, 26); ctx.fill();
@@ -303,7 +303,7 @@ function frame(t) {
   const k = reduced ? 1 : 1 - Math.exp(-dt * 9), dc = S.tc - S.c, dp = Math.log(S.tppd / S.ppd);
   if (Math.abs(dc) > 1e-5 || Math.abs(dp) > 1e-4) { S.c += dc * k; S.ppd *= Math.exp(dp * k); S.dirty = true; }
   else if (S.c !== S.tc || S.ppd !== S.tppd) { S.c = S.tc; S.ppd = S.tppd; S.dirty = true; }
-  if (S.dirty) updateHud();
+  if (S.dirty) { updateHud(); asienta(); }
   if (t > S.saveAt) guardar();
   if (S.dirty || !reduced) draw(t);
   S.dirty = false;
@@ -319,6 +319,17 @@ function guardar() {
 }
 const alSalir = () => { if (S.saveAt) guardar(); };
 addEventListener('pagehide', alSalir); document.addEventListener('visibilitychange', alSalir);
+/* Lo que hay bajo la aguja se anuncia cuando el movimiento se asienta (el arrastre, la rueda, las flechas o la regla), y no solo al elegir
+   algo. No dice nada de una posición de la que ya se ha hablado: la de partida, la de un paso (say) o la de la ficha que está abierta. */
+let voz = 0, dicho = null;
+function asienta() {
+  clearTimeout(voz); voz = setTimeout(() => {
+    if (S.tc === dicho) return;
+    dicho = S.tc; if (S.sel && S.sel.lg === S.tc) return;
+    const t = id => $(id).textContent;
+    $('#live').textContent = `${S.focal ? S.focal.n + '. ' : ''}${t('#realm-name')}: ${t('#sc-big')}. ${t('#sc-lam')}. ${t('#sc-ev')}: ${S.aguja.replace(' · ', ', ')}.`;
+  }, 700);
+}
 
 /* ---------- navegación ---------- */
 const setC = (l, now) => { S.tc = clamp(l, F0, F1); if (now) S.c = S.tc; S.dirty = true; };
@@ -338,7 +349,7 @@ function stopTour() { if (!S.tour) return; S.tour = false; $('#b-tour').setAttri
 const toggleTour = () => S.tour ? stopTour() : startTour();
 
 const freqOf = o => o.rng ? fmtRange(o.lo, o.hi, fmtFreq, o.sig) : fmtFreq(o.lo, o.sig);
-function say(o) { $('#live').textContent = `${o.n}, ${freqOf(o)}. ${atmText(o)}`; }
+function say(o) { dicho = S.tc; $('#live').textContent = `${o.n}, ${freqOf(o)}. ${atmText(o)}`; }
 
 /* ---------- ficha ---------- */
 const panel = $('#panel');
@@ -513,5 +524,6 @@ measure();
   const m = v && v.split(',').map(Number);
   if (m && m.length === 2 && isFinite(m[0]) && isFinite(m[1])) { S.c = S.tc = clamp(m[0], F0, F1); S.ppd = S.tppd = clamp(m[1], S.pmin, S.pmax); }
 })();
+dicho = S.tc;
 requestAnimationFrame(frame);
 })();

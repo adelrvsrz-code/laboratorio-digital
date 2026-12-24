@@ -45,7 +45,7 @@ for (const id of new Set((app.match(/\$\('#[a-z][\w-]*'/g) || []).map(x => x.sli
     const G = vm.runInNewContext(`(() => {
       let ahora = 0; const cajon = {}, escrito = [], oye = {}, nada = () => {}, addEventListener = (n, f) => { oye[n] = f; }, document = { addEventListener }, performance = { now: () => ahora }, location = { hash: '' };
       const localStorage = { getItem: k => k in cajon ? cajon[k] : null, setItem: (k, v) => { cajon[k] = String(v); escrito.push(cajon[k]); } }, reduced = false, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), F0 = 0, F1 = 30, TOUR = [], byId = {};
-      const stopTour = nada, select = nada, updateHud = nada, draw = nada, requestAnimationFrame = nada, S = { mob: true, pmin: 10, pmax: 1600, c: 14.75, tc: 14.75, ppd: 62, tppd: 62, lastT: 0, dirty: true, saveAt: 0, saved: '', tour: false };
+      const stopTour = nada, select = nada, updateHud = nada, asienta = nada, draw = nada, requestAnimationFrame = nada, S = { mob: true, pmin: 10, pmax: 1600, c: 14.75, tc: 14.75, ppd: 62, tppd: 62, lastT: 0, dirty: true, saveAt: 0, saved: '', tour: false };
       ${guarda}${sale}${bucle}
       return { oye: n => oye[n] && oye[n](), saca: () => escrito.splice(0).join(' '), arrastra: c => { S.c = S.tc = c; S.dirty = true; }, manda: (c, ppd) => { S.tc = c; S.tppd = ppd; S.dirty = true; },
         pasan: ms => { for (const fin = ahora + ms; ahora < fin;) frame(ahora += 16); }, reabre: () => { S.c = S.tc = 14.75; ${abre} return [S.c, S.tc, S.ppd, S.tppd].join(); } }; })()`);
@@ -135,6 +135,21 @@ for (const o of ITEMS) if (typeof o.alt === 'number' && Array.isArray(o.f)) {
 }
 
 /* lógica y plantilla: qué textos piden, y que no lleven ninguno */
+/* Lo que hay bajo la aguja se anuncia al asentarse el movimiento, venga de donde venga; al abrir la página no se dice nada, ni se repite lo
+   que ya cuenta la ficha abierta (NOTAS). Se prueba la función de verdad con un reloj de mentira */
+{
+  const voz = (/\nlet voz = 0, dicho = null;\nfunction asienta\(\) \{\n[^]*?\n\}\n/.exec(app) || [''])[0];
+  if (!voz || !/if \(S\.dirty\) \{ updateHud\(\); asienta\(\); \}/.test(app) || !/\ndicho = S\.tc;\nrequestAnimationFrame\(frame\);/.test(app)) fail('espectro-app.js: falta anunciar lo que se ve cuando el movimiento se asienta (asienta)');
+  else {
+    const V = vm.runInNewContext(`(() => {
+      let espera = null; const setTimeout = f => { espera = f; return 1; }, clearTimeout = () => { espera = null; }, el = {}, $ = id => el[id] || (el[id] = { textContent: id }), S = { tc: 14, sel: null, focal: null, aguja: 'a · b' };
+      ${voz} dicho = S.tc;
+      return (tc, sel) => { S.tc = tc; S.sel = sel; $('#live').textContent = ''; asienta(); asienta(); espera(); return $('#live').textContent; }; })()`);
+    const dice = (que, v, s) => { if (v !== s) fail('espectro-app.js: ' + que + ' (dice «' + v + '»)'); };
+    dice('al abrirse no anuncia nada', V(14, null), ''); dice('tras moverse anuncia la banda, las cifras y hasta dónde llega', V(15, null), '#realm-name: #sc-big. #sc-lam. #sc-ev: a, b.');
+    dice('no repite lo que cuenta la ficha abierta', V(16, { lg: 16 }), ''); dice('sin moverse no vuelve a anunciar', V(16, null), '');
+  }
+}
 const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]))];
 const uiApp = [...new Set([...app.matchAll(/T\.ui\[['"]([^'"]+)['"]\]/g)].map(m => m[1]))];
 const fApp = [...new Set([...app.matchAll(/T\.f\.(\w+)/g)].map(m => m[1]))];
