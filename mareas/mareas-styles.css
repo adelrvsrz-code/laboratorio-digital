@@ -209,7 +209,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   #b-datos{float:right;margin:6px 0 3px 12px}      /* 6 px: con menos, su zona pisaría la del mando de encima */
   .btn{padding:7px 14px}
   .campo{flex:1 1 150px;max-width:none;min-width:0;gap:8px}
-  #c-t label,#c-h label{display:none}
+  #c-t label,#c-h label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   #c-d{flex:1 1 100%;max-width:none}
   .seg button{padding:5px 11px;font-size:13px}
   .chipb{padding:5px 10px}
@@ -272,7 +272,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .low .chipb{padding:4px 10px}
 .low .vec{display:none}
 .low .campo{flex:1 1 150px;max-width:none;gap:8px}
-.low .campo label{display:none}
+.low .campo label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .low .campo input{width:64px;min-width:64px;flex-basis:64px}
 /* en las más estrechas, el mando de la distancia de la Luna no cabe junto al de la caída */
 @media (max-width:660px){

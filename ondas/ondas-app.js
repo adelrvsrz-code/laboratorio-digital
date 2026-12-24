@@ -565,13 +565,14 @@ addEventListener('hashchange', () => { const s = location.hash.slice(1), o = lee
 for (const ev of ['pointerdown', 'focusin']) document.addEventListener(ev, e => { if (S.guardar && e.target.closest && e.target.closest('.idioma')) guardar(); }, true);
 
 /* ---------- bucle ---------- */
+const decirFase = () => rFase.setAttribute('aria-valuetext', F.pct(S.fase));      /* a quien no ve el dibujo, qué parte del ciclo lleva el cursor; de 0 a 1000 no dice nada */
 function frame(t) {
   const dt = Math.min(.05, (t - S.lastT) / 1000 || 0); S.lastT = t;
   if (S.play && S.vista !== 'muestras' && !lapiz) { S.fase = (S.fase + dt / CICLO) % 1; S.dirty = true; }
   if (AU.pend) { AU.pend = false; afinar(); }
   if (S.dirty) {
     draw(); S.dirty = false;
-    if ((!S.play || t - S.faseT > 90) && document.activeElement !== rFase) { rFase.value = Math.round(S.fase * 1000); S.faseT = t; }
+    if ((!S.play || t - S.faseT > 90) && document.activeElement !== rFase) { rFase.value = Math.round(S.fase * 1000); decirFase(); S.faseT = t; }
   }
   if (S.guardar && t > S.guardar) guardar();
   requestAnimationFrame(frame);
@@ -659,7 +660,7 @@ rN.addEventListener('input', () => { setN(PASOS_N[+rN.value]); recalc(); });
 rM.addEventListener('input', () => { S.m = +rM.value; recalc(); });
 kFiltro.addEventListener('change', () => { S.filtro = kFiltro.checked; recalc(); });
 rTono.addEventListener('input', () => { S.r = +clamp(+rTono.value, TONO.min, TONO.max).toFixed(3); if (+rTono.value !== S.r) rTono.value = S.r; recalc(); });
-rFase.addEventListener('input', () => { S.play = false; pintarPlay(); S.fase = Math.min(.9999, +rFase.value / 1000); S.dirty = true; });
+rFase.addEventListener('input', () => { S.play = false; pintarPlay(); S.fase = Math.min(.9999, +rFase.value / 1000); decirFase(); S.dirty = true; });
 dock.addEventListener('pointerdown', e => { if (S.mob && e.target.type === 'range') { S.lleva = true; encajar(); } });
 for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { if (S.lleva) { S.lleva = false; lecturaEl.style.minHeight = ''; } });
 $('#b-play').addEventListener('click', alternarPlay);

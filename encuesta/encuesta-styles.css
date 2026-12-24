@@ -277,7 +277,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .low.es2 .btn{padding:5px 10px}
 .low.es2 .seg button{padding:4px 8px}
 .low #c-r{flex:1.4 1 300px}
-.low #c-n label,.low #c-d label{display:none}
+.low #c-n label,.low #c-d label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media (max-width:620px){
   .low .salas button{padding-right:9px}
   .low .seg button{padding:4px 8px}

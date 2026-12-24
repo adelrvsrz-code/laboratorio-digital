@@ -276,7 +276,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .low .campo .ib{width:30px;height:30px;margin-right:5px}
 .low #fechas,.low .vec,.low #b-otros{display:none}
 .low .campo{min-width:0;flex:1 1 200px;max-width:none}
-.low .campo label{display:none}
+.low .campo label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* los dos mandos de la sala 2, en una línea con el interruptor */
 .low body[data-vista="queda"] .dock{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px}
 .low body[data-vista="queda"] .dock>:not(.fila){grid-column:1/-1}
