@@ -309,7 +309,7 @@ const T = {
       },
       boton: 'A hundred grains in the air: let time pass and see how many go into the sea, how many into the land and how many stay.',
       cifras: c => [
-        [`${c.vida} years`, `What the air holds, ${c.aire} tonnes of carbon, divided by what goes down every year, ${c.plantas} into plants and ${c.mar} into the sea. The figures are the Global Carbon Project’s: the air, in 2025; what goes down, the mean for 2016 to 2025.`, 'est'],
+        [`${c.vida} years`, `What the air holds, ${c.aire} tonnes of carbon, divided by what goes down every year, ${c.plantas} into plants and ${c.mar} into the sea. The figures are the Global Carbon Project’s. The one for the air is for 2025; those for what goes down are the natural exchange, for which it cites the IPCC’s sixth report (2021).`, 'est'],
         [`${c.netoPct}`, `Of what goes down every year, the part that stays: some ${c.netoMar} tonnes of carbon in the sea and some ${c.netoTierra} on land, the mean for 2016 to 2025, from the same source.`, 'est'],
         [`${c.veces} times and ${c.b20}`, `The carbon-14 in the CO₂ of northern hemisphere air in ${c.ano}, the peak year, against that of 1950, and what was left in ${c.ano20} of the surplus of ${c.ano}. It is counted in proportion to the rest of the carbon, so it also falls because the CO₂ from fossil fuels, which carries no carbon-14, dilutes it. At first it goes more slowly than the model’s curve, because the stratosphere was still releasing its own.`, 'ref'],
         [`${c.mas20} and ${c.tuyos20} out of ${c.n}`, `After 20 years, the extra grains and those that are among the ones released, from a pulse of ${c.pulso} tonnes of carbon, which is ${c.n} parts per million. The excess comes from the mean of ${c.modelos} models, on the air of 2010; the molecules released, from a single one, on pre-industrial air.`, 'est'],
@@ -318,7 +318,7 @@ const T = {
         [`${c.fin0} to ${c.fin1}`, 'What is left after 100 000 years in the three studies that go that far. They release between 300 billion and 1 trillion tonnes of carbon, on pre-industrial air.', 'est'],
       ],
       fuentes: [
-        'Friedlingstein et al., _Global Carbon Budget 2026_, in _Earth System Science Data_, discussion version: what the air holds, what goes down every year and what stays.',
+        'Friedlingstein et al., _Global Carbon Budget 2026_, in _Earth System Science Data_, discussion version: what the air holds, what goes down every year, for which it cites the IPCC’s sixth report (2021), and what stays.',
         'Joos et al., _Atmospheric Chemistry and Physics_ (2013): what is left of a pulse according to the models.',
         'Jeltsch-Thömmes and Joos, _Climate of the Past_ (2020): the curve of the molecules released and one of the three long studies. The other two are Archer’s, _Journal of Geophysical Research_ (2005), and that of Kaufhold et al., _Biogeosciences_ (2025).',
         'Graven et al., _Geoscientific Model Development_ (2017): the carbon-14 in the air.',

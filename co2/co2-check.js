@@ -77,6 +77,12 @@ for (const t of [1000, 2500, 10000, 40000, 100000]) {
      lo que se soltó, es la parte de lo emitido */
   for (const id of Object.keys(POTSDAM)) { const [E, pico, A, tau] = POTSDAM[id], ppm = pico * A.reduce((s, a, i) => s + a * Math.exp(-t / tau[i]), 0); cotejaCola(id, t, 100 * ppm * CO2.PPM / E); }
 }
+/* que los coeficientes de Potsdam son partes de la concentración máxima, y no de la subida ni de lo emitido, lo dice su misma
+   tabla. Donde se emite poco a poco (REF y noLAND, de 500 a 5 000 GtC) la curva arranca en el máximo, y ahí, sobre los 280 ppm
+   de partida, la suma de los coeficientes por el máximo da lo que ha subido el aire, a menos del 5 %. Si fueran partes de la
+   subida, sumarían 1. [CO₂ máximo, suma de los coeficientes] */
+for (const [pico, suma] of [[363, .22], [465, .39], [722, .62], [1047, .76], [1415, .84], [1819, .88], [426, .34], [594, .53], [974, .72], [1381, .81], [1804, .87], [2234, .88]])
+  if (!rel(pico * suma, pico - 280, .05) || rel(suma, 1, .1)) fail('los coeficientes de Kaufhold y otros ya no se leen como partes de la concentración máxima:', pico, suma);
 for (const id of Object.keys(ARCHER)) for (const t of Object.keys(ARCHER[id][1])) cotejaCola(id, +t, ARCHER[id][1][t]);
 { const e = EST.archer300, m = CO2.cola(e, Math.sqrt(1e3 * 1e4)); if (!igual(m, (16.8 + 9.8) / 2, 1e-9)) fail('las fechas de Archer deben ir unidas por rectas en el logaritmo del tiempo:', m); }
 if (EST.berna.gtc !== 500 || Object.keys(POTSDAM).some(k => EST[k].gtc !== POTSDAM[k][0]) || Object.keys(ARCHER).some(k => EST[k].gtc !== ARCHER[k][0])) fail('lo que suelta un estudio largo no es lo que dice su tabla');
@@ -138,8 +144,8 @@ if (MAR.T !== 3.6 || MAR.S !== 34.73 || MAR.TA !== 2364 || !rel(MAR.kg, 1.3324e1
 const mar3 = (modo, p) => Math.round(modo === 'disolver' ? OCEANO.disuelve() : OCEANO[modo === 'caliza' ? 'caliza' : 'reacciona'](p, MAR.gtc).queda), co3 = p => Math.round(100 * OCEANO.estado(p).co3 / base.co3);
 
 /* ---------- 5. la molécula ---------- */
-/* Global Carbon Project (2026): en GtC, lo que sale del aire cada año hacia la tierra y hacia el mar, y lo que hay en el
-   aire. Berna (2020), tabla 2, columna Δ¹⁴C only. Graven y otros (2017), tabla S1, hemisferio norte: algunos años */
+/* Global Carbon Project (2026), figura 2: en GtC, lo que sale del aire cada año hacia la tierra y hacia el mar, que es el
+   intercambio natural y no la media de la década, y lo que hay en el aire. Berna (2020), tabla 2, columna Δ¹⁴C only. Graven y otros (2017), tabla S1, hemisferio norte: algunos años */
 if (j(INTERCAMBIO) !== j({ tierra: 130, mar: 80, aire: 904 })) fail('el ir y venir del carbono no es el de su fuente');
 if (j(MOLECULA.tuyos) !== j([.001, [.017, 7510], [.082, 209], [.274, 15], [.629, 4]])) fail('la curva de las moléculas soltadas no es la de su tabla');
 const C14 = { 1950: -24.8, 1964: 835.7, 1974: 400.8, 1984: 209.3, 2014: 19.6, 2015: 13.8 }, BOMBA = TABLAS.bomba, c14 = a => BOMBA.v[a - BOMBA.desde];
@@ -183,7 +189,7 @@ exige('salto', [EJE.cambio, 2013, Math.round(a1000.aire), Math.round(a1000.aireD
 exige('granos', [100]);
 exige('cuanto', [r2(LITRO), LITROS, Math.round(kgDe('deposito')), 2025, kgDe('mundo') / 1e3, 1e11, tres(kgDe('pulso') / 1e3), CANTIDADES.length]);
 exige('cien', [1990, 50, 200, 2001, 100, 2]);                                      /* IPCC, 1990, tabla 1.1 del capítulo 1; y 2001, tabla 1 del resumen */
-exige('molecula', [Math.round(VIDA), INTERCAMBIO.tierra * 1e9, INTERCAMBIO.mar * 1e9, INTERCAMBIO.aire * 1e9, r1(VIDA)]);
+exige('molecula', [Math.round(VIDA), INTERCAMBIO.tierra * 1e9, INTERCAMBIO.mar * 1e9, INTERCAMBIO.aire * 1e9, r1(VIDA), 2021, 2013]);
 exige('tuyos', [2020, 14]);
 exige('bombas', [14, 2017, BOMBA.desde + BOMBA.v.length - 1, MOLECULA.bomba.antes, MOLECULA.bomba.maximo, 100]);
 exige('quimica', [mar3('reaccionar', 280), EJE.cambio, Math.round(a1000.aire), Math.round(a1000.aireD), 2010, mar3('reaccionar', 389), Math.round(m1000.aireD)]);

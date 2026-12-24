@@ -325,7 +325,7 @@ const T = {
       },
       boton: 'Cien granos en el aire: deja pasar el tiempo y mira cuántos van al mar, cuántos a la tierra y cuántos se quedan.',
       cifras: c => [
-        [`${c.vida} años`, `Lo que hay en el aire, ${c.aire} de toneladas de carbono, entre lo que baja cada año, ${c.plantas} a las plantas y ${c.mar} al mar. Son las cifras del Global Carbon Project: el aire, en 2025; lo que baja, de media entre 2016 y 2025.`, 'est'],
+        [`${c.vida} años`, `Lo que hay en el aire, ${c.aire} de toneladas de carbono, entre lo que baja cada año, ${c.plantas} a las plantas y ${c.mar} al mar. Son las cifras del Global Carbon Project. La del aire es de 2025; las de lo que baja son las del intercambio natural, para las que cita el sexto informe del IPCC (2021).`, 'est'],
         [`el ${c.netoPct}`, `De lo que baja cada año, la parte que se queda: unos ${c.netoMar} de toneladas de carbono en el mar y unos ${c.netoTierra} en la tierra, de media entre 2016 y 2025, según la misma fuente.`, 'est'],
         [`${c.veces} veces y el ${c.b20}`, `El carbono 14 del CO₂ del aire en el hemisferio norte en ${c.ano}, el año del máximo, frente al de 1950, y lo que quedaba en ${c.ano20} de lo que sobraba en ${c.ano}. La cuenta es en proporción al resto del carbono, así que también baja porque el CO₂ de los combustibles fósiles, que no lleva carbono 14, lo diluye. Al principio va más despacio que la curva del modelo, porque la estratosfera seguía soltando el suyo.`, 'ref'],
         [`${c.mas20} y ${c.tuyos20} de ${c.n}`, `A los 20 años, los granos de más y los que son de los que se soltaron, de un pulso de ${c.pulso} de toneladas de carbono, que son ${c.n} partes por millón. El exceso sale de la media de ${c.modelos} modelos, sobre el aire de 2010; las moléculas soltadas, de uno solo, sobre el aire de antes de la industria.`, 'est'],
@@ -334,7 +334,7 @@ const T = {
         [`del ${c.fin0} al ${c.fin1}`, 'Lo que queda a los 100 000 años en los tres estudios que llegan hasta ahí. Sueltan entre 300 000 millones y 1 billón de toneladas de carbono, sobre el aire de antes de la industria.', 'est'],
       ],
       fuentes: [
-        'Friedlingstein y otros, _Global Carbon Budget 2026_, en _Earth System Science Data_, versión en discusión: lo que hay en el aire, lo que baja cada año y lo que se queda.',
+        'Friedlingstein y otros, _Global Carbon Budget 2026_, en _Earth System Science Data_, versión en discusión: lo que hay en el aire, lo que baja cada año, para lo que cita el sexto informe del IPCC (2021), y lo que se queda.',
         'Joos y otros, _Atmospheric Chemistry and Physics_ (2013): lo que queda de un pulso según los modelos.',
         'Jeltsch-Thömmes y Joos, _Climate of the Past_ (2020): la curva de las moléculas que se sueltan y uno de los tres estudios largos. Los otros dos son los de Archer, _Journal of Geophysical Research_ (2005), y Kaufhold y otros, _Biogeosciences_ (2025).',
         'Graven y otros, _Geoscientific Model Development_ (2017): el carbono 14 del aire.',
