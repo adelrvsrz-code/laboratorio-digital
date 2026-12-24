@@ -284,7 +284,7 @@ Las cifras salen de los datos y de las cuentas de la exposición y cambian con e
 
 | Dato | Nivel | Fuente |
 |---|---|---|
-| En el aire hay 904 000 millones de toneladas de carbono; cada año bajan 130 000 millones a las plantas y 80 000 millones al mar; de ahí, 4,3 años | Estimación | Global Carbon Budget 2026, manuscrito en discusión (essd-2026-895), figura 2 y apartado 3.5.1, leído el 22 de diciembre de 2026. Los flujos son medias de 2016–2025; la cantidad, la de 2025. Al publicarse pueden cambiar |
+| En el aire hay 904 000 millones de toneladas de carbono; cada año bajan 130 000 millones a las plantas y 80 000 millones al mar; de ahí, 4,3 años | Estimación | Global Carbon Budget 2026, manuscrito en discusión (essd-2026-895), figura 2 y apartado 3.5.1, leído el 22 de diciembre de 2026. La cantidad es la de 2025; los dos flujos, los del intercambio natural, para los que el pie de la figura cita el sexto informe del IPCC (2021). Hasta el 24 de diciembre la nota decía que eran medias de 2016–2025, y no lo son. Por qué no se los atribuye al IPCC, en `co2-NOTAS.md`, «Lo que no cuadra». Al publicarse pueden cambiar |
 | De lo que baja se quedan 5 500 millones, el 2,6 %: 3,0 en el mar y 2,5 en la tierra | Estimación | El mismo manuscrito: 3,0 ± 0,6 y 2,5 ± 0,8 GtC al año (en el cuerpo, ± 0,7 la tierra) |
 | El IPCC dice «unos 4 años» | Referencia | Glosario del quinto informe, grupo I (2013), en *lifetime*: «turnover time is only about 4 years» |
 | En 1964 había 1,9 veces el carbono 14 de antes (1,88); a los 20 años quedaba el 27 % de lo que sobraba, y a los 10, la mitad (49,5 %) | Referencia | Graven y otros (2017), tabla S1, hemisferio norte. «Antes» es 1950 |

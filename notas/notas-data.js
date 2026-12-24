@@ -382,7 +382,7 @@ const NOTAS = [
     },
   },
   {
-    id: 'cuatro', expo: 'co2', fecha: '2026-12-22',
+    id: 'cuatro', expo: 'co2', fecha: '2026-12-22', cambio: '2026-12-24',
     slug: { es: 'por-que-una-molecula-de-co2-dura-cuatro-anos-y-el-exceso-miles', en: 'why-a-co2-molecule-lasts-four-years-and-the-excess-thousands' },
     /* el caso: lo que queda en el aire a los t años, en tanto por ciento, de lo que se soltó. exceso: de lo que hay de más,
        con su margen (los modelos de la sala 1); tuyos: de las moléculas que se soltaron (la curva de la sala 2). bomba: el

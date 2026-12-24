@@ -65,8 +65,9 @@ const RESPUESTAS = [
    del máximo, desde el que se cuenta el carbono 14 de las bombas, y el año con el que se compara, de antes de las pruebas
    grandes. */
 const MOLECULA = { aire: 389, pulso: 47, tuyos: [.001, [.017, 7510], [.082, 209], [.274, 15], [.629, 4]], max: 100, mucho: 10, semilla: 14, bomba: { maximo: 1964, antes: 1950 } };
-/* Lo que pasa cada año del aire a la tierra y al mar (y casi lo mismo de vuelta) y lo que hay en el aire, en GtC: Global
-   Carbon Project, 2016-2025 y 2025 */
+/* Lo que pasa cada año del aire a la tierra y al mar (y casi lo mismo de vuelta) y lo que hay en el aire, en GtC: figura 2
+   del Global Carbon Budget 2026. Lo que hay es de 2025; lo que pasa es el intercambio natural, para el que cita al IPCC
+   (2021), y no una media de 2016 a 2025 */
 const INTERCAMBIO = { tierra: 130, mar: 80, aire: 904 };
 
 /* La sala 3. El mar de la cuenta: temperatura (°C), salinidad y alcalinidad (µmol/kg) medias del océano (Sarmiento y Gruber,
@@ -95,7 +96,7 @@ const NOTAS = [
   { id: 'granos', z: 'convenio', cifras: [100] },
   { id: 'cuanto', z: 'ref', cifras: [2.35, 50, 117, 2025, 42.8e9, 1e11, 366e9, 3] },      /* kg por litro, litros y kg; el mundo; el pulso en carbono y en CO₂; los casos */
   { id: 'cien', z: 'ref', cifras: [1990, 50, 200, 2001, 100, 2] },                        /* los informes y lo que decía el primero; el plazo; «las dos cosas» */
-  { id: 'molecula', z: 'est', cifras: [4, 130e9, 80e9, 904e9, 4.3] },                     /* lo que sale cada año y lo que hay, en toneladas de carbono; lo uno entre lo otro */
+  { id: 'molecula', z: 'est', cifras: [4, 130e9, 80e9, 904e9, 4.3, 2021, 2013] },         /* lo que sale cada año y lo que hay, en toneladas de carbono; lo uno entre lo otro; los dos informes */
   { id: 'tuyos', z: 'mod', cifras: [2020, 14] },
   { id: 'bombas', z: 'med', cifras: [14, 2017, 2015, 1950, 1964, 100] },                  /* el estudio y hasta dónde llega; con qué se compara, y el máximo */
   { id: 'quimica', z: 'calc', cifras: [17, 1000, 15, 5, 2010, 25, 9] },                   /* lo que da la cuenta y lo que dan los modelos, sobre un aire y sobre el otro */
