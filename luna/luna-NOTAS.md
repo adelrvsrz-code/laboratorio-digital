@@ -74,6 +74,8 @@ Error máximo medido por `luna-check.js` frente a astronomy-engine 2.1.19 en 120
 | Paso por el meridiano | 0,8 s | 20 s |
 | Instante de luna nueva y llena | 68 s | 120 s |
 
+Frente a la efeméride DE421 del JPL, que no se había usado para comprobarla, con 400 instantes al azar entre 1950 y 2049, la posición de la Luna se aparta 11,3″ en el peor caso hasta 2026; de 2027 en adelante, hasta 16″, pero por no saber cuánto se frenará la Tierra, no por las series (cotejo del 23 de diciembre de 2026).
+
 Son cifras de cálculo contra cálculo. Frente al cielo real hay que añadir la refracción de cada noche y el horizonte de cada sitio: un par de minutos en salidas y puestas.
 
 ## Dibujo (`luna-render.js`)
@@ -111,7 +113,7 @@ Ejemplos: `#madrid`, `#sidney-t202611130930`, `#madrid-vs-elcabo-t202611141456`.
 - **Efemérides reales en lugar de una geometría de juguete.** Lo que se ve se puede comprobar saliendo a la calle. Cuesta unas 250 líneas y una tabla de 120 términos.
 - **Comprobación contra un oráculo que no se distribuye.** `luna-ref.json` se generó con astronomy-engine; `luna-check.js` solo lee la tabla y no necesita instalar nada. El laboratorio sigue sin dependencias.
 - **Costas de Natural Earth.** Son datos geográficos de dominio público, no una ilustración. Sin costas, mover un punto por una esfera muda no dice nada.
-- **Luna dibujada, no fotografiada.** Coherente con los iconos esquemáticos de Órdenes de magnitud y sin material ajeno. Los mares están en su sitio, que es lo que hace falta para ver que el disco gira y no se refleja.
+- **Luna dibujada, no fotografiada.** Coherente con los iconos esquemáticos de Órdenes de magnitud y sin material ajeno. Los mares están en su sitio, que es lo que hace falta para ver que el disco gira y no se refleja. En el cotejo del 23 de diciembre de 2026, 43 de los 47 mares y cráteres tenían el centro a menos de 2° del que da la lista de la UAI; los otros cuatro (el mar Austral, a 9°, y los de las Lluvias, la Fecundidad y Smyth, a unos 3°) se apartan porque la lista ha cambiado algunos centros. Se quedan como están: es un esquema, y así lo dice la ayuda.
 - **Tierra rasterizada por píxel en lugar de polígonos proyectados.** Recortar polígonos esféricos contra el limbo falla cuando el antípoda del centro cae dentro de un continente. Con una máscara y un bucle por píxel no hay casos especiales, y de paso salen gratis el día, la noche y el crepúsculo.
 - **Lunas pequeñas vectoriales.** La primera versión reducía el mapa de bits grande: a 12 px un creciente fino desaparecía. El dibujo plano se lee a cualquier fase salvo en luna llena, donde solo queda la marca del norte.
 - **Refracción y horas de salida dentro de la v1.** El plan las dejaba fuera, pero hacen falta para resolver el caso «la Luna no está a la vista»: decir cuándo sale y saltar allí.
