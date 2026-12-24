@@ -292,6 +292,6 @@ const T = {
     magic: { n: 'MAGIC',
       d: 'Two 17-metre mirrors on La Palma. They do not see the gamma ray, which dies kilometres up, but the bluish flash of the particle shower it leaves in the air.' },
     lhaaso: { n: 'Record photon',
-      d: 'The LHAASO observatory, at 4 410 metres in Sichuan, reported a photon of 1.4 petaelectronvolts in 2021 and another of 2.5 in 2024, both from the Cygnus region. It is the most energetic light ever detected.' },
+      d: 'The LHAASO observatory, at 4 410 metres in Sichuan, reported a photon of 1.4 petaelectronvolts in 2021, another of 2.5 in 2024 and another of 3.7 in 2026, all three from the Cygnus region. The last is the most energetic light ever detected.' },
   },
 };
