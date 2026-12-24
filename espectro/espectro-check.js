@@ -159,12 +159,13 @@ const nmOf = f => FIS.lamOf(f) * 1e9, umOf = f => FIS.lamOf(f) * 1e6;
 const DIAL = (/const F0 = (\d+), F1 = (\d+);/.exec(app) || []).slice(1).map(Number);
 if (DIAL.length !== 2) fail('no encuentro en espectro-app.js los límites del dial');
 const VIR = ATMOS.causas.findIndex(c => c.id === 'ventana-ir');
+const H21 = 2.8843e-15;   /* la línea de 21 cm: probabilidad por segundo de que un átomo la emita (coeficiente A de Einstein) */
 const DEBE = {
   'ui «ayuda.que»': [DIAL[1] - DIAL[0]],
   'causas.ventana-ir.d': [r(ATMOS.causas[VIR - 1].hasta * 1e6), Math.floor(ATMOS.causas[VIR].hasta * 1e6)],
   'causas.co2.d': [r(umOf(it('co2').f))],
   'fichas.schumann.d': [it('schumann').f], 'fichas.red-electrica.d': [it('red-electrica').f], 'fichas.hora-dcf77.d': [it('hora-dcf77').f / 1e3],
-  'fichas.corte-ionosfera.d': [it('corte-ionosfera').f / 1e6], 'fichas.hidrogeno-21.d': [r(FIS.lamOf(it('hidrogeno-21').f) * 100)],
+  'fichas.corte-ionosfera.d': [it('corte-ionosfera').f / 1e6], 'fichas.hidrogeno-21.d': [r(FIS.lamOf(it('hidrogeno-21').f) * 100), r(1 / H21 / (365.25 * 86400) / 1e6) * 1e6],
   'fichas.radar-lluvia.d': [it('radar-lluvia').f / 1e9], 'fichas.escaner.d': it('escaner').f.map(f => f / 1e9), 'fichas.oxigeno-60.d': [it('oxigeno-60').f / 1e9],
   'fichas.fondo-cosmico.d': [2.725, r(FIS.wien(2.725) * 1e3, 2)], 'fichas.cuerpo.d': [r(2.897771955e-3 / FIS.lamOf(it('cuerpo').f) - 273.15), r(umOf(it('cuerpo').f))],
   'fichas.fibra.d': [r(nmOf(it('fibra').f))], 'fichas.mando.d': [r(nmOf(it('mando').f))], 'fichas.h-alfa.d': [r(nmOf(it('h-alfa').f), 1)],
@@ -173,7 +174,7 @@ const DEBE = {
   'fichas.cristalografia.d': [r(nmOf(it('cristalografia').f), 3)], 'fichas.aniquilacion.d': [r(FIS.evOf(it('aniquilacion').f) / 1e3)],
   'fichas.cobalto.d': it('cobalto').f.map(f => r(FIS.evOf(f) / 1e6, 2)), 'fichas.yebes.d': it('yebes').f.map(f => f / 1e9),
   'fichas.webb.d': it('webb').f.map(f => r(umOf(f), 1)), 'fichas.alma.d': [it('alma').alt * 1e3], 'fichas.globo.d': [it('globo').alt],
-  'fichas.lhaaso.d': [r(it('lhaaso').alt * 1e3), r(FIS.evOf(it('lhaaso').f) / 1e15, 1)],
+  'fichas.lhaaso.d': [r(it('lhaaso').alt * 1e3), 2021, 1.4, 2024, 2.5, 2026, r(FIS.evOf(it('lhaaso').f) / 1e15, 1)],
   /* un día luz en kilómetros, redondeado a cientos de millones */
   'fichas.voyager.d': [r(FIS.C * 86400 / 1e3 / 1e8) * 1e8],
 };
