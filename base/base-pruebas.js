@@ -5,6 +5,7 @@
      node base/base-pruebas.js tiempo co2      solo esas
      --solo enlaces,voz                        solo esas pruebas
      --idioma en                               solo en ese idioma
+     --parte 2/4                               la segunda de cuatro partes: así las reparte GitHub entre cuatro máquinas
      --movil 360x640                           otro móvil, en vez del de 390 × 664
      --sitio <carpeta>                         un sitio ya ensamblado: ni comprueba las fuentes ni lo ensambla
      --fotos <carpeta>                         una captura de cada fallo
@@ -117,6 +118,9 @@ const usa = async (t, m, o, f) => { const p = await t.abre(m, o); try { return a
 const otraOpcion = (a, b) => Object.keys(a).filter(k => k in b && a[k] !== b[k]).map(k => `${k[0] === '#' ? k + ', ' : ''}«${a[k]}» y «${b[k]}»`).join('; ');
 const igual = (a, b) => a.lectura === b.lectura && a.rotulo === b.rotulo && !otraOpcion(a.elegidos, b.elegidos);
 const corto = (x, n = 160) => x.length > n ? x.slice(0, n) + '…' : x;
+/* dos textos, desde un poco antes de donde se separan */
+const separan = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; i = Math.max(0, i - 40); return [a, b].map(x => `«${i ? '…' : ''}${corto(x.slice(i), 110)}»`).join(' y '); };
+const ESCRITA = 650;      // la dirección se escribe medio segundo después del último cambio: antes de leerla se espera algo más
 
 /* ---------- las pruebas ----------
    Cada una recibe `t`: la exposición, el idioma, su ficha, `abre` para una visita nueva y `exige` para apuntar lo que sale.
@@ -124,7 +128,7 @@ const corto = (x, n = 160) => x.length > n ? x.slice(0, n) + '…' : x;
 
 /* Se abre bien, y siempre igual. */
 async function entrada(t) {
-  const lee = (m, o, f = () => {}) => usa(t, m, o, async p => { await quieto(p, 250, 6000); const e = await estado(p); await f(p, e); t.sinErrores('entrada', p, 'al abrirla'); return e; });
+  const lee = (m, o, f = () => {}) => usa(t, m, o, async p => { await quieto(p, ESCRITA, 8000); const e = await estado(p); await f(p, e); t.sinErrores('entrada', p, 'al abrirla'); return e; });
   const pide = (ok, dice) => t.exige('entrada', ok, 'al abrirla', dice);
   const [a, b] = await Promise.all([
     lee(MOVIL, { calma: true }, async (p, e) => {
@@ -136,11 +140,11 @@ async function entrada(t) {
     lee(MOVIL, { calma: true, semilla: -AZAR, dia: t.ficha.hoy ? HOY : OTRO_DIA }),
     lee(MESA, {}, async p => { await espera(900); pide(!await p.eval(() => window.__mira.sonidos()), 'abre el sonido sin que nadie lo pida'); }),
   ]);
-  const otra = otraOpcion(a.elegidos, b.elegidos);
-  t.exige('entrada', a.hash === b.hash && a.lectura === b.lectura && !otra, 'en otra primera visita', `la escena es otra: «${corto(a.lectura, 110)}» y «${corto(b.lectura, 110)}» ${otra}`);
+  const otra = [a.lectura !== b.lectura && 'se lee ' + separan(a.lectura, b.lectura), a.hash !== b.hash && `la dirección es «${a.hash}» y «${b.hash}»`, otraOpcion(a.elegidos, b.elegidos)].filter(Boolean).join('; ');
+  t.exige('entrada', !otra, 'en otra primera visita', 'la escena es otra: ' + otra);
 }
 
-/* Cada dirección, a lo suyo. El hash no lleva idioma: se prueba en español. */
+/* Cada dirección, a lo suyo. El hash no lleva idioma: basta con probarlo en uno, el español si no se pide otro. */
 const ESTROPEADOS = ['%E0%A4%A', 'constructor', '__proto__&a=constructor&s=toString', 'no-existe&x=NaN&t=-1e999'];      // «constructor» está en cualquier mapa que no se haya hecho con Object.create(null)
 /* dos lecturas dicen lo mismo aunque una lleve al final una frase más */
 const mismaLectura = (a, b) => a.startsWith(b) || b.startsWith(a);
@@ -157,9 +161,9 @@ async function cambiaTodo(p, menos) {
   }
 }
 async function enlaces(t) {
-  const { siguiente, posa = 650 } = t.ficha.recorrido, enFicha = t.ficha.enlaces, escritos = [], todas = []; let inicio, salas;
+  const { siguiente, posa = ESCRITA } = t.ficha.recorrido, enFicha = t.ficha.enlaces, escritos = [], todas = []; let inicio, salas;
   const pide = (ok, donde, dice, p) => t.exige('enlaces', ok, donde, dice, p);
-  const apunta = async (p, donde, ms = 650) => { await quieto(p, ms, 20000); escritos.push({ donde, ...await estado(p) }); };      // la dirección se escribe medio segundo después del último cambio
+  const apunta = async (p, donde, ms = ESCRITA) => { await quieto(p, ms, 20000); escritos.push({ donde, ...await estado(p) }); };
   await usa(t, MESA, { calma: true }, async p => {
     await quieto(p, 250, 6000); inicio = await estado(p); salas = await salasDe(p);
     for (const s of salas) if (s) { await pulsa(p, '#' + s); await apunta(p, 'sala ' + nombre(s)); }
@@ -188,8 +192,9 @@ async function enlaces(t) {
       pide(mismaLectura(a.lectura, b.lectura), donde, `se leía «${corto(a.lectura)}» ${dice} se lee «${corto(b.lectura)}»`); pide(mismaLectura(a.rotulo, b.rotulo), donde, `la escena era «${corto(a.rotulo)}» ${dice} es «${corto(b.rotulo)}»`);
     });
   }
-  /* 2. los que ya circulan: los de la ficha dicen lo que decían, y los que lleva el propio sitio hacen algo */
-  for (const h in enFicha) prueba(h, b => { for (const x of [enFicha[h]].flat()) pide((b.lectura + ' ' + b.rotulo).includes(x), '#' + h, `tiene que leerse «${x}» y se lee «${corto(b.lectura)}»`); });
+  /* 2. los que ya circulan: los de la ficha dicen lo que decían, y los que lleva el propio sitio hacen algo. Lo que se lee en los
+     de la ficha está escrito en español: con --idioma en no hay con qué compararlo */
+  if (t.idioma === 'es') for (const h in enFicha) prueba(h, b => { for (const x of [enFicha[h]].flat()) pide((b.lectura + ' ' + b.rotulo).includes(x), '#' + h, `tiene que leerse «${x}» y se lee «${corto(b.lectura)}»`); });
   for (const h of t.enlacesDelSitio) if (!enFicha[h]) {
     const [sala, ...valores] = h.split('&');
     if (valores.length) prueba(h, async b => pide(!igual(b, await abre(sala)), '#' + h, `lo lleva el propio sitio y abre lo mismo que #${sala}. Si es a propósito, que su ficha diga qué se lee`));
@@ -208,7 +213,7 @@ async function enlaces(t) {
   /* 4. la dirección limpia, después de haber estado en otra escena */
   const sala = salas.find(s => s && !Object.values(inicio.elegidos).includes(s)), enlace = Object.keys(enFicha)[0];
   if (t.ficha.vuelve !== null) todas.push(usa(t, MESA, { calma: true, hash: sala ? '' : enlace }, async p => {
-    await quieto(p, 250, 6000); if (sala) await pulsa(p, '#' + sala); await quieto(p, 650, 8000); const a = await estado(p);
+    await quieto(p, 250, 6000); if (sala) await pulsa(p, '#' + sala); await quieto(p, ESCRITA, 8000); const a = await estado(p);
     await p.eval(() => window.dispatchEvent(new Event('pagehide'))); await espera(1200); await p.ir(t.url()); await quieto(p, 300, 8000); const b = await estado(p);
     pide(b.lectura === (t.ficha.vuelve ? a : inicio).lectura, `la dirección limpia, después de ${sala ? 'la sala ' + nombre(sala) : '#' + enlace}`, `tiene que abrir ${t.ficha.vuelve ? 'la escena en que se dejó' : 'la de siempre'}, y se lee «${corto(b.lectura, 120)}»`, p);
   }));
@@ -311,11 +316,14 @@ const propias = t => Promise.all(Object.entries(t.ficha.propias).map(([que, f]) 
 /* ---------- pasarlas ---------- */
 async function main(args) {
   const opcion = n => { const i = args.indexOf('--' + n); return i < 0 ? '' : args.splice(i, 2)[1] || ''; };
-  const solo = (opcion('solo') || PRUEBAS.join()).split(','), idiomas = (opcion('idioma') || 'es,en').split(','), fotos = opcion('fotos'), [ancho, alto] = opcion('movil').split('x').map(Number);
+  const solo = (opcion('solo') || PRUEBAS.join()).split(','), idiomas = (opcion('idioma') || 'es,en').split(','), fotos = opcion('fotos'), parte = opcion('parte'), [ancho, alto] = opcion('movil').split('x').map(Number);
   let sitio = opcion('sitio'), temporal = ''; if (ancho && alto) Object.assign(MOVIL, { ancho, alto });
-  const ids = args.length ? args : Object.keys(EXPOS).filter(id => !APARTE.includes(id)), raro = [...ids.filter(id => !EXPOS[id]), ...solo.filter(s => !PRUEBAS.includes(s))];
+  const todas = args.length ? args : Object.keys(EXPOS).filter(id => !APARTE.includes(id)), raro = [...todas.filter(id => !EXPOS[id]), ...solo.filter(s => !PRUEBAS.includes(s))];
   if (raro.length) { console.log(`no conozco ${raro.join(', ')}. Exposiciones: ${Object.keys(EXPOS).join(' ')}. Pruebas: ${PRUEBAS.join(' ')}`); return 2; }
+  const [cual, partes] = parte.split('/').map(Number), ids = parte ? todas.filter((_, i) => i % partes === cual - 1) : todas;
+  if (!ids.length) { console.log(`--parte ${parte} no deja ninguna exposición: de cuatro partes, la segunda es 2/4`); return 2; }
   const t0 = Date.now(), avisa = s => console.log('  ' + s), nav = await abrir(), sinFicha = ids.filter(id => !fs.existsSync(archivoDe(id))); console.log('pruebas en el navegador:', nav.version);
+  if (solo.includes('enlaces') && !idiomas.includes('es')) avisa('sin el español, de los enlaces de cada ficha no se mira qué se lee');
   if (sinFicha.length) avisa(`sin ficha, solo se prueba lo común: ${sinFicha.map(id => path.relative(RAIZ, archivoDe(id))).join(', ')}`);
   if (!sitio) {
     sitio = temporal = fs.mkdtempSync(path.join(os.tmpdir(), 'escalario-sitio-')); const malas = await comoAlPublicar(sitio, avisa);
@@ -350,10 +358,11 @@ async function main(args) {
     if (process.env.TIEMPOS) avisa(`${id}, ${idioma}, ${que.join(' y ')}: ${((Date.now() - t1) / 1000).toFixed(1)} s` + (mal.length ? ', con ' + mal.length + ' problemas' : ''));
     return { n, mal };
   };
-  /* los enlaces son los mismos en todos los idiomas: con el primero basta */
+  /* los enlaces son los mismos en todos los idiomas: basta con uno, y mejor el de las fichas */
+  const deEnlaces = idiomas.includes('es') ? 'es' : idiomas[0];
   const trabajos = ids.flatMap(id => idiomas.flatMap((idioma, i) => {
     const vistas = VISTAS.filter(k => solo.includes(k)), uno = (k, f) => solo.includes(k) && { id, idioma, que: [k], f, segundo: i > 0 };
-    return [vistas.length && { id, idioma, que: vistas, f: paseo }, uno('voz', voz), uno('entrada', entrada), uno('propias', propias), !i && uno('enlaces', enlaces)].filter(Boolean);
+    return [vistas.length && { id, idioma, que: vistas, f: paseo }, uno('voz', voz), uno('entrada', entrada), uno('propias', propias), idioma === deEnlaces && uno('enlaces', enlaces)].filter(Boolean);
   }));
   const linea = m => `${m.idioma}, ${m.k}, ${m.donde}: ${m.dice}` + (m.mas ? ` (y en ${m.mas} vista${m.mas > 1 ? 's' : ''} más)` : ''), deUna = id => malos.filter(m => m.id === id).sort((a, b) => idiomas.indexOf(a.idioma) - idiomas.indexOf(b.idioma) || PRUEBAS.indexOf(a.k) - PRUEBAS.indexOf(b.k));
   const saldo = n => n ? 'PROBLEMAS: ' + n : 'sin problemas', quedan = Object.fromEntries(ids.map(id => [id, trabajos.filter(j => j.id === id).length])), repite = [];
@@ -367,7 +376,7 @@ async function main(args) {
   await enParalelo(repite, 2, async ([j, antes]) => { const r = await haz(j); if (!r.mal.length) avisa(`falló a la primera y no a la segunda: ${j.id}, ${linea(antes[0])}`); apunta(j, r); });
 
   if (nav.sinTipos) avisa('alguna tipografía no ha llegado: lo que ocupan los textos se ha medido con la del sistema');
-  console.log(`${ids.length} exposiciones, ${idiomas.join(' y ')}, en ${Math.round((Date.now() - t0) / 1000)} s: ${saldo(malos.length)}`);
+  console.log(`${ids.length} exposiciones${parte && ` (parte ${parte})`}, ${idiomas.join(' y ')}, en ${Math.round((Date.now() - t0) / 1000)} s: ${saldo(malos.length)}`);
   /* en GitHub, una tabla en la página de la ejecución */
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, [
     `| Exposición | ${PRUEBAS.join(' | ')} | |`, `|---|${PRUEBAS.map(() => '--:|').join('')}---|`,

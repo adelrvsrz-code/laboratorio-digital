@@ -518,7 +518,7 @@ Sin red, el navegador sin cabeza cae en la tipografía de respaldo y los rótulo
 
 ## Pruebas en el navegador
 
-Las comprobaciones (`*-check.js`) leen los archivos. Estas abren cada página en un Chrome sin ventana y la usan: pulsan, arrastran, siguen el recorrido y abren enlaces. Se pasan solas en cada *pull request* (`.github/workflows/pruebas.yml`, unos cinco minutos), y su página en GitHub dice qué ha fallado, dónde y en qué idioma, y guarda una captura. El despliegue no las espera. En el ordenador es una orden, y no instala nada: hacen falta Node y el Chrome, el Chromium o el Edge que ya haya.
+Las comprobaciones (`*-check.js`) leen los archivos. Estas abren cada página en un Chrome sin ventana y la usan: pulsan, arrastran, siguen el recorrido y abren enlaces. Se pasan solas en cada *pull request* (`.github/workflows/pruebas.yml`), repartidas entre cuatro máquinas: unos tres minutos. Su página en GitHub dice qué ha fallado, dónde y en qué idioma, y guarda una captura. El despliegue no las espera. En el ordenador es una orden, y no instala nada: hacen falta Node y el Chrome, el Chromium o el Edge que ya haya.
 
 ```
 node base/base-pruebas.js                    lo mismo que en GitHub: comprueba, ensambla aparte y prueba todas

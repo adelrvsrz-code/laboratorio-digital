@@ -19,25 +19,27 @@ concurrency:
 
 jobs:
   pruebas:
-    # los dos idiomas a la vez, cada uno en su máquina: en una sola tardaban más de ocho minutos
+    # Las exposiciones, repartidas entre cuatro máquinas: en una sola tardaban más de ocho minutos. Cada una comprueba y ensambla
+    # por su cuenta. Partir por idiomas no sirve: los dos tendrían que probar los enlaces y todos los gestos.
     strategy:
       fail-fast: false
       matrix:
-        idioma: [es, en]
+        parte: [1, 2, 3, 4]
+    name: pruebas (parte ${{ matrix.parte }} de ${{ strategy.job-total }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
 
       # El runner ya trae Node y Chrome, y el laboratorio no tiene dependencias: no hace falta instalar nada.
-      - name: Probar todas las exposiciones
-        run: node base/base-pruebas.js --idioma ${{ matrix.idioma }} --fotos fallos
+      - name: Probar las exposiciones de esta parte
+        run: node base/base-pruebas.js --parte ${{ matrix.parte }}/${{ strategy.job-total }} --fotos fallos
 
       - name: Guardar las capturas de lo que ha fallado
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: fallos-${{ matrix.idioma }}
+          name: fallos-${{ matrix.parte }}
           path: fallos
           if-no-files-found: ignore
           retention-days: 14
