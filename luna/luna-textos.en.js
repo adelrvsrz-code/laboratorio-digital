@@ -168,7 +168,7 @@ const T = {
     norteDer: grados => `${grados} to the right of vertical`,
     norteIzq: grados => `${grados} to the left of vertical`,
     regla: (punto, rumbo, giro) => `The Moon is at the zenith of ${punto}. From there, the bearing to this place is ${rumbo}, and celestial north appears turned ${giro} from this place’s vertical. They agree, apart from parallax.`,
-    lugaresSub: (dia, hm, n, total, pct) => `${dia}, ${hm} in your local time. ${n} of ${total} places have it above the horizon, all of them ${pct} illuminated.`,
+    lugaresSub: (dia, hm, n, total, pct) => `${dia}, ${hm} in your local time. ${n} of ${total} places have it above the horizon, and in all of them it is ${pct} illuminated.`,
   },
 
   lugares: {
@@ -233,8 +233,8 @@ const T = {
   pasos: {
     'fase': { n: 'The same phase', d: 'The globe is the Earth as it looks from the Moon at this very moment. Every place on that disc has the Moon in its sky, and they all see the same part of it lit: the phase depends on how the Sun, the Earth and the Moon are lined up, not on where you are.' },
     'vertical': { n: 'To each their own vertical', d: 'Everyone calls “up” the direction that points away from the centre of the Earth. Seen from the Moon, those verticals stick out of the globe like the spines of a hedgehog. The other window is the observer’s sky, with their vertical pointing to the top.' },
-    'vuelta': { n: 'It turns, but it does not change', d: 'If the observer goes once round the centre of the globe, the Moon turns a full circle in their sky and the phase stays put. If they move away from the centre, the Moon sinks towards the horizon without turning. Distance from the centre sets the altitude; direction sets the rotation.', demo: 'Go round again' },
+    'vuelta': { n: 'It turns, but it does not change', d: 'If the observer goes once round the centre of the globe, the Moon turns a full circle in their sky and the phase stays the same. If they move away from the centre, the Moon sinks towards the horizon without turning. Distance from the centre sets the altitude; direction sets the rotation.', demo: 'Go round again' },
     'horas': { n: 'It also turns as the hours go by', d: 'The Earth rotates beneath the Moon. A place comes in on the left of the globe as the Moon rises, crosses it, and leaves on the right as the Moon sets. Along the way its position relative to the centre changes, so the Moon keeps turning as it crosses the sky.', demo: 'Replay from moonrise' },
-    'frontera': { n: 'The dividing line is not the equator', d: 'The centre of the globe is the sublunar point: the place with the Moon at its zenith. Someone on one side and someone on the other see it turned half a circle from each other, as Madrid and Cape Town do here. That point never strays more than about 28.7° from the equator: between the tropics, and up to some five degrees beyond, the Moon is seen one way up or the other, depending on the day.' },
+    'frontera': { n: 'The dividing line is not the equator', d: 'The centre of the globe is the sublunar point: the place with the Moon at its zenith. Someone on one side and someone on the other see it turned half a circle from each other, as Madrid and Cape Town do here. That point never strays more than about 28.7° from the equator: between the tropics, and up to some five degrees beyond, the Moon appears one way up or the other, depending on the day.' },
   },
 };
