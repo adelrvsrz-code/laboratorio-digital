@@ -170,6 +170,7 @@ Tres frases son interpretación y no dato: que los años de en medio son «un ca
 | Dato | Nivel | Fuente |
 |---|---|---|
 | Sistema solar: 4 567,3 millones de años, con un margen de 160 000 años | Referencia | Connelly y otros, *Science*, 2012, leído el 15 de diciembre de 2026 para la exposición (ver `tiempo-NOTAS.md`) |
+| Entre 1,1 y 1,4 millones de años más, y un 0,03 % | En debate | Desch y otros, *Icarus*, 2023 (4 568,36 ± 0,20), y Piralla y otros, *Icarus*, 2023 (4 568,7), leídos el 23 de diciembre. Desde el 24, la tabla de cifras de la nota lo cuenta. No cambia la comparación: aun con esa duda dentro, el margen es unas 350 veces más estrecho que el de nuestra especie |
 | Nuestra especie: 315 000 años, con un margen de 34 000 años; otra datación algo menor y compatible | Referencia | Richter y otros, *Nature*, 2017: 315 ± 34 ka por termoluminiscencia y 286 ± 32 ka por series de uranio y resonancia de espín, leído ese día |
 | 0,0035 % y 11 %; unas 3 100 veces | Resultado exacto | División de cada margen por su fecha; la proporción, redondeada a dos cifras |
 | Vida: entre 4 100 y 3 480 millones de años; 620 de ancho | En debate | Bell y otros, *PNAS*, 2015, y Djokic y otros, *Nature Communications*, 2017, leídos ese día |

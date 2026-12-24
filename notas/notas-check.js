@@ -168,6 +168,7 @@ const FECHAS = (() => {
   const hastaSeptiembre = 31 + 28 + 31 + 30 + 31 + 30 + 31 + 31, hastaDiciembre = hastaSeptiembre + 30 + 31 + 30;
   return {
     sol: 4567.3, solM, solPct: [solM / sol, 1e-12], sap, sapM, sapPct: [sapM / sap, 1e-12],
+    masA: [4568.36 - 4567.3, 1e-9], masB: [4568.7 - 4567.3, 1e-9], conDuda: [1.4 / 4567.3, 1e-9],       /* Desch y otros, 2023, y Piralla y otros, 2023 */
     veces: v => v === Number(((sapM / sap) / (solM / sol)).toPrecision(2)) && v > 3000 && v < 3200,
     bb: 13787, porSeg: [bb / (365 * 86400), 1e-9],
     solDia: Math.floor(dSol) - hastaSeptiembre + 1, solMin: [solM / bb * 365 * 1440, 1e-9],
