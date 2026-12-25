@@ -169,6 +169,7 @@ const T = {
     /* la de un tramo: lo que dura lo elegido, o una vida */
     elegido: (n, i, z, dura) => `${T.f.may(n)}: ${T.f.deA(i, z)}, ${dura}.`,
     elegidoBreve: (n, dura) => `${T.f.may(n)}, ${dura}.`,
+    elegidoSolo: n => `${T.f.may(n)}.`,      /* sin lo que duró: para lo elegido de un lugar que no está en pantalla, cuando con ello no cabe */
     vida: (tramo, n) => `${T.f.may(tramo)}, una vida de ${n} años.`,
     caben: v => `Hubo ${T.f.lista(v.map((x, i) => x.l === 'ita' ? `${x.n} papas` : `${x.n}${v.slice(0, i).some(q => q.l !== 'ita') ? '' : ' reinados'} ${x.en}`))}.`,
     entero: v => `A la vez: ${T.f.lista(v)}.`,

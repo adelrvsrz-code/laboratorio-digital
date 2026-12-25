@@ -303,8 +303,11 @@ const raya = (k, n, yb, hs, ht, min) => Math.min(yb + k * hs / n, yb + hs - (n -
 /* Lo que mide una fila por dentro, según su alto (lh): ht, el renglón de su rótulo; zt, el cuerpo de su letra; hb, el alto de sus
    bandas. Los reinados asoman debajo de los estados si a las bandas les quedan REINOS píxeles, y eso pasa desde FILA píxeles de
    fila: es lo que se le guarda a cada una al contar cuántas caben */
-const REINOS = 8.5, FILA = 26;
-const fila = lh => { const ht = lh >= 42 ? 19 : lh >= 29.5 ? 16.5 : lh >= 22 ? 15 : 12.5; return { ht, zt: lh >= 36 ? 14.5 : lh >= 29.5 ? 13.5 : lh >= 22 ? 12.5 : 11, hb: Math.max(4, lh - ht - (lh >= 40 ? 6 : lh >= 28 ? 3.5 : 2.5)) }; };
+const REINOS = 8.5, FILA = 26, CUERPOS = [14.5, 13.5, 12.5, 11];
+const fila = lh => { const ht = lh >= 42 ? 19 : lh >= 29.5 ? 16.5 : lh >= 22 ? 15 : 12.5; return { ht, zt: CUERPOS[lh >= 36 ? 0 : lh >= 29.5 ? 1 : lh >= 22 ? 2 : 3], hb: Math.max(4, lh - ht - (lh >= 40 ? 6 : lh >= 28 ? 3.5 : 2.5)) }; };
+/* Los cuerpos más pequeños que uno, de mayor a menor: con ellos se prueba el rótulo de una fila que con el suyo no cabe ni en su
+   versión más corta. Son los que la página ya usa en las filas más bajas, no una letra nueva */
+const menores = z => CUERPOS.filter(c => c < z);
 
 /* Los lugares que se ven. Hay más de los que caben: de partida se ven unos (defecto) y los demás están en la reserva. Lo que pide
    el visitante es una lista: primero los de partida que conserva, en su orden, y detrás los que ha puesto, por el orden en que los
@@ -340,6 +343,6 @@ const quita = (quiere, id) => quiere.length <= MIN_LUGARES ? quiere : quiere.fil
    se dicen siempre, como antes de que los lugares se pudieran quitar y poner. ix: las filas que se ven, por lugar */
 const seDice = (h, ix) => !h.en.length || !!h.t || h.en.some(k => k in ix);
 
-return { num, ano, lee, leeReino, extremo, certeza, unoUOtro, coloca, relevo, filas, conTiempo, monta, toca, quien, cuantos, firme, deQuien, mismo, elige, enteros, dura, tramo, nombre, deCasa, imperios, huecos, pagina, paso, corteX, corteAno, corteCasa, linea, aIzquierda, seVeTodo, ROCE, PASOS, rueda, turno, callados, alto, raya, fila, REINOS, FILA, MIN_LUGARES, caben, pide, abre, escribe, visibles, esperan, pon, quita, seDice };
+return { num, ano, lee, leeReino, extremo, certeza, unoUOtro, coloca, relevo, filas, conTiempo, monta, toca, quien, cuantos, firme, deQuien, mismo, elige, enteros, dura, tramo, nombre, deCasa, imperios, huecos, pagina, paso, corteX, corteAno, corteCasa, linea, aIzquierda, seVeTodo, ROCE, PASOS, rueda, turno, callados, alto, raya, fila, menores, CUERPOS, REINOS, FILA, MIN_LUGARES, caben, pide, abre, escribe, visibles, esperan, pon, quita, seDice };
 })();
 if (typeof module !== 'undefined') module.exports = MTT;

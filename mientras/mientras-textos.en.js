@@ -140,6 +140,7 @@ const T = {
     suceso: (n, fecha) => `${T.f.min(n)} (${fecha})`,
     elegido: (n, i, z, dura) => `${T.f.may(n)}: ${T.f.deA(i, z)}, ${dura}.`,
     elegidoBreve: (n, dura) => `${T.f.may(n)}, ${dura}.`,
+    elegidoSolo: n => `${T.f.may(n)}.`,      /* without how long it lasted: for a selection whose place is not on screen, when it does not fit with it */
     vida: (tramo, n) => `${T.f.may(tramo)}, a lifetime of ${n} years.`,
     caben: v => `That took in ${T.f.lista(v.map((x, i) => x.l === 'ita' ? `${x.n} popes` : `${x.n}${v.slice(0, i).some(q => q.l !== 'ita') ? '' : ' reigns'} ${x.en}`))}.`,
     entero: v => `At the same time: ${T.f.lista(v)}.`,
