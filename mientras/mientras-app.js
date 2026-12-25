@@ -135,7 +135,7 @@ function disponer(xr) {
   const junto = S.mob || S.low, hc = junto ? 29 : 38, ho = junto ? 0 : 25;
   L.junto = junto; L.cab = G.top; L.reg = G.top + hc; L.otros = L.reg + 20; L.ho = ho; L.y0 = L.otros + ho + 3;
   L.tope = MTT.caben(G.bot - L.y0, DEFECTO.length); ponerLugares(L.tope); const n = LS.length;
-  L.lh = clamp((G.bot - L.y0) / n, 12, 62); L.y1 = L.y0 + L.lh * n; Object.assign(L, MTT.fila(L.lh));
+  L.lh = clamp((G.bot - L.y0) / n, 11, 62); L.y1 = L.y0 + L.lh * n; Object.assign(L, MTT.fila(L.lh));      /* 11 px: lo que les queda a las catorce de partida en el móvil tumbado más bajo (640 × 300) */
   L.xl = junto ? 0 : 158; L.xr = xr; L.xh = S.mob && pasosEl.offsetParent ? pasosEl.getBoundingClientRect().left - 2 : xr;
   const sitio = xn => MTT.linea(L.xl, L.xr, xn, AIRE * L.zt, junto, hoy + 1 - MTT.num(EJE.min), EJE.zMax);
   L.xc = sitio(0).xc; L.xn = junto ? 22 + Math.max(...LS.map((_, i) => ancho(lugarDe(i), L.zt - .5, 500))) : L.xl + 6; Object.assign(L, sitio(L.xn)); L.x = cx(S.c, S.z);
@@ -564,8 +564,13 @@ function verFicha() { const o = ficha; dFicha.close(); if (o.tipo !== 'h' && S.s
    lleva de cuándo a cuándo, dentro del mismo botón de 44 px para que la lista no se alargue.
    Primero van los que se ven, con «Quitar» debajo de su nombre; después, los que no, que se leen igual, con «Poner». Caben los que
    caben (L.tope): con la pantalla llena no se pone ninguno hasta quitar otro, y nunca quedan menos de dos. Arriba se dice cuántos
-   se ven, de cuántos, y si cabe alguno más; si alguno de los pedidos espera sitio, con su nombre como va en una frase («el área maya», y no el rótulo de su fila); y, cuando quedan dos, que no se quitan más. Con el recorrido abierto se ven los de
-   partida, y aquí ni se quita ni se pone */
+   se ven, de cuántos, y si cabe alguno más; y debajo va «Poner todos», que pone los que faltan hasta donde quepan en esa pantalla
+   (y entonces dice cuántos: «Poner los 5 que caben»; MTT.ponTodos). Su fila está donde la pantalla da para dos lugares más que
+   los de partida, y solo ahí: depende de la pantalla y no de lo que se quite o se ponga, para que la lista no se mueva bajo el
+   dedo. Cuando no hay dos que poner, que para uno ya está su «Poner», el mando se apaga y no se esconde. La cuenta dice además
+   si alguno de los pedidos espera sitio, con su nombre como va en una frase («el área maya», y no el rótulo de su fila), y,
+   cuando quedan dos, que no se quitan más. Al final, «Volver a los lugares de partida», si no son los que hay. Con el recorrido
+   abierto se ven los de partida, y aquí ni se quita ni se pone */
 function pintarLista() {
   const [a, b] = corte(), s = dura() ? S.sel : null, fijo = S.paso >= 0; let k = 0; items = [];
   txt($('#li-tit'), prose(a === b ? T.f.enAno(fAno(anoDe())) : s ? nombre(s).n : T.f.deA(fAno(a), b > hoy ? T.ui.hoy : fAno(b))));
@@ -582,23 +587,27 @@ function pintarLista() {
   htm($('#li-dl'), LS.map(l => fila(l, false)).join('')); htm($('#li-dl2'), fuera.map(l => fila(l, true)).join(''));
   txt($('#li-cuenta'), prose(fijo ? T.ui['lista.recorrido'] : T.f.enPantalla(LS.length, TODOS.length, sitio, espera.map(id => T.lugares[id].s || T.lugares[id].n), QUIERE.length <= MTT.MIN_LUGARES)));
   $('#li-fuera').hidden = !fuera.length; $('#li-lleno').hidden = fijo || sitio > 0 || !fuera.length; $('#li-partida').hidden = fijo || !MTT.escribe(QUIERE, DEFECTO);
+  const mas = fijo ? 0 : Math.min(sitio, fuera.length), bt = $('#li-todos');
+  $('#li-mandos').hidden = fijo || Math.min(L.tope, TODOS.length) - DEFECTO.length < 2; bt.disabled = mas < 2; txt(bt, prose(T.f.ponerTodos(mas, mas < 2 || mas === fuera.length)));
 }
 let items = [];
 function abrirLista() { pintarLista(); abrir('#d-lista'); dLista.scrollTop = 0; quitarPista(); }
 /* Quitar o poner un lugar cambia el dibujo en el acto: se vuelve a medir, a pintar y a leer, y se guarda: desde ese momento son
    los lugares del visitante (MIOS), se hubiera llegado como se hubiera llegado. En la lista, el foco se
    queda en el mando que ocupa el sitio del que se ha pulsado, para seguir desde ahí; si en su parte no queda ninguno, pasa al
-   primero de la otra, y si tampoco, a cerrar */
+   primero de la otra, y si tampoco, a cerrar. Tras «Poner todos», que se queda apagado donde estaba, pasa a cerrar: lo que sigue
+   es mirar el dibujo */
 function mudar(quiere, b) {
   const dl = b && b.closest('dl'), i = dl ? $$('.qp', dl).indexOf(b) : 0;
   QUIERE = MIOS = quiere; measure(); guardarLuego(); if (!dLista.open) return; pintarLista();
-  const v = dl ? $$('.qp:not(:disabled)', dl) : [], f = v[Math.min(i, v.length - 1)] || $('.qp:not(:disabled)', dLista) || $('.x', dLista); f.focus();
+  const v = dl ? $$('.qp:not(:disabled)', dl) : [], f = v[Math.min(i, v.length - 1)] || (b && !dl ? null : $('.qp:not(:disabled)', dLista)) || $('.x', dLista); f.focus();
 }
 dLista.addEventListener('click', e => {
   const b = e.target.closest('.ir'), q = e.target.closest('.qp'); if (b) abrirFicha(items[+b.dataset.k]);
   else if (q && !q.disabled) mudar(q.dataset.q === 'pon' ? MTT.pon(QUIERE, q.dataset.l, DEFECTO) : MTT.quita(QUIERE, q.dataset.l), q);
 });
 $('#li-partida').addEventListener('click', () => mudar(DEFECTO.slice(), null));
+$('#li-todos').addEventListener('click', e => mudar(MTT.ponTodos(QUIERE, DEFECTO, RESERVA, L.tope), e.currentTarget));
 /* Una ventana abierta, la lista de lugares o una ficha, dice lo que el dibujo enseña ahora, no lo que enseñaba al abrirse. Se
    vuelve a pintar cada vez que la lectura se rehace (leer1), que es cuando cambia el corte, lo elegido, los lugares que se ven o
    el tamaño de la pantalla, lo cambie quien lo cambie: otro enlace que llega con ella abierta, el móvil que gira, la ventana que
@@ -610,7 +619,7 @@ function repintar() {
   const d = dLista.open ? dLista : dFicha.open ? dFicha : null, f = document.activeElement || document.body; if (!d) return;
   if (d === dFicha) { const i = $$('a', $('#fi-dl')).indexOf(f); pintarFicha(); if (!f.isConnected) ($$('a', $('#fi-dl'))[i] || $('.x', d)).focus({ preventScroll: true }); return; }
   const l = d.contains(f) && f.dataset.l, o = d.contains(f) && f.dataset.k ? items[+f.dataset.k] : null; pintarLista();
-  if (!f.isConnected) ((l ? $(`.qp[data-l="${l}"]:not(:disabled)`, d) : o && $(`.ir[data-k="${items.indexOf(o)}"]`, d)) || $('.x', d)).focus({ preventScroll: true });
+  if (!f.isConnected || f.disabled || f.closest('[hidden]')) ((l ? $(`.qp[data-l="${l}"]:not(:disabled)`, d) : o && $(`.ir[data-k="${items.indexOf(o)}"]`, d)) || $('.x', d)).focus({ preventScroll: true });
 }
 
 /* ---------- buscar un suceso o un año ---------- */

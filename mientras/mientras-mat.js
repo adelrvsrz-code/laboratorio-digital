@@ -151,8 +151,9 @@ const quien = (l, a, b) => ({ E: l.E.filter(e => toca(e, a, b)), R: l.R.filter(r
 const cuantos = (l, a, b) => l.todos.some(([p, q]) => num(p) <= a && (q === undefined || b <= num(q) + 1)) ? quien(l, a, b).R.filter(r => r.en === r.lugar && !r.g).length : 0;
 
 /* A quién nombrar en un año cuando solo caben n. Los lugares se turnan: van por una rueda que avanza un puesto cada año (turno),
-   de modo que ninguno es siempre el último, y en trece años seguidos pasan todos por delante. Dentro de su turno da igual que
-   haya un reinado o solo un estado: de unos lugares se conocen los gobernantes uno a uno y de otros no, y eso no los hace menos.
+   de modo que ninguno es siempre el último, y en tantos años seguidos como lugares pasan todos por delante. Dentro de su turno
+   da igual que haya un reinado o solo un estado: de unos lugares se conocen los gobernantes uno a uno y de otros no, y eso no
+   los hace menos.
    Solo se nombra a quien todas sus fuentes dan por presente ese año (firme): el dibujo puede enseñar una duda, y una frase no.
    Tampoco es firme nunca el estado que su propia fuente no da por confirmado (d). Fuera, los lugares de `sin`; los que reina
    otro (ya se le nombra en su casa), y los estados que hoy se llaman como su lugar (v: -1). Con varios estados a la vez, el que
@@ -160,9 +161,9 @@ const cuantos = (l, a, b) => l.todos.some(([p, q]) => num(p) <= a && (q === unde
    puede nombrar a quien lo gobierna, que es quien lo dice. Los lugares de `antes` van delante de todos los demás. Devuelve
    [{ l, r, e }], de oeste a este.
    La rueda (rueda): los lugares están escritos de oeste a este, y se recorren a saltos de algo más de un tercio de la lista (el
-   primero que no comparte divisor con ella, para pasar por todos): así dos turnos seguidos caen lejos uno de otro. Con trece, de
-   cinco en cinco: México, Italia, la India, África occidental, Egipto, Japón, Francia, Irán, los Andes, Turquía, China, España
-   e Irak. Devuelve el puesto de cada lugar en ella */
+   primero que no comparte divisor con ella, para pasar por todos): así dos turnos seguidos caen lejos uno de otro. Con los
+   catorce de partida, de cinco en cinco: México, Italia, Irán, los Andes, Turquía, la India, África occidental, Egipto, China,
+   España, Etiopía, Japón, Francia e Irak. Devuelve el puesto de cada lugar en ella */
 const firme = (x, a) => !x.d && x.fi <= a && a <= x.fz;
 const mismo = x => x.c || x.m || x.id;                    /* lo que es: su imperio, el estado de otro lugar que es este mismo (m), o él */
 const mcd = (a, b) => b ? mcd(b, a % b) : a, RUEDAS = {};
@@ -321,7 +322,10 @@ const menores = z => CUERPOS.filter(c => c < z);
      visibles(quiere, orden, n)   de la lista, los n primeros, de oeste a este
      esperan(quiere, n)           los que no caben
      pon(quiere, id, defecto)     la lista con un lugar más
-     quita(quiere, id)            y con uno menos, si quedan al menos MIN_LUGARES */
+     quita(quiere, id)            y con uno menos, si quedan al menos MIN_LUGARES
+     faltan(quiere, defecto, reserva)       los que no están en la lista, por el orden en que entrarían: los de partida que se
+                                  quitaron y, detrás, los de la reserva en su orden (reserva)
+     ponTodos(quiere, defecto, reserva, n)  la lista con los que faltan, hasta donde quepan (n): es «Poner todos» */
 const MIN_LUGARES = 2;
 const caben = (alto, fijo) => Math.max(fijo, Math.floor(alto / FILA));
 const enOrden = (v, defecto) => [...defecto.filter(id => v.includes(id)), ...v.filter(id => !defecto.includes(id))];
@@ -338,6 +342,8 @@ const visibles = (quiere, orden, n) => { const v = quiere.slice(0, n); return or
 const esperan = (quiere, n) => quiere.slice(n);
 const pon = (quiere, id, defecto) => quiere.includes(id) ? quiere : enOrden([...quiere, id], defecto);
 const quita = (quiere, id) => quiere.length <= MIN_LUGARES ? quiere : quiere.filter(x => x !== id);
+const faltan = (quiere, defecto, reserva) => [...defecto, ...reserva].filter(id => !quiere.includes(id));
+const ponTodos = (quiere, defecto, reserva, n) => enOrden([...quiere, ...faltan(quiere, defecto, reserva).slice(0, Math.max(0, n - quiere.length))], defecto);
 /* Lo que la frase dice por su cuenta. Un suceso de un lugar que no está en pantalla se dibuja con los de otros lugares y se puede
    elegir, pero la frase habla de las filas que se ven y no lo saca ella: así, un lugar que entra en la reserva no le cambia la
    frase a quien no lo ha puesto. Los que no son de ningún lugar de la lista (la independencia de Estados Unidos) y los que vienen
@@ -346,6 +352,6 @@ const quita = (quiere, id) => quiere.length <= MIN_LUGARES ? quiere : quiere.fil
    la Revolución rusa, con Rusia): ganan fila, y la frase de quien no la ha puesto no cambia. ix: las filas que se ven, por lugar */
 const seDice = (h, ix) => !h.en.length || !!h.t || !!h.u || h.en.some(k => k in ix);
 
-return { num, ano, lee, leeReino, extremo, certeza, unoUOtro, coloca, relevo, filas, conTiempo, monta, toca, quien, cuantos, firme, deQuien, mismo, elige, enteros, dura, tramo, nombre, deCasa, imperios, huecos, pagina, paso, corteX, corteAno, corteCasa, linea, aIzquierda, seVeTodo, ROCE, PASOS, rueda, turno, callados, alto, raya, fila, menores, CUERPOS, REINOS, FILA, MIN_LUGARES, caben, pide, abre, escribe, visibles, esperan, pon, quita, seDice };
+return { num, ano, lee, leeReino, extremo, certeza, unoUOtro, coloca, relevo, filas, conTiempo, monta, toca, quien, cuantos, firme, deQuien, mismo, elige, enteros, dura, tramo, nombre, deCasa, imperios, huecos, pagina, paso, corteX, corteAno, corteCasa, linea, aIzquierda, seVeTodo, ROCE, PASOS, rueda, turno, callados, alto, raya, fila, menores, CUERPOS, REINOS, FILA, MIN_LUGARES, caben, pide, abre, escribe, visibles, esperan, pon, quita, faltan, ponTodos, seDice };
 })();
 if (typeof module !== 'undefined') module.exports = MTT;

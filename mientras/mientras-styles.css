@@ -180,6 +180,9 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 #d-lista .li-h{margin:18px 0 8px;font-family:var(--f-text);font-size:13px;font-weight:600;letter-spacing:0;color:var(--tint)}
 #d-lista .li-lleno{margin:-4px 0 8px;font-size:13px}
 #li-partida{margin-top:14px}
+/* «Poner todos», bajo la cuenta. Su fila está o no está según la pantalla, no según lo que se haya quitado o puesto (se apaga, no
+   se esconde): así la lista no se mueve al pulsar y el «Quitar» siguiente queda donde estaba el pulsado (decisión 88) */
+#d-lista .li-mandos{display:flex;margin:2px 0 16px}
 #d-lista .ir{padding:5px 0 4px;text-decoration:none}
 #d-lista .ir span{display:block;text-decoration:underline;text-decoration-color:var(--tint);text-underline-offset:3px}
 #d-lista .ir small{display:block;margin:0;font-size:11.5px;line-height:15px;font-weight:400;color:var(--dust);white-space:nowrap}

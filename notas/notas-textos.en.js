@@ -90,7 +90,7 @@ const T = {
           r: c => ({ eje: 'years between the first date and the last', epocas: ['3000 BC', '1000 BC', '1000', '2000'], quedan: ['Mali', 'Vijayanagara', 'Tokugawa', 'Safavids'] }),
         },
       },
-      boton: 'Thirteen places in the same year: move the line and see who was in each.',
+      boton: 'Fourteen places in the same year: move the line and see who was in each.',
       cifras: c => [
         [`${c.batalla}, ${c.titulo} and ${c.rival}`, 'The Battle of Sekigahara, the title of shogun and the taking of Osaka Castle.', 'ref'],
         [`${c.difieren} out of ${c.extremos}`, 'The beginnings and ends of states, in the places the exhibit opens with, where the sources we read don’t give the same years. Two pages from the same publisher count as one source.', 'mat'],

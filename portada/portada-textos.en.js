@@ -10,7 +10,7 @@ const T = {
   },
 
   frases: {
-    'mientras': 'Pick a year and see what was going on, all at once, in thirteen parts of the world.',
+    'mientras': 'Pick a year and see what was going on, all at once, in fourteen parts of the world.',
     'mareas': 'Watch the whole sea move and find out why your beach ignores the textbook drawing.',
     'encuesta': 'Run a hundred polls in one country and see how far apart they land with nobody at fault.',
     'cuerpo': 'Count your cells, weigh them and see how many were already there seven years ago.',

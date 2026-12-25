@@ -565,6 +565,8 @@ function piezas(nota, l, c) {
   t.fuentes.forEach((v, i) => out.push(['fuentes ' + (i + 1), v]));
   return out;
 }
+/* el botón de la nota del imperio dice cuántos lugares enseña la exposición al entrar (DEFECTO), como la frase de la portada */
+for (const l of langs) ok(JSON.stringify(figures(T[l].notas.imperio.boton, l)) === JSON.stringify([N.expo('mientras').DEFECTO.length]), 'nota «imperio», ' + l + ': el botón dice ' + JSON.stringify(figures(T[l].notas.imperio.boton, l)) + ' lugares y la exposición enseña ' + N.expo('mientras').DEFECTO.length + ' al entrar');
 /* un texto sin las direcciones de sus enlaces, que llevan números que nadie lee */
 const sinDireccion = s => s.replace(/\]\([^)]*\)/g, ']');
 const AMERICANO = /\b(meters?|centers?|colors?|neighbors?|fibers?|liters?|gray|tuned? up|favorite|analyze[ds]?)\b/i;
