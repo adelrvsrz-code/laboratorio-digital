@@ -45,6 +45,7 @@ const T = {
     'cuando': 'Qué pasaba en el mundo cuando…',
     'cuando.corto': 'Qué pasaba cuando…',
     'cuando.pre': 'Qué pasaba en el mundo cuando',
+    'cuando.pre.corto': 'Qué pasaba cuando',
     'elige': 'elige un suceso',
     'suceso.ant': 'Suceso anterior',
     'suceso.sig': 'Suceso siguiente',

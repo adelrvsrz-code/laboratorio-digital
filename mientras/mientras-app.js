@@ -452,7 +452,14 @@ lecturaEl.addEventListener('click', e => { if (e.target.closest('button.mas-l'))
 /* el suceso del corte, en la pregunta de arriba */
 const bBuscar = $('#b-buscar'), sucesoEl = $('#suceso');
 const suceso = () => { const [a, b] = corte(); return a === b ? delAno(a)[0] || null : null; };
-function ponerSuceso() { const h = suceso(); txt(sucesoEl, h ? fraS(h) : T.ui['elige']); bBuscar.classList.toggle('vacio', !h); const f = sucesoEl.parentNode; bBuscar.classList.remove('dos'); bBuscar.classList.toggle('dos', f.scrollWidth > f.clientWidth + 1); }
+/* La pregunta cabe entera en su botón: de más a menos, se pone la primera forma que cabe (decisión 91). Entera; con el arranque
+   corto («Qué pasaba cuando»), que solo cambia algo donde el arranque va dentro del botón; con letra menor y en varios renglones; las
+   dos cosas; y, si ni así, sin arranque ni rótulo, que le deja su sitio al suceso. Las formas son clases de la banda */
+const FORMAS = [[], ['corta'], ['dos'], ['corta', 'dos'], ['sola', 'dos']];
+function ponerSuceso() {
+  const h = suceso(), f = sucesoEl.parentNode, ba = bBuscar.parentNode; txt(sucesoEl, h ? fraS(h) : T.ui['elige']); bBuscar.classList.toggle('vacio', !h);
+  for (const c of FORMAS) { ba.classList.remove('corta', 'dos', 'sola'); ba.classList.add(...c); if (f.scrollWidth <= f.clientWidth + 1 && f.getBoundingClientRect().height <= bBuscar.clientHeight + .5) break; }
+}
 function ponerMandos() {
   for (const b of $$('#cortes button')) b.setAttribute('aria-pressed', String(!S.sel || S.sel.tipo === 'h' ? b.dataset.v === (S.sel ? 'ano' : S.corte) : false));
   const h = S.sel || suceso(); $('#b-ficha').hidden = !h; root.classList.toggle('con-sel', !!h); ponerLista();

@@ -27,6 +27,7 @@ const T = {
     'cuando': 'What was happening in the world when…',
     'cuando.corto': 'Meanwhile, when…',
     'cuando.pre': 'What was happening in the world when',
+    'cuando.pre.corto': 'Meanwhile, when',
     'elige': 'choose an event',
     'suceso.ant': 'Previous event',
     'suceso.sig': 'Next event',

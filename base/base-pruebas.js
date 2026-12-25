@@ -33,8 +33,9 @@ const fs = require('fs'), os = require('os'), path = require('path'), http = req
 const { abrir, espera } = require('./base-navegador.js'), { mirar } = require('./base-mirar.js'), { figures } = require('./base-cifras.js');
 const RAIZ = path.join(__dirname, '..'), EXPOS = require('../notas/notas-lib.js').datos().EXPOS;
 
-/* «Mientras tanto» estrena los nombres bajo los iconos y los 44 px con sus propias correcciones: hasta entonces, fuera. */
-const APARTE = ['mientras'];
+/* Las exposiciones que aún no pasan lo común y se dejan fuera hasta que lo pasen. Hoy, ninguna: «Mientras tanto» lo estuvo
+   hasta el 25 de diciembre de 2026. */
+const APARTE = [];
 const PRUEBAS = ['entrada', 'enlaces', 'voz', 'nombres', 'tactil', 'cabe', 'propias'], VISTAS = ['nombres', 'tactil', 'cabe'];
 const MOVIL = { ancho: 390, alto: 664, dedo: true }, MESA = { ancho: 1280, alto: 800, dedo: false };
 const PEQUENOS = [{ ancho: 375, alto: 548, dedo: true }, { ancho: 640, alto: 331, dedo: true }], PASOS = 120;      // de pie, un iPhone SE con las barras de Safari; tumbado, el alto de ese y el ancho de un Android pequeño. Y cuántas veces se mueve algo en cada sala
