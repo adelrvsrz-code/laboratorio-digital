@@ -85,7 +85,7 @@ const S = {
   a: INICIAL.a, b: INICIAL.b, c: [0, 0],
   mapa: 'mercator', t: tDe(-1), ci: false, ru: false,
   r: CASCARA.inicial, modo: MODOS[0],
-  paso: -1, dirty: true, mueve: false, guardar: 0, listo: false, hash: null, voz2: 0,
+  paso: -1, dirty: true, mueve: false, guardar: 0, listo: false, hash: null, todo: null, frase: '', voz: 0,
   cajas: [0, 0], remide: 0,
 };
 /* lo que se deduce del estado. mapa: el de la sala (en la 1, Mercator); A y B, las dos piezas (FIGURAS); giro, el de
@@ -118,8 +118,8 @@ function derivar() {
   } else { Q.fb = null; Q.kb = ''; }
 }
 /* al cambiar algo: se deduce lo demás, se reparte otra vez el hueco (en la sala 2 cada mapa tiene sus proporciones)
-   y se pone al día la interfaz */
-function recalc() { derivar(); disponer(); S.dirty = true; pintar(); guardarLuego(); }
+   y se pone al día la interfaz. Quien ya ha cambiado algo no necesita la pista del principio */
+function recalc() { derivar(); disponer(); S.dirty = true; pintar(); if (S.listo) quitarPista(); guardarLuego(); }
 
 /* ---------- medidas ---------- */
 /* Tres disposiciones, las mismas que en mapa-styles.css: baja (apaisada y con poco alto), en columna (estrecha) y
@@ -150,7 +150,7 @@ function measure(apretar) {
   if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   disponer();
-  if (hint) hint.style.top = Math.max(G.top + 4, (G.top + G.bot) / 2 - 18) + 'px';
+  if (hint && L.m) { hint.style.left = L.m.x + L.m.w / 2 + 'px'; hint.style.top = Math.max(G.top + 4, (G.top + G.bot) / 2 - 18) + 'px'; }      /* sobre el mapa, no sobre las cifras de al lado */
   for (const k of Object.keys(CH)) { const c = CH[k].find(b => b.getAttribute('aria-pressed') === 'true'); if (c) aLaVista(c); }
   S.dirty = true;
 }
@@ -427,7 +427,9 @@ function dibCascara() {
   ctx.imageSmoothingQuality = 'high'; ctx.drawImage(li.c, o.x, o.y, o.w, o.h);
   ctx.beginPath(); ctx.arc(cx, cy, rad - .5, 0, TAU); ctx.strokeStyle = S.modo === 'cortar' ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.34)'; ctx.lineWidth = 1; ctx.setLineDash(S.modo === 'cortar' ? [3, 4] : []); ctx.stroke(); ctx.setLineDash([]);
   ctx.beginPath(); ctx.arc(cx, cy, 3, 0, TAU); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = 'rgba(5,8,26,.8)'; ctx.stroke();
+  /* la ciudad del centro y, debajo, que no se mueve: se dice ahí, que es de donde se intentaría arrastrar */
   fuente(11.5, 600); sobre(T.ciudades[CASCARA.centro], cx + 7, cy - 6, TINTA, 'left');
+  fuente(10.5); if (cabe([T.ui['cv.centro']], rad - 16)) sobre(T.ui['cv.centro'], cx + 7, cy + 13, TINTA, 'left');
   /* el globo, de frente al centro del casquete, con lo que abarca */
   pintarGlobo(GIRO3, 'cascara', null); dibGlobo(false);
   const g = L.g;
@@ -474,12 +476,24 @@ function marcar(lista, v) { for (const c of lista) { const on = c.dataset.v === 
 /* La lectura, frase a frase y de más a menos necesaria. Sala 1: dónde está la pieza que se arrastra, qué hace el mapa
    con ella y la comparación con la otra. Sala 2: qué mapa es y qué conserva, qué hace con la pieza (si conserva las
    superficies, ya está dicho), la comparación y, después, lo que estira y lo que haya a la vista.
+   La de una pieza que llega al borde del mapa, detrás de la comparación (alBorde).
    Sala 3: el borde del casquete, lo que mediría plano y lo que falta.
    De una pieza que entra con holgura se dice cuánto se aparta su silueta de su cifra y por qué, pegado a la frase
    que dice esa cifra (en la sala 1, la primera) o que la usa (la comparación): para lo que se quita cuando la
    lectura no cabe, la frase y su aviso son una sola cosa. */
 const justa = f => Math.round(f * 100) === 100;
 const aviso = (P, suya) => !P.dev ? '' : ' ' + (suya ? T.f.lecAparta(...aparta(P), T.porque[P.id]) : T.f.lecApartaDe(T.frase[P.id], ...aparta(P), T.porque[P.id]));
+/* Una pieza que llega al borde del mapa parece cortada, y si el mapa no se corta ahí no lo está: o cubre un polo, que en
+   todos estos mapas menos el acimutal es una línea, y se extiende por ella, o queda tan aplastada contra el borde que
+   casi lo toca (BORDE, en mapa-data.js). El de Mercator, que no aplasta y sí se corta, y el acimutal, que tiene un polo
+   en el centro y el otro por todo el borde, dicen lo suyo en su frase. */
+const P3 = [0, 0];
+function alBorde() {
+  const mp = Q.mapa, m = Q.giro, na = T.frase[S.a]; if (S.mapa === 'acimutal' || S.mapa === 'mercator' || Q.fa.fuera >= .0005) return '';
+  for (const h of [1, -1]) { const o = GEO.trae(m, [0, 0, h]), d = 1 + o[0]; if (d > 1e-6 && RAS.distancia(Q.A.mk, 2 * o[1] / d, 2 * o[2] / d) < 0) return T.f.lecPolo(na, h > 0 ? 'N' : 'S'); }
+  let z = 0; for (const r of Q.A.fig.rings) for (let i = 0; i < r.length; i += 2) { const o = GEO.dePlano(r[i], r[i + 1]); z = Math.max(z, Math.abs(m[6] * o[0] + m[7] * o[1] + m[8] * o[2])); }
+  return mp.fwd(0, Math.asin(Math.min(1, z)), P3) && 1 - P3[1] / mp.H < BORDE ? T.f.lecEntera(na) : '';
+}
 function lectura() {
   const s = [];
   if (S.vista === 'cascara') {
@@ -501,7 +515,7 @@ function lectura() {
   if (fa.fuera >= .0005) s.push(T.f.lecFuera(pc3(fa.fuera)));
   if (Q.B) { const real = F.fmtTimes(Q.real), parece = F.fmtTimes(Q.parece); s.push((real === parece ? T.f.lecRazonIgual(T.frase[S.b], na, real) : T.f.lecRazon(T.frase[S.b], na, real, parece)) + (dos ? aviso(A, false) : '') + aviso(Q.B, false)); }
   if (dos) {
-    const a = F.auto(Q.ts.a), b = F.auto(Q.ts.b);
+    const a = F.auto(Q.ts.a), b = F.auto(Q.ts.b), borde = alBorde(); if (borde) s.push(borde);
     s.push(justa(Q.ts.a) && justa(Q.ts.b) ? T.ui['lec.fiel'] : a === b ? T.f.lecEstiraIgual(a) : T.f.lecEstira(a, b));
     if (S.ci) s.push(T.f.lecCirculos(km(CIRCULOS.radio)));
     if (S.ru) s.push(T.f.lecRuta(T.ciudades[RUTA.a], T.ciudades[RUTA.b], km(CORTO.d * GEO.R), km(FIJO.d * GEO.R)));
@@ -522,7 +536,15 @@ function ajustarLectura() {
   for (const b of breves) { if (!sobra()) break; txt(lecturaEl, b); }
   if (sobra()) txt(lecturaEl, '');
 }
+/* La lectura entera se le dice a quien usa un lector de pantalla cuando el cambio se asienta. La de antes se borra en el
+   acto: en la región no puede quedar una cifra que ya no es la de la pantalla. */
+function decir(frase) {
+  if (frase === S.frase) return;
+  const voz = $('#live'); S.frase = frase; clearTimeout(S.voz); txt(voz, ''); S.voz = setTimeout(() => txt(voz, frase), 700);
+}
 
+/* si el mapa elegido no es de la familia del mando: entonces el mando no actúa, ni él ni sus teclas */
+const deOtra = () => !!S.mapa && MAPADE[S.mapa].p === undefined;
 function pintar() {
   if (S.vista === 'cascara') {
     const m = MARCAS.find(o => o.r === S.r), s = km(S.r);
@@ -532,29 +554,28 @@ function pintar() {
     if (sA.value !== S.a) sA.value = S.a;
     if (sB.value !== (S.b || 'nada')) sB.value = S.b || 'nada';
     if (S.vista === 'precio') {
-      /* junto al mando, el mapa que hay, sea o no de su familia; para quien no ve, el mando dice dónde está él */
-      const par = PARADAS.find(o => o.t === S.t);
-      txt($('#o-p'), S.mapa ? T.mapas[S.mapa] : T.ui['mando.entre']); rP.setAttribute('aria-valuetext', par ? T.mapas[par.id] : T.ui['mando.entre']);
-      $('#c-p').classList.toggle('fuera', !!S.mapa && MAPADE[S.mapa].p === undefined);
+      /* junto al mando, el mapa en el que está o, si el elegido no es de su familia, que no lo es */
+      const fuera = deOtra(), dice = fuera ? T.ui['mando.fuera'] : S.mapa ? T.mapas[S.mapa] : T.ui['mando.entre'];
+      txt($('#o-p'), dice); rP.setAttribute('aria-valuetext', dice); rP.disabled = fuera; $('#c-p').classList.toggle('fuera', fuera);
       marcar(CH.mapas, S.mapa);
       $('#b-ci').setAttribute('aria-pressed', S.ci); $('#b-ru').setAttribute('aria-pressed', S.ru);
       LUCES.forEach((el, i) => { const e = Q.marca[i], s = T.f.marca(T.props[PROPIEDADES[i]], T.estados[ESTADO[e]]); el.dataset.e = e; el.title = s; el.setAttribute('aria-label', s); });
     }
   }
-  frases = lectura(); ajustarLectura();
-  const s = frases.join(' ');
-  clearTimeout(S.voz2); S.voz2 = setTimeout(() => txt($('#live'), s), 700);        /* se anuncia cuando el cambio se asienta */
+  frases = lectura(); ajustarLectura(); decir(frases.join(' '));
 }
 
 function setVista(v) {
   S.vista = v; body.dataset.vista = v; root.style.setProperty('--tint', TINTE[v]);
   for (const t of $$('.salas [role=tab]')) { const on = t.id === 't-' + v; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; }
   dock.setAttribute('aria-labelledby', 't-' + v);
-  stage.className = '';
-  if (v !== 'pieza') quitarPista();
+  stage.className = ''; stage.setAttribute('aria-label', v === 'pieza' ? T.ui['escena.pieza'] : v === 'precio' ? T.ui['escena.precio'] : T.ui['escena.cascara']);
+  if (v !== 'pieza') quitarPista(true);
   R.pend = 0;                 /* lo que la otra sala tuviera por afinar ya no se ve, y lo de esta aún no se ha pintado */
   derivar(); pintar(); measure(); recalc();
 }
+/* cambiar de sala a mano cierra el recorrido: su cartela contaría una sala que ya no se ve */
+function irASala(v) { if (v !== S.vista) cerrarRecorrido(); setVista(v); }
 
 /* ---------- recorrido guiado ---------- */
 function irPaso(i) {
@@ -566,26 +587,35 @@ function irPaso(i) {
   txt($('#c-num'), T.f.paso(i + 1, RECORRIDO.length)); txt($('#c-tit'), t.n); txt($('#c-txt'), prose(t.d));
   $('#c-prev').disabled = i === 0; txt($('#c-next'), i === RECORRIDO.length - 1 ? T.ui['fin'] : T.ui['siguiente']);
   cartela.classList.add('open'); root.classList.add('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'true');
-  quitarPista(); sincronizar(); setVista(p.vista);
+  sincronizar(); setVista(p.vista);
 }
 function cerrarRecorrido() { if (S.paso < 0) return; S.paso = -1; cartela.classList.remove('open'); root.classList.remove('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'false'); measure(); }
 const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irPaso(S.paso + 1);
 
 /* ---------- enlace y memoria ---------- */
-/* El estado es una cadena: la sala y, tras «&», lo que no vale lo de siempre. Va en el hash (#precio&m=equalearth&ci=1)
-   y, igual, en localStorage. a y b, las piezas (b=nada, ninguna); c, el centro de la primera, en grados; m, el mapa
-   de la sala 2, o p, el exponente del mando si no tiene nombre; ci y ru, los círculos y la ruta; r, el radio de la
-   sala 3, en km o con el nombre de su marca; modo. */
+/* El estado es una cadena: la sala y, tras «&», lo que no vale lo de siempre. a y b, las piezas (b=nada, ninguna); c, el
+   centro de la primera, en grados; m, el mapa de la sala 2, o p, el exponente del mando si no tiene nombre; ci y ru, los
+   círculos y la ruta; r, el radio de la sala 3, en km o con el nombre de su marca; modo.
+   En el hash va solo lo de la sala que se ve (#precio&m=equalearth&ci=1): un enlace lleva a una escena, y lo puesto en
+   otra sala le cambiaría esa otra a quien lo abre sin que nada se lo diga. El de las tres salas (todo) va en localStorage
+   y con la entrada del historial, que no se comparte: así, al volver o al recargar no se pierde nada. Un enlace con
+   parámetros de otra sala, como los de antes, se lee entero. */
 const dos = x => String(Math.round(x * 100) / 100);
-function estado() {
-  const p = [S.vista], casa = figura(S.a).casa, mr = MARCAS.find(o => o.r === S.r);
-  if (S.a !== INICIAL.a) p.push('a=' + S.a);
-  if (S.b !== INICIAL.b) p.push('b=' + (S.b || 'nada'));
-  if (S.c[0] !== casa[0] || S.c[1] !== casa[1]) p.push('c=' + dos(S.c[0] / RAD) + ',' + dos(S.c[1] / RAD));
-  if (S.mapa !== 'mercator') p.push(S.mapa ? 'm=' + S.mapa : 'p=' + dos(pDe(S.t)));
-  if (S.ci) p.push('ci=1'); if (S.ru) p.push('ru=1');
-  if (S.r !== CASCARA.inicial) p.push('r=' + (mr ? mr.id : String(S.r)));
-  if (S.modo !== MODOS[0]) p.push('modo=' + S.modo);
+function estado(todo) {
+  const p = [S.vista], casa = figura(S.a).casa, mr = MARCAS.find(o => o.r === S.r), va = (...salas) => todo || salas.includes(S.vista);
+  if (va('pieza', 'precio')) {
+    if (S.a !== INICIAL.a) p.push('a=' + S.a);
+    if (S.b !== INICIAL.b) p.push('b=' + (S.b || 'nada'));
+    if (S.c[0] !== casa[0] || S.c[1] !== casa[1]) p.push('c=' + dos(S.c[0] / RAD) + ',' + dos(S.c[1] / RAD));
+  }
+  if (va('precio')) {
+    if (S.mapa !== 'mercator') p.push(S.mapa ? 'm=' + S.mapa : 'p=' + dos(pDe(S.t)));
+    if (S.ci) p.push('ci=1'); if (S.ru) p.push('ru=1');
+  }
+  if (va('cascara')) {
+    if (S.r !== CASCARA.inicial) p.push('r=' + (mr ? mr.id : String(S.r)));
+    if (S.modo !== MODOS[0]) p.push('modo=' + S.modo);
+  }
   return p.join('&');
 }
 function leer(str) {
@@ -613,11 +643,13 @@ function aplicar(o) {
 }
 function guardarLuego() { if (S.listo) S.guardar = performance.now() + 500; }
 function guardar() {
-  S.guardar = 0; const s = estado(); if (s === S.hash) return; S.hash = s;
-  try { history.replaceState(null, '', '#' + s); } catch (e) {}
-  try { localStorage.setItem(CLAVE, s); } catch (e) {}
+  S.guardar = 0; const s = estado(), todo = estado(true); if (s === S.hash && todo === S.todo) return; S.hash = s; S.todo = todo;
+  try { history.replaceState(todo, '', '#' + s); } catch (e) {}
+  try { localStorage.setItem(CLAVE, todo); } catch (e) {}
 }
-addEventListener('hashchange', () => { const s = location.hash.slice(1), o = leer(s); if (!o || s === S.hash) return; S.hash = s; aplicar(o); sincronizar(); setVista(S.vista); });
+/* lo que pide la dirección: lo que esta entrada del historial guardó de las tres salas o, si se llega de fuera, su hash */
+const deLaDireccion = () => leer(typeof history.state === 'string' ? history.state : '') || leer(location.hash.slice(1));
+addEventListener('hashchange', () => { const s = location.hash.slice(1), o = deLaDireccion(); if (!o || s === S.hash) return; S.hash = s; cerrarRecorrido(); aplicar(o); sincronizar(); setVista(S.vista); });
 /* el enlace de idioma toma el hash de la página al pulsarlo: que esté al día */
 for (const ev of ['pointerdown', 'focusin']) document.addEventListener(ev, e => { if (S.guardar && e.target.closest && e.target.closest('.idioma')) guardar(); }, true);
 
@@ -692,11 +724,11 @@ addEventListener('click', e => {
 }, true);
 
 /* el control principal de cada sala (flechas arriba y abajo) y el secundario (izquierda y derecha). Sala 1: las
-   cuatro mueven la pieza. Sala 2: el mando, y el mapa anterior o el siguiente. Sala 3: el radio, y la marca
-   anterior o la siguiente. */
+   cuatro mueven la pieza. Sala 2: el mando, si el mapa es de su familia, y el mapa anterior o el siguiente. Sala 3: el
+   radio, y la marca anterior o la siguiente. */
 function principal(d, mucho) {
   if (S.vista === 'pieza') ponCentro(S.c[0], S.c[1] + d * (mucho ? PASO.mucho : PASO.tecla) * RAD);
-  else if (S.vista === 'precio') { ponT(S.mapa && MAPADE[S.mapa].p === undefined ? S.t : S.t + d * (mucho ? MANDO.mucho : Math.max(MANDO.tecla, PARADAS.some(o => o.t === S.t) ? MANDO.iman + 1 : 0))); sincronizar(); recalc(); }
+  else if (S.vista === 'precio') { if (deOtra()) return; ponT(S.t + d * (mucho ? MANDO.mucho : Math.max(MANDO.tecla, PARADAS.some(o => o.t === S.t) ? MANDO.iman + 1 : 0))); sincronizar(); recalc(); }
   else ponRadio(deMando(clamp(aMando(S.r) + d * (mucho ? CASCARA.mucho : CASCARA.tecla), 0, CASCARA.pasos)));
 }
 function secundario(d, mucho) {
@@ -719,7 +751,7 @@ addEventListener('keydown', e => {
   if (tag === 'input' && /^(Arrow|Home|End|Page)/.test(k)) return;      /* lo que el control ya usa */
   if (tag === 'select') return;                                          /* una lista se maneja con las flechas y con las letras */
   if ((k === ' ' || k === 'Enter') && (tag === 'button' || tag === 'a')) return;
-  if (VISTA_TECLA[k]) setVista(VISTA_TECLA[k]);
+  if (VISTA_TECLA[k]) irASala(VISTA_TECLA[k]);
   else if (k === 'ArrowUp' || k === 'ArrowDown') principal(k === 'ArrowUp' ? 1 : -1, e.shiftKey);
   else if (k === 'ArrowLeft' || k === 'ArrowRight') secundario(k === 'ArrowRight' ? 1 : -1, e.shiftKey);
   else if (k === 'c' && S.vista !== 'cascara') aCasa();
@@ -739,11 +771,11 @@ addEventListener('keydown', e => {
 $('.salas').addEventListener('keydown', e => {              /* pestañas: las flechas cambian de sala */
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
   const v = VISTAS[(VISTAS.indexOf(S.vista) + (e.key === 'ArrowRight' ? 1 : VISTAS.length - 1)) % VISTAS.length];
-  setVista(v); $('#t-' + v).focus();
+  irASala(v); $('#t-' + v).focus();
   e.preventDefault(); e.stopPropagation();
 });
-for (const v of VISTAS) $('#t-' + v).addEventListener('click', () => setVista(v));
-sA.addEventListener('change', () => { quitarPista(); ponPieza('a', sA.value); });
+for (const v of VISTAS) $('#t-' + v).addEventListener('click', () => irASala(v));
+sA.addEventListener('change', () => ponPieza('a', sA.value));
 sB.addEventListener('change', () => ponPieza('b', sB.value));
 rP.addEventListener('input', () => { ponT(+rP.value); recalc(); });
 rP.addEventListener('change', sincronizar);                 /* al soltarlo junto a una parada, el mando se pone en ella */
@@ -752,7 +784,7 @@ rP.addEventListener('change', sincronizar);                 /* al soltarlo junto
 rP.addEventListener('keydown', e => {
   const d = { ArrowRight: 1, ArrowUp: 1, PageUp: 1, ArrowLeft: -1, ArrowDown: -1, PageDown: -1 }[e.key];
   if (!d || e.ctrlKey || e.metaKey || e.altKey) return;
-  principal(d, e.shiftKey || e.key.startsWith('Page')); e.preventDefault(); quitarPista();
+  principal(d, e.shiftKey || e.key.startsWith('Page')); e.preventDefault();
 });
 rR.addEventListener('input', () => { S.r = deMando(+rR.value); recalc(); });
 function alPulsar(sel, f) { $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (b) f(b.dataset.v); }); }
@@ -773,9 +805,10 @@ for (const b of $$('dialog .x')) b.addEventListener('click', () => b.closest('di
 for (const d of $$('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });
 
 /* ---------- pista inicial ---------- */
+/* La pista dice qué hacer con la escena de partida, así que solo sale en ella: sala 1, sin enlace y con la pieza del
+   principio en su sitio. Se va con el primer cambio (recalc) o a los doce segundos y, al salir de la sala, en el acto. */
 let hint = $('#hint');
-function quitarPista() { if (!hint) return; const h = hint; hint = null; h.classList.add('off'); setTimeout(() => h.remove(), 800); }
-setTimeout(quitarPista, 12000);
+function quitarPista(ya) { if (!hint) return; const h = hint; hint = null; if (ya === true) { h.remove(); return; } h.classList.add('off'); setTimeout(() => h.remove(), 800); }
 
 /* ---------- arranque ---------- */
 addEventListener('resize', measure);
@@ -796,10 +829,12 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { me
 (function start() {
   montarControles();
   S.c = figura(S.a).casa.slice();
-  let o = leer(location.hash.slice(1));
-  if (o) quitarPista(); else { try { o = leer(localStorage.getItem(CLAVE)); } catch (e) {} }
+  let o = deLaDireccion(); const deFuera = !!o;
+  if (!o) { try { o = leer(localStorage.getItem(CLAVE)); } catch (e) {} }
   if (o) aplicar(o);
   sincronizar(); setVista(S.vista);
+  const casa = figura(INICIAL.a).casa;
+  if (deFuera || S.a !== INICIAL.a || S.c[0] !== casa[0] || S.c[1] !== casa[1]) quitarPista(true); else if (hint) { hint.classList.remove('off'); setTimeout(quitarPista, 12000); }
   S.hash = location.hash.slice(1) || null; S.listo = true;
 })();
 requestAnimationFrame(frame);

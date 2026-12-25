@@ -2,6 +2,7 @@
   color-scheme:dark;
   --void:#070b1c;--void2:#0d1330;
   --ink:#eef0ff;--dust:#99a2cc;--line:rgba(255,255,255,.12);
+  --lee:#c9cfee;              /* la lectura: el resumen de lo que se ve, más claro que los rótulos de los mandos (--dust) */
   --glass:rgba(10,14,36,.78);--glass2:rgba(13,18,46,.94);
   --tint:#ffb454;             /* acento de la sala (lo pone mapa-app.js): el ámbar de la pieza en la 1, verde agua en la 2 y rosa en la 3 */
   --f-display:"Syne",ui-sans-serif,system-ui,sans-serif;
@@ -40,9 +41,10 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .banda{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;pointer-events:none}
 .banda>*{pointer-events:auto}
 .salas{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--glass)}
-.salas button{border:0;background:transparent;border-radius:999px;padding:7px 15px 7px 9px;cursor:pointer;font-weight:600;font-size:14px;color:var(--dust);display:flex;align-items:center;gap:8px;white-space:nowrap;transition:background .2s,color .2s}
+.salas button{border:0;background:transparent;border-radius:999px;padding:7px 15px 7px 9px;cursor:pointer;font-weight:600;font-size:14px;color:var(--dust);display:flex;align-items:center;gap:8px;white-space:nowrap}
 .salas b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid currentColor;font-family:var(--f-display);font-size:12px;font-weight:700;line-height:1}
 .salas button:hover{color:var(--ink)}
+/* sin fundido: cada sala tiene su color y, mientras durase, habría dos pestañas pintadas a la vez */
 .salas button[aria-selected="true"]{background:var(--tint);color:#071020}
 
 /* el aviso de idioma de la base, en una línea aunque el título sea estrecho */
@@ -76,8 +78,10 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;width:120px;flex:1 1 120px;cursor:pointer}
 #o-p{min-width:13ch}
 #o-r{min-width:8ch}
-/* el mando de la sala 2 no manda cuando el mapa elegido no es de su familia: se atenúa, pero moverlo vuelve a ella */
+/* el mando de la sala 2, cuando el mapa elegido no es de su familia: apagado y sin tirador, que ahí no señalaría nada. Su
+   nombre se atenúa con él, y al lado se lee por qué; se vuelve a él con la ficha de un mapa de su familia */
 #c-p.fuera label,#c-p.fuera input{opacity:.45}
+#c-p.fuera input{cursor:default}
 /* las dos listas de piezas: cada una ocupa lo suyo y se reparten la línea. La lista mide
    44 px de alto, que es donde responde, y no se ve: el contorno, de 31, lo pinta su caja. Delante de cada rótulo, un punto del color
    con que se pinta su pieza; en las pantallas más estrechas el punto se queda solo */
@@ -104,21 +108,28 @@ input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;ba
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--tint);border:2px solid var(--void);margin-top:-7px}
 input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}
 input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--tint);border:2px solid var(--void)}
+input[type=range]:disabled::-webkit-slider-thumb{visibility:hidden}
+input[type=range]:disabled::-moz-range-thumb{visibility:hidden}
 .chips{display:flex;flex-wrap:wrap;gap:14px 6px}
-.chipb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--dust);transition:background .15s,color .15s}
+.chipb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--dust)}
 /* lo que dice de qué son las fichas de una fila, cuando no lo dicen ellas */
 .chips .rot{align-self:center;font-size:12.5px;color:var(--dust);white-space:nowrap;margin-right:2px}
 .chipb small{font-size:11.5px;font-variant-numeric:tabular-nums;opacity:.8}
 .chipb svg{width:26px;height:14px;flex:none}
 .chipb:hover{color:var(--ink);background:rgba(255,255,255,.06)}
-.chipb[aria-pressed="true"]{color:var(--ink);border-color:var(--tint);background:rgba(255,255,255,.1)}
-/* un interruptor: lleva una luz que dice si está puesto */
+/* la elegida de una fila, rellena como la sala que se ve: con un contorno y un blanco tenue había que comparar para saber
+   cuál era */
+.chipb[aria-pressed="true"]{color:#071020;border-color:transparent;background:var(--tint)}
+/* un interruptor no se elige entre otros: lleva una luz que dice si está puesto */
+.chipb.conmuta[aria-pressed="true"]{color:var(--ink);border-color:var(--tint);background:rgba(255,255,255,.1)}
 .chipb.conmuta::before{content:"";width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor;flex:none}
 .chipb.conmuta[aria-pressed="true"]::before{background:var(--tint);border-color:var(--tint)}
 .pie{display:flex;align-items:center}
 /* La lectura no se corta a media frase: donde tiene tope de alto, mapa-app.js le quita frases enteras, las
    últimas, hasta que cabe. */
-.lectura{flex:1;min-width:0;margin:0;font-size:13.5px;line-height:1.45;color:var(--dust);min-height:2.9em;display:flex;align-items:center;overflow:hidden;-webkit-user-select:text;user-select:text}
+.lectura{flex:1;min-width:0;margin:0;font-size:13.5px;line-height:1.45;color:var(--lee);min-height:2.9em;display:flex;align-items:center;overflow:hidden;-webkit-user-select:text;user-select:text}
+/* donde sobra alto, algo mayor; y el pie, más ancho en la misma proporción, para que ocupe los mismos renglones */
+@media (min-width:1200px) and (min-height:860px){.lectura{font-size:14.5px}.dock>*{max-width:1268px}}
 
 /* qué se ve en cada sala: las piezas se eligen en la 1 y en la 2 */
 body[data-vista="pieza"] #f-precio,body[data-vista="pieza"] #f-cascara,body[data-vista="precio"] #f-cascara,body[data-vista="cascara"] #f-precio,body[data-vista="cascara"] #f-piezas{display:none}
@@ -269,5 +280,5 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .low #c-txt{overflow-y:auto;padding-right:4px;overscroll-behavior:contain}
 }
 @media (prefers-reduced-motion:reduce){
-  .btn,.chipb,.salas button,#hint{transition:none}
+  .btn,#hint{transition:none}
 }

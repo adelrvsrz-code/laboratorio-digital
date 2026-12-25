@@ -19,8 +19,8 @@ const rel = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(Math.abs(a),
 
 const ctx = { console }; vm.createContext(ctx);
 vm.runInContext(['../luna/luna-mapa.js', '../luna/luna-render.js', 'mapa-geo.js', 'mapa-ras.js', 'mapa-piezas.js', 'mapa-data.js'].map(read).join('\n')
-  + '\nthis.X = { GEO, RAS, SILUETAS, LAND, RENDER, VISTAS, MARGEN, HOLGURA, PIEZAS, INICIAL, LADO, PASO, PROPIEDADES, MAPAS, ENTRE, MANDO, CIRCULOS, CIUDADES, RUTA, CUADRICULA, CASCARA, MODOS, IMAGEN, CERTEZAS, NOTAS, RECORRIDO };', ctx);
-const { GEO, RAS, SILUETAS, LAND, RENDER, VISTAS, MARGEN, HOLGURA, PIEZAS, INICIAL, LADO, PASO, PROPIEDADES, MAPAS, ENTRE, MANDO, CIRCULOS, CIUDADES, RUTA, CUADRICULA, CASCARA, MODOS, IMAGEN, CERTEZAS, NOTAS, RECORRIDO } = ctx.X;
+  + '\nthis.X = { GEO, RAS, SILUETAS, LAND, RENDER, VISTAS, MARGEN, HOLGURA, PIEZAS, INICIAL, LADO, PASO, PROPIEDADES, MAPAS, ENTRE, MANDO, BORDE, CIRCULOS, CIUDADES, RUTA, CUADRICULA, CASCARA, MODOS, IMAGEN, CERTEZAS, NOTAS, RECORRIDO };', ctx);
+const { GEO, RAS, SILUETAS, LAND, RENDER, VISTAS, MARGEN, HOLGURA, PIEZAS, INICIAL, LADO, PASO, PROPIEDADES, MAPAS, ENTRE, MANDO, BORDE, CIRCULOS, CIUDADES, RUTA, CUADRICULA, CASCARA, MODOS, IMAGEN, CERTEZAS, NOTAS, RECORRIDO } = ctx.X;
 const { PI, TAU, MEDIO, RAD, R } = GEO;
 const r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100;
 const pc = x => (x * 100).toFixed(3) + ' %', ex = x => x.toExponential(1);
@@ -294,6 +294,13 @@ for (const id of ['groenlandia', 'africa', 'espana']) {
 { const mk = RAS.mascara(FIG.antartida, LADO), b = RAS.factor(mk, giroDe('antartida'), merc), a = RAS.factor(mk, giroDe('antartida'), aci);
   if (!igual(b.fuera, N0.fuera, .004) || !igual(b.f / N0.f, 1, .03)) fail('la Antártida en Mercator: el muestreo y el borde no dan lo mismo:', b.f, b.fuera, N0.f, N0.fuera);
   if (!(a.f > 1.5) || !isFinite(enCasa('antartida', aci).f)) fail('la Antártida en el acimutal debería salir muy agrandada, pero con una cifra:', a.f); }
+/* Las que llegan al borde de un mapa que no se corta ahí, y de las que la lectura dice que están enteras. Las que casi lo
+   tocan (BORDE), cada una en su sitio, son las que cuenta mapa-data.js: aquí, con las latitudes tal como están en la
+   silueta. Y el polo sur cae dentro de la Antártida, que por eso se extiende por todo el borde; el norte, en ninguna */
+{ const P = [0, 0], pegadas = [], polo = (id, h) => { const o = GEO.trae(giroDe(id), [0, 0, h]); return RAS.distancia(RAS.mascara(FIG[id], LADO), 2 * o[1] / (1 + o[0]), 2 * o[2] / (1 + o[0])) < 0; };
+  for (const id of Object.keys(FIG)) { if (id === 'antartida') continue; const lat = Math.max(...GEO.anillos(SILUETAS[id]).flat().map(q => Math.abs(q[1]))); for (const d of MAPAS) if (d.id !== 'mercator' && d.id !== 'acimutal') { MAPA[d.id].fwd(0, lat * RAD, P); if (1 - P[1] / MAPA[d.id].H < BORDE) pegadas.push(d.id + ' ' + id); } }
+  if (!same(pegadas, ['lambert groenlandia', 'lambert canada', 'gallpeters groenlandia', 'gallpeters canada'])) fail('las piezas que en su sitio casi tocan el borde de un mapa ya no son las que dice mapa-data.js (BORDE):', pegadas.join(', '));
+  if (!polo('antartida', -1) || polo('groenlandia', 1) || polo('rusia', 1) || polo('canada', 1)) fail('el polo sur debe caer dentro de la Antártida, y el norte, en ninguna pieza en su sitio'); }
 /* el círculo que se puede arrastrar: su superficie es la del casquete, y en el ecuador el mapa casi no lo cambia */
 { const d = circulos[0] || { radio: 1000, c: [0, 0] }, c = GEO.circuloPropio(d.radio / R), f = GEO.medida(c, GEO.giro(d.c[0] * RAD, d.c[1] * RAD), merc).f, sup = GEO.casquete(d.radio).superficie;
   if (!rel(c.sr * R * R, sup, 3e-4) || !rel(sup, TAU * R * R * (1 - Math.cos(d.radio / R)), 1e-12) || !(f > 1 && f < 1.02)) fail('el círculo no mide lo que su casquete, o Mercator lo cambia demasiado en su sitio:', c.sr * R * R, sup, f); }
@@ -556,6 +563,7 @@ const ARGS = (F, T) => {
     cvMide: [[a], [T.frase.antartida], [T.frase.circulo]], cvLoQue: [[g], [T.corta.rdcongo]], cvKm: [[T.piezas.groenlandia, F.withWord(2166086, 'km²')]],
     cvKmAparta: [[F.withWord(3287263, 'km²'), F.pct(.0402, 1), true], [F.withWord(796096, 'km²'), F.pct(.098, 1), false]], cvAparta: [[F.pct(.0402, 1), true], [F.pct(.098, 1), false]], cvApartaC: [[F.pct(.0402, 1), true], [F.pct(.098, 1), false]],
     cvApartaDe: [[T.frase.india, F.pct(.0402, 1), true], [T.frase.reinounido, F.pct(.0222, 1), false]], cvApartaDeC: [[T.piezas.india, F.pct(.0402, 1), true], [T.piezas.reinounido, F.pct(.0222, 1), false]],
+    lecEntera: [[g], [T.frase.reinounido], [T.frase.eeuu]], lecPolo: [[g, 'N'], [T.frase.antartida, 'S'], [T.frase.reinounido, 'N']],
     lecAparta: [[F.pct(.0402, 1), true, T.porque.india], [F.pct(.031, 1), false, T.porque.chile]], lecApartaDe: [[T.frase.india, F.pct(.0402, 1), true, T.porque.india], [T.frase.reinounido, F.pct(.0222, 1), false, T.porque.reinounido]],
     lecApartaBreve: [[T.frase.india, F.withWord(3287263, 'km²'), F.pct(.0402, 1), true], [T.frase.reinounido, F.withWord(244376, 'km²'), F.pct(.0222, 1), false]],
     lecDonde: [[g, F.withWord(2166086, 'km²'), T.f.aLat(F.fmtDeg(73), 'N')], [T.frase.circulo, F.withWord(3135000, 'km²'), T.ui['en.ecuador']], [T.frase.antartida, F.withWord(13829430, 'km²'), T.f.aLat(F.fmtDeg(80), 'S')]],
@@ -605,6 +613,8 @@ for (const lang of langs) {
   /* las formas cortas: de piezas del catálogo, y más cortas que la larga */
   for (const [id, v] of Object.entries(T.corta || {})) { str(v, 'corta.' + id); if (!piezaIds.includes(id) || !(T.frase[id] && v.length < T.frase[id].length)) err('corta.' + id, 'no es la forma corta de una pieza del catálogo'); }
   if (tref && !same(Object.keys(T.corta || {}), Object.keys(tref.corta || {}))) console.log('aviso:', file, 'no da forma corta a las mismas piezas que el español (puede estar bien)');
+  /* la sala 3 dice que su centro no se mueve, y lo nombra: el de los datos */
+  for (const [what, s] of [['ui «ayuda.cascara»', T.ui['ayuda.cascara']], ['ui «escena.cascara»', T.ui['escena.cascara']], ['pasos.cascara.d', ((T.pasos || {}).cascara || {}).d]]) if (!String(s).includes(T.ciudades[CASCARA.centro])) err(what, 'debería nombrar el centro de la sala 3');
   /* la lista se ordena por estos nombres: dos piezas no pueden llamarse igual */
   if (new Set(Object.values(T.piezas || {})).size !== piezaIds.length || new Set(Object.values(T.mapas || {})).size !== mapaIds.length) err('dos piezas o dos mapas se llaman igual');
   if (!same(Object.keys(T.cert), CERTEZAS)) err('cert no coincide con los niveles de certeza');
