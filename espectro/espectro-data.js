@@ -90,6 +90,8 @@ const CERT = ['ref', 'conv', 'est', 'rec'];
 
 /* Catálogo. f: frecuencia en Hz o intervalo [mín, máx]. c: categoría. z: certeza.
    p: prioridad del rótulo (1 se ve antes). sig: cifras significativas al mostrar.
+   pm: el margen que su fuente da con la cifra, en la misma magnitud que f («3,73 ± 0,41 PeV»); la ficha lo
+   escribe junto a la energía, que es lo que se midió.
    Observatorios: alt = altitud en km o 'esp' (en el espacio); g = dibujo. */
 const ITEMS = [
   /* radio */
@@ -151,7 +153,7 @@ const ITEMS = [
   { id: 'globo', f: [_keV(30), _MeV(10)], c: 'obs', z: 'est', p: 2, alt: 40, g: 'balloon' },
   { id: 'fermi', f: [_MeV(20), _GeV(300)], c: 'obs', z: 'ref', p: 1, alt: 'esp', g: 'sat' },
   { id: 'magic', f: [_GeV(30), _TeV(100)], c: 'obs', z: 'ref', p: 1, alt: 2.2, g: 'dish' },
-  { id: 'lhaaso', f: _PeV(3.73), c: 'obs', z: 'rec', p: 1, alt: 4.41, g: 'array' },
+  { id: 'lhaaso', f: _PeV(3.73), pm: _PeV(0.41), c: 'obs', z: 'rec', p: 1, alt: 4.41, g: 'array' },
 ];
 
 /* Con qué comparar la longitud de onda: [metros, id del nombre en T.tallas], de mayor a menor. Valores

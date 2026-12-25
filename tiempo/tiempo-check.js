@@ -363,6 +363,8 @@ for (const lang of langs) {
   for (const k of uiTpl) if (!(k in T.ui)) err('la plantilla pide el texto «' + k + '»');
   /* los enlaces con otras exposiciones las nombran como se llaman en ese idioma */
   for (const o of ['primos', 'abuelos', 'co2']) { const otra = loadTexts(path.join(here, '..', o, o + '-textos.' + lang + '.js')).ui.titulo; if (!String(T.ui['ficha.' + o]).includes(otra)) err('«ficha.' + o + '» no nombra a la otra exposición por su título, «' + otra + '»'); }
+  /* una parada del recorrido que manda a un botón lo llama por su rótulo: lo que ponga entre comillas es un texto de la interfaz */
+  for (const [k, v] of Object.entries(T.pasos || {})) for (const m of String(v.d).matchAll(/[«“]([^»”]*)[»”]/g)) if (!Object.values(T.ui).includes(m[1])) err('pasos.' + k, 'nombra entre comillas «' + m[1] + '», que no es el rótulo de ningún mando');
   for (const k of uiApp) if (!(k in T.ui)) err('tiempo-app.js pide el texto «' + k + '»');
   for (const k of fApp) if (!(k in T.f)) err('tiempo-app.js pide la frase', k);
   for (const k of Object.keys(T.ui)) if (!uiTpl.includes(k) && !uiApp.includes(k)) console.log('aviso:', file, 'tiene un texto que nadie usa:', k);

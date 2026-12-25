@@ -5,7 +5,7 @@
    textos de cada idioma, con las cifras que dicen vueltas a calcular. De dónde sale cada fecha y cómo se cotejó, en
    mientras-NOTAS.md.
    Uso: node mientras-check.js */
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), vm = require('vm');
 const { loadTexts } = require('../base/base-build.js');
 const { figures, sameFigures } = require('../base/base-cifras.js');
 const { cargar, sucesos, aLaVez } = require('./mientras-partes.js');
@@ -594,6 +594,42 @@ for (const trozo of ['const ids = S.paso >= 0 ? DEFECTO : MTT.visibles(QUIERE, O
   "mudar(q.dataset.q === 'pon' ? MTT.pon(QUIERE, q.dataset.l, DEFECTO) : MTT.quita(QUIERE, q.dataset.l), q)", "(pon ? sitio > 0 : QUIERE.length > MTT.MIN_LUGARES) ? '' : ' disabled'", 'hay = LS[i].R.length && L.hb >= MTT.REINOS', 'T.f.enPantalla(LS.length, TODOS.length, sitio, espera.map(id => T.lugares[id].s || T.lugares[id].n), QUIERE.length <= MTT.MIN_LUGARES)'])
   if (!codigo.includes(trozo)) fail('mientras-app.js ya no elige los lugares que se ven como se comprueba aquí:', trozo);
 if ((codigo.match(/\bMIOS = /g) || []).length !== 3 || /\.l = g\.l/.test(codigo) || (codigo.match(/localStorage\.setItem\(CLAVE, /g) || []).length !== 1) fail('mientras-app.js: los lugares del visitante solo deben cambiar al arrancar y al quitar o poner, un enlace no debe tomar los guardados, y el estado se guarda en un solo sitio');
+/* Una ventana abierta dice lo que el dibujo enseña ahora: la lista de lugares y la ficha se repintan cada vez que la lectura se
+   rehace (llega otro enlace con ella abierta, gira el móvil, sigue el impulso del arrastre), y solo ahí. Si al repintar desaparece
+   el mando que tenía el foco, pasa al mismo mando en su sitio nuevo y, si ya no está, a cerrar; sin mover lo que se lee. Se prueba
+   la función de verdad con una página de mentira: dos ventanas, lo que tiene el foco y lo que cada selector encuentra después */
+{
+  const fn = (/\nfunction repintar\(\) \{\n[^]*?\n\}\n/.exec(app) || [''])[0], lee = (/\nfunction leer1\(\) \{\n[^]*?\n\}\n/.exec(app) || [''])[0];
+  if (!fn || !/\n {2}repintar\(\);\n\}\n$/.test(lee) || (codigo.match(/\brepintar\(/g) || []).length !== 2) fail('mientras-app.js: la lista de lugares y la ficha abiertas deben repintarse cuando la lectura se rehace (repintar, al final de leer1), y solo ahí');
+  else {
+    const prueba = vm.runInNewContext(`(o => {
+      const foco = [], pintado = [], el = x => Object.assign({ dataset: {}, isConnected: true, focus(q) { foco.push([this.nombre, !!(q && q.preventScroll)]); } }, x);
+      const activo = el(o.activo), document = { activeElement: o.sinFoco ? null : activo, body: el({ nombre: 'body' }) };
+      const dLista = { open: !!o.lista, contains: e => e.en === 'lista' }, dFicha = { open: !!o.ficha, contains: e => e.en === 'ficha' };
+      const antes = Array.from({ length: o.n0 || 0 }, (_, i) => i === o.i0 ? activo : el({ nombre: 'viejo' + i })), despues = Array.from({ length: o.n1 || 0 }, (_, i) => el({ nombre: 'enlace' + i }));
+      let items = o.items || [];
+      const $ = s => s === '#fi-dl' ? null : s === '.x' ? el({ nombre: 'cerrar' }) : (o.hay || []).includes(s) ? el({ nombre: s }) : null, $$ = () => pintado.length ? despues : antes;
+      const pinta = que => () => { pintado.push(que); if (o.destruye) activo.isConnected = false; if (o.items1) items = o.items1; };
+      const pintarLista = pinta('lista'), pintarFicha = pinta('ficha');
+      ${fn}
+      repintar(); return JSON.stringify([pintado, foco]);
+    })`);
+    const qp = '.qp[data-l="esp"]:not(:disabled)', enLista = { en: 'lista' };
+    for (const [que, o, debe] of [
+      ['sin ventanas abiertas no pinta nada', { activo: {} }, [[], []]],
+      ['con la lista abierta la pinta, y no toca el foco si su mando sigue ahí', { lista: 1, activo: { ...enLista, dataset: { l: 'esp' } }, hay: [qp] }, [['lista'], []]],
+      ['el foco, en quitar o poner de un lugar: pasa al mando de ese lugar', { lista: 1, activo: { ...enLista, dataset: { l: 'esp' } }, destruye: 1, hay: [qp] }, [['lista'], [[qp, true]]]],
+      ['si ese mando ya no puede llevarlo (apagado), a cerrar', { lista: 1, activo: { ...enLista, dataset: { l: 'esp' } }, destruye: 1 }, [['lista'], [['cerrar', true]]]],
+      ['el foco, en un estado o un reinado: pasa a lo mismo en su sitio nuevo', { lista: 1, activo: { ...enLista, dataset: { k: '2' } }, items: ['a', 'b', 'c'], items1: ['c', 'a'], destruye: 1, hay: ['.ir[data-k="0"]', '.ir[data-k="2"]'] }, [['lista'], [['.ir[data-k="0"]', true]]]],
+      ['si ya no está en la lista, a cerrar, y no a lo que ocupa su sitio', { lista: 1, activo: { ...enLista, dataset: { k: '2' } }, items: ['a', 'b', 'c'], items1: ['a', 'b', 'd'], destruye: 1, hay: ['.ir[data-k="2"]'] }, [['lista'], [['cerrar', true]]]],
+      ['el foco, fuera de la lista: no se toca', { lista: 1, activo: { nombre: 'otro' } }, [['lista'], []]],
+      ['sin nada con el foco no falla', { lista: 1, sinFoco: 1 }, [['lista'], []]],
+      ['con la ficha abierta pinta la ficha: el foco, en un enlace a su fuente, pasa al mismo enlace', { ficha: 1, activo: { en: 'ficha' }, n0: 3, i0: 1, n1: 3, destruye: 1 }, [['ficha'], [['enlace1', true]]]],
+      ['si la ficha queda con menos enlaces, a cerrar', { ficha: 1, activo: { en: 'ficha' }, n0: 3, i0: 2, n1: 2, destruye: 1 }, [['ficha'], [['cerrar', true]]]],
+      ['el foco, en un botón de la ficha que sigue ahí: no se toca', { ficha: 1, activo: { en: 'ficha' }, n0: 3, n1: 3 }, [['ficha'], []]],
+    ]) { let da; try { da = prueba(o); } catch (e) { da = 'un error: ' + e.message; } if (da !== j(debe)) fail('mientras-app.js, repintar: ' + que + '; da', da, 'y debía dar', j(debe)); }
+  }
+}
 /* El botón que abre la lista dice cuántos lugares se ven y, donde cabe, que se pueden cambiar: de sus versiones se prueba primero
    la más larga; con el recorrido abierto no se prueba la de «Cambiar»; y donde la lectura comparte renglón con los mandos va el
    nombre solo, que es también lo último, para no quitarle ancho a la frase. Se vuelve a medir cuando cambia lo que hay en su fila */
@@ -734,7 +770,7 @@ const ORDEN_Q = {
    una lo dice DEBE */
 const ORDEN_D = {
   'sobre.mayas-preclasico': [1800, 1000], 'sobre.quiches': [1280, 1470], 'sobre.maya-espanol': [1527, 1542, 1697], 'hitos.estela-29.d': [8, 292], 'hitos.clasico-maya-acaba.d': [9, 900], 'hitos.guerra-de-castas.d': [1855, 1901],
-  'sobre.aksum': [270, 7], 'sobre.salomonica': [18, 1769, 1855, 1916], 'sobre.etiopia-italiana': [1935, 1936, 1941], 'sobre.yaqob-b': [10, 1607, 1606], 'sobre.iyasu1': [1705, 1706], 'sobre.zewditu': [1916, 11, 1917], 'sobre.haile-selassie': [1936, 1941],
+  'sobre.aksum': [270, 7], 'sobre.zague': [1137, 10, 12, 1137], 'sobre.salomonica': [18, 1769, 1855, 1916], 'sobre.etiopia-italiana': [1935, 1936, 1941], 'sobre.yaqob-b': [10, 1607, 1606], 'sobre.iyasu1': [1705, 1706], 'sobre.zewditu': [1916, 11, 1917], 'sobre.haile-selassie': [1936, 1941],
   'hitos.iglesias-de-lalibela.d': [12, 13],
 };
 const SEGUNDA = ['may', 'eti'], DE_SEGUNDA = new Set([...SEGUNDA.flatMap(l => ESTADOS[l].concat(REINADOS[l]).map(x => 'sobre.' + x[0])), ...Object.entries(HITOS).filter(([, v]) => v[0].split(' ').some(l => SEGUNDA.includes(l))).map(([id]) => 'hitos.' + id + '.d')]);
@@ -814,6 +850,7 @@ const DEBE = {
   'hitos.iglesias-de-lalibela.d': [12, 13],                               /* Unesco: «in the 12th century» en el texto y «this 13th-century 'New Jerusalem'» en la descripción corta */
   'hitos.gondar.d': [1864],                                               /* Unesco, Fasil Ghebbi: «centre of the Ethiopian government until 1864» */
   'sobre.aksum': [270, 7],                                                /* Met 06/afa: «In 270 A.D., Aksum begins minting its own gold coins»; «Aksum declines in the seventh century, when Islamic Persians take control of the trade routes upon which it depends» */
+  'sobre.zague': [dato('zague-empieza'), 10, 12],                         /* el año, el de sus lecturas; los siglos, T. Insoll, Antiquity 95 (380), 2021, pág. 457, doi 10.15184/aqy.2020.168: «the emergence of the Zagwe Dynasty sometime between the late tenth and mid twelfth centuries» */
   'sobre.salomonica': [18, reina('eti', 'iyoas', 'z'), reina('eti', 'tewodros2', 'i'), 1916],      /* Larousse: «Au milieu du XVIIIe siècle s'ouvre la période des princes»; Lij Iyasu, depuesto en 1916 (Larousse, EBSCO, Pankhurst) */
   'sobre.etiopia-italiana': [dato('italia-invade-etiopia'), 1936, dato('etiopia-liberada')],       /* Pankhurst: los italianos ocupan Adís Abeba el 5 de mayo de 1936 */
   'sobre.derg': [1977],                                                   /* Larousse: Mengistu, presidente «le 11 février 1977» */
@@ -941,6 +978,8 @@ for (const lang of langs) {
   /* lo elegido sin lo que duró es lo mismo que con ello, sin ello: empieza igual y es más corto */
   { const q = '*x* ' + T.lugares.may.en, d = T.f.dura(F.fixed(93, 0), F.fixed(94, 0), 1, 94), u = T.f.elegidoSolo(q), w = T.f.elegidoBreve(q, d); if (!u.endsWith('.') || !w.startsWith(u.slice(0, -1)) || !(u.length < w.length) || !u.includes(T.lugares.may.en) || u.includes(d)) err('f.elegidoSolo', 'debe ser f.elegidoBreve sin lo que duró:', u, '/', w); }
   if (!T.ui['ayuda.vacio'].includes(T.ui.nada)) err('ui.ayuda.vacio debe citar tal cual lo que dice una fila vacía (ui.nada)');
+  /* la ficha de la dinastía zagüe avisa de que su comienzo se discute, y dice qué cambiaría en su fila con las palabras de la fila */
+  if (!T.sobre.zague.includes(lang === 'es' ? '«' + T.ui.nada + '»' : '“' + T.ui.nada + '”')) err('sobre.zague debe citar tal cual lo que dice una fila vacía (ui.nada)');
   /* la nota de los lugares que no están no nombra ninguno que tenga fila */
   for (const v of Object.values(T.lugares)) if (T.notas[0].d.includes(v.n)) err('notas.0.d', 'dice que no hay fila para', v.n + ', y la hay');
   /* el subtítulo que se escribe al quitar o poner lugares es, con los de partida, el de la página; y hay palabra para cualquier

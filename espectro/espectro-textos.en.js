@@ -82,6 +82,7 @@ const T = {
     /* card */
     lam: valor => `Wavelength: ${valor}`,
     foton: valor => `Energy of each photon: ${valor}`,
+    margen: (cifra, mas) => `${cifra}\u00a0±\u00a0${mas}`,      /* a measurement with its source’s margin: “3.73 ± 0.41”, never split across lines */
     talla: (talla, intervalo) => `${intervalo ? 'Size of the wave near the middle of the range' : 'Size of the wave'}: ${talla}.`,
     atmTrabaja: km => `It works at an altitude of about ${km} kilometres.`,
     atmEsta: m => `It stands at an altitude of ${m} metres.`,
