@@ -274,8 +274,12 @@ function trozos(s, w, col) {
 /* El rótulo de un lugar en el corte: quién reina y en qué estado, de la versión más larga a la más corta; null, si no hay nada.
    En un instante, cada gobernante lleva detrás, entre paréntesis, su estado y solo el suyo: «Alejandro VI (Estados Pontificios)»;
    los demás estados de la fila van después. Y lo que no es firme ese año (la duda de un relevo, o un estado que su fuente no da
-   por confirmado) se escribe apagado: es lo que la frase calla */
-function dicho(l, a, b, max) {
+   por confirmado) se escribe apagado: es lo que la frase calla.
+   Devuelve la versión más larga que cabe en su sitio (max), con el cuerpo de letra de la fila: [trozos, cuerpo]. Si no cabe
+   ninguna, la más corta, que puede pasar del final de la franja del corte pero no del borde (tope); si con la letra de la fila
+   pasa también de él, con el mayor de los cuerpos más pequeños con que no pase (MTT.menores); y si no hay ninguno, sin trozos:
+   no se escribe, porque se saldría de la pantalla o pisaría el nombre del lugar, y lo dicen la lectura y la lista de lugares */
+function dicho(l, a, b, max, tope) {
   /* quien reinó dos veces se nombra una; y si no caben todos, el elegido no es de los que se quedan fuera */
   const uno = v => v.filter((s, i) => v.findIndex(t => t.n === s.n) === i), suyo = dura() ? nombre(S.sel).n : '', los = (v, i) => { const p = v.slice(0, i), s = v.find(t => t.n === suyo); return !s || p.includes(s) ? p : [s, ...p.slice(0, -1)]; };
   const inst = a === b, q = MTT.quien(l, a, b), nom = x => Object.assign({ o: x }, nombre(x)), z = L.zt;
@@ -284,17 +288,18 @@ function dicho(l, a, b, max) {
   const dice = (s, k) => inst && !MTT.firme(s.o, a) ? DUDOSO(s[k]) : s[k], de = new Map();
   if (inst) for (const r of sR) { const e = MTT.deQuien(r.o, l, a); if (e) de.set(r, sE.find(t => t.o === e) || sE.find(t => t.n === nombre(e).n) || nom(e)); }      /* su estado puede no haber llegado aún al corte, o haberlo dejado atrás, en la duda de un relevo: se dice igual, apagado */
   const sueltos = sE.filter(s => ![...de.values()].includes(s));
-  const mide = t => t.reduce((s, [u, w]) => s + ancho(u, z, w), 0);
+  const mide = (t, c = z) => t.reduce((s, [u, w]) => s + ancho(u, c, w), 0);
+  const pon = op => { const t = op.find(t => mide(t) <= max), u = t || op[op.length - 1], c = t ? z : [z, ...MTT.menores(z)].find(c => mide(u, c) <= tope); return c ? [u, c] : [[], z]; };
   /* una lista, entera o con «y 2 más», con los nombres largos (n) o los cortos (c); con: cómo se dice el estado de cada gobernante */
   const corta = (v, w, col, con) => { const o = []; for (const k of ['n', 'c']) for (let i = v.length; i > 0; i--) { const p = los(v, i); o.push(trozos(prose(T.f.yMas(p.map((s, j) => dice(s, k) + (con && de.get(s) && de.get(p[j + 1]) !== de.get(s) ? FINO(' (' + dice(de.get(s), con) + ')') : '')), v.length - i)), w, col)); } return o; };
-  if (!sR.length) { const op = corta(sE, 600, TINTA); return op.find(t => mide(t) <= max) || op[op.length - 1]; }
+  if (!sR.length) return pon(corta(sE, 600, TINTA));
   /* con gobernantes: primero, las versiones que dicen de quién es cada uno, con los demás estados detrás; al final, ellos solos.
      Quien no es de ningún estado de la fila va detrás de los que sí: en «Cuauhtémoc, Carlos I (Nueva España)» parecerían los dos */
   const orden = sR.filter(s => de.get(s)).concat(sR.filter(s => !de.get(s)));
   const solos = corta(sR, 600, TINTA), suyos = de.size ? [...corta(orden, 600, TINTA, 'n'), ...corta(orden, 600, TINTA, 'c')] : solos, E = de.size ? sueltos : sE, op = [];
   if (E.length) { for (const r of suyos) for (const e of corta(E, 400, TENUE)) op.push([...r, [' · ', 400, TENUE], ...e]); op.sort((p, q) => mide(q) - mide(p)); }
   if (de.size) op.push(...suyos); op.push(...solos);
-  return op.find(t => mide(t) <= max) || op[op.length - 1];
+  return pon(op);
 }
 function rotulos(a, b) {
   /* el rótulo de cada lugar va a la derecha de la línea; cuando esta se ha ido hacia hoy y ya le deja más sitio al otro lado, a
@@ -314,9 +319,11 @@ function rotulos(a, b) {
   LS.forEach((l, i) => {
     const y = L.y0 + i * L.lh + L.ht - 4.5; let xn = L.xn;
     if (L.junto) { const s = lugarDe(i), w = ancho(s, z - .5, 500); letra(z - .5, 500); escribe(s, 12, y, TENUE); CAJAS.push([12, 12 + w, y - z, y + 4]); xn = 22 + w; } else { letra(z, 600); ctx.fillStyle = TENUE; ctx.fillText(T.lugares[l.id].n, 20, L.y0 + i * L.lh + L.ht + L.hb / 2 + 1); }
-    const t = dicho(l, a, b, izq ? L.x - 9 - xn : der); if (!t) { ocupa[i].push([L.x - 4, L.x + 4]); vacias.push([i, xn]); return; }
-    const x0 = izq ? L.x - 9 - t.reduce((s, [u, w]) => s + ancho(u, z, w), 0) : L.x + 9; let x = x0;
-    for (const [u, w, c] of t) { letra(z, w); escribe(u, x, y, c); x += ancho(u, z, w); }
+    /* a la izquierda, el sitio acaba en el nombre del lugar; a la derecha, en el borde, con el margen de los demás rótulos */
+    const d = dicho(l, a, b, izq ? L.x - 9 - xn : der, izq ? L.x - 9 - xn : L.xr - 6 - L.x - 9); if (!d) { ocupa[i].push([L.x - 4, L.x + 4]); vacias.push([i, xn]); return; }
+    const [t, zr] = d; if (!t.length) { ocupa[i].push([L.x - 4, L.x + 4]); return; }
+    const x0 = izq ? L.x - 9 - t.reduce((s, [u, w]) => s + ancho(u, zr, w), 0) : L.x + 9; let x = x0;
+    for (const [u, w, c] of t) { letra(zr, w); escribe(u, x, y, c); x += ancho(u, zr, w); }
     ocupa[i].push(izq ? [x0 - 12, L.x + 4] : [L.x - 4, x + 12]); CAJAS.push(izq ? [x0, L.x + 4, y - z, y + 4] : [L.x - 4, x, y - z, y + 4]);
   });
   if (L.junto) { nada(); return; }
@@ -386,7 +393,8 @@ function lecturas() {
     const ocupa = k => imp.slice(0, k).map(q => T.f.ocupa(B(T.f.imperio(q.c, MTT.ano(y))), q.en.map(i => T.lugares[i].s || T.lugares[i].n))).join(' ');
     const lejos = k => cerca.length ? T.f.cerca(cerca.slice(0, k).map(h => T.f.suceso(nomS(h), fEx(h.x)))) : '';
     const escueta = n => { const v = elige(n); return T.f.escueta(B(fAno(y)), quienes(v), ca, mas(v, 0, true)); };
-    const solos = (n, breve, sinMas) => { const v = elige(n); return T.f.vez(B(fAno(y)), v.map(x => { const q = nombre(x.r || x.e); return B(breve ? q.c : x.r && x.r.t ? q.n : q.f); }), ca, sinMas ? '' : mas(v, 0)); };
+    /* la breve lleva el nombre corto, que es una etiqueta y no va detrás de un verbo («estaba Visigodos»): va tras dos puntos */
+    const solos = (n, breve, sinMas) => { const v = elige(n); return (breve ? T.f.escueta : T.f.vez)(B(fAno(y)), v.map(x => { const q = nombre(x.r || x.e); return B(breve ? q.c : x.r && x.r.t ? q.n : q.f); }), ca, sinMas ? '' : mas(v, 0)); };
     /* de más larga a más corta. Con tres nombres o dos, antes de quitarles sus lugares se acorta la cola («y 7 más») y, si aun
        así no cabe, se quita el verbo («En 1492: A en X y B en Y, y 11 más»): en un móvil estrecho la cola entera dejaba sin
        lugares a una frase de cada cinco, y en inglés, a dos de cada tres */
@@ -405,7 +413,9 @@ function lecturas() {
   /* de más larga a más corta. Cuando hay poco sitio van por delante los recuentos, que hablan de todo el tramo: un suceso solo, el
      primero, suele ser el del año en que empieza */
   const V = []; for (const [k, m] of [[5, 5], [5, 4], [4, 3], [3, 3], [3, 2], [2, 2], [2, 1], [3, 0], [1, 1], [2, 0], [0, 2], [1, 0], [0, 1], [0, 0]]) V.push([abre, k && con(k), m && pasa(m)].filter(Boolean).join(' '));
-  if (s) V.push(T.f.elegidoBreve(suyo(), fDura(s)), T.f.elegidoBreve(B(nombre(s).c), fDura(s)));
+  /* Las más breves. Con su fila a la vista, el nombre corto, pensado para leerse en ella. Sin fila, de dónde es no se quita: se
+     va antes lo que duró, que ya lo dicen los años del corte, y el nombre corto lleva su lugar («Roma en Inglaterra») */
+  if (s) { const c = B(nombre(s).c), cl = T.f.alguien(c, enLugar(s.en)); V.push(T.f.elegidoBreve(suyo(), fDura(s)), ...(s.en in IX ? [T.f.elegidoBreve(c, fDura(s))] : [T.f.elegidoSolo(suyo()), T.f.elegidoBreve(cl, fDura(s)), T.f.elegidoSolo(cl)])); }
   return V;
 }
 function leer1() {
