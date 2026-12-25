@@ -17,8 +17,8 @@
 const HOY = 2026, VIDA = 80;
 const EJE = { min: -3400, max: HOY, zMin: 40, zMax: 5800, ini: 330, ir: 1200, ms: 750, todo: -1700, entrada: '1492&e=america' };
 
-/* Los lugares, de oeste a este: los trece de partida y los de la reserva (DEFECTO, más abajo). met: el código de su región en la cronología del museo Met, y los de los periodos en
-   que cambia (2: hasta el 2000 a. C.; 3: hasta el 1000 a. C.; 4: hasta el año 1; 5: hasta 500; 6: 1000; 7: 1400; 8: 1600;
+/* Los lugares, de oeste a este: los de partida y los de la reserva (DEFECTO y RESERVA, más abajo). met: el código de su región
+   en la cronología del museo Met, y los de los periodos en que cambia (2: hasta el 2000 a. C.; 3: hasta el 1000 a. C.; 4: hasta el año 1; 5: hasta 500; 6: 1000; 7: 1400; 8: 1600;
    9: 1800; 10: 1900; 11: hasta hoy). eras: los años de sus reinados son enteros (MTT.coloca). prestado: [otro lugar, estado de
    aquí, opciones]: durante ese estado reinan los de aquel; solo o sin, qué reinados valen (a José I no se le reconoció en
    América, e Ismail I mandaba en Irán siete años antes que en Irak); suyo, quien en su casa es ajeno a los estados de la fila es
@@ -49,8 +49,16 @@ const LUGARES = [
 ];
 
 /* Los de partida: los que se ven al abrir la página, y de los que hablan el recorrido y la línea «A la vez» de «Hace cuánto».
-   Los demás están en la reserva, y se ponen y se quitan en la lista de lugares (MTT.pide y compañía). En el orden de LUGARES */
-const DEFECTO = ['mex', 'and', 'sah', 'esp', 'fra', 'ita', 'ana', 'egi', 'mes', 'ira', 'ind', 'chi', 'jap'];
+   Los demás están en la reserva, y se ponen y se quitan en la lista de lugares (MTT.pide y compañía). En el orden de LUGARES.
+   Son catorce: los que caben en un móvil de 390 × 664 guardándole a cada fila el alto con que asoman sus reinados (MTT.FILA). Los
+   trece de la primera versión se quedan porque hacen falta para leer a los demás (prestan sus reyes, comparten un imperio con
+   color, son los únicos de su región o el recorrido se para en ellos); el decimocuarto, Etiopía, es de la región que menos filas
+   tenía y, de las dos que empataban, la que tiene a quién nombrar en los años con que se abre la página (las NOTAS, decisión 85) */
+const DEFECTO = ['mex', 'and', 'sah', 'esp', 'fra', 'ita', 'ana', 'egi', 'eti', 'mes', 'ira', 'ind', 'chi', 'jap'];
+/* Los de la reserva, en el orden en que los pone «Poner todos» donde no caben todos (MTT.ponTodos): el de la misma regla, uno
+   tras otro. Entra el de la región con menos filas y, si empatan, el que más años tiene a quién nombrar al abrir la página
+   (decisión 87) */
+const RESERVA = ['cam', 'cor', 'may', 'ale', 'rus', 'ing', 'gre'];
 
 /* Las fuentes: la institución que responde de ella (su nombre, en los textos) y su página. «met» no está en la lista: su
    dirección sale del lugar y del año (MTT.pagina) */
@@ -666,8 +674,8 @@ const HITOS = {
 
 /* Los estados, culturas y dominios de cada lugar, en orden. [id, hito con que empieza, hito con que acaba, opciones]; sin
    segundo hito, sigue hoy. o: qué hueco de la banda ocupa cuando coincide con otro (0, el de arriba); v: 1, el que se nombra
-   cuando solo cabe uno; -1, se llama como el lugar y no se nombra; c: el imperio al que pertenece, si ocupó tres o más de los
-   trece lugares: es lo único que se colorea; m: si es el mismo de otro lugar y no llega a tres, cuál es allí. En una frase se
+   cuando solo cabe uno; -1, se llama como el lugar y no se nombra; c: el imperio al que pertenece, si ocupó tres lugares o más,
+   se vean o no: es lo único que se colorea; m: si es el mismo de otro lugar y no llega a tres, cuál es allí. En una frase se
    nombra una vez. d: 1, su propia fuente no lo da por confirmado: se dibuja más tenue y ninguna frase lo nombra. r: 1, de él son
    los reinados de la lista de su lugar mientras coincide con otros estados (los reyes de Castilla no lo son de Aragón ni de
    Granada): con eso, y con lo que diga cada reinado (de, durante, ajeno), el rótulo del corte une a cada gobernante con su

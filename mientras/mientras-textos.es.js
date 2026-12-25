@@ -24,8 +24,8 @@ const T = {
 
   ui: {
     'titulo': 'Mientras tanto',
-    'descripcion': 'Qué pasaba en el resto del mundo cuando cayó Granada, cuando se levantó la primera pirámide o cuando nació quien tú quieras: trece lugares en paralelo, del 3400 antes de Cristo a hoy, y un corte que dice quién coincidía.',
-    'subtitulo': 'Trece lugares en paralelo. Pon un año bajo el corte y mira quién coincidía.',
+    'descripcion': 'Qué pasaba en el resto del mundo cuando cayó Granada, cuando se levantó la primera pirámide o cuando nació quien tú quieras: catorce lugares en paralelo, del 3400 antes de Cristo a hoy, y un corte que dice quién coincidía.',
+    'subtitulo': 'Catorce lugares en paralelo. Pon un año bajo el corte y mira quién coincidía.',
     'escena': 'El dibujo: los lugares, uno por fila, con sus estados como bandas y sus reinados debajo; los sucesos son puntos, y una línea los corta todos por el mismo año. Todo lo que muestra está también en la lista de lugares.',
     'herramientas': 'Herramientas',
     'cerrar': 'Cerrar',
@@ -38,7 +38,7 @@ const T = {
     'fuera': 'Qué queda fuera',
     'fuera.tip': 'Qué queda fuera (i)',
     'fuera.titulo': 'Qué queda fuera, y de dónde sale cada fecha',
-    'fuera.texto': 'Una historia del mundo en trece líneas deja fuera casi todo. Esto es lo que falta, y cómo se han elegido y cotejado las fechas que hay.',
+    'fuera.texto': 'Una historia del mundo en catorce líneas deja fuera casi todo. Esto es lo que falta, y cómo se han elegido y cotejado las fechas que hay.',
     'ayuda': 'Ayuda',
     'ayuda.tip': 'Ayuda (?)',
 
@@ -190,6 +190,8 @@ const T = {
     /* en la lista: quitar y poner. n, el nombre del lugar */
     quitar: n => `Quitar ${n}`,
     poner: n => `Poner ${n}`,
+    /* el mando que pone de una vez los que faltan: todos, si caben, o los n que caben en esa pantalla (n, dos o más) */
+    ponerTodos: (n, todos) => todos ? 'Poner todos' : `Poner los ${n} que caben`,
     /* cuántos lugares se ven (n) de los que hay (total), y cuántos más caben (sitio); esperan: los nombres de los pedidos que no caben */
     enPantalla: (n, total, sitio, esperan, minimo) => n === total ? `En pantalla, los ${total} lugares.` : `En pantalla, ${n} lugares de ${total}. ${esperan.length ? `No cabe ninguno más: ${T.f.lista(esperan)} ${esperan.length > 1 ? 'esperan' : 'espera'} sitio.` : !sitio ? 'No cabe ninguno más.' : sitio === total - n ? (sitio === 1 ? 'Cabe el que falta.' : `Caben los ${sitio} que faltan.`) : sitio === 1 ? 'Cabe uno más.' : `Caben ${sitio} más.`}${minimo ? ' No se puede quitar ninguno más.' : ''}`,
     /* el aviso de que algunos de los lugares pedidos no caben en esta pantalla */
@@ -198,7 +200,7 @@ const T = {
        palabras, va la cifra */
     subtitulo: n => `${['Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siete', 'Ocho', 'Nueve', 'Diez', 'Once', 'Doce', 'Trece', 'Catorce', 'Quince', 'Dieciséis', 'Diecisiete', 'Dieciocho', 'Diecinueve', 'Veinte', 'Veintiún', 'Veintidós', 'Veintitrés', 'Veinticuatro', 'Veinticinco', 'Veintiséis', 'Veintisiete', 'Veintiocho', 'Veintinueve', 'Treinta'][n - 2] || n} lugares en paralelo. Pon un año bajo el corte y mira quién coincidía.`,
     /* en la ayuda: cuántos lugares hay y cuántos se ven de partida */
-    hayLugares: (total, partida) => `Hay ${total} lugares, y de partida se ven ${partida}. Los demás se ponen, y cualquiera se quita, con el botón de los lugares: caben los que dejan a cada fila sitio para sus reinados. El enlace de la página lleva los que has elegido, y quien lo abre ve esos. Un enlace que no dice lugares abre los de partida. Los tuyos se recuerdan, y vuelven al entrar en la página sin enlace. Lo que pasó en un lugar que no está en pantalla se dibuja con los sucesos de otros lugares, y la frase solo lo dice si lo eliges.`,
+    hayLugares: (total, partida) => `Hay ${total} lugares, y de partida se ven ${partida}. Los demás se ponen, de uno en uno o todos los que quepan de una vez, y cualquiera se quita, con el botón de los lugares: caben los que dejan a cada fila sitio para sus reinados. El enlace de la página lleva los que has elegido, y quien lo abre ve esos. Un enlace que no dice lugares abre los de partida. Los tuyos se recuerdan, y vuelven al entrar en la página sin enlace. Lo que pasó en un lugar que no está en pantalla se dibuja con los sucesos de otros lugares, y la frase solo lo dice si lo eliges.`,
   },
 
   lugares: {
@@ -619,7 +621,7 @@ const T = {
   },
 
   pasos: {
-    corte: { n: 'Un año, trece lugares', d: 'La línea corta los trece lugares por el mismo año. En 1492, cuando Colón cruza el Atlántico, al otro lado gobiernan Ahuítzotl, en México, y Túpac Yupanqui, en los Andes. Arrastra y verás quién coincide en otro año.' },
+    corte: { n: 'Un año, catorce lugares', d: 'La línea corta los catorce lugares por el mismo año. En 1492, cuando Colón cruza el Atlántico, al otro lado gobiernan Ahuítzotl, en México, y Túpac Yupanqui, en los Andes. Arrastra y verás quién coincide en otro año.' },
     azteca: { n: 'Lo que duró el Imperio azteca', d: 'El corte también puede durar lo que duró algo. El Imperio azteca, unos 93 años. En ese tiempo pasaron por Roma 12 papas.' },
     dos: { n: 'Dos finales en un año', d: 'En 1453 cae Constantinopla y acaba la guerra de los Cien Años. Se cuentan en capítulos distintos, y son del mismo año.' },
     roma: { n: 'Un color, cinco lugares', d: 'En el año 117, un mismo color ocupa España, Francia, Italia, Turquía y Egipto: es Roma. A la vez, en China, la dinastía Han. El color dice que es el mismo imperio, y nada más.' },
@@ -630,7 +632,7 @@ const T = {
   },
 
   notas: [
-    { t: 'Los lugares que no están', d: 'No hay fila para Vietnam, Ucrania, el África austral ni casi ningún otro sitio. De partida se ven trece, que es lo que cabe en un móvil sin que las bandas dejen de leerse, y elegirlos es cosa nuestra: no son los trece más importantes. Los demás que hay se ponen con el botón de los lugares. Los sucesos de fuera van en su propia fila, o en la regla si no hay sitio.' },
+    { t: 'Los lugares que no están', d: 'No hay fila para Vietnam, Ucrania, el África austral ni casi ningún otro sitio. De partida se ven catorce, que es lo que cabe en un móvil dejando a cada fila sitio para sus reinados, y elegirlos es cosa nuestra: no son los catorce más importantes. Los demás que hay se ponen con el botón de los lugares. Los sucesos de fuera van en su propia fila, o en la regla si no hay sitio.' },
     { t: 'Qué dice una banda', d: 'Que ese estado mandaba en buena parte de lo que hoy es ese lugar, no en todo ni en todas partes a la vez. Las fronteras no se dibujan: piden un mapa por año. Los nombres son los de hoy, porque son los que sirven para situarse; en 1492 no había Irak, ni Italia.' },
     { t: 'Lo que no se mide', d: 'Ni la población, ni la riqueza, ni quién era más poderoso. Una banda más ancha dura más, y nada más.' },
     { t: 'Los reinados', d: 'Entre 1400 y 1800 van uno detrás de otro en los lugares en que se conocen, aunque en algunos faltan los que duraron meses. Antes y después, solo unos cuantos muy conocidos. Donde no hay ninguno es porque nadie reinaba sobre todo el lugar, porque hubo una guerra por el trono o porque no hemos encontrado una fuente que lo diga. Solo se cuentan donde la lista está completa. La lista de Italia es la de los papas y, antes, la de algunos emperadores romanos. En el área maya, donde reinaban muchos a la vez, van seis reyes de cinco ciudades; en Etiopía, solo los emperadores que fecha alguna fuente. En Alemania van los reyes de Germania y los emperadores desde 911; en Rusia, los príncipes que fecha alguna fuente y, desde 1462, todos, de Iván III a Nicolás II. En Grecia van algunos reyes de Macedonia y todos los del reino, de 1832 a 1973, además de los emperadores y los sultanes de las filas de Italia y de Turquía; en Camboya, los reyes de Angkor que fecha su Museo Nacional y, después, los pocos que fecha alguna fuente.' },

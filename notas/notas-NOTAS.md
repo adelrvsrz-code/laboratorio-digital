@@ -335,7 +335,7 @@ Los años, quién da cada uno y las cuentas de la segunda figura salen de los da
 | Dato | Nivel | Fuente |
 |---|---|---|
 | 1600, 1603 y 1615, el principio del sogunato Tokugawa | Referencia | Los hechos: Universidad de Columbia, «Japón se unifica», y Nippon.com para el castillo de Osaka. Que cada institución empiece en uno: las líneas de tiempo de Columbia (1600), Larousse (1603) y la cronología del museo Met (1615) |
-| De 252 principios y finales de estados, en 113 las fuentes no coinciden | Exacto | Cuenta propia sobre las lecturas de la exposición, en los lugares que enseña al entrar. Dos páginas de una misma casa son una fuente |
+| De 261 principios y finales de estados, en 115 las fuentes no coinciden | Exacto | Cuenta propia sobre las lecturas de la exposición, en los lugares que enseña al entrar. Dos páginas de una misma casa son una fuente |
 | Cuando no coinciden, la mitad se separa 50 años o más antes del año 1000, y 1 desde 1500 | Estimación | La misma cuenta. Con otras fuentes saldrían otros números |
 | Safávidas, 1722 y 1736; Vijayanagar, 1565 y 1646; Malí, hasta 1645 | Referencia | Las fichas de la exposición |
 | Los songhai le quitan a Malí casi todas sus tierras en 1468 | Referencia | World History Encyclopedia, cronología del Imperio de Malí. Una sola fuente, y de divulgación |
@@ -344,13 +344,15 @@ Los años, quién da cada uno y las cuentas de la segunda figura salen de los da
 | Los incas, en el alto Loa entre 1401 y 1437 | En debate | Murphy y otros, *Radiocarbon* 66, 2024: intervalo del 95 %, con la mediana en 1420. Fecha la llegada a esa comarca, y no el principio del imperio |
 | 476 y 1453, las dos caídas de Roma | Convenio | Las fichas de la exposición; cómo se llamaban a sí mismos los bizantinos, en el museo Met |
 
-Lo que afirma sin dar cifra: que la fecha de un principio depende de qué se cuente es la lectura propia de esos 113 casos, y no de un estudio. Se han repasado uno a uno los cuatro que desde 1500 siguen separándose diez años o más; los demás, solo por programa.
+Lo que afirma sin dar cifra: que la fecha de un principio depende de qué se cuente es la lectura propia de esos 115 casos, y no de un estudio. Se han repasado uno a uno los cuatro que desde 1500 siguen separándose diez años o más; los demás, solo por programa.
 
 `notas-check.js` no usa ni el lector de fechas ni las cuentas de la exposición: parte de `mientras-lecturas.js`, que es la segunda copia de las lecturas, y decide por su cuenta qué dos fuentes no coinciden, la distancia a la que llega la mitad y cuáles quedan. Si una lectura nueva cambia los nombres que la nota da, falla.
 
-La segunda figura pone la distancia en escala logarítmica, porque va de 1 a 800 años. Las rayas marcan la mitad de los que no coinciden, y no la de todos: 139 de los 252 coinciden y no están dibujados, y el pie lo dice.
+La segunda figura pone la distancia en escala logarítmica, porque va de 1 a 800 años. Las rayas marcan la mitad de los que no coinciden, y no la de todos: 146 de los 261 coinciden y no están dibujados, y el pie lo dice.
 
 Desde el 24 de diciembre de 2026 la exposición tiene más lugares de los que enseña al entrar (los de la reserva, que se ponen en la lista de lugares), y la nota cuenta solo los de partida (`DEFECTO`): lo dice en su segundo párrafo y en la tabla de cifras, y por eso lleva `cambio`. Con Inglaterra y Corea dentro, sus cifras eran otras, y desde 1500 quedaba un quinto caso, el final de la dinastía Joseon (1897 o 1910), que el texto no nombra: la comprobación fallaba. Se podía reescribir con los quince; se ha preferido que un lugar que entra en la reserva no le cambie las cifras a una nota publicada, y revisarla cuando se decida qué lugares se ven de partida. `notas-check.js` hace el mismo recorte por su cuenta. Sus enlaces a la exposición no dicen qué lugares se ven, y un enlace así abre los de partida, que son los que la nota cuenta, lo abra quien lo abra (decisión 57 de `mientras-NOTAS.md`; antes abría los que tuviera elegidos cada visitante); la validación de los enlaces a «Mientras tanto» (`vale`, en `notas-data.js`) admite ya los que lo digan (`l=`, con `MTT.pide` y escrito como lo escribe la página).
+
+El 25 de diciembre de 2026 el autor decidió cuáles se ven de partida: catorce, los trece de antes y Etiopía (decisiones 85 y 89 de `mientras-NOTAS.md`). La nota se revisó entonces, como había quedado dicho. Sus cifras salen de los datos y cambiaron solas: los principios y finales son 261, y eran 253; en 115 las fuentes no dan el mismo año, y eran 114. El caso que se suma es anterior al año 1000 (son 69, y eran 68), la mitad se sigue separando 50 años o más antes del año 1000 y 1 desde 1500, y los cuatro casos modernos que el texto nombra son los mismos, así que del texto no hubo que tocar nada. Sí su botón, que decía «Trece lugares en el mismo año» en palabras: dice catorce, y `notas-check.js` exige desde ahora que ese número sea el de los lugares de partida de la exposición. Esta sección llevaba las cifras de una versión anterior (252 y 113, cuando la nota publicada decía ya 253 y 114) y se ha puesto al día.
 
 ### Por qué el Mediterráneo casi no tiene mareas (`mediterraneo`, de Dos mareas al día)
 

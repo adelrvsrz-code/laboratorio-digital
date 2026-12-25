@@ -6,8 +6,8 @@ const T = {
 
   ui: {
     'titulo': 'Meanwhile',
-    'descripcion': 'What was happening in the rest of the world when Granada fell, when the first pyramid went up or when anyone you like was born: thirteen places side by side, from 3400 BC to today, and a cut that says who was around at the same time.',
-    'subtitulo': 'Thirteen places side by side. Put a year under the cut and see who was around at the same time.',
+    'descripcion': 'What was happening in the rest of the world when Granada fell, when the first pyramid went up or when anyone you like was born: fourteen places side by side, from 3400 BC to today, and a cut that says who was around at the same time.',
+    'subtitulo': 'Fourteen places side by side. Put a year under the cut and see who was around at the same time.',
     'escena': 'The drawing: the places, one per row, with their states as bands and their reigns underneath; events are dots, and a line cuts them all at the same year. Everything it shows is also in the list of places.',
     'herramientas': 'Tools',
     'cerrar': 'Close',
@@ -20,7 +20,7 @@ const T = {
     'fuera': 'What is left out',
     'fuera.tip': 'What is left out (i)',
     'fuera.titulo': 'What is left out, and where each date comes from',
-    'fuera.texto': 'A history of the world in thirteen rows leaves out almost everything. This is what is missing, and how the dates that are here were chosen and checked.',
+    'fuera.texto': 'A history of the world in fourteen rows leaves out almost everything. This is what is missing, and how the dates that are here were chosen and checked.',
     'ayuda': 'Help',
     'ayuda.tip': 'Help (?)',
 
@@ -161,6 +161,8 @@ const T = {
     /* in the list: removing and adding. n, the name of the place */
     quitar: n => `Remove ${n}`,
     poner: n => `Add ${n}`,
+    /* the control that adds the missing ones in one go: all of them, if they fit, or the n that fit on that screen (n, two or more) */
+    ponerTodos: (n, todos) => todos ? 'Add all' : `Add the ${n} that fit`,
     /* how many places are on screen (n) of those there are (total), and how many more fit (sitio); esperan: the names of those asked for that do not fit */
     enPantalla: (n, total, sitio, esperan, minimo) => n === total ? `On screen: all ${total} places.` : `On screen: ${n} places of ${total}. ${esperan.length ? `There is no room for more: ${T.f.lista(esperan)} ${esperan.length > 1 ? 'are' : 'is'} waiting for space.` : !sitio ? 'There is no room for more.' : sitio === total - n ? (sitio === 1 ? 'There is room for the missing place.' : `There is room for the ${sitio} missing places.`) : sitio === 1 ? 'There is room for one more.' : `There is room for ${sitio} more.`}${minimo ? ' No more can be removed.' : ''}`,
     /* the notice that some of the places asked for do not fit on this screen */
@@ -169,7 +171,7 @@ const T = {
        places than words, the figure goes instead */
     subtitulo: n => `${['Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty', 'Twenty-one', 'Twenty-two', 'Twenty-three', 'Twenty-four', 'Twenty-five', 'Twenty-six', 'Twenty-seven', 'Twenty-eight', 'Twenty-nine', 'Thirty'][n - 2] || n} places side by side. Put a year under the cut and see who was around at the same time.`,
     /* in the help: how many places there are and how many you start with */
-    hayLugares: (total, partida) => `There are ${total} places, and you start with ${partida} of them. You add the others, and remove any, with the places button: as many fit as leave each row room for its reigns. The page link carries the ones you chose, and whoever opens it sees those. A link that names no places opens the ones you start with. Yours are remembered, and come back when you open the page without a link. What happened in a place that is not on screen is drawn with the events from elsewhere, and the sentence only mentions it if you choose it.`,
+    hayLugares: (total, partida) => `There are ${total} places, and you start with ${partida} of them. You add the others, one at a time or as many as fit in one go, and remove any, with the places button: as many fit as leave each row room for its reigns. The page link carries the ones you chose, and whoever opens it sees those. A link that names no places opens the ones you start with. Yours are remembered, and come back when you open the page without a link. What happened in a place that is not on screen is drawn with the events from elsewhere, and the sentence only mentions it if you choose it.`,
   },
 
   lugares: {
@@ -590,7 +592,7 @@ const T = {
   },
 
   pasos: {
-    corte: { n: 'One year, thirteen places', d: 'The line cuts all thirteen places at the same year. In 1492, when Columbus crosses the Atlantic, on the other side Ahuitzotl rules in Mexico and Topa Inca Yupanqui in the Andes. Drag and you will see who was around in any other year.' },
+    corte: { n: 'One year, fourteen places', d: 'The line cuts all fourteen places at the same year. In 1492, when Columbus crosses the Atlantic, on the other side Ahuitzotl rules in Mexico and Topa Inca Yupanqui in the Andes. Drag and you will see who was around in any other year.' },
     azteca: { n: 'As long as the Aztec Empire', d: 'The cut can also last as long as something did. The Aztec Empire, some 93 years. In that time 12 popes passed through Rome.' },
     dos: { n: 'Two endings in one year', d: 'In 1453 Constantinople falls and the Hundred Years’ War ends. They are told in different chapters, and they belong to the same year.' },
     roma: { n: 'One colour, five places', d: 'In the year 117 a single colour holds Spain, France, Italy, Turkey and Egypt: it is Rome. Meanwhile, in China, the Han dynasty. Colour says that it is the same empire, and nothing more.' },
@@ -601,7 +603,7 @@ const T = {
   },
 
   notas: [
-    { t: 'The places that are not here', d: 'There is no row for Vietnam, Ukraine, southern Africa or almost anywhere else. You start with thirteen, which is what fits on a phone before the bands stop being legible, and choosing them was up to us: they are not the thirteen that matter most. The others there are can be added with the places button. Events from elsewhere go in a row of their own, or on the ruler if there is no room.' },
+    { t: 'The places that are not here', d: 'There is no row for Vietnam, Ukraine, southern Africa or almost anywhere else. You start with fourteen, which is what fits on a phone while each row keeps room for its reigns, and choosing them was up to us: they are not the fourteen that matter most. The others there are can be added with the places button. Events from elsewhere go in a row of their own, or on the ruler if there is no room.' },
     { t: 'What a band says', d: 'That this state ruled over a good part of what is that place today, not over all of it, nor everywhere at once. Borders are not drawn: they would take one map per year. The names are today’s, because they are the ones that help people find their way; in 1492 there was no Iraq, and no Italy.' },
     { t: 'What is not measured', d: 'Neither population, nor wealth, nor who was more powerful. A longer band lasted longer, and nothing more.' },
     { t: 'The reigns', d: 'Between 1400 and 1800 they follow one another in the places where they are known, although in some of them those that lasted only months are missing. Before and after, only a few well-known ones. Where there are none it is because nobody reigned over the whole place, because there was a war for the throne or because we have not found a source that says so. They are only counted where the list is complete. The list for Italy is that of the popes and, before them, of a few Roman emperors. In the Maya area, where many kings reigned at once, there are six from five cities; in Ethiopia, only the emperors for whom some source gives dates. In Germany there are the kings of Germany and the emperors from 911; in Russia, the princes for whom some source gives dates and, from 1462, all of them, from Ivan III to Nicholas II. In Greece there are some kings of Macedon and every king of the modern kingdom, from 1832 to 1973, as well as the emperors and sultans from the rows of Italy and Turkey; in Cambodia, the kings of Angkor dated by its National Museum and, after them, the few for whom some source gives dates.' },

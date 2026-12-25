@@ -106,7 +106,7 @@ const T = {
           r: c => ({ eje: 'años entre la primera fecha y la última', epocas: ['3000 a. C.', '1000 a. C.', '1000', '2000'], quedan: ['Malí', 'Vijayanagar', 'Tokugawa', 'safávidas'] }),
         },
       },
-      boton: 'Trece lugares en el mismo año: mueve el corte y mira quién había en cada uno.',
+      boton: 'Catorce lugares en el mismo año: mueve el corte y mira quién había en cada uno.',
       cifras: c => [
         [`${c.batalla}, ${c.titulo} y ${c.rival}`, 'La batalla de Sekigahara, el título de sogún y la toma del castillo de Osaka.', 'ref'],
         [`${c.difieren} de ${c.extremos}`, 'Los principios y finales de estados, en los lugares que la exposición enseña al entrar, en que las fuentes leídas no dan los mismos años. Dos páginas de una misma casa cuentan como una fuente.', 'mat'],

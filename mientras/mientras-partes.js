@@ -33,7 +33,7 @@ const deTiempo = lang => linea('DE_TIEMPO', sucesos(lang));
 /* Todo lo de aquí, montado como lo monta la página */
 function cargar(lang) {
   const c = leer(['../base/base-fmt.js', 'mientras-textos.' + idiomaDe('mientras-textos.', lang) + '.js', 'mientras-mat.js', 'mientras-data.js'],
-    ['BASEFMT', 'T', 'MTT', 'HOY', 'VIDA', 'EJE', 'LUGARES', 'DEFECTO', 'FUENTES', 'HITOS', 'ESTADOS', 'REINADOS', 'IMPERIOS', 'EN_TIEMPO', 'RECORRIDO']);
+    ['BASEFMT', 'T', 'MTT', 'HOY', 'VIDA', 'EJE', 'LUGARES', 'DEFECTO', 'RESERVA', 'FUENTES', 'HITOS', 'ESTADOS', 'REINADOS', 'IMPERIOS', 'EN_TIEMPO', 'RECORRIDO']);
   c.DE_TIEMPO = sucesos(lang);
   c.D = c.MTT.monta({ LUGARES: c.LUGARES, HITOS: c.MTT.conTiempo(c.HITOS, c.DE_TIEMPO, c.EN_TIEMPO), ESTADOS: c.ESTADOS, REINADOS: c.REINADOS }, c.HOY);
   return c;
