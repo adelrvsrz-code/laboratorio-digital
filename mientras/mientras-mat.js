@@ -339,9 +339,11 @@ const pon = (quiere, id, defecto) => quiere.includes(id) ? quiere : enOrden([...
 const quita = (quiere, id) => quiere.length <= MIN_LUGARES ? quiere : quiere.filter(x => x !== id);
 /* Lo que la frase dice por su cuenta. Un suceso de un lugar que no está en pantalla se dibuja con los de otros lugares y se puede
    elegir, pero la frase habla de las filas que se ven y no lo saca ella: así, un lugar que entra en la reserva no le cambia la
-   frase a quien no lo ha puesto. Los que no son de ningún lugar de la lista (la Reforma) y los que vienen de «Hace cuánto» (t)
-   se dicen siempre, como antes de que los lugares se pudieran quitar y poner. ix: las filas que se ven, por lugar */
-const seDice = (h, ix) => !h.en.length || !!h.t || h.en.some(k => k in ix);
+   frase a quien no lo ha puesto. Los que no son de ningún lugar de la lista (la independencia de Estados Unidos) y los que vienen
+   de «Hace cuánto» (t) se dicen siempre, como antes de que los lugares se pudieran quitar y poner. Y por lo mismo se siguen
+   diciendo los que no eran de ningún lugar hasta que el suyo entró en la reserva (u: la Reforma y la caída del Muro, con Alemania;
+   la Revolución rusa, con Rusia): ganan fila, y la frase de quien no la ha puesto no cambia. ix: las filas que se ven, por lugar */
+const seDice = (h, ix) => !h.en.length || !!h.t || !!h.u || h.en.some(k => k in ix);
 
 return { num, ano, lee, leeReino, extremo, certeza, unoUOtro, coloca, relevo, filas, conTiempo, monta, toca, quien, cuantos, firme, deQuien, mismo, elige, enteros, dura, tramo, nombre, deCasa, imperios, huecos, pagina, paso, corteX, corteAno, corteCasa, linea, aIzquierda, seVeTodo, ROCE, PASOS, rueda, turno, callados, alto, raya, fila, menores, CUERPOS, REINOS, FILA, MIN_LUGARES, caben, pide, abre, escribe, visibles, esperan, pon, quita, seDice };
 })();

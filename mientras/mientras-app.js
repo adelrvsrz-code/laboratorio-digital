@@ -459,7 +459,7 @@ function ponerMandos() {
   const y = ahora(); $('#b-ant').disabled = !SUC.some(q => q.y < y - .5); $('#b-sig').disabled = !SUC.some(q => q.y > y + .5);
 }
 
-/* El botón que abre la lista dice cuántos lugares se ven, de cuántos hay, y que se pueden cambiar: «13 de 17 lugares · Cambiar».
+/* El botón que abre la lista dice cuántos lugares se ven, de cuántos hay, y que se pueden cambiar: «13 de 19 lugares · Cambiar».
    Es lo único que lo anuncia siempre: el subtítulo no sale en un móvil ni en una ventana baja. De sus versiones va la más larga
    que cabe entera en su fila, midiendo: con «Cambiar», sin él y, si tampoco, apretando la fila un par de píxeles (.prieta); si ni
    así, el nombre solo, como antes. Donde la lectura comparte renglón con los mandos (un móvil tumbado de más de 700 px de ancho)
