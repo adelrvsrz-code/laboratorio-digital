@@ -31,9 +31,11 @@ const LUGARES = [
   { id: 'esp', todos: [[1406]], met: { 4: 'eusi', 5: 'eusi', 6: 'eusi', 7: 'eusi', 8: 'eusi', 9: 'eusi', 11: 'eusi' } },
   { id: 'ing', todos: [[1066]], met: { 5: 'euw', 6: 'euwb', 7: 'euwb', 8: 'euwb', 9: 'euwb', 10: 'euwb', 11: 'euwb' } },
   { id: 'fra', todos: [[1380]], met: { 4: 'euw', 5: 'euw', 6: 'euwf', 7: 'euwf', 8: 'euwf', 9: 'euwf', 10: 'euwf', 11: 'euwf' } },
+  { id: 'ale', todos: [[1438, 1806]], met: { 6: 'euwc', 7: 'euwc', 8: 'euwc' } },
   { id: 'ita', todos: [[1417, 1878]], met: { 4: 'eust', 5: 'eust', 6: 'eust', 7: 'eust', 8: 'eustc', 9: 'eusts', 11: 'eust' } },
   { id: 'ana', todos: [[1413]], met: { 2: 'waa', 3: 'waa', 4: 'waa', 5: 'waa', 6: 'waa', 7: 'waa', 8: 'waa', 9: 'waa', 10: 'waa', 11: 'waa' }, prestado: [['ira', 'ana-helenisticos', { solo: ['alejandro'] }]] },
   { id: 'egi', met: { 2: 'afe', 3: 'afe', 4: 'afe', 5: 'afe', 6: 'afe', 7: 'afe', 8: 'afe', 9: 'afe', 10: 'afe', 11: 'afe' }, prestado: [['ira', 'ptolomeos', { solo: ['alejandro'] }], ['ana', 'egi-otomano']] },
+  { id: 'rus', todos: [[1462, 1917]], met: { 6: 'eue', 7: 'eue', 8: 'eue' } },
   { id: 'eti', met: { 6: 'afa', 7: 'afa', 8: 'afa', 9: 'afa', 10: 'afa', 11: 'afa' } },
   { id: 'mes', met: { 2: 'wam', 3: 'wam', 4: 'wam', 5: 'wam', 6: 'wam', 7: 'wam', 8: 'wam', 9: 'wam' }, prestado: [['ira', 'mes-seleucidas', { solo: ['alejandro'] }], ['ira', 'mes-aq', { solo: ['uzun-hasan', 'yaqub'] }], ['ira', 'mes-safavidas'], ['ira', 'mes-safavidas2'], ['ana', 'mes-otomano'], ['ana', 'mes-otomano2']] },
   { id: 'ira', todos: [[1501, 1722]], met: { 2: 'wai', 3: 'wai', 4: 'wai', 5: 'wai', 6: 'wai', 7: 'wai', 8: 'wai', 9: 'wai', 10: 'wai', 11: 'wai' } },
@@ -49,7 +51,9 @@ const DEFECTO = ['mex', 'and', 'sah', 'esp', 'fra', 'ita', 'ana', 'egi', 'mes', 
 
 /* Las fuentes: la institución que responde de ella (su nombre, en los textos) y su página. «met» no está en la lista: su
    dirección sale del lugar y del año (MTT.pagina) */
-const LAR = 'https://www.larousse.fr/encyclopedie/', DAC = 'https://dacb.org/stories/ethiopia/', WHT = 'https://www.worldhistory.org/timeline/', ENC = 'https://www.encyclopedia.com/humanities/encyclopedias-almanacs-transcripts-and-maps/', MLI = 'https://www.metmuseum.org/toah/hd/', COA = 'http://afe.easia.columbia.edu/timelines/', KOT = 'https://kotobank.jp/word/%E8%B6%B3%E5%88%A9%E7%BE%A9', LCR = 'https://www.larousse.fr/dictionnaires/chronologie/', HAR = 'https://timelinesouthasianhistory.hsites.harvard.edu/';
+const LAR = 'https://www.larousse.fr/encyclopedie/', DAC = 'https://dacb.org/stories/ethiopia/', WHT = 'https://www.worldhistory.org/timeline/', ENC = 'https://www.encyclopedia.com/humanities/encyclopedias-almanacs-transcripts-and-maps/', MLI = 'https://www.metmuseum.org/toah/hd/', COA = 'http://afe.easia.columbia.edu/timelines/', KOT = 'https://kotobank.jp/word/%E8%B6%B3%E5%88%A9%E7%BE%A9', LCR = 'https://www.larousse.fr/dictionnaires/chronologie/', HAR = 'https://timelinesouthasianhistory.hsites.harvard.edu/',
+  ECO = 'https://www.encyclopedia.com/', EHI = ECO + 'history/encyclopedias-almanacs-transcripts-and-maps/', ERE = ECO + 'reference/encyclopedias-almanacs-transcripts-and-maps/', EPE = ECO + 'people/history/', EME = ECO + 'history/modern-europe/',
+  IEU = 'https://www.encyclopediaofukraine.com/display.asp?', LEM = 'https://www.dhm.de/lemo/', HDG = 'https://www.hdg.de/lemo/';
 const FUENTES = {
   /* museo Met: listas de gobernantes */
   misl: ['met', MLI + 'isru/hd_isru.htm'], msur: ['met', MLI + 'ssar/hd_ssar.htm'], mchi: ['met', MLI + 'chem/hd_chem.htm'], mrom: ['met', MLI + 'roru/hd_roru.htm'],
@@ -128,11 +132,33 @@ const FUENTES = {
   dsus: ['dacb', DAC + 'susneyos/'], dzar: ['dacb', DAC + 'zara-yakub/'], diya: ['dacb', DAC + 'iyasu/'], dyoh: ['dacb', DAC + 'yohannes-i'], dhai: ['dacb', DAC + 'haile-selassie2/'], dmen: ['dacb', DAC + 'mentewab/'], dkal: ['dacb', DAC + 'kaleb2/'],
   bsus: ['hamburgo', 'https://betamasaheft.eu/PRS9038Susenyos'], bamd: ['hamburgo', 'https://betamasaheft.eu/PRS1854Amdase'], bwed: ['hamburgo', 'https://betamasaheft.eu/PRS10111WedemR'], bsay: ['hamburgo', 'https://betamasaheft.eu/PRS8595SayfaAr'], pemm: ['princeton', 'https://pemm.princeton.edu/research/research-and-lessons/28'],
   jref: ['jref', 'https://jref.com/articles/ashikaga-clan.256/'], waraku: ['waraku', 'https://intojapanwaraku.com/rock/culture-rock/186491/'],
+  /* Alemania */
+  lger: ['larousse', LAR + 'divers/Allemagne_histoire/185779'], lsei: ['larousse', LAR + 'autre-region/Saint_Empire_romain_germanique/142245'], lcri: ['larousse', LAR + 'divers/Conf%C3%A9d%C3%A9ration_du_Rhin/114347'], lint: ['larousse', LAR + 'divers/le_Grand_Interr%C3%A8gne/125064'],
+  chre: ['columbiaenc', ERE + 'holy-roman-emperors-table'], ccon: ['columbiaenc', ERE + 'conrad-i-ruler-holy-roman-empire'], clni: ['columbiaenc', ERE + 'louis-child'], clge: ['columbiaenc', ERE + 'louis-german'],
+  cger: ['columbiaenc', ERE + 'german-confederation'], cnor: ['columbiaenc', ERE + 'north-german-confederation'], ccri: ['columbiaenc', EME + 'german-history/confederation-rhine'],
+  ekos: ['earlymodern', EME + 'german-history/holy-roman-empire'], ncat: ['newcatholic', EME + 'german-history/holy-roman-empire'], bhe1: ['worldbio', EPE + 'german-history-biographies/henry-i-germany'],
+  lwl: ['lwl', 'https://www.lwl.org/varus-download/presse/_files/Pressetext%20IMPERIUM_KONFLIKT_MYTHOS_Kurzfassung.pdf'],
+  lemr: ['lemo', 'https://dhm.de/lemo/kapitel/kaiserreich/das-reich/reichsgruendung'], lem8: ['lemo', LEM + 'jahreschronik/1888'], lema: ['lemo', LEM + 'kapitel/weimarer-republik/revolution-191819/abdankung-wilhelms-ii'], lemv: ['lemo', 'https://dhm.de/lemo/kapitel/weimarer-republik/revolution-191819'],
+  lemh: ['lemo', LEM + 'kapitel/ns-regime/etablierung-der-ns-herrschaft/ernennung-hitlers-zum-reichskanzler'], lemk: ['lemo', LEM + 'kapitel/der-zweite-weltkrieg/kriegsverlauf/kriegsende-1945'], lemd: ['lemo', LEM + 'kapitel/reaktionszeit/deutscherbund/deutschekrieg'],
+  lemj: ['lemo', HDG + 'jahreschronik/1949.html'], lemm: ['lemo', HDG + 'kapitel/geteiltes-deutschland-gruenderjahre/mauerbau/13-august-1961-mauerbau.html'], lemw: ['lemo', HDG + 'kapitel/deutsche-einheit/weg-zur-einheit.html'],
+  /* Rusia */
+  lrus: ['larousse', LAR + 'divers/Russie_histoire/186964'], crus: ['columbiaenc', ERE + 'russian-and-soviet-rulers-1462-table'], cdon: ['columbiaenc', ERE + 'dmitri-donskoi'], wrus: ['whe', WHT + 'Kievan_Rus/'],
+  rkie: ['rushist', EME + 'russian-soviet-and-cis-history/kievan-rus'], rrur: ['rushist', EHI + 'rurikid-dynasty'], rmus: ['rushist', EME + 'russian-soviet-and-cis-history/muscovy'], rrom: ['rushist', EME + 'ancient-history-middle-ages-and-feudalism/romanov-dynasty'],
+  riz1: ['rushist', EHI + 'izyaslav-i'], rsv2: ['rushist', EHI + 'svyatoslav-ii'], rvs1: ['rushist', EHI + 'vsevolod-i'], rsp2: ['rushist', EHI + 'svyatopolk-ii'], ryuv: ['rushist', EPE + 'historians-miscellaneous-biographies/yuri-vladimirovich'], rand: ['rushist', EHI + 'andrei-yurevich'],
+  rvse: ['rushist', EHI + 'vsevolod-iii'], rale: ['rushist', EHI + 'alexander-yaroslavich'], ryur: ['rushist', EHI + 'yuri-danilovich'], riv1: ['rushist', EHI + 'ivan-i'], rsim: ['rushist', ECO + 'people/philosophy-and-religion/biblical-proper-names-biographies/simeon'],
+  riv2: ['rushist', EPE + 'bulgarian-history-biographies/ivan-ii'], rdon: ['rushist', EHI + 'donskoy-dmitry-ivanovich'], rugr: ['rushist', EHI + 'ugra-river-battle'], rema: ['rushist', EHI + 'emancipation-act'],
+  riv3: ['rushist', EPE + 'russian-soviet-and-cis-history-biographies/ivan-iii'], riv4: ['rushist', EPE + 'russian-soviet-and-cis-history-biographies/ivan-iv'], rpe1: ['rushist', EPE + 'russian-soviet-and-cis-history-biographies/peter-i-russia'],
+  ebro: ['earlymodern', EME + 'ancient-history-middle-ages-and-feudalism/romanov-dynasty'], bnev: ['worldbio', EPE + 'russian-soviet-and-cis-history-biographies/alexander-nevsky'],
+  ieuk: ['ucrania', IEU + 'AddButton=pages%5CK%5CY%5CKyivanRushDA.htm'], ieuy: ['ucrania', IEU + 'linkpath=pages%5CY%5CA%5CYaroslavtheWise.htm'], ieuv: ['ucrania', IEU + 'linkpath=pages%5CV%5CO%5CVolodymyrtheGreat.htm'], ieui: ['ucrania', IEU + 'linkpath=pages%5CI%5CZ%5CIziaslavYaroslavych.htm'],
+  ieus: ['ucrania', IEU + 'linkpath=pages%5CS%5CV%5CSviatoslavIIYaroslavych.htm'], ieuw: ['ucrania', IEU + 'linkpath=pages%5CV%5CS%5CVsevolodYaroslavych.htm'], ieup: ['ucrania', IEU + 'linkpath=pages%5CS%5CV%5CSviatopolkIIIziaslavych.htm'],
+  uspb: ['unesco', 'https://whc.unesco.org/en/list/540/'], napr: ['napoleon', 'https://www.napoleon.org/en/history-of-the-two-empires/timelines/napoleons-russian-campaign-from-the-niemen-to-moscow/'],
 };
 
 /* Los hitos: el suceso con que empieza o acaba cada estado, y los sucesos que se señalan aunque no abran ni cierren ninguno.
    id: [en qué lugares se dibuja su punto, sus lecturas, opciones]. Opciones: p, se ofrece en «Qué pasaba en el mundo cuando…»
-   y se rotula, con preferencia de 1 a 3; t, es un suceso de «Hace cuánto», de donde vienen su fecha y su fuente al ensamblar */
+   y se rotula, con preferencia de 1 a 3; t, es un suceso de «Hace cuánto», de donde vienen su fecha y su fuente al ensamblar;
+   u, es de los que la frase dice aunque su lugar no esté en pantalla, como los que no son de ningún lugar de la lista: los tres
+   que no lo eran de ninguno hasta que llegó el suyo (la Reforma, la Revolución rusa y la caída del Muro) */
 const HITOS = {
   /* México */
   'olmecas-empiezan': ['mex', 'met:~-1500 lmex:-1500 lprec:~-2000'],
@@ -249,6 +275,23 @@ const HITOS = {
   'vichy': ['fra', 'met.10euwf+cenf:1940'],
   'cuarta-republica': ['fra', 'cenf+l4re:1944'],
   'quinta-republica': ['fra', 'cenf+l4re:1958'],
+  /* Alemania */
+  'ale-merovingios': ['ale', 'met:482'],
+  'ale-pipino': ['ale', 'met+lfra:751'],
+  'germania': ['ale', 'met+ccon+clni:911'],
+  'ale-oton': ['ale', 'met+lger+lsei:962', { p: 2 }],
+  'sacro-imperio-acaba': ['ale', 'met+lger+lsei+ekos+ncat:1806', { p: 2 }],
+  'rin-empieza': ['ale', 'lger+lcri+ccri:1806'],
+  'rin-acaba': ['ale', 'lcri:1813'],
+  'bund-empieza': ['ale', 'lger+cger+lemd:1815'],
+  'bund-acaba': ['ale', 'cger+lemd:1866'],
+  'norte-empieza': ['ale', 'lger+cnor:1867'],
+  'imperio-aleman': ['ale', 'lger+lemr+cnor:1871', { p: 1 }],
+  'republica-alemana': ['ale', 'lger+lema+lemv:1918', { p: 2 }],
+  'hitler-canciller': ['ale', 'lger+lemh:1933', { p: 1 }],
+  'alemania-capitula': ['ale', 'lger+lemk:1945', { p: 2 }],
+  'dos-alemanias': ['ale', 'lger+lemj:1949', { p: 2 }],
+  'reunificacion': ['ale', 'lemw+iwmf:1990', { p: 2 }],
   /* Italia */
   'villanova': ['ita', 'lita:~-1200/-1000 met:~-900'],
   'etruscos': ['ita', 'lita:-800/-701 met:~-750'],
@@ -315,6 +358,15 @@ const HITOS = {
   'britanicos-en-egipto': ['egi', 'met+legi+bpb:1882'],
   'egipto-independiente': ['egi', 'legi+bpb:1922'],
   'republica-egipcia': ['egi', 'legi+bpb:1953'],
+  /* Rusia */
+  'rus-empieza': ['rus', 'met:~860 rkie+wrus:862 lrus+ieuk:882'],
+  'kiev-cae': ['rus', 'met:~1240 lrus+rkie+ieuk:1240', { p: 2 }],
+  'horda-en-rus': ['rus', 'met:~1237 rkie:1237/1240'],
+  'moscu-gran-principado': ['rus', 'met.08eue:~1322 riv1:1328'],
+  'horda-acaba': ['rus', 'met:~1450 lrus+rugr:1480', { p: 2 }],
+  'ivan4-zar': ['rus', 'met+lrus+riv4:1547', { p: 1 }],
+  'pedro-emperador': ['rus', 'lrus+rpe1:1721', { p: 2 }],
+  'urss-se-disuelve': ['rus', 'lrus+crus:1991', { p: 1 }],
   /* Etiopía */
   'aksum-empieza': ['eti', 'leti:~-500 met+uaks+wabi:1/100'],
   'aksum-acaba': ['eti', 'met+uaks+wabi:701/800'],
@@ -452,6 +504,7 @@ const HITOS = {
   'reiwa': ['jap', 'cjap+kuna:2019'],
   /* Sucesos que no abren ni cierran ningún estado, por orden de fecha */
   'roma-se-funda': ['ita', 'met:~-753 lcr2:-753', { p: 2 }],
+  'varo': ['ale', 'lger+lwl:9', { p: 2 }],
   'coliseo': ['ita', 'met+lcr2:80', { p: 2 }],
   'estela-29': ['may', 'met+lmay:292 wtik:~292', { p: 3 }],
   'edicto-de-milan': ['ita', 'met+lcr2:313', { p: 3 }],
@@ -461,13 +514,19 @@ const HITOS = {
   'saqueo-de-roma': ['ita', 'met+lcr2:410', { p: 3 }],
   'poitiers': ['fra esp', 'met+lmar:732', { p: 3 }],
   'carlomagno-emperador': ['ita fra', 'met+lfra+lcr3:800', { p: 1 }],
+  'verdun': ['ale', 'met+lger+clge:843', { p: 2 }],
+  'bautismo-de-la-rus': ['rus', 'met+rkie+ieuk:988', { p: 2 }],
   'iglesias-de-lalibela': ['eti', 'met:~1101/1300 ulal:1101/1300', { p: 2 }],
+  'worms': ['ale', 'lger+lsei+ncat:1122', { p: 3 }],
   'navas': ['esp', 'met+lesp+lalh+lcr3:1212', { p: 3 }],
   'carta-magna': ['ing', 'met+lgb:1215', { p: 1 }],
   'mongoles-en-corea': ['cor', 'met+ckor+lcor:1231', { p: 3 }],
   'tripitaka': ['cor', 'met:1236/1251 utri:1237/1248', { p: 3 }],
+  'batalla-del-hielo': ['rus', 'rale+bnev:1242', { p: 3 }],
   'peste-negra': ['ita', 'met+lcr3:1347', { p: 1 }],
+  'bula-de-oro': ['ale', 'met+lger+lsei:1356', { p: 3 }],
   'jikji': ['cor', 'ujik+bjik:1377', { p: 2 }],
+  'kulikovo': ['rus', 'lrus+cdon+rdon:1380', { p: 2 }],
   'tamerlan-en-delhi': ['ira ind', 'met.08ssa+lind:1398', { p: 2 }],
   'ankara': ['ana ira', 'cbey+lana+lcr3:1402', { p: 3 }],
   'zheng-he': ['chi ind', 'met+cmin:1405', { p: 2 }],
@@ -477,11 +536,12 @@ const HITOS = {
   'hangul': ['cor', 'met+uhan:1446', { p: 2 }],
   'cien-anos-acaba': ['fra ing', 'met+lcr3:1453', { p: 2 }],
   'machu-picchu': ['and', 'arch:~1420 met:~1460', { p: 1 }],
+  'novgorod-cae': ['rus', 'lrus+riv3:1478', { p: 3 }],
   'gama': ['ind', 'met+lind+lcr4+csur:1498', { p: 1 }],
   'gioconda': ['ita', 'lcr4:~1503/1507 louv:1503/1519', { p: 1 }],
   'capilla-sixtina': ['ita', 'mmig+mvat:1512', { p: 1 }],
   'chaldiran': ['ana ira', 'met+icro:1514', { p: 3 }],
-  'lutero': ['', 'lcr4+locl:1517', { p: 1 }],
+  'lutero': ['ale', 'lcr4+locl:1517', { p: 1, u: 1 }],
   'elcano': ['esp', 'lcr4+locm:1522', { p: 1 }],
   'saco-de-roma': ['ita esp', 'met.08eusts+ccar:1527', { p: 3 }],
   'iglesia-de-inglaterra': ['ing', 'met+lgb:1534', { p: 2 }],
@@ -489,6 +549,7 @@ const HITOS = {
   'portugueses-en-japon': ['jap', 'met:1543 ljap:1542', { p: 3 }],
   'gran-muere': ['eti', 'leti+ebs1:1543', { p: 3 }],
   'potosi': ['and', 'met:~1545 upot:1545', { p: 3 }],
+  'augsburgo': ['ale', 'lger+lsei+ekos:1555', { p: 3 }],
   'auto-de-mani': ['may', 'wmay:1562 met:~1562', { p: 3 }],
   'lepanto': ['ita ana', 'lcr4+nele:1571', { p: 2 }],
   'san-bartolome': ['fra', 'met+lcr4:1572', { p: 3 }],
@@ -497,13 +558,16 @@ const HITOS = {
   'nantes': ['fra', 'met+lcr4:1598', { p: 3 }],
   'quijote': ['esp', 'lcr4+bneq:1605', { p: 1 }],
   'taj-mahal': ['ind', 'lcr4:1631 utaj:1631/1632', { p: 1 }],
+  'romanov': ['rus', 'crus+lrus+rrom:1613', { p: 2 }],
   'gondar': ['eti', 'leti+wabi+ugon:1636', { p: 3 }],
+  'westfalia': ['ale', 'lger+lsei+ekos:1648', { p: 2 }],
   'meninas': ['esp', 'pmen:1656 lcr4:~1656', { p: 1 }],
   'incendio-de-londres': ['ing', 'met+lgb:1666', { p: 3 }],
   'versalles': ['fra', 'cver+bnfv:1682', { p: 2 }],
   'viena': ['ana', 'met+lkah:1683', { p: 2 }],
   'revolucion-1688': ['ing', 'lgb+pkd:1688', { p: 2 }],
   'tayasal-cae': ['may', 'lmay+emay+etay:1697', { p: 2 }],
+  'san-petersburgo': ['rus', 'uspb+rpe1:1703', { p: 2 }],
   'union-con-escocia': ['ing', 'lgb+pau:1707', { p: 3 }],
   'nader-en-delhi': ['ira ind', 'inad+eisl:1739', { p: 3 }],
   'lisboa': ['', 'met.esp+ulis:1755', { p: 2 }],
@@ -514,23 +578,27 @@ const HITOS = {
   'napoleon-emperador': ['fra', 'met+cenf+lcr5:1804', { p: 1 }],
   'haiti': ['', 'lcr5+hsg:1791', { p: 2 }],
   'dos-de-mayo': ['esp fra', 'lesp+pdos:1808', { p: 2 }],
+  'napoleon-en-moscu': ['rus', 'lrus+napr:1812', { p: 1 }],
   'opio': ['chi ing', 'lchi+hsg:1839', { p: 2 }],
   'guerra-de-castas': ['may', 'lmay+emay+ecas:1847', { p: 3 }],
   'perry': ['jap', 'ljap+hsg:1853', { p: 2 }],
   'cipayos': ['ind ing', 'lind+nam1:1857', { p: 3 }],
+  'siervos': ['rus', 'lrus+rema:1861', { p: 2 }],
   'suez': ['egi', 'met+legi+lcr5:1869', { p: 1 }],
   'torre-eiffel': ['fra', 'met+lcr5:1889', { p: 1 }],
   'adua': ['eti', 'leti+met+wabi+epan:1896', { p: 2 }],
   'cuba': ['esp', 'lesp+hsg:1898', { p: 2 }],
   'revolucion-mexicana': ['mex', 'lmex+locr:1910', { p: 1 }],
   'primera-guerra': ['', 'lcr6+iwm1:1914', { p: 1 }],
-  'revolucion-rusa': ['', 'lcr6+iwmr:1917', { p: 1 }],
+  'revolucion-rusa': ['rus', 'lcr6+iwmr:1917', { p: 1, u: 1 }],
   'tumba-de-tutankamon': ['egi', 'grif+mtut:1922', { p: 1 }],
+  'urss-se-funda': ['rus', 'lrus+crus:1922', { p: 3 }],
   'guerra-civil': ['esp', 'lesp+lcr6+locj:1936', { p: 1 }],
   'segunda-guerra': ['', 'lcr6+iwm2:1939', { p: 1 }],
   'hiroshima': ['jap', 'lcr6+iwm2:1945', { p: 1 }],
   'guerra-de-corea': ['cor', 'met+ckor+lcor:1950', { p: 2 }],
-  'muro-de-berlin': ['', 'lcr6+iwmf:1989', { p: 1 }],
+  'muro-se-levanta': ['ale', 'lemm+iwmf:1961', { p: 2 }],
+  'muro-de-berlin': ['ale', 'lcr6+iwmf:1989', { p: 1, u: 1 }],
   'eritrea-independiente': ['eti', 'leti+epan:1993', { p: 3 }],
 };
 
@@ -630,7 +698,7 @@ const ESTADOS = {
     ['galos', 'la-tene', 'cesar-en-galia'],
     ['galia', 'cesar-en-galia', 'clodoveo', { c: 'roma' }],
     ['merovingios', 'clodoveo', 'pipino'],
-    ['carolingios', 'pipino', 'hugo-capeto'],
+    ['carolingios', 'pipino', 'hugo-capeto', { c: 'carolingio' }],
     ['capetos', 'hugo-capeto', 'valois'],
     ['valois', 'valois', 'borbones-en-francia'],
     ['borbones-francia', 'borbones-en-francia', 'republica-francesa'],
@@ -644,6 +712,21 @@ const ESTADOS = {
     ['republica4', 'cuarta-republica', 'quinta-republica'],
     ['republica5', 'quinta-republica'],
   ],
+  ale: [
+    ['ale-merovingios', 'ale-merovingios', 'ale-pipino', { m: 'merovingios' }],
+    ['ale-carolingios', 'ale-pipino', 'germania', { c: 'carolingio' }],
+    ['germania', 'germania', 'ale-oton'],
+    ['ale-sacro-imperio', 'ale-oton', 'sacro-imperio-acaba', { m: 'sacro-imperio' }],
+    ['confederacion-del-rin', 'rin-empieza', 'rin-acaba'],
+    ['confederacion-germanica', 'bund-empieza', 'bund-acaba'],
+    ['alemania-del-norte', 'norte-empieza', 'imperio-aleman'],
+    ['imperio-aleman', 'imperio-aleman', 'republica-alemana'],
+    ['weimar', 'republica-alemana', 'hitler-canciller'],
+    ['tercer-reich', 'hitler-canciller', 'alemania-capitula'],
+    ['ocupacion-aliada', 'alemania-capitula', 'dos-alemanias'],
+    ['dos-alemanias', 'dos-alemanias', 'reunificacion'],
+    ['alemania', 'reunificacion', null, { v: -1 }],
+  ],
   ita: [
     ['villanova', 'villanova', 'etruscos'],
     ['etruscos', 'etruscos', 'republica-romana'],
@@ -653,7 +736,7 @@ const ESTADOS = {
     ['ostrogodos', 'teodorico', 'justiniano-en-italia'],
     ['italia-bizantina', 'justiniano-en-italia', 'papas-soberanos', { o: 1, c: 'roma' }],
     ['lombardos', 'lombardos', 'carlomagno-en-italia'],
-    ['italia-carolingia', 'carlomagno-en-italia', 'carolingios-acaban-italia', { m: 'carolingios' }],
+    ['italia-carolingia', 'carlomagno-en-italia', 'carolingios-acaban-italia', { c: 'carolingio' }],
     ['sacro-imperio', 'oton', 'federico2-muere'],
     ['ciudades-italia', 'federico2-muere', 'venecia-cae'],
     ['italia-napoleon', 'venecia-cae', 'viena-1815'],
@@ -703,6 +786,17 @@ const ESTADOS = {
     ['dinastia-de-mehmet-ali', 'mehmet-ali', 'republica-egipcia'],
     ['egi-britanico', 'britanicos-en-egipto', 'egipto-independiente', { o: 1, c: 'britan' }],
     ['egipto', 'republica-egipcia', null, { v: -1 }],
+  ],
+  rus: [
+    ['rus-de-kiev', 'rus-empieza', 'kiev-cae'],
+    ['horda-de-oro', 'horda-en-rus', 'horda-acaba', { o: 1, c: 'mongol' }],
+    ['principados-rusos', 'kiev-cae', 'moscu-gran-principado', { r: 1 }],
+    ['moscu', 'moscu-gran-principado', 'ivan4-zar', { r: 1 }],
+    ['zarato-ruso', 'ivan4-zar', 'pedro-emperador'],
+    ['imperio-ruso', 'pedro-emperador', 'revolucion-rusa'],
+    ['rusia-sovietica', 'revolucion-rusa', 'urss-se-funda'],
+    ['union-sovietica', 'urss-se-funda', 'urss-se-disuelve'],
+    ['rusia', 'urss-se-disuelve', null, { v: -1 }],
   ],
   eti: [
     ['aksum', 'aksum-empieza', 'aksum-acaba'],
@@ -830,7 +924,7 @@ const ESTADOS = {
   ],
 };
 /* los imperios que se colorean, con su tono */
-const IMPERIOS = { persia: '#a486d7', roma: '#b8492e', califato: '#b49a2f', mongol: '#994caa', otoman: '#348dcf', hispana: '#47aa62', britan: '#ca5794' };
+const IMPERIOS = { persia: '#a486d7', roma: '#b8492e', califato: '#b49a2f', carolingio: '#16786f', mongol: '#994caa', otoman: '#348dcf', hispana: '#47aa62', britan: '#ca5794' };
 
 /* Reinados y gobiernos de cada lugar, en orden: [id, lecturas de «desde..hasta», opciones]. t: el tratamiento que lleva en una
    frase (papa, era, sogun, rey; sus palabras, en los textos). g: no es un reinado, y no se cuenta con ellos. durante: solo vale
@@ -884,6 +978,18 @@ const REINADOS = {
     ['convencion', 'cenf+lfra:1792..1795', { g: true }], ['directorio', 'met+cenf+lfra:1795..1799', { g: true }], ['napoleon', 'cenf:1799..1814/1815 met:1799..1814'], ['luis18', 'met+cenf+lbor:1814..1824'], ['carlos10', 'met+cenf+lbor:1824..1830'],
     ['luis-felipe', 'met+cenf+lbor:1830..1848'], ['napoleon3', 'met+cenf:1852..1870'],
   ],
+  ale: [
+    ['conrado1', 'ccon:911..918'], ['enrique1-germania', 'lger+bhe1:919..936'], ['oton1', 'chre+lger:936..973'], ['oton2', 'chre:973..983'], ['oton3', 'chre:983..1002 lger:983..'], ['enrique2-sacro', 'chre:1002..1024 lger:1002..'],
+    ['conrado2', 'chre:1024..1039 lger:1024..'], ['enrique3-sacro', 'chre:1039..1056'], ['enrique4-sacro', 'chre:1056..1105 lger+ncat:1056..1106'], ['enrique5-sacro', 'chre:1105..1125 lger+ncat:1106..1125'], ['lotario3', 'chre:1125..1137'],
+    ['conrado3', 'chre+lger:1138..1152'], ['federico1-sacro', 'chre+lger:1152..1190 met:1152..'], ['enrique6-sacro', 'chre+ncat:1190..1197'], ['felipe-de-suabia', 'chre:1198..1208'], ['oton4', 'chre:1208..1215'],
+    ['federico2-sacro', 'chre+ncat:1212..1250 lger:1212..'], ['conrado4', 'lint:1250..1254 chre:..1254'],
+    ['rodolfo1', 'chre+lger:1273..1291'], ['adolfo-de-nassau', 'chre+lger:1292..1298'], ['alberto1', 'chre:1298..1308 lger:1298..'], ['enrique7-sacro', 'chre:1308..1313 lger:1308..'], ['luis4-sacro', 'chre:1314..1346 lger:1314..'],
+    ['carlos4-sacro', 'chre:1346..1378 lger:1346..'], ['wenceslao', 'chre:1378..1400 lger:1378..'], ['roberto-del-palatinado', 'chre:1400..1410'], ['segismundo', 'chre:1410..1437 lger:1411.. met:..1437'],
+    ['alberto2', 'chre+lger:1438..1439'], ['federico3-sacro', 'chre+lger:1440..1493 met:1440..'], ['maximiliano1', 'chre+lger:1493..1519 met:..1519'], ['carlos5', 'chre:1519..1558 lger+met:1519..1556'], ['fernando1-sacro', 'chre+met:1558..1564'],
+    ['maximiliano2', 'chre+lger+met:1564..1576'], ['rodolfo2', 'chre+lger:1576..1612 met:1576..'], ['matias', 'chre:1612..1619'], ['fernando2-sacro', 'chre+lger:1619..1637'], ['fernando3-sacro', 'chre+lger:1637..1657'], ['leopoldo1', 'chre:1658..1705'],
+    ['jose1-sacro', 'chre:1705..1711'], ['carlos6-sacro', 'chre:1711..1740'], ['carlos7-sacro', 'chre:1742..1745'], ['francisco1-sacro', 'chre+lger:1745..1765'], ['jose2', 'chre+lger:1765..1790'], ['leopoldo2', 'chre:1790..1792'], ['francisco2-sacro', 'chre:1792..1806'],
+    ['guillermo1-aleman', 'lger+lemr:1871.. lem8:..1888'], ['federico3-aleman', 'lger+lem8:1888..1888'], ['guillermo2-aleman', 'lger:1888..1918 lem8:1888.. lema:..1918'],
+  ],
   ita: [
     ['augusto', 'mrom+lrom:-27..14'], ['tiberio', 'mrom+lrom:14..37'], ['neron', 'mrom+lrom:54..68'], ['vespasiano', 'mrom+lrom:69..79'], ['trajano', 'mrom+lrom:98..117'], ['adriano', 'mrom+lrom:117..138'], ['marco-aurelio', 'mrom+lrom:161..180'], ['septimio-severo', 'mrom+lrom:193..211'], ['diocleciano', 'mrom+lrom:284..305'], ['constantino', 'mrom:307..337 lrom:306..337'], ['teodosio1', 'mrom+lrom:379..395'],
     ...[['bonifacio9', 1389, 1404], ['inocencio7', 1404, 1406], ['gregorio12', 1406, 1415], ['martin5', 1417, 1431], ['eugenio4', 1431, 1447], ['nicolas5', 1447, 1455], ['calixto3', 1455, 1458], ['pio2', 1458, 1464], ['pablo2', 1464, 1471], ['sixto4', 1471, 1484],
@@ -906,6 +1012,19 @@ const REINADOS = {
     ['saladino', 'misl:1169..1193 legi:1171..1193'], ['baybars', 'misl+lmam+petry+legi:1260..1277'], ['qalawun', 'misl:1280..1290 lmam+petry:1279..1290'], ['nasir-muhammad', 'misl:1309..1340 petry:1310..1341'], ['barquq', 'misl+petry:1382..1399'],
     ['faraj', 'misl+met:1399..1412'], ['shaykh', 'misl+petry+met:1412..1421'], ['barsbay', 'misl+met:1422..1437 petry:1422..1438'], ['jaqmaq', 'misl+icoi:1438..1453'], ['inal', 'misl:1453..1461'], ['jushqadam', 'misl:1461..1467'], ['qaitbay', 'misl+petry+met:1468..1496'], ['qansuh', 'misl+met:1501..1517 petry:1501..1516'],
     ['mehmet-ali', 'met+legi:1805..1848'],
+  ],
+  rus: [
+    ['oleg', 'lrus+rrur:882..912 wrus:879..912'], ['igor', 'rkie+ieuk+wrus:912..945 rrur:913..945'], ['olga', 'rkie+rrur:945..~964 ieuk:945..962 wrus:945..~963'], ['sviatoslav1', 'rkie+rrur:~964..972 ieuk:962..972 wrus:~963..972 lrus:..972/973'],
+    ['yaropolk1', 'ieuk+wrus:972..980'], ['vladimir1', 'rkie+rrur+wrus+ieuv:980..1015 lrus:~980..1015'], ['sviatopolk1', 'wrus:1015..1019'], ['yaroslav', 'lrus+wrus+ieuy:1019..1054'],
+    ['iziaslav1', 'riz1+ieui:1054..1068'], ['iziaslav1b', 'riz1+ieui:1069..1073'], ['sviatoslav2', 'rsv2+ieus:1073..1076'], ['iziaslav1c', 'riz1:1076..1078 ieui:1077..1078'], ['vsevolod1', 'rvs1+ieuw:1078..1093'], ['sviatopolk2', 'rsp2+ieup:1093..1113'],
+    ['monomaco', 'lrus+rkie+rrur+ieuk:1113..1125'], ['yuri-dolgoruki', 'lrus:~1125..1157 ryuv:..1157'], ['andres-bogoliubski', 'lrus+rand:1157..1174'], ['vsevolod3', 'lrus+rvse:1176..1212'], ['alejandro-nevski', 'bnev:1252..1263 rale:..1263'],
+    ['daniel-de-moscu', 'lrus:1276..1303 rmus:..1303'], ['yuri-de-moscu', 'ryur:1303..1325 rmus:..1325'], ['ivan1', 'riv1:1325..1340 rmus:..1341'], ['simeon', 'rsim:1340..1353'], ['ivan2', 'riv2:1353..1359'],
+    ['dmitri-donskoi', 'cdon+rmus:1359..1389 lrus:1362..1389'], ['vasili1', 'lrus+rmus:1389..1425'], ['vasili2', 'lrus+rrur:1425..1462'],
+    ['ivan3', 'met+crus+lrus:1462..1505'], ['vasili3', 'crus+lrus:1505..1533'], ['ivan4', 'met+crus+lrus:1533..1584'], ['fiodor1', 'crus+rrom:1584..1598'], ['boris-godunov', 'crus+lrus:1598..1605'], ['fiodor2', 'crus:1605..1605'],
+    ['falso-dmitri', 'crus+ebro:1605..1606'], ['vasili4', 'crus+ebro:1606..1610'], ['miguel-romanov', 'crus+lrus:1613..1645'], ['alejo', 'crus+lrus:1645..1676'], ['fiodor3', 'crus:1676..1682 ebro:1676..'], ['ivan5-y-pedro1', 'crus+rrom:1682..1696'],
+    ['pedro1', 'crus+rrom:1696..1725 lrus:..1725'], ['catalina1', 'crus:1725..1727 ebro:..1727'], ['pedro2', 'crus+rrom:1727..1730'], ['ana-de-rusia', 'crus+lrus:1730..1740'], ['ivan6', 'crus+rrom:1740..1741'], ['isabel-de-rusia', 'crus+lrus:1741..1762'],
+    ['pedro3', 'crus:1762..1762 rrom:1762..'], ['catalina2', 'crus+lrus:1762..1796'], ['pablo1', 'crus+rrom:1796..1801'], ['alejandro1', 'crus+lrus:1801..1825'], ['nicolas1', 'crus+lrus:1825..1855'], ['alejandro2', 'crus+lrus:1855..1881'],
+    ['alejandro3', 'crus+rrom:1881..1894'], ['nicolas2', 'crus+rrom:1894..1917 lrus:1894..'],
   ],
   eti: [
     ['ezana', 'maks:320..350 leti:~320..'], ['kaleb', 'dkal:~514..~543'], ['lalibela', 'leti:1190..1225'], ['yekuno-amlak', 'leti+wabi:1270..1285'], ['wedem-raad', 'bwed:1299..1314'], ['amda-seyon', 'wabi+bamd:1314..1344'], ['sayfa-arad', 'bsay:1344..1371'], ['dawit1', 'dzar:1380..1412'],
@@ -955,9 +1074,9 @@ const REINADOS = {
 /* Los sucesos de historia escrita de «Hace cuánto»: en qué lugares van y con qué preferencia. Su fecha y su nombre se leen de
    allí al ensamblar (mientras-partes.js) */
 const EN_TIEMPO = {
-  'escritura': ['mes', 1], 'piramide': ['egi', 1], 'mamut': ['', 3], 'eratostenes': ['egi', 2], 'imprenta': ['', 1], 'america': ['esp', 1], 'copernico': ['', 2], 'galileo': ['ita', 1],
-  'principia': ['ing', 1], 'vapor': ['', 2], 'vacuna': ['ing', 2], 'origen': ['ing', 1], 'tabla': ['', 3], 'vuelo': ['', 2], 'relatividad': ['', 2], 'penicilina': ['ing', 2], 'trinity': ['', 3],
-  'adn': ['ing', 2], 'sputnik': ['', 2], 'luna69': ['', 1], 'web': ['', 3], 'genoma': ['', 3], 'ondasg': ['', 3], 'agujero': ['', 3],
+  'escritura': ['mes', 1], 'piramide': ['egi', 1], 'mamut': ['', 3], 'eratostenes': ['egi', 2], 'imprenta': ['ale', 1], 'america': ['esp', 1], 'copernico': ['', 2], 'galileo': ['ita', 1],
+  'principia': ['ing', 1], 'vapor': ['', 2], 'vacuna': ['ing', 2], 'origen': ['ing', 1], 'tabla': ['rus', 3], 'vuelo': ['', 2], 'relatividad': ['', 2], 'penicilina': ['ing', 2], 'trinity': ['', 3],
+  'adn': ['ing', 2], 'sputnik': ['rus', 2], 'luna69': ['', 1], 'web': ['', 3], 'genoma': ['', 3], 'ondasg': ['', 3], 'agujero': ['', 3],
 };
 
 /* Las paradas del recorrido: h, un suceso; e, un estado, y el corte dura lo que él; y, un año, con el corte que diga corte
