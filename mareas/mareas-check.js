@@ -318,6 +318,19 @@ for (const [, a, b] of codigo.matchAll(/'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)
   else { const toca = vm.runInNewContext(`(() => { let s = ''; const S = {}, estado = () => s; ${trozo} return (hash, e, juega, guardar = 5) => { S.hash = hash; s = e; S.juega = juega; S.guardar = guardar; return toca(9); }; })()`);
     for (const [que, r, ...x] of [['parado, se guarda', true, 'mar', 'mar&t=2026-12-24T05:00', false], ['en marcha no se guarda cada instante', false, 'mar&t=2026-12-24T05:00', 'mar&t=2026-12-24T09:30', true], ['en marcha se guarda la escena nueva', true, 'mar&t=2026-12-24T05:00', 'mar&p=brest&t=2026-12-24T05:00', true],
       ['ni la caída cuenta', false, 'caer&v=suelta&h=10', 'caer&v=suelta&h=80', true], ['sin enlace todavía, se escribe', true, null, 'caer&v=suelta&h=10', true], ['sin nada que guardar, no', false, 'mar', 'caer', true, 0]]) if (toca(...x) !== r) fail('mareas-app.js: el enlace no se escribe cuando debe (' + que + ')'); } }
+/* Lo que la página hace por su cuenta no escribe el enlace: al arrancar despliega el atlas y vuelve a medir, y la hora de ahora mismo
+   corre. Con ello, una primera visita acababa en «#caer» sin que nadie tocara nada, medio segundo después de abrirse. Y lo que
+   estuviera esperando para guardarse, de un cambio de quien visita, sigue esperando igual */
+{ const linea = (/\nconst sinGuardar = [^\n]*\n/.exec(app) || [''])[0];
+  if (!linea) fail('mareas-app.js: no encuentro «sinGuardar», con que la página hace lo suyo sin escribir el enlace');
+  else { const prueba = vm.runInNewContext(`(() => { const S = {}; ${linea} return (antes, pone) => { S.guardar = antes; let dentro; sinGuardar(() => { dentro = S.guardar; S.guardar = pone; }); return [dentro, S.guardar]; }; })()`);
+    for (const [antes, pone] of [[0, 1234], [777, 1234], [777, 0]]) { const [dentro, despues] = prueba(antes, pone); if (dentro !== antes || despues !== antes) fail('mareas-app.js: «sinGuardar» debe dejar como estaba lo que esperaba para guardarse:', antes, pone, despues); } }
+  if (!/\n  if \(S\.vivo && !S\.juega && t > minuto\) \{ minuto = t \+ 5000; const n = ahora\(\); if \(n !== S\.t\) \{ S\.t = n; sinGuardar\(recalc\); \} \}/.test(codigo)) fail('mareas-app.js: la hora de ahora mismo, al correr, no debe escribir el enlace: su «recalc» va dentro de «sinGuardar»');
+  /* al arrancar, después de «S.listo = true» nada vuelve a medir ni a calcular si no es dentro de «sinGuardar» */
+  const arranque = (/\n  S\.hash = location\.hash\.slice\(1\) \|\| null; S\.listo = true;\n([\s\S]*?)\n\}\)\(\);\n/.exec(codigo) || [])[1];
+  if (arranque == null) fail('mareas-app.js: no encuentro el final del arranque, tras «S.listo = true»');
+  else { if (!/sinGuardar\(\(\) => \{ desplegar\(\); [^\n]*rehacer\(\); \}\)/.test(arranque)) fail('mareas-app.js: al arrancar, desplegar el atlas y volver a medir van dentro de «sinGuardar»: si no, escriben el enlace');
+    const fuera = arranque.replace(/sinGuardar\(\(\) => \{[^\n]*?\}\)/g, ''); if (/\b(rehacer|recalc|setVista|guardarLuego|guardar)\(/.test(fuera)) fail('mareas-app.js: tras «S.listo = true», el arranque hace algo que escribe el enlace sin que nadie toque nada:', fuera.trim().slice(0, 160)); } }
 /* El toque en el visor. En una pantalla táctil el navegador manda detrás un «mousedown» y un «click» al mismo punto, y ahí puede haber ya
    otra cosa: el visor los anula en el «touchend» y, por si llegan, el click que no cae en él se descarta. Y el visor, que ocupa toda
    la ventana, no escucha el «click»: con ese listener el navegador deja de corregir el toque que cae junto a un botón. */

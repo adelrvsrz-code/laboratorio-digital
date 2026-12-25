@@ -16,5 +16,14 @@ module.exports = {
       await t.quieto(p); await t.pulsa(p, '#t-mar'); await t.pulsa(p, '#b-anda');
       const { hash } = await t.estado(p); t.exige(hash.startsWith('#mar'), `es la de otra sala: «${hash}»`, p);
     }),
+    /* lo que la página hace sola no es un cambio de quien la visita: al arrancar despliega el atlas y vuelve a medir, y medio
+       segundo después escribía «#caer»; y la hora de ahora mismo corre (se mira cada cinco segundos), y al pasar a la siguiente
+       también la escribía. Dos primeras visitas acababan con direcciones distintas según lo deprisa que fuera la máquina */
+    'la dirección, en una primera visita': t => t.usa(t.MOVIL, { calma: true }, async p => {
+      await t.quieto(p); await t.espera(1500);
+      let { hash } = await t.estado(p); t.exige(!hash, `se escribe sola, sin que nadie toque nada: «${hash}»`, p);
+      await p.eval(() => { const ahora = Date.now; Date.now = () => ahora() + 600000; }); await t.espera(6500);
+      ({ hash } = await t.estado(p)); t.exige(!hash, `se escribe sola al correr la hora: «${hash}»`, p);
+    }),
   },
 };

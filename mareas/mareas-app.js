@@ -641,6 +641,10 @@ function aplicar(o) {
   const m = /^(\d{4}-\d\d-\d\d)(?:T(\d\d:\d\d))?$/.exec(o.t || ''), t = m ? Date.parse(m[1] + 'T' + (m[2] || '12:00') + 'Z') : NaN; S.vivo = !(t >= T0 && t <= T1); S.t = S.vivo ? ahora() : redondo(t); S.vista = o.vista;
 }
 function guardarLuego() { if (S.listo) S.guardar = performance.now() + 500; }
+/* Lo que la página hace por su cuenta (volver a medir al arrancar, la hora de ahora mismo que corre) no es un cambio de quien la
+   visita: ni escribe la dirección ni mueve lo que estuviera esperando para guardarse. Sin esto, una primera visita acababa en
+   «#caer» medio segundo después de abrirse, sin que nadie tocara nada */
+const sinGuardar = f => { const g = S.guardar; f(); S.guardar = g; };
 function guardar() {
   S.guardar = 0; const s = estado(); if (s === S.hash) return; S.hash = s;
   try { history.replaceState(null, '', '#' + s); } catch (e) {}
@@ -678,7 +682,7 @@ function seguir(dt) {
 let previo = 0, minuto = 0;
 function frame(t) {
   const dt = clamp(t - previo, 0, 60); previo = t;
-  if (S.vivo && !S.juega && t > minuto) { minuto = t + 5000; const n = ahora(); if (n !== S.t) { S.t = n; recalc(); } }          /* la hora de ahora mismo corre */
+  if (S.vivo && !S.juega && t > minuto) { minuto = t + 5000; const n = ahora(); if (n !== S.t) { S.t = n; sinGuardar(recalc); } }          /* la hora de ahora mismo corre */
   if (!V.ya) { V.ya = !seguir(dt); S.dirty = true; }
   if (S.dirty) { if (movido(dock, 'top', 1)) measure(true); S.dirty = false; draw(); }                   /* la lectura puede haber crecido una línea */
   if (toca(t)) guardar();
@@ -841,7 +845,7 @@ if (document.fonts && document.fonts.addEventListener) document.fonts.addEventLi
   S.hash = location.hash.slice(1) || null; S.listo = true;
   /* el atlas se despliega con la página ya pintada: cuesta un rato, y solo hace falta en la sala 3. La primera frase de «Dónde
      coinciden» lleva una cifra que sale de él y llega ahora: hay que volver a medir */
-  requestAnimationFrame(() => setTimeout(() => { desplegar(); mapa.ya = ''; lecturaDe = ''; rehacer(); }, 30));
+  requestAnimationFrame(() => setTimeout(() => sinGuardar(() => { desplegar(); mapa.ya = ''; lecturaDe = ''; rehacer(); }), 30));
 })();
 requestAnimationFrame(frame);
 })();
