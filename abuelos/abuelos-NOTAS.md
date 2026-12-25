@@ -142,6 +142,11 @@ Todas las cifras coinciden con su fuente. Cambiaron tres frases que le hacían d
 - **Las fechas del modelo del mundo ya no son «muy tentativas».** Sus autores lo dicen de otras dos. La nota da ahora los dos avisos que sí hacen de estas, y la parada dice «fechas de un modelo».
 - **La media de 26,9 años lleva su discusión al lado.** Ninguna cuenta de la página la usa.
 
+### Tras una lectura de fuera (25 de diciembre de 2026)
+
+- **Los cromosomas pintados «representan» los tuyos.** La parada decía «son los tuyos», y la misma página avisa de que cada tirada es un reparto posible, no el tuyo. Cambia en los dos idiomas (*stand for yours*). La parada se midió en seis tamaños al lado de la publicada: en español la cartela gana un renglón en un móvil de 320 × 568, en inglés queda igual en los seis, y nada rebosa donde no rebosaba ya.
+- **En inglés, *runs* donde se habla de repetir la simulación.** La nota del modelo dice «over 200 runs of this exhibit». El botón sigue siendo *Another draw*, y una tirada, *draw*: es el azar de un reparto, y así se entiende.
+
 ## Qué está contrastado y qué no
 
 Leído el 16 de diciembre de 2026, salvo que se diga otra cosa.

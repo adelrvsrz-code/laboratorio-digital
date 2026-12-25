@@ -119,6 +119,8 @@ for (const o of ITEMS) {
   const fs_ = Array.isArray(o.f) ? o.f : [o.f];
   if (Array.isArray(o.f) && (o.f.length !== 2 || o.f[0] === o.f[1])) fail('intervalo no válido en', o.id);
   for (const f of fs_) if (!(f >= 1 && f <= 1e30)) fail('frecuencia fuera del dial en', o.id, f);
+  /* pm, el margen que da su fuente: solo en una cifra suelta, y menor que ella */
+  if (o.pm != null && (Array.isArray(o.f) || !(o.pm > 0 && o.pm < o.f))) fail('margen no válido en', o.id);
   if ((o.c === 'obs') !== (o.alt != null)) fail('los observatorios, y solo ellos, llevan alt:', o.id);
   if (o.alt != null && !(o.alt === 'esp' || (o.alt >= 0 && o.alt <= ATMOS.techo))) fail('altitud no válida en', o.id);
   if (o.alt != null && !['dish', 'dome', 'plane', 'balloon', 'sat', 'array'].includes(o.g)) fail('dibujo desconocido en', o.id);
@@ -189,7 +191,7 @@ const DEBE = {
   'fichas.cristalografia.d': [r(nmOf(it('cristalografia').f), 3)], 'fichas.aniquilacion.d': [r(FIS.evOf(it('aniquilacion').f) / 1e3)],
   'fichas.cobalto.d': it('cobalto').f.map(f => r(FIS.evOf(f) / 1e6, 2)), 'fichas.yebes.d': it('yebes').f.map(f => f / 1e9),
   'fichas.webb.d': it('webb').f.map(f => r(umOf(f), 1)), 'fichas.alma.d': [it('alma').alt * 1e3], 'fichas.globo.d': [it('globo').alt],
-  'fichas.lhaaso.d': [r(it('lhaaso').alt * 1e3), 2021, 1.4, 2024, 2.5, 2026, r(FIS.evOf(it('lhaaso').f) / 1e15, 2), .41],
+  'fichas.lhaaso.d': [r(it('lhaaso').alt * 1e3), 2021, 1.4, 2024, 2.5, 2026, r(FIS.evOf(it('lhaaso').f) / 1e15, 2), r(FIS.evOf(it('lhaaso').pm) / 1e15, 2)],
   /* un día luz en kilómetros, redondeado a cientos de millones */
   'fichas.voyager.d': [r(FIS.C * 86400 / 1e3 / 1e8) * 1e8],
 };
@@ -198,9 +200,24 @@ const ARGS = (T, F) => ({
   agujaSuelo: [[''], [T.causas.optica.n]], agujaRebote: [[T.causas.ionosfera.n, true], [T.causas.ionosfera.n, false]],
   agujaAltura: [[F.withUnit(F.sig(45), 'km'), T.causas.ozono.n, false], [F.withUnit(F.sig(500), 'km'), T.causas.ionosfera.n, true]],
   hudOnda: [[F.sig(21.1) + ' cm']], hudFoton: [[F.sig(5.87) + ' µeV']], lam: [[F.sig(21.106, 5) + ' cm']], foton: [[F.sig(2.48) + ' eV']],
+  margen: [[F.sig(3.73), F.fixed(.41, 2)]],
   talla: [['≈ ' + T.tallas.dedo, false], [T.tallas.dedo + ' × ' + F.sig(3, 2), true]],
   atmTrabaja: [[F.sig(13)]], atmEsta: [[F.sig(2267, 4)]], atmQueda: [[F.withUnit(F.sig(45), 'km')]],
 });
+/* La certeza va con la cifra: la ficha que tiene margen (pm) lo dice en su cabecera, junto a la energía, que es lo que se midió,
+   y no solo en el texto. CON_MARGEN es lo que da cada fuente, tecleado otra vez en cada idioma; se compara con lo que escribe
+   la función de la página (fmtEnergyPM, y lo que usa), sacada de espectro-app.js, con los textos y el formato de ese idioma */
+const CON_MARGEN = { lhaaso: { es: '3,73 ± 0,41 PeV', en: '3.73 ± 0.41 PeV' } };      /* arXiv:2512.16638 v6, en el texto: «3.73 ± 0.41 PeV» */
+/* Y con cifras de mentira, lo que el único dato de hoy no distingue: los ceros del final no se pierden (los decimales son los de
+   las cifras significativas de la ficha), la unidad es la de la cifra y el margen va en ella: [eV, margen en eV, sig, lo que debe dar] */
+const DE_MENTIRA = [[1.5e12, .4e12, undefined, { es: '1,50 ± 0,40 TeV', en: '1.50 ± 0.40 TeV' }], [12.3e3, .4e3, undefined, { es: '12,3 ± 0,4 keV', en: '12.3 ± 0.4 keV' }],
+  [2.5e6, .1e6, 2, { es: '2,5 ± 0,1 MeV', en: '2.5 ± 0.1 MeV' }], [.8, .05, 2, { es: '0,80 ± 0,05 eV', en: '0.80 ± 0.05 eV' }], [999.7e9, 20e9, undefined, { es: '1,00 ± 0,02 TeV', en: '1.00 ± 0.02 TeV' }]];
+const cabecera = (() => {
+  const trozos = [/\nfunction unit\(x, table, sig\) \{\n[^]*?\n\}\n/, /\nconst U_E = [^\n]*\n/, /\nconst fmtEnergy = [^\n]*\n/, /\nfunction fmtEnergyPM\(e, pm, sig\) \{\n[^]*?\n\}\n/].map(re => (re.exec(app) || [''])[0]);
+  if (trozos.some(t => !t) || !app.includes('o.pm ? fmtEnergyPM(evOf(o.lo), evOf(o.pm), sg) : fmtEnergy(evOf(o.lo), sg)')) { fail('espectro-app.js ya no escribe en la cabecera la energía con su margen como se comprueba aquí (fmtEnergyPM)'); return null; }
+  return (F, T) => vm.runInNewContext(`(() => { const fmt = F.sig, sci = F.sci; ${trozos.join('')} return fmtEnergyPM; })()`, { F, T });
+})();
+if (!same(Object.keys(CON_MARGEN), ITEMS.filter(o => o.pm != null).map(o => o.id))) fail('las fichas con margen (pm) no son las que esta comprobación tiene tecleadas:', Object.keys(CON_MARGEN).join(', '));
 /* grupos de textos: [nombre, ids que deben tener, campos de cada uno (null: es una cadena), largo mínimo de d] */
 const GRUPOS = [['bandas', bandIds, ['n', 'sub']], ['causas', causaIds, ['n', 'd'], 40], ['marcas', marcaIds, null], ['cats', Object.keys(CATS), null], ['cert', CERT, ['n', 'd']], ['tallas', tallaIds, null], ['fichas', ITEMS.map(o => o.id), ['n', 'd'], 40]];
 const texts = {}, summary = [], figSummary = [];
@@ -239,6 +256,13 @@ for (const lang of langs) {
     args[k].forEach((a, i) => { const x = T.f[k](...a); if (typeof x !== 'string' || !x.trim() || /undefined|NaN|\[object/.test(x)) err('f.' + k, 'no da un texto válido:', x); todos.push([`f.${k} (caso ${i + 1})`, x]); });
   }
   T.todos = Object.fromEntries(todos);
+  /* la cabecera de una ficha con margen da la energía como su fuente: la cifra, el margen con sus mismos decimales y la unidad */
+  if (cabecera) for (const o of ITEMS.filter(o => o.pm != null && CON_MARGEN[o.id])) {
+    const dice = cabecera(F, T)(FIS.evOf(o.f), FIS.evOf(o.pm), o.sig && Math.min(o.sig, 5)), debe = CON_MARGEN[o.id][lang];
+    if (dice.replace(/\u00a0/g, ' ') !== debe) err('la cabecera de', o.id, 'debe dar su energía como «' + debe + '» y da «' + dice + '»');
+    if (/ /.test(dice)) err('la energía con margen de', o.id, 'puede partirse de renglón: «' + dice + '»');
+  }
+  if (cabecera) for (const [e, pm, sig, debe] of DE_MENTIRA) { const dice = cabecera(F, T)(e, pm, sig).replace(/\u00a0/g, ' '); if (dice !== debe[lang]) err('una energía con margen de', e, '±', pm, 'eV debe escribirse «' + debe[lang] + '» y sale «' + dice + '»'); }
   /* cada texto que cita un dato debe decir su cifra */
   for (const [what, nums] of Object.entries(DEBE)) {
     const x = T.todos[what]; if (typeof x !== 'string') { err('no existe el texto', what); continue; }

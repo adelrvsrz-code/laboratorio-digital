@@ -21,6 +21,14 @@ const U_E = [[1e15, 'PeV'], [1e12, 'TeV'], [1e9, 'GeV'], [1e6, 'MeV'], [1e3, 'ke
 const fmtFreq = F.fmtFreq;
 const fmtLen = (m, sig) => unit(m, U_L, sig) || F.withUnit(sci(m), 'm');
 const fmtEnergy = (e, sig) => e >= .1 && e < 1 ? F.withUnit(fmt(e, sig), 'eV') : unit(e, U_E, sig) || F.withUnit(sci(e), 'eV');   // 0,8 eV mejor que 800 meV
+/* Una medida con el margen que le da su fuente, «3,73 ± 0,41 PeV»: el margen va en la unidad de la cifra y con sus mismos
+   decimales, que son los de sus cifras significativas (sig; tres si no se dice) y no se recortan: «1,50 ± 0,40», no
+   «1,5 ± 0,4». Sin unidad en la tabla saldría sin margen: la comprobación no lo deja pasar */
+function fmtEnergyPM(e, pm, sig) {
+  const q = e >= .1 && e < 1 ? [1, 'eV'] : U_E.find(q => e >= q[0] * .9995); if (!q) return fmtEnergy(e, sig);
+  const x = Number((e / q[0]).toPrecision(sig || 3)), d = Math.max(0, (sig || 3) - 1 - Math.floor(Math.log10(x)));
+  return F.withUnit(T.f.margen(F.fixed(x, d), F.fixed(pm / q[0], d)), q[1]);
+}
 /* intervalo «de A a B unidad», sin repetir la unidad si coincide: es lo que va tras el espacio sin salto de withUnit */
 function fmtRange(a, b, fn, sig) {
   const sa = fn(a, sig), sb = fn(b, sig), [ca, ua] = sa.split('\u00a0'), ub = sb.split('\u00a0')[1];
@@ -378,7 +386,7 @@ function renderPanel(o) {
   const frec = freqOf(o), ps = $('#p-size'); ps.textContent = frec; ps.className = 'big' + (frec.split(' ').some(s => s.length > 9) ? ' l' : '');
   const sg = o.sig && Math.min(o.sig, 5);      // las magnitudes derivadas, con cinco cifras como mucho
   $('#p-lam').textContent = T.f.lam(o.rng ? fmtRange(C / o.hi, C / o.lo, fmtLen, sg) : fmtLen(C / o.lo, sg));
-  $('#p-ev').textContent = T.f.foton(o.rng ? fmtRange(evOf(o.lo), evOf(o.hi), fmtEnergy, sg) : fmtEnergy(evOf(o.lo), sg));
+  $('#p-ev').textContent = T.f.foton(o.rng ? fmtRange(evOf(o.lo), evOf(o.hi), fmtEnergy, sg) : o.pm ? fmtEnergyPM(evOf(o.lo), evOf(o.pm), sg) : fmtEnergy(evOf(o.lo), sg));
   const z = T.cert[o.z]; $('#p-cert').innerHTML = `<b>${esc(z.n)}</b> ${esc(z.d)}`;
   $('#p-desc').textContent = o.d;
   $('#p-atm').textContent = atmText(o);

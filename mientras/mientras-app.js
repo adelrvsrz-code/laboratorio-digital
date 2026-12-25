@@ -431,6 +431,7 @@ function leer1() {
   }
   const s = V[Math.min(k, V.length - 1)];
   lecturaEl.classList.toggle('rebosa', k === V.length); htm(lecturaEl, negrita(s)); ponerMas(s, foco);      /* si no cabe ni la más corta, se recorta */
+  repintar();
 }
 const medida = lecturaEl.cloneNode(false); medida.removeAttribute('id'); medida.classList.add('medida'); medida.setAttribute('aria-hidden', 'true'); lecturaEl.after(medida);
 /* «y 7 lugares más» responde en 44 px de alto, como todo lo que se pulsa. Los que le faltan a la lectura los toma de lo que queda
@@ -598,6 +599,19 @@ dLista.addEventListener('click', e => {
   else if (q && !q.disabled) mudar(q.dataset.q === 'pon' ? MTT.pon(QUIERE, q.dataset.l, DEFECTO) : MTT.quita(QUIERE, q.dataset.l), q);
 });
 $('#li-partida').addEventListener('click', () => mudar(DEFECTO.slice(), null));
+/* Una ventana abierta, la lista de lugares o una ficha, dice lo que el dibujo enseña ahora, no lo que enseñaba al abrirse. Se
+   vuelve a pintar cada vez que la lectura se rehace (leer1), que es cuando cambia el corte, lo elegido, los lugares que se ven o
+   el tamaño de la pantalla, lo cambie quien lo cambie: otro enlace que llega con ella abierta, el móvil que gira, la ventana que
+   encoge o el dibujo que sigue con el impulso del arrastre. Solo se escribe lo que cambia (htm): pintar dos veces lo mismo no
+   toca nada, ni el foco. Si al repintar desaparece el mando que lo tenía, el foco pasa al mismo mando en su sitio nuevo (el de
+   quitar o poner de su lugar, el mismo estado o reinado, el mismo enlace de la ficha) y, si ya no está, a cerrar; sin mover lo
+   que se estaba leyendo */
+function repintar() {
+  const d = dLista.open ? dLista : dFicha.open ? dFicha : null, f = document.activeElement || document.body; if (!d) return;
+  if (d === dFicha) { const i = $$('a', $('#fi-dl')).indexOf(f); pintarFicha(); if (!f.isConnected) ($$('a', $('#fi-dl'))[i] || $('.x', d)).focus({ preventScroll: true }); return; }
+  const l = d.contains(f) && f.dataset.l, o = d.contains(f) && f.dataset.k ? items[+f.dataset.k] : null; pintarLista();
+  if (!f.isConnected) ((l ? $(`.qp[data-l="${l}"]:not(:disabled)`, d) : o && $(`.ir[data-k="${items.indexOf(o)}"]`, d)) || $('.x', d)).focus({ preventScroll: true });
+}
 
 /* ---------- buscar un suceso o un año ---------- */
 /* La lista va por el año más temprano que dan las fuentes de cada suceso, y de ese año es el siglo bajo el que sale: por el

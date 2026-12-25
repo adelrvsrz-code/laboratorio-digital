@@ -93,6 +93,7 @@ const T = {
     /* ficha */
     lam: valor => `Longitud de onda: ${valor}`,
     foton: valor => `Energía de cada fotón: ${valor}`,
+    margen: (cifra, mas) => `${cifra}\u00a0±\u00a0${mas}`,      /* una medida con el margen de su fuente: «3,73 ± 0,41», sin que pueda partirse de renglón */
     talla: (talla, intervalo) => `${intervalo ? 'Tamaño de la onda hacia la mitad del intervalo' : 'Tamaño de la onda'}: ${talla}.`,
     atmTrabaja: km => `Trabaja a unos ${km} kilómetros de altitud.`,
     atmEsta: m => `Está a ${m} metros de altitud.`,

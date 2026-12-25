@@ -154,7 +154,7 @@ const DICE = {};
   /* Andrómeda: la cifra redonda de la ficha es la del catálogo. Y si se fundirá con la nuestra, en debate: 94,3 % en 10 000 millones de
      años (Wu, Huang y Zhang, 2026); con la velocidad que da la colaboración Gaia, casi seguro que no (Sawala y otros, 2026) */
   if (!cerca(m('andromeda') / AL, 220000, .02)) fail('la ficha de Andrómeda dice unos 220 000 años luz y el catálogo da', (m('andromeda') / AL).toFixed(0));
-  DICE.andromeda = ['220 000', '150 000', '100 000', '2026', /\b94[.,]3 ?%/, /en debate|under debate/];
+  DICE.andromeda = ['220 000', '150 000', '100 000', '2026', /\b94[.,]3 ?%/, /en debate|under debate/, /son prepublicaciones|are preprints/];
   /* El electrón: el doble del radio de 2,8 × 10⁻¹⁹ m que deja el LEP; y es menor que la cota del quark */
   if (!cerca(m('electron'), 2 * 2.8e-19, .001) || !(m('electron') < m('quark'))) fail('la cota del electrón no es el doble de 2,8 × 10⁻¹⁹ m');
   DICE.elefante = ['90 000'];
