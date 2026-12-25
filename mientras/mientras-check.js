@@ -739,18 +739,111 @@ for (const trozo of ['const ids = S.paso >= 0 ? DEFECTO : MTT.visibles(QUIERE, O
   "function estado(q = QUIERE) {", "const l = MTT.escribe(q, DEFECTO); if (l) p.push('l=' + l);", 'const q = MTT.abre(o.l, ORDEN, DEFECTO); if (q.join() !== QUIERE.join()) { QUIERE = q; measure(); }',
   'const ORDEN = TODOS.map(l => l.id); let LS = [], QUIERE = DEFECTO.slice(), MIOS = QUIERE;', 'MIOS = MTT.abre(g ? g.l : undefined, ORDEN, DEFECTO);', 'aplicar(o || g || leer(EJE.entrada));', 'if (!o && !g) darPista();', 'QUIERE = MIOS = quiere; measure(); guardarLuego();',
   'const s = estado(), m = estado(MIOS); if (s === S.hash && m === S.mio) return;', "if (s !== S.hash) { S.hash = s; try { history.replaceState(null, '', '#' + s); } catch (e) {} }", 'S.mio = m; try { localStorage.setItem(CLAVE, m); } catch (e) {}',
-  "mudar(q.dataset.q === 'pon' ? MTT.pon(QUIERE, q.dataset.l, DEFECTO) : MTT.quita(QUIERE, q.dataset.l), q)", "(pon ? sitio > 0 : QUIERE.length > MTT.MIN_LUGARES) ? '' : ' disabled'", 'hay = LS[i].R.length && L.hb >= MTT.REINOS', 'T.f.enPantalla(LS.length, TODOS.length, sitio, espera.map(id => T.lugares[id].s || T.lugares[id].n), QUIERE.length <= MTT.MIN_LUGARES)'])
+  "mudar(q.dataset.q === 'pon' ? MTT.pon(QUIERE, q.dataset.l, DEFECTO) : MTT.quita(QUIERE, q.dataset.l), q, !e.detail)", "(pon ? sitio > 0 : QUIERE.length > MTT.MIN_LUGARES) ? '' : ' disabled'", 'hay = LS[i].R.length && L.hb >= MTT.REINOS', 'T.f.enPantalla(LS.length, TODOS.length, sitio, espera.map(id => T.lugares[id].s || T.lugares[id].n), QUIERE.length <= MTT.MIN_LUGARES)'])
   if (!codigo.includes(trozo)) fail('mientras-app.js ya no elige los lugares que se ven como se comprueba aquí:', trozo);
 /* «Poner todos» pone los que faltan hasta donde caben en esa pantalla (L.tope) y dice cuántos si no son todos. Su fila, bajo la
    cuenta, está donde la pantalla da para dos lugares más que los de partida, y no depende de lo que se quite o se ponga: el mando
-   se apaga cuando no hay dos que poner, y no se esconde, para que la lista no se mueva bajo el dedo (decisión 88). Tras pulsarlo,
-   el foco pasa a cerrar. «Volver a los lugares de partida» sigue al final. Con el recorrido abierto no está ninguno de los dos. Y
-   una fila no baja de 11 px, que es lo que les queda a las catorce de partida en el móvil tumbado más bajo */
-for (const trozo of ["$('#li-todos').addEventListener('click', e => mudar(MTT.ponTodos(QUIERE, DEFECTO, RESERVA, L.tope), e.currentTarget));", "const mas = fijo ? 0 : Math.min(sitio, fuera.length), bt = $('#li-todos');",
-  "$('#li-mandos').hidden = fijo || Math.min(L.tope, TODOS.length) - DEFECTO.length < 2; bt.disabled = mas < 2; txt(bt, prose(T.f.ponerTodos(mas, mas < 2 || mas === fuera.length)));", "$('#li-partida').hidden = fijo || !MTT.escribe(QUIERE, DEFECTO);",
-  "f = v[Math.min(i, v.length - 1)] || (b && !dl ? null : $('.qp:not(:disabled)', dLista)) || $('.x', dLista); f.focus();", "$('#li-partida').addEventListener('click', () => mudar(DEFECTO.slice(), null));", 'L.lh = clamp((G.bot - L.y0) / n, 11, 62);'])
+   se apaga cuando no hay dos que poner, y no se esconde, para que la lista no se mueva bajo el dedo (decisión 88). «Volver a los
+   lugares de partida» sigue al final y tampoco se esconde: se apaga mientras los lugares son los de partida (decisión 90). Con el
+   recorrido abierto no está ninguno de los dos. Y una fila no baja de 11 px, que es lo que les queda a las catorce de partida en
+   el móvil tumbado más bajo */
+for (const trozo of ["$('#li-todos').addEventListener('click', e => mudar(MTT.ponTodos(QUIERE, DEFECTO, RESERVA, L.tope), e.currentTarget, !e.detail));", "const mas = fijo ? 0 : Math.min(sitio, fuera.length), bt = $('#li-todos');",
+  "$('#li-mandos').hidden = fijo || Math.min(L.tope, TODOS.length) - DEFECTO.length < 2; bt.disabled = mas < 2; txt(bt, prose(T.f.ponerTodos(mas, mas < 2 || mas === fuera.length)));", "$('#li-partida').hidden = fijo; $('#li-partida').disabled = !MTT.escribe(QUIERE, DEFECTO);",
+  "$('#li-partida').addEventListener('click', e => mudar(DEFECTO.slice(), e.currentTarget, !e.detail));", 'L.lh = clamp((G.bot - L.y0) / n, 11, 62);'])
   if (!codigo.includes(trozo)) fail('mientras-app.js ya no pone todos los lugares que caben, o ya no guarda el alto mínimo de fila, como se comprueba aquí:', trozo);
-if (/li-(todos|mandos)'\)\.hidden = [^;]*(mas|sitio|fuera|QUIERE)/.test(codigo) || /bt\.hidden/.test(codigo)) fail('mientras-app.js: la fila de «Poner todos» no debe aparecer ni esconderse según lo que se quite o se ponga, sino según la pantalla: si no, la lista se mueve bajo el dedo y la pulsación siguiente cae en el mando');
+if (/li-(todos|mandos|partida)'\)\.hidden = [^;]*(mas|sitio|fuera|QUIERE|escribe)/.test(codigo) || /bt\.hidden/.test(codigo)) fail('mientras-app.js: «Poner todos» y «Volver a los lugares de partida» no deben aparecer ni esconderse según lo que se quite o se ponga: si no, la lista se mueve bajo el dedo y la pulsación siguiente cae en otro mando');
+/* Lo pulsado en la lista de lugares no cambia de sitio (decisión 90): donde estaba queda el mando que ocupa su lugar (el siguiente
+   «Quitar» o «Poner» de su parte, o el último si lo era él; «Poner todos» y «Volver a los lugares de partida», ellos mismos,
+   apagados), para que otra pulsación en el mismo punto haga lo mismo o nada, y nunca lo contrario. La lista se desplaza lo justo,
+   con aire al final si se acaba antes. Junto al punto pulsado, ni por encima ni por debajo, no queda un mando encendido de otra
+   clase: el vecino de la parte pulsada se aparta con aire hasta donde el navegador ya no le lleva el toque (CORRIGE; HOLGURA si
+   es uno de los dos botones, que responden por fuera de su caja), y cuando ese aire va por encima de lo pulsado, la lista se
+   desplaza eso de más. Si en su parte no queda ningún mando, bajo el punto queda el final de la lista; y el foco va con el mando
+   que queda en el sitio o, si está apagado o no lo hay, a cerrar, nunca a un mando de la otra parte.
+   Se prueba la función de verdad con una lista de mentira: las cajas de antes y de después de repintar, dónde se levantó el dedo
+   y lo que la función deja escrito. Dónde quedan los mandos en una página de verdad se mide en el navegador (NOTAS, «Pruebas
+   hechas») */
+{
+  const fn = (/\nfunction mudar\(quiere, b, tecla\) \{\n[^]*?\n\}\n/.exec(app) || [''])[0], aire = (/\nfunction sinAire\(todo\) \{[^\n]*\}\n/.exec(app) || [''])[0], cte = /\nconst CORRIGE = (\d+), HOLGURA = (\d+);/.exec(codigo);
+  if (!fn || !aire || !cte) fail('mientras-app.js: no se encuentran mudar, sinAire o las dos holguras (CORRIGE y HOLGURA) como se prueban aquí');
+  else {
+    const C = +cte[1], Hh = +cte[2], cuerpo = sinNotas(fn);
+    /* el navegador lleva un toque al mando más cercano hasta a 14 px (medido en Chromium con dedos de 1 a 22 px de radio; a 16 px, ninguno), y los dos botones responden hasta 6,6 px por fuera de su caja, que mide entre 30,8 y 33,6 px según la pantalla */
+    if (C < 16 || Hh < C + 6.6) fail('mientras-app.js: CORRIGE no debe bajar de 16 px, que es hasta donde se midió que el navegador ya no lleva un toque al mando más cercano, y HOLGURA debe sumarle los 6,6 px que «Poner todos» y «Volver a los lugares de partida» responden por fuera de su caja; son', C, 'y', Hh);
+    if (!codigo.includes("dLista.addEventListener('pointerup', e => { pulso = e.clientY; }, true);")) fail('mientras-app.js: la lista de lugares debe apuntar dónde se levanta el dedo (pulso): el click de un toque corregido por el navegador ya no lo dice');
+    if (!aire.includes("$('#li-partida').style.marginBottom = f.style.paddingTop = f.style.paddingBottom = $('#li-mandos').style.paddingBottom = ''; if (todo) $('#li-cuenta').style.minHeight = '';") || !codigo.includes('function abrirLista() { sinAire(true); pintarLista();')) fail('mientras-app.js: al abrir la lista de lugares se quita el aire que dejó la vez anterior, y la cuenta vuelve a su alto');
+    if (!cuerpo.includes("(s && !s.disabled ? s : $('.x', dLista)).focus({ preventScroll: !tecla });")) fail('mientras-app.js, mudar: el foco debe ir al mando que queda en el sitio o, si está apagado o no lo hay, a cerrar, y solo con el teclado debe traerlo a la vista');
+    if (cuerpo.lastIndexOf('.style') > cuerpo.indexOf('dLista.scrollTop = y + g;') || (cuerpo.match(/scrollTop = /g) || []).length !== 1) fail('mientras-app.js, mudar: el desplazamiento de la lista se escribe una vez y lo último: si después cambia un alto, el navegador recoloca la lista por su cuenta y el mando ya no queda donde se pulsó');
+    const prueba = vm.runInNewContext(`(o => {
+      const CORRIGE = ${C}, HOLGURA = ${Hh}, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), foco = [], orden = [];
+      let pintado = false, QUIERE = [], MIOS = [], pulso = o.pulso === undefined ? null : o.pulso;
+      /* cada elemento de mentira tiene su caja de antes de repintar y la de después: [arriba, alto, apagado, escondido] */
+      const par = c => Array.isArray(c[0]) ? c : [c, c], ahora = e => e.cajas[pintado ? 1 : 0];
+      const el = (nombre, c, x) => { const e = Object.assign({ nombre, cajas: par(c), style: {}, getBoundingClientRect: () => ({ top: ahora(e)[0], bottom: ahora(e)[0] + ahora(e)[1], height: ahora(e)[1] }), matches: () => false, closest: s => s === '[hidden]' && ahora(e)[3] ? e : null, focus(q) { foco.push([nombre, !!(q && q.preventScroll)]); } }, x); Object.defineProperty(e, 'disabled', { get: () => !!ahora(e)[2] }); return e; };
+      const D1 = { id: 'li-dl' }, D2 = { id: 'li-dl2' }, dl = o.parte === 'li-dl' ? D1 : o.parte === 'li-dl2' ? D2 : null;
+      const rotulo = c => par(c).map(k => [k[0] + 26, 15, k[2], k[3]]);      /* el rótulo de «Quitar» o «Poner» va dentro de su casilla, que es la que responde */
+      const mando = (c, nombre, lista) => el(nombre, rotulo(c), { parentNode: el('casilla', c), matches: s => s === '.qp', closest: s => s === 'dl' ? lista : null });
+      const antes = (o.antes || []).map((c, k) => mando(c, 'a' + k, dl)), despues = (o.despues || []).map((c, k) => mando(c, 'd' + k, dl));
+      const uno = (o.d1 || []).map((c, k) => mando(c, 'u' + k, D1)), dos = (o.d2 || []).map((c, k) => mando(c, 'f' + k, D2));      /* la parte que no se pulsa, ya repintada */
+      const cu = el('cuenta', [0, 20]), to = el('todos', o.todos || [0, 0, 0, 1]), pa = el('partida', o.partida), ma = el('mandos', [0, 0]), fu = el('fuera', [0, 0]), cerrar = el('cerrar', [0, 0]);
+      const dLista = { open: !o.cerrada, scrollTop: o.st, scrollHeight: o.alto, clientHeight: o.ventana };
+      if (o.viejo) pa.style.marginBottom = fu.style.paddingTop = fu.style.paddingBottom = ma.style.paddingBottom = '30px';
+      const filas = raiz => raiz === dl ? (pintado ? despues : antes) : raiz === D1 ? uno : raiz === D2 ? dos : [];
+      const $$ = (s, raiz) => filas(raiz).slice(), $ = (s, raiz) => s === '.qp' ? filas(raiz)[0] || null : ({ '#li-cuenta': cu, '#li-partida': pa, '#li-todos': to, '#li-mandos': ma, '#li-fuera': fu, '#li-dl': D1, '#li-dl2': D2, '.x': cerrar })[s] || null;
+      const measure = () => orden.push('mide'), guardarLuego = () => orden.push('guarda'), pintarLista = () => { orden.push('pinta con la cuenta en ' + cu.style.minHeight); pintado = true; };
+      ${aire}
+      ${fn}
+      mudar(['x', 'y'], o.boton === 'todos' ? to : o.boton === 'partida' ? pa : antes[o.i], !!o.tecla);
+      return JSON.stringify([dLista.scrollTop, pa.style.marginBottom || '', fu.style.paddingTop || '', fu.style.paddingBottom || '', ma.style.paddingBottom || '', foco, orden.join(), QUIERE.join() + '/' + MIOS.join()]);
+    })`);
+    /* una lista de 2 000 px en una ventana de 600, con filas de 45 px (y una de 89, de un lugar con mucho que decir), 46 px de la cabecera de «No están en pantalla», botones de 31 px, 14 px sobre el del final y 16 bajo «Poner todos» */
+    const fila = 45, alta = 89, cabecera = 46, boton = 31, sobre = 14, bajo = 16, lista = { st: 300, alto: 2000, ventana: 600, partida: [900, boton] }, tope = lista.alto - lista.ventana, hecho = 'mide,guarda,pinta con la cuenta en 20px', px = n => n > 0 ? n + 'px' : '';
+    const quitar = { ...lista, parte: 'li-dl', antes: [[100, fila], [145, fila], [190, fila], [235, fila]], i: 1, pulso: 177, despues: [[100, fila], [145, fila], [190, fila]], d2: [[235 + cabecera, fila], [235 + cabecera + fila, fila]] };
+    const ultimo = { ...lista, st: 0, parte: 'li-dl', antes: [[100, fila], [145, fila], [190, fila]], i: 2, pulso: 222, despues: [[100, fila], [145, fila]], d2: [[190 + cabecera, fila], [190 + cabecera + fila, fila]] };
+    const primero = { ...lista, st: 0, parte: 'li-dl', antes: [[100, fila], [145, fila], [190, fila]], i: 0, pulso: 102, despues: [[100, fila], [145, fila]], d2: [[190 + cabecera, fila]], todos: [100 - bajo - boton, boton] };
+    const poner = { ...lista, parte: 'li-dl2', antes: [[400, fila], [445, fila], [490, fila]], i: 0, pulso: 432, despues: [[445, fila], [490, fila]], partida: [535 + sobre, boton] };
+    const postrero = { ...lista, st: 800, parte: 'li-dl2', antes: [[400, fila], [445, alta]], i: 1, pulso: 520, despues: [[400 + alta, fila]], partida: [400 + alta + fila + sobre, boton] };
+    const fin = 354 + fila + sobre + boton, elUnico = { ...lista, st: 1300, alto: 1940, parte: 'li-dl2', antes: [[400, fila]], i: 0, pulso: 432, despues: [], partida: [fin - boton, boton] };
+    const volver = { ...lista, st: 700, boton: 'partida', partida: [[500, boton], [520, boton, 1]], pulso: 515, d2: [[520 - sobre - 2 * fila, fila], [520 - sobre - fila, fila]] };
+    const todos = { ...lista, st: 0, boton: 'todos', todos: [[150, boton], [150, boton, 1]], pulso: 165, d1: [[150 + boton + bajo, fila], [150 + boton + bajo + fila, fila]] };
+    for (const [que, o, debe, orden] of [
+      ['tras «Quitar», el siguiente sube solo a su sitio: la lista no se desplaza y el foco va con él, sin moverla', quitar, [300, '', '', '', '', [['d1', true]]]],
+      ['con el teclado, lo mismo, y el foco se trae a la vista', { ...quitar, tecla: 1 }, [300, '', '', '', '', [['d1', false]]]],
+      ['y el aire que dejó la pulsación anterior no se queda', { ...quitar, viejo: 1 }, [300, '', '', '', '', [['d1', true]]]],
+      ['tras «Poner», la lista sube el alto de la fila que se fue, para que el siguiente «Poner» quede donde se pulsó', poner, [300 + fila, '', '', '', '', [['d0', true]]]],
+      ['y si la lista se acaba antes, se le da ese aire al final', { ...poner, st: tope }, [tope + fila, px(fila), '', '', '', [['d0', true]]]],
+      ['tras quitar el último con la lista al principio, el anterior no puede bajar: lo que no está en pantalla se aparta del punto pulsado', ultimo, [0, '', px(222 + C - (190 + cabecera)), '', '', [['d1', true]]]],
+      ['y si la lista solo puede bajar un poco, baja lo que puede y ya no hay de qué apartarlo', { ...ultimo, st: 20 }, [0, '', '', '', '', [['d1', true]]]],
+      ['con el teclado no hay punto del que apartarlo', { ...ultimo, tecla: 1 }, [0, '', '', '', '', [['d1', false]]]],
+      ['si ya no cabe ninguno más y el primer «Poner» está apagado, tampoco', { ...ultimo, d2: [[190 + cabecera, fila, 1], [190 + cabecera + fila, fila, 1]] }, [0, '', '', '', '', [['d1', true]]]],
+      ['un toque que el navegador corrigió desde fuera de la casilla cuenta desde donde cayó, hasta su alcance', { ...ultimo, pulso: 5000 }, [0, '', px(235 + 2 * C - (190 + cabecera)), '', '', [['d1', true]]]],
+      ['sin saber dónde se levantó el dedo, cuenta el centro de la casilla', { ...ultimo, antes: [[100, fila], [145, fila], [190, alta]], pulso: undefined }, [0, '', px(190 + alta / 2 + C - (190 + cabecera)), '', '', [['d1', true]]]],
+      ['tras quitar el primero junto a su borde de arriba, «Poner todos», que sigue encendido, se aparta del punto: el aire va entre los dos y la lista se desplaza lo mismo', primero, [100 - bajo + Hh - 102, '', '', '', px(100 - bajo + Hh - 102), [['d0', true]]]],
+      ['y al final de la lista, igual: ese aire no pide otro al final', { ...primero, st: tope }, [tope + 100 - bajo + Hh - 102, '', '', '', px(100 - bajo + Hh - 102), [['d0', true]]]],
+      ['pulsado más abajo, «Poner todos» ya queda lejos', { ...primero, pulso: 130 }, [0, '', '', '', '', [['d0', true]]]],
+      ['si «Poner todos» está apagado, no hay de qué apartarse', { ...primero, todos: [100 - bajo - boton, boton, 1] }, [0, '', '', '', '', [['d0', true]]]],
+      ['ni si su fila no está en esa pantalla', { ...primero, todos: [100 - bajo - boton, boton, 0, 1] }, [0, '', '', '', '', [['d0', true]]]],
+      ['tras poner el último de su parte, el anterior ocupa su sitio y, si es más bajo, «Volver a los lugares de partida» se aparta del punto', postrero, [800 + alta - fila, '', '', px(520 + Hh - (445 + fila + sobre)), '', [['d0', true]]]],
+      ['y si además la lista se acaba, el aire del final es solo el que falta', { ...postrero, st: tope }, [tope + alta - fila, px(alta - fila - (520 + Hh - (445 + fila + sobre))), '', px(520 + Hh - (445 + fila + sobre)), '', [['d0', true]]]],
+      ['si con ese «Poner» los lugares vuelven a ser los de partida, «Volver a los lugares de partida» se apaga y no hay de qué apartarse', { ...postrero, partida: [400 + alta + fila + sobre, boton, 1] }, [800 + alta - fila, '', '', '', '', [['d0', true]]]],
+      ['tras poner el único que faltaba no queda mando en su parte: el final de la lista se queda por encima del punto, con aire, y el foco pasa a cerrar', elUnico, [1300 + fin + Hh - 400, px(fin + Hh - 400 - 40), '', '', '', [['cerrar', true]]]],
+      ['si el toque cayó por encima de la casilla, por encima de donde cayó', { ...elUnico, pulso: 390 }, [1300 + fin + Hh - 390, px(fin + Hh - 390 - 40), '', '', '', [['cerrar', true]]]],
+      ['y con el teclado, por encima de la casilla', { ...elUnico, tecla: 1 }, [1300 + fin + Hh - 400, px(fin + Hh - 400 - 40), '', '', '', [['cerrar', false]]]],
+      ['si quedan dos lugares, sus «Quitar» se apagan: el foco pasa a cerrar, no a un «Poner»', { ...ultimo, i: 0, pulso: 130, despues: [[100, fila, 1], [145, fila, 1]] }, [0, '', '', '', '', [['cerrar', true]]]],
+      ['«Volver a los lugares de partida» se queda donde estaba, apagado, aunque lo de arriba cambie de alto, y el foco pasa a cerrar', volver, [720, '', '', '', '', [['cerrar', true]]]],
+      ['pulsado junto a su borde de arriba, el último «Poner», que queda encima, se aparta del punto: el aire va entre los dos y la lista se desplaza eso de más', { ...volver, pulso: 497 }, [720 + 500 - sobre + C - 497, '', '', px(500 - sobre + C - 497), '', [['cerrar', true]]]],
+      ['y si la lista se acaba, el aire del final es el de antes', { ...volver, pulso: 497, st: tope }, [tope + 20 + 500 - sobre + C - 497, px(20), '', px(500 - sobre + C - 497), '', [['cerrar', true]]]],
+      ['si ya no cabe ninguno más y ese «Poner» está apagado, no hay de qué apartarse', { ...volver, pulso: 497, d2: [[520 - sobre - 2 * fila, fila, 1], [520 - sobre - fila, fila, 1]] }, [720, '', '', '', '', [['cerrar', true]]]],
+      ['con el teclado tampoco', { ...volver, pulso: 497, tecla: 1 }, [720, '', '', '', '', [['cerrar', false]]]],
+      ['un botón que siguiera encendido conservaría el foco', { ...volver, partida: [[500, boton], [500, boton]], d2: [[500 - sobre - fila, fila]] }, [700, '', '', '', '', [['partida', true]]]],
+      ['«Poner todos» se queda donde estaba, apagado, y el foco pasa a cerrar', todos, [0, '', '', '', '', [['cerrar', true]]]],
+      ['pulsado junto a su borde de abajo, el primer «Quitar», que queda debajo, se aparta del punto, y la lista no se desplaza', { ...todos, pulso: 186 }, [0, '', '', '', px(186 + C - (150 + boton + bajo)), [['cerrar', true]]]],
+      ['si la cuenta gana un renglón, la lista baja lo que mide, y el primer «Quitar» se aparta igual', { ...todos, pulso: 186, todos: [[150, boton], [170, boton, 1]], d1: [[170 + boton + bajo, fila]] }, [20, '', '', '', px(186 + C - (150 + boton + bajo)), [['cerrar', true]]]],
+      ['con el teclado no hay punto del que apartarlo', { ...todos, pulso: 186, tecla: 1 }, [0, '', '', '', '', [['cerrar', false]]]],
+      ['con la lista cerrada se mide y se guarda, y nada más', { ...quitar, cerrada: 1 }, [300, '', '', '', '', []], 'mide,guarda'],
+    ]) { let da; const quiere = j([...debe, orden || hecho, 'x,y/x,y']); try { da = prueba(o); } catch (e) { da = 'un error: ' + e.message; } if (da !== quiere) fail('mientras-app.js, mudar: ' + que + '; da', da, 'y debía dar', quiere); }
+  }
+}
 if (!tpl.includes('<p class="li-cuenta" id="li-cuenta" role="status"></p>\n  <div class="li-mandos" id="li-mandos" hidden><button type="button" class="chipb" id="li-todos"></button></div>\n  <dl id="li-dl"></dl>')) fail('mientras-template.html: «Poner todos» debe ir solo en su fila, bajo la cuenta de la lista de lugares y antes de la lista');
 if (!tpl.includes('    <dl id="li-dl2"></dl>\n  </div>\n  <button type="button" class="chipb" id="li-partida" hidden>{{t:lista.partida}}</button>\n</dialog>')) fail('mientras-template.html: «Volver a los lugares de partida» debe ir al final de la lista de lugares, lejos de «Poner todos»: juntos, uno ocupaba el sitio del otro bajo el dedo');
 if (!css.includes('#d-lista .li-mandos{display:flex;margin:2px 0 16px}') || !css.includes('#li-partida{margin-top:14px}')) fail('mientras-styles.css ya no da a los dos mandos de la lista de lugares la separación que se midió para que cada uno responda en sus 44 px');
@@ -787,7 +880,8 @@ if ((codigo.match(/\bMIOS = /g) || []).length !== 3 || /\.l = g\.l/.test(codigo)
       ['el foco, en «Poner todos», que sigue encendido: no se toca', { lista: 1, activo: { ...enLista } }, [['lista'], []]],
       ['el foco, en «Poner todos», que al repintar se apaga (ya no caben dos): a cerrar', { lista: 1, activo: { ...enLista }, apaga: 1 }, [['lista'], [['cerrar', true]]]],
       ['el foco, en «Poner todos», y su fila se esconde (la pantalla encoge): a cerrar', { lista: 1, activo: { ...enLista }, esconde: 1 }, [['lista'], [['cerrar', true]]]],
-      ['el foco, en «Volver a los lugares de partida», que se esconde (llega un enlace con los de partida): a cerrar', { lista: 1, activo: { ...enLista }, esconde: 1 }, [['lista'], [['cerrar', true]]]],
+      ['el foco, en «Volver a los lugares de partida», que al repintar se apaga (llega un enlace con los de partida): a cerrar', { lista: 1, activo: { ...enLista }, apaga: 1 }, [['lista'], [['cerrar', true]]]],
+      ['y si se esconde, con el recorrido que abre otro enlace: a cerrar', { lista: 1, activo: { ...enLista }, esconde: 1 }, [['lista'], [['cerrar', true]]]],
       ['el foco, fuera de la lista: no se toca', { lista: 1, activo: { nombre: 'otro' } }, [['lista'], []]],
       ['sin nada con el foco no falla', { lista: 1, sinFoco: 1 }, [['lista'], []]],
       ['con la ficha abierta pinta la ficha: el foco, en un enlace a su fuente, pasa al mismo enlace', { ficha: 1, activo: { en: 'ficha' }, n0: 3, i0: 1, n1: 3, destruye: 1 }, [['ficha'], [['enlace1', true]]]],

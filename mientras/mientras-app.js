@@ -569,8 +569,8 @@ function verFicha() { const o = ficha; dFicha.close(); if (o.tipo !== 'h' && S.s
    los de partida, y solo ahí: depende de la pantalla y no de lo que se quite o se ponga, para que la lista no se mueva bajo el
    dedo. Cuando no hay dos que poner, que para uno ya está su «Poner», el mando se apaga y no se esconde. La cuenta dice además
    si alguno de los pedidos espera sitio, con su nombre como va en una frase («el área maya», y no el rótulo de su fila), y,
-   cuando quedan dos, que no se quitan más. Al final, «Volver a los lugares de partida», si no son los que hay. Con el recorrido
-   abierto se ven los de partida, y aquí ni se quita ni se pone */
+   cuando quedan dos, que no se quitan más. Al final, «Volver a los lugares de partida», apagado mientras son los que hay: tampoco
+   se esconde. Con el recorrido abierto se ven los de partida, y aquí ni se quita ni se pone */
 function pintarLista() {
   const [a, b] = corte(), s = dura() ? S.sel : null, fijo = S.paso >= 0; let k = 0; items = [];
   txt($('#li-tit'), prose(a === b ? T.f.enAno(fAno(anoDe())) : s ? nombre(s).n : T.f.deA(fAno(a), b > hoy ? T.ui.hoy : fAno(b))));
@@ -586,28 +586,59 @@ function pintarLista() {
   };
   htm($('#li-dl'), LS.map(l => fila(l, false)).join('')); htm($('#li-dl2'), fuera.map(l => fila(l, true)).join(''));
   txt($('#li-cuenta'), prose(fijo ? T.ui['lista.recorrido'] : T.f.enPantalla(LS.length, TODOS.length, sitio, espera.map(id => T.lugares[id].s || T.lugares[id].n), QUIERE.length <= MTT.MIN_LUGARES)));
-  $('#li-fuera').hidden = !fuera.length; $('#li-lleno').hidden = fijo || sitio > 0 || !fuera.length; $('#li-partida').hidden = fijo || !MTT.escribe(QUIERE, DEFECTO);
+  $('#li-fuera').hidden = !fuera.length; $('#li-lleno').hidden = fijo || sitio > 0 || !fuera.length; $('#li-partida').hidden = fijo; $('#li-partida').disabled = !MTT.escribe(QUIERE, DEFECTO);
   const mas = fijo ? 0 : Math.min(sitio, fuera.length), bt = $('#li-todos');
   $('#li-mandos').hidden = fijo || Math.min(L.tope, TODOS.length) - DEFECTO.length < 2; bt.disabled = mas < 2; txt(bt, prose(T.f.ponerTodos(mas, mas < 2 || mas === fuera.length)));
 }
 let items = [];
-function abrirLista() { pintarLista(); abrir('#d-lista'); dLista.scrollTop = 0; quitarPista(); }
+function abrirLista() { sinAire(true); pintarLista(); abrir('#d-lista'); dLista.scrollTop = 0; quitarPista(); }
 /* Quitar o poner un lugar cambia el dibujo en el acto: se vuelve a medir, a pintar y a leer, y se guarda: desde ese momento son
-   los lugares del visitante (MIOS), se hubiera llegado como se hubiera llegado. En la lista, el foco se
-   queda en el mando que ocupa el sitio del que se ha pulsado, para seguir desde ahí; si en su parte no queda ninguno, pasa al
-   primero de la otra, y si tampoco, a cerrar. Tras «Poner todos», que se queda apagado donde estaba, pasa a cerrar: lo que sigue
-   es mirar el dibujo */
-function mudar(quiere, b) {
-  const dl = b && b.closest('dl'), i = dl ? $$('.qp', dl).indexOf(b) : 0;
-  QUIERE = MIOS = quiere; measure(); guardarLuego(); if (!dLista.open) return; pintarLista();
-  const v = dl ? $$('.qp:not(:disabled)', dl) : [], f = v[Math.min(i, v.length - 1)] || (b && !dl ? null : $('.qp:not(:disabled)', dLista)) || $('.x', dLista); f.focus();
+   los lugares del visitante (MIOS), se hubiera llegado como se hubiera llegado.
+   En la lista, lo pulsado no cambia de sitio: donde estaba queda el mando que ocupa su lugar, que tras «Quitar» o «Poner» es el
+   siguiente de su parte, o el último si lo era él, y tras «Poner todos» o «Volver a los lugares de partida», él mismo, apagado.
+   Así, otra pulsación en el mismo punto hace lo mismo que la anterior o no hace nada, y nunca lo contrario: ni quita un lugar
+   tras poner otro ni lo pone tras quitarlo. Para eso la lista se desplaza lo justo y, si se acaba antes, se le da aire al final.
+   Junto al punto pulsado no queda un mando encendido de otra clase, ni por encima ni por debajo. El vecino de la parte pulsada
+   (el primer «Poner» de los que no están en pantalla, tras «Quitar»; «Volver a los lugares de partida», tras «Poner»; «Poner
+   todos», tras quitar el primer lugar; y la casilla de al lado, tras pulsar uno de esos dos mandos) se aparta con aire lo que
+   haga falta, porque el navegador lleva al mando más cercano el toque que cae junto a uno: medido, hasta a 14 px, y a 16 ya no
+   (CORRIGE les suma un margen, por si el dedo no repite el punto exacto). Por eso el punto es donde se levantó el dedo (pulso),
+   no donde dice el click, que ya llega corregido. El aire que va por encima de lo pulsado lo baja, y la lista se desplaza eso
+   de más. Si en su parte no queda ningún mando, porque se ha puesto el último que faltaba, bajo el punto queda el final de la
+   lista, en blanco. Y la cuenta de arriba no encoge mientras la lista está abierta: al principio de la lista no hay
+   desplazamiento con que compensarlo.
+   Primero se mide todo y después se escribe, con el desplazamiento al final: un cambio de alto hecho después lo recolocaría el
+   navegador por su cuenta, que ancla lo que se ve cuando algo crece más arriba.
+   El foco va con el mando que queda en el sitio, para seguir desde ahí; si está apagado o no lo hay, pasa a cerrar, que lo que
+   sigue es mirar el dibujo, y no a un mando de la otra parte, que con otro Intro haría lo contrario. Con el teclado (tecla), lo
+   que toma el foco se trae a la vista; con el dedo o el ratón, el foco no mueve la lista */
+const CORRIGE = 20, HOLGURA = 27;      /* hasta dónde corrige el navegador un toque (menos de 16 px), con 4 de margen; y eso más lo que «Poner todos» y «Volver a los lugares de partida» responden por fuera de su caja, que son hasta 6,6 px */
+let pulso = null;
+dLista.addEventListener('pointerup', e => { pulso = e.clientY; }, true);
+function sinAire(todo) { const f = $('#li-fuera'); $('#li-partida').style.marginBottom = f.style.paddingTop = f.style.paddingBottom = $('#li-mandos').style.paddingBottom = ''; if (todo) $('#li-cuenta').style.minHeight = ''; }
+function mudar(quiere, b, tecla) {
+  const d1 = $('#li-dl'), d2 = $('#li-dl2'), dl = b.closest('dl'), i = dl ? $$('.qp', dl).indexOf(b) : 0, cu = $('#li-cuenta'), to = $('#li-todos'), pa = $('#li-partida');
+  const caja = e => (e.matches('.qp') ? e.parentNode : e).getBoundingClientRect(), r = caja(b);      /* donde responde un mando: «Quitar» y «Poner», en toda su casilla */
+  const py = tecla ? null : pulso === null ? (r.top + r.bottom) / 2 : clamp(pulso, r.top - CORRIGE, r.bottom + CORRIGE);
+  QUIERE = MIOS = quiere; measure(); guardarLuego(); if (!dLista.open) return;
+  cu.style.minHeight = cu.getBoundingClientRect().height + 'px'; pintarLista(); sinAire();
+  const v = dl ? $$('.qp', dl) : [b], s = v[Math.min(i, v.length - 1)], st = dLista.scrollTop, max = dLista.scrollHeight - dLista.clientHeight;
+  const y = Math.max(0, st + (s ? caja(s).top - r.top : caja(pa).bottom + HOLGURA - (py === null ? r.top : Math.min(r.top, py))));      /* adónde se desplaza la lista */
+  /* lo que le falta a un vecino de otra clase, si está encendido, para quedar lejos del punto: al de encima se le mide el borde de abajo, y al de debajo, el de arriba */
+  const falta = (e, lado) => { if (!s || py === null || !e || e.disabled || e.closest('[hidden]')) return 0; const c = caja(e)[lado] - (y - st), m = e.matches('.qp') ? CORRIGE : HOLGURA; return Math.max(0, lado === 'top' ? py + m - c : c + m - py); };
+  const g = falta(dl === d1 ? to : b === pa ? $$('.qp', d2).pop() : null, 'bottom'), h = falta(b === to ? $('.qp', d1) : dl === d1 ? $('.qp', d2) : dl ? pa : null, 'top');
+  if (g) $(dl ? '#li-mandos' : '#li-fuera').style.paddingBottom = g + 'px';      /* el aire de encima baja lo pulsado: la lista se desplaza eso de más */
+  if (h) $(b === to ? '#li-mandos' : '#li-fuera').style[dl === d1 ? 'paddingTop' : 'paddingBottom'] = h + 'px';
+  if (y > max + h) pa.style.marginBottom = y - max - h + 'px';
+  dLista.scrollTop = y + g;
+  (s && !s.disabled ? s : $('.x', dLista)).focus({ preventScroll: !tecla });
 }
 dLista.addEventListener('click', e => {
   const b = e.target.closest('.ir'), q = e.target.closest('.qp'); if (b) abrirFicha(items[+b.dataset.k]);
-  else if (q && !q.disabled) mudar(q.dataset.q === 'pon' ? MTT.pon(QUIERE, q.dataset.l, DEFECTO) : MTT.quita(QUIERE, q.dataset.l), q);
+  else if (q && !q.disabled) mudar(q.dataset.q === 'pon' ? MTT.pon(QUIERE, q.dataset.l, DEFECTO) : MTT.quita(QUIERE, q.dataset.l), q, !e.detail);
 });
-$('#li-partida').addEventListener('click', () => mudar(DEFECTO.slice(), null));
-$('#li-todos').addEventListener('click', e => mudar(MTT.ponTodos(QUIERE, DEFECTO, RESERVA, L.tope), e.currentTarget));
+$('#li-partida').addEventListener('click', e => mudar(DEFECTO.slice(), e.currentTarget, !e.detail));
+$('#li-todos').addEventListener('click', e => mudar(MTT.ponTodos(QUIERE, DEFECTO, RESERVA, L.tope), e.currentTarget, !e.detail));
 /* Una ventana abierta, la lista de lugares o una ficha, dice lo que el dibujo enseña ahora, no lo que enseñaba al abrirse. Se
    vuelve a pintar cada vez que la lectura se rehace (leer1), que es cuando cambia el corte, lo elegido, los lugares que se ven o
    el tamaño de la pantalla, lo cambie quien lo cambie: otro enlace que llega con ella abierta, el móvil que gira, la ventana que
