@@ -112,7 +112,8 @@ function conTiempo(HITOS, DE, EN) {
 
 /* Los lugares listos para dibujar, y los hitos. Cada estado y cada reinado: { id, lugar, tipo: 'e' | 'r', i, z, im, zm…,
    tramos }; los reinados de otro lugar que se le prestan a este llevan `en`, dónde se dibujan, y `de`, el estado que los trae.
-   Cada hito: { id, en, p, x, y } */
+   Quien en su casa es ajeno a los estados de la fila lo sigue siendo donde se le presta, salvo que el préstamo diga `suyo`:
+   Alejandro no es un seléucida ni un Ptolomeo, y en Grecia es el rey de Macedonia. Cada hito: { id, en, p, x, y } */
 function monta({ LUGARES, HITOS, ESTADOS, REINADOS }, hoy) {
   const H = Object.create(null);
   for (const [id, [en, lecturas, op]] of Object.entries(HITOS)) {
@@ -129,9 +130,9 @@ function monta({ LUGARES, HITOS, ESTADOS, REINADOS }, hoy) {
   });
   const de = Object.fromEntries(LS.map(l => [l.id, l]));
   LUGARES.forEach((l, k) => {
-    for (const [otro, id, { solo, sin } = {}] of l.prestado || []) {
+    for (const [otro, id, { solo, sin, suyo } = {}] of l.prestado || []) {
       const e = LS[k].E.find(x => x.id === id);
-      for (const r of de[otro].R) if (r.lugar === otro && r.zm > e.im && r.im < e.zm && (!solo || solo.includes(r.id)) && (!sin || !sin.includes(r.id))) LS[k].R.push(Object.assign({}, r, { en: l.id, de: id, im: Math.max(r.im, e.im), zm: Math.min(r.zm, e.zm), fi: Math.max(r.fi, e.fi), fz: Math.min(r.fz, e.fz) }));
+      for (const r of de[otro].R) if (r.lugar === otro && r.zm > e.im && r.im < e.zm && (!solo || solo.includes(r.id)) && (!sin || !sin.includes(r.id))) LS[k].R.push(Object.assign({}, r, { en: l.id, de: id, im: Math.max(r.im, e.im), zm: Math.min(r.zm, e.zm), fi: Math.max(r.fi, e.fi), fz: Math.min(r.fz, e.fz) }, suyo && { ajeno: 0 }));
     }
   });
   for (const l of LS) {

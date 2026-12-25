@@ -1,7 +1,7 @@
 /* Lo que dice cada fuente de «Mientras tanto», tecleado otra vez desde los apuntes que se tomaron al leerlas y sin mirar
    mientras-data.js: la comprobación exige que las dos listas digan lo mismo, en los dos sentidos. Es un módulo de Node y no
    entra en el HTML. Se leyeron el 23 de diciembre de 2026; las de Corea, Inglaterra, Etiopía y el área maya, el 24; las de
-   Alemania y Rusia, el 25.
+   Alemania, Rusia, Grecia y Camboya, el 25.
 
    Cada fuente lleva sus lecturas separadas por comas: «han -206», un suceso; «trajano 98..117», un reinado, y «juana 1504..»,
    solo uno de sus extremos. Los signos son los de los datos: ~, la fuente dice «hacia»; a/b, da un intervalo (o una expresión
@@ -256,7 +256,8 @@ module.exports = {
   eisl: `nader-en-delhi 1739`,
   lfv: `felipe5 ..1724, luis1 1724..1724, felipe5b 1724..1746`,
   plui: `felipe5 ..1724, luis1 1724..1724, felipe5b 1724..1746`,
-  mgri: `alejandro -336..-323`,
+  mgri: `alejandro -336..-323, filipo2-rey -360/-359, filipo2-macedonia -360/-359..-336, antigono-gonatas ~-277..-239, demetrio2-macedonia -239..-229, antigono-doson ~-229..-222, filipo5-macedonia -222..-179,
+    perseo -179..-168, pidna -168`,
   lale: `alejandro -336..-323`,
   cbey: `ankara 1402`,
   mkof: `kofun ~300`,
@@ -531,6 +532,66 @@ module.exports = {
   ieup: `sviatopolk2 1093..1113`,
   uspb: `san-petersburgo 1703`,
   napr: `napoleon-en-moscu 1812`,
+
+  /* ---------- Grecia: leídas el 25 de diciembre de 2026 (los reyes de Macedonia de la lista del Met, mgri, arriba, con Alejandro) ---------- */
+  'met 03/eus': `minoicos-empiezan ~-3000, palacios-de-creta ~-2000, micenicos-empiezan ~-1600, minoicos-acaban ~-1100, micenicos-acaban ~-1100`,
+  'met 04/eusb': `primeros-juegos-olimpicos ~-776, democracia-ateniense -508/-507, guerras-medicas -490/-479, partenon -449/-432, atenas-vencida -404, filipo2-rey -359, queronea -338, corinto-destruida -146`,
+  'met 05/eusb': `herulos-en-atenas 267, gre-bizancio 330, ultimos-juegos-olimpicos 391/426`,
+  'met 07/eusb': `cuarta-cruzada 1204`,
+  'met 08/eusb': `grecia-otomana 1460`,
+  lgra: `micenicos-empiezan -2000, micenicos-acaban -1100, ciudades-griegas -800/-751, primeros-juegos-olimpicos -776, democracia-ateniense -510, guerras-medicas -490/-479, atenas-vencida -404, filipo2-rey -359, queronea -338,
+    antigono-gonatas -277.., filipo5-macedonia -221..-179, corinto-destruida -146, herulos-en-atenas 267, gre-bizancio 395, ultimos-juegos-olimpicos 395, grecia-otomana 1453`,
+  lgrm: `gre-bizancio 395, cuarta-cruzada 1204, grecia-otomana 1456, guerra-de-independencia-griega 1821, epidauro 1822, grecia-independiente 1830, reino-de-grecia 1832, oton1-grecia 1832..1862, jorge1-grecia 1863..1913,
+    constantino1-grecia 1913..1917, alejandro1-grecia 1917..1920, constantino1b-grecia 1920..1922, jorge2-grecia 1922.., republica-griega 1924, jorge2-vuelve 1935, jorge2b-grecia 1935..1947, pablo1-grecia 1947..1964,
+    constantino2-grecia 1964..1973, golpe-de-los-coroneles 1967, cae-la-junta 1974`,
+  lgrv: `cae-la-junta 1974`,
+  lmno: `minoicos-empiezan ~-2600, palacios-de-creta -2000, minoicos-acaban ~-1100`,
+  lacr: `partenon -447/-432`,
+  lmac: `filipo2-rey -359, filipo2-macedonia -359..-336, antigono-gonatas -276.., pidna -168`,
+  llat: `cuarta-cruzada 1204`,
+  lgon: `antigono-gonatas -276..-239`,
+  ldm2: `demetrio2-macedonia -239..-229`,
+  ldos: `antigono-doson -229..-221`,
+  lfi5: `filipo5-macedonia -221..-179`,
+  lprs: `perseo -179..-168, pidna -168`,
+  loto: `reino-de-grecia 1832, oton1-grecia 1832..1862`,
+  lgj1: `jorge1-grecia 1863..1913`,
+  lco1: `constantino1-grecia 1913..1917, constantino1b-grecia 1920..1922`,
+  lalx: `alejandro1-grecia 1917..1920`,
+  lgj2: `jorge2-grecia 1922..1924, republica-griega 1924, jorge2-vuelve 1935, jorge2b-grecia 1935..1947`,
+  lpa1: `pablo1-grecia 1947..1964`,
+  lco2: `constantino2-grecia 1964..1973`,
+  ljo1: `juegos-de-atenas 1896`,
+  wath: `grecia-otomana 1458`,
+  hpar: `epidauro 1822, reino-de-grecia 1832, oton1-grecia 1832..1862, jorge1-grecia 1863.., golpe-de-los-coroneles 1967, cae-la-junta 1974`,
+  ggre: `corinto-destruida -146, guerra-de-independencia-griega 1821, grecia-independiente 1830, oton1-grecia ..1862, jorge1-grecia ..1913, jorge2b-grecia ..1947, pablo1-grecia 1947..1964, constantino2-grecia 1964..1973,
+    golpe-de-los-coroneles 1967, cae-la-junta 1974`,
+  coia: `juegos-de-atenas 1896`,
+
+  /* ---------- Camboya: leídas el 25 de diciembre de 2026 ---------- */
+  'met 05/sse': `funan-empieza ~50`,
+  'met 06/sse': `chenla-empieza 500/600, angkor-empieza 802, yasodharapura 889/912`,
+  'met 07/sse': `angkor-wat 1113/1145, cham-en-angkor 1177, jayavarman8 1243..1295`,
+  'met 08/sse': `angkor-cae 1431`,
+  mnc: `jayavarman2 802..~835, jayavarman3 ~842..877, indravarman1 877..889, yasovarman1 889..910, harshavarman1 910..~922, isanavarman2 ~922..928, jayavarman4 ~921..940, harshavarman2 940..944, rajendravarman 944..968,
+    jayavarman5 968..~1000, udayadityavarman1 1000..1001, jayaviravarman 1002..1010, suryavarman1 1002..~1049, udayadityavarman2 1050..1066, harshavarman3 1066..1080, jayavarman6 1080..1107, dharanindravarman1 1107..1113,
+    suryavarman2 1113..1150, yasovarman2 ~1150..1165, tribhuvanadityavarman 1165..1177, jayavarman7 1181..~1210, indravarman2 1210..1243, jayavarman8 1243..~1295, srindravarman 1295..1307, srindrajayavarman 1307..1327`,
+  lcam: `funan-empieza 1/100, chenla-empieza ~550, angkor-empieza 802, jayavarman2 802..~836, yasovarman1 889..900, rajendravarman 944..968, suryavarman1 1002..1050, suryavarman2 1113.., cham-en-angkor 1177,
+    jayavarman7 1181..1218, angkor-cae 1431, ponhea-yat 1441..1467, ang-chan1 1516..1566, ang-chan2 1806..1834, ang-mei 1835.., ang-duong 1847..1859, norodom 1859..1904, protectorado-de-camboya 1863, sisowath 1904..1927,
+    monivong 1927..1941, sihanouk 1941..1955, camboya-independiente 1953, suramarit 1955..1960, republica-jemer 1970, jemeres-rojos 1975, vietnam-en-camboya 1979, paz-de-paris-camboya 1991, monarquia-de-camboya-vuelve 1993,
+    sihanouk-b 1993..2004, sihamoni 2004..`,
+  lemc: `protectorado-de-camboya 1863`,
+  lang: `ang-duong 1845..1860`,
+  lnor: `norodom 1859..1904, protectorado-de-camboya 1863`,
+  lsis: `sisowath 1904..1927, monivong 1927..1941`,
+  lsih: `sihanouk 1941..1955, camboya-independiente 1953, suramarit 1955..1960, republica-jemer 1970, monarquia-de-camboya-vuelve 1993, sihanouk-b 1993..2004`,
+  lsmo: `sihamoni 2004..`,
+  wkhm: `angkor-empieza 802, angkor-wat 1122, cham-en-angkor 1177, jayavarman7 1181..1215, angkor-cae 1431`,
+  gkhm: `angkor-empieza 802, yasodharapura 889, suryavarman1 1002.., angkor-cae 1431`,
+  gcam: `angkor-cae 1431, protectorado-de-camboya 1863, sihanouk 1941..1955, suramarit 1955..1960, republica-jemer 1970, jemeres-rojos 1975, vietnam-en-camboya 1979, paz-de-paris-camboya 1991, monarquia-de-camboya-vuelve 1993`,
+  wmei: `ang-chan2 1797..1835, ang-mei 1835..1847`,
+  gsih: `sihanouk 1941.., jemeres-rojos 1975, vietnam-en-camboya 1979`,
+  dfca: `camboya-independiente 1953, jemeres-rojos 1975, vietnam-en-camboya 1979, paz-de-paris-camboya 1991, monarquia-de-camboya-vuelve 1993, sihanouk-b 1993..2004, sihamoni 2004..`,
 };
 
 /* Los papas: el Vaticano y la Catholic Encyclopedia coinciden en todos los años */
