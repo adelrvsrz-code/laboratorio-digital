@@ -887,7 +887,7 @@ const ESTADOS = {
     ['aksum', 'aksum-empieza', 'aksum-acaba'],
     ['zague', 'zague-empieza', 'salomonica-empieza'],
     ['salomonica', 'salomonica-empieza', 'haile-selassie-cae', { r: 1 }],
-    ['etiopia-italiana', 'italia-invade-etiopia', 'etiopia-liberada', { o: 1 }],
+    ['etiopia-italiana', 'italia-invade-etiopia', 'etiopia-liberada', { o: 1, v: 1 }],
     ['derg', 'haile-selassie-cae', 'derg-cae'],
     ['etiopia', 'derg-cae', null, { v: -1 }],
   ],
@@ -1029,7 +1029,8 @@ const IMPERIOS = { persia: '#a486d7', roma: '#b8492e', califato: '#b49a2f', caro
    su estado ya no está (Pío IX, papa hasta 1878, no es del Reino de Italia) o empieza antes que él (Ciro reinaba ya bajo los
    medos), o las fuentes no coinciden en cuándo llega su estado (Ieyasu y el sogunato de Edo). ajeno: reina aquí sin ser de ninguno
    de los estados de la fila, y el rótulo del corte no lo une a ninguno (Alejandro no es un seléucida, ni José I un Borbón, ni Sher
-   Shah un mogol). sede: la ciudad en que reina, donde no hubo un estado sino muchas ciudades, cada una con su rey (el área maya):
+   Shah un mogol). fuera: [desde, hasta], los años enteros en que sigue en su lista pero está fuera del país y no lo gobierna: la
+   frase no lo nombra (Constantino II de Grecia desde 1968; Haile Selassie de 1937 a 1940). sede: la ciudad en que reina, donde no hubo un estado sino muchas ciudades, cada una con su rey (el área maya):
    dos de sedes distintas reinan a la vez de verdad, por poco que coincidan, y ninguno releva al otro. Quien reinó dos veces lleva dos líneas. En China cada línea es una era, no una persona: Zhengtong y Tianshun son el mismo emperador. Se dibujan debajo de su estado. Donde un lugar pasa a manos de otro
    (Nueva España, Egipto otomano…), reinan los de aquel: `prestado`, en LUGARES */
 const S1 = { t: 'sogun' }, TK = { t: 'sogun', de: 'edo' }, QQ = { de: 'ira-qara' }, AQ = { de: 'ira-aq' }, ML = { de: 'mali' }, SF = { de: 'safavidas' }, AJ = { ajeno: 1 }, REY = { t: 'rey' };
@@ -1099,8 +1100,8 @@ const REINADOS = {
     ['filipo2-macedonia', 'mgri:-360/-359..-336 lmac:-359..-336'], ['antigono-gonatas', 'mgri:~-277..-239 lgra:-277.. lgon:-276..-239 lmac:-276..'], ['demetrio2-macedonia', 'mgri+ldm2:-239..-229'],
     ['antigono-doson', 'mgri:~-229..-222 ldos:-229..-221'], ['filipo5-macedonia', 'mgri:-222..-179 lfi5+lgra:-221..-179'], ['perseo', 'mgri+lprs:-179..-168'],
     ['oton1-grecia', 'loto+lgrm+hpar:1832..1862 ggre:..1862'], ['jorge1-grecia', 'lgj1+lgrm:1863..1913 hpar:1863.. ggre:..1913'], ['constantino1-grecia', 'lco1+lgrm:1913..1917'], ['alejandro1-grecia', 'lalx+lgrm:1917..1920'],
-    ['constantino1b-grecia', 'lco1+lgrm:1920..1922'], ['jorge2-grecia', 'lgj2:1922..1924 lgrm:1922..'], ['jorge2b-grecia', 'lgj2+lgrm:1935..1947 ggre:..1947'], ['pablo1-grecia', 'lpa1+lgrm+ggre:1947..1964'],
-    ['constantino2-grecia', 'lco2+lgrm+ggre:1964..1973', { de: 'reino-de-grecia2' }],
+    ['constantino1b-grecia', 'lco1+lgrm:1920..1922'], ['jorge2-grecia', 'lgj2:1922..1924 lgrm:1922..'], ['jorge2b-grecia', 'lgj2+lgrm:1935..1947 ggre:..1947', { fuera: [1942, 1947] }], ['pablo1-grecia', 'lpa1+lgrm+ggre:1947..1964'],
+    ['constantino2-grecia', 'lco2+lgrm+ggre:1964..1973', { de: 'reino-de-grecia2', fuera: [1968] }],
   ],
   ana: [
     ['justiniano', 'mbiz+lbiz:527..565'], ['basilio2', 'mbiz+lbiz:976..1025'],
@@ -1134,7 +1135,7 @@ const REINADOS = {
     ['zara-yaqob', 'met+wabi+ebs1+dzar:1434..1468'], ['baeda-maryam', 'ebs1:1468..1478'], ['naod', 'ebs1+pemm:1494..1508'], ['lebna-dengel', 'leti+ebs1+dsus+pemm:1508..1540'], ['galawdewos', 'leti+ebs1:1540..1559'],
     ['sarsa-dengel', 'leti+dsus+pemm:1563..1597'], ['yaqob', 'dsus:1597..1603'], ['za-dengel', 'dsus+ebs2:1603..1604'], ['yaqob-b', 'ebs2:1604..1606 dsus+bsus:..1607'], ['susenyos', 'leti+ebs2+dsus+bsus:1607..1632'],
     ['fasilides', 'leti+met+ebs2+dsus+dyoh:1632..1667'], ['yohannes1', 'met+ebs2+dyoh:1667..1682'], ['iyasu1', 'met:1682.. ebs2:1682..1706 diya+dyoh:1682..1705'], ['bakaffa', 'dmen:1721..1730'], ['iyasu2', 'leti+dmen:1730..1755'], ['iyoas', 'dmen:1755..1769'],
-    ['tewodros2', 'leti+met+dhai:1855..1868'], ['yohannes4', 'leti+met:1872..1889'], ['menelik2', 'leti+met.10afa+wabi+dhai+pemm+ebs3:1889..1913 epan:..1913'], ['zewditu', 'leti:1916.. ebs3+epan:1916..1930 dhai:1917..1930'], ['haile-selassie', 'leti+wabi+dhai+ebs3:1930..1974 epan:1930..'],
+    ['tewodros2', 'leti+met+dhai:1855..1868'], ['yohannes4', 'leti+met:1872..1889'], ['menelik2', 'leti+met.10afa+wabi+dhai+pemm+ebs3:1889..1913 epan:..1913'], ['zewditu', 'leti:1916.. ebs3+epan:1916..1930 dhai:1917..1930'], ['haile-selassie', 'leti+wabi+dhai+ebs3:1930..1974 epan:1930..', { fuera: [1937, 1941] }],
   ],
   mes: [
     ['sargon', 'mmes:-2340..-2285'], ['hammurabi', 'mmes:-1792..-1750 lmes:-1793..-1750'], ['asurnasirpal2', 'mmes+lmes:-883..-859'], ['asurbanipal', 'mmes:-668..-627 lmes:-669..~-627'], ['nabucodonosor2', 'mmes:-604..-562 lmes:-605..-562'],
@@ -1145,7 +1146,7 @@ const REINADOS = {
     ['timur', 'misl+met:1370..1405 lira:1360..1405', { durante: 'timuridas' }], ['shahruj', 'misl+ltim:1405..1447 icro:1405..', { de: 'timuridas' }], ['qara-yusuf', 'hqar:1406..1420', QQ], ['iskandar', 'hqar:1420..1438', QQ], ['jahan-shah', 'icro+hqar:1438..1467 met.08wam:1439..1467', QQ], ['uzun-hasan', 'iaq+lira:1468.. iaq+icro:..1478', AQ], ['yaqub', 'iaq:1478..1490', AQ],
     ['ismail1', 'misl+icro+lsaf:1501..1524'], ['tahmasp1', 'misl+icro+lsaf:1524..1576'], ['ismail2', 'misl:1576..1578 icro:1576..1577'], ['jodabande', 'misl:1578..1588 icro:1578..1587'], ['abas1', 'misl+lsaf:1587..1629 icro:1588..1629'], ['safi1', 'misl+icro:1629..1642'], ['abas2', 'misl:1642..1666 icro:1642.. lsaf:..1667'], ['soleiman1', 'misl+icro:1666..1694'], ['husein', 'misl+icro+lsaf:1694..1722'],
     ['tahmasp2', 'misl+icro:1722..1732', SF], ['abas3', 'misl:1732.. lsaf+icro:1732..1736', SF], ['nader', 'misl+icro+lira:1736..1747'], ['karim-jan', 'misl+icro+lira:1750..1779'], ['ali-murad', 'misl+icro:1779..1785'], ['yafar', 'misl+icro:1785..1789'], ['lotf-ali', 'misl+icro:1789..1794'],
-    ['aga-mohamed', 'misl:..1797 icro+lira:1796..1797'], ['fath-ali', 'misl+lira:1797..1834 icro:1797..'], ['mohamed-kayar', 'misl+lira:1834..1848'], ['nasereddin', 'misl+lira:1848..1896'], ['mozafareddin', 'misl+lira:1896..1907'], ['mohamed-ali-kayar', 'misl+lira:1907..1909'], ['ahmad-kayar', 'misl:1909..1924 lira:1909..1925'],
+    ['aga-mohamed', 'misl:..1797 icro+lira:1796..1797'], ['fath-ali', 'misl+lira:1797..1834 icro:1797..'], ['mohamed-kayar', 'misl+lira:1834..1848'], ['nasereddin', 'misl+lira:1848..1896'], ['mozafareddin', 'misl+lira:1896..1907'], ['mohamed-ali-kayar', 'misl+lira:1907..1909'], ['ahmad-kayar', 'misl:1909..1924 lira:1909..1925', { fuera: [1924] }],
   ],
   ind: [
     ['asoka', 'met:~-273..~-232 lind:~-269..~-233'], ['harshavardhana', 'met:~606..~647 lind:606..647'],
