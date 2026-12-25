@@ -602,13 +602,26 @@ for (const [k, v] of Object.entries(REINADOS)) { const w = Object.fromEntries(v.
    estados firmes, y no es el año de un relevo, se sabe de cuál es. Y de quién es cada uno, tecleado aparte para los casos que se
    prestan a error: «-», de ninguno */
 { for (const [k, v] of Object.entries(REINADOS)) for (const [id, , op = {}] of v) {
-    if (Object.keys(op).some(q => !['t', 'g', 'durante', 'de', 'ajeno', 'sede'].includes(q)) || op.ajeno && op.de) fail('el reinado', id, 'lleva una opción que no existe, o es ajeno y de un estado a la vez');
+    if (Object.keys(op).some(q => !['t', 'g', 'durante', 'de', 'ajeno', 'sede', 'fuera'].includes(q)) || op.ajeno && op.de) fail('el reinado', id, 'lleva una opción que no existe, o es ajeno y de un estado a la vez');
     for (const q of ['de', 'durante']) if (op[q] && !ESTADOS[k].some(e => e[0] === op[q])) fail('el reinado', id, 'dice ser de un estado que no está en su fila:', op[q]);
   }
   /* quién es ajeno a todos los estados de su fila, tecleado aparte: José I en España; Alejandro en Irán, de donde lo toman
      prestado Egipto, Irak y Turquía (y Grecia, que lo hace suyo); y Sher Shah y su hijo Islam Shah, que no eran mogoles, en la India */
   { const AJENOS = ['esp jose1', 'ind islam-shah', 'ind sher-shah', 'ira alejandro'], v = Object.entries(REINADOS).flatMap(([k, R]) => R.filter(r => r[2] && r[2].ajeno).map(r => k + ' ' + r[0])).sort();
     if (j(v) !== j(AJENOS)) fail('los reinados ajenos a todos los estados de su fila no son los tecleados:', v.join(', ')); }
+  /* quién sigue en su lista estando fuera del país, y en qué años enteros, tecleado aparte (decisión 92): ni la frase ni lo que
+     coincide de principio a fin lo nombran esos años, y nombran lo que había; el año de antes y el de después, sí a él. La
+     fila lo sigue dibujando */
+  { const FUERA = { 'eti haile-selassie': [1937, 1940, 'etiopia-italiana'], 'gre constantino2-grecia': [1968, 1973, 'coroneles'], 'gre jorge2b-grecia': [1942, 1946, 'reino-de-grecia2'], 'ira ahmad-kayar': [1924, 1924, 'kayar'] };
+    const v = Object.entries(REINADOS).flatMap(([k, R]) => R.filter(r => r[2] && r[2].fuera).map(r => k + ' ' + r[0])).sort();
+    if (j(v) !== j(Object.keys(FUERA))) fail('los reinados con años fuera del país no son los tecleados:', v.join(', '));
+    for (const [k, [p, z, e]] of Object.entries(FUERA)) {
+      const [lu, id] = k.split(' '), l = LS.find(x => x.id === lu), di = a => { const x = MTT.elige([l], a + .5, 1)[0]; return x ? (x.r || x.e).id : '-'; };
+      for (let a = p; a <= z; a++) if (di(a) !== e) fail('en', a, 'la frase tiene que nombrar', e, 'en', lu, 'y nombra', di(a));
+      if (di(p - 1) !== id) fail('en', p - 1, 'la frase tiene que nombrar a', id, 'y nombra', di(p - 1));
+      if (MTT.enteros([l], p - .5, p + .6, 1).some(x => x.r && x.r.id === id)) fail(id, 'coincide de principio a fin con un tramo en que estaba fuera');
+      if (!MTT.quien(l, p + .5, p + .5).R.some(r => r.id === id)) fail(id, 'tiene que seguir dibujado en', p);
+    } }
   for (const l of LS) for (let a = num(EJE.min) + .5; a <= HOY + .5; a++) { const q = MTT.quien(l, a, a), E = q.E.filter(e => MTT.firme(e, a)); if (E.length < 2 || E.some(e => e.fi === a || e.fz === a)) continue;
     for (const r of q.R) if (!r.ajeno && !r.de && !r.durante && r.fi < a && a < r.fz && !MTT.deQuien(r, l, a)) { fail('en', libro(a), 'no se sabe de qué estado de', l.id, 'es', r.id + ':', E.map(e => e.id).join(', ')); break; } }
   const DE_QUIEN = { 1492: 'ita alejandro6 estados-pontificios, esp isabel-y-fernando reyes-catolicos, sah sonni-ali songhai, ind sikandar delhi, chi hongzhi ming', 1431: 'ira shahruj timuridas, ira iskandar ira-qara, esp juan2 castilla',
@@ -1052,14 +1065,14 @@ const ORDEN_D = {
   'sobre.oton1': [936, 962], 'sobre.enrique4-sacro': [1105, 1106], 'sobre.enrique5-sacro': [1105, 1106], 'sobre.oton4': [1198, 1208, 1212, 1209, 1215], 'sobre.federico2-sacro': [1212, 1220, 1215], 'sobre.conrado4': [1237, 1250, 1273], 'sobre.wenceslao': [1400, 1378, 1419], 'sobre.segismundo': [1410, 1411],
   'sobre.maximiliano1': [1486, 1493], 'sobre.carlos5': [1556, 1558], 'sobre.carlos7-sacro': [1740, 1742], 'sobre.francisco2-sacro': [6, 1806], 'sobre.guillermo1-aleman': [1861, 9, 1888], 'sobre.federico3-aleman': [99, 9, 15, 1888], 'sobre.guillermo2-aleman': [9, 1918, 28],
   'hitos.sacro-imperio-acaba.d': [6, 12], 'hitos.alemania-capitula.d': [7, 8], 'hitos.dos-alemanias.d': [23, 7],
-  'sobre.rus-de-kiev': [1136, 1125], 'sobre.principados-rusos': [1243, 1556], 'sobre.moscu': [1478, 1485, 1322, 1547], 'sobre.zarato-ruso': [1547, 1917, 1721], 'sobre.rusia-sovietica': [1917, 1922, 1918], 'sobre.rusia': [25, 1991],
+  'sobre.rus-de-kiev': [14, 1136, 1125], 'sobre.principados-rusos': [1243, 1556], 'sobre.moscu': [1478, 1485, 1322, 1547], 'sobre.zarato-ruso': [1547, 1917, 1721], 'sobre.rusia-sovietica': [1917, 1922, 1918], 'sobre.rusia': [25, 1991],
   'sobre.oleg': [882, 879], 'sobre.igor': [912, 913, 945], 'sobre.olga': [962, 963, 964], 'sobre.sviatoslav1': [945, 972, 973], 'sobre.yaroslav': [1024, 1036, 1019, 1036], 'sobre.iziaslav1': [1068, 1069, 1073], 'sobre.iziaslav1c': [1076, 1077, 1078], 'sobre.vsevolod3': [1174, 1176],
   'sobre.ivan1': [1325, 1328, 31, 1340, 1341], 'sobre.dmitri-donskoi': [1359, 1362], 'sobre.vasili2': [1433, 1446, 1447], 'sobre.ivan4': [1533, 1547], 'sobre.ivan5-y-pedro1': [1689, 1696], 'sobre.pedro1': [1682, 1696, 1721],
   'hitos.bautismo-de-la-rus.d': [988, 989], 'hitos.ivan4-zar.d': [16, 1533], 'hitos.pedro-emperador.d': [1700, 1721], 'hitos.kulikovo.d': [8, 1382], 'hitos.novgorod-cae.d': [1136, 1478], 'hitos.romanov.d': [1610, 1917], 'hitos.napoleon-en-moscu.d': [15, 15, 20], 'hitos.siervos.d': [3, 17],
   'hitos.micenicos-acaban.d': [1200, 1100], 'hitos.grecia-independiente.d': [3, 1821], 'hitos.guerras-medicas.d': [490, 480], 'hitos.juegos-de-atenas.d': [6, 14], 'hitos.camboya-independiente.d': [3, 9, 9], 'hitos.republica-jemer.d': [18, 9],
   'sobre.gre-roma': [146, 27], 'sobre.gre-bizancio': [1204, 1460], 'sobre.estados-latinos': [1224, 1205, 1458, 1311, 1388], 'sobre.gre-otomano': [1522, 1669, 1715], 'sobre.estado-griego': [1827, 1831], 'sobre.republica-griega': [25, 1924, 1935],
   'sobre.reino-de-grecia2': [1941, 1944, 1946, 1949], 'sobre.coroneles': [21, 1967, 1973], 'sobre.grecia': [8, 1974, 69], 'sobre.oton1-grecia': [1834, 1862], 'sobre.jorge1-grecia': [1863, 1913], 'sobre.constantino1b-grecia': [5, 1920, 1922],
-  'sobre.jorge2-grecia': [18, 1923, 1924], 'sobre.jorge2b-grecia': [1935, 1947], 'sobre.pablo1-grecia': [6, 1964], 'sobre.constantino2-grecia': [1967, 1973],
+  'sobre.jorge2-grecia': [18, 1923, 1924], 'sobre.jorge2b-grecia': [1935, 1941, 1, 1946, 1947], 'sobre.ahmad-kayar': [5, 1923, 31, 1925], 'sobre.pablo1-grecia': [6, 1964], 'sobre.constantino2-grecia': [13, 1967, 1973],
   'sobre.angkor': [835, 842, 1177, 1181, 1327, 1431], 'sobre.camboya-reino': [1434, 1594, 1431, 1863, 1970], 'sobre.republica-jemer': [9, 1970], 'sobre.kampuchea-democratica': [17, 1975, 1976], 'sobre.kampuchea-popular': [1979, 1989],
   'sobre.suryavarman1': [1002, 1010], 'sobre.suryavarman2': [1144, 1150], 'sobre.yasovarman2': [1150, 1150, 1160, 1160, 1166], 'sobre.tribhuvanadityavarman': [1165, 1166], 'sobre.jayavarman7': [1210, 1215, 1218, 1220], 'sobre.indravarman2': [1243, 1270, 1271], 'sobre.jayavarman8': [1243, 1270, 1271],
   'sobre.ang-chan2': [1797, 1835, 1806, 1834, 1794], 'sobre.ang-duong': [1845, 1860, 1847, 1859], 'sobre.sihanouk': [1955, 1960, 1970], 'sobre.sihanouk-b': [24, 1993, 2004], 'sobre.sihamoni': [14, 2004],
@@ -1215,7 +1228,7 @@ const DEBE = {
   'hitos.san-petersburgo.d': [1712],                                      /* ERH, «Peter I»: «From about 1712» */
   'hitos.napoleon-en-moscu.d': [15, 20],                                  /* Fondation Napoléon: entra el 15 de septiembre; el incendio, del 15 al 20 */
   'hitos.siervos.d': [3, 17],                                             /* Larousse: firmado el 3 de marzo y «publié le 17 mars 1861»; ERH, «Emancipation Act»: «March 3, 1861» */
-  'sobre.rus-de-kiev': [1136, reina('rus', 'monomaco', 'z')],
+  'sobre.rus-de-kiev': [14, 1136, reina('rus', 'monomaco', 'z')],      /* Larousse: «à partir du xive siècle la différenciation entre Biélorusses, Petits-Russes ou Ukrainiens et Grands-Russiens» */
   'sobre.principados-rusos': [1243, 1556],                                /* Met 08/eue: «Russian principalities, ca. 1243–ca. 1556» */
   'sobre.moscu': [dato('novgorod-cae'), 1485, dato('moscu-gran-principado', 'a'), dato('ivan4-zar')],     /* Larousse: «Novgorod (1478) et Tver (1485)»; Met 08/eue: «ca. 1322–1547» */
   'sobre.zarato-ruso': [dato('ivan4-zar'), 1917, dato('pedro-emperador')],                                /* Met 08/eue: «Russian empire, 1547–1917» */
@@ -1268,9 +1281,10 @@ const DEBE = {
   'sobre.jorge1-grecia': [reina('gre', 'jorge1-grecia', 'i'), reina('gre', 'jorge1-grecia', 'z')], 'sobre.constantino1-grecia': [reina('gre', 'constantino1-grecia', 'z')], 'sobre.alejandro1-grecia': [reina('gre', 'alejandro1-grecia', 'z')],
   'sobre.constantino1b-grecia': [5, reina('gre', 'constantino1b-grecia', 'i'), reina('gre', 'constantino1b-grecia', 'z')],        /* Larousse: «le plébiscite du 5 décembre rappelle Constantin Ier» */
   'sobre.jorge2-grecia': [18, 1923, reina('gre', 'jorge2-grecia', 'z')],  /* Larousse: «(18 décembre 1923)» */
-  'sobre.jorge2b-grecia': [reina('gre', 'jorge2b-grecia', 'i'), reina('gre', 'jorge2b-grecia', 'z')],
+  'sobre.jorge2b-grecia': [reina('gre', 'jorge2b-grecia', 'i'), 1941, 1, 1946, reina('gre', 'jorge2b-grecia', 'z')],      /* Larousse: en 1941 «se retire en Crète» y va a «installer son gouvernement au Caire»; «le plébiscite du 1er septembre, qui rappelle Georges II» (1946) */
+  'sobre.ahmad-kayar': [5, 1923, 31, 1925],      /* Encyclopaedia Iranica: «He left the country on 5 November 1923, destined never to return to Iran»; «On 31 October 1925, the Majlis approved a bill deposing the Qajars» */
   'sobre.pablo1-grecia': [6, reina('gre', 'pablo1-grecia', 'z')],         /* Larousse: «mort le 6 mars 1964»; Gale: «died on 6 March 1964» */
-  'sobre.constantino2-grecia': [dato('golpe-de-los-coroneles'), reina('gre', 'constantino2-grecia', 'z')],
+  'sobre.constantino2-grecia': [13, dato('golpe-de-los-coroneles'), reina('gre', 'constantino2-grecia', 'z')],      /* Larousse: «Le 13 décembre, le roi Constantin tente un “contre-coup d’État”, mais il échoue et se réfugie à Rome» */
   /* Camboya */
   'hitos.chenla-empieza.q': [500, 600, 6],                                /* Larousse da solo el siglo: «Au milieu du VIe s.» */
   'hitos.yasodharapura.q': [889, 910, 912],                               /* Met 06/sse: «889–ca. 910/12» */

@@ -169,7 +169,11 @@ const mismo = x => x.c || x.m || x.id;                    /* lo que es: su imper
 const mcd = (a, b) => b ? mcd(b, a % b) : a, RUEDAS = {};
 const rueda = n => RUEDAS[n] || (RUEDAS[n] = (() => { let s = Math.max(1, Math.round(n * .382)); while (mcd(s, n) > 1) s++; const p = []; for (let i = 0; i < n; i++) p[i * s % n] = i; return p; })());
 const turno = (k, a, n) => { const t = (rueda(n)[k] - Math.floor(a)) % n; return t < 0 ? t + n : t; };      /* cuántos lugares van delante del lugar k ese año */
-const reina = (l, a) => quien(l, a, a).R.filter(x => firme(x, a)).pop();      /* de los que reinaban, el que llegó el último */
+/* fuera: [desde, hasta]: en esos años su lista lo sigue contando, pero no está en el país ni lo gobierna (Constantino II de Grecia,
+   en el exilio desde diciembre de 1967 y rey para su fuente hasta 1973; sin `hasta`, ya no vuelve). Se dibuja; una frase no dice
+   que estuviera allí, y nombra lo que había (decisión 92) */
+const dentro = (x, a, b = a) => !(x.fuera && x.fuera[0] <= b && !(a >= x.fuera[1]));
+const reina = (l, a) => quien(l, a, a).R.filter(x => firme(x, a) && dentro(x, a)).pop();      /* de los que reinaban, el que llegó el último */
 function elige(LS, a, n, sin = [], ya = [], antes = []) {
   const v = LS.map((l, k) => {
     if (sin.includes(l.id)) return { ok: false };
@@ -182,7 +186,7 @@ function elige(LS, a, n, sin = [], ya = [], antes = []) {
 }
 
 /* Con quién coincidió de principio a fin algo que fue de a a b: quienes estuvieron todo ese tramo, según todas sus fuentes */
-const enteros = (LS, a, b, n, sin, ya) => { const todo = x => !x.d && x.fi <= a && b <= x.fz; return elige(LS.map(l => ({ id: l.id, E: l.E.filter(todo), R: l.R.filter(todo) })), (a + b) / 2, n, sin, ya); };
+const enteros = (LS, a, b, n, sin, ya) => { const todo = x => !x.d && x.fi <= a && b <= x.fz && dentro(x, a, b); return elige(LS.map(l => ({ id: l.id, E: l.E.filter(todo), R: l.R.filter(todo) })), (a + b) / 2, n, sin, ya); };
 /* Lo que la frase calla: los lugares donde hay algo ese año, firme o no (lo que enseña la lista de lugares), y que no están entre
    los dichos. Es la cuenta de «y 7 lugares más»: nombrados y callados suman siempre los lugares que tienen algo */
 const callados = (LS, a, dichos) => LS.filter(l => !dichos.includes(l.id) && (q => q.E.length + q.R.length > 0)(quien(l, a, a))).map(l => l.id);
