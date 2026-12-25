@@ -56,6 +56,7 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .frase{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* si no cabe en una línea, en dos y más pequeña: no se corta */
 .dos .frase{white-space:normal;font-size:12.5px;line-height:1.18;text-align:left}
+.sola .cuando{display:none}
 .pre,.corto{display:none}
 #suceso::before{content:"…"}
 .vacio #suceso::before{content:none}
@@ -229,9 +230,13 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .banda{position:relative}
   .cuando{display:none}
   .pre{display:inline;color:#c9cfee;font-weight:500}
+  .pre.breve,.corta .pre:not(.breve),.sola .pre{display:none}
+  .corta:not(.sola) .pre.breve{display:inline}
+  .dos .frase{line-height:1.16}
   #b-buscar{flex:1 1 0;justify-content:space-between;max-width:none;height:46px;border-radius:16px;font-size:14.5px;line-height:1.24;padding:0 13px 0 14px;text-align:left}
   .frase{white-space:normal}
   #suceso::before{content:none}
+  .sola #suceso::before{content:"…"}
   .vacio .pre::after{content:"…"}
   .vacio #suceso{display:none}
   .pasos{position:absolute;right:0;top:calc(100% + 7px)}
