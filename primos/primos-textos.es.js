@@ -7,8 +7,10 @@ const T = {
   ui: {
     'titulo': 'Todos somos primos',
     'subtitulo': 'Elige dos seres vivos y viaja hasta su antepasado común',
+    'subtitulo.trio': 'De tres seres vivos, di cuáles dos son parientes más cercanos',
     'descripcion': 'Elige dos seres vivos, de una bacteria a una ballena azul, y viaja hasta su último antepasado común: cuándo vivió, con qué margen se sabe y quién se une por el camino.',
     'escena': 'Los linajes de los seres vivos elegidos, que se juntan al retroceder en el tiempo',
+    'escena.trio': 'Los linajes de tres seres vivos: al retroceder en el tiempo, dos se juntan antes de juntarse con el tercero',
     'herramientas': 'Herramientas',
     'salas': 'Salas',
     'sala.encuentro': 'El encuentro',
@@ -33,10 +35,10 @@ const T = {
     'ayuda.tip': 'Ayuda (?)',
     'ayuda.titulo': 'Cómo se maneja',
     'ayuda.encuentro': 'En «El encuentro» eliges dos seres vivos. Cada uno es una línea que retrocede en el tiempo, y donde las dos se juntan vivió su último antepasado común: la mancha es el margen con el que se conoce su fecha. Puedes añadir más, hasta seis: la línea de cada uno se junta con la de su pariente más cercano entre los que ya están.',
-    'ayuda.trio': 'En «El trío» eliges tres y respondes cuáles dos son parientes más cercanos, es decir, cuáles comparten un antepasado que el tercero no tiene.',
+    'ayuda.trio': 'En «El trío» salen tres seres vivos y respondes cuáles dos son parientes más cercanos, es decir, cuáles comparten un antepasado que el tercero no tiene. Puedes cambiar cualquiera de los tres o pedir otro trío.',
     'ayuda.ma': 'La regla va en millones de años (Ma) y cada marca queda diez veces más atrás que la siguiente. Los rótulos que la acompañan son sucesos de «Hace cuánto».',
     'ayuda.tocar': 'Tocar un ser vivo',
-    'ayuda.tocar.que': 'lo cambia por otro o, si hay más de dos, lo quita',
+    'ayuda.tocar.que': 'abre la lista para cambiarlo por otro; en «El encuentro», si hay más de dos, también para quitarlo',
     'ayuda.mancha': 'Tocar una mancha',
     'ayuda.mancha.que': 'abre la ficha de ese antepasado',
     'ayuda.arrastrar': 'Arrastrar',
@@ -85,6 +87,9 @@ const T = {
     'elegir.mas': 'Añadir un ser vivo',
     'elegir.campo': 'Buscar por nombre',
     'elegir.nada': 'No hay ninguno con ese nombre.',
+    /* en la lista, delante del nombre científico: el que se va a cambiar y los que ya están a la vista y no se pueden repetir */
+    'elegir.actual': 'actual',
+    'elegir.ya': 'ya está',
     'ficha.sobre': 'Antepasado común',
     'ficha.quien': 'De quién',
     'ficha.cuando': 'Cuándo vivió',
@@ -122,14 +127,19 @@ const T = {
     /* dos o tres nombres en fila; «y» pasa a «e» ante i- o hi- («delfín e hipopótamo») */
     par: (a, b) => `${a} ${/^h?i(?!e)/i.test(b) ? 'e' : 'y'} ${b}`,
     tres: (a, b, c) => `${a}, ${b} ${/^h?i(?!e)/i.test(c) ? 'e' : 'y'} ${c}`,
-    cambiar: n => `${n}: cambiar`,
+    cambiar: (n, quitar) => `${n}: cambiar${quitar ? ' o quitar' : ''}`,
     /* u: las palabras de la fecha, «millones de años», que en otro idioma pueden ser las de los miles de millones */
     hace: (v, u) => v === '1' ? 'hace 1 millón de años' : `hace ${v} ${u}`,
     entre: (a, b, u) => `hace entre ${a} y ${b} ${u}`,
     hacia: (v, u) => `hace unos ${v} ${u}`,
-    /* la segunda fecha de una frase, cuando la unidad se acaba de decir. otro: su escalón, solo si no es el de la primera */
-    entreCorto: (a, b, otro) => `hace entre ${a} y ${b}${otro ? ' ' + otro : ''}`,
-    haciaCorto: (v, otro) => `hace unos ${v}${otro ? ' ' + otro : ''}`,
+    /* la segunda fecha de una frase, cuando «de años» se acaba de decir. p: su escalón, «millones» */
+    entreCorto: (a, b, p) => `hace entre ${a} y ${b} ${p}`,
+    haciaCorto: (v, p) => `hace unos ${v} ${p}`,
+    /* las mismas dos fechas, en la versión breve de la lectura */
+    tramo: (a, b, u) => `hace ${a}–${b} ${u}`,
+    tramoCorto: (a, b, p) => `${a}–${b} ${p}`,
+    /* una fecha con su nivel de certeza detrás («estimación», «cota» o «en debate») */
+    conNivel: (cuando, nivel) => `${cuando} (${nivel})`,
     cvUno: v => `${v} Ma`,
     cvEntre: (a, b) => `${a}–${b} Ma`,
     regla: v => `${v} Ma`,
@@ -137,12 +147,14 @@ const T = {
     lecEncuentro: (par, cuando, nivel) => `${par ? par + ': su' : 'Su'} último antepasado común vivió ${cuando}.\n${nivel}.`,
     lecEncuentroCorta: (cuando, nivel) => `Antepasado común: ${cuando}.\n${nivel}.`,
     /* La lectura de tres o más, en dos frases que la aplicación pone seguidas: quiénes son los más cercanos y cuándo
-       vivieron los antepasados. Donde no cabe entera se queda en la primera, que las fechas ya las llevan los rótulos
-       del dibujo. r: «si» o «no», lo que se respondió en la sala 2, o «ver» si se enseña sin preguntar. n: cuántos
-       son; fuera llega sin la unidad, que ya se ha dicho. */
+       vivieron los antepasados, cada fecha con su nivel de certeza. Donde no cabe entera se queda en la primera, que las
+       fechas ya las llevan los rótulos del dibujo. r: «si» o «no», lo que se respondió en la sala 2, o «ver» si se enseña
+       sin preguntar. n: cuántos son; fuera llega con su escalón y sin «de años», que ya se ha dicho. La que acaba en
+       Corta dice lo mismo en menos sitio; si ni así caben las dos, fuera llega vacía. */
     lecCercanos: (r, par) => `${{ si: 'Sí: los', no: 'No: los', ver: 'Los' }[r]} parientes más cercanos son ${par}.`,
     lecCercanosCorta: (r, par) => `${{ si: 'Sí. Más', no: 'No. Más', ver: 'Más' }[r]} cercanos: ${par}.`,
-    lecFechas: (dentro, n, fuera) => `Su antepasado común vivió ${dentro}${fuera ? `; el de los ${['', '', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'][n] || n}, ${fuera}` : ''}.`,
+    lecFechas: (dentro, n, fuera) => `Su antepasado común vivió ${dentro}; el de los ${['', '', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'][n] || n}, ${fuera}.`,
+    lecFechasCorta: (dentro, n, fuera) => `Antepasado común: ${dentro}${fuera ? `; el de los ${['', '', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'][n] || n}: ${fuera}` : ''}.`,
     lecViaje: (hace, n) => `${hace}.\n` + (n === 0 ? 'Todavía no se les ha unido ningún otro ser vivo del catálogo.' : n === 1 ? 'Por el camino se les ha unido 1 ser vivo más del catálogo.' : `Por el camino se les han unido ${n} seres vivos más del catálogo.`),
     lecTrioAntes: tres => `${tres ? tres + ': dos' : 'Dos'} de ellos comparten un antepasado que el tercero no tiene.`,
     quien: g => `El último antepasado que comparten ${g}.`,

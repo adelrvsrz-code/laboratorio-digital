@@ -7,8 +7,10 @@ const T = {
   ui: {
     'titulo': 'We are all cousins',
     'subtitulo': 'Pick two living things and travel back to their common ancestor',
+    'subtitulo.trio': 'Look at three living things and say which two are the closest relatives',
     'descripcion': 'Pick two living things, from a bacterium to a blue whale, and travel back to their last common ancestor: when it lived, how well that is known and who joins along the way.',
     'escena': 'The lineages of the chosen living things, which join as you go back in time',
+    'escena.trio': 'The lineages of three living things: going back in time, two of them join before joining the third',
     'herramientas': 'Tools',
     'salas': 'Rooms',
     'sala.encuentro': 'The meeting',
@@ -33,12 +35,12 @@ const T = {
     'ayuda.tip': 'Help (?)',
     'ayuda.titulo': 'How to use it',
     'ayuda.encuentro': 'In “The meeting” you pick two living things. Each is a line running back in time, and where the two join is where their last common ancestor lived: the blot is the margin within which its date is known. You can add more, up to six: each one’s line joins that of its closest relative among those already there.',
-    'ayuda.trio': 'In “The trio” you pick three and say which two are the closest relatives, that is, which share an ancestor that the third does not.',
+    'ayuda.trio': 'In “The trio” you are shown three living things and say which two are the closest relatives, that is, which share an ancestor that the third does not. You can change any of the three or ask for another trio.',
     'ayuda.ma': 'The ruler is in millions of years ago (Ma), and each mark is ten times further back than the next. The labels along it are events from “How long ago”.',
     'ayuda.tocar': 'Tap a living thing',
-    'ayuda.tocar.que': 'to swap it for another or, with more than two, remove it',
+    'ayuda.tocar.que': 'to open the list and swap it for another; in “The meeting”, with more than two, also to remove it',
     'ayuda.mancha': 'Tap a blot',
-    'ayuda.mancha.que': 'to open the card of that ancestor',
+    'ayuda.mancha.que': 'to open that ancestor’s card',
     'ayuda.arrastrar': 'Drag',
     'ayuda.arrastrar.que': 'to slide the time ruler',
     'ayuda.rueda': 'Wheel or pinch',
@@ -46,10 +48,10 @@ const T = {
     'ayuda.vistas': 'switch rooms',
     'ayuda.zoom': 'zoom in and out',
     'ayuda.lados': 'slide the ruler',
-    'ayuda.t': 'fit the meeting to the screen again',
+    'ayuda.t': 'zoom back to where the lines meet',
     'ayuda.v': 'travel from today back to the ancestor',
     'ayuda.a': 'pick other living things at random',
-    'ayuda.intro': 'open the card of the ancestor',
+    'ayuda.intro': 'open the ancestor’s card',
     'ayuda.c': 'see who joins along the way',
     'ayuda.ri': 'guided tour and “How we know”',
     'ayuda.cerrar': 'close whatever is open',
@@ -61,7 +63,7 @@ const T = {
     'seres': 'Chosen living things',
     'anadir': 'Add another living thing',
     'anadir.corto': 'Add',
-    'azar': 'At random',
+    'azar': 'Random pair',
     'azar.trio': 'Another trio',
     'viajar': 'Travel',
     'parar': 'Stop',
@@ -75,7 +77,7 @@ const T = {
     'ficha.tres': 'Ancestor of all three',
     'ficha.tres.corta': 'All three',
     'ficha.tres.voz': 'Ancestor of all three: open its card',
-    'camino': 'The way there',
+    'camino': 'Along the way',
     'todo': 'Fit to screen',
     'menos': 'Zoom out',
     'mas': 'Zoom in',
@@ -85,6 +87,9 @@ const T = {
     'elegir.mas': 'Add a living thing',
     'elegir.campo': 'Search by name',
     'elegir.nada': 'Nothing by that name.',
+    /* in the list, before the scientific name: the one about to be changed, and those already in view, which cannot repeat */
+    'elegir.actual': 'current',
+    'elegir.ya': 'already chosen',
     'ficha.sobre': 'Common ancestor',
     'ficha.quien': 'Whose ancestor',
     'ficha.cuando': 'When it lived',
@@ -120,29 +125,34 @@ const T = {
     paso: (i, n) => `${i} of ${n}`,
     par: (a, b) => `${a} and ${b}`,
     tres: (a, b, c) => `${a}, ${b} and ${c}`,
-    cambiar: n => `${n}: change`,
+    cambiar: (n, quitar) => `${n}: change${quitar ? ' or remove' : ''}`,
     /* u: the words that go with the date, “million years” or “billion years” */
     hace: (v, u) => `${v} ${u} ago`,
     entre: (a, b, u) => `between ${a} and ${b} ${u} ago`,
     hacia: (v, u) => `about ${v} ${u} ago`,
-    /* the second date in a sentence, when the unit has just been said. otro: “billion” or “million”, only if it is not
-       the one the first date used */
-    entreCorto: (a, b, otro) => `between ${a} and ${b}${otro ? ' ' + otro : ''}`,
-    haciaCorto: (v, otro) => `about ${v}${otro ? ' ' + otro : ''}`,
+    /* the second date in a sentence, when “years ago” has just been said. p: its scale word, “billion” or “million” */
+    entreCorto: (a, b, p) => `between ${a} and ${b} ${p}`,
+    haciaCorto: (v, p) => `about ${v} ${p}`,
+    /* the same two dates in the short version of the reading */
+    tramo: (a, b, u) => `${a}–${b} ${u} ago`,
+    tramoCorto: (a, b, p) => `${a}–${b} ${p}`,
+    /* a date followed by how certain it is (“estimate”, “bracket” or “under debate”) */
+    conNivel: (cuando, nivel) => `${cuando} (${nivel})`,
     cvUno: v => `${v} Ma`,
     cvEntre: (a, b) => `${a}–${b} Ma`,
     regla: v => `${v} Ma`,
     lecEncuentro: (par, cuando, nivel) => `${par ? par + ': their' : 'Their'} last common ancestor lived ${cuando}.\n${nivel}.`,
     lecEncuentroCorta: (cuando, nivel) => `Common ancestor: ${cuando}.\n${nivel}.`,
     /* The reading for three or more, in two sentences that the app sets one after the other: who the closest ones are
-       and when the ancestors lived. Where the whole does not fit it keeps the first, since the labels in the drawing
-       already carry the dates. r: “si” or “no”, the answer given in room 2, or “ver” when it is shown without asking.
-       n: how many there are; fuera arrives without the unit, which has just been said (with “billion” alone if that
-       changes). It says “all three” and not “that of all three” so that, on a small phone, that word does not cost a
-       line: with one more, the reading keeps only the first sentence. */
+       and when the ancestors lived, each date followed by how certain it is. Where the whole does not fit it keeps the
+       first, since the labels in the drawing already carry the dates. r: “si” or “no”, the answer given in room 2, or
+       “ver” when it is shown without asking. n: how many there are; fuera arrives with its scale word and without “years
+       ago”, which has just been said. The one ending in Corta says the same in less room: on a small phone one more word
+       can cost a line, and that line both dates; if not even so do both fit, fuera arrives empty. */
     lecCercanos: (r, par) => `${{ si: 'Yes: the', no: 'No: the', ver: 'The' }[r]} closest relatives are ${par}.`,
     lecCercanosCorta: (r, par) => `${{ si: 'Yes. Closest', no: 'No. Closest', ver: 'Closest' }[r]}: ${par}.`,
-    lecFechas: (dentro, n, fuera) => `They last shared an ancestor ${dentro}${fuera ? `; all ${['', '', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || n}, ${fuera}` : ''}.`,
+    lecFechas: (dentro, n, fuera) => `They last shared an ancestor ${dentro}; all ${['', '', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || n}, ${fuera}.`,
+    lecFechasCorta: (dentro, n, fuera) => `Common ancestor: ${dentro}${fuera ? `; of all ${['', '', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || n}: ${fuera}` : ''}.`,
     lecViaje: (hace, n) => `${hace}.\n` + (n === 0 ? 'No other living thing in the catalogue has joined them yet.' : n === 1 ? '1 more living thing from the catalogue has joined them along the way.' : `${n} more living things from the catalogue have joined them along the way.`),
     lecTrioAntes: tres => `${tres ? tres + ': two' : 'Two'} of them share an ancestor that the third does not.`,
     quien: g => `The last ancestor shared by ${g}.`,
@@ -153,7 +163,7 @@ const T = {
     otra: (cuando, fuente) => `${cuando}: ${fuente}.`,
     fosil: (v, u) => `The study requires it to be older than ${v} ${u}: the minimum age it gives to the fossil that calibrates this junction.`,
     caminoDe: n => `From ${n}`,
-    /* in “The way there”, with more than two: who meets at a junction (those on one side with those on the other) and
+    /* in “Along the way”, with more than two: who meets at a junction (those on one side with those on the other) and
        the stretch they travel together afterwards */
     con: (a, b) => `${a}, with ${b}`,
     caminoJuntos: l => `Together: ${l}`,
