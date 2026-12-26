@@ -167,6 +167,7 @@ Lo que mide `doce-check.js`:
 - **Nada por debajo de 12 px**, ni en la interfaz ni en el dibujo, que tenía rótulos de 10,5 a 11,5. En una pantalla grande las letras del dibujo crecen hasta un 30 %.
 - **El recorrido, sin lectura cuando falta alto.** La cartela ya dice la cifra, y en un móvil el dibujo hace más falta que repetirla.
 - **Sin modo claro real**, como en el resto del laboratorio. Los tokens existen; los colores del `canvas` van en el código (verde en la sala 1, cian en la 2, violeta en la 3 y naranja para lo que bate o se pasa).
+- **Una sola pintada a la vez** (26-12-2026). Las pestañas de las salas y los conmutadores cambiaban de color con un fundido de 0,2 s, y mientras duraba había dos pintadas. Ahora el cambio es inmediato, como en El mapa que miente. La comprobación de la base lo exige (README, «Estilos»).
 
 ### Retoques antes del vídeo (23 de diciembre de 2026)
 

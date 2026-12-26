@@ -48,7 +48,7 @@ sub{font-size:.68em;line-height:0;position:relative;bottom:-.24em;vertical-align
 .banda{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;pointer-events:none}
 .banda>*{pointer-events:auto}
 .salas{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--glass)}
-.salas button{border:0;background:transparent;border-radius:999px;padding:7px 15px 7px 9px;cursor:pointer;font-weight:600;font-size:14px;color:var(--dust);display:flex;align-items:center;gap:8px;white-space:nowrap;transition:background .2s,color .2s}
+.salas button{border:0;background:transparent;border-radius:999px;padding:7px 15px 7px 9px;cursor:pointer;font-weight:600;font-size:14px;color:var(--dust);display:flex;align-items:center;gap:8px;white-space:nowrap}
 .salas b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid currentColor;font-family:var(--f-display);font-size:12px;font-weight:700;line-height:1}
 .salas button:hover{color:var(--ink)}
 .salas button[aria-selected="true"]{background:var(--tint);color:#071020}
@@ -249,5 +249,5 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .low #c-txt{overflow-y:auto;padding-right:4px;overscroll-behavior:contain}
 }
 @media (prefers-reduced-motion:reduce){
-  .ib,.btn,.chipb,.salas button,#hint{transition:none}
+  .ib,.btn,.chipb,#hint{transition:none}
 }

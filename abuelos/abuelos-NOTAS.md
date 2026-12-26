@@ -110,6 +110,7 @@ No hay imágenes ni sonido.
 38. **Lo que cambia no mueve lo demás.** El detalle de la lectura ocupa siempre las mismas líneas, las llene o no, para que el dibujo no cambie de alto al pasar de una generación a otra; en pantallas anchas va al lado del titular, que tiene un ancho fijo. La pista de entrada sale en la parte baja del dibujo, lejos del cruce. Y en el recorrido, el paso que quita la cabecera aguanta 14 px más (`CON_CARTELA`): si no, «Siguiente» se iba de debajo del dedo entre una parada y otra.
 39. **Ningún texto por debajo de 12 px.** Los rótulos del dibujo iban de 9,5 a 11,5 px y los de los mandos, en un gris con menos contraste; ahora todos parten de 12 y de un gris más claro (`--tenue`). En el árbol de verdad, una leyenda al final de la fila más lejana dice qué es cada tono: cuántas veces aparece esa persona, de ×2 a ×5.
 40. **Las filas del árbol de verdad ceden antes de quedarse sin nombres.** Cada fila pide un alto cómodo, se arregla con menos y no baja de lo que ocupa su rótulo. Si los nombres de pie no caben, se parten en dos líneas donde la casilla es ancha; si ni así, pierden el nombre las filas más lejanas. Una casilla baja se acierta también en el rótulo de su fila.
+41. **Una sola pintada a la vez.** Las pestañas de las salas y los conmutadores cambiaban de color con un fundido de 0,2 s, y mientras duraba había dos pintadas. Desde el 26 de diciembre de 2026 el cambio es inmediato, como en El mapa que miente. La comprobación de la base lo exige (README, «Estilos»).
 
 ### Cambios respecto al plan
 

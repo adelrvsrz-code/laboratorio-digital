@@ -144,6 +144,7 @@ No hay árbol completo ni se puede navegar por él: solo se ven los linajes de l
     - **En el móvil de pie, los botones de la ficha son la última fila** (`.pie` deja de ser una caja), y la lectura de dos seres vivos ocupa siempre tres líneas, para que el pie mida lo mismo mientras se viaja que al llegar.
     - **La invitación a añadir** (decisión 41) sigue saliendo en la primera visita, pero en los móviles de pie es ya casi siempre la corta, «Puedes añadir más, hasta seis.», que el titular ocupa sitio. Con treinta parejas al azar en nueve tamaños sale en 201 de 270 casos en español (31 larga y 170 corta) y en 236 en inglés (60 y 176); antes, medido igual, en 213 y en 210. En un móvil tumbado de 844 × 390 deja de salir en español.
     - **Lo que cuesta:** 2 px de alto del dibujo en 390 × 664 y en 844 × 390, y nada en 1280 × 800.
+45. **Una sola pestaña pintada.** Las pestañas de las salas cambiaban de color con un fundido de 0,2 s, y mientras duraba había dos pintadas. Desde el 26 de diciembre de 2026 el cambio es inmediato, como en El mapa que miente. La comprobación de la base lo exige (README, «Estilos»).
 
 ### Cambios respecto al plan
 
