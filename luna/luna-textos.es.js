@@ -7,6 +7,7 @@
                lista son versiones de la misma frase, de la más larga a la más corta: la aplicación pone la más
                larga que cabe entera
      lugares   nombre de cada lugar de luna-data.js
+     breves    el mismo nombre, más corto, de los que no caben bajo un cielo pequeño
      luna      nombre de los accidentes de la Luna que se rotulan
      fases     nombre de cada fase
      rumbos    los ocho rumbos, desde el norte y en el sentido de las agujas del reloj
@@ -34,6 +35,9 @@ const T = {
     'lugares.ahora': 'La misma Luna, ahora, desde…',
     'lugares.titulo': 'La misma Luna desde…',
     'lugares.bajo': 'bajo el horizonte',
+    'lugares.actual': 'actual',
+    'lugares.cambia': 'Cambiar',
+    'lugares.cambia.que': 'Cuál de los dos lugares se cambia',
     'campo': 'Lunas sobre la Tierra',
     'campo.corto': 'Lunas',
     'campo.tip': 'Mostrar cómo se ve la Luna desde todo el disco (l)',
@@ -50,9 +54,7 @@ const T = {
     'ayuda.corto': 'Ayuda',
     'ayuda.tip': 'Ayuda (?)',
 
-    'tierra': 'La Tierra vista desde la Luna',
-    'tierra.sub': 'En el centro, la Luna está en el cénit; en el borde, en el horizonte.',
-    'irSalida': 'Ir a cuando sale',
+    'irSalida': 'Ir a cuando sale', 'irSalida.breve': 'Cuando sale',
 
     'instante': 'Instante',
     't.diaAntes': 'Un día antes',
@@ -69,9 +71,10 @@ const T = {
 
     'panel': 'Panel',
     'panel.cerrar': 'Cerrar panel',
+    'datos.calculado': 'Calculado. El ± es lo que cambia, como mucho, de un lugar a otro.',
     'datos.regla': 'La regla del punto sublunar',
     'datos.fase': 'Ir a una fase',
-    'datos.nota': 'Cálculo propio a partir de series abreviadas. Frente a efemérides de referencia, la posición de la Luna se desvía unos 10″ como mucho y el giro del disco, menos de 0,1°. Las alturas incluyen la refracción atmosférica estándar.',
+    'datos.nota': 'Cálculo propio a partir de series abreviadas. Frente a efemérides de referencia, la posición de la Luna se desvía unos 10″ como mucho; el giro del disco, menos de 0,1°, y la parte iluminada, menos de 0,01 puntos. Las alturas incluyen la refracción atmosférica estándar.',
     'anterior': 'Anterior',
     'siguiente': 'Siguiente',
     'fin': 'Terminar',
@@ -82,7 +85,7 @@ const T = {
     'cv.luna': 'Luna',
     'cv.lunaA': 'Luna A',
     'cv.lunaB': 'Luna B',
-    'cv.detras': 'detrás',
+    'cv.detras': 'al otro lado',
     'pt.n': 'N',
     'pt.s': 'S',
     'pt.e': 'E',
@@ -90,6 +93,8 @@ const T = {
 
     'cap.cenit': 'Luna en el cénit',
     'cap.bajo': 'Bajo el horizonte',
+    'cap.observador': 'El observador',
+    'vivo.bajo': 'La Luna está bajo el horizonte',
     'reloj.ahora': 'ahora, en tu hora local',
     'cmp.no': 'En este instante no la ven a la vez',
 
@@ -126,8 +131,9 @@ const T = {
     'ayuda.ahora': 'Volver al instante actual',
     'ayuda.letras': 'Lunas sobre la Tierra, comparar dos lugares, datos, recorrido',
     'ayuda.cerrar': 'Cerrar paneles y ventanas',
+    'ayuda.enlace': 'La dirección de la página dice lo que se ve: el lugar, o los dos que se comparan, y el instante, que va en hora universal (UTC) y no en la tuya; si no lo lleva, es ahora. Al compartirla se abre esta misma escena.',
     'ayuda.exacto.titulo': 'Qué es exacto y qué no',
-    'ayuda.exacto': 'Las posiciones del Sol y la Luna se calculan en tu navegador con series abreviadas: comparadas con efemérides de referencia entre 1950 y 2075, la Luna se desvía unos 10 segundos de arco como mucho y el giro del disco, menos de una décima de grado. Las horas de salida y puesta suponen un horizonte despejado al nivel del mar y la refracción estándar: pueden diferir un par de minutos de las reales.',
+    'ayuda.exacto': 'Las posiciones del Sol y la Luna se calculan en tu navegador con series abreviadas: comparadas con efemérides de referencia entre 1950 y 2075, la Luna se desvía unos 10 segundos de arco como mucho y el giro del disco, menos de una décima de grado. El porcentaje iluminado es el que se ve desde el centro de la Tierra. Cada lugar mira la Luna desde un sitio algo distinto y ve un poco más o un poco menos: eso es el ± que lo acompaña, que nunca llega a 1 punto. Las horas de salida y puesta suponen un horizonte despejado al nivel del mar y la refracción estándar: pueden diferir un par de minutos de las reales.',
     'ayuda.dibujo': 'La Tierra se dibuja con costas simplificadas (Natural Earth, 1:110 millones). El relieve de la Luna es un dibujo esquemático con los mares en su sitio, no una fotografía. Las horas son las de tu dispositivo, salvo las que acompañan a una ciudad, que usan su hora oficial; en un lugar sin ciudad se indica la hora solar media.',
     'ayuda.mareas': 'Las fases se notan también en el mar: en la mayoría de las costas, la marea sube y baja más alrededor de la luna llena y de la luna nueva. El porqué está en',
     'ayuda.mareas.ver': 'Dos mareas al día',
@@ -144,30 +150,48 @@ const T = {
     reloj: h => (h === 1 ? 'la ' : 'las ') + h,
     /* un suceso: «a las 09:02», «el sáb a las 12:39»; dia va vacío si es el día que se está mirando */
     aLas: (dia, hm) => (dia ? `el ${dia} ` : '') + (parseInt(hm, 10) === 1 ? 'a la ' : 'a las ') + hm,
-    dias: n => `${n} días`,
+    dias: n => n + (n === '1' ? ' día' : ' días'),
+    diasHoras: (dias, horas) => `${dias} y ${horas}`,
     dentro: lapso => `dentro de ${lapso}`,
     hace: lapso => `hace ${lapso}`,
     horaSolar: hm => `hora solar ${hm}`,
 
-    capAltura: (altura, rumbo) => `Luna a ${altura} de altura, al ${rumbo}`,
-    capSale: cuando => `Bajo el horizonte · sale ${cuando}`,
+    /* bajo cada cielo */
+    capAltura: (altura, rumbo) => [`Luna a ${altura} de altura, al ${rumbo}`, `Luna a ${altura}, al ${rumbo}`, `${altura}, al ${rumbo}`, `${altura} de altura`],
+    capSale: cuando => [`Bajo el horizonte · sale ${cuando}`, `No se ve · sale ${cuando}`, `Sale ${cuando}`, 'No se ve'],
+    capLado: reloj => `Lado iluminado hacia ${reloj}`,
+    /* bajo el globo: qué es, y cuando un lugar cae en la cara que no se ve desde la Luna */
+    capTierra: () => ['La Tierra vista desde la Luna', 'La Tierra desde la Luna', 'La Tierra'],
+    capBorde: () => ['En el centro, la Luna está en el cénit; en el borde, en el horizonte.', 'Centro, Luna en el cénit; borde, en el horizonte.'],
+    capDetras: lugar => [`${lugar} está al otro lado de la Tierra: desde allí la Luna no se ve.`, `${lugar} está al otro lado: no ve la Luna.`],
+    capLosdos: () => ['Ambos lugares están al otro lado de la Tierra: desde allí la Luna no se ve.', 'Ambos están al otro lado: no ven la Luna.'],
+    /* una cifra con su margen, sin que pueda partirse de renglón: «90,4 ± 0,5 %» */
+    conMargen: (cifra, mas) => `${cifra}\u00a0±\u00a0${mas}`,
     iluminada: pct => `${pct} iluminada`,
     /* en el pie, junto al nombre de la fase y debajo del reloj */
     iluminadaPie: pct => [`${pct} iluminada, en todo el planeta`, `${pct} iluminada`],
     relojLocal: lapso => [`tu hora local · ${lapso}`, lapso],
     cmpGiro: giro => `Giro entre los dos cielos: ${giro}`,
-    cvDetras: lugar => `${lugar}, detrás`,
+    cvDetras: lugar => `${lugar}, al otro lado`,
     pistaOculta: lugar => `Ahora la Luna no se ve desde ${lugar}. Toca la Tierra para mover al observador.`,
 
-    /* resumen para lectores de pantalla */
-    vivoArriba: (lugar, hora, fase, pct, altura, rumbo, reloj) => `${lugar}, ${hora}. ${fase}, ${pct} iluminada. Luna a ${altura} de altura, al ${rumbo}, con el lado iluminado hacia ${reloj}.`,
-    vivoAbajo: (lugar, hora, fase, pct) => `${lugar}, ${hora}. ${fase}, ${pct} iluminada. La Luna está bajo el horizonte.`,
+    /* resumen para lectores de pantalla: de un cielo o, al comparar, de los dos con el giro entre ellos. `donde` es una de las
+       frases de cómo está la Luna en ese cielo: vivoLuna, «Luna en el cénit» o «La Luna está bajo el horizonte» */
+    vivoLuz: (fase, pct, margen) => `${fase}, ${pct} iluminada, con un margen de ${margen} puntos según el lugar`,
+    vivoLuna: (altura, rumbo, reloj) => `Luna a ${altura} de altura, al ${rumbo}, con el lado iluminado hacia ${reloj}`,
+    vivoUno: (lugar, hora, luz, donde) => `${lugar}, ${hora}. ${luz}. ${donde}.`,
+    vivoCielo: (letra, lugar, hora, donde) => `${letra}, ${lugar}, ${hora}. ${donde}.`,
+    vivoDos: (luz, giro, a, b) => `${luz}. ${giro}. ${a} ${b}`,
 
     datoFase: (fase, km) => `${fase} · a ${km} del centro de la Tierra`,
     haciaReloj: (reloj, grados) => `hacia ${reloj} (${grados})`,
     norteDer: grados => `${grados} a la derecha de la vertical`,
     norteIzq: grados => `${grados} a la izquierda de la vertical`,
     regla: (punto, rumbo, giro) => `La Luna está en el cénit de ${punto}. Desde allí se llega a este lugar con rumbo ${rumbo}, y el norte celeste aparece girado ${giro} respecto a su vertical. Coinciden salvo por el paralaje.`,
+    /* al comparar: de las coordenadas de los dos y del giro que sale de restar sus rumbos */
+    reglaDos: (punto, rumboA, rumboB, giro) => `La Luna está en el cénit de ${punto}. Desde allí se llega a A con rumbo ${rumboA} y a B con rumbo ${rumboB}. Entre un rumbo y otro hay ${giro}: el giro entre los dos cielos, salvo por el paralaje.`,
+    /* en la lista de lugares, el que ya está puesto en el otro cielo */
+    lugarYa: letra => `ya es ${letra}`,
     lugaresSub: (dia, hm, n, total, pct) => `${dia}, ${hm} en tu hora local. ${n} de ${total} lugares la tienen sobre el horizonte, todos con el ${pct} iluminado.`,
   },
 
@@ -201,6 +225,11 @@ const T = {
     'sidney': 'Sídney',
     'auckland': 'Auckland',
     'mcmurdo': 'Base McMurdo',
+  },
+
+  breves: {
+    'santiago': 'Santiago',
+    'laspalmas': 'Las Palmas',
   },
 
   luna: {

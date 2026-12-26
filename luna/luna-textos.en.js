@@ -7,6 +7,7 @@
                give a list are versions of the same sentence, from longest to shortest: the app uses the longest
                one that fits whole
      lugares   name of each place in luna-data.js
+     breves    the same name, shorter, for those that do not fit under a small sky
      luna      names of the lunar features that get a label
      fases     name of each phase
      rumbos    the eight compass points, from north and clockwise
@@ -23,8 +24,8 @@ const T = {
     'titulo': 'The same Moon',
     'descripcion': 'The whole planet sees the same phase of the Moon, but each place sees it turned a different way. Move an observer around the Earth and see for yourself.',
     'subtitulo': 'The whole planet sees the same phase. What changes from place to place is which way up it appears.',
-    'escena': 'Simulator. Drag the observer across the Earth or move them with the arrow keys; the mouse wheel and the ruler at the bottom change the moment in time.',
-    'pista': 'Drag the observer across the Earth. The wheel and the ruler at the bottom move time.',
+    'escena': 'Simulator. Drag the observer across the Earth or move them with the arrow keys; the mouse wheel and the timeline at the bottom change the moment in time.',
+    'pista': 'Drag the observer across the Earth. The wheel and the timeline at the bottom move time.',
 
     'herramientas': 'Tools',
     'cerrar': 'Close',
@@ -34,8 +35,11 @@ const T = {
     'lugares.ahora': 'The same Moon, right now, from…',
     'lugares.titulo': 'The same Moon from…',
     'lugares.bajo': 'below the horizon',
-    'campo': 'Moons across the Earth',
-    'campo.corto': 'Moons',
+    'lugares.actual': 'current',
+    'lugares.cambia': 'Change',
+    'lugares.cambia.que': 'Which of the two places to change',
+    'campo': 'Moon grid over the Earth',
+    'campo.corto': 'Moon grid',
     'campo.tip': 'Show how the Moon looks from all over the disc (l)',
     'comparar': 'Compare two places',
     'comparar.corto': 'Compare',
@@ -43,23 +47,21 @@ const T = {
     'recorrido': 'Guided tour',
     'recorrido.corto': 'Tour',
     'recorrido.tip': 'Guided tour (r)',
-    'datos': 'This moment in figures',
-    'datos.corto': 'Figures',
-    'datos.tip': 'This moment in figures (d)',
+    'datos': 'Data for this moment',
+    'datos.corto': 'Data',
+    'datos.tip': 'Data for this moment (d)',
     'ayuda': 'Help',
     'ayuda.corto': 'Help',
     'ayuda.tip': 'Help (?)',
 
-    'tierra': 'The Earth seen from the Moon',
-    'tierra.sub': 'At the centre the Moon is at the zenith; at the edge, on the horizon.',
-    'irSalida': 'Go to moonrise',
+    'irSalida': 'Go to moonrise', 'irSalida.breve': 'Moonrise',
 
     'instante': 'Time',
     't.diaAntes': 'One day earlier',
     't.horaAntes': 'One hour earlier',
     't.horaAntes.tip': 'One hour earlier (−)',
-    't.correr': 'Let time run',
-    't.correr.tip': 'Let time run (space)',
+    't.correr': 'Let time pass',
+    't.correr.tip': 'Let time pass (space)',
     't.horaDespues': 'One hour later',
     't.horaDespues.tip': 'One hour later (+)',
     't.diaDespues': 'One day later',
@@ -69,9 +71,10 @@ const T = {
 
     'panel': 'Panel',
     'panel.cerrar': 'Close panel',
+    'datos.calculado': 'Calculated. The ± is the most it can change from one place to another.',
     'datos.regla': 'The sublunar point rule',
     'datos.fase': 'Go to a phase',
-    'datos.nota': 'Worked out here from abridged series. Against reference ephemerides, the position of the Moon is off by about 10″ at most and the rotation of the disc by less than 0.1°. Altitudes include standard atmospheric refraction.',
+    'datos.nota': 'Calculated here from truncated series. Against reference ephemerides, the position of the Moon is off by about 10″ at most, the rotation of the disc by less than 0.1° and the illuminated part by less than 0.01 percentage points. Altitudes include standard atmospheric refraction.',
     'anterior': 'Back',
     'siguiente': 'Next',
     'fin': 'Finish',
@@ -82,7 +85,7 @@ const T = {
     'cv.luna': 'Moon',
     'cv.lunaA': 'Moon A',
     'cv.lunaB': 'Moon B',
-    'cv.detras': 'far side',
+    'cv.detras': 'on the far side',
     'pt.n': 'N',
     'pt.s': 'S',
     'pt.e': 'E',
@@ -90,6 +93,8 @@ const T = {
 
     'cap.cenit': 'Moon at the zenith',
     'cap.bajo': 'Below the horizon',
+    'cap.observador': 'The observer',
+    'vivo.bajo': 'The Moon is below the horizon',
     'reloj.ahora': 'now, in your local time',
     'cmp.no': 'Right now they cannot both see it',
 
@@ -118,16 +123,17 @@ const T = {
     'ayuda.arrastrar.que': 'Move the observer',
     'ayuda.flechas': 'Move them 2° west, east, north or south (with',
     'ayuda.flechas.fin': ', 10°)',
-    'ayuda.rueda': 'Wheel or bottom ruler',
+    'ayuda.rueda': 'Wheel or timeline',
     'ayuda.rueda.que': 'Move forwards and backwards in time',
     'ayuda.hora': 'One hour later or earlier',
     'ayuda.dia': 'One day later or earlier',
-    'ayuda.correr': 'Let time run (one hour per second)',
+    'ayuda.correr': 'Let time pass (one hour per second)',
     'ayuda.ahora': 'Back to the present moment',
-    'ayuda.letras': 'Moons across the Earth, compare two places, figures, guided tour',
+    'ayuda.letras': 'Moon grid, compare two places, data, guided tour',
     'ayuda.cerrar': 'Close panels and windows',
+    'ayuda.enlace': 'The address of this page says what is on screen: the place, or the two being compared, and the moment, which is in Universal Time (UTC), not in yours; without one, it is now. Share it and it opens this same scene.',
     'ayuda.exacto.titulo': 'What is exact and what is not',
-    'ayuda.exacto': 'The positions of the Sun and the Moon are worked out in your browser from abridged series: compared with reference ephemerides between 1950 and 2075, the Moon is off by about 10 arcseconds at most and the rotation of the disc by less than a tenth of a degree. Rising and setting times assume a clear horizon at sea level and standard refraction: they may be a couple of minutes out from the real ones.',
+    'ayuda.exacto': 'The positions of the Sun and the Moon are calculated in your browser from truncated series: compared with reference ephemerides between 1950 and 2075, the Moon is off by about 10 arcseconds at most and the rotation of the disc by less than a tenth of a degree. The illuminated percentage is the one seen from the centre of the Earth. Each place looks at the Moon from a slightly different spot and sees a little more or a little less of it lit: that is the ± next to it, which never reaches 1 percentage point. Rising and setting times assume a clear horizon at sea level and standard refraction: they may be a couple of minutes out from the real ones.',
     'ayuda.dibujo': 'The Earth is drawn with simplified coastlines (Natural Earth, 1:110 million). The Moon’s surface is a schematic drawing with the maria in the right places, not a photograph. Times are those of your device, except the ones shown next to a city, which use its official time; for a place with no city, mean solar time is given.',
     'ayuda.mareas': 'The phases show in the sea too: on most coasts, the tide rises and falls more around full moon and new moon. The reason is in',
     'ayuda.mareas.ver': 'Two tides a day',
@@ -144,30 +150,48 @@ const T = {
     reloj: h => `${h} o’clock`,
     /* an event: “at 09:02”, “on Sat at 12:39”; dia is empty when it is the day being shown */
     aLas: (dia, hm) => (dia ? `on ${dia} ` : '') + `at ${hm}`,
-    dias: n => `${n} days`,
+    dias: n => n + (n === '1' ? ' day' : ' days'),
+    diasHoras: (dias, horas) => `${dias} ${horas}`,
     dentro: lapso => `in ${lapso}`,
     hace: lapso => `${lapso} ago`,
-    horaSolar: hm => `solar time ${hm}`,
+    horaSolar: hm => `${hm} solar time`,
 
-    capAltura: (altura, rumbo) => `Moon ${altura} up, in the ${rumbo}`,
-    capSale: cuando => `Below the horizon · rises ${cuando}`,
+    /* under each sky */
+    capAltura: (altura, rumbo) => [`Moon ${altura} above the horizon, in the ${rumbo}`, `Moon ${altura} high, in the ${rumbo}`, `${altura}, ${rumbo}`, `${altura} high`],
+    capSale: cuando => [`Below the horizon · rises ${cuando}`, `Not up · rises ${cuando}`, `Rises ${cuando}`, 'Not up'],
+    capLado: reloj => `Lit side towards ${reloj}`,
+    /* under the globe: what it is, and when a place falls on the face that cannot be seen from the Moon */
+    capTierra: () => ['The Earth as seen from the Moon', 'The Earth from the Moon', 'The Earth'],
+    capBorde: () => ['At the centre, the Moon is at the zenith; at the edge, on the horizon.', 'Centre, Moon at the zenith; edge, on the horizon.'],
+    capDetras: lugar => [`${lugar} is on the far side of the Earth: the Moon cannot be seen from there.`, `${lugar} is on the far side: no Moon in its sky.`],
+    capLosdos: () => ['Both places are on the far side of the Earth: the Moon cannot be seen from there.', 'Both are on the far side: no Moon in their skies.'],
+    /* a figure with its margin, never split across lines: “90.4 ± 0.5%” */
+    conMargen: (cifra, mas) => `${cifra}\u00a0±\u00a0${mas}`,
     iluminada: pct => `${pct} illuminated`,
     /* in the footer, next to the name of the phase and under the clock */
     iluminadaPie: pct => [`${pct} illuminated, all over the planet`, `${pct} illuminated`],
     relojLocal: lapso => [`your local time · ${lapso}`, lapso],
     cmpGiro: giro => `Rotation between the two skies: ${giro}`,
-    cvDetras: lugar => `${lugar}, far side`,
+    cvDetras: lugar => `${lugar}, on the far side`,
     pistaOculta: lugar => `Right now the Moon cannot be seen from ${lugar}. Tap the Earth to move the observer.`,
 
-    /* summary for screen readers */
-    vivoArriba: (lugar, hora, fase, pct, altura, rumbo, reloj) => `${lugar}, ${hora}. ${fase}, ${pct} illuminated. Moon ${altura} up, in the ${rumbo}, with its lit side towards ${reloj}.`,
-    vivoAbajo: (lugar, hora, fase, pct) => `${lugar}, ${hora}. ${fase}, ${pct} illuminated. The Moon is below the horizon.`,
+    /* summary for screen readers: of one sky or, when comparing, of both with the rotation between them. `donde` is one of
+       the sentences on how the Moon stands in that sky: vivoLuna, “Moon at the zenith” or “The Moon is below the horizon” */
+    vivoLuz: (fase, pct, margen) => `${fase}, ${pct} illuminated, give or take ${margen} points depending on the place`,
+    vivoLuna: (altura, rumbo, reloj) => `Moon ${altura} above the horizon, in the ${rumbo}, with its lit side towards ${reloj}`,
+    vivoUno: (lugar, hora, luz, donde) => `${lugar}, ${hora}. ${luz}. ${donde}.`,
+    vivoCielo: (letra, lugar, hora, donde) => `${letra}, ${lugar}, ${hora}. ${donde}.`,
+    vivoDos: (luz, giro, a, b) => `${luz}. ${giro}. ${a} ${b}`,
 
     datoFase: (fase, km) => `${fase} · ${km} from the centre of the Earth`,
     haciaReloj: (reloj, grados) => `towards ${reloj} (${grados})`,
     norteDer: grados => `${grados} to the right of vertical`,
     norteIzq: grados => `${grados} to the left of vertical`,
     regla: (punto, rumbo, giro) => `The Moon is at the zenith of ${punto}. From there, the bearing to this place is ${rumbo}, and celestial north appears turned ${giro} from this place’s vertical. They agree, apart from parallax.`,
+    /* when comparing: the bearings to both places, and the rotation that comes from subtracting them */
+    reglaDos: (punto, rumboA, rumboB, giro) => `The Moon is at the zenith of ${punto}. From there, the bearing to A is ${rumboA} and to B, ${rumboB}. The difference between them, ${giro}, is the rotation between the two skies, apart from parallax.`,
+    /* in the list of places, the one already set in the other sky */
+    lugarYa: letra => `already ${letra}`,
     lugaresSub: (dia, hm, n, total, pct) => `${dia}, ${hm} in your local time. ${n} of ${total} places have it above the horizon, and in all of them it is ${pct} illuminated.`,
   },
 
@@ -201,6 +225,11 @@ const T = {
     'sidney': 'Sydney',
     'auckland': 'Auckland',
     'mcmurdo': 'McMurdo Station',
+  },
+
+  breves: {
+    'santiago': 'Santiago',
+    'laspalmas': 'Las Palmas',
   },
 
   luna: {

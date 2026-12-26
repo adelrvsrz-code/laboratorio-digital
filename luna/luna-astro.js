@@ -139,6 +139,14 @@ function frame(ms) {
   };
 }
 
+/* Cuánto cambia la parte iluminada de un lugar a otro. La que da frame es la que se ve desde el centro de la Tierra; un lugar que tiene la
+   Luna en el horizonte la mira desde un lado, con un ángulo de fase que se aparta, como mucho, la paralaje: lo que mide el radio de la
+   Tierra visto desde la Luna. Devuelve lo que se aparta la parte iluminada en el peor de los casos, en tanto por uno. */
+function margen(Fr) {
+  const p = Math.asin(A_EARTH / Fr.moon.dist), i = Fr.phaseAngle * RAD, f = x => (1 + cos(x)) / 2;
+  return Math.max(Math.abs(f(i + p) - Fr.frac), Math.abs(f(i - p) - Fr.frac));
+}
+
 /* Refracción atmosférica estándar (Sæmundsson), en grados, para una altura geométrica h en grados */
 function refraction(h) {
   if (h < -2) return 0;
@@ -231,5 +239,5 @@ function slerp(lat1, lon1, lat2, lon2, t) {
   return latLonOf([a[0] * ka + b[0] * kb, a[1] * ka + b[1] * kb, a[2] * ka + b[2] * kb]);
 }
 
-return { frame, observe, toView, fromView, vecOf, latLonOf, refraction, deltaT, nextRise, nextSet, nextTransit, phaseTime, bearing, slerp, n360, n180, RAD, DEG, R_MOON, dot, cross, unit };
+return { frame, margen, observe, toView, fromView, vecOf, latLonOf, refraction, deltaT, nextRise, nextSet, nextTransit, phaseTime, bearing, slerp, n360, n180, RAD, DEG, R_MOON, dot, cross, unit };
 })();

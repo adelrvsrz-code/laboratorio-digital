@@ -19,9 +19,14 @@ const COL = ['#ffd166', '#5ee0ff'];        /* observador A y observador B */
 /* ---------- formato ---------- */
 const fmt = FMT.fixed;                      /* decimales fijos, signo menos tipográfico y espacio fino en los miles */
 const fmtDeg = (x, d = 0) => fmt(x, d) + '°';
-const fmtPct = f => FMT.pct(f, f > .9995 || f < .0005 ? 0 : 1);
-const fmtLat = v => fmt(Math.abs(v), 1) + '°' + SP + (v >= 0 ? T.ui['pt.n'] : T.ui['pt.s']);
-const fmtLon = v => fmt(Math.abs(v), 1) + '°' + SP + (v >= 0 ? T.ui['pt.e'] : T.ui['pt.o']);
+/* la parte iluminada, siempre con su margen, que es lo que cambia como mucho de un lugar a otro (ASTRO.margen); se redondea hacia
+   arriba. pct y mas, por separado, para decirlos con palabras; con, los dos juntos: «90,4 ± 0,5 %» */
+function luzDe(F) {
+  const m = Math.ceil(A.margen(F) * 1000) / 10;
+  return { pct: FMT.pct(F.frac, 1), mas: fmt(m, 1), con: T.f.conMargen(fmt(F.frac * 100, 1), FMT.pct(m / 100, 1)) };
+}
+const fmtLat = (v, d = 1) => fmt(Math.abs(v), d) + '°' + SP + (v >= 0 ? T.ui['pt.n'] : T.ui['pt.s']);
+const fmtLon = (v, d = 1) => fmt(Math.abs(v), d) + '°' + SP + (v >= 0 ? T.ui['pt.e'] : T.ui['pt.o']);
 const fmtKm = km => fmt(Math.round(km / 100) * 100) + SP + 'km';
 const wind = az => T.rumbos[Math.round(az / 45) % 8];
 const clockOf = a => T.f.reloj(Math.round(a / 30) % 12 || 12);
@@ -39,8 +44,12 @@ const fmtDate = (ms, tz) => dfmt(tz, { day: 'numeric', month: 'short' }).format(
 const fmtWd = (ms, tz) => dfmt(tz, { weekday: 'short' }).format(ms).replace(/\./g, '');
 const fmtYear = (ms, tz) => dfmt(tz, { year: 'numeric' }).format(ms);
 const fmtKey = (ms, tz) => dfmt(tz, { year: 'numeric', month: '2-digit', day: '2-digit' }).format(ms);
-function fmtSpan(ms) {                     /* un lapso desde ahora, hacia delante o hacia atrás: minutos, horas o días */
-  const a = Math.abs(ms), w = a < 90 * 60000 ? FMT.withUnit(Math.max(1, Math.round(a / 60000)), 'min') : a < 36 * HOUR ? FMT.withUnit(Math.round(a / HOUR), 'h') : T.f.dias(fmt(Math.round(a / DAY)));
+/* Un lapso desde ahora, hacia delante o hacia atrás: minutos, horas o días. Hasta diez días se dicen también las horas que sobran:
+   «dentro de 2 días» podían ser 36 horas o 60. */
+function fmtSpan(ms) {
+  const a = Math.abs(ms), hs = Math.round(a / HOUR), h = hs % 24, dias = n => T.f.dias(fmt(n));
+  const w = a < 90 * 60000 ? FMT.withUnit(Math.max(1, Math.round(a / 60000)), 'min') : hs < 24 ? FMT.withUnit(hs, 'h')
+    : hs >= 240 ? dias(Math.round(a / DAY)) : h ? T.f.diasHoras(dias((hs - h) / 24), FMT.withUnit(h, 'h')) : dias(hs / 24);
   return ms >= 0 ? T.f.dentro(w) : T.f.hace(w);
 }
 function skyState(o) {
@@ -66,12 +75,23 @@ const S = {
   W: 1, H: 1, dpr: 1, L: null,
   t: Date.now(), live: true,
   obs: [{ lat: CITIES[0].lat, lon: CITIES[0].lon, city: CITIES[0].id }], act: 0, cmp: false,
+  b: null, mio: null,                      /* el B que se eligió, para cuando se vuelva a comparar; lo que se estaba viendo antes del recorrido */
   field: true, spines: false, panel: null, step: 0,
   play: false, rate: 1, tAnim: null, anim: null, script: null,
-  F: null, O: [], dirty: true, hud: true, moved: 0, tMoved: 0, hudAt: 0, settled: false, drag: null, focus: false, tint: '#b794f6'
+  F: null, O: [], dirty: true, hud: true, moved: 0, tMoved: 0, hudAt: 0, settled: false, drag: null, focus: false, tint: '#b794f6',
+  voz: 0, frase: ''
 };
 const stage = $('#stage'), panel = $('#panel');
-const touch = () => { S.dirty = S.hud = true; S.moved = performance.now(); S.settled = false; };
+const touch = () => { S.dirty = S.hud = true; S.moved = performance.now(); S.settled = false; callar(); };
+const txt = (e, t) => { if (e.textContent !== t) e.textContent = t; };
+const enciende = (id, si) => $(id).setAttribute('aria-pressed', si ? 'true' : 'false');
+
+/* Lo que se ve se le dice también a quien usa un lector de pantalla, cuando el cambio se asienta (settle). Lo de antes se borra en el
+   acto: en la región no puede quedar lo de un lugar o una hora que ya no están. Y una vez dicho se vacía, para que quien recorra la
+   página no lo encuentre repetido: lo que solo se dice aquí, hacia dónde queda el lado iluminado, está en el rótulo de cada cielo. */
+const voz = $('#live');
+function callar() { clearTimeout(S.voz); txt(voz, ''); }
+function decir(frase) { if (frase === S.frase) return; S.frase = frase; callar(); txt(voz, frase); S.voz = setTimeout(callar, 5000); }
 
 function setTime(ms, keepLive) { S.t = clamp(ms, T_MIN, T_MAX); if (!keepLive) S.live = false; touch(); S.tMoved = S.moved; }
 function animateTime(to) {
@@ -86,7 +106,13 @@ function setObs(i, lat, lon, city, animate) {
   else { S.obs[i] = { lat, lon, city: city || null }; if (S.anim && S.anim.i === i) S.anim = null; }
   touch();
 }
-const placeName = o => o.city ? cityName(o.city) : fmtLat(o.lat) + ', ' + fmtLon(o.lon);
+const coord = (o, d) => fmtLat(o.lat, d) + ', ' + fmtLon(o.lon, d);
+const placeName = o => o.city ? cityName(o.city) : coord(o, 1);
+/* un viaje a medias, de un observador o del tiempo, acaba en el acto: lo que se apunta es adonde se iba */
+function posar() {
+  if (S.anim) { const a = S.anim; S.obs[a.i] = { lat: a.to[0], lon: a.to[1], city: a.city }; S.anim = null; }
+  if (S.tAnim) { S.t = S.tAnim.to; S.tAnim = null; }
+}
 function localTime(o, ms) {                /* hora oficial si es una ciudad; hora solar media si es un punto cualquiera */
   if (o.city) { const tz = byId[o.city].tz; return (fmtKey(ms, tz) === fmtKey(ms) ? '' : fmtWd(ms, tz) + ' ') + fmtHM(ms, tz); }
   return T.f.horaSolar(fmtHM(ms + o.lon / 15 * HOUR, 'UTC'));
@@ -105,27 +131,52 @@ function atTime(o, ms) {                   /* la hora de un suceso, con el día 
 let barsKey = '';
 const barsNow = () => $('.top').offsetHeight + ':' + $('.bottom').offsetHeight + ':' + (S.panel ? panel.offsetHeight : 0);
 function measure() {
+  S.W = innerWidth; S.H = innerHeight;
+  /* Dónde va el panel, que lo dicen también los estilos: en el móvil de pie, abajo, donde tapa el pie y no los discos; en el móvil
+     tumbado, en una columna a la derecha que llega hasta el borde de abajo, y el pie se queda con lo demás (.lado); y si no, al lado del
+     dibujo, entre la cabecera y el pie */
+  const mobile = S.W <= 760, tumbado = S.H < 480 && S.W > S.H, abajo = mobile && !tumbado && !!S.panel, cuerpo = document.body.classList;
+  cuerpo.toggle('lado', tumbado && !!S.panel);
+  const cab = $('.top').offsetHeight, top = cab + 8; document.documentElement.style.setProperty('--cab', cab + 'px');
   pieKey = ''; if (S.F && S.F.ms === S.t) fitPie(pieTexts());                     /* el pie, con los textos que caben, antes de medir su alto */
-  S.W = innerWidth; S.H = innerHeight; barsKey = barsNow();
+  barsKey = barsNow();
   if (dPlaces.open) fitPlaces();
   S.dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (S.W * S.H)));
-  const mobile = S.W <= 760, top = $('.top').offsetHeight + 8;
-  let bot = $('.bottom').offsetHeight + 4; if (mobile && S.panel) bot = Math.max(bot, panel.offsetHeight + 18);   /* en pantallas estrechas el panel tapa el pie, nunca los discos */
-  const aw = S.W - (!mobile && S.panel ? 372 : 0), ah = S.H - top - bot, wide = aw >= 700 && aw / ah > 1.2;
-  const tight = S.H < 480; document.body.classList.toggle('tight', tight);        /* pantallas muy bajas: pies de una línea menos */
-  const capS = tight ? 46 : mobile ? 64 : 70, capE = tight ? 24 : mobile ? 26 : 46, L = { mobile, wide, sky: [] };
+  const bot = Math.max($('.bottom').offsetHeight + 4, abajo ? panel.offsetHeight + 18 : 0);
+  const aw = S.W - (S.panel && !abajo ? panel.offsetWidth + (tumbado ? 18 : 32) : 0), ah = S.H - top - bot;
+  /* El globo y el cielo van uno al lado del otro donde hay ancho, y uno encima del otro en el móvil de pie; pero con el panel abierto le
+     queda poco alto, y al lado salen enteros y más grandes. Donde falta alto, los rótulos pierden la hora (.tight) y, en los móviles
+     tumbados más bajos, también la altura de la Luna (.minimo), que está en «Datos» */
+  const wide = abajo ? aw > ah : aw / ah > 1.2 && (aw >= 700 || tumbado), junto = aw < 700, tight = S.H < 480 || ah < 200, minimo = ah < 115, L = { mobile, wide, sky: [] };
+  cuerpo.toggle('tight', tight); cuerpo.toggle('minimo', minimo);
+  let ancho, deGlobo, tope;                                                       /* lo que pueden ocupar el rótulo de un cielo y el del globo, y hasta dónde llega uno del dibujo del globo */
   if (wide) {
-    const R = Math.max(48, Math.min((ah - capS - 14) / 2, aw * .2)), cy = top + (ah - capS) / 2 + 2;
-    L.globe = { x: aw * .27, y: cy, r: R };
-    if (S.cmp) { const r = R * .56; L.sky.push({ x: aw * .73 - r - 12, y: cy + 14, r }, { x: aw * .73 + r + 12, y: cy + 14, r }); L.cmp = { x: aw * .73, y: cy + 14 - r - 40 }; }
-    else L.sky.push({ x: aw * .73, y: cy, r: R });
+    const capS = minimo ? 26 : tight ? 42 : mobile ? 62 : 70, R = Math.max(28, Math.min((ah - capS - 12) / 2, aw * (junto && S.cmp ? .18 : .2))), cy = top + (ah - capS) / 2 + 2;
+    const gx = junto && S.cmp ? Math.max(R + 16, Math.min(aw * .27, aw - R - 384)) : aw * .27;
+    L.globe = { x: gx, y: cy, r: R };
+    if (!S.cmp) { L.sky.push({ x: aw * .73, y: cy, r: R }); ancho = aw * .46; tope = aw * .73 - R - 6; }
+    else {
+      /* los dos cielos se reparten lo que hay entre el globo y el borde; encima, el giro, que donde están juntos puede pedir dos renglones
+         (14: lo que ganan sus cifras por ir más grandes) */
+      const x0 = gx + R + 16, x1 = aw - 6, cx = junto ? (x0 + x1) / 2 : aw * .73, sitio = Math.min(x1 - cx, cx - x0);
+      const hg = [T.f.cmpGiro('000°'), T.ui['cmp.no']].every((t, i) => cabe(t, letra($('#cap-cmp')), 2 * sitio - (i ? 0 : 14))) ? 21 : 38;
+      const r = junto ? Math.max(20, Math.min((ah - capS - hg - 8) / 2, sitio / 2 - 4)) : R * .56, y = junto ? cy + hg / 2 : cy + 14;
+      const sep = Math.max(2 * r + (junto ? 8 : 24), Math.min(250, sitio)); ancho = sep - 6;
+      L.sky.push({ x: cx - sep / 2, y, r }, { x: cx + sep / 2, y, r }); L.cmp = { x: cx, y: y - r - hg - (junto ? 2 : 19), w: 2 * sitio }; tope = junto ? x0 : cx - sep / 2 - r - 6;
+    }
+    deGlobo = 2 * Math.min(gx - 4, L.sky[0].x - ancho / 2 - 4 - gx);
   } else {
-    const R = Math.max(50, Math.min((ah - capS - capE - 14) / 4, aw * .4)), y1 = top + 4 + R;
-    if (S.cmp) { const r = Math.min(R - 16, (aw - 36) / 4); L.sky.push({ x: aw / 2 - r - 8, y: y1 + (R - r), r }, { x: aw / 2 + r + 8, y: y1 + (R - r), r }); L.cmp = { x: aw / 2, y: y1 + (R - r) - r - 30 }; }
-    else L.sky.push({ x: aw / 2, y: y1, r: R });
-    L.globe = { x: aw / 2, y: y1 + R + capS + R, r: R };
+    /* bajo cada cielo van sus renglones y, después, lo que sobresale del globo: la cabeza de un observador o la marca de uno que está
+       detrás. No se pisan al arrastrar, porque ningún rótulo pasa de un renglón (pies) */
+    const capS = tight ? 40 : mobile ? 56 : 61, capE = tight ? 24 : mobile ? 26 : 46, R = Math.max(40, Math.min((ah - capS - capE - 18) / 4.17, aw * .4)), y1 = top + 4 + R;
+    if (!S.cmp) { L.sky.push({ x: aw / 2, y: y1, r: R }); ancho = aw - 16; }
+    else {
+      const r = Math.min(R - 16, (aw - 36) / 4), sep = Math.max(2 * r + 16, Math.min(250, aw / 2)), y = y1 + R - r; ancho = sep - 8;
+      L.sky.push({ x: (aw - sep) / 2, y, r }, { x: (aw + sep) / 2, y, r }); L.cmp = { x: aw / 2, y: y - r - 30, w: aw - 16 };
+    }
+    L.globe = { x: aw / 2, y: y1 + R + capS + Math.max(.17 * R + 3.5, 12) + R, r: R }; deGlobo = aw - 16; tope = aw - 4;
   }
-  L.small = L.globe.r < 150; L.glyph = L.small ? clamp(L.globe.r * .075, 7, 10) : clamp(L.globe.r * .052, 9, 14);
+  L.small = L.globe.r < 150; L.globe.tope = tope; L.glyph = L.small ? clamp(L.globe.r * .075, 7, 10) : clamp(L.globe.r * .052, 9, 14);
   buildField(L.small);
   S.L = L;
   cv.width = Math.round(S.W * S.dpr); cv.height = Math.round(S.H * S.dpr);
@@ -134,13 +185,18 @@ function measure() {
   L.tape = { w: tw, h: th, pph: mobile ? 13 : 26 };
   /* pies de los discos (DOM) */
   const put = (el, x, y, w) => { el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.width = w + 'px'; };
-  /* el pie no se estrecha con su disco: con un disco pequeño el rótulo se cortaba aunque hubiera sitio a los lados */
-  const capW = Math.min(300, wide ? aw * .46 : aw - 16);
-  put($('#cap-earth'), L.globe.x, L.globe.y + L.globe.r + 8, Math.max(capW, Math.min(aw - 16, 2 * L.globe.r + 60)));
-  L.sky.forEach((p, i) => put($(i ? '#cap-b' : '#cap-a'), p.x, p.y + p.r + 7, S.cmp ? 2 * p.r + 16 : Math.max(capW, Math.min(aw - 16, 2 * p.r + 80))));
-  L.sky.forEach((p, i) => { const b = $(i ? '#go-b' : '#go-a'); b.style.left = p.x + 'px'; b.style.top = (p.y + p.r * .6) + 'px'; });
+  put($('#cap-earth'), L.globe.x, L.globe.y + L.globe.r + 8, deGlobo);
+  L.sky.forEach((p, i) => put($(i ? '#cap-b' : '#cap-a'), p.x, p.y + p.r + 7, ancho));
+  L.pies = { ancho, globo: deGlobo, b: letra($('#cap-a b')), s: letra($('#cap-a .when')) };
+  /* el botón de ir a la salida no pasa del ancho de su cielo ni llega a su rótulo, que empieza 7 px por debajo del disco: crece hacia arriba
+     y, donde no cabe en un renglón, dice su texto breve (34: sus márgenes y su borde) */
+  L.sky.forEach((p, i) => {
+    const b = $(i ? '#go-b' : '#go-a'); b.classList.remove('breve'); const breve = !cabe(T.ui['irSalida'], letra(b), ancho - 34);
+    b.classList.toggle('breve', breve); txt(b, breve ? T.ui['irSalida.breve'] : T.ui['irSalida']);
+    b.style.left = p.x + 'px'; b.style.top = p.y + Math.min(p.r * .6 + 18, p.r + 4) + 'px'; b.style.maxWidth = ancho + 'px';
+  });
   $('#cap-b').hidden = !S.cmp; $('#cap-cmp').hidden = !S.cmp; if (!S.cmp) $('#go-b').hidden = true;
-  if (S.cmp) put($('#cap-cmp'), L.cmp.x, L.cmp.y, Math.min(aw - 16, 340));
+  if (S.cmp) put($('#cap-cmp'), L.cmp.x, L.cmp.y, Math.min(340, L.cmp.w));
   bg = null; earth.key = ''; moon.key = ''; touch();
 }
 
@@ -208,6 +264,11 @@ function skyColor(h) {                     /* color plano del cielo según la al
 }
 function pt(lat, lon) { const v = A.toView(S.F, lat, lon), G = S.L.globe; return { x: G.x + v[0] * G.r, y: G.y - v[1] * G.r, z: v[2], vx: v[0], vy: v[1] }; }
 
+/* los nombres con que se puede rotular un lugar, del más largo al más corto; al comparar, con su letra */
+function nombres(ob, i, suelto) {
+  const con = n => S.cmp ? 'AB'[i] + ' · ' + n : n;
+  return [ob.city ? cityName(ob.city) : suelto && coord(ob, 1), ob.city ? T.breves[ob.city] : suelto && coord(ob, 0)].filter(Boolean).map(con).concat(S.cmp ? 'AB'[i] : []);
+}
 function drawGlobe() {
   const G = S.L.globe, F = S.F, g = S.L.glyph, placed = [];
   const free = (x, y, w, h) => { for (const p of placed) if (x < p[0] + p[2] && x + w > p[0] && y < p[1] + p[3] && y + h > p[1]) return false; return true; };
@@ -226,6 +287,14 @@ function drawGlobe() {
   /* observadores: se reservan primero para que nada los tape */
   const pins = S.obs.map((o, i) => Object.assign(pt(o.lat, o.lon), { o, i }));
   for (const p of pins) if (p.z >= 0) placed.push([p.x - 12, p.y - 12, 24, 24]);
+  /* Un lugar que está en la cara que no ve la Luna: marca en el borde, en su dirección, y su rótulo, que tampoco lo tapa nada. Los
+     rótulos no pasan de G.tope: más allá está el cielo */
+  const mide = (t, px) => { ctx.font = FONT(px, 600); return ctx.measureText(t).width; }, elige = (list, px) => list.find(t => mide(t, px) <= G.tope - 4) || list[list.length - 1] || '';
+  const detras = pins.filter(p => p.z < 0).map(p => {
+    const k = Math.hypot(p.vx, p.vy) || 1, ux = p.vx / k, uy = p.vy / k, sale = G.r + (G.r < 100 ? 6 : 10), x = G.x + ux * sale, y = G.y - uy * sale, t = elige(nombres(p.o, p.i).map(T.f.cvDetras).concat(T.ui['cv.detras']), 12);
+    const w = mide(t, 12), tx = clamp(x + (ux > .2 ? -10 - w : ux < -.2 ? 10 : -w / 2), 4, G.tope - w), ty = y + (Math.abs(ux) > .2 ? 0 : uy > 0 ? 14 : -14), caja = [tx, ty - 8, w, 16];
+    placed.push(caja); return { x, y, t, tx, ty, caja, col: COL[p.i] };
+  });
 
   /* verticales (recorrido) o lunas sobre la Tierra */
   if (S.spines) {
@@ -236,11 +305,23 @@ function drawGlobe() {
     for (const f of FIELD) {
       const x = G.x + f.x * G.r, y = G.y - f.y * G.r; let hit = false;
       for (const p of pins) if (p.z >= 0 && Math.hypot(p.x - x, p.y - y) < g + 12) hit = true;
+      for (const { caja: c } of detras) if (x + g > c[0] && x - g < c[0] + c[2] && y + g > c[1] && y - g < c[1] + c[3]) hit = true;
       if (hit) continue;
       const ll = A.fromView(F, f.x, f.y), o = A.observe(F, ll[0], ll[1]);
       ctx.save(); ctx.translate(x, y); ctx.rotate(o.cnorth * RAD); ctx.drawImage(moon.mini, -ms / 2, -ms / 2, ms, ms); ctx.restore();
       placed.push([x - g - 2, y - g - 2, 2 * g + 4, 2 * g + 4]);
     }
+  }
+  /* El nombre de cada observador, el más largo que cabe: a un lado de su punto y hacia el centro del globo, corrido lo que haga falta si
+     por ahí se sale; y si en ese sitio ya está el del otro, a su altura, al otro lado o hacia fuera. No sube ni baja del globo, donde hay
+     más rótulos, y se le guarda el sitio antes que a las ciudades */
+  const suyos = detras.map(d => d.caja), libre = c => c[1] > G.y - G.r - 8 && c[1] + c[3] < G.y + G.r + 8 && !suyos.some(o => c[0] < o[0] + o[2] && c[0] + c[2] > o[0] && c[1] < o[1] + o[3] && c[1] + c[3] > o[1]);
+  for (const p of pins) {
+    if (p.z < 0) continue;
+    const l = p.vx > .35 ? -1 : 1, v = p.vy > 0 ? 1 : -1, sitios = nombres(p.o, p.i).map(t => [t, mide(t, 12.5)]).filter(n => n[1] <= G.tope - 4).flatMap(([t, w]) => [[l, v], [l, 0], [-l, v], [-l, 0], [l, -v]].map(([l, v]) => {
+      const quiere = p.x + (l > 0 ? 12 : -12 - w), x = clamp(quiere, 4, G.tope - w), corrido = Math.abs(x - quiere) > 1, y = p.y + v * (corrido ? 18 : 13); return { t, x, y, no: corrido && !v, caja: [x - 2, y - 7, w + 4, 14] };
+    }));
+    p.nombre = sitios.find(s => !s.no && libre(s.caja)) || sitios[sitios.length - 5]; if (p.nombre) { suyos.push(p.nombre.caja); placed.push(p.nombre.caja); }
   }
   /* ciudades */
   const fpx = S.L.mobile ? 11 : 11.5; ctx.font = FONT(fpx);
@@ -250,28 +331,24 @@ function drawGlobe() {
     ctx.fillStyle = 'rgba(255,255,255,' + (.35 + .5 * Math.min(1, p.z * 3)) + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, 1.9, 0, TAU); ctx.fill();
     if (p.z < .18) continue;
     const cn = cityName(c.id), w = ctx.measureText(cn).width, left = p.vx > .45, lx = left ? p.x - 6 - w : p.x + 6;
-    if (!free(lx - 2, p.y - 8, w + 4, 16)) continue;
+    if (lx + w > G.tope || !free(lx - 2, p.y - 8, w + 4, 16)) continue;
     placed.push([lx - 2, p.y - 8, w + 4, 16]);
     label(ctx, cn, left ? p.x - 6 : p.x + 6, p.y, left ? 'right' : 'left', 'rgba(238,240,255,.82)', fpx);
   }
   /* observadores: base en el suelo, vertical hacia fuera y cabeza */
   for (const p of pins) {
-    const col = COL[p.i], name = (S.cmp ? 'AB'[p.i] + (p.o.city ? ' · ' : '') : '') + (p.o.city ? cityName(p.o.city) : '');
-    if (p.z >= 0) {
-      const hx = G.x + p.vx * 1.17 * G.r, hy = G.y - p.vy * 1.17 * G.r;
-      ctx.strokeStyle = 'rgba(4,7,20,.7)'; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(hx, hy); ctx.stroke();
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(hx, hy); ctx.stroke();
-      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p.x, p.y, 6, 0, TAU); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(hx, hy, 3.2, 0, TAU); ctx.fill();
-      if (S.cmp && p.i === S.act) { ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p.x, p.y, 10.5, 0, TAU); ctx.stroke(); }
-      if (name) { const left = p.vx > .35; label(ctx, name, p.x + (left ? -12 : 12), p.y + (p.vy > 0 ? 13 : -13), left ? 'right' : 'left', '#fff', 12.5, 600); }
-    } else {
-      /* el lugar está en la cara que no ve la Luna: marca en el borde, en su dirección */
-      const k = Math.hypot(p.vx, p.vy) || 1, ux = p.vx / k, uy = p.vy / k, x = G.x + ux * (G.r + 10), y = G.y - uy * (G.r + 10);
-      ctx.setLineDash([3, 3]); ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 5.5, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
-      const txt = name ? T.f.cvDetras(name) : T.ui['cv.detras'];
-      label(ctx, txt, x + (ux > .2 ? -10 : ux < -.2 ? 10 : 0), y + (Math.abs(ux) > .2 ? 0 : uy > 0 ? 14 : -14), ux > .2 ? 'right' : ux < -.2 ? 'left' : 'center', col, 12, 600);
-    }
+    if (p.z < 0) continue;
+    const col = COL[p.i], hx = G.x + p.vx * 1.17 * G.r, hy = G.y - p.vy * 1.17 * G.r;
+    ctx.strokeStyle = 'rgba(4,7,20,.7)'; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(hx, hy); ctx.stroke();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(hx, hy); ctx.stroke();
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p.x, p.y, 6, 0, TAU); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(hx, hy, 3.2, 0, TAU); ctx.fill();
+    if (S.cmp && p.i === S.act) { ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p.x, p.y, 10.5, 0, TAU); ctx.stroke(); }
+    if (p.nombre) label(ctx, p.nombre.t, p.nombre.x, p.nombre.y, 'left', '#fff', 12.5, 600);
+  }
+  for (const d of detras) {
+    ctx.setLineDash([3, 3]); ctx.strokeStyle = d.col; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(d.x, d.y, 5.5, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+    label(ctx, d.t, d.tx, d.ty, 'left', d.col, 12, 600);
   }
 }
 
@@ -373,18 +450,39 @@ function events(o) {                       /* próximos sucesos de la Luna en un
   if (!e) { if (riseCache.size > 40) riseCache.clear(); e = { rise: A.nextRise(o.lat, o.lon, S.t), set: A.nextSet(o.lat, o.lon, S.t), transit: A.nextTransit(o.lat, o.lon, S.t) }; riseCache.set(k, e); }
   return e;
 }
-function updateCaption(el, ob, o, i) {
-  el.style.setProperty('--c', COL[i]);
-  $('b', el).textContent = (S.cmp ? 'AB'[i] + ' · ' : '') + placeName(ob);
-  $('.when', el).textContent = localTime(ob, S.t) + ' · ' + skyState(o);
-  const up = o.altApp + o.semi > 0, btn = $(i ? '#go-b' : '#go-a');
-  let where;
-  if (up) where = o.alt > 89 ? T.ui['cap.cenit'] : T.f.capAltura(fmtDeg(Math.max(0, o.altApp)), wind(o.az));
-  else if (S.settled) { const e = events(ob); where = e.rise ? T.f.capSale(atTime(ob, e.rise)) : T.ui['cap.bajo']; btn.dataset.t = e.rise ? e.rise + 100 * 60000 : ''; }
-  else where = T.ui['cap.bajo'];
-  $('.where', el).textContent = where;
-  const show = !up && S.settled && !!btn.dataset.t && !S.play && !S.script;
-  btn.hidden = !show;
+/* ---------- rótulos de los cielos y del globo ----------
+   Ninguno se corta ni pasa de un renglón, que es el sitio que les deja el dibujo: de cada texto hay versiones, de la más larga a la más
+   corta, y se pone la más larga que cabe. Las de la hora y la altura son las mismas en los dos cielos, para que se puedan comparar.
+   Como en el pie, se mide con las cifras cambiadas por ceros. */
+const metro = document.createElement('canvas').getContext('2d');
+const letra = e => { const c = getComputedStyle(e); return `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; };
+const cabe = (t, letra, ancho) => { metro.font = letra; return metro.measureText(t.replace(/\d/g, '0')).width <= ancho; };
+const alto = o => o.altApp + o.semi > 0, cenit = o => o.alt > 89;             /* a la vista; y tan arriba que no tiene rumbo ni lado */
+function rotulos(ob, o, i) {
+  const hora = localTime(ob, S.t), e = !alto(o) && S.settled ? events(ob) : null;
+  return {
+    nombre: nombres(ob, i, true), hora: [hora + ' · ' + skyState(o), hora],
+    donde: alto(o) ? cenit(o) ? [T.ui['cap.cenit']] : T.f.capAltura(fmtDeg(Math.max(0, o.altApp)), wind(o.az)) : e && e.rise ? T.f.capSale(atTime(ob, e.rise)) : [T.ui['cap.bajo']],
+    lado: alto(o) && !cenit(o) ? T.f.capLado(clockOf(o.limb)) : '', sale: e && e.rise ? e.rise + 100 * 60000 : '',
+  };
+}
+function pies() {
+  const P = S.L.pies, filas = S.obs.map((ob, i) => rotulos(ob, S.O[i], i)), els = filas.map((r, i) => $(i ? '#cap-b' : '#cap-a'));
+  const cabeEn = (list, letra, ancho) => list.find(t => cabe(t, letra, ancho)) || list[list.length - 1];
+  filas.forEach((r, i) => txt($('b', els[i]), cabeEn(r.nombre, P.b, P.ancho - 18)));                                       /* 18: su punto de color */
+  for (const que of ['hora', 'donde']) {
+    let k = 0; while (filas.some(r => k < r[que].length - 1 && !cabe(r[que][k], P.s, P.ancho))) k++;
+    filas.forEach((r, i) => txt($(que === 'hora' ? '.when' : '.where', els[i]), ver(r[que], k)));
+  }
+  filas.forEach((r, i) => {
+    els[i].style.setProperty('--c', COL[i]); txt($('.lado', els[i]), r.lado);
+    const btn = $(i ? '#go-b' : '#go-a'); if (alto(S.O[i]) || S.settled) btn.dataset.t = r.sale; btn.hidden = alto(S.O[i]) || !S.settled || !btn.dataset.t || S.play || !!S.script;
+  });
+  /* el globo dice qué es, qué es su centro y qué su borde; y si un lugar cae detrás, por qué no está en él */
+  txt($('#cap-earth b'), cabeEn(T.f.capTierra(), P.b, P.globo));
+  const no = S.obs.map((ob, i) => i).filter(i => !alto(S.O[i]) && A.toView(S.F, S.obs[i].lat, S.obs[i].lon)[2] < 0);
+  const v = no.length > 1 ? T.f.capLosdos() : no.length ? T.f.capDetras(S.obs[no[0]].city ? cityName(S.obs[no[0]].city) : S.cmp ? 'AB'[no[0]] : T.ui['cap.observador']) : T.f.capBorde();
+  txt($('#cap-earth span'), cabeEn(v, P.s, P.globo));
 }
 /* ---------- pie ----------
    El pie no corta sus textos. De lo que puede no caber hay versiones, de la más larga a la más corta, y de todas las
@@ -401,7 +499,7 @@ let pieKey = '', pie = { p: PIE[0], fila: false };
 function pieTexts() {                      /* los textos del pie; los que pueden no caber, con sus versiones */
   const now = Date.now(), y = fmtYear(S.t) === fmtYear(now) ? '' : ' ' + fmtYear(S.t);
   return {
-    fase: phaseName(S.F.elong), luz: T.f.iluminadaPie(fmtPct(S.F.frac)), dia: [fmtDay(S.t) + y, fmtDate(S.t) + y], hora: fmtHM(S.t),
+    fase: phaseName(S.F.elong), luz: T.f.iluminadaPie(luzDe(S.F).con), dia: [fmtDay(S.t) + y, fmtDate(S.t) + y], hora: fmtHM(S.t),
     reloj: S.live ? [T.ui['reloj.ahora']] : T.f.relojLocal(fmtSpan(S.t - now)),
   };
 }
@@ -436,7 +534,7 @@ function choosePie(v, fila) {             /* de las combinaciones que caben, la 
   return fit.find(c => c.h < h + 4);                                                   /* menos de 4 px no compensa quitar nada */
 }
 function fitPie(v) {
-  const k = innerWidth + '|' + JSON.stringify(v).replace(/\d/g, '0');
+  const k = innerWidth + '|' + $('.readout').clientWidth + '|' + JSON.stringify(v).replace(/\d/g, '0');
   if (k !== pieKey) {
     pieKey = k;
     pie = !$('.readout').getClientRects().length ? { p: PIE[0], fila: false }          /* con el pie oculto no hay nada que medir */
@@ -444,59 +542,73 @@ function fitPie(v) {
   }
   putPie(v, pie, false);
 }
+/* el giro de un cielo al otro, si los dos ven la Luna; g es como se escribe */
+const giroDe = g => { const [a, b] = S.O; return alto(a) && alto(b) ? T.f.cmpGiro(g(fmtDeg(Math.abs(A.n180(b.north - a.north))))) : T.ui['cmp.no']; };
 function updateHud() {
   if (S.O.length !== S.obs.length || S.F.ms !== S.t) compute();
   const act = S.O[S.act];
   fitPie(pieTexts());
-  $('#t-now').setAttribute('aria-pressed', S.live ? 'true' : 'false');
-  S.obs.forEach((ob, i) => updateCaption($(i ? '#cap-b' : '#cap-a'), ob, S.O[i], i));
-  if (S.cmp && S.O[1]) {
-    const a = S.O[0], b = S.O[1], both = a.altApp + a.semi > 0 && b.altApp + b.semi > 0;
-    $('#cap-cmp').innerHTML = both ? html(T.f.cmpGiro(B(fmtDeg(Math.abs(A.n180(b.north - a.north)))))) : esc(T.ui['cmp.no']);
-  }
+  enciende('#t-now', S.live);
+  pies();
+  if (S.cmp && S.O[1]) $('#cap-cmp').innerHTML = html(giroDe(B));
   const h = act.sunAltApp;
   S.tint = h > -.83 ? '#ffd166' : h > -12 ? '#ff9a6a' : '#b794f6'; document.documentElement.style.setProperty('--tint', S.tint);
   const rr = $('#ruler'); rr.setAttribute('aria-valuenow', Math.round(S.t / 60000)); rr.setAttribute('aria-valuetext', fmtDay(S.t) + ', ' + fmtHM(S.t));
   if (S.panel === 'data') renderData();
+  miraPista();
   S.hud = false; S.hudAt = performance.now();
 }
+/* lo que se ve, dicho entero: de un cielo o, al comparar, de los dos y del giro que hay entre ellos */
+function resumen() {
+  const l = luzDe(S.F), luz = T.f.vivoLuz(phaseName(S.F.elong), l.pct, l.mas);
+  const donde = o => !alto(o) ? T.ui['vivo.bajo'] : cenit(o) ? T.ui['cap.cenit'] : T.f.vivoLuna(fmtDeg(Math.max(0, o.altApp)), wind(o.az), clockOf(o.limb));
+  const [a, b] = S.obs.map((ob, i) => [placeName(ob), localTime(ob, S.t), donde(S.O[i])]);
+  return b ? T.f.vivoDos(luz, giroDe(g => g), T.f.vivoCielo('A', ...a), T.f.vivoCielo('B', ...b)) : T.f.vivoUno(a[0], a[1], luz, a[2]);
+}
 function settle() {                        /* la escena lleva un momento quieta: cálculos caros, enlace y resumen accesible */
-  S.settled = true; updateHud();
-  const ob = S.obs[S.act], o = S.O[S.act], up = o.altApp + o.semi > 0;
-  const lo = [placeName(ob), localTime(ob, S.t), phaseName(S.F.elong), fmtPct(S.F.frac)];
-  $('#live').textContent = up ? T.f.vivoArriba(...lo, fmtDeg(Math.max(0, o.altApp)), wind(o.az), clockOf(o.limb)) : T.f.vivoAbajo(...lo);
-  syncHash();
-  try { const a = S.obs[0]; localStorage.setItem('lml:v1', JSON.stringify({ a: { lat: +a.lat.toFixed(4), lon: +a.lon.toFixed(4), city: a.city }, f: S.field })); } catch (e) {}
+  S.settled = true; updateHud(); decir(resumen()); guardar();
 }
 
 /* ---------- panel de datos ---------- */
-const row = (k, v) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`;     /* k, un texto; v, HTML ya escapado */
+/* k, un texto; v, HTML ya escapado: un valor o, al comparar, el de A y el de B, cada uno con su letra para quien no ve los colores, si no la lleva ya */
+const row = (k, ...v) => `<div${v[1] == null ? '' : ' class="dos"'}><dt>${esc(k)}</dt>` + v.map((x, i) => `<dd>${v[1] == null || x.startsWith('AB'[i] + ' · ') ? '' : `<span class="sr">${'AB'[i]}: </span>`}${x}</dd>`).join('') + '</div>';
+/* lo de un lugar: [qué, cuánto] */
+function datosDe(ob, o) {
+  const tilt = o.north <= 180 ? o.north : 360 - o.north, e = S.settled ? events(ob) : null, hora = ms => esc(placeTime(ob, ms));
+  return [
+    [T.ui['d.altura'], '<b>' + fmtDeg(o.altApp, 1) + '</b>' + (alto(o) ? '' : ' ' + esc(T.ui['d.bajo']))],
+    [T.ui['d.rumbo'], esc(fmtDeg(o.az) + ' (' + wind(o.az) + ')')],
+    [T.ui['d.lado'], esc(T.f.haciaReloj(clockOf(o.limb), fmtDeg(o.limb)))],
+    [T.ui['d.norte'], esc(tilt < .5 ? T.ui['d.arriba'] : (o.north <= 180 ? T.f.norteDer : T.f.norteIzq)(fmtDeg(tilt)))],
+    [T.ui['d.diametro'], fmt(o.semi * 120, 1) + '′'],
+    [T.ui['d.sol'], esc(fmtDeg(o.sunAltApp, 1) + ' (' + skyState(o) + ')')],
+    ...(e ? [[T.ui['d.sale'], hora(e.rise)], [T.ui['d.paso'], hora(e.transit)], [T.ui['d.pone'], hora(e.set)], [T.ui['d.horas'], esc(ob.city ? T.ui['d.oficial'] : T.ui['d.solar'])]] : []),
+  ];
+}
 function renderData() {
-  const F = S.F, ob = S.obs[S.act], o = S.O[S.act], up = o.altApp + o.semi > 0;
-  $('#d-frac').textContent = T.f.iluminada(fmtPct(F.frac));
+  const F = S.F, dos = S.obs.length > 1, sm = F.sub.moon, punto = fmtLat(sm[0]) + ', ' + fmtLon(sm[1]);
+  const donde = ob => placeName(ob) + (ob.city ? ' (' + coord(ob, 1) + ')' : ''), rumbo = S.obs.map(ob => A.bearing(sm[0], sm[1], ob.lat, ob.lon));
+  $('#d-frac').textContent = T.f.iluminada(luzDe(F).con);
   $('#d-phase').textContent = T.f.datoFase(phaseName(F.elong), fmtKm(F.moon.dist));
-  $('#d-place').textContent = (S.cmp ? 'AB'[S.act] + ' · ' : '') + placeName(ob) + (ob.city ? ' (' + fmtLat(ob.lat) + ', ' + fmtLon(ob.lon) + ')' : '');
-  const tilt = o.north <= 180 ? o.north : 360 - o.north, e = S.settled ? events(ob) : null;
-  $('#d-obs').innerHTML =
-    row(T.ui['d.altura'], '<b>' + fmtDeg(o.altApp, 1) + '</b>' + (up ? '' : ' ' + esc(T.ui['d.bajo']))) +
-    row(T.ui['d.rumbo'], esc(fmtDeg(o.az) + ' (' + wind(o.az) + ')')) +
-    row(T.ui['d.lado'], esc(T.f.haciaReloj(clockOf(o.limb), fmtDeg(o.limb)))) +
-    row(T.ui['d.norte'], esc(tilt < .5 ? T.ui['d.arriba'] : (o.north <= 180 ? T.f.norteDer : T.f.norteIzq)(fmtDeg(tilt)))) +
-    row(T.ui['d.diametro'], fmt(o.semi * 120, 1) + '′') +
-    row(T.ui['d.sol'], esc(fmtDeg(o.sunAltApp, 1) + ' (' + skyState(o) + ')')) +
-    (e ? row(T.ui['d.sale'], esc(placeTime(ob, e.rise))) + row(T.ui['d.paso'], esc(placeTime(ob, e.transit))) + row(T.ui['d.pone'], esc(placeTime(ob, e.set))) + row(T.ui['d.horas'], esc(ob.city ? T.ui['d.oficial'] : T.ui['d.solar'])) : '');
-  const sm = F.sub.moon, bear = A.bearing(sm[0], sm[1], ob.lat, ob.lon);
-  $('#d-rule').innerHTML = html(T.f.regla(fmtLat(sm[0]) + ', ' + fmtLon(sm[1]), B(fmtDeg(bear, 1)), B(fmtDeg(o.cnorth, 1))));
+  $('#d-giro').hidden = !dos; $('#d-place').hidden = dos;
+  if (dos) $('#d-giro').innerHTML = html(giroDe(B)); else $('#d-place').textContent = donde(S.obs[0]);
+  const [a, b] = S.obs.map((ob, i) => datosDe(ob, S.O[i]));
+  $('#d-obs').innerHTML = (dos ? row(T.ui['lugares.corto'], ...S.obs.map((ob, i) => esc('AB'[i] + ' · ' + donde(ob)))) : '') + a.map(([k, v], i) => dos ? row(k, v, b[i][1]) : row(k, v)).join('');
+  $('#d-rule').innerHTML = html(dos ? T.f.reglaDos(punto, B(fmtDeg(rumbo[0], 1)), B(fmtDeg(rumbo[1], 1)), B(fmtDeg(Math.abs(A.n180(rumbo[1] - rumbo[0])), 1)))
+    : T.f.regla(punto, B(fmtDeg(rumbo[0], 1)), B(fmtDeg(S.O[0].cnorth, 1))));
   $('#d-geo').innerHTML =
-    row(T.ui['d.distancia'], fmtDeg(Math.acos(clamp(A.dot(A.vecOf(ob.lat, ob.lon), F.view.m), -1, 1)) / RAD, 1)) +
+    row(T.ui['d.distancia'], ...S.obs.map(ob => fmtDeg(Math.acos(clamp(A.dot(A.vecOf(ob.lat, ob.lon), F.view.m), -1, 1)) / RAD, 1))) +
     row(T.ui['d.subsolar'], esc(fmtLat(F.sub.sun[0]) + ', ' + fmtLon(F.sub.sun[1]))) +
     row(T.ui['d.elongacion'], fmtDeg(F.elong, 1)) +
     row(T.ui['d.ut'], esc(dfmt('UTC', { day: 'numeric', month: 'short', year: 'numeric' }).format(S.t).replace(/\./g, '') + ', ' + fmtHM(S.t, 'UTC')));
 }
 
 /* ---------- enlace profundo ----------
-   Solo letras, dígitos y guiones: lugar[-vs-lugar][-tAAAAMMDDhhmm][-pasoN]. El lugar es el id de una ciudad
-   o unas coordenadas (n4042w00370 = 40,42° N, 3,70° O). Sin la t, el instante es «ahora». */
+   Solo letras, dígitos y guiones: lugar[-vs-lugar][-tAAAAMMDDhhmm][-sinlunas][-datos | -pasoN]. El lugar es el id de una ciudad o unas
+   coordenadas (n4042w00370 = 40,42° N, 3,70° O). Sin la t, el instante es «ahora»; con ella va en hora universal. Un enlace dice una
+   escena entera: no hereda nada de lo que hubiera, y lo que le falte es lo de la escena de partida. Lo que no es de aquí (un mes 13,
+   una parada que no existe) no cuenta, y la dirección pasa a decir lo que se ve. Las palabras de los botones (PALABRAS, en
+   luna-data.js) valen también solas: hacen lo que el botón, sobre lo que haya. */
 const pad = (n, w) => String(n).padStart(w, '0');
 const tokOf = o => o.city || (o.lat >= 0 ? 'n' : 's') + pad(Math.round(Math.abs(o.lat) * 100), 4) + (o.lon >= 0 ? 'e' : 'w') + pad(Math.round(Math.abs(o.lon) * 100), 5);
 function placeOf(tok) {
@@ -508,46 +620,74 @@ function placeOf(tok) {
 function hashOf() {
   let h = tokOf(S.obs[0]); if (S.cmp && S.obs[1]) h += '-vs-' + tokOf(S.obs[1]);
   if (!S.live) { const d = new Date(S.t); h += '-t' + d.getUTCFullYear() + pad(d.getUTCMonth() + 1, 2) + pad(d.getUTCDate(), 2) + pad(d.getUTCHours(), 2) + pad(d.getUTCMinutes(), 2); }
-  if (S.panel === 'tour') h += '-paso' + (S.step + 1);
+  if (!S.field) h += '-sinlunas';
+  if (S.panel === 'tour') h += '-paso' + (S.step + 1); else if (S.panel === 'data') h += '-datos';
   return h;
 }
 let lastHash = '';
-function syncHash() { lastHash = hashOf(); try { history.replaceState(null, '', '#' + lastHash); } catch (e) {} }
-function applyHash(h) {
-  if (!h) return false;
-  let a = null, b = null, t = null, step = null, vs = false;
+function syncHash() { const h = hashOf(); if (h === lastHash && location.hash === '#' + h) return; lastHash = h; try { history.replaceState(null, '', '#' + h); } catch (e) {} }
+/* Para otra visita se guardan el lugar y si las lunas pequeñas están puestas, y solo cuando los cambia quien visita: ni lo que trae un
+   enlace, que se mira y ya está, ni lo de una parada del recorrido. */
+let visto = '';
+const apunte = () => { const a = S.obs[0]; return JSON.stringify({ a: { lat: +a.lat.toFixed(4), lon: +a.lon.toFixed(4), city: a.city }, f: S.field }); };
+function llegar() { syncHash(); visto = apunte(); }                             /* la escena viene de una dirección: ya está vista */
+function guardar() {
+  syncHash(); const v = apunte(); if (S.mio || v === visto) return;
+  visto = v; try { localStorage.setItem('lml:v1', v); } catch (e) {}
+}
+const palabra = Object.assign(Object.create(null), PALABRAS);
+/* un instante que existe, o null: «202613450000» no pasa a febrero */
+function instante(m) {
+  const [y, mes, d, h, min] = m.slice(1), t = Date.UTC(y, mes - 1, d, h, min);
+  return new Date(t).toISOString().replace(/\D/g, '').startsWith(m.slice(1).join('')) ? clamp(t, T_MIN, T_MAX) : null;
+}
+function leer(h) {                         /* lo que pide una dirección, o null si no pide nada de aquí */
+  const o = { a: null, b: null, t: null, paso: null, comparar: false, datos: false, field: true }; let algo = false, vs = false;
   for (const tok of h.toLowerCase().split('-')) {
-    let m;
-    if (tok === 'vs') vs = true;
-    else if ((m = /^t(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/.exec(tok))) t = Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]);
-    else if ((m = /^paso([1-9])$/.exec(tok))) step = Math.min(TOUR.length, +m[1]) - 1;
-    else { const p = placeOf(tok); if (p) { if (vs && a) b = p; else a = p; } }
+    const p = placeOf(tok), w = palabra[tok]; let m;
+    if (tok === 'vs') { vs = true; continue; }
+    if (p) { if (vs && o.a) o.b = p; else o.a = p; }
+    else if ((m = /^t(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/.exec(tok))) { if ((o.t = instante(m)) == null) continue; }
+    else if ((m = /^paso(\d+)$/.exec(tok))) { if (!TOUR[m[1] - 1]) continue; o.paso = m[1] - 1; }
+    else if (tok === 'sinlunas') o.field = false;
+    else if (w === 'recorrido') o.paso = 0;
+    else if (w) o[w] = true;
+    else continue;
+    algo = true;
   }
-  if (!a && t == null && step == null) return false;
-  if (a) S.obs[0] = a;
-  if (b) { S.obs[1] = b; S.cmp = true; S.act = 1; } else { S.obs.length = 1; S.cmp = false; S.act = 0; }
-  if (t != null && isFinite(t)) { S.t = clamp(t, T_MIN, T_MAX); S.live = false; } else if (step == null) { S.t = Date.now(); S.live = true; }
-  $('#b-compare').setAttribute('aria-pressed', S.cmp ? 'true' : 'false');
-  if (step != null) { S.step = step; openPanel('tour', true); }
-  return true;
+  return algo ? o : null;
+}
+/* Una dirección nueva cambia la escena por debajo de lo que hubiera abierto: se cierran las ventanas y el panel, y el recorrido devuelve lo
+   que había antes de abrirlo, que es sobre lo que actúa una palabra sola. */
+function aplicar(o) {
+  for (const d of $$('dialog[open]')) d.close();
+  stopPlay(); S.script = S.tAnim = S.anim = null; closePanel();
+  if (o.a || o.t != null) {
+    S.obs = [o.a || { lat: CITIES[0].lat, lon: CITIES[0].lon, city: CITIES[0].id }]; S.b = null; S.act = 0; S.cmp = !!o.b; if (o.b) { S.obs[1] = o.b; S.act = 1; }
+    S.live = o.t == null; S.t = S.live ? Date.now() : o.t; setField(o.field);
+  } else if (!o.field) setField(false);
+  if (o.comparar && !S.cmp) setCompare(true);
+  enciende('#b-compare', S.cmp); measure();
+  if (o.paso != null) { S.step = o.paso; openPanel('tour'); } else if (o.datos) openPanel('data');
 }
 
 /* ---------- acciones ---------- */
 function stopPlay() { if (!S.play) return; S.play = false; $('#t-play').setAttribute('aria-pressed', 'false'); $('#i-play').style.display = ''; $('#i-pause').style.display = 'none'; touch(); }
 function startPlay(rate) { S.play = true; S.rate = rate || 1; S.live = false; S.tAnim = null; S.stepAt = 0; $('#t-play').setAttribute('aria-pressed', 'true'); $('#i-play').style.display = 'none'; $('#i-pause').style.display = ''; }
 function togglePlay() { S.script = null; if (S.play) stopPlay(); else startPlay(1); }
-function setField(on) { S.field = on; $('#b-field').setAttribute('aria-pressed', on ? 'true' : 'false'); touch(); }
+function setField(on) { S.field = on; enciende('#b-field', on); touch(); }
 function setCompare(on, a, b) {
+  posar();
   if (on) {
     if (a) S.obs[0] = a;
-    if (b) S.obs[1] = b;
+    if (b || (S.b && tokOf(S.b) !== tokOf(S.obs[0]))) S.obs[1] = b || S.b;         /* el que se eligió la vez anterior, si no es ya el A */
     else if (!S.obs[1]) {             /* por defecto, el punto simétrico respecto al sublunar: misma altura, media vuelta de giro */
-      const v = A.toView(S.F || A.frame(S.t), S.obs[0].lat, S.obs[0].lon), k = v[2] > .1 ? 1 : 0, ll = A.fromView(S.F || A.frame(S.t), k ? -v[0] : .35, k ? -v[1] : -.45);
-      S.obs[1] = { lat: ll[0], lon: ll[1], city: null };
+      compute(); const v = A.toView(S.F, S.obs[0].lat, S.obs[0].lon), k = v[2] > .1 ? 1 : 0, ll = A.fromView(S.F, k ? -v[0] : .35, k ? -v[1] : -.45);
+      S.obs[1] = { lat: ll[0], lon: ll[1], city: null, solo: true };              /* solo: lo ha puesto la página, así que la próxima vez se vuelve a calcular */
     }
     S.cmp = true; S.act = 1;
-  } else { S.obs.length = 1; S.cmp = false; S.act = 0; S.anim = null; }
-  $('#b-compare').setAttribute('aria-pressed', on ? 'true' : 'false'); measure();
+  } else { if (S.cmp) S.b = S.obs[1].solo ? null : S.obs[1]; S.obs.length = 1; S.cmp = false; S.act = 0; }
+  enciende('#b-compare', on); measure();
 }
 function moveObs(dLat, dLon) { const o = S.obs[S.act]; S.script = null; setObs(S.act, o.lat + dLat, o.lon + dLon, null); }
 function visiblePlace() {                  /* asegura que el observador activo tiene la Luna bien visible */
@@ -557,7 +697,15 @@ function visiblePlace() {                  /* asegura que el observador activo t
   if (best) setObs(S.act, best.lat, best.lon, best.id, true); else { const ll = A.fromView(S.F, .3, .4); setObs(S.act, ll[0], ll[1], null, true); }
 }
 
-/* ---------- recorrido ---------- */
+/* ---------- recorrido ----------
+   Cada parada pone su escena sin quedarse con el sitio de la que hubiera: al abrirlo se apunta lo que se estaba viendo (S.mio) y al
+   cerrarlo, se cierre como se cierre, vuelve todo: el lugar o los dos, el instante y las lunas pequeñas. Mientras dura, la dirección es
+   la de la parada, que se puede compartir, y lo guardado para otra visita no cambia. */
+function apuntar() { posar(); return { obs: S.obs.map(o => Object.assign({}, o)), act: S.act, cmp: S.cmp, b: S.b, field: S.field, t: S.t, live: S.live }; }
+function devolver(m) {
+  stopPlay(); S.script = S.tAnim = S.anim = null; S.spines = false;
+  Object.assign(S, { obs: m.obs, act: m.act, cmp: m.cmp, b: m.b, live: m.live, t: m.live ? Date.now() : m.t }); setField(m.field); enciende('#b-compare', S.cmp);
+}
 const GO = {
   intro() { setCompare(false); S.spines = false; setField(true); goLive(); visiblePlace(); },
   vertical() { setCompare(false); S.spines = true; visiblePlace(); },
@@ -587,10 +735,11 @@ const GO = {
 function showStep(k) {
   S.step = clamp(k, 0, TOUR.length - 1); const st = TOUR[S.step], tx = T.pasos[st.id];
   $('#s-n').textContent = T.f.paso(S.step + 1, TOUR.length);
-  $('#s-t').textContent = tx.n; $('#s-d').textContent = prose(tx.d);
+  $('#s-t').textContent = tx.n; $('#s-d').textContent = prose(tx.d); $('#s-d').scrollTop = 0;
   $('#s-prev').disabled = S.step === 0; $('#s-next').textContent = S.step === TOUR.length - 1 ? T.ui['fin'] : T.ui['siguiente'];
   const d = $('#s-demo'); d.hidden = !st.demo; if (st.demo) d.textContent = tx.demo;
   S.script = null; stopPlay(); GO[st.go](); touch();
+  if (S.script) syncHash();                /* la que se mueve sola tarda en quedarse quieta: su dirección, desde el principio */
 }
 function runScript(now) {
   const sc = S.script, u = clamp((now - sc.t0) / sc.dur, 0, 1);
@@ -607,40 +756,48 @@ function runScript(now) {
 }
 
 /* ---------- paneles y diálogos ---------- */
-function openPanel(kind, quiet) {
+function openPanel(kind) {
+  if (S.panel === 'tour' && kind !== 'tour') closePanel();
+  if (kind === 'tour' && S.panel !== 'tour') S.mio = apuntar();
   S.panel = kind; $('#p-data').hidden = kind !== 'data'; $('#p-tour').hidden = kind !== 'tour';
-  panel.classList.add('open'); panel.scrollTop = 0;
-  $('#b-data').setAttribute('aria-pressed', kind === 'data' ? 'true' : 'false'); $('#b-tour').setAttribute('aria-pressed', kind === 'tour' ? 'true' : 'false');
-  if (S.L) measure();
-  if (kind === 'tour' && !quiet) showStep(S.step);
-  if (kind === 'data' && S.F) renderData();
-  hideHint();
+  panel.classList.add('open'); panel.scrollTop = 0; enciende('#b-data', kind === 'data'); enciende('#b-tour', kind === 'tour');
+  measure();
+  if (kind === 'tour') showStep(S.step); else { compute(); renderData(); }
 }
 function closePanel() {
-  if (!S.panel) return; const was = S.panel; S.panel = null; panel.classList.remove('open');
-  $('#b-data').setAttribute('aria-pressed', 'false'); $('#b-tour').setAttribute('aria-pressed', 'false');
-  if (was === 'tour') { S.script = null; S.spines = false; }
+  if (!S.panel) return; const m = S.mio; S.panel = S.mio = null; panel.classList.remove('open');
+  enciende('#b-data', false); enciende('#b-tour', false);
+  if (m) devolver(m); S.spines = false;
   measure();
 }
 const dPlaces = $('#d-places');
 function openPlaces() {
-  compute(); renderMoon(1);
-  const list = CITIES.map(c => ({ c, o: A.observe(S.F, c.lat, c.lon) })).map(r => Object.assign(r, { up: r.o.altApp + r.o.semi > 0 })).sort((a, b) => b.o.alt - a.o.alt);
-  const n = list.filter(r => r.up).length;
-  $('h2', dPlaces).textContent = S.live ? T.ui['lugares.ahora'] : T.ui['lugares.titulo'];
-  $('#pl-sub').textContent = T.f.lugaresSub(fmtDay(S.t), fmtHM(S.t), n, list.length, fmtPct(S.F.frac));
-  const box = $('#pl-list'); box.innerHTML = '';
-  for (const r of list) {
-    const b = document.createElement('button'); b.className = 'res' + (r.up ? '' : ' down'); b.dataset.id = r.c.id;
-    const k = document.createElement('canvas'), px = Math.round(30 * S.dpr); k.width = k.height = px;
-    const c = k.getContext('2d'); c.translate(px / 2, px / 2); c.rotate(r.o.cnorth * RAD); c.globalAlpha = r.up ? 1 : .32; c.imageSmoothingQuality = 'high'; c.drawImage(moon.mini, -px / 2 + 1, -px / 2 + 1, px - 2, px - 2);
-    b.appendChild(k);
-    b.insertAdjacentHTML('beforeend', `<span class="rn">${esc(cityName(r.c.id))}</span><span class="rs">${esc(fmtHM(S.t, r.c.tz) + ' · ' + (r.up ? fmtDeg(Math.max(0, r.o.altApp)) + ', ' + wind(r.o.az) : T.ui['lugares.bajo']))}</span>`);
-    box.appendChild(b);
-  }
+  compute(); renderMoon(1); listar();
   dPlaces.showModal(); hideHint();
   fitPlaces(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPlaces);      /* y otra vez si alguna letra estaba por llegar */
 }
+/* Primero, el que se va a cambiar, que lleva «actual»; después, los demás, de la Luna más alta a la más baja. Al comparar se elige cuál de
+   los dos se cambia, y el otro no se puede repetir. */
+function listar() {
+  const list = CITIES.map(c => ({ c, o: A.observe(S.F, c.lat, c.lon) })).map(r => Object.assign(r, { up: alto(r.o) })).sort((a, b) => b.o.alt - a.o.alt);
+  const n = list.filter(r => r.up).length, es = S.obs[S.act].city, otro = S.cmp ? S.obs[1 - S.act].city : null;
+  $('h2', dPlaces).textContent = S.live ? T.ui['lugares.ahora'] : T.ui['lugares.titulo'];
+  $('#pl-sub').textContent = T.f.lugaresSub(fmtDay(S.t), fmtHM(S.t), n, list.length, luzDe(S.F).con);
+  dPlaces.style.setProperty('--c', COL[S.act]);                                    /* el color del cielo que se cambia */
+  $('#pl-que').hidden = !S.cmp; if (S.cmp) S.obs.forEach((o, i) => { const b = $(i ? '#pl-b' : '#pl-a'); txt(b, 'AB'[i] + ' · ' + placeName(o)); b.setAttribute('aria-pressed', i === S.act ? 'true' : 'false'); });
+  const box = $('#pl-list'), k = list.findIndex(r => r.c.id === es); if (k > 0) list.unshift(...list.splice(k, 1));
+  box.innerHTML = ''; box.scrollTop = 0;
+  for (const r of list) {
+    const b = document.createElement('button'), id = r.c.id, dice = id === es ? T.ui['lugares.actual'] : id === otro ? T.f.lugarYa('AB'[1 - S.act]) : ''; b.className = 'res' + (r.up ? '' : ' down'); b.dataset.id = id;
+    if (id === es) b.setAttribute('aria-current', 'true'); else b.disabled = !!dice;
+    const k = document.createElement('canvas'), px = Math.round(30 * S.dpr); k.width = k.height = px;
+    const c = k.getContext('2d'); c.translate(px / 2, px / 2); c.rotate(r.o.cnorth * RAD); c.globalAlpha = r.up ? 1 : .32; c.imageSmoothingQuality = 'high'; c.drawImage(moon.mini, -px / 2 + 1, -px / 2 + 1, px - 2, px - 2);
+    b.appendChild(k);
+    b.insertAdjacentHTML('beforeend', `<span class="rn">${esc(cityName(id))}${dice ? ` <b>${esc(dice)}</b>` : ''}</span><span class="rs">${esc(fmtHM(S.t, r.c.tz) + ' · ' + (r.up ? fmtDeg(Math.max(0, r.o.altApp)) + ', ' + wind(r.o.az) : T.ui['lugares.bajo']))}</span>`);
+    box.appendChild(b);
+  }
+}
+for (const i of [0, 1]) $(i ? '#pl-b' : '#pl-a').addEventListener('click', () => { S.act = i; touch(); listar(); fitPlaces(); });
 /* En cada fila, el nombre y a su derecha la hora y la altura de la Luna. Si en alguna no caben, toda la lista pasa a dos renglones: con
    unas filas de una manera y otras de otra no se podrían comparar de un vistazo. */
 function fitPlaces() { const box = $('#pl-list'); box.classList.remove('two'); box.classList.toggle('two', box.scrollWidth > box.clientWidth); }
@@ -745,10 +902,15 @@ for (const el of $$('.go')) el.addEventListener('click', () => { if (el.dataset.
 for (const b of $$('dialog .x')) b.addEventListener('click', () => b.closest('dialog').close());
 for (const d of $$('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });
 
-/* pista inicial */
-const hint = $('#hint'); let hintOff = false;
-function hideHint() { if (hintOff) return; hintOff = true; hint.classList.add('off'); setTimeout(() => hint.remove(), 800); }
-setTimeout(hideHint, 12000);
+/* ---------- pista inicial ----------
+   Dice qué hacer con la escena de partida, así que solo sale en ella: en la primera visita y sin enlace. Se va con el primer cambio, sea
+   cual sea (la dirección deja de ser la de partida), al tocar el dibujo o a los doce segundos; y mientras está, dice lo que es verdad. */
+const PARTIDA = hashOf(); let hint = $('#hint');
+function hideHint() { if (!hint) return; const h = hint; hint = null; h.classList.add('off'); setTimeout(() => h.remove(), 800); }
+function miraPista() {
+  if (!hint) return; if (hashOf() !== PARTIDA) { hideHint(); return; }
+  txt(hint, alto(S.O[0]) ? T.ui['pista'] : T.f.pistaOculta(placeName(S.obs[0])));
+}
 
 /* ---------- bucle ---------- */
 function compute() {
@@ -785,18 +947,21 @@ function frame(now) {
 addEventListener('resize', measure);
 /* si la cabecera o el pie cambian de alto (textos que llegan, fuentes que cargan), se recoloca la escena */
 if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (barsNow() !== barsKey) measure(); }); ro.observe($('.top')); ro.observe($('.bottom')); ro.observe(panel); }
-addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h === lastHash) return; if (applyHash(h)) { measure(); touch(); } else syncHash(); });
+addEventListener('hashchange', () => { const h = location.hash.slice(1), o = leer(h); if (h === lastHash) return; if (o) aplicar(o); llegar(); });
+/* el enlace de idioma se lleva la dirección que haya al pulsarlo: que esté al día */
+for (const ev of ['pointerdown', 'focusin']) document.addEventListener(ev, e => { if (!S.settled && e.target.closest && e.target.closest('.idioma')) guardar(); }, true);
 (function start() {
   $('#d-jump').innerHTML = JUMPS.map(([el, id]) => `<button class="chip-f" data-ph="${el}">${esc(T.fases[id])}</button>`).join('');
-  const hadHash = applyHash(location.hash.slice(1));
-  if (!hadHash) {
-    try { const v = JSON.parse(localStorage.getItem('lml:v1') || 'null'); if (v && v.a && isFinite(v.a.lat) && isFinite(v.a.lon)) { S.obs[0] = { lat: clamp(+v.a.lat, -89.5, 89.5), lon: A.n180(+v.a.lon), city: byId[v.a.city] ? v.a.city : null }; if (v.f === false) setField(false); } } catch (e) {}
-  } else hideHint();
-  measure();
-  if (!hadHash) { compute(); const o = S.O[0]; if (o.altApp + o.semi <= 0) hint.textContent = T.f.pistaOculta(placeName(S.obs[0])); }
-  if (S.panel === 'tour') showStep(S.step);
   ruler.setAttribute('aria-valuemin', Math.round(T_MIN / 60000)); ruler.setAttribute('aria-valuemax', Math.round(T_MAX / 60000));
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); });
+  const pide = location.hash.slice(1), o = leer(pide);
+  /* sin enlace, se vuelve al lugar de la última vez, con las lunas pequeñas como se dejaron */
+  try { const v = JSON.parse(localStorage.getItem('lml:v1') || 'null'); if (v && v.a && isFinite(v.a.lat) && isFinite(v.a.lon)) { S.obs[0] = { lat: clamp(+v.a.lat, -89.5, 89.5), lon: A.n180(+v.a.lon), city: byId[v.a.city] ? v.a.city : null }; if (v.f === false) setField(false); } } catch (e) {}
+  measure(); compute(); if (o) aplicar(o); llegar();
+  if (pide || lastHash !== PARTIDA) { hint.remove(); hint = null; } else { miraPista(); hint.classList.remove('off'); setTimeout(hideHint, 12000); }
+  /* cuando llegan las tipografías de verdad, lo medido con las de respaldo ya no vale. Un peso que solo usa el dibujo puede llegar cuando
+     document.fonts.ready ya se ha cumplido: se mira cada vez que llega alguno */
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', measure);
   requestAnimationFrame(frame);
 })();
 })();

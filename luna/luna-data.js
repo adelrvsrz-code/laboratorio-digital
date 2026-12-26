@@ -91,6 +91,10 @@ const PHASES = [
 /* Fases a las que se puede saltar desde el panel de datos: [elongación, fase] */
 const JUMPS = [[0, 'nueva'], [90, 'cuartoC'], [180, 'llena'], [270, 'cuartoM']];
 
+/* Palabras que valen en un enlace además de los lugares y el instante: los nombres de los botones, en cualquiera de los
+   dos idiomas, y lo que abre cada una */
+const PALABRAS = { comparar: 'comparar', compare: 'comparar', datos: 'datos', data: 'datos', recorrido: 'recorrido', tour: 'recorrido' };
+
 /* Recorrido guiado. `id` es la clave de su título y su texto en `pasos` de los textos; `go`, la acción que prepara la
    escena (definidas en luna-app.js); `demo` dice si el paso tiene una animación que se puede repetir con un botón,
    cuyo texto está también en `pasos`. */
