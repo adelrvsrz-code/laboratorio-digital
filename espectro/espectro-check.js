@@ -36,26 +36,35 @@ for (const id of new Set((app.match(/\$\('#[a-z][\w-]*'/g) || []).map(x => x.sli
   if (!/abierta = 0;/.test(quita) || !/panel\.contains\(e\.target\)/.test(quita) || !/e\.stopPropagation\(\)/.test(quita) || !/e\.preventDefault\(\)/.test(quita)) fail('espectro-app.js: falta el «click» en captura que descarta el que cae en la ficha recién abierta por un toque');
 }
 /* La exposición se vuelve a abrir donde se dejó: se guarda también lo que se movió justo antes de parar o de salir (NOTAS). Se hace correr el
-   bucle de verdad con un reloj de mentira y sin nada que dibujar, y se abre otra vez con lo guardado */
+   bucle de verdad con un reloj de mentira y sin nada que dibujar, y se abre otra vez con lo guardado. Y la pista solo sale en la escena de partida:
+   ni asoma si se vuelve a otro sitio o si se llega con un enlace */
 {
   const trozo = re => (re.exec(app) || [''])[0], bucle = trozo(/\nfunction frame\(t\) \{\n[^]*?\n\}\n/), guarda = trozo(/\nfunction guardar\(\) \{\n[^]*?\n\}\n(?=const alSalir = )/);
   const sale = trozo(/\nconst alSalir = [^\n]*\naddEventListener\([^\n]*\n/), abre = trozo(/\n\(function start\(\) \{\n[^]*?\n\}\)\(\);\n/);
+  const FICHA = 9.3876543210987;      /* una ficha en un sitio que no cabe en los cuatro decimales que se guardan */
   if (!bucle || !guarda || !sale || !abre) fail('no encuentro en espectro-app.js el bucle (frame), guardar, alSalir o start, los que guardan la vista y la vuelven a leer');
   else {
     const G = vm.runInNewContext(`(() => {
       let ahora = 0; const cajon = {}, escrito = [], oye = {}, nada = () => {}, addEventListener = (n, f) => { oye[n] = f; }, document = { addEventListener }, performance = { now: () => ahora }, location = { hash: '' };
       const localStorage = { getItem: k => k in cajon ? cajon[k] : null, setItem: (k, v) => { cajon[k] = String(v); escrito.push(cajon[k]); } }, reduced = false, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), F0 = 0, F1 = 30, TOUR = [], byId = {};
-      const stopTour = nada, select = nada, updateHud = nada, asienta = nada, draw = nada, requestAnimationFrame = nada, S = { mob: true, pmin: 10, pmax: 1600, c: 14.75, tc: 14.75, ppd: 62, tppd: 62, lastT: 0, dirty: true, saveAt: 0, saved: '', tour: false };
+      let pedido = {}, asoma = 0; const stopTour = nada, select = o => { S.tc = o.lg; }, updateHud = nada, asienta = nada, draw = nada, requestAnimationFrame = nada, S = { mob: true, pmin: 10, pmax: 1600, c: 14.75, tc: 14.75, ppd: 62, tppd: 62, lastT: 0, dirty: true, saveAt: 0, saved: '', tour: false };
+      const pide = () => pedido, ALL = [{ lg: ${FICHA} }], PARTIDA = { c: 14.75, p: 0 }, setTimeout = nada, hideHint = nada; let hint = { classList: { remove: () => { asoma++; } } }, dicho, va;
       ${guarda}${sale}${bucle}
-      return { oye: n => oye[n] && oye[n](), saca: () => escrito.splice(0).join(' '), arrastra: c => { S.c = S.tc = c; S.dirty = true; }, manda: (c, ppd) => { S.tc = c; S.tppd = ppd; S.dirty = true; },
-        pasan: ms => { for (const fin = ahora + ms; ahora < fin;) frame(ahora += 16); }, reabre: () => { S.c = S.tc = 14.75; ${abre} return [S.c, S.tc, S.ppd, S.tppd].join(); } }; })()`);
+      return { oye: n => oye[n] && oye[n](), saca: () => escrito.splice(0).join(' '), arrastra: c => { S.c = S.tc = c; S.dirty = true; }, manda: (c, ppd) => { S.tc = c; S.tppd = ppd; S.dirty = true; }, recorre: si => { S.tour = si; },
+        pasan: ms => { for (const fin = ahora + ms; ahora < fin;) frame(ahora += 16); }, reabre: o => { S.c = S.tc = 14.75; pedido = { o }; ${abre} return [S.c, S.tc, S.ppd, S.tppd].join(); }, asoma: () => { const n = asoma; asoma = 0; return n; } }; })()`);
     const guardado = (que, v) => { const h = G.saca(); if (h !== v) fail('espectro-app.js: ' + que + ' (ha guardado «' + h + '» y se esperaba «' + v + '»)'); };
-    G.oye('pagehide'); guardado('una pestaña que no se ha llegado a ver no tiene nada que guardar', '');
+    G.reabre(); if (G.asoma() !== 1) fail('espectro-app.js: en la primera visita no sale la pista');
+    G.reabre({ lg: 5 }); if (G.asoma()) fail('espectro-app.js: a quien llega con un enlace le asoma la pista');
+    G.reabre(); G.asoma(); G.oye('pagehide'); guardado('una pestaña que no se ha llegado a ver no tiene nada que guardar', '');
     G.pasan(16); guardado('al abrirse, guarda la vista', '14.7500,62.0');
     G.arrastra(17.3723); G.pasan(48); G.arrastra(18.0001); G.pasan(2000); guardado('lo que se movió justo antes de parar también se guarda', '18.0001,62.0');
     if (G.reabre() !== '18.0001,18.0001,62,62') fail('espectro-app.js: al volver a abrirse no lee la vista que guardó');
+    if (G.asoma()) fail('espectro-app.js: a quien vuelve a otro sitio le asoma la pista');
     G.pasan(5000); guardado('si nada se mueve, no vuelve a guardar', '');
     for (const [n, c] of [['pagehide', 12.5], ['visibilitychange', 11.5]]) { G.manda(c, 90.5); G.oye(n); guardado('al salir o al cambiar de pestaña («' + n + '») guarda sin esperar adonde se iba', c + '000,90.5'); }
+    G.recorre(true); G.arrastra(3.5); G.pasan(3000); G.oye('pagehide'); guardado('lo de una parada del recorrido no es de quien lo mira, y no se guarda', '');
+    G.recorre(false); G.arrastra(FICHA); G.pasan(2000); guardado('fuera del recorrido se vuelve a guardar', '9.3877,90.5');
+    if (G.reabre() !== [FICHA, FICHA, 90.5, 90.5].join()) fail('espectro-app.js: al volver a abrirse donde había una ficha en la aguja, la aguja no está justo en ella:', G.reabre());
   }
 }
 const near = (a, b, tol) => Math.abs(a / b - 1) <= tol;
@@ -137,19 +146,35 @@ for (const o of ITEMS) if (typeof o.alt === 'number' && Array.isArray(o.f)) {
 }
 
 /* lógica y plantilla: qué textos piden, y que no lleven ninguno */
-/* Lo que hay bajo la aguja se anuncia al asentarse el movimiento, venga de donde venga; al abrir la página no se dice nada, ni se repite lo
-   que ya cuenta la ficha abierta (NOTAS). Se prueba la función de verdad con un reloj de mentira */
+/* Lo que se ve se anuncia al asentarse el movimiento, venga de donde venga, y al abrir una ficha; lo de antes se borra en el acto, y lo dicho se
+   vacía a los cinco segundos. Al abrir la página no se dice nada, ni al volver a pintar lo mismo (NOTAS). Se prueban las funciones de verdad con
+   un reloj de mentira; lo que dice cada frase se mira en el navegador (espectro-pruebas.js) */
 {
-  const voz = (/\nlet voz = 0, dicho = null;\nfunction asienta\(\) \{\n[^]*?\n\}\n/.exec(app) || [''])[0];
-  if (!voz || !/if \(S\.dirty\) \{ updateHud\(\); asienta\(\); \}/.test(app) || !/\ndicho = S\.tc;\nrequestAnimationFrame\(frame\);/.test(app)) fail('espectro-app.js: falta anunciar lo que se ve cuando el movimiento se asienta (asienta)');
+  const voz = (/\nconst live = \$\('#live'\); let voz = 0, va = \{\}, dicho = \{\};\nfunction callar\(\) [^\n]*\nfunction decir\([^\n]*\nfunction asienta\(\) \{\n[^]*?\n\}\n/.exec(app) || [''])[0];
+  if (!voz || !/if \(S\.dirty\) \{ updateHud\(\); asienta\(\); \}/.test(app) || !/dicho = va = \{ c: S\.tc, o: S\.sel \};/.test(app)) fail('espectro-app.js: falta anunciar lo que se ve cuando el movimiento se asienta (asienta)');
   else {
     const V = vm.runInNewContext(`(() => {
-      let espera = null; const setTimeout = f => { espera = f; return 1; }, clearTimeout = () => { espera = null; }, el = {}, $ = id => el[id] || (el[id] = { textContent: id }), S = { tc: 14, sel: null, focal: null, aguja: 'a · b' };
-      ${voz} dicho = S.tc;
-      return (tc, sel) => { S.tc = tc; S.sel = sel; $('#live').textContent = ''; asienta(); asienta(); espera(); return $('#live').textContent; }; })()`);
-    const dice = (que, v, s) => { if (v !== s) fail('espectro-app.js: ' + que + ' (dice «' + v + '»)'); };
-    dice('al abrirse no anuncia nada', V(14, null), ''); dice('tras moverse anuncia la banda, las cifras y hasta dónde llega', V(15, null), '#realm-name: #sc-big. #sc-lam. #sc-ev: a, b.');
-    dice('no repite lo que cuenta la ficha abierta', V(16, { lg: 16 }), ''); dice('sin moverse no vuelve a anunciar', V(16, null), '');
+      let ahora = 0, turno = 0, citas = []; const setTimeout = (f, ms) => { citas.push({ n: ++turno, t: ahora + ms, f }); return turno; }, clearTimeout = n => { citas = citas.filter(c => c.n !== n); };
+      const caja = { textContent: '' }, $ = () => caja, S = { tc: 14, sel: null }, frase = () => S.tc + (S.sel ? ' ' + S.sel : '');
+      ${voz} dicho = va = { c: S.tc, o: S.sel };
+      return { ve: (c, o = null) => { S.tc = c; S.sel = o; asienta(); return caja.textContent; }, pasan: ms => { const fin = ahora + ms; for (let c; c = citas.filter(c => c.t <= fin).sort((a, b) => a.t - b.t)[0];) { citas = citas.filter(q => q !== c); ahora = c.t; c.f(); } ahora = fin; return caja.textContent; } }; })()`);
+    const dice = (que, v, s) => { if (v !== s) fail('espectro-app.js: ' + que + ' (dice «' + v + '» y se esperaba «' + s + '»)'); };
+    dice('al abrirse no anuncia nada', V.ve(14) + V.pasan(9000), ''); dice('tras moverse espera a que se asiente', V.ve(15) + V.pasan(600), ''); V.ve(15.5); dice('si se sigue moviendo vuelve a esperar', V.pasan(600), '');
+    dice('asentado, lo dice', V.pasan(200), '15.5'); dice('volver a pintar lo mismo no lo borra', V.ve(15.5), '15.5'); dice('lo dicho se vacía a los cinco segundos', V.pasan(4000) + '/' + V.pasan(1000), '15.5/');
+    dice('al abrir una ficha sin moverse la dice', V.ve(15.5, 'ficha') + V.pasan(700), '15.5 ficha'); dice('al cambiar borra lo anterior en el acto', V.ve(16, 'otra'), ''); dice('y dice lo nuevo', V.pasan(700), '16 otra');
+    dice('al cerrar la ficha sin moverse no dice nada', V.ve(16) + V.pasan(9000), ''); dice('al volver a abrirla, sí', V.ve(16, 'otra') + V.pasan(700), '16 otra'); V.ve(17); dice('ir y volver antes de que se asiente no dice nada', V.ve(16, 'otra') + V.pasan(9000), '');
+  }
+  if (/<aside id="panel"[^>]* aria-live=/.test(tpl)) fail('la ficha no es una región viva: anuncia sus trozos sueltos y sin orden. Lo que dice va en #live, entero');
+}
+/* El nombre de una banda en un enlace la abre (la opción partes del build; lo prueba base-check.js). El de una ficha tiene que seguir siendo el
+   suyo: ni una banda se llama en ningún idioma como el identificador de una ficha, ni comparten identificador */
+{
+  const lee = f => fs.readFileSync(path.join(here, '..', 'base', f), 'utf8'), { nombresDeSalas } = require('../base/base-build.js'), idiomas = fs.readdirSync(here).filter(f => /^espectro-textos\.[a-z]{2}\.js$/.test(f));
+  if (!/^ +partes: 'bandas',/m.test(read('espectro-build.js'))) fail('espectro-build.js debe dar partes: \'bandas\'');
+  const nombres = nombresDeSalas(tpl, idiomas.map(f => loadTexts(path.join(here, f))), 'bandas');
+  for (const o of ITEMS) {
+    const location = { hash: '#' + o.id }; vm.runInNewContext(lee('base-salas.js') + '\nBASESALAS(' + JSON.stringify(nombres) + ');', { location, history: { replaceState(_, __, h) { location.hash = h; } }, addEventListener() {} });
+    if (location.hash !== '#' + o.id || bandIds.includes(o.id)) fail('el enlace de la ficha', o.id, 'lleva a una banda:', location.hash);
   }
 }
 const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]))];
@@ -199,7 +224,7 @@ const DEBE = {
 const ARGS = (T, F) => ({
   agujaSuelo: [[''], [T.causas.optica.n]], agujaRebote: [[T.causas.ionosfera.n, true], [T.causas.ionosfera.n, false]],
   agujaAltura: [[F.withUnit(F.sig(45), 'km'), T.causas.ozono.n, false], [F.withUnit(F.sig(500), 'km'), T.causas.ionosfera.n, true]],
-  hudOnda: [[F.sig(21.1) + ' cm']], hudFoton: [[F.sig(5.87) + ' µeV']], lam: [[F.sig(21.106, 5) + ' cm']], foton: [[F.sig(2.48) + ' eV']],
+  hudOnda: [[F.sig(21.1) + ' cm']], hudFoton: [[F.sig(5.87) + ' µeV']], junto: [[T.fichas.ojo.n]], lam: [[F.sig(21.106, 5) + ' cm']], foton: [[F.sig(2.48) + ' eV']],
   margen: [[F.sig(3.73), F.fixed(.41, 2)]],
   talla: [['≈ ' + T.tallas.dedo, false], [T.tallas.dedo + ' × ' + F.sig(3, 2), true]],
   atmTrabaja: [[F.sig(13)]], atmEsta: [[F.sig(2267, 4)]], atmQueda: [[F.withUnit(F.sig(45), 'km')]],
@@ -219,7 +244,7 @@ const cabecera = (() => {
 })();
 if (!same(Object.keys(CON_MARGEN), ITEMS.filter(o => o.pm != null).map(o => o.id))) fail('las fichas con margen (pm) no son las que esta comprobación tiene tecleadas:', Object.keys(CON_MARGEN).join(', '));
 /* grupos de textos: [nombre, ids que deben tener, campos de cada uno (null: es una cadena), largo mínimo de d] */
-const GRUPOS = [['bandas', bandIds, ['n', 'sub']], ['causas', causaIds, ['n', 'd'], 40], ['marcas', marcaIds, null], ['cats', Object.keys(CATS), null], ['cert', CERT, ['n', 'd']], ['tallas', tallaIds, null], ['fichas', ITEMS.map(o => o.id), ['n', 'd'], 40]];
+const GRUPOS = [['bandas', bandIds, ['n', 'sub']], ['causas', causaIds, ['n', 'd'], 40], ['marcas', marcaIds, null], ['cats', Object.keys(CATS), null], ['cert', CERT, ['n', 'b', 'd']], ['tallas', tallaIds, null], ['fichas', ITEMS.map(o => o.id), ['n', 'd'], 40]];
 const texts = {}, summary = [], figSummary = [];
 if (langs[0] !== 'es') fail('falta espectro-textos.es.js');
 for (const lang of langs) {
@@ -249,6 +274,9 @@ for (const lang of langs) {
   if (bad > before) continue;
   /* dos fichas con el mismo nombre no se distinguirían en el dial ni en el buscador */
   { const seen = new Set(); for (const o of ITEMS) { const n = T.fichas[o.id].n; if (seen.has(n)) err('hay dos fichas que se llaman', n); seen.add(n); } }
+  /* la certeza en una palabra, para el pie y el globo, es la de la ficha y no otra */
+  for (const z of CERT) if (!T.cert[z].n.includes(T.cert[z].b)) err('cert.' + z, 'se llama «' + T.cert[z].n + '» y en corto «' + T.cert[z].b + '», que no está en su nombre');
+  if (!T.ui['centro'].includes(T.ui['centro.corto'])) err('ui «centro.corto» no está en «centro»');
   const args = ARGS(T, F);
   for (const k of Object.keys(T.f)) {
     if (typeof T.f[k] !== 'function') continue;

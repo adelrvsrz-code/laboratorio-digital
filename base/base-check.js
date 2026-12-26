@@ -447,6 +447,11 @@ let nBuild = 0; const bld = (ok, ...a) => { nBuild++; if (!ok) fail('ensamblado:
   fs.writeFileSync(path.join(d, 't.en.js'), "const T = { lang: 'en', ui: { x: 'z' } };"); pestana('{{t:x}}');
   callado(() => B.buildAll(conSalas(), []));
   for (const f of ['ab', 'cd']) bld(fs.readFileSync(path.join(raiz, 'dist', f + '.html'), 'utf8').includes(['base-salas.js', 'base-toque.js'].map(x => fs.readFileSync(path.join(__dirname, x), 'utf8')).join('\n') + '\nBASESALAS({"a":["y","z"]});</script>'), f + ': el ensamblado no pone base-salas.js con el nombre de cada sala en los dos idiomas');
+  /* y con los de lo que no es una sala y también se abre por su nombre, si el build da el grupo de los textos en que están (partes) */
+  for (const [l, x, n] of [['es', 'y', 'v'], ['en', 'z', 'w']]) fs.writeFileSync(path.join(d, 't.' + l + '.js'), `const T = { lang: '${l}', ui: { x: '${x}' }, g: { q: { n: '${n}', sub: 'u' } } };`);
+  const pide = () => { callado(() => B.buildAll(Object.assign(conSalas(), { partes: 'g' }), [])); return (/BASESALAS\((\{.*\})\);<\/script>/.exec(fs.readFileSync(path.join(raiz, 'dist', 'cd.html'), 'utf8')) || [])[1]; };
+  bld(pide() === '{"a":["y","z"],"q":["v","w"]}', 'lo que da partes no va detrás de las salas:', pide());
+  plantilla('{{t:x}}<script>{{BASE}}</script><style>{{CSS}}</style>'); bld(pide() === '{"q":["v","w"]}', 'lo que da partes no va si no hay pestañas:', pide());
   pestana('y'); falla(() => B.buildAll(conSalas(), []), 'se ensambla una pestaña cuyo nombre no sale de los textos');
   fs.rmSync(raiz, { recursive: true, force: true });
 }
@@ -565,7 +570,8 @@ let nToq = 0; const toq = (ok, ...a) => { nToq++; if (!ok) fail('toque:', ...a);
 /* ---------- el nombre de una sala también la abre (base-salas.js) ---------- */
 /* Se ejecuta sin navegador, con una dirección fingida. El nombre que se lee en cada pestaña, en cada idioma y escrito como lo
    escribiría cualquiera, tiene que acabar en el identificador de su sala, sin perder lo que lleve detrás; y un identificador, o lo que
-   no es el nombre de ninguna sala, no se toca. Si dos salas se llamaran igual, o una como el identificador de otra, fallaría aquí. */
+   no es el nombre de ninguna sala, no se toca. Si dos salas se llamaran igual, o una como el identificador de otra, fallaría aquí. Y lo
+   mismo con lo que no es una sala y se abre por su nombre: las partes que declare su build (las bandas de «El espectro»). */
 let nSal = 0; const sal = (ok, ...a) => { nSal++; if (!ok) fail('salas:', ...a); };
 {
   const B = require('./base-build.js'), raiz = path.join(__dirname, '..'), codigo = fs.readFileSync(path.join(__dirname, 'base-salas.js'), 'utf8'), COLA = '&o=sol&x=%C3%B1&&y';
@@ -577,9 +583,9 @@ let nSal = 0; const sal = (ok, ...a) => { nSal++; if (!ok) fail('salas:', ...a);
   };
   const guiones = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean), ARTICULOS = ['el', 'la', 'los', 'las', 'un', 'una', 'the', 'a', 'an'];
   for (const p of Object.keys(require('../notas/notas-lib.js').datos().EXPOS)) {
-    const lee = f => fs.readFileSync(path.join(raiz, p, p + f), 'utf8'), tpl = lee('-template.html'), salas = B.nombresDeSalas(tpl, LANGS.map(l => B.loadTexts(path.join(raiz, p, p + '-textos.' + l + '.js'))));
-    sal(!salas === !tpl.includes('role="tablist"'), p + ': tiene pestañas y no se sabe cómo se llaman, o al revés'); if (!salas) continue;
-    const VISTAS = JSON.parse(((/^const VISTAS = (\[[^\]]*\]);/m.exec(lee('-data.js')) || [])[1] || '[]').replace(/'/g, '"'));
+    const lee = f => fs.readFileSync(path.join(raiz, p, p + f), 'utf8'), tpl = lee('-template.html'), partes = (/^ +partes: '(\w+)',/m.exec(lee('-build.js')) || [])[1], textos = LANGS.map(l => B.loadTexts(path.join(raiz, p, p + '-textos.' + l + '.js'))), salas = B.nombresDeSalas(tpl, textos, partes);
+    sal(!salas === !(tpl.includes('role="tablist"') || partes), p + ': tiene pestañas y no se sabe cómo se llaman, o al revés'); if (!salas) continue;
+    const VISTAS = [...JSON.parse(((/^const VISTAS = (\[[^\]]*\]);/m.exec(lee('-data.js')) || [])[1] || '[]').replace(/'/g, '"')), ...Object.keys(partes ? textos[0][partes] : {})];
     sal(Object.keys(salas).length > 1 && Object.keys(salas).every(id => VISTAS.includes(id)), p + ': las pestañas son', Object.keys(salas).join(', '), 'y las vistas,', VISTAS.join(', '));
     sal(tpl.indexOf('{{BASE}}') < tpl.indexOf('{{APP}}'), p + ': BASE debe ir antes que la lógica: base-salas.js cambia la dirección antes de que la lea');
     const pagina = abre(salas, '');
@@ -604,8 +610,9 @@ let nCon = 0; const con = (ok, ...a) => { nCon++; if (!ok) fail('controles:', ..
     if (APARTE.includes(p)) continue;
     const lee = f => fs.readFileSync(path.join(raiz, p, p + f), 'utf8'), tpl = lee('-template.html'), hojas = [...((/\bCSS:\s*\[([^\]]*)\]/.exec(lee('-build.js')) || [])[1] || '').matchAll(/'([^']+)'/g)].map(m => m[1]);
     con(SUYO.includes(p) ? !hojas.includes(HOJA) : hojas[hojas.length - 1] === HOJA, p + ': su build debe pedir', HOJA, 'la última de CSS (o estar en SUYO, si lo trae en sus estilos)');
-    const iconos = [...((/ class="tools"[^>]*>([^]*?)<\/(?:div|nav)>/.exec(tpl) || [])[1] || '').matchAll(/<button class="ib"([^>]*)>([^]*?)<\/button>/g)];
+    const iconos = [...((/ class="tools"[^>]*>([^]*?)<\/(?:div|nav)>/.exec(tpl) || [])[1] || '').matchAll(/<button class="ib(?: conmuta)?"([^>]*)>([^]*?)<\/button>/g)];
     con(iconos.length > 1, p + ': no se encuentran los iconos de la cabecera (class="tools"), y esta comprobación los busca en la plantilla');
+    for (const [todo, atr] of iconos) if (todo.includes(' conmuta"')) con(/ aria-pressed="(true|false)"/.test(atr), p + ': un icono con luz (conmuta) es un interruptor, y lo dice también en aria-pressed:', atr);
     const textos = LANGS.map(l => { const c = {}; vm.createContext(c); vm.runInContext(lee('-textos.' + l + '.js') + '\nthis.T = T;', c); return [l, c.T.ui]; });
     for (const [, atr, dentro] of iconos) {
       const id = (/ id="([^"]+)"/.exec(atr) || [])[1], voz = (/ aria-label="\{\{t:([^}]+)\}\}"/.exec(atr) || [])[1], ve = (/<\/svg><span aria-hidden="true">\{\{t:([^}]+)\}\}<\/span>$/.exec(dentro) || [])[1];

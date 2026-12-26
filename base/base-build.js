@@ -3,7 +3,7 @@
      {{CLAVE}}      contenido de un archivo fuente, o de varios seguidos; o lo que devuelva una función, si el build de
                     la exposición tiene que generar esa parte (las imágenes de «Órdenes de magnitud», cada una en su <script>)
      {{BASE}}       los archivos de la base que pida la exposición y, detrás, sin que tenga que pedirlos, base-salas.js, si tiene
-                    salas con pestaña, y siempre base-toque.js
+                    salas con pestaña o da la opción partes, y siempre base-toque.js
      {{TEXTOS}}     el archivo de textos del idioma
      {{LANG}}       código del idioma («es»)
      {{t:clave}}    texto fijo de la plantilla: T.ui[clave] del archivo de textos, escapado para HTML
@@ -20,7 +20,7 @@
      {{EXPO:id}}    opcional: la dirección de otra exposición del laboratorio en el mismo idioma, para enlazarla (va en
                     un href). id es el suyo en notas/notas-data.js y la exposición lo declara en la opción vecinas. En
                     el sitio es una ruta relativa; en dist/, el archivo vecino; en un HTML suelto, la dirección pública
-   Uso desde <prefijo>-build.js: require('../base/base-build.js').buildAll({ dir, template, parts, texts, names, routes, notas, vecinas, tutorial }, process.argv.slice(2))
+   Uso desde <prefijo>-build.js: require('../base/base-build.js').buildAll({ dir, template, parts, texts, names, routes, notas, vecinas, tutorial, partes }, process.argv.slice(2))
      node <prefijo>-build.js                   todos los idiomas en ../dist/, enlazados entre sí como archivos vecinos
      node <prefijo>-build.js --sitio <dir>     todos los idiomas en <dir>/<ruta pública>/index.html, con su cabecera
      node <prefijo>-build.js --suelto [dir]    todos los idiomas sin enlace entre ellos (para probar como artefacto); por defecto ../dist/sueltos/ */
@@ -37,11 +37,14 @@ function loadTexts(file) {
 
 /* Cómo se llama cada sala en cada idioma, { ano: ['Comprimido', 'Squeezed'] }, para que su nombre también la abra (base-salas.js).
    Se lee de las pestañas de la plantilla, <button role="tab" id="t-ano" …>…{{t:sala.ano}}</button>, y de los textos de todos los
-   idiomas: el enlace es el mismo en todos. Sin pestañas, null. */
-function nombresDeSalas(plantilla, textos) {
+   idiomas: el enlace es el mismo en todos. partes: el grupo de los textos con otras cosas que un enlace pide por su identificador y se
+   leen en la página, { micro: { n: 'Microondas' } }, como las bandas de «El espectro». Sin una cosa ni la otra, null. */
+function nombresDeSalas(plantilla, textos, partes) {
   const pestanas = [...plantilla.matchAll(/<button role="tab" id="t-([\w-]+)"[^>]*>[^{}]*\{\{t:([^{}]+)\}\}[^{}]*?<\/button>/g)];
   if (pestanas.length !== plantilla.split('role="tab"').length - 1) throw new Error('hay una pestaña que no es <button role="tab" id="t-<sala>" …> con su nombre en {{t:…}}: sin él, base-salas.js no sabe cómo se llama la sala');
-  return pestanas.length ? Object.fromEntries(pestanas.map(([, id, clave]) => [id, textos.map(T => String(T.ui[clave]))])) : null;
+  const salas = Object.fromEntries(pestanas.map(([, id, clave]) => [id, textos.map(T => String(T.ui[clave]))]));
+  if (partes) for (const id of Object.keys(textos[0][partes])) salas[id] = textos.map(T => T[partes][id].n);
+  return Object.keys(salas).length ? salas : null;
 }
 
 /* Ensambla un idioma. alt: las otras versiones, [{ lang, href, route }]: href es el enlace desde esta página y route su
@@ -71,7 +74,7 @@ function build({ dir, template, parts, texts, lang, out, alt = [], route, notas 
   html = rellenar(html, route === undefined ? { lang } : { lang, route, alt: alt.map(a => ({ lang: a.lang, route: a.route })) });
 
   /* 2. archivos: cada marcador que queda debe tener su archivo, y cada archivo su marcador. En BASE, detrás de lo que pide la
-     exposición, van base-salas.js, si tiene pestañas, y siempre base-toque.js: así ninguna tiene que acordarse */
+     exposición, van base-salas.js, si tiene algo que se abre por su nombre, y siempre base-toque.js: así ninguna tiene que acordarse */
   const content = {}, todo = Object.assign({}, parts, { TEXTOS: texts }), suyo = f => path.join(__dirname, f);
   if (todo.BASE) todo.BASE = [].concat(todo.BASE, salas ? suyo('base-salas.js') : [], suyo('base-toque.js'));
   for (const [k, files] of Object.entries(todo)) {
@@ -93,8 +96,9 @@ function build({ dir, template, parts, texts, lang, out, alt = [], route, notas 
 /* Ensambla todos los idiomas de una exposición. names: nombre del archivo en dist/ por idioma; routes: ruta pública por
    idioma, relativa a la raíz del sitio y acabada en «/». Solo cuentan los idiomas que tienen archivo de textos.
    notas: su id en notas/notas-data.js, si tiene notas; vecinas: los ids, allí mismo, de las exposiciones que enlaza;
-   tutorial: su tutorial en vídeo, { idioma: { id, dura } }, solo en los idiomas en que está grabado. */
-function buildAll({ dir, template, parts, texts, names, routes, notas, vecinas, tutorial = {} }, argv = []) {
+   tutorial: su tutorial en vídeo, { idioma: { id, dura } }, solo en los idiomas en que está grabado; partes: el grupo de sus
+   textos con lo que se abre por su nombre sin ser una sala (nombresDeSalas). */
+function buildAll({ dir, template, parts, texts, names, routes, notas, vecinas, tutorial = {}, partes }, argv = []) {
   const langs = Object.keys(names).filter(l => fs.existsSync(path.resolve(dir, texts(l))));
   if (!langs.includes('es')) throw new Error('falta el archivo de textos en español: ' + texts('es'));
   for (const l of Object.keys(tutorial)) if (!langs.includes(l)) throw new Error('el build da un tutorial en el idioma «' + l + '», que la exposición no tiene');
@@ -106,7 +110,7 @@ function buildAll({ dir, template, parts, texts, names, routes, notas, vecinas, 
   if (!mode || (mode === 'sitio' && !argv[1])) throw new Error('uso: node ' + path.basename(process.argv[1] || 'build.js') + ' [--sitio <dir> | --suelto [dir]]');
   const root = mode === 'dist' ? path.join(dir, '..', 'dist') : path.resolve(argv[1] || path.join(dir, '..', 'dist', 'sueltos'));
   const rel = (from, to) => path.posix.relative(from.replace(/\/$/, ''), to.replace(/\/$/, '')) + '/';
-  const N = require('../notas/notas-lib.js'), salas = nombresDeSalas(fs.readFileSync(path.resolve(dir, template), 'utf8'), langs.map(l => loadTexts(path.resolve(dir, texts(l)))));
+  const N = require('../notas/notas-lib.js'), salas = nombresDeSalas(fs.readFileSync(path.resolve(dir, template), 'utf8'), langs.map(l => loadTexts(path.resolve(dir, texts(l)))), partes);
   for (const lang of langs) {
     const others = langs.filter(l => l !== lang), aqui = { route: routes[lang], file: names[lang] + '.html' };
     const common = { dir, template, parts, texts: texts(lang), lang, salas, tutorial: tutorial[lang], portada: N.href(mode, aqui, N.lugar.portada(lang)) };

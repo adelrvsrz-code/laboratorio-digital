@@ -9,7 +9,7 @@ const T = {
   ui: {
     'titulo': 'The spectrum',
     'descripcion': 'All light, from radio waves to gamma rays, and how much of it manages to get through the atmosphere.',
-    'subtitulo': 'All light, from radio to gamma rays, and the little of it that reaches the ground.',
+    'subtitulo': 'All light, from radio to gamma rays, and how little of it reaches the ground.',
     'escena': 'Spectrum viewer. Drag or use the arrow keys to move through the frequencies; plus and minus to zoom in or out.',
     'pista': 'Drag to move along the spectrum. Select a name to open its card.',
     'cerrar': 'Close',
@@ -35,10 +35,12 @@ const T = {
     'alejar': 'Zoom out',
     'acercar': 'Zoom in',
     'eje.espacio': 'space',
+    'centro': 'centre of the range',
+    'centro.corto': 'centre',
 
     /* card */
     'ficha.cerrar': 'Close card',
-    'centrar': 'Centre on the dial',
+    'centrar': 'Show on the dial',
     'atm.espacio': 'It is in space, above the whole atmosphere.',
     'atm.pasa': 'It gets through the atmosphere',
     'atm.rebota': 'It does not get through the atmosphere',
@@ -55,11 +57,11 @@ const T = {
     'ayuda.pellizco': 'Pinch',
     'ayuda.rueda': 'wheel',
     'ayuda.zoom': 'Zoom in or out',
-    'ayuda.fichas': 'Previous or next card; open the one under the needle',
-    'ayuda.poco': 'Move a little at a time',
+    'ayuda.fichas': 'Previous or next card; open the one nearest the needle',
+    'ayuda.poco': 'Move in small steps',
     'ayuda.extremos': 'Go to either end or see the whole spectrum',
     'ayuda.buscar': 'Search, random card',
-    'ayuda.esc': 'Close cards and dialogs',
+    'ayuda.esc': 'Close the dialog, the tour or the card',
     'ayuda.linea': 'The white line marks where the atmosphere overhead has cut the light down to a little over a third. For X-rays and gamma rays it is calculated from reference data; in the ultraviolet it is an estimate, and in the infrared and millimetre waves it is a sketch that places the windows but does not pin down the height, which changes with humidity, the time of day and the Sun.',
     'ayuda.lluvia': 'The rain only shows how far down each frequency gets, not how much light there is in it. The vertical axis is compressed so that both the ground and orbit fit. The colours are real only within visible light. The boundaries between bands are a convention, and the dial ends where the examples end, not where the spectrum does.',
     'ayuda.cielo': 'Almost everything gets through the visible-light window, but not all of it: the air scatters some, more of the blue than of the red, and that scattered light is the colour of the sky. It has an exhibit of its own:',
@@ -75,22 +77,24 @@ const T = {
     /* needle label: what happens to light of the frequency at the centre */
     agujaSuelo: ventana => 'reaches the ground' + (ventana ? ' · ' + ventana : ''),
     agujaRebote: (capa, segunHora) => (segunHora ? 'depending on the time of day, bounces off ' : 'bounces off ') + capa,
-    agujaAltura: (km, causa, tope) => `${tope ? 'gets no lower than' : 'stops at about'} ${km} · ${causa}`,
+    agujaAltura: (km, causa, tope) => `${tope ? `gets no lower than ${km}` : `stops about ${km} up`} · ${causa}`,
     /* footer */
     hudOnda: largo => `Wavelength ${largo}`,
     hudFoton: energia => `${energia} per photon`,
+    /* what is announced: the figure at the needle, and the card next to it */
+    junto: ficha => `next to “${ficha}”`,
     /* card */
     lam: valor => `Wavelength: ${valor}`,
     foton: valor => `Energy of each photon: ${valor}`,
     margen: (cifra, mas) => `${cifra}\u00a0±\u00a0${mas}`,      /* a measurement with its source’s margin: “3.73 ± 0.41”, never split across lines */
-    talla: (talla, intervalo) => `${intervalo ? 'Size of the wave near the middle of the range' : 'Size of the wave'}: ${talla}.`,
+    talla: (talla, intervalo) => `For scale${intervalo ? ', near the middle of the range' : ''}: ${talla}.`,
     atmTrabaja: km => `It works at an altitude of about ${km} kilometres.`,
     atmEsta: m => `It stands at an altitude of ${m} metres.`,
-    atmQueda: km => `Coming from space, it stops about ${km} up`,
+    atmQueda: km => `From space, it gets to within about ${km} of the ground`,
   },
 
   bandas: {
-    radio: { n: 'Radio waves', sub: 'From thousands of kilometres down to a metre: they bend round mountains and bounce off the ionosphere' },
+    radio: { n: 'Radio waves', sub: 'From thousands of kilometres to a metre: they bend round mountains and bounce off the ionosphere' },
     micro: { n: 'Microwaves', sub: 'From a metre to a millimetre: mobile phones, radar, satellites and the echo of the Big Bang' },
     ir: { n: 'Infrared', sub: 'The light given off by anything that is warm' },
     vis: { n: 'Visible light', sub: 'Less than an octave: all that our eyes can see' },
@@ -144,10 +148,10 @@ const T = {
   },
 
   cert: {
-    ref: { n: 'reference value', d: 'Measured or defined precisely.' },
-    conv: { n: 'convention', d: 'A band allocated by regulation or an agreed boundary; it varies with the country and the era.' },
-    est: { n: 'estimate', d: 'An approximate value or range.' },
-    rec: { n: 'record so far', d: 'The highest value published when this card was written; it may have been beaten since.' },
+    ref: { n: 'reference value', b: 'reference', d: 'Measured or defined precisely.' },
+    conv: { n: 'convention', b: 'convention', d: 'A band allocated by regulation or an agreed boundary; it varies with the country and the era.' },
+    est: { n: 'estimate', b: 'estimate', d: 'An approximate value or range.' },
+    rec: { n: 'record so far', b: 'record', d: 'The highest value published when this card was written; it may have been beaten since.' },
   },
 
   tallas: {

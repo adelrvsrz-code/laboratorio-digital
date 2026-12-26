@@ -59,10 +59,8 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .ib[aria-pressed="true"]{background:var(--tint);color:#071020;border-color:transparent}
 .ib.sm{width:36px;height:36px}
 .ib.sm svg{width:16px;height:16px}
-/* las lunas pequeñas y comparar no se eligen entre otros: se ponen y se quitan, las dos a la vez si se quiere. Llevan una luz, como los
-   interruptores de las demás exposiciones, y no se rellenan. Relleno va solo el panel que está abierto, el recorrido o los datos */
-.tools .conmuta::before{content:"";position:absolute;z-index:1;left:calc(50% + 9px);top:0;width:11px;height:11px;border-radius:50%;border:1.5px solid var(--dust);background:var(--void2)}
-.tools .conmuta[aria-pressed="true"]::before{background:var(--tint);border-color:var(--tint)}
+/* las lunas pequeñas y comparar no se eligen entre otros: se ponen y se quitan, las dos a la vez si se quiere. Llevan una luz (la de los
+   interruptores de la cabecera, en base-controles.css) y no se rellenan. Relleno va solo el panel que está abierto, el recorrido o los datos */
 .tools .ib.conmuta[aria-pressed="true"]{color:var(--tint)}
 .tools .ib.conmuta[aria-pressed="true"] svg{background:var(--glass);color:inherit;border-color:currentColor}
 

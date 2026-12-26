@@ -1,9 +1,10 @@
 /* Base compartida: lo que se pulsa en una exposición y su lectura. La pide la exposición en su build, detrás de sus propios
-   estilos, y trae cuatro cosas que son iguales en todas:
+   estilos, y trae cinco cosas que son iguales en todas:
      1. los iconos de la cabecera, cada uno con su nombre debajo;
      2. 44 px para lo que se pulsa, con el ratón y con el dedo, sin dibujarlo más grande;
      3. la opción elegida de un conmutador, con el acento;
-     4. el titular de la lectura, donde la cifra de la escena no está ya en grande en el dibujo.
+     4. el titular de la lectura, donde la cifra de la escena no está ya en grande en el dibujo;
+     5. la luz del icono que es un interruptor.
    La plantilla pone el nombre: <button class="ib" … aria-label="…"><svg…/><span aria-hidden="true">Ayuda</span></button>, y
    el nombre accesible contiene el que se ve (base-check.js lo exige). Usa los tokens de la exposición: --ink, --dust, --line,
    --glass y --tint. */
@@ -42,6 +43,11 @@ input[type=range]:focus-visible{outline-offset:-8px;border-radius:16px}
 /* 4. La lectura: <p class="lectura"><b></b> <span></span></p>. En <b>, el titular: lo principal de la escena, con su cifra. En
    <span>, el detalle, más tenue. Va lo primero del pie, pegada al dibujo: si crece un renglón, los mandos no se mueven */
 .lectura b{font-size:16px;line-height:1.1;font-weight:600;color:var(--ink)}
+
+/* 5. El icono que no abre nada, sino que pone y quita algo, lleva una luz, apagada o encendida: se sabe que es un interruptor, y cómo está,
+   antes de pulsarlo. <button class="ib conmuta" … aria-pressed="false"> */
+.tools .conmuta::before{content:"";position:absolute;z-index:1;left:calc(50% + 9px);top:0;width:11px;height:11px;border-radius:50%;border:1.5px solid var(--dust);background:var(--void2)}
+.tools .conmuta[aria-pressed="true"]::before{background:var(--tint);border-color:var(--tint)}
 
 /* en columna: la misma cuenta que hace la lógica de cada exposición */
 @media (max-width:760px) and (min-height:560px),(max-width:760px) and (orientation:portrait){
