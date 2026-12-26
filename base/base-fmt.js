@@ -121,6 +121,13 @@ function make(lang) {
     const [sg, pl] = unitOf(unit), [c, word] = count(x);
     return word ? c + L.of + pl : sg === pl ? withUnit(c, pl) : c + ' ' + (c === '1' ? sg : pl);
   }
+  /* El escalón en el que se dice una cantidad: [cuánto vale, sus palabras]. Es para quien escribe la cifra con los decimales
+     que da su fuente, que count redondearía a tres: 13 787 millones de años son [1e6, 'millones de años'] en español y
+     [1e9, 'billion years'] en inglés, «13.787 billion years» */
+  function scaleOf(x, unit) {
+    const e = L.scale.find(([k]) => x >= k), pl = unitOf(unit)[1];
+    return e ? [e[0], e[2] + L.of + pl] : [1, pl];
+  }
   /* «3 veces», «5 millones de veces» */
   function fmtTimes(r) {
     const [c, word] = count(r);
@@ -203,7 +210,7 @@ function make(lang) {
   const prose = s => s.replace(/(\d) (?=\d{3}(?!\d))/g, '$1' + L.mil).replace(/(\d) %/g, '$1' + L.pct)
     .replace(/(\d) × (?=10[⁻⁰¹²³⁴-⁹])/g, '$1' + POR).replace(TYPED, '$1' + SP);
 
-  return { lang, num, sci, sup, auto, fixed, sig, fmtCount, fmtMult: fmtCount, fmtTimes, withUnit, withWord, fmtLen, fmtTime, fmtFreq, fmtHz, fmtCents, fmtMicro, fmtSpeed, fmtHM, fmtVel, fmtC, fmtTimeSym, fmtNm, fmtLum, fmtDeg, pct, prose };
+  return { lang, num, sci, sup, auto, fixed, sig, fmtCount, fmtMult: fmtCount, fmtTimes, withUnit, withWord, scaleOf, fmtLen, fmtTime, fmtFreq, fmtHz, fmtCents, fmtMicro, fmtSpeed, fmtHM, fmtVel, fmtC, fmtTimeSym, fmtNm, fmtLum, fmtDeg, pct, prose };
 }
 make.REG = REG;                          /* a la vista para las comprobaciones */
 return make;

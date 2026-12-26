@@ -2,8 +2,11 @@
    tiempo-mat.js (TMP); aquí va lo que la exposición elige enseñar, cada fecha como la publica su fuente. */
 
 /* vistas: la sala 1 es «linea» (la línea de tiempo logarítmica) y la sala 2, «ano» (todo comprimido en un año, un día
-   o una hora). Son también el enlace (#ano). */
+   o una hora). Son también el enlace (#ano). ALIAS: los otros nombres con los que un enlace puede pedir una sala, que son los
+   que se leen en su pestaña en cada idioma, en minúsculas, sin tildes y con guiones; sin prototipo, para que #constructor no
+   lo sea. La página los entiende, pero escribe siempre los de VISTAS. */
 const VISTAS = ['linea', 'ano'];
+const ALIAS = Object.assign(Object.create(null), { 'la-linea': 'linea', 'the-line': 'linea', line: 'linea', comprimido: 'ano', squeezed: 'ano' });
 
 /* El día en que se cerró el catálogo. «Hace» se cuenta desde el día en que se abre la página, si es posterior
    (tiempo-app.js); la comprobación usa este. */
@@ -27,7 +30,8 @@ const CERTEZAS = ['doc', 'ref', 'med', 'est', 'deb', 'calc'];
    fecha en una de las formas que entiende TMP.aAnos (ma, ka, bp, b2k, ano, fecha), con su margen (e; mas y menos si no
    es simétrico) o como intervalo [más antiguo, más reciente].
      reino   en qué tramo cae          z      nivel de certeza          prio   de 1 (se rotula antes) a 5
-     dec     decimales con los que la fuente publica la cifra (en ma)   paso   a cuánto se redondean los años al escribirlos
+     dec     decimales con los que la fuente publica la cifra, contada en ma (sin él, ninguno)
+     paso    a cuánto se redondean los años al escribirlos
      min     la fecha es una edad mínima: el suceso es al menos así de antiguo
      red     la fuente da una cifra redonda sin margen: el que se dibuja es el de su redondeo
    Las fuentes, con lo que se ha contrastado de cada una, están en tiempo-NOTAS.md. */

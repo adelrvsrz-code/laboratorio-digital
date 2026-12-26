@@ -7,7 +7,10 @@
      TMP.niveles(unidad)              las tiras de la sala 2: la unidad entera y, cada vez, el último trozo de la anterior
      TMP.nivelDe(resto, niveles)      la tira más fina en la que cabe un instante
      TMP.colocar(cosas, carriles, hueco)   reparte rótulos en carriles sin que se pisen
-     TMP.limitar(c, z, eje)           una vista de la línea logarítmica, dentro de sus topes */
+     TMP.limitar(c, z, eje)           una vista de la línea logarítmica, dentro de sus topes
+     TMP.aLaVista(suceso, vista)      si asoma algo de un suceso en esa vista
+     TMP.acercar(vista, f, sucesos, elegido, eje)   esa vista, `f` veces más ancha, sin quedarse sin sucesos
+     TMP.decimales(suceso, k)         con cuántos decimales se escribe su fecha en unidades de `k` años */
 const TMP = (() => {
 const DIA = 86400;
 const MESES = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];            /* el año comprimido no es bisiesto */
@@ -101,5 +104,29 @@ function limitar(c, z, eje) {
   return { c: cMin > cMax ? (lo + hi) / 2 : Math.min(Math.max(c, cMin), cMax), z };
 }
 
-return { DIA, MESES, TOTAL, BP, B2K, anoDecimal, aAnos, comprimir, partes, niveles, nivelDe, colocar, limitar };
+/* Si en una vista asoma algo de un suceso: de lv a lj, los dos extremos de su barra en log₁₀ de años. La cuenta es la misma
+   para dibujarlo y para decir en el pie si se ve: con un 2 % de más a cada lado, donde la barra ya no está pero aún se lee
+   su nombre. */
+const aLaVista = (e, v) => e.lj <= v.c + v.z * .52 && e.lv >= v.c - v.z * .52;
+
+/* Acercar (f < 1) o alejar (f > 1) con un botón. Lo que no se mueve de su sitio no es el centro, donde puede no haber nada,
+   sino un suceso: el elegido, si se ve, o el más cercano al centro. Por mucho que se acerque queda uno a la vista, y alejar
+   deshace lo que hizo acercar. Si no se ve ninguno, el centro. */
+function acercar(v, f, sucesos, elegido, eje) {
+  const punto = e => Math.min(Math.max(v.c, e.lj), e.lv), lejos = e => Math.abs(punto(e) - v.c), hay = sucesos.filter(e => aLaVista(e, v));
+  const e = hay.find(x => x.id === elegido) || hay.sort((a, b) => lejos(a) - lejos(b))[0], p = e ? punto(e) : v.c, z = limitar(v.c, v.z * f, eje).z;
+  return limitar(p + (v.c - p) * z / v.z, z, eje);
+}
+
+/* Con cuántos decimales se escribe una fecha dada en millones de años cuando se cuenta en unidades de `k` años: un millón o,
+   en inglés, también mil millones. Si el suceso dice con cuántos la publica su fuente (dec), con esos; si no, con los que hacen
+   falta para que no se pierda ninguna cifra ni de la fecha ni de sus extremos, y los mismos en todas: «4.10–3.48 billion». */
+function decimales(s, k) {
+  const n = k / 1e6, cuantos = x => (String(Number((x / n).toPrecision(12))).split('.')[1] || '').length, v = [].concat(s.ma);
+  if (s.dec != null) return s.dec + cuantos(1);
+  if (v.length < 2) v.push(v[0] + (s.mas != null ? s.mas : s.e || 0), v[0] - (s.menos != null ? s.menos : s.e || 0));
+  return Math.max(...v.map(cuantos));
+}
+
+return { DIA, MESES, TOTAL, BP, B2K, anoDecimal, aAnos, comprimir, partes, niveles, nivelDe, colocar, limitar, aLaVista, acercar, decimales };
 })();

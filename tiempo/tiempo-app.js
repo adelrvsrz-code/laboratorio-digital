@@ -11,13 +11,13 @@ const root = document.documentElement, body = document.body;
 
 /* ---------- formato ---------- */
 /* Los formateadores son los de la base compartida (base-fmt.js), en el idioma del archivo de textos. Una fecha se
-   escribe con la precisión con la que la publica su fuente: los millones de años, con sus decimales (dec); los años,
-   redondeados a su paso. Un margen y un tramo de tiempo, con la unidad más legible (fmtTime, que cuenta en segundos). */
+   escribe con la precisión con la que la publica su fuente: la que da en millones de años, con sus decimales (dec) y en el
+   escalón de cada idioma (k, y sus palabras, u: «4 100 millones de años», «4.10 billion years»); la que da en años,
+   redondeada a su paso. Un margen y un tramo de tiempo, con la unidad más legible (fmtTime, que cuenta en segundos). */
 const F = BASEFMT(T.lang), prose = F.prose;
 const mayus = s => s.charAt(0).toUpperCase() + s.slice(1);
 const dos = n => String(n).padStart(2, '0');
-const cifra = (e, t) => e.ma != null ? F.num((t / 1e6).toFixed(e.dec)) : F.num(String(Math.round(t / e.paso) * e.paso));
-const unidad = e => T.ui[e.ma != null ? 'u.ma' : 'u.a'];
+const cifra = (e, t) => F.num(e.ma != null ? (t / e.k).toFixed(e.dec) : String(Math.round(t / e.paso) * e.paso));
 const tramo = anos => F.fmtTime(anos * ANO_S);
 const redondo = (x, n) => Number(x.toPrecision(n));
 /* un tramo que no es de ninguna fuente sino de una regla de tres (lo que vale un día del año comprimido, lo que abarca
@@ -25,7 +25,7 @@ const redondo = (x, n) => Number(x.toPrecision(n));
 const tramo3 = anos => tramo(redondo(anos, 3));
 /* un margen como parte de la fecha, con dos cifras que digan algo: «0,0035 %», «11 %» */
 function parte(x) { const p = x * 100; return F.pct(x, p >= 9.5 ? 0 : Math.max(1, 1 - Math.floor(L10(p)))); }
-const hace = (e, t) => T.f.hace(cifra(e, t), unidad(e));
+const hace = (e, t) => T.f.hace(cifra(e, t), e.u);
 /* lo que hace del suceso que sirve de principio en la sala 2. Comprimir pide una sola cifra, y si la fuente da un
    intervalo (o una edad mínima) se toma su centro, que no es una fecha de nadie: se dice con un «unos» */
 const principio = o => o.centro && !o.min ? cifra(o, o.t) : T.f.unos(cifra(o, o.t));
@@ -37,9 +37,9 @@ const fechaDe = e => e.fecha.length === 3 ? T.f.fechaLarga(e.fecha[2], T.meses[e
 function partesDe(e) {
   if (e.fecha) return [T.f.conFecha(hace(e, e.t), fechaDe(e))];
   if (e.min) return [T.f.minimo(hace(e, e.joven))];
-  if (!e.centro) return [T.f.entre(cifra(e, e.viejo), cifra(e, e.joven), unidad(e))];
+  if (!e.centro) return [T.f.entre(cifra(e, e.viejo), cifra(e, e.joven), e.u)];
   const mas = e.viejo - e.t, menos = e.t - e.joven, m = (mas + menos) / 2;
-  if (Math.abs(mas - menos) > 1e-9 * e.t) return [hace(e, e.t), T.f.entre(cifra(e, e.viejo), cifra(e, e.joven), unidad(e))];
+  if (Math.abs(mas - menos) > 1e-9 * e.t) return [hace(e, e.t), T.f.entre(cifra(e, e.viejo), cifra(e, e.joven), e.u)];
   if (e.red) return [hace(e, e.t), T.f.redondeo(tramo(m)), T.ui['lec.redonda']];
   return m > 0 ? [hace(e, e.t), T.f.margen(tramo(m), parte(m / e.t)), T.f.margenCorto(tramo(m))] : [hace(e, e.t)];
 }
@@ -47,9 +47,9 @@ const cuando = e => partesDe(e).slice(0, 2).join(', ');
 /* lo mismo en corto, para el rótulo de la línea y el buscador */
 function corto(e) {
   if (e.fecha) return String(e.fecha[0]);
-  if (e.min) return T.f.minimo(T.f.cvUno(cifra(e, e.joven), unidad(e)));
-  if (!e.centro) return T.f.cvEntre(cifra(e, e.viejo), cifra(e, e.joven), unidad(e));
-  return T.f.cvUno(cifra(e, e.t), unidad(e));
+  if (e.min) return T.f.minimo(T.f.cvUno(cifra(e, e.joven), e.u));
+  if (!e.centro) return T.f.cvEntre(cifra(e, e.viejo), cifra(e, e.joven), e.u);
+  return T.f.cvUno(cifra(e, e.t), e.u);
 }
 
 /* ---------- datos ---------- */
@@ -60,15 +60,13 @@ const TINTA = 'rgba(238,240,255,.92)', TENUE = 'rgba(153,162,204,.95)', FONDO = 
 const FT = '"Instrument Sans",ui-sans-serif,system-ui,sans-serif', FD = '"Syne",ui-sans-serif,system-ui,sans-serif';
 const CLAVE = 'tiempo:estado';
 const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
-const decimales = v => (String(v).split('.')[1] || '').length;
-/* los sucesos, del más antiguo al más reciente, con lo que hace de cada uno y su sitio en la línea (en log₁₀ de años):
-   lv y lj, los extremos de su barra; lt, adonde apunta su guía: el valor central o, si la fuente no da uno, el medio
-   de la barra */
+/* los sucesos, del más antiguo al más reciente, con lo que hace de cada uno, cómo se escribe (k, u y dec) y su sitio en
+   la línea (en log₁₀ de años): lv y lj, los extremos de su barra; lt, adonde apunta su guía: el valor central o, si la
+   fuente no da uno, el medio de la barra */
 const EV = SUCESOS.map(s => Object.assign({}, s, TMP.aAnos(s, AHORA))).sort((a, b) => b.t - a.t);
 EV.forEach((e, i) => {
   e.i = i; e.lv = L10(e.viejo); e.lj = L10(e.joven); e.lt = e.centro ? L10(e.t) : (e.lv + e.lj) / 2;
-  if (e.dec == null) e.dec = e.ma != null ? Math.max(...[].concat(e.ma).map(decimales)) : 0;
-  if (e.paso == null) e.paso = 1;
+  [e.k, e.u] = F.scaleOf(e.t, 'y'); if (e.ma != null) e.dec = TMP.decimales(e, e.k); if (e.paso == null) e.paso = 1;
 });
 /* por id; sin prototipo, para que un enlace con s=constructor o o=toString no pase por suceso */
 const DE = Object.assign(Object.create(null), Object.fromEntries(EV.map(e => [e.id, e])));
@@ -83,7 +81,7 @@ const TODO = TMP.limitar(0, 99, EJE);                          /* la línea ente
 const S = {
   W: 1, H: 1, mob: false, low: false, vista: VISTAS[0],
   c: TODO.c, z: TODO.z, sel: null, o: ORIGENES[0], u: UNIDADES[0], n0: 0, asoma: false,
-  paso: -1, dirty: true, guardar: 0, listo: false, hash: null, voz2: 0,
+  paso: -1, dirty: true, guardar: 0, listo: false, hash: null, todo: null, frase: '', voz: 0,
   cajas: [0, 0], remide: 0,                 /* dónde acababa la cabecera y empezaba el pie en la última medida */
 };
 const A = { on: false, c0: 0, z0: 0, c1: 0, z1: 0, t0: 0 };     /* el viaje de una vista de la línea a otra */
@@ -98,7 +96,7 @@ function derivar() {
   if (!DE[S.o]) S.o = ORIGENES[0];
   Q.T0 = DE[S.o].t; Q.niv = TMP.niveles(S.u);
 }
-function recalc() { derivar(); S.dirty = true; pintar(); guardarLuego(); }
+function recalc() { derivar(); S.dirty = true; pintar(); if (S.listo) quitarPista(); guardarLuego(); }
 /* lo que falta para el final, en segundos comprimidos, cuando ocurre algo de hace t años */
 const resto = t => TMP.comprimir(t, Q.T0, Q.niv[0].L);
 /* lleva la línea a otra vista; con `suave`, pasando por las intermedias */
@@ -139,7 +137,7 @@ function measure(apretar) {
   if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   L.d = { x: G.xL, y: G.top, w: G.xR - G.xL, h: G.bot - G.top };
-  if (hint) hint.style.top = Math.max(G.top + 4, (G.top + G.bot) / 2 - 18) + 'px';
+  if (hint) hint.style.top = Math.max(G.top + 4, G.bot - 34 - hint.offsetHeight) + 'px';      /* sobre la regla: los rótulos se reparten desde arriba y ahí abajo es donde menos hay */
   ajustarLectura();
   S.dirty = true;
 }
@@ -205,7 +203,7 @@ function dibLinea() {
       fuente(10.5); const s = T.ui['cv.vida'], ws = ctx.measureText(s).width; rotulo(s, x + 5 + ws > o.x + w ? x - 5 - ws : x + 5, yR - 6, 'rgba(238,240,255,.6)'); } }
   /* los sucesos a la vista, y sus carriles */
   const alto = prieto ? 31 : 36, carriles = Math.max(1, Math.floor((yR - 8 - y0) / alto));
-  const vis = EV.filter(e => e.lj <= Lg + .02 * S.z && e.lv >= Lg - S.z * 1.02).map(e => {
+  const vis = EV.filter(e => TMP.aLaVista(e, S)).map(e => {
     const xa = X(e.lv), xb = Math.max(X(e.lj), xa + 3), n = T.sucesos[e.id].n, sub = prieto ? '' : corto(e);
     const wn = ancho(n, 12.5, 600), wl = wn + (sub ? 9 + ancho(sub, 11.5, 400) : 0), lx = clamp(xa, o.x + 7, Math.max(o.x + 7, o.x + w - wl - 7));   /* 7 px: lo que sobresale la caja del suceso elegido */
     return { e, id: e.id, xa, xb, n, sub, wn, wl, lx, a: Math.min(xa, lx) - 3, b: Math.max(xb, lx + wl) + 3 };
@@ -272,7 +270,7 @@ function dibAno() {
     }
     /* título, y el tiempo de verdad que abarca */
     fuente(13, 700, FD); const tit = n0 + j === 0 ? T.niveles.todo[nv.id] : T.niveles.ultimo[nv.id]; rotulo(tit, o.x, yb + 13, TINTA);
-    { const xt = o.x + ctx.measureText(tit).width + 14; fuente(11.5); const s = T.f.abarca(n0 + j ? tramo3(Q.T0 * nv.L / total) : T.f.cvUno(principio(DE[S.o]), unidad(DE[S.o])));   /* la primera, lo que hace del principio, con su cifra */ if (xt + ctx.measureText(s).width <= o.x + w) rotulo(s, o.x + w, yb + 13, TENUE, 'right'); }
+    { const xt = o.x + ctx.measureText(tit).width + 14; fuente(11.5); const s = T.f.abarca(n0 + j ? tramo3(Q.T0 * nv.L / total) : T.f.cvUno(principio(DE[S.o]), DE[S.o].u));   /* la primera, lo que hace del principio, con su cifra */ if (xt + ctx.measureText(s).width <= o.x + w) rotulo(s, o.x + w, yb + 13, TENUE, 'right'); }
     /* la tira y su regla */
     caja(o.x, ys, w, hs, 4); ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fill();
     fuente(10.5); ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 1;
@@ -309,7 +307,7 @@ function dibAno() {
       if (e.centro && xb - xa > 9) { ctx.fillStyle = '#eef0ff'; ctx.fillRect(X(d.rt) - 1, ys - 2, 2, hs + 4); }
       if (es) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.strokeRect(xa - 2, ys - 4, xb - xa + 4, hs + 8); }
       HIT.push({ id: e.id, e, xa, xb, x0: xa - 6, y0: ys - 8, x1: xb + 6, y1: ys + hs + 8 });
-      /* el rótulo se mide siempre con el mismo peso: el del suceso elegido va en negrita, pero no por eso cambia de sitio */
+      /* el rótulo se mide siempre con el mismo peso: el del suceso elegido va en negrita, pero no por eso cambia de carril */
       if (d.tira === n0 + j && d.rt <= nv.L * (1 + 1e-9)) { const s = T.sucesos[e.id].n, ws = ancho(s, 12, 500), xt = X(d.rt), lx = clamp(xt - 6, o.x, o.x + w - ws); rot.push({ e, id: e.id, s, ws, xt, lx, a: lx - 2, b: lx + ws + 2 }); }
     }
     rot.sort(porPreferencia);
@@ -318,7 +316,9 @@ function dibAno() {
       const k = donde[r.id]; if (k < 0) continue;
       const y = yb + cab + k * carril, es = r.id === S.sel, col = TINTE[r.e.reino], xg = clamp(r.xt, r.lx + 3, r.lx + r.ws - 3);
       ctx.strokeStyle = hexA(col, es ? .9 : .45); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(r.xt, ys + hs + 3); ctx.lineTo(r.xt, ys + hs + 6); ctx.lineTo(xg, y - 1); ctx.stroke();
-      fuente(12, es ? 700 : 500); rotulo(r.s, r.lx, y + 12, es ? '#fff' : TINTA);
+      /* en negrita ocupa unos píxeles más: junto al borde se corre lo justo para no salirse del dibujo */
+      const xl = es ? Math.max(o.x, Math.min(r.lx, o.x + w - ancho(r.s, 12, 700))) : r.lx;
+      fuente(12, es ? 700 : 500); rotulo(r.s, xl, y + 12, es ? '#fff' : TINTA);
       HIT.push({ id: r.id, rot: true, x0: r.a, y0: y - 1, x1: r.b, y1: y + 16 });
     }
   }
@@ -339,19 +339,21 @@ function pintarTiras() {
   $('#tiras').hidden = Q.n >= Q.niv.length;
   $('#b-lejos').disabled = S.n0 <= 0; $('#b-cerca').disabled = S.n0 >= Q.niv.length - Q.n;
 }
-const ficha = id => `<i style="background:${TINTE[DE[id].reino]}"></i>${esc(T.sucesos[id].n)}`;
+/* una opción con su color (--c): el de su punto y, cuando es la elegida, el de su relleno */
+const opcion = (v, tinte, nombre) => `<button type="button" class="chipb" data-v="${v}" style="--c:${tinte}" aria-pressed="false"><i></i>${esc(nombre)}</button>`;
 function montarControles() {
-  $('#reinos').innerHTML = REINOS.map(r => `<button type="button" class="chipb" data-v="${r.id}" aria-pressed="false"><i style="background:${r.tinte}"></i>${esc(T.reinos[r.id])}</button>`).join('');
+  $('#reinos').innerHTML = REINOS.map(r => opcion(r.id, r.tinte, T.reinos[r.id])).join('');
   $('#notas').innerHTML = NOTAS.map(o => { const t = T.notas[o.id], z = T.cert[o.z]; return `<article class="nota"><h3>${esc(t.n)}</h3><span class="cz"><b>${esc(z[0])}</b>${esc(z[1])}</span><p>${esc(prose(t.d))}</p></article>`; }).join('');
   for (const el of $$('#d-help p:not(.errores), #d-help dd')) el.textContent = prose(el.textContent);   /* el aviso de errores lleva un enlace y lo escribe la base */
 }
-let origenVisto = '';
-function pintarOrigenes() {
-  const ids = ORIGENES.includes(S.o) ? ORIGENES : ORIGENES.concat(S.o).sort((a, b) => DE[a].i - DE[b].i), s = ids.join() + '|' + S.o;
-  if (s === origenVisto) return; origenVisto = s;
-  $('#origenes').innerHTML = ids.map(id => `<button type="button" class="chipb" data-v="${id}" aria-pressed="${id === S.o}">${ficha(id)}</button>`).join('');
-}
 const seg = (sel, v) => { for (const b of $$(sel + ' button')) b.setAttribute('aria-pressed', b.dataset.v === v); };
+/* los botones se rehacen solo si cambian: si no, el que se acaba de pulsar perdería el foco del teclado */
+let origenes = '';
+function pintarOrigenes() {
+  const ids = ORIGENES.includes(S.o) ? ORIGENES : ORIGENES.concat(S.o).sort((a, b) => DE[a].i - DE[b].i), s = ids.join();
+  if (s !== origenes) { origenes = s; $('#origenes').innerHTML = ids.map(id => opcion(id, TINTE[DE[id].reino], T.sucesos[id].n)).join(''); }
+  seg('#origenes', S.o);
+}
 
 /* la fecha comprimida de un instante al que le faltan r segundos para el final */
 function comprimido(r) {
@@ -377,11 +379,14 @@ function caeEn(e) {
 function lectura() {
   const e = S.sel ? DE[S.sel] : null, n = e ? T.sucesos[e.id].n : '';
   if (S.vista === 'linea') {
-    if (e) { const [fecha, duda = '', breve = duda] = partesDe(e), frase = s => s && mayus(s) + '.'; return T.f.lecSuceso(n, fecha, frase(duda), T.cert[e.z][0], corto(e), frase(breve)); }
-    /* la regla sigue un poco más allá del suceso más antiguo, pero antes de él no hay nada que leer: ahí la vista
-       empieza en ese suceso, y se dice con su cifra */
-    const v = destino(), Lg = v.c + v.z / 2, viejo = 10 ** Lg, a = EV[0];
-    return T.f.lecVista(viejo >= a.t ? T.f.cvUno(cifra(a, a.t), unidad(a)) : F.withWord(redondo(viejo, 2), 'y'), F.withWord(redondo(Math.max(10 ** (Lg - v.z), EJE.min), 2), 'y'));
+    const v = destino(), fuera = e && !TMP.aLaVista(e, v);
+    if (e && !fuera) { const [fecha, duda = '', breve = duda] = partesDe(e), frase = s => s && mayus(s) + '.'; return T.f.lecSuceso(n, fecha, frase(duda), T.cert[e.z][0], corto(e), frase(breve)); }
+    /* Sin suceso elegido, o con uno que se ha quedado fuera, se dice lo que se ve; y, si no se ve ninguno, también. La
+       regla sigue un poco más allá del suceso más antiguo, pero antes de él no hay nada que leer: ahí la vista empieza en
+       ese suceso, y se dice con su cifra */
+    const Lg = v.c + v.z / 2, viejo = 10 ** Lg, a = EV[0], nada = !EV.some(x => TMP.aLaVista(x, v));
+    const de = viejo >= a.t ? T.f.cvUno(cifra(a, a.t), a.u) : F.withWord(redondo(viejo, 2), 'y'), hasta = F.withWord(redondo(Math.max(10 ** (Lg - v.z), EJE.min), 2), 'y');
+    return fuera ? T.f.lecFuera(n, e.lt > v.c, de, hasta, nada) : nada ? T.f.lecVacia(de, hasta) : T.f.lecVista(de, hasta);
   }
   if (e) {
     const c = caeEn(e);
@@ -391,7 +396,7 @@ function lectura() {
     if (c.uno) return (c.margen > 0 ? T.f.lecCaeMargen(n, c.uno, c.faltan, F.fmtTime(c.margen)) : []).concat(T.f.lecCae(n, c.uno, c.faltan));
     return T.f.lecCaeEntre(n, c.de, c.a);
   }
-  const o = DE[S.o], no = T.sucesos[o.id].n, ho = T.f.hace(principio(o), unidad(o)), eq = s => tramo3(Q.T0 * s / Q.niv[0].L);
+  const o = DE[S.o], no = T.sucesos[o.id].n, ho = T.f.hace(principio(o), o.u), eq = s => tramo3(Q.T0 * s / Q.niv[0].L);
   return S.u === 'ano' ? T.f.lecAno(no, ho, eq(TMP.DIA), eq(3600), eq(1)) : S.u === 'dia' ? T.f.lecDia(no, ho, eq(3600), eq(60), eq(1)) : T.f.lecHora(no, ho, eq(60), eq(1));
 }
 /* La caja de la lectura tiene un alto fijo en cada disposición (tiempo-styles.css), para que el pie mida lo mismo con
@@ -406,12 +411,19 @@ function ajustarLectura() {
   lec.style.webkitLineClamp = Math.max(1, Math.floor((lecturaEl.clientHeight + 1) / (parseFloat(getComputedStyle(lec).lineHeight) || 19))); lec.classList.add('corta');
 }
 
+/* La lectura entera se le dice a quien usa un lector de pantalla cuando el cambio se asienta. La de antes se borra en el
+   acto: en la región no puede quedar lo de un suceso que ya se ha soltado. */
+function decir(frase) {
+  if (frase === S.frase) return;
+  const voz = $('#live'); S.frase = frase; clearTimeout(S.voz); txt(voz, ''); S.voz = setTimeout(() => txt(voz, frase), 700);
+}
+
 function pintar() {
   const e = S.sel ? DE[S.sel] : null;
   if (S.vista === 'linea') {
     const v = destino(), r = reinoDe(10 ** v.c), entera = Math.abs(v.z - TODO.z) < 1e-6;   /* con la línea entera a la vista no se está en ningún tramo */
     for (const c of $$('#reinos .chipb')) c.setAttribute('aria-pressed', !entera && c.dataset.v === r.id);
-    root.style.setProperty('--tint', e ? TINTE[e.reino] : r.tinte);
+    root.style.setProperty('--tint', e && TMP.aLaVista(e, v) ? TINTE[e.reino] : r.tinte);
     $('#b-todo').disabled = $('#b-menos').disabled = entera; $('#b-mas').disabled = v.z <= EJE.zMin + 1e-9;
   } else {
     pintarOrigenes(); seg('#s-unidad', S.u); pintarTiras();
@@ -419,19 +431,19 @@ function pintar() {
   }
   acciones.hidden = !e; pie.classList.toggle('con-sel', !!e);
   $('#b-aqui').disabled = !e || e.id === S.o;
-  LEC = lectura().map(mayus); ajustarLectura();
-  const s = LEC[0].replace('\n', ' ');                                              /* a quien no mira la pantalla se le dice entera */
-  clearTimeout(S.voz2); S.voz2 = setTimeout(() => txt($('#live'), s), 700);        /* se anuncia cuando el cambio se asienta */
+  LEC = lectura().map(mayus); ajustarLectura(); decir(LEC[0].replace('\n', ' '));
 }
 
 function setVista(v) {
   S.vista = v; body.dataset.vista = v;
   for (const t of $$('.salas [role=tab]')) { const on = t.id === 't-' + v; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; }
   dock.setAttribute('aria-labelledby', 't-' + v);
-  stage.className = v === 'linea' ? 'mano' : '';
-  if (v === 'ano') { S.asoma = true; A.on = false; }
+  stage.className = v === 'linea' ? 'mano' : ''; stage.setAttribute('aria-label', v === 'linea' ? T.ui['escena.linea'] : T.ui['escena.ano']);
+  if (v === 'ano') { S.asoma = true; Object.assign(S, destino()); A.on = false; quitarPista(true); }      /* si la línea iba de camino, ya ha llegado */
   derivar(); pintar(); measure(); recalc();
 }
+/* cambiar de sala a mano cierra el recorrido: su cartela contaría una sala que ya no se ve */
+function irASala(v) { if (v !== S.vista) cerrarRecorrido(); setVista(v); }
 /* elige un suceso (o ninguno); con `ver`, lo trae a la vista */
 function elegir(id, ver) {
   S.sel = id && DE[id] ? id : null;
@@ -449,9 +461,9 @@ function vecino(d) {
   const Lg = v.c + v.z / 2;
   if (e.lt > Lg - v.z * .08 || e.lt < Lg - v.z * .92) irA(e.lt, v.z, true); else recalc();
 }
-function empezarAqui() { if (!S.sel) return; S.o = S.sel; S.n0 = 0; S.sel = null; cerrar(); if (S.vista === 'ano') recalc(); else setVista('ano'); }
-/* acerca o aleja la línea sin mover su centro, con un botón o una tecla */
-function acercar(f) { const v = destino(); irA(v.c, v.z * f, true); }
+function empezarAqui() { if (!S.sel) return; S.o = S.sel; S.n0 = 0; S.sel = null; cerrar(); if (S.vista === 'ano') recalc(); else irASala('ano'); }
+/* acerca o aleja la línea con un botón o una tecla */
+function acercar(f) { const v = TMP.acercar(destino(), f, EV, S.sel, EJE); irA(v.c, v.z, true); }
 function ponTira(d) { S.n0 = clamp(S.n0 + d, 0, Math.max(0, Q.niv.length - Q.n)); recalc(); }
 
 /* ---------- ficha y buscador ---------- */
@@ -497,7 +509,7 @@ function abrirFicha() { if (!S.sel) return; pintarFicha(); abrir('#d-ficha'); }
 const llano = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d\u00ab\u00bb]/g, '"').toLowerCase();
 function buscar() {
   const k = llano(q.value.trim()), lista = EV.filter(e => !k || llano(T.sucesos[e.id].n).includes(k));
-  res.innerHTML = lista.length ? lista.map(e => `<li><button type="button" data-v="${e.id}"><span>${ficha(e.id)}</span><small>${esc(corto(e))}</small></button></li>`).join('') : `<li class="nada">${esc(T.ui['buscar.nada'])}</li>`;
+  res.innerHTML = lista.length ? lista.map(e => `<li><button type="button" data-v="${e.id}"><span>${esc(T.sucesos[e.id].n)}</span><small>${esc(corto(e))}</small></button></li>`).join('') : `<li class="nada">${esc(T.ui['buscar.nada'])}</li>`;
 }
 
 /* ---------- recorrido guiado ---------- */
@@ -518,22 +530,34 @@ function cerrarRecorrido() { if (S.paso < 0) return; S.paso = -1; cartela.classL
 const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irPaso(S.paso + 1);
 
 /* ---------- enlace y memoria ---------- */
-/* El estado es una cadena: la vista y, tras «&», lo que no vale lo de siempre. Va en el hash (#ano&o=sapiens&s=escritura)
-   y, igual, en localStorage. s: el suceso elegido. Sala 1: c y z, el centro y el ancho de lo que se ve. Sala 2: o, el
-   principio; u, la unidad; n, la primera tira. Los identificadores no se traducen. */
+/* El estado es una cadena: la vista y, tras «&», lo que no vale lo de siempre. s: el suceso elegido. Sala 1: c y z, el
+   centro y el ancho de lo que se ve. Sala 2: o, el principio; u, la unidad; n, la primera tira. Los identificadores no se
+   traducen.
+   En el hash va solo lo de la sala que se ve (#ano&s=escritura&o=sapiens): un enlace lleva a una escena, y lo puesto en la
+   otra sala se la cambiaría a quien lo abre sin que nada se lo diga. El de las dos salas (todo) va en localStorage y con la
+   entrada del historial, que no se comparte: así, al volver o al recargar no se pierde nada. Un enlace con lo de las dos,
+   como los de antes, se lee entero. */
 const mil = x => String(Math.round(x * 1000) / 1000);
-function estado() {
-  const p = [S.vista], v = destino();
+function estado(todo) {
+  const p = [S.vista], v = destino(), va = sala => todo || sala === S.vista;
   if (S.sel) p.push('s=' + S.sel);
-  if (Math.abs(v.z - TODO.z) > 1e-6 || Math.abs(v.c - TODO.c) > 1e-6) p.push('c=' + mil(v.c), 'z=' + mil(v.z));
-  if (S.o !== ORIGENES[0]) p.push('o=' + S.o);
-  if (S.u !== UNIDADES[0]) p.push('u=' + S.u);
-  if (S.n0) p.push('n=' + S.n0);
+  if (va('linea') && (Math.abs(v.z - TODO.z) > 1e-6 || Math.abs(v.c - TODO.c) > 1e-6)) p.push('c=' + mil(v.c), 'z=' + mil(v.z));
+  if (va('ano')) {
+    if (S.o !== ORIGENES[0]) p.push('o=' + S.o);
+    if (S.u !== UNIDADES[0]) p.push('u=' + S.u);
+    if (S.n0) p.push('n=' + S.n0);
+  }
   return p.join('&');
+}
+/* la sala que pide un enlace: su identificador o el nombre que se lee en su pestaña (ALIAS), lo escriba como lo escriba el
+   navegador: «Comprimido», «La%20l%C3%ADnea» */
+function salaDe(s) {
+  try { s = decodeURIComponent(s); } catch (e) {}
+  s = llano(s).trim().replace(/\s+/g, '-'); return VISTAS.includes(s) ? s : ALIAS[s];
 }
 function leer(str) {
   if (!str) return null;
-  const [v, ...resto] = str.split('&'); if (!VISTAS.includes(v)) return null;
+  const [sala, ...resto] = str.split('&'), v = salaDe(sala); if (!v) return null;
   const o = Object.assign(Object.create(null), { vista: v });
   for (const kv of resto) { const i = kv.indexOf('='); if (i > 0) o[kv.slice(0, i)] = kv.slice(i + 1); }
   return o;
@@ -549,11 +573,13 @@ function aplicar(o) {
 }
 function guardarLuego() { if (S.listo) S.guardar = performance.now() + 500; }
 function guardar() {
-  S.guardar = 0; const s = estado(); if (s === S.hash) return; S.hash = s;
-  try { history.replaceState(null, '', '#' + s); } catch (e) {}
-  try { localStorage.setItem(CLAVE, s); } catch (e) {}
+  S.guardar = 0; const s = estado(), todo = estado(true); if (s === S.hash && todo === S.todo) return; S.hash = s; S.todo = todo;
+  try { history.replaceState(todo, '', '#' + s); } catch (e) {}
+  try { localStorage.setItem(CLAVE, todo); } catch (e) {}
 }
-addEventListener('hashchange', () => { const s = location.hash.slice(1), o = leer(s); if (!o || s === S.hash) return; S.hash = s; aplicar(o); setVista(S.vista); });
+/* lo que pide la dirección: lo que esta entrada del historial guardó de las dos salas o, si se llega de fuera, su hash */
+const deLaDireccion = () => leer(typeof history.state === 'string' ? history.state : '') || leer(location.hash.slice(1));
+addEventListener('hashchange', () => { const s = location.hash.slice(1), o = deLaDireccion(); if (!o || s === S.hash) return; S.hash = s; cerrarRecorrido(); aplicar(o); setVista(S.vista); });
 /* el enlace de idioma toma el hash de la página al pulsarlo: que esté al día */
 for (const ev of ['pointerdown', 'focusin']) document.addEventListener(ev, e => { if (S.guardar && e.target.closest && e.target.closest('.idioma')) guardar(); }, true);
 
@@ -655,14 +681,14 @@ addEventListener('keydown', e => {
   if (dFicha.open && (k === 'ArrowLeft' || k === 'ArrowRight') && !e.ctrlKey && !e.metaKey && !e.altKey) { vecino(k === 'ArrowRight' ? 1 : -1); pintarFicha(); e.preventDefault(); return; }
   if ($('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey || tag === 'input') return;
   if ((k === ' ' || k === 'Enter') && (tag === 'button' || tag === 'a')) return;
-  if (VISTA_TECLA[k]) setVista(VISTA_TECLA[k]);
+  if (VISTA_TECLA[k]) irASala(VISTA_TECLA[k]);
   else if (k === 'ArrowLeft' || k === 'ArrowRight') vecino(k === 'ArrowRight' ? 1 : -1);
   else if (k === 'ArrowUp' || k === 'ArrowDown') { if (S.vista === 'linea') acercar(k === 'ArrowUp' ? 1 / 1.5 : 1.5); else ponTira(k === 'ArrowDown' ? 1 : -1); }
   else if (k === '+' || k === '=' || k === '-') { if (S.vista === 'linea') acercar(k === '-' ? 1.5 : 1 / 1.5); }   /* «=» es el «+» sin mayúsculas en muchos teclados */
   else if (k === 'Enter') abrirFicha();
   else if (k === 'o') empezarAqui();
-  else if (k === 'u') { S.u = UNIDADES[(UNIDADES.indexOf(S.u) + 1) % UNIDADES.length]; S.n0 = 0; S.asoma = true; if (S.vista === 'ano') recalc(); else setVista('ano'); }
-  else if (k === 't') { if (S.vista === 'linea') irA(TODO.c, TODO.z, true); else setVista('linea'); }
+  else if (k === 'u') { S.u = UNIDADES[(UNIDADES.indexOf(S.u) + 1) % UNIDADES.length]; S.n0 = 0; S.asoma = true; if (S.vista === 'ano') recalc(); else irASala('ano'); }
+  else if (k === 't') { if (S.vista === 'linea') irA(TODO.c, TODO.z, true); else irASala('linea'); }
   else if (k === 'b' || k === '/') abrirBuscador();
   else if (k === 'r') { if (S.paso >= 0) cerrarRecorrido(); else irPaso(0); }
   else if (k === 'i') abrir('#d-notas');
@@ -676,10 +702,10 @@ addEventListener('keydown', e => {
 $('.salas').addEventListener('keydown', e => {              /* pestañas: las flechas cambian de sala */
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
   const v = VISTAS[(VISTAS.indexOf(S.vista) + (e.key === 'ArrowRight' ? 1 : VISTAS.length - 1)) % VISTAS.length];
-  setVista(v); $('#t-' + v).focus();
+  irASala(v); $('#t-' + v).focus();
   e.preventDefault(); e.stopPropagation();
 });
-for (const v of VISTAS) $('#t-' + v).addEventListener('click', () => setVista(v));
+for (const v of VISTAS) $('#t-' + v).addEventListener('click', () => irASala(v));
 function alPulsar(sel, f) { $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.v) f(b.dataset.v); }); }
 alPulsar('#reinos', id => { const i = REINOS.findIndex(r => r.id === id), a = L10(Math.min(REINOS[i].desde, EJE.max)), b = i + 1 < REINOS.length ? L10(REINOS[i + 1].desde) : L10(EJE.min); irA((a + b) / 2, (a - b) * 1.12, true); });
 alPulsar('#origenes', id => { S.o = id; S.n0 = 0; S.asoma = true; recalc(); });
@@ -699,7 +725,7 @@ $('#b-quitar').addEventListener('click', () => elegir(null));
 $('#fi-prev').addEventListener('click', () => { vecino(-1); pintarFicha(); });
 $('#fi-next').addEventListener('click', () => { vecino(1); pintarFicha(); });
 $('#fi-aqui').addEventListener('click', empezarAqui);
-$('#fi-ver').addEventListener('click', () => { cerrar(); if (S.vista !== 'linea') setVista('linea'); verSuceso(DE[S.sel], EJE.ir); });
+$('#fi-ver').addEventListener('click', () => { cerrar(); if (S.vista !== 'linea') irASala('linea'); verSuceso(DE[S.sel], EJE.ir); });
 $('#b-buscar').addEventListener('click', abrirBuscador);
 $('#b-tour').addEventListener('click', () => { if (S.paso >= 0) cerrarRecorrido(); else irPaso(0); });
 $('#b-notas').addEventListener('click', () => abrir('#d-notas'));
@@ -721,9 +747,10 @@ for (const b of $$('dialog .x')) b.addEventListener('click', () => b.closest('di
 }
 
 /* ---------- pista inicial ---------- */
+/* La pista dice cómo empezar con la línea entera, así que solo sale en esa escena, sin enlace y sin nada elegido. Se va con el
+   primer cambio (recalc) o a los doce segundos y, al salir de la sala, en el acto. */
 let hint = $('#hint');
-function quitarPista() { if (!hint) return; const h = hint; hint = null; h.classList.add('off'); setTimeout(() => h.remove(), 800); }
-setTimeout(quitarPista, 12000);
+function quitarPista(ya) { if (!hint) return; const h = hint; hint = null; if (ya === true) { h.remove(); return; } h.classList.add('off'); setTimeout(() => h.remove(), 800); }
 
 /* ---------- arranque ---------- */
 addEventListener('resize', measure);
@@ -745,10 +772,11 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { AN
 if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { ANCHOS = new Map(); lecClave = null; ajustarLectura(); S.dirty = true; });
 (function start() {
   montarControles();
-  let o = leer(location.hash.slice(1));
-  if (o) quitarPista(); else { try { o = leer(localStorage.getItem(CLAVE)); } catch (e) {} }
+  let o = deLaDireccion(); const deFuera = !!o;
+  if (!o) { try { o = leer(localStorage.getItem(CLAVE)); } catch (e) {} }
   if (o) aplicar(o);
   setVista(S.vista);
+  if (deFuera || estado(true) !== VISTAS[0]) quitarPista(true); else if (hint) { hint.classList.remove('off'); setTimeout(quitarPista, 12000); }
   S.hash = location.hash.slice(1) || null; S.listo = true;
 })();
 requestAnimationFrame(frame);

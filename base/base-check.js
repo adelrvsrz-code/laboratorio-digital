@@ -186,6 +186,12 @@ for (const [fn, args, ...want] of CASES) LANGS.forEach((lang, i) => {
   const got = conMarcas(BASEFMT(lang)[fn](...args));
   if (got !== want[i]) fail(`${lang} ${fn}(${args.join(', ')}): sale «${got}» y se esperaba «${want[i]}»`);
 });
+/* el escalón en el que se dice una cantidad, para ponerle los decimales de su fuente: el inglés tiene uno en los mil millones y el español, no */
+for (const [x, u, ...want] of [
+  [13787e6, 'y', [1e6, 'millones de años'], [1e9, 'billion years']], [1e9, 'y', [1e6, 'millones de años'], [1e9, 'billion years']],
+  [999.9e6, 'y', [1e6, 'millones de años'], [1e6, 'million years']], [1e6, 'y', [1e6, 'millones de años'], [1e6, 'million years']],
+  [315000, 'y', [1, 'años'], [1, 'years']], [9.46e12, 'km', [1e12, 'billones de km'], [1e12, 'trillion km']],
+]) LANGS.forEach((lang, i) => { const sale = BASEFMT(lang).scaleOf(x, u); if (JSON.stringify(sale) !== JSON.stringify(want[i])) fail(`${lang} scaleOf(${x}, ${u}): sale ${JSON.stringify(sale)} y se esperaba ${JSON.stringify(want[i])}`); });
 /* una cifra tecleada con espacios normales y pasada por prose tiene que quedar como la escriben los formateadores: en
    los casos de arriba y en cada unidad de sus tablas. Menos «am» y «as», que en inglés son palabras */
 for (const lang of LANGS) {
@@ -234,6 +240,7 @@ const SAME = [
   ['un protón y uno más: Voyager 1, M87* y A380', 'one proton and one more: Voyager 1, M87* and A380', [1, 87, 380]],
   ['de unos milímetros a la decena de metros, y una docena de huevos', 'from a few millimetres to about ten metres, and a dozen eggs', [10, 12]],
   ['1,6 × 10⁻³⁵ m; once años luz', '1.6 × 10⁻³⁵ m; eleven light-years, going once around', [1.6e-35, 11]],
+  ['entre 4 100 y 3 480 millones de años: una regla de tres, y tres más', 'between 4.10 and 3.48 billion years: simple proportion, and three more', [3, 3.48e9, 4.1e9]],
 ];
 for (const [es, en, want] of SAME) {
   const a = figures(es, 'es'), b = figures(en, 'en');
