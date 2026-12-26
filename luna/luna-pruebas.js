@@ -120,14 +120,16 @@ module.exports = {
       });
     },
     /* Lo que se oye no se queda en lo de antes: se borra con el primer cambio, se dice al asentarse y a los pocos segundos se vacía. Lo que solo se
-       decía allí, hacia dónde queda el lado iluminado, sigue en el rótulo del cielo. Y en el cénit no hay rumbo ni lado. */
+       decía allí, hacia dónde queda el lado iluminado, sigue en el rótulo del cielo. Lo que está oculto a la vista va en un renglón: partido, quien recorre la página con un lector de pantalla lo oye
+       palabra a palabra. Y en el cénit no hay rumbo ni lado. */
     'la voz es la de lo que se ve': async t => {
       await t.usa(t.MESA, { hash: 'madrid-t202612270300', calma: true }, async p => {
         await t.quieto(p, 900); for (const [que, f, x] of [['con un enlace', pon, 'tokio-t202612261500'], ['tras «+1 h»', clic, '#t-hp'], ['al comparar', clic, '#b-compare'], ['con un solo cielo', clic, '#b-compare'], ['en otro lugar', clic, '#pl-list [data-id=sidney]']]) {
           if (x.startsWith('#pl')) await t.pulsa(p, '#b-places'); const { queda, dice } = await oye(p, f, x), [ahora, lugar] = await p.eval(() => { const M = window.__mira; return [M.T(M.q('#cap-a .when').textContent).split(' · ')[0], M.T(M.q('#cap-a b').textContent).replace('A · ', '')]; });
           t.exige(!queda, `${que} queda en la voz «${queda.slice(0, 80)}»`, p); t.exige(dice.includes(lugar + ', ' + ahora), `${que} se ve ${lugar}, ${ahora} y se oye «${dice.slice(0, 200)}»`, p);
         }
-        await t.espera(2500); const aun = await p.eval(() => window.__mira.q('#live').textContent); t.exige(aun.length > 30, `a los dos segundos y medio ya no está: «${aun}»`, p); await t.espera(3100); const r = await p.eval(() => { const M = window.__mira; return { voz: M.q('#live').textContent, lado: M.T(M.q('#cap-a .lado').textContent) }; }); t.exige(!r.voz, `a los seis segundos queda en la voz «${r.voz.slice(0, 80)}»`, p); t.exige(/\d/.test(r.lado), `en el rótulo del cielo no está hacia dónde queda el lado iluminado: «${r.lado}»`, p);
+        await t.espera(2500); const { aun, partido } = await p.eval(() => { const M = window.__mira, renglones = e => { const g = document.createRange(); g.selectNodeContents(e); return new Set([...g.getClientRects()].map(r => Math.round(r.top))).size; }; return { aun: M.q('#live').textContent, partido: M.qq('.sr').filter(e => renglones(e) > 1).map(e => M.T(e.textContent)) }; });
+        t.exige(aun.length > 30, `a los dos segundos y medio ya no está: «${aun}»`, p); t.exige(!partido.length, `oculto a la vista y partido en renglones: «${partido.join('», «').slice(0, 200)}»`, p); await t.espera(3100); const r = await p.eval(() => { const M = window.__mira; return { voz: M.q('#live').textContent, lado: M.T(M.q('#cap-a .lado').textContent) }; }); t.exige(!r.voz, `a los seis segundos queda en la voz «${r.voz.slice(0, 80)}»`, p); t.exige(/\d/.test(r.lado), `en el rótulo del cielo no está hacia dónde queda el lado iluminado: «${r.lado}»`, p);
         const { dice } = await oye(p, pon, 'n1556e00034-t202612270300'), cenit = await p.eval(() => T.ui['cap.cenit']); t.exige(dice.endsWith('. ' + cenit + '.'), `en el cénit se oye «${dice}»`, p);
       });
     },

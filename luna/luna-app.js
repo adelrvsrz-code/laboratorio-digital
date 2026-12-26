@@ -570,8 +570,8 @@ function settle() {                        /* la escena lleva un momento quieta:
 }
 
 /* ---------- panel de datos ---------- */
-/* k, un texto; v, HTML ya escapado: un valor o, al comparar, el de A y el de B, cada uno con su letra para quien no ve los colores */
-const row = (k, ...v) => `<div${v[1] == null ? '' : ' class="dos"'}><dt>${esc(k)}</dt>` + v.map((x, i) => `<dd>${v[1] == null ? '' : `<span class="sr">${'AB'[i]}: </span>`}${x}</dd>`).join('') + '</div>';
+/* k, un texto; v, HTML ya escapado: un valor o, al comparar, el de A y el de B, cada uno con su letra para quien no ve los colores, si no la lleva ya */
+const row = (k, ...v) => `<div${v[1] == null ? '' : ' class="dos"'}><dt>${esc(k)}</dt>` + v.map((x, i) => `<dd>${v[1] == null || x.startsWith('AB'[i] + ' · ') ? '' : `<span class="sr">${'AB'[i]}: </span>`}${x}</dd>`).join('') + '</div>';
 /* lo de un lugar: [qué, cuánto] */
 function datosDe(ob, o) {
   const tilt = o.north <= 180 ? o.north : 360 - o.north, e = S.settled ? events(ob) : null, hora = ms => esc(placeTime(ob, ms));
