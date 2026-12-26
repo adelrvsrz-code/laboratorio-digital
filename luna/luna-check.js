@@ -21,15 +21,16 @@ const app = read('luna-app.js');
 for (const id of new Set((app.match(/\$\('#[a-z][\w-]*'/g) || []).map(s => s.slice(4, -1)))) if (!tpl.includes('id="' + id + '"')) fail('luna-app.js usa #' + id + ' y la plantilla no lo tiene');
 
 /* 2. datos */
-const { CITIES, MOON, PHASES, JUMPS, TOUR, LAND, ASTRO, RENDER } = new Function(read('luna-data.js') + read('luna-mapa.js') + read('luna-astro.js') + read('luna-render.js') + '\nreturn { CITIES, MOON, PHASES, JUMPS, TOUR, LAND, ASTRO, RENDER };')();
-const ids = new Set(), RESERVED = /^(vs|t\d+|paso\d+|settings|sidebar|customize|upgrade|downloads|comment.*|[ns]\d+[ew]\d+)$/;
+const { CITIES, MOON, PHASES, JUMPS, PALABRAS, TOUR, LAND, ASTRO, RENDER } = new Function(read('luna-data.js') + read('luna-mapa.js') + read('luna-astro.js') + read('luna-render.js') + '\nreturn { CITIES, MOON, PHASES, JUMPS, PALABRAS, TOUR, LAND, ASTRO, RENDER };')();
+const ids = new Set(), RESERVED = /^(vs|t\d+|paso\d+|sinlunas|settings|sidebar|customize|upgrade|downloads|comment.*|[ns]\d+[ew]\d+)$/;
 for (const c of CITIES) {
   if (ids.has(c.id)) fail('id de lugar repetido:', c.id); ids.add(c.id);
-  if (!/^[a-z0-9]+$/.test(c.id) || RESERVED.test(c.id)) fail('id de lugar no válido (solo minúsculas y dígitos, sin palabras reservadas):', c.id);
+  if (!/^[a-z0-9]+$/.test(c.id) || RESERVED.test(c.id) || c.id in PALABRAS) fail('id de lugar no válido (solo minúsculas y dígitos, sin palabras reservadas):', c.id);
   if (!(Math.abs(c.lat) <= 89.5) || !(Math.abs(c.lon) <= 180)) fail('coordenadas no válidas en', c.id);
   if ('n' in c) fail('el lugar', c.id, 'lleva su nombre en los datos: va en luna-textos.<idioma>.js');
   try { new Intl.DateTimeFormat('es-ES', { timeZone: c.tz }).format(0); } catch (e) { fail('zona horaria desconocida en', c.id + ':', c.tz); }
 }
+for (const [p, abre] of Object.entries(PALABRAS)) if (!/^[a-z]+$/.test(p) || RESERVED.test(p) || !['comparar', 'datos', 'recorrido'].includes(abre)) fail('palabra de enlace no válida:', p, abre);
 for (const need of ['madrid', 'elcabo']) if (!ids.has(need)) fail('el recorrido necesita el lugar', need);
 const arity = { seas: 4, floors: 4, spots: 4, rays: 7 };
 for (const [k, n] of Object.entries(arity)) for (const f of MOON[k]) if (f.length !== n || f.some(v => !isFinite(v)) || Math.abs(f[0]) > 90 || Math.abs(f[1]) > 180 || !(f[2] > 0)) fail('entrada no válida en MOON.' + k + ':', JSON.stringify(f));
@@ -73,8 +74,19 @@ ref.muestras.forEach((s, i) => {
   if (i % 3 === 0) M.fase = Math.max(M.fase, Math.abs(A.phaseTime(s.ms, 180) / 1000 - s.full), Math.abs(A.phaseTime(s.ms, 0) / 1000 - s.newMoon));
 });
 /* tolerancias: son las cifras que se citan en la ayuda y en las notas */
-const LIM = { moon: 15, sun: 60, altaz: 15, frac: .0005, lib: .1, giro: .1, salida: 90, paso: 20, fase: 120 };
+const LIM = { moon: 15, sun: 60, altaz: 15, frac: .0001, lib: .1, giro: .1, salida: 90, paso: 20, fase: 120 };
 for (const k of Object.keys(LIM)) if (!(M[k] <= LIM[k])) fail('error de ' + k + ' fuera de tolerancia:', M[k], '>', LIM[k]);
+
+/* El margen de la parte iluminada, lo que cambia de un lugar a otro: la cuenta corta (ASTRO.margen) frente a mirar la Luna desde una
+   rejilla de lugares que la tienen a la vista. Ninguno puede pasar de él, y alguno tiene que rozarlo */
+let dMargen = 0;
+ref.muestras.forEach((s, i) => {
+  if (i % 4) return; const F = A.frame(s.ms), m = A.margen(F); let peor = 0;
+  for (let lat = -88; lat <= 88; lat += 4) for (let lon = -180; lon < 180; lon += 4) { const o = A.observe(F, lat, lon); if (o.alt > 0) peor = Math.max(peor, Math.abs(o.frac - F.frac)); }
+  if (peor > m + .00002) fail('desde algún lugar la parte iluminada se aparta más de lo que dice ASTRO.margen, en la muestra', i + ':', peor, '>', m);
+  dMargen = Math.max(dMargen, m - peor);
+});
+if (!(dMargen < .0002)) fail('ASTRO.margen da de más:', dMargen);
 
 /* 5. el dibujo de la fase debe iluminar la misma fracción que da el cálculo */
 const flat = { w: 2, h: 1, data: new Uint8Array([200, 200]) }; let dLit = 0;
@@ -105,6 +117,8 @@ if (/[áéíóúñ]/i.test(tpl.replace(/\{\{t:[^{}]*\}\}/g, '').replace(/<!--[\s
   if (!read('luna-styles.css').includes('.res-list.two .res{')) fail('luna-styles.css no tiene la lista de lugares en dos renglones (.res-list.two), la que pone fitPlaces'); }
 /* estados del cielo que nombra luna-app.js (skyState) */
 const CIELO = ['dia', 'alba', 'ocaso', 'crepusculo', 'noche'];
+/* un porcentaje no se escribe sin su margen: solo lo forma luzDe, que da los dos */
+{ const luz = (/function luzDe[\s\S]*?\n\}/.exec(app) || [''])[0], n = s => s.split('FMT.pct(').length - 1; if (!n(luz) || n(luz) !== n(app) || !luz.includes('A.margen(')) fail('luna-app.js debe formar los porcentajes solo en luzDe, con su margen (ASTRO.margen)'); }
 { const src = (/function skyState[\s\S]*?\n\}/.exec(app) || [''])[0]; for (const k of CIELO) if (!src.includes("'" + k + "'")) fail('skyState ya no nombra el estado del cielo', k); }
 
 /* 7. textos: un archivo por idioma; el español es la referencia */
@@ -118,13 +132,14 @@ const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
 const anos = ref.muestras.map(m => new Date(m.ms).getUTCFullYear());
 const SALTO = (/const st = e\.shiftKey \? (\d+) : (\d+);/.exec(app) || []).slice(1).map(Number);
 if (SALTO.length !== 2) fail('no encuentro en luna-app.js cuántos grados mueven las flechas');
-let TOPE = 0;
-for (const y of [1950, 1969, 1987, 2006, 2025, 2043, 2062]) for (let t = Date.UTC(y, 0, 1); t < Date.UTC(y + 1, 0, 1); t += 3 * 3600e3) TOPE = Math.max(TOPE, Math.abs(A.frame(t).sub.moon[0]));
+let TOPE = 0, MARGEN = 0;
+for (const y of [1950, 1969, 1987, 2006, 2025, 2043, 2062]) for (let t = Date.UTC(y, 0, 1); t < Date.UTC(y + 1, 0, 1); t += 3 * 3600e3) { const Fr = A.frame(t); TOPE = Math.max(TOPE, Math.abs(Fr.sub.moon[0])); MARGEN = Math.max(MARGEN, A.margen(Fr)); }
 if (!(TOPE > 28.7 && TOPE < 28.75)) fail('el punto sublunar ya no llega a unos 28,7° del ecuador:', TOPE);
+if (!(MARGEN < .01)) fail('la ayuda dice que el margen de la parte iluminada nunca llega a 1 punto y sale', MARGEN);
 const DEBE = {
   'ui «ayuda.flechas»': [SALTO[1]], 'ui «ayuda.flechas.fin»': [SALTO[0]],
-  'ui «datos.nota»': [10, LIM.giro],
-  'ui «ayuda.exacto»': [1950, 2075, 10],
+  'ui «datos.nota»': [10, LIM.giro, LIM.frac * 100],
+  'ui «ayuda.exacto»': [1950, 2075, 10, 1],      /* 1 punto: MARGEN, arriba */
   'ui «ayuda.dibujo»': [1, 110e6], 'ui «ayuda.mareas.ver»': [2],
   'pasos.frontera.d': [Math.round(TOPE * 10) / 10, Math.round(TOPE - 23.44)],   /* y cuánto pasa de los trópicos */
 };
@@ -133,19 +148,22 @@ if (!(M.moon <= 10.5)) fail('la ayuda dice que la Luna se desvía unos 10″ com
 /* argumentos de prueba para las frases, ya escritos como los escribiría la aplicación en cada idioma */
 const ARGS = (T, F) => {
   const dia = new Intl.DateTimeFormat(T.locale, { weekday: 'short', timeZone: 'UTC' }).format(Date.UTC(2026, 10, 14)).replace(/\./g, '');
-  const pct = F.pct(.623, 1), punto = F.fixed(12.3, 1) + '° ' + T.ui['pt.n'] + ', ' + F.fixed(45.6, 1) + '° ' + T.ui['pt.o'];
+  const pct = F.pct(.623, 1), mas = F.fixed(.7, 1), con = T.f.conMargen(F.fixed(62.3, 1), F.pct(.007, 1)), punto = F.fixed(12.3, 1) + '° ' + T.ui['pt.n'] + ', ' + F.fixed(45.6, 1) + '° ' + T.ui['pt.o'];
   return {
-    paso: [[3, 5]], reloj: [[3], [1]], aLas: [['', '09:02'], [dia, '01:39']], dias: [[F.fixed(12)]], dentro: [['3 h']], hace: [['45 min']], horaSolar: [['21:40']],
-    capAltura: [['34°', T.rumbos[3]]], capSale: [[T.f.aLas(dia, '12:39')]], iluminada: [[pct]], iluminadaPie: [[pct]], relojLocal: [[T.f.hace('3 h')]],
+    paso: [[3, 5]], reloj: [[3], [1]], aLas: [['', '09:02'], [dia, '01:39']], dias: [[F.fixed(12)], [F.fixed(1)]], diasHoras: [[T.f.dias(F.fixed(2)), '14 h']], dentro: [['3 h']], hace: [['45 min']], horaSolar: [['21:40']],
+    capAltura: [['34°', T.rumbos[3]]], capSale: [[T.f.aLas(dia, '12:39')]], capLado: [[T.f.reloj(8)]], capTierra: [[]], capBorde: [[]], capDetras: [[T.lugares.sidney]], capLosdos: [[]],
+    conMargen: [[F.fixed(62.3, 1), F.pct(.007, 1)]], iluminada: [[con]], iluminadaPie: [[con]], relojLocal: [[T.f.hace('3 h')]],
     cmpGiro: [['180°']], cvDetras: [[T.lugares.sidney]], pistaOculta: [[T.lugares.madrid]],
-    vivoArriba: [[T.lugares.madrid, '21:40', T.fases.llena, pct, '34°', T.rumbos[3], T.f.reloj(3)]], vivoAbajo: [[T.lugares.madrid, '21:40', T.fases.llena, pct]],
+    vivoLuz: [[T.fases.llena, pct, mas]], vivoLuna: [['34°', T.rumbos[3], T.f.reloj(3)]], vivoUno: [[T.lugares.madrid, '21:40', T.f.vivoLuz(T.fases.llena, pct, mas), T.ui['cap.cenit']]],
+    vivoCielo: [['A', T.lugares.madrid, '21:40', T.ui['vivo.bajo']]], vivoDos: [[T.f.vivoLuz(T.fases.llena, pct, mas), T.ui['cmp.no'], 'A.', 'B.']],
     datoFase: [[T.fases.llena, F.fixed(384400) + ' km']], haciaReloj: [[T.f.reloj(1), '31°']], norteDer: [['12°']], norteIzq: [['12°']],
-    regla: [[punto, F.fixed(123.4, 1) + '°', F.fixed(123.9, 1) + '°']], lugaresSub: [[dia + ' 14', '21:40', 17, 29, pct]],
+    regla: [[punto, F.fixed(123.4, 1) + '°', F.fixed(123.9, 1) + '°']], reglaDos: [[punto, F.fixed(12.3, 1) + '°', F.fixed(192.5, 1) + '°', F.fixed(179.8, 1) + '°']],
+    lugarYa: [['A']], lugaresSub: [[dia + ' 14', '21:40', 17, 29, con]],
   };
 };
-/* las frases del pie que pueden no caber dan sus versiones, de la más larga a la más corta, y luna-app.js pone la más
-   larga con la que cabe todo (fitPie) */
-const VERSIONES = new Set(['iluminadaPie', 'relojLocal']);
+/* las frases que pueden no caber, en el pie y debajo de los discos, dan sus versiones, de la más larga a la más corta, y luna-app.js
+   pone la más larga con la que cabe todo (fitPie y pies) */
+const VERSIONES = new Set(['iluminadaPie', 'relojLocal', 'capAltura', 'capSale', 'capTierra', 'capBorde', 'capDetras', 'capLosdos']);
 const GRUPOS = [['lugares', CITIES.map(c => c.id)], ['luna', MOON.labels.map(l => l.id)], ['fases', faseIds], ['cielo', CIELO]];
 const texts = {}, summary = [], figSummary = [];
 if (langs[0] !== 'es') fail('falta luna-textos.es.js');
@@ -167,6 +185,10 @@ for (const lang of langs) {
   for (const [grupo, ids] of GRUPOS) {
     if (!same(Object.keys(T[grupo] || {}), ids)) err(grupo, 'no coincide con los datos:', ids.filter(i => !(i in (T[grupo] || {}))).concat(Object.keys(T[grupo] || {}).filter(i => !ids.includes(i))).join(', ')); else for (const id of ids) str(T[grupo][id], grupo + '.' + id);
   }
+  /* los nombres breves son de lugares que existen, y más cortos que el entero */
+  for (const [id, n] of Object.entries(T.breves || { '': '' })) { str(n, 'breves.' + id); if (!ids.has(id) || !(n.length < T.lugares[id].length)) err('breves.' + id, 'no es un lugar o no es más corto que su nombre'); }
+  /* un botón con su texto breve se sigue llamando como el entero: quien lo pide por lo que lee, lo encuentra */
+  if (!T.ui['irSalida'].toLowerCase().includes(T.ui['irSalida.breve'].toLowerCase())) err('irSalida.breve no está dentro de irSalida');
   if (!Array.isArray(T.rumbos) || T.rumbos.length !== 8 || new Set(T.rumbos).size !== 8) err('rumbos debe tener ocho rumbos distintos'); else T.rumbos.forEach((r, i) => str(r, 'rumbos[' + i + ']'));
   if (!same(Object.keys(T.pasos || {}), pasoIds)) err('pasos no coincide con los datos:', pasoIds.filter(i => !(i in (T.pasos || {}))).concat(Object.keys(T.pasos || {}).filter(i => !pasoIds.includes(i))).join(', '));
   for (const st of TOUR) {
@@ -182,6 +204,7 @@ for (const lang of langs) {
   const todos = Object.keys(T.ui).map(k => ['ui «' + k + '»', T.ui[k]]);
   for (const [g] of GRUPOS) for (const k of Object.keys(T[g])) todos.push([g + '.' + k, T[g][k]]);
   T.rumbos.forEach((r, i) => todos.push(['rumbos[' + i + ']', r]));
+  for (const id of Object.keys(T.breves)) todos.push(['breves.' + id, T.breves[id]]);
   for (const id of pasoIds) for (const k of Object.keys(T.pasos[id])) todos.push([`pasos.${id}.${k}`, T.pasos[id][k]]);
   const args = ARGS(T, F), versiones = {};
   for (const k of Object.keys(T.f)) {
@@ -189,7 +212,7 @@ for (const lang of langs) {
     if (!args[k]) { err('luna-check.js no tiene argumentos de prueba para la frase', k); continue; }
     args[k].forEach((a, i) => {
       const r = T.f[k](...a), lista = Array.isArray(r) ? r : [r];
-      if (VERSIONES.has(k) !== Array.isArray(r)) err('f.' + k, VERSIONES.has(k) ? 'va en el pie y debe dar sus versiones, de la más larga a la más corta' : 'debe dar un solo texto');
+      if (VERSIONES.has(k) !== Array.isArray(r)) err('f.' + k, VERSIONES.has(k) ? 'puede no caber y debe dar sus versiones, de la más larga a la más corta' : 'debe dar un solo texto');
       versiones[`${k} ${i}`] = lista.length;
       lista.forEach((s, v) => {
         if (typeof s !== 'string' || !s.trim() || /undefined|NaN|\[object/.test(s)) err('f.' + k, 'no da un texto válido:', s);
@@ -208,7 +231,7 @@ for (const lang of langs) {
   /* ninguna cifra con más de cuatro dígitos seguidos sin el espacio de los miles (los años no llegan) */
   for (const [what, s] of todos) if (typeof s === 'string' && /\d{5,}/.test(s.replace(/\d[.,]\d+/g, ''))) err(what, 'tiene una cifra larga sin separar los miles');
   if (tref && T !== tref && tref.todos) {
-    for (const g of ['ui', 'f']) if (!same(Object.keys(T[g]), Object.keys(tref[g]))) err(g, 'no tiene las mismas claves que el español:', Object.keys(tref[g]).filter(k => !(k in T[g])).concat(Object.keys(T[g]).filter(k => !(k in tref[g]))).join(', '));
+    for (const g of ['ui', 'f', 'breves']) if (!same(Object.keys(T[g]), Object.keys(tref[g]))) err(g, 'no tiene las mismas claves que el español:', Object.keys(tref[g]).filter(k => !(k in T[g])).concat(Object.keys(T[g]).filter(k => !(k in tref[g]))).join(', '));
     for (const k of Object.keys(tref.f)) if (T.f[k] && T.f[k].length !== tref.f[k].length) err('f.' + k, 'no recibe los mismos datos que en español');
     for (const k of Object.keys(tref.versiones)) if (T.versiones[k] !== tref.versiones[k]) err('f.' + k.replace(/ \d+$/, ''), 'no da las mismas versiones que en español');
     /* las cifras de cada texto deben ser las del original, con su formato y su escala */
@@ -227,6 +250,7 @@ const f1 = (x, d = 1) => x.toFixed(d).replace('.', ',');
 console.log(`lugares: ${CITIES.length} · pasos del recorrido: ${TOUR.length} · casquetes lunares: ${MOON.seas.length} · costas: ${polys.length} polígonos, ${pts} puntos (${f1(landPct)} % de tierra)`);
 console.log(`astronomía frente a ${ref.muestras.length} muestras de ${ref.fuente.split(' (')[0]}:`);
 console.log(`  Luna ${f1(M.moon)}″ · Sol ${f1(M.sun)}″ · altura y rumbo ${f1(M.altaz)}″ · fracción iluminada ${f1(M.frac * 100, 3)} puntos · libración ${f1(M.lib, 3)}° · giro del disco ${f1(M.giro, 3)}°`);
+console.log(`  la parte iluminada cambia de un lugar a otro hasta ${f1(MARGEN * 100, 2)} puntos; la cuenta corta da de más hasta ${f1(dMargen * 100, 3)}`);
 console.log(`  salida y puesta ${f1(M.salida, 0)} s · paso por el meridiano ${f1(M.paso)} s · fases ${f1(M.fase, 0)} s · dibujo de la fase ${f1(dLit * 100, 2)} puntos`);
 console.log('textos:', summary.join(', '));
 if (figSummary.length) console.log('cifras:', figSummary.join(', '));
