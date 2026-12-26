@@ -46,7 +46,7 @@ const T = {
     'dia': 'Day',
     'ahora': 'Now',
     'lejos': 'Moon at',
-    'datos': 'Where it comes from',
+    'datos': 'Sources',
     'puerto': 'Harbour',
     'antes.dia': 'Previous day',
     'luego.dia': 'Next day',
@@ -65,6 +65,9 @@ const T = {
     'vec.mapa': 'Why the map has this shape:',
     'vec.mapa.n': 'The map that lies',
 
+    'cv.marea': 'A single tide a\u00a0day',
+    'cv.mareas': 'Two tides a\u00a0day',
+    'cv.mareas.de': 'one for the bulge in front and one for the bulge behind',
     'cv.luna': 'the Moon',
     'cv.delante': 'in front',
     'cv.detras': 'behind',
@@ -77,7 +80,7 @@ const T = {
     'cv.pleamar.c': 'high tide',
     'cv.quieto': 'the Moon doesn’t move the sea here',
     'cv.quieto.c': 'still sea',
-    'cv.recorrido': 'is how much the sea in the drawing rises and falls, with the Moon and Sun where they are',
+    'cv.recorrido': 'between low tide and high tide in the drawing, with the Moon and the Sun where they are',
     'cv.partes': 'parts of the sea have high tide as the Moon passes. Chance would give the same',
     'cv.una': 'one a day',
 
@@ -89,7 +92,7 @@ const T = {
     'ta.cada': 'Returns every',
     'ta.sube': 'Rises',
 
-    'ficha.fuente': 'Where it comes from.',
+    'ficha.fuente': 'Source.',
     'ficha.anterior': 'Previous card',
     'ficha.siguiente': 'Next card',
     'fi.tipo': 'Tides',
@@ -104,9 +107,9 @@ const T = {
     'fi.azar': 'By chance',
     'fi.tropico': 'From 30° N to 30° S',
 
-    'lec.quieta': 'The Earth is loose, but it hasn’t had time to fall yet.',
-    'lec.choca': 'It doesn’t crash because, as well as falling, it is moving sideways: that is what going round with the Moon means.',
-    'lec.dos': 'As the Earth turns, every coast goes through both: two tides a day.',
+    'lec.quieta': 'The Earth has been let go, but it hasn’t had time to fall yet.',
+    'lec.choca': 'The Earth doesn’t crash because it is also moving sideways: that is what being in orbit means.',
+    'lec.dos': 'As the Earth turns, every coast passes through both.',
     'lec.metros': 'These are loose drops. Sea water has weight and barely gives way: in the textbook drawing, the Moon moves it half a metre.',
     'lec.tarda': 'The biggest usually come a day or two after the full or new Moon.',
     'lec.promete': 'This is the textbook sea: it covers the whole Earth and obeys at once.',
@@ -114,8 +117,7 @@ const T = {
     'lec.navega': 'It is a calculation, with no wind or pressure: not for navigation.',
     'lec.atlas': 'It comes from a satellite atlas, not a tide gauge: not for navigation.',
 
-    'pista.luna-y-sol': 'Drag the Moon: each lap is a month',
-    'pista.mar': 'Tap the map to change harbour, or drag the Moon',
+    'pista': 'Let go of the Earth and watch the water',
 
     'ayuda.titulo': 'How to use it',
     'ayuda.caer': 'Falling. The Earth starts out pinned, with a single bulge of water. Let it go and it falls towards the Moon, sea and all. You can watch from outside or from the Earth itself, and take the Moon from its closest approach to its farthest.',
@@ -140,38 +142,39 @@ const T = {
     paso: (i, n) => `${i} of ${n}`,
     vozHora: (h, d) => `${h}, ${d}`,
 
+    cvMarea: m => `of ${m}, by calculation, if something pinned the Earth`,
     cvLuna: d => `the Moon, at ${d}`,
     cvDeLuna: d => `the Moon, ${d}`,
     cvDeSol: d => `the Sun, ${d}`,
     cvDeAmbos: d => `together, ${d}`,
     cvMas: m => `+${m}`,
     cvMenos: m => `−${m}`,
-    cvEscala: m => `${m}, greatly enlarged`,
+    cvEscala: m => `${m}, on a hugely exaggerated scale`,
     cvDe: n => `${n} in every 100`,
     cvAcierto: n => `high tide arrives with the Moon: ${n} in every 100 parts of the sea`,
     cvAciertoC: n => `arrives with the Moon: ${n} in every 100`,
-    cvHoy: n => `is how much the sea rises and falls that day in ${n}`,
+    cvHoy: n => `between low tide and high tide in ${n} that day`,
     cvUna: n => `on many days, in ${n}`,
-    cvRetraso: (n, si) => `${si ? 'after the Moon' : 'before the Moon'} is when high tide arrives in ${n}, on average`,
-    cvAhora: (n, si) => `is where the sea stands in ${n}, and it is ${si ? 'rising' : 'falling'}`,
+    cvRetraso: (n, si) => `${si ? 'after the Moon' : 'before the Moon'}, on average, high tide reaches ${n}`,
+    cvAhora: (n, si) => `is the height of the sea at ${n}, and it is ${si ? 'rising' : 'falling'}`,
     cvVa: (h, si) => `${si ? 'after' : 'before'} the Moon passes: the ${h} high tide`,
 
-    lecClavada: m => `Pinned down, the Earth cannot fall, but the water can: the Moon draws it over to its side. It rises ${m} in front and drops by the same amount behind.`,
-    lecUna: m => `As the Earth turned, every coast would go through that bulge once: a single tide a day, of ${m}.`,
-    lecSuelta: (r, c, a, b) => `In ${r}, the Earth falls ${c} towards the Moon. The water in front, which is closer, falls ${a}; the water behind, ${b}.`,
-    lecTierra: (r, a, b) => `In ${r}, the water in front gets ${a} ahead of the Earth and the water behind is left ${b} back: that makes two bulges.`,
-    lecDibujo: (fase, que, a, l) => que === 'juntos' ? `With a ${fase}, the Moon and the Sun stretch the sea along the same line: these are spring tides, ${a} in the drawing.` : que === 'cruzados' ? `At ${fase}, the Sun stretches the sea across the Moon’s pull and takes some of it away: these are neap tides, ${a} in the drawing.` : `With a ${fase}, the Sun ${que === 'igual' ? 'neither helps nor hinders' : que === 'suma' ? 'helps' : 'hinders'} it: the drawing’s tide is ${a}, ` + (que === 'igual' ? 'with or without the Sun.' : `against ${l} without the Sun.`),
-    lecDibujoC: (fase, que, a) => (que === 'juntos' ? `With a ${fase}, spring tides: ` : que === 'cruzados' ? `At ${fase}, neap tides: ` : `With a ${fase}, the Sun ${que === 'igual' ? 'neither helps nor hinders' : que === 'suma' ? 'helps' : 'hinders'} it: `) + `${a} in the drawing.`,
-    lecMes: (n, z, d1, m1, d2, m2) => {
+    lecClavada: m => `If something pinned the Earth in place, the Moon would pull the water round to its own side and there would be a single tide a day: ${m}, by calculation.`,
+    lecUna: m => `The water would rise ${m} in front and drop by as much behind: as the Earth turned, every coast would pass through that bulge once.`,
+    lecSuelta: (r, c, a, b) => `By calculation, in ${r} the Earth falls ${c} towards the Moon; the water in front, which is closer, ${a}, and the water behind, ${b}: two bulges, two tides a day.`,
+    lecTierra: (r, a, b) => `By calculation, in ${r} the drops in front get ${a} ahead of the Earth and those behind fall ${b} back: two bulges, two tides a day.`,
+    lecDibujo: (fase, que, a, l) => que === 'juntos' ? `At ${fase}, the Moon and the Sun stretch the sea along the same line: these are spring tides, ${a} in the drawing.` : que === 'cruzados' ? `At ${fase}, the Sun stretches the sea at right angles to the Moon and takes away part of its tide: these are neap tides, ${a} in the drawing.` : `With a ${fase}, the Sun ${que === 'igual' ? 'neither helps nor hinders' : que === 'suma' ? 'helps' : 'hinders'} it: the tide in the drawing is ${a}, ` + (que === 'igual' ? 'with or without the Sun.' : `and would be ${l} without the Sun.`),
+    lecDibujoC: (fase, que, a) => (que === 'juntos' ? `At ${fase}, spring tides: ` : que === 'cruzados' ? `At ${fase}, neap tides: ` : `With a ${fase}, the Sun ${que === 'igual' ? 'neither helps nor hinders' : que === 'suma' ? 'helps' : 'hinders'} it: `) + `${a} in the drawing.`,
+    lecMes: (n, z, d1, m1, d2, m2, atlas) => {
       const th = d => d + (/^[23]?1$/.test(d) ? 'st' : /^2?2$/.test(d) ? 'nd' : /^2?3$/.test(d) ? 'rd' : 'th');
-      return `In ${n}, on that day, it is ${z}. The biggest of the month, on the ${th(d1)}, is ${m1}; the smallest, on the ${th(d2)}, ${m2}.`;
+      return `In ${n}, the ${atlas ? 'satellites give' : 'calculation gives'} a tide of ${z} that day. The biggest of the month, on the ${th(d1)}, is ${m1}; the smallest, on the ${th(d2)}, ${m2}.`;
     },
-    lecAcierto: n => `In green, the sea where high tide arrives with the Moon, give or take an hour: ${n} in every 100 parts.`,
+    lecAcierto: n => `According to satellites, high tide arrives with the Moon, give or take an hour, in ${n} of every 100 parts of the sea.`,
     lecRetraso: (n, r, va) => va === 0 ? `In ${n} it does arrive with the Moon.` : `In ${n} it arrives, on average, ${r} ${va > 0 ? 'later' : 'earlier'}.`,
     lecUnaAlDia: n => `In ${n} there is only one tide on many days, and it doesn’t follow the Moon’s passing.`,
-    lecAltura: (n, z, lado, si, dibujo) => (dibujo ? `If it did as the drawing says, the sea in ${n} would be ` : `In ${n}, the sea is `) + (lado ? `${z} ${lado > 0 ? 'above' : 'below'}` : 'at') + ` its mean level, and ${si ? 'rising' : 'falling'}.`,
-    lecAlturaC: (z, lado, dibujo) => (dibujo ? 'In the drawing, the sea is ' : 'The sea is ') + (lado ? `${z} ${lado > 0 ? 'above' : 'below'}` : 'at') + ' its mean level.',
-    lecVa: (h, r, va) => `The ${h} high tide ` + (va === 0 ? 'arrives with the Moon.' : `comes ${r} ${va > 0 ? 'after the Moon' : 'before the Moon'}.`),
+    lecAltura: (n, z, lado, si, de) => (de === 'dibujo' ? `If it did as the drawing says, the sea at ${n} would be ` : `The ${de === 'atlas' ? 'satellites put' : 'calculation puts'} the sea at ${n} `) + (lado ? `${z} ${lado > 0 ? 'above' : 'below'}` : 'at') + ` its mean level, and ${si ? 'rising' : 'falling'}.`,
+    lecAlturaC: (z, lado, de) => (de === 'dibujo' ? 'In the drawing, the sea is ' : `The ${de === 'atlas' ? 'satellites put' : 'calculation puts'} the sea `) + (lado ? `${z} ${lado > 0 ? 'above' : 'below'}` : 'at') + ' its mean level.',
+    lecVa: (h, r, va) => `High tide at ${h}, ` + (va === 0 ? 'with the Moon.' : `${r} ${va > 0 ? 'after the Moon' : 'before the Moon'}.`),
 
     retraso: (r, va) => va === 0 ? 'arrives with the Moon' : `${r} ${va > 0 ? 'after the Moon' : 'before the Moon'}, on average`,
     mayor: (m, d) => `${m}, on ${d}`,
@@ -179,7 +182,7 @@ const T = {
     midio: q => `Waves from TICON-4 (Hart-Davis and others, 2025), under a Creative Commons licence (CC BY). Measured by: ${q}.`,
   },
 
-  modos: { clavada: 'Pinned', suelta: 'Loose', tierra: 'From the Earth', dibujo: 'The drawing', real: 'The real sea', acierto: 'Where they agree' },
+  modos: { clavada: 'Pinned', suelta: 'Released', tierra: 'From the Earth', dibujo: 'The drawing', real: 'The real sea', acierto: 'Where they agree' },
   fases: { nueva: 'new Moon', crece1: 'waxing crescent', cuarto1: 'first quarter', crece2: 'waxing gibbous Moon', llena: 'full Moon', mengua1: 'waning gibbous Moon', cuarto2: 'last quarter', mengua2: 'waning crescent' },
   tipos: { dos: 'two a day, much alike', mixta: 'two a day, unequal', casi: 'one or two a day', una: 'nearly always one a day' },
   ondas: { M2: 'The Moon', S2: 'The Sun', K1: 'Moon and Sun, off the equator', O1: 'The Moon, off the equator' },
@@ -207,7 +210,7 @@ const T = {
     alicante: 'Heights in Spain are measured from mean sea level at Alicante. The tide barely moves it.',
     tarifa: 'Between the Atlantic and the Mediterranean. On 24 December 2026 the tide is 3.16 m in Cádiz, 1.30 m here and 65 cm in Málaga.',
     'las-palmas': 'One of the few harbours where high tide arrives almost at the same time as the Moon. Its height, though, isn’t the one in the drawing.',
-    venecia: 'The tide grows towards the far end of the Adriatic. Together with the Gulf of Gabès, it is one of the places in the Mediterranean where it is most noticeable.',
+    venecia: 'The tide grows towards the far end of the Adriatic. Together with the Gulf of Gabès, this is one of the places in the Mediterranean where it is most noticeable.',
     estocolmo: 'The Baltic is almost closed off, and hardly any of the Atlantic tide gets in: the biggest of the year is about 3 cm.',
     avonmouth: 'The Severn estuary narrows and the water piles up: on some days of the year the tide here tops 13 m.',
     tasiujaq: 'Here in Ungava Bay, and in the Bay of Fundy, also in Canada, are the highest tides in the world.',
@@ -258,7 +261,7 @@ const T = {
 
   /* The tour. Each text speaks about what is in front of you at its stop, which is the one RECORRIDO gives (mareas-data.js) */
   pasos: {
-    clavada: { n: 'A single tide', d: 'If something held the Earth still and left the sea loose, the Moon would draw the water over to its side: a single bulge and a single tide a day. But almost every coast has two.' },
+    clavada: { n: 'A single tide', d: 'If something held the Earth still and left the sea free, the Moon would pull the water round to its own side: there would be a single bulge, and a single tide a day. But almost every coast has two.' },
     suelta: { n: 'Everything falls', d: 'Nothing holds the Earth, and it falls towards the Moon, sea and all. The water in front is closer and falls faster; the water behind is farther away and falls more slowly.' },
     tierra: { n: 'The second bulge', d: 'We fall along with the Earth, so all we notice is the difference. Nobody pushes the bulge behind: it is water being left behind. The Earth turns beneath both of them, and that is where the two tides a day come from.' },
     vivas: { n: 'Full Moon, spring tides', d: 'The Sun makes its own tide too. It pulls 179 times harder than the Moon, but almost equally on the whole Earth, and what counts is the difference: its tide is less than half as big. At full or new Moon, the two add up.' },

@@ -8,9 +8,9 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mezcla = (a, b, f) => a 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const root = document.documentElement, body = document.body;
 const calma = matchMedia('(prefers-reduced-motion: reduce)');
-/* txt escribe solo si el texto ha cambiado */
+/* txt y htm escriben solo si lo que hay que poner ha cambiado: con el mar en marcha se pasa por aquí en cada fotograma */
 const escrito = new WeakMap();
-const txt = (el, s) => { if (escrito.get(el) !== s) { escrito.set(el, s); el.textContent = s; } };
+const txt = (el, s) => { if (escrito.get(el) !== s) { escrito.set(el, s); el.textContent = s; } }, htm = (el, s) => { if (escrito.get(el) !== s) { escrito.set(el, s); el.innerHTML = s; } };
 
 /* ---------- formato ---------- */
 /* Los formateadores son los de la base compartida (base-fmt.js), en el idioma del archivo de textos. */
@@ -67,10 +67,12 @@ const suya = q => q.z, delDibujo = q => ms => MAREA.dibujo(q.v, ms);
    el puerto y la hora. p: el puerto; t: el instante; vivo: si es el de ahora mismo, que corre solo; mar: la manera de mirar el
    mapa. juega: si anda solo */
 const redondo = ms => clamp(round(ms / PASO) * PASO, T0, T1), ahora = () => redondo(Date.now());
+/* el tiempo que lleva cayendo se dice como lo da su mando, de cinco en cinco minutos: mientras cae, el siguiente */
+const enPasos = h => Math.ceil(h / CAIDA.paso) * CAIDA.paso;
 const S = {
   W: 1, H: 1, mob: false, low: false, ancha: false, vista: 'caer',
   caer: INICIAL.caer, h: INICIAL.h, d: INICIAL.d, p: INICIAL.p, t: ahora(), vivo: true, mar: INICIAL.mar,
-  juega: false, ficha: null, raton: null, paso: -1, dirty: true, guardar: 0, listo: false, hash: null, voz: 0, cajas: [0, 0], remide: 0,
+  juega: false, ficha: null, raton: null, paso: -1, mio: null, dirty: true, guardar: 0, solo: false, listo: false, hash: null, voz: 0, dicho: '', debe: false, cajas: [0, 0], remide: 0,
 };
 /* Lo que se dibuja, que va detrás de lo que dice el estado hasta alcanzarlo. clava: 1 con la Tierra clavada y 0 suelta; cam: 0 si se
    mira desde fuera y 1 si se mira desde la Tierra; h y d, como arriba; t: el instante; real: 0, el mar del dibujo, y 1, el de verdad */
@@ -175,11 +177,48 @@ function fase(x, y, r, e, sur) {
    desde la Tierra, que cae con ellos, solo se ve lo que unas gotas les sacan a otras. Los tamaños de la Tierra y de la Luna van a
    escala entre sí; lo que las separa, no. Lo que cae cada cosa se escribe a su lado o, donde falta ancho, en una fila debajo del
    dibujo, que así puede ser más grande */
-const GOTAS = 72, NIVEL_MAR = 1.35, LUNA_R = .2727, FILA = 42, CENTRO = (h, d) => MAREA.cae(0, 0, d, h)[0];
+const GOTAS = 72, NIVEL_MAR = 1.35, LUNA_R = .2727, FILA = 44, cuerpo = () => S.mob || S.low ? 18 : 22;
 function disponerCaer(x, y, w, h) {
-  const W = Math.min(w, 1180), x0 = x + (w - W) / 2, fila = W < 640 && (h > 200 || W < 420), alto = h - 24 - (fila ? FILA : 0), R = Math.min(alto / (fila ? 2.8 : 3.1), W * (fila ? .2 : .15), 165), r = .62 * R, rl = clamp(R * LUNA_R, 9, 44), cy = y + alto / 2 + 2;
-  const a0 = x0 + r * NIVEL_MAR + (fila ? 6 : 24), corre = W * (fila ? .05 : .07), xl = x0 + W - rl - (fila ? 4 : 30), D = xl - corre - rl - (fila ? 10 : 72) - r * (NIVEL_MAR + .3) - a0, hondo = -MAREA.cae(0, MAREA.RT, LEJOS.min, CAIDA.max / 60)[1];
-  L.caer = { x: x0, w: W, y, h, cy, a0, xl, corre, rl, cam: [{ R: r, x: a0, k: D / CENTRO(CAIDA.max / 60, LEJOS.min) }, { R, x: x0 + (W - 2 * rl) * .47, k: (NIVEL_MAR - 1.03) * R / hondo }], fila: fila && cy + alto / 2 + 18, base: y + h - 12 };
+  const W = Math.min(w, 1180), x0 = x + (w - W) / 2, fila = W < 640 && (h > 200 || W < 420), alto = h - 24 - (fila ? FILA : 0), R = Math.min(alto / (fila ? 2.8 : 3.1), W * (fila ? .2 : .15), 165), r = .62 * R, rl = clamp(R * LUNA_R, 9, 44), cy = y + alto / 2 + 2 + (fila ? Math.max(0, alto / 2 - R * NIVEL_MAR - 6) * .7 : 0);
+  const corre = W * (fila ? .05 : .07), xl = x0 + W - rl - (fila ? 4 : 30), cerca = xl - corre - rl, cae = (a, b) => MAREA.cae(a * MAREA.RT, b * MAREA.RT, LEJOS.min, CAIDA.max / 60), k = (1.03 - NIVEL_MAR) * R / cae(0, 1)[1];
+  /* Junto al agua va su cifra. La de detrás ha de caber antes del borde, también al empezar a caer, cuando tiene dos cifras; la de delante, antes
+     de la Luna, también al final de la caída y con la Luna en lo más cerca que llega. Mirando desde la Tierra, `delante` es lo que piden las dos */
+  fuente(cuerpo(), 700); const mide = s => ancho(prose(s)) + 10, a0 = x0 + r * NIVEL_MAR + (fila ? 6 : mide(m0(44))), D = cerca - (fila ? 10 : mide(m0(cae(1, 0)[0])) + 12) - r * (NIVEL_MAR + .3) - a0;
+  const delante = Math.max(...[[cae(1, 0)[0] - cae(0, 0)[0], corta], [MAREA.clavada(LEJOS.min), m1]].map(([m, f]) => R * NIVEL_MAR + k * m + mide(T.f.cvMas(f(m)))));
+  /* mirada desde ella misma, la Tierra queda casi en medio. En un móvil bajo se aparta un poco, y el nombre de la Luna pasa a debajo de ella, si con eso cabe el titular */
+  for (const [donde, bajo] of fila ? [[.47], [.47, 1], [.44, 1], [.41, 1], [.47]] : [[.47]]) {
+    L.caer = { x: x0, w: W, y, h, cy, a0, xl, corre, rl, bajo, cam: [{ R: r, x: a0, k: D / cae(0, 0)[0] }, { R, x: Math.min(x0 + (W - 2 * rl) * donde, fila ? Infinity : cerca - 12 - delante), k }], fila: fila && y + alto + 20, base: y + h - 12 };
+    if ((L.caer.tit = sitioTitular(L.caer))) break;
+  }
+}
+/* Lo que hay que llevarse de la sala, en grande: una marea al día con la Tierra clavada y dos al soltarla, en el mismo sitio, para que lo que
+   cambie sea la cifra. Va al empezar, con lo que la matiza debajo si cabe; en columna, si no, en dos renglones por encima de la Luna; y, si
+   tampoco, al pie, enfrente de la escala. Se cuenta con todo lo que se mueve la Tierra al caer y el mar al estirarse, para que no aparezca y
+   desaparezca al llevar un mando. Si no cabe en ninguno de los tres, no se escribe: lo dice la lectura */
+function sitioTitular(o) {
+  const [A, B] = o.cam, n = [T.ui['cv.marea'], T.ui['cv.mareas']], de = [T.f.cvMarea(m0(2 * MAREA.clavada(LEJOS.min))), T.ui['cv.mareas.de']], mas = l => Math.max(...l.map(s => ancho(prose(s)))), fin = o.x + o.w;
+  const ra = A.R * NIVEL_MAR + 6, rb = B.R * NIVEL_MAR + 6, techo = o.fila ? o.cy - ra : Math.max(o.cy - ra - 26, o.y + 13) - cuerpo();
+  fuente(12.5); const escala = Math.max(...[[500, A.k], [50, B.k]].map(([m, k]) => m * k + ancho(prose(T.f.cvEscala(m0(m)))))) + 10; o.libre = o.x + escala + 14;          /* desde dónde está libre el renglón de la escala */
+  /* un renglón es libre si no pisa el mar mirado desde la Tierra (redondo o estirado hacia los lados hasta donde llega) ni por donde cae mirado
+     desde fuera, que sube más que la Luna y su rótulo. Con el rótulo debajo, también lo es el hueco que hay encima de la Luna, adonde la Tierra no llega */
+  const libre = (x1, y1, x2, y2) => [0, .25, .5, .75, 1].every(s => ((clamp(B.x, x1, x2) - B.x) / (rb + .7 * s * B.R)) ** 2 + ((clamp(o.cy, y1, y2) - o.cy) / (rb - .3 * s * B.R)) ** 2 > 1) && (y2 < techo || y1 > o.cy + ra || o.bajo && x1 > o.xl - o.corre - o.rl - 4 && y2 < o.cy - o.rl - 6);
+  for (const [px, con] of [[32, 1], [28, 1], [24, 1], [28, 0], [24, 0]]) {
+    titulo(px); const a = mas(n), y2 = o.y + px; let b = 0; if (con) { fuente(13.5); b = mas(de); }
+    if (Math.max(a, b) < o.w - 2 && libre(o.x, o.y, o.x + 2 + a, y2) && (!con || libre(o.x, y2, o.x + 2 + b, y2 + 22))) return { x: o.x + 2, y: o.y + .85 * px, px, con };
+  }
+  if (o.fila) for (const px of [21, 19, 17]) {
+    titulo(px); if (n.every(s => partido(s).every((r, i) => libre(fin - ancho(r), o.y + 1.12 * i * px, fin, o.y + 1.12 * (i + 1) * px)))) return { x: fin, y: o.y + .85 * px, px, dos: true, al: 'right' };
+  }
+  for (const px of [22, 20, 18]) { titulo(px); const a = mas(n); if (fin - a > o.libre && libre(fin - a, o.base + 5 - px, fin, o.base + 5)) return { x: fin - 2, y: o.base + 4, px, al: 'right', izq: fin - a }; }
+  return null;
+}
+const partido = s => { const i = s.lastIndexOf(' '); return [s.slice(0, i), s.slice(i + 1)]; };
+function titularCaer(o, c) {
+  const t = o.tit; if (!t) return;
+  for (const [s, de, a] of [[T.ui['cv.marea'], T.f.cvMarea(m0(2 * MAREA.clavada(V.d))), c * c], [T.ui['cv.mareas'], T.ui['cv.mareas.de'], (1 - c) ** 2 * clamp(V.h / 20, 0, 1)]]) {
+    if (a < .01) continue; ctx.save(); ctx.globalAlpha = a; titulo(t.px); (t.dos ? partido(s) : [s]).forEach((r, i) => rotulo(r, t.x, t.y + 1.12 * i * t.px, TINTA, t.al));
+    if (t.con) { fuente(13.5); rotulo(prose(de), t.x, t.y + 22, TENUE); } ctx.restore();
+  }
 }
 function dibCaer() {
   const o = L.caer, f = suave(V.cam), c = suave(V.clava), [A, B] = o.cam, R = mezcla(A.R, B.R, f), k = mezcla(A.k, B.k, f), h = V.h / 60, cae = (a, b) => MAREA.cae(a * MAREA.RT, b * MAREA.RT, V.d, h), centro = cae(0, 0)[0], todo = centro * (1 - c), R1 = R * NIVEL_MAR;
@@ -191,22 +230,22 @@ function dibCaer() {
     ctx.save(); ctx.globalAlpha = 1 - f; aro(A.x, y, A.R * NIVEL_MAR, 'rgba(238,240,255,.4)', 1.2, [3, 5]); ctx.beginPath(); for (let i = 0; i < GOTAS; i += 3) { const a = i / GOTAS * TAU; ctx.moveTo(A.x + A.R * NIVEL_MAR * cos(a), y - A.R * NIVEL_MAR * sin(a)); ctx.lineTo(cx + Q[i][0], y + Q[i][1]); } ctx.strokeStyle = 'rgba(94,224,255,.2)'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
   }
   corona(cx, y, R1, Q); planeta(cx, y, R, 6 * RAD); const g = clamp(R * .03, 1.5, 3.6); for (const [a, b] of Q) disco(cx + a, y + b, g, hypot(a, b) >= R1 ? '#d6f7ff' : '#ffd9c4');
-  luna(xl, y, o.rl); fuente(S.mob ? 12.5 : 13.5, 600); const fin = o.x + o.w, n = cabe([T.f.cvLuna(km(V.d)), T.ui['cv.luna']], fin - cx - Math.max(R1, Q[0][0]) - 12), a = ancho(n); rotuloSobre(n, Math.min(xl + a / 2, fin) - a, y - o.rl - 12, TINTA);
+  luna(xl, y, o.rl); fuente(S.mob ? 12.5 : 13.5, 600); const fin = o.x + o.w, n = cabe([T.f.cvLuna(km(V.d)), T.ui['cv.luna']], fin - cx - Math.max(R1, Q[0][0]) - 12), a = ancho(n); rotuloSobre(n, Math.min(xl + a / 2, fin) - a, o.bajo ? y + o.rl + 20 : y - o.rl - 12, TINTA);
   if (c) { ctx.save(); ctx.globalAlpha = c; clavo(cx, y, R); ctx.restore(); }
-  cifrasCaer(o, cx, y, R1, Q, f, c);
+  cifrasCaer(o, cx, y, R1, Q, f, c); titularCaer(o, c);
   /* la barra que dice a qué escala van los metros */
   const m = f < .5 ? 500 : 50; barra(o.x + 2, o.base, m * k, cabe([T.f.cvEscala(m0(m)), m0(m)], o.w - m * k - 20));
 }
-/* lo que clava la Tierra: una chincheta en su centro */
-function clavo(x, y, R) { const r = clamp(R * .12, 6, 17); disco(x, y, r + 2, FONDO); disco(x, y, r, COL.naranja); disco(x - r * .28, y - r * .28, r * .34, 'rgba(255,255,255,.75)'); }
+/* lo que clava la Tierra: una chincheta en su centro. Blanca, como la opción elegida: en el dibujo, el naranja solo dice agua por debajo de su nivel */
+function clavo(x, y, R) { const r = clamp(R * .12, 6, 17); disco(x, y, r + 2, FONDO); disco(x, y, r, '#b4bce0'); disco(x - r * .1, y - r * .1, r * .66, '#f4f6ff'); }
 /* clavada, lo que sube y baja el mar; desde fuera, lo que ha caído cada cosa, y desde la Tierra, lo que se separan de ella */
 function cifrasCaer(o, cx, y, R1, Q, f, c) {
   const cae = a => MAREA.cae(a * MAREA.RT, 0, V.d, V.h / 60)[0], clavada = c > .5, desde = S.caer === 'tierra', m = MAREA.clavada(V.d); if (!clavada && !V.h) return;
   const l = clavada || desde ? [[T.f.cvMenos(clavada ? m1(m) : corta(cae(0) - cae(-1))), T.ui['cv.detras'], -1], [T.f.cvMas(clavada ? m1(m) : corta(cae(1) - cae(0))), T.ui['cv.delante'], 1]] : [[m0(cae(-1)), T.ui['cv.detras'], -1], [m0(cae(0)), T.ui['cv.tierra'], 0], [m0(cae(1)), T.ui['cv.delante'], 1]];
   ctx.save(); ctx.globalAlpha = clavada ? c : (1 - c) * abs(2 * f - 1);
   for (const [s, que, lado] of l) {
-    const sep = Math.max(R1, 88), [x, yy, al] = o.fila ? [clamp(cx, o.x + sep + 30, o.x + o.w - sep - 30) + lado * sep, o.fila, 'center'] : lado ? [cx + lado * (Math.max(abs(Q[lado > 0 ? 0 : GOTAS / 2][0]), R1) + 10), y + 2, lado > 0 ? 'left' : 'right'] : [cx, Math.max(y - R1 - 30, o.y + 13), 'center'];
-    fuente(S.mob ? 15 : 17, 700); rotuloSobre(prose(s), x, yy, TINTA, al); fuente(12.5, 500); rotuloSobre(prose(que), x, yy + 16, TENUE, al);
+    const sep = Math.max(R1, 88), [x, yy, al] = o.fila ? [clamp(cx, o.x + sep + 30, o.x + o.w - sep - 30) + lado * sep, o.fila, 'center'] : lado ? [cx + lado * (Math.max(abs(Q[lado > 0 ? 0 : GOTAS / 2][0]), R1) + 10), y + 2, lado > 0 ? 'left' : 'right'] : [cx, Math.max(y - R1 - 32, o.y + 13), 'center'];
+    fuente(cuerpo(), 700); rotuloSobre(prose(s), x, yy, TINTA, al); fuente(13, 500); rotuloSobre(prose(que), x, yy + 17, TENUE, al);
   }
   ctx.restore();
 }
@@ -478,20 +517,20 @@ const marcar = (lista, v) => { for (const c of lista) c.setAttribute('aria-press
 function lectura() {
   breve = '';
   if (S.vista === 'caer') {
-    if (S.caer === 'clavada') { const m = MAREA.clavada(S.d); return [T.f.lecClavada(m1(m)), T.f.lecUna(m0(2 * m))]; }
-    if (!S.h) return [T.ui['lec.quieta']]; const cae = x => MAREA.cae(x * MAREA.RT, 0, S.d, S.h / 60)[0], c = cae(0);
-    return S.caer === 'suelta' ? [T.f.lecSuelta(rato(S.h * MIN), m0(c), m0(cae(1)), m0(cae(-1))), T.ui['lec.choca']] : [T.f.lecTierra(rato(S.h * MIN), corta(cae(1) - c), corta(c - cae(-1))), T.ui['lec.dos'], T.ui['lec.metros']];
+    if (S.caer === 'clavada') { const m = MAREA.clavada(S.d); return [T.f.lecClavada(m0(2 * m)), T.f.lecUna(m1(m))]; }
+    const h = enPasos(S.h); if (!h) return [T.ui['lec.quieta']]; const cae = x => MAREA.cae(x * MAREA.RT, 0, S.d, h / 60)[0], c = cae(0);
+    return S.caer === 'suelta' ? [T.f.lecSuelta(rato(h * MIN), m0(c), m0(cae(1)), m0(cae(-1))), T.ui['lec.choca']] : [T.f.lecTierra(rato(h * MIN), corta(cae(1) - c), corta(c - cae(-1))), T.ui['lec.dos'], T.ui['lec.metros']];
   }
   const q = P(), n = nombre(S.p);
   if (S.vista === 'luna-y-sol') {
     const c = cielo(S.t), m = elMes(q, S.t), k = faseDe(q, S.t), a = MAREA.recorrido(c.A.dl, c.A.ds, c.e), l = 1.5 * MAREA.sube('luna', c.A.dl);
     /* los demás días, lo que hace el Sol se ve comparando: con él y sin él, en los centímetros que se leen */
     const que = ['nueva', 'llena'].includes(k) ? 'juntos' : k.startsWith('cuarto') ? 'cruzados' : ['resta', 'igual', 'suma'][1 + Math.sign(round(100 * a) - round(100 * l))];
-    breve = T.f.lecDibujoC(T.fases[k], que, enCm(a)); return [T.f.lecDibujo(T.fases[k], que, enCm(a), enCm(l)), T.f.lecMes(n, m2(delDia(q, S.t)), escribe(local(m.viva[0], q.tz), { day: 'numeric' }), m2(m.viva[1]), escribe(local(m.muerta[0], q.tz), { day: 'numeric' }), m2(m.muerta[1])), T.ui['lec.tarda']];
+    breve = T.f.lecDibujoC(T.fases[k], que, enCm(a)); return [T.f.lecDibujo(T.fases[k], que, enCm(a), enCm(l)), T.f.lecMes(n, m2(delDia(q, S.t)), escribe(local(m.viva[0], q.tz), { day: 'numeric' }), m2(m.viva[1]), escribe(local(m.muerta[0], q.tz), { day: 'numeric' }), m2(m.muerta[1]), q.atlas), T.ui[q.atlas ? 'lec.atlas' : 'lec.navega'], T.ui['lec.tarda']];
   }
   if (S.mar === 'acierto') return [porCien() ? T.f.lecAcierto(porCien()) : '', T.ui['lec.azar'], q.una ? T.f.lecUnaAlDia(n) : T.f.lecRetraso(n, rato(retrasoDe(q), 5), abs(retrasoDe(q)) < 2.5 * MIN ? 0 : retrasoDe(q))].filter(Boolean);
-  const d = marea(q, S.t, S.mar), z = [m2(abs(d.z)), Math.sign(round(100 * d.z))], s = [];
-  if (!S.juega) { s.push(T.f.lecAltura(n, ...z, d.sube, S.mar === 'dibujo')); breve = T.f.lecAlturaC(...z, S.mar === 'dibujo'); }          /* con el mar andando, la altura la dice la curva */
+  const d = marea(q, S.t, S.mar), z = [m2(abs(d.z)), Math.sign(round(100 * d.z))], de = S.mar === 'dibujo' ? 'dibujo' : q.atlas ? 'atlas' : 'cuenta', s = [];
+  if (!S.juega) { s.push(T.f.lecAltura(n, ...z, d.sube, de)); breve = T.f.lecAlturaC(...z, de); }          /* con el mar andando, la altura la dice la curva */
   if (S.mar === 'dibujo') s.push(T.ui['lec.promete']); else if (q.una) s.push(T.f.lecUnaAlDia(n)); else if (d.va !== null) s.push(T.f.lecVa(reloj(d.alta[0], q.tz), rato(d.va, 5), abs(d.va) < 2.5 * MIN ? 0 : d.va));
   if (S.mar === 'real') s.push(T.ui[q.atlas ? 'lec.atlas' : 'lec.navega']); return s;
 }
@@ -507,7 +546,7 @@ function ajustarLectura() {
   while (n > 1 && (sobra() || hueco() < m)) txt(lecturaEl, frases.slice(0, --n).join(' '));
   if (breve && sobra()) txt(lecturaEl, prose(breve));
   if (sobra()) txt(lecturaEl, '');
-  const h = lecturaEl.offsetHeight; if (h > altoLectura) { altoLectura = h; lecturaEl.style.minHeight = h + 'px'; }
+  const h = lecturaEl.getBoundingClientRect().height; if (h > altoLectura) { altoLectura = h; lecturaEl.style.minHeight = h + 'px'; }
 }
 /* un mando y su valor */
 const poner = (r, sal, v, s, mas) => { if (+r.value !== v) r.value = v; txt(sal, s); r.setAttribute('aria-valuetext', mas || s); };
@@ -515,7 +554,7 @@ const poner = (r, sal, v, s, mas) => { if (+r.value !== v) r.value = v; txt(sal,
 function mandoDia() { const q = P(), a = medianoche(S.t, q.tz), b = desdeLocal(local(a, q.tz) + DIA, q.tz); return { a, n: round((b - a) / PASO) }; }
 function pintar() {
   const q = P(); body.dataset.modo = S.vista === 'caer' ? S.caer : S.mar; body.dataset.vivo = S.vivo;
-  if (S.vista === 'caer') { marcar(CH.caer, S.caer); poner(rH, $('#o-h'), S.h, rato(S.h * MIN)); poner(rD, $('#o-d'), S.d, km(S.d)); }
+  if (S.vista === 'caer') { marcar(CH.caer, S.caer); const h = enPasos(S.h); poner(rH, $('#o-h'), h, rato(h * MIN)); poner(rD, $('#o-d'), S.d, km(S.d)); }
   else {
     if (sP.value !== S.p) sP.value = S.p; titular();
     if (S.vista === 'luna-y-sol') { const l = new Date(local(S.t, q.tz)); rT.min = 1; rT.max = new Date(Date.UTC(l.getUTCFullYear(), l.getUTCMonth() + 1, 0)).getUTCDate(); poner(rT, $('#o-t'), l.getUTCDate(), dia(S.t, q.tz), fecha(S.t, q.tz)); }
@@ -524,47 +563,66 @@ function pintar() {
   }
   const a = S.juega ? 'para' : 'anda'; if (bAnda.dataset.que !== a + S.vista) { bAnda.dataset.que = a + S.vista; bAnda.classList.toggle('va', S.juega); bAnda.setAttribute('aria-label', T.ui[S.juega ? 'para' : 'anda.' + S.vista]); bAnda.title = bAnda.getAttribute('aria-label'); }
   if (!arr && !(S.juega && S.vista !== 'caer' && lecturaDe === clavelec())) { lecturaDe = clavelec(); frases = lectura().map(prose); ajustarLectura(); } if (S.ficha) pintarFicha();
-  const s = frases.join(' '); clearTimeout(S.voz); if (!S.juega) S.voz = setTimeout(() => txt($('#live'), s), 700);          /* se anuncia cuando el cambio se asienta */
+  decir(S.juega || arr ? '' : frases.join(' '));
+}
+/* La lectura entera se le dice a quien usa un lector de pantalla cuando el cambio se asienta: con algo en marcha, o cogido, no hay nada que
+   decir. Lo de antes se borra en el acto, para que no quede la frase de una sala que ya no se ve, y lo dicho se vacía a los pocos segundos:
+   si no, quien recorre la página lo encuentra otra vez al final. Lo que nadie ha pedido (la escena con la que se abre, la hora de ahora mismo,
+   que corre) no se anuncia: está en el pie. */
+function decir(s) {
+  if (s === S.dicho) return; const voz = $('#live'); S.dicho = s; clearTimeout(S.voz); txt(voz, '');
+  S.debe = !!s && S.listo && (!S.solo || S.debe); if (!S.debe) return;                  /* debe: queda por decir algo que sí se ha pedido */
+  S.voz = setTimeout(() => { S.debe = false; txt(voz, s); S.voz = setTimeout(() => txt(voz, ''), 5000); }, 700);
 }
 /* mientras el mar anda, la lectura no se reescribe en cada fotograma: solo al cambiar de pleamar, de puerto o de manera de mirar, y no
    dice la altura, que cambia sin parar */
 let lecturaDe = ''; const clavelec = () => { if (S.vista === 'caer') return ''; const q = P(); if (S.vista === 'luna-y-sol') return [S.p, floor(local(S.t, q.tz) / DIA)].join(); const d = marea(q, S.t, S.mar === 'dibujo' ? 'dibujo' : 'real'); return [S.p, S.mar, S.juega, d.sube, d.alta && d.alta[0]].join(); };
 /* al cambiar algo: se pone al día la interfaz y se guarda; el dibujo va hacia lo que dice el estado (seguir) */
-function recalc() { V.ya = false; S.dirty = true; pintar(); guardarLuego(); }
+function recalc() { V.ya = false; S.dirty = true; if (S.listo && !S.solo) quitarPista(); pintar(); guardarLuego(); }
 /* lo mismo cuando además cambia qué controles hay */
 function rehacer() { pintar(); measure(); recalc(); }
 /* deja todo en su sitio, sin animación */
 function asentar() { V.clava = S.caer === 'clavada' ? 1 : 0; V.cam = S.caer === 'suelta' ? 0 : 1; V.h = S.h; V.d = S.d; V.t = S.t; V.real = S.mar === 'dibujo' ? 0 : 1; }
 
+/* a otra sala, por su pestaña o con una tecla: el recorrido, si lo hay, se cierra, y en ella está lo que se hubiera dejado */
+const irSala = v => { cerrarRecorrido(true); setVista(v); };
 function setVista(v, salto) {
   if (v !== S.vista) { parar(); asentar(); } S.vista = v; S.raton = null; body.dataset.vista = v; root.style.setProperty('--tint', TINTE[v]);
   for (const t of $$('.salas [role=tab]')) { const on = t.id === 't-' + v; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; }
-  dock.setAttribute('aria-labelledby', 't-' + v); rotularEscena(); stage.className = ''; if (salto) asentar(); if (v === 'mar' && S.listo) desplegar(); lecturaDe = ''; rehacer(); darPista();
+  dock.setAttribute('aria-labelledby', 't-' + v); rotularEscena(); stage.className = ''; if (salto) asentar(); if (v === 'mar' && S.listo) desplegar(); lecturaDe = ''; rehacer();
 }
 const rotularEscena = () => stage.setAttribute('aria-label', T.ui['escena.' + S.vista]);
 
 /* ---------- lo que se puede hacer ---------- */
-function parar() { if (!S.juega) return; S.juega = false; if (S.vista !== 'caer') S.t = redondo(S.t); lecturaDe = ''; }
+function parar() { if (!S.juega) return; S.juega = false; if (S.vista === 'caer') S.h = enPasos(S.h); else S.t = redondo(S.t); lecturaDe = ''; }
 function andar() {
-  if (S.juega) { parar(); recalc(); return; } quitarPista(); if (S.vista !== 'caer') S.vivo = false;
-  if (S.vista === 'caer') { if (S.caer === 'clavada') { ponCaer('suelta'); return; } if (S.h >= CAIDA.max) V.h = S.h = 0; }
+  if (S.juega) { parar(); recalc(); return; } if (S.vista !== 'caer') S.vivo = false;
+  if (S.vista === 'caer') { if (S.caer === 'clavada') { ponCaer('suelta'); return; } if (S.h >= CAIDA.max) alPrincipio(); }
   S.juega = true; recalc();
 }
-/* sala 1. Al soltarla, cae desde el principio */
+/* Sala 1. Al soltarla, cae desde el principio, con el pie ya tan alto como lo que vaya a decir en toda la caída: medido solo con lo primero que
+   dice encogía, y los mandos bajaban y volvían a subir con la Tierra ya cayendo */
+function alPrincipio() { for (S.h = CAIDA.max; S.h > 0; S.h -= CAIDA.paso) { frases = lectura().map(prose); ajustarLectura(); } S.h = V.h = 0; }
 function ponCaer(v) {
-  if (v === S.caer) return; const antes = S.caer; S.caer = v; quitarPista(); if (antes === 'clavada') { if (calma.matches) S.h = CAIDA.max; else { S.h = V.h = 0; S.juega = true; } } else if (v === 'clavada') S.juega = false; rehacer(); if (antes === 'clavada' && document.activeElement === $('#b-suelta')) bAnda.focus({ preventScroll: true });
+  if (v === S.caer) return; const cae = S.caer === 'clavada', foco = document.activeElement === $('#b-suelta'); S.caer = v;
+  if (cae) { S.h = CAIDA.max; S.juega = !calma.matches; } else if (v === 'clavada') S.juega = false; rehacer();
+  if (cae && S.juega) { alPrincipio(); pintar(); } if (foco) bAnda.focus({ preventScroll: true });
 }
+/* Donde estaba el botón de soltarla queda otro mando, según la pantalla: el de parar, el de la caída o «Clavada». Quien pulsa dos veces
+   seguidas desharía con la segunda lo que hizo con la primera: lo que se toca de esos mandos nada más soltarla no cuenta */
+let soltada = -1e4; const soltar = () => { ponCaer('suelta'); soltada = performance.now(); };
+const siNo = f => v => { if (performance.now() - soltada < 600) pintar(); else f(v); };
 function ponH(m) { parar(); S.h = clamp(round(m / CAIDA.paso) * CAIDA.paso, 0, CAIDA.max); recalc(); }
 function ponD(d) { S.d = clamp(round(d / LEJOS.paso) * LEJOS.paso, LEJOS.min, LEJOS.max); recalc(); }
 /* salas 2 y 3 */
-function ponPuerto(id) { if (!(id in PUERTO) || id === S.p) return; S.p = id; quitarPista(); lecturaDe = ''; if (S.vista !== 'caer') disponer(); recalc(); }
+function ponPuerto(id) { if (!(id in PUERTO) || id === S.p) return; S.p = id; lecturaDe = ''; if (S.vista !== 'caer') disponer(); recalc(); }
 function ponT(t, vivo = false) { parar(); S.t = redondo(t); S.vivo = vivo; recalc(); }
 const ponAhora = () => ponT(Date.now(), true);
 /* días enteros, a la misma hora del reloj del puerto */
 function masDias(n) { const q = P(); ponT(desdeLocal(local(S.t, q.tz) + n * DIA, q.tz)); }
 function masMeses(n) { const q = P(), l = new Date(local(S.t, q.tz)), y = l.getUTCFullYear(), m = l.getUTCMonth() + n, d = Math.min(l.getUTCDate(), new Date(Date.UTC(y, m + 1, 0)).getUTCDate()); ponT(desdeLocal(Date.UTC(y, m, d) + local(S.t, q.tz) % DIA, q.tz)); }
 const salta = n => S.vista === 'mar' ? masDias(n) : masMeses(n);
-function ponMar(v) { if (v === S.mar) return; if (v === 'acierto') parar(); S.mar = v; quitarPista(); lecturaDe = ''; rehacer(); }          /* y se vuelve a medir: la lectura de cada manera de mirar tiene su largo */
+function ponMar(v) { if (v === S.mar) return; if (v === 'acierto') parar(); S.mar = v; lecturaDe = ''; rehacer(); }          /* y se vuelve a medir: la lectura de cada manera de mirar tiene su largo */
 /* el instante más cercano a t en el que la Luna va e grados por delante del Sol */
 function conElongacion(t, e) { for (let i = 0; i < 4; i++) t += MAPA.envuelve(e - cielo(t).e) / 12.190749 * DIA; return clamp(t, T0, T1); }
 /* y aquel en el que la Luna está encima de un meridiano */
@@ -587,38 +645,44 @@ const tablaCaida = () => tablaHTML([T.ui['ta.horas'], T.ui['ta.delante'], T.ui['
 const tablaOndas = q => tablaHTML([T.ui['ta.onda'], T.ui['ta.cada'], T.ui['ta.sube']], ['M2', 'S2', 'K1', 'O1'].filter(k => q.o[k]).map(k => [[T.ondas[k], k], rato(TAU / MAREA.VEL[k] * HORA), U(F.fixed(100 * q.o[k][0], 1), 'cm')]));
 function pintarFicha() {
   const id = S.ficha, t = T.fichas[id], q = P(), z = T.cert[id === 'puerto' && q.atlas ? 'mod' : FICHA[id].z], tabla = $('#fi-tabla'), dl = $('#fi-dl'), filas = datosFicha(id), es = id === 'puerto';
-  txt($('#fi-tit'), prose(es ? completo(q.id) : t.n)); $('#fi-cz').innerHTML = `<b>${esc(z[0])}</b>${esc(z[1])}`; $('#fi-d').innerHTML = (es ? [T.historias[q.id], q.atlas ? t.atlas : t.d].filter(Boolean) : [].concat(t.d)).map(s => esc(prose(s))).join('<br><br>');
-  txt($('#fi-fuente'), prose(es ? q.atlas ? T.fichas.atlas.f : T.f.midio(QUIEN[q.d.de]) : t.f)); dl.hidden = !filas.length; dl.innerHTML = filas.map(([k, v]) => `<dt>${esc(T.ui['fi.' + k])}</dt><dd>${esc(prose(v))}</dd>`).join('');
-  tabla.hidden = !es && id !== 'caida'; if (es) tabla.innerHTML = tablaOndas(q); if (id === 'caida') tabla.innerHTML = tablaCaida();
+  txt($('#fi-tit'), prose(es ? completo(q.id) : t.n)); htm($('#fi-cz'), `<b>${esc(z[0])}</b>${esc(z[1])}`); htm($('#fi-d'), (es ? [T.historias[q.id], q.atlas ? t.atlas : t.d].filter(Boolean) : [].concat(t.d)).map(s => esc(prose(s))).join('<br><br>'));
+  txt($('#fi-fuente'), prose(es ? q.atlas ? T.fichas.atlas.f : T.f.midio(QUIEN[q.d.de]) : t.f)); dl.hidden = !filas.length; htm(dl, filas.map(([k, v]) => `<dt>${esc(T.ui['fi.' + k])}</dt><dd>${esc(prose(v))}</dd>`).join(''));
+  tabla.hidden = !es && id !== 'caida'; if (es) htm(tabla, tablaOndas(q)); if (id === 'caida') htm(tabla, tablaCaida());
 }
-function abrirFicha(id) { if (!(id in FICHA)) return; if (id === 'acierto') desplegar(); S.ficha = id; quitarPista(); abrir('#d-ficha'); pintarFicha(); dFicha.scrollTop = 0; S.dirty = true; }
+function abrirFicha(id) { if (!(id in FICHA)) return; if (id === 'acierto') desplegar(); S.ficha = id; abrir('#d-ficha'); pintarFicha(); dFicha.scrollTop = 0; S.dirty = true; }
 const vecina = d => abrirFicha(FICHAS[(FICHAS.indexOf(FICHA[S.ficha]) + d + FICHAS.length) % FICHAS.length].id);
 /* la ficha de lo que se está viendo */
 const laDeAqui = () => S.vista === 'caer' ? 'caida' : S.vista === 'luna-y-sol' ? 'puerto' : S.mar === 'dibujo' ? 'dibujo' : S.mar === 'acierto' ? 'acierto' : 'puerto';
 
 /* ---------- recorrido guiado ---------- */
 /* Cada parada pone su sala y lo que se ve en ella, y lo que no dice vuelve a lo de siempre, para que cada texto hable de lo
-   que hay delante */
+   que hay delante. Lo que se estaba viendo se apunta al empezar (S.mio) y vuelve al cerrarlo. Mientras dura, la dirección es la de cada parada,
+   que se puede compartir, y lo guardado para otra visita no cambia */
 function irPaso(i) {
-  const p = RECORRIDO[i], t = T.pasos[p.id], nuevo = S.paso < 0, misma = S.vista === p.vista, antes = S.caer; parar(); S.paso = i;
+  const p = RECORRIDO[i], t = T.pasos[p.id], nuevo = S.paso < 0, misma = S.vista === p.vista, antes = S.caer;
+  if (nuevo) { if (S.guardar) guardar(); S.mio = { vista: S.vista, caer: S.caer, h: S.juega && S.vista === 'caer' ? CAIDA.max : S.h, d: S.d, p: S.p, t: S.t, vivo: S.vivo, mar: S.mar }; }
+  parar(); S.paso = i;
   if (p.vista === 'caer') { S.caer = p.v; S.h = p.h === undefined ? INICIAL.h : p.h; S.d = INICIAL.d; } else { S.p = p.p; S.t = Date.parse(p.t + 'Z'); S.vivo = false; if (p.v) S.mar = p.v; }
   txt($('#c-num'), T.f.paso(i + 1, RECORRIDO.length)); txt($('#c-tit'), prose(t.n)); txt($('#c-txt'), prose(t.d));
   $('#c-prev').disabled = i === 0; txt($('#c-next'), i === RECORRIDO.length - 1 ? T.ui['fin'] : T.ui['siguiente']);
   cartela.classList.add('open'); root.classList.add('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'true');
-  quitarPista(); lecturaDe = ''; setVista(p.vista, !misma || calma.matches); if (abs(V.t - S.t) > 14 * HORA) V.t = S.t;
-  if (p.anda && !calma.matches) { if (p.vista === 'caer') { S.h = V.h = antes === 'clavada' || !misma ? 0 : S.h; S.juega = S.h < CAIDA.max; } else S.juega = true; recalc(); }
+  lecturaDe = ''; setVista(p.vista, !misma || calma.matches); if (abs(V.t - S.t) > 14 * HORA) V.t = S.t;
+  if (p.anda && !calma.matches) { if (p.vista === 'caer') { if (antes === 'clavada' || !misma) alPrincipio(); else V.h = S.h; S.juega = S.h < CAIDA.max; } else S.juega = true; recalc(); }
   if (nuevo) $('#c-next').focus({ preventScroll: true });                               /* el foco entra en la cartela y, al cerrarla, vuelve a su botón */
 }
-function cerrarRecorrido() {
-  if (S.paso < 0) return; S.paso = -1; cartela.classList.remove('open'); root.classList.remove('con-cartela');
-  const b = $('#b-tour'); b.setAttribute('aria-pressed', 'false'); measure(); recalc(); b.focus({ preventScroll: true });
+/* sigue: lo que lo cierra lleva ya a otro sitio (una pestaña, un enlace). Vuelve lo que hubiera en cada sala, y cuál se ve lo pone quien llama */
+function cerrarRecorrido(sigue) {
+  if (S.paso < 0) return; const { vista, ...mio } = S.mio, b = $('#b-tour'); parar(); Object.assign(S, mio, { mio: null, paso: -1 }); S.t = S.vivo ? ahora() : redondo(S.t);
+  cartela.classList.remove('open'); root.classList.remove('con-cartela'); b.setAttribute('aria-pressed', 'false'); if (sigue === true) return;
+  setVista(vista, true); corregirHash(location.hash.slice(1)); b.focus({ preventScroll: true });
 }
 const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irPaso(S.paso + 1);
 
 /* ---------- enlace y memoria ---------- */
 /* El estado es una cadena: la sala y, tras «&», lo que no vale lo de siempre. Va en el hash (#mar&p=brest&t=2026-12-24T05:00) y,
    igual, en localStorage, sin la hora. En la sala 1: v, la manera de mirarla; h, los minutos que lleva cayendo, y d, a cuántos km
-   está la Luna. En las otras dos: p, el puerto, y t, el instante, en hora universal; sin t, la de ahora mismo. En la 3, además, v */
+   está la Luna. En las otras dos: p, el puerto, y t, el instante, en hora universal; sin t, la de ahora mismo. En la 3, además, v. En vez de la
+   sala se puede pedir una de sus maneras de mirar, que la abre con ella puesta: #suelta es #caer&v=suelta */
 const enTexto = ms => new Date(ms).toISOString().slice(0, 16);
 function estado(sinHora) {
   const p = [S.vista], pon = (k, v, siempre) => { if (v !== siempre) p.push(k + '=' + v); };
@@ -628,10 +692,10 @@ function estado(sinHora) {
 }
 function leer(str) {
   if (!str) return null;
-  const [v, ...resto] = str.split('&'); if (!VISTAS.includes(v)) return null;
+  const [pide, ...resto] = str.split('&'), sala = Object.keys(MODOS).find(k => MODOS[k].includes(pide)), v = sala || pide; if (!VISTAS.includes(v)) return null;
   const o = Object.create(null); o.vista = v;
   for (const kv of resto) { const i = kv.indexOf('='); if (i > 0) o[kv.slice(0, i)] = kv.slice(i + 1); }
-  return o;
+  if (sala) o.v = pide; return o;
 }
 function aplicar(o) {
   const num = (s, a, b, paso, no) => /^\d{1,6}$/.test(s || '') && +s >= a && +s <= b ? round(+s / paso) * paso : no;
@@ -643,20 +707,24 @@ function aplicar(o) {
 function guardarLuego() { if (S.listo) S.guardar = performance.now() + 500; }
 /* Lo que la página hace por su cuenta (volver a medir al arrancar, la hora de ahora mismo que corre) no es un cambio de quien la
    visita: ni escribe la dirección ni mueve lo que estuviera esperando para guardarse. Sin esto, una primera visita acababa en
-   «#caer» medio segundo después de abrirse, sin que nadie tocara nada */
-const sinGuardar = f => { const g = S.guardar; f(); S.guardar = g; };
+   «#caer» medio segundo después de abrirse, sin que nadie tocara nada. Tampoco se le dice a quien no ve la pantalla, ni se lleva la pista */
+const sinGuardar = f => { const g = S.guardar; S.solo = true; f(); S.solo = false; S.guardar = g; };
+const escribirHash = s => { try { history.replaceState(null, '', '#' + s); } catch (e) {} };
 function guardar() {
-  S.guardar = 0; const s = estado(); if (s === S.hash) return; S.hash = s;
-  try { history.replaceState(null, '', '#' + s); } catch (e) {}
-  try { localStorage.setItem(CLAVE, estado(true)); } catch (e) {}
+  S.guardar = 0; const s = estado(); if (s === S.hash) return; S.hash = s; escribirHash(s);
+  try { if (!S.mio) localStorage.setItem(CLAVE, estado(true)); } catch (e) {}            /* lo de una parada del recorrido no es de quien lo mira */
 }
+/* Una dirección a medias, o que no es de aquí, pasa a decir lo que se ve; y lo guardado para otra visita no cambia, que nadie ha tocado nada */
+function corregirHash(pide) { S.hash = estado(); if (pide !== S.hash) escribirHash(S.hash); }
 /* Mientras algo anda no se guarda cada instante, pero el enlace es ya el de la escena que se ve: se escribe en cuanto cambia algo que no
    sea la hora que corre */
 const escena = s => (s || '').replace(/&[ht]=[^&]*/g, '');
 const toca = t => !!S.guardar && t > S.guardar && (!S.juega || escena(estado()) !== escena(S.hash));
+/* Una dirección nueva cambia la escena por debajo de lo que hubiera abierto: el recorrido y las ventanas hablarían de otra, y se cierran */
 addEventListener('hashchange', () => {
-  const s = location.hash.slice(1), o = leer(s); if (!o || s === S.hash) return;
-  S.hash = s; parar(); aplicar(o); asentar(); setVista(S.vista, true);
+  const s = location.hash.slice(1), o = leer(s); if (!s || s === S.hash) return;
+  if (o) { for (const d of $$('dialog[open]')) d.close(); cerrarRecorrido(true); parar(); aplicar(o); asentar(); setVista(S.vista, true); }
+  corregirHash(s);
 });
 /* el enlace de idioma toma el hash de la página al pulsarlo: que esté al día */
 for (const ev of ['pointerdown', 'focusin']) document.addEventListener(ev, e => { if (S.guardar && e.target.closest && e.target.closest('.idioma')) guardar(); }, true);
@@ -749,7 +817,7 @@ addEventListener('click', e => {
   if (t && performance.now() - t < 700 && e.target !== stage) { e.stopPropagation(); e.preventDefault(); }
 }, true);
 
-const abrir = sel => { const d = $(sel); if (!d.open) d.showModal(); }, VISTA_TECLA = { 1: 'caer', 2: 'luna-y-sol', 3: 'mar' };
+const abrir = sel => { const d = $(sel); quitarPista(); if (!d.open) d.showModal(); }, VISTA_TECLA = { 1: 'caer', 2: 'luna-y-sol', 3: 'mar' };
 /* lo que mueven las flechas: los minutos de caída, los días del mes o la hora */
 const deLado = (d, mucho) => { if (S.vista === 'caer') { if (S.caer !== 'clavada') ponH(S.h + d * CAIDA.paso * (mucho ? 6 : 1)); } else if (S.vista === 'luna-y-sol') masDias(d * (mucho ? 7 : 1)); else ponT(S.t + d * (mucho ? 6 : 1) * PASO); };
 
@@ -762,7 +830,7 @@ addEventListener('keydown', e => {
   if (tag === 'input' && /^(Arrow|Home|End|Page)/.test(k)) return;      /* lo que el control ya usa */
   if ((k === ' ' || k === 'Enter') && (tag === 'button' || tag === 'a')) return;
   const lado = k === 'ArrowRight' ? 1 : k === 'ArrowLeft' ? -1 : 0, enCaer = S.vista === 'caer';
-  if (VISTA_TECLA[k]) setVista(VISTA_TECLA[k]);
+  if (VISTA_TECLA[k]) irSala(VISTA_TECLA[k]);
   else if (lado) deLado(lado, e.shiftKey);
   else if (k === ' ') andar();
   else if (k === 'd' && S.vista === 'mar') ponMar(S.mar === 'dibujo' ? 'real' : 'dibujo');
@@ -777,27 +845,27 @@ addEventListener('keydown', e => {
   else if (k === 'PageUp' && S.paso > 0) irPaso(S.paso - 1);
   else if ((k === 'PageDown' || k === 'PageUp') && !enCaer && S.paso < 0) salta(k === 'PageDown' ? 1 : -1);
   else return;
-  e.preventDefault(); quitarPista();
+  e.preventDefault();
 });
 
 $('.salas').addEventListener('keydown', e => {              /* pestañas: las flechas cambian de sala */
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
   const v = VISTAS[(VISTAS.indexOf(S.vista) + (e.key === 'ArrowRight' ? 1 : VISTAS.length - 1)) % VISTAS.length];
-  setVista(v); $('#t-' + v).focus();
+  irSala(v); $('#t-' + v).focus();
   e.preventDefault(); e.stopPropagation();
 });
-for (const v of VISTAS) $('#t-' + v).addEventListener('click', () => { quitarPista(); setVista(v); });
-for (const [sel, f] of [['#b-suelta', () => ponCaer('suelta')], ['#b-anda', andar], ['#b-ahora', ponAhora], ['#b-antes', () => salta(-1)], ['#b-luego', () => salta(1)], ['#b-datos', () => abrirFicha(laDeAqui())]]) $(sel).addEventListener('click', f);
-rH.addEventListener('input', () => ponH(+rH.value)); rD.addEventListener('input', () => ponD(+rD.value)); sP.addEventListener('change', () => ponPuerto(sP.value));
-rT.addEventListener('input', () => { quitarPista(); const q = P(); if (S.vista === 'mar') { const d = mandoDia(); ponT(d.a + +rT.value * PASO); } else masDias(+rT.value - new Date(local(S.t, q.tz)).getUTCDate()); });
+for (const v of VISTAS) $('#t-' + v).addEventListener('click', () => irSala(v));
+for (const [sel, f] of [['#b-suelta', soltar], ['#b-anda', siNo(andar)], ['#b-ahora', ponAhora], ['#b-antes', () => salta(-1)], ['#b-luego', () => salta(1)], ['#b-datos', () => abrirFicha(laDeAqui())]]) $(sel).addEventListener('click', f);
+rH.addEventListener('input', siNo(() => ponH(+rH.value))); rD.addEventListener('input', siNo(() => ponD(+rD.value))); sP.addEventListener('change', () => ponPuerto(sP.value));
+rT.addEventListener('input', () => { const q = P(); if (S.vista === 'mar') { const d = mandoDia(); ponT(d.a + +rT.value * PASO); } else masDias(+rT.value - new Date(local(S.t, q.tz)).getUTCDate()); });
 /* con el teclado puesto en un mando, mayúsculas y Re Pág y Av Pág dan pasos largos, como fuera de él */
 for (const [r, mueve] of [[rH, deLado], [rT, deLado], [rD, (d, m) => ponD(S.d + d * (m ? 5000 : 500))]]) r.addEventListener('keydown', e => {
   const d = { ArrowRight: 1, ArrowUp: 1, PageUp: 1, ArrowLeft: -1, ArrowDown: -1, PageDown: -1 }[e.key];
   if (!d || e.ctrlKey || e.metaKey || e.altKey) return;
-  mueve(d, e.shiftKey || e.key.startsWith('Page')); e.preventDefault(); quitarPista();
+  mueve(d, e.shiftKey || e.key.startsWith('Page')); e.preventDefault();
 });
 function alPulsar(sel, vale, f) { $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (b && vale.includes(b.dataset.v)) f(b.dataset.v); }); }
-alPulsar('#v-caer', MODOS.caer, ponCaer); alPulsar('#v-mar', MODOS.mar, ponMar);
+alPulsar('#v-caer', MODOS.caer, siNo(ponCaer)); alPulsar('#v-mar', MODOS.mar, ponMar);
 $('#fi-prev').addEventListener('click', () => vecina(-1)); $('#fi-next').addEventListener('click', () => vecina(1));
 dFicha.addEventListener('close', () => { S.ficha = null; S.dirty = true; });
 $('#b-tour').addEventListener('click', () => { if (S.paso >= 0) cerrarRecorrido(); else irPaso(0); });
@@ -810,14 +878,19 @@ for (const b of $$('dialog .x')) b.addEventListener('click', () => b.closest('di
 for (const d of $$('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });
 
 /* ---------- pista ---------- */
-/* La primera vez que se entra en las salas 2 y 3 se dice qué se arrastra. Se va al primer gesto, o al rato. */
-const hint = $('#hint'), dadas = new Set(); let pista = 0;
-function darPista() {
-  quitarPista(); if (!S.listo || S.paso >= 0 || S.vista === 'caer' || dadas.has(S.vista)) return; dadas.add(S.vista);
-  txt(hint, prose(T.ui['pista.' + S.vista])); hint.classList.remove('off'); pista = setTimeout(quitarPista, 9000); ponerPista();
+/* Lo primero que se puede hacer, dicho junto al botón con el que se hace. Solo en la escena de partida: quien llega por un enlace, o vuelve
+   a donde lo dejó, ya sabe a qué viene. Se va con el primer cambio, o al rato, y no queda en la página */
+let hint = $('#hint');
+function ponerPista() {
+  if (!hint || !L.caer) return; const b = $('#b-suelta').getBoundingClientRect(), st = hint.style, t = L.caer.tit, fin = t && t.izq ? t.izq - 14 : S.W - 12; st.maxWidth = S.mob ? S.W - b.right - 22 + 'px' : ''; const w = hint.offsetWidth, h = hint.offsetHeight;
+  /* en columna, al lado del botón, donde su fila está vacía, si cabe en dos renglones; en lo demás, encima, entre la escala y el titular, si cabe */
+  const x = S.mob ? b.right + 10 : clamp(b.left + (b.width - w) / 2, L.caer.libre, fin - w), y = S.mob ? b.top + (b.height - h) / 2 : G.bot - h - 4;
+  st.left = x + 'px'; st.top = y + 'px'; st.visibility = (S.mob ? h > 50 : x + w > fin) ? 'hidden' : '';
 }
-function ponerPista() { const o = L.corro || L.mapa; if (hint.classList.contains('off') || !o) return; const a = hint.offsetWidth / 2 + 10; hint.style.left = clamp(o.x + o.w / 2, a, Math.max(a, S.W - a)) + 'px'; hint.style.top = o.y + o.h - (L.corro ? 44 : 52) + 'px'; }
-function quitarPista() { clearTimeout(pista); hint.classList.add('off'); }
+function quitarPista(ya) {
+  if (!hint) return; const h = hint; hint = null; if (ya === true) { h.remove(); return; }
+  h.classList.add('off'); setTimeout(() => h.remove(), 800);
+}
 
 /* ---------- arranque ---------- */
 addEventListener('resize', () => { measure(); if (S.ficha) pintarFicha(); });
@@ -838,11 +911,11 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { me
 /* un peso de letra que solo usa el dibujo se pide al escribir con él y llega cuando ya está pintado: hay que volver a pintar */
 if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { measure(); });
 (function start() {
-  montarControles();
-  let o = leer(location.hash.slice(1)); if (!o) { try { o = leer(localStorage.getItem(CLAVE)); } catch (e) {} }
-  if (o) aplicar(o);
-  setVista(S.vista, true);
-  S.hash = location.hash.slice(1) || null; S.listo = true;
+  montarControles(); const partida = estado(), pide = location.hash.slice(1);
+  let o = leer(pide); if (!o) { try { o = leer(localStorage.getItem(CLAVE)); } catch (e) {} }
+  if (o) aplicar(o); if (pide || estado() !== partida) quitarPista(true);
+  setVista(S.vista, true); if (hint) { hint.classList.remove('off'); setTimeout(quitarPista, 12000); }
+  if (pide) corregirHash(pide); S.listo = true;
   /* el atlas se despliega con la página ya pintada: cuesta un rato, y solo hace falta en la sala 3. La primera frase de «Dónde
      coinciden» lleva una cifra que sale de él y llega ahora: hay que volver a medir */
   requestAnimationFrame(() => setTimeout(() => sinGuardar(() => { desplegar(); mapa.ya = ''; lecturaDe = ''; rehacer(); }), 30));

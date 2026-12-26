@@ -2,6 +2,7 @@
   color-scheme:dark;
   --void:#070b1c;--void2:#0d1330;
   --ink:#eef0ff;--dust:#99a2cc;--line:rgba(255,255,255,.12);
+  --activo:#c6cdee;--borde:rgba(255,255,255,.4);      /* lo que se puede pulsar y no está elegido: más claro que un texto secundario, y su contorno, a más de 3:1 */
   --glass:rgba(10,14,36,.78);--glass2:rgba(13,18,46,.94);
   --tint:#ff9a6a;             /* acento de la sala (lo pone mareas-app.js): naranja en la 1, el amarillo del Sol en la 2 y el cian del mar en la 3 */
   --elegido:var(--ink);       /* la opción elegida de un conmutador, en blanco: el acento es de la sala que se ve (base-controles.css) */
@@ -48,7 +49,7 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .banda{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;pointer-events:none}
 .banda>*{pointer-events:auto}
 .salas,.seg{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--glass)}
-.salas button,.seg button{border:0;background:transparent;border-radius:999px;padding:7px 15px 7px 9px;cursor:pointer;font-weight:600;font-size:14px;color:var(--dust);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.salas button,.seg button{border:0;background:transparent;border-radius:999px;padding:7px 15px 7px 9px;cursor:pointer;font-weight:600;font-size:14px;color:var(--activo);display:flex;align-items:center;gap:8px;white-space:nowrap}
 .salas b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid currentColor;font-family:var(--f-display);font-size:12px;font-weight:700;line-height:1}
 .salas button:hover,.seg button:hover{color:var(--ink)}
 .salas button[aria-selected="true"]{background:var(--tint);color:#071020}
@@ -114,7 +115,7 @@ input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;ba
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--tint);border:2px solid var(--void);margin-top:-7px}
 input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}
 input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--tint);border:2px solid var(--void)}
-.chipb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--dust);transition:background .15s,color .15s}
+.chipb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--borde);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--activo);transition:background .15s,color .15s}
 .chipb:hover{color:var(--ink);background:rgba(255,255,255,.06)}
 .chipb.redondo{padding:5px 11px;font-size:15px;line-height:1.2}
 .pie{display:flex;align-items:center;gap:20px;min-height:36px}      /* aunque la lectura sea corta, el botón queda a 44 px de los de encima */
@@ -177,7 +178,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .fi-nav .chipb{min-width:40px;justify-content:center}
 
 /* varios */
-#hint{position:fixed;left:50%;top:50%;transform:translate(-50%,0);background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13.5px;pointer-events:none;z-index:4;transition:opacity .6s;white-space:nowrap}
+#hint{position:fixed;left:0;top:0;background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:13.5px;pointer-events:none;z-index:6;transition:opacity .6s;white-space:nowrap}      /* dónde va lo dice mareas-app.js (ponerPista) */
 #hint.off{opacity:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
@@ -215,7 +216,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .chipb{padding:5px 10px}
   .lectura{font-size:13px;min-height:4.35em;overflow:visible}      /* sin «hidden», que haría de ella una caja aparte y no rodearía al botón */
   .vec{display:none}
-  #hint{white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 48px);border-radius:16px}
+  #hint{white-space:normal;text-wrap:balance;width:max-content;border-radius:14px;padding:5px 11px;font-size:13px;line-height:1.35}
   dialog.ficha{margin:auto auto 0;width:100%;max-width:100%;max-height:min(72vh,620px);border-radius:20px 20px 0 0;border-width:1px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 }
 @media (max-width:380px){
@@ -270,6 +271,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .low .btn{padding:5px 13px;font-size:13.5px}
 .low .chipb{padding:4px 10px}
 .low .vec{display:none}
+.low #hint{padding:4px 14px;font-size:13px}
 .low .campo{flex:1 1 150px;max-width:none;gap:8px}
 .low .campo label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .low .campo input{width:64px;min-width:64px;flex-basis:64px}

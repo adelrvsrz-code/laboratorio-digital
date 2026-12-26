@@ -284,7 +284,7 @@ const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]
 /* los textos que pide la lógica: los que nombra y los que salen de una clave calculada, que van aquí uno a uno */
 const CALCULADAS = {
   'T.ui[k]': ['cv.navega', 'cv.atlas'], "T.ui[k + '.c']": ['cv.navega.c', 'cv.atlas.c'], "T.ui[q.atlas ? 'lec.atlas' : 'lec.navega']": ['lec.atlas', 'lec.navega'], "T.ui[S.juega ? 'para' : 'anda.' + S.vista]": ['para', ...VISTAS.map(v => 'anda.' + v)], "T.ui['escena.' + S.vista]": VISTAS.map(v => 'escena.' + v),
-  "T.ui['pista.' + S.vista]": ['pista.luna-y-sol', 'pista.mar'], "T.ui[k + (S.vista === 'mar' ? '.dia' : '.mes')]": ['antes.dia', 'antes.mes', 'luego.dia', 'luego.mes'], "T.ui['fi.' + k]": ['tipo', 'retraso', 'mayor', 'anos', 'lejos', 'luna', 'sol', 'distancia', 'mar', 'azar', 'tropico'].map(k => 'fi.' + k),
+  "T.ui[k + (S.vista === 'mar' ? '.dia' : '.mes')]": ['antes.dia', 'antes.mes', 'luego.dia', 'luego.mes'], "T.ui['fi.' + k]": ['tipo', 'retraso', 'mayor', 'anos', 'lejos', 'luna', 'sol', 'distancia', 'mar', 'azar', 'tropico'].map(k => 'fi.' + k),
 }, FRASES = { 'T.f[f]': ['cvDeLuna', 'cvDeSol', 'cvDeAmbos'] };
 const pide = [...codigo.matchAll(/T\.ui\[(?:'([^']+)'|(?:[^\[\]]|\[[^\]]*\])+?)\]/g)].map(m => [m[0], /^T\.ui\['[^']+'\]$/.test(m[0]) ? m[1] : null]);
 for (const x of new Set(pide.filter(q => q[1] === null).map(q => q[0]))) if (!(x in CALCULADAS)) fail('mareas-app.js pide un texto con una clave calculada que esta comprobación no sigue:', x);
@@ -312,6 +312,12 @@ for (const [, a, b] of codigo.matchAll(/'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)
   if (!/const porId = l => \{ const o = Object\.create\(null\);/.test(app) || !/const PUERTO = porId\(PUERTOS\), FICHA = porId\(FICHAS\);/.test(app)) fail('mareas-app.js debe buscar lo que trae un enlace en catálogos sin prototipo');
   if (!/\nfunction leer\(str\) \{[\s\S]*?if \(!VISTAS\.includes\(v\)\) return null;[\s\S]*?const o = Object\.create\(null\);[\s\S]*?\n\}\n/.test(app)) fail('mareas-app.js debe leer el enlace en un objeto sin prototipo');
   for (const trozo of ['o.p in PUERTO ? o.p : INICIAL.p', "o.vista === 'caer' && MODOS.caer.includes(o.v) ? o.v : INICIAL.caer", "o.vista === 'mar' && MODOS.mar.includes(o.v) ? o.v : INICIAL.mar", 'num(o.h, 0, CAIDA.max, CAIDA.paso, INICIAL.h)', 'num(o.d, LEJOS.min, LEJOS.max, LEJOS.paso, INICIAL.d)', "/^\\d{1,6}$/.test(s || '') && +s >= a && +s <= b ?", '!(t >= T0 && t <= T1)']) if (!codigo.includes(trozo)) fail('mareas-app.js ya no valida lo que trae el enlace, o lo hace de otra manera: revisar esta comprobación:', trozo); }
+/* y una manera de mirar abre su sala con ella puesta; lo que no es ni una cosa ni otra no abre nada */
+{ const f = (/\nfunction leer\(str\) \{[\s\S]*?\n\}\n/.exec(app) || [''])[0], leer = vm.runInNewContext(`(() => { const VISTAS = ${j(VISTAS)}, MODOS = ${j(MODOS)}; ${f} return s => { const o = leer(s); return o && Object.assign({}, o); }; })()`);
+  for (const [s, o] of [['caer', { vista: 'caer' }], ['caer&v=tierra&h=60', { vista: 'caer', v: 'tierra', h: '60' }], ['suelta', { vista: 'caer', v: 'suelta' }], ['dibujo&p=brest', { vista: 'mar', p: 'brest', v: 'dibujo' }], ['acierto&v=real', { vista: 'mar', v: 'acierto' }], ['', null], ['xyz', null], ['caer2', null], ['constructor', null], ['__proto__', null], ['&v=suelta', null]])
+    if (j(leer(s)) !== j(o)) fail('mareas-app.js: el enlace', j(s), 'se lee', j(leer(s)), 'y debería ser', j(o));
+  for (const m of [...MODOS.caer, ...MODOS.mar]) if ((leer(m) || {}).v !== m || VISTAS.includes(m)) fail('mareas-app.js: la manera de mirar', m, 'no abre su sala');
+  if (!/ partes: 'modos',/.test(build)) fail('mareas-build.js debe dar el nombre de cada manera de mirar, para que también la abra'); }
 /* con algo en marcha, el enlace pasa a ser el de la escena nueva en cuanto cambia, sin esperar a que pare; la hora que corre no cuenta */
 { const trozo = (/\nconst escena = [^\n]*\nconst toca = [^\n]*\n/.exec(app) || [''])[0];
   if (!trozo || !/\n  if \(toca\(t\)\) guardar\(\);\n/.test(app)) fail('mareas-app.js: no encuentro «escena» y «toca», que deciden cuándo se escribe el enlace');
@@ -327,7 +333,7 @@ for (const [, a, b] of codigo.matchAll(/'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)
     for (const [antes, pone] of [[0, 1234], [777, 1234], [777, 0]]) { const [dentro, despues] = prueba(antes, pone); if (dentro !== antes || despues !== antes) fail('mareas-app.js: «sinGuardar» debe dejar como estaba lo que esperaba para guardarse:', antes, pone, despues); } }
   if (!/\n  if \(S\.vivo && !S\.juega && t > minuto\) \{ minuto = t \+ 5000; const n = ahora\(\); if \(n !== S\.t\) \{ S\.t = n; sinGuardar\(recalc\); \} \}/.test(codigo)) fail('mareas-app.js: la hora de ahora mismo, al correr, no debe escribir el enlace: su «recalc» va dentro de «sinGuardar»');
   /* al arrancar, después de «S.listo = true» nada vuelve a medir ni a calcular si no es dentro de «sinGuardar» */
-  const arranque = (/\n  S\.hash = location\.hash\.slice\(1\) \|\| null; S\.listo = true;\n([\s\S]*?)\n\}\)\(\);\n/.exec(codigo) || [])[1];
+  const arranque = (/\n  if \(pide\) corregirHash\(pide\); S\.listo = true;\n([\s\S]*?)\n\}\)\(\);\n/.exec(codigo) || [])[1];
   if (arranque == null) fail('mareas-app.js: no encuentro el final del arranque, tras «S.listo = true»');
   else { if (!/sinGuardar\(\(\) => \{ desplegar\(\); [^\n]*rehacer\(\); \}\)/.test(arranque)) fail('mareas-app.js: al arrancar, desplegar el atlas y volver a medir van dentro de «sinGuardar»: si no, escriben el enlace');
     const fuera = arranque.replace(/sinGuardar\(\(\) => \{[^\n]*?\}\)/g, ''); if (/\b(rehacer|recalc|setVista|guardarLuego|guardar)\(/.test(fuera)) fail('mareas-app.js: tras «S.listo = true», el arranque hace algo que escribe el enlace sin que nadie toque nada:', fuera.trim().slice(0, 160)); } }
@@ -352,6 +358,8 @@ for (const [, a, b] of codigo.matchAll(/'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)
 for (const [f, curva] of [['dibMes', 'ctx.drawImage(hoja.c,'], ['dibTira', 'ctx.stroke(esta);']]) { const c = (new RegExp('\\nfunction ' + f + '\\(\\) \\{([\\s\\S]*?)\\n\\}\\n').exec(app) || [])[1] || '', i = c.indexOf(curva), j = c.indexOf('cifrasReja(eje);'); if (i < 0 || j < i) fail('mareas-app.js, ' + f + '(): las cifras de la altura van después de la curva'); }
 /* debajo de cada curva se dice siempre que no sirve para navegar, y las que salen del atlas dicen que salen de él */
 if (!/const n = prose\(otra \|\| ''\), k = P\(\)\.atlas \? 'cv\.atlas' : 'cv\.navega'/.test(app) || (codigo.match(/\baviso\(o\b/g) || []).length !== 3 || !/s\.push\(T\.ui\[q\.atlas \? 'lec\.atlas' : 'lec\.navega'\]\)/.test(app)) fail('mareas-app.js debe decir debajo de cada curva que no sirve para navegar y, si sale del atlas, decirlo');
+/* y en la lectura de las dos salas con puerto: en la 2, antes de lo que se puede perder, porque las frases se quitan por el final */
+if (!/m2\(m\.muerta\[1\]\), q\.atlas\), T\.ui\[q\.atlas \? 'lec\.atlas' : 'lec\.navega'\], T\.ui\['lec\.tarda'\]\];/.test(app) || !/de = S\.mar === 'dibujo' \? 'dibujo' : q\.atlas \? 'atlas' : 'cuenta'/.test(app)) fail('mareas-app.js debe decir en la lectura de las salas 2 y 3 si la marea sale de una cuenta o de los satélites');
 /* las notas del sitio conocen esta exposición con las rutas del ensamblado, y aceptan los enlaces que escribe mareas-app.js (estado()) y
    ninguno que no valga */
 {
@@ -384,7 +392,7 @@ if (langs[0] !== 'es') fail('falta mareas-textos.es.js');
    que no esté aquí es un error. Los nombres propios llevan las suyas (EOT20, FES2014, DE440) */
 const DOS = 2, NOCHEBUENA = [24, 2026], ACIERTA = Math.round(CIEN * VERDE), PANAMA = [Math.round(KM_PANAMA), Math.round(BALBOA / COLON)], SOL = Math.round(VECES_SOL), EOT20 = [20, 2021], metros = x => redondo(x, 2);
 const DEBE = {
-  'ui «titulo»': [DOS], 'ui «descripcion»': [DOS, ACIERTA, CIEN], 'ui «fi.tropico»': [30], 'ui «lec.dos»': [DOS], 'ui «lec.tarda»': [Math.ceil(EDAD[EDAD.length >> 1])], 'ui «ayuda.tocar.que»': [CUANTOS],
+  'ui «titulo»': [DOS], 'ui «descripcion»': [DOS, ACIERTA, CIEN], 'ui «fi.tropico»': [30], 'ui «cv.mareas»': [DOS], 'ui «lec.tarda»': [Math.ceil(EDAD[EDAD.length >> 1])], 'ui «ayuda.tocar.que»': [CUANTOS],
   'tipos.dos': [DOS], 'tipos.mixta': [DOS], 'tipos.casi': [DOS],
   'historias.tarifa': [...NOCHEBUENA, metros(CADIZ), metros(N24('tarifa')), cm(N24('malaga'))], 'historias.estocolmo': [cm(mayor(delAno('estocolmo').map(e => e[1])))], 'historias.avonmouth': [13], 'historias.balboa': PANAMA, 'historias.colon': PANAMA,
   'historias.spencers-island': [16],                                                                   /* Servicio Hidrográfico de Canadá: 16 m en la cuenca de Minas */
@@ -404,24 +412,26 @@ const ARGS = (F, T) => {
   const m = (x, d = 0) => F.withUnit(F.fixed(x, d), 'm'), c = x => F.withUnit(F.fixed(x, 0), 'cm'), km = x => F.withUnit(F.fixed(x, 0), 'km'), a = T.puertos.cadiz[0], b = T.puertos.brest[0], h = '1 h 35 min', r = '20 min';
   return {
     paso: [[3, 11], [10, 12]], vozHora: [['14:35', '24'], ['1:20', '3']],
-    cvLuna: [[km(384400)], [km(356400)]], cvDeLuna: [[c(54)], [c(62)]], cvDeSol: [[c(25)], [c(24)]], cvDeAmbos: [[c(93)], [c(25)]], cvMas: [[m(65.8, 1)], [m(21.5, 1)]], cvMenos: [[m(62.6, 1)], [m(21.5, 1)]], cvEscala: [[m(500)], [m(50)]],
+    cvMarea: [[m(43)], [m(50)]], cvLuna: [[km(384400)], [km(356400)]], cvDeLuna: [[c(54)], [c(62)]], cvDeSol: [[c(25)], [c(24)]], cvDeAmbos: [[c(93)], [c(25)]], cvMas: [[m(65.8, 1)], [m(21.5, 1)]], cvMenos: [[m(62.6, 1)], [m(21.5, 1)]], cvEscala: [[m(500)], [m(50)]],
     cvDe: [['16'], ['5']], cvAcierto: [['16'], ['5']], cvAciertoC: [['16'], ['5']], cvHoy: [[a], [b]], cvUna: [[a], [b]], cvRetraso: [[a, true], [b, false]], cvAhora: [[a, true], [b, false]], cvVa: [['14:35', true], ['1:20', false]],
-    lecClavada: [[m(21.5, 1)], [m(25, 1)]], lecUna: [[m(43)], [m(50)]], lecSuelta: [['3 h', m(1935), m(2001), m(1872)], [h, m(540), m(558), m(522)]], lecTierra: [['3 h', m(65.8, 1), m(62.6, 1)], [h, m(18.4, 1), m(17.5, 1)]],
+    lecClavada: [[m(43)], [m(50)]], lecUna: [[m(21.5, 1)], [m(25, 1)]], lecSuelta: [['3 h', m(1935), m(2001), m(1872)], [h, m(540), m(558), m(522)]], lecTierra: [['3 h', m(65.8, 1), m(62.6, 1)], [h, m(18.4, 1), m(17.5, 1)]],
     lecDibujo: [[T.fases.llena, 'juntos', c(93), c(67)], [T.fases.cuarto1, 'cruzados', c(25), c(49)], [T.fases.crece2, 'suma', c(84), c(66)], [T.fases.crece1, 'resta', c(39), c(51)], [T.fases.mengua1, 'igual', c(60), c(60)]],
-    lecDibujoC: [[T.fases.llena, 'juntos', c(93)], [T.fases.cuarto1, 'cruzados', c(25)], [T.fases.crece2, 'suma', c(84)], [T.fases.crece1, 'resta', c(39)], [T.fases.mengua1, 'igual', c(60)]], lecMes: [[a, m(3.16, 2), '26', m(3.37, 2), '18', m(1.53, 2)], [b, m(6.08, 2), '1', m(7.11, 2), '23', m(2.42, 2)]],
-    lecAcierto: [['16'], ['5']], lecRetraso: [[a, h, 95], [b, r, -20], [a, r, 0]], lecUnaAlDia: [[a], [b]], lecAltura: [[a, m(1.2, 2), 1, true, false], [b, m(2.05, 2), -1, false, true], [a, m(1.2, 2), -1, false, false], [b, m(.3, 2), 1, true, true], [a, m(0, 2), 0, false, false], [b, m(0, 2), 0, true, true]],
-    lecAlturaC: [[m(1.2, 2), 1, false], [m(2.05, 2), -1, true], [m(1.2, 2), -1, false], [m(.3, 2), 1, true], [m(0, 2), 0, false], [m(0, 2), 0, true]], lecVa: [['14:35', h, 95], ['1:20', r, -20], ['14:35', r, 0]],
+    lecDibujoC: [[T.fases.llena, 'juntos', c(93)], [T.fases.cuarto1, 'cruzados', c(25)], [T.fases.crece2, 'suma', c(84)], [T.fases.crece1, 'resta', c(39)], [T.fases.mengua1, 'igual', c(60)]], lecMes: [[a, m(3.16, 2), '26', m(3.37, 2), '18', m(1.53, 2), false], [b, m(6.08, 2), '1', m(7.11, 2), '23', m(2.42, 2), true]],
+    lecAcierto: [['16'], ['5']], lecRetraso: [[a, h, 95], [b, r, -20], [a, r, 0]], lecUnaAlDia: [[a], [b]], lecAltura: [[a, m(1.2, 2), 1, true, 'cuenta'], [b, m(2.05, 2), -1, false, 'dibujo'], [a, m(1.2, 2), -1, false, 'atlas'], [b, m(.3, 2), 1, true, 'dibujo'], [a, m(0, 2), 0, false, 'cuenta'], [b, m(0, 2), 0, true, 'atlas']],
+    lecAlturaC: [[m(1.2, 2), 1, 'cuenta'], [m(2.05, 2), -1, 'dibujo'], [m(1.2, 2), -1, 'atlas'], [m(.3, 2), 1, 'dibujo'], [m(0, 2), 0, 'cuenta'], [m(0, 2), 0, 'atlas']], lecVa: [['14:35', h, 95], ['1:20', r, -20], ['14:35', r, 0]],
     retraso: [[h, 95], [r, -20], [r, 0]], mayor: [[m(3.69, 2), '26'], [m(6.71, 2), '3']], anos: [[1990, 2018], [2005, 2021]], midio: [[QUIEN.IEO], [QUIEN.BOM]],
   };
 };
 /* las cifras que una frase pone por su cuenta, además de las que recibe escritas; y las que recibe y no dice: el retraso, cuando la
    pleamar llega con la Luna */
-const PONE = { paso: (i, n) => [i, n], cvDe: () => [CIEN], cvAcierto: () => [CIEN], cvAciertoC: () => [CIEN], lecAcierto: () => [CIEN], lecTierra: () => [DOS], anos: (a, b) => [a, b], midio: () => [4, 2025] };
+const PONE = { paso: (i, n) => [i, n], cvDe: () => [CIEN], cvAcierto: () => [CIEN], cvAciertoC: () => [CIEN], lecAcierto: () => [CIEN], lecSuelta: () => [DOS], lecTierra: () => [DOS], anos: (a, b) => [a, b], midio: () => [4, 2025] };
 const CALLA = { lecDibujo: a => ['suma', 'resta'].includes(a[1]) ? [a[2], a[3]] : [a[2]], lecRetraso: a => a[2] === 0 ? [] : a, lecAltura: a => a[2] === 0 ? [] : [a[1]], lecAlturaC: a => a[1] === 0 ? [] : [a[0]], lecVa: a => a[2] === 0 ? [a[0]] : a, retraso: a => a[1] === 0 ? [] : a };
 /* lo mismo dicho de más largo a más corto: el dibujo, y la lectura si no le cabe ni la primera frase, ponen lo primero que cabe */
 const CORTAS = [['ui', 'cv.navega', 'cv.navega.c'], ['ui', 'cv.atlas', 'cv.atlas.c'], ['ui', 'cv.pleamar', 'cv.pleamar.c'], ['ui', 'cv.quieto', 'cv.quieto.c'], ['f', 'cvAcierto', 'cvAciertoC'], ['f', 'lecDibujo', 'lecDibujoC'], ['f', 'lecAltura', 'lecAlturaC']];
-/* lo que no puede faltar por mucho que se acorte: que no sirve para navegar y que la curva es de satélite; y lo que hace el Sol cada día */
-const DICE = { es: { navegar: /no sirve para navegar/i, satelite: /satélite/, luna: /con la Luna/, suma: /el Sol ayuda a la Luna/, resta: /el Sol estorba a la Luna/, igual: /el Sol ni ayuda ni estorba a la Luna/ }, en: { navegar: /not for navigation/i, satelite: /satellite/, luna: /with the Moon/, suma: /the Sun helps it:/, resta: /the Sun hinders it:/, igual: /the Sun neither helps nor hinders it:/ } };
+/* lo que no puede faltar por mucho que se acorte: que no sirve para navegar, que la curva es de satélite y, en la misma frase que una cifra, de
+   dónde sale, porque la lectura se queda con la primera donde falta sitio; y lo que hace el Sol cada día. DE: de qué sale cada frase con cifras */
+const DE = { cvMarea: () => 'cuenta', lecClavada: () => 'cuenta', lecSuelta: () => 'cuenta', lecTierra: () => 'cuenta', lecDibujo: () => 'dibujo', lecDibujoC: () => 'dibujo', lecMes: a => a[6] ? 'satelite' : 'cuenta', lecAcierto: () => 'satelite', lecAltura: a => a[4] === 'atlas' ? 'satelite' : a[4], lecAlturaC: a => a[2] === 'atlas' ? 'satelite' : a[2] };
+const DICE = { es: { cuenta: /la cuenta/i, dibujo: /dibujo/, navegar: /no sirve para navegar/i, satelite: /satélite/, luna: /con la Luna/, suma: /el Sol ayuda a la Luna/, resta: /el Sol estorba a la Luna/, igual: /el Sol ni ayuda ni estorba a la Luna/ }, en: { cuenta: /calculation/i, dibujo: /drawing/, navegar: /not for navigation/i, satelite: /satellite/, luna: /with the Moon/, suma: /the Sun helps it:/, resta: /the Sun hinders it:/, igual: /the Sun neither helps nor hinders it:/ } };
 /* los puertos que nombra cada texto, en los dos idiomas los mismos; si nombra uno que no está aquí, o deja de nombrarlo, se dice */
 const NOMBRA = { 'historias.alicante': 'alicante', 'historias.tarifa': 'cadiz malaga', 'historias.balboa': 'colon', 'historias.colon': 'balboa', 'notas.maestros.d': 'cadiz', 'notas.relojes.d': 'alicante hong-kong ijmuiden san-felipe vigo', 'pasos.muertas.d': 'cadiz', 'pasos.empate.d': 'port-adelaide', 'pasos.panama.d': 'balboa colon', 'pasos.compas.d': 'alicante tasiujaq' };
 /* las cuentas dichas con palabras, que no se ven como cifras: en qué textos están. Son las que «creer» acaba de repasar */
@@ -463,6 +473,7 @@ for (const lang of langs) {
     if (T.f[k].length !== args[k][0].length) err('f.' + k, 'no recibe', args[k][0].length, 'datos'); const usados = new Set();
     args[k].forEach((a, i) => { const s = T.f[k](...a); if (typeof s !== 'string' || !s.trim() || /undefined|NaN|\[object|null/.test(s)) err('f.' + k, 'no da un texto válido:', s); todos.push([`f.${k} (caso ${i + 1})`, s]);
       a.forEach((v, n) => { const b = a.slice(); b[n] = otro(v); if (T.f[k](...b) !== s) usados.add(n); });
+      if (DE[k] && !DICE[lang][DE[k](a)].test(s)) err('f.' + k, 'no dice de dónde sale su cifra (' + DE[k](a) + '):', s);
       /* no dice más cifras que las que recibe y las que le tocan */
       const recibe = CALLA[k] ? CALLA[k](a) : a, dice = figures(s, lang), quiere = enOrden(recibe.flatMap(v => typeof v === 'string' ? figures(v, lang) : []).concat(PONE[k] ? PONE[k](...a) : [])); if (!iguales([...new Set(dice)], [...new Set(quiere)])) err('f.' + k, 'dice', j(dice), 'y debería decir', j(quiere)); });
     /* usa todos sus argumentos: en algún caso, si se le cambia uno, la frase cambia */
@@ -474,9 +485,10 @@ for (const lang of langs) {
   for (const k of ['cv.atlas', 'cv.atlas.c', 'lec.atlas']) if (!DICE[lang].satelite.test(T.ui[k])) err('ui «' + k + '» no dice que la curva sale de los satélites');
   for (const k of ['cvAcierto', 'cvAciertoC']) if (!DICE[lang].luna.test(T.f[k]('9'))) err('f.' + k, 'no dice que la pleamar llega con la Luna');
   for (const f of ['lecDibujo', 'lecDibujoC']) for (const k of ['suma', 'resta', 'igual']) if (!DICE[lang][k].test(T.f[f](T.fases.crece1, k, ...['9', '5'].slice(0, T.f[f].length - 2)))) err('f.' + f, 'no dice lo que hace el Sol cuando', k);
+  for (const k of Object.keys(DE)) if (!(k in T.f)) err('ya no hay una frase', k, 'que diga de dónde sale su cifra');
   if (!/naveg|navig/.test(T.ui['ayuda.rigor'])) err('la ayuda no dice que no sirve para navegar');
   /* las horas y los ordinales: «la 1:20» y «las 14:35»; «1st», «2nd», «3rd», «11th»… */
-  if (lang === 'es') { for (const f of [h => T.f.cvVa(h, true), h => T.f.lecVa(h, '20 min', 20)]) for (const [h, l] of [['1:05', 'la 1:05'], ['14:35', 'las 14:35'], ['0:10', 'las 0:10'], ['10:00', 'las 10:00'], ['21:15', 'las 21:15']]) if (!f(h).includes('de ' + l)) err('una hora no lleva su artículo:', f(h)); }
+  if (lang === 'es') { for (const [f, de] of [[h => T.f.cvVa(h, true), 'de '], [h => T.f.lecVa(h, '20 min', 20), 'a ']]) for (const [h, l] of [['1:05', 'la 1:05'], ['14:35', 'las 14:35'], ['0:10', 'las 0:10'], ['10:00', 'las 10:00'], ['21:15', 'las 21:15']]) if (!f(h).includes(de + l)) err('una hora no lleva su artículo:', f(h)); }
   if (lang === 'en') for (let d = 1; d <= 31; d++) { const fin = d % 10 === 1 && d !== 11 ? 'st' : d % 10 === 2 && d !== 12 ? 'nd' : d % 10 === 3 && d !== 13 ? 'rd' : 'th', s = T.f.lecMes('A', '1 m', String(d), '2 m', String(d), '3 m'); if (s.split('the ' + d + fin).length !== 3) err('un día no lleva su terminación:', s); }
   T.todos = Object.fromEntries(todos);
   /* cada texto dice las cifras que salen de los datos, y ninguna más. De cada nota, el título y el texto juntos */
