@@ -69,13 +69,15 @@ input[type=range]:focus-visible{outline-offset:-8px;border-radius:16px}
   .top.dos .brand{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
   .top.dos .tools{flex:1 1 100%;justify-content:space-between}
 }
-/* .top.cuatro, para una de cuatro: lo mismo, pero solo en los móviles más estrechos, donde los enlaces no caben debajo del título */
-@media (max-width:389px) and (orientation:portrait){
+/* .top.cuatro, para una de cuatro: lo mismo, pero solo en los móviles más estrechos, donde los enlaces no caben debajo del título. Desde
+   384 px caben con los iconos algo más juntos */
+@media (max-width:383px) and (orientation:portrait){
   .top.cuatro{flex-wrap:wrap;gap:6px 8px}
   .top.cuatro .brand{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
   .top.cuatro .tools{flex:1 1 100%;justify-content:space-between}
   .top.cuatro .idioma{margin:0}
 }
+@media (min-width:384px) and (max-width:389px) and (orientation:portrait){.top.cuatro .tools{gap:2px}}
 @media (max-width:380px){
   .tools{gap:2px}
   .tools .ib svg{width:32px;height:32px;padding:7px}
