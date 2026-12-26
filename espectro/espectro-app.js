@@ -47,6 +47,7 @@ const fmtKm = km => F.withUnit(km < 10 ? fmt(Math.round(km), 1) : km < 100 ? fmt
 
 /* ---------- datos ---------- */
 const F0 = 0, F1 = 30;   // límites del dial: de 1 Hz a 10³⁰ Hz, en log10
+const CERCA = 7;         // a menos de estos píxeles de la aguja, una ficha se ilumina en el dial
 const ALL = ITEMS.map(o => {
   const r = Array.isArray(o.f), lo = r ? Math.min(o.f[0], o.f[1]) : o.f, hi = r ? Math.max(o.f[0], o.f[1]) : o.f;
   const tx = T.fichas[o.id];
@@ -70,9 +71,9 @@ function altBand(l, hw) {            // l: lg de la frecuencia central; hw: semi
 
 /* ---------- estado ---------- */
 const S = { W: 1, H: 1, mob: false, low: false, slim: false, rows: 2, c: 14.75, tc: 14.75, ppd: 120, tppd: 120, pmin: 30, pmax: 1600,
-  yTop: 80, y500: 120, yGround: 400, yDial: 450, strip: 18, sel: null, hover: null, focal: null, band: -1,
-  hits: [], bars: [], tour: false, ti: 0, hold: 0, lastT: 0, dirty: true, saveAt: 0, saved: '', moved: false };
-const stage = $('#stage');
+  yTop: 80, y500: 120, yGround: 400, yDial: 450, strip: 18, lado: 0, sel: null, hover: null, focal: null, band: -1, tramo: '', cierta: null,
+  hits: [], bars: [], tour: false, ti: 0, hold: 0, mio: null, lastT: 0, dirty: true, saveAt: 0, saved: '', moved: false };
+const stage = $('#stage'), panel = $('#panel'), root = document.documentElement;
 const X = l => S.W / 2 + (l - S.c) * S.ppd;
 const Linv = x => S.c + (x - S.W / 2) / S.ppd;
 const G = km => Math.asinh(km / 6) / Math.asinh(ATMOS.techo / 6);     // eje vertical comprimido
@@ -86,17 +87,19 @@ function tw(text, font) { const k = font + '|' + text; let w = wCache.get(k); if
 let topH = 0;
 function measure() {
   S.W = innerWidth; S.H = innerHeight; S.mob = S.W <= 760; S.low = S.H < 560; S.rows = S.low ? 1 : 2;
-  document.documentElement.classList.toggle('low', S.low);          // antes de medir el pie: cambia su altura
+  root.classList.toggle('low', S.low);                               // antes de medir el pie: cambia su altura
   S.slim = S.mob || S.low;                                           // dial de una sola escala
   const bottom = $('.bottom').offsetHeight || 80, lanes = 14 + 20 * S.rows, dial = S.slim ? 40 : 54;
   S.yDial = S.H - bottom - dial; S.yGround = S.yDial - lanes;
   /* el dibujo empieza bajo la cabecera, que se mide porque no siempre mide lo mismo: lleva el enlace de idioma, que
      puede ser un aviso más alto, y en pantallas estrechas el título puede ocupar dos líneas */
   topH = $('.top').offsetHeight;
-  S.yTop = Math.max((S.slim ? 58 : 80) + (parseFloat(getComputedStyle(document.documentElement).paddingTop) || 0), topH + (S.slim ? 4 : 18));
+  S.yTop = Math.max((S.slim ? 58 : 80) + (parseFloat(getComputedStyle(root).paddingTop) || 0), topH + (S.slim ? 4 : 18));
   S.y500 = S.yTop + (S.low ? 36 : 46);
   S.pmin = S.W / (F1 - F0 + 1); S.pmax = 1600;
   S.tppd = clamp(S.tppd, S.pmin, S.pmax); S.ppd = clamp(S.ppd, S.pmin, S.pmax);
+  S.lado = panel.offsetLeft > S.W * .4 ? panel.offsetLeft : 0;        // la ficha se abre a la derecha de la aguja; en el móvil de pie, abajo
+  { const o = S.cierta; S.cierta = null; ponCerteza(o); }             // en el pie ya no cabe lo mismo
   dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (S.W * S.H)));
   cv.width = Math.round(S.W * dpr); cv.height = Math.round(S.H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const R = (() => { let t = 2024; return () => { t = (t * 1664525 + 1013904223) >>> 0; return t / 4294967296; }; })();
@@ -148,6 +151,16 @@ function placeGround() {
   return out;
 }
 
+/* El rótulo de la aguja: qué dice y dónde va. Se coloca antes que los demás rótulos del aire, que lo esquivan, y se pinta el último */
+function rotulo({ hasta }, yS) {
+  const font = `600 12.5px ${FT}`, cx = S.W / 2, lado = S.sel && S.lado, cabe = t => tw(t, font) + 20 <= (lado ? cx - 18 : S.W - 12);
+  const txt = cabe(hasta) ? hasta : hasta.split(' · ')[0], w = tw(txt, font) + 20;      // si no cabe entero, sin la causa, que está en la ficha
+  let x = S.mob ? cx - w / 2 : cx + 12;
+  if (lado && x + w > lado - 8) x = cx - 12 - w;                       // la ficha abierta lo taparía: al otro lado
+  x = clamp(x, 6, S.W - w - 6);
+  return { txt, font, x, y: clamp(yS - (S.mob ? 34 : 13), S.yTop + 2, S.yGround - 30), w, h: 26 };
+}
+
 function draw(t) {
   const { W, yTop, y500, yGround, yDial, strip } = S;
   ctx.clearRect(0, 0, W, S.H); S.hits = []; S.bars = [];
@@ -189,18 +202,8 @@ function draw(t) {
   for (let i = 0; i < n; i++) { if (ys[i] < 0) { pen = false; continue; } if (pen) ctx.lineTo(i * step, ys[i]); else { ctx.moveTo(i * step, ys[i]); pen = true; } }
   ctx.strokeStyle = 'rgba(238,240,255,.5)'; ctx.lineWidth = 1.2; ctx.stroke();
 
-  /* eje de altitud */
-  ctx.font = `500 11.5px ${FT}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-  const arrowH = S.mob ? 37 : 42, arrowX = S.mob ? 46 : 64;      // la flecha izquierda (DOM) tapa una franja a media altura
-  ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fillRect(0, y500, W, 1);
-  ctx.fillStyle = 'rgba(153,162,204,.85)'; ctx.fillText(T.ui['eje.espacio'], 10, y500 - 9);
-  let lastY = y500 - 9;                                           // de arriba abajo; el rótulo que no cabe bajo el anterior se omite
-  for (let i = ATMOS.marcas.length - 1; i >= 0; i--) {
-    const [km, name] = ATMOS.marcas[i], y = yOf(km), ly = y - 8;
-    ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fillRect(0, y, W, 1);
-    if (ly - lastY < 13) continue; lastY = ly;
-    ctx.fillStyle = 'rgba(153,162,204,.85)'; ctx.fillText(F.withUnit(fmt(km), 'km') + (name && !S.slim ? ' · ' + T.marcas[name] : ''), Math.abs(ly - S.H / 2) < arrowH ? arrowX : 10, ly);
-  }
+  /* eje de altitud: las líneas. Lo que dice cada una va detrás de los observatorios */
+  ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fillRect(0, y500, W, 1); for (const [km] of ATMOS.marcas) ctx.fillRect(0, yOf(km), W, 1);
 
   /* suelo */
   ctx.fillStyle = '#080c22'; ctx.fillRect(0, yGround, W, yDial - yGround);
@@ -222,19 +225,34 @@ function draw(t) {
     S.bars.push({ o, x0, y0: by - 6, x1, y1: by + 8 });
   }
   for (const { o, gx, base, on } of sky) { glyph(o.g, gx, base, on ? '#fff' : o.col, on); S.hits.push({ o, x0: gx - 18, y0: base - 28, x1: gx + 18, y1: base + 8 }); }
-  const placedSky = []; ctx.font = fo; ctx.textAlign = 'left';
+  /* el sitio del rótulo de la aguja ya está cogido. Un nombre que solo lo roza con el rabo de una letra no estorba */
+  const cx = W / 2, marca = lectura(S.c), yS = yOf(marca.km), rot = rotulo(marca, yS), sitio = { x0: rot.x, x1: rot.x + rot.w, y0: rot.y + 5, y1: rot.y + rot.h - 4 };
+  const choca = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0, dibujo = u => ({ x0: u.gx - 18, x1: u.gx + 18, y0: u.base - 16, y1: u.base + 3 });
+  const placedSky = [sitio]; ctx.font = fo; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   for (const v of sky.slice().sort((a, b) => b.on - a.on || a.o.p - b.o.p || a.o.lg - b.o.lg)) {   // los más importantes eligen sitio primero
-    const w = tw(v.o.n, fo), ly = v.base - 12;
-    for (const lx of [v.gx + 20, v.gx - 20 - w]) {              // a la derecha del dibujo y, si no cabe, a la izquierda
-      const box = { x0: lx - 4, x1: lx + w + 4, y0: ly - 9, y1: ly + 9 };
+    const w = tw(v.o.n, fo), al = v.base - 12, caja = (lx, ly) => ({ lx, ly, x0: lx - 4, x1: lx + w + 4, y0: ly - 9, y1: ly + 9 }), lados = [caja(v.gx + 20, al), caja(v.gx - 20 - w, al)];
+    /* a la derecha del dibujo; si no cabe, a la izquierda; y si quien estorba es el rótulo de la aguja, encima de él y del dibujo */
+    const cima = Math.min(rot.y, v.base - (v.o.g === 'balloon' ? 26 : 18)) - 9; if (lados.some(b => choca(b, sitio)) && cima - 9 > yTop) lados.push(caja(v.gx - w / 2, cima));
+    for (const box of lados) {
+      const { lx, ly } = box;
       if (box.x0 < 4 || box.x1 > W - 4) continue;
-      if (placedSky.some(q => box.x0 < q.x1 && box.x1 > q.x0 && box.y0 < q.y1 && box.y1 > q.y0)) continue;
-      if (sky.some(u => u !== v && box.x0 < u.gx + 18 && box.x1 > u.gx - 18 && box.y0 < u.base + 3 && box.y1 > u.base - 16)) continue;
+      if (placedSky.some(q => choca(box, q))) continue;
+      if (sky.some(u => u !== v && choca(box, dibujo(u)))) continue;
       placedSky.push(box); ctx.font = fo;
       ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(5,8,26,.8)'; ctx.strokeText(v.o.n, lx, ly);
       ctx.fillStyle = v.on ? '#fff' : 'rgba(238,240,255,.86)'; ctx.fillText(v.o.n, lx, ly);
       S.hits.push({ o: v.o, x0: box.x0, y0: box.y0, x1: box.x1, y1: box.y1 }); break;
     }
+  }
+
+  /* altitudes, de arriba abajo: se omite la que no cabe bajo la anterior y la que cae donde hay un observatorio o el rótulo de la aguja */
+  ctx.font = `500 11.5px ${FT}`; ctx.fillStyle = 'rgba(153,162,204,.85)';
+  const arrowH = S.mob ? 37 : 42, arrowX = S.mob ? 46 : 64;      // la flecha izquierda (DOM) tapa una franja a media altura
+  let lastY = -1e9;
+  for (const [txt, ly] of [[T.ui['eje.espacio'], y500 - 9], ...ATMOS.marcas.map(([km, name]) => [F.withUnit(fmt(km), 'km') + (name && !S.slim ? ' · ' + T.marcas[name] : ''), yOf(km) - 8]).reverse()]) {
+    if (ly - lastY < 13) continue; lastY = ly;
+    const x = Math.abs(ly - S.H / 2) < arrowH ? arrowX : 10, box = { x0: x, x1: x + tw(txt, ctx.font), y0: ly - 9, y1: ly + 9 };
+    if (!placedSky.some(q => choca(box, q)) && !sky.some(u => choca(box, dibujo(u)))) ctx.fillText(txt, x, ly);
   }
 
   /* objetos del suelo */
@@ -273,44 +291,58 @@ function draw(t) {
   }
 
   /* aguja y lo que pasa justo ahí */
-  const cx = W / 2, f = 10 ** S.c, lam = C / f, km = atmAlt(LGC - S.c), cause = atmCause(lam), yS = yOf(km);
   ctx.fillStyle = 'rgba(255,255,255,.34)'; ctx.fillRect(cx - .5, yTop - 6, 1, yDial + strip - yTop + 6);
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(cx - 6, yDial + strip + 9); ctx.lineTo(cx + 6, yDial + strip + 9); ctx.lineTo(cx, yDial + strip + 1); ctx.fill();
   ctx.beginPath(); ctx.arc(cx, yS, 4.5, 0, TAU); ctx.fillStyle = rgb(colorOf(S.c), 1); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
-  const cn = T.causas[cause.id].n;
-  const txt = km < .5 ? T.f.agujaSuelo(cause.fin === 'suelo' ? cn : '') : cause.fin === 'rebote' ? T.f.agujaRebote(cn, km < 280) : T.f.agujaAltura(fmtKm(km), cn, km >= ATMOS.techo);
-  S.aguja = txt; ctx.font = `600 12.5px ${FT}`; const wt = tw(txt, ctx.font) + 20;
-  let bx = S.mob ? cx - wt / 2 : cx + 12, byy = clamp(yS - (S.mob ? 34 : 13), yTop + 2, yGround - 30);
-  bx = clamp(bx, 6, W - wt - 6);
-  ctx.fillStyle = 'rgba(8,12,34,.92)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, byy, wt, 26, 13) : ctx.rect(bx, byy, wt, 26); ctx.fill();
+  ctx.fillStyle = 'rgba(8,12,34,.92)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(rot.x, rot.y, rot.w, rot.h, 13) : ctx.rect(rot.x, rot.y, rot.w, rot.h); ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 1; ctx.stroke();
-  ctx.fillStyle = '#eef0ff'; ctx.textAlign = 'left'; ctx.fillText(txt, bx + 10, byy + 13.5);
+  ctx.font = rot.font; ctx.fillStyle = '#eef0ff'; ctx.textAlign = 'left'; ctx.fillText(rot.txt, rot.x + 10, rot.y + 13.5);
 }
 
 /* ---------- HUD ---------- */
+/* Lo que marca el dial en un punto. De aquí salen el pie, el rótulo de la aguja y lo que se anuncia: no pueden decir cosas distintas */
+let ultima = { l: NaN };
+function lectura(l) {
+  if (ultima.l === l) return ultima;
+  const f = 10 ** l, lam = C / f, km = atmAlt(LGC - l), c = atmCause(lam), cn = T.causas[c.id].n;
+  return ultima = { l, km, banda: bandOf(f), frec: fmtFreq(f), onda: T.f.hudOnda(fmtLen(lam)), talla: sizeLike(lam), foton: T.f.hudFoton(fmtEnergy(evOf(f))),
+    hasta: km < .5 ? T.f.agujaSuelo(c.fin === 'suelo' ? cn : '') : c.fin === 'rebote' ? T.f.agujaRebote(cn, km < 280) : T.f.agujaAltura(fmtKm(km), cn, km >= ATMOS.techo) };
+}
+/* la ficha que está justo en la aguja, abierta o no: solo entonces la cifra del pie es la suya */
+const enLaAguja = () => S.sel && S.sel.lg === S.tc ? S.sel : ALL.find(o => o.lg === S.tc) || null;
+/* La certeza de esa cifra va delante de ella, con las palabras de la ficha. De un intervalo, el pie da el centro, y lo dice: lo que tiene
+   certeza son sus extremos. De más larga a más corta, va la primera con la que no se corta nada */
+function ponCerteza(o) {
+  if (o === S.cierta) return; S.cierta = o; const e = $('#sc-cert'); e.hidden = !o; if (!o) return;
+  const { n, b } = T.cert[o.z], c = T.ui['centro'], cc = T.ui['centro.corto'], cortado = x => x.scrollWidth > x.clientWidth + 1;
+  for (const v of o.rng ? [`${c} · ${n}`, `${c} · ${b}`, `${cc} · ${b}`] : [n, b]) { e.textContent = v; if (![$('#realm-name'), $('#sc-big').parentNode, $('#sc-lam').parentNode].some(cortado)) return; }
+}
 function updateHud() {
-  const f = 10 ** S.c, lam = C / f, bi = bandOf(f);
-  const frec = fmtFreq(f), sc = $('#sc-big'); sc.textContent = frec; sc.className = 'big' + (frec.includes('×') ? ' l' : '');   /* «6,04 × 10²⁹ Hz» perdía «Hz» por el borde de un móvil estrecho */
-  $('#sc-lam').textContent = T.f.hudOnda(fmtLen(lam)); $('#sc-like').textContent = ' · ' + sizeLike(lam);
-  $('#sc-ev').textContent = T.f.hudFoton(fmtEnergy(evOf(f)));
-  if (bi !== S.band) {
-    S.band = bi; const B = BANDS[bi];
+  const { banda, frec, onda, talla, foton } = lectura(S.c);
+  const sc = $('#sc-big'); sc.textContent = frec; sc.className = 'big' + (frec.includes('×') ? ' l' : '');   /* «6,04 × 10²⁹ Hz» perdía «Hz» por el borde de un móvil estrecho */
+  $('#sc-lam').textContent = onda; $('#sc-like').textContent = ' · ' + talla; $('#sc-ev').textContent = foton;
+  if (banda !== S.band) {
+    S.band = banda; const B = BANDS[banda];
     $('#realm-name').textContent = B.n; $('#realm-sub').textContent = B.sub;
     const wm = $('#wm'); wm.textContent = B.n; wm.classList.remove('in'); void wm.offsetWidth; wm.classList.add('in');
-    document.documentElement.style.setProperty('--tint', B.col);
+    root.style.setProperty('--tint', B.col);
   }
-  let near = null, nd = 7; for (const o of ALL) { const d = Math.abs(X(o.lg) - S.W / 2); if (d < nd) { nd = d; near = o; } }
+  { const o = enLaAguja(); ponCerteza(o && frec === fmtFreq(10 ** o.lg) ? o : null); }
+  let near = null, nd = CERCA; for (const o of ALL) { const d = Math.abs(X(o.lg) - S.W / 2); if (d < nd) { nd = d; near = o; } }
   S.focal = near;
   $('#prev').disabled = S.tc <= ALL[0].lg + 1e-6; $('#next').disabled = S.tc >= ALL[ALL.length - 1].lg - 1e-6;
+  $('#zout').disabled = S.tppd <= S.pmin; $('#zin').disabled = S.tppd >= S.pmax;
+  if (hint && (S.tc !== PARTIDA.c || S.tppd !== PARTIDA.p || S.sel)) hideHint();
 }
 
 /* ---------- bucle ---------- */
 function frame(t) {
   const dt = Math.min(.05, (t - S.lastT) / 1000 || 0); S.lastT = t;
-  if (S.tour && t >= S.hold) { if (S.ti >= TOUR.length) stopTour(); else { const o = byId[TOUR[S.ti++]]; select(o, true, true); S.hold = t + clamp(3000 + 55 * o.d.length, 7000, 15000); } }   // pausa según lo que haya que leer
+  if (S.tour && t >= S.hold) { if (S.ti >= TOUR.length) { stopTour(); S.ti = 0; } else { const o = byId[TOUR[S.ti++]]; select(o, true, true); S.hold = t + clamp(3000 + 55 * o.d.length, 7000, 15000); } }   // pausa según lo que haya que leer
   const k = reduced ? 1 : 1 - Math.exp(-dt * 9), dc = S.tc - S.c, dp = Math.log(S.tppd / S.ppd);
   if (Math.abs(dc) > 1e-5 || Math.abs(dp) > 1e-4) { S.c += dc * k; S.ppd *= Math.exp(dp * k); S.dirty = true; }
   else if (S.c !== S.tc || S.ppd !== S.tppd) { S.c = S.tc; S.ppd = S.tppd; S.dirty = true; }
+  if (S.sel && S.dirty && !aLaVista(S.sel)) closePanel();
   if (S.dirty) { updateHud(); asienta(); }
   if (t > S.saveAt) guardar();
   if (S.dirty || !reduced) draw(t);
@@ -319,55 +351,95 @@ function frame(t) {
 }
 /* La vista se guarda cada 0,8 s como mucho, si ha cambiado. Se mira en todos los fotogramas y no solo en los que mueven algo: así también
    queda lo que se movió justo antes de parar, y la exposición se vuelve a abrir donde se dejó. Al salir o pasar a otra pestaña no hay más
-   fotogramas, y se guarda en el momento; una pestaña que no se ha llegado a ver (saveAt a cero) no tiene nada que guardar. */
+   fotogramas, y se guarda en el momento; una pestaña que no se ha llegado a ver (saveAt a cero) no tiene nada que guardar. Y lo de una parada
+   del recorrido no es de quien lo mira. */
 function guardar() {
-  S.saveAt = performance.now() + 800;
+  S.saveAt = performance.now() + 800; if (S.tour) return;
   const v = S.tc.toFixed(4) + ',' + S.tppd.toFixed(1); if (v === S.saved) return; S.saved = v;
   try { localStorage.setItem('es:vista', v); } catch (e) {}
 }
 const alSalir = () => { if (S.saveAt) guardar(); };
 addEventListener('pagehide', alSalir); document.addEventListener('visibilitychange', alSalir);
-/* Lo que hay bajo la aguja se anuncia cuando el movimiento se asienta (el arrastre, la rueda, las flechas o la regla), y no solo al elegir
-   algo. No dice nada de una posición de la que ya se ha hablado: la de partida, la de un paso (say) o la de la ficha que está abierta. */
-let voz = 0, dicho = null;
+/* Lo que se ve se le dice también a quien usa un lector de pantalla, con una sola frase y en su orden, cuando el movimiento se asienta (el
+   arrastre, la rueda, las flechas, la regla) o se abre una ficha. Lo de antes se borra en el acto: en la región no puede quedar lo de un sitio
+   en el que ya no se está. Y una vez dicho se vacía, para que quien recorra la página no lo encuentre repetido al final. No dice nada de lo que
+   ya ha contado, ni de la escena con que se abre la página. La ficha no es una región viva: anunciaba sus trozos sueltos y sin orden, el nombre
+   el décimo. */
+const live = $('#live'); let voz = 0, va = {}, dicho = {};
+function callar() { clearTimeout(voz); if (live.textContent) live.textContent = ''; }
+function decir(frase) { callar(); live.textContent = frase; voz = setTimeout(callar, 5000); }
 function asienta() {
-  clearTimeout(voz); voz = setTimeout(() => {
-    if (S.tc === dicho) return;
-    dicho = S.tc; if (S.sel && S.sel.lg === S.tc) return;
-    const t = id => $(id).textContent;
-    $('#live').textContent = `${S.focal ? S.focal.n + '. ' : ''}${t('#realm-name')}: ${t('#sc-big')}. ${t('#sc-lam')}. ${t('#sc-ev')}: ${S.aguja.replace(' · ', ', ')}.`;
-  }, 700);
+  const c = S.tc, o = S.sel; if (c === va.c && o === va.o) return;      /* se ha vuelto a pintar sin que cambie nada: un rótulo que se ilumina, una letra que llega */
+  va = { c, o }; callar();
+  if (c === dicho.c && (!o || o === dicho.o)) { dicho.o = o; return; }
+  voz = setTimeout(() => { dicho = va; decir(frase()); }, 700);
+}
+/* la ficha abierta, entera; la que está justo en la aguja sin abrir, sin su texto; y si no hay ninguna, lo que marca el dial */
+function frase() {
+  const o = enLaAguja(); if (o) return `${o.n}. ${freqOf(o)}, ${T.cert[o.z].n}. ${o === S.sel ? o.d + ' ' : ''}${atmText(o)}`;
+  const { banda, frec, onda, foton, hasta } = lectura(S.tc), c = masCerca(), junto = Math.abs(c.lg - S.tc) * S.tppd < CERCA;
+  return `${BANDS[banda].n}: ${frec}${junto ? ', ' + T.f.junto(c.n) : ''}. ${onda}. ${foton}: ${hasta.replace(' · ', ', ')}.`;
 }
 
 /* ---------- navegación ---------- */
-const setC = (l, now) => { S.tc = clamp(l, F0, F1); if (now) S.c = S.tc; S.dirty = true; };
-const setP = p => { S.tppd = clamp(p, S.pmin, S.pmax); S.dirty = true; };
+const setC = (l, now) => { S.tc = clamp(l, F0, F1); if (now) S.c = S.tc; movida(); };
+const setP = p => { S.tppd = clamp(p, S.pmin, S.pmax); movida(); };
+/* con otra vista, bajo el ratón ya no está lo que decía el globo, ni la banda que pedía el enlace es lo que se ve */
+function movida() { S.dirty = true; hideTip(); if (S.hover) { S.hover = null; stage.style.cursor = ''; } if (S.tramo) { S.tramo = ''; ponHash(); } }
 function goTo(o) {
   setC(o.lg);
   if (o.rng && (o.l1 - o.l0) * S.tppd > S.W * .8) setP(S.W * .6 / (o.l1 - o.l0));
 }
+/* una banda entera, con sitio a los lados */
+function verBanda(b) { closePanel(); setC((b.l0 + b.l1) / 2); setP(S.W * .6 / (b.l1 - b.l0)); S.tramo = b.id; ponHash(); }
+/* La ficha es de algo que está en pantalla: se queda abierta mientras se mira lo que tiene cerca, y si el dial se lleva de la vista lo suyo, se
+   cierra con ello. Cuenta adonde se va, no por donde se pasa */
+const aLaVista = o => { const h = S.W / 2 / S.tppd; return o.l1 >= S.tc - h && o.l0 <= S.tc + h; };
+const masCerca = () => ALL.reduce((a, o) => Math.abs(o.lg - S.tc) < Math.abs(a.lg - S.tc) ? o : a);
 function step(dir) {
-  stopTour(); let k = -1;
+  stopTour(true); let k = -1;
   if (dir > 0) k = ALL.findIndex(o => o.lg > S.tc + 1e-6); else for (let i = ALL.length - 1; i >= 0; i--) if (ALL[i].lg < S.tc - 1e-6) { k = i; break; }
   if (k < 0) return;
-  if (S.mob) { closePanel(); setC(ALL[k].lg); say(ALL[k]); } else select(ALL[k], true, true);
+  if (S.mob) { closePanel(); setC(ALL[k].lg); } else select(ALL[k], true, true);
 }
-function startTour() { S.tour = true; S.ti = 0; S.hold = 0; $('#b-tour').setAttribute('aria-pressed', 'true'); $('#i-play').style.display = 'none'; $('#i-pause').style.display = ''; }
-function stopTour() { if (!S.tour) return; S.tour = false; $('#b-tour').setAttribute('aria-pressed', 'false'); $('#i-play').style.display = ''; $('#i-pause').style.display = 'none'; }
+
+/* ---------- recorrido ----------
+   Enseña sus fichas sin quedarse con el sitio de lo que hubiera: al ponerlo en marcha se apunta lo que se estaba viendo (S.mio), y al pararlo,
+   o al acabarse, vuelve todo: la posición, el zoom y la ficha, si había una. Mientras dura, la dirección es la de cada parada, que se puede
+   compartir, y lo guardado para otra visita no cambia. Pero si lo que lo para es coger la escena (arrastrar, la rueda, una flecha, abrir otra
+   ficha), se sigue desde donde se está: `sigue`. Puesto en marcha otra vez, va por la parada que se dejó a medias; acabado, empieza de nuevo. */
+function marcha(si) { S.tour = si; $('#b-tour').setAttribute('aria-pressed', si ? 'true' : 'false'); $('#i-play').style.display = si ? 'none' : ''; $('#i-pause').style.display = si ? '' : 'none'; }
+function startTour() { guardar(); S.mio = { c: S.tc, p: S.tppd, sel: S.sel, tramo: S.tramo }; S.hold = 0; marcha(true); }
+function stopTour(sigue) {
+  if (!S.tour) return; const m = S.mio; S.mio = null; S.ti = Math.max(0, S.ti - 1); marcha(false); if (sigue) return;
+  if (m.sel) select(m.sel); else closePanel();
+  setC(m.c); setP(m.p); S.tramo = m.tramo; ponHash();
+}
 const toggleTour = () => S.tour ? stopTour() : startTour();
 
 const freqOf = o => o.rng ? fmtRange(o.lo, o.hi, fmtFreq, o.sig) : fmtFreq(o.lo, o.sig);
-function say(o) { dicho = S.tc; $('#live').textContent = `${o.n}, ${freqOf(o)}. ${atmText(o)}`; }
+
+/* ---------- enlace ----------
+   La dirección dice lo que se ve: la ficha abierta (#horno) o, si es lo que pedía el enlace, una banda entera (#micro). Sin una cosa ni la otra va
+   limpia, y dónde se está queda en localStorage. El nombre de una banda, en cualquier idioma, lo cambia base-salas.js por su identificador antes
+   de que se lea aquí; y lo que no existe no cuenta: se ve lo que hubiera, y la dirección pasa a decirlo. */
+const BANDA = Object.assign(Object.create(null), Object.fromEntries(BANDS.map(b => [b.id, b])));
+const pide = () => { const h = location.hash.slice(1).split('&')[0].toLowerCase(); return { h, o: byId[h], b: BANDA[h] }; };
+function ponHash() { const h = S.sel ? S.sel.id : S.tramo; try { history.replaceState(null, '', h ? '#' + h : location.pathname + location.search); } catch (e) {} }
+addEventListener('hashchange', () => {
+  const { h, o, b } = pide(); if (h && !o && !b) { ponHash(); return; }
+  for (const d of document.querySelectorAll('dialog[open]')) d.close();
+  stopTour(true); if (o) select(o, true); else if (b) verBanda(b); else closePanel();
+});
 
 /* ---------- ficha ---------- */
-const panel = $('#panel');
 function select(o, go, keepTour) {
-  if (!keepTour) stopTour();
-  S.sel = o; renderPanel(o); panel.classList.add('open'); panel.scrollTop = 0; S.dirty = true;
+  if (!keepTour) stopTour(true);
+  S.sel = o; S.tramo = ''; renderPanel(o); panel.classList.add('open'); root.classList.add('con-ficha'); panel.scrollTop = 0; S.dirty = true;
   if (go) goTo(o);
-  try { history.replaceState(null, '', '#' + o.id); } catch (e) {}
+  ponHash();
 }
-function closePanel() { panel.classList.remove('open'); S.sel = null; S.dirty = true; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+function closePanel() { panel.classList.remove('open'); root.classList.remove('con-ficha'); S.sel = null; S.dirty = true; ponHash(); }
 function atmText(o) {
   if (o.obs) return o.alt === 'esp' ? T.ui['atm.espacio'] : o.alt >= 10 ? T.f.atmTrabaja(fmt(o.alt)) : T.f.atmEsta(fmt(o.alt * 1000, 4));
   const f = 10 ** o.lg, km = atmAlt(LGC - o.lg), c = atmCause(C / f);
@@ -402,7 +474,7 @@ function hitAt(x, y) {
 }
 addEventListener('wheel', e => {
   if (e.target.closest('#panel, dialog')) return;
-  e.preventDefault(); stopTour(); hideHint();
+  e.preventDefault(); stopTour(true); hideHint();
   let d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (e.deltaMode === 1) d *= 16; else if (e.deltaMode === 2) d *= S.H;
   if (e.ctrlKey || e.metaKey) setP(S.tppd * Math.exp(-clamp(d, -80, 80) * .012));
   else setC(S.tc + clamp(d, -160, 160) * 1.1 / S.ppd);
@@ -411,12 +483,15 @@ addEventListener('wheel', e => {
 const P = new Map(); let pinchD = 0, startX = 0, startY = 0, downT = 0;
 const pdist = () => { const v = [...P.values()]; return Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y); };
 const tip = $('#tip');
-function showTip(o, x, y) { tip.innerHTML = `<b>${esc(o.n)}</b><span>${freqOf(o)}</span>`; tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.style.opacity = 1; }
-function hideTip() { tip.style.opacity = 0; }
+function showTip(o, x, y) {
+  tip.innerHTML = `<b>${esc(o.n)}</b><span>${freqOf(o)} · ${esc(T.cert[o.z].b)}</span>`; const m = tip.offsetWidth / 2 + 6;      /* centrado en el ratón, sin salirse por los lados */
+  tip.style.left = clamp(x, m, S.W - m) + 'px'; tip.style.top = y + 'px'; tip.classList.add('on');
+}
+function hideTip() { tip.classList.remove('on'); }
 stage.addEventListener('pointerdown', e => {
   if (e.button > 0) return; stage.setPointerCapture(e.pointerId);
   P.set(e.pointerId, { x: e.clientX, y: e.clientY }); S.moved = false; startX = e.clientX; startY = e.clientY; downT = performance.now();
-  if (P.size === 2) pinchD = pdist(); stage.classList.add('drag'); stopTour(); hideHint(); hideTip();
+  if (P.size === 2) pinchD = pdist(); stage.classList.add('drag'); stopTour(true); hideHint(); hideTip();
 });
 stage.addEventListener('pointermove', e => {
   const p = P.get(e.pointerId);
@@ -460,20 +535,20 @@ addEventListener('click', e => {
 
 addEventListener('keydown', e => {
   const tag = (e.target.tagName || '').toLowerCase();
-  if (e.key === 'Escape') { for (const d of document.querySelectorAll('dialog[open]')) d.close(); closePanel(); stopTour(); return; }
+  if (e.key === 'Escape') { const d = document.querySelector('dialog[open]'); if (d) d.close(); else if (S.tour) stopTour(); else closePanel(); return; }
   if (tag === 'input' || tag === 'select' || tag === 'textarea' || document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey) return;
   if ((e.key === ' ' || e.key === 'Enter') && (tag === 'button' || tag === 'a')) return;
   const k = e.key;
-  if (k === 'ArrowRight' && e.shiftKey) { stopTour(); setC(S.tc + 60 / S.ppd); }
-  else if (k === 'ArrowLeft' && e.shiftKey) { stopTour(); setC(S.tc - 60 / S.ppd); }
+  if (k === 'ArrowRight' && e.shiftKey) { stopTour(true); setC(S.tc + 60 / S.ppd); }
+  else if (k === 'ArrowLeft' && e.shiftKey) { stopTour(true); setC(S.tc - 60 / S.ppd); }
   else if (k === 'ArrowRight' || k === 'PageDown') step(1);
   else if (k === 'ArrowLeft' || k === 'PageUp') step(-1);
   else if (k === 'ArrowUp' || k === '+' || k === '=') setP(S.tppd * 1.4);
   else if (k === 'ArrowDown' || k === '-' || k === '_') setP(S.tppd / 1.4);
-  else if (k === 'Home') { stopTour(); setC(F0); }
-  else if (k === 'End') { stopTour(); setC(F1); }
-  else if (k === '0') { setP(S.pmin); setC((F0 + F1) / 2); }
-  else if (k === 'Enter') { if (!S.focal) return; select(S.focal, true); }
+  else if (k === 'Home') { stopTour(true); setC(F0); }
+  else if (k === 'End') { stopTour(true); setC(F1); }
+  else if (k === '0') { stopTour(true); setP(S.pmin); setC((F0 + F1) / 2); }
+  else if (k === 'Enter') select(masCerca(), true);
   else if (k === ' ') toggleTour();
   else if (k === '/' || k === 'b') openSearch();
   else if (k === 'r') randomJump();
@@ -490,7 +565,7 @@ $('#b-tour').addEventListener('click', toggleTour);
 $('#b-random').addEventListener('click', randomJump);
 $('#b-search').addEventListener('click', openSearch);
 $('#b-help').addEventListener('click', () => $('#d-help').showModal());
-$('#p-close').addEventListener('click', closePanel);
+$('#p-close').addEventListener('click', () => { if (S.tour) stopTour(); else closePanel(); });
 $('#p-center').addEventListener('click', () => { if (S.sel) goTo(S.sel); });
 for (const b of document.querySelectorAll('dialog .x')) b.addEventListener('click', () => b.closest('dialog').close());
 for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });
@@ -511,27 +586,36 @@ qIn.addEventListener('input', () => renderSearch(qIn.value));
 qIn.addEventListener('keydown', e => { if (e.key === 'Enter') { const first = $('.res', resList); if (first) first.click(); e.preventDefault(); } });
 resList.addEventListener('click', e => { const b = e.target.closest('.res'); if (!b) return; dSearch.close(); select(byId[b.dataset.id], true); });
 
-/* ---------- pista inicial ---------- */
-const hint = $('#hint'); let hintOff = false;
-function hideHint() { if (hintOff) return; hintOff = true; hint.classList.add('off'); setTimeout(() => hint.remove(), 800); }
-setTimeout(hideHint, 9000);
-if (location.hash.length > 1) hideHint();
+/* ---------- pista inicial ----------
+   Dice qué hacer con la escena de partida, así que solo sale en ella: sin enlace y sin otra vista guardada. Se va con el primer cambio, sea cual
+   sea (updateHud), al tocar el dibujo o a los nueve segundos. */
+let hint = $('#hint');
+function hideHint() { if (!hint) return; const h = hint; hint = null; h.classList.add('off'); setTimeout(() => h.remove(), 800); }
 
 /* ---------- arranque ---------- */
 addEventListener('resize', measure);
 /* la cabecera cambia de alto sin que cambie la ventana cuando se cierra el aviso de idioma o llegan las tipografías */
 if (window.ResizeObserver) new ResizeObserver(() => { if ($('.top').offsetHeight !== topH) measure(); }).observe($('.top'));
-addEventListener('hashchange', () => { const o = byId[location.hash.slice(1)]; if (o) select(o, true); });
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { wCache.clear(); S.dirty = true; });
+/* cuando llegan las tipografías de verdad, lo medido con las de respaldo ya no vale. Un peso que solo usa el dibujo puede llegar cuando
+   document.fonts.ready ya se ha cumplido: se mira cada vez que llega alguno */
+const letras = () => { wCache.clear(); measure(); };
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(letras);
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', letras);
+const PARTIDA = { c: S.c, p: 0 };
 measure();
 (function start() {
-  S.ppd = S.tppd = clamp(S.mob ? 62 : 118, S.pmin, S.pmax);
-  const o = byId[location.hash.slice(1)];
-  if (o) { S.c = S.tc = o.lg; select(o, true); S.ppd = S.tppd; return; }
-  let v = null; try { v = localStorage.getItem('es:vista'); } catch (e) {}
-  const m = v && v.split(',').map(Number);
-  if (m && m.length === 2 && isFinite(m[0]) && isFinite(m[1])) { S.c = S.tc = clamp(m[0], F0, F1); S.ppd = S.tppd = clamp(m[1], S.pmin, S.pmax); }
+  S.ppd = S.tppd = PARTIDA.p = clamp(S.mob ? 62 : 118, S.pmin, S.pmax);
+  const { o, b } = pide();
+  if (o) select(o, true); else if (b) verBanda(b);
+  else {
+    let v = null; try { v = localStorage.getItem('es:vista'); } catch (e) {}
+    const m = v && v.split(',').map(Number);
+    /* se guardan cuatro decimales: si es el sitio de una ficha, la aguja vuelve a estar justo en ella */
+    if (m && m.length === 2 && isFinite(m[0]) && isFinite(m[1])) { const c = clamp(m[0], F0, F1), o = ALL.find(o => o.lg.toFixed(4) === c.toFixed(4)); S.tc = o ? o.lg : c; S.tppd = clamp(m[1], S.pmin, S.pmax); }
+    if (location.hash) ponHash();                                     /* pedía algo que no existe */
+  }
+  S.c = S.tc; S.ppd = S.tppd; dicho = va = { c: S.tc, o: S.sel };
+  if (S.tc === PARTIDA.c && S.tppd === PARTIDA.p) { hint.classList.remove('off'); setTimeout(hideHint, 9000); } else hideHint();
 })();
-dicho = S.tc;
 requestAnimationFrame(frame);
 })();

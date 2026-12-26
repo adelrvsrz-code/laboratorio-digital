@@ -8,7 +8,7 @@
                del rótulo de la aguja, y d, la explicación de la ficha
      marcas    altitudes con nombre del eje vertical
      cats      categorías del catálogo
-     cert      niveles de certeza: n (nombre) y d (qué significa)
+     cert      niveles de certeza: n (nombre), b (el mismo en una palabra, para el pie y el globo) y d (qué significa)
      tallas    con qué se compara una longitud de onda; se escribe tras «≈» y delante de «× n» o «÷ n»
      fichas    nombre (n) y texto (d) de cada ficha del catálogo
    Los ids de las fichas son los del enlace profundo y no se traducen: #horno abre el horno en cualquier idioma.
@@ -46,6 +46,8 @@ const T = {
     'alejar': 'Alejar',
     'acercar': 'Acercar',
     'eje.espacio': 'espacio',
+    'centro': 'centro del intervalo',                                  /* lo que da el pie de una ficha que es un intervalo, delante de su certeza */
+    'centro.corto': 'centro',
 
     /* ficha */
     'ficha.cerrar': 'Cerrar ficha',
@@ -66,11 +68,11 @@ const T = {
     'ayuda.pellizco': 'Pellizco',
     'ayuda.rueda': 'rueda',
     'ayuda.zoom': 'Acercar o alejar',
-    'ayuda.fichas': 'Ficha anterior o siguiente; abrir la que está bajo la aguja',
+    'ayuda.fichas': 'Ficha anterior o siguiente; abrir la más cercana a la aguja',
     'ayuda.poco': 'Desplazar poco a poco',
     'ayuda.extremos': 'Ir a un extremo o ver el espectro entero',
     'ayuda.buscar': 'Buscar, ficha al azar',
-    'ayuda.esc': 'Cerrar fichas y ventanas',
+    'ayuda.esc': 'Cerrar la ventana, el recorrido o la ficha',
     'ayuda.linea': 'La línea blanca marca dónde la atmósfera que queda por encima ha reducido la luz a algo más de un tercio. En los rayos X y gamma está calculada con datos de referencia; en el ultravioleta es una estimación, y en el infrarrojo y las ondas milimétricas, un esquema que sitúa las ventanas pero no afina la altura, que cambia con la humedad, la hora y el Sol.',
     'ayuda.lluvia': 'La lluvia solo indica hasta dónde llega cada frecuencia, no cuánta luz hay en ella. El eje vertical está comprimido para que quepan el suelo y la órbita. Los colores son reales solo dentro de la luz visible. Las fronteras entre bandas son un convenio, y el dial acaba donde acaban los ejemplos, no el espectro.',
     'ayuda.cielo': 'Por la ventana de la luz visible pasa casi todo, pero no todo: el aire desvía una parte, más del azul que del rojo, y esa luz desviada es el color del cielo. Tiene su propia exposición:',
@@ -90,6 +92,8 @@ const T = {
     /* pie */
     hudOnda: largo => `Onda de ${largo}`,
     hudFoton: energia => `${energia} por fotón`,
+    /* lo que se anuncia: la cifra de la aguja, y la ficha que tiene al lado */
+    junto: ficha => `junto a «${ficha}»`,
     /* ficha */
     lam: valor => `Longitud de onda: ${valor}`,
     foton: valor => `Energía de cada fotón: ${valor}`,
@@ -155,10 +159,10 @@ const T = {
   },
 
   cert: {
-    ref: { n: 'valor de referencia', d: 'Medido o definido con precisión.' },
-    conv: { n: 'convenio', d: 'Banda asignada por norma o frontera acordada; cambia según el país y la época.' },
-    est: { n: 'estimación', d: 'Valor o intervalo aproximado.' },
-    rec: { n: 'récord en movimiento', d: 'El mayor valor publicado cuando se escribió esta ficha; puede haberse superado.' },
+    ref: { n: 'valor de referencia', b: 'referencia', d: 'Medido o definido con precisión.' },
+    conv: { n: 'convenio', b: 'convenio', d: 'Banda asignada por norma o frontera acordada; cambia según el país y la época.' },
+    est: { n: 'estimación', b: 'estimación', d: 'Valor o intervalo aproximado.' },
+    rec: { n: 'récord en movimiento', b: 'récord', d: 'El mayor valor publicado cuando se escribió esta ficha; puede haberse superado.' },
   },
 
   tallas: {

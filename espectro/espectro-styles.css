@@ -39,31 +39,38 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .idioma.aviso{white-space:nowrap}
 /* los botones redondos del pie; los de la cabecera, con su nombre debajo, son de base-controles.css */
 .ib{border-radius:999px;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center;cursor:pointer;transition:background .15s,transform .15s}
-.ib:hover{background:rgba(255,255,255,.1)}
+.ib:where(:not(:disabled)):hover{background:rgba(255,255,255,.1)}
 .ib:active{transform:scale(.95)}
 .ib.sm{width:36px;height:36px;font-size:20px;font-weight:600;line-height:1}
-.ib:disabled{opacity:.3;cursor:default}
+.tools .conmuta[aria-pressed="true"]::before{box-shadow:0 0 0 2px var(--void)}      /* con el recorrido en marcha el círculo va relleno: la luz, separada de él */
 .arrow{position:fixed;top:50%;transform:translateY(-50%);width:44px;height:64px;border-radius:14px;border:1px solid var(--line);background:var(--glass);cursor:pointer;display:grid;place-items:center;z-index:4}
 .arrow svg{width:20px;height:20px}
-.arrow:hover{background:rgba(255,255,255,.1)}
-.arrow:disabled{opacity:.25;cursor:default}
+.arrow:where(:not(:disabled)):hover{background:rgba(255,255,255,.1)}
 .arrow.left{left:12px}.arrow.right{right:12px}
+/* en el límite, el zoom y las flechas se apagan, pero que se vea qué es lo que está apagado */
+.ib:disabled,.arrow:disabled{opacity:.6;background:none;color:var(--dust);cursor:default}
 
 /* pie: lectura y regla */
 .bottom{position:fixed;left:0;right:0;bottom:0;padding:10px 18px calc(12px + env(safe-area-inset-bottom,0px));pointer-events:none;z-index:5;background:var(--void)}
 .readout{display:flex;justify-content:space-between;align-items:center;gap:16px;pointer-events:auto;height:64px}
 .realm{flex:1;min-width:0}
 .scale{flex:1}
-.realm-name,.realm-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.realm-name{font-family:var(--f-display);font-weight:700;font-size:16px;letter-spacing:-.01em}
-.realm-sub{font-size:12.5px;color:var(--dust)}
+.realm-name{font-family:var(--f-display);font-weight:700;font-size:16px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.realm-sub{font-size:12.5px;line-height:1.3;color:var(--dust);text-wrap:balance}      /* si no cabe en un renglón, en dos: no se corta */
 .zoom{display:flex;gap:8px;align-self:center}
 .scale{text-align:right;min-width:0}
-.scale .big{font-family:var(--f-display);font-weight:800;font-size:clamp(20px,3vw,30px);letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}
+.scale .big{font-family:var(--f-display);font-weight:800;font-size:clamp(20px,3vw,30px);letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scale .big.l{font-size:clamp(18px,4vw - 14px,30px)}      /* las que llevan × 10ⁿ son más largas, y a su lado va la certeza */
+/* la cifra de una ficha, con su certeza delante. Van a la derecha, y lo que no cabe se sale por ese lado: por el otro no se podría medir */
+.fila{display:flex;align-items:center}
+.fila::before{content:"";flex:1}
+#sc-cert{margin-right:8px;padding:1px 8px;border:1px solid var(--line);border-radius:999px;font-size:12px;line-height:1.35;color:var(--dust);white-space:nowrap}
+#sc-cert[hidden]{display:none}
 .scale .sm{font-size:12.5px;color:var(--dust);font-variant-numeric:tabular-nums}
 
 /* panel de detalle */
-#panel{position:fixed;top:calc(74px + env(safe-area-inset-top,0px));right:16px;bottom:auto;max-height:calc(100vh - 290px);width:min(380px,calc(100vw - 32px));background:var(--glass2);border:1px solid var(--line);border-radius:20px;padding:20px 20px 18px;box-shadow:0 20px 60px rgba(0,0,0,.45);overflow:auto;transform:translateX(24px);opacity:0;visibility:hidden;transition:transform .28s,opacity .28s,visibility .28s;touch-action:pan-x pan-y;z-index:6;-webkit-user-select:text;user-select:text}
+/* a la derecha de la aguja, y sin llegar a la flecha de ese lado */
+#panel{position:fixed;top:calc(74px + env(safe-area-inset-top,0px));right:64px;bottom:auto;max-height:calc(100vh - 290px);width:min(380px,calc(50vw - 76px));background:var(--glass2);border:1px solid var(--line);border-radius:20px;padding:20px 20px 18px;box-shadow:0 20px 60px rgba(0,0,0,.45);overflow:auto;transform:translateX(24px);opacity:0;visibility:hidden;transition:transform .28s,opacity .28s,visibility .28s;touch-action:pan-x pan-y;z-index:6;-webkit-user-select:text;user-select:text}
 #panel.open{transform:none;opacity:1;visibility:visible}
 #panel .x{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:999px;border:0;background:transparent;color:var(--dust);font-size:22px;line-height:1;cursor:pointer}
 #panel .x:hover{background:rgba(255,255,255,.1);color:var(--ink)}
@@ -72,10 +79,10 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .p-ico svg{width:100%;height:100%;overflow:visible}
 #p-name{font-size:21px;line-height:1.15;letter-spacing:-.02em}
 .chip{display:inline-flex;align-items:center;gap:7px;margin-top:6px;font-size:12.5px;color:var(--dust)}
-.chip::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
-.p-size{margin:16px 0 12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
-.p-size .big{font-family:var(--f-display);font-weight:800;font-size:26px;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
-.p-size .big.l{font-size:min(25px,6.1vw)}
+.chip::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.p-size{container-type:inline-size;margin:16px 0 12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.p-size .big{font-family:var(--f-display);font-weight:800;font-size:26px;font-size:min(26px,12.4cqw);letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.p-size .big.l{font-size:min(25px,6.1vw);font-size:min(25px,8.2cqw)}      /* según el ancho de su recuadro */
 .p-size .sm{font-size:12.5px;color:var(--dust);margin-top:2px;font-variant-numeric:tabular-nums}
 #p-desc{margin:0 0 10px;font-size:15px;line-height:1.5}
 #p-cert{margin:0 0 12px;font-size:12.5px;color:var(--dust)}
@@ -113,7 +120,8 @@ select option{background:#0e1330;color:var(--ink)}
 kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;border:1px solid var(--line);background:rgba(255,255,255,.06)}
 
 /* varios */
-#tip{position:fixed;left:0;top:0;pointer-events:none;background:var(--glass2);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12.5px;transform:translate(-50%,-125%);opacity:0;transition:opacity .15s;z-index:9;white-space:nowrap}
+#tip{position:fixed;left:0;top:0;pointer-events:none;background:var(--glass2);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12.5px;transform:translate(-50%,-125%);opacity:0;visibility:hidden;transition:opacity .15s,visibility .15s;z-index:9;white-space:nowrap}
+#tip.on{opacity:1;visibility:visible}
 #tip b{display:block;font-weight:600}
 #tip span{color:var(--dust)}
 #hint{position:fixed;left:50%;top:calc(150px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13.5px;pointer-events:none;z-index:5;transition:opacity .6s;white-space:nowrap}
@@ -128,20 +136,38 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .arrow{width:34px;height:54px;border-radius:12px}
   .arrow.left{left:6px}.arrow.right{right:6px}
   .arrow::after{content:"";position:absolute;inset:0 -6px}      /* de 34 px de ancho a 44 de zona */
+  .con-ficha .arrow{visibility:hidden}      /* la ficha va de lado a lado y las taparía */
   .bottom{padding-left:12px;padding-right:12px}
   .realm-sub{display:none}
   .scale .sm{white-space:nowrap}
   #sc-like{display:none}
   .readout{height:56px}
   .zoom{display:none}
-  .scale .big{font-size:20px;white-space:nowrap}
+  .scale .big{font-size:20px}
   .scale .big.l{font-size:min(20px,4.4vw)}
-    #panel{top:auto;left:10px;right:10px;bottom:calc(178px + env(safe-area-inset-bottom,0px));width:auto;max-height:46vh;transform:translateY(24px);padding:16px}
+  #panel{top:auto;left:10px;right:10px;bottom:calc(178px + env(safe-area-inset-bottom,0px));width:auto;max-height:46vh;transform:translateY(24px);padding:16px}
   #panel.open{transform:none}
   .p-ico{width:56px;height:56px}
   #p-name{font-size:18px}
   #hint{white-space:normal;text-align:center;max-width:calc(100vw - 40px);border-radius:16px}
-  }
+}
+/* en el móvil de pie, la banda y su onda a la izquierda, y la cifra y su fotón a la derecha. La certeza va encima de la cifra, en un renglón
+   suyo que está vacío si en la aguja no hay una ficha: así cabe entera y al salir no mueve nada */
+@media (max-width:760px) and (min-height:560px),(max-width:760px) and (orientation:portrait){
+  .readout{display:grid;grid:"cert cert" 17px "banda cifra" 21px "onda foton" 18px/minmax(0,1fr) auto;gap:0 12px;align-items:center}
+  .realm,.scale,.fila{display:contents}
+  .fila::before{content:none}
+  #sc-cert{grid-area:cert;place-self:start end;margin:-3px 0 0;line-height:1.15}
+  .realm-name{grid-area:banda}
+  .scale .big{grid-area:cifra;justify-self:end}
+  .scale .onda{grid-area:onda;text-align:left}
+  .scale #sc-ev{grid-area:foton}
+}
+/* y si además es bajo, donde el fotón no sale, la certeza ocupa su sitio */
+@media (max-width:760px) and (max-height:559.98px) and (orientation:portrait){
+  .readout{grid:"banda cifra" 23px "onda cert" 20px/minmax(0,1fr) auto}
+  #sc-cert{place-self:center end;margin:0}
+}
 /* con cuatro iconos, el aviso de idioma no cabe al lado de sus nombres en ningún móvil: pasa por debajo */
 @media (min-width:381px) and (max-width:420px) and (orientation:portrait){.brand:has(.idioma.aviso) h1{min-height:43px}}
 /* en móviles estrechos el título mide lo que los cuatro iconos: los enlaces y el aviso de idioma, que son más anchos que él,
@@ -159,9 +185,19 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .low .brand .sub,.low .realm-sub,.low #sc-ev{display:none}
 .low .readout{height:44px}
 .low .bottom{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
-.low #panel{top:calc(58px + env(safe-area-inset-top,0px));max-height:calc(100vh - 132px)}
 .low #hint{top:calc(96px + env(safe-area-inset-top,0px))}
 .low .wm{top:calc(20vh + env(safe-area-inset-top,0px));font-size:clamp(28px,7vw,64px)}
+@media (max-height:559.98px) and (orientation:landscape){#panel{top:calc(58px + env(safe-area-inset-top,0px));max-height:calc(100vh - 132px)}}
+/* en un móvil tumbado la ficha es baja, y el dibujo de la onda deja su sitio a lo que se lee */
+@media (max-height:430px) and (orientation:landscape){.p-ico{display:none}}
+/* en los móviles tumbados más pequeños también va a un lado: debajo de la cabecera y encima del pie le quedaba una tira */
+@media (max-width:760px) and (max-height:559.98px) and (orientation:landscape){
+  .con-ficha .arrow{visibility:visible}
+  .realm{flex:1 1 0}
+  .scale{flex:0 1 auto}      /* sin los botones del zoom en medio, la cifra y su certeza toman lo que piden */
+  #panel{left:auto;right:48px;bottom:auto;width:calc(50vw - 60px);transform:translateX(24px)}
+  .p-ico{display:none}
+}
 @media (prefers-reduced-motion:reduce){
   .wm.in{animation:none;opacity:.09}
   #panel,.ib,.arrow,.btn,#tip{transition:none}

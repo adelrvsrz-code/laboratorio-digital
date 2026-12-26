@@ -27,7 +27,7 @@
   <nav class="tools" aria-label="{{t:herramientas}}">
     <button class="ib" id="b-search" title="{{t:buscar.tip}}" aria-label="{{t:buscar}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span aria-hidden="true">{{t:buscar.corto}}</span></button>
     <button class="ib" id="b-random" title="{{t:azar.tip}}" aria-label="{{t:azar}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/></svg><span aria-hidden="true">{{t:azar.corto}}</span></button>
-    <button class="ib" id="b-tour" title="{{t:recorrido.tip}}" aria-label="{{t:recorrido}}" aria-pressed="false"><svg id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><svg id="i-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg><span aria-hidden="true">{{t:recorrido.corto}}</span></button>
+    <button class="ib conmuta" id="b-tour" title="{{t:recorrido.tip}}" aria-label="{{t:recorrido}}" aria-pressed="false"><svg id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><svg id="i-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg><span aria-hidden="true">{{t:recorrido.corto}}</span></button>
     <button class="ib" id="b-help" title="{{t:ayuda.tip}}" aria-label="{{t:ayuda}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span aria-hidden="true">{{t:ayuda.corto}}</span></button>
   </nav>
 </header>
@@ -39,11 +39,11 @@
   <div class="readout" aria-live="off">
     <div class="realm"><div class="realm-name" id="realm-name"></div><div class="realm-sub" id="realm-sub"></div></div>
     <div class="zoom"><button class="ib sm" id="zout" aria-label="{{t:alejar}}">−</button><button class="ib sm" id="zin" aria-label="{{t:acercar}}">+</button></div>
-    <div class="scale"><div class="big" id="sc-big"></div><div class="sm"><span id="sc-lam"></span><span id="sc-like"></span></div><div class="sm" id="sc-ev"></div></div>
+    <div class="scale"><div class="fila"><span id="sc-cert" hidden></span><div class="big" id="sc-big"></div></div><div class="sm onda"><span id="sc-lam"></span><span id="sc-like"></span></div><div class="sm" id="sc-ev"></div></div>
   </div>
 </div>
 
-<aside id="panel" aria-live="polite">
+<aside id="panel" aria-labelledby="p-name">
   <button class="x" id="p-close" aria-label="{{t:ficha.cerrar}}">×</button>
   <div class="p-head"><div id="p-ico" class="p-ico"></div><div><h2 id="p-name"></h2><span class="chip" id="p-cat"></span></div></div>
   <div class="p-size"><div class="big" id="p-size"></div><div class="sm" id="p-lam"></div><div class="sm" id="p-ev"></div></div>
@@ -56,7 +56,7 @@
 
 <div id="tip" role="tooltip"></div>
 <div id="live" class="sr" role="status" aria-live="polite"></div>
-<div id="hint">{{t:pista}}</div>
+<div id="hint" class="off">{{t:pista}}</div>
 
 <dialog id="d-search" aria-label="{{t:buscar}}">
   <button class="x" aria-label="{{t:cerrar}}">×</button>

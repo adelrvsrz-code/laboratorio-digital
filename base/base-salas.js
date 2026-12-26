@@ -8,7 +8,8 @@
    - Solo se mira lo que va delante del primer «&»; lo demás se queda como está. Un identificador no se toca, ni lo que no es el nombre
      de ninguna sala: los enlaces de siempre abren lo mismo.
    El ensamblado lo pone delante de la lógica en las exposiciones con pestañas (base-build.js) y lo llama con los nombres de cada sala,
-   { ano: ['Comprimido', 'Squeezed'] }. base-check.js comprueba que ningún nombre sirva para dos. */
+   { ano: ['Comprimido', 'Squeezed'] }. Vale igual para lo que no es una sala y también se abre por el nombre que se lee: las bandas de
+   «El espectro», que las da con la opción partes de su build. base-check.js comprueba que ningún nombre sirva para dos. */
 const BASESALAS = salas => {
   const llano = s => s.normalize('NFD').replace(/[\u0300-\u036f'\u2019]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const sala = Object.create(null);

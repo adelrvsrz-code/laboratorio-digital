@@ -16,4 +16,5 @@ require('../base/base-build.js').buildAll({
   routes: { es: 'el-espectro/', en: 'en/the-spectrum/' },              /* ruta pública */
   notas: 'espectro',                                                   /* su id en notas/notas-data.js */
   vecinas: ['cielo'],                                                  /* la ayuda enlaza con «Por qué el cielo es azul» */
+  partes: 'bandas',                                                    /* el nombre de una banda también la abre: #microondas es #micro */
 }, process.argv.slice(2));
