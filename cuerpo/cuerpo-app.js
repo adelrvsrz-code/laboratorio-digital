@@ -34,7 +34,7 @@ const COL = {
 };
 const TINTE = { censo: COL.rojos, queda: COL.cerebro };                               /* acento de cada sala */
 const TINTA = 'rgba(238,240,255,.95)', TENUE = 'rgba(160,169,210,.98)', REJA = 'rgba(255,255,255,.1)', RAYA = 'rgba(255,255,255,.42)', AMBAR = '#ffd166';
-const FT = '"Instrument Sans",ui-sans-serif,system-ui,sans-serif', FD = '"Syne",ui-sans-serif,system-ui,sans-serif';
+const FT = '"Fino","Instrument Sans",ui-sans-serif,system-ui,sans-serif', FD = '"Fino","Syne",ui-sans-serif,system-ui,sans-serif';
 const CLAVE = 'cuerpo:estado';
 /* los catálogos, sin prototipo, para validar lo que trae un enlace */
 const porId = l => { const o = Object.create(null); for (const x of l) o[x.id] = x; return o; };
@@ -270,7 +270,7 @@ function rotulosCenso(modo) {
     cifraCuerpo(b, cuantas(BACTERIAS.n, 2), [[[T.ui['cv.bacterias'], T.ui['cv.bacterias.c'], T.ui['cv.bacterias.m']], 600], [nucleo ? [T.f.cvPorNucleo(r), T.f.cvPorNucleoC(r)] : [T.f.cvPorCelula(r)], 500]]);
   }
   const g = pesar ? T.f.cvGranoKg(peso(GRANO.kg)) : T.f.cvGrano(cuantas(GRANO.n)), margen = pesar ? [] : [T.f.cvMargen(m), T.f.cvMargenC(m)];
-  fuente(12.5); const q = cabe(margen, (G.xR - G.xL) - ancho(g) - 40);
+  fuente(12.5); const q = cabe(margen, (G.xR - G.xL) - ancho(g) - 36);
   rotulo(q ? g + '   ·   ' + q : g, L.pie.x, L.pie.y, TENUE, 'center');
   if (!pesar && !q && !L.t) { const k = L.bi.k * MAS; rotulo(T.f.cvMargenCC(m), L.bi.x + 11 * k, L.bi.y - 156 * k, COL.bacterias); }          /* si la leyenda no cabe, junto a la cabeza del contorno */
 }

@@ -30,7 +30,7 @@ const negrita = (s, llana) => esc(prose(s)).replace(/\*([^*]+)\*/g, '<b>$1</b>')
 /* ---------- datos ---------- */
 const COL = { cian: '#5ee0ff', ambar: '#ffd166', gris: '#8b95bd' };
 const TINTA = 'rgba(238,240,255,.96)', TENUE = '#99a2cc', APAGADO = '#737ca6', FONDO = '#05081a';      /* APAGADO: lo que no es firme en el año del corte; sobre el fondo, 4,9 a 1 */
-const FT = '"Instrument Sans",ui-sans-serif,system-ui,sans-serif', FD = '"Syne",ui-sans-serif,system-ui,sans-serif';
+const FT = '"Fino","Instrument Sans",ui-sans-serif,system-ui,sans-serif', FD = '"Fino","Syne",ui-sans-serif,system-ui,sans-serif';
 const CLAVE = 'mientras:estado';
 const hoy = Math.max(HOY, new Date().getFullYear());
 const { LS: TODOS, H } = MTT.monta({ LUGARES, HITOS: MTT.conTiempo(HITOS, DE_TIEMPO, EN_TIEMPO), ESTADOS, REINADOS }, hoy);

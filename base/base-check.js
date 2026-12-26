@@ -3,7 +3,8 @@
    de base-build.js, la atmósfera de referencia de base-atm.js, el azar con semilla de base-azar.js y, en cada
    exposición, las teclas que deja al navegador, los sitios que cubre base-toque.js, que el nombre de cada sala la abra
    (base-salas.js), los nombres de sus iconos
-   (base-controles.css) y que lo elegido cambie de color sin fundido.
+   (base-controles.css), que lo elegido cambie de color sin fundido y que los miles se separen siempre con el mismo espacio
+   (base-fino.css), también en las notas y en la portada.
    Uso: node base-check.js
    Cada caso lleva el resultado esperado en cada idioma, en el orden de LANGS. En esos textos, «_» representa
    el espacio fino de los miles (U+202F) y «~», el espacio sin salto que va delante del símbolo de una unidad y de
@@ -434,19 +435,25 @@ let nBuild = 0; const bld = (ok, ...a) => { nBuild++; if (!ok) fail('ensamblado:
   falla(() => B.buildAll(dos({ es: v }, ['x.css']), []), 'se ensambla un tutorial sin sus estilos');
   plantilla('<style>{{CSS}}</style>{{t:x}}');
   falla(() => B.buildAll(dos({ es: v }), []), 'se ensambla un tutorial que la plantilla no pone en ningún sitio');
-  /* base-toque.js va siempre en BASE, detrás de lo que pide la exposición, aunque su build no lo nombre */
+  /* base-toque.js y base-fino.js van siempre en BASE, detrás de lo que pide la exposición, aunque su build no los nombre; y
+     base-fino.css, en CSS */
   fs.writeFileSync(path.join(d, 'b.js'), '/* b */');
   plantilla('{{t:x}}<script>{{BASE}}</script>');
   for (const BASE of ['b.js', ['b.js']]) {
     callado(() => B.buildAll(Object.assign(opciones(undefined), { parts: { BASE } }), []));
-    bld(fs.readFileSync(path.join(raiz, 'dist', 'ab.html'), 'utf8').includes('<script>/* b */\n' + fs.readFileSync(path.join(__dirname, 'base-toque.js'), 'utf8') + '</script>'), 'el ensamblado no pone base-toque.js detrás de lo que la exposición pide en BASE');
+    bld(fs.readFileSync(path.join(raiz, 'dist', 'ab.html'), 'utf8').includes('<script>/* b */\n' + ['base-toque.js', 'base-fino.js'].map(x => fs.readFileSync(path.join(__dirname, x), 'utf8')).join('\n') + '</script>'), 'el ensamblado no pone base-toque.js y base-fino.js detrás de lo que la exposición pide en BASE');
+  }
+  fs.writeFileSync(path.join(d, 'c.css'), 'i{}'); plantilla('{{t:x}}<style>{{CSS}}</style>');
+  for (const CSS of ['c.css', ['c.css']]) {
+    callado(() => B.buildAll(Object.assign(opciones(undefined), { parts: { CSS } }), []));
+    bld(fs.readFileSync(path.join(raiz, 'dist', 'ab.html'), 'utf8').includes('<style>i{}\n' + fs.readFileSync(path.join(__dirname, 'base-fino.css'), 'utf8') + '</style>'), 'el ensamblado no pone base-fino.css detrás de los estilos que pide la exposición');
   }
   /* base-salas.js va con los nombres de las salas en todos los idiomas, y solo si hay pestañas */
   const pestana = dentro => plantilla('<button role="tab" id="t-a" aria-selected="true"><b>1</b><span>' + dentro + '</span></button><script>{{BASE}}</script><style>{{CSS}}</style>');
   const conSalas = () => Object.assign(dos(undefined, ['x.css']), { parts: { BASE: 'b.js', CSS: 'x.css' } });
   fs.writeFileSync(path.join(d, 't.en.js'), "const T = { lang: 'en', ui: { x: 'z' } };"); pestana('{{t:x}}');
   callado(() => B.buildAll(conSalas(), []));
-  for (const f of ['ab', 'cd']) bld(fs.readFileSync(path.join(raiz, 'dist', f + '.html'), 'utf8').includes(['base-salas.js', 'base-toque.js'].map(x => fs.readFileSync(path.join(__dirname, x), 'utf8')).join('\n') + '\nBASESALAS({"a":["y","z"]});</script>'), f + ': el ensamblado no pone base-salas.js con el nombre de cada sala en los dos idiomas');
+  for (const f of ['ab', 'cd']) bld(fs.readFileSync(path.join(raiz, 'dist', f + '.html'), 'utf8').includes(['base-salas.js', 'base-toque.js', 'base-fino.js'].map(x => fs.readFileSync(path.join(__dirname, x), 'utf8')).join('\n') + '\nBASESALAS({"a":["y","z"]});</script>'), f + ': el ensamblado no pone base-salas.js con el nombre de cada sala en los dos idiomas');
   /* y con los de lo que no es una sala y también se abre por su nombre, si el build da el grupo de los textos en que están (partes): en n o a secas */
   for (const [l, x, n] of [['es', 'y', 'v'], ['en', 'z', 'w']]) fs.writeFileSync(path.join(d, 't.' + l + '.js'), `const T = { lang: '${l}', ui: { x: '${x}' }, g: { q: { n: '${n}', sub: 'u' }, k: '${n}${n}' } };`);
   const pide = () => { callado(() => B.buildAll(Object.assign(conSalas(), { partes: 'g' }), [])); return (/BASESALAS\((\{.*\})\);<\/script>/.exec(fs.readFileSync(path.join(raiz, 'dist', 'cd.html'), 'utf8')) || [])[1]; };
@@ -632,5 +639,27 @@ let nCon = 0; const con = (ok, ...a) => { nCon++; if (!ok) fail('controles:', ..
   }
 }
 
-console.log('base: formato,', CASES.length, 'casos en', LANGS.join(' y ') + '; unidades de', nTextos, 'textos; cifras,', SAME.length, 'pares; sitio,', nSitio, 'casos; ensamblado,', nBuild, 'casos; atmósfera,', nAtm, 'casos; azar,', nAz, 'casos; teclado,', nTec, 'casos; toque,', nToq, 'casos; salas,', nSal, 'casos; controles,', nCon, 'casos', bad ? `PROBLEMAS: ${bad}` : 'sin problemas');
+/* ---------- el espacio de los miles (base-fino.css) ---------- */
+/* «Fino» trae el espacio de los miles, y solo se ve si va la primera en todas las listas de tipografías: donde falte, el espacio
+   vuelve a ser el de cada navegador, tan estrecho que «362 400» se lee de un tirón. Los estilos escriben sus listas una vez, en
+   --f-text y --f-display, y los dibujos, en la lógica de cada exposición. Lo que mide de verdad en cada página lo miran las pruebas en
+   el navegador (entrada, en base-pruebas.js). */
+let nFin = 0; const fin = (ok, ...a) => { nFin++; if (!ok) fail('miles:', ...a); };
+{
+  const raiz = path.join(__dirname, '..'), lee = f => fs.readFileSync(path.join(raiz, f), 'utf8'), sin = s => s.replace(/\/\*[\s\S]*?\*\//g, '');
+  fin(/^\s*@font-face\{font-family:"Fino";font-weight:100 900;src:url\(data:font\/woff2;base64,[A-Za-z0-9+/=]{300,}\) format\("woff2"\);unicode-range:U\+202F\}\s*$/.test(sin(lee('base/base-fino.css'))), 'base-fino.css debe llevar la letra «Fino» dentro, para todos los pesos y solo para el espacio de los miles (U+202F); la escribe base-fino-gen.py');
+  const expos = Object.keys(require('../notas/notas-lib.js').datos().EXPOS), hojas = dir => fs.readdirSync(path.join(raiz, dir)).filter(f => f.endsWith('.css')).map(f => dir + '/' + f);
+  for (const p of [...expos, 'notas', 'portada']) for (const v of ['--f-text', '--f-display']) {
+    const l = [...sin(lee(`${p}/${p}-styles.css`)).matchAll(new RegExp(v + ':([^;}]+)', 'g'))].map(m => m[1].trim());
+    fin(l.length === 1 && l[0].startsWith('"Fino",'), `${p}/${p}-styles.css: «Fino» debe ser la primera letra de`, v + ', que se escribe una sola vez:', l.join(' y '));
+  }
+  for (const f of ['base', ...expos, 'notas', 'portada'].flatMap(hojas).filter(f => f !== 'base/base-fino.css'))
+    for (const [, v] of sin(lee(f)).matchAll(/[;{\s]font(?:-family)?:\s*([^;}]+)/g)) fin(/^(var\(--f-(text|display)\)|inherit)$/.test(v), f + ': las letras son las de --f-text y --f-display, que llevan el espacio de los miles, y no', v);
+  /* en la lógica, cada lista que nombra una de las dos letras del sitio */
+  for (const p of expos) for (const f of fs.readdirSync(path.join(raiz, p)).filter(f => f.endsWith('.js') && !/-(check|gen|build|pruebas)\.js$/.test(f))) {
+    const s = sin(lee(p + '/' + f)); for (const m of s.matchAll(/"?(Instrument Sans|Syne)\b/g)) fin(/"Fino", ?$/.test(s.slice(0, m.index)), `${p}/${f}: al escribir en el dibujo, «Fino» va delante de «${m[1]}», o los miles salen pegados`);
+  }
+}
+
+console.log('base: formato,', CASES.length, 'casos en', LANGS.join(' y ') + '; unidades de', nTextos, 'textos; cifras,', SAME.length, 'pares; sitio,', nSitio, 'casos; ensamblado,', nBuild, 'casos; atmósfera,', nAtm, 'casos; azar,', nAz, 'casos; teclado,', nTec, 'casos; toque,', nToq, 'casos; salas,', nSal, 'casos; controles,', nCon, 'casos; miles,', nFin, 'casos', bad ? `PROBLEMAS: ${bad}` : 'sin problemas');
 process.exit(bad ? 1 : 0);

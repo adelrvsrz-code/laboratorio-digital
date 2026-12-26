@@ -3,7 +3,8 @@
      {{CLAVE}}      contenido de un archivo fuente, o de varios seguidos; o lo que devuelva una función, si el build de
                     la exposición tiene que generar esa parte (las imágenes de «Órdenes de magnitud», cada una en su <script>)
      {{BASE}}       los archivos de la base que pida la exposición y, detrás, sin que tenga que pedirlos, base-salas.js, si tiene
-                    salas con pestaña o da la opción partes, y siempre base-toque.js
+                    salas con pestaña o da la opción partes, y siempre base-toque.js y base-fino.js
+     {{CSS}}        los estilos de la exposición y, detrás, sin que tenga que pedirlo, base-fino.css, con la letra del espacio de los miles
      {{TEXTOS}}     el archivo de textos del idioma
      {{LANG}}       código del idioma («es»)
      {{t:clave}}    texto fijo de la plantilla: T.ui[clave] del archivo de textos, escapado para HTML
@@ -75,9 +76,11 @@ function build({ dir, template, parts, texts, lang, out, alt = [], route, notas 
   html = rellenar(html, route === undefined ? { lang } : { lang, route, alt: alt.map(a => ({ lang: a.lang, route: a.route })) });
 
   /* 2. archivos: cada marcador que queda debe tener su archivo, y cada archivo su marcador. En BASE, detrás de lo que pide la
-     exposición, van base-salas.js, si tiene algo que se abre por su nombre, y siempre base-toque.js: así ninguna tiene que acordarse */
+     exposición, van base-salas.js, si tiene algo que se abre por su nombre, y siempre base-toque.js y base-fino.js; en CSS, siempre
+     base-fino.css: así ninguna tiene que acordarse */
   const content = {}, todo = Object.assign({}, parts, { TEXTOS: texts }), suyo = f => path.join(__dirname, f);
-  if (todo.BASE) todo.BASE = [].concat(todo.BASE, salas ? suyo('base-salas.js') : [], suyo('base-toque.js'));
+  if (todo.BASE) todo.BASE = [].concat(todo.BASE, salas ? suyo('base-salas.js') : [], suyo('base-toque.js'), suyo('base-fino.js'));
+  if (todo.CSS) todo.CSS = [].concat(todo.CSS, suyo('base-fino.css'));
   for (const [k, files] of Object.entries(todo)) {
     if (typeof files === 'function') { content[k] = String(files(lang)); continue; }   /* HTML ya montado por el build de la exposición */
     content[k] = [].concat(files).map(read).join('\n');

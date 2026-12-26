@@ -5,8 +5,8 @@
   --glass:rgba(10,14,36,.78);--glass2:rgba(13,18,46,.94);
   --tint:#5ee0ff;             /* acento: el del corte */
   --suceso:#ffd166;           /* el de los sucesos, igual que en el dibujo */
-  --f-display:"Syne",ui-sans-serif,system-ui,sans-serif;
-  --f-text:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-display:"Fino","Syne",ui-sans-serif,system-ui,sans-serif;
+  --f-text:"Fino","Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);

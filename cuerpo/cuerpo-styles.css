@@ -5,8 +5,8 @@
   --glass:rgba(10,14,36,.78);--glass2:rgba(13,18,46,.94);
   --tint:#ff7d6e;             /* acento de la sala (lo pone cuerpo-app.js): el rojo de la sangre en la 1 y el cian de las neuronas en la 2 */
   --elegido:var(--ink);       /* la opción elegida de un conmutador, en blanco: el acento es de la sala que se ve (base-controles.css) */
-  --f-display:"Syne",ui-sans-serif,system-ui,sans-serif;
-  --f-text:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-display:"Fino","Syne",ui-sans-serif,system-ui,sans-serif;
+  --f-text:"Fino","Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);

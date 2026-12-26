@@ -1,0 +1,7 @@
+/* Base compartida: «Fino», una tipografía de un solo carácter, el espacio fino de los miles (U+202F). Ni Syne ni Instrument Sans lo
+   traen, y cada navegador ponía el suyo: en Chrome, medio espacio normal, una décima de em, y «362 400» se leía de un tirón. Este
+   mide un quinto de em, lo que un espacio fino de imprenta, y lo mismo en el texto, en el dibujo y en cualquier equipo.
+   Va la primera en todas las listas de tipografías, las de los estilos y las del lienzo, y con `unicode-range`, para que no decida
+   nada más. El ensamblado la pone en todas las páginas, y base-check.js mira que ninguna lista se la deje. La escribe
+   base-fino-gen.py */
+@font-face{font-family:"Fino";font-weight:100 900;src:url(data:font/woff2;base64,d09GMgABAAAAAAEIAAoAAAAAAjgAAADCAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAANAoYNgE2AiQDBgsGAAQgBTQHIBudAQAuCuzGB4crKlObzmb4lPGMKGcVa0TZZLP/16SkCaqavEE3eWFwWIWoUTicr5J808Pj872eW7mlSErUas0DiQmr6aW/6yfAwL9TjgPA3AIMDBJMvwNd7B5jjphiuqK7okUxn+AlxkGrmVZ0AQAGaOjYdcGuDJQSxvFYvARAA4WgsAAKhNr61qYABOE3T4041v/weX4qm/gGugbCh4Eu0/QVAEBcJoKmBDQAADQPXeomVvbzzd3qra0jUvmGe0AA) format("woff2");unicode-range:U+202F}

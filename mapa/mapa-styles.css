@@ -5,8 +5,8 @@
   --lee:#c9cfee;              /* la lectura: el resumen de lo que se ve, más claro que los rótulos de los mandos (--dust) */
   --glass:rgba(10,14,36,.78);--glass2:rgba(13,18,46,.94);
   --tint:#ffb454;             /* acento de la sala (lo pone mapa-app.js): el ámbar de la pieza en la 1, verde agua en la 2 y rosa en la 3 */
-  --f-display:"Syne",ui-sans-serif,system-ui,sans-serif;
-  --f-text:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-display:"Fino","Syne",ui-sans-serif,system-ui,sans-serif;
+  --f-text:"Fino","Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);

@@ -80,7 +80,7 @@ const G = km => Math.asinh(km / 6) / Math.asinh(ATMOS.techo / 6);     // eje ver
 const yOf = km => S.yGround - (S.yGround - S.y500) * G(Math.min(km, ATMOS.techo));
 
 const cv = $('#scene'), ctx = cv.getContext('2d'); let dpr = 1, stars = [];
-const FT = '"Instrument Sans",ui-sans-serif,system-ui,sans-serif';
+const FT = '"Fino","Instrument Sans",ui-sans-serif,system-ui,sans-serif';
 const wCache = new Map();
 function tw(text, font) { const k = font + '|' + text; let w = wCache.get(k); if (w == null) { ctx.font = font; w = ctx.measureText(text).width; wCache.set(k, w); } return w; }
 

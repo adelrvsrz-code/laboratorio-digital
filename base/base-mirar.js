@@ -22,6 +22,9 @@ function mirar(semilla, dia, { cifra, escena, dibujado, encima, letras }) {
      deja para dentro de un momento ocurre después de que lleguen */
   const luego = window.setTimeout;
   if (letras) window.setTimeout = (f, ms, ...a) => luego(async () => { if (document.fonts.status === 'loading') { await document.fonts.ready; await new Promise(si => luego(si)); } f(...a); }, ms);
+  /* con qué letras se ha escrito en los lienzos */
+  const listas = new Set(), lienzo = CanvasRenderingContext2D.prototype, letra = Object.getOwnPropertyDescriptor(lienzo, 'font');
+  Object.defineProperty(lienzo, 'font', { ...letra, set(v) { letra.set.call(this, v); listas.add(letra.get.call(this).replace(/^.*?px /, '')); } });
   /* cuántas veces se ha preparado para sonar */
   let sonidos = 0;
   if (window.AudioContext) window.AudioContext = class extends AudioContext { constructor(...a) { super(...a); sonidos++; } };
@@ -81,6 +84,12 @@ function mirar(semilla, dia, { cifra, escena, dibujado, encima, letras }) {
   /* espera a que lo que se lee y lo que ocupa lleven `ms` sin cambiar, y a que después la página haya dibujado un par de veces: en
      una máquina lenta, lo que hace al dibujar (escribir su dirección, por ejemplo) llega más tarde de lo que dice el reloj */
   const huella = () => JSON.stringify([estado(), document.documentElement.className, pie() && caja(pie()).top, qq('aside').map(a => [a.className, caja(a).top, T(a.innerText).length]), qq('dialog[open] *').length]);
+  /* lo que ocupa el espacio de los miles en cada lista de tipografías de la página, las de sus estilos y las de sus dibujos, en partes
+     del tamaño de la letra. Se mide como lo hace un dibujo: si su letra no ha llegado aún, sale lo que mide sin ella */
+  const miles = () => {
+    const c = document.createElement('canvas').getContext('2d'), raiz = estilo(document.documentElement);
+    return [...new Set([...['--f-text', '--f-display'].map(v => raiz.getPropertyValue(v)), ...listas])].map(l => { letra.set.call(c, '100px ' + l); return [l, c.measureText('\u202f').width / 100]; });
+  };
   const quieto = (ms, max) => new Promise(si => {
     const t0 = performance.now(); let antes = '', t = t0, dibujos = 0;
     (function mira() {
@@ -205,7 +214,7 @@ function mirar(semilla, dia, { cifra, escena, dibujado, encima, letras }) {
     return { n, mal: mal.filter((x, i) => mal.findIndex(y => y.join() === x.join()) === i), dibujo };
   }
 
-  window.__mira = { T, q, qq, seVe, apagado, asoma, centro, campo, como, controles, cabecera, estado, grupos, marcada, mandos, quieto, oir, sonidos: () => sonidos, tactil, nombres, cabe };
+  window.__mira = { T, q, qq, seVe, apagado, asoma, centro, campo, como, controles, cabecera, estado, grupos, marcada, mandos, miles, quieto, oir, sonidos: () => sonidos, tactil, nombres, cabe };
 }
 
 module.exports = { mirar };

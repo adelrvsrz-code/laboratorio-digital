@@ -134,7 +134,7 @@ function pagina({ lang, mode, aqui, alt, titulo, descripcion, tinte, meta, conte
   html = html.replace(/\{\{(LANG|TITULO|DESCRIPCION|TINTE|META)\}\}/g, (m, k) => partes[k]);
   html = S.rellenar(html, sitio ? { lang, route: aqui.route, alt: alt.map(a => ({ lang: a.lang, route: a.route })), articulo } : {});
   if (partes.CONTENIDO.includes('{{ERRORES}}') || contenido.split('{{ERRORES}}').length !== 2) throw new Error('el contenido de una página de notas debe tener una vez el marcador {{ERRORES}}');
-  const codigo = { CSS: read('notas-styles.css') + '\n' + read('../base/base-idioma.css') + '\n' + read('../base/base-errores.css'), BASE: (idioma ? read('../base/base-idioma.js') + '\n' : '') + read('../base/base-errores.js') };
+  const codigo = { CSS: ['notas-styles.css', '../base/base-idioma.css', '../base/base-errores.css', '../base/base-fino.css'].map(read).join('\n'), BASE: (idioma ? read('../base/base-idioma.js') + '\n' : '') + read('../base/base-errores.js') };
   return html.replace(/\{\{(CSS|BASE|CONTENIDO)\}\}/g, (m, k) => k === 'CONTENIDO' ? partes.CONTENIDO : codigo[k]);
 }
 const otras = (mode, lang, aqui, sitioDe) => idiomas().filter(l => l !== lang).map(l => ({ lang: l, route: sitioDe(l).route, href: href(mode, aqui, sitioDe(l)) }));

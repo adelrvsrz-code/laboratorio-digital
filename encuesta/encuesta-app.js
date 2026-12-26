@@ -24,7 +24,7 @@ const deCada = q => ent(Number((1 / q).toPrecision(2)));
 const COL = { cian: '#5ee0ff', naranja: '#ff9a6a', ambar: '#ffd166', violeta: '#c4a6ff', gris: '#7f8ac0' };
 const TINTE = { moneda: COL.ambar, encuesta: COL.cian, dos: COL.naranja };            /* acento de cada sala */
 const TINTA = 'rgba(238,240,255,.96)', TENUE = 'rgba(160,169,210,.98)', REJA = 'rgba(255,255,255,.1)', RAYA = 'rgba(238,240,255,.45)', FONDO = '#05081a';
-const FT = '"Instrument Sans",ui-sans-serif,system-ui,sans-serif', FD = '"Syne",ui-sans-serif,system-ui,sans-serif';
+const FT = '"Fino","Instrument Sans",ui-sans-serif,system-ui,sans-serif', FD = '"Fino","Syne",ui-sans-serif,system-ui,sans-serif';
 const CLAVE = 'encuesta:estado';
 /* los catálogos, sin prototipo, para validar lo que trae un enlace */
 const porId = l => { const o = Object.create(null); for (const x of l) o[x.id] = x; return o; };
@@ -397,7 +397,7 @@ function dibTortilla() {
   for (const s of [-1, 1]) linea(enP(s * d), b.base + 3, enP(s * d), b.base - Math.min(b.alto, 74), DE_B, 1.3, [4, 4]);
   marcas([[enP(p.d), signo(p.d), DE_B, 700], [b.cx, dec(0), TINTA, 600], [enP(-p.d), signo(-p.d), DE_B, 500], ...[-5, 5, -4, 4, -3, 3, -2, 2].map(q => [enP(q), (q > 0 ? '+' : '') + ent(q), TENUE])], b.base + 16, b.x - 4, b.x + b.w + 4);
   /* la cuenta, en la esquina que el montón deja libre; si lo que dice no cabe entero, la dice solo la lectura */
-  const ancha = Math.max(...[...todas].filter(([, n]) => n * paso > b.alto * .3).map(([c]) => Math.abs(c))) * b.d + 14, w = b.w / 2 - ancha; fuente(S.mob ? 12.5 : 13.5); const que = cabe([T.f.cvSeparan(dec(d)), T.f.cvSeparanC(dec(d))], w); if (van && que) {
+  const ancha = Math.max(...[...todas].filter(([, n]) => n * paso > b.alto * .3).map(([c]) => Math.abs(c))) * b.d + 12, w = b.w / 2 - ancha; fuente(S.mob ? 12.5 : 13.5); const que = cabe([T.f.cvSeparan(dec(d)), T.f.cvSeparanC(dec(d))], w); if (van && que) {
     const px = S.mob || S.low ? 17 : 24, m = b.y + (S.low ? 40 : 46); cifra(T.f.cvDe(ent(fuera), ent(van)), b.x + b.w, m, w, DE_B, px, [[[que]], ...(van === PARES ? [[[[T.f.cvUna(deCada(p.q)), T.f.cvUnaC(deCada(p.q))]], TINTA]] : [])], 'right');
   }
 }
