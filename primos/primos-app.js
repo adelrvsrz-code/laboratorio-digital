@@ -558,10 +558,12 @@ function ajustarLectura() {
   escribir(ls[i]);
 }
 /* La lectura entera se le dice a quien usa un lector de pantalla cuando el cambio se asienta. La de antes se borra en el
-   acto: en la región no puede quedar lo de unos seres vivos que ya no están, ni el final de un viaje que ha vuelto a empezar. */
+   acto: en la región no puede quedar lo de unos seres vivos que ya no están, ni el final de un viaje que ha vuelto a empezar.
+   Y una vez dicha se vacía, para que quien recorra la página no la encuentre otra vez al final. */
 function decir(frase) {
   if (frase === S.frase) return;
-  const voz = $('#live'); S.frase = frase; clearTimeout(S.voz); txt(voz, ''); S.voz = setTimeout(() => txt(voz, frase), 700);
+  const voz = $('#live'); S.frase = frase; clearTimeout(S.voz); txt(voz, '');
+  S.voz = setTimeout(() => { txt(voz, frase); S.voz = setTimeout(() => txt(voz, ''), 5000); }, 700);
 }
 /* un botón con dos largos de texto, el corto para donde el largo no cabe (lo decide primos-styles.css), y su nombre
    entero para quien no lo ve */

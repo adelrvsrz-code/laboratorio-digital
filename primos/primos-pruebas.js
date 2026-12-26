@@ -102,14 +102,17 @@ module.exports = {
        sala: con la lectura en el nombre se oía dos veces. */
     'la voz es la de lo que se ve': t => Promise.all([
       t.usa(t.MESA, { hash: 'encuentro&a=arana&b=gato', calma: true }, async p => {
-        await t.quieto(p, 900); for (const [sel, v] of [['#b-azar'], ['#viaje', 0], ['#viaje', 900], ['#t-trio'], ['#respuestas button:nth-child(2)'], ['#b-azar'], ['#t-encuentro']]) {
+        await t.quieto(p, 900); for (const [i, [sel, v]] of [['#b-azar'], ['#viaje', 0], ['#viaje', 900], ['#t-trio'], ['#respuestas button:nth-child(2)'], ['#b-azar'], ['#t-encuentro']].entries()) {
           const r = await p.eval(async (sel, v) => {
             const M = window.__mira, voz = M.q('#live'), antes = voz.textContent, e = M.q(sel); if (v == null) e.click(); else { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }
             const queda = voz.textContent; for (const t0 = performance.now(); !voz.textContent && performance.now() - t0 < 4000;) await new Promise(requestAnimationFrame);
             return { antes, queda, voz: M.T(voz.textContent), lee: M.estado().lectura, rotulo: M.q('#stage').getAttribute('aria-label'), debe: T.ui[document.body.dataset.vista === 'trio' ? 'escena.trio' : 'escena'] };
           }, sel, v), donde = `tras ${sel}${v == null ? '' : ' en ' + v},`;
-          t.exige(r.antes && !r.queda, `${donde} queda en la voz «${r.queda.slice(0, 80)}»`, p); t.exige(r.voz === r.lee, `${donde} se lee «${r.lee.slice(0, 120)}» y se oye «${r.voz.slice(0, 120)}»`, p); t.exige(r.rotulo === r.debe, `${donde} el dibujo se llama «${r.rotulo.slice(0, 80)}»`, p);
+          t.exige((r.antes || !i) && !r.queda, `${donde} queda en la voz «${r.queda.slice(0, 80)}»`, p); t.exige(r.voz === r.lee, `${donde} se lee «${r.lee.slice(0, 120)}» y se oye «${r.voz.slice(0, 120)}»`, p); t.exige(r.rotulo === r.debe, `${donde} el dibujo se llama «${r.rotulo.slice(0, 80)}»`, p);
         }
+        /* dicha ya, sigue puesta unos segundos, por si el lector de pantalla va con retraso, y se vacía */
+        const r = await p.eval(async () => { const M = window.__mira, voz = () => M.T(M.q('#live').textContent), pausa = () => new Promise(z => setTimeout(z, 3000)); await pausa(); const sigue = voz(); await pausa(); return { sigue, queda: voz(), lee: M.estado().lectura }; });
+        t.exige(r.sigue === r.lee, `a los tres segundos se lee «${r.lee.slice(0, 80)}» y en la voz pone «${r.sigue.slice(0, 80)}»`, p); t.exige(!r.queda, `a los seis segundos queda en la voz «${r.queda.slice(0, 80)}»`, p);
       }),
       t.usa(t.MESA, { hash: 'encuentro&a=humano&b=champinon' }, async p => {
         await t.quieto(p, 900); const r = await p.eval(async () => {

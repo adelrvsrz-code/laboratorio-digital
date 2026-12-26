@@ -561,7 +561,7 @@ node base/base-pruebas.js tiempo --solo enlaces,voz --idioma es --fotos fallos
 
 **Si se corrige algo que no veían**, primero se añade la prueba que lo ve. Y una prueba nueva se prueba: se estropea lo que vigila y tiene que fallar.
 
-**Lo que no ven.** Un móvil de verdad, Safari, Firefox y un lector de pantalla. Si lo que se pinta en el `canvas` está bien. Si a una lectura se le ha quitado un aviso por falta de sitio. «Mientras tanto» estuvo fuera hasta el 25 de diciembre de 2026; una exposición que aún no pase lo común se aparta en `APARTE`, que hoy está vacía.
+**Lo que no ven.** Un móvil de verdad, Safari, Firefox y un lector de pantalla (Orca, el de Linux, se puede pasar aparte, sin pantalla ni altavoz: decisión 62 de `primos/primos-NOTAS.md`). Si lo que se pinta en el `canvas` está bien. Si a una lectura se le ha quitado un aviso por falta de sitio. «Mientras tanto» estuvo fuera hasta el 25 de diciembre de 2026; una exposición que aún no pase lo común se aparta en `APARTE`, que hoy está vacía.
 
 ## Notas
 
