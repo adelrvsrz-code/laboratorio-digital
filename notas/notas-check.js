@@ -6,7 +6,7 @@
    Si algo falla, sale con error y el despliegue no publica nada. */
 const fs = require('fs'), path = require('path');
 const N = require('./notas-lib.js'), S = require('../base/base-sitio.js');
-const { figures, sameFigures } = require('../base/base-cifras.js');
+const { figures, sameFigures, lowScale } = require('../base/base-cifras.js');
 const here = __dirname, read = f => fs.readFileSync(path.resolve(here, f), 'utf8');
 let bad = 0, n = 0; const fail = (...a) => { bad++; console.log('ERROR:', ...a); };
 const ok = (cond, ...a) => { n++; if (!cond) fail(...a); };
@@ -535,10 +535,21 @@ for (const nota of D.NOTAS) {
   const c = N.crudas(nota), s = SABIDO[nota.id] || {};
   ok(SABIDO[nota.id] || !Object.keys(c).length, 'nota «' + nota.id + '»: sus cifras no se recalculan en notas-check.js (SABIDO)');
   for (const [k, [v, tipo, d]] of Object.entries(c)) {
-    ok(Number.isFinite(v) && N.FORMATOS[tipo] && (tipo === 'hora' ? typeof d === 'string' : d === undefined || (Number.isInteger(d) && d >= 0)), 'nota «' + nota.id + '»: cifra «' + k + '» mal definida');
+    ok(Number.isFinite(v) && N.FORMATOS[tipo] && (tipo === 'hora' ? typeof d === 'string' : tipo === 'ma' && Array.isArray(d) ? d.length === 2 && d.every(Number.isFinite) && d.includes(v) : d === undefined || (Number.isInteger(d) && d >= 0)), 'nota «' + nota.id + '»: cifra «' + k + '» mal definida');
     const e = s[k], cuadra = typeof e === 'function' ? e(v, c) : Array.isArray(e) ? Math.abs(v - e[0]) <= e[1] : k in s && Math.abs(v - e) <= 1e-9 * Math.max(1, Math.abs(e));
     ok(cuadra, 'nota «' + nota.id + '»: la cifra «' + k + '» vale ' + v + ' y recalculada, ' + (typeof e === 'function' ? 'no cuadra con las demás' : [].concat(e)[0]));
   }
+}
+
+/* las fechas que en un idioma cambian de escalón, escritas en él y vueltas a teclear: los ceros finales son un dato de su fuente, y sin su valor
+   no se echan en falta */
+const ESCRITA = { en: {
+  hongos: { opA: '1.707', opB: '1.125', eucA: '2.386', eucB: '1.958', parA: '1.954', parB: '1.601', mahA: '1.93', mahB: '1.84', betA: '1.842', betB: '1.210' },
+  fechas: { sol: '4.56730', bb: '13.787', vidaA: '4.10', vidaB: '3.48' }, atomos: { sistema: '4.567' },
+} };
+for (const l of langs) for (const nota of D.NOTAS) {
+  const debe = (ESCRITA[l] || {})[nota.id] || {}, c = N.cifras(nota, l), F = D.BASEFMT(l);
+  for (const [k, [v, tipo, d]] of Object.entries(N.crudas(nota))) if (tipo === 'ma' && F.scaleOf(Math.max(...[].concat(Array.isArray(d) ? d : v)) * 1e6, 'y')[0] > 1e6 || debe[k]) ok(c[k] === debe[k], 'nota «' + nota.id + '», ' + l + ': la fecha «' + k + '» se escribe ' + c[k] + ' y vuelta a teclear es ' + debe[k]);
 }
 
 /* ---------- 3. textos ---------- */
@@ -556,14 +567,22 @@ for (const l of langs) {
     if (fs.existsSync(f)) { const m = fs.readFileSync(f, 'utf8').match(/'titulo':\s*'((?:[^'\\]|\\.)*)'/); ok(m && m[1].replace(/\\'/g, "'") === T[l].expos[id], l + ': la exposición «' + id + '» se llama «' + (m && m[1]) + '» y aquí «' + T[l].expos[id] + '»'); }
   }
 }
-/* las piezas de texto de una nota en un idioma, con las cifras dadas: [nombre, texto] */
+/* las piezas de texto de una nota en un idioma, con las cifras dadas: [nombre, texto]. En una figura que mide su eje en el escalón de cada idioma,
+   un rótulo que es solo una cifra se lee con la palabra del eje, que no va sola: «1 707–1 125 millones de años atrás», «1.707–1.125 billion years ago» */
+const CON_SU_EJE = { ramas: ['dentro', 'fuera'] };
 function piezas(nota, l, c) {
   const t = T[l].notas[nota.id], out = [['titulo', t.titulo], ['descripcion', t.descripcion(c)], ['entrada', t.entrada(c)], ['boton', t.boton]];
   t.cuerpo(c).forEach(([tipo, v], i) => out.push(['cuerpo ' + (i + 1) + ' (' + tipo + ')', tipo === 'fig' ? '' : v]));
-  for (const [f, g] of Object.entries(t.figs)) { out.push(['figura ' + f + ', alt', g.alt(c)], ['figura ' + f + ', pie', g.pie(c)]); for (const [k, v] of Object.entries(g.r(c))) out.push(['figura ' + f + ', rótulo ' + k, [].concat(v).join(' · ')]); }
-  t.cifras(c).forEach(([v, que, z], i) => out.push(['cifras ' + (i + 1), que]));
+  for (const [f, g] of Object.entries(t.figs)) { out.push(['figura ' + f + ', alt', g.alt(c)], ['figura ' + f + ', pie', g.pie(c)]); const r = g.r(c), suyos = CON_SU_EJE[f] || []; for (const [k, v] of Object.entries(r)) if (!(suyos.length && k === 'eje')) out.push(['figura ' + f + ', rótulo ' + k, [].concat(v).join(' · ') + (suyos.includes(k) ? ' ' + r.eje : '')]); }
+  t.cifras(c).forEach(([v, que, z], i) => out.push(['cifras ' + (i + 1) + ', lo que se da', v.replace(/\b\d+(st|nd|rd|th)\b/g, '')], ['cifras ' + (i + 1), que]));   /* los siglos, en español, van en números romanos */
   t.fuentes.forEach((v, i) => out.push(['fuentes ' + (i + 1), v]));
   return out;
+}
+/* y las marcas de esa figura, leídas también con la palabra del eje, son en todos los idiomas las mismas: de 500 en 500 millones de años */
+for (const l of langs) {
+  const nota = D.NOTAS.find(x => x.id === 'hongos'), { hoy, eje } = T[l].notas.hongos.figs.ramas.r(N.cifras(nota, l)), html = N.paginaNota(nota, l, 'dist');
+  const marcas = [...html.matchAll(/class="f-num" text-anchor="middle">([^<]*)</g)].map(m => m[1]).filter(s => s !== hoy && s !== eje);
+  ok(JSON.stringify(marcas.map(s => figures(s + ' ' + eje, l)[0])) === JSON.stringify([1, 2, 3, 4, 5].map(i => i * 5e8)), 'nota «hongos», ' + l + ': las marcas de la figura dicen ' + marcas.join(', ') + ' ' + eje);
 }
 /* el botón de la nota del imperio dice cuántos lugares enseña la exposición al entrar (DEFECTO), como la frase de la portada */
 for (const l of langs) ok(JSON.stringify(figures(T[l].notas.imperio.boton, l)) === JSON.stringify([N.expo('mientras').DEFECTO.length]), 'nota «imperio», ' + l + ': el botón dice ' + JSON.stringify(figures(T[l].notas.imperio.boton, l)) + ' lugares y la exposición enseña ' + N.expo('mientras').DEFECTO.length + ' al entrar');
@@ -589,6 +608,7 @@ for (const nota of D.NOTAS) {
     for (const [k, v] of P[l]) {
       if (l === 'es') ok(!/\d\s+mil\s+millones/.test(v), w + ', es, ' + k + ': «mil millones» tras una cifra');
       if (l === 'en') ok(!AMERICANO.test(sinDireccion(v)), w + ', en, ' + k + ': ortografía no británica');
+      ok(!lowScale(sinDireccion(v), l).length, w + ', ' + l + ', ' + k + ': dice en un escalón más bajo del que le toca: ' + lowScale(sinDireccion(v), l).join(' y '));
       for (const m of v.matchAll(/\]\(#([\w-]*)\)/g)) ok(m[1] === '' || m[1] in N.enlacesDe(nota), w + ', ' + l + ', ' + k + ': enlace «' + m[1] + '» desconocido');
     }
   }

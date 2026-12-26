@@ -46,8 +46,10 @@ const revisada = (nota, lang) => (typeof nota.cambio === 'object' ? nota.cambio[
 const enlacesDe = nota => typeof nota.enlaces === 'function' ? nota.enlaces(expo(nota.expo)) : nota.enlaces || {};
 /* Formatos de una cifra: (formato de números del idioma, valor, parámetro) → texto.
    num y pct, con d decimales; cents, un intervalo con su unidad; cuenta, una cantidad grande con su palabra de escala;
-   ly y anos, años luz y años con su palabra de escala; ano, un año del calendario, que no lleva separador de miles;
-   hora, un instante (ms) como hora local «19:24» en la zona d. */
+   ly y anos, años luz y años con su palabra de escala; ma, una fecha en millones de años, en el escalón de cada idioma y sin
+   su palabra, que la pone el texto: «1 707» (millones) y «1.707» (billion); d, los decimales que da su fuente o, si es un
+   extremo de un intervalo, los dos, que se escriben con los mismos; ano, un año del calendario, que no lleva separador de
+   miles; hora, un instante (ms) como hora local «19:24» en la zona d. */
 const FORMATOS = {
   num: (F, v, d) => F.fixed(v, d),
   pct: (F, v, d) => F.pct(v, d),
@@ -55,6 +57,7 @@ const FORMATOS = {
   cuenta: (F, v) => F.fmtCount(v),
   ly: (F, v) => F.withWord(v, 'ly'),
   anos: (F, v) => F.withWord(v, 'y'),
+  ma: (F, v, d) => Array.isArray(d) ? F.fmtMa(d)[0][d.indexOf(v)] : F.fmtMa([v], d)[0][0],
   ano: (F, v) => String(Math.round(v)),
   hora: (F, v, tz) => new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(v)),
 };

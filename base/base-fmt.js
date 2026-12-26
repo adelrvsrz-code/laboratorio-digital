@@ -121,12 +121,27 @@ function make(lang) {
     const [sg, pl] = unitOf(unit), [c, word] = count(x);
     return word ? c + L.of + pl : sg === pl ? withUnit(c, pl) : c + ' ' + (c === '1' ? sg : pl);
   }
-  /* El escalón en el que se dice una cantidad: [cuánto vale, sus palabras]. Es para quien escribe la cifra con los decimales
-     que da su fuente, que count redondearía a tres: 13 787 millones de años son [1e6, 'millones de años'] en español y
-     [1e9, 'billion years'] en inglés, «13.787 billion years» */
+  /* El escalón en el que se dice una cantidad: [cuánto vale, sus palabras, la del escalón sola]. Es para quien escribe la cifra
+     con los decimales que da su fuente, que count redondearía a tres: 13 787 millones de años son [1e6, 'millones de años',
+     'millones'] en español y [1e9, 'billion years', 'billion'] en inglés, «13.787 billion years» */
   function scaleOf(x, unit) {
     const e = L.scale.find(([k]) => x >= k), pl = unitOf(unit)[1];
-    return e ? [e[0], e[2] + L.of + pl] : [1, pl];
+    return e ? [e[0], e[2] + L.of + pl, e[2]] : [1, pl, ''];
+  }
+  /* Con cuántos decimales se escriben unas cantidades que se dicen juntas (una fecha y sus extremos) al contarlas de k en k:
+     los que hacen falta para que ninguna pierda cifras, y los mismos en todas. 4 100 y 3 480 millones, de mil en mil, son
+     «4.10» y «3.48». Con d, los decimales con los que las da su fuente, esos y los que añade el cambio de escalón */
+  function decimalsIn(xs, k, d) {
+    const n = x => (String(Number((x / k).toPrecision(12))).split('.')[1] || '').length;
+    return d != null ? d + n(1) : Math.max(...xs.map(n));
+  }
+  /* Una fecha guardada en millones de años, en el escalón de cada idioma: [las cifras, sus palabras, la del escalón sola]. xs:
+     la fecha, o los dos extremos de su intervalo, que van en el escalón del más antiguo; d: con cuántos decimales la da su
+     fuente, si los dice. «1 707» y «1 125», «millones de años»; en inglés, «1.707» y «1.125», «billion years». En millones,
+     cada cifra va como está guardada: «252,8» y «247» */
+  function fmtMa(xs, d) {
+    const [k, words, word] = scaleOf(Math.max(1, ...xs) * 1e6, 'y'), n = k / 1e6, c = n > 1 ? decimalsIn(xs, n, d) : d;
+    return [xs.map(x => num(c == null ? String(x) : (x / n).toFixed(c))), words, word];
   }
   /* «3 veces», «5 millones de veces» */
   function fmtTimes(r) {
@@ -210,7 +225,7 @@ function make(lang) {
   const prose = s => s.replace(/(\d) (?=\d{3}(?!\d))/g, '$1' + L.mil).replace(/(\d) %/g, '$1' + L.pct)
     .replace(/(\d) × (?=10[⁻⁰¹²³⁴-⁹])/g, '$1' + POR).replace(TYPED, '$1' + SP);
 
-  return { lang, num, sci, sup, auto, fixed, sig, fmtCount, fmtMult: fmtCount, fmtTimes, withUnit, withWord, scaleOf, fmtLen, fmtTime, fmtFreq, fmtHz, fmtCents, fmtMicro, fmtSpeed, fmtHM, fmtVel, fmtC, fmtTimeSym, fmtNm, fmtLum, fmtDeg, pct, prose };
+  return { lang, num, sci, sup, auto, fixed, sig, fmtCount, fmtMult: fmtCount, fmtTimes, withUnit, withWord, scaleOf, decimalsIn, fmtMa, fmtLen, fmtTime, fmtFreq, fmtHz, fmtCents, fmtMicro, fmtSpeed, fmtHM, fmtVel, fmtC, fmtTimeSym, fmtNm, fmtLum, fmtDeg, pct, prose };
 }
 make.REG = REG;                          /* a la vista para las comprobaciones */
 return make;

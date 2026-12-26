@@ -9,6 +9,7 @@
    el espacio fino de los miles (U+202F) y «~», el espacio sin salto que va delante del símbolo de una unidad y de
    «%» (U+00A0). Un idioma nuevo en base-fmt.js necesita su columna aquí. */
 const fs = require('fs'), path = require('path'), vm = require('vm');
+const { figures, sameFigures, lowScale } = require('./base-cifras.js');
 const ctx = {}; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'base-fmt.js'), 'utf8') + '\nthis.BASEFMT = BASEFMT;', ctx);
 const { BASEFMT } = ctx, REG = BASEFMT.REG;
@@ -189,10 +190,19 @@ for (const [fn, args, ...want] of CASES) LANGS.forEach((lang, i) => {
 });
 /* el escalón en el que se dice una cantidad, para ponerle los decimales de su fuente: el inglés tiene uno en los mil millones y el español, no */
 for (const [x, u, ...want] of [
-  [13787e6, 'y', [1e6, 'millones de años'], [1e9, 'billion years']], [1e9, 'y', [1e6, 'millones de años'], [1e9, 'billion years']],
-  [999.9e6, 'y', [1e6, 'millones de años'], [1e6, 'million years']], [1e6, 'y', [1e6, 'millones de años'], [1e6, 'million years']],
-  [315000, 'y', [1, 'años'], [1, 'years']], [9.46e12, 'km', [1e12, 'billones de km'], [1e12, 'trillion km']],
+  [13787e6, 'y', [1e6, 'millones de años', 'millones'], [1e9, 'billion years', 'billion']], [1e9, 'y', [1e6, 'millones de años', 'millones'], [1e9, 'billion years', 'billion']],
+  [999.9e6, 'y', [1e6, 'millones de años', 'millones'], [1e6, 'million years', 'million']], [1e6, 'y', [1e6, 'millones de años', 'millones'], [1e6, 'million years', 'million']],
+  [315000, 'y', [1, 'años', ''], [1, 'years', '']], [9.46e12, 'km', [1e12, 'billones de km', 'billones'], [1e12, 'trillion km', 'trillion']],
 ]) LANGS.forEach((lang, i) => { const sale = BASEFMT(lang).scaleOf(x, u); if (JSON.stringify(sale) !== JSON.stringify(want[i])) fail(`${lang} scaleOf(${x}, ${u}): sale ${JSON.stringify(sale)} y se esperaba ${JSON.stringify(want[i])}`); });
+/* y la fecha que se guarda en millones de años, escrita en él sin perder cifras: los dos extremos de un intervalo, con los mismos decimales al cambiar
+   de escalón y como están guardados si no se cambia; y con los decimales de su fuente, si los dice */
+const EN_MA = [
+  [[[1707, 1125]], '1_707–1_125 millones de años', '1.707–1.125 billion years'], [[[4100, 3480]], '4_100–3_480 millones de años', '4.10–3.48 billion years'],
+  [[[1842, 1210]], '1_842–1_210 millones de años', '1.842–1.210 billion years'], [[[1100, 900]], '1_100–900 millones de años', '1.1–0.9 billion years'],
+  [[[4567.3], 2], '4_567,30 millones de años', '4.56730 billion years'], [[[1000]], '1_000 millones de años', '1 billion years'], [[[999.9]], '999,9 millones de años', '999.9 million years'],
+  [[[252.8, 247]], '252,8–247 millones de años', '252.8–247 million years'], [[[48.1, 47.66], 2], '48,10–47,66 millones de años', '48.10–47.66 million years'], [[[.5]], '0,5 millones de años', '0.5 million years'],
+];
+for (const [args, ...want] of EN_MA) LANGS.forEach((lang, i) => { const [cifras, palabras] = BASEFMT(lang).fmtMa(...args), sale = conMarcas(cifras.join('–') + ' ' + palabras); if (sale !== want[i]) fail(`${lang} fmtMa(${JSON.stringify(args).slice(1, -1)}): sale «${sale}» y se esperaba «${want[i]}»`); });
 /* una cifra tecleada con espacios normales y pasada por prose tiene que quedar como la escriben los formateadores: en
    los casos de arriba y en cada unidad de sus tablas. Menos «am» y «as», que en inglés son palabras */
 for (const lang of LANGS) {
@@ -202,7 +212,8 @@ for (const lang of LANGS) {
 }
 /* y prose tiene que conocer todas las unidades que usan los textos de las exposiciones y de las notas. Parece un símbolo
    lo que va detrás de una cifra, o de un dato en una frase, y no tiene vocales, lleva una mayúscula dentro («km», «kWh»,
-   «hPa») o es uno de los que se escriben como una palabra; unas siglas («190 000 BC»), no */
+   «hPa») o es uno de los que se escriben como una palabra; unas siglas («190 000 BC»), no. De paso se mira que ninguno diga
+   en millones lo que en inglés son miles de millones: «1 707 million» es «1.707 billion» */
 const COMO_PALABRA = ['Pa', 'Ma', 'Ga', 'mol', 'rad', 'bar'];
 const parece = t => COMO_PALABRA.includes(t) || ((!/[aeiouyáéíóúü]/i.test(t) || /.\p{Lu}/u.test(t)) && !/^\p{Lu}{2,}$/u.test(t));
 let nTextos = 0;
@@ -214,6 +225,7 @@ for (const expo of fs.readdirSync(path.join(__dirname, '..'))) for (const lang o
     if (typeof o !== 'string' && typeof o !== 'function') return;
     nTextos++;
     for (const m of String(o).matchAll(/[\d⁰¹²³⁴-⁹}] (°?\p{L}{1,4})(?![\p{L}\d])/gu)) if (parece(m[1]) && BASEFMT(lang).prose('1 ' + m[1]) === '1 ' + m[1]) fail(expo + '-textos.' + lang + '.js, ' + clave.slice(1) + ': «' + m[1] + '» detrás de una cifra parece una unidad que prose no conoce; si lo es, va en SYM, en base-fmt.js');
+    const baja = lowScale(String(o), lang); if (baja.length) fail(expo + '-textos.' + lang + '.js, ' + clave.slice(1) + ': dice en un escalón más bajo del que le toca en su idioma', baja.join(' y '));
   })(c.T, '');
 }
 /* la lógica tampoco las pone a mano con un espacio normal («+ ' km'», «${x} km»): para eso está withUnit */
@@ -226,7 +238,6 @@ for (const expo of fs.readdirSync(path.join(__dirname, '..'))) {
 try { BASEFMT('xx'); fail('BASEFMT acepta un idioma sin configuración'); } catch (e) {}
 
 /* 4. extractor de cifras (base-cifras.js): la misma cantidad, escrita en cada idioma, debe dar las mismas cifras */
-const { figures, sameFigures } = require('./base-cifras.js');
 const SAME = [
   ['13 800 millones de años', '13.8 billion years', [1.38e10]],
   ['unos 20 000 billones de hormigas', 'about 20 quadrillion ants', [2e16]],
@@ -242,6 +253,10 @@ const SAME = [
   ['de unos milímetros a la decena de metros, y una docena de huevos', 'from a few millimetres to about ten metres, and a dozen eggs', [10, 12]],
   ['1,6 × 10⁻³⁵ m; once años luz', '1.6 × 10⁻³⁵ m; eleven light-years, going once around', [1.6e-35, 11]],
   ['entre 4 100 y 3 480 millones de años: una regla de tres, y tres más', 'between 4.10 and 3.48 billion years: simple proportion, and three more', [3, 3.48e9, 4.1e9]],
+  /* el intervalo que calla la escala porque la acaba de decir otro, o porque la dice el que va detrás; y los que no la callan, porque son de otra cosa */
+  ['entre 4 520 y 4 320 millones de años según un estudio; otro lo pone entre 4 330 y 4 090. En 2024', 'between 4.52 and 4.32 billion years according to one study; another, between 4.33 and 4.09. In 2024', [2024, 4.09e9, 4.32e9, 4.33e9, 4.52e9]],
+  ['dan entre 1 954 y 1 601, entre 1 930 y 1 840 y entre 1 842 y 1 210 millones de años', 'give between 1.954 and 1.601, between 1.93 and 1.84 and between 1.842 and 1.210 billion years', [1.21e9, 1.601e9, 1.84e9, 1.842e9, 1.93e9, 1.954e9]],
+  ['entre 2 y 3 millones de personas, entre 15 y 29 años, y del 5 al 6', 'between 2 and 3 million people, between 15 and 29 years old, and 5 to 6', [5, 6, 15, 29, 2e6, 3e6]],
 ];
 for (const [es, en, want] of SAME) {
   const a = figures(es, 'es'), b = figures(en, 'en');
@@ -252,6 +267,10 @@ for (const [es, en, want] of SAME) {
 if (!sameFigures('9,46 billones de kilómetros', 'es', '9.46 billion kilometres', 'en')) fail('el extractor no distingue billones de billion');
 if (!sameFigures('la decena de metros', 'es', 'a dozen metres or so', 'en')) fail('el extractor no distingue una decena de una docena');
 if (!sameFigures('3 474 kilómetros', 'es', '3,474 kilometres', 'en')) fail('el extractor acepta la coma de miles en inglés');
+/* lo que se dice en un escalón más bajo del que le toca: en inglés, los miles de millones en millones, también donde solo llega a mil el primer
+   extremo; en español no, que no tiene ese escalón */
+for (const [s, lang, n] of [['1 707 million years', 'en', 1], ['between 1 707 and 900 million years', 'en', 1], ['between 2 580 and 1 840 million; another, between 2 053 and 1 210', 'en', 4], ['1.707 billion years, 999.9 million and 4 705 species', 'en', 0],
+  ['1 707 millones de años', 'es', 0], ['93 000 millones', 'es', 0], ['1 000 000 millones', 'es', 1]]) if (lowScale(s, lang).length !== n) fail('de «' + s + '» se dicen en un escalón bajo', lowScale(s, lang).join(' y ') || 'ninguna', 'y deberían ser', n);
 
 /* 5. sitio (base-sitio.js): cabecera, nombres de las imágenes, comprobación de un sitio pequeño, mapa del sitio */
 const S = require('./base-sitio.js'), os = require('os');

@@ -249,17 +249,18 @@ function viaje({ REL }, r, F, v) {
 /* Tres linajes de «Todos somos primos» con el tiempo hacia la izquierda, en una regla lineal que acaba en hoy: los dos
    parientes se juntan en su antepasado común y la rama que sale de ahí se junta más atrás con el tercero. Cada
    antepasado es una mancha que ocupa su margen, como en la exposición, y la rama llega a su centro (PRI.centro).
-   Rótulos: a, b (los dos parientes), c (el tercero), hoy, eje, dentro y fuera (los dos márgenes).
-   Cifras que lee: opA y opB (el margen del antepasado de los dos), eucA y eucB (el de los tres). */
+   La regla va en el escalón de cada idioma: «500», «1 000»… (millones) y «0.5», «1»… (billion).
+   Rótulos: a, b (los dos parientes), c (el tercero), hoy, eje (con las palabras de ese escalón), dentro y fuera (los dos
+   márgenes). Cifras que lee: opA y opB (el margen del antepasado de los dos), eucA y eucB (el de los tres). */
 function ramas({ PRI }, r, F, v) {
-  const W = 560, H = 344, xr = 440, x0 = 30, tope = 2500, paso = 500, k = (xr - x0) / tope, X = t => xr - k * t;
+  const W = 560, H = 344, xr = 440, x0 = 30, tope = 2500, paso = 500, k = (xr - x0) / tope, X = t => xr - k * t, [cada] = F.scaleOf(tope * 1e6, 'y');
   const ya = 56, yb = 132, yc = 236, y1 = (ya + yb) / 2, y2 = (y1 + yc) / 2, R = 12, eje = 286;
   const dentro = { r: [v.opA, v.opB] }, fuera = { r: [v.eucA, v.eucB] }, x1 = X(PRI.centro(dentro)), x2 = X(PRI.centro(fuera));
   /* una rama: de (x, y) hacia el pasado hasta la vertical de su cruce, y por ella hasta la altura del cruce */
   const rama = (x, y, xc, yc_) => `M${n(x)} ${n(y)}H${n(xc + R)}Q${n(xc)} ${n(y)} ${n(xc)} ${n(y + (yc_ > y ? R : -R))}V${n(yc_)}`;
   const mancha = (e, y) => `<rect x="${n(X(PRI.viejo(e)))}" y="${n(y - 13)}" width="${n(k * (PRI.viejo(e) - PRI.joven(e)))}" height="26" rx="13" class="f-mancha"/>`;
   let s = `<line x1="${x0}" y1="${eje}" x2="${xr}" y2="${eje}" class="f-guia"/>`;
-  for (let t = 0; t <= tope; t += paso) s += `<line x1="${n(X(t))}" y1="${eje}" x2="${n(X(t))}" y2="${eje + 7}" class="f-guia"/>` + texto(X(t), eje + 26, t ? F.fixed(t, 0) : r.hoy, 'f-num', 'middle');
+  for (let t = 0; t <= tope; t += paso) s += `<line x1="${n(X(t))}" y1="${eje}" x2="${n(X(t))}" y2="${eje + 7}" class="f-guia"/>` + texto(X(t), eje + 26, t ? F.num(String(t * 1e6 / cada)) : r.hoy, 'f-num', 'middle');
   s += texto((x0 + xr) / 2, eje + 52, r.eje, 'f-num', 'middle');
   s += mancha(fuera, y2) + mancha(dentro, y1);
   s += `<line x1="${n(x2)}" y1="${n(y2)}" x2="${x0 - 16}" y2="${n(y2)}" class="f-raya f-sigue"/>`;

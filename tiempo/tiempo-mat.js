@@ -10,7 +10,7 @@
      TMP.limitar(c, z, eje)           una vista de la línea logarítmica, dentro de sus topes
      TMP.aLaVista(suceso, vista)      si asoma algo de un suceso en esa vista
      TMP.acercar(vista, f, sucesos, elegido, eje)   esa vista, `f` veces más ancha, sin quedarse sin sucesos
-     TMP.decimales(suceso, k)         con cuántos decimales se escribe su fecha en unidades de `k` años */
+     TMP.enMa(suceso)                 las cifras de su fecha en millones de años, las que no se pueden redondear */
 const TMP = (() => {
 const DIA = 86400;
 const MESES = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];            /* el año comprimido no es bisiesto */
@@ -118,15 +118,12 @@ function acercar(v, f, sucesos, elegido, eje) {
   return limitar(p + (v.c - p) * z / v.z, z, eje);
 }
 
-/* Con cuántos decimales se escribe una fecha dada en millones de años cuando se cuenta en unidades de `k` años: un millón o,
-   en inglés, también mil millones. Si el suceso dice con cuántos la publica su fuente (dec), con esos; si no, con los que hacen
-   falta para que no se pierda ninguna cifra ni de la fecha ni de sus extremos, y los mismos en todas: «4.10–3.48 billion». */
-function decimales(s, k) {
-  const n = k / 1e6, cuantos = x => (String(Number((x / n).toPrecision(12))).split('.')[1] || '').length, v = [].concat(s.ma);
-  if (s.dec != null) return s.dec + cuantos(1);
-  if (v.length < 2) v.push(v[0] + (s.mas != null ? s.mas : s.e || 0), v[0] - (s.menos != null ? s.menos : s.e || 0));
-  return Math.max(...v.map(cuantos));
+/* Las cifras de una fecha dada en millones de años: los dos extremos de su intervalo o la fecha y sus dos extremos. De ellas sale
+   con cuántos decimales se escribe (decimalsIn, en la base), que son los mismos en todas: «4.10–3.48 billion». */
+function enMa(s) {
+  const v = [].concat(s.ma);
+  return v.length > 1 ? v : [v[0], v[0] + (s.mas != null ? s.mas : s.e || 0), v[0] - (s.menos != null ? s.menos : s.e || 0)];
 }
 
-return { DIA, MESES, TOTAL, BP, B2K, anoDecimal, aAnos, comprimir, partes, niveles, nivelDe, colocar, limitar, aLaVista, acercar, decimales };
+return { DIA, MESES, TOTAL, BP, B2K, anoDecimal, aAnos, comprimir, partes, niveles, nivelDe, colocar, limitar, aLaVista, acercar, enMa };
 })();

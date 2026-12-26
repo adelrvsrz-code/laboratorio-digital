@@ -121,12 +121,14 @@ const T = {
     par: (a, b) => `${a} and ${b}`,
     tres: (a, b, c) => `${a}, ${b} and ${c}`,
     cambiar: n => `${n}: change`,
-    hace: v => `${v} million years ago`,
-    entre: (a, b) => `between ${a} and ${b} million years ago`,
-    hacia: v => `about ${v} million years ago`,
-    /* the second date in a sentence, when the unit has just been said */
-    entreCorto: (a, b) => `between ${a} and ${b}`,
-    haciaCorto: v => `about ${v}`,
+    /* u: the words that go with the date, “million years” or “billion years” */
+    hace: (v, u) => `${v} ${u} ago`,
+    entre: (a, b, u) => `between ${a} and ${b} ${u} ago`,
+    hacia: (v, u) => `about ${v} ${u} ago`,
+    /* the second date in a sentence, when the unit has just been said. otro: “billion” or “million”, only if it is not
+       the one the first date used */
+    entreCorto: (a, b, otro) => `between ${a} and ${b}${otro ? ' ' + otro : ''}`,
+    haciaCorto: (v, otro) => `about ${v}${otro ? ' ' + otro : ''}`,
     cvUno: v => `${v} Ma`,
     cvEntre: (a, b) => `${a}–${b} Ma`,
     regla: v => `${v} Ma`,
@@ -135,19 +137,21 @@ const T = {
     /* The reading for three or more, in two sentences that the app sets one after the other: who the closest ones are
        and when the ancestors lived. Where the whole does not fit it keeps the first, since the labels in the drawing
        already carry the dates. r: “si” or “no”, the answer given in room 2, or “ver” when it is shown without asking.
-       n: how many there are; fuera arrives without the unit, which has just been said. */
+       n: how many there are; fuera arrives without the unit, which has just been said (with “billion” alone if that
+       changes). It says “all three” and not “that of all three” so that, on a small phone, that word does not cost a
+       line: with one more, the reading keeps only the first sentence. */
     lecCercanos: (r, par) => `${{ si: 'Yes: the', no: 'No: the', ver: 'The' }[r]} closest relatives are ${par}.`,
     lecCercanosCorta: (r, par) => `${{ si: 'Yes. Closest', no: 'No. Closest', ver: 'Closest' }[r]}: ${par}.`,
-    lecFechas: (dentro, n, fuera) => `Their common ancestor lived ${dentro}${fuera ? `; that of all ${['', '', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || n}, ${fuera}` : ''}.`,
+    lecFechas: (dentro, n, fuera) => `They last shared an ancestor ${dentro}${fuera ? `; all ${['', '', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || n}, ${fuera}` : ''}.`,
     lecViaje: (hace, n) => `${hace}.\n` + (n === 0 ? 'No other living thing in the catalogue has joined them yet.' : n === 1 ? '1 more living thing from the catalogue has joined them along the way.' : `${n} more living things from the catalogue have joined them along the way.`),
     lecTrioAntes: tres => `${tres ? tres + ': two' : 'Two'} of them share an ancestor that the third does not.`,
     quien: g => `The last ancestor shared by ${g}.`,
     lados: (a, b) => `In the catalogue: on one side, ${a}; on the other, ${b}.`,
     yMas: (lista, n) => `${lista} and ${n} more`,
-    central: v => `The study’s central value: ${v} million years.`,
+    central: (v, u) => `The study’s central value: ${v} ${u}.`,
     fuente: (a, rev, ano) => `${a} and others, ${rev}, ${ano}`,
     otra: (cuando, fuente) => `${cuando}: ${fuente}.`,
-    fosil: v => `The study requires it to be older than ${v} million years: the minimum age it gives to the fossil that calibrates this junction.`,
+    fosil: (v, u) => `The study requires it to be older than ${v} ${u}: the minimum age it gives to the fossil that calibrates this junction.`,
     caminoDe: n => `From ${n}`,
     /* in “The way there”, with more than two: who meets at a junction (those on one side with those on the other) and
        the stretch they travel together afterwards */
@@ -253,17 +257,17 @@ const T = {
     eucariotas: { n: 'Eukaryotes', g: 'the living things with a nucleus in their cells', d: 'Where the root of their tree lies is still debated, and this date with it.' },
     asgardeucariotas: { n: 'Eukaryotes and Asgard archaea', g: 'the living things with a nucleus and the Asgard archaea', d: 'Asgard archaea are the closest relatives of the eukaryotes. The one in the catalogue stands for the Hodarchaeales, the closest of all in the tree of the study that gives the date. Its picture, however, is a model of the ones that have been grown in the laboratory, which belong to another branch.' },
     arqueucariotas: { n: 'Archaea and eukaryotes', g: 'archaea and living things with a nucleus', d: 'According to most recent analyses, eukaryotes arose from within the archaea: that is why an Asgard archaeon is a closer relative of yours than of the salt-pan archaeon.' },
-    bacterias: { n: 'Bacteria', d: 'This is the ancestor of all bacteria if the root of their tree separates the two great branches these belong to, as a 2021 study proposes. Another, from 2018, puts it much later: less than 3 400 million years ago.' },
+    bacterias: { n: 'Bacteria', d: 'This is the ancestor of all bacteria if the root of their tree separates the two great branches these belong to, as a 2021 study proposes. Another, from 2018, puts it much later: less than 3.4 billion years ago.' },
     luca: { n: 'LUCA, the last universal common ancestor', g: 'all known living things', d: 'It was not the first living thing: it is the last one from which everything alive today descends. It already used the genetic code its descendants share.' },
   },
   /* notebook: “How we know” */
   notas: {
-    leer: { n: 'How to read the drawing', d: 'Each line is a lineage: it runs from a living thing of today back to its ancestors. Where two lines join lies the population the two descend from: their last common ancestor. It was neither of the two, and need not have looked like either. Time runs as in “How long ago”: each mark on the ruler is ten times further back than the next.' },
+    leer: { n: 'How to read the drawing', d: 'Each line is a lineage: it runs from a living thing of today back to its ancestors. Where two lines join lies the population the two descend from: their last common ancestor. It was neither of the two, and need not have looked like either. Time runs as in “How long ago”: each mark on the scale is ten times further back than the next.' },
     mancha: { n: 'Why a blot and not a dot', d: 'The date of an ancestor comes from comparing genomes and calibrating with fossils, and each study gives it as an interval. The blot covers that whole interval, to scale: narrow among mammals, enormous at the bottom of the tree. If the study singles out a central value, it is the bright dot inside; if not, the blot does not favour any one moment over another.' },
     reloj: { n: 'The molecular clock', d: 'The differences between two genomes grow with the time their lineages have been apart. Know the rate and you can date the split. But the rate is neither constant nor the same on every branch, and it has to be calibrated with fossils of known age: a fossil that already belongs to a branch says the branch is at least that old. Where fossils are missing, as in almost everything before the animals, the intervals widen. And the authors of the study that dates the animals here give a warning: a precise timeline of their evolution cannot be obtained with current methods.' },
     niveles: { n: 'Three levels of certainty', d: 'Estimate: the date one study gives, with its interval. Bracket: the study does not date that junction, and we only know it falls between two others that it does date. Under debate: other studies give dates that do not fit the one drawn, or the date depends on where the tree is rooted; the card shows the others and the drawing leaves them as a shadow. There are no reference values here: none of these dates is a direct measurement.' },
     arbol: { n: 'The order of the branches is a hypothesis too', d: 'The dates take a tree for granted. Almost all of the one used here is well established, but not everything: where the root of the placental mammals lies, how elephants, manatees and hyraxes are related, that bats fall outside the branch of carnivorans and hoofed mammals, that chordates and starfish form a branch, that tardigrades are closer to arthropods than to nematodes, that plants and green and red algae form another, and where the root of the eukaryotes and that of the bacteria lie. The cards of those junctions say so, and room 2 never picks them at random.' },
-    red: { n: 'Not everything is a tree', d: 'The tree shows inheritance from parent to offspring. But the mitochondria in your cells descend from a bacterium that entered an ancestor of the eukaryotes. When can only be bracketed: after its lineage split from the other bacteria and before the last common ancestor of the eukaryotes, which already had them. According to one study, that leaves between 2 580 and 1 840 million years ago; according to another, between 2 053 and 1 210. The chloroplast of plants was a cyanobacterium: its lineage split from the free-living ones between 2 140 and 1 730 million years ago, and it entered a cell with a nucleus later. And bacteria and archaea pass genes from one lineage to another. Near the bottom, the story looks more like a web.' },
+    red: { n: 'Not everything is a tree', d: 'The tree shows inheritance from parent to offspring. But the mitochondria in your cells descend from a bacterium that entered an ancestor of the eukaryotes. When can only be bracketed: after its lineage split from the other bacteria and before the last common ancestor of the eukaryotes, which already had them. According to one study, that leaves between 2.58 and 1.84 billion years ago; according to another, between 2.053 and 1.210. The chloroplast of plants was a cyanobacterium: its lineage split from the free-living ones between 2.14 and 1.73 billion years ago, and it entered a cell with a nucleus later. And bacteria and archaea pass genes from one lineage to another. Near the bottom, the story looks more like a web.' },
     catalogo: { n: '70 out of millions', d: 'The catalogue holds 70 living things, all alive today, out of the millions of species that exist. Between two of them only the junctions with others in the catalogue appear: between the human and the mouse, rabbits and lemurs are missing because they are not in it. Extinct lineages, which are nearly all of them, do not appear. Nor do viruses, which have no clear place on this tree.' },
     regla: { n: 'Where each date comes from', d: 'The 18 junctions between mammals come from a single dated tree of 4 705 species; the other 51, from 13 more studies, each with its own method and fossils. Along any lineage the dates are consistent, because no junction comes out more recent than the one before it, but they are not a single measurement. The ruler and the events alongside it are those of “How long ago”, with the dates given there.' },
   },
@@ -272,8 +276,8 @@ const T = {
     cerca: { n: 'The relative next door', d: 'Humans do not come from chimpanzees: the two come from the same population, which lived between 9.84 and 8.18 million years ago according to a dated tree of 4 705 mammals. The blot is that interval; the shadows are two other studies: one brings it down to 6.9 and the latest, with complete genomes, to between 6.3 and 5.5.' },
     aspecto: { n: 'Looks deceive', d: 'Dolphins and sharks look alike because they swim, not because they are related. Of the three, the dolphin’s closest relative is the hippopotamus: their common ancestor lived between 48.98 and 47.66 million years ago. To join them to the shark you have to go back almost ten times further: between 465 and 438 million years.' },
     reptiles: { n: 'Birds sit inside the reptiles', d: 'A chicken is a closer relative of a crocodile than the crocodile is of a lizard. Birds and crocodiles share an ancestor from between 252.8 and 247 million years ago, later than the one that joins them to lizards. That is why “reptile”, if it leaves the birds out, does not name a whole branch of the tree.' },
-    hongo: { n: 'Mushrooms are closer to us than to oaks', d: 'Fungi are not plants. Animals and fungi share an ancestor that plants do not have: it lived between 1 707 and 1 125 million years ago and was a single cell. The blot is so wide because hardly any fossils survive from then to calibrate with.' },
-    fondo: { n: 'The ancestor of everything alive', d: 'You and a bacterium in your gut are relatives too. The last common ancestor of all known living things lived between 4 520 and 4 320 million years ago according to one study; another puts it between 4 330 and 4 090. The older limit does not come from genes: the studies assume it cannot be earlier than the collision that formed the Moon.' },
-    red: { n: 'Not everything is a tree', d: 'The dotted thread is another inheritance. The mitochondria in your cells descend from a bacterium that entered an ancestor of ours at some point between 2 580 and 1 840 million years ago: along that thread you are related to bacteria a second time. And bacteria pass genes from one lineage to another. Near the bottom, the story looks more like a web.' },
+    hongo: { n: 'Mushrooms are closer to us than to oaks', d: 'Fungi are not plants. Animals and fungi share an ancestor that plants do not have: it lived between 1.707 and 1.125 billion years ago and was a single cell. The blot is so wide because hardly any fossils survive from then to calibrate with.' },
+    fondo: { n: 'The ancestor of everything alive', d: 'You and a bacterium in your gut are relatives too. The last common ancestor of all known living things lived between 4.52 and 4.32 billion years ago according to one study; another puts it between 4.33 and 4.09. The older limit does not come from genes: the studies assume it cannot be earlier than the collision that formed the Moon.' },
+    red: { n: 'Not everything is a tree', d: 'The dotted thread is another inheritance. The mitochondria in your cells descend from a bacterium that entered an ancestor of ours at some point between 2.58 and 1.84 billion years ago: along that thread you are related to bacteria a second time. And bacteria pass genes from one lineage to another. Near the bottom, the story looks more like a web.' },
   },
 };

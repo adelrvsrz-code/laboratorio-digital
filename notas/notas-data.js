@@ -204,9 +204,10 @@ const CERTEZAS = ['mat', 'ref', 'conv', 'est', 'deb'];
    figuras  las que usa, de notas-figuras.js, en el orden en que aparecen
    cifras   las que dice el texto, calculadas con lo que da la exposición: clave → [valor, formato, decimales].
             Formato (notas-lib.js, FORMATOS): num y pct, con sus decimales; cents, intervalo con su unidad; cuenta, una
-            cantidad con su palabra de escala; ly y anos, años luz y años con la suya; ano, un año del calendario, sin
-            separador de miles; hora, un instante como hora local en la zona que va en el tercer lugar. El texto las
-            recibe ya escritas en su idioma. */
+            cantidad con su palabra de escala; ly y anos, años luz y años con la suya; ma, una fecha en millones de años,
+            en el escalón de cada idioma («1 707» millones, «1.707» billion) y, en el tercer lugar, los decimales de su
+            fuente o los dos extremos de su intervalo; ano, un año del calendario, sin separador de miles; hora, un
+            instante como hora local en la zona que va en el tercer lugar. El texto las recibe ya escritas en su idioma. */
 
 /* Parámetros cosmológicos de referencia para la nota del universo observable: modelo ΛCDM plano con los valores de
    Planck 2018 (Planck Collaboration, A&A 641, A6, 2020: TT,TE,EE+lowE+lensing). H0 en km/s/Mpc; Om, densidad de
@@ -529,7 +530,7 @@ const NOTAS = [
     },
   },
   {
-    id: 'hongos', expo: 'primos', fecha: '2026-12-15', cambio: { en: '2026-12-24' },
+    id: 'hongos', expo: 'primos', fecha: '2026-12-15', cambio: { en: '2026-12-26' },
     slug: { es: 'por-que-un-champinon-es-mas-pariente-tuyo-que-de-un-roble', en: 'why-a-mushroom-is-more-closely-related-to-you-than-to-an-oak' },
     /* el caso: el trío de la exposición (el champiñón, el roble y una persona) con sus mismas cuentas: quién queda
        fuera, el cruce de los dos parientes y el de los tres, y cada fecha como la da el catálogo. de(cruce, estudio):
@@ -544,15 +545,15 @@ const NOTAS = [
     cifras(x) {
       const { t, de, tib } = this.caso(x), op = de(t.dentro), euc = de(t.fuera), par = de(t.fuera, 'parfrey11'), mah = de(t.fuera, 'mah23'), bet = de(t.fuera, 'betts18'), ti = de(tib);
       return {
-        opA: [op[0], 'num', 0], opB: [op[1], 'num', 0], opAncho: [op[0] - op[1], 'num', 0],            /* el antepasado común del champiñón y de una persona, y lo que mide su margen */
-        eucA: [euc[0], 'num', 0], eucB: [euc[1], 'num', 0],                                             /* el de los dos con el roble, según el estudio que dibuja la exposición */
-        parA: [par[0], 'num', 0], parB: [par[1], 'num', 0], mahA: [mah[0], 'num', 0], mahB: [mah[1], 'num', 0], betA: [bet[0], 'num', 0], betB: [bet[1], 'num', 0],   /* y según otros tres */
-        tibA: [ti[0], 'num', 0], tibB: [ti[1], 'num', 0],                                               /* el de una persona y un tiburón */
+        opA: [op[0], 'ma', op], opB: [op[1], 'ma', op], opAncho: [op[0] - op[1], 'num', 0],              /* el antepasado común del champiñón y de una persona, y lo que mide su margen */
+        eucA: [euc[0], 'ma', euc], eucB: [euc[1], 'ma', euc],                                           /* el de los dos con el roble, según el estudio que dibuja la exposición */
+        parA: [par[0], 'ma', par], parB: [par[1], 'ma', par], mahA: [mah[0], 'ma', mah], mahB: [mah[1], 'ma', mah], betA: [bet[0], 'ma', bet], betB: [bet[1], 'ma', bet],   /* y según otros tres */
+        tibA: [ti[0], 'ma', ti], tibB: [ti[1], 'ma', ti],                                               /* el de una persona y un tiburón */
       };
     },
   },
   {
-    id: 'fechas', expo: 'tiempo', fecha: '2026-12-15', cambio: '2026-12-24',
+    id: 'fechas', expo: 'tiempo', fecha: '2026-12-15', cambio: { es: '2026-12-24', en: '2026-12-26' },
     slug: { es: 'por-que-el-sistema-solar-esta-mejor-fechado-que-nuestra-especie', en: 'why-the-solar-system-is-better-dated-than-our-own-species' },
     /* el caso: cuatro sucesos del catálogo de la exposición, con sus mismas cuentas, y el año que empieza en el Big Bang */
     caso: ({ TMP, SUCESOS, HOY, OTRAS }) => {
@@ -565,14 +566,14 @@ const NOTAS = [
     cifras(x) {
       const { bb, sol, otras, sap, vida, pin, seg, en } = this.caso(x), m = e => (e.viejo - e.joven) / 2, rel = e => m(e) / e.t;
       return {
-        sol: [sol.t / 1e6, 'num', sol.dec], solM: [m(sol), 'anos'], solPct: [rel(sol), 'pct', 4],            /* el sistema solar: millones de años, margen y margen relativo */
+        sol: [sol.ma, 'ma', sol.dec], solM: [m(sol), 'anos'], solPct: [rel(sol), 'pct', 4],             /* el sistema solar: millones de años, margen y margen relativo */
         masA: [otras[0] - sol.ma, 'num', 1], masB: [otras[1] - sol.ma, 'num', 1], conDuda: [(otras[1] - sol.ma) / sol.ma, 'pct', 2],   /* cuánto más antiguo lo hacen otros dos equipos, y la mayor de las dos diferencias en proporción */
         sap: [sap.t, 'anos'], sapM: [m(sap), 'anos'], sapPct: [rel(sap), 'pct', 0],                     /* nuestra especie */
         veces: [Number((rel(sap) / rel(sol)).toPrecision(2)), 'num', 0],                                /* cuántas veces más ancha, en proporción */
-        bb: [bb.t / 1e6, 'num', 0], porSeg: [bb.t / x.TMP.TOTAL.ano, 'num', 0],                         /* el Big Bang, en millones de años, y los años que caben en un segundo del año comprimido */
+        bb: [bb.ma, 'ma'], porSeg: [bb.t / x.TMP.TOTAL.ano, 'num', 0],                                  /* el Big Bang, en millones de años, y los años que caben en un segundo del año comprimido */
         solDia: [en(sol).dia, 'num', 0], solMin: [seg(m(sol)) / 60, 'num', 0],                          /* día de septiembre en que nace el sistema solar, y su margen en minutos */
         sapDia: [en(sap).dia, 'num', 0], sapH: [en(sap).h, 'num', 0], sapMin: [en(sap).min, 'num', 0], faltan: [seg(sap.t) / 60, 'num', 0], sapSeg: [seg(m(sap)), 'num', 0],   /* nuestra especie: hora, minuto, minutos que faltan y margen en segundos */
-        vidaA: [vida.viejo / 1e6, 'num', 0], vidaB: [vida.joven / 1e6, 'num', 0], vidaAncho: [(vida.viejo - vida.joven) / 1e6, 'num', 0],   /* las primeras huellas de vida */
+        vidaA: [vida.ma[0], 'ma', vida.ma], vidaB: [vida.ma[1], 'ma', vida.ma], vidaAncho: [vida.ma[0] - vida.ma[1], 'num', 0],   /* las primeras huellas de vida */
         pin: [pin.ka[1] * 1e3, 'anos'],                                                                 /* la edad mínima de la pintura */
       };
     },
@@ -600,7 +601,7 @@ const NOTAS = [
     },
   },
   {
-    id: 'atomos', expo: 'elementos', fecha: '2026-12-11', cambio: '2026-12-24',
+    id: 'atomos', expo: 'elementos', fecha: '2026-12-11', cambio: { es: '2026-12-24', en: '2026-12-26' },
     slug: { es: 'de-donde-vienen-los-atomos-de-tu-cuerpo', en: 'where-the-atoms-in-your-body-came-from' },
     /* el caso: el cuerpo de la sala 2 de la exposición, con las mismas llamadas que hace ella. masa y atomos: la parte
        de cada elemento; porMasa y porAtomos: la de cada fragua; rep: el reparto de un elemento, en % */
@@ -628,7 +629,7 @@ const NOTAS = [
         graMin: [m.gra - c.masa.C * (C.gra || 0) / 100, 'pct', 0], graMax: [m.gra + c.masa.C * (C.peq || 0) / 100, 'pct', 0],
         paso: [REGLA.paso / 100, 'pct', 0],                                                               /* a cuánto redondea la exposición */
         yRap: [c.rep('I').rap / 100, 'pct', 0],                                                           /* el yodo de las capturas rápidas */
-        sistema: [VIDAS.sistema, 'num', 0],                                                               /* edad del sistema solar, en millones de años */
+        sistema: [VIDAS.sistema, 'ma'],                                                                   /* edad del sistema solar, en millones de años */
       };
     },
   },
