@@ -2,11 +2,8 @@
    tiempo-mat.js (TMP); aquí va lo que la exposición elige enseñar, cada fecha como la publica su fuente. */
 
 /* vistas: la sala 1 es «linea» (la línea de tiempo logarítmica) y la sala 2, «ano» (todo comprimido en un año, un día
-   o una hora). Son también el enlace (#ano). ALIAS: los otros nombres con los que un enlace puede pedir una sala, que son los
-   que se leen en su pestaña en cada idioma, en minúsculas, sin tildes y con guiones; sin prototipo, para que #constructor no
-   lo sea. La página los entiende, pero escribe siempre los de VISTAS. */
+   o una hora). Son también el enlace (#ano). */
 const VISTAS = ['linea', 'ano'];
-const ALIAS = Object.assign(Object.create(null), { 'la-linea': 'linea', 'the-line': 'linea', line: 'linea', comprimido: 'ano', squeezed: 'ano' });
 
 /* El día en que se cerró el catálogo. «Hace» se cuenta desde el día en que se abre la página, si es posterior
    (tiempo-app.js); la comprobación usa este. */

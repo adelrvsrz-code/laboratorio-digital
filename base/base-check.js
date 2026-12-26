@@ -1,7 +1,8 @@
 /* Comprueba la base compartida sin navegador: los formateadores de base-fmt.js en cada idioma, el extractor de
    cifras de base-cifras.js, la cabecera, la comprobación y el mapa de base-sitio.js, el enlace entre exposiciones
    de base-build.js, la atmósfera de referencia de base-atm.js, el azar con semilla de base-azar.js y, en cada
-   exposición, las teclas que deja al navegador, los sitios que cubre base-toque.js, los nombres de sus iconos
+   exposición, las teclas que deja al navegador, los sitios que cubre base-toque.js, que el nombre de cada sala la abra
+   (base-salas.js), los nombres de sus iconos
    (base-controles.css) y que lo elegido cambie de color sin fundido.
    Uso: node base-check.js
    Cada caso lleva el resultado esperado en cada idioma, en el orden de LANGS. En esos textos, «_» representa
@@ -421,6 +422,13 @@ let nBuild = 0; const bld = (ok, ...a) => { nBuild++; if (!ok) fail('ensamblado:
     callado(() => B.buildAll(Object.assign(opciones(undefined), { parts: { BASE } }), []));
     bld(fs.readFileSync(path.join(raiz, 'dist', 'ab.html'), 'utf8').includes('<script>/* b */\n' + fs.readFileSync(path.join(__dirname, 'base-toque.js'), 'utf8') + '</script>'), 'el ensamblado no pone base-toque.js detrás de lo que la exposición pide en BASE');
   }
+  /* base-salas.js va con los nombres de las salas en todos los idiomas, y solo si hay pestañas */
+  const pestana = dentro => plantilla('<button role="tab" id="t-a" aria-selected="true"><b>1</b><span>' + dentro + '</span></button><script>{{BASE}}</script><style>{{CSS}}</style>');
+  const conSalas = () => Object.assign(dos(undefined, ['x.css']), { parts: { BASE: 'b.js', CSS: 'x.css' } });
+  fs.writeFileSync(path.join(d, 't.en.js'), "const T = { lang: 'en', ui: { x: 'z' } };"); pestana('{{t:x}}');
+  callado(() => B.buildAll(conSalas(), []));
+  for (const f of ['ab', 'cd']) bld(fs.readFileSync(path.join(raiz, 'dist', f + '.html'), 'utf8').includes(['base-salas.js', 'base-toque.js'].map(x => fs.readFileSync(path.join(__dirname, x), 'utf8')).join('\n') + '\nBASESALAS({"a":["y","z"]});</script>'), f + ': el ensamblado no pone base-salas.js con el nombre de cada sala en los dos idiomas');
+  pestana('y'); falla(() => B.buildAll(conSalas(), []), 'se ensambla una pestaña cuyo nombre no sale de los textos');
   fs.rmSync(raiz, { recursive: true, force: true });
 }
 
@@ -535,6 +543,37 @@ let nToq = 0; const toq = (ok, ...a) => { nToq++; if (!ok) fail('toque:', ...a);
   }
 }
 
+/* ---------- el nombre de una sala también la abre (base-salas.js) ---------- */
+/* Se ejecuta sin navegador, con una dirección fingida. El nombre que se lee en cada pestaña, en cada idioma y escrito como lo
+   escribiría cualquiera, tiene que acabar en el identificador de su sala, sin perder lo que lleve detrás; y un identificador, o lo que
+   no es el nombre de ninguna sala, no se toca. Si dos salas se llamaran igual, o una como el identificador de otra, fallaría aquí. */
+let nSal = 0; const sal = (ok, ...a) => { nSal++; if (!ok) fail('salas:', ...a); };
+{
+  const B = require('./base-build.js'), raiz = path.join(__dirname, '..'), codigo = fs.readFileSync(path.join(__dirname, 'base-salas.js'), 'utf8'), COLA = '&o=sol&x=%C3%B1&&y';
+  /* una página abierta en `hash`: `queda`, su dirección, y `veces`, cuántas se ha escrito; pon(h) la cambia después de abierta */
+  const abre = (salas, hash) => {
+    const oye = [], p = { veces: 0, pon(h) { p.veces = 0; mundo.location.hash = h; for (const f of oye) f(); return p; }, get queda() { return mundo.location.hash; } };
+    const mundo = { location: { hash }, history: { state: 'suyo', replaceState(s, _, h) { if (s !== 'suyo') throw new Error('pierde el estado'); mundo.location.hash = h; p.veces++; } }, addEventListener(ev, f) { if (ev === 'hashchange') oye.push(f); } };
+    vm.runInNewContext(codigo + '\nBASESALAS(' + JSON.stringify(salas) + ');', mundo); return p;
+  };
+  const guiones = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean), ARTICULOS = ['el', 'la', 'los', 'las', 'un', 'una', 'the', 'a', 'an'];
+  for (const p of Object.keys(require('../notas/notas-lib.js').datos().EXPOS)) {
+    const lee = f => fs.readFileSync(path.join(raiz, p, p + f), 'utf8'), tpl = lee('-template.html'), salas = B.nombresDeSalas(tpl, LANGS.map(l => B.loadTexts(path.join(raiz, p, p + '-textos.' + l + '.js'))));
+    sal(!salas === !tpl.includes('role="tablist"'), p + ': tiene pestañas y no se sabe cómo se llaman, o al revés'); if (!salas) continue;
+    const VISTAS = JSON.parse(((/^const VISTAS = (\[[^\]]*\]);/m.exec(lee('-data.js')) || [])[1] || '[]').replace(/'/g, '"'));
+    sal(Object.keys(salas).length > 1 && Object.keys(salas).every(id => VISTAS.includes(id)), p + ': las pestañas son', Object.keys(salas).join(', '), 'y las vistas,', VISTAS.join(', '));
+    sal(tpl.indexOf('{{BASE}}') < tpl.indexOf('{{APP}}'), p + ': BASE debe ir antes que la lógica: base-salas.js cambia la dirección antes de que la lea');
+    const pagina = abre(salas, '');
+    for (const id in salas) for (const n of salas[id]) {
+      const g = guiones(n), formas = [n, encodeURIComponent(n), n.toUpperCase(), g.join('-'), g.join(' '), ...(ARTICULOS.includes(g[0]) && g.length > 1 ? [g.slice(1).join('-')] : [])];
+      const alAbrir = abre(salas, '#' + encodeURIComponent(n) + COLA); sal(alAbrir.queda === '#' + id + COLA && alAbrir.veces <= 1, p + ': al abrir #' + encodeURIComponent(n) + ', la dirección queda en', alAbrir.queda);
+      for (const f of formas) for (const cola of ['', COLA]) { pagina.pon('#' + f + cola); sal(pagina.queda === '#' + id + cola && pagina.veces === +(f !== id), p + ': #' + f + cola, 'queda en', pagina.queda, 'y es la sala', id); }
+    }
+    for (const id in salas) sal(pagina.pon('#' + id.toUpperCase()).queda === '#' + id, p + ': #' + id.toUpperCase(), 'queda en', pagina.queda);
+    for (const h of ['', ...[...VISTAS, 'constructor', '__proto__', 'toString', 'no-existe', '%E0%A4%A', '-', '%20', ''].flatMap(v => ['#' + v, '#' + v + COLA])]) { pagina.pon(h); sal(pagina.queda === h && !pagina.veces, p + ':', h || 'la dirección limpia', 'no es el nombre de una sala, o es ya su identificador, y queda en', pagina.queda); }
+  }
+}
+
 /* ---------- lo que se pulsa y la lectura (base-controles.css) ---------- */
 /* Cada icono de la cabecera lleva su nombre debajo, en todos los idiomas, y ese nombre está en el accesible: quien maneja la
    página con la voz dice lo que ve escrito. El patrón entero (los nombres, los 44 px y la opción elegida) lo da la base a quien
@@ -567,5 +606,5 @@ let nCon = 0; const con = (ok, ...a) => { nCon++; if (!ok) fail('controles:', ..
   }
 }
 
-console.log('base: formato,', CASES.length, 'casos en', LANGS.join(' y ') + '; unidades de', nTextos, 'textos; cifras,', SAME.length, 'pares; sitio,', nSitio, 'casos; ensamblado,', nBuild, 'casos; atmósfera,', nAtm, 'casos; azar,', nAz, 'casos; teclado,', nTec, 'casos; toque,', nToq, 'casos; controles,', nCon, 'casos', bad ? `PROBLEMAS: ${bad}` : 'sin problemas');
+console.log('base: formato,', CASES.length, 'casos en', LANGS.join(' y ') + '; unidades de', nTextos, 'textos; cifras,', SAME.length, 'pares; sitio,', nSitio, 'casos; ensamblado,', nBuild, 'casos; atmósfera,', nAtm, 'casos; azar,', nAz, 'casos; teclado,', nTec, 'casos; toque,', nToq, 'casos; salas,', nSal, 'casos; controles,', nCon, 'casos', bad ? `PROBLEMAS: ${bad}` : 'sin problemas');
 process.exit(bad ? 1 : 0);

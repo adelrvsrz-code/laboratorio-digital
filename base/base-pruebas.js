@@ -16,7 +16,8 @@
                distintos y con el azar contrario, encuentran la misma escena
      enlaces   la dirección que escriben cada sala, tal como se abre y con todo cambiado, y cada parada del recorrido vuelve a lo
                mismo en una visita nueva; los enlaces que ya circulan, los del propio sitio y los de su ficha, siguen llevando
-               adonde llevaban; y una dirección estropeada o un valor que no existe abren la escena de siempre
+               adonde llevaban; una dirección estropeada o un valor que no existe abren la escena de siempre; y cada sala se abre
+               también con el nombre que se lee en su pestaña, en cualquier idioma
      voz       si un gesto cambia lo que se lee, se anuncia a quien no ve la pantalla, y con las mismas cifras: al arrastrar o
                tocar el dibujo, al arrastrar un mando y con el teclado
      nombres   todo lo que se pulsa tiene nombre accesible, y en él está lo que se ve escrito; la opción elegida se distingue
@@ -30,7 +31,7 @@
    Lo que una exposición tiene de particular lo dice su ficha, <prefijo>/<prefijo>-pruebas.js. */
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), { execFile } = require('child_process');
-const { abrir, espera } = require('./base-navegador.js'), { mirar } = require('./base-mirar.js'), { figures } = require('./base-cifras.js');
+const { abrir, espera } = require('./base-navegador.js'), { mirar } = require('./base-mirar.js'), { figures } = require('./base-cifras.js'), B = require('./base-build.js');
 const RAIZ = path.join(__dirname, '..'), EXPOS = require('../notas/notas-lib.js').datos().EXPOS;
 
 /* Las exposiciones que aún no pasan lo común y se dejan fuera hasta que lo pasen. Hoy, ninguna: «Mientras tanto» lo estuvo
@@ -105,6 +106,9 @@ function enlacesDelSitio(dir) {
   };
   mira(dir); return por;
 }
+
+/* cómo se llama cada sala en cada idioma, como lo lee el ensamblado */
+const nombresDeSalas = id => B.nombresDeSalas(fs.readFileSync(path.join(RAIZ, id, id + '-template.html'), 'utf8'), Object.keys(B.LANGS).map(l => B.loadTexts(path.join(RAIZ, id, `${id}-textos.${l}.js`))));
 
 /* ---------- manejar una visita ---------- */
 const estado = p => p.eval(() => window.__mira.estado()), quieto = (p, ms = 140, max = 4000) => p.eval((ms, max) => window.__mira.quieto(ms, max), ms, max);
@@ -219,6 +223,15 @@ async function enlaces(t) {
     await quieto(p, 250, 6000); if (sala) await pulsa(p, '#' + sala); await quieto(p, ESCRITA, 8000); const a = await estado(p);
     await p.eval(() => window.dispatchEvent(new Event('pagehide'))); await espera(1200); await p.ir(t.url()); await quieto(p, 300, 8000); const b = await estado(p);
     pide(b.lectura === (t.ficha.vuelve ? a : inicio).lectura, `la dirección limpia, después de ${sala ? 'la sala ' + nombre(sala) : '#' + enlace}`, `tiene que abrir ${t.ficha.vuelve ? 'la escena en que se dejó' : 'la de siempre'}, y se lee «${corto(b.lectura, 120)}»`, p);
+  }));
+  /* 5. el nombre de cada sala, escrito en la dirección como se lee en su pestaña, la abre y pasa a ser el de siempre: el de la última, al
+     llegar; y todos, los de este idioma y los de los demás, con la página ya abierta */
+  const nombres = Object.entries(nombresDeSalas(t.id) || {}).flatMap(([id, l]) => l.map(n => [id, n]));
+  if (nombres.length) todas.push(usa(t, MESA, { calma: true, hash: encodeURIComponent(nombres[nombres.length - 1][1]) }, async p => {
+    const lee = p => p.eval(() => ({ ve: (window.__mira.q('.salas [aria-selected=true]') || {}).id, hash: location.hash })), es = (id, n, r) => pide(r.ve === 't-' + id && r.hash.split('&')[0] === '#' + id, '#' + n, `es el nombre de la sala ${id}, y con él se ve ${nombre(r.ve)} y la dirección queda en ${r.hash}`, p);
+    await quieto(p, 250, 6000); es(...nombres[nombres.length - 1], await lee(p));
+    for (const [id, n] of nombres) { await p.eval(n => new Promise(ya => { addEventListener('hashchange', () => ya(), { once: true }); location.hash = n; }), n); es(id, n, await lee(p)); }
+    t.sinErrores('enlaces', p, 'con el nombre de cada sala');
   }));
   await Promise.all(todas);
 }

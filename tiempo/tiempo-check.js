@@ -12,9 +12,9 @@ const igual = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol;
 const rel = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(Math.abs(a), Math.abs(b));
 
 const ctx = {}; vm.createContext(ctx);
-vm.runInContext(read('tiempo-mat.js') + '\n' + read('tiempo-data.js') + '\nthis.X = { TMP, VISTAS, ALIAS, HOY, REINOS, CERTEZAS, SUCESOS, PERIODOS, EJE, VIDA, ORIGENES, UNIDADES, NOTAS, RECORRIDO, PRIMOS, ABUELOS, CO2, OTRAS };', ctx);
+vm.runInContext(read('tiempo-mat.js') + '\n' + read('tiempo-data.js') + '\nthis.X = { TMP, VISTAS, HOY, REINOS, CERTEZAS, SUCESOS, PERIODOS, EJE, VIDA, ORIGENES, UNIDADES, NOTAS, RECORRIDO, PRIMOS, ABUELOS, CO2, OTRAS };', ctx);
 const A_LA_VEZ = lang => new Function(require('../mientras/mientras-partes.js').aLaVez(lang) + 'return A_LA_VEZ;')();      /* lo que da «Mientras tanto» al ensamblar */
-const { TMP, VISTAS, ALIAS, HOY, REINOS, CERTEZAS, SUCESOS, PERIODOS, EJE, VIDA, ORIGENES, UNIDADES, NOTAS, RECORRIDO, PRIMOS, ABUELOS, CO2, OTRAS } = ctx.X;
+const { TMP, VISTAS, HOY, REINOS, CERTEZAS, SUCESOS, PERIODOS, EJE, VIDA, ORIGENES, UNIDADES, NOTAS, RECORRIDO, PRIMOS, ABUELOS, CO2, OTRAS } = ctx.X;
 const { DIA, TOTAL } = TMP;
 const sig = (x, n) => Number(x.toPrecision(n)), r1 = x => Math.round(x * 10) / 10;
 
@@ -98,8 +98,6 @@ const hoy = TMP.anoDecimal(HOY), ids = SUCESOS.map(s => s.id), idOk = id => /^[a
 const EV = Object.fromEntries(SUCESOS.map(s => [s.id, Object.assign({}, s, TMP.aAnos(s, hoy))]));
 if (new Set(ids).size !== ids.length) fail('hay sucesos con el id repetido');
 if (!same(VISTAS, ['linea', 'ano'])) fail('las vistas han cambiado: revisar la plantilla y el enlace');
-if (Object.getPrototypeOf(ALIAS) !== null) fail('ALIAS debe ir sin prototipo: #constructor no es el nombre de una sala');
-for (const [k, v] of Object.entries(ALIAS)) if (!/^[a-z]+(-[a-z]+)*$/.test(k) || VISTAS.includes(k) || !VISTAS.includes(v)) fail('el alias', k, 'no lleva a ninguna sala o no está en minúsculas, sin tildes y con guiones');
 for (let i = 1; i < REINOS.length; i++) if (REINOS[i].desde >= REINOS[i - 1].desde) fail('los reinos deben ir del más antiguo al más reciente');
 if (REINOS[0].desde < EJE.max) fail('el primer reino debe cubrir el eje entero');
 const reinoDe = t => { let r = REINOS[0]; for (const x of REINOS) if (t <= x.desde) r = x; return r.id; };
@@ -382,8 +380,6 @@ for (const lang of langs) {
   for (const [k, v] of Object.entries(T.ui)) str(v, 'ui «' + k + '»');
   for (const [k, v] of Object.entries(T.f)) if (typeof v !== 'function') err('f.' + k, 'debe ser una función');
   for (const k of uiTpl) if (!(k in T.ui)) err('la plantilla pide el texto «' + k + '»');
-  /* el nombre que se lee en la pestaña de cada sala vale también como enlace */
-  for (const v of VISTAS) { const s = String(T.ui['sala.' + v]).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s+/g, '-'); if (s !== v && ALIAS[s] !== v) err('a la sala «' + T.ui['sala.' + v] + '» no se llega con #' + s + ': falta en ALIAS'); }
   /* La fecha en millones de años que da una fuente se escribe entera en el escalón de cada idioma: vuelta a leer, es la misma, con su margen y con
      los decimales que lleva allí. Y las que cambian de escalón, vueltas a teclear */
   for (const s of SUCESOS.filter(x => x.ma != null)) {

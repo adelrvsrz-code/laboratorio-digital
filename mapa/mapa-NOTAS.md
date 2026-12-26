@@ -142,6 +142,8 @@ Las siguientes son del 25 de diciembre de 2026. Salen de una revisión de diseñ
 
 De la misma revisión no aplicaban otras tres cosas. Los 44 px: los controles se dibujan más pequeños y responden en 44 × 44 (decisión 30), medido ahora también a 1 920 × 959. «3 000km» sin espacio: en la ficha y en el pie está escrito con los mismos caracteres, y lo que se pierde es el espacio fino al copiar el texto. Y los hash en español en la página inglesa: el mismo enlace vale en los dos idiomas.
 
+41. **El nombre de una sala también la abre.** Desde el 26 de diciembre de 2026, `#la-cáscara` y `#the-peel` llevan a `#cascara`, y la dirección lo dice en el acto. Los enlaces de siempre no cambian. Lo hace la base con el nombre que lleve cada pestaña (README, «Estado y enlaces»).
+
 ### Cambios respecto al plan
 
 - **África, 30,3 millones de km² y no 30,37** (decisión 7). La frase «14 veces» no cambia.
