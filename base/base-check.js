@@ -447,11 +447,11 @@ let nBuild = 0; const bld = (ok, ...a) => { nBuild++; if (!ok) fail('ensamblado:
   fs.writeFileSync(path.join(d, 't.en.js'), "const T = { lang: 'en', ui: { x: 'z' } };"); pestana('{{t:x}}');
   callado(() => B.buildAll(conSalas(), []));
   for (const f of ['ab', 'cd']) bld(fs.readFileSync(path.join(raiz, 'dist', f + '.html'), 'utf8').includes(['base-salas.js', 'base-toque.js'].map(x => fs.readFileSync(path.join(__dirname, x), 'utf8')).join('\n') + '\nBASESALAS({"a":["y","z"]});</script>'), f + ': el ensamblado no pone base-salas.js con el nombre de cada sala en los dos idiomas');
-  /* y con los de lo que no es una sala y también se abre por su nombre, si el build da el grupo de los textos en que están (partes) */
-  for (const [l, x, n] of [['es', 'y', 'v'], ['en', 'z', 'w']]) fs.writeFileSync(path.join(d, 't.' + l + '.js'), `const T = { lang: '${l}', ui: { x: '${x}' }, g: { q: { n: '${n}', sub: 'u' } } };`);
+  /* y con los de lo que no es una sala y también se abre por su nombre, si el build da el grupo de los textos en que están (partes): en n o a secas */
+  for (const [l, x, n] of [['es', 'y', 'v'], ['en', 'z', 'w']]) fs.writeFileSync(path.join(d, 't.' + l + '.js'), `const T = { lang: '${l}', ui: { x: '${x}' }, g: { q: { n: '${n}', sub: 'u' }, k: '${n}${n}' } };`);
   const pide = () => { callado(() => B.buildAll(Object.assign(conSalas(), { partes: 'g' }), [])); return (/BASESALAS\((\{.*\})\);<\/script>/.exec(fs.readFileSync(path.join(raiz, 'dist', 'cd.html'), 'utf8')) || [])[1]; };
-  bld(pide() === '{"a":["y","z"],"q":["v","w"]}', 'lo que da partes no va detrás de las salas:', pide());
-  plantilla('{{t:x}}<script>{{BASE}}</script><style>{{CSS}}</style>'); bld(pide() === '{"q":["v","w"]}', 'lo que da partes no va si no hay pestañas:', pide());
+  bld(pide() === '{"a":["y","z"],"q":["v","w"],"k":["vv","ww"]}', 'lo que da partes no va detrás de las salas:', pide());
+  plantilla('{{t:x}}<script>{{BASE}}</script><style>{{CSS}}</style>'); bld(pide() === '{"q":["v","w"],"k":["vv","ww"]}', 'lo que da partes no va si no hay pestañas:', pide());
   pestana('y'); falla(() => B.buildAll(conSalas(), []), 'se ensambla una pestaña cuyo nombre no sale de los textos');
   fs.rmSync(raiz, { recursive: true, force: true });
 }
@@ -571,7 +571,7 @@ let nToq = 0; const toq = (ok, ...a) => { nToq++; if (!ok) fail('toque:', ...a);
 /* Se ejecuta sin navegador, con una dirección fingida. El nombre que se lee en cada pestaña, en cada idioma y escrito como lo
    escribiría cualquiera, tiene que acabar en el identificador de su sala, sin perder lo que lleve detrás; y un identificador, o lo que
    no es el nombre de ninguna sala, no se toca. Si dos salas se llamaran igual, o una como el identificador de otra, fallaría aquí. Y lo
-   mismo con lo que no es una sala y se abre por su nombre: las partes que declare su build (las bandas de «El espectro»). */
+   mismo con lo que no es una sala y se abre por su nombre: las partes que declare su build (las bandas de «El espectro», las maneras de mirar de «Dos mareas al día»). */
 let nSal = 0; const sal = (ok, ...a) => { nSal++; if (!ok) fail('salas:', ...a); };
 {
   const B = require('./base-build.js'), raiz = path.join(__dirname, '..'), codigo = fs.readFileSync(path.join(__dirname, 'base-salas.js'), 'utf8'), COLA = '&o=sol&x=%C3%B1&&y';

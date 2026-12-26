@@ -79,6 +79,9 @@ const T = {
     'vec.mapa': 'Por qué el mapa tiene esta forma:',
     'vec.mapa.n': 'El mapa que miente',
 
+    'cv.marea': 'Una sola marea al\u00a0día',          /* con un espacio que no se parte: en el móvil va en dos renglones */
+    'cv.mareas': 'Dos mareas al\u00a0día',
+    'cv.mareas.de': 'una por el bulto de delante y otra por el de detrás',
     'cv.luna': 'la Luna',
     'cv.delante': 'delante',
     'cv.detras': 'detrás',
@@ -119,8 +122,8 @@ const T = {
     'fi.tropico': 'Entre 30° N y 30° S',
 
     'lec.quieta': 'La Tierra está suelta, pero aún no le ha dado tiempo a caer.',
-    'lec.choca': 'No se estrella porque, además de caer, va de lado: eso es dar vueltas con la Luna.',
-    'lec.dos': 'Al girar, cada costa pasa por ambos: dos mareas al día.',
+    'lec.choca': 'La Tierra no se estrella porque también va de lado: eso es dar vueltas con la Luna.',
+    'lec.dos': 'Al girar, cada costa pasa por ambos.',
     'lec.metros': 'Son gotas sueltas. El agua del mar pesa y casi no se deja: en el dibujo de los libros, la Luna la mueve medio metro.',
     'lec.tarda': 'Las mayores suelen llegar un día o dos después de la luna llena o de la nueva.',
     'lec.promete': 'Es el mar de los libros: cubre toda la Tierra y obedece al momento.',
@@ -128,8 +131,7 @@ const T = {
     'lec.navega': 'Es una cuenta, sin viento ni presión: no sirve para navegar.',
     'lec.atlas': 'Sale de un atlas de satélites, no de un mareógrafo: no sirve para navegar.',
 
-    'pista.luna-y-sol': 'Arrastra la Luna: cada vuelta es un mes',
-    'pista.mar': 'Toca el mapa para cambiar de puerto, o arrastra la Luna',
+    'pista': 'Suelta la Tierra y mira qué hace el agua',
 
     'ayuda.titulo': 'Cómo se usa',
     'ayuda.caer': 'Caer. La Tierra empieza clavada, con un solo bulto de agua. Al soltarla, cae hacia la Luna con todo su mar. Se puede mirar desde fuera o desde la propia Tierra, y llevar la Luna de donde más se acerca a donde más se aleja.',
@@ -154,6 +156,7 @@ const T = {
     paso: (i, n) => `${i} de ${n}`,
     vozHora: (h, d) => `${h}, ${d}`,
 
+    cvMarea: m => `de ${m}, según la cuenta, si algo clavara la Tierra`,
     cvLuna: d => `la Luna, a ${d}`,
     cvDeLuna: d => `la Luna, ${d}`,
     cvDeSol: d => `el Sol, ${d}`,
@@ -170,19 +173,19 @@ const T = {
     cvAhora: (n, si) => `está el mar en ${n}, y ${si ? 'sube' : 'baja'}`,
     cvVa: (h, si) => `${si ? 'después' : 'antes'} de pasar la Luna: la pleamar de ${/^1:/.test(h) ? 'la' : 'las'} ${h}`,
 
-    lecClavada: m => `Clavada, la Tierra no puede caer, y el agua sí: la Luna se la lleva hacia su lado. Sube ${m} delante y baja lo mismo detrás.`,
-    lecUna: m => `Al girar, cada costa pasaría por ese bulto una vez: una sola marea al día, de ${m}.`,
-    lecSuelta: (r, c, a, b) => `En ${r}, la Tierra cae ${c} hacia la Luna. El agua de delante, que está más cerca, cae ${a}; la de detrás, ${b}.`,
-    lecTierra: (r, a, b) => `En ${r}, el agua de delante le saca ${a} a la Tierra y la de detrás se queda ${b} atrás: son dos bultos.`,
+    lecClavada: m => `Si algo clavara la Tierra, la Luna se llevaría el agua hacia su lado y habría una sola marea al día: de ${m}, según la cuenta.`,
+    lecUna: m => `El agua subiría ${m} delante y bajaría lo mismo detrás: al girar, cada costa pasaría por ese bulto una vez.`,
+    lecSuelta: (r, c, a, b) => `Según la cuenta, en ${r} la Tierra cae ${c} hacia la Luna; el agua de delante, más cerca, ${a}, y la de detrás, ${b}: dos bultos, dos mareas al día.`,
+    lecTierra: (r, a, b) => `Según la cuenta, en ${r} las gotas de delante le sacan ${a} a la Tierra y las de detrás se quedan ${b} atrás: dos bultos, dos mareas al día.`,
     lecDibujo: (fase, que, a, l) => que === 'juntos' ? `Con ${fase}, la Luna y el Sol estiran el mar en la misma dirección: son las mareas vivas, de ${a} en el dibujo.` : que === 'cruzados' ? `En ${fase}, el Sol estira el mar cruzado con la Luna y le quita una parte: son las mareas muertas, de ${a} en el dibujo.` : `Con ${fase}, el Sol ${que === 'igual' ? 'ni ayuda ni estorba' : que === 'suma' ? 'ayuda' : 'estorba'} a la Luna: la marea del dibujo es de ${a}, ` + (que === 'igual' ? 'con él o sin él.' : `y sin él sería de ${l}.`),
     lecDibujoC: (fase, que, a) => (que === 'juntos' ? `Con ${fase}, mareas vivas: ` : que === 'cruzados' ? `En ${fase}, mareas muertas: ` : `Con ${fase}, el Sol ${que === 'igual' ? 'ni ayuda ni estorba' : que === 'suma' ? 'ayuda' : 'estorba'} a la Luna: `) + `${a} en el dibujo.`,
-    lecMes: (n, z, d1, m1, d2, m2) => `En ${n}, ese día, es de ${z}. La mayor del mes, el ${d1}, es de ${m1}; la menor, el ${d2}, de ${m2}.`,
-    lecAcierto: n => `En verde, el mar donde la pleamar llega con la Luna, con una hora de margen: ${n} de cada 100 partes.`,
+    lecMes: (n, z, d1, m1, d2, m2, atlas) => `En ${n}, según ${atlas ? 'los satélites' : 'la cuenta'}, la marea de ese día es de ${z}. La mayor del mes, el ${d1}, es de ${m1}; la menor, el ${d2}, de ${m2}.`,
+    lecAcierto: n => `Según los satélites, la pleamar llega con la Luna, hora más, hora menos, en ${n} de cada 100 partes del mar.`,
     lecRetraso: (n, r, va) => va === 0 ? `En ${n} sí llega con ella.` : `En ${n} llega, de media, ${r} ${va > 0 ? 'después' : 'antes'}.`,
     lecUnaAlDia: n => `En ${n} muchos días solo hay una marea, y no va con el paso de la Luna.`,
-    lecAltura: (n, z, lado, si, dibujo) => (dibujo ? `Si hiciera caso al dibujo, el mar en ${n} estaría ` : `En ${n}, el mar está `) + (lado ? `${z} ${lado > 0 ? 'sobre' : 'bajo'}` : 'en') + ' su nivel medio, y ' + (dibujo ? si ? 'subiendo.' : 'bajando.' : si ? 'sube.' : 'baja.'),
-    lecAlturaC: (z, lado, dibujo) => (dibujo ? 'Según el dibujo, el mar estaría ' : 'El mar está ') + (lado ? `${z} ${lado > 0 ? 'sobre' : 'bajo'}` : 'en') + ' su nivel medio.',
-    lecVa: (h, r, va) => `La pleamar de ${/^1:/.test(h) ? 'la' : 'las'} ${h} ` + (va === 0 ? 'llega con la Luna.' : `llega ${r} ${va > 0 ? 'después de pasar la Luna' : 'antes de pasar la Luna'}.`),
+    lecAltura: (n, z, lado, si, de) => (de === 'dibujo' ? `Si hiciera caso al dibujo, el mar en ${n} estaría ` : `En ${n}, según ${de === 'atlas' ? 'los satélites' : 'la cuenta'}, el mar está `) + (lado ? `${z} ${lado > 0 ? 'sobre' : 'bajo'}` : 'en') + ' su nivel medio, y ' + (de === 'dibujo' ? si ? 'subiendo.' : 'bajando.' : si ? 'sube.' : 'baja.'),
+    lecAlturaC: (z, lado, de) => (de === 'dibujo' ? 'Según el dibujo, el mar estaría ' : `Según ${de === 'atlas' ? 'los satélites' : 'la cuenta'}, el mar está `) + (lado ? `${z} ${lado > 0 ? 'sobre' : 'bajo'}` : 'en') + ' su nivel medio.',
+    lecVa: (h, r, va) => `Pleamar a ${/^1:/.test(h) ? 'la' : 'las'} ${h}, ` + (va === 0 ? 'con la Luna.' : `${r} ${va > 0 ? 'después de la Luna' : 'antes que la Luna'}.`),
 
     retraso: (r, va) => va === 0 ? 'llega con la Luna' : `${r} ${va > 0 ? 'después de la Luna' : 'antes que la Luna'}, de media`,
     mayor: (m, d) => `${m}, el ${d}`,

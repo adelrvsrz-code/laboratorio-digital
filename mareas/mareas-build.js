@@ -20,4 +20,5 @@ require('../base/base-build.js').buildAll({
   routes: { es: 'dos-mareas-al-dia/', en: 'en/two-tides-a-day/' },
   notas: 'mareas',
   vecinas: ['luna', 'ondas', 'mapa'],                            /* la Luna de esa hora, la suma de ondas y el mapa que no agranda nada */
+  partes: 'modos',                                                /* el nombre de una manera de mirar también la abre: #suelta es #caer&v=suelta */
 }, process.argv.slice(2));

@@ -59,10 +59,10 @@
   <div class="fila" id="f-mandos">
     <button type="button" class="btn" id="b-suelta">{{t:soltar}}</button>
     <button type="button" class="ib anda" id="b-anda"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="p-anda" d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.2 4.5a.8.8 0 0 0-1.2.7z"/><path class="p-para" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>
-    <div class="campo" id="c-h"><label for="r-h">{{t:cayendo}}</label><input type="range" id="r-h"><output id="o-h" for="r-h"></output></div>
-    <div class="campo" id="c-t"><label for="r-t"><span class="de-dia">{{t:hora}}</span><span class="de-mes">{{t:dia}}</span></label><input type="range" id="r-t" step="1"><output id="o-t" for="r-t"></output></div>
+    <div class="campo" id="c-h"><label for="r-h">{{t:cayendo}}</label><input type="range" id="r-h"><output id="o-h" for="r-h" aria-hidden="true"></output></div>
+    <div class="campo" id="c-t"><label for="r-t"><span class="de-dia">{{t:hora}}</span><span class="de-mes">{{t:dia}}</span></label><input type="range" id="r-t" step="1"><output id="o-t" for="r-t" aria-hidden="true"></output></div>
     <button type="button" class="chipb" id="b-ahora">{{t:ahora}}</button>
-    <div class="campo sec" id="c-d"><label for="r-d">{{t:lejos}}</label><input type="range" id="r-d"><output id="o-d" for="r-d"></output></div>
+    <div class="campo sec" id="c-d"><label for="r-d">{{t:lejos}}</label><input type="range" id="r-d"><output id="o-d" for="r-d" aria-hidden="true"></output></div>
   </div>
   <div class="pie">
     <button type="button" class="chipb" id="b-datos" aria-haspopup="dialog">{{t:datos}}</button>
@@ -73,7 +73,7 @@
   </div>
 </section>
 
-<div id="hint" class="off"></div>
+<div id="hint" class="off">{{t:pista}}</div>
 <div id="live" class="sr" role="status" aria-live="polite"></div>
 
 <dialog id="d-ficha" class="ficha" aria-labelledby="fi-tit">

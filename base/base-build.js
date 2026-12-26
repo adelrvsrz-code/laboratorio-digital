@@ -38,12 +38,13 @@ function loadTexts(file) {
 /* Cómo se llama cada sala en cada idioma, { ano: ['Comprimido', 'Squeezed'] }, para que su nombre también la abra (base-salas.js).
    Se lee de las pestañas de la plantilla, <button role="tab" id="t-ano" …>…{{t:sala.ano}}</button>, y de los textos de todos los
    idiomas: el enlace es el mismo en todos. partes: el grupo de los textos con otras cosas que un enlace pide por su identificador y se
-   leen en la página, { micro: { n: 'Microondas' } }, como las bandas de «El espectro». Sin una cosa ni la otra, null. */
+   leen en la página, { micro: { n: 'Microondas' } }, como las bandas de «El espectro», o { suelta: 'Suelta' }, como las maneras de mirar de
+   «Dos mareas al día». Sin una cosa ni la otra, null. */
 function nombresDeSalas(plantilla, textos, partes) {
   const pestanas = [...plantilla.matchAll(/<button role="tab" id="t-([\w-]+)"[^>]*>[^{}]*\{\{t:([^{}]+)\}\}[^{}]*?<\/button>/g)];
   if (pestanas.length !== plantilla.split('role="tab"').length - 1) throw new Error('hay una pestaña que no es <button role="tab" id="t-<sala>" …> con su nombre en {{t:…}}: sin él, base-salas.js no sabe cómo se llama la sala');
   const salas = Object.fromEntries(pestanas.map(([, id, clave]) => [id, textos.map(T => String(T.ui[clave]))]));
-  if (partes) for (const id of Object.keys(textos[0][partes])) salas[id] = textos.map(T => T[partes][id].n);
+  if (partes) for (const id of Object.keys(textos[0][partes])) salas[id] = textos.map(T => T[partes][id].n || T[partes][id]);
   return Object.keys(salas).length ? salas : null;
 }
 
