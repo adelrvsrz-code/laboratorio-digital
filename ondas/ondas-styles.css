@@ -192,8 +192,8 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
    ni ocupa. A cambio, los centros de dos filas de controles están a 44 px o más, para que sus zonas no se pisen */
 .salas button,.seg button,.oir,.chipb,.chk,.btn,.idioma-x,#cartela .x{position:relative}
 .ib::after,.salas button::after,.seg button::after,.oir::after,.chipb::after,.chk::after,.marcha::after,.btn::after,.x::after,.idioma-x::after{content:"";position:absolute;inset:min(0px,calc((100% - 44px)/2))}
-.idioma a{position:relative}
-.idioma a::before{content:"";position:absolute;inset:-9px -4px -10px}
+.idioma a,.mas{position:relative}
+.idioma a::before,.mas::before{content:"";position:absolute;inset:-9px -4px -10px}
 .idioma-x::after{inset:-19px -9px 0}      /* la del aviso de idioma crece hacia arriba, sobre el título, que no se pulsa: debajo ya hay botones */
 .leyenda,.formas{padding-block:7px;margin-block:-7px}      /* si se desplazan de lado, recortarían la zona de más */
 .salas,.seg{position:relative;z-index:1}                   /* y ese margen no tapa la de las pestañas */
@@ -260,7 +260,6 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .brand h1{font-size:14px;white-space:nowrap}
   .tools{gap:2px}
   .ib svg{width:32px;height:32px;padding:8px}
-  .brand .idioma.aviso{padding-left:8px;font-size:11.5px}      /* para que quepa al lado de los iconos */
 }
 /* y aquí los tres iconos solo miden 44 px de ancho si se quedan sin nombre y el título encoge un poco más */
 @media (max-width:359px){
@@ -272,8 +271,6 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 }
 @media (max-width:343px){
   .top .brand .tuto{display:none}
-  .brand .idioma.aviso{margin:36px -64px 0 0}      /* ni así cabe: va por debajo de los iconos */
-  .ap3 .brand .idioma.aviso{margin-top:19px}
 }
 /* Cuando el dibujo se queda sin alto, ondas-app.js aprieta la interfaz por pasos hasta que quepa (APRIETO dice con
    cuántos píxeles salta cada uno); cada clase se suma a las anteriores. Con el recorrido abierto se retira antes lo

@@ -253,9 +253,6 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 @media (min-width:660px) and (max-width:760px) and (min-height:560px){.lectura{--lt:1;--ld:2}}
 @media (max-width:389px){
   .son .chipb svg{display:none}      /* «Oír la escala», sin su dibujo: así cabe al lado de los demás */
-  /* el aviso de idioma, por debajo de los nombres de los botones, que a este ancho ya toca; su aspa crece hacia abajo */
-  .top .idioma.aviso{margin:16px 0 10px}
-  .idioma-x::after{inset:-3px -9px -15px}
 }
 @media (max-width:380px){
   .brand h1{font-size:15px}
@@ -275,8 +272,6 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .ib{min-width:0}
   .ib span{display:none}
   .tools{gap:12px}
-  .top .idioma.aviso{margin-top:8px}
-  .idioma-x::after{inset:-6px -9px -12px}
   .banda{row-gap:7px}
 }
 /* en 320 px, el botón del sonido, solo con su dibujo: así los controles de cada sala caben en su fila */
