@@ -12,9 +12,9 @@ const igual = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol;
 const rel = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(Math.abs(a), Math.abs(b));
 
 const ctx = {}; vm.createContext(ctx);
-vm.runInContext(read('tiempo-mat.js') + '\n' + read('tiempo-data.js') + '\nthis.X = { TMP, VISTAS, HOY, REINOS, CERTEZAS, SUCESOS, PERIODOS, EJE, VIDA, ORIGENES, UNIDADES, NOTAS, RECORRIDO, PRIMOS, ABUELOS, CO2, OTRAS };', ctx);
+vm.runInContext(read('tiempo-mat.js') + '\n' + read('tiempo-data.js') + '\nthis.X = { TMP, VISTAS, ALIAS, HOY, REINOS, CERTEZAS, SUCESOS, PERIODOS, EJE, VIDA, ORIGENES, UNIDADES, NOTAS, RECORRIDO, PRIMOS, ABUELOS, CO2, OTRAS };', ctx);
 const A_LA_VEZ = lang => new Function(require('../mientras/mientras-partes.js').aLaVez(lang) + 'return A_LA_VEZ;')();      /* lo que da «Mientras tanto» al ensamblar */
-const { TMP, VISTAS, HOY, REINOS, CERTEZAS, SUCESOS, PERIODOS, EJE, VIDA, ORIGENES, UNIDADES, NOTAS, RECORRIDO, PRIMOS, ABUELOS, CO2, OTRAS } = ctx.X;
+const { TMP, VISTAS, ALIAS, HOY, REINOS, CERTEZAS, SUCESOS, PERIODOS, EJE, VIDA, ORIGENES, UNIDADES, NOTAS, RECORRIDO, PRIMOS, ABUELOS, CO2, OTRAS } = ctx.X;
 const { DIA, TOTAL } = TMP;
 const sig = (x, n) => Number(x.toPrecision(n)), r1 = x => Math.round(x * 10) / 10;
 
@@ -76,11 +76,30 @@ for (const u of UNIDADES) { const n = TMP.niveles(u); if (n[0].L !== TOTAL[u]) f
   for (const c of [-9, 0, 3, 9.9, 20]) for (const z of [.3, 1, 4, 9]) { const v = TMP.limitar(c, z, EJE); if (v.c - v.z / 2 < lo - v.z * EJE.aire - 1e-9 || v.c + v.z / 2 > hi + v.z * EJE.aire + 1e-9) fail('limitar: la vista', c, z, 'se sale del eje'); }
 }
 
+/* acercar y alejar con un botón, desde vistas de toda la línea: nunca se quedan sin sucesos ni pierden de vista el elegido, y
+   alejar deshace lo que hizo acercar. Un hueco de verdad (de hace 170 000 a hace 87 000 años) sí se ve vacío */
+{
+  const lg = Math.log10, ev = SUCESOS.map(s => ({ id: s.id, ...TMP.aAnos(s, TMP.anoDecimal(HOY)) })).map(e => ({ id: e.id, lv: lg(e.viejo), lj: lg(e.joven) })), se = (e, v) => TMP.aLaVista(e, v), hay = v => ev.some(e => se(e, v));
+  if (hay({ c: 5.088, z: .3 })) fail('aLaVista: en el hueco de hace 170 000 a hace 87 000 años no hay ningún suceso');
+  for (const [c, ve] of [[5, true], [4.4, true], [4.37, false], [5.5, true], [5.53, false]]) if (se({ lv: 5, lj: 4.9 }, { c, z: 1 }) !== ve) fail('aLaVista: con la vista centrada en', c, 'debería', ve ? 'asomar' : 'no verse');
+  let malas = 0, n = 0;
+  for (let c0 = 0; c0 <= 10.2; c0 += .17) for (const z0 of [.3, .5, 1, 2.2, 5, 99]) {
+    const v0 = TMP.limitar(c0, z0, EJE); if (!hay(v0)) continue;
+    for (const id of [null, ...ev.filter(e => se(e, v0)).map(e => e.id)]) {
+      let v = v0; for (let k = 0; k < 10; k++) { const w = TMP.acercar(v, 1 / 1.6, ev, id, EJE); n++; if (!hay(w) || (id && !se(ev.find(e => e.id === id), w))) malas++; if (w.z > EJE.zMin && v.z < 9) { const x = TMP.acercar(w, 1.6, ev, id, EJE); if (!igual(x.c, v.c, 1e-9) || !igual(x.z, v.z, 1e-9)) malas++; } v = w; }
+      if (v.z !== EJE.zMin) malas++;
+    }
+  }
+  if (malas) fail('acercar deja', malas, 'veces de', n, 'la línea sin sucesos, pierde el elegido o no se deshace');
+}
+
 /* ---------- 3. datos ---------- */
 const hoy = TMP.anoDecimal(HOY), ids = SUCESOS.map(s => s.id), idOk = id => /^[a-z0-9]+$/.test(id);
 const EV = Object.fromEntries(SUCESOS.map(s => [s.id, Object.assign({}, s, TMP.aAnos(s, hoy))]));
 if (new Set(ids).size !== ids.length) fail('hay sucesos con el id repetido');
 if (!same(VISTAS, ['linea', 'ano'])) fail('las vistas han cambiado: revisar la plantilla y el enlace');
+if (Object.getPrototypeOf(ALIAS) !== null) fail('ALIAS debe ir sin prototipo: #constructor no es el nombre de una sala');
+for (const [k, v] of Object.entries(ALIAS)) if (!/^[a-z]+(-[a-z]+)*$/.test(k) || VISTAS.includes(k) || !VISTAS.includes(v)) fail('el alias', k, 'no lleva a ninguna sala o no está en minúsculas, sin tildes y con guiones');
 for (let i = 1; i < REINOS.length; i++) if (REINOS[i].desde >= REINOS[i - 1].desde) fail('los reinos deben ir del más antiguo al más reciente');
 if (REINOS[0].desde < EJE.max) fail('el primer reino debe cubrir el eje entero');
 const reinoDe = t => { let r = REINOS[0]; for (const x of REINOS) if (t <= x.desde) r = x; return r.id; };
@@ -108,6 +127,11 @@ const INTERVALO = { luna: ['ma', 4510, 4350], vida: ['ma', 4100, 3480], oxigeno:
 const REDONDA = { herramientas: ['ma', 3.3, 1], fuego: ['ma', 1, 1], mamut: ['ka', 4, 0] };
 /* el final del Cretácico en la tabla de la ICS (v2026/06): 66,00 Ma, sin margen. No se dibuja: se dibuja la datación directa */
 const TABLA_KPG = ['ma', 66, 2];
+/* cómo se escriben, en cada idioma, las fechas de más de mil millones de años. El inglés tiene ahí otro escalón, «billion» */
+const ESCRITA = {
+  es: { bigbang: '13 787', galaxias: '13 490', sol: '4 567,30', luna: '4 510–4 350', circon: '4 404', roca: '4 031', vida: '4 100–3 480', oxigeno: '2 460–2 426', alga: '1 047' },
+  en: { bigbang: '13.787', galaxias: '13.49', sol: '4.56730', luna: '4.51–4.35', circon: '4.404', roca: '4.031', vida: '4.10–3.48', oxigeno: '2.460–2.426', alga: '1.047' },
+};
 /* lo que otros estudios dicen de algunos sucesos y sus fichas cuentan, vuelto a teclear: las otras dos fechas del sistema
    solar (Desch y otros, 2023; Piralla y otros, 2023), las rocas de Quebec (Sole y otros, 2025), los fósiles de Lantian y su
    margen (Yang y otros, 2022), lo que tardan en aparecer los grupos de animales (Zhang y Shu, 2021) y hasta cuándo va y
@@ -309,11 +333,7 @@ for (const m of app.matchAll(/\$\('#([\w-]+)'\)/g)) if (!tpl.includes('id="' + m
 const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]))];
 const uiApp = [...new Set([...app.matchAll(/T\.ui\[['"]([^'"]+)['"]\]/g)].map(m => m[1]))];
 const fApp = [...new Set([...app.matchAll(/T\.f\.(\w+)/g)].map(m => m[1]))];
-/* la aplicación compone una clave: la unidad en la que se escribe una fecha (u.ma, u.a) */
-const COMPUESTA = "T.ui[e.ma != null ? 'u.ma' : 'u.a']";
-if (!app.includes(COMPUESTA)) fail('tiempo-app.js ya no compone la clave de la unidad: revisar esta comprobación');
-if (/T\.(ui|f)\[[^'"\]]/.test(app.replace(COMPUESTA, ''))) fail('tiempo-app.js pide un texto con una clave calculada: la comprobación no puede seguirla');
-uiApp.push('u.ma', 'u.a');
+if (/T\.(ui|f)\[[^'"\]]/.test(app)) fail('tiempo-app.js pide un texto con una clave calculada: la comprobación no puede seguirla');
 for (const [nombre, src] of [['tiempo-app.js', app], ['tiempo-mat.js', read('tiempo-mat.js')], ['tiempo-data.js', read('tiempo-data.js')]]) {
   if (/[áéíóúñ¿¡]/i.test(src.replace(/\/\*[\s\S]*?\*\//g, ''))) fail(nombre, 'parece llevar texto en español fuera de los comentarios (va en tiempo-textos.<idioma>.js)');
 }
@@ -332,7 +352,8 @@ const ARGS = (F, lang) => {
     paso: [[3, 11]], hace: [[F.num(315000), 'x']], entre: [[F.num(4100), F.num(3480), 'x']], minimo: [['x']], unos: [[F.num(5300)]], cita: [['nombre']],
     cvEntre: [[F.num(4510), F.num(4350), 'x']], cvUno: [[F.num(13787), 'x']], margen: [[a(34000), F.pct(.11)]], margenCorto: [[a(34000)]], redondeo: [[a(5000)]],
     conFecha: [['x', 'y']], fechaLarga: [[20, 'x', 1969]], abarca: [[a(37.8e6)]],
-    lecVista: [[a(1.5e10), a(1)]], lecSuceso: [[n, 'la fecha', 'Duda.', 'certeza', 'corto', 'Duda.'], [n, 'la fecha', '', 'certeza', 'corto', '']],
+    seVe: [[a(8e6), a(4800), false], [a(170000), a(87000), true]], seVeCorto: [[a(8e6), a(4800), false], [a(170000), a(87000), true]],
+    lecVista: [[a(1.5e10), a(1)]], lecVacia: [[a(170000), a(87000)]], lecFuera: [['Un nombre cualquiera', true, a(8e6), a(4800), false], ['Un nombre cualquiera', false, a(170000), a(87000), true]], lecSuceso: [[n, 'la fecha', 'Duda.', 'certeza', 'corto', 'Duda.'], [n, 'la fecha', '', 'certeza', 'corto', '']],
     lecAno: [[n, 'x', a(37.8e6), a(1.57e6), a(437)]], lecDia: [[n, 'x', a(190e6), a(3.2e6), a(52900)]], lecHora: [[n, 'x', a(5250), a(87.5)]],
     lecCae: [[n, 'x', F.fmtTime(720)]], lecCaeMargen: [[n, 'x', F.fmtTime(720), F.fmtTime(78)]], lecCaeMin: [[n, 'cuando', F.fmtTime(120)]], tope: [['x']],
     lecCaeEntre: [[n, 'x', 'y']], lecAntes: [[n]], lecPrincipio: [[n]],
@@ -361,6 +382,16 @@ for (const lang of langs) {
   for (const [k, v] of Object.entries(T.ui)) str(v, 'ui «' + k + '»');
   for (const [k, v] of Object.entries(T.f)) if (typeof v !== 'function') err('f.' + k, 'debe ser una función');
   for (const k of uiTpl) if (!(k in T.ui)) err('la plantilla pide el texto «' + k + '»');
+  /* el nombre que se lee en la pestaña de cada sala vale también como enlace */
+  for (const v of VISTAS) { const s = String(T.ui['sala.' + v]).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s+/g, '-'); if (s !== v && ALIAS[s] !== v) err('a la sala «' + T.ui['sala.' + v] + '» no se llega con #' + s + ': falta en ALIAS'); }
+  /* La fecha en millones de años que da una fuente se escribe entera en el escalón de cada idioma: vuelta a leer, es la misma, con su margen y con
+     los decimales que lleva allí. Y las que cambian de escalón, vueltas a teclear */
+  for (const s of SUCESOS.filter(x => x.ma != null)) {
+    const e = EV[s.id], [k] = F.scaleOf(e.t, 'y'), d = TMP.decimales(s, k), escribe = t => (t / k).toFixed(d), corto = (e.centro ? [e.t] : [e.viejo, e.joven]).map(t => F.num(escribe(t)).replace(/\u202f/g, ' ')).join('–');
+    for (const t of e.centro ? [e.t, e.viejo, e.joven] : [e.viejo, e.joven]) if (!(s.red && t !== e.t) && !rel(Number(escribe(t)) * k, t)) err('la fecha de', s.id, 'pierde cifras: hace', t, 'años se escribe', escribe(t));
+    if (s.dec != null && d - Math.log10(k / 1e6) !== s.dec) err('la fecha de', s.id, 'no lleva los', s.dec, 'decimales de su fuente');
+    const debe = (ESCRITA[lang] || {})[s.id]; if (debe ? corto !== debe : k > 1e6) err('la fecha de', s.id, 'se escribe', corto, debe ? 'y debería ser ' + debe : 'y no está vuelta a teclear en ESCRITA');
+  }
   /* los enlaces con otras exposiciones las nombran como se llaman en ese idioma */
   for (const o of ['primos', 'abuelos', 'co2']) { const otra = loadTexts(path.join(here, '..', o, o + '-textos.' + lang + '.js')).ui.titulo; if (!String(T.ui['ficha.' + o]).includes(otra)) err('«ficha.' + o + '» no nombra a la otra exposición por su título, «' + otra + '»'); }
   /* una parada del recorrido que manda a un botón lo llama por su rótulo: lo que ponga entre comillas es un texto de la interfaz */
@@ -413,11 +444,18 @@ for (const lang of langs) {
         if (lista && !/^[^\n]+\.(\n[^\n]+)?$/.test(s)) err(cual, 'debe ser un titular que acaba en punto y, tras un solo salto de renglón, su detalle');
         if (!lista && s.includes('\n')) err(cual, 'lleva un salto de renglón, que solo separa el titular del detalle en las lecturas del pie');
         for (const q of SIEMPRE[k] || []) if (!s.includes(a[q])) err(cual, 'ha perdido lo que no se puede quitar:', a[q]);
+        if (k === 'lecFuera' && !s.includes('\n')) err(cual, 'ha perdido el detalle, que es donde se dice que el suceso elegido no está a la vista');
         todos.push([`f.${k} (caso ${i + 1}${lista ? ', versión ' + (j + 1) : ''})`, s]);
       });
     });
   }
   T.todos = Object.fromEntries(todos);
+  /* si el elegido queda fuera por antiguo o por reciente, mientras haya sitio para decirlo */
+  { const [a, b] = [true, false].map(antes => T.f.lecFuera('x', antes, 'a', 'b', false)); if (a.some((v, i) => i < a.length - 1 && v === b[i])) err('f.lecFuera dice lo mismo de un suceso anterior a lo que se ve que de uno posterior'); }
+  /* lo escrito a mano sigue la regla de las fechas: cada una en el escalón de su idioma («13.787 billion», no «13 787 million») y con todos los
+     decimales de su fuente (el del sistema solar acaba en cero, y las cifras se comparan por su valor) */
+  { const llanos = todos.filter(([, s]) => typeof s === 'string').map(([what, s]) => [what, s.replace(/\s/g, ' ')]), sol = (ESCRITA[lang] || {}).sol || '', corta = sol.replace(/0+$/, '').replace(/[.,]/g, '\\$&');
+    for (const [what, s] of llanos) { if (F.scaleOf(1e9, 'y')[0] === 1e9 && /\d \d{3}(\.\d+)? million/.test(s)) err(what, 'escribe en millones una fecha de miles de millones'); if (corta && new RegExp('(^|\\D)' + corta + '(?!\\d)').test(s)) err(what, 'debería escribir', sol, 'con todos sus decimales'); } }
   /* cada texto que cita un dato debe decir su cifra */
   for (const [what, nums] of Object.entries(DEBE)) {
     const s = T.todos[what]; if (typeof s !== 'string') { err('no existe el texto', what); continue; }
@@ -444,7 +482,6 @@ for (const lang of langs) {
     let figs = 0;
     for (const [what, a] of Object.entries(ref.todos)) {
       const b = T.todos[what]; if (typeof a !== 'string' || typeof b !== 'string') continue;
-      if (/^ui «u\./.test(what)) continue;   /* una unidad suelta («millones de años») no es una cifra, aunque en español se lea como cantidad vaga */
       figs++; const d = sameFigures(a, 'es', b, lang);
       if (d) err(what, 'no dice las mismas cifras que en español:', JSON.stringify(d[0]), 'frente a', JSON.stringify(d[1]));
     }

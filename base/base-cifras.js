@@ -8,7 +8,7 @@
    escala («entre 100 000 y 400 000 millones», «between 100 and 400 billion»); y las cantidades vagas («decenas de
    miles de millones», «tens of billions»), que salen como «~1e10».
    No entiende, y deja pasar en los dos idiomas por igual: «un» y «one» sueltos, las fracciones con letra («un cuarto»,
-   «la mitad») ni los ordinales.
+   «la mitad») ni los ordinales. El número de un dicho no es una cifra: la «regla de tres» es en inglés «simple proportion».
    Uso: const { figures, sameFigures } = require('../base/base-cifras.js') */
 const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 const LANG = {
@@ -22,6 +22,7 @@ const LANG = {
     vague: { decenas: 1e1, cientos: 1e2, centenares: 1e2, miles: 1e3, millares: 1e3, millones: 1e6, billones: 1e12, trillones: 1e18 },
     of: 'de', and: ['y', 'a', 'o', 'e'],
     half: { after: ['y', 'medio'], before: null },        /* «dos millones y medio» */
+    dicho: /\bregla de tres\b/gi,
   },
   en: {
     dec: '.',
@@ -33,6 +34,7 @@ const LANG = {
     vague: { tens: 1e1, hundreds: 1e2, thousands: 1e3, millions: 1e6, billions: 1e9, trillions: 1e12, quadrillions: 1e15, quintillions: 1e18 },
     of: 'of', and: ['and', 'to', 'or'],
     half: { after: null, before: ['and', 'a', 'half'] },  /* «two and a half million» */
+    dicho: /\brule of three\b/gi,
   },
 };
 
@@ -55,7 +57,7 @@ function tokens(text, L) {
 
 function figures(text, lang) {
   const L = LANG[lang]; if (!L) throw new Error('base-cifras.js no conoce el idioma «' + lang + '»');
-  const t = tokens(String(text), L), out = [];              /* out: { v, scaled, at } o { vague } */
+  const t = tokens(String(text).replace(L.dicho, ''), L), out = [];              /* out: { v, scaled, at } o { vague } */
   const word = (i, list) => t[i] && t[i].w !== undefined && (Array.isArray(list) ? list.includes(t[i].w) : t[i].w === list);
   const seq = (i, ws) => ws && ws.every((w, k) => word(i + k, w));
   for (let i = 0; i < t.length; i++) {

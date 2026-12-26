@@ -62,17 +62,19 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 #cartela .x:hover{background:rgba(255,255,255,.1);color:var(--ink)}
 .btn{border-radius:999px;padding:8px 16px;border:1px solid transparent;background:var(--tint);color:#071020;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .3s}
 .btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
-.btn.ghost:hover{background:rgba(255,255,255,.08)}
-.btn:disabled{opacity:.35;cursor:default}
+.btn.ghost:where(:not(:disabled)):hover{background:rgba(255,255,255,.08)}
+.btn:disabled{opacity:.6;cursor:default}      /* apagado, pero que se lea qué es lo que está apagado */
 
 /* pie: lectura y controles de la sala */
 .dock{position:fixed;left:0;right:0;bottom:0;padding:10px calc(18px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px));background:var(--void);border-top:1px solid var(--line);z-index:5;display:flex;flex-direction:column;gap:14px}      /* entre los centros de dos filas de controles, 44 px o más (base-controles.css) */
 .dock>*{width:100%;max-width:1180px;margin-left:auto;margin-right:auto}
 .fila{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px}
 .chips{display:flex;flex-wrap:wrap;gap:14px 6px}
-.chipb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--dust);transition:background .15s,color .15s}
-.chipb:hover{color:var(--ink);background:rgba(255,255,255,.06)}
-.chipb[aria-pressed="true"]{color:var(--ink);border-color:var(--tint);background:rgba(255,255,255,.1)}
+.chipb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--dust)}      /* sin transición: con un fundido, la elegida de antes y la de ahora irían rellenas a la vez */
+.chipb:where(:not(:disabled)):hover{color:var(--ink);background:rgba(255,255,255,.06)}
+/* la elegida, rellena y con letra oscura, como la pestaña de la sala; con solo un contorno había que comparar todas para saber
+   cuál era. Se rellena del color de su punto (--c, que pone tiempo-app.js) y el punto pasa a ser oscuro */
+.chipb[aria-pressed="true"]{color:#071020;border-color:transparent;background:var(--c,var(--tint))}
 /* La lectura, su titular (base-controles.css) y el detalle, y, con un suceso elegido, sus botones, a su lado. La caja de
    la lectura tiene un alto fijo: --lin líneas de --alto. tiempo-app.js pone en ella la versión más larga del texto que
    cabe entera (#lec), de modo que el pie mide lo mismo con un suceso elegido que sin él y el dibujo no se mueve al
@@ -86,8 +88,9 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .chipb.redondo{width:32px;height:32px;padding:0;justify-content:center;font-size:17px;line-height:1;color:var(--ink)}
 .chipb.fuerte{background:var(--tint);color:#071020;border-color:transparent;font-weight:600}
 .chipb.fuerte:hover{background:var(--tint);color:#071020}
-.chipb:disabled{opacity:.3;cursor:default}
-.chipb i{width:9px;height:9px;border-radius:50%;flex:none}
+.chipb:disabled{opacity:.6;cursor:default}
+.chipb i{width:9px;height:9px;border-radius:50%;flex:none;background:var(--c)}
+.chipb[aria-pressed="true"] i{background:currentColor}
 .lectura{flex:1 1 0;min-width:0;margin:0;color:var(--dust);height:calc(var(--lin)*var(--alto)*1em);overflow:hidden;display:flex;align-items:center;-webkit-user-select:text;user-select:text}
 #lec{display:block;flex:1 1 0;min-width:0}
 #lec b{display:inline;line-height:1.1}

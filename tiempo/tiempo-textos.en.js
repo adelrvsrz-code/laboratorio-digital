@@ -11,8 +11,9 @@ const T = {
     'titulo': 'How long ago',
     'descripcion': 'A timeline from the Big Bang to today in which every event is as wide as its uncertainty: a hairline for the birth of the solar system, a smear for the origin of life. And the whole story squeezed into a year, a day or an hour, starting wherever you choose.',
     'subtitulo': 'From the Big Bang to today on a single line, where every event is as wide as its uncertainty. And the whole of it squeezed into a year, starting wherever you choose.',
-    'pista': 'Drag the line; zoom with the wheel or with two fingers. Tap an event.',
-    'escena': 'The drawing in this room: a timeline from the Big Bang to today, with one bar per event, as wide as the margin on its date; or the strips of a year, a day or an hour into which everything is squeezed. Step through the events with the arrow keys or find one with the search box; whichever you choose is read out below.',
+    'pista': 'Tap an event. Zoom in with the wheel or two fingers, then drag the line.',
+    'escena.linea': 'A timeline from the Big Bang to today, with one bar per event, as wide as the margin on its date. Step through the events with the arrow keys or find one with the search box; whichever you choose is read out below.',
+    'escena.ano': 'Everything from the chosen start to today, squeezed into a year, a day or an hour. Each strip magnifies the last piece of the one before, and every event is marked where it falls. Step through the events with the arrow keys or find one with the search box; whichever you choose is read out below.',
 
     'herramientas': 'Tools',
     'cerrar': 'Close',
@@ -74,12 +75,10 @@ const T = {
     'ficha.min': 'This is a minimum age: it may be older.',
     'ficha.sincentro': 'The source gives a range, not a central value.',
 
-    'u.ma': 'million years',
-    'u.a': 'years',
     'cv.vida': 'a human lifetime',
 
     'ayuda.titulo': 'What you are looking at',
-    'ayuda.linea': 'Room 1. A timeline on which each mark is ten times further back than the next: there is no other way to fit the Big Bang and the last century on the same line. Every event has a bar as wide as the margin on its date: a hairline if the date is well known, a smear if it is not. A bar that fades out is a minimum age.',
+    'ayuda.linea': 'Room 1. A timeline on which each mark takes you ten times further back: there is no other way to fit the Big Bang and the last century on the same line. Every event has a bar as wide as the margin on its date: a hairline if the date is well known, a smear if it is not. A bar that fades out is a minimum age.',
     'ayuda.ano': 'Room 2. The same story on a uniform ruler: everything from the start you choose up to today, squeezed into a year, a day or an hour. Since nearly everything ends up crammed into the final moments, each strip magnifies the last piece of the one before. The coloured stretches above a strip show how long things lasted.',
     'ayuda.arrastrar': 'Drag',
     'ayuda.arrastrar.que': 'Move the line',
@@ -98,7 +97,7 @@ const T = {
     'ayuda.b': 'Find an event',
     'ayuda.ri': 'Guided tour; beyond the screen',
     'ayuda.cerrar': 'Close windows and the tour; deselect the chosen event',
-    'ayuda.rigor': 'What is certain and what is not. Each date is the one published by its source, with its margin, and the details of each event say whether it is a measurement, a reference value, an estimate or still under debate. “Ago” means before today. The squeezed date is plain arithmetic, the old rule of three, nothing more.',
+    'ayuda.rigor': 'What is certain and what is not. Each date is the one published by its source, with its margin, and the details of each event say whether it is a measurement, a reference value, an estimate or still under debate. “Ago” means before today. The squeezed dates are simple proportion, nothing more.',
   },
 
   f: {
@@ -118,11 +117,27 @@ const T = {
     fechaLarga: (d, mes, a) => `${d} ${mes} ${a}`,
     abarca: s => `spans ${s}`,
 
+    /* what the line shows, and the same in short; nada: no event falls there */
+    /* “between 11 million and 3 500 years ago”: when both ends are in years, the word goes once */
+    seVe: (a, b, nada) => `${nada ? 'Nothing on this line happened' : 'In view: what happened'} between ${/\syears$/.test(b) ? a.replace(/\syears$/, '') : a} and ${b} ago.`,
+    seVeCorto: (a, b, nada) => `From ${/\syears$/.test(b) ? a.replace(/\syears$/, '') : a} to ${b} ago${nada ? ': no events' : ''}.`,
     lecVista: (a, b) => [
-      `In view: what happened between ${a} and ${b} ago.\nEach mark on the ruler is ten times further back than the next. Tap an event to see how uncertain its date is.`,
-      `In view: what happened between ${a} and ${b} ago.\nTap an event to see how uncertain its date is.`,
-      `In view: what happened between ${a} and ${b} ago.`,
-      `From ${a} to ${b} ago.`,
+      `${T.f.seVe(a, b)}\nEach mark on the ruler takes you ten times further back. Tap an event to see how uncertain its date is.`,
+      `${T.f.seVe(a, b)}\nTap an event to see how uncertain its date is.`,
+      T.f.seVe(a, b),
+      T.f.seVeCorto(a, b),
+    ],
+    lecVacia: (a, b) => [
+      `${T.f.seVe(a, b, true)}\nZoom out, or drag the line, to see what came before and after.`,
+      T.f.seVe(a, b, true),
+      T.f.seVeCorto(a, b, true),
+    ],
+    /* the chosen event is out of view: every version says so; antes: it is older than what is in view */
+    lecFuera: (nombre, antes, a, b, nada) => [
+      `${T.f.seVe(a, b, nada)}\n${T.f.cita(nombre)}, the chosen event, is out of view: it came ${antes ? 'earlier' : 'later'}.`,
+      `${T.f.seVe(a, b, nada)}\n${T.f.cita(nombre)} is out of view: it came ${antes ? 'earlier' : 'later'}.`,
+      `${T.f.seVeCorto(a, b, nada)}\n${T.f.cita(nombre)} is out of view: it came ${antes ? 'earlier' : 'later'}.`,
+      `${T.f.seVeCorto(a, b, nada)}\nThe chosen event is out of view.`,
     ],
     lecSuceso: (nombre, fecha, duda, cert, corto, breve) => [
       `${nombre}: ${fecha}.\n${duda ? duda + ' ' : ''}${cert}.`,
@@ -197,14 +212,14 @@ const T = {
   reinos: {
     'cosmos': 'The cosmos',
     'tierra': 'The young Earth',
-    'vida': 'Life in plain sight',
+    'vida': 'Visible life',
     'humanos': 'Humans',
     'historia': 'Written history',
   },
 
   niveles: {
     todo: { 'ano': 'The whole year', 'dia': 'The whole day', 'hora': 'The whole hour' },
-    ultimo: { 'dia': 'Its last day', 'hora': 'Its last hour', 'min': 'Its last minute', 's': 'Its last second' },
+    ultimo: { 'dia': 'The last day', 'hora': 'The last hour', 'min': 'The last minute', 's': 'The last second' },
   },
 
   periodos: {
@@ -227,11 +242,11 @@ const T = {
     'bigbang': { n: 'Big Bang', d: 'The universe starts to expand. Its age comes from fitting the standard cosmological model to the microwave background measured by the Planck satellite: if the model changes, the figure changes.', f: 'Planck Collaboration, “Planck 2018 results. VI”, 2020' },
     'galaxias': { n: 'Galaxies already formed', d: 'The James Webb telescope sees bright galaxies whose light set out some 300 million years after the Big Bang. The distance is read from their spectrum; the date depends on the same model as the age of the universe.', f: 'Carniani et al., Nature, 2024' },
     'sol': { n: 'The solar system is born', d: 'The first solids to condense around the Sun survive inside some meteorites. They are dated by the lead that their uranium has been turning into. For its age, this date has the narrowest margin on the whole line, but it is disputed: in 2023 two teams put it 1.1 to 1.4 million years earlier.', f: 'Connelly et al., Science, 2012; Desch et al., Icarus, 2023; Piralla et al., Icarus, 2023' },
-    'luna': { n: 'The Moon forms', d: 'A giant impact on the newly formed Earth. The zircons brought back by Apollo 14 indicate that the lunar crust already existed 4 510 million years ago; other lunar rocks point to a later date.', f: 'Barboni et al., Science Advances, 2017' },
+    'luna': { n: 'The Moon forms', d: 'A giant impact on the newly formed Earth. The zircons brought back by Apollo 14 indicate that the lunar crust already existed 4.51 billion years ago; other lunar rocks point to a later date.', f: 'Barboni et al., Science Advances, 2017' },
     'circon': { n: 'The oldest mineral', d: 'A grain of zircon from Jack Hills, in Australia: the oldest surviving piece of the Earth. It was inside a much younger rock.', f: 'Wilde et al., Nature, 2001' },
-    'roca': { n: 'The oldest rock', d: 'The oldest rocks whose date nobody disputes, in northern Canada, mark by convention the start of the Archaean eon. A 2025 study gives others, in Quebec, an age of at least 4 160 million years, but that is disputed.', f: 'International Chronostratigraphic Chart, 2026/06; Sole et al., Science, 2025' },
-    'vida': { n: 'First traces of life', d: 'There is no single date, only a range. The oldest convincing signs, in Australia, are 3 480 million years old; a speck of graphite inside a zircon 4 100 million years old may be of biological origin, or may not.', f: 'Bell et al., PNAS, 2015; Djokic et al., Nature Communications, 2017' },
-    'oxigeno': { n: 'Oxygen reaches the air', d: 'Thanks to microbes that photosynthesise, oxygen begins to appear in the air. It comes and goes for some 200 million years before it is here to stay. The onset is bracketed by volcanic rocks in South Africa dated with uranium and lead.', f: 'Gumsley et al., PNAS, 2017; Poulton et al., Nature, 2021' },
+    'roca': { n: 'The oldest rock', d: 'The oldest rocks whose date nobody disputes, in northern Canada, mark by convention the start of the Archaean eon. A 2025 study gives others, in Quebec, an age of at least 4.16 billion years, but that is disputed.', f: 'International Chronostratigraphic Chart, 2026/06; Sole et al., Science, 2025' },
+    'vida': { n: 'First traces of life', d: 'There is no single date, only a range. The oldest convincing signs, in Australia, are 3.48 billion years old; a speck of graphite inside a zircon 4.10 billion years old may be of biological origin, or may not.', f: 'Bell et al., PNAS, 2015; Djokic et al., Nature Communications, 2017' },
+    'oxigeno': { n: 'Oxygen enters the air', d: 'Thanks to microbes that photosynthesise, oxygen begins to appear in the air. It comes and goes for some 200 million years before it is here to stay. The onset is bracketed by volcanic rocks in South Africa dated with uranium and lead.', f: 'Gumsley et al., PNAS, 2017; Poulton et al., Nature, 2021' },
     'alga': { n: 'The first recognisable alga', d: 'Bangiomorpha, a fossil red alga from the Canadian Arctic, is considered the oldest fossil that can be assigned to a living group of organisms with a cell nucleus. Its age is that of the layers that contain it, dated with rhenium and osmium.', f: 'Gibson et al., Geology, 2018' },
     'ediacara': { n: 'The first large, complex organisms', d: 'Fossils of complex organisms visible to the naked eye appear in Newfoundland. The volcanic ash between them is dated with uranium and lead. The fossils of Lantian, in China, are also visible to the naked eye, and older: at least 602 million years, with a margin of 7 million.', f: 'Matthews et al., GSA Bulletin, 2021; Yang et al., Geology, 2022' },
     'cambrico': { n: 'The Cambrian begins', d: 'Over the next 20 million years or so, nearly all the major groups of animals appear. The date comes from the international chart of geological time.', f: 'International Chronostratigraphic Chart, 2026/06; Zhang and Shu, PalZ, 2021' },
@@ -277,11 +292,11 @@ const T = {
   },
 
   notas: {
-    'log': { n: 'Why the ruler is not uniform', d: 'In room 1 each mark on the ruler is 10 times further back than the next. On a uniform ruler there would be nothing to see: between the Big Bang, 13 787 million years ago, and the first writing, some 5 300 years ago, the ratio is 2.6 million to 1, and on a screen 1 000 pixels wide the whole of written history would take up far less than a pixel. The price is that distances mislead: the same stretch of screen stands for billions of years at one end and a century at the other. Room 2 undoes the trick.' },
-    'ancho': { n: 'What the width of each bar measures', d: 'The margin on the date as a proportion of its age: that is how a ruler of this kind works. The birth of the solar system, 4 567.30 million years ago, has a margin of 160 000 years: 0.0035%, a line thinner than a pixel. Our species, 315 000 years old, has a margin of 34 000 years: 11%. The most recent events are not always the best dated. The margin is the one each source publishes, and it does not always cover all the uncertainty: in 2023 two teams made the solar system 1.1 to 1.4 million years older, which is 6 to 9 times that margin. Even so, it would still be a hairline, 0.03%. Nor are all margins alike: some, such as the one for the age of the universe, are at 68% confidence, and others, such as the one for the last Neanderthals, at 95%. For the same precision, a 95% bar comes out twice as wide.' },
-    'modelo': { n: 'The age of the universe depends on a model', d: 'No clock tells us: it comes from fitting the standard cosmological model to measurements of the microwave background. The Planck satellite’s, combined with those of the distribution of galaxies, give 13 787 million years, with a margin of 20 million; Planck’s alone give 13 797 million, with a margin of 23 million. That margin is the uncertainty within the model, not the uncertainty about the model itself.' },
-    'vida': { n: 'Why the origin of life is a smear', d: 'The oldest convincing signs are those of the Dresser Formation, in Australia, 3 480 million years old: layers built by microbes and other traces. Long before, 4 100 million years ago, a zircon trapped a speck of graphite whose carbon might be of biological origin; its authors call it “potentially biogenic”. Between those dates lie 620 million years, more than have passed since the Cambrian began. That is what the smear says: nobody knows.' },
-    'luna': { n: 'Two ages for the Moon', d: 'The zircons brought back by Apollo 14 show that the crust of the Moon had already separated 4 510 million years ago. Other dates, from different lunar rocks, put the impact that formed it between 4 350 and 4 420 million years ago. The line shows the whole range.' },
+    'log': { n: 'Why the ruler is not uniform', d: 'In room 1 each mark on the ruler takes you 10 times further back. On a uniform ruler there would be nothing to see: between the Big Bang, 13.787 billion years ago, and the first writing, some 5 300 years ago, the ratio is 2.6 million to 1, and on a screen 1 000 pixels wide the whole of written history would take up far less than a pixel. The price is that distances mislead: the same stretch of screen stands for billions of years at one end and a century at the other. Room 2 undoes the trick.' },
+    'ancho': { n: 'What the width of each bar measures', d: 'The margin on the date as a proportion of its age: that is how a ruler of this kind works. The birth of the solar system, 4.56730 billion years ago, has a margin of 160 000 years: 0.0035%, a line thinner than a pixel. Our species, 315 000 years old, has a margin of 34 000 years: 11%. The most recent events are not always the best dated. The margin is the one each source publishes, and it does not always cover all the uncertainty: in 2023 two teams made the solar system 1.1 to 1.4 million years older, which is 6 to 9 times that margin. Even so, it would still be a hairline, 0.03%. Nor are all margins alike: some, such as the one for the age of the universe, are at 68% confidence, and others, such as the one for the last Neanderthals, at 95%. For the same precision, a 95% bar comes out twice as wide.' },
+    'modelo': { n: 'The age of the universe depends on a model', d: 'No clock tells us: it comes from fitting the standard cosmological model to measurements of the microwave background. The Planck satellite’s, combined with those of the distribution of galaxies, give 13.787 billion years, with a margin of 20 million; Planck’s alone give 13.797 billion, with a margin of 23 million. That margin is the uncertainty within the model, not the uncertainty about the model itself.' },
+    'vida': { n: 'Why the origin of life is a smear', d: 'The oldest convincing signs are those of the Dresser Formation, in Australia, 3.48 billion years old: layers built by microbes and other traces. Long before, 4.10 billion years ago, a zircon trapped a speck of graphite whose carbon might be of biological origin; its authors call it “potentially biogenic”. Between those dates lie 620 million years, more than have passed since the Cambrian began. That is what the smear says: nobody knows.' },
+    'luna': { n: 'Two ages for the Moon', d: 'The zircons brought back by Apollo 14 show that the crust of the Moon had already separated 4.51 billion years ago. Other dates, from different lunar rocks, put the impact that formed it between 4.35 and 4.42 billion years ago. The line shows the whole range.' },
     'minimo': { n: 'Dates that only say “at least”', d: 'A cave painting cannot be dated directly. On Sulawesi, what was dated is the calcite crust that had grown over it: 53 500 years, with a margin of 2 300 years. The crust is later than the painting, so the painting is at least 51 200 years old, and may be much older. On the line it is a bar that fades towards the past.' },
     'presente': { n: 'Which “present”?', d: 'Radiocarbon ages are given in years “before present”, and that present is, by convention, 1950. Ages from the Greenland ice are counted back from the year 2000. Here everything is converted into years before today. For things millions of years old the difference does not show; for the last Neanderthals it does.' },
     'redondo': { n: 'Round figures', d: 'Sometimes the source gives a round figure and no margin: the oldest stone tools, those of Lomekwi, are simply given as 3.3 million years old. In those cases the margin drawn is that of the rounding, here 50 000 years either way, and the event’s details say so. It should not be mistaken for a measured margin. The international chart of geological time puts the end of the Cretaceous at 66.00 million years, with no margin; measured directly, the date is 66.052 million, with a margin of 43 000 years, which falls outside the chart’s rounding. That is why the direct measurement is the one drawn here.' },
@@ -290,10 +305,10 @@ const T = {
   },
 
   pasos: {
-    'linea': { n: 'Everything, on one line', d: 'At one end, the Big Bang; at the other, the first image of a black hole. In between, 50 events, each at its own date. The background colours mark broad periods: the cosmos, the young Earth, life in plain sight, humans and written history.' },
-    'diez': { n: 'A ruler that stretches', d: 'On a uniform ruler, everything human would fit into the last pixel. Here each mark is 10 times further back than the next: 10 years, 100 years, 1 000 years… That way everything fits, but beware: the further back, the more time the same stretch of screen stands for.' },
-    'fino': { n: 'A hairline', d: 'The solar system was born 4 567.30 million years ago, give or take 160 000 years. That is 0.0035%: even with the line magnified, its bar is still a hairline. It is so well dated because some meteorites preserve its first solids, and the uranium in them is an excellent clock.' },
-    'mancha': { n: 'A smear', d: 'Next to it comes life. Its first traces date from somewhere between 4 100 and 3 480 million years ago: the bar is a smear 620 million years wide. That is no flaw in the drawing; it is as much as anyone knows. On this line every event is as wide as its uncertainty.' },
+    'linea': { n: 'Everything, on one line', d: 'At one end, the Big Bang; at the other, the first image of a black hole. In between, 50 events, each at its own date. The background colours mark broad periods: the cosmos, the young Earth, visible life, humans and written history.' },
+    'diez': { n: 'A ruler that stretches', d: 'On a uniform ruler, everything human would fit into the last pixel. Here each mark takes you 10 times further back: 10 years, 100 years, 1 000 years… That way everything fits, but beware: the further back, the more time the same stretch of screen stands for.' },
+    'fino': { n: 'A hairline', d: 'The solar system was born 4.56730 billion years ago, give or take 160 000 years. That is 0.0035%: even with the line magnified, its bar is still a hairline. It is so well dated because some meteorites preserve its first solids, and the uranium in them is an excellent clock.' },
+    'mancha': { n: 'A smear', d: 'Next to it comes life. Its first traces date from somewhere between 4.10 and 3.48 billion years ago: the bar is a smear 620 million years wide. That is no flaw in the drawing; it is as much as anyone knows. On this line every event is as wide as its uncertainty.' },
     'kpg': { n: 'The day everything changed', d: 'An asteroid struck 66.052 million years ago and wiped out all the dinosaurs except the birds, after some 167 million years on Earth. The date is known to within 43 000 years, 0.065%: it comes from volcanic ash laid down a centimetre above the impact layer.' },
     'sapiens': { n: 'Us', d: 'The oldest fossils of our species are 315 000 years old, with a margin of 34 000 years: 11%. The date comes from measuring how long ago fire heated some knapped stones. For its age, it is known less precisely than the birth of the solar system.' },
     'exacto': { n: 'Lines with no width', d: 'In written history, dates are recorded, not measured: the Moon landing was on 20 July 1969, and there is no margin to draw. Even so, older does not always mean less certain: it depends on the clock each event left behind.' },

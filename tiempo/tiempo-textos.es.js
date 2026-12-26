@@ -25,8 +25,9 @@ const T = {
     'titulo': 'Hace cuánto',
     'descripcion': 'Una línea de tiempo del Big Bang a hoy en la que cada suceso ocupa el ancho de su incertidumbre: un trazo fino para el nacimiento del sistema solar, una mancha para el origen de la vida. Y toda la historia comprimida en un año, un día o una hora, desde el principio que elijas.',
     'subtitulo': 'Del Big Bang a hoy en una sola línea, donde cada suceso ocupa el ancho de su duda. Y todo ello comprimido en un año, desde el principio que elijas.',
-    'pista': 'Arrastra la línea; acércate con la rueda o con dos dedos. Toca un suceso.',
-    'escena': 'El dibujo de la sala: una línea de tiempo del Big Bang a hoy, con una barra por suceso tan ancha como el margen de su fecha; o las tiras de un año, un día o una hora en los que se comprime todo. Los sucesos se recorren con las flechas del teclado y con el buscador, y lo que se elige se lee abajo.',
+    'pista': 'Toca un suceso. Acércate con la rueda o con dos dedos, y arrastra la línea.',
+    'escena.linea': 'Una línea de tiempo del Big Bang a hoy, con una barra por suceso, tan ancha como el margen de su fecha. Los sucesos se recorren con las flechas del teclado y con el buscador, y lo que se elige se lee abajo.',
+    'escena.ano': 'Todo lo que va del principio elegido a hoy, comprimido en un año, un día o una hora. Cada tira amplía el último trozo de la anterior, y los sucesos van marcados donde caen. Se recorren con las flechas del teclado y con el buscador, y lo que se elige se lee abajo.',
 
     'herramientas': 'Herramientas',
     'cerrar': 'Cerrar',
@@ -88,8 +89,6 @@ const T = {
     'ficha.min': 'Es una edad mínima: puede ser más antiguo.',
     'ficha.sincentro': 'La fuente da un intervalo, no un valor central.',
 
-    'u.ma': 'millones de años',
-    'u.a': 'años',
     'cv.vida': 'una vida humana',
 
     'ayuda.titulo': 'Qué estás viendo',
@@ -134,11 +133,26 @@ const T = {
     abarca: s => `abarca ${s}`,
 
     /* Las lecturas del pie: la misma frase de más larga a más corta. Un salto de renglón separa el titular, con la cifra, del detalle */
+    /* lo que se ve de la línea, y lo mismo en corto; nada: ahí no cae ningún suceso */
+    seVe: (a, b, nada) => nada ? `Ningún suceso de esta línea cae entre hace ${a} y hace ${b}.` : `A la vista, lo que pasó entre hace ${a} y hace ${b}.`,
+    seVeCorto: (a, b, nada) => `De hace ${a} a hace ${b}${nada ? ': ningún suceso' : ''}.`,
     lecVista: (a, b) => [
-      `A la vista, lo que pasó entre hace ${a} y hace ${b}.\nCada marca de la regla queda diez veces más atrás que la siguiente. Toca un suceso para saber cuánto se duda de su fecha.`,
-      `A la vista, lo que pasó entre hace ${a} y hace ${b}.\nToca un suceso para saber cuánto se duda de su fecha.`,
-      `A la vista, lo que pasó entre hace ${a} y hace ${b}.`,
-      `De hace ${a} a hace ${b}.`,
+      `${T.f.seVe(a, b)}\nCada marca de la regla queda diez veces más atrás que la siguiente. Toca un suceso para saber cuánto se duda de su fecha.`,
+      `${T.f.seVe(a, b)}\nToca un suceso para saber cuánto se duda de su fecha.`,
+      T.f.seVe(a, b),
+      T.f.seVeCorto(a, b),
+    ],
+    lecVacia: (a, b) => [
+      `${T.f.seVe(a, b, true)}\nAleja la línea, o arrástrala, para ver los de antes y los de después.`,
+      T.f.seVe(a, b, true),
+      T.f.seVeCorto(a, b, true),
+    ],
+    /* con un suceso elegido que no está a la vista: lo que se ve y, en todas, que el elegido no; antes: es más antiguo que lo que se ve */
+    lecFuera: (nombre, antes, a, b, nada) => [
+      `${T.f.seVe(a, b, nada)}\n${T.f.cita(nombre)}, el suceso elegido, queda fuera: fue ${antes ? 'antes' : 'después'}.`,
+      `${T.f.seVe(a, b, nada)}\n${T.f.cita(nombre)} queda fuera: fue ${antes ? 'antes' : 'después'}.`,
+      `${T.f.seVeCorto(a, b, nada)}\n${T.f.cita(nombre)} queda fuera: fue ${antes ? 'antes' : 'después'}.`,
+      `${T.f.seVeCorto(a, b, nada)}\nEl suceso elegido queda fuera.`,
     ],
     lecSuceso: (nombre, fecha, duda, cert, corto, breve) => [
       `${nombre}: ${fecha}.\n${duda ? duda + ' ' : ''}${cert}.`,
