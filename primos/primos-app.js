@@ -10,9 +10,10 @@ const txt = (el, s) => { if (el.textContent !== s) el.textContent = s; };
 const root = document.documentElement, body = document.body;
 
 /* ---------- formato ---------- */
-/* Los números los escribe la base compartida (base-fmt.js), en el idioma del archivo de textos. Una fecha se escribe
-   en millones de años y con las cifras con las que la publica su fuente; el instante del viaje, que no es de ninguna
-   fuente, con dos cifras. */
+/* Los números los escribe la base compartida (base-fmt.js), en el idioma del archivo de textos. Una fecha se guarda en
+   millones de años y en una frase va en el escalón de cada idioma («1 707 millones de años», «1.707 billion years»: fmtMa),
+   con las cifras con las que la publica su fuente; el instante del viaje, que no es de ninguna fuente, con dos cifras. En el
+   dibujo y en «El camino» va en la unidad de la regla, Ma, en los dos. */
 const F = BASEFMT(T.lang), prose = F.prose;
 const mayus = s => s.charAt(0).toUpperCase() + s.slice(1);
 const ma = (x, d) => F.num(d == null ? String(x) : x.toFixed(d));
@@ -20,8 +21,14 @@ const redondo = (x, n) => Number(x.toPrecision(n));
 /* con cuántos decimales da sus fechas el estudio de una estimación, si los datos lo dicen: el cero final también es
    una cifra («48,10» y no «48,1») */
 const dec = e => FUENTES[e.f].d;
-const cuando = e => e.r ? T.f.entre(ma(e.r[0], dec(e)), ma(e.r[1], dec(e))) : T.f.hacia(ma(e.v, dec(e)));
-const cuandoCorto = e => e.r ? T.f.entreCorto(ma(e.r[0], dec(e)), ma(e.r[1], dec(e))) : T.f.haciaCorto(ma(e.v, dec(e)));
+const enFrase = e => F.fmtMa(e.r || [e.v], dec(e));
+const cuando = e => { const [c, u] = enFrase(e); return e.r ? T.f.entre(c[0], c[1], u) : T.f.hacia(c[0], u); };
+/* la segunda fecha de una frase, detrás de la de `antes`: calla «millones de años», que se acaba de decir, y si cambia de
+   escalón dice solo cuál es («between 330 and 299 million years ago; […], between 2.386 and 1.958 billion») */
+const cuandoCorto = (e, antes) => { const [c, , p] = enFrase(e), otro = p === enFrase(antes)[2] ? '' : p; return e.r ? T.f.entreCorto(c[0], c[1], otro) : T.f.haciaCorto(c[0], otro); };
+/* una fecha de un solo número, en la frase que la pide; y el instante del viaje */
+const suelta = (frase, x, d) => { const [c, u] = F.fmtMa([x], d); return frase(c[0], u); };
+const instante = t => suelta(T.f.hace, redondo(t, 2));
 const corto = e => e.r ? T.f.cvEntre(ma(e.r[0], dec(e)), ma(e.r[1], dec(e))) : T.f.cvUno(ma(e.v, dec(e)));
 const fuente = k => { const f = FUENTES[k]; return T.f.fuente(f.a, f.rev, f.ano); };
 
@@ -497,7 +504,7 @@ const invitar = () => !anadido && S.paso < 0 && S.vista === 'encuentro' && S.p >
 function lecturas() {
   if (S.vista === 'encuentro') {
     if (S.p <= 0) return [T.ui['lec.hoy'], T.ui['lec.hoy.corta']];
-    if (S.p < 1) { const t = Math.pow(10, L0 + S.p * (M.lFin - L0)); let n = 0; for (const r in M.cam) n += PRI.unidos(M.cam[r], t); return [T.f.lecViaje(mayus(T.f.hace(ma(redondo(t, 2)))), n)]; }
+    if (S.p < 1) { const t = Math.pow(10, L0 + S.p * (M.lFin - L0)); let n = 0; for (const r in M.cam) n += PRI.unidos(M.cam[r], t); return [T.f.lecViaje(mayus(instante(t)), n)]; }
     if (M.hojas.length === 2) {
       const cu = cuandoCruce(M.fin), nivel = T.cert[ARB.nodo[M.fin].z][0];
       return [T.f.lecEncuentro(T.f.par(Nombre(S.enc[0]), nombre(S.enc[1])), cu, nivel), T.f.lecEncuentro('', cu, nivel), T.f.lecEncuentroCorta(cu, nivel)];
@@ -506,12 +513,12 @@ function lecturas() {
        árbol pequeño depende en algún punto de un grupo en debate, se dice */
     const c = M.cruces[0];
     const firme = M.cruces.every(x => x.firme);
-    return frases('ver', T.f.par(nombre(c.de[0]), nombre(c.de[1])), cuandoCruce(c.id), M.hojas.length, cuandoCorto(ARB.nodo[M.fin].e), firme ? '' : T.ui['lec.debate.varios'], firme ? '' : T.ui['lec.debate.corta']);
+    return frases('ver', T.f.par(nombre(c.de[0]), nombre(c.de[1])), cuandoCruce(c.id), M.hojas.length, cuandoCorto(ARB.nodo[M.fin].e, ARB.nodo[c.id].e), firme ? '' : T.ui['lec.debate.varios'], firme ? '' : T.ui['lec.debate.corta']);
   }
   if (S.resp == null) return [T.f.tres(Nombre(S.trio[0]), nombre(S.trio[1]), nombre(S.trio[2])), ''].map(tres => '\n' + T.f.lecTrioAntes(tres));
   const t = M.tr;
   const aviso = t.firme ? '' : T.ui['lec.debate'];
-  return frases(S.resp === 'ver' ? 'ver' : M.acierto ? 'si' : 'no', T.f.par(nombre(t.par[0]), nombre(t.par[1])), cuandoCruce(t.dentro), 3, cuandoCorto(ARB.nodo[t.fuera].e), aviso, aviso);
+  return frases(S.resp === 'ver' ? 'ver' : M.acierto ? 'si' : 'no', T.f.par(nombre(t.par[0]), nombre(t.par[1])), cuandoCruce(t.dentro), 3, cuandoCorto(ARB.nodo[t.fuera].e, ARB.nodo[t.dentro].e), aviso, aviso);
 }
 /* Pone la lectura más larga que cabe entera; si no cabe ninguna, la más corta, que se corta donde diga la hoja de
    estilos. La invitación a añadir (S.inv) se prueba después y con otra vara: solo se queda, detrás, si cabe en el
@@ -541,7 +548,7 @@ function pintar() {
   else {
     txt($('#b-viajar'), T.ui[VJ.on ? 'parar' : 'viajar']);
     const v = String(Math.round(S.p * 1000)); if (viajeEl.value !== v) viajeEl.value = v;
-    viajeEl.setAttribute('aria-valuetext', S.p <= 0 ? T.ui['cv.hoy'] : T.f.hace(ma(redondo(Math.pow(10, L0 + S.p * (M.lFin - L0)), 2))));
+    viajeEl.setAttribute('aria-valuetext', S.p <= 0 ? T.ui['cv.hoy'] : instante(Math.pow(10, L0 + S.p * (M.lFin - L0))));
   }
   dosLargos($('#b-ficha'), T.ui[trio ? 'ficha.par' : 'ficha'], T.ui[trio ? 'ficha.par.corta' : 'ficha.corta'], T.ui[trio ? 'ficha.par.voz' : 'ficha']);
   $('#b-ficha').hidden = !visto; $('#b-ficha2').hidden = !trio || !visto; $('#b-camino').hidden = trio;
@@ -621,11 +628,11 @@ function abrirFicha(id) {
   $('#fi-cz').innerHTML = `<b>${esc(z[0])}</b>${esc(z[1])}`;
   $('#fi-quien').innerHTML = esc(T.f.quien(t.g || T.f.par(nombre(hs[0][0]), nombre(hs[1][0])))) + (t.d ? ' ' + esc(prose(t.d)) : '') + `<small>${esc(T.f.lados(listado(hs[0]), listado(hs[1])))}</small>`;
   const tipo = !e.r ? 'punto' : e.t || FUENTES[e.f].t;
-  $('#fi-cuando').innerHTML = esc(mayus(cuando(e))) + '.' + `<small>${esc(T.ui['tipo.' + tipo])}${e.r && e.v != null ? ' ' + esc(T.f.central(ma(e.v, dec(e)))) : ''}</small>`;
+  $('#fi-cuando').innerHTML = esc(mayus(cuando(e))) + '.' + `<small>${esc(T.ui['tipo.' + tipo])}${e.r && e.v != null ? ' ' + esc(suelta(T.f.central, e.v, dec(e))) : ''}</small>`;
   txt($('#fi-fuente'), fuente(e.f));
   $('#fi-otras-t').hidden = $('#fi-otras').hidden = !c.o;
   $('#fi-otras').innerHTML = c.o ? '<ul>' + c.o.map(x => `<li>${esc(T.f.otra(mayus(cuando(x)), fuente(x.f)))}</li>`).join('') + '</ul>' : '';
-  $('#fi-fos-t').hidden = $('#fi-fos').hidden = c.fos == null; txt($('#fi-fos'), c.fos == null ? '' : T.f.fosil(ma(c.fos)));
+  $('#fi-fos-t').hidden = $('#fi-fos').hidden = c.fos == null; txt($('#fi-fos'), c.fos == null ? '' : suelta(T.f.fosil, c.fos));
   $('#fi-dt-t').hidden = $('#fi-dt').hidden = !c.dt; txt($('#fi-dt'), c.dt ? prose(t.dt) : '');
   /* la misma época en «Hace cuánto»: su línea, centrada en el cruce (allí la regla va en log₁₀ de años) */
   const a = $('#fi-tiempo'); a.href = a.dataset.base + '#linea&c=' + (N.lc + 6).toFixed(3) + '&z=' + Math.max(1.2, (N.lv - N.lj) * 3).toFixed(3);

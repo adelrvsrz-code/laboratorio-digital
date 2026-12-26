@@ -146,6 +146,12 @@ No hay árbol completo ni se puede navegar por él: solo se ven los linajes de l
     - **Lo que cuesta:** 2 px de alto del dibujo en 390 × 664 y en 844 × 390, y nada en 1280 × 800.
 45. **Una sola pestaña pintada.** Las pestañas de las salas cambiaban de color con un fundido de 0,2 s, y mientras duraba había dos pintadas. Desde el 26 de diciembre de 2026 el cambio es inmediato, como en El mapa que miente. La comprobación de la base lo exige (README, «Estilos»).
 46. **El nombre de una sala también la abre.** Desde el 26 de diciembre de 2026, `#el-trio` y `#the-trio` llevan a `#trio`, y la dirección lo dice en el acto. Los enlaces de siempre no cambian. Lo hace la base con el nombre que lleve cada pestaña (README, «Estado y enlaces»).
+47. **En inglés, los miles de millones se dicen *billion*.** «Between 1 707 and 1 125 million years ago» es desde el 26 de diciembre de 2026 «between 1.707 and 1.125 billion years ago», como en Hace cuánto (allí, decisión 44): en la lectura, el viaje, lo que oye quien mueve su mando, la ficha, el recorrido y el cuaderno. Lo aprobó el autor. En español no cambia ninguna frase.
+    - **Con los decimales del estudio.** Los dos extremos de un intervalo van en el escalón del más antiguo y con los mismos decimales, los que hacen falta para no perder cifras (`fmtMa`, en `base/base-fmt.js`): «1.842 and 1.210», «1.93 and 1.84». La comprobación vuelve a teclear las quince fechas que cambian.
+    - **El dibujo y «El camino» siguen en Ma** en los dos idiomas: es la unidad de la regla, y la ayuda la explica.
+    - **La segunda fecha de una frase dice solo su escalón, y solo si cambia**, que «million years» se acaba de decir: «between 330 and 299 million years ago; all three, between 2.386 and 1.958 billion». Le pasa a 25 805 de los 54 740 tríos.
+    - **Una frase más corta, para que quepa.** «Their common ancestor lived …; that of all three, …» es ahora «They last shared an ancestor …; all three, …». Con *billion* escrito, la larga ocupaba un renglón más en los móviles más bajos; al dibujo le faltaba alto, y la lectura se quedaba sin ninguna de las dos fechas en 62 de 554 escenas a 375 × 548 y en 85 a 360 × 560. Con la corta no las pierde ninguna, tampoco a 390 × 664 ni a 640 × 331.
+    - ***Each mark on the scale*** en el cuaderno, donde decía *on the ruler* (en Hace cuánto, decisión 46).
 
 ### Cambios respecto al plan
 

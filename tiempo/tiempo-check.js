@@ -4,7 +4,7 @@
    Uso: node tiempo-check.js */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { loadTexts } = require('../base/base-build.js');
-const { figures, sameFigures } = require('../base/base-cifras.js');
+const { figures, sameFigures, lowScale } = require('../base/base-cifras.js');
 const here = __dirname, read = f => fs.readFileSync(path.join(here, f), 'utf8');
 let bad = 0; const fail = (...a) => { bad++; console.log('ERROR:', ...a); };
 const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
@@ -383,7 +383,7 @@ for (const lang of langs) {
   /* La fecha en millones de años que da una fuente se escribe entera en el escalón de cada idioma: vuelta a leer, es la misma, con su margen y con
      los decimales que lleva allí. Y las que cambian de escalón, vueltas a teclear */
   for (const s of SUCESOS.filter(x => x.ma != null)) {
-    const e = EV[s.id], [k] = F.scaleOf(e.t, 'y'), d = TMP.decimales(s, k), escribe = t => (t / k).toFixed(d), corto = (e.centro ? [e.t] : [e.viejo, e.joven]).map(t => F.num(escribe(t)).replace(/\u202f/g, ' ')).join('–');
+    const e = EV[s.id], [k] = F.scaleOf(e.t, 'y'), d = F.decimalsIn(TMP.enMa(s), k / 1e6, s.dec), escribe = t => (t / k).toFixed(d), corto = (e.centro ? [e.t] : [e.viejo, e.joven]).map(t => F.num(escribe(t)).replace(/\u202f/g, ' ')).join('–');
     for (const t of e.centro ? [e.t, e.viejo, e.joven] : [e.viejo, e.joven]) if (!(s.red && t !== e.t) && !rel(Number(escribe(t)) * k, t)) err('la fecha de', s.id, 'pierde cifras: hace', t, 'años se escribe', escribe(t));
     if (s.dec != null && d - Math.log10(k / 1e6) !== s.dec) err('la fecha de', s.id, 'no lleva los', s.dec, 'decimales de su fuente');
     const debe = (ESCRITA[lang] || {})[s.id]; if (debe ? corto !== debe : k > 1e6) err('la fecha de', s.id, 'se escribe', corto, debe ? 'y debería ser ' + debe : 'y no está vuelta a teclear en ESCRITA');
@@ -451,7 +451,7 @@ for (const lang of langs) {
   /* lo escrito a mano sigue la regla de las fechas: cada una en el escalón de su idioma («13.787 billion», no «13 787 million») y con todos los
      decimales de su fuente (el del sistema solar acaba en cero, y las cifras se comparan por su valor) */
   { const llanos = todos.filter(([, s]) => typeof s === 'string').map(([what, s]) => [what, s.replace(/\s/g, ' ')]), sol = (ESCRITA[lang] || {}).sol || '', corta = sol.replace(/0+$/, '').replace(/[.,]/g, '\\$&');
-    for (const [what, s] of llanos) { if (F.scaleOf(1e9, 'y')[0] === 1e9 && /\d \d{3}(\.\d+)? million/.test(s)) err(what, 'escribe en millones una fecha de miles de millones'); if (corta && new RegExp('(^|\\D)' + corta + '(?!\\d)').test(s)) err(what, 'debería escribir', sol, 'con todos sus decimales'); } }
+    for (const [what, s] of llanos) { const baja = lowScale(s, lang); if (baja.length) err(what, 'escribe en millones una fecha de miles de millones:', baja.join(', ')); if (corta && new RegExp('(^|\\D)' + corta + '(?!\\d)').test(s)) err(what, 'debería escribir', sol, 'con todos sus decimales'); } }
   /* cada texto que cita un dato debe decir su cifra */
   for (const [what, nums] of Object.entries(DEBE)) {
     const s = T.todos[what]; if (typeof s !== 'string') { err('no existe el texto', what); continue; }

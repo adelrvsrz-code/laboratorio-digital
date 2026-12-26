@@ -5,7 +5,7 @@
    Uso: node primos-check.js */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { loadTexts } = require('../base/base-build.js');
-const { figures, sameFigures } = require('../base/base-cifras.js');
+const { figures, sameFigures, lowScale } = require('../base/base-cifras.js');
 const partes = require('./primos-partes.js');
 const here = __dirname, read = f => fs.readFileSync(path.join(here, f), 'utf8');
 let bad = 0; const fail = (...a) => { bad++; console.log('ERROR:', ...a); };
@@ -290,19 +290,25 @@ if (!(BACTERIAS_BETTS < e('bacterias').r[1])) fail('la otra fecha de las bacteri
 for (const id of ['arcosaurios', 'lepidosaurios']) if (NODO[id].fos !== e(id).r[1] || !(e(id).r[0] - e(id).r[1] < 12)) fail('la mancha de', id, 'ya no es estrecha ni acaba en la edad de su fósil');
 if (NODO.eucariotas.z !== 'deb' || NODO.bacterias.z !== 'deb') fail('la nota del orden de las ramas dice que la raíz de eucariotas y bacterias está en debate');
 const moody = estDe('luca', 'moody24').r;
+/* las fechas que en inglés se dicen en miles de millones, con los decimales de su estudio y vueltas a teclear: cruce → la que se dibuja y, detrás,
+   las otras, en el orden de los datos */
+const ESCRITA = { en: {
+  opistocontos: ['1.707–1.125'], amorfeos: ['1.842–1.125'], arqueplastidos: ['2.137–1.807', '1.667–1.118'], diaforeticos: ['2.386–1.807'], eucariotas: ['2.386–1.958', '1.954–1.601', '1.93–1.84', '1.842–1.210'],
+  asgardeucariotas: ['2.67–2.19'], arqueucariotas: ['3.95–2.19'], bacterias: ['4.49–4.05'], luca: ['4.52–4.32', '4.519–4.477', '4.33–4.09'],
+} };
 const DEBE = {
   'ui «ayuda.encuentro»': [TOPE],
   'ui «lec.anade»': [TOPE],
   'ui «lec.anade.corta»': [TOPE],
-  'pasos.cerca.d': [M(e('homininos').r[0]), M(e('homininos').r[1]), ESPECIES_ALV, acercan.length, acercan[0].r[1], acercan[1].r[0], acercan[1].r[1]],
+  'pasos.cerca.d': [M(e('homininos').r[0]), M(e('homininos').r[1]), ESPECIES_ALV, acercan.length, acercan[0].r[1], M(acercan[1].r[0]), M(acercan[1].r[1])],
   'pasos.aspecto.d': [M(e('whippomorfos').r[0]), M(e('whippomorfos').r[1]), 10, M(e('gnatostomados').r[0]), M(e('gnatostomados').r[1])],
   'pasos.reptiles.d': [M(e('arcosaurios').r[0]), M(e('arcosaurios').r[1])],
   'pasos.hongo.d': [M(e('opistocontos').r[0]), M(e('opistocontos').r[1])],
-  'pasos.fondo.d': [M(e('luca').r[0]), M(e('luca').r[1]), moody[0], moody[1]],
+  'pasos.fondo.d': [M(e('luca').r[0]), M(e('luca').r[1]), M(moody[0]), M(moody[1])],
   'pasos.red.d': [M(RED.r[0]), M(RED.r[1])],
   'cruces.bacterias.d': [2021, 2018, M(BACTERIAS_BETTS)],
   'notas.niveles.n': [CERTEZAS.length],
-  'notas.red.d': [M(RED.r[0]), M(RED.r[1]), RED.o[0].r[0], RED.o[0].r[1], M(RED.cloro.r[0]), M(RED.cloro.r[1])],
+  'notas.red.d': [M(RED.r[0]), M(RED.r[1]), M(RED.o[0].r[0]), M(RED.o[0].r[1]), M(RED.cloro.r[0]), M(RED.cloro.r[1])],
   'notas.catalogo.n': [SERES.length],
   'notas.catalogo.d': [SERES.length],
   'notas.regla.d': [propias, ESPECIES_ALV, CRUCES.length - propias, masEstudios],
@@ -448,14 +454,15 @@ const base = {}; vm.createContext(base);
 vm.runInContext(fs.readFileSync(path.join(here, '..', 'base', 'base-fmt.js'), 'utf8') + '\nthis.BASEFMT = BASEFMT;', base);
 const langs = fs.readdirSync(here).map(f => (f.match(/^primos-textos\.([a-z]{2})\.js$/) || [])[1]).filter(Boolean).sort((a, b) => (b === 'es') - (a === 'es') || a.localeCompare(b));
 if (langs[0] !== 'es') fail('falta primos-textos.es.js');
-/* argumentos de prueba para las frases, ya escritos como los escribiría la base en cada idioma */
+/* argumentos de prueba para las frases, ya escritos como los escribiría la base en cada idioma. f: una fecha con sus palabras; g: la misma con solo
+   su escalón, como va detrás de otra que estaba en millones */
 const ARGS = F => {
-  const n = x => F.num(String(x));
+  const n = x => F.num(String(x)), f = (...xs) => { const [c, u] = F.fmtMa(xs); return [...c, u]; }, g = (...xs) => { const [c, , p] = F.fmtMa(xs); return [...c, p]; };
   return {
-    paso: [[3, 6]], par: [['x', 'z']], tres: [['x', 'z', 'w']], cambiar: [['x']], hace: [[n(36)], [n(1)], [n(1200)]], entre: [[n(4520), n(4320)], [n(9.84), n(8.18)]], hacia: [[n(649)]], entreCorto: [[n(465), n(438)]], haciaCorto: [[n(649)]],
+    paso: [[3, 6]], par: [['x', 'z']], tres: [['x', 'z', 'w']], cambiar: [['x']], hace: [f(36), f(1), f(1200)], entre: [f(4520, 4320), f(9.84, 8.18)], hacia: [f(649)], entreCorto: [[n(465), n(438), ''], g(2386, 1958)], haciaCorto: [[n(649), ''], g(1200)],
     cvUno: [[n(649)]], cvEntre: [[n(1707), n(1125)]], regla: [[n(2000)]],
     lecEncuentro: [['x', 'z', 'w'], ['', 'z', 'w']], lecEncuentroCorta: [['z', 'w']], lecCercanos: [['si', 'x'], ['no', 'x'], ['ver', 'x']], lecCercanosCorta: [['si', 'x'], ['no', 'x'], ['ver', 'x']], lecFechas: [['z', 3, 'w'], ['z', TOPE, 'w'], ['z', 3, '']], lecViaje: [['x', 0], ['x', 1], ['x', 7]], lecTrioAntes: [['x'], ['']],
-    quien: [['x']], lados: [['x', 'z']], yMas: [['x', 19]], central: [[n(458)]], fuente: [['x', 'z', 2017]], otra: [['x', 'z']], fosil: [[n(552.85)]], caminoDe: [['x']], con: [['x', 'z']], caminoJuntos: [['x']], quitar: [['x']], unidos: [[32]],
+    quien: [['x']], lados: [['x', 'z']], yMas: [['x', 19]], central: [f(458)], fuente: [['x', 'z', 2017]], otra: [['x', 'z']], fosil: [f(552.85)], caminoDe: [['x']], con: [['x', 'z']], caminoJuntos: [['x']], quitar: [['x']], unidos: [[32]],
   };
 };
 const texts = {}, summary = [], figSummary = [];
@@ -465,6 +472,12 @@ for (const lang of langs) {
   if (T.lang !== lang) err('declara el idioma', T.lang);
   if (!base.BASEFMT.REG[lang]) { err('base-fmt.js no tiene configuración regional para', lang); continue; }
   const F = base.BASEFMT(lang);
+  /* cada fecha, escrita en el escalón de su idioma y vuelta a leer, es la de los datos: en millones, tal cual; las que cambian de escalón, como en ESCRITA */
+  for (const c of CRUCES) [c.e].concat(c.o || []).forEach((x, i) => {
+    const xs = x.r || [x.v], d = FUENTES[x.f].d, [cifras, palabras] = F.fmtMa(xs, d), k = F.scaleOf(Math.max(...xs) * 1e6, 'y')[0], sale = cifras.join('–').replace(/\u202f/g, ' '), debe = ((ESCRITA[lang] || {})[c.id] || [])[i];
+    const lee = figures(sale + ' ' + palabras, lang); if (lee.length !== xs.length || !xs.every(v => lee.some(w => rel(v * 1e6, w)))) err('la fecha', xs.join('–'), 'de', c.id, 'se escribe', sale, palabras);
+    if (k > 1e6 ? sale !== debe : debe || sale !== xs.map(v => F.num(d == null ? String(v) : v.toFixed(d))).join('–').replace(/\u202f/g, ' ')) err('la fecha', xs.join('–'), 'de', c.id, 'se escribe', sale, palabras + (debe ? ' y debería ser ' + debe : k > 1e6 ? ' y no está vuelta a teclear en ESCRITA' : ''));
+  });
   const str = (v, what, min = 1) => { if (typeof v !== 'string' || v.trim().length < min) err(what, min > 1 ? 'falta o es demasiado corto' : 'falta'); else if (v !== v.trim() || / {2}/.test(v)) err(what, 'tiene espacios de más'); };
   /* la invitación a añadir se prueba de más larga a más corta */
   if (String(T.ui['lec.anade']).length <= String(T.ui['lec.anade.corta']).length) err('«lec.anade» debe ser más larga que «lec.anade.corta»');
@@ -521,6 +534,8 @@ for (const lang of langs) {
     const deTexto = { 'cruces.bacterias.d': [BACTERIAS_BETTS] };   /* la única que solo está en una frase: su estudio no da intervalo */
     for (const [what, s] of todos) if (/^(notas|pasos|cruces)\./.test(what) && typeof s === 'string') for (const x of figures(s, lang)) if (typeof x === 'number' && x >= 1e6 && ![...sabidas].concat(deTexto[what] || []).some(v => rel(v * 1e6, x))) err(what, 'da una fecha que no está en los datos:', x / 1e6, 'Ma');
   }
+  /* ninguna fecha en millones donde el idioma tiene miles de millones, tampoco en las frases que rellena la aplicación */
+  for (const [what, s] of todos) { const baja = typeof s === 'string' ? lowScale(s, lang) : []; if (baja.length) err(what, 'dice en un escalón más bajo del que le toca:', baja.join(' y ')); }
   /* ninguna cifra con más de cuatro dígitos seguidos sin el espacio de los miles */
   for (const [what, s] of todos) if (typeof s === 'string' && /\d{5,}/.test(s.replace(/\d[.,]\d+/g, ''))) err(what, 'tiene una cifra larga sin separar los miles');
   /* los nombres de los seres vivos van en minúscula (el código pone la mayúscula), salvo los que son un nombre científico

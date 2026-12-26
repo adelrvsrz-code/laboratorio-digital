@@ -66,7 +66,7 @@ const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${
 const EV = SUCESOS.map(s => Object.assign({}, s, TMP.aAnos(s, AHORA))).sort((a, b) => b.t - a.t);
 EV.forEach((e, i) => {
   e.i = i; e.lv = L10(e.viejo); e.lj = L10(e.joven); e.lt = e.centro ? L10(e.t) : (e.lv + e.lj) / 2;
-  [e.k, e.u] = F.scaleOf(e.t, 'y'); if (e.ma != null) e.dec = TMP.decimales(e, e.k); if (e.paso == null) e.paso = 1;
+  [e.k, e.u] = F.scaleOf(e.t, 'y'); if (e.ma != null) e.dec = F.decimalsIn(TMP.enMa(e), e.k / 1e6, e.dec); if (e.paso == null) e.paso = 1;
 });
 /* por id; sin prototipo, para que un enlace con s=constructor o o=toString no pase por suceso */
 const DE = Object.assign(Object.create(null), Object.fromEntries(EV.map(e => [e.id, e])));

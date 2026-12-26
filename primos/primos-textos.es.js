@@ -123,12 +123,13 @@ const T = {
     par: (a, b) => `${a} ${/^h?i(?!e)/i.test(b) ? 'e' : 'y'} ${b}`,
     tres: (a, b, c) => `${a}, ${b} ${/^h?i(?!e)/i.test(c) ? 'e' : 'y'} ${c}`,
     cambiar: n => `${n}: cambiar`,
-    hace: v => v === '1' ? 'hace 1 millón de años' : `hace ${v} millones de años`,
-    entre: (a, b) => `hace entre ${a} y ${b} millones de años`,
-    hacia: v => `hace unos ${v} millones de años`,
-    /* la segunda fecha de una frase, cuando la unidad se acaba de decir */
-    entreCorto: (a, b) => `hace entre ${a} y ${b}`,
-    haciaCorto: v => `hace unos ${v}`,
+    /* u: las palabras de la fecha, «millones de años», que en otro idioma pueden ser las de los miles de millones */
+    hace: (v, u) => v === '1' ? 'hace 1 millón de años' : `hace ${v} ${u}`,
+    entre: (a, b, u) => `hace entre ${a} y ${b} ${u}`,
+    hacia: (v, u) => `hace unos ${v} ${u}`,
+    /* la segunda fecha de una frase, cuando la unidad se acaba de decir. otro: su escalón, solo si no es el de la primera */
+    entreCorto: (a, b, otro) => `hace entre ${a} y ${b}${otro ? ' ' + otro : ''}`,
+    haciaCorto: (v, otro) => `hace unos ${v}${otro ? ' ' + otro : ''}`,
     cvUno: v => `${v} Ma`,
     cvEntre: (a, b) => `${a}–${b} Ma`,
     regla: v => `${v} Ma`,
@@ -147,10 +148,10 @@ const T = {
     quien: g => `El último antepasado que comparten ${g}.`,
     lados: (a, b) => `En el catálogo: de un lado, ${a}; del otro, ${b}.`,
     yMas: (lista, n) => `${lista} y ${n} más`,
-    central: v => `Valor central del estudio: ${v} millones de años.`,
+    central: (v, u) => `Valor central del estudio: ${v} ${u}.`,
     fuente: (a, rev, ano) => `${a} y otros, ${rev}, ${ano}`,
     otra: (cuando, fuente) => `${cuando}: ${fuente}.`,
-    fosil: v => `El estudio exige que sea anterior a hace ${v} millones de años: es la edad mínima que da al fósil con el que calibra este cruce.`,
+    fosil: (v, u) => `El estudio exige que sea anterior a hace ${v} ${u}: es la edad mínima que da al fósil con el que calibra este cruce.`,
     caminoDe: n => `Desde ${n}`,
     /* en «El camino», con más de dos: quiénes se encuentran en un cruce (los de un lado con los del otro) y el tramo
        que recorren juntos después */
