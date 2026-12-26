@@ -126,6 +126,7 @@ Lo que mide `ondas-check.js`:
 - **Enlace a las notas del sitio.** El diálogo «Fuera de la pantalla» acaba con el enlace a las notas del laboratorio que salen de esta exposición. No es texto de la exposición: lo pone el build en el marcador `{{NOTAS}}` de la plantilla a partir de `notas/notas-data.js` (opción `notas: 'ondas'` de `ondas-build.js`), y queda vacío en un HTML suelto.
 - **Enlace con «Cuánto margen tiene una encuesta»**, desde el 23 de diciembre de 2026. Es una línea en la ayuda: en la sala 2, de la curva solo se conocen unas cuantas muestras, y una encuesta hace eso mismo con un país. Ella enlaza con esa sala (`#muestras`).
 - **Enlace con «Dos mareas al día»**, desde el 23 de diciembre de 2026. Otra línea en la ayuda, debajo de la anterior: la marea de un puerto es una suma de ondas con los ritmos de la Luna y del Sol. Lleva a su mapa (`#mar`), donde se ve la curva de cada puerto. Ella enlaza con la vista de la curva dibujada (`#curva`).
+- **Una sola pintada a la vez**, desde el 26 de diciembre de 2026. Las pestañas de las salas y los conmutadores cambiaban de color con un fundido de 0,2 s, y mientras duraba había dos pintadas. Ahora el cambio es inmediato, como en El mapa que miente. La comprobación de la base lo exige (README, «Estilos»).
 
 ### Retoques antes del tutorial (22 de diciembre de 2026)
 

@@ -1,8 +1,8 @@
 /* Comprueba la base compartida sin navegador: los formateadores de base-fmt.js en cada idioma, el extractor de
    cifras de base-cifras.js, la cabecera, la comprobación y el mapa de base-sitio.js, el enlace entre exposiciones
    de base-build.js, la atmósfera de referencia de base-atm.js, el azar con semilla de base-azar.js y, en cada
-   exposición, las teclas que deja al navegador, los sitios que cubre base-toque.js y los nombres de sus iconos
-   (base-controles.css).
+   exposición, las teclas que deja al navegador, los sitios que cubre base-toque.js, los nombres de sus iconos
+   (base-controles.css) y que lo elegido cambie de color sin fundido.
    Uso: node base-check.js
    Cada caso lleva el resultado esperado en cada idioma, en el orden de LANGS. En esos textos, «_» representa
    el espacio fino de los miles (U+202F) y «~», el espacio sin salto que va delante del símbolo de una unidad y de
@@ -552,6 +552,11 @@ let nCon = 0; const con = (ok, ...a) => { nCon++; if (!ok) fail('controles:', ..
     }
     /* la lectura con titular va lo primero del pie, pegada al dibujo */
     if (tpl.includes(' id="lec-t"')) con(/<section class="dock"[^>]*>\s*(<div class="pie"[^>]*>\s*)?<(p|div) class="lectura"/.test(tpl), p + ': la lectura con titular (#lec-t) va lo primero del pie');
+  }
+  /* La pestaña de la sala y la opción elegida de un conmutador van rellenas, y al cambiar no se funden */
+  for (const f of ['base/base-controles.css', ...Object.keys(require('../notas/notas-lib.js').datos().EXPOS).map(p => `${p}/${p}-styles.css`)]) {
+    const reglas = [...fs.readFileSync(path.join(raiz, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+    con(!reglas.some(([, sel, r]) => /\.(salas|seg)\b/.test(sel) && /\btransition(-\w+)?\s*:(?!\s*none)/.test(r)), f + ': ni las pestañas (.salas) ni los conmutadores (.seg) llevan «transition»: mientras durase el fundido, habría dos pintados a la vez');
   }
 }
 

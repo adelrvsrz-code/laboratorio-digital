@@ -109,7 +109,7 @@ button.mas-l{position:relative;display:inline;border:0;background:none;padding:0
 button.mas-l::after{content:"";position:absolute;left:-8px;right:-8px;top:var(--arr,0px);bottom:var(--aba,0px)}
 .fila{display:flex;align-items:center;gap:12px}
 .seg{position:relative;z-index:1;display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--glass);flex:none}
-.seg button{border:0;background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-weight:600;font-size:13.5px;color:var(--dust);white-space:nowrap;transition:background .2s,color .2s}
+.seg button{border:0;background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-weight:600;font-size:13.5px;color:var(--dust);white-space:nowrap}
 .seg button:hover{color:var(--ink)}
 .seg button[aria-pressed="true"]{background:var(--tint);color:#071020}
 .chipb{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 13px;font-size:13.5px;cursor:pointer;white-space:nowrap;color:var(--ink);text-decoration:none;transition:background .15s,color .15s}
@@ -343,5 +343,5 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .low #c-txt{overflow-y:auto;padding-right:4px;overscroll-behavior:contain}
 }
 @media (prefers-reduced-motion:reduce){
-  .ib,.btn,.chipb,.seg button,#b-buscar,#hint,#tip{transition:none}
+  .ib,.btn,.chipb,#b-buscar,#hint,#tip{transition:none}
 }
