@@ -184,12 +184,8 @@ a.chipb{text-decoration:none}
   .lectura{flex:none;height:100%}
   .pie.con-sel .lectura{height:calc((var(--lin) - 2)*var(--alto)*1em)}
 }
-/* con cuatro iconos, el aviso de idioma no cabe al lado de sus nombres en ningún móvil: pasa por debajo */
-@media (min-width:381px) and (max-width:420px) and (orientation:portrait){.brand:has(.idioma.aviso) h1{min-height:43px}}
 @media (max-width:380px){
-  .brand{flex:1 1 0}
-  .brand h1{font-size:14px;min-height:45px;display:flex;align-items:center}   /* tan alto como las herramientas: los enlaces y el aviso de idioma, que son más anchos que el título, pasan por debajo de ellas */
-  .brand .idioma{width:max-content}
+  .brand h1{font-size:14px}
   .salas button{padding:6px 8px 6px 6px;font-size:12.5px;gap:5px}
 }
 /* y en las más estrechas (320 px) las salas van sin número, que si no no caben */
@@ -213,7 +209,7 @@ a.chipb{text-decoration:none}
    el teclado y los gestos) */
 .ap3.con-cartela .sec,.ap3.con-cartela .rot{display:none}
 /* paso 4, el último: sin controles secundarios; con el recorrido, sin cabecera (la cartela tiene su propio botón de cerrar) */
-.ap4 .dock,.ap4 .fila{row-gap:4px}      /* las filas, más juntas de lo que piden sus zonas: solo en las pantallas más bajas */
+.ap4:not(.con-cartela) .dock,.ap4:not(.con-cartela) .fila{row-gap:4px}      /* las filas, más juntas de lo que piden sus zonas: solo en las pantallas más bajas; con el recorrido basta con quitar la cabecera */
 .ap4 .sec{display:none}
 .ap4.con-cartela .top{display:none}
 /* pantallas bajas (móvil apaisado): cabecera y pie mínimos para que quede dibujo */
@@ -259,9 +255,8 @@ a.chipb{text-decoration:none}
   .btn,.chipb,#hint{transition:none}
 }
 
-/* pantallas muy estrechas: cuatro herramientas y el título en una fila */
+/* pantallas muy estrechas: a 320 px, el título y los dos enlaces en un renglón; y la zona de los iconos, sin llegar a la de las pestañas */
 @media (max-width:350px){
-  .brand{flex:1 1 0;min-width:0}
-  .brand h1{font-size:13.5px;line-height:1.1;min-height:30px;display:flex;align-items:center}   /* el aviso de idioma, más ancho que el título, pasa por debajo de las herramientas; a 320 px, el título ocupa sus dos líneas */
-  .brand .idioma{width:max-content}
+  .brand h1{font-size:12.5px;line-height:1.1}
+  .top{margin-bottom:3px}
 }

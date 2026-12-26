@@ -116,15 +116,18 @@ function mirar(semilla, dia, { cifra, escena, dibujado, encima, letras }) {
   };
   const asoma = e => { const r = caja(e), v = ventana(e); return r.left >= v.l - 1 && r.right <= v.r + 1 && r.top >= v.t - 1 && r.bottom <= v.b + 1; };
 
-  /* la zona que responde: por el centro, en cinco columnas y tres filas, cuántos px seguidos son suyos */
-  function tactil() {
-    const mal = []; let n = 0;
+  /* la zona que responde: por el centro, en cinco columnas y tres filas, cuántos px seguidos son suyos. Con `arriba`, solo la de lo que
+     hay en la cabecera, que además no toma del dibujo lo que le falta: justo debajo puede haber nombres que también se pulsan */
+  function tactil(minimo, arriba) {
+    const mal = [], fin = arriba && caja(cabecera()).bottom; let n = 0;
     for (const e of controles()) {
+      if (arriba && !e.closest('.top')) continue;
       if (enParrafo(e) || apagado(e) || e.id === 'stage' || (dibujado && e.matches(dibujado)) || !asoma(e)) continue;
       const r = caja(e), [cx, cy] = centro(e), hay = document.elementFromPoint(cx, cy);
       if (encima && hay && hay.closest(encima) && !e.closest(encima)) continue;
       const suyo = (x, y) => { const t = document.elementFromPoint(x, y); return !!t && (t === e || e.contains(t) || [...(e.labels || [])].some(l => l.contains(t))); };
       n++; if (!suyo(cx, cy)) { mal.push([como(e), 'lo tapa ' + (hay ? como(hay.closest('aside,dialog,section,header,button') || hay) : 'algo')]); continue; }
+      if (arriba && [-.42, 0, .42].some(f => suyo(cx + f * r.width, fin + 12))) mal.push([como(e), 'responde a más de 12 px por debajo de la cabecera, encima del dibujo']);
       const corre = (x, y, dx, dy, tope) => { let k = 0; while (k < tope && suyo(x + dx * (k + .5), y + dy * (k + .5))) k += .5; return k; };
       const mide = (x, y, dx, dy) => { if (!suyo(x, y)) return 0; const a = corre(x, y, dx, dy, 44); return a >= 44 ? 44 : a + corre(x, y, -dx, -dy, 44 - a); };
       const alto = Math.min(...[-.42, -.2, 0, .2, .42].map(f => mide(cx + f * r.width, cy, 0, 1)));

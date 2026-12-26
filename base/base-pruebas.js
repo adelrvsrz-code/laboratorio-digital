@@ -21,7 +21,8 @@
      voz       si un gesto cambia lo que se lee, se anuncia a quien no ve la pantalla, y con las mismas cifras: al arrastrar o
                tocar el dibujo, al arrastrar un mando y con el teclado
      nombres   todo lo que se pulsa tiene nombre accesible, y en él está lo que se ve escrito; la opción elegida se distingue
-     tactil    todo lo que se pulsa responde en 44 × 44 px, medidos punto a punto
+     tactil    todo lo que se pulsa responde en 44 × 44 px, medidos punto a punto; y la cabecera, además, en los móviles más
+               estrechos y en el ordenador, con el aviso de idioma y sin él
      cabe      nada se sale de la pantalla, nada se corta, nada se pisa, la lectura no se queda en blanco y al dibujo le queda su sitio
      propias   lo que solo tiene sentido en ella
    Nombres, tactil y cabe se miran a 390 × 664 (un iPhone con las barras de Safari) y con el dedo, en cada sala, en cada
@@ -40,6 +41,7 @@ const APARTE = [];
 const PRUEBAS = ['entrada', 'enlaces', 'voz', 'nombres', 'tactil', 'cabe', 'propias'], VISTAS = ['nombres', 'tactil', 'cabe'];
 const MOVIL = { ancho: 390, alto: 664, dedo: true }, MESA = { ancho: 1280, alto: 800, dedo: false };
 const PEQUENOS = [{ ancho: 375, alto: 548, dedo: true }, { ancho: 640, alto: 331, dedo: true }], PASOS = 120;      // de pie, un iPhone SE con las barras de Safari; tumbado, el alto de ese y el ancho de un Android pequeño. Y cuántas veces se mueve algo en cada sala
+const ESTRECHOS = [{ ancho: 320, alto: 568, dedo: true }, { ancho: 360, alto: 640, dedo: true }];      // los móviles más estrechos: en ellos la cabecera tiene el sitio justo
 const elDeSiempre = () => MOVIL.ancho === 390 && MOVIL.alto === 664;      // las fichas dan el alto del dibujo y los gestos del dedo para este móvil: con otro no se exigen
 /* las pruebas viven siempre en el mismo día, con el reloj en marcha, y con el mismo azar */
 const HOY = '2026-12-24T09:00:00Z', OTRO_DIA = '2027-01-30T14:47:00Z', AZAR = 20261224;
@@ -323,6 +325,19 @@ async function paseo(t, que) {
   const salas = await usa(t, MOVIL, { calma: true }, salasDe); await Promise.all([...salas.map(sala), recorrido()]);
 }
 
+/* La cabecera, donde tiene menos sitio y donde tiene más: en cada sala y con el recorrido abierto, y también con el aviso de idioma, que
+   sale a quien tiene el navegador en otro y cambia de sitio los enlaces. */
+async function cabecera(t) {
+  await Promise.all((elDeSiempre() ? [...ESTRECHOS, MESA] : [MOVIL]).flatMap(m => [false, true].map(aviso => usa(t, m, { calma: true, aviso }, async p => {
+    const tamano = `a ${m.ancho} × ${m.alto}${aviso ? ', con el aviso de idioma' : ''}`;
+    const mira = async donde => { const r = await p.eval(() => window.__mira.tactil(0, true)); t.cuenta('tactil', r.n); for (const [quien, dice] of r.mal) t.mal('tactil', tamano + donde, quien + ': ' + dice, p); };
+    await quieto(p, 250, 6000); t.exige('tactil', await p.eval(() => !!document.querySelector('.idioma.aviso')) === aviso, tamano, aviso ? 'el aviso de idioma no sale' : 'el aviso de idioma sale en el idioma del navegador', p);
+    for (const s of await salasDe(p)) { if (s) await pulsa(p, '#' + s); await mira(s ? ', sala ' + nombre(s) : ''); }
+    if (await pulsa(p, '#b-tour')) { await quieto(p, 160, 5000); await mira(', con el recorrido'); }
+    t.sinErrores('tactil', p, tamano);
+  }))));
+}
+
 /* Lo que depende de por dónde se ha pasado: una frase puede caber al abrir su enlace y no caber cuando se llega a ella desde otra más
    corta, con la interfaz ya apretada, o al revés. En un móvil pequeño, de pie y tumbado, se mueven al azar los mandos de cada sala, sin
    recargar, y tras cada movimiento se mira que quepa todo; y cada cuarenta, en un idioma, también al abrir el enlace de donde se ha
@@ -393,9 +408,10 @@ async function main(args) {
     const n = {}, mal = [], capturas = new Map(), ficha = fichaDe(id), t1 = Date.now();
     const t = {
       id, idioma, ficha, segundo, enlacesDelSitio: propios[id] || new Set(), url: (hash = '') => s.url + EXPOS[id].rutas[idioma] + (hash && '#' + hash),
-      async abre(m, { calma = false, hash = '', semilla = AZAR, dia = HOY, letras = false } = {}) {
+      /* con `aviso`, en un navegador que está en otro idioma que la página */
+      async abre(m, { calma = false, hash = '', semilla = AZAR, dia = HOY, letras = false, aviso = false } = {}) {
         await turno(); let p;
-        try { p = await nav.pagina({ ...m, calma, idioma, antes: { f: mirar, args: [semilla, dia, { ...ficha, letras }] } }); await p.ir(t.url(hash)); } catch (e) { if (p) await p.cerrar(); libre(); throw e; }
+        try { p = await nav.pagina({ ...m, calma, idioma: aviso ? Object.keys(EXPOS[id].rutas).find(l => l !== idioma) : idioma, antes: { f: mirar, args: [semilla, dia, { ...ficha, letras }] } }); await p.ir(t.url(hash)); } catch (e) { if (p) await p.cerrar(); libre(); throw e; }
         const { cerrar } = p; p.cerrar = async () => { await Promise.allSettled(capturas.values()); await cerrar(); libre(); }; return p;
       },
       cuenta(k, cuantas = 1) { n[k] = (n[k] || 0) + cuantas; },
@@ -414,7 +430,7 @@ async function main(args) {
   const deEnlaces = idiomas.includes('es') ? 'es' : idiomas[0];
   const trabajos = ids.flatMap(id => idiomas.flatMap((idioma, i) => {
     const vistas = VISTAS.filter(k => solo.includes(k)), uno = (k, f) => solo.includes(k) && { id, idioma, que: [k], f, segundo: i > 0 };
-    return [vistas.length && { id, idioma, que: vistas, f: paseo }, uno('cabe', alAzar), uno('voz', voz), uno('entrada', entrada), uno('propias', propias), idioma === deEnlaces && uno('enlaces', enlaces)].filter(Boolean);
+    return [vistas.length && { id, idioma, que: vistas, f: paseo }, uno('tactil', cabecera), uno('cabe', alAzar), uno('voz', voz), uno('entrada', entrada), uno('propias', propias), idioma === deEnlaces && uno('enlaces', enlaces)].filter(Boolean);
   }));
   const linea = m => `${m.idioma}, ${m.k}, ${m.donde}: ${m.dice}` + (m.mas ? ` (y en ${m.mas} vista${m.mas > 1 ? 's' : ''} más)` : ''), deUna = id => malos.filter(m => m.id === id).sort((a, b) => idiomas.indexOf(a.idioma) - idiomas.indexOf(b.idioma) || PRUEBAS.indexOf(a.k) - PRUEBAS.indexOf(b.k));
   const saldo = n => n ? 'PROBLEMAS: ' + n : 'sin problemas', quedan = Object.fromEntries(ids.map(id => [id, trabajos.filter(j => j.id === id).length])), repite = [];

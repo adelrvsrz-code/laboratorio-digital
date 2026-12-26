@@ -12,3 +12,16 @@
 /* mientras dura el aviso, el enlace a la portada va detrás de él; donde no caben los dos en una línea, espera a que se cierre */
 .aviso+.mas{margin-left:14px;font-size:12.5px;line-height:1.2}
 @media (max-width:760px){.aviso+.mas{display:none}}
+/* En una exposición, donde el aviso entero no cabe al lado de los iconos dice solo el nombre del idioma, «English →»: así su aspa no
+   queda debajo de ellos. Con cuatro iconos (.cuatro) no cabe en ningún móvil de pie; con seis (.dos), que van en otra fila, cabe siempre */
+.aviso .corto{display:none}
+@media (max-width:389px) and (orientation:portrait){
+  .top:not(.dos) .aviso .largo{display:none}
+  .top:not(.dos) .aviso .corto{display:inline}
+  .top:not(.dos) .idioma-x{margin-left:8px}
+}
+@media (max-width:430px) and (orientation:portrait){
+  .top.cuatro .aviso .largo{display:none}
+  .top.cuatro .aviso .corto{display:inline}
+  .top.cuatro .idioma-x{margin-left:8px}
+}

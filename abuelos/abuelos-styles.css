@@ -229,8 +229,6 @@ body[data-vista="cuenta"] #b-cero[hidden]{display:inline-flex;visibility:hidden}
   .ib svg{width:32px;height:32px;padding:8px}
   .salas button{padding:6px 8px 6px 6px;font-size:12.5px;gap:5px}
 }
-/* de 351 a 372 px, el aviso de idioma es más ancho que el sitio del título: pasa por debajo de los nombres de los iconos */
-@media (min-width:351px) and (max-width:372px){.brand:has(.idioma.aviso) h1{min-height:46px}}
 /* y en las más estrechas (320 px) las salas van sin número, que si no no caben */
 @media (max-width:350px){
   .salas b{display:none}
@@ -340,13 +338,12 @@ body[data-vista="cuenta"] #b-cero[hidden]{display:inline-flex;visibility:hidden}
 /* pantallas muy estrechas: las herramientas y el título en una fila (el título, en dos líneas si hace falta) */
 @media (max-width:359px){
   .brand{flex:1 1 0;min-width:0}
-  .brand h1{font-size:13.5px;min-height:30px;display:flex;align-items:center}   /* el aviso de idioma, más ancho que el título, pasa por debajo de las herramientas */
+  .brand h1{font-size:13.5px}
   #a-tiempo .t-largo{display:none}
   #a-tiempo .t-corto{display:inline}
   #s-alc button{padding:5px 6px}
   #s-tam button{min-width:40px}      /* con 44, «Otra tirada» se iría a otra fila */
   #f-herencia .campo{flex:1 1 100%}
-  .brand .idioma{width:max-content}
   .tools{gap:14px}
   .ib{min-width:0}
   .ib svg{width:30px;height:30px;padding:7px}

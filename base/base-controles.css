@@ -30,7 +30,7 @@
 .ib:active::after{transform:scale(1.06)}      /* al encoger, su zona no encoge */
 .idioma a::before,.mas::before{content:"";position:absolute;inset:-13px -4px -10px}
 .idioma:not(.aviso) a:not(.mas){z-index:1}      /* si no caben en un renglón, la zona del segundo enlace no tapa el primero */
-.idioma-x::after{content:"";position:absolute;inset:-19px -9px 0}
+.idioma-x::after{content:"";position:absolute;inset:-19px -9px -2px}
 .salas,.seg{position:relative;z-index:1}
 /* un deslizador responde en 44 px de alto y ocupa 28: lo que le sobra, y 8 px a cada lado, se lo quita el margen */
 input[type=range]{position:relative;height:44px;margin:-8px;padding:0 8px;min-width:76px}
@@ -57,7 +57,7 @@ input[type=range]:focus-visible{outline-offset:-8px;border-radius:16px}
   .tools .ib{min-width:44px}
   .tools .ib svg{width:36px;height:36px;padding:9px}
   .idioma a::before,.mas::before{inset:-16px -4px -6px}
-  .idioma-x::after{bottom:-18px}      /* aquí el aviso queda debajo de los iconos: su aspa crece hacia el dibujo */
+  .idioma-x::after{inset:-16px -9px -6px}
   .lectura b{display:block;font-size:14px;line-height:18px;text-wrap:balance}
   #cartela .x{margin-left:2px}      /* la zona del aspa del recorrido empieza donde acaba «Siguiente» */
   :where(.arriba,.dock) .chips{padding-block:7px;margin-block:-7px;padding-left:3px;margin-left:-3px}      /* una tira que se desplaza de lado recorta lo que se sale: el sitio de la zona va dentro. Las de una ventana o un panel no se desplazan */
@@ -69,16 +69,22 @@ input[type=range]:focus-visible{outline-offset:-8px;border-radius:16px}
   .top.dos .brand{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
   .top.dos .tools{flex:1 1 100%;justify-content:space-between}
 }
+/* .top.cuatro, para una de cuatro: lo mismo, pero solo en los móviles más estrechos, donde los enlaces no caben debajo del título */
+@media (max-width:389px) and (orientation:portrait){
+  .top.cuatro{flex-wrap:wrap;gap:6px 8px}
+  .top.cuatro .brand{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
+  .top.cuatro .tools{flex:1 1 100%;justify-content:space-between}
+  .top.cuatro .idioma{margin:0}
+}
 @media (max-width:380px){
   .tools{gap:2px}
   .tools .ib svg{width:32px;height:32px;padding:7px}
 }
-/* a 360 px el aviso de idioma es más ancho que el sitio del título: pasa por debajo de los nombres de los iconos */
-@media (min-width:351px) and (max-width:370px){.top:not(.dos) .brand:has(.idioma.aviso) h1{min-height:41px}}
 @media (max-width:350px){
   .tools{gap:12px}
   .tools .ib{min-width:0}
   .tools .ib span{display:none}
+  .top.dos,.top.cuatro{row-gap:12px}      /* sin su nombre, el icono crece 6 px por arriba y por abajo: que no llegue a los enlaces */
 }
 /* pantalla apaisada y baja, el móvil tumbado: la misma cuenta con la que la lógica pone .low */
 @media (max-height:559.98px) and (orientation:landscape){

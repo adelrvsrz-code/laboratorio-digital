@@ -398,6 +398,5 @@ a.chipb{text-decoration:none}
 /* pantallas muy estrechas: cuatro herramientas y el título en una fila */
 @media (max-width:359px){
   .brand{flex:1 1 0;min-width:0}
-  .brand h1{font-size:13.5px;line-height:1.1;min-height:30px;display:flex;align-items:center}   /* en dos líneas, que es lo que miden las herramientas; el aviso de idioma, más ancho, pasa por debajo de ellas */
-  .brand .idioma{width:max-content}
+  .brand h1{font-size:13.5px;line-height:1.1}
 }

@@ -149,7 +149,6 @@ Todo lo que se pulsa responde en 44 × 44 px, con el ratón y con el dedo, sin d
 Medido por toda la anchura y todo el alto de cada control, en 24 tamaños de 320 × 480 a 1897 × 942, con ratón o con dedo, con el aviso de idioma y sin él, en las dos salas, la infancia, el recorrido, las notas, la ayuda y las fichas. Excepciones:
 
 - **La lista de las partes en las ventanas anchas, con ratón: 28 px por renglón.** A 44, los diecisiete pedirían 750 px, y en un portátil no cabrían sin desplazarla. Con el dedo, los renglones sí miden 44. En la otra dirección ocupan toda la columna.
-- **El aspa del aviso de idioma, a 320 px de ancho: 35 px de alto.** A esa anchura el título ocupa dos renglones y no queda sitio.
 - Donde un control asoma a medias al borde de algo que se desplaza (la tira, una ficha larga), responde solo en lo que se ve.
 
 ## Qué está contrastado y qué no
