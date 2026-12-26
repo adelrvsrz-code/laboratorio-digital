@@ -87,6 +87,10 @@ const ENTRE = [0, 0, 0, 0];
    en ella. tecla: pasos por pulsación. latitud: a qué latitud se dice, en la lectura, cuánto estira un mapa sin
    nombre. */
 const MANDO = { pasos: 200, iman: 4, tecla: 2, mucho: 10, latitud: 60 };
+/* En la sala 2, cuándo una pieza que está entera parece cortada por el borde del mapa: cuando entre su punto más alejado
+   del ecuador y el borde queda menos de esta parte del medio alto del mapa. Con 0,008 son un par de píxeles en una
+   pantalla de escritorio, y les pasa a Groenlandia y a Canadá en Lambert y en Gall-Peters. */
+const BORDE = 0.008;
 /* Los círculos iguales: radio en km, y las latitudes y longitudes de sus centros. Las longitudes van corridas 15°
    para que ninguno caiga sobre el borde por donde se cortan los mapas. */
 const CIRCULOS = { radio: 700, lats: [-60, -30, 0, 30, 60], lons: [-165, -135, -105, -75, -45, -15, 15, 45, 75, 105, 135, 165], lados: 48 };
