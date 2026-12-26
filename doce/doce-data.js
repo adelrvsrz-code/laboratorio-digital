@@ -3,9 +3,10 @@
 /* vistas: la sala 1 es «cuerda»; la sala 2 tiene dos pasos, «quintas» (puras, apiladas) y «partes» (la octava en
    partes iguales); la sala 3 es «teclado». Son también el enlace (#teclado). */
 const VISTAS = ['cuerda', 'quintas', 'partes', 'teclado'];
-/* otros nombres con los que un enlace puede abrir una vista: el de la pestaña de la sala 3 es «El reparto» y quien
-   teclea la dirección prueba #reparto. La página sigue escribiendo el de VISTAS. Sin prototipo: lo que llega en un
-   enlace no puede encontrar aquí nada que no se haya puesto */
+/* otros nombres con los que un enlace puede abrir una vista. Los que se leen hoy en las pestañas los entiende la base
+   (base-salas.js); aquí va el que ya circula, #reparto, para que abra la sala 3 aunque su pestaña cambie de nombre. La
+   página sigue escribiendo el de VISTAS. Sin prototipo: lo que llega en un enlace no puede encontrar aquí nada que no se
+   haya puesto */
 const ALIAS = Object.assign(Object.create(null), { reparto: 'teclado' });
 
 /* Altura de referencia: el la de 440 Hz (ISO 16). De él salen, por semitonos iguales, la cuerda entera de la sala 1

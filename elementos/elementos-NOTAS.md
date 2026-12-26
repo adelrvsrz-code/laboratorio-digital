@@ -118,6 +118,7 @@ Niveles: «establecido» son los siete que vienen de una sola fragua sin discusi
 - **Un valor inventado en el enlace no cuenta** (24-12-2026). `#tabla&e=constructor` dejaba la lectura en blanco, y `#balanza&f=constructor` decía «undefined: nada de la masa de tu cuerpo»: esa palabra está en cualquier mapa de JavaScript, y los de los elementos (`POR`) y las fraguas (`FR`) la daban por buena. Ahora no tienen prototipo. Los enlaces buenos no cambian. Lo vigila la prueba de enlaces (`base/base-pruebas.js`).
 - **En inglés.** *Furnace* para la fragua, *scales* para la balanza y *whatever is being weighed* para «la cosa elegida», que *the chosen thing* no lo diría nadie. Los puntos de un porcentaje son *percentage points*.
 - **Una sola pintada a la vez** (26-12-2026). Las pestañas de las salas y los conmutadores cambiaban de color con un fundido de 0,2 s, y mientras duraba había dos pintadas. Ahora el cambio es inmediato, como en El mapa que miente. El acento cambia también sin salir de la sala, con la fragua que se elige, y ahí la pestaña pasa igualmente de un color al otro de golpe. La comprobación de la base lo exige (README, «Estilos»).
+- **El nombre de una sala también la abre** (26-12-2026). `#la-balanza` y `#the-scales` llevan a `#balanza`, y la dirección lo dice en el acto. Los enlaces de siempre no cambian. Lo hace la base con el nombre que lleve cada pestaña (README, «Estado y enlaces»).
 
 ## Qué es exacto y qué no
 

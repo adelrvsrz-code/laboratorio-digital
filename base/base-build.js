@@ -2,7 +2,8 @@
    Lo llama el build de cada exposición. No transpila ni minifica: solo sustituye marcadores de la plantilla.
      {{CLAVE}}      contenido de un archivo fuente, o de varios seguidos; o lo que devuelva una función, si el build de
                     la exposición tiene que generar esa parte (las imágenes de «Órdenes de magnitud», cada una en su <script>)
-     {{BASE}}       los archivos de la base que pida la exposición y, detrás, siempre base-toque.js, sin que tenga que pedirlo
+     {{BASE}}       los archivos de la base que pida la exposición y, detrás, sin que tenga que pedirlos, base-salas.js, si tiene
+                    salas con pestaña, y siempre base-toque.js
      {{TEXTOS}}     el archivo de textos del idioma
      {{LANG}}       código del idioma («es»)
      {{t:clave}}    texto fijo de la plantilla: T.ui[clave] del archivo de textos, escapado para HTML
@@ -34,11 +35,21 @@ function loadTexts(file) {
   return ctx.T;
 }
 
+/* Cómo se llama cada sala en cada idioma, { ano: ['Comprimido', 'Squeezed'] }, para que su nombre también la abra (base-salas.js).
+   Se lee de las pestañas de la plantilla, <button role="tab" id="t-ano" …>…{{t:sala.ano}}</button>, y de los textos de todos los
+   idiomas: el enlace es el mismo en todos. Sin pestañas, null. */
+function nombresDeSalas(plantilla, textos) {
+  const pestanas = [...plantilla.matchAll(/<button role="tab" id="t-([\w-]+)"[^>]*>[^{}]*\{\{t:([^{}]+)\}\}[^{}]*?<\/button>/g)];
+  if (pestanas.length !== plantilla.split('role="tab"').length - 1) throw new Error('hay una pestaña que no es <button role="tab" id="t-<sala>" …> con su nombre en {{t:…}}: sin él, base-salas.js no sabe cómo se llama la sala');
+  return pestanas.length ? Object.fromEntries(pestanas.map(([, id, clave]) => [id, textos.map(T => String(T.ui[clave]))])) : null;
+}
+
 /* Ensambla un idioma. alt: las otras versiones, [{ lang, href, route }]: href es el enlace desde esta página y route su
    ruta pública; route: la ruta pública de esta página. Sin alt no hay enlace de idioma; sin route, la cabecera para el
    sitio (canonical, hreflang, Open Graph) queda vacía. vecinas: { id: dirección } de las exposiciones que enlaza;
-   portada: la dirección de la portada desde esta página; tutorial: { id, dura } del tutorial en vídeo en este idioma. */
-function build({ dir, template, parts, texts, lang, out, alt = [], route, notas = '', vecinas = {}, portada, tutorial }) {
+   portada: la dirección de la portada desde esta página; tutorial: { id, dura } del tutorial en vídeo en este idioma;
+   salas: lo que da nombresDeSalas. */
+function build({ dir, template, parts, texts, lang, out, alt = [], route, notas = '', vecinas = {}, portada, tutorial, salas }) {
   const read = f => fs.readFileSync(path.resolve(dir, f), 'utf8');
   const textsFile = path.resolve(dir, texts);
   if (!fs.existsSync(textsFile)) throw new Error('no hay textos para el idioma «' + lang + '»: falta ' + texts);
@@ -60,12 +71,13 @@ function build({ dir, template, parts, texts, lang, out, alt = [], route, notas 
   html = rellenar(html, route === undefined ? { lang } : { lang, route, alt: alt.map(a => ({ lang: a.lang, route: a.route })) });
 
   /* 2. archivos: cada marcador que queda debe tener su archivo, y cada archivo su marcador. En BASE, detrás de lo que pide la
-     exposición, va siempre base-toque.js: así ninguna tiene que acordarse */
-  const content = {}, todo = Object.assign({}, parts, { TEXTOS: texts });
-  if (todo.BASE) todo.BASE = [].concat(todo.BASE, path.join(__dirname, 'base-toque.js'));
+     exposición, van base-salas.js, si tiene pestañas, y siempre base-toque.js: así ninguna tiene que acordarse */
+  const content = {}, todo = Object.assign({}, parts, { TEXTOS: texts }), suyo = f => path.join(__dirname, f);
+  if (todo.BASE) todo.BASE = [].concat(todo.BASE, salas ? suyo('base-salas.js') : [], suyo('base-toque.js'));
   for (const [k, files] of Object.entries(todo)) {
     if (typeof files === 'function') { content[k] = String(files(lang)); continue; }   /* HTML ya montado por el build de la exposición */
     content[k] = [].concat(files).map(read).join('\n');
+    if (k === 'BASE' && salas) content[k] += `\nBASESALAS(${JSON.stringify(salas)});`;
     if (/<\/script/i.test(content[k])) throw new Error('hay una etiqueta </script> dentro de ' + k);
   }
   const found = (html.match(/\{\{\w+\}\}/g) || []).map(m => m.slice(2, -2));
@@ -94,10 +106,10 @@ function buildAll({ dir, template, parts, texts, names, routes, notas, vecinas, 
   if (!mode || (mode === 'sitio' && !argv[1])) throw new Error('uso: node ' + path.basename(process.argv[1] || 'build.js') + ' [--sitio <dir> | --suelto [dir]]');
   const root = mode === 'dist' ? path.join(dir, '..', 'dist') : path.resolve(argv[1] || path.join(dir, '..', 'dist', 'sueltos'));
   const rel = (from, to) => path.posix.relative(from.replace(/\/$/, ''), to.replace(/\/$/, '')) + '/';
-  const N = require('../notas/notas-lib.js');
+  const N = require('../notas/notas-lib.js'), salas = nombresDeSalas(fs.readFileSync(path.resolve(dir, template), 'utf8'), langs.map(l => loadTexts(path.resolve(dir, texts(l)))));
   for (const lang of langs) {
     const others = langs.filter(l => l !== lang), aqui = { route: routes[lang], file: names[lang] + '.html' };
-    const common = { dir, template, parts, texts: texts(lang), lang, tutorial: tutorial[lang], portada: N.href(mode, aqui, N.lugar.portada(lang)) };
+    const common = { dir, template, parts, texts: texts(lang), lang, salas, tutorial: tutorial[lang], portada: N.href(mode, aqui, N.lugar.portada(lang)) };
     if (notas) common.notas = N.enlacesExpo(notas, lang, mode, routes[lang]);
     if (vecinas) common.vecinas = Object.fromEntries(vecinas.map(id => [id, N.href(mode, aqui, N.lugar.expo(id, lang))]));
     if (mode === 'sitio') build(Object.assign(common, { out: path.join(root, routes[lang], 'index.html'), route: routes[lang], alt: others.map(l => ({ lang: l, href: rel(routes[lang], routes[l]), route: routes[l] })) }));
@@ -105,4 +117,4 @@ function buildAll({ dir, template, parts, texts, names, routes, notas, vecinas, 
   }
 }
 
-module.exports = { build, buildAll, loadTexts, escHtml, LANGS, SITE: CONFIG.url, XDEFAULT };
+module.exports = { build, buildAll, loadTexts, nombresDeSalas, escHtml, LANGS, SITE: CONFIG.url, XDEFAULT };

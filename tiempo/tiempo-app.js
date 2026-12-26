@@ -549,15 +549,9 @@ function estado(todo) {
   }
   return p.join('&');
 }
-/* la sala que pide un enlace: su identificador o el nombre que se lee en su pestaña (ALIAS), lo escriba como lo escriba el
-   navegador: «Comprimido», «La%20l%C3%ADnea» */
-function salaDe(s) {
-  try { s = decodeURIComponent(s); } catch (e) {}
-  s = llano(s).trim().replace(/\s+/g, '-'); return VISTAS.includes(s) ? s : ALIAS[s];
-}
 function leer(str) {
   if (!str) return null;
-  const [sala, ...resto] = str.split('&'), v = salaDe(sala); if (!v) return null;
+  const [v, ...resto] = str.split('&'); if (!VISTAS.includes(v)) return null;
   const o = Object.assign(Object.create(null), { vista: v });
   for (const kv of resto) { const i = kv.indexOf('='); if (i > 0) o[kv.slice(0, i)] = kv.slice(i + 1); }
   return o;
