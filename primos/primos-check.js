@@ -323,6 +323,9 @@ if (!tpl.includes('<html lang="{{LANG}}">')) fail('la plantilla debe declarar el
 { const o = ['BASE', 'TEXTOS', 'MAT', 'DATA', 'HITOS', 'APP', 'FOTOS'].map(k => tpl.indexOf('{{' + k + '}}')); if (o.some((x, i) => i && x < o[i - 1])) fail('la plantilla debe cargar BASE, TEXTOS, MAT, DATA, HITOS, APP y FOTOS en ese orden'); }
 for (const v of VISTAS) if (!tpl.includes('id="t-' + v + '"') || !tpl.includes('id="f-' + v + '"') || !tpl.includes(`body[data-vista="${v}"]`) && !read('primos-styles.css').includes(`body[data-vista="${v}"]`)) fail('la plantilla y los estilos deben tener la pestaña y la fila de controles de la sala', v);
 for (const m of app.matchAll(/\$\$?\('#([\w-]*\w)['\s>]/g)) if (!tpl.includes('id="' + m[1] + '"')) fail('primos-app.js busca #' + m[1] + ' y la plantilla no lo tiene');
+/* En «El trío», hasta que se responde, los tres van del mismo color (colorDe). Que lo vayan las líneas, los nombres y los botones lo mira una prueba
+   en el navegador; el icono, que solo se dibuja mientras no llega la imagen, no lo ve ninguna (NOTAS, decisión 48) */
+if (!((/\nfunction dibFigura\([^]*?\n\}\n/.exec(app) || [''])[0].includes('ctx.strokeStyle = colorDe(id)'))) fail('primos-app.js: el icono de un ser vivo se dibuja con colorDe, que en el trío sin responder no dice de qué grupo es');
 /* Un toque en el visor se atiende al levantar el dedo. En una pantalla táctil el navegador manda detrás un «mousedown» y un
    «click» al mismo punto, que caerían en la ventana recién abierta: el visor los anula en el «touchend» y, por si llegan,
    el click que no cae en él se descarta. Y el visor no escucha el «click», que le quitaría al dedo la ayuda del navegador
@@ -349,7 +352,7 @@ for (const m of app.matchAll(/\$\$?\('#([\w-]*\w)['\s>]/g)) if (!tpl.includes('i
   if (/#b-anadir span[,{]/.test(css)) fail('primos-styles.css: la palabra del botón de añadir no se quita por ancho de pantalla: lo decide la medida (.signo)');
   if (!/<button class="chipb" id="b-anadir" type="button" aria-label="\{\{t:anadir\}\}"[^>]*><svg[^>]*>.*?<\/svg><span>\{\{t:anadir\.corto\}\}<\/span><\/button>/.test(tpl)) fail('la plantilla: el botón de añadir lleva el signo, la palabra y, para quien no lo ve, su nombre entero');
   if (!/if \(recien\) apuntarAnadido\(\);/.test(app) || !/const invitar = \(\) => !anadido && /.test(app)) fail('primos-app.js: la invitación a añadir deja de salir al añadir un ser vivo (elegirSer) y solo sale mientras no se ha añadido ninguno');
-  if (!/if \(S\.lec\) escribir\(S\.lec\[0\]\);/.test(app) || !/for \(const v of S\.inv\)[^\n]*height <= alto/.test(app)) fail('primos-app.js: el apuro de la interfaz se decide con la lectura sin la invitación a añadir, que no puede quitarle alto al dibujo');
+  if (!/if \(S\.lec\) escribir\(S\.lec\[0\]\);/.test(app) || !/const mas = S\.larga && !i \? \[S\.larga\] : S\.inv\.map\(/.test(app) || !/for \(const v of mas\)[^\n]*height <= alto/.test(app)) fail('primos-app.js: el apuro de la interfaz se decide con la lectura sin la invitación a añadir ni la versión larga, que no pueden quitarle alto al dibujo');
 }
 const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]))];
 /* la aplicación pide un texto con su clave escrita, o eligiendo entre dos escritas; una sola se compone: la clase de
@@ -455,13 +458,14 @@ vm.runInContext(fs.readFileSync(path.join(here, '..', 'base', 'base-fmt.js'), 'u
 const langs = fs.readdirSync(here).map(f => (f.match(/^primos-textos\.([a-z]{2})\.js$/) || [])[1]).filter(Boolean).sort((a, b) => (b === 'es') - (a === 'es') || a.localeCompare(b));
 if (langs[0] !== 'es') fail('falta primos-textos.es.js');
 /* argumentos de prueba para las frases, ya escritos como los escribiría la base en cada idioma. f: una fecha con sus palabras; g: la misma con solo
-   su escalón, como va detrás de otra que estaba en millones */
+   su escalón, como va detrás de otra */
 const ARGS = F => {
   const n = x => F.num(String(x)), f = (...xs) => { const [c, u] = F.fmtMa(xs); return [...c, u]; }, g = (...xs) => { const [c, , p] = F.fmtMa(xs); return [...c, p]; };
   return {
-    paso: [[3, 6]], par: [['x', 'z']], tres: [['x', 'z', 'w']], cambiar: [['x']], hace: [f(36), f(1), f(1200)], entre: [f(4520, 4320), f(9.84, 8.18)], hacia: [f(649)], entreCorto: [[n(465), n(438), ''], g(2386, 1958)], haciaCorto: [[n(649), ''], g(1200)],
+    paso: [[3, 6]], par: [['x', 'z']], tres: [['x', 'z', 'w']], cambiar: [['x', false], ['x', true]], hace: [f(36), f(1), f(1200)], entre: [f(4520, 4320), f(9.84, 8.18)], hacia: [f(649)], entreCorto: [g(465, 438), g(2386, 1958)], haciaCorto: [g(649), g(1200)],
+    tramo: [f(330, 299), f(2386, 1958)], tramoCorto: [g(465, 438), g(2386, 1958)], conNivel: [['x', 'z']],
     cvUno: [[n(649)]], cvEntre: [[n(1707), n(1125)]], regla: [[n(2000)]],
-    lecEncuentro: [['x', 'z', 'w'], ['', 'z', 'w']], lecEncuentroCorta: [['z', 'w']], lecCercanos: [['si', 'x'], ['no', 'x'], ['ver', 'x']], lecCercanosCorta: [['si', 'x'], ['no', 'x'], ['ver', 'x']], lecFechas: [['z', 3, 'w'], ['z', TOPE, 'w'], ['z', 3, '']], lecViaje: [['x', 0], ['x', 1], ['x', 7]], lecTrioAntes: [['x'], ['']],
+    lecEncuentro: [['x', 'z', 'w'], ['', 'z', 'w']], lecEncuentroCorta: [['z', 'w']], lecCercanos: [['si', 'x'], ['no', 'x'], ['ver', 'x']], lecCercanosCorta: [['si', 'x'], ['no', 'x'], ['ver', 'x']], lecFechas: [['z', 3, 'w'], ['z', TOPE, 'w']], lecFechasCorta: [['z', 3, 'w'], ['z', TOPE, 'w'], ['z', 3, '']], lecViaje: [['x', 0], ['x', 1], ['x', 7]], lecTrioAntes: [['x'], ['']],
     quien: [['x']], lados: [['x', 'z']], yMas: [['x', 19]], central: [f(458)], fuente: [['x', 'z', 2017]], otra: [['x', 'z']], fosil: [f(552.85)], caminoDe: [['x']], con: [['x', 'z']], caminoJuntos: [['x']], quitar: [['x']], unidos: [[32]],
   };
 };

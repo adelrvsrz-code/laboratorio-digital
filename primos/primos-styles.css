@@ -62,8 +62,8 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 #cartela .x:hover{background:rgba(255,255,255,.1);color:var(--ink)}
 .btn{border-radius:999px;padding:8px 16px;border:1px solid transparent;background:var(--tint);color:#071020;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .3s}
 .btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
-.btn.ghost:hover{background:rgba(255,255,255,.08)}
-.btn:disabled{opacity:.35;cursor:default}
+.btn.ghost:where(:not(:disabled)):hover{background:rgba(255,255,255,.08)}
+.btn:disabled{opacity:.6;cursor:default}      /* apagado, pero que se lea qué es lo que está apagado */
 
 /* pie: lectura y controles de la sala */
 .dock{position:fixed;left:0;right:0;bottom:0;padding:10px calc(18px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px));background:var(--void);border-top:1px solid var(--line);z-index:5;display:flex;flex-direction:column;gap:14px}      /* entre los centros de dos filas de controles, 44 px o más (base-controles.css) */
@@ -71,7 +71,7 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .fila{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px}
 .chips{display:flex;flex-wrap:wrap;gap:14px 6px}
 .chipb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--dust);transition:background .15s,color .15s}
-.chipb:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+.chipb:where(:not(:disabled)):hover{color:var(--ink);background:rgba(255,255,255,.06)}
 .chipb[aria-pressed="true"]{color:var(--ink);border-color:var(--tint);background:rgba(255,255,255,.1)}
 /* la lectura, su titular (base-controles.css) y el detalle, y sus botones: si no caben en una fila, los botones bajan */
 .pie{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
@@ -84,7 +84,7 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .chipb.redondo{width:32px;height:32px;padding:0;justify-content:center;font-size:17px;line-height:1;color:var(--ink)}
 .chipb.fuerte{background:var(--tint);color:#071020;border-color:transparent;font-weight:600}
 .chipb.fuerte:hover{background:var(--tint);color:#071020}
-.chipb:disabled{opacity:.3;cursor:default}
+.chipb:disabled{opacity:.6;cursor:default}
 .chipb i{width:9px;height:9px;border-radius:50%;flex:none}
 .lectura{flex:1;min-width:0;margin:0;font-size:13.5px;line-height:1.45;color:var(--dust);min-height:2.9em;-webkit-user-select:text;user-select:text}
 
@@ -178,6 +178,9 @@ a.chipb{text-decoration:none}
 .camino li button:hover,.camino li button:focus-visible{background:rgba(255,255,255,.08)}
 .camino li button.encuentro{background:rgba(255,255,255,.07);font-weight:600}
 .camino li small{color:var(--dust);font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:400}
+.camino li small i{display:inline-block;min-width:6.4em;margin-left:6px;font-style:normal}      /* el nivel de certeza, en su columna, del ancho del más largo: las fechas acaban todas en el mismo sitio */
+/* la ficha que se abre desde una fila va encima, y debajo no asoma la lista: sigue por donde iba y vuelve al cerrarla */
+#d-ficha[open]~#d-camino{visibility:hidden}
 .camino .nadie{color:var(--dust);font-size:14px;padding:6px 10px;margin:0}
 .fuentes{margin:0;padding-left:18px;font-size:14px;line-height:1.5;color:var(--ink)}
 .fi-nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
@@ -192,9 +195,14 @@ a.chipb{text-decoration:none}
 .buscar ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:2px 6px}
 .buscar li button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:transparent;border-radius:10px;padding:5px 8px;cursor:pointer;line-height:1.2}
 .buscar li button:hover,.buscar li button:focus-visible{background:rgba(255,255,255,.08)}
-.buscar li button[aria-current="true"]{background:rgba(255,255,255,.12)}
-.buscar li button:disabled{opacity:.35;cursor:default;background:transparent}
-.buscar li small{display:block;color:var(--dust);font-size:11.5px;font-style:italic;font-weight:400}
+/* el que se va a cambiar, relleno y con letra oscura, como la pestaña de la sala, y con su palabra; los que ya están a la vista también
+   la llevan, que dice por qué están apagados */
+.buscar li button[aria-current="true"]{background:var(--tint);color:#071020}
+.buscar li button[aria-current="true"] small{color:inherit}
+.buscar li button[aria-current="true"] .fig{background:var(--void2)}
+.buscar li button:disabled{opacity:.6;cursor:default;background:transparent}
+.buscar li small{display:block;color:var(--dust);font-size:11.5px;font-weight:400}
+.buscar li small b{font-weight:600}
 .buscar .nada{color:var(--dust);padding:7px 10px;font-size:14px}
 /* la figura de un ser vivo: su imagen o, mientras no la tenga, su icono con el tinte de su grupo */
 .fig{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.05);color:var(--c,var(--tint))}
@@ -261,6 +269,10 @@ a.chipb{text-decoration:none}
 /* tres seres vivos con su figura no caben en una fila estrecha: en la sala 2, y en la 1 cuando hay más de dos, queda el
    nombre, que es lo que se lee (la figura está en el dibujo) */
 @media (max-width:480px){
+  /* y en «El camino» el nivel de certeza va debajo de la fecha, que al lado le quitaría el sitio al nombre; la fila sigue en 44 px */
+  .camino li button{padding:5.5px 10px}
+  .camino li small{line-height:16.5px;text-align:right}
+  .camino li small i{display:block;margin:0}
   body[data-vista="trio"] .ser .fig,.seres.varios .ser .fig{display:none}
   body[data-vista="trio"] .ser{padding:3px 6px;min-height:36px;justify-content:center;text-align:center}
   .seres.varios .ser{padding:3px 10px;min-height:36px}
@@ -343,11 +355,14 @@ a.chipb{text-decoration:none}
 .low #b-anadir.palabra{padding:0 10px}
 .low #b-anadir.signo{width:32px;padding:0}
 .low #respuestas .chipb{padding:5px 10px;font-size:12.5px}
-/* si además es estrecha, los botones de la ficha llevan el texto corto, que deja sitio a la lectura; y en la sala 2,
-   donde la lectura comparte fila con los seres vivos, se van los botones del encuadre (quedan el pellizco y el teclado) */
-@media (max-width:720px){
+/* los botones de la ficha llevan el texto corto en todos los móviles tumbados, que deja sitio a la lectura (con la muesca de un iPhone, de los 844
+   o 932 px quedan cien menos); y, si además es estrecho, en la sala 2, donde la lectura comparte fila con los seres vivos, se van los botones del
+   encuadre (quedan el pellizco y el teclado) */
+@media (max-width:960px){
   .low .acciones .largo{display:none}
   .low .acciones .corto{display:inline}
+}
+@media (max-width:720px){
   .low body[data-vista="trio"] .zoom{display:none}
 }
 /* y de las salas que no se están viendo queda solo el número (el nombre sigue ahí para quien no
