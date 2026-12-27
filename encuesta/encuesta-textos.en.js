@@ -142,7 +142,7 @@ const T = {
     'ayuda.arrastrar.que': 'the line in the funnel, for how many people are asked',
     'ayuda.tocar': 'Tap',
     'ayuda.tocar.que': 'a poll on the heap to pick out its thread; a summer to choose it; a huge poll to open its card',
-    'ayuda.vistas': 'change room',
+    'ayuda.vistas': 'switch rooms',
     'ayuda.lados': 'heads and tails; in the other rooms, the truth or which side answers more',
     'ayuda.altos': 'ask fewer people or more (with shift, in steps of ten)',
     'tecla.espacio': 'space',

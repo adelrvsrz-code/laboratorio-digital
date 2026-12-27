@@ -119,7 +119,7 @@ const T = {
     'ayuda.arrastrar': 'Drag',
     'ayuda.arrastrar.que': 'on the chart in room 2, to move through time',
     'ayuda.m': 'count or weigh',
-    'ayuda.vistas': 'change room',
+    'ayuda.vistas': 'switch rooms',
     'ayuda.flechas': 'in room 2, further back in time or closer to today (with shift, ten at a time)',
     'ayuda.altos': 'in room 2, your age',
     'tecla.espacio': 'space',

@@ -110,7 +110,7 @@ return {
     'ayuda.cascara': 'The peel. A round piece of the Earth, laid flat: either you cut it or you stretch it. The larger the piece, the more its edge falls short. The centre is always Madrid: with any other, the measurements would be the same.',
     'ayuda.arrastrar': 'Drag',
     'ayuda.arrastrar.que': 'move the piece across the map',
-    'ayuda.vistas': 'change room',
+    'ayuda.vistas': 'switch rooms',
     'ayuda.flechas': 'in room 1, move the piece one degree north or south (with Shift, 5); in room 2, move the slider, if the map belongs to its family; in room 3, change the radius',
     'ayuda.lados': 'in room 1, move it west or east; in room 2, go to the previous or the next map; in room 3, to the previous or the next marked radius',
     'ayuda.ce': 'send the piece back home or to the equator',

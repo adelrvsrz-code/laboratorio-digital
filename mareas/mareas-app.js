@@ -67,8 +67,9 @@ const suya = q => q.z, delDibujo = q => ms => MAREA.dibujo(q.v, ms);
    el puerto y la hora. p: el puerto; t: el instante; vivo: si es el de ahora mismo, que corre solo; mar: la manera de mirar el
    mapa. juega: si anda solo */
 const redondo = ms => clamp(round(ms / PASO) * PASO, T0, T1), ahora = () => redondo(Date.now());
-/* el tiempo que lleva cayendo se dice como lo da su mando, de cinco en cinco minutos: mientras cae, el siguiente */
-const enPasos = h => Math.ceil(h / CAIDA.paso) * CAIDA.paso;
+/* Lo que anda da sus cifras a pasos, y el mismo paso en el dibujo, en el pie y en la ficha: si no, en cada sitio se leería una cosa. El tiempo que
+   lleva cayendo, como lo da su mando, de cinco en cinco minutos: mientras cae, el siguiente. Y el mes que corre, las del mediodía de cada día */
+const enPasos = h => Math.ceil(h / CAIDA.paso) * CAIDA.paso, alDia = t => S.juega && S.vista === 'luna-y-sol' ? medianoche(t, P().tz) + DIA / 2 : t;
 const S = {
   W: 1, H: 1, mob: false, low: false, ancha: false, vista: 'caer',
   caer: INICIAL.caer, h: INICIAL.h, d: INICIAL.d, p: INICIAL.p, t: ahora(), vivo: true, mar: INICIAL.mar,
@@ -106,7 +107,7 @@ function measure(apretar) {
   dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (S.W * S.H)));
   const cw = round(S.W * dpr), ch = round(S.H * dpr);
   if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
-  letras++; disponer(); ponerPista(); S.dirty = true;
+  letras++; medido = lecturaDe = ''; disponer(); ponerPista(); S.dirty = true;
 }
 /* el alto que le queda al dibujo, y el que debe tener con i pasos ya dados; con todos, el que haya */
 const hueco = () => dock.getBoundingClientRect().top - arriba.getBoundingClientRect().bottom, minimo = i => (S.low ? BAJO : MINIMO[S.vista])[i] || 0;
@@ -240,7 +241,7 @@ function dibCaer() {
 function clavo(x, y, R) { const r = clamp(R * .12, 6, 17); disco(x, y, r + 2, FONDO); disco(x, y, r, '#b4bce0'); disco(x - r * .1, y - r * .1, r * .66, '#f4f6ff'); }
 /* clavada, lo que sube y baja el mar; desde fuera, lo que ha caído cada cosa, y desde la Tierra, lo que se separan de ella */
 function cifrasCaer(o, cx, y, R1, Q, f, c) {
-  const cae = a => MAREA.cae(a * MAREA.RT, 0, V.d, V.h / 60)[0], clavada = c > .5, desde = S.caer === 'tierra', m = MAREA.clavada(V.d); if (!clavada && !V.h) return;
+  const cae = a => MAREA.cae(a * MAREA.RT, 0, V.d, enPasos(V.h) / 60)[0], clavada = c > .5, desde = S.caer === 'tierra', m = MAREA.clavada(V.d); if (!clavada && !V.h) return;
   const l = clavada || desde ? [[T.f.cvMenos(clavada ? m1(m) : corta(cae(0) - cae(-1))), T.ui['cv.detras'], -1], [T.f.cvMas(clavada ? m1(m) : corta(cae(1) - cae(0))), T.ui['cv.delante'], 1]] : [[m0(cae(-1)), T.ui['cv.detras'], -1], [m0(cae(0)), T.ui['cv.tierra'], 0], [m0(cae(1)), T.ui['cv.delante'], 1]];
   ctx.save(); ctx.globalAlpha = clavada ? c : (1 - c) * abs(2 * f - 1);
   for (const [s, que, lado] of l) {
@@ -255,7 +256,7 @@ const corta = x => x < 10 ? m1(x) : m0(x);
 /* ---------- lo que se dice de un puerto a una hora ---------- */
 /* Las pleamares, las bajamares y los pasos de la Luna alrededor de un día, y las del mes: se buscan una vez y se guardan */
 const guarda = new Map();
-const guardado = (k, f) => { if (!guarda.has(k)) { if (guarda.size > 60) guarda.clear(); guarda.set(k, f()); } return guarda.get(k); };
+const guardado = (k, f) => { if (!guarda.has(k)) { if (guarda.size > 240) guarda.clear(); guarda.set(k, f()); } return guarda.get(k); };
 const cual = modo => modo === 'dibujo' ? delDibujo : suya;
 function tramo(q, t, modo) { const d = floor(t / DIA); return guardado(['tramo', q.id, modo, d].join(), () => MAREA.extremos(cual(modo)(q), (d - 2) * DIA, (d + 3) * DIA)); }
 function pasos(q, t) { const d = floor(t / DIA); return guardado(['pasos', q.id, d].join(), () => MAREA.pasos(q.lon, (d - 2) * DIA, (d + 3) * DIA)); }
@@ -361,9 +362,9 @@ function dibCorro() {
   o.xl = o.cx + o.ro * cos(am); o.yl = o.cy - o.ro * sin(am); luna(o.xl, o.yl, o.rl); if (cogida()) aro(o.xl, o.yl, o.rl + 5, '#fff', 1.6);
   /* En las esquinas: qué luna es y a cuánto está, y lo que sube y baja el mar por la Luna, por el Sol y por los dos. De cada renglón,
      lo que cabe */
-  const { px, alto } = o, di = (y, col, peso, x, ...l) => { fuente(px, peso); rotulo(cabe(l, aire(o, y) - x), o.tx + x, y, col); };
-  di(o.y + px, TINTA, 700, 0, T.fases[faseDe(P(), V.t)]); di(o.y + px + alto, TENUE, 500, 0, T.f.cvLuna(km(round(A.dl / 100) * 100)), km(round(A.dl / 100) * 100));
-  [[COL.luna, 'cvDeLuna', 1.5 * zl], [COL.ambar, 'cvDeSol', 1.5 * zs], [COL.cian, 'cvDeAmbos', MAREA.recorrido(A.dl, A.ds, e)]].forEach(([col, f, z], i) => { const y = o.y + o.h - 4 - (2 - i) * alto; if (i < 2) linea(o.tx, y - 4, o.tx + 14, y - 4, col, 2); else { ctx.fillStyle = 'rgba(94,224,255,.72)'; ctx.fillRect(o.tx, y - 9, 14, 10); } di(y, i < 2 ? TENUE : TINTA, i < 2 ? 500 : 700, 20, T.f[f](enCm(z)), enCm(z)); });
+  const { px, alto } = o, c = cielo(alDia(V.t)), lejos = km(round(c.A.dl / 100) * 100), di = (y, col, peso, x, ...l) => { fuente(px, peso); rotulo(cabe(l, aire(o, y) - x), o.tx + x, y, col); };
+  di(o.y + px, TINTA, 700, 0, T.fases[faseDe(P(), V.t)]); di(o.y + px + alto, TENUE, 500, 0, T.f.cvLuna(lejos), lejos);
+  [[COL.luna, 'cvDeLuna', 1.5 * MAREA.sube('luna', c.A.dl)], [COL.ambar, 'cvDeSol', 1.5 * MAREA.sube('sol', c.A.ds)], [COL.cian, 'cvDeAmbos', MAREA.recorrido(c.A.dl, c.A.ds, c.e)]].forEach(([col, f, z], i) => { const y = o.y + o.h - 4 - (2 - i) * alto; if (i < 2) linea(o.tx, y - 4, o.tx + 14, y - 4, col, 2); else { ctx.fillStyle = 'rgba(94,224,255,.72)'; ctx.fillRect(o.tx, y - 9, 14, 10); } di(y, i < 2 ? TENUE : TINTA, i < 2 ? 500 : 700, 20, T.f[f](enCm(z)), enCm(z)); });
 }
 /* si la Luna está bajo el ratón, o cogida */
 const cogida = () => S.raton === 'luna' || !!arr && arr.z.q === 'luna';
@@ -484,7 +485,7 @@ function disponer() {
 /* las cifras del panel, cuando hay sitio */
 function dibCifras() {
   const p = L.pan; if (!p || !p.cifras) return; const q = P(), w = (p.w - 24) / 2, y = p.y + p.tit + 38, px = 30, caja = (i, s, que) => cifra(s, p.x + i * (w + 24), y, w, TINTA, px, prose(que));
-  if (S.vista === 'luna-y-sol') { const c = cielo(V.t); caja(0, enCm(MAREA.recorrido(c.A.dl, c.A.ds, c.e)), T.ui['cv.recorrido']); caja(1, m2(delDia(q, S.t)), T.f.cvHoy(nombre(q.id))); return; }
+  if (S.vista === 'luna-y-sol') { const c = cielo(alDia(V.t)); caja(0, enCm(MAREA.recorrido(c.A.dl, c.A.ds, c.e)), T.ui['cv.recorrido']); caja(1, m2(delDia(q, S.t)), T.f.cvHoy(nombre(q.id))); return; }
   if (S.mar === 'acierto') { caja(0, porCien() ? T.f.cvDe(porCien()) : '…', T.ui['cv.partes']); caja(1, q.una ? T.ui['cv.una'] : rato(retrasoDe(q), 5), q.una ? T.f.cvUna(nombre(q.id)) : T.f.cvRetraso(nombre(q.id), retrasoDe(q) > 0)); return; }
   const d = marea(q, V.t, S.mar); caja(0, altura(V.real === 0 || V.real === 1 ? d.z : marea(q, V.t, 'real').z), T.f.cvAhora(nombre(q.id), d.sube));
   if (S.mar === 'real' && q.una) caja(1, T.ui['cv.una'], T.f.cvUna(nombre(q.id))); else if (d.va !== null) caja(1, rato(d.va, 5), T.f.cvVa(reloj(d.alta[0], q.tz), d.va > 0));
@@ -523,10 +524,10 @@ function lectura() {
   }
   const q = P(), n = nombre(S.p);
   if (S.vista === 'luna-y-sol') {
-    const c = cielo(S.t), m = elMes(q, S.t), k = faseDe(q, S.t), a = MAREA.recorrido(c.A.dl, c.A.ds, c.e), l = 1.5 * MAREA.sube('luna', c.A.dl);
+    const c = cielo(alDia(S.t)), m = elMes(q, S.t), k = faseDe(q, S.t), a = MAREA.recorrido(c.A.dl, c.A.ds, c.e), l = 1.5 * MAREA.sube('luna', c.A.dl);
     /* los demás días, lo que hace el Sol se ve comparando: con él y sin él, en los centímetros que se leen */
     const que = ['nueva', 'llena'].includes(k) ? 'juntos' : k.startsWith('cuarto') ? 'cruzados' : ['resta', 'igual', 'suma'][1 + Math.sign(round(100 * a) - round(100 * l))];
-    breve = T.f.lecDibujoC(T.fases[k], que, enCm(a)); return [T.f.lecDibujo(T.fases[k], que, enCm(a), enCm(l)), T.f.lecMes(n, m2(delDia(q, S.t)), escribe(local(m.viva[0], q.tz), { day: 'numeric' }), m2(m.viva[1]), escribe(local(m.muerta[0], q.tz), { day: 'numeric' }), m2(m.muerta[1]), q.atlas), T.ui[q.atlas ? 'lec.atlas' : 'lec.navega'], T.ui['lec.tarda']];
+    breve = T.f.lecDibujoC(T.fases[k], que, enCm(a)); return [T.f.lecDibujo(T.fases[k], que, enCm(a), enCm(l)), T.f.lecMes(n, m2(m.dias[new Date(local(S.t, q.tz)).getUTCDate() - 1][1]), escribe(local(m.viva[0], q.tz), { day: 'numeric' }), m2(m.viva[1]), escribe(local(m.muerta[0], q.tz), { day: 'numeric' }), m2(m.muerta[1]), q.atlas), T.ui[q.atlas ? 'lec.atlas' : 'lec.navega'], T.ui['lec.tarda']];
   }
   if (S.mar === 'acierto') return [porCien() ? T.f.lecAcierto(porCien()) : '', T.ui['lec.azar'], q.una ? T.f.lecUnaAlDia(n) : T.f.lecRetraso(n, rato(retrasoDe(q), 5), abs(retrasoDe(q)) < 2.5 * MIN ? 0 : retrasoDe(q))].filter(Boolean);
   const d = marea(q, S.t, S.mar), z = [m2(abs(d.z)), Math.sign(round(100 * d.z))], de = S.mar === 'dibujo' ? 'dibujo' : q.atlas ? 'atlas' : 'cuenta', s = [];
@@ -548,6 +549,14 @@ function ajustarLectura() {
   if (sobra()) txt(lecturaEl, '');
   const h = lecturaEl.getBoundingClientRect().height; if (h > altoLectura) { altoLectura = h; lecturaEl.style.minHeight = h + 'px'; }
 }
+/* La caída y el mes que corre dicen a cada paso cosas de otro largo. Al echarlos a andar, al pasar a otro mes o a otro puerto y cuando la interfaz se
+   vuelve a medir (measure), el pie se mide con todo lo que van a decir: medido solo con lo primero, crecía un renglón a medio camino y el dibujo
+   daba un salto */
+let medido = '';
+function medirAntes(q) {
+  const { h, t } = S, mide = () => { frases = lectura().map(prose); ajustarLectura(); }, m = S.vista === 'caer' ? null : elMes(q, t), k = m ? q.id + m.a : S.caer; if (k === medido) return; medido = k;
+  if (m) for (const [u] of m.dias) { S.t = u; mide(); } else for (S.h = CAIDA.max; S.h > 0; S.h -= CAIDA.paso) mide(); S.h = h; S.t = t;
+}
 /* un mando y su valor */
 const poner = (r, sal, v, s, mas) => { if (+r.value !== v) r.value = v; txt(sal, s); r.setAttribute('aria-valuetext', mas || s); };
 /* el mando del tiempo: en la sala 2, el día del mes; en la 3, los minutos del día, de diez en diez */
@@ -562,7 +571,7 @@ function pintar() {
     for (const [b, k] of [['#b-antes', 'antes'], ['#b-luego', 'luego']]) { const s = T.ui[k + (S.vista === 'mar' ? '.dia' : '.mes')]; if ($(b).getAttribute('aria-label') !== s) { $(b).setAttribute('aria-label', s); $(b).title = s; } }
   }
   const a = S.juega ? 'para' : 'anda'; if (bAnda.dataset.que !== a + S.vista) { bAnda.dataset.que = a + S.vista; bAnda.classList.toggle('va', S.juega); bAnda.setAttribute('aria-label', T.ui[S.juega ? 'para' : 'anda.' + S.vista]); bAnda.title = bAnda.getAttribute('aria-label'); }
-  if (!arr && !(S.juega && S.vista !== 'caer' && lecturaDe === clavelec())) { lecturaDe = clavelec(); frases = lectura().map(prose); ajustarLectura(); } if (S.ficha) pintarFicha();
+  if (!arr && !(S.juega && S.vista !== 'caer' && lecturaDe === clavelec())) { lecturaDe = clavelec(); if (S.juega && S.vista !== 'mar') medirAntes(q); frases = lectura().map(prose); ajustarLectura(); } if (S.ficha) pintarFicha();
   decir(S.juega || arr ? '' : frases.join(' '));
 }
 /* La lectura entera se le dice a quien usa un lector de pantalla cuando el cambio se asienta: con algo en marcha, o cogido, no hay nada que
@@ -576,7 +585,7 @@ function decir(s) {
 }
 /* mientras el mar anda, la lectura no se reescribe en cada fotograma: solo al cambiar de pleamar, de puerto o de manera de mirar, y no
    dice la altura, que cambia sin parar */
-let lecturaDe = ''; const clavelec = () => { if (S.vista === 'caer') return ''; const q = P(); if (S.vista === 'luna-y-sol') return [S.p, floor(local(S.t, q.tz) / DIA)].join(); const d = marea(q, S.t, S.mar === 'dibujo' ? 'dibujo' : 'real'); return [S.p, S.mar, S.juega, d.sube, d.alta && d.alta[0]].join(); };
+let lecturaDe = ''; const clavelec = () => { if (S.vista === 'caer') return ''; const q = P(); if (S.vista === 'luna-y-sol') return [S.p, S.juega, floor(local(S.t, q.tz) / DIA)].join(); const d = marea(q, S.t, S.mar === 'dibujo' ? 'dibujo' : 'real'); return [S.p, S.mar, S.juega, d.sube, d.alta && d.alta[0]].join(); };
 /* al cambiar algo: se pone al día la interfaz y se guarda; el dibujo va hacia lo que dice el estado (seguir) */
 function recalc() { V.ya = false; S.dirty = true; if (S.listo && !S.solo) quitarPista(); pintar(); guardarLuego(); }
 /* lo mismo cuando además cambia qué controles hay */
@@ -600,9 +609,8 @@ function andar() {
   if (S.vista === 'caer') { if (S.caer === 'clavada') { ponCaer('suelta'); return; } if (S.h >= CAIDA.max) alPrincipio(); }
   S.juega = true; recalc();
 }
-/* Sala 1. Al soltarla, cae desde el principio, con el pie ya tan alto como lo que vaya a decir en toda la caída: medido solo con lo primero que
-   dice encogía, y los mandos bajaban y volvían a subir con la Tierra ya cayendo */
-function alPrincipio() { for (S.h = CAIDA.max; S.h > 0; S.h -= CAIDA.paso) { frases = lectura().map(prose); ajustarLectura(); } S.h = V.h = 0; }
+/* Sala 1. Al soltarla, cae desde el principio */
+const alPrincipio = () => { S.h = V.h = 0; };
 function ponCaer(v) {
   if (v === S.caer) return; const cae = S.caer === 'clavada', foco = document.activeElement === $('#b-suelta'); S.caer = v;
   if (cae) { S.h = CAIDA.max; S.juega = !calma.matches; } else if (v === 'clavada') S.juega = false; rehacer();
@@ -636,7 +644,7 @@ const delAno = (q, y) => guardado(['ano', q.id, y].join(), () => { const E = MAR
 const tipo = q => { const f = MAREA.forma(q.o); return f < .25 ? 'dos' : f < 1.5 ? 'mixta' : f < 3 ? 'casi' : 'una'; };
 function datosFicha(id) {
   if (id === 'puerto') { const q = P(), y = ano(S.t, q.tz), [m, t] = delAno(q, y); return [['tipo', T.tipos[tipo(q)]], ...(q.una ? [] : [['retraso', T.f.retraso(rato(retrasoDe(q), 5), abs(retrasoDe(q)) < 2.5 * MIN ? 0 : retrasoDe(q))]]), ['mayor', T.f.mayor(m2(m), escribe(local(t, q.tz), { day: 'numeric', month: 'long', year: 'numeric' }))], ...(q.atlas ? [['lejos', km(q.d.km)]] : [['anos', T.f.anos(...q.d.a)]])]; }
-  if (id === 'dibujo') { const c = cielo(S.vista === 'caer' ? Date.now() : S.t); return [['luna', enCm(1.5 * MAREA.sube('luna', c.A.dl))], ['sol', enCm(1.5 * MAREA.sube('sol', c.A.ds))], ['distancia', km(round(c.A.dl / 100) * 100)]]; }
+  if (id === 'dibujo') { const c = cielo(S.vista === 'caer' ? Date.now() : alDia(S.t)); return [['luna', enCm(1.5 * MAREA.sube('luna', c.A.dl))], ['sol', enCm(1.5 * MAREA.sube('sol', c.A.ds))], ['distancia', km(round(c.A.dl / 100) * 100)]]; }
   if (id === 'acierto' && mapa.M) return [['mar', T.f.cvDe(porCien())], ['azar', T.f.cvDe(ent(100 * 2 * MAPA.HORAS / (2 * PI / MAREA.VEL.M2)))], ['tropico', T.f.cvDe(ent(100 * MAPA.parte(mapa.M, la => abs(la) < 30)))]];
   return [];
 }
