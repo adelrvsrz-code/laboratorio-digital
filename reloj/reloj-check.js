@@ -249,12 +249,57 @@ for (const [nombre, src] of [['reloj-app.js', app], ['reloj-fis.js', read('reloj
   if (/[áéíóúñ¿¡]/i.test(src.replace(/\/\*[\s\S]*?\*\//g, ''))) fail(nombre, 'parece llevar texto en español fuera de los comentarios (va en reloj-textos.<idioma>.js)');
 }
 if (/[áéíóúñ]/i.test(tpl.replace(/\{\{t:[^{}]*\}\}/g, '').replace(/<!--[\s\S]*?-->/g, ''))) fail('la plantilla parece llevar texto en español fuera de los marcadores');
+/* cualquier selector por id que escriba la lógica tiene que existir en la plantilla (los colores, que también empiezan por «#», no
+   cuentan). La cifra que hay junto a un mando es un <output>, que se anuncia solo detrás de la del propio mando: va oculta a la voz.
+   Y lo que se esconde a la vista (.sr) no se parte en renglones de una palabra */
+{ const ids = [...new Set([...app.matchAll(/['"`]#([a-z][\w-]*)(?=['"`\s>.,:\[])/g)].map(m => m[1]))].filter(id => !/^([0-9a-f]{3}|[0-9a-f]{6})$/.test(id)), salidas = [...tpl.matchAll(/<output [^>]*>/g)].map(m => m[0]);
+  if (ids.length < 30) fail('la comprobación ya no encuentra los ids que busca reloj-app.js:', ids.length);
+  for (const id of ids) if (!/-$/.test(id) && !tpl.includes('id="' + id + '"')) fail('reloj-app.js busca #' + id + ' y la plantilla no lo tiene');
+  if (salidas.length !== 2 || salidas.some(s => !/ aria-hidden="true"/.test(s))) fail('la cifra de cada mando debe llevar aria-hidden="true"');
+  if (!/\n\.sr\{[^}]*white-space:nowrap/.test(read('reloj-styles.css'))) fail('lo que va oculto a la vista (.sr) debe llevar white-space:nowrap'); }
+/* la memoria, siempre dentro de try/catch. Y un peso de letra que solo usa el dibujo llega cuando ya está pintado: hay que medir y pintar otra vez */
+{ const usos = (app.match(/localStorage\./g) || []).length, guardados = (app.match(/try\s*\{[^{}]*localStorage\./g) || []).length;
+  if (usos < 2 || usos !== guardados) fail('reloj-app.js debe usar localStorage dentro de try/catch, para leer y para guardar:', usos, guardados);
+  if (!/document\.fonts\.ready\.then\(\(\) => \{ measure\(\); \}\)/.test(app) || !/document\.fonts\.addEventListener\('loadingdone', \(\) => \{ measure\(\); \}\)/.test(app)) fail('reloj-app.js debe volver a pintar cuando llega una tipografía'); }
 
 /* ---------- 5. textos: un archivo por idioma; el español es la referencia ---------- */
 const base = {}; vm.createContext(base);
 vm.runInContext(fs.readFileSync(path.join(here, '..', 'base', 'base-fmt.js'), 'utf8') + '\nthis.BASEFMT = BASEFMT;', base);
 const langs = fs.readdirSync(here).map(f => (f.match(/^reloj-textos\.([a-z]{2})\.js$/) || [])[1]).filter(Boolean).sort((a, b) => (b === 'es') - (a === 'es') || a.localeCompare(b));
 if (langs[0] !== 'es') fail('falta reloj-textos.es.js');
+/* Lo que abre un enlace y la dirección que queda después, con las funciones de la lógica y sin navegador: lo que se sale va al extremo, lo que
+   no existe y lo de la otra sala no cuentan, y una sala que no existe no abre nada. Una altura o un tiempo que se lee como uno con nombre es ese,
+   exacto, y cada posición de los mandos vuelve a la suya. En la memoria van las dos salas */
+for (const lang of langs) {
+  const linea = de => (new RegExp('\\nconst ' + de + ' = [^\\n]*').exec(app) || [''])[0], enlace = (/\nfunction estado\(todo\) \{[\s\S]*?(?=\nfunction guardarLuego)/.exec(app) || [''])[0], c = vm.createContext({});
+  try {
+    vm.runInContext(fs.readFileSync(path.join(here, '..', 'base', 'base-fmt.js'), 'utf8') + '\n' + read('reloj-fis.js') + '\n' + read('reloj-data.js') + `\nconst F = BASEFMT('${lang}'), S = {};` + ['clamp', 'lapso', 'radioDe', 'ORB', 'ALT', 'SEG', 'DEC', 'aMando', 'deMando'].map(linea).join('') + enlace
+      + '\nthis.X = { S, ORB, aMando, deMando, alturaDe, tiempoDe, abre: (h, todo, dice = todo) => { const o = leer(h); if (!o) return null; aplicar(o, todo); return estado(dice); } };', c);
+  } catch (e) { fail('reloj-app.js: no se puede ejecutar aquí lo que lee y escribe el enlace:', e.message); break; }
+  const { S, ORB: orbitas, aMando, deMando, alturaDe, tiempoDe, abre } = c.X;
+  const IGUALES = ['relojes', 'relojes&h=400', 'relojes&h=3167', 'relojes&h=35786', 'relojes&h=12345', 'relojes&h=200', 'relojes&h=37000', 'posicion', 'posicion&rx=real', 'posicion&t=3600&rx=real', 'posicion&t=1', 'posicion&t=2.5', 'posicion&t=7654', 'posicion&t=31557600'];
+  const CAMBIAN = { 'relojes&h=20184': 'relojes', 'relojes&h=20183.6': 'relojes', 'relojes&h=3167.372': 'relojes&h=3167', 'relojes&h=99999': 'relojes&h=37000', 'relojes&h=0': 'relojes&h=200', 'relojes&h=-400': 'relojes&h=200', 'relojes&h=alta': 'relojes', 'relojes&h=': 'relojes', 'relojes&h=4e2': 'relojes', 'relojes&h': 'relojes',
+    'relojes&t=3600&rx=real': 'relojes', 'relojes&h=400&t=3600': 'relojes&h=400', 'relojes&__proto__=1&constructor=2': 'relojes', 'posicion&h=400': 'posicion', 'posicion&t=86401': 'posicion', 'posicion&t=3601&rx=real': 'posicion&t=3600&rx=real', 'posicion&t=0': 'posicion&t=1', 'posicion&t=999999999': 'posicion&t=31557600',
+    'posicion&t=ayer&rx=otro': 'posicion', 'posicion&rx=constructor': 'posicion', 'posicion&rx=real&t=60': 'posicion&t=60&rx=real' };
+  for (const [h, da] of IGUALES.map(h => [h, h]).concat(Object.entries(CAMBIAN))) if (abre(h) !== da) fail('el enlace #' + h, 'deja la dirección en', abre(h), 'y debería dejarla en', da);
+  for (const h of ['', 'xyz-invalido', 'constructor', '__proto__', '&h=400']) if (abre(h) !== null) fail('el enlace #' + h, 'abre algo y no es de ninguna sala');
+  for (const h of ['relojes&h=400&t=3600&rx=real', 'posicion&h=3167&rx=real']) if (abre(h, true) !== h) fail('en la memoria no caben las dos salas:', h, 'vuelve como', abre(h, true));
+  /* cada una de las dos por su lado: lo que llega de la otra sala no se queda esperando en ella, y lo que hay en ella no sale en la dirección */
+  for (const [h, da] of [['posicion&h=400', 'posicion'], ['relojes&t=60&rx=real', 'relojes']]) if (abre(h, false, true) !== da) fail('el enlace #' + h, 'cambia la otra sala sin que se vea:', abre(h, false, true));
+  for (const [h, da] of [['relojes&h=400&t=3600&rx=real', 'relojes&h=400'], ['posicion&h=400&t=3600', 'posicion&t=3600']]) if (abre(h, true, false) !== da) fail('la dirección lleva lo de la otra sala:', abre(h, true, false));
+  /* de 20184, de 3167 o de 86401 segundos salen la órbita y el tiempo exactos: así se marcan y se nombran */
+  for (const o of orbitas) for (const h of [Math.round(o.h), Math.round(o.h * 1e3) / 1e3]) { abre('relojes&h=' + h); if (S.h !== o.h) fail('#relojes&h=' + h, 'no abre la órbita', o.id, 'sino', S.h); }
+  for (const o of TIEMPOS) for (const t of [o.s, Math.round(o.s * 1.00001)]) { abre('posicion&t=' + t); if (S.t !== o.s) fail('#posicion&t=' + t, 'no abre el tiempo', o.id, 'sino', S.t); }
+  for (let h = ALTURA.min; h <= ALTURA.max; h += ALTURA.paso) if (Math.round(alturaDe(h)) !== h) { fail('el mando de la altura no puede quedarse en', h); break; }
+  for (let u = 0; u <= TIEMPO.pasos; u++) {
+    const t = tiempoDe(deMando(u)); abre('posicion&t=' + t);
+    if (aMando(t) !== u || S.t !== t) { fail(`el mando del tiempo no puede quedarse en la posición ${u}, o su enlace no vuelve a ella (${lang}): ${t}, ${S.t}`); break; }
+  }
+}
+/* y las notas del sitio aceptan los enlaces que escribe reloj-app.js y ninguno que no valga */
+{ const NOTASLIB = require('../notas/notas-lib.js'), EX = NOTASLIB.datos().EXPOS.reloj, d = NOTASLIB.expo('reloj');
+  for (const h of ['relojes', 'posicion', 'relojes&h=400', 'relojes&h=3167', 'relojes&h=37000', 'posicion&rx=real', 'posicion&t=3600&rx=real', 'posicion&t=2.5']) if (!EX.vale(d, h)) fail('notas-data.js rechaza un enlace que vale:', h);
+  for (const h of ['', 'reloj', 'relojes&h=199', 'relojes&h=99999', 'relojes&h=3167.372', 'relojes&h=', 'relojes&h', 'relojes&h=4e2', 'relojes&t=3600', 'relojes&rx=real', 'posicion&h=400', 'posicion&t=0', 'posicion&t=', 'posicion&rx=otro', 'posicion&rx=constructor', 'posicion&__proto__=1']) if (EX.vale(d, h)) fail('notas-data.js acepta un enlace que no vale:', h); }
 /* cifras que ciertos textos deben decir porque salen de los datos, de la física o del modelo; se redondean como en
    la aplicación: los microsegundos al día, con un decimal; lo que sale del modelo, con dos cifras */
 const paso = id => RECORRIDO.find(p => p.id === id) || {};
@@ -283,13 +328,14 @@ if (paso('dia').rx !== 'perfecto' || paso('real').rx !== 'real' || paso('fabrica
 if (paso('cruce').orb !== 'cruce' || paso('estacion').orb !== 'iss' || paso('lejos').orb !== 'geo' || ['dos', 'velocidad', 'altura'].some(id => paso(id).orb !== 'gps')) fail('las paradas de la sala 1 no están en la órbita de la que hablan');
 /* argumentos de prueba para las frases, ya escritos como los escribiría la base en cada idioma */
 const ARGS = F => {
-  const us = x => F.fmtMicro(x, 1), len = m => F.fmtLen(m), t = s => F.fmtTime(s);
+  const us = x => F.fmtMicro(x, 1), len = m => F.fmtLen(m), t = s => F.fmtTime(s), corto = F.fmtTimeSym(SIM.dia);
   return {
-    paso: [[3, 11]], mayus: [['x']], transcurrido: [['0', '5'], ['3', '11']],
+    paso: [[3, 11]], mayus: [['x']], transcurrido: [['0', '5'], ['3', '11']], cvPaso: [[corto]], cvPasoC: [[corto]], cvAlDia: [[F.fmtMicro(38.6e-6, 1, true, true)]],
     cvFix: [[len(16000)]], cvHora: [[t(38.6e-6)]], altura: [[len(20184e3)]],
     lecGana: [[us(38.6e-6), 'x'], [us(45.3e-6), '']], lecPierde: [[us(24.6e-6), 'x'], [us(3.1e-6), '']], lecIgual: [['x'], ['']],
     lecPartes: [[us(7.2e-6), us(45.8e-6)]], lecPartesIgual: [[us(20.1e-6)]], lecOrbita: [[len(20184e3), F.fmtHM(43082), F.fmtSpeed(3873.8)]],
     lecCorta: [[t(86400), len(11565)]], lecAdelanto: [[t(38.6e-6)]], lecPerfecto: [[len(16000)]], lecReal: [[len(.06)]], lecRealBien: [[]], lecAchaca: [[t(38.6e-6)]],
+    masPaso: [[t(SIM.dia)]], masQuieto: [[]], masCurva: [[len(Math.round(cruce.h) * 1e3), us(LG * DIA)]], masMovil: [[len(MOVIL)]], masHora: [[]],
   };
 };
 const texts = {}, summary = [], figSummary = [];
