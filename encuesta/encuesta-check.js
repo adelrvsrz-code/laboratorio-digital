@@ -279,7 +279,7 @@ const DEBE = {
   'ui «descripcion»': [N12, CIEN, DE_CIEN, 95], 'ui «subtitulo»': [DOS], 'ui «escena.moneda»': [DOS, CIEN], 'ui «escena.dos»': [CIS.length, MIL, DOS],
   'ui «sala.dos»': [DOS], 'ui «series»': [CIEN], 'ui «cien»': [TANDA], 'ui «mil»': [MIL], 'ui «anos»': [DOS],
   'ui «cv.haz»': [N12], 'ui «cv.haz.c»': [N12], 'ui «cv.gente»': [CIEN], 'ui «cv.cien»': [CIEN], 'ui «cv.conracha»': [R4], 'ui «cv.conracha.c»': [R4], 'ui «cv.conracha.cc»': [R4],
-  'ui «cv.noventa»': [95, 100], 'ui «cv.noventa.c»': [95, 100], 'ui «cv.noventa.cc»': [95, 100], 'ui «lec.todos»': [ENC.margen(.5, PAIS.pueblo, PAIS.pueblo)], 'ui «cv.pares»': [MIL], 'ui «cv.pares.c»': [MIL], 'ui «cv.serian»': [95], 'ui «cv.serian.c»': [95], 'ui «lec.solo»': [95, 100],
+  'ui «cv.noventa»': [95, 100], 'ui «cv.noventa.c»': [95, 100], 'ui «cv.noventa.cc»': [95, 100], 'ui «cv.cero»': [ENC.margen(.72, PAIS.ciudad, PAIS.ciudad)], 'ui «lec.todos»': [ENC.margen(.5, PAIS.pueblo, PAIS.pueblo)], 'ui «cv.pares»': [MIL], 'ui «cv.pares.c»': [MIL], 'ui «cv.serian»': [95], 'ui «cv.serian.c»': [95], 'ui «lec.solo»': [95, 100],
   'ui «ayuda.moneda»': [N12, CIEN, R4], 'ui «ayuda.dos»': [DOS, MIL], 'ui «ayuda.altos»': [10], 'ui «ayuda.espacio»': [MIL], 'ui «ayuda.c»': [CIEN], 'ui «ayuda.rigor»': [SALA2, MIL],
   'fichas.gente.n': [N12], 'fichas.gente.d': [2022, N12, GENTE, CIEN], 'fichas.gente.f': [2026],
   'fichas.sorteo.d': [4000, 1000, 3000], 'fichas.sorteo.f': [95, 100], 'fichas.cis.d': [CIS.length, DOS], 'fichas.cis.f': CIS.map(c => c.est), 'fichas.urnas.d': [21, DOS],
@@ -322,7 +322,7 @@ const PONE = { vaz: (c, n, de) => [n, de], paso: (i, n) => [i, n], dias: ([, a],
 /* y las que recibe y no dice: el lado que ha caído, lo que sobra cuando todos contestan por igual o la encuesta clava la verdad, y cuántas encuestas son, que la breve calla */
 const CALLA = { vaz: a => a.slice(1), veces: a => a[1] === 0 ? [] : a, cvEsta: a => a[1] === 0 ? [] : a, lecUrnasC: a => a.slice(1) };
 /* lo mismo dicho de más largo a más corto: el dibujo, y la lectura si no le cabe ni la primera frase, ponen lo primero que cabe */
-const CORTAS = [['ui', 'cv.haz', 'cv.haz.c'], ['ui', 'cv.haz.d', 'cv.haz.dc'], ['ui', 'cv.gente', 'cv.gente.c'], ['ui', 'cv.cien', 'cv.cien.c'], ['ui', 'cv.conracha', 'cv.conracha.c', 'cv.conracha.cc'], ['ui', 'cv.dentro', 'cv.dentro.c'], ['ui', 'cv.cis', 'cv.cis.c'], ['ui', 'cv.pares', 'cv.pares.c', 'cv.pares.cc'], ['ui', 'cv.serian', 'cv.serian.c'], ['ui', 'cv.noventa', 'cv.noventa.c', 'cv.noventa.cc'],
+const CORTAS = [['ui', 'cv.haz', 'cv.haz.c'], ['ui', 'cv.haz.d', 'cv.haz.dc'], ['ui', 'cv.gente', 'cv.gente.c'], ['ui', 'cv.cien', 'cv.cien.c'], ['ui', 'cv.conracha', 'cv.conracha.c', 'cv.conracha.cc'], ['ui', 'cv.dentro', 'cv.dentro.c'], ['ui', 'cv.cis', 'cv.cis.c'], ['ui', 'cv.pares', 'cv.pares.c', 'cv.pares.cc'], ['ui', 'cv.serian', 'cv.serian.c'], ['ui', 'cv.noventa', 'cv.noventa.c', 'cv.noventa.cc'], ['ui', 'cv.todos', 'cv.todos.c'],
   ['f', 'cvEstas', 'cvDe'], ['f', 'cvCada', 'cvDe'], ['f', 'cvMedias', 'cvMediasC', 'cvMediasCC'], ['f', 'cvSeparan', 'cvSeparanC'], ['f', 'cvUna', 'cvUnaC'], ['f', 'cvAl', 'cvAlC'], ['f', 'lecMargen', 'lecMargenC'], ['f', 'lecResponde', 'lecRespondeC'], ['f', 'lecUrnas', 'lecUrnasC']];
 /* los textos que se escriben en el dibujo: ninguno puede llevar «₂», que las tipografías no traen */
 const texts = {}, summary = [], figSummary = [], junto = d => [].concat(d).join(' | ');
