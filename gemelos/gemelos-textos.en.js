@@ -125,7 +125,7 @@ const T = {
     lecVuelta: (vel, reg) => `For someone riding along with the returning ship, the Earth comes to meet it at ${vel}, and the outbound ship was receding at ${reg}.`,
     lecAhora: (antes, despues, salto) => `At the turnaround, the ship’s “now” jumps from year ${antes} at home to year ${despues}: ${salto} that nobody on board counts.`,
     lecLuz: k => `While they move apart, each twin sees the other’s birthdays spaced ${k} further apart; while they close in, ${k} closer together.`,
-    lecCorta: vel => `With the satellite formula, that would take ${vel}.`,
+    lecCorta: vel => `With the satellite formula, it would take a speed of ${vel}.`,
     lecPuntos: (marca, casa, nave) => `There is ${marca}: ${casa} on the home line and ${nave} on the ship’s.`,
   },
 

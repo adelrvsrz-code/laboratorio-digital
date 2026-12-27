@@ -235,7 +235,11 @@ for (const k of ['cv.marcha', 'cv.quieto']) if (app.includes("'" + k + "'")) uiA
 for (const [nombre, src] of [['gemelos-app.js', app], ['gemelos-fis.js', read('gemelos-fis.js')], ['gemelos-data.js', read('gemelos-data.js')]]) {
   if (/[áéíóúñ¿¡]/i.test(src.replace(/\/\*[\s\S]*?\*\//g, ''))) fail(nombre, 'parece llevar texto en español fuera de los comentarios (va en gemelos-textos.<idioma>.js)');
 }
-if (/[áéíóúñ]/i.test(tpl.replace(/\{\{t:[^{}]*\}\}/g, '').replace(/<!--[\s\S]*?-->/g, ''))) fail('la plantilla parece llevar texto en español fuera de los marcadores');
+/* fuera de los marcadores y de los scripts, la plantilla no lleva más letras que los nombres de las teclas (<kbd>); y los rótulos
+   que no se ven (aria-label, title…) son marcadores */
+{ const limpio = tpl.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->|<kbd>[^<]*<\/kbd>/g, '');
+  for (const m of limpio.replace(/\{\{[^{}]*\}\}/g, '').matchAll(/>([^<]*)</g)) if (/\p{L}/u.test(m[1])) fail('la plantilla lleva texto fuera de los marcadores:', m[1].trim());
+  for (const m of limpio.matchAll(/\s(aria-label|title|alt|placeholder)="([^"]*)"/g)) if (/\p{L}/u.test(m[2].replace(/\{\{[^{}]*\}\}/g, ''))) fail('la plantilla lleva un rótulo sin marcador:', m[0].trim()); }
 
 const css = read('gemelos-styles.css'), codigo = app.replace(/\/\*[\s\S]*?\*\//g, '');
 /* La cifra que hay junto a un mando es un <output>, que se anuncia solo detrás de la del propio mando: va oculta a la voz. Y lo que se esconde a la
@@ -253,6 +257,10 @@ const css = read('gemelos-styles.css'), codigo = app.replace(/\/\*[\s\S]*?\*\//g
   if (usos < 2 || usos !== guardados) fail('gemelos-app.js debe usar localStorage dentro de try/catch, para leer y para guardar:', usos, guardados); }
 /* un peso de letra que solo usa el dibujo llega cuando ya está pintado: sin esto, algún rótulo se queda con la letra del sistema */
 if (!/document\.fonts\.ready\.then\(\(\) => \{ measure\(\); \}\)/.test(app) || !/document\.fonts\.addEventListener\('loadingdone', \(\) => \{ measure\(\); \}\)/.test(app)) fail('gemelos-app.js debe volver a pintar cuando llega una tipografía');
+/* los pasos de aprieto y sus mínimos: cada clase existe en los estilos, y los mínimos bajan */
+{ const m = /const APRIETO = \[([^\]]*)\], MINIMO = \{([^}]*)\}/.exec(app), clases = m ? [...m[1].matchAll(/'(\w+)'/g)].map(x => x[1]) : [];
+  if (clases.length < 3 || clases.some(c => !css.includes('.' + c + ' ') && !css.includes('.' + c + '.'))) fail('gemelos-app.js y gemelos-styles.css no hablan de los mismos pasos de aprieto');
+  for (const v of VISTAS) { const l = m && new RegExp(v + ': \\[([\\d, ]+)\\]').exec(m[2]), n = l ? l[1].split(',').map(Number) : []; if (n.length !== clases.length || n.some((x, i) => i && x >= n[i - 1])) fail('los mínimos de la sala', v, 'deben ser uno por paso y de más a menos'); } }
 
 /* ---------- 6. textos: un archivo por idioma; el español es la referencia ---------- */
 const base = {}; vm.createContext(base);
@@ -306,8 +314,8 @@ for (const lang of langs) {
   for (const k of uiTpl) if (!(k in T.ui)) err('la plantilla pide el texto «' + k + '»');
   for (const k of uiApp) if (!(k in T.ui)) err('gemelos-app.js pide el texto «' + k + '»');
   for (const k of fApp) if (!(k in T.f)) err('gemelos-app.js pide la frase', k);
-  for (const k of Object.keys(T.ui)) if (!uiTpl.includes(k) && !uiApp.includes(k)) console.log('aviso:', file, 'tiene un texto que nadie usa:', k);
-  for (const k of Object.keys(T.f)) if (!fApp.includes(k)) console.log('aviso:', file, 'tiene una frase que nadie usa:', k);
+  for (const k of Object.keys(T.ui)) if (!uiTpl.includes(k) && !uiApp.includes(k)) err('tiene un texto que nadie usa:', k);
+  for (const k of Object.keys(T.f)) if (!fApp.includes(k)) err('tiene una frase que nadie usa:', k);
   for (const [grupo, ids] of [['velocidades', velIds], ['medido', medidas.map(o => o.id)], ['desde', DESDE]]) {
     if (!same(Object.keys(T[grupo] || {}), ids)) err(grupo, 'no coincide con los datos'); else for (const id of ids) str(T[grupo][id], grupo + '.' + id);
   }

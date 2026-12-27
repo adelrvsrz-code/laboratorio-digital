@@ -6,7 +6,7 @@ const ir = async (t, p, hash) => { await p.eval(h => new Promise(ya => { if (loc
    para otra visita. Y lo que encuentra quien recorre la página sin verla: la lectura, si no se le calla, y lo que la sigue escondido */
 const ve = p => p.eval(() => {
   const M = window.__mira, d = M.q('dialog[open],#cartela.open'), hay = e => e.getClientRects().length && !e.matches('[aria-hidden=true]') ? M.T(e.textContent) : '', lectura = M.q('#lectura'), en = s => M.q(s + ' [aria-pressed=true]').dataset.v;
-  return { hash: location.hash.slice(1), sala: document.body.dataset.vista, vel: M.T(M.q('#r-vel').getAttribute('aria-valuetext') || ''), v: M.q('#r-v').value, d: M.q('#r-d').value, desde: en('#s-desde'), capa: en('#s-capa'), parado: M.q('#b-pausa').classList.contains('parado'),
+  return { hash: location.hash.slice(1), sala: document.body.dataset.vista, vel: M.T(M.q('#r-vel').getAttribute('aria-valuetext') || ''), v: M.q('#r-v').value, d: M.q('#r-d').value, mandos: ['#r-vel', '#r-v', '#r-d'].map(s => M.q(s).value).join(' y '), desde: en('#s-desde'), capa: en('#s-capa'), parado: M.q('#b-pausa').classList.contains('parado'),
     lee: M.T(lectura.textContent), sinVer: [lectura, M.q('#lec-mas')].map(hay).filter(Boolean).join(' '), abierto: d ? d.id : '', foco: document.activeElement.id, guardado: localStorage.getItem('gemelos:estado') };
 });
 /* lo que se oye tras un cambio: lo que queda en la región en el acto y lo que dice cuando se asienta */
@@ -67,14 +67,15 @@ module.exports = {
         for (const h of van) { await ir(t, p, h); const { sinVer } = await ve(p); l.push(['#' + h, sinVer]); if (!i) dibujado.push([h, (await rotulos(p)).map(x => x.s).filter(s => !/^\+|^c$|^1( 000)? k?m\/s$| tic/.test(s)), sinVer]); }      /* sin las escalas de la gráfica ni la cuenta de los relojes, que no para */
         await t.pulsa(p, '#b-tour'); for (let i = 0; i < 10; i++) { await t.quieto(p, 100); l.push(['en la parada ' + (i + 1), (await ve(p)).sinVer]); if (i < 9) await p.eval(clic, '#c-next'); } return { l, dibujado };
       });
-      const tamanos = [t.MESA, raton(1920, 1000), t.MOVIL, dedo(320, 480), dedo(640, 360)], [mesa, ...otras] = await Promise.all(tamanos.map(lee)), cifras = s => s.match(/\d+(?:[ .,]\d+)*/g) || [];
+      const tamanos = [t.MESA, raton(1920, 1000), t.MOVIL, dedo(320, 480), dedo(480, 320)], [mesa, ...otras] = await Promise.all(tamanos.map(lee)), cifras = s => s.match(/\d+(?:[ .,]\d+)*/g) || [];
       for (const [h, l, s] of mesa.dibujado) { const hay = cifras(s), faltan = l.flatMap(cifras).filter(c => !hay.includes(c)), puntos = !h.startsWith('viaje') || l.some(x => /(un punto|one dot) .*/.test(x) && s.includes(/(un punto|one dot) .*/.exec(x)[0])); t.exige(l.length > 4 && l.some(x => /\d/.test(x)) && !faltan.length && puntos, `en #${h}, de lo que dicen los rótulos (${l.join(' / ')}) no se encuentra ${faltan.join(', ') || 'cada cuánto va un punto'}: «${s}»`); }
       for (const [donde, s] of mesa.l) { const f = frases(s), dos = f.find((x, i) => f.indexOf(x) !== i); t.exige(f.length > 3 && !dos, `${donde} se encuentra ${dos ? `dos veces «${dos}»` : `solo «${s}»`}`); }
       const orden = s => frases(s).sort().join(' '); otras.forEach(({ l }, i) => l.forEach(([donde, s], j) => t.exige(orden(s) === orden(mesa.l[j][1]), `${donde}, a ${tamanos[i + 1].ancho} × ${tamanos[i + 1].alto} se encuentra «${s}», y en una pantalla grande, «${mesa.l[j][1]}»`)));
     },
     /* La cifra de la lectura no va nunca sola: detrás, si está calculada o si, a esa velocidad, además se ha medido. Donde no cabe entera, la lectura se
-       acorta, pero no se corta ni se queda en blanco, en todo el mando y con todas las opciones; ni se queda sin eso. */
-    'cada cifra dice si está medida': t => Promise.all([t.MESA, t.MOVIL, dedo(360, 640), dedo(320, 568), dedo(844, 390), dedo(568, 320), dedo(480, 320)].map(m => t.usa(m, { hash: 'luz', calma: true }, async p => {
+       acorta, pero no se corta ni se queda en blanco, en todo el mando y con todas las opciones; ni se queda sin eso. Se mira sin movimiento reducido,
+       que tiene dos botones menos y le deja más sitio. */
+    'cada cifra dice si está medida': t => Promise.all([t.MESA, t.MOVIL, dedo(360, 640), dedo(320, 568), dedo(844, 390), dedo(568, 320), dedo(480, 320)].map(m => t.usa(m, { hash: 'luz' }, async p => {
       await t.quieto(p, 300); const [n, medidas, mal] = await p.eval(async () => {
         const M = window.__mira, e = M.q('#lectura'), z = M.q('#lec-z'), mal = [], medidas = [], van = VELOCIDADES.map(o => 'luz&vel=' + o.id); for (let w = -16; w <= 4; w += .5) van.push('luz&w=' + w);
         for (const v of ['', '&v=0.1&d=20', '&v=0.99&d=11']) for (const desde of DESDE) for (const capa of CAPAS) van.push(`viaje${v}&desde=${desde}&capa=${capa}`);
@@ -116,8 +117,8 @@ module.exports = {
         await p.eval(() => history.replaceState(null, '', location.pathname)); await p.recarga(); await t.quieto(p, 300); await estan('al volver sin enlace');
         /* tampoco al llegar con una sala que no existe: se abre lo guardado, y la dirección lo dice */
         await p.eval(() => history.replaceState(null, '', '#ritmo')); await p.recarga(); await t.quieto(p, 300); r = await ve(p); t.exige(r.hash === suyo, `al llegar con #ritmo, con ${r.guardado} guardado, se ve #${r.hash}`, p);
-        /* y un cambio en la otra sala que dura menos de lo que se tarda en guardar, tampoco */
-        await p.eval(() => { for (const s of ['#t-viaje', '#s-capa [data-v="luz"]', '#t-luz']) window.__mira.q(s).click(); }); await t.quieto(p, 700); r = await ve(p); t.exige(r.hash === suyo && /capa=luz/.test(r.guardado), `una opción elegida deprisa en la otra sala no se guarda: hay ${r.guardado}`, p);
+        /* y un cambio en la otra sala, con tres teclas que se pulsan antes de soltar la primera, tampoco */
+        await p.eval(() => { for (const key of ['2', 'c', '1']) document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })); }); await t.quieto(p, 700); r = await ve(p); t.exige(r.hash === suyo && /capa=luz/.test(r.guardado), `una opción elegida deprisa en la otra sala no se guarda: se ve #${r.hash} y hay ${r.guardado}`, p);
       }), t.usa(t.MESA, { hash: habia, calma: true }, async p => {
         await t.quieto(p, 300, 8000); for (const sel of ['#b-help', '#b-notas', '#b-tour']) {
           await ir(t, p, habia); await t.pulsa(p, sel); await ir(t, p, 'no-existe'); let r = await ve(p); t.exige(r.abierto, `con ${sel} pulsado, una dirección que no existe lo cierra`, p);
@@ -149,13 +150,14 @@ module.exports = {
         await t.pulsa(p, '#b-tour'); await p.eval(n => { for (let i = 0; i < n; i++) window.__mira.q('#c-next').click(); }, n); await t.quieto(p, 700); const b = await ve(p), debia = await p.eval(n => RECORRIDO[n].vista, n);
         t.exige(b.abierto === 'cartela' && b.sala === debia && b.hash !== a.hash, `en la parada ${n + 1} se ve #${b.hash}`, p); t.exige(b.guardado === a.guardado, `en la parada ${n + 1} se guarda ${b.guardado}, y había ${a.guardado}`, p);
         await cierra(p); await t.quieto(p, 700); const c = await ve(p); t.exige(!c.abierto && c.hash === de[sala] && (sala !== 'luz' || c.sinVer === a.sinVer), `al cerrarlo ${como} se ve #${c.hash}, «${c.lee.slice(0, 90)}», y tendría que ser #${de[sala]}`, p);
+        if (sala) t.exige(c.mandos === a.mandos, `al cerrarlo ${como} los mandos están en ${c.mandos}, y estaban en ${a.mandos}`, p);
         if (i < 4) t.exige(c.foco === 'b-tour' && c.guardado === todo, `al cerrarlo ${como}, el foco queda en «${c.foco}» y está guardado ${c.guardado}`, p); if (!sala) return;
         for (const s of ['viaje', 'luz']) { await t.pulsa(p, '#t-' + s); await t.quieto(p, 700); const r = await ve(p); t.exige(r.hash === de[s], `cerrado ${como}, en #t-${s} se ve #${r.hash} y había #${de[s]}`, p); }
       })));
       await Promise.all([t.usa(t.MESA, { calma: true }, async p => {
         await t.quieto(p, 300); await t.pulsa(p, '#b-tour'); await p.eval(() => { for (let i = 0; i < 6; i++) window.__mira.q('#c-next').click(); }); await t.quieto(p, 700); const b = await ve(p); t.exige(b.abierto && b.sala === 'viaje' && b.guardado === null, `en una primera visita, en la séptima parada se ve #${b.hash} y se guarda ${b.guardado}`, p);
         await p.tecla('Escape'); await t.quieto(p, 700); const r = await ve(p); t.exige(!r.abierto && r.hash === 'luz' && r.guardado === null, `en una primera visita, al cerrarlo se ve #${r.hash} y se guarda ${r.guardado}`, p);
-        await p.eval(() => { for (const s of ['#velocidades [data-v="iss"]', '#b-tour']) window.__mira.q(s).click(); }); await t.quieto(p, 700); const { guardado } = await ve(p); t.exige(guardado === 'luz&vel=iss', `lo último que se cambió antes de abrirlo no se guarda: hay ${guardado}`, p);
+        await p.eval(() => { for (const key of ['ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'r']) document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })); }); await t.quieto(p, 700); const { guardado } = await ve(p); t.exige(guardado === 'luz&vel=iss', `lo último que se cambió antes de abrirlo no se guarda: hay ${guardado}`, p);
         /* la parada 6 tiene la misma dirección que lo que se estaba viendo, pero no lo mismo en la otra sala: al recargar después de cerrarlo tampoco se pierde */
         await p.tecla('Escape'); await t.pulsa(p, '#t-viaje'); await t.quieto(p, 700); const a = await ve(p); await t.pulsa(p, '#b-tour'); await p.eval(() => { for (let i = 0; i < 5; i++) window.__mira.q('#c-next').click(); }); await t.quieto(p, 700); const z = await ve(p); t.exige(z.abierto && z.hash === a.hash && a.hash === 'viaje', `en la sexta parada se ve #${z.hash}, y antes #${a.hash}`, p);
         await p.tecla('Escape'); await t.quieto(p, 700); await p.recarga(); await t.quieto(p, 300); await t.pulsa(p, '#t-luz'); await t.quieto(p, 700); const y = await ve(p); t.exige(y.hash === 'luz&vel=iss', `cerrado el recorrido y recargada, la otra sala es #${y.hash}`, p);
