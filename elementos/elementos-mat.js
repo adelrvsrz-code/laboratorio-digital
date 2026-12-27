@@ -1,5 +1,5 @@
 /* Cuentas de «Dónde se forjó cada elemento»: dónde va cada casilla de la tabla, cómo se reparte un elemento entre las
-   fraguas, de qué está hecha una cosa (en masa y en átomos), qué parte de ella puso cada fragua y el mosaico en el
+   fraguas y qué le da otro estudio, de qué está hecha una cosa (en masa y en átomos), qué parte de ella puso cada fragua y el mosaico en el
    que cada elemento ocupa lo que le toca. Funciones puras, sin DOM y sin leer los datos (se les pasan): se cargan
    igual en el navegador y en Node (elementos-check.js). */
 const MAT = (() => {
@@ -41,6 +41,18 @@ function reparto(sim, Z, D) {
   const suma = (k, v) => { if (v > 0) partes[k] = (partes[k] || 0) + v; };
   suma(debil ? R.sDebil : R.s, q[0]); suma(R.r, q[1]); suma(R.p, q[2]);
   return redondear(partes, R.paso);
+}
+
+/* La fragua que más pone en un reparto; a partes iguales, la que va antes en el orden de las casillas. */
+const mayor = (rep, D) => D.FRAGUAS.map(f => f.id).filter(k => rep[k]).sort((a, b) => rep[b] - rep[a])[0];
+/* Lo que otro estudio le da a esa misma fragua: { f, v, de }. v, en %, redondeado como el reparto, o [del, al] si son varios
+   modelos, que va como lo dan; de, quién lo dice. El escrito a mano, si lo hay; si no, el que sale de la segunda tabla, que
+   solo separa las capturas rápidas de las lentas. null si no hay otro. */
+function otro(sim, Z, D) {
+  const rep = reparto(sim, Z, D), R = D.REGLA, q = D.OTRO[sim], r = D.SEGUNDA[sim], cerca = x => Math.round(x / R.paso + 1e-9) * R.paso;
+  if (!rep || !q && r == null) return null;
+  if (q) return { f: q[0], v: Array.isArray(q[1]) ? q[1].slice() : cerca(q[1]), de: q[2] };
+  const f = mayor(rep, D); return { f, v: cerca((f === R.r ? r : 1 - r) * 100), de: D.FUENTES[D.FUENTES.length - 1] };
 }
 
 /* ---------- de qué está hecha una cosa ---------- */
@@ -90,6 +102,18 @@ function cuenta(partes, repartoDe) {
   for (const el of Object.keys(partes)) { const r = repartoDe(el); for (const f of Object.keys(r)) out[f] = (out[f] || 0) + partes[el] * r[f] / 100; }
   return out;
 }
+/* Lo mismo para una sola fragua y con las cifras de los otros estudios: [del, al], iguales si ninguno da varios modelos. En cada
+   elemento, la fragua que más pone lleva la suya y las demás se reparten lo que queda en la proporción de antes; si no había más, lo que
+   pierde no se le da a ninguna, porque no se sabe de cuál es. otroDe(símbolo): lo que devuelve `otro`, o null si no hay con qué. */
+function cuentaOtra(partes, repartoDe, otroDe, f) {
+  const out = [0, 0];
+  for (const el of Object.keys(partes)) {
+    const r = repartoDe(el), o = otroDe(el), queda = o ? 100 - r[o.f] : 0;
+    const l = !o ? [r[f] || 0] : [].concat(o.v).map(v => o.f === f ? v : queda ? (r[f] || 0) / queda * (100 - v) : 0);
+    out[0] += partes[el] * Math.min(...l) / 100; out[1] += partes[el] * Math.max(...l) / 100;
+  }
+  return out;
+}
 
 /* ---------- el mosaico ---------- */
 /* Reparte el rectángulo (x, y, w, h) entre los elementos de `items`, [{ id, v }] con v > 0 y de mayor a menor, de modo
@@ -122,5 +146,5 @@ function mosaico(items, x, y, w, h) {
   return out;
 }
 
-return { posicion, redondear, reparto, formula, logeps, masas, atomos, cuenta, mosaico };
+return { posicion, redondear, reparto, mayor, otro, formula, logeps, masas, atomos, cuenta, cuentaOtra, mosaico };
 })();

@@ -11,10 +11,10 @@ const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
 const igual = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol;
 const suma = a => a.reduce((s, x) => s + x, 0);
 
-const NOMBRES = 'MAT, VISTAS, FRAGUAS, ACENTO, SIMBOLOS, PESOS, LIGEROS, HELIO, SRP, REGLA, SIN, NIVELES, NIVEL, APUNTES, VIDAS, SOLAR, COSAS, MODOS, CAPAS, INICIO, MOSAICO, CERTEZAS, NOTAS, RECORRIDO';
+const NOMBRES = 'MAT, VISTAS, FRAGUAS, SIMBOLOS, PESOS, LIGEROS, HELIO, SRP, REGLA, OTRO, SEGUNDA, FUENTES, SIN, NIVELES, NIVEL, APUNTES, VIDAS, SOLAR, COSAS, MODOS, CAPAS, INICIO, MOSAICO, CERTEZAS, NOTAS, RECORRIDO';
 const ctx = {}; vm.createContext(ctx);
 vm.runInContext(read('elementos-mat.js') + '\n' + read('elementos-data.js') + '\nthis.X = { ' + NOMBRES + ' };', ctx);
-const X = ctx.X, { MAT, VISTAS, FRAGUAS, ACENTO, SIMBOLOS, PESOS, LIGEROS, HELIO, SRP, REGLA, SIN, NIVELES, NIVEL, APUNTES, VIDAS, SOLAR, COSAS, MODOS, CAPAS, INICIO, MOSAICO, CERTEZAS, NOTAS, RECORRIDO } = X;
+const X = ctx.X, { MAT, VISTAS, FRAGUAS, SIMBOLOS, PESOS, LIGEROS, HELIO, SRP, REGLA, OTRO, SEGUNDA, FUENTES, SIN, NIVELES, NIVEL, APUNTES, VIDAS, SOLAR, COSAS, MODOS, CAPAS, INICIO, MOSAICO, CERTEZAS, NOTAS, RECORRIDO } = X;
 const fIds = FRAGUAS.map(f => f.id), Z = s => SIMBOLOS.indexOf(s) + 1;
 const r5 = x => Math.round(x / 5) * 5;
 
@@ -60,6 +60,17 @@ const r5 = x => Math.round(x / 5) * 5;
   const cu = MAT.cuenta({ H: .5, C: .5 }, s => ({ H: { bb: 100 }, C: { peq: 50, gra: 50 } }[s]));
   if (!igual(cu.bb, .5) || !igual(cu.peq, .25) || !igual(cu.gra, .25)) fail('cuenta no reparte bien un caso sencillo');
 }
+/* lo que da otro estudio, en un mundo de tres elementos: A lo hace entero una fragua; B, dos; C, dos y por igual */
+{
+  const D = { FRAGUAS: [{ id: 'u' }, { id: 'l' }, { id: 'r' }], LIGEROS: { A: { l: 100 }, B: { u: 40, l: 60 }, C: { l: 50, r: 50 }, N: { u: 100 } }, SRP: { P: [.3, .7, 0], Q: [.7, .3, 0] },
+    REGLA: { s: 'l', r: 'r', p: 'u', debil: [0, 0], sDebil: 'u', paso: 5 }, OTRO: { A: ['l', 62.4, 'x'], B: ['l', [33, 72], 'y'], W: ['l', 50, 'x'] }, SEGUNDA: { C: .3, P: .62, Q: .42 }, FUENTES: ['x', 'y', 'z'] };
+  const dan = { A: { f: 'l', v: 60, de: 'x' }, B: { f: 'l', v: [33, 72], de: 'y' }, C: { f: 'l', v: 70, de: 'z' }, P: { f: 'r', v: 60, de: 'z' }, Q: { f: 'l', v: 60, de: 'z' }, N: null, W: null, Z: null };
+  for (const e of Object.keys(dan)) if (JSON.stringify(MAT.otro(e, 40, D)) !== JSON.stringify(dan[e])) fail('otro da para', e, JSON.stringify(MAT.otro(e, 40, D)), 'y debería dar', JSON.stringify(dan[e]));
+  if (MAT.mayor({ r: 50, l: 50 }, D) !== 'l' || MAT.mayor({ u: 5, r: 95 }, D) !== 'r') fail('la fragua que más pone es la de la parte mayor y, a partes iguales, la que va antes');
+  const p = { A: .5, B: .3, N: .2 }, rd = e => D.LIGEROS[e], od = e => MAT.otro(e, 40, D), casos = { l: [.5 * .6 + .3 * .33, .5 * .6 + .3 * .72], u: [.3 * .28 + .2, .3 * .67 + .2], r: [0, 0] };
+  for (const f of Object.keys(casos)) { const c = MAT.cuentaOtra(p, rd, od, f); if (!igual(c[0], casos[f][0]) || !igual(c[1], casos[f][1])) fail('cuentaOtra da para', f, c.join(' a '), 'y debería dar', casos[f].join(' a ')); }
+  const c = MAT.cuentaOtra(p, rd, () => null, 'l'), d = MAT.cuenta(p, rd).l; if (!igual(c[0], d) || !igual(c[1], d)) fail('cuentaOtra sin otros estudios debería dar lo mismo que cuenta');
+}
 /* el mosaico: cada tesela con su área, todas dentro del rectángulo y sin pisarse */
 function mosaicoBien(items, w, h, que) {
   const r = MAT.mosaico(items, 10, 20, w, h), total = suma(items.map(o => o.v)), ids = Object.keys(r);
@@ -87,10 +98,12 @@ function mosaicoBien(items, w, h, que) {
 /* ---------- 2. datos ---------- */
 if (!same(VISTAS, ['tabla', 'balanza'])) fail('VISTAS debe tener tabla y balanza');
 const idOk = id => /^[a-z0-9-]+$/.test(id);
+const css = read('elementos-styles.css'), tinte = (css.match(/--tint:(#[0-9a-f]{6});/) || [])[1];
 if (FRAGUAS.length !== 6 || new Set(fIds).size !== 6 || fIds.some(id => !idOk(id))) fail('FRAGUAS debe tener seis fraguas con ids distintos');
 {
-  const colores = FRAGUAS.map(f => f.color).concat([ACENTO]);
-  if (colores.some(c => !/^#[0-9a-f]{6}$/.test(c)) || new Set(colores).size !== colores.length) fail('cada fragua y el acento necesitan un color distinto, #rrggbb');
+  const colores = FRAGUAS.map(f => f.color).concat([tinte]);
+  if (colores.some(c => !/^#[0-9a-f]{6}$/.test(c)) || new Set(colores).size !== colores.length) fail('cada fragua y el acento (--tint, en elementos-styles.css) necesitan un color distinto, #rrggbb');
+  if (css.split('--tint:').length !== 2 || read('elementos-app.js').includes('--tint')) fail('el acento es el de lo elegido y no cambia: se declara una vez, en elementos-styles.css');
   if (FRAGUAS.filter(f => f.lugar === false).length !== 1 || FRAGUAS.find(f => f.lugar === false).id !== REGLA.r) fail('la única fragua de lugar en debate debe ser la de las capturas rápidas');
 }
 if (SIMBOLOS.length !== 118 || new Set(SIMBOLOS).size !== 118 || SIMBOLOS.some(s => !/^[A-Z][a-z]?$/.test(s))) fail('SIMBOLOS debe tener 118 símbolos distintos');
@@ -127,6 +140,7 @@ if (!(REGLA.debil[0] === 33 && REGLA.debil[1] === 37 && REGLA.s === 'peq' && REG
    otros modelos dieciséis años antes. No tienen por qué coincidir (por eso el reparto es una estimación), pero sí
    parecerse: se mide cuánto se separan y en qué elementos cambia el proceso que domina. */
 const SIMMERER = {
+  Ga: [.431, .569], Ge: [.516, .484],
   As: [.785, .215], Se: [.655, .345], Br: [.833, .167], Kr: [.437, .563], Rb: [.499, .501], Sr: [.110, .890], Y: [.281, .719], Zr: [.191, .809],
   Nb: [.324, .676], Mo: [.323, .677], Ru: [.610, .390], Rh: [.839, .161], Pd: [.555, .445], Ag: [.788, .212], Cd: [.499, .501], In: [.678, .322],
   Sn: [.225, .775], Sb: [.839, .161], Te: [.803, .197], I: [.944, .056], Xe: [.796, .204], Cs: [.850, .150], Ba: [.147, .853], La: [.246, .754],
@@ -139,7 +153,7 @@ const pesados = Object.keys(SRP);
 let srpPeor = 0, simPeor = ['', 0], simMedia = 0; const simCambia = [];
 {
   if (!same(pesados, con.filter(s => Z(s) >= 33))) fail('SRP debe tener justo los elementos con reparto desde el arsénico');
-  if (!same(Object.keys(SIMMERER), pesados)) fail('la segunda tabla debe tener los mismos elementos que SRP');
+  if (!same(Object.keys(SIMMERER), pesados.concat('Ga', 'Ge'))) fail('la segunda tabla debe tener los mismos elementos que SRP, el galio y el germanio');
   for (const s of pesados) {
     const q = SRP[s], t = suma(q); srpPeor = Math.max(srpPeor, Math.abs(t - 1));
     if (q.length !== 3 || q.some(v => !(v >= 0 && v <= 1)) || Math.abs(t - 1) > .0025) fail('la fila de', s, 'en SRP no suma 1:', t.toFixed(3));
@@ -156,6 +170,28 @@ let srpPeor = 0, simPeor = ['', 0], simMedia = 0; const simCambia = [];
   for (const s of ['Eu', 'Ir', 'Pt', 'Au', 'Th', 'U']) if (!(rep[s].rap >= 90)) fail(s, 'debería venir casi todo de capturas rápidas');
   for (const s of ['Sr', 'Ba', 'Pb']) if (!(rep[s].peq >= 85)) fail(s, 'debería venir casi todo de estrellas pequeñas');
 }
+/* Lo que da otro estudio, al lado de cada reparto que no está establecido. Hasta el zinc, tecleado otra vez con las cifras de
+   cada fuente, y con la cuenta que las lleva a un tanto por ciento de la fragua que más pone:
+     He    helio primordial de Pitrou et al. 2018 entre el protosolar
+     Li    lo que en Prantzos 2012 queda para las estrellas de poca masa en sus dos modelos
+     B     lo que daba el cociente que se venía citando para los rayos cósmicos, boro-11 entre boro-10 = 2,5, con el 4,02 de los meteoritos
+     C N F estrellas de poca masa e intermedia en el modelo de Prantzos et al. 2018
+     Fe    lo que atribuyen a las enanas blancas Timmes et al. 1995 (un tercio) y Matteucci y Greggio 1986
+     P     el cociente entre lo retardado y lo inmediato de Weinberg et al. 2019; S V Co, la parte de las supernovas de colapso con metales solares
+           de Weinberg et al. 2022 (tabla 4); los demás, la de Griffith et al. 2022 (tabla 1), y en Cr, Mn y Ni, lo que le falta para 1 */
+{
+  const colapso = { galah: { Na: .53, Al: .91, Si: .73, K: .66, Ca: .60, Sc: .63, Ti: .78, Cr: .50, Mn: .37, Ni: .53, Cu: .60, Zn: .73 }, apogee22: { S: .923, V: .735, Co: .672 }, apogee19: { P: 1 / (1 + 1.6) } };
+  const deben = { He: ['bb', .24709 / SOLAR.Y * 100, 'pitrou'], Li: ['peq', [50, 70], 'prantzos12'], B: ['rc', (1 + 2.5) / (1 + 4.02) * 100, 'antes'], C: ['peq', 100 / 3, 'prantzos18'], N: ['peq', 45, 'prantzos18'], F: ['peq', 100 / 3, 'prantzos18'], Fe: ['ena', [100 / 3, 70], 'hierro'] };
+  for (const de of Object.keys(colapso)) for (const e of Object.keys(colapso[de])) { const f = MAT.mayor(rep[e], X); deben[e] = [f, (f === 'ena' ? 1 - colapso[de][e] : colapso[de][e]) * 100, de]; }
+  if (!same(Object.keys(OTRO), Object.keys(deben))) fail('OTRO no tiene los elementos que debe');
+  for (const e of Object.keys(OTRO)) {
+    const a = OTRO[e], b = deben[e] || [], l = q => [].concat(q[1] == null ? [] : q[1]);
+    if (a[0] !== b[0] || a[2] !== b[2] || l(a).length !== l(b).length || l(a).some((v, i) => Math.abs(v - l(b)[i]) > .5)) fail('OTRO.' + e, 'dice', JSON.stringify(a), 'y su fuente,', JSON.stringify(b));
+    if (Array.isArray(a[1]) && !(a[1][0] < a[1][1])) fail('OTRO.' + e, 'debe ir de menos a más');
+  }
+  if (!same(Object.keys(SEGUNDA), con.filter(e => Z(e) >= 31 && Z(e) <= 83)) || Object.keys(SEGUNDA).some(e => SEGUNDA[e] !== SIMMERER[e][0])) fail('SEGUNDA no es la fracción de capturas rápidas de la segunda tabla, del galio al bismuto');
+  if (!same(FUENTES, [...new Set(Object.values(OTRO).map(q => q[2]))].concat(FUENTES[FUENTES.length - 1])) || Object.values(OTRO).some(q => q[2] === FUENTES[FUENTES.length - 1])) fail('FUENTES debe nombrar a quienes se citan en OTRO y, la última, a la de SEGUNDA');
+}
 /* los que no tienen reparto, y por qué */
 {
   const todos = SIN.cadena.concat(SIN.lab);
@@ -171,6 +207,17 @@ const CUANTOS = { ref: con.filter(s => nivelDe(s) === 'ref').length, est: con.fi
   if (new Set(lista).size !== lista.length || lista.some(s => !rep[s])) fail('NIVEL nombra un elemento dos veces o uno sin reparto');
   for (const s of NIVEL.ref) if (Object.keys(rep[s]).length !== 1) fail('un origen establecido debe ser de una sola fragua, y', s, 'tiene', JSON.stringify(rep[s]));
   if (!same(NIVEL.deb, ['Li', 'F'].concat(SIMBOLOS.slice(30, 40)))) fail('en debate deben estar el litio, el flúor y del galio al circonio');
+}
+/* las estadísticas de esas segundas cifras, que dicen la nota «Lo que da otro estudio», la parada de la certeza y la lectura */
+const otros = con.filter(s => nivelDe(s) !== 'ref').map(s => ({ s, Z: Z(s), niv: nivelDe(s), o: MAT.otro(s, Z(s), X) })), OT = {};
+{
+  if (NIVEL.ref.some(s => MAT.otro(s, Z(s), X))) fail('un origen establecido no lleva la cifra de otro estudio');
+  if (!same(otros.filter(q => !q.o).map(q => q.s), ['Cl', 'Ar'])) fail('solo deberían quedarse sin otro estudio el cloro y el argón, y se quedan', otros.filter(q => !q.o).map(q => q.s).join(' '));
+  for (const { s, o } of otros) if (o && (o.f !== MAT.mayor(rep[s], X) || !FUENTES.includes(o.de) || [].concat(o.v).some(v => !(v > 0 && v <= 100)) || !Array.isArray(o.v) && o.v % REGLA.paso)) fail('lo que da otro estudio para', s, 'no es una parte válida de la fragua que más pone:', JSON.stringify(o));
+  const una = otros.filter(q => q.o && !Array.isArray(q.o.v)).map(q => Object.assign(q, { d: Math.abs(q.o.v - rep[q.s][q.o.f]) })), media = f => { const l = una.filter(f); return Math.round(suma(l.map(q => q.d)) / l.length); };
+  Object.assign(OT, { total: otros.length, con: otros.filter(q => q.o).length, media: media(() => true), ligeros: media(q => q.Z <= 30), pesados: media(q => q.Z >= 41), est: media(q => q.niv === 'est'), menos: una.filter(q => q.o.v < 50).map(q => q.s) });
+  if (una.slice().sort((a, b) => b.d - a.d)[0].s !== 'P' || rep.P.gra !== 100 || !(MAT.otro('P', 15, X).v < 50)) fail('el apunte del fósforo dice que es donde más se separan los estudios, del todo a menos de la mitad');
+  if (!OT.menos.includes('C') || !OT.menos.includes('N')) fail('la nota «Lo que da otro estudio» nombra el carbono y el nitrógeno entre los que bajan de la mitad');
 }
 for (const s of Object.keys(APUNTES)) if (!SIMBOLOS.includes(s) || !idOk(APUNTES[s])) fail('APUNTES nombra un elemento que no existe o un id no válido:', s);
 const apunteIds = [...new Set(Object.values(APUNTES))];
@@ -195,14 +242,25 @@ const cIds = COSAS.map(c => c.id), CO = {};
 if (!same(cIds, ['solar', 'tierra', 'mar', 'aire', 'cuerpo', 'anillo']) || cIds[0] !== 'solar') fail('COSAS debe tener las seis cosas, de la mayor a la menor');
 for (const c of COSAS) {
   if (!c.solar && (!['masa', 'moles'].includes(c.unidad) || !Array.isArray(c.receta) || !c.receta.length || c.receta.some(q => q.length !== 2 || !(q[1] > 0)))) { fail('la cosa', c.id, 'no tiene una receta válida'); continue; }
-  const m = MAT.masas(c, X), n = MAT.atomos(m, PESOS), propio = c.origen || {}, repDe = s => propio[s] || rep[s];
-  for (const s of Object.keys(propio)) if (!m[s] || suma(Object.values(propio[s])) !== 100 || Object.keys(propio[s]).some(k => !fIds.includes(k))) fail('el origen propio de', s, 'en', c.id, 'no vale');
+  const m = MAT.masas(c, X), n = MAT.atomos(m, PESOS), propio = c.origen || {}, repDe = s => rep[propio[s] || s];
+  for (const s of Object.keys(propio)) if (!m[s] || !rep[propio[s]]) fail('el origen propio de', s, 'en', c.id, 'no vale');
   if (!igual(suma(Object.values(m)), 1, 1e-9) || !igual(suma(Object.values(n)), 1, 1e-9)) fail('las partes de', c.id, 'no suman 1');
   if (Object.keys(m).some(s => !rep[s])) fail('la cosa', c.id, 'lleva un elemento sin reparto');
   const cm = MAT.cuenta(m, repDe), cn = MAT.cuenta(n, repDe);
   if (!igual(suma(Object.values(cm)), 1, 1e-9) || !igual(suma(Object.values(cn)), 1, 1e-9)) fail('la cuenta por fraguas de', c.id, 'no suma 1');
   const lista = p => Object.keys(p).map(s => ({ id: s, v: p[s] })).sort((a, b) => b.v - a.v);
   CO[c.id] = { masa: { p: m, cuenta: cm, lista: lista(m) }, atomos: { p: n, cuenta: cn, lista: lista(n) } };
+  /* la cuenta con los otros estudios, por otro camino: se rehace el reparto de cada elemento con la segunda cifra (con la primera y con la
+     última de las que dan varios modelos) y se cuenta como siempre. La fragua que más pone solo cambia en el aire, como dicen las NOTAS */
+  for (const modo of MODOS) {
+    const q = CO[c.id][modo], otroDe = s => { const de = propio[s] || s; return nivelDe(de) === 'ref' ? null : MAT.otro(de, Z(de), X); }, varios = Object.keys(q.p).filter(s => otroDe(s) && Array.isArray(otroDe(s).v));
+    const rehecho = cual => s => { const r = repDe(s), o = otroDe(s); if (!o) return r; const v = [].concat(o.v)[varios.includes(s) ? cual[varios.indexOf(s)] : 0], resto = 100 - r[o.f]; return Object.fromEntries(Object.keys(r).map(f => [f, f === o.f ? v : r[f] * (100 - v) / resto])); };
+    const cuentas = Array.from({ length: 2 ** varios.length }, (_, i) => MAT.cuenta(q.p, rehecho(varios.map((s, k) => i >> k & 1))));
+    const orden = fIds.filter(f => q.cuenta[f]).sort((a, b) => q.cuenta[b] - q.cuenta[a]), otras = Object.fromEntries(orden.map(f => [f, MAT.cuentaOtra(q.p, repDe, otroDe, f)]));
+    for (const f of orden) if (!igual(otras[f][0], Math.min(...cuentas.map(k => k[f]))) || !igual(otras[f][1], Math.max(...cuentas.map(k => k[f])))) fail('la cuenta de', c.id, modo, 'con los otros estudios no sale igual por otro camino en', f);
+    q.otra = otras[orden[0]];
+    if ((c.id !== 'aire') !== orden.slice(1).every(f => otras[f][1] < q.otra[0])) fail('con los otros estudios, la fragua que más pone debería cambiar en el aire y en ninguna más:', c.id, modo);
+  }
   for (const modo of MODOS) for (const [w, h] of [[1180, 460], [366, 300], [500, 190]]) {
     const items = CO[c.id][modo].lista.filter(o => o.v * w * h >= .6);
     mosaicoBien(items, w, h, `${c.id} ${modo} ${w}×${h}:`);
@@ -216,7 +274,7 @@ const receta = id => Object.fromEntries((COSAS.find(c => c.id === id) || { recet
   if (!igual(sales, 35.16504, 1e-6) || !igual(suma(Object.values(mar)), 1000, 1e-6)) fail('las sales del agua de mar deberían sumar la salinidad de referencia, 35,165 04 g/kg, y con el agua, 1 000 g:', sales.toFixed(5));
   if (Math.abs(suma(Object.values(aire)) - 100) > .01 || !(aire.Ar > .9 && aire.Ar < 1)) fail('la receta del aire debería sumar 100 % y tener casi un 1 % de argón');
   const aireCosa = COSAS.find(c => c.id === 'aire');
-  if (!aireCosa.origen || JSON.stringify(aireCosa.origen.Ar) !== JSON.stringify(rep.K)) fail('el argón del aire debe llevar el origen del potasio');
+  if (JSON.stringify(aireCosa.origen) !== '{"Ar":"K"}') fail('el argón del aire debe llevar el origen del potasio');
   if (Math.abs(suma(Object.values(cuerpo)) - 70000) > 100 || cuerpo.H !== 7000 || !(cuerpo.Fe < 5)) fail('la receta del cuerpo debería sumar unos 70 kg, con 7 de hidrógeno y menos de 5 g de hierro');
   if (anillo.Au !== 18 / 24 * 100 || suma(Object.values(anillo)) !== 100 || anillo.Ag !== anillo.Cu) fail('el anillo debería tener 18 partes de oro de 24, y el resto a medias');
   if (CO.solar && (CO.solar.masa.lista[2].id !== 'O' || CO.solar.atomos.lista[2].id !== 'O')) fail('el oxígeno debería ser el tercer elemento del sistema solar, en masa y en número');
@@ -239,6 +297,7 @@ for (const o of NOTAS) {
 const cifrasDe = id => (NOTAS.find(o => o.id === id) || { cifras: [] }).cifras;
 const exige = (id, lista) => { for (const c of lista) if (!cifrasDe(id).some(x => igual(x, c, 1e-9 * Math.max(1, Math.abs(c))))) fail('la nota', id, 'debería declarar la cifra', c, 'y declara', cifrasDe(id).join(' ')); };
 exige('reparto', [REGLA.paso]);
+exige('otros', [OT.total, OT.con, 2004, OT.media, OT.ligeros, OT.pesados, OT.menos.length, pcNum(cu('cuerpo', 'masa', 'gra')), pcNum(CO.cuerpo.masa.otra[1]), pcNum(cu('aire', 'masa', 'peq')), pcNum(CO.aire.masa.otra[1])]);
 exige('helio', [HELIO.primordial * 100, SOLAR.Y * 100, LIGEROS.He.bb]);
 exige('cuerpo', [1975, Math.round(suma(Object.values(receta('cuerpo'))) / 1e4) * 10, receta('cuerpo').H / 1e3, pcNum(parte('cuerpo', 'masa', 'H')), pcNum(parte('cuerpo', 'atomos', 'H'))]);
 exige('argon', [Math.round(receta('aire').Ar)]);
@@ -251,6 +310,7 @@ if (Math.round(PESOS.Au / PESOS.Cu) !== 3) fail('un átomo de oro debería pesar
 if (LIGEROS.N.peq !== 75 || LIGEROS.C.peq !== 50 || LIGEROS.B.rc !== 75 || LIGEROS.F.peq !== 50) fail('los textos dicen «tres cuartas partes» del nitrógeno y del boro y «la mitad» del carbono y del flúor');
 for (const s of ['Cr', 'Mn', 'Ni']) if (JSON.stringify(LIGEROS[s]) !== JSON.stringify(LIGEROS.Fe)) fail('la nota «De dónde sale el reparto» dice que el', s, 'lleva la cifra del hierro');
 { const s = SIMBOLOS.slice(SIMBOLOS.indexOf('O'), SIMBOLOS.indexOf('Zn') + 1), n = s.filter(e => (LIGEROS[e].gra || 0) > 50).length; if (!(n > s.length / 2 && n < s.length)) fail('entre el oxígeno y el zinc, las estrellas grandes deberían poner «la mayor parte» y no todo: mandan en', n, 'de', s.length); }
+{ const n = con.filter(e => Object.keys(rep[e]).length > 1).length; if (!(n > con.length / 2 && n < con.length)) fail('la parada «Un mapa de procedencias» dice que la mayoría de los elementos sale de más de una fragua, y son', n, 'de', con.length); }
 if (!(LIGEROS.Fe.ena > 50) || !(cu('cuerpo', 'masa', 'ena') < .01)) fail('más de la mitad del hierro debería venir de enanas blancas, y en el cuerpo ser muy poco');
 if (!(rep.Au.rap >= 90 && rep.Sr.peq >= 85 && rep.Ba.peq >= 85)) fail('el oro debería venir casi todo de capturas rápidas, y el estroncio y el bario, de estrellas pequeñas');
 if (!(cu('aire', 'masa', 'peq') > .5)) fail('más de la mitad del aire, a peso, debería venir de estrellas pequeñas');
@@ -276,6 +336,9 @@ for (const v of VISTAS) if (!tpl.includes('id="t-' + v + '"') || !tpl.includes('
 for (const v of MODOS.concat(CAPAS)) if (!tpl.includes('data-v="' + v + '"')) fail('la plantilla debe tener el botón', v);
 if (!tpl.includes('body data-vista="' + VISTAS[0] + '"')) fail('la plantilla debe arrancar en la primera vista');
 if (!/<p class="lee">[^\n]*\{\{EXPO:cuerpo\}\}/.test(tpl) || !app.includes("$$('#d-help p:not(.errores):not(.lee), #d-help dd')) el.textContent")) fail('el enlace de la ayuda con «El censo de tu cuerpo» va en un párrafo .lee, y la lógica no debe reescribirlo: lo dejaría sin enlace');
+/* Orca guarda si un nodo tiene texto, y cuando el foco llega al último botón mira el de al lado, que es la región viva y suele estar vacía:
+   lo que se escribe en ella poco después se lo calla. Sin aria-atomic lee lo que ha entrado, y no el nodo entero, y no le pasa */
+if (!/<div id="live" class="sr" role="status" aria-live="polite" aria-atomic="false"><\/div>/.test(tpl)) fail('la región viva debe llevar aria-atomic="false", o Orca se calla lo que cambian los botones de al lado');
 const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]))];
 /* los textos que elementos-app.js pide con la clave escrita entera, T.ui['clave'], y las frases, T.f.nombre */
 const uiApp = [...new Set([...app.matchAll(/T\.ui\[['"]([^'"]+)['"]\]/g)].map(m => m[1]))];
@@ -287,7 +350,6 @@ for (const [nombre, src] of [['elementos-app.js', app], ['elementos-mat.js', rea
 if (/[áéíóúñ]/i.test(tpl.replace(/\{\{t:[^{}]*\}\}/g, '').replace(/<!--[\s\S]*?-->/g, ''))) fail('la plantilla parece llevar texto en español fuera de los marcadores');
 if (!app.includes("CLAVE = 'elementos:estado'")) fail('la clave de localStorage debe ser elementos:estado');
 /* el lienzo solo se dibuja cuando algo cambia: si no se entera de que ha llegado una tipografía, se queda con la de reserva */
-if (!/let l = frases\.filter\(\(f, i\) => !i \|\| AVISOS\.includes\(f\)\);/.test(app)) fail('elementos-app.js: donde la lectura no cabe entera, la frase que dice cuánto se sabe del reparto va antes que las demás');
 if (!/document\.fonts\.addEventListener\('loadingdone'/.test(app)) fail('elementos-app.js debe volver a dibujar cuando termina de cargarse una tipografía (loadingdone), no solo con fonts.ready');
 
 /* ---------- 4. textos: un archivo por idioma; el español es la referencia ---------- */
@@ -318,7 +380,7 @@ const DEBE = {
   'pasos.enanas.d': [LIGEROS.Fe.ena],
   'pasos.rapidas.d': [2017, 130e6, 2025],
   'pasos.sin.d': [sinRep.length, 1952],
-  'pasos.certeza.d': [CUANTOS.ref, CUANTOS.deb],
+  'pasos.certeza.d': [CUANTOS.ref, OT.est, CUANTOS.deb],
   'pasos.solar.d': [Math.round((SOLAR.X + SOLAR.Y) * 1000) / 10, pcNum(cu('solar', 'masa', 'bb')), 1, unoDe(cu('solar', 'masa', 'rap'))],
   'pasos.cuerpo.d': [pcNum(cu('cuerpo', 'masa', 'gra')), pcNum(cu('cuerpo', 'masa', 'peq')), pcNum(cu('cuerpo', 'masa', 'bb')), 5],
   'pasos.atomos.d': [pcNum(cu('cuerpo', 'atomos', 'bb')), 100, 13.8e9, pcNum(cu('cuerpo', 'atomos', 'gra')), Math.round(cu('cuerpo', 'atomos', 'peq') * 100)],
@@ -338,10 +400,13 @@ const ARGS = (F, T) => {
     parteDe: [[F.pct(.95, 0), 'x']], cvParte: [[F.pct(.95, 0), 'x']], cvCosa: [['x', 'y']], cvCuantos: [['x', '7']],
     quien: [['x', 'Au', '79']], fichaSub: [['Au', '79']], fichaFragua: [['38', '21']], fichaMayor: [['O, Ne']], fichaAlgo: [['C, N']],
     lecTabla: [['118', '83']], lecDuran: [['35']], lecFragua: [['x', '38', '21']], lecElemento: [['x', F.pct(.95, 0) + ' y']], lecResto: [[lista]], lecSin: [['x']],
-    lecCerteza: [['7', '64', '12']], lecCertezaBreve: [['7', '64', '12']], lecOtros: [['35']], lecNivel: [['x', 'y']], lecCuenta: [['x', 'y', F.pct(.76, 0) + ' z']],
+    lecCerteza: [['7', '64', '12']], lecCertezaBreve: [['7', '64', '12']], lecOtros: [['35']], lecMedia: [['10']], lecCuenta: [['x', 'y', F.pct(.76, 0) + ' z']],
     deMasa: [['x']], deAtomos: [['x']], lecParte: [['x', F.pct(.61, 0), 'y']],
-    lecRazonMasa: [['x', F.fmtCount(4e6), 'y']], lecRazonAtomos: [['x', F.fmtCount(1e11), 'y']], lecNada: [['x', 'y']],
-    lecOrigen: [[lista]], lecAusente: [['x', 'y']],
+    lecRazonMasa: Object.values(T.cosas).map(c => ['x', F.fmtCount(4e6), c.de]), lecRazonAtomos: Object.values(T.cosas).map(c => ['x', F.fmtCount(1e11), c.de]), lecNada: [['x', 'y']],
+    lecOrigen: [[lista]], lecAusente: [['x', 'y']], lecAusenteBreve: [['x']], lecFraguaBreve: [['x', '38', '21']],
+    fichaOtro: [[F.pct(.35, 0), 'x', 'y']], fichaIgual: [[F.pct(.95, 0), 'x', 'y']], fichaEntre: [['50', F.pct(.7, 0), 'x', 'y']],
+    cerOtro: [['x', F.pct(.35, 0)]], cerIgual: [['x']], cerEntre: [['x', '50', F.pct(.7, 0)]], cerSolo: [['x']], cerCuenta: [['x', F.pct(.79, 0)]], cerCuentaIgual: [['x']], cerCuentaEntre: [['x', '71', F.pct(.83, 0)]],
+    parteCer: [['x', 'Y']], masNiveles: [['x', 'y']], masParte: [[F.pct(.61, 0), 'x']], masDibujo: [[lista]],
   };
 };
 const texts = {}, summary = [], figSummary = [];
@@ -369,7 +434,8 @@ for (const lang of langs) {
       for (const k of Object.keys(t)) if (!campos.some(c => c[0] === k)) err(`${g}.${id}`, 'tiene un campo desconocido:', k);
     }
   };
-  grupo('fraguas', fIds, [['n', 2], ['corto', 2], ['de', 4], ['d', 40]]);
+  grupo('fraguas', fIds, [['n', 2], ['corto', 2], ['de', 4], ['deCorto', 4], ['d', 40]]);
+  grupo('fuentes', FUENTES);
   grupo('sin', Object.keys(SIN), [['n', 2], ['d', 40]]);
   grupo('cosas', cIds, [['n', 2], ['de', 4], ['d', 10]]);
   grupo('elementos', SIMBOLOS);
@@ -388,13 +454,18 @@ for (const lang of langs) {
   /* todos los textos de este idioma, con su nombre */
   const todos = Object.keys(T.ui).map(k => ['ui «' + k + '»', T.ui[k]]);
   for (const g of ['fraguas', 'sin', 'cosas', 'notas', 'pasos']) for (const id of Object.keys(T[g] || {})) for (const k of Object.keys(T[g][id])) todos.push([`${g}.${id}.${k}`, T[g][id][k]]);
-  for (const g of ['elementos', 'apuntes']) for (const k of Object.keys(T[g] || {})) todos.push([g + '.' + k, T[g][k]]);
+  for (const g of ['elementos', 'fuentes', 'apuntes']) for (const k of Object.keys(T[g] || {})) todos.push([g + '.' + k, T[g][k]]);
   for (const g of ['niveles', 'cert']) for (const k of Object.keys(T[g] || {})) if (Array.isArray(T[g][k])) todos.push([g + '.' + k, T[g][k].join(' | ')]);
   const args = ARGS(F, T);
   for (const k of Object.keys(T.f)) {
     if (typeof T.f[k] !== 'function') continue;
     if (!args[k]) { err('elementos-check.js no tiene argumentos de prueba para la frase', k); continue; }
-    args[k].forEach((a, i) => { const s = T.f[k](...a); if (typeof s !== 'string' || !s.trim() || /undefined|NaN|\[object/.test(s)) err('f.' + k, 'no da un texto válido:', s); todos.push([`f.${k} (caso ${i + 1})`, s]); });
+    args[k].forEach((a, i) => { const s = T.f[k](...a); if (typeof s !== 'string' || !s.trim() || /undefined|NaN|\[object/.test(s)) err('f.' + k, 'no da un texto válido:', s);
+      if (lang === 'es' && /ill(ón|ones) (?!del? )\p{L}/u.test(s)) err('f.' + k, 'un millón de algo lleva su «de»:', s); todos.push([`f.${k} (caso ${i + 1})`, s]); });
+    /* cada frase dice todo lo que recibe: el dato que no sale es una cifra, una fuente o un nivel que se pierde. Y un «del … al …» va de menos a más */
+    const a = args[k][0], dicho = T.f[k](...a);
+    a.forEach((v, j) => { if (typeof v === 'string' && T.f[k](...a.map((w, i) => i === j ? w + 'q' : w)) === dicho) err('f.' + k, 'no dice uno de los datos que recibe, el', j + 1); });
+    if (/Entre$/.test(k)) { const [menos, mas] = a.filter(v => /^\d/.test(v)).map(v => dicho.indexOf(v)); if (!(menos >= 0 && menos < mas)) err('f.' + k, 'debe ir de menos a más, y dice', dicho); }
   }
   T.todos = Object.fromEntries(todos);
   /* cada texto que cita un dato debe decir su cifra */
@@ -424,7 +495,8 @@ const pct = x => (x * 100).toPrecision(3).replace(/\.?0+$/, m => /\./.test(m) ? 
 console.log(`reparto: ${con.length} elementos con origen y ${sinRep.length} sin él; establecido en ${CUANTOS.ref}, estimación en ${CUANTOS.est}, en debate en ${CUANTOS.deb}`);
 console.log('fraguas (algo; más de la mitad): ' + FRAGUAS.map(f => `${f.id} ${con.filter(s => rep[s][f.id]).length}; ${con.filter(s => rep[s][f.id] > 50).length}`).join(' · '));
 console.log(`pesados: ${pesados.length} filas de s, r y p, que suman 1 con un error de hasta ${srpPeor.toFixed(3)}; frente a la segunda tabla, la parte r cambia ${simMedia.toFixed(3)} de media y ${simPeor[1].toFixed(3)} como mucho (${simPeor[0]}); el proceso que domina cambia en ${simCambia.join(', ')}`);
-for (const c of COSAS) if (CO[c.id]) console.log(`${c.id}: ` + MODOS.map(m => `${m}: ` + FRAGUAS.filter(f => CO[c.id][m].cuenta[f.id] >= 5e-4).map(f => `${f.id} ${pct(CO[c.id][m].cuenta[f.id])}`).join(', ')).join(' | '));
+console.log(`otro estudio: en ${OT.con} de ${OT.total}; se aparta ${OT.media} puntos de media (${OT.ligeros} hasta el zinc, ${OT.pesados} desde el niobio, ${OT.est} en las estimaciones) y da menos de la mitad en ${OT.menos.join(', ')}`);
+for (const c of COSAS) if (CO[c.id]) console.log(`${c.id}: ` + MODOS.map(m => `${m}: ` + FRAGUAS.filter(f => CO[c.id][m].cuenta[f.id] >= 5e-4).map(f => `${f.id} ${pct(CO[c.id][m].cuenta[f.id])}`).join(', ') + ` (la mayor, con los otros estudios, ${[...new Set(CO[c.id][m].otra.map(pct))].join(' a ')})`).join(' | '));
 console.log('textos:', summary.join(', '));
 if (figSummary.length) console.log('cifras:', figSummary.join(', '));
 console.log(bad ? `PROBLEMAS: ${bad}` : 'sin problemas');

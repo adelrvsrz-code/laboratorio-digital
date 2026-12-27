@@ -3,7 +3,7 @@
   --void:#070b1c;--void2:#0d1330;
   --ink:#eef0ff;--dust:#99a2cc;--line:rgba(255,255,255,.12);
   --glass:rgba(10,14,36,.78);--glass2:rgba(13,18,46,.94);
-  --tint:#f58ef5;             /* acento: el de la fragua elegida o, si no hay ninguna, el de la exposición (lo pone elementos-app.js) */
+  --tint:#f58ef5;             /* acento: el de lo elegido, siempre el mismo; el único color de la paleta que no es de ninguna fragua */
   --f-display:"Fino","Syne",ui-sans-serif,system-ui,sans-serif;
   --f-text:"Fino","Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   box-sizing:border-box;
@@ -78,10 +78,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}
 input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--tint);border:2px solid var(--void)}
 .chips{display:flex;flex-wrap:wrap;gap:14px 6px}
-.chipb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--dust);transition:background .15s,color .15s}
+.chipb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--dust)}
 .chipb i{width:10px;height:10px;flex:none;border-radius:3px;background:var(--c,var(--dust))}
 .chipb:hover{color:var(--ink);background:rgba(255,255,255,.06)}
-.chipb[aria-pressed="true"]{color:var(--ink);border-color:var(--tint);background:rgba(255,255,255,.1)}
+/* la elegida, rellena como la sala y la capa elegidas; la muestra de su color, con un cerco oscuro para que se vea encima */
+.chipb[aria-pressed="true"]{background:var(--tint);border-color:transparent;color:#071020}
+.chipb[aria-pressed="true"] i{box-shadow:0 0 0 1.5px #071020}
 .pie{display:flex;align-items:center;gap:12px}
 .pie .btn{flex:none;padding:6px 14px;font-size:13px}
 .pie .btn[hidden]{display:none}
@@ -124,9 +126,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .ficha p.en{border-top:1px solid var(--line);padding-top:10px;margin-bottom:0}
 
 /* varios */
-#hint{position:fixed;left:50%;top:40%;transform:translate(-50%,0);background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13.5px;pointer-events:none;z-index:4;transition:opacity .6s;white-space:nowrap}
-#hint.off{opacity:0}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sr{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}      /* sin partir: en una caja de un píxel, cada palabra sería un renglón, y así la diría un lector de pantalla */
 
 /* en columna: pantalla estrecha, salvo la apaisada y baja, que es de las de abajo (la misma cuenta que hace elementos-app.js) */
 @media (max-width:760px) and (min-height:560px),(max-width:760px) and (orientation:portrait){
@@ -152,7 +152,6 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .lectura{font-size:13px;min-height:4.3em}
   .pie{align-items:flex-start;gap:8px}
   .pie .btn{padding:5px 11px;font-size:12.5px}
-  #hint{white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 48px);border-radius:16px}
 }
 @media (max-width:380px){
   .brand h1{font-size:14px}
@@ -177,14 +176,15 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .ap1 .lectura{min-height:0;font-size:12.5px;line-height:18px}
 .ap1 #c-txt{font-size:13px;line-height:1.4}
 .ap1.con-cartela:not(.low) .salas{display:none}
-/* paso 2: la lectura, en cuatro líneas como mucho; con el recorrido, sin ella */
-.ap2 .lectura{max-height:72px}
+/* paso 2: la lectura, en los renglones que le dejan al dibujo lo suyo (--tope lo mide elementos-app.js) y nunca en menos de cuatro; con
+   el recorrido, sin ella */
+.ap2 .lectura{max-height:max(72px,var(--tope,0px))}
 .ap2.con-cartela .pie{display:none}
 /* paso 3: la lectura en dos líneas, las de su titular; con el recorrido, sin controles secundarios */
 .ap3 .lectura{max-height:36px}
 .ap3.con-cartela .sec{display:none}
-/* paso 4, el último: sin controles secundarios; con el recorrido, sin cabecera (la cartela tiene su propio botón de cerrar) */
-.ap4 .dock,.ap4 .fila{row-gap:4px}      /* las filas, más juntas de lo que piden sus zonas: solo en las pantallas más bajas */
+/* paso 4: sin controles secundarios; con el recorrido, sin cabecera (la cartela tiene su propio botón de cerrar). Las filas
+   de abajo no se juntan ni aquí: una le quitaría a la otra parte de los 44 px en que responde */
 .ap4 .sec{display:none}
 .ap4.con-cartela .top{display:none}
 /* pantallas bajas (móvil apaisado): cabecera y pie mínimos para que quede dibujo */
@@ -229,5 +229,5 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .low #c-txt{overflow-y:auto;padding-right:4px;overscroll-behavior:contain}
 }
 @media (prefers-reduced-motion:reduce){
-  .btn,.chipb,#hint{transition:none}
+  .btn{transition:none}
 }

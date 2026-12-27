@@ -44,9 +44,9 @@ const EXPOS = {
     } },
   elementos: { rutas: { es: 'donde-se-forjo-cada-elemento/', en: 'en/where-each-element-was-forged/' }, tinte: '#f58ef5',
     fuentes: ['../elementos/elementos-mat.js', '../elementos/elementos-data.js'], da: ['MAT', 'VISTAS', 'FRAGUAS', 'SIMBOLOS', 'PESOS', 'LIGEROS', 'SRP', 'REGLA', 'SOLAR', 'COSAS', 'MODOS', 'CAPAS', 'VIDAS'],
-    /* la sala y, tras «&», e (un elemento), f (una fragua), capa (lo que enseña la tabla), c (lo que se pesa) o m (por masa o por átomos) */
+    /* la sala y, tras «&», lo suyo: e (un elemento) y f (una fragua) en las dos; capa (lo que enseña la tabla) en la 1; c (lo que se pesa) y m (por masa o por átomos) en la 2 */
     vale: ({ VISTAS, SIMBOLOS, FRAGUAS, CAPAS, COSAS, MODOS }, h) => {
-      const [v, ...resto] = h.split('&'), admite = { e: SIMBOLOS, f: FRAGUAS.map(f => f.id), capa: CAPAS, c: COSAS.map(c => c.id), m: MODOS };
+      const [v, ...resto] = h.split('&'), admite = Object.assign({ e: SIMBOLOS, f: FRAGUAS.map(f => f.id) }, v === 'tabla' ? { capa: CAPAS } : { c: COSAS.map(c => c.id), m: MODOS });
       return VISTAS.includes(v) && resto.every(kv => { const i = kv.indexOf('='), k = kv.slice(0, i); return Object.keys(admite).includes(k) && admite[k].includes(kv.slice(i + 1)); });
     } },
   tiempo: { rutas: { es: 'hace-cuanto/', en: 'en/how-long-ago/' }, tinte: '#ffd166',
@@ -603,7 +603,7 @@ const NOTAS = [
     },
   },
   {
-    id: 'atomos', expo: 'elementos', fecha: '2026-12-11', cambio: { es: '2026-12-24', en: '2026-12-26' },
+    id: 'atomos', expo: 'elementos', fecha: '2026-12-11', cambio: { es: '2026-12-24', en: '2026-12-27' },
     slug: { es: 'de-donde-vienen-los-atomos-de-tu-cuerpo', en: 'where-the-atoms-in-your-body-came-from' },
     /* el caso: el cuerpo de la sala 2 de la exposición, con las mismas llamadas que hace ella. masa y atomos: la parte
        de cada elemento; porMasa y porAtomos: la de cada fragua; rep: el reparto de un elemento, en % */
