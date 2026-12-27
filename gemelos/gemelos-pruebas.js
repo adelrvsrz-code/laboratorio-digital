@@ -176,7 +176,8 @@ module.exports = {
       t.exige(vale(a, para, 'i-para') && vale(c, para, 'i-para'), `${en}, en marcha, ${di(a)}; y al volver a ponerlos en marcha, ${di(c)}`, p); t.exige(vale(b, corre, 'i-corre') && Math.abs(a.ancho - b.ancho) < .5, `${en}, parados, ${di(b)}, y el botón pasa de ${a.ancho} a ${b.ancho} px`, p); t.exige(x && y === z && w !== z, `${en}, los relojes van de ${y} a ${z} parados, y a ${w} en marcha`, p);
     }))),
     /* La pista es para quien llega por primera vez: ni con un enlace, ni al volver a donde se dejó, ni después de haberle hecho caso. Y no tapa nada: ni
-       un rótulo, ni la curva, ni un mando. En la gráfica, además, ningún nombre pisa a otro ni queda tachado por la línea de la velocidad de la luz. */
+       un rótulo, ni la curva, ni un mando. En la gráfica, además, ningún nombre pisa a otro ni queda tachado por la línea de la velocidad de la luz ni
+       por la de la fórmula de los satélites, que es la única naranja. */
     'la pista, sin tapar nada': t => Promise.all([...[t.MESA, t.MOVIL].map(async m => {
       const hay = p => p.eval(() => { const h = document.getElementById('hint'); return h && !h.classList.contains('off') ? window.__mira.T(h.textContent) : ''; });
       await Promise.all(['luz', 'luz&vel=gps', 'viaje', 'ritmo'].map(hash => t.usa(m, { hash, calma: true }, async p => { await t.quieto(p, 300); const s = await hay(p); t.exige(!s, `con #${hash} sale «${s}»`, p); })));
@@ -189,6 +190,7 @@ module.exports = {
       const mira = async donde => {
         const l = await rotulos(p), [nombres, h, mandos, limites] = await p.eval(() => { const M = window.__mira, caja = e => { const q = e.getBoundingClientRect(); return { s: M.T(e.textContent) || e.id, l: q.left, r: q.right, t: q.top, b: q.bottom }; }, h = document.getElementById('hint'); return [[...Object.values(T.velocidades), ...['cv.c', 'cv.exacta', 'cv.aprox'].map(k => T.ui[k])].map(M.T), h && !h.classList.contains('off') ? caja(h) : null, M.qq('button,input,output,a,#lectura').filter(e => e.getClientRects().length).map(caja), [M.q('.arriba').getBoundingClientRect().bottom, M.q('#dock').getBoundingClientRect().top]]; });
         const c = l.find(x => x.s === 'c'), yc = (c.t + c.b) / 2, son = l.filter(x => nombres.includes(x.s)), mal = [...son.filter(x => x.t < yc - 1 && x.b > yc + 1 && x.r > c.r).map(x => `«${x.s}» está tachado`), ...son.flatMap((x, i) => son.slice(i + 1).filter(y => pisa(x, y)).map(y => `«${x.s}» y «${y.s}» se pisan`))];
+        mal.push(...await p.eval(son => { const c = window.__mira.q('#scene'), k = c.width / innerWidth, x = c.getContext('2d'); return son.filter(a => { const d = x.getImageData(a.l * k, a.t * k, (a.r - a.l) * k, (a.b - a.t) * k).data; for (let i = 0; i < d.length; i += 4) if (d[i] > 120 && d[i + 3] > 150 && d[i + 1] / d[i] > .5 && d[i + 1] / d[i] < .7 && d[i + 2] / d[i] < .5) return a.s !== T.ui['cv.aprox']; return false; }).map(a => `la línea naranja cruza «${a.s}»`); }, son));
         t.exige(!mal.length, `${en}, ${donde}, ${mal.slice(0, 3).join('; ')}`, p); if (!h) return;
         const tapa = [...l.filter(x => pisa(x, h, 0)), ...mandos.filter(x => pisa(x, h, 0))].map(x => `«${x.s}»`); t.exige(!tapa.length && h.t > limites[0] && h.b < limites[1] && h.r < m.ancho, `${en}, la pista tapa ${tapa.join(', ') || 'el borde del dibujo'}`, p);
         /* la curva es blanca y opaca, y no hay nada más así debajo de ella */

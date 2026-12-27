@@ -229,6 +229,7 @@ function dibGrafica() {
   ctx.strokeStyle = 'rgba(255,255,255,.16)'; linea(px + .5, py, px + .5, py + ph); linea(px, py + ph + .5, px + pw, py + ph + .5);
   /* el techo */
   ctx.strokeStyle = 'rgba(238,240,255,.45)'; ctx.lineWidth = 1.2; linea(px, yc, px + pw, yc); cajas.push([px, yc, px + pw, yc]);
+  const xc = X(-Math.log10(2)); cajas.push([xc, py, X(2 * GRAFICA.sobra - Math.log10(2)), yc]);      /* por ahí pasa la línea de la fórmula corta: xc, donde lo cruza */
   /* las dos curvas, dentro de la gráfica */
   ctx.save(); ctx.beginPath(); ctx.rect(px, py, pw, ph); ctx.clip();
   const n = Math.max(40, Math.round(pw / 3));
@@ -256,13 +257,12 @@ function dibGrafica() {
   if (Q.nom) { const s = T.f.mayus(T.velocidades[Q.nom]), w = ctx.measureText(s).width; pon(s, clamp(xm - w / 2, Math.max(px, xTit), px + pw - w), py - 6, tint, false); }
   /* qué es cada línea */
   fuente(11);
-  { const s = T.ui['cv.c'], w = ctx.measureText(s).width; for (const x0 of [px + 8, px + pw - w - 6, px + pw * .3]) if (pon(s, x0, yc - 6, TINTA)) break; }
+  { const s = T.ui['cv.c'], w = ctx.measureText(s).width; for (const x0 of [px + 8, px + pw - w - 6, px + pw * .3, xc - w - 7]) if (pon(s, x0, yc - 6, TINTA)) break; }
   if (pw >= 230 && ph >= 120) {
     const a = T.ui['cv.exacta'], b = T.ui['cv.aprox'], wa = ctx.measureText(a).width, wb = ctx.measureText(b).width;
     for (const q of [-8.5, -11.5, -5.5, -13]) { const x1 = X(q); if (pon(a, x1 - wa - 4, Y(lbDe(q)) - 9, TINTA)) break; }
-    /* la de la fórmula corta, junto a donde se sale por arriba, o debajo de la recta que comparten */
-    const wTop = 2 * GRAFICA.sobra - Math.log10(2);
-    if (!pon(b, X(wTop) - wb - 12, py + 13, hexA(MAL, .95))) for (const q of [-9, -12, -6]) { if (pon(b, X(q) + 8, Y(lbAprox(q)) + 15, hexA(MAL, .95))) break; }
+    /* la de la fórmula corta, junto a donde cruza el techo, o debajo de la recta que comparten */
+    if (!pon(b, xc - wb - 8, py + 13, hexA(MAL, .95))) for (const q of [-9, -12, -6]) { if (pon(b, X(q) + 8, Y(lbAprox(q)) + 15, hexA(MAL, .95))) break; }
   }
   /* las velocidades con nombre: un punto sobre la línea blanca y, donde cabe, su nombre debajo y a la derecha */
   fuente(10.5);
