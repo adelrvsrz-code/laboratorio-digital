@@ -199,7 +199,7 @@ module.exports = {
       await mira('al abrir'); for (const id of await p.eval(() => VELOCIDADES.map(o => o.id))) { await ir(t, p, 'luz&vel=' + id); await mira('con #luz&vel=' + id); }
     }))]),
     /* En la sala 2 los rótulos se mueven con el punto de vista, y cada uno busca su sitio: ninguno pisa a otro ni se sale del dibujo. */
-    'los rótulos del viaje no se pisan': t => Promise.all([t.MESA, raton(1280, 640), t.MOVIL, dedo(390, 844), dedo(375, 667), dedo(768, 1024), dedo(844, 390)].map(m => t.usa(m, { hash: 'viaje', calma: true }, async p => {
+    'los rótulos del viaje no se pisan': t => Promise.all([t.MESA, raton(1280, 640), t.MOVIL, dedo(390, 844), dedo(375, 667), dedo(768, 1024), dedo(844, 390), dedo(640, 300)].map(m => t.usa(m, { hash: 'viaje', calma: true }, async p => {
       await t.quieto(p, 300); const [luz, arriba, pie] = await p.eval(() => [T.ui['cv.luz'], document.querySelector('.arriba').getBoundingClientRect().bottom, document.querySelector('#dock').getBoundingClientRect().top]); let hay = 0;
       for (const x of ['', '&desde=ida', '&desde=vuelta', '&capa=ahora', '&capa=luz', '&desde=ida&capa=ahora', '&desde=vuelta&capa=luz', '&v=0.1&d=20', '&v=0.99&d=1', '&v=0.6&d=8&desde=ida']) {
         await ir(t, p, 'viaje' + x); const l = await rotulos(p), en = `a ${m.ancho} × ${m.alto}, en #viaje${x},`, mal = [...l.flatMap((a, i) => l.slice(i + 1).filter(b => pisa(a, b)).map(b => `«${a.s}» y «${b.s}» se pisan`)), ...l.filter(a => a.l < 0 || a.r > m.ancho || a.t < arriba - 1 || a.b > pie + 30).map(a => `«${a.s}» se sale`)]; hay += l.some(a => a.s === luz);

@@ -378,7 +378,7 @@ function dibDiagrama() {
   fuera([pb], 16, sNave, tint, hexA(tint, .3));
   if (S.capa === 'ahora') {
     fuera([en((v.antes + v.despues) / 2 / v.T)], 15, anos(v.salto), MAL, hexA(MAL, .35), nc);
-    fuera([v.antes / 2 / v.T, (v.T + v.despues) / 2 / v.T, .04, .96].map(en), 15, sCasa, TINTA, 'rgba(238,240,255,.25)', nc);
+    fuera([v.antes / 2 / v.T, (v.T + v.despues) / 2 / v.T, .04, .96, -.06, 1.06, -.16, 1.16].map(en), 15, sCasa, TINTA, 'rgba(238,240,255,.25)', nc);
   } else fuera([.5, .25, .75, .1, .9].map(en), 15, sCasa, TINTA, 'rgba(238,240,255,.25)', nc);
   fuente(10.5);
   { const p = P(e0), s = T.ui['cv.estrella'], wt = ctx.measureText(s).width; const x = hor ? p[0] + 6 : clamp(p[0] - wt / 2, o.x + 2, o.x + o.w - wt - 2), y = hor ? p[1] - 6 : p[1] + 14;
