@@ -168,8 +168,8 @@ const T = {
     masOtraNucleo: q => `Another count of your cells with a nucleus gives ${q}.`,
     masBacterias: (b, m) => `The bacteria are the same: about ${b} (± ${m}).`,
     masContornos: p => `Two outlines show how big the body of bacteria would be with ${p} more and with ${p} fewer.`,
-    masContando: (n, base, h) => `By number, ${n} in every ${base} cells were already there ${h}.`,
-    masPesando: (n, base, h) => `By weight, ${n} in every ${base} kilos of cells were already there ${h}.`,
+    masContando: (n, base, h) => `By number, ${n} in every ${base} of your cells were already there ${h}.`,
+    masPesando: (n, base, h) => `By weight, ${n} in every ${base} kilos of your cells were already there ${h}.`,
     masNino: (n, que) => `${n}: ${que}.`,
 
     ariaEdad: n => `${n} of age`,
