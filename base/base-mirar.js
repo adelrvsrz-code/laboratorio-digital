@@ -5,8 +5,9 @@
 'use strict';
 
 /* `semilla`, el azar de la visita; en negativo, el contrario: donde uno saca un número bajo, el otro lo saca alto. `dia`, el día en
-   que ocurre. `letras`: ya están, como para quien vuelve. Lo demás, de la ficha de la exposición (FICHA, en base-pruebas.js). */
-function mirar(semilla, dia, { cifra, escena, dibujado, encima, letras }) {
+   que ocurre. `letras`: ya están, como para quien vuelve. `fijas`: lo que se va solo al rato se queda. Lo demás, de la ficha de la
+   exposición (FICHA, en base-pruebas.js). */
+function mirar(semilla, dia, { cifra, escena, dibujado, rotulos, encima, conRaton, letras, fijas }) {
   /* ---------- el mismo azar y el mismo día en todas las visitas: un fallo se repite ---------- */
   let s = Math.abs(semilla) >>> 0;
   Math.random = () => {
@@ -22,6 +23,9 @@ function mirar(semilla, dia, { cifra, escena, dibujado, encima, letras }) {
      deja para dentro de un momento ocurre después de que lleguen */
   const luego = window.setTimeout;
   if (letras) window.setTimeout = (f, ms, ...a) => luego(async () => { if (document.fonts.status === 'loading') { await document.fonts.ready; await new Promise(si => luego(si)); } f(...a); }, ms);
+  /* La pista de la primera visita se va también sola, a los nueve o a los doce segundos, y en una máquina lenta parecería que la ha quitado
+     el cambio que se prueba: lo que la página deja para dentro de ocho segundos o más no llega */
+  const pronto = window.setTimeout; if (fijas) window.setTimeout = (f, ms, ...a) => ms < 8000 || ms == null ? pronto(f, ms, ...a) : 0;
   /* con qué letras se ha escrito en los lienzos */
   const listas = new Set(), lienzo = CanvasRenderingContext2D.prototype, letra = Object.getOwnPropertyDescriptor(lienzo, 'font');
   Object.defineProperty(lienzo, 'font', { ...letra, set(v) { letra.set.call(this, v); listas.add(letra.get.call(this).replace(/^.*?px /, '')); } });
@@ -98,13 +102,41 @@ function mirar(semilla, dia, { cifra, escena, dibujado, encima, letras }) {
       if (ok || ya - t0 >= max) si(ok); else requestAnimationFrame(() => setTimeout(mira, 9));
     })();
   });
-  /* cada texto que pasa por la región viva */
-  let dicho = [];
-  addEventListener('DOMContentLoaded', () => {
-    const v = q('#live'); if (!v) return;
-    new MutationObserver(() => { const t = T(v.textContent); if (t) dicho.push(t); }).observe(v, { childList: true, characterData: true, subtree: true });
+  /* lo que pasa por la región viva ('voz') y lo que cambia en la lectura ('lee'), con su hora, su titular y la escena que es: así se sabe si lo
+     de antes se borró, si lo nuevo se dijo cuando todo estaba quieto y si se dijo una sola vez. Y con lo que ha tardado el fotograma más largo del
+     último segundo: en una máquina ocupada la lectura se escribe ese rato después de cambiar, y la voz, que ya contaba, parece que no ha esperado */
+  let pasa = [], cuadros = [performance.now()];
+  (function cuadro() { const ya = performance.now(); cuadros = [...cuadros.filter((t, i) => ya - (cuadros[i + 1] || ya) < 1000), ya]; requestAnimationFrame(cuadro); })();
+  const lento = () => { const t = [...cuadros, performance.now()]; return Math.max(...t.slice(1).map((x, i) => x - t[i])); };
+  /* desde que están en la página, y no desde que acaba de cargar: lo que se dice al abrirla se diría antes si trae muchas imágenes */
+  const porMirar = new Map([['voz', () => q('#live')], ['lee', leer]]), llegan = new MutationObserver(() => {
+    for (const [que, donde] of porMirar) {
+      const e = donde(); if (!e) continue; porMirar.delete(que);
+      new MutationObserver(() => { pasa.push({ que, t: performance.now(), lento: lento(), dice: T(e.textContent), titular: principal(), escena: que === 'voz' ? lectura() + rotulo() : '' }); }).observe(e, { childList: true, characterData: true, subtree: true });
+    }
+    if (!porMirar.size) llegan.disconnect();
   });
-  const oir = () => { const d = dicho; dicho = []; return d; };
+  llegan.observe(document, { childList: true, subtree: true });
+  const oir = () => { const d = pasa; pasa = []; return d; };
+  /* lo que está escrito y no se ve, pero se encuentra al recorrer la página con un lector de pantalla */
+  const recortada = e => { for (let f = e; f && f !== document.body; f = f.parentElement) { const c = estilo(f), r = caja(f); if (/inset\(50%|circle\(0/.test(c.clipPath) || (/hidden|clip/.test(c.overflowX) && (r.width <= 2 || r.height <= 2))) return true; } return false; };
+  const copias = () => {
+    const frases = lectura().split(/(?<=[.:;?!]) /).filter(f => f.length > 15);
+    return qq('body *').filter(e => [...e.childNodes].some(n => n.nodeType === 3 && T(n.data)) && !e.closest('[aria-hidden=true],[hidden],script,style,svg,dialog') && estilo(e).display !== 'none' && recortada(e))
+      .flatMap(e => frases.filter(f => T(e.textContent).includes(f)).slice(0, 1).map(f => `${como(e)}: «${f}»`));
+  };
+
+  /* ---------- lo que flota ---------- */
+  /* Los textos sueltos encima del dibujo que no son un mando ni llevan ninguno: la pista de la primera visita, se llame como se llame. Los que
+     son del dibujo los dice la ficha (`rotulos`), para que tampoco se escape una pista que no se vaya nunca */
+  const flota = () => {
+    const c = campo(), o = {};
+    for (const e of qq('body *')) {
+      const k = estilo(e); if (!/absolute|fixed/.test(k.position) || !seVe(e) || e.id === 'stage' || e.closest('dialog,.sr,button,a') || e.querySelector(PULSA) || [dibujado, rotulos].some(x => x && e.matches(x))) continue;
+      const r = caja(e), y = r.top + r.height / 2, dice = T(e.innerText); if (dice && r.width > 3 && y > c.y && y < c.y + c.h) o[e.id ? '#' + e.id : e.tagName.toLowerCase() + '.' + e.className] = dice;
+    }
+    return o;
+  };
 
   /* ---------- lo que se pulsa ---------- */
   const PULSA = 'button,a[href],input:not([type=hidden]),select,textarea,summary,[role=button],[role=tab],[role=slider],[tabindex="0"]';
@@ -126,9 +158,11 @@ function mirar(semilla, dia, { cifra, escena, dibujado, encima, letras }) {
   const asoma = e => { const r = caja(e), v = ventana(e); return r.left >= v.l - 1 && r.right <= v.r + 1 && r.top >= v.t - 1 && r.bottom <= v.b + 1; };
 
   /* la zona que responde: por el centro, en cinco columnas y tres filas, cuántos px seguidos son suyos. Con `arriba`, solo la de lo que
-     hay en la cabecera, que además no toma del dibujo lo que le falta: justo debajo puede haber nombres que también se pulsan */
+     hay en la cabecera, que además no toma del dibujo lo que le falta: justo debajo puede haber nombres que también se pulsan. Se mide desde
+     el rectángulo del elemento, preguntando punto a punto quién responde, y no sobre una captura. Los 43 son 44: dos zonas seguidas se reparten
+     el punto del borde. Lo que con ratón mide menos a propósito lo dice la ficha (conRaton) */
   function tactil(minimo, arriba) {
-    const mal = [], fin = arriba && caja(cabecera()).bottom; let n = 0;
+    const mal = [], fin = arriba && caja(cabecera()).bottom, dedo = matchMedia('(any-pointer:coarse)').matches; let n = 0;
     for (const e of controles()) {
       if (arriba && !e.closest('.top')) continue;
       if (enParrafo(e) || apagado(e) || e.id === 'stage' || (dibujado && e.matches(dibujado)) || !asoma(e)) continue;
@@ -141,7 +175,8 @@ function mirar(semilla, dia, { cifra, escena, dibujado, encima, letras }) {
       const mide = (x, y, dx, dy) => { if (!suyo(x, y)) return 0; const a = corre(x, y, dx, dy, 44); return a >= 44 ? 44 : a + corre(x, y, -dx, -dy, 44 - a); };
       const alto = Math.min(...[-.42, -.2, 0, .2, .42].map(f => mide(cx + f * r.width, cy, 0, 1)));
       const ancho = Math.min(...[-7, 0, 7].filter(d => Math.abs(d) < r.height / 2 && suyo(cx, cy + d)).map(d => mide(cx, cy + d, 1, 0)));      // una fila que ya es del vecino la cuenta el alto
-      if (alto < 43 || ancho < 43) mal.push([como(e), `responde en ${Math.round(ancho)} × ${Math.round(alto)} px, y hacen falta 44 × 44`]);      // 43: dos zonas seguidas se reparten el punto del borde
+      const menos = dedo ? [] : Object.keys(conRaton).filter(s => e.matches(s)).map(s => conRaton[s]);
+      if (alto < Math.min(43, ...menos) || ancho < 43) mal.push([como(e), `responde en ${Math.round(ancho)} × ${Math.round(alto)} px, y hacen falta 44 × ${Math.min(44, ...menos)}`]);
     }
     return { n, mal };
   }
@@ -214,7 +249,7 @@ function mirar(semilla, dia, { cifra, escena, dibujado, encima, letras }) {
     return { n, mal: mal.filter((x, i) => mal.findIndex(y => y.join() === x.join()) === i), dibujo };
   }
 
-  window.__mira = { T, q, qq, seVe, apagado, asoma, centro, campo, como, controles, cabecera, estado, grupos, marcada, mandos, miles, quieto, oir, sonidos: () => sonidos, tactil, nombres, cabe };
+  window.__mira = { T, q, qq, seVe, apagado, asoma, centro, campo, como, controles, cabecera, estado, grupos, marcada, mandos, miles, quieto, oir, copias, flota, sonidos: () => sonidos, tactil, nombres, cabe };
 }
 
 module.exports = { mirar };

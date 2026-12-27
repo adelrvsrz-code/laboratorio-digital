@@ -464,19 +464,21 @@ function dibMolecula() {
   /* lo que se dice encima de los granos: cuántos hay de más, con su margen; cuándo es y cuántos son tuyos; y de qué color es cada
      cosa. Si falta alto, una línea sola: los de más y los tuyos, cada uno con su color y su cifra, y delante el momento, si cabe */
   const pon = (l, x, y, sep) => { for (const [s, c, hueco] of l) { puntos([x + 4.5, y - 4.5], c, 4.5, hueco); rotulo(s, x + 13, y, TENUE); x += 13 + ancho(s) + sep; } }, mide = (l, sep) => l.reduce((t, c) => t + 13 + ancho(c[0]) + sep, -sep);
-  const cabeza = (b, y) => {
+  /* la de la izquierda es la de partida, que no cambia: va apagada, para que destaque la del año que se mira */
+  const cabeza = (b, y, partida) => {
+    const tinta = partida ? TENUE : TINTA;
     const n = ent(deMas(y)), d = y ? T.f.mas(ent(duda(y))) : '', m = ent(mios(y)), cuando = y ? T.f.despues(anos(y)) : T.ui['cv.dia0'], base = [T.ui['cv.estaban'], COL.base];
     if (L.cab < 60) {
       fuente(13, 700); const wt = ancho(cuando) + 16; fuente(12.5, 600); let l = [[T.f.cvDemas(d ? n + ' ' + d : n), COL.demas]].concat(S.tuyos ? [[y ? T.f.cvMios(m) : T.ui['cv.todos'], COL.tuyos]] : []);
       const x = mide(l, 12) + wt <= w ? wt : 0; if (x + mide(l.concat([base]), 12) <= w) l.push(base); else if (mide(l, 12) > w) l = l.slice(0, 1);
-      pon(l, b.x + x, b.y + 13, 12); if (x) { fuente(13, 700); rotulo(cuando, b.x, b.y + 13, TINTA); } return;
+      pon(l, b.x + x, b.y + 13, 12); if (x) { fuente(13, 700); rotulo(cuando, b.x, b.y + 13, tinta); } return;
     }
-    const y1 = b.y + L.zn * .8, x1 = cifra(n, d, b.x, y1, L.zn, 'left'); fuente(14, 600); rotulo(T.ui['cv.demas'], x1 + 8, y1, TINTA);
-    fuente(12.5); rotulo(cabe(S.tuyos ? [(y ? T.f.cvTuyos : T.f.cvTodos)(cuando, y ? m : n), cuando] : cuando, w), b.x, y1 + 20, TINTA);
+    const y1 = b.y + L.zn * .8; ctx.globalAlpha = partida ? .62 : 1; const x1 = cifra(n, d, b.x, y1, L.zn, 'left'); ctx.globalAlpha = 1; fuente(14, 600); rotulo(T.ui['cv.demas'], x1 + 8, y1, tinta);
+    fuente(12.5); rotulo(cabe(S.tuyos ? [(y ? T.f.cvTuyos : T.f.cvTodos)(cuando, y ? m : n), cuando] : cuando, w), b.x, y1 + 20, tinta);
     const l = [base, [T.ui['cv.demas'], COL.demas]].concat(S.tuyos ? [[T.ui['cv.tuyos'], COL.tuyos]] : [], d ? [[T.ui['cv.dudosos'], COL.demas, true]] : []), sep = [14, 8].find(s => mide(l, s) <= w); pon(sep ? l : l.slice(1), b.x, y1 + 38, sep || 8);
   };
   if (L.ancha) {
-    cabeza(L.A, 0); malla(L.A, 0, MOLECULA.aire, COL.base); malla(L.A, MOLECULA.aire, TODOS, S.tuyos ? COL.tuyos : COL.demas, S.tuyos ? r.p * .43 : R);
+    cabeza(L.A, 0, true); malla(L.A, 0, MOLECULA.aire, COL.base); malla(L.A, MOLECULA.aire, TODOS, S.tuyos ? COL.tuyos : COL.demas, S.tuyos ? r.p * .43 : R);
     fuente(12.5); parrafo([T.f.cvGrano(ent(BAJAN)), T.f.cvGranoC()], L.A.x + 8, hz + 9, w - 12, yf - hz - 14, TENUE);
   }
   cabeza(L.B, ano); malla(L.B, 0, MOLECULA.aire, COL.base); malla(L.B, MOLECULA.aire, MOLECULA.aire + firmes, COL.demas); malla(L.B, MOLECULA.aire + firmes, MOLECULA.aire + mas, COL.demas, R, true);
@@ -704,7 +706,7 @@ function pintar() {
   decir(S.corre || arr && arr.lleva ? '' : frases.join(' '));
 }
 /* al cambiar algo: se pone al día la interfaz y se guarda; el dibujo va hacia lo que dice el estado (seguir) */
-function recalc() { V.ya = false; S.dirty = true; pintar(); guardarLuego(); }
+function recalc() { if (S.listo) quitarPista(); V.ya = false; S.dirty = true; pintar(); guardarLuego(); }
 
 function setVista(v, salto) {
   parar(); S.vista = v; body.dataset.vista = v; root.style.setProperty('--tint', TINTE[v]);

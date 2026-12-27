@@ -27,12 +27,13 @@ const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${
 
 /* ---------- estado ---------- */
 /* forma: la curva en pantalla, «trazo» (el del visitante, S.mio) o una de FORMAS. y: sus N puntos; esp: su espectro;
-   on: armónicos encendidos; suma: lo que suman. propio: el trazo ya no es el inicial y viaja en el enlace. */
+   on: armónicos encendidos; suma: lo que suman. propio: el trazo ya no es el inicial y viaja en el enlace. antes: lo que
+   el visitante tenía puesto, mientras dura el recorrido. */
 const S = {
   W: 1, H: 1, mob: false, low: false, vista: 'curva', ult2: 'tono',
   forma: 'trazo', mio: Float64Array.from(INICIAL), propio: false, y: null, esp: null, on: new Uint8Array(K + 1), n: N_INICIAL, suma: null,
   fase: 0, play: !reduced, r: TONO.inicial, m: MUESTRAS.inicial, filtro: false, mue: null,
-  sonido: null, paso: -1, foco: 1, dirty: true, lastT: 0, faseT: 0, guardar: 0, listo: false, hash: null, voz: 0,
+  sonido: null, paso: -1, antes: null, foco: 1, dirty: true, lastT: 0, faseT: 0, guardar: 0, listo: false, hash: null, todo: null, dicho: '', voz: 0,
   cajas: [0, 0], remide: 0,                 /* dónde acababa la cabecera y empezaba el pie en la última medida */
   lleva: false,                             /* un dedo lleva un deslizador */
 };
@@ -63,7 +64,7 @@ function recalc() {
     S.mue = MAT.muestrear(S.esp, S.m, S.filtro);
     for (let i = 0; i < REC.length; i++) REC[i] = MAT.valor(S.mue.rec, null, i / REC.length);
   }
-  S.dirty = true; AU.pend = true; pintar(); guardarLuego();
+  S.dirty = true; AU.pend = true; pintar(); if (S.listo) quitarPista(); guardarLuego();
 }
 function ponerAmplitud(k, v) {
   hacerMio(); S.esp.A[k] = v; if (v > 0) S.on[k] = 1;
@@ -409,6 +410,14 @@ function encajar() {
   if (S.low && lecturaEl.scrollHeight > lecturaEl.clientHeight + 1) lecturaEl.classList.add('sola');
   if (S.lleva) lecturaEl.style.minHeight = lecturaEl.offsetHeight + 'px';
 }
+/* La lectura entera se le dice a quien usa un lector de pantalla cuando el cambio se asienta. La de antes se borra en el
+   acto: en la región no puede quedar una cifra que ya no es la de la pantalla. Y a los cinco segundos se vacía, para que
+   no quede en la página una segunda lectura escondida. Al abrir la página no se dice nada, que la lectura ya está ahí. */
+function decir(frase) {
+  if (frase === S.dicho) return;
+  const voz = $('#live'); S.dicho = frase; clearTimeout(S.voz); txt(voz, '');
+  if (S.listo) S.voz = setTimeout(() => { txt(voz, frase); S.voz = setTimeout(() => txt(voz, ''), 5000); }, 700);
+}
 function pintar() {
   const v = S.vista, nAct = activos();
   const nomA = v === 'tono' ? T.ui['ley.tono'] : S.forma === 'trazo' ? T.ui['ley.trazo'] : T.formas[S.forma];
@@ -418,9 +427,7 @@ function pintar() {
   txt($('#o-n'), T.f.cuenta(entero(nAct), entero(K))); txt($('#o-m'), entero(S.m));
   rN.setAttribute('aria-valuetext', T.f.cuenta(entero(nAct), entero(K))); rTono.setAttribute('aria-valuetext', F.auto(S.r));
   for (const c of CHIPS) c.setAttribute('aria-pressed', c.dataset.f === S.forma);
-  const [tit, det] = lectura(nAct); txt($('#lec-t'), tit); txt($('#lec-d'), det); encajar();
-  clearTimeout(S.voz);                                       /* se anuncia cuando el cambio se asienta, y no se queda escrita dos veces */
-  S.voz = setTimeout(() => { txt($('#live'), (tit + ' ' + det).trim()); S.voz = setTimeout(() => txt($('#live'), ''), 4000); }, 700);
+  const [tit, det] = lectura(nAct); txt($('#lec-t'), tit); txt($('#lec-d'), det); encajar(); decir((tit + ' ' + det).trim());
   $('#b-des').disabled = !HIST.length; $('#b-cero').disabled = !HIST.length && !S.propio && S.forma === 'trazo' && S.n === N_INICIAL;
   pintarBarras(); pintarEje();
 }
@@ -459,6 +466,10 @@ function setVista(v) {
   if (v !== 'curva') quitarPista();
   measure(); recalc();
 }
+/* cambiar de sala o de paso a mano cierra el recorrido: su cartela contaría una escena que ya no se ve. La pestaña de la
+   sala 2 la abre en el paso en que la dejó el visitante, no en el que haya puesto el recorrido */
+function irAVista(v) { if (v !== S.vista) cerrarRecorrido(true); setVista(v); }
+const irASala2 = () => irAVista(S.vista !== 'curva' ? S.vista : (S.antes || S).ult2);
 
 /* ---------- sonido ---------- */
 /* Un oscilador y una ganancia. En la sala 1 y en «tu trazo» suena el ciclo repetido SONIDO.nota veces por segundo,
@@ -478,7 +489,7 @@ function sonar(q) {
     } catch (e) { q = null; }
   }
   S.sonido = q; if (q) afinar(); else callar();
-  pintar();
+  quitarPista(); pintar();
 }
 function afinar() {
   if (!S.sonido || !AU.osc) return;
@@ -500,9 +511,13 @@ function callar() { if (AU.gain) AU.gain.gain.setTargetAtTime(0, AU.ctx.currentT
 document.addEventListener('visibilitychange', () => { if (document.hidden && S.sonido) sonar(S.sonido); });
 
 /* ---------- recorrido guiado ---------- */
+/* Cada parada pone su escena. Lo que el visitante tenía en las dos salas, con lo que podía deshacer, se guarda aparte
+   mientras dura (S.antes), y vuelve al cerrarlo, a mitad o al final */
 const cartela = $('#cartela');
 function irPaso(i) {
-  const p = RECORRIDO[i], t = T.pasos[p.id], abre = S.paso < 0; S.paso = i;
+  const p = RECORRIDO[i], t = T.pasos[p.id], nuevo = S.paso < 0;
+  if (nuevo) { if (S.guardar) guardar(); S.antes = { vista: S.vista, ult2: S.ult2, r: S.r, m: S.m, filtro: S.filtro, fase: S.fase, play: S.play, trazo: foto(), hist: HIST.slice() }; }
+  S.paso = i;
   if (p.forma) ponerForma(p.forma);
   if (p.n != null) setN(p.n);
   if (p.r != null) S.r = p.r;
@@ -512,55 +527,72 @@ function irPaso(i) {
   $('#c-prev').disabled = i === 0; txt($('#c-next'), i === RECORRIDO.length - 1 ? T.ui['fin'] : T.ui['siguiente']);
   cartela.classList.add('open'); root.classList.add('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'true');
   quitarPista(); sincronizar(); setVista(p.vista);
-  if (abre) $('#c-next').focus();                            /* el foco entra en la cartela y, al cerrarla, vuelve a su botón */
+  if (nuevo) $('#c-next').focus({ preventScroll: true });    /* el foco entra en la cartela y, al cerrarla, vuelve a su botón */
 }
-function cerrarRecorrido() {
-  if (S.paso < 0) return;
-  S.paso = -1; cartela.classList.remove('open'); root.classList.remove('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'false');
-  measure(); $('#b-tour').focus();
+/* sigue: si se cierra para ir a otro sitio (una pestaña, un enlace) y lo que se ve lo pone quien lo cierra */
+function cerrarRecorrido(sigue) {
+  if (S.paso < 0) return; const { vista, trazo, hist, ...mio } = S.antes, b = $('#b-tour'), dentro = cartela.contains(document.activeElement);
+  Object.assign(S, mio, { antes: null, paso: -1 }); reponer(trazo); HIST.splice(0, HIST.length, ...hist); sincronizar();
+  cartela.classList.remove('open'); root.classList.remove('con-cartela'); b.setAttribute('aria-pressed', 'false');
+  if (sigue !== true) { setVista(vista); corregirHash(location.hash.slice(1)); }
+  if (sigue !== true || dentro) b.focus({ preventScroll: true });
 }
 const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irPaso(S.paso + 1);
 
 /* ---------- enlace y memoria ---------- */
-/* El estado es una cadena: la vista y, tras «&», lo que no vale lo de siempre. Va en el hash (#muestras&m=12) y,
-   igual, en localStorage. f: forma en pantalla; t: el trazo del visitante; n: armónicos; q: barras que no siguen
-   al deslizador; r: frecuencia del tono; m: muestras por ciclo; filtro. */
-function estado() {
-  const p = [S.vista], q = [];
-  if (S.forma !== 'trazo') p.push('f=' + S.forma);
-  if (S.propio) p.push('t=' + MAT.codificar(S.mio));
-  if (S.n !== N_INICIAL) p.push('n=' + S.n);
+/* El estado es una cadena: la vista y, tras «&», lo que no vale lo de siempre (#muestras&m=12). f: forma en pantalla; t:
+   el trazo del visitante; n: armónicos; q: barras que no siguen al deslizador; r: frecuencia del tono; m: muestras por
+   ciclo; filtro; u: el paso de la sala 2 en que se dejó. En la dirección, que es lo que se copia, va solo lo que se ve:
+   lo de esa vista (SUYO) y, del trazo, si es la forma en pantalla. Con todo (estado(true)) se guarda en localStorage y en
+   la entrada del historial, que no se comparte: así, al volver o al recargar no se pierde nada. Un enlace con lo de todas,
+   como los de antes, se lee entero; lo que le falta o no vale lo pone la escena de partida, y la dirección pasa a decir lo
+   que se ve. */
+const SUYO = { curva: ['f', 't', 'n', 'q'], tono: ['r'], muestras: ['f', 't', 'm', 'filtro'] };
+function estado(todo) {
+  const p = [S.vista], q = [], pon = (k, v) => { if (todo === true || SUYO[S.vista].includes(k)) p.push(k + '=' + v); };
+  if (S.forma !== 'trazo') pon('f', S.forma);
+  if (S.propio && (todo === true || S.forma === 'trazo')) pon('t', MAT.codificar(S.mio));
+  if (S.n !== N_INICIAL) pon('n', S.n);
   for (let k = 1; k <= BARRAS.ancha; k++) if (!!S.on[k] !== (k <= S.n)) q.push(k);
-  if (q.length) p.push('q=' + q.join('.'));
-  if (S.r !== TONO.inicial) p.push('r=' + S.r);
-  if (S.m !== MUESTRAS.inicial) p.push('m=' + S.m);
-  if (S.filtro) p.push('filtro=1');
+  if (q.length) pon('q', q.join('.'));
+  if (S.r !== TONO.inicial) pon('r', S.r);
+  if (S.m !== MUESTRAS.inicial) pon('m', S.m);
+  if (S.filtro) pon('filtro', 1);
+  if (todo === true && S.ult2 === 'muestras' && S.vista !== 'muestras') p.push('u=muestras');
   return p.join('&');
 }
 function leer(str) {
   if (!str) return null;
   const [v, ...resto] = str.split('&'); if (!VISTAS.includes(v)) return null;
-  const o = { vista: v };
+  const o = Object.create(null); o.vista = v;
   for (const kv of resto) { const i = kv.indexOf('='); if (i > 0) o[kv.slice(0, i)] = kv.slice(i + 1); }
   return o;
 }
 function aplicar(o) {
-  if (o.t) { const y = MAT.decodificar(o.t, N); if (y) { S.mio = y; S.propio = true; } }
+  const y = o.t ? MAT.decodificar(o.t, N) : null; lapiz = arr = null; S.mio = y || Float64Array.from(INICIAL); S.propio = !!y;
   ponerForma(FORMAS.includes(o.f) ? o.f : 'trazo');
   setN(PASOS_N.includes(+o.n) ? +o.n : N_INICIAL);
   if (o.q) for (const s of o.q.split('.')) { const k = +s; if (Number.isInteger(k) && k >= 1 && k <= BARRAS.ancha) S.on[k] ^= 1; }
   const r = +o.r, m = +o.m;
   S.r = o.r != null && r >= TONO.min && r <= TONO.max ? +(Math.round(r / TONO.paso) * TONO.paso).toFixed(3) : TONO.inicial;
   S.m = Number.isInteger(m) && m >= MUESTRAS.min && m <= MUESTRAS.max ? m : MUESTRAS.inicial;
-  S.filtro = o.filtro === '1'; S.vista = o.vista;
+  S.filtro = o.filtro === '1'; S.vista = o.vista; S.ult2 = o.vista !== 'curva' ? o.vista : o.u === 'muestras' ? 'muestras' : 'tono';
 }
 function guardarLuego() { if (S.listo) S.guardar = performance.now() + 500; }
 function guardar() {
-  S.guardar = 0; const s = estado(); if (s === S.hash) return; S.hash = s;
-  try { history.replaceState(null, '', '#' + s); } catch (e) {}
-  try { localStorage.setItem(CLAVE, s); } catch (e) {}
+  S.guardar = 0; const s = estado(), todo = estado(true); if (s === S.hash && todo === S.todo) return; escribirHash(s, todo);
+  try { if (!S.antes) localStorage.setItem(CLAVE, todo); } catch (e) {}      /* por donde pasa el recorrido no es donde se dejó */
 }
-addEventListener('hashchange', () => { const s = location.hash.slice(1), o = leer(s); if (!o || s === S.hash) return; S.hash = s; aplicar(o); sincronizar(); setVista(S.vista); });
+function escribirHash(s, todo) { S.hash = s; S.todo = todo; try { history.replaceState(todo, '', '#' + s); } catch (e) {} }
+/* la dirección pasa a decir lo que se ve: lo que pedía (pide) podía traer algo que no vale, o de otra sala */
+function corregirHash(pide) { const s = estado(), todo = estado(true), h = history.state; S.hash = s; S.todo = todo; if (pide !== s || h && h !== todo) escribirHash(s, todo); }
+const deLaDireccion = () => leer(typeof history.state === 'string' ? history.state : '') || leer(location.hash.slice(1));
+/* un enlace que llega cierra lo que tape lo que trae; y el trazo que hubiera, que el enlace quita, vuelve con «Deshacer» */
+addEventListener('hashchange', () => {
+  const s = location.hash.slice(1), o = deLaDireccion(); if (!s || s === S.hash) return;
+  if (o) { for (const d of $$('dialog[open]')) d.close(); cerrarRecorrido(true); if (S.propio) apuntar(); aplicar(o); sincronizar(); setVista(S.vista); }
+  corregirHash(s);
+});
 /* el enlace de idioma toma el hash de la página al pulsarlo: que esté al día */
 for (const ev of ['pointerdown', 'focusin']) document.addEventListener(ev, e => { if (S.guardar && e.target.closest && e.target.closest('.idioma')) guardar(); }, true);
 
@@ -613,7 +645,7 @@ function principal(d) {
   else S.m = clamp(S.m + d, MUESTRAS.min, MUESTRAS.max);
   sincronizar(); recalc();
 }
-function alternarPlay() { S.play = !S.play; pintarPlay(); S.dirty = true; }
+function alternarPlay() { S.play = !S.play; pintarPlay(); quitarPista(); S.dirty = true; }
 const abrir = sel => { const d = $(sel); if (!d.open) d.showModal(); };
 
 addEventListener('keydown', e => {
@@ -629,9 +661,9 @@ addEventListener('keydown', e => {
   }
   if (tag === 'input' && (e.target.type === 'range' ? /^(Arrow|Home|End|Page)/.test(k) : k === ' ')) return;      /* lo que el control ya usa */
   if ((k === ' ' || k === 'Enter') && (tag === 'button' || tag === 'a')) return;
-  if (k === '1') setVista('curva');
-  else if (k === '2') setVista('tono');
-  else if (k === '3') setVista('muestras');
+  if (k === '1') irAVista('curva');
+  else if (k === '2') irAVista('tono');
+  else if (k === '3') irAVista('muestras');
   else if (k === ' ') alternarPlay();
   else if (k === 'ArrowLeft' || k === 'ArrowRight') { S.play = false; pintarPlay(); S.fase = ((S.fase + (e.shiftKey ? 1 / 8 : 1 / 64) * (k === 'ArrowRight' ? 1 : -1)) % 1 + 1) % 1; S.dirty = true; }
   else if (k === 'ArrowUp' || k === 'ArrowDown') principal(k === 'ArrowUp' ? 1 : -1);
@@ -647,20 +679,20 @@ addEventListener('keydown', e => {
 
 $('.salas').addEventListener('keydown', e => {              /* pestañas: las flechas cambian de sala */
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-  const uno = S.vista !== 'curva'; setVista(uno ? 'curva' : S.ult2); $(uno ? '#t-curva' : '#t-muestras').focus();
+  const uno = S.vista !== 'curva'; if (uno) irAVista('curva'); else irASala2(); $(uno ? '#t-curva' : '#t-muestras').focus();
   e.preventDefault(); e.stopPropagation();
 });
-$('#t-curva').addEventListener('click', () => setVista('curva'));
-$('#t-muestras').addEventListener('click', () => setVista(S.ult2));
-$('#p-tono').addEventListener('click', () => setVista('tono'));
-$('#p-muestras').addEventListener('click', () => setVista('muestras'));
+$('#t-curva').addEventListener('click', () => irAVista('curva'));
+$('#t-muestras').addEventListener('click', irASala2);
+$('#p-tono').addEventListener('click', () => irAVista('tono'));
+$('#p-muestras').addEventListener('click', () => irAVista('muestras'));
 $('#o-a').addEventListener('click', () => sonar('a'));
 $('#o-b').addEventListener('click', () => sonar('b'));
 rN.addEventListener('input', () => { setN(PASOS_N[+rN.value]); recalc(); });
 rM.addEventListener('input', () => { S.m = +rM.value; recalc(); });
 kFiltro.addEventListener('change', () => { S.filtro = kFiltro.checked; recalc(); });
 rTono.addEventListener('input', () => { S.r = +clamp(+rTono.value, TONO.min, TONO.max).toFixed(3); if (+rTono.value !== S.r) rTono.value = S.r; recalc(); });
-rFase.addEventListener('input', () => { S.play = false; pintarPlay(); S.fase = Math.min(.9999, +rFase.value / 1000); decirFase(); S.dirty = true; });
+rFase.addEventListener('input', () => { quitarPista(); S.play = false; pintarPlay(); S.fase = Math.min(.9999, +rFase.value / 1000); decirFase(); S.dirty = true; });
 dock.addEventListener('pointerdown', e => { if (S.mob && e.target.type === 'range') { S.lleva = true; encajar(); } });
 for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { if (S.lleva) { S.lleva = false; lecturaEl.style.minHeight = ''; } });
 $('#b-play').addEventListener('click', alternarPlay);
@@ -671,14 +703,14 @@ $('#b-notas').addEventListener('click', () => abrir('#d-notas'));
 $('#b-help').addEventListener('click', () => abrir('#d-help'));
 $('#c-prev').addEventListener('click', () => { if (S.paso > 0) irPaso(S.paso - 1); });
 $('#c-next').addEventListener('click', siguiente);
-$('#c-close').addEventListener('click', cerrarRecorrido);
+$('#c-close').addEventListener('click', () => cerrarRecorrido());
 for (const b of $$('dialog .x')) b.addEventListener('click', () => b.closest('dialog').close());
 for (const d of $$('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });
 
 /* ---------- pista inicial ---------- */
+/* sale solo en la escena de partida y se va con el primer cambio; ya: al momento, sin desvanecerse */
 let hint = $('#hint');
-function quitarPista() { if (!hint) return; const h = hint; hint = null; h.classList.add('off'); setTimeout(() => h.remove(), 800); }
-setTimeout(quitarPista, 12000);
+function quitarPista(ya) { if (!hint) return; const h = hint; hint = null; if (ya === true) { h.remove(); return; } h.classList.add('off'); setTimeout(() => h.remove(), 800); }
 
 /* ---------- arranque ---------- */
 addEventListener('resize', measure);
@@ -700,11 +732,11 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { me
 if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { measure(); });
 (function start() {
   montarControles(); setN(N_INICIAL); ponerForma('trazo');
-  let o = leer(location.hash.slice(1));
-  if (o) quitarPista(); else { try { o = leer(localStorage.getItem(CLAVE)); } catch (e) {} }
-  if (o) aplicar(o);
-  sincronizar(); setVista(S.vista);
-  S.hash = location.hash.slice(1) || null; S.listo = true;
+  const partida = estado(true), pide = location.hash.slice(1); let o = deLaDireccion();
+  if (!o) { try { o = leer(localStorage.getItem(CLAVE)); } catch (e) {} }
+  if (o) aplicar(o); if (pide || estado(true) !== partida) quitarPista(true);
+  sincronizar(); setVista(S.vista); if (hint) { hint.classList.remove('off'); setTimeout(quitarPista, 12000); }
+  if (pide) corregirHash(pide); S.listo = true;
 })();
 requestAnimationFrame(frame);
 })();

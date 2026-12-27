@@ -79,7 +79,7 @@ const S = {
   field: true, spines: false, panel: null, step: 0,
   play: false, rate: 1, tAnim: null, anim: null, script: null,
   F: null, O: [], dirty: true, hud: true, moved: 0, tMoved: 0, hudAt: 0, settled: false, drag: null, focus: false, tint: '#b794f6',
-  voz: 0, frase: ''
+  voz: 0, frase: null
 };
 const stage = $('#stage'), panel = $('#panel');
 const touch = () => { S.dirty = S.hud = true; S.moved = performance.now(); S.settled = false; callar(); };
@@ -88,10 +88,11 @@ const enciende = (id, si) => $(id).setAttribute('aria-pressed', si ? 'true' : 'f
 
 /* Lo que se ve se le dice también a quien usa un lector de pantalla, cuando el cambio se asienta (settle). Lo de antes se borra en el
    acto: en la región no puede quedar lo de un lugar o una hora que ya no están. Y una vez dicho se vacía, para que quien recorra la
-   página no lo encuentre repetido: lo que solo se dice aquí, hacia dónde queda el lado iluminado, está en el rótulo de cada cielo. */
+   página no lo encuentre repetido: lo que solo se dice aquí, hacia dónde queda el lado iluminado, está en el rótulo de cada cielo. De la
+   escena con que se abre la página no se dice nada, que ya está escrita (S.frase, sin nada todavía). */
 const voz = $('#live');
 function callar() { clearTimeout(S.voz); txt(voz, ''); }
-function decir(frase) { if (frase === S.frase) return; S.frase = frase; callar(); txt(voz, frase); S.voz = setTimeout(callar, 5000); }
+function decir(frase) { if (frase === S.frase) return; const abre = S.frase == null; S.frase = frase; if (abre) return; callar(); txt(voz, frase); S.voz = setTimeout(callar, 5000); }
 
 function setTime(ms, keepLive) { S.t = clamp(ms, T_MIN, T_MAX); if (!keepLive) S.live = false; touch(); S.tMoved = S.moved; }
 function animateTime(to) {
@@ -197,7 +198,7 @@ function measure() {
   });
   $('#cap-b').hidden = !S.cmp; $('#cap-cmp').hidden = !S.cmp; if (!S.cmp) $('#go-b').hidden = true;
   if (S.cmp) put($('#cap-cmp'), L.cmp.x, L.cmp.y, Math.min(340, L.cmp.w));
-  bg = null; earth.key = ''; moon.key = ''; touch();
+  bg = null; earth.key = ''; moon.key = ''; S.dirty = S.hud = true; S.moved = performance.now(); S.settled = false;      /* como touch(), sin callar: es la misma escena en otro sitio */
 }
 
 /* ---------- mapas de bits ---------- */
@@ -661,7 +662,7 @@ function leer(h) {                         /* lo que pide una dirección, o null
    que había antes de abrirlo, que es sobre lo que actúa una palabra sola. */
 function aplicar(o) {
   for (const d of $$('dialog[open]')) d.close();
-  stopPlay(); S.script = S.tAnim = S.anim = null; closePanel();
+  stopPlay(); S.script = S.tAnim = S.anim = null; closePanel(true);
   if (o.a || o.t != null) {
     S.obs = [o.a || { lat: CITIES[0].lat, lon: CITIES[0].lon, city: CITIES[0].id }]; S.b = null; S.act = 0; S.cmp = !!o.b; if (o.b) { S.obs[1] = o.b; S.act = 1; }
     S.live = o.t == null; S.t = S.live ? Date.now() : o.t; setField(o.field);
@@ -687,7 +688,7 @@ function setCompare(on, a, b) {
     }
     S.cmp = true; S.act = 1;
   } else { if (S.cmp) S.b = S.obs[1].solo ? null : S.obs[1]; S.obs.length = 1; S.cmp = false; S.act = 0; }
-  enciende('#b-compare', on); measure();
+  enciende('#b-compare', on); measure(); touch();
 }
 function moveObs(dLat, dLon) { const o = S.obs[S.act]; S.script = null; setObs(S.act, o.lat + dLat, o.lon + dLon, null); }
 function visiblePlace() {                  /* asegura que el observador activo tiene la Luna bien visible */
@@ -699,8 +700,9 @@ function visiblePlace() {                  /* asegura que el observador activo t
 
 /* ---------- recorrido ----------
    Cada parada pone su escena sin quedarse con el sitio de la que hubiera: al abrirlo se apunta lo que se estaba viendo (S.mio) y al
-   cerrarlo, se cierre como se cierre, vuelve todo: el lugar o los dos, el instante y las lunas pequeñas. Mientras dura, la dirección es
-   la de la parada, que se puede compartir, y lo guardado para otra visita no cambia. */
+   cerrarlo, se cierre como se cierre, vuelve todo: el lugar o los dos, el instante, las lunas pequeñas y, si estaban abiertos, los datos,
+   que comparten panel con él. Mientras dura, la dirección es la de la parada, que se puede compartir, y lo guardado para otra visita no
+   cambia. */
 function apuntar() { posar(); return { obs: S.obs.map(o => Object.assign({}, o)), act: S.act, cmp: S.cmp, b: S.b, field: S.field, t: S.t, live: S.live }; }
 function devolver(m) {
   stopPlay(); S.script = S.tAnim = S.anim = null; S.spines = false;
@@ -757,18 +759,19 @@ function runScript(now) {
 
 /* ---------- paneles y diálogos ---------- */
 function openPanel(kind) {
-  if (S.panel === 'tour' && kind !== 'tour') closePanel();
-  if (kind === 'tour' && S.panel !== 'tour') S.mio = apuntar();
+  if (S.panel === 'tour' && kind !== 'tour') closePanel(true);
+  if (kind === 'tour' && S.panel !== 'tour') S.mio = Object.assign(apuntar(), { datos: S.panel === 'data' });
   S.panel = kind; $('#p-data').hidden = kind !== 'data'; $('#p-tour').hidden = kind !== 'tour';
   panel.classList.add('open'); panel.scrollTop = 0; enciende('#b-data', kind === 'data'); enciende('#b-tour', kind === 'tour');
   measure();
   if (kind === 'tour') showStep(S.step); else { compute(); renderData(); }
 }
-function closePanel() {
+/* sigue: si detrás va otra escena u otro panel, que ya dirá quien lo cierra */
+function closePanel(sigue) {
   if (!S.panel) return; const m = S.mio; S.panel = S.mio = null; panel.classList.remove('open');
   enciende('#b-data', false); enciende('#b-tour', false);
   if (m) devolver(m); S.spines = false;
-  measure();
+  measure(); if (m && m.datos && sigue !== true) openPanel('data');
 }
 const dPlaces = $('#d-places');
 function openPlaces() {

@@ -85,7 +85,7 @@ const S = {
   a: INICIAL.a, b: INICIAL.b, c: [0, 0],
   mapa: 'mercator', t: tDe(-1), ci: false, ru: false,
   r: CASCARA.inicial, modo: MODOS[0],
-  paso: -1, dirty: true, mueve: false, guardar: 0, listo: false, hash: null, todo: null, frase: '', voz: 0,
+  paso: -1, mio: null, dirty: true, mueve: false, guardar: 0, listo: false, hash: null, todo: null, dicho: '', voz: 0,   /* mio: lo del visitante mientras dura el recorrido */
   cajas: [0, 0], remide: 0,
 };
 /* lo que se deduce del estado. mapa: el de la sala (en la 1, Mercator); A y B, las dos piezas (FIGURAS); giro, el de
@@ -445,7 +445,7 @@ function draw() {
 }
 
 /* ---------- interfaz: controles y lectura ---------- */
-const sA = $('#s-a'), sB = $('#s-b'), rP = $('#r-p'), rR = $('#r-r'), lecturaEl = $('#lectura');
+const sA = $('#s-a'), sB = $('#s-b'), rP = $('#r-p'), rR = $('#r-r'), lecturaEl = $('#lectura'), masEl = $('#lec-mas');
 const ESTADO = ['no', 'parte', 'si'];
 let CH = { mapas: [], marcas: [], modos: [] }, LUCES = [];
 function montarControles() {
@@ -495,7 +495,7 @@ function alBorde() {
   return mp.fwd(0, Math.asin(Math.min(1, z)), P3) && 1 - P3[1] / mp.H < BORDE ? T.f.lecEntera(na) : '';
 }
 function lectura() {
-  const s = [];
+  const s = []; breves = [];
   if (S.vista === 'cascara') {
     const c = Q.cas;
     s.push(T.f.lecCasquete(km(S.r), T.ciudades[CASCARA.centro], km(c.borde)), T.f.lecPlano(km(c.plano), km(c.falta)));
@@ -503,7 +503,6 @@ function lectura() {
     return s;
   }
   const A = Q.A, fa = Q.fa, na = T.frase[S.a], dos = S.vista === 'precio';
-  breves = [];
   if (dos) { const k = Math.cos(MANDO.latitud * RAD), que = [F.fmtDeg(MANDO.latitud), F.auto(1 / k), F.auto(Math.pow(k, pDe(S.t)))]; s.push(S.mapa ? T.dice[S.mapa] : T.f.lecEntre(...que)); breves = [S.mapa ? T.breve[S.mapa] : T.f.lecEntreBreve(...que)]; }
   if (!dos) {
     const sup = F.withWord(A.ref, 'km²');
@@ -527,20 +526,25 @@ function lectura() {
    línea, y la de un mapa es larga, como la de una pieza con su aviso), se pone una versión breve, si las tiene: la
    más larga que quepa (de un mapa, lo que conserva en menos palabras; de una pieza que entra con holgura, el aviso
    con su porqué y, si no, solo cuánto se aparta). Y si tampoco, nada: lo que diría está en el dibujo y en el
-   marcador. Entera se le dice siempre a quien usa un lector de pantalla. */
+   marcador. Para quien usa un lector de pantalla no se pierde nada: lo que no cabe va detrás de la lectura en un
+   párrafo que no se ve (#lec-mas), sin repetir nada. */
 let frases = [], breves = [];
 function ajustarLectura() {
   const sobra = () => lecturaEl.scrollHeight > lecturaEl.clientHeight + 1;
   let n = frases.length; txt(lecturaEl, frases.join(' '));
   while (n > 1 && sobra()) txt(lecturaEl, frases.slice(0, --n).join(' '));
-  for (const b of breves) { if (!sobra()) break; txt(lecturaEl, b); }
-  if (sobra()) txt(lecturaEl, '');
+  if (sobra()) { n = 0; for (const b of breves.concat('')) { txt(lecturaEl, b); if (!sobra()) break; } }
+  if (!lecturaEl.getClientRects().length) n = 0;            /* con el recorrido abierto puede no verse */
+  if (n) lecturaEl.removeAttribute('aria-hidden'); else lecturaEl.setAttribute('aria-hidden', 'true');
+  const mas = frases.slice(n).join(' '); masEl.hidden = !mas; txt(masEl, mas);
 }
 /* La lectura entera se le dice a quien usa un lector de pantalla cuando el cambio se asienta. La de antes se borra en el
-   acto: en la región no puede quedar una cifra que ya no es la de la pantalla. */
+   acto: en la región no puede quedar una cifra que ya no es la de la pantalla. Y a los cinco segundos se vacía, para que
+   no quede en la página una segunda lectura escondida. Al abrir la página no se dice nada, que la lectura ya está ahí. */
 function decir(frase) {
-  if (frase === S.frase) return;
-  const voz = $('#live'); S.frase = frase; clearTimeout(S.voz); txt(voz, ''); S.voz = setTimeout(() => txt(voz, frase), 700);
+  if (frase === S.dicho) return;
+  const voz = $('#live'); S.dicho = frase; clearTimeout(S.voz); txt(voz, '');
+  if (S.listo) S.voz = setTimeout(() => { txt(voz, frase); S.voz = setTimeout(() => txt(voz, ''), 5000); }, 700);
 }
 
 /* si el mapa elegido no es de la familia del mando: entonces el mando no actúa, ni él ni sus teclas */
@@ -575,11 +579,15 @@ function setVista(v) {
   derivar(); pintar(); measure(); recalc();
 }
 /* cambiar de sala a mano cierra el recorrido: su cartela contaría una sala que ya no se ve */
-function irASala(v) { if (v !== S.vista) cerrarRecorrido(); setVista(v); }
+function irASala(v) { if (v !== S.vista) cerrarRecorrido(true); setVista(v); }
 
 /* ---------- recorrido guiado ---------- */
+/* Cada parada pone su escena. Lo que el visitante tenía en las tres salas se guarda aparte mientras dura (S.mio), y vuelve
+   al cerrarlo, a mitad o al final */
 function irPaso(i) {
-  const p = RECORRIDO[i], t = T.pasos[p.id]; S.paso = i;
+  const p = RECORRIDO[i], t = T.pasos[p.id], nuevo = S.paso < 0;
+  if (nuevo) { if (S.guardar) guardar(); S.mio = { vista: S.vista, a: S.a, b: S.b, c: S.c, mapa: S.mapa, t: S.t, ci: S.ci, ru: S.ru, r: S.r, modo: S.modo }; }
+  S.paso = i;
   S.a = p.a || INICIAL.a; S.b = p.b === null ? '' : p.b || INICIAL.b;
   S.c = p.c ? [p.c[0] * RAD, p.c[1] * RAD] : figura(S.a).casa.slice();
   if (p.vista === 'precio') { ponMapa(p.mapa); S.ci = !!p.ci; S.ru = !!p.ru; }
@@ -587,9 +595,16 @@ function irPaso(i) {
   txt($('#c-num'), T.f.paso(i + 1, RECORRIDO.length)); txt($('#c-tit'), t.n); txt($('#c-txt'), prose(t.d));
   $('#c-prev').disabled = i === 0; txt($('#c-next'), i === RECORRIDO.length - 1 ? T.ui['fin'] : T.ui['siguiente']);
   cartela.classList.add('open'); root.classList.add('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'true');
-  sincronizar(); setVista(p.vista);
+  sincronizar(); setVista(p.vista); if (nuevo) $('#c-next').focus({ preventScroll: true });           /* el foco entra en la cartela y, al cerrarla, vuelve a su botón */
 }
-function cerrarRecorrido() { if (S.paso < 0) return; S.paso = -1; cartela.classList.remove('open'); root.classList.remove('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'false'); measure(); }
+/* sigue: si se cierra para ir a otro sitio (una pestaña, un enlace) y lo que se ve lo pone quien lo cierra */
+function cerrarRecorrido(sigue) {
+  if (S.paso < 0) return; const { vista, ...mio } = S.mio, b = $('#b-tour'), dentro = cartela.contains(document.activeElement);
+  Object.assign(S, mio, { mio: null, paso: -1 }); sincronizar();
+  cartela.classList.remove('open'); root.classList.remove('con-cartela'); b.setAttribute('aria-pressed', 'false');
+  if (sigue !== true) { setVista(vista); corregirHash(location.hash.slice(1)); }
+  if (sigue !== true || dentro) b.focus({ preventScroll: true });
+}
 const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irPaso(S.paso + 1);
 
 /* ---------- enlace y memoria ---------- */
@@ -599,7 +614,8 @@ const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irP
    En el hash va solo lo de la sala que se ve (#precio&m=equalearth&ci=1): un enlace lleva a una escena, y lo puesto en
    otra sala le cambiaría esa otra a quien lo abre sin que nada se lo diga. El de las tres salas (todo) va en localStorage
    y con la entrada del historial, que no se comparte: así, al volver o al recargar no se pierde nada. Un enlace con
-   parámetros de otra sala, como los de antes, se lee entero. */
+   parámetros de otra sala, como los de antes, se lee entero; lo que le falta o no vale lo pone la escena de partida, y la
+   dirección pasa a decir lo que se ve. */
 const dos = x => String(Math.round(x * 100) / 100);
 function estado(todo) {
   const p = [S.vista], casa = figura(S.a).casa, mr = MARCAS.find(o => o.r === S.r), va = (...salas) => todo || salas.includes(S.vista);
@@ -643,13 +659,19 @@ function aplicar(o) {
 }
 function guardarLuego() { if (S.listo) S.guardar = performance.now() + 500; }
 function guardar() {
-  S.guardar = 0; const s = estado(), todo = estado(true); if (s === S.hash && todo === S.todo) return; S.hash = s; S.todo = todo;
-  try { history.replaceState(todo, '', '#' + s); } catch (e) {}
-  try { localStorage.setItem(CLAVE, todo); } catch (e) {}
+  S.guardar = 0; const s = estado(), todo = estado(true); if (s === S.hash && todo === S.todo) return; escribirHash(s, todo);
+  try { if (!S.mio) localStorage.setItem(CLAVE, todo); } catch (e) {}      /* por donde pasa el recorrido no es donde se dejó */
 }
+function escribirHash(s, todo) { S.hash = s; S.todo = todo; try { history.replaceState(todo, '', '#' + s); } catch (e) {} }
+/* la dirección pasa a decir lo que se ve: lo que pedía (pide) podía traer algo que no vale, o de otra sala */
+function corregirHash(pide) { const s = estado(), todo = estado(true), h = history.state; S.hash = s; S.todo = todo; if (pide !== s || h && h !== todo) escribirHash(s, todo); }
 /* lo que pide la dirección: lo que esta entrada del historial guardó de las tres salas o, si se llega de fuera, su hash */
 const deLaDireccion = () => leer(typeof history.state === 'string' ? history.state : '') || leer(location.hash.slice(1));
-addEventListener('hashchange', () => { const s = location.hash.slice(1), o = deLaDireccion(); if (!o || s === S.hash) return; S.hash = s; cerrarRecorrido(); aplicar(o); sincronizar(); setVista(S.vista); });
+addEventListener('hashchange', () => {
+  const s = location.hash.slice(1), o = deLaDireccion(); if (!s || s === S.hash) return;
+  if (o) { for (const d of $$('dialog[open]')) d.close(); cerrarRecorrido(true); aplicar(o); sincronizar(); setVista(S.vista); }      /* un enlace que llega cierra lo que tape lo que trae */
+  corregirHash(s);
+});
 /* el enlace de idioma toma el hash de la página al pulsarlo: que esté al día */
 for (const ev of ['pointerdown', 'focusin']) document.addEventListener(ev, e => { if (S.guardar && e.target.closest && e.target.closest('.idioma')) guardar(); }, true);
 
@@ -805,8 +827,8 @@ for (const b of $$('dialog .x')) b.addEventListener('click', () => b.closest('di
 for (const d of $$('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });
 
 /* ---------- pista inicial ---------- */
-/* La pista dice qué hacer con la escena de partida, así que solo sale en ella: sala 1, sin enlace y con la pieza del
-   principio en su sitio. Se va con el primer cambio (recalc) o a los doce segundos y, al salir de la sala, en el acto. */
+/* La pista dice qué hacer con la escena de partida, así que solo sale en ella: quien llega por un enlace, o vuelve a donde lo
+   dejó, ya sabe a qué viene. Se va con el primer cambio (recalc) o a los doce segundos y, al salir de la sala, en el acto. */
 let hint = $('#hint');
 function quitarPista(ya) { if (!hint) return; const h = hint; hint = null; if (ya === true) { h.remove(); return; } h.classList.add('off'); setTimeout(() => h.remove(), 800); }
 
@@ -831,13 +853,11 @@ if (document.fonts && document.fonts.addEventListener) document.fonts.addEventLi
 (function start() {
   montarControles();
   S.c = figura(S.a).casa.slice();
-  let o = deLaDireccion(); const deFuera = !!o;
+  const partida = estado(true), pide = location.hash.slice(1); let o = deLaDireccion();
   if (!o) { try { o = leer(localStorage.getItem(CLAVE)); } catch (e) {} }
-  if (o) aplicar(o);
-  sincronizar(); setVista(S.vista);
-  const casa = figura(INICIAL.a).casa;
-  if (deFuera || S.a !== INICIAL.a || S.c[0] !== casa[0] || S.c[1] !== casa[1]) quitarPista(true); else if (hint) { hint.classList.remove('off'); setTimeout(quitarPista, 12000); }
-  S.hash = location.hash.slice(1) || null; S.listo = true;
+  if (o) aplicar(o); if (pide || estado(true) !== partida) quitarPista(true);
+  sincronizar(); setVista(S.vista); if (hint) { hint.classList.remove('off'); setTimeout(quitarPista, 12000); }
+  if (pide) corregirHash(pide); S.listo = true;
 })();
 requestAnimationFrame(frame);
 })();

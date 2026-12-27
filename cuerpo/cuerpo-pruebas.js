@@ -47,6 +47,7 @@ module.exports = {
     'queda&hace=10a&modo=pesar&edad=55': 'De cada 100 kilos de tus células, 42',
   },
   vuelve: true,
+  conRaton: { '.ancha .pz': 26 },      // la lista de las partes: a 44 px, sus diecisiete renglones no cabrían en un portátil sin desplazarla (NOTAS, «Zona de los controles»)
   propias: {
     /* Lo que oye quien no ve la pantalla es la lectura que hay, entera y una vez: la de antes se borra en el acto, la nueva se dice cuando el cambio
        se asienta y a los pocos segundos no queda. Al abrir la página no se dice nada, que nadie ha pedido nada; y mientras el tiempo pasa solo o se

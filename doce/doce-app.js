@@ -35,13 +35,14 @@ const ORDEN = MAT.CADENA.slice(3).concat(MAT.CADENA.slice(0, 3));               
 /* ---------- estado ---------- */
 /* Sala 1: c, cents de la cuerda corta sobre la entera; tipo, la versión que ponen los botones de intervalo; P,
    armónicos; voz, qué cuerdas suenan. Sala 2: n, quintas apiladas o partes; oye, el intervalo que suena en «partes».
-   Sala 3: d, cents que se aparta de la pura cada una de las once quintas; k, tecla; modo, qué suena con ella. */
+   Sala 3: d, cents que se aparta de la pura cada una de las once quintas; k, tecla; modo, qué suena con ella. mio: lo que
+   el visitante tenía puesto en todas, mientras dura el recorrido. */
 const S = {
   W: 1, H: 1, mob: false, low: false, vista: 'cuerda', ult2: 'quintas',
   c: PURO[CUERDA.inicial], tipo: 'pura', P: PARCIALES.inicial, voz: 'ab',
   n: QUINTAS.inicial, oye: 'q',
   d: DELTA[TECLADO.inicial], k: TECLADO.tecla, modo: TECLADO.modo,
-  sonido: false, esc: null, paso: -1, dirty: true, guardar: 0, listo: false, hash: null, frase: '', anuncio: 0,
+  sonido: false, esc: null, paso: -1, mio: null, dirty: true, guardar: 0, listo: false, hash: null, todo: null, dicho: '', anuncio: 0,
   cajas: [0, 0], remide: 0,                 /* dónde acababa la cabecera y empezaba el pie en la última medida */
   salas: null,                              /* con el recorrido abierto, si caben las salas; null, sin mirar aún */
 };
@@ -78,7 +79,7 @@ function derivar() {
   D.pares = MAT.pares(D.par, D.amps, BATIDO.aspero);
   D.suenan = D.frecs.length > 1 ? MAT.pares(D.frecs, D.amps, BATIDO.corte) : [];
 }
-function recalc() { derivar(); afinar(); S.dirty = true; pintar(); guardarLuego(); }
+function recalc() { derivar(); afinar(); S.dirty = true; pintar(); if (S.listo) quitarPista(); guardarLuego(); }
 
 /* ---------- medidas ---------- */
 /* Tres disposiciones, las mismas que en doce-styles.css: baja (apaisada y con poco alto), en columna (estrecha) y en
@@ -590,17 +591,29 @@ function lectura() {
   return { t, d };
 }
 /* De cada texto se pone la versión más larga que cabe entera en el sitio que le da doce-styles.css. Del titular y del
-   renglón del sonido siempre queda uno, el más corto; el detalle, si no cabe ni una frase, se calla. */
-let LEC = { t: [''], d: [''], s: [''] };
-const lecT = $('#lec-t'), lecD = $('#lec-d'), sonTxt = $('#son-txt');
+   renglón del sonido siempre queda uno, el más corto; el detalle, si no cabe ni una frase, se calla. A quien recorre la
+   página sin verla no le falta nada: las frases que no caben siguen detrás de la lectura, en un párrafo que no se ve
+   (#lec-mas), sin repetir ninguna. Lo que solo cabe abreviado se le calla y va ahí entero; y con el recorrido, donde la
+   lectura puede no verse, va ahí todo. frases: las del detalle, enteras y con su número; tope: el más alto. */
+let LEC = { t: [''], d: [''], s: [''], frases: [], tope: 0 };
+const lecturaEl = $('#lectura'), lecT = $('#lec-t'), lecD = $('#lec-d'), sonTxt = $('#son-txt'), masEl = $('#lec-mas');
 const cabe = el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 2;
-function ajustar() { for (const [el, vs] of [[lecT, LEC.t], [lecD, LEC.d], [sonTxt, LEC.s]]) for (const s of vs) { txt(el, s); if (cabe(el)) break; } }
+/* pone la más larga que cabe y dice cuál es */
+function poner(el, vs) { let i = 0; txt(el, vs[0]); while (i < vs.length - 1 && !cabe(el)) txt(el, vs[++i]); return i; }
+const ocultar = (el, si) => { if (si) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden'); };
+function ajustar() {
+  const { t, d, s, frases, tope } = LEC, i = poner(lecT, t), j = poner(lecD, d); poner(sonTxt, s);
+  const titular = !i && lecturaEl.getClientRects().length > 0, detalle = titular && j < tope, faltan = frases.filter(x => !detalle || x[1] > tope - j).map(x => x[0]);
+  ocultar(lecT, !titular); ocultar(lecD, !detalle);
+  const mas = (titular ? faltan : [t[0], ...faltan]).join(' '); masEl.hidden = !mas; txt(masEl, mas);
+}
 /* lo que se anuncia a quien no mira la pantalla: todo, también lo que no ha cabido, cuando el cambio se asienta. Se
-   borra después, para que quien recorra la página no lo encuentre repetido */
+   borra a los cinco segundos, para que quien recorra la página no lo encuentre repetido. Al abrirla no se dice nada, que
+   la lectura ya está ahí */
 function decir(frase) {
-  if (frase === S.frase) return;
-  const voz = $('#live'); S.frase = frase; clearTimeout(S.anuncio); txt(voz, '');
-  S.anuncio = setTimeout(() => { txt(voz, frase); S.anuncio = setTimeout(() => txt(voz, ''), 5000); }, 700);
+  if (frase === S.dicho) return;
+  const voz = $('#live'); S.dicho = frase; clearTimeout(S.anuncio); txt(voz, '');
+  if (S.listo) S.anuncio = setTimeout(() => { txt(voz, frase); S.anuncio = setTimeout(() => txt(voz, ''), 5000); }, 700);
 }
 
 function pintar() {
@@ -619,7 +632,7 @@ function pintar() {
   bSon.setAttribute('aria-pressed', S.sonido); bCero.setAttribute('aria-disabled', enCero());
   const { t, d } = lectura(), oye = S.sonido ? seOye() : [T.ui['son.apagado'], T.ui['son.apagado.corto']], tope = Math.max(0, ...d.map(x => x[1]));
   const ds = Array.from({ length: tope }, (_, i) => d.filter(x => x[1] <= tope - i).map(x => x[0]).join(' '));
-  LEC = { t, d: [...ds, ...d.filter(x => x[2]).map(x => x[2]), ''], s: oye };
+  LEC = { t, d: [...ds, ...d.filter(x => x[2]).map(x => x[2]), ''], s: oye, frases: d, tope };
   ajustar();
   decir([t[0], ...d.map(x => x[0]), ...(S.sonido ? [oye[0]] : [])].join(' '));
 }
@@ -635,6 +648,8 @@ function setVista(v) {
   if (v !== 'cuerda') quitarPista();
   derivar(); pintar(); measure(); recalc();
 }
+/* cambiar de sala o de paso a mano cierra el recorrido: su cartela contaría una escena que ya no se ve */
+function irAVista(v) { if (v !== S.vista) cerrarRecorrido(true); setVista(v); }
 
 /* ---------- sonido ---------- */
 /* El grafo está en doce-son.js. Aquí solo se decide qué notas suenan (D.frecs) y cuándo. El contexto de audio se crea
@@ -657,7 +672,7 @@ function sonar(on) {
   if (on && !motor()) on = false;
   S.sonido = on;
   if (on) { AU.m.arrancar(); afinar(); } else if (AU.m) AU.m.callar();
-  S.dirty = true; pintar();
+  S.dirty = true; quitarPista(); pintar();
 }
 function oirEscala() {
   if (S.vista !== 'quintas' && S.vista !== 'partes') return;
@@ -669,9 +684,12 @@ function oirEscala() {
 document.addEventListener('visibilitychange', () => { if (document.hidden && S.sonido) sonar(false); });
 
 /* ---------- recorrido guiado ---------- */
-/* al abrirse, el foco va a «Siguiente»; al cerrarse, vuelve al botón que lo abre */
+/* Cada parada pone su escena. Lo que el visitante tenía en todas las salas se guarda aparte mientras dura (S.mio), y vuelve
+   al cerrarlo, a mitad o al final. Al abrirse, el foco va a «Siguiente»; al cerrarse, vuelve al botón que lo abre */
 function irPaso(i) {
-  const p = RECORRIDO[i], t = T.pasos[p.id], abre = S.paso < 0; S.paso = i;
+  const p = RECORRIDO[i], t = T.pasos[p.id], nuevo = S.paso < 0;
+  if (nuevo) { if (S.guardar) guardar(); S.mio = { vista: S.vista, ult2: S.ult2, c: S.c, tipo: S.tipo, P: S.P, voz: S.voz, n: S.n, oye: S.oye, d: S.d, k: S.k, modo: S.modo }; }
+  S.paso = i;
   if (p.tipo) S.tipo = p.tipo;
   if (p.iv) { const o = INTERVALOS.find(x => x.id === p.iv); S.c = S.tipo === 'pura' ? PURO[o.id] : 100 * o.s; }
   if (p.P != null) S.P = p.P;
@@ -684,38 +702,47 @@ function irPaso(i) {
   txt($('#c-num'), T.f.paso(i + 1, RECORRIDO.length)); txt($('#c-tit'), t.n); txt($('#c-txt'), prose(t.d));
   $('#c-prev').disabled = i === 0; txt($('#c-next'), i === RECORRIDO.length - 1 ? T.ui['fin'] : T.ui['siguiente']);
   cartela.classList.add('open'); root.classList.add('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'true');
-  quitarPista(); sincronizar(); setVista(p.vista); if (abre) $('#c-next').focus();
+  quitarPista(); sincronizar(); setVista(p.vista); if (nuevo) $('#c-next').focus({ preventScroll: true });
 }
-function cerrarRecorrido() {
-  if (S.paso < 0) return;
-  S.paso = -1; cartela.classList.remove('open'); root.classList.remove('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'false');
-  measure(); $('#b-tour').focus();
+/* sigue: si se cierra para ir a otro sitio (una pestaña, un enlace) y lo que se ve lo pone quien lo cierra */
+function cerrarRecorrido(sigue) {
+  if (S.paso < 0) return; const { vista, ...mio } = S.mio, b = $('#b-tour'), dentro = cartela.contains(document.activeElement);
+  Object.assign(S, mio, { mio: null, paso: -1 }); sincronizar();
+  cartela.classList.remove('open'); root.classList.remove('con-cartela'); b.setAttribute('aria-pressed', 'false');
+  if (sigue !== true) { setVista(vista); corregirHash(location.hash.slice(1)); }
+  if (sigue !== true || dentro) b.focus({ preventScroll: true });
 }
 const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irPaso(S.paso + 1);
 
 /* ---------- enlace y memoria ---------- */
-/* El estado es una cadena: la vista y, tras «&», lo que no vale lo de siempre. Va en el hash (#teclado&d=-5.377&k=8)
-   y, igual, en localStorage. Un enlace puede llamar a una vista por otro nombre (ALIAS: #reparto es #teclado). c: cents
-   del puente; tp: versión de los intervalos; p: armónicos; v: cuerdas que suenan; n: quintas o partes; o: intervalo que
-   suena en «partes»; d: cents de cada quinta respecto a la pura; k: tecla; m: qué suena con ella. */
+/* El estado es una cadena: la vista y, tras «&», lo que no vale lo de siempre (#teclado&d=-5.377&k=8). Un enlace puede
+   llamar a una vista por otro nombre (ALIAS: #reparto es #teclado). c: cents del puente; tp: versión de los intervalos; p:
+   armónicos; v: cuerdas que suenan; n: quintas o partes; o: intervalo que suena en «partes»; d: cents de cada quinta
+   respecto a la pura; k: tecla; m: qué suena con ella; u: el paso de la sala 2 en que se dejó.
+   En la dirección, que es lo que se copia, va solo lo de la vista abierta (PROPIO). Con todo (estado(true)) se guarda en
+   localStorage y en la entrada del historial, que no se comparte: así, al volver o al recargar no se pierde nada. Un enlace
+   con lo de todas, como los de antes, se lee entero; lo que le falta o no vale lo pone la escena de partida, y la dirección
+   pasa a decir lo que se ve. */
+const PROPIO = { cuerda: ['c', 'tp', 'p', 'v'], quintas: ['n'], partes: ['n', 'o'], teclado: ['d', 'k', 'm'] };
 const mil = x => String(Math.round(x * 1000) / 1000);
-function estado() {
-  const p = [S.vista];
-  if (Math.abs(S.c - PURO[CUERDA.inicial]) > 1e-9) p.push('c=' + mil(S.c));
-  if (S.tipo !== 'pura') p.push('tp=t');
-  if (S.P !== PARCIALES.inicial) p.push('p=' + S.P);
-  if (S.voz !== 'ab') p.push('v=' + S.voz);
-  if (S.n !== QUINTAS.inicial) p.push('n=' + S.n);
-  if (S.oye !== 'q') p.push('o=' + S.oye);
-  if (Math.abs(S.d - DELTA[TECLADO.inicial]) > 1e-9) p.push('d=' + mil(S.d));
-  if (S.k !== TECLADO.tecla) p.push('k=' + S.k);
-  if (S.modo !== TECLADO.modo) p.push('m=' + S.modo);
+function estado(todo) {
+  const p = [S.vista], pon = (k, v) => { if (todo === true || PROPIO[S.vista].includes(k)) p.push(k + '=' + v); };
+  if (Math.abs(S.c - PURO[CUERDA.inicial]) > 1e-9) pon('c', mil(S.c));
+  if (S.tipo !== 'pura') pon('tp', 't');
+  if (S.P !== PARCIALES.inicial) pon('p', S.P);
+  if (S.voz !== 'ab') pon('v', S.voz);
+  if (S.n !== QUINTAS.inicial) pon('n', S.n);
+  if (S.oye !== 'q') pon('o', S.oye);
+  if (Math.abs(S.d - DELTA[TECLADO.inicial]) > 1e-9) pon('d', mil(S.d));
+  if (S.k !== TECLADO.tecla) pon('k', S.k);
+  if (S.modo !== TECLADO.modo) pon('m', S.modo);
+  if (todo === true && S.ult2 === 'partes' && S.vista !== 'partes') p.push('u=partes');
   return p.join('&');
 }
 function leer(str) {
   if (!str) return null;
   const [v, ...resto] = str.split('&'), vista = ALIAS[v] || v; if (!VISTAS.includes(vista)) return null;
-  const o = { vista };
+  const o = Object.create(null); o.vista = vista;
   for (const kv of resto) { const i = kv.indexOf('='); if (i > 0) o[kv.slice(0, i)] = kv.slice(i + 1); }
   return o;
 }
@@ -732,24 +759,30 @@ function aplicar(o) {
   S.d = o.d != null && d >= TECLADO.min && d <= TECLADO.max ? exacto(d, Object.values(DELTA)) : DELTA[TECLADO.inicial];
   S.k = Number.isInteger(k) && k >= 0 && k < 12 ? k : TECLADO.tecla;
   S.modo = TECLADO.modos.includes(o.m) ? o.m : TECLADO.modo;
-  S.vista = o.vista; if (o.vista === 'quintas' || o.vista === 'partes') S.ult2 = o.vista;
+  S.vista = o.vista; S.ult2 = o.vista === 'quintas' || o.vista === 'partes' ? o.vista : o.u === 'partes' ? 'partes' : 'quintas';
 }
 /* «Empezar de nuevo» deja la sala como la abre su enlace a secas: a lo que guarda el estado se le quita lo que es de esa
    vista (PROPIO), y lo que falta lo pone aplicar(). No toca las otras salas ni el sonido */
-const PROPIO = { cuerda: ['c', 'tp', 'p', 'v'], quintas: ['n'], partes: ['n', 'o'], teclado: ['d', 'k', 'm'] };
-const enCero = () => { const o = leer(estado()); return !PROPIO[S.vista].some(k => k in o); };
+const enCero = () => estado() === S.vista;
 function empezar() {
   if (enCero()) return;
-  const o = leer(estado()); for (const k of PROPIO[S.vista]) delete o[k];
+  const o = leer(estado(true)); for (const k of PROPIO[S.vista]) delete o[k];
   S.esc = null; aplicar(o); sincronizar(); recalc();
 }
 function guardarLuego() { if (S.listo) S.guardar = performance.now() + 500; }
 function guardar() {
-  S.guardar = 0; const s = estado(); if (s === S.hash) return; S.hash = s;
-  try { history.replaceState(null, '', '#' + s); } catch (e) {}
-  try { localStorage.setItem(CLAVE, s); } catch (e) {}
+  S.guardar = 0; const s = estado(), todo = estado(true); if (s === S.hash && todo === S.todo) return; escribirHash(s, todo);
+  try { if (!S.mio) localStorage.setItem(CLAVE, todo); } catch (e) {}      /* por donde pasa el recorrido no es donde se dejó */
 }
-addEventListener('hashchange', () => { const s = location.hash.slice(1), o = leer(s); if (!o || s === S.hash) return; S.hash = s; aplicar(o); sincronizar(); setVista(S.vista); });
+function escribirHash(s, todo) { S.hash = s; S.todo = todo; try { history.replaceState(todo, '', '#' + s); } catch (e) {} }
+/* la dirección pasa a decir lo que se ve: lo que pedía (pide) podía traer algo que no vale, o de otra sala */
+function corregirHash(pide) { const s = estado(), todo = estado(true), h = history.state; S.hash = s; S.todo = todo; if (pide !== s || h && h !== todo) escribirHash(s, todo); }
+const deLaDireccion = () => leer(typeof history.state === 'string' ? history.state : '') || leer(location.hash.slice(1));
+addEventListener('hashchange', () => {
+  const s = location.hash.slice(1), o = deLaDireccion(); if (!s || s === S.hash) return;
+  if (o) { for (const d of $$('dialog[open]')) d.close(); cerrarRecorrido(true); aplicar(o); sincronizar(); setVista(S.vista); }      /* un enlace que llega cierra lo que tape lo que trae */
+  corregirHash(s);
+});
 /* el enlace de idioma toma el hash de la página al pulsarlo: que esté al día */
 for (const ev of ['pointerdown', 'focusin']) document.addEventListener(ev, e => { if (S.guardar && e.target.closest && e.target.closest('.idioma')) guardar(); }, true);
 
@@ -801,7 +834,7 @@ addEventListener('keydown', e => {
   if ($('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey) return;
   if (tag === 'input' && /^(Arrow|Home|End|Page)/.test(k)) return;      /* lo que el control ya usa */
   if ((k === ' ' || k === 'Enter') && (tag === 'button' || tag === 'a')) return;
-  if (VISTA_TECLA[k]) setVista(VISTA_TECLA[k]);
+  if (VISTA_TECLA[k]) irAVista(VISTA_TECLA[k]);
   else if (k === ' ' || k === 's') sonar(!S.sonido);
   else if (k === 'ArrowUp' || k === 'ArrowDown') principal(k === 'ArrowUp' ? 1 : -1, e.shiftKey);
   else if (k === 'ArrowLeft' || k === 'ArrowRight') secundario(k === 'ArrowRight' ? 1 : -1);
@@ -815,16 +848,17 @@ addEventListener('keydown', e => {
   e.preventDefault(); quitarPista();
 });
 
-const TABS = ['cuerda', 'quintas', 'teclado'], aVista = sala => sala === 'quintas' ? S.ult2 : sala;
+/* la pestaña de la sala 2 la abre en el paso en que la dejó el visitante, no en el que haya puesto el recorrido */
+const TABS = ['cuerda', 'quintas', 'teclado'], aVista = sala => sala !== 'quintas' ? sala : /quintas|partes/.test(S.vista) ? S.vista : (S.mio || S).ult2;
 $('.salas').addEventListener('keydown', e => {              /* pestañas: las flechas cambian de sala */
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
   const i = TABS.indexOf(S.vista === 'partes' ? 'quintas' : S.vista), sala = TABS[(i + (e.key === 'ArrowRight' ? 1 : 2)) % 3];
-  setVista(aVista(sala)); $('#t-' + sala).focus();
+  irAVista(aVista(sala)); $('#t-' + sala).focus();
   e.preventDefault(); e.stopPropagation();
 });
-for (const sala of TABS) $('#t-' + sala).addEventListener('click', () => setVista(aVista(sala)));
-$('#p-quintas').addEventListener('click', () => setVista('quintas'));
-$('#p-partes').addEventListener('click', () => setVista('partes'));
+for (const sala of TABS) $('#t-' + sala).addEventListener('click', () => irAVista(aVista(sala)));
+$('#p-quintas').addEventListener('click', () => irAVista('quintas'));
+$('#p-partes').addEventListener('click', () => irAVista('partes'));
 bSon.addEventListener('click', () => sonar(!S.sonido));
 rPuente.addEventListener('input', () => ponerC(+rPuente.value));
 rParciales.addEventListener('input', () => { S.P = clamp(+rParciales.value, PARCIALES.min, PARCIALES.max); recalc(); });
@@ -846,14 +880,14 @@ $('#b-notas').addEventListener('click', () => abrir('#d-notas'));
 $('#b-help').addEventListener('click', () => abrir('#d-help'));
 $('#c-prev').addEventListener('click', () => { if (S.paso > 0) irPaso(S.paso - 1); });
 $('#c-next').addEventListener('click', siguiente);
-$('#c-close').addEventListener('click', cerrarRecorrido);
+$('#c-close').addEventListener('click', () => cerrarRecorrido());
 for (const b of $$('dialog .x')) b.addEventListener('click', () => b.closest('dialog').close());
 for (const d of $$('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });
 
 /* ---------- pista inicial ---------- */
+/* sale solo en la escena de partida y se va con el primer cambio; ya: al momento, sin desvanecerse */
 let hint = $('#hint');
-function quitarPista() { if (!hint) return; const h = hint; hint = null; h.classList.add('off'); setTimeout(() => h.remove(), 800); }
-setTimeout(quitarPista, 12000);
+function quitarPista(ya) { if (!hint) return; const h = hint; hint = null; if (ya === true) { h.remove(); return; } h.classList.add('off'); setTimeout(() => h.remove(), 800); }
 
 /* ---------- arranque ---------- */
 addEventListener('resize', () => { S.salas = null; measure(); });
@@ -876,11 +910,11 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { me
 if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { measure(); });
 (function start() {
   montarControles();
-  let o = leer(location.hash.slice(1));
-  if (o) quitarPista(); else { try { o = leer(localStorage.getItem(CLAVE)); } catch (e) {} }
-  if (o) aplicar(o);
-  sincronizar(); setVista(S.vista);
-  S.hash = location.hash.slice(1) || null; S.listo = true;
+  const partida = estado(true), pide = location.hash.slice(1); let o = deLaDireccion();
+  if (!o) { try { o = leer(localStorage.getItem(CLAVE)); } catch (e) {} }
+  if (o) aplicar(o); if (pide || estado(true) !== partida) quitarPista(true);
+  sincronizar(); setVista(S.vista); if (hint) { hint.classList.remove('off'); setTimeout(quitarPista, 12000); }
+  if (pide) corregirHash(pide); S.listo = true;
 })();
 requestAnimationFrame(frame);
 })();

@@ -64,8 +64,8 @@
     <input type="range" id="r-tono" min="0" max="2" step="0.005" aria-label="{{t:tono}}">
   </div>
   <div class="fila">
-    <div class="campo" id="c-n"><label for="r-n">{{t:armonicos}}</label><input type="range" id="r-n" min="0" step="1" aria-label="{{t:armonicos.que}}"><output id="o-n" for="r-n"></output></div>
-    <div class="campo" id="c-m"><label for="r-m">{{t:muestras}}</label><input type="range" id="r-m" step="1"><output id="o-m" for="r-m"></output></div>
+    <div class="campo" id="c-n"><label for="r-n">{{t:armonicos}}</label><input type="range" id="r-n" min="0" step="1" aria-label="{{t:armonicos.que}}"><output id="o-n" for="r-n" aria-hidden="true"></output></div>
+    <div class="campo" id="c-m"><label for="r-m">{{t:muestras}}</label><input type="range" id="r-m" step="1"><output id="o-m" for="r-m" aria-hidden="true"></output></div>
     <label class="chk" id="c-filtro"><input type="checkbox" id="k-filtro"><span>{{t:filtro}}</span></label>
     <div class="formas" id="formas" role="group" aria-label="{{t:formas}}"></div>
   </div>
@@ -78,8 +78,8 @@
   </div>
 </section>
 
-<div id="hint">{{t:pista}}</div>
-<div id="live" class="sr" role="status" aria-live="polite"></div>
+<div id="hint" class="off">{{t:pista}}</div>
+<div id="live" class="sr" role="status" aria-live="polite" aria-atomic="false"></div>
 
 <dialog id="d-help" class="help" aria-label="{{t:ayuda}}">
   <button class="x" aria-label="{{t:cerrar}}">×</button>

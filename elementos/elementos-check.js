@@ -336,9 +336,6 @@ for (const v of VISTAS) if (!tpl.includes('id="t-' + v + '"') || !tpl.includes('
 for (const v of MODOS.concat(CAPAS)) if (!tpl.includes('data-v="' + v + '"')) fail('la plantilla debe tener el botón', v);
 if (!tpl.includes('body data-vista="' + VISTAS[0] + '"')) fail('la plantilla debe arrancar en la primera vista');
 if (!/<p class="lee">[^\n]*\{\{EXPO:cuerpo\}\}/.test(tpl) || !app.includes("$$('#d-help p:not(.errores):not(.lee), #d-help dd')) el.textContent")) fail('el enlace de la ayuda con «El censo de tu cuerpo» va en un párrafo .lee, y la lógica no debe reescribirlo: lo dejaría sin enlace');
-/* Orca guarda si un nodo tiene texto, y cuando el foco llega al último botón mira el de al lado, que es la región viva y suele estar vacía:
-   lo que se escribe en ella poco después se lo calla. Sin aria-atomic lee lo que ha entrado, y no el nodo entero, y no le pasa */
-if (!/<div id="live" class="sr" role="status" aria-live="polite" aria-atomic="false"><\/div>/.test(tpl)) fail('la región viva debe llevar aria-atomic="false", o Orca se calla lo que cambian los botones de al lado');
 const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]))];
 /* los textos que elementos-app.js pide con la clave escrita entera, T.ui['clave'], y las frases, T.f.nombre */
 const uiApp = [...new Set([...app.matchAll(/T\.ui\[['"]([^'"]+)['"]\]/g)].map(m => m[1]))];
