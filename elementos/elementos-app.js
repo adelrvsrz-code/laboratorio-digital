@@ -21,7 +21,7 @@ const POCO = 1e-5, NADA = 5e-4;                 /* desde dónde se dice «1 de c
 
 /* ---------- datos ---------- */
 const TINTA = 'rgba(238,240,255,.92)', TENUE = 'rgba(153,162,204,.95)', OSCURO = '#071020', DEBATE = '#ff9a6a';
-const FT = '"Instrument Sans",ui-sans-serif,system-ui,sans-serif', FD = '"Syne",ui-sans-serif,system-ui,sans-serif';
+const FT = '"Fino","Instrument Sans",ui-sans-serif,system-ui,sans-serif', FD = '"Fino","Syne",ui-sans-serif,system-ui,sans-serif';
 const CLAVE = 'elementos:estado';
 const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
 const FR = Object.assign(Object.create(null), Object.fromEntries(FRAGUAS.map(f => [f.id, f])));

@@ -107,6 +107,7 @@ for (const l of langs) for (const mode of ['sitio', 'dist', 'suelto']) {
     ok(f.includes('class="n"') === !i && f.includes('loading="lazy"') === i >= P.DE_ENTRADA, w + 'el rótulo de la más reciente va solo en la primera, y las que no se ven al abrir se cargan después («' + id + '»)');
   });
   ok((h.match(/<section class="notas"/g) || []).length === 1 && (sin.match(/<p class="errores">/g) || []).length === (S.CONFIG.correo ? 1 : 0), w + 'falta el bloque de notas o el aviso de errores');
+  ok(h.includes(read('../base/base-fino.css')), w + 'falta la letra del espacio de los miles, base-fino.css');
   ok((h.match(/hreflang="[a-z]+" lang=/g) || []).length === (mode === 'suelto' ? 0 : otras.length), w + 'enlace a los otros idiomas');
   /* los enlaces antiguos (…/#tierra) solo llegan a la raíz del sitio */
   ok(/location\.replace\("ordenes-de-magnitud\/" \+ location\.hash\)/.test(h) === (mode === 'sitio' && aqui.route === ''), w + 'la redirección de los enlaces antiguos va solo en la raíz');

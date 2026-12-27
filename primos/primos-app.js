@@ -50,7 +50,7 @@ const HI = HITOS.map(h => Object.assign({}, h, { lc: lg(h.c), lv: lg(h.v), lj: l
 const L0 = lg(EJE.min), L1 = lg(EJE.max), TODO = PRI.limitar(0, 99, EJE);
 const TINTA = 'rgba(238,240,255,.92)', TENUE = 'rgba(153,162,204,.95)', ACENTO = '#ffd166', NEUTRO = '#d3d8f3';
 const FONDO = getComputedStyle(body).backgroundColor || '#05081a';     /* el del fondo de la página: tapa lo que queda bajo una mancha o un rótulo */
-const FT = '"Instrument Sans",ui-sans-serif,system-ui,sans-serif';
+const FT = '"Fino","Instrument Sans",ui-sans-serif,system-ui,sans-serif';
 const CLAVE = 'primos:estado', CLAVE_ANADIDO = 'primos:anadido';
 const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
 /* quién se une en un paso del camino: sus nombres si son uno o dos; si no, el de su rama, dicho llano */
@@ -267,7 +267,7 @@ function draw() {
 
   /* la regla: una marca por década y, entre ellas, las de 2 a 9; cifra en las décadas y, si hay sitio, en el 2 y el 5 */
   fuenteCv(11);
-  const e0 = Math.floor(Lg - S.z) - 1, e1 = Math.ceil(Lg), wMax = ancho(T.f.regla(ma(2000)), 11, 500) + 14;
+  const e0 = Math.floor(Lg - S.z) - 1, e1 = Math.ceil(Lg), wMax = ancho(T.f.regla(ma(2000)), 11, 500) + 12;
   ctx.lineWidth = 1;
   for (let e = e0; e <= e1; e++) for (let m = 1; m <= 9; m++) {
     const l = e + lg(m), x = X(l); if (x < o.xa - 1 || x > xHoy + 1 || l < L0 - 1e-9 || l > L1 + 1e-9) continue;

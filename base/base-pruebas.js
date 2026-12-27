@@ -12,8 +12,8 @@
    Hace falta tener Chrome, Chromium o Edge (base-navegador.js lo busca). No se instala nada.
 
    Qué se prueba en cada exposición:
-     entrada   se abre sin errores, sin sonar y sin pedir nada de fuera, salvo las tipografías; y dos primeras visitas, en días
-               distintos y con el azar contrario, encuentran la misma escena
+     entrada   se abre sin errores, sin sonar y sin pedir nada de fuera, salvo las tipografías; el espacio de los miles se ve, en
+               los textos y en los dibujos; y dos primeras visitas, en días distintos y con el azar contrario, encuentran la misma escena
      enlaces   la dirección que escriben cada sala, tal como se abre y con todo cambiado, y cada parada del recorrido vuelve a lo
                mismo en una visita nueva; los enlaces que ya circulan, los del propio sitio y los de su ficha, siguen llevando
                adonde llevaban; una dirección estropeada o un valor que no existe abren la escena de siempre; y cada sala se abre
@@ -145,6 +145,7 @@ async function entrada(t) {
       pide(x.idioma === t.idioma, `la página dice que está en «${x.idioma}»`); pide(x.titulo.length > 3, 'no tiene título');
       pide(e.lectura.length > 10, `no hay lectura: «${e.lectura}»`); pide(!x.salas || x.elegidas === 1, `hay ${x.elegidas} salas elegidas`);
       pide(!e.dialogo, 'recibe con una ventana abierta, #' + e.dialogo);
+      for (const [letras, mide] of await p.eval(() => window.__mira.miles())) pide(Math.abs(mide - .2) < .005, `el espacio de los miles mide ${mide.toFixed(2)} de la letra, y tiene que medir 0.20 (base-fino.css), en ${letras}`);
     }),
     lee(MOVIL, { calma: true, semilla: -AZAR, dia: t.ficha.hoy ? HOY : OTRO_DIA }),
     lee(MESA, {}, async p => { await espera(900); pide(!await p.eval(() => window.__mira.sonidos()), 'abre el sonido sin que nadie lo pida'); }),

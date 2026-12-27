@@ -20,7 +20,7 @@ const anos = x => F.withWord(x, 'y'), al = x => F.withWord(x, 'ly');
 /* ---------- datos ---------- */
 const TINTE = { luz: '#ffd166', viaje: '#5ee0ff' };               /* acento de cada sala */
 const MAL = '#ff9a6a', TINTA = 'rgba(238,240,255,.92)', TENUE = 'rgba(153,162,204,.95)', FONDO = '#05081a';
-const FT = '"Instrument Sans",ui-sans-serif,system-ui,sans-serif';
+const FT = '"Fino","Instrument Sans",ui-sans-serif,system-ui,sans-serif';
 const CLAVE = 'gemelos:estado';
 const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
 /* el estado (REL.estado) de cada velocidad con nombre, a partir de como la da su fuente, y su sitio en el mando */

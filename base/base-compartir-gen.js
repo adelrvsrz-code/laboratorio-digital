@@ -27,7 +27,7 @@ const FONTS = [
   ['Syne', 800, font('@fontsource/syne', 'syne-latin-800-normal.woff2')],
   ['Instrument Sans', 400, font('@fontsource/instrument-sans', 'instrument-sans-latin-400-normal.woff2')],
   ['Instrument Sans', 600, font('@fontsource/instrument-sans', 'instrument-sans-latin-600-normal.woff2')],
-].map(([f, w, b]) => `@font-face{font-family:"${f}";font-weight:${w};src:url(data:font/woff2;base64,${b}) format("woff2")}`).join('\n');
+].map(([f, w, b]) => `@font-face{font-family:"${f}";font-weight:${w};src:url(data:font/woff2;base64,${b}) format("woff2")}`).join('\n') + '\n' + fs.readFileSync(path.join(__dirname, 'base-fino.css'), 'utf8');      /* y la del espacio de los miles, como en las páginas */
 
 /* el icono de cada exposición, por su ruta pública en cada idioma; todos, en el orden de la portada; y las imágenes de la
    rejilla que salen en la de la portada */
@@ -46,12 +46,12 @@ function pagina(p) {
   return S.conSubindices(`<!doctype html><html lang="${p.lang}"><head><meta charset="utf-8"><style>
 ${FONTS}
 html,body{margin:0;width:${S.IMG.w}px;height:${S.IMG.h}px;overflow:hidden}
-body{background:#070b1c;color:#eef0ff;font-family:"Instrument Sans",sans-serif;
+body{background:#070b1c;color:#eef0ff;font-family:"Fino","Instrument Sans",sans-serif;
   background-image:radial-gradient(60% 60% at 12% 8%,rgba(109,40,217,.30),transparent 70%),radial-gradient(55% 70% at 95% 100%,rgba(14,165,233,.16),transparent 70%)}
 .c{position:absolute;inset:64px 72px;display:flex;flex-direction:column}
 .marca{margin-bottom:24px;font-weight:600;font-size:28px;color:#99a2cc;display:flex;align-items:center;gap:14px}   /* un título largo no se le pega */
 .marca::before{content:"";width:14px;height:14px;border-radius:50%;background:#ffd166}
-h1{margin:auto 0 0;font-family:Syne,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.02;font-size:78px}
+h1{margin:auto 0 0;font-family:"Fino",Syne,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.02;font-size:78px}
 p{margin:22px 0 0;font-size:31px;line-height:1.32;color:#99a2cc}
 .texto{width:${portada ? 520 : todas ? 1056 : 660}px;display:flex;flex-direction:column;flex:1}
 .ic{position:absolute;right:0;top:50%;width:360px;height:360px;transform:translateY(-50%)}

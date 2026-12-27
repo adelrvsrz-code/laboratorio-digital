@@ -23,7 +23,7 @@ const lapso = s => F.fmtTime(s);
 /* ---------- datos ---------- */
 const TINTE = { relojes: '#ffd166', posicion: '#5ee0ff' };       /* acento de cada sala */
 const MAL = '#ff9a6a', SUBE = '#5fb3ff', TINTA = 'rgba(238,240,255,.92)', TENUE = 'rgba(153,162,204,.95)', FONDO = '#05081a', MAR = '#14306b';
-const FT = '"Instrument Sans",ui-sans-serif,system-ui,sans-serif';
+const FT = '"Fino","Instrument Sans",ui-sans-serif,system-ui,sans-serif';
 const CLAVE = 'reloj:estado';
 const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
 /* radio (m) y altura (km) de cada órbita con nombre */

@@ -45,7 +45,7 @@ const fecha = (ms, tz) => escribe(local(ms, tz), { weekday: 'short', day: 'numer
 const COL = { cian: '#5ee0ff', naranja: '#ff9a6a', ambar: '#ffd166', verde: '#7ee8a2', luna: '#e4e8ff' };
 const TINTE = { caer: COL.naranja, 'luna-y-sol': COL.ambar, mar: COL.cian };         /* acento de cada sala */
 const TINTA = 'rgba(238,240,255,.96)', TENUE = 'rgba(160,169,210,.98)', REJA = 'rgba(255,255,255,.1)', RAYA = 'rgba(238,240,255,.4)', FONDO = '#05081a', OTRA = 'rgba(160,169,210,.8)', SUELO = '#343c61', COSTA = 'rgba(151,161,208,.5)', AGUA = '#173a5e';
-const FT = '"Instrument Sans",ui-sans-serif,system-ui,sans-serif', FD = '"Syne",ui-sans-serif,system-ui,sans-serif';
+const FT = '"Fino","Instrument Sans",ui-sans-serif,system-ui,sans-serif', FD = '"Fino","Syne",ui-sans-serif,system-ui,sans-serif';
 const CLAVE = 'mareas:estado', T0 = Date.UTC(ANOS[0], 0, 2), T1 = Date.UTC(ANOS[1], 11, 30);
 /* los catálogos, sin prototipo, para validar lo que trae un enlace */
 const porId = l => { const o = Object.create(null); for (const x of l) o[x.id] = x; return o; };
@@ -363,7 +363,7 @@ function dibCorro() {
   o.xl = o.cx + o.ro * cos(am); o.yl = o.cy - o.ro * sin(am); luna(o.xl, o.yl, o.rl); if (cogida()) aro(o.xl, o.yl, o.rl + 5, '#fff', 1.6);
   /* En las esquinas: qué luna es y a cuánto está, y lo que sube y baja el mar por la Luna, por el Sol y por los dos. De cada renglón,
      lo que cabe */
-  const { px, alto } = o, di = (y, col, peso, x, ...l) => { fuente(px, peso); rotulo(cabe(l, aire(o, y) - x), o.tx + x, y, col); };
+  const { px, alto } = o, di = (y, col, peso, x, ...l) => { fuente(px, peso); rotulo(cabe(l, aire(o, y) + 2 - x), o.tx + x, y, col); };
   di(o.y + px, TINTA, 700, 0, T.fases[faseDe(P(), V.t)]); di(o.y + px + alto, TENUE, 500, 0, T.f.cvLuna(km(round(A.dl / 100) * 100)), km(round(A.dl / 100) * 100));
   [[COL.luna, 'cvDeLuna', 1.5 * zl], [COL.ambar, 'cvDeSol', 1.5 * zs], [COL.cian, 'cvDeAmbos', MAREA.recorrido(A.dl, A.ds, e)]].forEach(([col, f, z], i) => { const y = o.y + o.h - 4 - (2 - i) * alto; if (i < 2) linea(o.tx, y - 4, o.tx + 14, y - 4, col, 2); else { ctx.fillStyle = 'rgba(94,224,255,.72)'; ctx.fillRect(o.tx, y - 9, 14, 10); } di(y, i < 2 ? TENUE : TINTA, i < 2 ? 500 : 700, 20, T.f[f](enCm(z)), enCm(z)); });
 }

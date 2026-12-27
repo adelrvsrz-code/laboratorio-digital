@@ -250,7 +250,7 @@ function renderMoon(q) {
 }
 
 /* ---------- dibujo ---------- */
-const FONT = (px, w) => `${w || 500} ${px}px "Instrument Sans", system-ui, sans-serif`;
+const FONT = (px, w) => `${w || 500} ${px}px "Fino", "Instrument Sans", system-ui, sans-serif`;
 function label(c, text, x, y, align, color, px, weight) {
   c.font = FONT(px || 11.5, weight); c.textAlign = align || 'left'; c.textBaseline = 'middle';
   c.lineJoin = 'round'; c.lineWidth = 3; c.strokeStyle = 'rgba(4,7,20,.82)'; c.strokeText(text, x, y);

@@ -404,13 +404,10 @@ if (!/\nconst S = \{[^}]*\bvista: VISTAS\[0\],\s*g: G\.def, a: ANOS\.def, n: NAC
   for (const m of app.matchAll(/\b(?:fuente|elQueCabe|ancho|escribe)\([^;\n]*?\b(\d+(?:\.\d+)?), (?:[4-8]00|peso)\b/g)) if (+m[1] < 12) fail('abuelos-app.js escribe en el dibujo por debajo de 12 px:', m[0]);
   for (const l of letras) if (!/^\d+(\.\d+)?px$/.test(l) || parseFloat(l) < 12) fail('abuelos-styles.css: letra por debajo de 12 px, o que no se puede comprobar:', l);
 }
-/* El espacio fino de los miles es de una letra propia, porque las de la página no lo traen y su ancho dependía de cada
-   equipo (NOTAS, decisión 33): va la primera en las tres listas, solo para ese signo y sin pedir nada a la red */
+/* el dibujo y la página escriben con la misma letra; que delante vaya la del espacio de los miles lo mira base-check.js, en todas */
 {
-  const cara = (/@font-face\{font-family:"Fino";([^}]*)\}/.exec(css) || [])[1] || '', pila = de => ((new RegExp(de + ':([^;]+);').exec(css) || [])[1] || '').split(','), dib = ((/\nconst FT = '([^']+)'/.exec(app) || [])[1] || '').split(',');
-  if (!/^src:url\(data:font\/woff2;base64,[A-Za-z0-9+/=]{300,}\)/.test(cara) || !/unicode-range:U\+202F\b(?!-)/.test(cara)) fail('abuelos-styles.css: la letra «Fino» debe ir incrustada y servir solo para el espacio de los miles');
-  for (const [que, p] of [['--f-text', pila('--f-text')], ['--f-display', pila('--f-display')], ['el dibujo', dib]]) if (p[0] !== '"Fino"') fail('«Fino» debe ser la primera letra de', que);
-  if (pila('--f-text')[1] !== dib[1]) fail('el dibujo y la página deben usar la misma letra:', dib[1], pila('--f-text')[1]);
+  const dos = (de, s) => ((de.exec(s) || [])[1] || '').split(',').slice(0, 2).join(), pagina = dos(/--f-text:([^;]+);/, css), dibujo = dos(/\nconst FT = '([^']+)'/, app);
+  if (!pagina || pagina !== dibujo) fail('el dibujo y la página deben usar la misma letra:', dibujo, pagina);
 }
 /* los pasos con que se aprieta la interfaz: cada uno con su clase en los estilos y su medida en las tres salas */
 {

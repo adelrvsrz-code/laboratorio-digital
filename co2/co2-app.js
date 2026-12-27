@@ -32,7 +32,7 @@ const tramo = (c, a, b) => { const x = parte(c, a).split(' '), y = masa(c, b); r
 const COL = { aire: '#ffd166', mar: '#5fb3ff', tierra: '#7ee8a2', fuera: '#99a2cc', tuyos: '#ff9a6a', base: '#4b578f', demas: '#dfe5ff' };
 const TINTE = { pulso: COL.aire, molecula: COL.tuyos, mar: COL.mar };                  /* acento de cada sala */
 const TINTA = 'rgba(238,240,255,.95)', TENUE = 'rgba(160,169,210,.98)', MARINO = '#0b1636', REJA = 'rgba(255,255,255,.1)', RAYA = 'rgba(255,255,255,.42)';
-const FT = '"Instrument Sans",ui-sans-serif,system-ui,sans-serif', FD = '"Syne",ui-sans-serif,system-ui,sans-serif';
+const FT = '"Fino","Instrument Sans",ui-sans-serif,system-ui,sans-serif', FD = '"Fino","Syne",ui-sans-serif,system-ui,sans-serif';
 const CLAVE = 'co2:estado', TIEMPO_BASE = $('#a-tiempo').getAttribute('href');
 /* los catálogos, sin prototipo, para validar lo que trae un enlace */
 const porId = l => { const o = Object.create(null); for (const x of l) o[x.id] = x; return o; };
@@ -222,7 +222,7 @@ function marcas(o, lista) {
   const puestas = []; fuente(12);
   for (const [x, s] of lista) {
     ctx.beginPath(); ctx.moveTo(x, o.y0); ctx.lineTo(x, o.y0 + 5); ctx.strokeStyle = RAYA; ctx.lineWidth = 1; ctx.stroke();
-    const w = ancho(s) / 2, c = clamp(x, G.xL + w, G.xR - w); if (puestas.some(q => Math.abs(q[0] - c) < q[1] + w + 7)) continue;
+    const w = ancho(s) / 2, c = clamp(x, G.xL + w, G.xR - w); if (puestas.some(q => Math.abs(q[0] - c) < q[1] + w + 6)) continue;
     rotulo(s, c, o.y0 + 18, TENUE, 'center'); puestas.push([c, w]);
   }
 }

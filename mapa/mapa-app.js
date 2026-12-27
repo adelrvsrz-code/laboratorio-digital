@@ -24,7 +24,7 @@ const MAR = [14, 24, 56], TIERRA = [58, 72, 112];
 /* cómo se pinta la pieza que se arrastra, la que se compara y lo que abarca el casquete en el globo */
 const EST_A = { relleno: [255, 180, 84, .8], linea: [255, 232, 190, 1], grosor: 1.4 }, EST_B = { relleno: [110, 178, 255, .58], linea: [178, 216, 255, .95], grosor: 1.2 };
 const COL_A = '#ffc878', COL_B = '#a9d2ff';
-const FT = '"Instrument Sans",ui-sans-serif,system-ui,sans-serif';
+const FT = '"Fino","Instrument Sans",ui-sans-serif,system-ui,sans-serif';
 const CLAVE = 'mapa:estado';
 /* los catálogos, sin prototipo, para validar lo que trae un enlace */
 const PIEZADE = Object.create(null); for (const p of PIEZAS) PIEZADE[p.id] = p;

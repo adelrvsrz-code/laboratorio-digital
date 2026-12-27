@@ -645,6 +645,7 @@ for (const [mode, l, lugar, f] of paginas) {
   const escrito = html.replace(/<(style|script)[^>]*>[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ');
   ok(D.BASEFMT(l).prose(escrito) === escrito, w + 'hay miles, un «%» o una unidad separados de su cifra con un espacio normal');
   for (const m of html.matchAll(/<svg[^>]*>/g)) ok(/role="img" aria-label="[^"]+"/.test(m[0]), w + 'una figura no tiene texto alternativo');
+  ok(html.includes(read('../base/base-fino.css')), w + 'falta la letra del espacio de los miles, base-fino.css');
   /* el aviso de errores de la base: una vez, en el pie, en todos los modos (si hay correo configurado) */
   const p = S.leerPagina(html);
   if (S.CONFIG.correo) ok(p.errores.length === 1 && p.errores[0].texto === S.CONFIG.correo && /<p class="errores">[^]*?<\/p><\/footer>/.test(html) && !p.correoALaVista, w + 'falta el aviso de errores al final del pie, o lleva la dirección tal cual');

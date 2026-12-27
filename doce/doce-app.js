@@ -24,7 +24,7 @@ const nombre = id => T.solfa['CDEFGAB'.indexOf(id[0])] + (id[1] === '#' ? '♯' 
 /* ---------- datos ---------- */
 const TINTE = { cuerda: '#7ee8a2', quintas: '#5ee0ff', partes: '#5ee0ff', teclado: '#b794f6' };     /* acento de cada vista */
 const MAL = '#ff9a6a', CORTA = '#5fb3ff', TINTA = 'rgba(238,240,255,.92)', TENUE = 'rgba(153,162,204,.95)', FONDO = '#05081a';
-const FT = '"Instrument Sans",ui-sans-serif,system-ui,sans-serif';
+const FT = '"Fino","Instrument Sans",ui-sans-serif,system-ui,sans-serif';
 const CLAVE = 'doce:estado';
 const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
 const PURO = Object.fromEntries(INTERVALOS.map(o => [o.id, MAT.cents(o.n / o.d)]));               /* cents de cada intervalo puro */

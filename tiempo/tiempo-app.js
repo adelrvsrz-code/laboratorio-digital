@@ -57,7 +57,7 @@ function corto(e) {
 const AHORA = (() => { const d = new Date(); return Math.max(TMP.anoDecimal(HOY), TMP.anoDecimal([d.getFullYear(), d.getMonth() + 1, d.getDate()])); })();
 const TINTE = Object.fromEntries(REINOS.map(r => [r.id, r.tinte]));
 const TINTA = 'rgba(238,240,255,.92)', TENUE = 'rgba(153,162,204,.95)', FONDO = '#05081a';
-const FT = '"Instrument Sans",ui-sans-serif,system-ui,sans-serif', FD = '"Syne",ui-sans-serif,system-ui,sans-serif';
+const FT = '"Fino","Instrument Sans",ui-sans-serif,system-ui,sans-serif', FD = '"Fino","Syne",ui-sans-serif,system-ui,sans-serif';
 const CLAVE = 'tiempo:estado';
 const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
 /* los sucesos, del más antiguo al más reciente, con lo que hace de cada uno, cómo se escribe (k, u y dec) y su sitio en
@@ -186,7 +186,7 @@ function dibLinea() {
   fuente(11);
   const e0 = Math.floor(Lg - S.z) - 1, e1 = Math.ceil(Lg);
   const wMax = Math.max(...[e0 + 1, e1 - 1, Math.round(S.c)].map(e => ctx.measureText(F.withWord(10 ** clamp(e, 0, 10), 'y')).width)) + 16;
-  const cada = Math.max(1, Math.ceil(wMax / px));
+  const cada = Math.max(1, Math.ceil(wMax / px)), cifras = [];
   ctx.lineWidth = 1;
   for (let e = e0; e <= e1; e++) for (let m = 1; m <= 9; m++) {
     const x = X(e + L10(m)); if (x < o.x - 1 || x > o.x + w + 1) continue;
@@ -194,8 +194,10 @@ function dibLinea() {
     if (m === 1) { ctx.strokeStyle = 'rgba(255,255,255,.07)'; linea(xr, y0 - 4, xr, yR); }
     ctx.strokeStyle = m === 1 ? 'rgba(255,255,255,.4)' : 'rgba(255,255,255,.16)'; linea(xr, yR, xr, yR + (m === 1 ? 6 : 3));
     const cifraAqui = m === 1 ? ((e % cada) + cada) % cada === 0 : cada === 1 && ((m === 2 || m === 5) && px * .3 > wMax || m === 3 && px * .17 > wMax);
-    if (cifraAqui && e >= 0) { const s = F.withWord(m * 10 ** e, 'y'), ws = ctx.measureText(s).width; rotulo(s, clamp(x - ws / 2, o.x, o.x + w - ws), yR + 19, TENUE); }
+    if (cifraAqui && e >= 0) { const s = F.withWord(m * 10 ** e, 'y'), ws = ctx.measureText(s).width, x0 = clamp(x - ws / 2, o.x, o.x + w - ws); cifras.push({ s, x0, x1: x0 + ws, corre: Math.abs(x0 + ws / 2 - x) }); }
   }
+  /* a la de un extremo la corre el borde: si así llega a la de al lado, no se escribe */
+  cifras.sort((a, b) => a.corre - b.corre).forEach((c, i, l) => { c.va = !l.slice(0, i).some(q => q.va && c.x0 < q.x1 + 6 && q.x0 < c.x1 + 6); if (c.va) rotulo(c.s, c.x0, yR + 19, TENUE); });
   ctx.strokeStyle = 'rgba(255,255,255,.3)'; linea(o.x, yR + .5, o.x + w, yR + .5);
   /* una vida humana, para comparar */
   { const x = X(L10(VIDA)); if (x > o.x + 4 && x < o.x + w - 4) {
@@ -270,7 +272,7 @@ function dibAno() {
     }
     /* título, y el tiempo de verdad que abarca */
     fuente(13, 700, FD); const tit = n0 + j === 0 ? T.niveles.todo[nv.id] : T.niveles.ultimo[nv.id]; rotulo(tit, o.x, yb + 13, TINTA);
-    { const xt = o.x + ctx.measureText(tit).width + 14; fuente(11.5); const s = T.f.abarca(n0 + j ? tramo3(Q.T0 * nv.L / total) : T.f.cvUno(principio(DE[S.o]), DE[S.o].u));   /* la primera, lo que hace del principio, con su cifra */ if (xt + ctx.measureText(s).width <= o.x + w) rotulo(s, o.x + w, yb + 13, TENUE, 'right'); }
+    { const xt = o.x + ctx.measureText(tit).width + 12; fuente(11.5); const s = T.f.abarca(n0 + j ? tramo3(Q.T0 * nv.L / total) : T.f.cvUno(principio(DE[S.o]), DE[S.o].u));   /* la primera, lo que hace del principio, con su cifra */ if (xt + ctx.measureText(s).width <= o.x + w) rotulo(s, o.x + w, yb + 13, TENUE, 'right'); }
     /* la tira y su regla */
     caja(o.x, ys, w, hs, 4); ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fill();
     fuente(10.5); ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 1;

@@ -20,7 +20,7 @@ const C = CIELO;
 const TINTE = { rayo: '#ffd166', cielo: '#8ec5ff' };              /* acento de cada sala */
 const TINTA = 'rgba(238,240,255,.92)', TENUE = 'rgba(153,162,204,.95)', FONDO = '#05081a', SUELO_COL = '#0b1026';
 const CONO = { L: '#ff9a86', M: '#86dc92', S: '#86aaff' };          /* con qué color se dibuja cada cono */
-const FT = '"Instrument Sans",ui-sans-serif,system-ui,sans-serif';
+const FT = '"Fino","Instrument Sans",ui-sans-serif,system-ui,sans-serif';
 const CLAVE = 'cielo:estado';
 const css = c => `rgb(${Math.round(c[0] * 255)},${Math.round(c[1] * 255)},${Math.round(c[2] * 255)})`;
 /* el aire que cruza la luz del Sol cuando se le ve en el horizonte: el tope del mando de la sala 1 */
@@ -369,7 +369,7 @@ function dibLecturas(ys) {
     F3.forEach((f, i) => {
       const y = p.y + alto * i + alto / 2; let x = p.x;
       muestra(x, y - 6, 12, sw(f)); x += 18; fuente(12, 600); rotulo(T.puntos[f.id], x, y + .5, TINTA, 'left', 'middle'); x += ancho(T.puntos[f.id]) + 10;
-      fuente(12); for (const s of [f.a, f.b, f.d]) { if (!s) continue; if (x + ancho(s) > p.x + p.w) break; rotulo(s, x, y + .5, s === f.a ? TINTA : TENUE, 'left', 'middle'); x += ancho(s) + 12; }
+      fuente(12); for (const s of [f.a, f.b, f.d]) { if (!s) continue; if (x + ancho(s) > p.x + p.w) break; rotulo(s, x, y + .5, s === f.a ? TINTA : TENUE, 'left', 'middle'); x += ancho(s) + 10; }
     });
     return;
   }

@@ -77,7 +77,7 @@ function pagina(lang, mode) {
   const partes = {
     LANG: lang, ANTIGUOS: sitio ? antiguos(aqui) : '', IDIOMA: S.enlaceIdioma(alt), EXPOS: S.conSubindices(rejilla(lang, mode, aqui)),
     NOTAS: S.conSubindices(N.bloquePortada(lang, mode)), PIE: N.linea(N.textos(lang).ui.pie, lang),
-    CSS: ['portada-styles.css', '../base/base-idioma.css', '../base/base-errores.css'].map(read).join('\n'),
+    CSS: ['portada-styles.css', '../base/base-idioma.css', '../base/base-errores.css', '../base/base-fino.css'].map(read).join('\n'),
     BASE: (alt.length ? read('../base/base-idioma.js') + '\n' : '') + read('../base/base-errores.js'),
   };
   for (const k of Object.keys(partes)) if (html.split('{{' + k + '}}').length !== 2) throw new Error('la plantilla debe tener una vez el marcador {{' + k + '}}');

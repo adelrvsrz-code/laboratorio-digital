@@ -20,7 +20,7 @@ const pctDe = q => q >= 1 ? F.pct(1) : q >= .99 ? F.pct(Math.min(.999, Math.floo
 /* ---------- datos ---------- */
 const TINTE = { curva: '#b794f6', tono: '#ff9a6a', muestras: '#ff9a6a' };     /* acento de cada vista; el de la interfaz es --tint */
 const TRAZOS = 'rgba(153,162,204,.95)';                                       /* la línea de trazos: lo que se quiere reproducir */
-const FT = '"Instrument Sans",ui-sans-serif,system-ui,sans-serif';
+const FT = '"Fino","Instrument Sans",ui-sans-serif,system-ui,sans-serif';
 const INICIAL = MAT.desdePuntos(TRAZO, N);
 const CLAVE = 'on:estado';
 const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };

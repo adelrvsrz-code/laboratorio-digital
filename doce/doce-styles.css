@@ -6,8 +6,8 @@
   --tint:#7ee8a2;             /* acento de la sala: verde en la 1, cian en la 2, violeta en la 3 (lo pone doce-app.js) */
   --mal:#ff9a6a;              /* lo que no encaja: un batido, el hueco, una quinta que se pasa */
   --corta:#5fb3ff;            /* una quinta o una tercera que se queda corta */
-  --f-display:"Syne",ui-sans-serif,system-ui,sans-serif;
-  --f-text:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-display:"Fino","Syne",ui-sans-serif,system-ui,sans-serif;
+  --f-text:"Fino","Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
