@@ -5,7 +5,7 @@
      node base/base-pruebas.js tiempo co2      solo esas
      --solo enlaces,voz                        solo esas pruebas
      --idioma en                               solo en ese idioma
-     --parte 2/4                               la segunda de cuatro partes: así las reparte GitHub entre cuatro máquinas
+     --parte 2/6                               la segunda de seis partes: así las reparte GitHub entre seis máquinas
      --movil 360x640                           otro móvil, en vez del de 390 × 664 y de los dos pequeños
      --sitio <carpeta>                         un sitio ya ensamblado: ni comprueba las fuentes ni lo ensambla
      --fotos <carpeta>                         una captura de cada fallo
@@ -14,15 +14,23 @@
    Qué se prueba en cada exposición:
      entrada   se abre sin errores, sin sonar y sin pedir nada de fuera, salvo las tipografías; el espacio de los miles se ve, en
                los textos y en los dibujos; y dos primeras visitas, en días distintos y con el azar contrario, encuentran la misma escena
-     enlaces   la dirección que escriben cada sala, tal como se abre y con todo cambiado, y cada parada del recorrido vuelve a lo
-               mismo en una visita nueva; los enlaces que ya circulan, los del propio sitio y los de su ficha, siguen llevando
-               adonde llevaban; una dirección estropeada o un valor que no existe abren la escena de siempre; y cada sala se abre
+     enlaces   la dirección dice lo que se ve. La que escriben cada sala, tal como se abre y con todo cambiado, y cada parada del
+               recorrido vuelve a lo mismo en una visita nueva, y no lleva nada de las otras salas; los enlaces que ya circulan, los del
+               propio sitio y los de su ficha, siguen llevando adonde llevaban; una dirección estropeada, un valor que no existe o una
+               cantidad fuera de sus límites abren la escena de siempre, y de lo que no valía no queda nada en la dirección; un enlace a
+               medias se completa con la escena de partida, también con la página ya abierta y otra cosa puesta; y cada sala se abre
                también con el nombre que se lee en su pestaña, en cualquier idioma
+     recorrido al cerrarlo, a mitad o al terminarlo, vuelve lo que el visitante tenía en todas las salas; y mientras dura no cambia
+               lo que se guarda para otra visita
+     pista     el bocadillo de la primera visita: como mucho uno, solo en la escena de partida, y se va con el primer cambio, se
+               cambie lo que se cambie
      voz       si un gesto cambia lo que se lee, se anuncia a quien no ve la pantalla, y con las mismas cifras: al arrastrar o
-               tocar el dibujo, al arrastrar un mando y con el teclado
+               tocar el dibujo, al arrastrar un mando y con el teclado. Al abrir la página no se dice nada; lo que se decía se borra con
+               cada cambio; lo nuevo se dice una sola vez, cuando la escena se asienta, y a los pocos segundos se vacía; y en la
+               página no queda una copia escondida de la lectura
      nombres   todo lo que se pulsa tiene nombre accesible, y en él está lo que se ve escrito; la opción elegida se distingue
-     tactil    todo lo que se pulsa responde en 44 × 44 px, medidos punto a punto; y la cabecera, además, en los móviles más
-               estrechos y en el ordenador, con el aviso de idioma y sin él
+     tactil    todo lo que se pulsa responde en 44 × 44 px, medidos punto a punto desde el rectángulo del elemento, con el dedo y con el
+               ratón; y la cabecera, además, en los móviles más estrechos, con el aviso de idioma y sin él
      cabe      nada se sale de la pantalla, nada se corta, nada se pisa, la lectura no se queda en blanco y al dibujo le queda su sitio
      propias   lo que solo tiene sentido en ella
    Nombres, tactil y cabe se miran a 390 × 664 (un iPhone con las barras de Safari) y con el dedo, en cada sala, en cada
@@ -38,7 +46,7 @@ const RAIZ = path.join(__dirname, '..'), EXPOS = require('../notas/notas-lib.js'
 /* Las exposiciones que aún no pasan lo común y se dejan fuera hasta que lo pasen. Hoy, ninguna: «Mientras tanto» lo estuvo
    hasta el 25 de diciembre de 2026. */
 const APARTE = [];
-const PRUEBAS = ['entrada', 'enlaces', 'voz', 'nombres', 'tactil', 'cabe', 'propias'], VISTAS = ['nombres', 'tactil', 'cabe'];
+const PRUEBAS = ['entrada', 'enlaces', 'recorrido', 'pista', 'voz', 'nombres', 'tactil', 'cabe', 'propias'], VISTAS = ['nombres', 'tactil', 'cabe'];
 const MOVIL = { ancho: 390, alto: 664, dedo: true }, MESA = { ancho: 1280, alto: 800, dedo: false };
 const PEQUENOS = [{ ancho: 375, alto: 548, dedo: true }, { ancho: 640, alto: 331, dedo: true }], PASOS = 120;      // de pie, un iPhone SE con las barras de Safari; tumbado, el alto de ese y el ancho de un Android pequeño. Y cuántas veces se mueve algo en cada sala
 const ESTRECHOS = [{ ancho: 320, alto: 568, dedo: true }, { ancho: 360, alto: 640, dedo: true }, { ancho: 384, alto: 700, dedo: true }];      // los móviles más estrechos: en ellos la cabecera tiene el sitio justo
@@ -63,9 +71,13 @@ const HOY = '2026-12-24T09:00:00Z', OTRO_DIA = '2027-01-30T14:47:00Z', AZAR = 20
      recorrido  { siguiente, posa }: el botón que lo hace avanzar, si no es #c-next (null si avanza solo), y los milisegundos sin
                 cambios con que se da por asentada una parada, si se mueve a saltos
      dibujado   lo que es dibujo aunque sea HTML (barras, teclas, rótulos que siguen a un objeto): ni 44 px ni caber
+     rotulos    los textos sueltos encima del dibujo que son suyos (el título de un mapa, el pie de una figura) y están siempre: lo demás que
+                flote, si no es un mando ni lleva ninguno, es la pista de la primera visita
      encima     lo que se abre encima de los mandos a propósito
+     conRaton   { selector: px }: lo que con el ratón responde en menos de 44 px de alto a propósito, y en cuántos por lo menos. Con el dedo no
+                hay excepciones
      propias    { nombre: async t => … }: sus propias pruebas; qué lleva `t`, en `propias`, más abajo */
-const FICHA = { salas: {}, dibujo: {}, enlaces: {}, abierto: null, sinEnlace: '', vuelve: null, hoy: false, cifra: '', escena: '', recorrido: { siguiente: '#c-next' }, dibujado: '', encima: '', propias: {} };
+const FICHA = { salas: {}, dibujo: {}, enlaces: {}, abierto: null, sinEnlace: '', vuelve: null, hoy: false, cifra: '', escena: '', recorrido: { siguiente: '#c-next' }, dibujado: '', rotulos: '', encima: '', conRaton: {}, propias: {} };
 const archivoDe = id => path.join(RAIZ, id, id + '-pruebas.js'), fichaDe = id => ({ ...FICHA, ...(fs.existsSync(archivoDe(id)) ? require(archivoDe(id)) : {}) });
 
 /* ---------- el sitio que se prueba ---------- */
@@ -114,6 +126,8 @@ const nombresDeSalas = id => B.nombresDeSalas(fs.readFileSync(path.join(RAIZ, id
 
 /* ---------- manejar una visita ---------- */
 const estado = p => p.eval(() => window.__mira.estado()), quieto = (p, ms = 140, max = 4000) => p.eval((ms, max) => window.__mira.quieto(ms, max), ms, max);
+/* un rato, con el reloj de la página: en una máquina lenta el suyo se retrasa, y así lo que ella tenía para antes ya ha ocurrido */
+const pasan = (p, ms) => p.eval(ms => new Promise(si => setTimeout(() => setTimeout(si), ms)), ms);
 const nombre = s => s ? s.replace('t-', '') : 'inicio';      // una exposición sin salas tiene una, `inicio`
 const salasDe = p => p.eval(() => { const l = window.__mira.qq('.salas [role=tab]').map(e => e.id); return l.length ? l : [null]; });
 /* el centro de un control, si se ve entero, no está apagado y nada lo tapa */
@@ -129,7 +143,13 @@ const igual = (a, b) => a.lectura === b.lectura && a.rotulo === b.rotulo && !otr
 const corto = (x, n = 160) => x.length > n ? x.slice(0, n) + '…' : x;
 /* dos textos, desde un poco antes de donde se separan */
 const separan = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; i = Math.max(0, i - 40); return [a, b].map(x => `«${i ? '…' : ''}${corto(x.slice(i), 110)}»`).join(' y '); };
-const ESCRITA = 650;      // la dirección se escribe medio segundo después del último cambio: antes de leerla se espera algo más
+const DEMASIADO = '999999999', ESCRITA = 650;      // la dirección se escribe medio segundo después del último cambio: antes de leerla se espera algo más
+/* en qué se separa lo que se ve de lo que había; vacío, en nada */
+const cambia = (a, b) => [a.hash !== b.hash && `la dirección era «${a.hash}» y es «${b.hash}»`, a.lectura !== b.lectura && 'se leía y se lee ' + separan(a.lectura, b.lectura), a.rotulo !== b.rotulo && `la escena era y es ${separan(a.rotulo, b.rotulo)}`, otraOpcion(a.elegidos, b.elegidos)].filter(Boolean).join('; ');
+/* otra dirección, con la página abierta */
+const va = async (p, hash) => { await p.eval(h => new Promise(ya => { if (location.hash === '#' + h) return ya(); addEventListener('hashchange', () => ya(), { once: true }); location.hash = h; }), hash); await quieto(p, ESCRITA, 8000); };
+/* lo que se ve en cada sala, una detrás de otra */
+const porSalas = async (p, salas) => { const son = []; for (const s of salas) { if (s) await pulsa(p, '#' + s); await quieto(p, ESCRITA, 8000); son.push(await estado(p)); } return son; };
 
 /* ---------- las pruebas ----------
    Cada una recibe `t`: la exposición, el idioma, su ficha, `abre` para una visita nueva y `exige` para apuntar lo que sale.
@@ -155,7 +175,7 @@ async function entrada(t) {
 }
 
 /* Cada dirección, a lo suyo. El hash no lleva idioma: basta con probarlo en uno, el español si no se pide otro. */
-const ESTROPEADOS = ['%E0%A4%A', 'constructor', '__proto__&a=constructor&s=toString', 'no-existe&x=NaN&t=-1e999'];      // «constructor» está en cualquier mapa que no se haya hecho con Object.create(null)
+const ESTROPEADOS = ['%E0%A4%A', 'constructor', '__proto__&a=constructor&s=toString', 'no-existe&x=NaN&t=-1e999'], RESTOS = /%E0%A4%A|constructor|__proto__|toString|no-existe|NaN|1e999/;      // «constructor» está en cualquier mapa que no se haya hecho con Object.create(null)
 /* dos lecturas dicen lo mismo aunque una lleve al final una frase más */
 const mismaLectura = (a, b) => a.startsWith(b) || b.startsWith(a);
 /* en la sala que se ve, otra opción en cada grupo y cada mando movido; `menos`, lo que no se toca */
@@ -180,13 +200,21 @@ async function enlaces(t) {
     if (siguiente && await pulsa(p, '#b-tour')) for (let k = 1; k < 40; k++) { await apunta(p, 'parada ' + k, posa); if (!await pulsa(p, siguiente) || !await punto(p, siguiente)) break; }
     t.sinErrores('enlaces', p, 'en el recorrido');
   });
-  await Promise.all(salas.map(s => usa(t, MESA, { calma: true }, async p => {
-    await quieto(p, 250, 6000); if (s) await pulsa(p, '#' + s); await cambiaTodo(p, t.ficha.sinEnlace); await apunta(p, `sala ${nombre(s)}, con todo cambiado`); t.sinErrores('enlaces', p, nombre(s) + ', con todo cambiado');
+  /* con todo cambiado, además: a una dirección que no vale, con la página abierta, no se le hace caso; y el nombre de la sala a secas, al cargar
+     la página y con ella abierta. De eso último se mira más abajo si hereda algo */
+  const aSecas = []; await Promise.all(salas.map(s => usa(t, MESA, { calma: true }, async p => {
+    const donde = `sala ${nombre(s)}, con todo cambiado`; await quieto(p, 250, 6000); if (s) await pulsa(p, '#' + s); await cambiaTodo(p, t.ficha.sinEnlace); await apunta(p, donde);
+    const a = await estado(p), sola = a.hash.slice(1).split('&')[0]; await va(p, 'no-existe'); const otra = cambia(a, await estado(p)); pide(!otra, donde, `llega la dirección #no-existe, y ${otra}`, p);
+    if (a.hash.includes('&')) {
+      const lee = async como => aSecas.push({ sola, donde: `#${sola}, ${como} después de haber estado en ${a.hash}`, ...await estado(p) });
+      await p.ir('about:blank'); await p.ir(t.url(sola)); await quieto(p, ESCRITA, 8000); await lee('al cargar la página'); await va(p, a.hash.slice(1)); await va(p, sola); await lee('con la página abierta');
+    }
+    t.sinErrores('enlaces', p, donde);
   })));
   /* cada enlace se abre una vez, aunque lo pidan dos pruebas */
   const abiertos = new Map();
   const abre = hash => {
-    if (!abiertos.has(hash)) abiertos.set(hash, usa(t, MESA, { calma: true, hash }, async p => { await quieto(p, 300, 8000); const e = await estado(p); t.sinErrores('enlaces', p, '#' + hash); return e; }));
+    if (!abiertos.has(hash)) abiertos.set(hash, usa(t, MESA, { calma: true, hash }, async p => { await quieto(p, ESCRITA, 8000); const e = await estado(p); t.sinErrores('enlaces', p, '#' + hash); return e; }));
     return abiertos.get(hash);
   };
   const prueba = (hash, f) => todas.push(abre(hash).then(f));
@@ -210,15 +238,22 @@ async function enlaces(t) {
     if (valores.length) prueba(h, async b => pide(!igual(b, await abre(sala)), '#' + h, `lo lleva el propio sitio y abre lo mismo que #${sala}. Si es a propósito, que su ficha diga qué se lee`));
     else prueba(h, b => pide(!igual(b, inicio) || Object.values(inicio.elegidos).includes('t-' + h), '#' + h, 'lo lleva el propio sitio y abre la escena de siempre'));
   }
-  /* 3. una dirección estropeada abre la escena de siempre, y un valor que no existe, la de su sala */
-  for (const h of ESTROPEADOS) prueba(h, b => pide(igual(b, inicio), '#' + h, `una dirección estropeada tiene que abrir la escena de siempre, y se lee «${corto(b.lectura, 120)}»`));
+  /* 3. una dirección estropeada abre la escena de siempre, y un valor que no existe, la de su sala. Y la dirección pasa a decir lo que se ve: de
+     lo que no valía no queda nada, tampoco una cantidad que se sale de sus límites */
+  for (const h of ESTROPEADOS) prueba(h, b => {
+    pide(igual(b, inicio), '#' + h, `una dirección estropeada tiene que abrir la escena de siempre, y se lee «${corto(b.lectura, 120)}»`); pide(!RESTOS.test(b.hash), '#' + h, `no vale, y la dirección se queda en ${b.hash}`);
+  });
   const claves = {};
   for (const h of [...escritos.map(a => a.hash.slice(1)), ...Object.keys(enFicha), ...t.enlacesDelSitio]) {
     const [sala, ...valores] = h.split('&'); for (const v of valores) (claves[sala] = claves[sala] || new Set()).add(v.split('=')[0]);
   }
   for (const sala in claves) {
     const h = sala + [...claves[sala]].map(k => `&${k}=constructor`).join('');
-    prueba(h, async b => { const a = await abre(sala); pide(igual(a, b), '#' + h, `ninguno de esos valores existe, y no abre lo mismo que #${sala}: se lee «${corto(b.lectura, 120)}» ${otraOpcion(a.elegidos, b.elegidos)}`); });
+    prueba(h, async b => {
+      const a = await abre(sala); pide(igual(a, b), '#' + h, `ninguno de esos valores existe, y no abre lo mismo que #${sala}: se lee «${corto(b.lectura, 120)}» ${otraOpcion(a.elegidos, b.elegidos)}`);
+      pide(a.hash === b.hash, '#' + h, `ninguno de esos valores existe, y la dirección se queda en ${b.hash}`);
+    });
+    prueba(h.replace(/constructor/g, DEMASIADO), b => pide(!b.hash.includes(DEMASIADO), '#' + sala, `con ${[...claves[sala]].join(', ')} en ${DEMASIADO}, que no hay nada que llegue, la dirección se queda en ${b.hash}`));
   }
   /* 4. la dirección limpia, después de haber estado en otra escena */
   const sala = salas.find(s => s && !Object.values(inicio.elegidos).includes(s)), enlace = Object.keys(enFicha)[0];
@@ -236,27 +271,136 @@ async function enlaces(t) {
     for (const [id, n] of nombres) { await p.eval(n => new Promise(ya => { addEventListener('hashchange', () => ya(), { once: true }); location.hash = n; }), n); es(id, n, await lee(p)); }
     t.sinErrores('enlaces', p, 'con el nombre de cada sala');
   }));
+  /* 6. un enlace a medias se completa con la escena de partida, y no con lo que hubiera */
+  for (const a of aSecas) todas.push(abre(a.sola).then(b => { const otra = cambia(b, a); pide(!otra, a.donde, `no abre lo mismo que a quien llega por primera vez: ${otra}`); }));
+  /* 7. la dirección de una sala no lleva nada de las otras. Con todo cambiado en todas, a la de cada una se le quita cada cosa, y tiene que verse; y
+     se le añade lo de las demás, y no puede quedarse */
+  if (salas[0]) todas.push(usa(t, MESA, { calma: true }, async p => {
+    await quieto(p, 250, 6000); for (const s of salas) { await pulsa(p, '#' + s); await cambiaTodo(p, t.ficha.sinEnlace); } return porSalas(p, salas);
+  }).then(son => Promise.all(son.map(async a => {
+    const [sala, ...lleva] = a.hash.slice(1).split('&'), clave = x => x.split('=')[0], suyas = [...lleva.map(clave), ...claves[sala] || []], ajeno = son.flatMap(b => b.hash.slice(1).split('&').slice(1)).filter(x => !suyas.includes(clave(x))), donde = `sala ${sala}, con todo cambiado en todas`;
+    if (!igual(a, await abre(sala))) await Promise.all(lleva.map(async x => pide(!igual(a, await abre([sala, ...lleva.filter(y => y !== x)].join('&'))), donde, `la dirección es ${a.hash}, y «${x}» no es de lo que se ve: sin ello se ve lo mismo`)));
+    if (ajeno.length) { const b = await abre([sala, ...lleva, ...ajeno].join('&')); pide(b.hash === a.hash, donde, `con «${ajeno.join('&')}», que es de otra sala, la dirección se queda en ${b.hash}`); }
+  }))));
   await Promise.all(todas);
 }
 
+/* El recorrido es un paseo: se cierre a mitad o al terminarlo, vuelve lo que el visitante tenía puesto, en la sala en la que estaba y en las demás. Y
+   mientras dura no cambia lo que se guarda para otra visita, que también es suyo. */
+async function recorrido(t) {
+  const { siguiente, posa = ESCRITA } = t.ficha.recorrido, pide = (ok, donde, dice, p) => t.exige('recorrido', ok, donde, dice, p), enFicha = Object.keys(t.ficha.enlaces), salas = await usa(t, MESA, { calma: true }, salasDe);
+  const corre = p => p.eval(() => window.__mira.q('#b-tour').getAttribute('aria-pressed') === 'true'), guardado = p => p.eval(() => JSON.stringify(Object.entries(localStorage).sort()));
+  const fines = [['a mitad, con Escape', MESA, 2, p => p.tecla('Escape')], ['a mitad, con su botón', MOVIL, 1, p => pulsa(p, '#b-tour')], ...(siguiente ? [['al terminarlo', MESA, 40, () => {}]] : [])];
+  await Promise.all(fines.map(([como, m, paradas, cierra], i) => usa(t, m, { calma: true, hash: salas[0] ? '' : enFicha[enFicha.length - 1] }, async p => {
+    /* se deja algo puesto en cada sala, y se abre el recorrido desde una distinta cada vez */
+    const orden = [...salas.slice(i % salas.length), ...salas.slice(0, i % salas.length)], donde = 'cerrado ' + como;
+    await quieto(p, 250, 6000); for (const s of orden) { if (s) await pulsa(p, '#' + s); await cambiaTodo(p, t.ficha.sinEnlace); }
+    const habia = await porSalas(p, orden), a = habia[habia.length - 1], suyo = await guardado(p); if (!pide(await pulsa(p, '#b-tour'), donde, '#b-tour no se puede pulsar', p)) return;
+    let k = 1; for (; siguiente && k < paradas && await corre(p); k++) await pulsa(p, siguiente);
+    if (paradas < 40) {
+      await quieto(p, posa, 20000); if (k > 1) pide(cambia(a, await estado(p)), 'recorrido', `en la parada ${k} se sigue viendo lo del visitante`, p); const ahora = await guardado(p); pide(ahora === suyo, 'recorrido', `en la parada ${k} se guarda ${corto(ahora)}, y había ${corto(suyo)}`, p);
+    } else pide(!await corre(p), 'recorrido', `no se acaba en ${k} paradas`, p);
+    await cierra(p); await quieto(p, posa, 20000); if (!pide(!await corre(p), donde, 'sigue abierto', p)) return;
+    const otra = cambia(a, await estado(p)); pide(!otra, donde, `no vuelve lo que había: ${otra}`, p);
+    if (salas.length > 1) (await porSalas(p, orden)).forEach((b, j) => { const otra = cambia(habia[j], b); pide(!otra, `${donde}, sala ${nombre(orden[j])}`, `no vuelve lo que había: ${otra}`, p); });
+    t.sinErrores('recorrido', p, donde);
+  })));
+}
+
+/* La pista de la primera visita (el bocadillo que dice qué se puede hacer): como mucho una, solo en la escena de partida, y se va con el primer
+   cambio, se cambie lo que se cambie. */
+async function pista(t) {
+  const pide = (ok, donde, dice, p) => t.exige('pista', ok, donde, dice, p), flota = p => p.eval(() => window.__mira.flota()), cuantos = o => Object.keys(o).length, dice = o => Object.values(o).map(s => `«${s}»`).join(' y ');
+  const abre = (m, o, f) => usa(t, m, { calma: true, fijas: true, ...o }, f), salas = await abre(MESA, {}, salasDe), menos = t.ficha.sinEnlace, vale = `:not(.salas *${menos && ',' + menos})`, llega = async p => { await quieto(p, 300, 6000); return flota(p); };
+  /* las maneras de cambiar algo en la escena de partida: una opción de cada grupo, cada mando, el gesto de su ficha, otra sala, otra dirección y el
+     recorrido. Unas se prueban en el ordenador y otras en el móvil, donde puede haber controles distintos */
+  const [mesa, movil] = await Promise.all([MESA, MOVIL].map(m => abre(m, {}, async p => { await quieto(p, 300, 6000); return p.eval(vale => {
+    const M = window.__mira, g = M.grupos(), t = M.q('.salas [aria-selected=true]'); return { inicio: t && t.id, escena: M.estado(), grupos: Object.keys(g).filter(k => g[k].some(e => e.matches(vale) && !M.marcada(e) && !M.apagado(e))), mandos: M.mandos().filter(e => e.matches(vale)).map(e => e.id) };
+  }, vale); })));
+  const { inicio } = mesa, cada = (que, f) => [...new Set([...mesa[que], ...movil[que]])].map((k, i) => [...f(k), movil[que].includes(k) && (i % 2 || !mesa[que].includes(k)) ? MOVIL : MESA]);
+  const gesto = (t.ficha.salas[nombre(inicio)] || {}).raton, otraSala = salas.find(s => s && s !== inicio), enlace = Object.keys(t.ficha.enlaces).filter(h => h.split('&')[0] !== nombre(inicio)).pop();
+  const cambios = [
+    ...cada('grupos', g => [`al elegir otra opción de #${g.trim()}`, p => p.eval((g, vale) => { const M = window.__mira; M.grupos()[g].find(e => e.matches(vale) && !M.marcada(e) && !M.apagado(e)).click(); }, g, vale)]),
+    ...cada('mandos', id => ['al mover #' + id, async p => { const alFinal = await p.eval(id => { const e = document.getElementById(id); e.focus(); return +e.value === +e.max; }, id); await p.tecla(alFinal ? 'ArrowLeft' : 'ArrowRight', 3); }]),
+    gesto && ['con el gesto de su ficha en el dibujo', async p => {
+      const c = await p.eval(() => window.__mira.campo()), en = ([x, y]) => [c.x + c.w * x, c.y + c.h * y], a = await estado(p);
+      const donde = Array.isArray(gesto) ? [gesto] : gesto === 'arrastre' ? [.3, .55, .8].map(y => [[.35, y], [.7, y]]) : [[.3, .3], [.6, .5], [.75, .75]];
+      for (const q of donde) { if (Array.isArray(q[0])) await p.arrastra(...q.map(en)); else await p.pulsa(en(q)); await quieto(p); if (cambia(a, await estado(p))) return true; }
+      return false;      /* no hay nada que agarrar ahí: no ha cambiado nada */
+    }, MESA],
+    otraSala && ['al pasar a la sala ' + nombre(otraSala), p => p.eval(s => window.__mira.q('#' + s).click(), otraSala)],
+    enlace && ['al ir a #' + enlace, async p => { const a = await estado(p); await va(p, enlace); return cambia(a, await estado(p)); }],
+    ['con el recorrido', p => pulsa(p, '#b-tour')],
+  ].filter(Boolean);
+  await Promise.all(cambios.map(([como, haz, m], i) => abre(m || (i % 2 ? MOVIL : MESA), {}, async p => {
+    const a = await llega(p), hecho = await haz(p); pide(cuantos(a) < 2, 'al abrirla', `hay ${cuantos(a)} bocadillos: ${dice(a)}`, p);
+    if (hecho === false) return; await quieto(p, 1000, 6000); const b = await flota(p); pide(!cuantos(b), como, `sigue habiendo un bocadillo: ${dice(b)}`, p);
+  })));
+  /* con un enlace y al entrar en otra sala, ninguno; al volver otro día, tampoco, salvo que lo que se abra sea la escena de partida */
+  const ninguno = (p, a, donde, como) => pide(!cuantos(a), donde, `${como} sale el bocadillo ${dice(a)}`, p);
+  const otroDia = async (p, m, donde) => { await quieto(p, 1000, 6000); await p.ir(t.url()); const a = await llega(p); if (cambia((m === MOVIL ? movil : mesa).escena, await estado(p))) ninguno(p, a, donde, 'al volver a donde se dejó'); };
+  await Promise.all([
+    ...[...new Set([...Object.keys(t.ficha.enlaces), ...salas.filter(Boolean).map(nombre)])].map((hash, i) => abre(i % 2 ? MOVIL : MESA, { hash }, async p => ninguno(p, await llega(p), '#' + hash, 'con un enlace'))),
+    ...salas.filter(s => s && s !== inicio).map((s, i) => abre(i % 2 ? MOVIL : MESA, {}, async p => { await quieto(p, 300, 6000); await pulsa(p, '#' + s); ninguno(p, await llega(p), 'sala ' + nombre(s), 'al entrar'); })),
+    ...salas.map((s, i) => [s, i % 2 ? MOVIL : MESA]).map(([s, m]) => abre(m, {}, async p => { await quieto(p, 300, 6000); if (s && s !== inicio) await pulsa(p, '#' + s); await cambiaTodo(p, menos); await otroDia(p, m, s ? 'sala ' + nombre(s) : 'con todo cambiado'); })),
+    enlace && abre(MESA, { hash: enlace }, p => otroDia(p, MESA, 'tras #' + enlace)),
+  ]);
+}
+
 /* Lo que cambia, se dice. En el segundo idioma la lógica es la misma: basta, por sala, un gesto que cambie la lectura. */
-const voz = t => Promise.all((t.segundo ? [MOVIL] : [MOVIL, MESA]).map(async m => {
+const voz = t => Promise.all([...(t.segundo ? [MOVIL] : [MOVIL, MESA]).map(async m => {
   const salas = await usa(t, m, {}, salasDe); await Promise.all(salas.map(s => usa(t, m, {}, p => vozEnSala(t, p, s))));
-}));
+}), !t.segundo && vozEntera(t)]);
+/* Y se dice a tiempo. `oido` es lo que pasa por la región viva y lo que cambia en la lectura, con una marca delante de cada gesto: con cada cambio
+   lo de antes se borra en el acto, y lo nuevo se escribe cuando todo lleva un momento quieto, y una sola vez. Si la cifra aún se desliza y se dice
+   ya la del final, vale: se mira con qué titular acaba el gesto */
+const ASENTADA = 350;      // ms; La misma Luna espera 450 y las demás, 700
+function aDestiempo(oido, idioma) {
+  const mal = []; let hay = '', lee = null, dicha = null;
+  const acaba = i => { let k = i, z = null; while (k < oido.length && oido[k].que !== 'mano') { if (oido[k].que === 'lee') z = oido[k]; k++; } return z || lee; };
+  const yaDice = (voz, x) => { const son = x ? figures(x.titular, idioma) : [], dice = figures(voz, idioma); return son.length > 0 && son.every(n => dice.includes(n)); };
+  oido.forEach((x, i) => {
+    if (x.que === 'mano') return;
+    if (x.que === 'voz') {
+      if (x.dice && dicha && dicha.dice === x.dice && dicha.escena === x.escena) mal.push(`se anuncia otra vez, sin que haya cambiado nada, «${corto(x.dice, 90)}»`);
+      if (x.dice && lee && x.t - lee.t + x.lento < ASENTADA && !yaDice(x.dice, acaba(i))) mal.push(`se anuncia «${corto(x.dice, 90)}» a los ${Math.round(x.t - lee.t)} ms del último cambio, sin esperar a que se asiente`);
+      hay = x.dice; if (hay) dicha = x; return;
+    }
+    if (lee && lee.dice === x.dice) return; if (!hay) dicha = null; lee = x;
+    if (hay && !oido.slice(i + 1).some(y => y.que === 'voz' && y.t - x.t < 100) && !yaDice(hay, acaba(i))) mal.push(`lo que se lee ha cambiado, y en la región viva queda lo de antes: ${separan(x.dice, hay)}`);
+  });
+  return [...new Set(mal)];
+}
+/* Del principio al final: al abrir la página no se dice nada, que la lectura ya está ahí; tras un cambio, la lectura, una vez, aunque se vuelva a
+   medir; y a los cinco segundos no queda ni en la región viva ni en otro sitio escondido, donde quien recorre la página la encontraría repetida */
+const vozEntera = t => usa(t, MESA, { calma: true }, async p => {
+  const pide = (ok, donde, dice) => t.exige('voz', ok, donde, dice, p), oye = () => p.eval(() => window.__mira.oir()), enlace = Object.keys(t.ficha.enlaces).pop();
+  await quieto(p, 300, 6000); await pasan(p, 1500); const alAbrir = (await oye()).filter(x => x.que === 'voz' && x.dice); pide(!alAbrir.length, 'al abrirla', `se anuncia «${corto((alAbrir[0] || {}).dice || '', 110)}», y nadie ha tocado nada`);
+  if (!pide(enlace, 'su ficha', 'no trae ningún enlace, y hace falta uno para ver qué se oye al abrirlo')) return;
+  await p.eval(h => { location.hash = h; }, enlace); const l = [], t0 = Date.now(), dichas = () => l.filter(x => x.que === 'voz' && x.dice), ultima = () => l.filter(x => x.que === 'voz').pop(), acaba = () => dichas().length > 0 && !ultima().dice; let medido = false;
+  while (!acaba() && Date.now() - t0 < 14000) { await espera(100); l.push(...await oye()); if (dichas().length && !medido) { medido = true; await p.eval(() => { dispatchEvent(new Event('resize')); }); } }
+  const donde = 'al ir a #' + enlace; if (!pide(dichas().length, donde, 'no se anuncia nada')) return; await pasan(p, 1200); l.push(...await oye());
+  const veces = dichas().length, dura = acaba() ? (ultima().t - dichas()[0].t) / 1000 : 99; pide(veces === 1, donde, `se anuncia ${veces} veces «${corto(dichas()[0].dice, 90)}»`); pide(dura > 3 && dura < 8, donde, dura > 90 ? 'lo dicho se queda escrito en la región viva' : `lo dicho se borra a los ${dura.toFixed(1)} s, y tienen que ser unos cinco`);
+  for (const x of aDestiempo(l, t.idioma)) t.mal('voz', donde, x, p); const copias = await p.eval(() => window.__mira.copias()); pide(!copias.length, donde, `la lectura está escrita otra vez donde no se ve: ${copias.slice(0, 2).join('; ')}`);
+  t.sinErrores('voz', p, donde);
+});
 async function vozEnSala(t, p, s) {
   const sala = `${nombre(s)}, ${p.dedo ? 'con el dedo' : 'con el ratón'}`, { antes, ...gestos } = t.ficha.salas[nombre(s)] || {}, pide = gestos[p.dedo ? 'dedo' : 'raton'];
   const cambian = new Set(), basta = () => t.segundo && cambian.size > 0;      // las clases de gesto que han cambiado la lectura
+  const oido = [], oye = async () => { const l = await p.eval(() => window.__mira.oir()); oido.push(...l); return l.filter(x => x.que === 'voz' && x.dice).map(x => x.dice); };
   await quieto(p, 300, 6000); if (s) await pulsa(p, '#' + s); if (antes) t.exige('voz', await pulsa(p, antes), sala, antes + ' no se puede pulsar', p);
 
   const gesto = async (clase, que, f) => {
     if (basta()) return;
-    await quieto(p, 120); await p.eval(() => { window.__mira.oir(); }); const a = await estado(p), puesto = await f(); await quieto(p, 180, 5000);
+    /* desde que todo lleva un momento parado, también lo que se escribe sin que se note: una cifra que acaba de deslizarse es del gesto anterior */
+    await quieto(p, 120); for (let k = 0, n = -1; k < 12 && n !== oido.length; k++) { if (n >= 0) await espera(60); n = oido.length; await oye(); }
+    oido.push({ que: 'mano' }); const a = await estado(p), puesto = await f(); await quieto(p, 180, 5000);
     let d = await estado(p); if (a.dialogo !== d.dialogo) { await p.tecla('Escape'); await quieto(p); return; }
     t.cuenta('voz'); if (a.lectura === d.lectura) return; cambian.add(puesto === d.lectura ? 'toque' : clase);
     /* se anuncia un rato después, cuando el cambio se ha asentado; puede llegar antes lo que quedaba por decir del gesto anterior */
     let ultimo = '', faltan = [];
     for (let k = 0; k < 70; k++) {
-      ultimo = (await p.eval(() => window.__mira.oir())).pop() || ultimo;
+      ultimo = (await oye()).pop() || ultimo;
       if (ultimo) { d = await estado(p); const dichas = figures(ultimo, t.idioma); faltan = figures(d.principal, t.idioma).filter(x => !dichas.includes(x)); if (!faltan.length) break; }
       await espera(50);
     }
@@ -289,6 +433,7 @@ async function vozEnSala(t, p, s) {
       await p.tecla(alFinal ? 'ArrowLeft' : 'ArrowRight', 3); await quieto(p, 100, 1500); t.exige('voz', valia !== (await vale())[0], `${sala}, #${r.id}`, 'las flechas no mueven el mando', p);
     });
   }
+  t.cuenta('voz'); for (const x of aDestiempo(oido, t.idioma)) t.mal('voz', sala, x, p);
   t.sinErrores('voz', p, sala);
 }
 
@@ -327,11 +472,11 @@ async function paseo(t, que) {
 }
 
 /* La cabecera, donde tiene menos sitio y donde tiene más: en cada sala y con el recorrido abierto, y también con el aviso de idioma, que
-   sale a quien tiene el navegador en otro y cambia de sitio los enlaces. */
+   sale a quien tiene el navegador en otro y cambia de sitio los enlaces. Y en el ordenador, que lleva otros estilos, todo lo demás. */
 async function cabecera(t) {
   await Promise.all((elDeSiempre() ? [...ESTRECHOS, MESA] : [MOVIL]).flatMap(m => [false, true].map(aviso => usa(t, m, { calma: true, aviso }, async p => {
     const tamano = `a ${m.ancho} × ${m.alto}${aviso ? ', con el aviso de idioma' : ''}`;
-    const mira = async donde => { const r = await p.eval(() => window.__mira.tactil(0, true)); t.cuenta('tactil', r.n); for (const [quien, dice] of r.mal) t.mal('tactil', tamano + donde, quien + ': ' + dice, p); };
+    const mira = async donde => { for (const arriba of m === MESA ? [true, false] : [true]) { const r = await p.eval(arriba => window.__mira.tactil(0, arriba), arriba); t.cuenta('tactil', r.n); for (const [quien, dice] of r.mal) t.mal('tactil', tamano + donde, quien + ': ' + dice, p); } };
     await quieto(p, 250, 6000); t.exige('tactil', await p.eval(() => !!document.querySelector('.idioma.aviso')) === aviso, tamano, aviso ? 'el aviso de idioma no sale' : 'el aviso de idioma sale en el idioma del navegador', p);
     for (const s of await salasDe(p)) { if (s) await pulsa(p, '#' + s); await mira(s ? ', sala ' + nombre(s) : ''); }
     if (await pulsa(p, '#b-tour')) { await quieto(p, 160, 5000); await mira(', con el recorrido'); }
@@ -389,7 +534,7 @@ async function main(args) {
   const todas = args.length ? args : Object.keys(EXPOS).filter(id => !APARTE.includes(id)), raro = [...todas.filter(id => !EXPOS[id]), ...solo.filter(s => !PRUEBAS.includes(s))];
   if (raro.length) { console.log(`no conozco ${raro.join(', ')}. Exposiciones: ${Object.keys(EXPOS).join(' ')}. Pruebas: ${PRUEBAS.join(' ')}`); return 2; }
   const [cual, partes] = parte.split('/').map(Number), ids = parte ? todas.filter((_, i) => i % partes === cual - 1) : todas;
-  if (!ids.length) { console.log(`--parte ${parte} no deja ninguna exposición: de cuatro partes, la segunda es 2/4`); return 2; }
+  if (!ids.length) { console.log(`--parte ${parte} no deja ninguna exposición: de seis partes, la segunda es 2/6`); return 2; }
   const t0 = Date.now(), avisa = s => console.log('  ' + s), nav = await abrir(), sinFicha = ids.filter(id => !fs.existsSync(archivoDe(id))); console.log('pruebas en el navegador:', nav.version);
   if (solo.includes('enlaces') && !idiomas.includes('es')) avisa('sin el español, de los enlaces de cada ficha no se mira qué se lee');
   if (sinFicha.length) avisa(`sin ficha, solo se prueba lo común: ${sinFicha.map(id => path.relative(RAIZ, archivoDe(id))).join(', ')}`);
@@ -410,9 +555,9 @@ async function main(args) {
     const t = {
       id, idioma, ficha, segundo, enlacesDelSitio: propios[id] || new Set(), url: (hash = '') => s.url + EXPOS[id].rutas[idioma] + (hash && '#' + hash),
       /* con `aviso`, en un navegador que está en otro idioma que la página */
-      async abre(m, { calma = false, hash = '', semilla = AZAR, dia = HOY, letras = false, aviso = false } = {}) {
+      async abre(m, { calma = false, hash = '', semilla = AZAR, dia = HOY, letras = false, fijas = false, aviso = false } = {}) {
         await turno(); let p;
-        try { p = await nav.pagina({ ...m, calma, idioma: aviso ? Object.keys(EXPOS[id].rutas).find(l => l !== idioma) : idioma, antes: { f: mirar, args: [semilla, dia, { ...ficha, letras }] } }); await p.ir(t.url(hash)); } catch (e) { if (p) await p.cerrar(); libre(); throw e; }
+        try { p = await nav.pagina({ ...m, calma, idioma: aviso ? Object.keys(EXPOS[id].rutas).find(l => l !== idioma) : idioma, antes: { f: mirar, args: [semilla, dia, { ...ficha, letras, fijas }] } }); await p.ir(t.url(hash)); } catch (e) { if (p) await p.cerrar(); libre(); throw e; }
         const { cerrar } = p; p.cerrar = async () => { await Promise.allSettled(capturas.values()); await cerrar(); libre(); }; return p;
       },
       cuenta(k, cuantas = 1) { n[k] = (n[k] || 0) + cuantas; },
@@ -431,7 +576,7 @@ async function main(args) {
   const deEnlaces = idiomas.includes('es') ? 'es' : idiomas[0];
   const trabajos = ids.flatMap(id => idiomas.flatMap((idioma, i) => {
     const vistas = VISTAS.filter(k => solo.includes(k)), uno = (k, f) => solo.includes(k) && { id, idioma, que: [k], f, segundo: i > 0 };
-    return [vistas.length && { id, idioma, que: vistas, f: paseo }, uno('tactil', cabecera), uno('cabe', alAzar), uno('voz', voz), uno('entrada', entrada), uno('propias', propias), idioma === deEnlaces && uno('enlaces', enlaces)].filter(Boolean);
+    return [vistas.length && { id, idioma, que: vistas, f: paseo }, uno('tactil', cabecera), uno('cabe', alAzar), uno('voz', voz), uno('entrada', entrada), uno('propias', propias), ...(idioma === deEnlaces ? [uno('enlaces', enlaces), uno('recorrido', recorrido), uno('pista', pista)] : [])].filter(Boolean);
   }));
   const linea = m => `${m.idioma}, ${m.k}, ${m.donde}: ${m.dice}` + (m.mas ? ` (y en ${m.mas} vista${m.mas > 1 ? 's' : ''} más)` : ''), deUna = id => malos.filter(m => m.id === id).sort((a, b) => idiomas.indexOf(a.idioma) - idiomas.indexOf(b.idioma) || PRUEBAS.indexOf(a.k) - PRUEBAS.indexOf(b.k));
   const saldo = n => n ? 'PROBLEMAS: ' + n : 'sin problemas', quedan = Object.fromEntries(ids.map(id => [id, trabajos.filter(j => j.id === id).length])), repite = [];
