@@ -15,7 +15,7 @@
 </head>
 <body data-vista="rayo">
 <canvas id="scene" aria-hidden="true"></canvas>
-<div id="stage" role="img" aria-label="{{t:escena}}"></div>
+<div id="stage" role="img" aria-label="{{t:escena.rayo}}"></div>
 
 <div class="arriba">
   <header class="top">
@@ -48,9 +48,10 @@
 <section class="dock" id="dock" role="tabpanel" aria-labelledby="t-rayo">
   <div class="pie">
     <p class="lectura" id="lectura"><b id="lec-t"></b> <span id="lec-d"></span></p>
+    <p class="sr" id="lec-mas" hidden></p>
   </div>
   <div class="fila" id="f-rayo">
-    <div class="campo" id="c-masa"><label for="r-masa">{{t:masa}}</label><input type="range" id="r-masa" step="1"><output id="o-masa" for="r-masa"></output></div>
+    <div class="campo" id="c-masa"><label for="r-masa">{{t:masa}}</label><input type="range" id="r-masa" step="1"><output id="o-masa" for="r-masa" aria-hidden="true"></output></div>
     <div class="chips sec" id="alturas" role="group" aria-label="{{t:alturas}}"><span class="rot" aria-hidden="true">{{t:alturas.rot}}</span></div>
     <div class="chips" id="supuestos" role="group" aria-label="{{t:supuestos}}">
       <button type="button" class="chipb conmuta" id="b-gris" data-v="gris" aria-pressed="false">{{t:gris}}</button>
@@ -59,18 +60,18 @@
   </div>
   <div class="fila" id="f-cielo">
     <div class="grupo">
-      <div class="campo" id="c-sol"><label for="r-sol">{{t:sol}}</label><input type="range" id="r-sol"><output id="o-sol" for="r-sol"></output></div>
+      <div class="campo" id="c-sol"><label for="r-sol">{{t:sol}}</label><input type="range" id="r-sol"><output id="o-sol" for="r-sol" aria-hidden="true"></output></div>
       <div class="chips sec" id="soles" role="group" aria-label="{{t:soles}}"></div>
     </div>
     <div class="grupo">
-      <div class="campo" id="c-aire"><label for="r-aire">{{t:aire}}</label><input type="range" id="r-aire"><output id="o-aire" for="r-aire"></output></div>
+      <div class="campo" id="c-aire"><label for="r-aire">{{t:aire}}</label><input type="range" id="r-aire"><output id="o-aire" for="r-aire" aria-hidden="true"></output></div>
       <div class="chips sec" id="lugares" role="group" aria-label="{{t:lugares}}"></div>
       <button type="button" class="chipb conmuta" id="b-ozono" aria-pressed="true">{{t:ozono}}</button>
     </div>
   </div>
 </section>
 
-<div id="hint">{{t:pista}}</div>
+<div id="hint" class="off">{{t:pista}}</div>
 <div id="live" class="sr" role="status" aria-live="polite"></div>
 
 <dialog id="d-help" class="help" aria-label="{{t:ayuda}}">
