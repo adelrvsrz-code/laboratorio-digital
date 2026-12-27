@@ -1,0 +1,4 @@
+/* Base compartida: la pista de la primera visita (#hint) donde solo cabe más estrecha, con más renglones, y donde no cabe. Lo pone base-pista.js.
+   Va aquí, y no en el estilo del elemento, porque ahí escriben algunas exposiciones el ancho que le dan */
+#hint[data-cabe=estrecha]{max-width:var(--estrecha)!important;white-space:normal;text-align:center;text-wrap:balance;border-radius:16px}
+#hint[data-cabe=no]{visibility:hidden}

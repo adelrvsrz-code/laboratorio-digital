@@ -933,8 +933,9 @@ function ponerPista() {
   if (!mejor) mejor = { x: (L.xl + L.xr - w) / 2, y: L.y0 + L.lh * Math.min(6.2, n * .48) };
   hint.style.left = Math.round(mejor.x + w / 2) + 'px'; hint.style.top = Math.round(mejor.y) + 'px';
 }
-/* el mismo sitio sirve para decir, también un rato, que alguno de los lugares pedidos no cabe (measure) */
-function avisar(s) { txt(hint, s); hint.classList.remove('off'); clearTimeout(pista); pista = setTimeout(quitarPista, 9000); ponerPista(); }
+/* el mismo sitio sirve para decir, también un rato, que alguno de los lugares pedidos no cabe (measure). Eso es un aviso (data-aviso), y
+   base/base-pista.js, que esconde la pista donde no hay hueco, a él no lo esconde */
+function avisar(s) { txt(hint, s); hint.toggleAttribute('data-aviso', s !== T.ui['pista']); hint.classList.remove('off'); clearTimeout(pista); pista = setTimeout(quitarPista, 9000); ponerPista(); }
 function darPista() { avisar(T.ui['pista']); }
 function quitarPista() { clearTimeout(pista); hint.classList.add('off'); }
 
