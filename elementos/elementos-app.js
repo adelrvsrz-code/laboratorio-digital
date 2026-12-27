@@ -88,7 +88,7 @@ const porParte = segs => segs.slice().sort((a, b) => b.p - a.p);        /* de la
    En la disposición baja la cartela del recorrido no va encima del dibujo sino a su derecha, en una columna que llega
    hasta el pie (--pie), y el dibujo acaba donde ella empieza. */
 const cv = $('#scene'), ctx = cv.getContext('2d'), stage = $('#stage'), dock = $('#dock'), arriba = $('.arriba'), cartela = $('#cartela');
-const APRIETO = [['ap1', 250], ['ap2', 220], ['ap3', 190], ['ap4', 170], ['ap5', 170]];
+const APRIETO = [['ap1', 250], ['ap2', 220], ['ap3', 190], ['ap4', 170]];
 const SEP = .35, FILAS = 9 + SEP;                      /* el hueco sobre las dos filas de abajo, en casillas, y el alto de la tabla */
 let dpr = 1;
 function measure(apretar, animar) {

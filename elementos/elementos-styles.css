@@ -183,11 +183,10 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 /* paso 3: la lectura en dos líneas, las de su titular; con el recorrido, sin controles secundarios */
 .ap3 .lectura{max-height:36px}
 .ap3.con-cartela .sec{display:none}
-/* paso 4: sin controles secundarios; con el recorrido, sin cabecera (la cartela tiene su propio botón de cerrar) */
+/* paso 4: sin controles secundarios; con el recorrido, sin cabecera (la cartela tiene su propio botón de cerrar). Las filas
+   de abajo no se juntan ni aquí: una le quitaría a la otra parte de los 44 px en que responde */
 .ap4 .sec{display:none}
 .ap4.con-cartela .top{display:none}
-/* paso 5, el último, solo en las pantallas más bajas: las filas, más juntas de lo que piden sus zonas de 44 px */
-.ap5 .dock,.ap5 .fila{row-gap:4px}
 /* pantallas bajas (móvil apaisado): cabecera y pie mínimos para que quede dibujo */
 .low .arriba{padding-top:calc(8px + env(safe-area-inset-top,0px));gap:6px}
 .low .top{position:absolute;right:calc(18px + env(safe-area-inset-right,0px));top:calc(8px + env(safe-area-inset-top,0px));left:auto}

@@ -177,11 +177,11 @@ module.exports = {
         await p.eval(s => { for (const x of [s, '#b-tour']) window.__mira.q(x).click(); }, elegida('#fraguas', 'gra')); await t.quieto(p, 700); const { guardado } = await ve(p); t.exige(guardado === 'tabla&f=gra', `lo último que se cambió antes de abrirlo no se guarda: hay ${guardado}`, p);
       });
     },
-    /* En un móvil pequeño, con el recorrido abierto, es donde menos sitio queda: las filas de abajo se juntan solo cuando ya no hay otra cosa que quitar,
-       porque al juntarse una le quita a la otra parte de los 44 px en que responde. */
-    'el recorrido, en 44 px también en un móvil pequeño': t => Promise.all([dedo(320, 568), dedo(360, 560), dedo(375, 553)].map(m => t.usa(m, { calma: true }, async p => {
+    /* En un móvil pequeño, con el recorrido abierto, es donde menos sitio queda, y aun así las filas de abajo no se juntan: una le quitaría a la otra parte
+       de los 44 px en que responde. 320 × 454 es lo que deja Safari en un iPhone de 320 × 568. */
+    'el recorrido, en 44 px también en un móvil pequeño': t => Promise.all([dedo(320, 454), dedo(320, 568), dedo(375, 553)].map(m => t.usa(m, { calma: true }, async p => {
       await t.quieto(p, 300); await t.pulsa(p, '#b-tour'); let n = 0; for (let k = 1; k <= 13; k++) { await t.quieto(p, 120); const r = await p.eval(() => window.__mira.tactil(0)); n += r.n; t.exige(!r.mal.length, `a ${m.ancho} × ${m.alto}, en la parada ${k}, ${r.mal.slice(0, 3).map(x => x.join(': ')).join('; ')}`, p); if (k < 13) await p.eval(clic, '#c-next'); }
-      t.exige(n > 80, `a ${m.ancho} × ${m.alto} solo se miden ${n} controles en las trece paradas`, p);
+      t.exige(n > 70, `a ${m.ancho} × ${m.alto} solo se miden ${n} controles en las trece paradas`, p);
     }))),
     /* Lo elegido se ve igual en todas partes, relleno y siempre del mismo color, que no es el de ninguna fragua: antes cambiaba con la elegida y teñía la
        sala y el modo. Y la leyenda de las fraguas se dibuja solo donde sus fichas no se ven enteras. */
