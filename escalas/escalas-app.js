@@ -1,7 +1,7 @@
 (function () {
 'use strict';
 const C = 299792458, TAU = Math.PI * 2;
-const $ = (s, r) => (r || document).querySelector(s);
+const $ = (s, r) => (r || document).querySelector(s), root = document.documentElement;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const log10 = Math.log10;
@@ -34,13 +34,13 @@ const LG0 = ALL[0].lg - .5, LG1 = ALL[ALL.length - 1].lg + .5;
 const realmOf = lg => { for (let i = 0; i < REALMS.length; i++) if (lg < REALMS[i][0]) return i; return REALMS.length - 1; };
 
 /* ---------- estado ---------- */
-const S = { W: 1, H: 1, fpx: 300, cy: 0, logS: 0, target: 0, min: -40, max: 40, objs: ALL, hidden: new Set(), sel: null, tour: false, hold: 0, lastT: 0, dirty: true, realm: -1, moved: false, saveAt: 0, saved: null, vis: [], frame: 0, hover: null };
+const S = { W: 1, H: 1, fpx: 300, cy: 0, cab: [], y1: 0, logS: 0, target: 0, min: -40, max: 40, objs: ALL, hidden: new Set(), antes: null, sel: null, tour: false, hold: 0, mio: null, deja: null, lastT: 0, dirty: true, realm: -1, moved: false, saveAt: 0, saved: null, vis: [], frame: 0, hover: null };
 const stage = $('#stage'), lblEls = new Map();
 const logFor = o => o.lg - log10(S.fpx);
-const focalM = () => 10 ** S.logS * S.fpx;
+const foco = ls => ls + log10(S.fpx);      /* al revés que logFor: el logaritmo de lo que mide lo que esté en el centro */
 
 function rankOf(ls) {
-  const list = S.objs, n = list.length, lf = ls + log10(S.fpx);
+  const list = S.objs, n = list.length, lf = foco(ls);
   if (n < 2) return 0;
   if (lf <= list[0].lg) return 0;
   if (lf >= list[n - 1].lg) return n - 1;
@@ -50,20 +50,36 @@ function rankOf(ls) {
 }
 
 function measure() {
+  const antes = S.fpx;
   S.W = innerWidth; S.H = innerHeight;
   S.fpx = Math.min(S.H * .42, S.W * .56);
   S.cy = S.H * (S.W > 760 ? .46 : .42);
-  S.min = ALL[0].lg - log10(S.fpx) - .15; S.max = ALL[ALL.length - 1].lg - log10(S.fpx) + .15;
-  S.target = clamp(S.target, S.min, S.max); S.logS = clamp(S.logS, S.min, S.max);
-  drawRuler(); initStars(); S.dirty = true;
+  const k = log10(antes / S.fpx); S.target += k; S.logS += k;      /* al girar el móvil se sigue mirando lo mismo, y no lo mismo por píxel */
+  limites(); bordes(); drawRuler(); initStars();
+}
+/* Los topes son el menor y el mayor de los objetos que se ven: más allá no hay nada que enseñar */
+function limites() { S.min = logFor(S.objs[0]); S.max = logFor(S.objs[S.objs.length - 1]); }
+/* Hasta dónde llegan la cabecera (a la izquierda, el título; a la derecha, los botones) y el pie, que crece un renglón con las cifras largas:
+   entre ellos van los rótulos, el nombre grande del reino y la ficha */
+function bordes() {
+  const caja = s => $(s).getBoundingClientRect(); S.cab = [caja('.brand'), caja('.tools')]; S.y1 = caja('.readout').top;
+  root.style.setProperty('--pie', Math.round(S.H - S.y1) + 'px'); ajustaReino(); S.dirty = true;
 }
 
 /* ---------- etiquetas (DOM) ---------- */
+/* Syne trae ¹, ² y ³ y ningún otro: el exponente va entero con la letra del texto, que no trae ninguno, y sale todo de la misma */
+const conExp = s => esc(s).replace(/[⁰¹²³⁴-⁹⁻]+/g, '<span class="exp">$&</span>');
+const rotulo = o => `<b>${esc(o.n)}</b> <span>${fmtLen(o.s)}</span>`;
 for (const o of ALL) {
   const l = document.createElement('div');
   l.className = 'lbl'; l.dataset.id = o.id; l.style.setProperty('--c', o.col);
-  l.innerHTML = `<b>${esc(o.n)}</b><span>${fmtLen(o.s)}</span>`;
+  l.innerHTML = rotulo(o);
   stage.appendChild(l); lblEls.set(o.id, l);
+}
+/* lo que ocupa cada rótulo, medido de una vez, con lo que crece el del centro. Otra vez cuando llega la letra de verdad */
+function medirRotulos() {
+  for (const l of lblEls.values()) l.className = 'lbl';
+  stage.classList.add('mide'); for (const o of ALL) { const l = lblEls.get(o.id); o.rw = l.offsetWidth * 1.08; o.rh = l.offsetHeight + 1; } stage.classList.remove('mide');
 }
 
 /* ---------- iconos e imágenes rasterizados (mipmaps en canvas) ----------
@@ -261,17 +277,22 @@ function refrescar(o) {
 }
 
 /* ---------- distribución ---------- */
-function layout() {
-  const { W, H, fpx, cy } = S, mpp = 10 ** S.logS, list = S.objs, n = list.length, vis = [];
-  S.vis = vis; if (!n) return;
-  const ds = new Float64Array(n), sw = new Float64Array(n), xs = new Float64Array(n), maxSlot = H * 1.15;
+/* Con la escala ls, lo que mide cada objeto en píxeles (ds), dónde queda su centro (xs) y entre cuáles se está (r) */
+function sitio(ls) {
+  const mpp = 10 ** ls, list = S.objs, n = list.length, ds = new Float64Array(n), sw = new Float64Array(n), xs = new Float64Array(n), maxSlot = S.H * 1.15;
   for (let i = 0; i < n; i++) { ds[i] = list[i].s / mpp; sw[i] = clamp(ds[i], 22, maxSlot); }
   for (let i = 1; i < n; i++) xs[i] = xs[i - 1] + sw[i - 1] * list[i - 1].ex[1] + 26 + .1 * Math.max(sw[i - 1], sw[i]) + sw[i] * list[i].ex[0];
-  const r = rankOf(S.logS), i0 = Math.floor(r), i1 = Math.min(n - 1, i0 + 1), fr = r - i0;
-  const camX = lerp(xs[i0], xs[i1], fr), cx0 = W * .5, fi = Math.round(r);
-  const labelMaxY = H - 168;
+  const r = rankOf(ls), i0 = Math.floor(r), cam = S.W * .5 - lerp(xs[i0], xs[Math.min(n - 1, i0 + 1)], r - i0);
+  for (let i = 0; i < n; i++) xs[i] += cam;
+  return { ds, xs, r };
+}
+/* Un objeto se nombra en el dibujo si no es ni un punto ni un fondo; y está a la vista si además su centro cae en la ventana */
+const conNombre = d => d >= 26 && d <= 1.25 * S.H;
+const aLaVista = (ls, vale) => { const { ds, xs } = sitio(ls); return S.objs.some((o, i) => vale(o) && conNombre(ds[i]) && xs[i] > 0 && xs[i] < S.W); };
+function layout() {
+  const { W, H, cy } = S, list = S.objs, n = list.length, vis = S.vis = [], nombres = [], { ds, xs, r } = sitio(S.logS), fi = Math.round(r);
   for (let i = 0; i < n; i++) {
-    const o = list[i], d = ds[i], sx = cx0 + xs[i] - camX, lb = lblEls.get(o.id), half = d / 2;
+    const o = list[i], d = ds[i], sx = xs[i], lb = lblEls.get(o.id), half = d / 2;
     const on = d >= 2 && d <= 7 * H && sx + Math.max(d * o.ex[1], 12) > -240 && sx - Math.max(d * o.ex[0], 12) < W + 240;
     if (!on) { lb.classList.remove('on'); continue; }
     let op = 1;
@@ -283,16 +304,24 @@ function layout() {
       continue;
     }
     vis.push({ o, sx, d, op, focal: i === fi && d <= 1.2 * H, ghost: d > 1.3 * H });
-    if (d >= 26 && d <= 1.25 * H) {
-      const above = d < 150 && (i % 2 === 1), f = o.f && o.f.t0 != null ? o.f.r : null;     /* con imagen, el rótulo va pegado a ella, no a su cuadro */
-      const top = f ? (f[1] - 50) * d / 100 : -half, bot = f ? (f[1] + f[3] - 50) * d / 100 : half;
-      const ly = above ? cy + top - 10 : Math.min(cy + bot + 10, labelMaxY);
-      lb.className = 'lbl on' + (i === fi ? ' focal' : '') + (!above && ly < cy + bot ? ' sobre' : '');     /* no cabe debajo: va encima de la figura */
-      lb.style.opacity = Math.min(1, op);
-      lb.style.transform = `translate(${sx.toFixed(1)}px, ${ly.toFixed(1)}px) translate(-50%, ${above ? '-100%' : '0'})`;
-    } else lb.classList.remove('on');
+    if (conNombre(d)) nombres.push({ o, i, sx, d, op, lb }); else lb.classList.remove('on');
   }
-  updateHud(r);
+  /* Los nombres, del centro hacia fuera: debajo de su figura o, uno sí y otro no, encima, si ahí no pisa la cabecera. El que pisaría a otro ya
+     puesto no se escribe: pasa en el móvil tumbado, donde no hay alto para ponerlos a dos alturas */
+  const puestos = [], pisa = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0;
+  nombres.sort((a, b) => Math.abs(a.sx - W / 2) - Math.abs(b.sx - W / 2));
+  for (const { o, i, sx, d, op, lb } of nombres) {
+    const f = o.f && o.f.t0 != null ? o.f.r : null, half = d / 2, caja = top => ({ left: sx - o.rw / 2, right: sx + o.rw / 2, top, bottom: top + o.rh });     /* con imagen, el rótulo va pegado a ella, no a su cuadro */
+    const alto = f ? (f[1] - 50) * d / 100 : -half, bajo = f ? (f[1] + f[3] - 50) * d / 100 : half;
+    const encima = d < 150 && i % 2 === 1 && !S.cab.some(c => pisa(c, caja(cy + alto - 10 - o.rh)));
+    const y = encima ? cy + alto - 10 : Math.min(cy + bajo + 10, S.y1 - o.rh - 4), c = caja(encima ? y - o.rh : y);
+    if (puestos.some(p => pisa(p, c))) { lb.classList.remove('on'); continue; }
+    puestos.push(c);
+    lb.className = 'lbl on' + (i === fi ? ' focal' : '') + (!encima && y < cy + bajo ? ' sobre' : '');     /* no cabe debajo: va encima de la figura */
+    lb.style.opacity = Math.min(1, op);
+    lb.style.transform = `translate(${sx.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, ${encima ? '-100%' : '0'})`;
+  }
+  updateHud();
 }
 function hitAt(x, y) {
   for (const v of S.vis) {
@@ -308,34 +337,48 @@ function hitAt(x, y) {
 let rulerW = 1; const rulerPad = 14;
 const uOf = lg => rulerPad + (lg - LG0) / (LG1 - LG0) * (rulerW - 2 * rulerPad);
 function drawRuler() {
-  const box = $('#ruler'), svgEl = $('svg', box); rulerW = box.clientWidth || 300;
+  const box = $('#ruler'), svgEl = $('svg', box), alto = box.clientHeight || 58; rulerW = box.clientWidth || 300;
   const step = rulerW < 600 ? 10 : 5; let s = `<line x1="${rulerPad}" y1="30" x2="${rulerW - rulerPad}" y2="30" stroke="rgba(255,255,255,.22)" stroke-width="1"/>`;
   for (let e = Math.ceil(LG0); e <= LG1; e++) {
     const x = uOf(e).toFixed(1);
     if (e % step === 0) s += `<line x1="${x}" y1="25" x2="${x}" y2="35" stroke="rgba(255,255,255,.45)" stroke-width="1"/><text x="${x}" y="51" text-anchor="middle" font-size="10.5" fill="rgba(238,240,255,.62)">10${sup(e)}</text>`;
     else s += `<line x1="${x}" y1="28" x2="${x}" y2="32" stroke="rgba(255,255,255,.18)" stroke-width="1"/>`;
   }
-  for (const o of ALL) s += `<circle class="rd" data-id="${o.id}" cx="${uOf(o.lg).toFixed(1)}" cy="30" r="2.6" fill="${o.col}" opacity="${S.hidden.has(o.c) ? .12 : .9}"><title>${esc(o.n)}</title></circle>`;
+  for (const o of ALL) s += `<circle class="rd" data-id="${o.id}" cx="${uOf(o.lg).toFixed(1)}" cy="30" r="2.6" fill="${o.col}" opacity="${S.hidden.has(o.c) ? .12 : .9}"/>`;
   s += `<g id="rmark"><line x1="0" y1="12" x2="0" y2="48" stroke="#fff" stroke-width="2"/><circle cx="0" cy="30" r="6.5" fill="none" stroke="#fff" stroke-width="2"/></g>`;
-  svgEl.setAttribute('viewBox', `0 0 ${rulerW} 58`); svgEl.innerHTML = s;
+  svgEl.setAttribute('viewBox', `0 ${(58 - alto) / 2} ${rulerW} ${alto}`); svgEl.innerHTML = s;      /* del tamaño de su caja: si no, se encogía en el móvil y lo pulsado caía lejos de su marca */
 }
-function updateHud(r) {
-  const fm = focalM(), lg = log10(fm);
-  const big = fmtLen(fm);
-  if (big !== S.big) {          /* la clase por longitud ajusta el cuerpo en pantallas estrechas para que la cifra no se corte */
-    S.big = big; const el = $('#sc-big'); el.textContent = big; el.className = 'big' + (big.length > 21 ? ' l' : big.length > 16 ? ' m' : '');
+/* El objeto en el que está parada la escala ls, si hay uno. Su cifra es entonces la de su ficha, tal cual: rehecha a partir de los píxeles, en
+   alguno se iba la última */
+const enCentro = ls => S.objs.find(o => Math.abs(o.lg - foco(ls)) < 1e-9);
+/* la notación científica, redondeada como la cifra grande: al dividir por la potencia, 2,325 se queda un pelo por debajo, y la moneda medía
+   2,33 cm y 2,32 × 10⁻² m */
+const cien = m => withUnit(sci(m * (1 + 1e-12), 3), 'm');
+function lectura(ls) { const o = enCentro(ls), m = o ? o.s : 10 ** foco(ls); return { o, ri: realmOf(log10(m)), cifra: fmtLen(m), sci: cien(m), luz: T.f.luzRecorre(fmtTime(m / C)) }; }
+function updateHud() {
+  const { ri, cifra, sci, luz } = lectura(S.logS);
+  if (cifra !== S.big) {          /* la clase por longitud ajusta el cuerpo en pantallas estrechas para que la cifra no se corte */
+    S.big = cifra; const el = $('#sc-big'); el.innerHTML = conExp(cifra); el.className = 'big' + (cifra.length > 21 ? ' l' : cifra.length > 16 ? ' m' : '');
   }
-  $('#sc-sci').textContent = withUnit(sci(fm), 'm');
-  $('#sc-light').textContent = T.f.luzRecorre(fmtTime(fm / C));
-  const ri = realmOf(lg);
+  $('#sc-sci').textContent = sci; $('#sc-light').textContent = luz;
   if (ri !== S.realm) {
     S.realm = ri; const [, id, tint] = REALMS[ri], [name, sub] = T.realms[id];
     $('#realm-name').textContent = name; $('#realm-sub').textContent = sub;
-    const wm = $('#wm'); wm.textContent = name; wm.classList.remove('in'); void wm.offsetWidth; wm.classList.add('in');
-    document.documentElement.style.setProperty('--tint', tint);
+    const wm = $('#wm'); wm.textContent = name; ajustaReino(); wm.classList.remove('in'); void wm.offsetWidth; wm.classList.add('in');
+    root.style.setProperty('--tint', tint);
   }
-  const mk = $('#rmark'); if (mk) mk.setAttribute('transform', `translate(${uOf(lg).toFixed(1)} 0)`);
-  $('#prev').disabled = r <= .002; $('#next').disabled = r >= S.objs.length - 1.002;
+  const mk = $('#rmark'); if (mk) mk.setAttribute('transform', `translate(${uOf(foco(S.logS)).toFixed(1)} 0)`);
+  for (const l of LIMITES) { const si = l.dir < 0 ? S.target <= S.min + 1e-9 : S.target >= S.max - 1e-9; if (l.b.disabled !== si) { l.b.disabled = si; l.b.title = si ? l.tope : l.n; l.b.setAttribute('aria-label', si ? `${l.n}. ${l.tope}` : l.n); } }
+}
+/* En el tope, el botón que ya no hace nada se apaga y dice por qué */
+const LIMITES = [['#prev', -1], ['#zin', -1], ['#next', 1], ['#zout', 1]].map(([s, dir]) => { const b = $(s); return { b, dir, n: b.getAttribute('aria-label'), tope: dir < 0 ? T.ui['tope.menor'] : T.ui['tope.mayor'] }; });
+/* El nombre grande del reino se lee entero y debajo de la cabecera: en un renglón, con el cuerpo que quepa, y si para eso tuviera que bajar
+   de 34 px, que es el del móvil, en dos */
+function ajustaReino() {
+  const wm = $('#wm'), ancho = S.W - 28; if (!wm.firstChild) return;
+  const cuerpo = px => { wm.style.fontSize = px + 'px'; const g = document.createRange(); g.selectNodeContents(wm); return Math.floor(Math.min(px, px * ancho / g.getBoundingClientRect().width)); };
+  wm.style.cssText = ''; let px = cuerpo(parseFloat(getComputedStyle(wm).fontSize)); if (px < 34) { wm.style.textWrap = 'balance'; px = cuerpo(34); }
+  wm.style.fontSize = px + 'px'; wm.style.top = Math.max(S.H * .13, ...S.cab.map(c => c.bottom + 6)) + 'px';
 }
 
 /* ---------- escena (canvas): estrellas y objetos ---------- */
@@ -349,7 +392,7 @@ function initStars() {
 }
 function drawScene(t, vel) {
   const { W, H, cy } = S; ctx.clearRect(0, 0, W, H);
-  const off = (S.logS - S.min) * 150, len = reduced ? 0 : clamp(Math.abs(vel) * 520, 0, 70);
+  const off = S.logS * 150, len = reduced ? 0 : clamp(Math.abs(vel) * 520, 0, 70);
   for (const s of stars) {
     let x = (s.x - off * s.z) % W; if (x < 0) x += W;
     const a = reduced ? .75 : .45 + .55 * Math.abs(Math.sin(t / 1000 * s.tw + s.ph));
@@ -385,14 +428,11 @@ function drawScene(t, vel) {
 /* ---------- bucle ---------- */
 function frame(t) {
   const dt = Math.min(.05, (t - S.lastT) / 1000 || 0); S.lastT = t; S.frame++;
-  if (S.tour && t >= S.hold) {
-    const before = rankOf(S.target); let nt = Math.min(S.max, S.target + .45 * dt); const after = rankOf(nt);
-    if (Math.floor(after + 1e-6) > Math.floor(before + 1e-6)) { const k = Math.min(S.objs.length - 1, Math.floor(after + 1e-6)); nt = logFor(S.objs[k]); S.hold = t + 2200; if (S.W > 760) select(S.objs[k], false); }
-    S.target = nt; if (S.target >= S.max) stopTour();
-  }
+  if (S.tour) avanza(t, dt);
   const diff = S.target - S.logS;
-  if (Math.abs(diff) > 1e-4) { S.logS += diff * (1 - Math.exp(-dt * 7)); S.dirty = true; }
+  if (Math.abs(diff) > 1e-4 && !reduced) { S.logS += diff * (1 - Math.exp(-dt * 7)); S.dirty = true; }
   else if (S.logS !== S.target) { S.logS = S.target; S.dirty = true; }
+  if (S.dirty && S.sel && !aLaVista(S.target, o => o === S.sel)) closePanel();      /* la ficha es de algo que se ve nombrado: si se va de la vista, se va con ello */
   if (S.dirty) { layout(); asienta(); S.dirty = false; }
   if (t > S.saveAt) guardar();
   processQueue();
@@ -404,67 +444,124 @@ function frame(t) {
    fotogramas, y se guarda en el momento; una pestaña que no se ha llegado a ver (saveAt a cero) no tiene nada que guardar. */
 function guardar() {
   S.saveAt = performance.now() + 800;
-  if (S.target === S.saved) return; S.saved = S.target;
+  if (S.tour || S.target === S.saved) return; S.saved = S.target;      /* por donde pasa el recorrido no es donde se dejó */
   try { localStorage.setItem('om:logS', String(S.target)); } catch (e) {}
 }
 const alSalir = () => { if (S.saveAt) guardar(); };
 addEventListener('pagehide', alSalir); document.addEventListener('visibilitychange', alSalir);
-/* Dónde se está se anuncia cuando el movimiento se asienta (el arrastre, la rueda, las flechas o la regla), con el objeto si se ha parado en
-   uno. No dice nada de una posición de la que ya se ha hablado: la de partida o la del objeto cuya ficha está abierta. */
-let voz = 0, dicho = null;
+/* Lo que se ve se le dice también a quien usa un lector de pantalla, con una sola frase, cuando el movimiento se asienta (el arrastre, la
+   rueda, las flechas, la regla) o se abre una ficha. Lo de antes se borra en el acto: en la región no puede quedar lo de un sitio en el que ya
+   no se está. Y una vez dicho se vacía, para que quien recorra la página no lo encuentre repetido al final. No dice nada de lo que ya ha
+   contado, ni de la escena con que se abre la página. La ficha no es una región viva: se anunciaba por su cuenta, a trozos. */
+const live = $('#live'); let voz = 0, va = {}, dicho = {};
+function callar() { clearTimeout(voz); if (live.textContent) live.textContent = ''; }
+function decir(frase) { callar(); live.textContent = frase; voz = setTimeout(callar, 5000); }
+const donde = () => ({ c: foco(S.target).toFixed(6), o: S.sel });
 function asienta() {
-  clearTimeout(voz); voz = setTimeout(() => {
-    if (S.target === dicho) return;
-    dicho = S.target; if (S.sel && logFor(S.sel) === S.target) return;
-    const t = id => $(id).textContent, r = rankOf(S.target), k = Math.round(r), o = Math.abs(r - k) < .002 && S.objs[k];
-    $('#live').textContent = `${o ? o.n + '. ' : ''}${t('#realm-name')}: ${t('#sc-big')}. ${t('#sc-light')}.`;
-  }, 700);
+  const { c, o } = donde(); if (c === va.c && o === va.o) return;      /* se ha vuelto a pintar sin que cambie nada: una imagen que llega, otro tamaño de ventana */
+  va = { c, o }; callar();
+  if (c === dicho.c && (!o || o === dicho.o)) { dicho.o = o; return; }
+  voz = setTimeout(() => { dicho = va; decir(frase()); }, 700);
+}
+/* la ficha abierta, entera, si se está en su objeto; si no, el pie, con el nombre del objeto en el que se haya parado. En marcha, el recorrido
+   no da tiempo a más */
+function frase() {
+  const { o, ri, cifra, luz } = lectura(S.target);
+  if (o && o === S.sel && !S.tour) return `${o.n}. ${cifra}, ${o.sub}. ${o.d} ${luzDe(o)}`;
+  return `${o ? o.n + '. ' : ''}${T.realms[REALMS[ri][1]][0]}: ${cifra}. ${luz}.`;
 }
 
 /* ---------- navegación ---------- */
-function goTo(o) { stopTour(); S.target = clamp(logFor(o), S.min, S.max); }
+/* Todo lo que mueve quien visita pasa por aquí. Con otra escala, bajo el ratón ya no está lo que decía el globo, y la pista sobra */
+function pon(ls) { S.target = clamp(ls, S.min, S.max); S.dirty = true; hideTip(); hideHint(); if (S.hover) { S.hover = null; stage.style.cursor = ''; } }
+/* con una ficha abierta, la flecha pasa a la del objeto de al lado; sin ella, solo mueve */
 function step(dir) {
-  stopTour(); const r = rankOf(S.target), n = S.objs.length;
-  const k = clamp(dir > 0 ? Math.floor(r + 1e-6) + 1 : Math.ceil(r - 1e-6) - 1, 0, n - 1);
-  S.target = clamp(logFor(S.objs[k]), S.min, S.max);
+  stopTour(true); const r = rankOf(S.target), o = S.objs[clamp(dir > 0 ? Math.floor(r + 1e-6) + 1 : Math.ceil(r - 1e-6) - 1, 0, S.objs.length - 1)];
+  if (S.sel && o !== S.sel) select(o, true); else pon(logFor(o));
 }
-function zoomBy(dz) { stopTour(); S.target = clamp(S.target + dz, S.min, S.max); }
-function startTour() { S.tour = true; S.hold = 0; $('#b-tour').setAttribute('aria-pressed', 'true'); $('#i-play').style.display = 'none'; $('#i-pause').style.display = ''; }
-function stopTour() { if (!S.tour) return; S.tour = false; $('#b-tour').setAttribute('aria-pressed', 'false'); $('#i-play').style.display = ''; $('#i-pause').style.display = 'none'; }
-function toggleTour() { if (S.tour) stopTour(); else { if (S.target >= S.max - .01) S.target = S.min; startTour(); } }
+function zoomBy(dz) { stopTour(true); pon(S.target + dz); }
+
+/* ---------- recorrido ----------
+   Sube de objeto en objeto desde donde se está y se para en cada uno, sin quedarse con el sitio de lo que hubiera: al ponerlo en marcha se
+   apunta lo que se estaba viendo (S.mio), y al pararlo, o al acabarse, vuelven la posición y la ficha, si había una. Mientras dura, lo guardado
+   para otra visita no cambia. Pero si lo que lo para es coger la escena (arrastrar, la rueda, una flecha, abrir otra ficha), se sigue desde
+   donde se está: queda. Puesto en marcha otra vez desde el mismo sitio, va por la parada que se dejó a medias (S.deja); acabado, o si se ha
+   ido a otro, sale de donde se está. Con una ventana abierta espera. */
+const PARADA = 2200, PASO = .45;      /* ms en cada objeto; órdenes de magnitud por segundo entre uno y otro */
+let para = null, en = null;           /* a qué objeto va y en cuál está parado */
+function marcha(si) { S.tour = si; $('#b-tour').setAttribute('aria-pressed', si ? 'true' : 'false'); $('#i-play').style.display = si ? 'none' : ''; $('#i-pause').style.display = si ? '' : 'none'; }
+function startTour() {
+  hideTip(); hideHint(); guardar();
+  const c = foco(S.target), d = S.deja, sigue = d && Math.abs(d.c - c) < 1e-9 && S.objs.includes(d.o), otro = S.objs.find(o => o.lg > c + 1e-6);
+  S.mio = { c, sel: S.sel }; S.deja = null; S.hold = 0; en = null; para = sigue ? d.o : otro || S.objs[0];
+  if (sigue || !otro) S.target = logFor(para);      /* a la parada de antes o, desde el mayor de todos, al menor */
+  if (S.W <= 760) closePanel();      /* en el móvil de pie la ficha taparía lo que enseña */
+  marcha(true);
+}
+function avanza(t, dt) {
+  if (document.querySelector('dialog[open]')) S.hold = Math.max(S.hold, t + 1000);
+  if (t < S.hold) return;
+  if (!para) { en = null; stopTour(); return; }      /* ya se ha parado en el último */
+  const fin = logFor(para); S.target = reduced ? fin : Math.min(fin, S.target + PASO * dt); S.dirty = true;
+  if (S.target < fin) return;
+  en = para; para = S.objs[S.objs.indexOf(en) + 1] || null;
+  S.hold = t + PARADA + Math.min(1000, Math.abs(S.logS - fin) * 500);      /* si viene de lejos, lo que tarda en llegar */
+  if (S.W > 760) select(en, false, true);
+}
+function stopTour(queda) {
+  if (!S.tour) return; const m = S.mio, o = en || para; S.mio = null; marcha(false); if (queda) return;
+  S.deja = o && { c: m.c, o }; pon(m.c - log10(S.fpx));
+  if (m.sel) select(m.sel); else closePanel();
+}
+const toggleTour = () => S.tour ? stopTour() : startTour();
+
+/* ---------- enlace ----------
+   La dirección dice lo que se ve: la ficha abierta (#luna) o, sin ninguna, nada; dónde se está queda en localStorage. El nombre de un objeto, en
+   cualquier idioma, y su identificador en mayúsculas los cambia base-salas.js por el identificador antes de que se lea aquí. Lo que no existe no
+   cuenta: se queda lo que hubiera, y la dirección pasa a decirlo. */
+const pide = () => byId[location.hash.slice(1).split('&')[0]];
+function ponHash() { try { history.replaceState(null, '', S.sel ? '#' + S.sel.id : location.pathname + location.search); } catch (e) {} }
+addEventListener('hashchange', () => {
+  const o = pide(); if (!o && location.hash.length > 1) { ponHash(); return; }
+  for (const d of document.querySelectorAll('dialog[open]')) d.close();
+  if (o) select(o, true); else { stopTour(true); closePanel(); }
+});
 
 /* ---------- panel ---------- */
 const panel = $('#panel');
-function select(o, go) {
-  S.sel = o; renderPanel(o); panel.classList.add('open'); panel.scrollTop = 0;
-  if (go) goTo(o);
-  try { history.replaceState(null, '', '#' + o.id); } catch (e) {}
+function select(o, go, tour) {
+  if (!tour) stopTour(true);
+  if (S.hidden.has(o.c)) { S.hidden.delete(o.c); filtra(); }      /* lo que se pide se ve, aunque su categoría estuviera apagada */
+  S.sel = o; renderPanel(o); panel.classList.add('open'); root.classList.add('con-ficha'); panel.scrollTop = 0; S.dirty = true;
+  if (go) pon(logFor(o));
+  ponHash();
 }
-function closePanel() { panel.classList.remove('open'); S.sel = null; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+function closePanel() { panel.classList.remove('open'); root.classList.remove('con-ficha'); S.sel = null; S.dirty = true; ponHash(); }
+const luzDe = o => T.f.luzTarda(fmtTime(o.s / C), o.k);
 function renderPanel(o) {
   const vista = !!o.f && o.f.st === 3, pi = $('#p-img');      /* la ficha enseña la imagen cuando está lista; antes, el icono */
   ponFigura($('#p-ico'), o);
   pi.textContent = vista ? (o.nota ? T.ui['ficha.generada'] + ' ' + o.nota : T.ui['ficha.imagen']) : ''; pi.hidden = !vista;   /* toda imagen dice que es generada */
   $('#p-name').textContent = o.n;
   const chip = $('#p-cat'); chip.textContent = T.cats[o.c]; chip.style.setProperty('--c', o.col);
-  const size = fmtLen(o.s), ps = $('#p-size'); ps.textContent = size; ps.className = 'big' + (size.length > 21 ? ' l' : '');   /* las cifras largas, en un cuerpo menor */
+  const size = fmtLen(o.s), ps = $('#p-size'); ps.innerHTML = conExp(size); ps.className = 'big' + (size.length > 21 ? ' l' : '');   /* las cifras largas, en un cuerpo menor */
   $('#p-sub').textContent = o.sub;
-  $('#p-sci').textContent = withUnit(sci(o.s, 3), 'm');
+  $('#p-sci').textContent = cien(o.s);
   $('#p-desc').textContent = o.d;
-  $('#p-light').textContent = T.f.luzTarda(fmtTime(o.s / C), o.k);
+  $('#p-light').textContent = luzDe(o);
   const refs = o.id === 'humano' ? [byId.hidrogeno, byId.tierra] : [byId.humano];
   const i = S.objs.indexOf(o); if (i > 0) refs.push(S.objs[i - 1]); if (i >= 0 && i < S.objs.length - 1) refs.push(S.objs[i + 1]);
   const seen = new Set([o.id]), rows = [];
-  for (const r of refs) { if (!r || seen.has(r.id)) continue; seen.add(r.id); const q = o.s / r.s; rows.push(`<div class="cmp-row"><span>${esc(r.n)}</span><b>${q >= 1 ? '×' + fmtMult(q) : '÷' + fmtMult(1 / q)}</b></div>`); }
+  for (const r of refs) { if (!r || seen.has(r.id)) continue; seen.add(r.id); const q = o.s / r.s; rows.push(`<div class="cmp-row"><span>${esc(r.n)}</span><b>${q >= 1 ? '×' + conExp(fmtMult(q)) : '÷' + conExp(fmtMult(1 / q))}</b></div>`); }
   $('#p-cmp').innerHTML = rows.join('');
 }
 
 /* ---------- entrada: rueda, puntero, teclado ---------- */
 addEventListener('wheel', e => {
   if (e.target.closest('#panel, dialog')) return;
-  e.preventDefault(); stopTour(); hideHint();
+  e.preventDefault(); stopTour(true);
   let dy = e.deltaY; if (e.deltaMode === 1) dy *= 16; else if (e.deltaMode === 2) dy *= S.H;
-  S.target = clamp(S.target + clamp(dy, -160, 160) * .0024, S.min, S.max);
+  pon(S.target + clamp(dy, -160, 160) * .0024);
 }, { passive: false });
 
 const P = new Map(); let pinchD = 0, startX = 0, startY = 0, downT = 0;
@@ -472,14 +569,14 @@ const pdist = () => { const v = [...P.values()]; return Math.hypot(v[0].x - v[1]
 stage.addEventListener('pointerdown', e => {
   if (e.button > 0) return; stage.setPointerCapture(e.pointerId);
   P.set(e.pointerId, { x: e.clientX, y: e.clientY }); S.moved = false; startX = e.clientX; startY = e.clientY; downT = performance.now();
-  if (P.size === 2) pinchD = pdist(); stage.classList.add('drag'); stopTour(); hideHint();
+  if (P.size === 2) pinchD = pdist(); stage.classList.add('drag'); stopTour(true); hideTip(); hideHint();
 });
 stage.addEventListener('pointermove', e => {
   const p = P.get(e.pointerId);
   if (!p) { if (e.pointerType !== 'touch') { const h = hitAt(e.clientX, e.clientY); if (h !== S.hover) { S.hover = h; stage.style.cursor = h ? 'pointer' : ''; } } return; }
   const dx = e.clientX - p.x; p.x = e.clientX; p.y = e.clientY;
-  if (P.size === 2) { const nd = pdist(); if (pinchD > 0 && nd > 0) S.target = clamp(S.target - log10(nd / pinchD), S.min, S.max); pinchD = nd; }
-  else S.target = clamp(S.target - dx / 460, S.min, S.max);
+  if (P.size === 2) { const nd = pdist(); if (pinchD > 0 && nd > 0) pon(S.target - log10(nd / pinchD)); pinchD = nd; }
+  else pon(S.target - dx / 460);
   if (Math.hypot(e.clientX - startX, e.clientY - startY) > 6) S.moved = true;
 });
 function pointerEnd(e) {
@@ -509,26 +606,34 @@ addEventListener('click', e => {
   if (t && performance.now() - t < 700 && panel.contains(e.target)) { e.stopPropagation(); e.preventDefault(); }
 }, true);
 
-/* puntos pequeños: tooltip */
+/* puntos pequeños: el globo que dice qué son. No se sale de la ventana, y al irse deja también el árbol accesible */
 const tip = $('#tip');
-function showTip(o, x, y) { tip.innerHTML = `<b>${esc(o.n)}</b><span>${fmtLen(o.s)}</span>`; tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.style.opacity = 1; }
-function hideTip() { tip.style.opacity = 0; }
+function showTip(o, x, y) { tip.innerHTML = rotulo(o); const m = tip.offsetWidth / 2 + 6; tip.style.left = clamp(x, m, S.W - m) + 'px'; tip.style.top = y + 'px'; tip.classList.add('on'); }
+function hideTip() { tip.classList.remove('on'); }
 stage.addEventListener('pointerover', e => { const t = e.target.closest('.lbl.tiny'); if (t) showTip(byId[t.dataset.id], e.clientX, e.clientY - 10); });
 stage.addEventListener('pointerout', e => { if (e.target.closest('.lbl.tiny')) hideTip(); });
 
-/* regla */
-const ruler = $('#ruler'); let rulerDrag = false;
-function rulerSet(e) { const rect = ruler.getBoundingClientRect(); const x = clamp(e.clientX - rect.left, rulerPad, rect.width - rulerPad); const lg = LG0 + (x - rulerPad) / (rect.width - 2 * rulerPad) * (LG1 - LG0); S.target = clamp(lg - log10(S.fpx), S.min, S.max); }
-ruler.addEventListener('pointerdown', e => { rulerDrag = true; ruler.setPointerCapture(e.pointerId); stopTour(); hideHint(); if (!e.target.classList.contains('rd')) rulerSet(e); });
-ruler.addEventListener('pointermove', e => { if (rulerDrag) rulerSet(e); else { const d = e.target.closest('.rd'); if (d) showTip(byId[d.dataset.id], e.clientX, e.clientY - 12); else hideTip(); } });
-ruler.addEventListener('pointerup', e => { rulerDrag = false; const d = e.target.closest('.rd'); if (d) { const o = byId[d.dataset.id]; if (S.hidden.has(o.c)) setHidden(o.c, false); select(o, true); } });
-ruler.addEventListener('pointercancel', () => { rulerDrag = false; });
+/* Regla. Se pulsa o se arrastra por cualquier sitio, y la escala va detrás. Al soltar sin haber arrastrado, si al lado hay un punto se va a su
+   objeto: los puntos miden 5 px y están a uno o dos, así que cuenta el más cercano. Con el ratón es el que dice el globo, y se abre su ficha; con
+   el dedo no se puede elegir entre dos tan juntos, y solo se va a él. Los de una categoría apagada no cuentan */
+const ruler = $('#ruler'); let rulerX = null, rulerDrag = false;
+const enRegla = e => { const r = ruler.getBoundingClientRect(); return { x: clamp(e.clientX - r.left, rulerPad, r.width - rulerPad), r }; };
+function rulerSet(e) { const { x, r } = enRegla(e); pon(LG0 + (x - rulerPad) / (r.width - 2 * rulerPad) * (LG1 - LG0) - log10(S.fpx)); }
+function puntoDe(e) { const { x } = enRegla(e), lejos = o => Math.abs(uOf(o.lg) - x), o = S.objs.reduce((a, b) => lejos(b) < lejos(a) ? b : a); return lejos(o) <= (e.pointerType === 'mouse' ? 5 : 12) ? o : null; }
+ruler.addEventListener('pointerdown', e => { if (e.button > 0) return; rulerX = e.clientX; rulerDrag = false; ruler.setPointerCapture(e.pointerId); stopTour(true); rulerSet(e); });
+ruler.addEventListener('pointermove', e => {
+  if (rulerX != null) { rulerDrag = rulerDrag || Math.abs(e.clientX - rulerX) > 4; if (rulerDrag) rulerSet(e); return; }
+  const o = e.pointerType !== 'touch' && puntoDe(e), r = o && ruler.getBoundingClientRect(); ruler.style.cursor = o ? 'pointer' : '';
+  if (o) showTip(o, r.left + uOf(o.lg), r.top + 18); else hideTip();
+});
+ruler.addEventListener('pointerup', e => { if (rulerX == null) return; const o = rulerDrag ? null : puntoDe(e); rulerX = null; if (!o) return; if (e.pointerType === 'mouse') select(o, true); else pon(logFor(o)); });
+ruler.addEventListener('pointercancel', () => { rulerX = null; });
 ruler.addEventListener('pointerleave', hideTip);
 
 /* teclado */
 addEventListener('keydown', e => {
   const tag = (e.target.tagName || '').toLowerCase();
-  if (e.key === 'Escape') { for (const d of document.querySelectorAll('dialog[open]')) d.close(); closePanel(); return; }
+  if (e.key === 'Escape') { const d = document.querySelector('dialog[open]'); if (d) d.close(); else if (S.tour) stopTour(); else closePanel(); return; }      /* de una en una, de arriba abajo */
   if (tag === 'input' || tag === 'select' || tag === 'textarea' || document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey) return;
   if ((e.key === ' ' || e.key === 'Enter') && (tag === 'button' || tag === 'a')) return;
   const k = e.key;
@@ -536,15 +641,15 @@ addEventListener('keydown', e => {
   else if (k === 'ArrowLeft' || k === 'PageUp') { step(-1); }
   else if (k === 'ArrowDown' || k === '-' || k === '_') { zoomBy(.35); }
   else if (k === 'ArrowUp' || k === '+' || k === '=') { zoomBy(-.35); }
-  else if (k === 'Home') { stopTour(); S.target = S.min; }
-  else if (k === 'End') { stopTour(); S.target = S.max; }
+  else if (k === 'Home') { stopTour(true); pon(S.min); }
+  else if (k === 'End') { stopTour(true); pon(S.max); }
   else if (k === ' ') { toggleTour(); }
   else if (k === '/' || k === 'f' || k === 'b') { openSearch(); }
   else if (k === 'r') { randomJump(); }
   else if (k === 'c') { openCompare(); }
   else if (k === '?' || k === 'h') { $('#d-help').showModal(); }
   else return;
-  e.preventDefault(); hideHint();
+  e.preventDefault();
 });
 
 /* botones */
@@ -555,22 +660,22 @@ $('#zout').addEventListener('click', () => zoomBy(.5));
 $('#b-tour').addEventListener('click', toggleTour);
 $('#b-random').addEventListener('click', randomJump);
 $('#b-search').addEventListener('click', openSearch);
-$('#b-filter').addEventListener('click', () => $('#d-filter').showModal());
+$('#b-filter').addEventListener('click', openFilter);
 $('#b-compare').addEventListener('click', openCompare);
 $('#b-help').addEventListener('click', () => $('#d-help').showModal());
-$('#p-close').addEventListener('click', closePanel);
-$('#p-center').addEventListener('click', () => { if (S.sel) goTo(S.sel); });
+$('#p-close').addEventListener('click', () => { if (S.tour) stopTour(); else closePanel(); });
+$('#p-center').addEventListener('click', () => { if (S.sel) { stopTour(true); pon(logFor(S.sel)); } });
 $('#p-compare').addEventListener('click', openCompare);
 for (const b of document.querySelectorAll('dialog .x')) b.addEventListener('click', () => b.closest('dialog').close());
 for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });
-function randomJump() { const list = S.objs.length ? S.objs : ALL; select(list[Math.floor(Math.random() * list.length)], true); }
+function randomJump() { const otros = S.objs.filter(o => o !== enCentro(S.target)), l = otros.length ? otros : S.objs; select(l[Math.floor(Math.random() * l.length)], true); }
 
 /* ---------- buscador ---------- */
 /* lo que se teclea y los textos, igualados para compararlos: sin tildes, en minúsculas y con los espacios sin salto de
    las cifras (los pone prose, de la base) como normales, que son los que da un teclado */
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u00a0\u202f]/g, ' ').toLowerCase();
 const dSearch = $('#d-search'), qIn = $('#q'), resList = $('#res');
-function openSearch() { dSearch.showModal(); qIn.value = ''; renderSearch(''); setTimeout(() => qIn.focus(), 30); }
+function openSearch() { stopTour(); dSearch.showModal(); qIn.value = ''; renderSearch(''); setTimeout(() => qIn.focus(), 30); }
 function renderSearch(q) {
   const n = norm(q.trim());
   const hits = n ? ALL.filter(o => norm(o.n).includes(n) || norm(T.cats[o.c]).includes(n) || norm(o.d).includes(n)) : ALL;
@@ -580,32 +685,43 @@ function renderSearch(q) {
 }
 qIn.addEventListener('input', () => renderSearch(qIn.value));
 qIn.addEventListener('keydown', e => { if (e.key === 'Enter') { const first = $('.res', resList); if (first) first.click(); e.preventDefault(); } });
-resList.addEventListener('click', e => { const b = e.target.closest('.res'); if (!b) return; const o = byId[b.dataset.id]; dSearch.close(); if (S.hidden.has(o.c)) setHidden(o.c, false); select(o, true); });
+resList.addEventListener('click', e => { const b = e.target.closest('.res'); if (!b) return; dSearch.close(); select(byId[b.dataset.id], true); });
 
-/* ---------- filtros ---------- */
-const chips = $('#chips');
+/* ---------- filtros ----------
+   Lo que se ve con unas categorías apagadas se cuenta siempre desde lo que se veía al abrir la ventana (S.antes): si la del objeto que se miraba
+   se apaga y se vuelve a encender, vuelven su sitio y su ficha. Si con las que quedan no hay nada con nombre a la vista, se va al objeto más
+   cercano, y la ventana dice las dos cosas: cuántos se ven y adónde se ha ido. */
+const dFilter = $('#d-filter'), chips = $('#chips');
 chips.innerHTML = Object.entries(CATS).map(([k, c]) => `<button class="chip-f" data-cat="${k}" aria-pressed="true" style="--c:${c.col}">${esc(T.cats[k])}</button>`).join('');
-chips.addEventListener('click', e => { const b = e.target.closest('.chip-f'); if (b) setHidden(b.dataset.cat, b.getAttribute('aria-pressed') === 'true'); });
-$('#f-all').addEventListener('click', () => { for (const k of Object.keys(CATS)) setHidden(k, false); });
-function setHidden(cat, hide) {
-  if (hide) S.hidden.add(cat); else S.hidden.delete(cat);
-  const b = $(`.chip-f[data-cat="${cat}"]`); if (b) b.setAttribute('aria-pressed', hide ? 'false' : 'true');
-  S.objs = ALL.filter(o => !S.hidden.has(o.c));
-  if (!S.objs.length) { S.objs = ALL; S.hidden.clear(); for (const c of document.querySelectorAll('.chip-f')) c.setAttribute('aria-pressed', 'true'); }
+chips.addEventListener('click', e => {
+  const b = e.target.closest('.chip-f'); if (!b) return; const k = b.dataset.cat;
+  if (S.hidden.has(k)) S.hidden.delete(k); else if (S.hidden.size === chips.children.length - 1) { $('#f-cuenta').textContent = T.ui['filtrar.una']; return; } else S.hidden.add(k);
+  filtra();
+});
+$('#f-all').addEventListener('click', () => { S.hidden.clear(); filtra(); });
+const algo = () => true;
+function openFilter() { stopTour(true); S.antes = { c: foco(S.target), sel: S.sel, o: S.sel || enCentro(S.target), hay: aLaVista(S.target, algo) }; dFilter.showModal(); filtra(); }
+function filtra() {
+  const n = S.hidden.size, b = $('#b-filter'), nombre = n ? T.f.filtradas(n) : T.ui['filtrar'];
+  if (n) b.dataset.n = n; else delete b.dataset.n; b.title = nombre; b.setAttribute('aria-label', nombre);
+  for (const c of chips.children) c.setAttribute('aria-pressed', S.hidden.has(c.dataset.cat) ? 'false' : 'true');
   for (const o of ALL) if (S.hidden.has(o.c)) lblEls.get(o.id).classList.remove('on');
-  if (S.sel && S.hidden.has(S.sel.c)) closePanel();
-  if (S.objs.length) { const lf = S.target + log10(S.fpx); let best = S.objs[0]; for (const o of S.objs) if (Math.abs(o.lg - lf) < Math.abs(best.lg - lf)) best = o; if (Math.abs(best.lg - lf) > .9) S.target = clamp(logFor(best), S.min, S.max); }
-  drawRuler(); S.dirty = true;
+  S.objs = ALL.filter(o => !S.hidden.has(o.c));
+  const { c, sel, o, hay } = dFilter.open ? S.antes : { c: foco(S.target), sel: S.sel }, ls = c - log10(S.fpx); limites();
+  const otro = ls < S.min - 1e-9 || ls > S.max + 1e-9 || hay && !aLaVista(ls, algo) ? S.objs.reduce((a, b) => Math.abs(b.lg - c) < Math.abs(a.lg - c) ? b : a) : null;
+  pon(otro ? logFor(otro) : ls); drawRuler();
+  if (!sel || S.hidden.has(sel.c)) closePanel(); else if (sel !== S.sel) select(sel);
+  $('#f-cuenta').textContent = T.f.seVen(S.objs.length, ALL.length) + (o && S.hidden.has(o.c) ? ' ' + T.f.queda(o.n, otro && otro.n) : '');
 }
 
 /* ---------- comparador ---------- */
 const dCmp = $('#d-compare'), selA = $('#cmp-a'), selB = $('#cmp-b');
 const opts = ALL.map(o => `<option value="${o.id}">${esc(o.n)} (${fmtLen(o.s)})</option>`).join('');
 selA.innerHTML = opts; selB.innerHTML = opts;
-function openCompare() { const a = S.sel || byId.humano; selA.value = a.id; selB.value = a.id === 'tierra' ? 'humano' : a.id === 'humano' ? 'tierra' : 'humano'; dCmp.showModal(); renderCompare(); }
+function openCompare() { stopTour(true); const a = S.sel || byId.humano; selA.value = a.id; selB.value = a.id === 'tierra' ? 'humano' : a.id === 'humano' ? 'tierra' : 'humano'; dCmp.showModal(); renderCompare(); }
 function renderCompare() {
   const a = byId[selA.value], b = byId[selB.value], q = a.s / b.s, r = Math.max(q, 1 / q), big = q >= 1 ? a : b, small = q >= 1 ? b : a;
-  $('#cmp-text').innerHTML = r < 1.05 ? T.f.igual(esc(a.n), esc(b.n)) : `<b>${esc(big.n)}</b> ÷ <b>${esc(small.n)}</b> = <b>${fmtCount(r)}</b>`;
+  $('#cmp-text').innerHTML = r < 1.05 ? T.f.igual(esc(a.n), esc(b.n)) : `<b>${esc(big.n)}</b> ÷ <b>${esc(small.n)}</b> = <b>${conExp(fmtCount(r))}</b>`;
   $('#cmp-vol').textContent = r < 1.05 ? '' : (a.k || b.k) ? T.f.mayor(fmtTimes(r)) : T.f.mayorVol(fmtTimes(r), fmtTimes(r ** 3));
   /* Los dos, a escala entre sí. De una imagen cuenta todo lo que ocupa, no solo su cuadro, y el tamaño sale de medir el
      hueco: así una que sobresale mucho (Saturno con sus anillos, un cabello) no se sale de la ventana. kb: píxeles por
@@ -636,24 +752,29 @@ function renderCompare() {
 selA.addEventListener('change', renderCompare); selB.addEventListener('change', renderCompare);
 $('#cmp-swap').addEventListener('click', () => { const t = selA.value; selA.value = selB.value; selB.value = t; renderCompare(); });
 
-/* ---------- pista inicial ---------- */
-const hint = $('#hint'); let hintOff = false;
-function hideHint() { if (hintOff) return; hintOff = true; hint.classList.add('off'); setTimeout(() => hint.remove(), 800); }
-setTimeout(hideHint, 9000);
-if (location.hash.length > 1) hideHint();
+/* ---------- pista inicial ----------
+   Es de la escena de partida: sale en la primera visita y se va con lo primero que se haga */
+let hint = $('#hint');
+function hideHint() { if (!hint) return; const h = hint; hint = null; h.classList.add('off'); setTimeout(() => h.remove(), 800); }
 
 /* ---------- arranque ---------- */
 addEventListener('resize', () => { measure(); if (dCmp.open) renderCompare(); if (S.sel && S.sel.f) ponFigura($('#p-ico'), S.sel); });
-addEventListener('hashchange', () => { const o = byId[location.hash.slice(1)]; if (o) select(o, true); });
-measure();
+/* la cabecera y el pie cambian de alto sin que cambie la ventana: se cierra el aviso de idioma, llega la letra, una cifra pide dos renglones */
+if (window.ResizeObserver) { const mira = new ResizeObserver(bordes); mira.observe($('.top')); mira.observe($('.readout')); }
+/* un rótulo se mide con su letra, y cada peso llega cuando llega */
+const letras = () => { medirRotulos(); bordes(); };
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(letras);
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', letras);
+measure(); medirRotulos();
 (function start() {
-  const h = location.hash.slice(1), o = byId[h];
-  if (o) { S.logS = S.target = clamp(logFor(o), S.min, S.max); select(o, false); return; }
+  const o = pide();
+  if (o) { S.logS = S.target = logFor(o); select(o); hideHint(); return; }
   let v = null; try { v = localStorage.getItem('om:logS'); } catch (e) {}
-  if (v != null && isFinite(+v)) S.logS = S.target = clamp(+v, S.min, S.max);
-  else S.logS = S.target = clamp(logFor(byId.humano), S.min, S.max);
+  if (v != null && isFinite(+v)) { S.logS = S.target = clamp(+v, S.min, S.max); hideHint(); }
+  else { S.logS = S.target = logFor(byId.humano); hint.classList.remove('off'); setTimeout(hideHint, 9000); }
+  if (location.hash) ponHash();                                       /* pedía algo que no existe */
 })();
-dicho = S.target;
+dicho = va = donde();
 requestAnimationFrame(frame);
 /* Pasada la espera, lo que siguiera aguardando una imagen que no ha llegado enseña su icono */
 setTimeout(() => { if (S.sel && !S.sel.f) renderPanel(S.sel); if (dSearch.open) renderSearch(qIn.value); if (dCmp.open) renderCompare(); }, ESPERA + 30);
