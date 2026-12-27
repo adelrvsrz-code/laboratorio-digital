@@ -60,7 +60,7 @@ module.exports = {
     }),
     /* Quien recorre la página sin verla encuentra la lectura entera, una sola vez, y detrás lo que solo dice el dibujo: qué elementos hay en los dos
        niveles de los extremos y de qué está hecho lo que se pesa. Lo mismo en cualquier pantalla: también en las que solo dejan sitio a un titular
-       corto, que dice las mismas cifras, y con el recorrido abierto, que en el móvil se lleva el pie. */
+       corto, que dice las mismas cifras (menos el número atómico, que está en la ficha), y con el recorrido abierto, que en el móvil se lleva el pie. */
     'lo que se encuentra sin ver la pantalla': async t => {
       const van = ['tabla', 'tabla&e=Fe', 'tabla&f=rap', 'tabla&e=Tc', 'tabla&capa=certeza', 'balanza', 'balanza&c=anillo&m=atomos', 'balanza&e=Au&c=anillo', 'balanza&f=peq&c=aire'];
       const lee = (m, i) => t.usa(m, { calma: true }, async p => {
@@ -73,14 +73,16 @@ module.exports = {
       for (const [h, l, s] of mesa.dibujado) { const hay = cifras(s), van = [...new Set(l.flatMap(cifras))], faltan = van.filter(c => !hay.includes(c)); t.exige(van.length > 2 && !faltan.length, `en #${h}, de lo que dicen los rótulos no se encuentra ${faltan.join(', ')}: «${s}»`); }
       const extremos = mesa.l.find(x => x[0] === '#tabla&capa=certeza')[1], faltan = mesa.niveles.filter(x => !extremos.includes(x)); t.exige(mesa.niveles.length > 9 && !faltan.length, `con la certeza no se encuentra que ${faltan.join(', ')} están en uno de los dos extremos: «${extremos.slice(-300)}»`);
       [mesa, ...otras].forEach(({ l }, i) => l.forEach(([donde, s], j) => {
-        const f = trozos(s), dos = f.find((x, k) => f.indexOf(x) !== k), [titular, ...detras] = trozos(mesa.l[j][1]), no = detras.find(x => !s.includes(x)) || cifras(titular).find(x => !cifras(f[0]).includes(x)), en = `${donde}, a ${tamanos[i].ancho} × ${tamanos[i].alto}`;
+        const f = trozos(s), dos = f.find((x, k) => f.indexOf(x) !== k), [titular, ...detras] = trozos(mesa.l[j][1]), no = detras.find(x => !s.includes(x)) || cifras(titular.replace(/ \(\p{L}+, \d+\)/u, '')).find(x => !cifras(f[0]).includes(x)), en = `${donde}, a ${tamanos[i].ancho} × ${tamanos[i].alto}`;
         t.exige(s.length > 45 && !dos, `${en} se encuentra ${dos ? `dos veces «${dos}»` : `solo «${s}»`}`); t.exige(!no, `${en} no se encuentra «${no}», y sí en una pantalla grande: «${s.slice(0, 300)}»`);
       }));
     },
     /* Cada reparto dice cuánto se sabe de él y, si no está establecido, lo que da otro estudio para la fragua que más pone: en las dos capas de la
-       tabla, en la lectura y en el dibujo, que no pierde el reparto al pasar a la certeza; y en la balanza, la cuenta rehecha con esas cifras. Donde
-       no cabe todo, esa cifra va antes que el nombre largo de la fragua y que las demás; si tampoco cabe, lo que queda es el nivel, y nada se corta a
-       media frase, tampoco los nombres del dibujo. Con cada tamaño, en cuántas escenas se lee la cifra, medido y redondeado hacia abajo: con menos, falla. */
+       tabla, en la lectura y en el dibujo, que no pierde el reparto al pasar a la certeza; y en la balanza, la cuenta rehecha con esas cifras. Donde no
+       cabe todo, esa cifra va antes que el nombre largo de la fragua y que las demás; si tampoco cabe, lo que queda es el nivel, y nada se corta a media
+       frase, tampoco los nombres del dibujo. En un móvil de pie, además, con un elemento en la balanza se lee siempre de dónde viene, y la
+       lectura tiene todos los renglones que no le hacen falta al dibujo. Con cada tamaño, en cuántas escenas se lee la cifra, medido y redondeado hacia
+       abajo: con menos, falla. */
     'la certeza, con su cifra y sin perder el reparto': async t => {
       const [otro, igual, entre, solo, otros] = { es: [v => `otro estudio da el ${v} %`, 'otro estudio da lo mismo', 'del 33 al 70 %', 'de un solo estudio', 'con los otros estudios'], en: [v => `another study gives ${v}%`, 'another study gives the same', '33 to 70%', 'from a single study', 'the other studies'] }[t.idioma];
       const dice = { Cu: otro(60), C: otro(35), N: otro(45), P: otro(40), Sr: igual, Fe: entre, Cl: solo };
@@ -93,18 +95,19 @@ module.exports = {
         }
       })));
       /* todas las escenas, en dos visitas: un navegador no deja que una página cambie de dirección más de doscientas veces en diez segundos */
-      const justas = { es: ['#balanza&f=rc&c=solar', '#balanza&f=rap&c=solar'], en: [] }[t.idioma];      /* a 320 × 480 no caben enteras: son una parte de cada muchos millones del sistema solar, con su unidad */
-      const leidas = await Promise.all([[dedo(320, 480), 10], [dedo(320, 568), 105], [dedo(360, 640), 105], [dedo(568, 320), 40], [dedo(844, 390), 105]].flatMap(([m, minimo]) => [0, 1].map(k => t.usa(m, { calma: true }, async p => {
-        await t.quieto(p, 300); const [n, mal, con, cortados] = await p.eval(async (k, frases) => {
-          const cortados = [], C = CanvasRenderingContext2D.prototype, { fillText } = C; C.fillText = function (s) { if (this.canvas.id === 'scene' && s.endsWith('…')) cortados.push(`${location.hash} («${s}»)`); return fillText.apply(this, arguments); };
-          const e = window.__mira.q('#lectura'), sin = [...SIN.lab, ...SIN.cadena], van = SIMBOLOS.map((s, i) => ['tabla&e=' + s, sin.includes(i + 1) ? '' : NIVEL.ref.includes(s) ? 'ref' : NIVEL.deb.includes(s) ? 'deb' : 'est']).concat([['tabla', ''], ['tabla&capa=certeza', '']], ['C', 'N&c=aire', 'Fe&c=tierra', 'Cu&c=anillo', 'Au&c=anillo', 'Ca', 'Na&c=mar', 'P', 'He&c=solar', 'Si&c=tierra'].map(x => ['balanza&e=' + x, ''])), mal = [];
+      const leidas = await Promise.all([[dedo(320, 480), 10], [dedo(320, 568), 110], [dedo(360, 640), 110], [dedo(568, 320), 40], [dedo(844, 390), 105]].flatMap(([m, minimo]) => [0, 1].map(k => t.usa(m, { calma: true }, async p => {
+        await t.quieto(p, 300); const [n, mal, con, cortados] = await p.eval(async (k, frases, enColumna) => {
+          const cortados = [], origen = T.f.lecOrigen('').replace(/\W+$/, ''), C = CanvasRenderingContext2D.prototype, { fillText } = C; C.fillText = function (s) { if (this.canvas.id === 'scene' && s.endsWith('…')) cortados.push(`${location.hash} («${s}»)`); return fillText.apply(this, arguments); };
+          const e = window.__mira.q('#lectura'), sin = [...SIN.lab, ...SIN.cadena], van = SIMBOLOS.map((s, i) => ['tabla&e=' + s, sin.includes(i + 1) ? '' : NIVEL.ref.includes(s) ? 'ref' : NIVEL.deb.includes(s) ? 'deb' : 'est']).concat([['tabla', ''], ['tabla&capa=certeza', '']], ['C', 'N&c=aire', 'Fe&c=tierra', 'Cu&c=anillo', 'Au&c=anillo', 'Ca', 'Na&c=mar', 'P', 'He&c=solar', 'Si&c=tierra', 'Au&c=solar', 'Ru&c=solar', 'In&c=solar&m=atomos', 'Br&c=mar&m=atomos', ...(enColumna ? ['Pr&c=solar&m=atomos'] : [])].map(x => ['balanza&e=' + x, ''])), mal = [];
           for (const f of [null, ...FRAGUAS]) { const con = f ? '&f=' + f.id : ''; if (f) van.push(['tabla' + con, '']); for (const c of COSAS) for (const m of MODOS) van.push(['balanza' + con + (c.id === INICIO.cosa ? '' : '&c=' + c.id) + (m === INICIO.modo ? '' : '&m=' + m), f ? '' : 'est']); }
           let con = 0; for (const [h, nivel] of van.filter((_, i) => i % 2 === k)) {
             await new Promise(ya => { addEventListener('hashchange', () => ya(), { once: true }); location.hash = h; }); await new Promise(requestAnimationFrame); const lee = window.__mira.T(e.textContent); if (frases.some(s => lee.includes(s))) con++;
-            if (!lee || e.scrollHeight > e.clientHeight + 1 || nivel && !lee.toLowerCase().includes(T.niveles[nivel][0].toLowerCase())) mal.push(['#' + h, lee.slice(0, 120)]);
+            if (!lee || e.scrollHeight > e.clientHeight + 1 || nivel && !lee.toLowerCase().includes(T.niveles[nivel][0].toLowerCase()) || enColumna && h.startsWith('balanza&e=') && !lee.includes(origen)) mal.push(['#' + h, lee.slice(0, 120)]);
+            const caja = s => window.__mira.q(s).getBoundingClientRect(), tope = parseFloat(getComputedStyle(e).maxHeight), libre = caja('#dock').top - caja('.arriba').bottom + caja('#lectura').height - tope;      /* lo que le queda al dibujo con la lectura llena */
+            if (enColumna && (libre >= 238 || libre < 220 && tope > 72)) mal.push(['#' + h, `con ${tope} px para la lectura, al dibujo le quedan ${Math.round(libre)}`]);
           } return [van.length, mal, con, cortados];
-        }, k, [otro(''), igual, entre, solo, otros].map(s => s.trim().replace(/ ?%$/, '')));
-        const no = m.alto === 480 ? mal.filter(([h]) => !justas.includes(h)) : mal; t.exige(n > 200 && !no.length, `a ${m.ancho} × ${m.alto}, de ${n} escenas, la lectura se corta, se queda en blanco o no dice cuánto se sabe en ${no.length}: ${no.slice(0, 3).map(([h, s]) => `${h} («${s}»)`).join(', ')}`, p); t.exige(!cortados.length, `a ${m.ancho} × ${m.alto} el dibujo corta nombres en ${cortados.length} escenas: ${cortados.slice(0, 3).join(', ')}`, p); return [m, minimo, con];
+        }, k, [otro(''), igual, entre, solo, otros].map(s => s.trim().replace(/ ?%$/, '')), m.alto > 500);
+        t.exige(n > 200 && !mal.length, `a ${m.ancho} × ${m.alto}, de ${n} escenas, la lectura se corta, se queda en blanco o no dice cuánto se sabe o de dónde viene en ${mal.length}: ${mal.slice(0, 3).map(([h, s]) => `${h} («${s}»)`).join(', ')}`, p); t.exige(!cortados.length, `a ${m.ancho} × ${m.alto} el dibujo corta nombres en ${cortados.length} escenas: ${cortados.slice(0, 3).join(', ')}`, p); return [m, minimo, con];
       }))));
       leidas.forEach(([m, minimo, con], i) => { if (i % 2) return; const n = con + leidas[i + 1][2]; t.exige(n >= minimo, `a ${m.ancho} × ${m.alto}, la cifra de la certeza se lee en ${n} escenas, y se leía al menos en ${minimo}`); });
       await t.usa(t.MESA, { calma: true }, async p => { await t.quieto(p, 300); for (const h of CUENTAS) { await ir(t, p, h); const { lee } = await ve(p); t.exige(lee.includes(otros), `con #${h} se lee «${lee}», sin la cuenta de los otros estudios`, p); } });

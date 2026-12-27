@@ -94,7 +94,11 @@ let dpr = 1;
 function measure(apretar, animar) {
   S.W = innerWidth; S.H = innerHeight; S.low = S.H < 560 && S.W > S.H; S.mob = S.W <= 760 && !S.low;
   root.classList.toggle('low', S.low); if (apretar !== true) { root.classList.remove(...APRIETO.map(a => a[0])); escribir(frases.map(f => f[0])); }
-  for (const [c, min] of APRIETO) { if (dock.getBoundingClientRect().top - arriba.getBoundingClientRect().bottom >= min) break; root.classList.add(c); }
+  for (const [c, min] of APRIETO) {
+    const hueco = dock.getBoundingClientRect().top - arriba.getBoundingClientRect().bottom; if (hueco >= min) break;
+    if (c === 'ap2') root.style.setProperty('--tope', Math.floor((lecturaEl.getBoundingClientRect().height + hueco - min) / 18) * 18 + 'px');      /* los renglones que no le hacen falta al dibujo */
+    root.classList.add(c);
+  }
   ajustarLectura();      /* siempre: el paso que se acaba de añadir puede dejarle menos renglones */
   const top = arriba.getBoundingClientRect().bottom, bot = dock.getBoundingClientRect().top;
   const cs = getComputedStyle(arriba), mas = S.mob ? 0 : 6, lado = S.low && S.W >= 560 && S.paso >= 0;
@@ -413,9 +417,10 @@ function certezaCuenta() {
   const n = NIV.est[0], q = CO[S.c][S.m], [menos, mas] = q.otra.map(pc);
   return menos !== mas ? T.f.cerCuentaEntre(n, String(Math.round(q.otra[0] * 100)), mas) : mas === pc(q.partes[0].p) ? T.f.cerCuentaIgual(n) : T.f.cerCuenta(n, mas);
 }
-/* La lectura: una lista de frases y, de cada una, sus versiones, de más larga a más corta. La primera es el titular, lo principal de la
-   escena, con su cifra; la segunda, donde hay un reparto, dice cuánto se sabe de él, y entonces la versión más corta del titular lo dice
-   también. La lectura de un elemento es la misma en las dos capas de la tabla. */
+/* La lectura: una lista de frases y, de cada una, sus versiones, en el orden en que se prueban, que es de más larga a más corta. La primera
+   es el titular, lo principal de la escena, con su cifra; la segunda, donde hay un reparto, dice cuánto se sabe de él, y entonces la última
+   versión del titular, que es la que queda cuando no cabe nada más, lo dice también. Con un elemento en la balanza, donde el reparto no va
+   en el titular, la última vuelve a ser la larga. La lectura de un elemento es la misma en las dos capas de la tabla. */
 function lectura() {
   const e = S.e && POR[S.e];
   if (S.vista === 'tabla') {
@@ -433,7 +438,8 @@ function lectura() {
   if (e) {
     const x = q.p[e.s], de = deQuien(e); if (!(x > 0)) return [[T.f.lecAusente(quienEs(e), cosa.de), T.f.lecAusenteBreve(quienEs(e))]];
     const [largas, cortas] = partesDe(de.segs, pcR), nivel = NIV[de.niv][0], origen = (l, cer) => T.f.lecOrigen(T.f.lista([T.f.parteCer(l[0], cer), ...l.slice(1)]));
-    return [[parteEn(quienEs(e), x)], [origen(largas, certeza(de)), ...[certeza(de), nivel].flatMap(n => [origen(cortas, n), origen(cortas.slice(0, 1), n)])]];
+    const titular = parteEn(quienEs(e), x), corto = parteEn(mayus(T.elementos[e.s]), x);      /* sin el símbolo ni el número: solo si así cabe el origen, o si el largo no cabe */
+    return [[titular, corto, titular], [origen(largas, certeza(de)), ...[certeza(de), nivel].flatMap(n => [origen(cortas, n), origen(cortas.slice(0, 1), n)])]];
   }
   const cuanto = f => [f === q.partes[0].f ? certezaCuenta() + '.' : T.ui['lec.cuenta']];
   if (S.f) {
@@ -449,9 +455,10 @@ function soloDibujo() {
   return (S.e || S.f ? cuentaDicha().map(f => f[0]) : []).concat(T.f.masDibujo(T.f.lista(CO[S.c][S.m].lista.filter(o => o.v >= NADA).map(o => T.f.masParte(pc(o.v), T.elementos[o.id])))));
 }
 /* Donde la lectura tiene tope de alto (las pantallas bajas y los pasos de aprieto), no se corta a media frase: de cada una, en orden, se
-   pone la versión más larga que cabe con las que ya están, o ninguna. El titular está siempre: el más largo con el que cabe también la
-   segunda frase, la que dice cuánto se sabe, o, si no hay manera, el más corto. Para quien usa un lector de pantalla no se pierde nada: lo
-   que no está en la lectura, porque no cabe o porque solo lo dice el dibujo, va detrás de ella en un párrafo que no se ve (#lec-mas). */
+   pone la versión más larga que cabe con las que ya están, o ninguna. El titular está siempre: el primero con el que cabe también la
+   segunda frase, la que dice cuánto se sabe, o, si no hay manera, el último de los que caben. Para quien usa un lector de pantalla no se
+   pierde nada: lo que no está en la lectura, porque no cabe o porque solo lo dice el dibujo, va detrás de ella en un párrafo que no se ve
+   (#lec-mas). */
 let frases = [['']], dibujadas = [];
 const escribir = l => { txt($('#lec-t'), l[0]); txt($('#lec-d'), l.slice(1).filter(Boolean).join(' ')); };
 function ajustarLectura() {

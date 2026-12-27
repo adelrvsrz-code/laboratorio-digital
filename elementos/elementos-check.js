@@ -402,7 +402,7 @@ const ARGS = (F, T) => {
     lecTabla: [['118', '83']], lecDuran: [['35']], lecFragua: [['x', '38', '21']], lecElemento: [['x', F.pct(.95, 0) + ' y']], lecResto: [[lista]], lecSin: [['x']],
     lecCerteza: [['7', '64', '12']], lecCertezaBreve: [['7', '64', '12']], lecOtros: [['35']], lecMedia: [['10']], lecCuenta: [['x', 'y', F.pct(.76, 0) + ' z']],
     deMasa: [['x']], deAtomos: [['x']], lecParte: [['x', F.pct(.61, 0), 'y']],
-    lecRazonMasa: [['x', F.fmtCount(4e6), 'y']], lecRazonAtomos: [['x', F.fmtCount(1e11), 'y']], lecNada: [['x', 'y']],
+    lecRazonMasa: Object.values(T.cosas).map(c => ['x', F.fmtCount(4e6), c.de]), lecRazonAtomos: Object.values(T.cosas).map(c => ['x', F.fmtCount(1e11), c.de]), lecNada: [['x', 'y']],
     lecOrigen: [[lista]], lecAusente: [['x', 'y']], lecAusenteBreve: [['x']], lecFraguaBreve: [['x', '38', '21']],
     fichaOtro: [[F.pct(.35, 0), 'x', 'y']], fichaIgual: [[F.pct(.95, 0), 'x', 'y']], fichaEntre: [['50', F.pct(.7, 0), 'x', 'y']],
     cerOtro: [['x', F.pct(.35, 0)]], cerIgual: [['x']], cerEntre: [['x', '50', F.pct(.7, 0)]], cerSolo: [['x']], cerCuenta: [['x', F.pct(.79, 0)]], cerCuentaIgual: [['x']], cerCuentaEntre: [['x', '71', F.pct(.83, 0)]],
@@ -460,7 +460,8 @@ for (const lang of langs) {
   for (const k of Object.keys(T.f)) {
     if (typeof T.f[k] !== 'function') continue;
     if (!args[k]) { err('elementos-check.js no tiene argumentos de prueba para la frase', k); continue; }
-    args[k].forEach((a, i) => { const s = T.f[k](...a); if (typeof s !== 'string' || !s.trim() || /undefined|NaN|\[object/.test(s)) err('f.' + k, 'no da un texto válido:', s); todos.push([`f.${k} (caso ${i + 1})`, s]); });
+    args[k].forEach((a, i) => { const s = T.f[k](...a); if (typeof s !== 'string' || !s.trim() || /undefined|NaN|\[object/.test(s)) err('f.' + k, 'no da un texto válido:', s);
+      if (lang === 'es' && /ill(ón|ones) (?!del? )\p{L}/u.test(s)) err('f.' + k, 'un millón de algo lleva su «de»:', s); todos.push([`f.${k} (caso ${i + 1})`, s]); });
     /* cada frase dice todo lo que recibe: el dato que no sale es una cifra, una fuente o un nivel que se pierde. Y un «del … al …» va de menos a más */
     const a = args[k][0], dicho = T.f[k](...a);
     a.forEach((v, j) => { if (typeof v === 'string' && T.f[k](...a.map((w, i) => i === j ? w + 'q' : w)) === dicho) err('f.' + k, 'no dice uno de los datos que recibe, el', j + 1); });

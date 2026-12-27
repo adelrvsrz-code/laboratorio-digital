@@ -176,8 +176,9 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .ap1 .lectura{min-height:0;font-size:12.5px;line-height:18px}
 .ap1 #c-txt{font-size:13px;line-height:1.4}
 .ap1.con-cartela:not(.low) .salas{display:none}
-/* paso 2: la lectura, en cuatro líneas como mucho; con el recorrido, sin ella */
-.ap2 .lectura{max-height:72px}
+/* paso 2: la lectura, en los renglones que le dejan al dibujo lo suyo (--tope lo mide elementos-app.js) y nunca en menos de cuatro; con
+   el recorrido, sin ella */
+.ap2 .lectura{max-height:max(72px,var(--tope,0px))}
 .ap2.con-cartela .pie{display:none}
 /* paso 3: la lectura en dos líneas, las de su titular; con el recorrido, sin controles secundarios */
 .ap3 .lectura{max-height:36px}
