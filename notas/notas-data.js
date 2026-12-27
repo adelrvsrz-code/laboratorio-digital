@@ -112,14 +112,16 @@ const EXPOS = {
     } },
   co2: { rutas: { es: 'cuanto-tarda-en-irse-el-co2/', en: 'en/how-long-co2-stays/' }, tinte: '#ffd166',
     fuentes: ['../base/base-azar.js', '../co2/co2-fis.js', '../co2/co2-tablas.js', '../co2/co2-data.js'], da: ['CO2', 'TABLAS', 'VISTAS', 'TIEMPOS', 'FECHAS', 'EJE', 'CANTIDADES', 'AIRES', 'ESTUDIOS', 'MOLECULA', 'INTERCAMBIO', 'MAR', 'MODOS', 'INICIAL', 'RECORRIDO'],
-    /* la sala y, tras «&»: t (los años de la sala 1: uno de los momentos del mando), q (cuánto se suelta), y (los años de la
-       sala 2), tu y c (si se marcan los tuyos y si se ve el carbono 14 medido), ppm (el aire de partida de la sala 3) y modo
-       (lo que hace el mar) */
+    /* la sala y, tras «&», lo suyo y nada de las otras: en la 1, t (los años: uno de los momentos del mando) y q (cuánto se
+       suelta); en la 2, y (los años), tu y c (si se marcan los tuyos y si se ve el carbono 14 medido); en la 3, ppm (el aire
+       de partida) y modo (lo que hace el mar) */
     vale: ({ VISTAS, TIEMPOS, CANTIDADES, MOLECULA, MAR, MODOS }, h) => {
-      const [v, ...resto] = h.split('&'), entero = (x, a, b) => /^\d+$/.test(x) && +x >= a && +x <= b;
-      const admite = { t: x => TIEMPOS.some(t => String(t) === x), q: x => CANTIDADES.some(c => c.id === x), y: x => entero(x, 0, MOLECULA.max), tu: x => x === '0' || x === '1', c: x => x === '0' || x === '1',
-        ppm: x => entero(x, MAR.min, MAR.max), modo: x => MODOS.includes(x) };
-      return VISTAS.includes(v) && resto.every(kv => { const i = kv.indexOf('='), k = kv.slice(0, i); return Object.keys(admite).includes(k) && admite[k](kv.slice(i + 1)); });
+      const [v, ...resto] = h.split('&'), entero = (x, a, b) => /^\d+$/.test(x) && +x >= a && +x <= b, bit = x => x === '0' || x === '1';
+      const admite = {
+        pulso: { t: x => TIEMPOS.some(t => String(t) === x), q: x => CANTIDADES.some(c => c.id === x) },
+        molecula: { y: x => entero(x, 0, MOLECULA.max), tu: bit, c: bit },
+        mar: { ppm: x => entero(x, MAR.min, MAR.max), modo: x => MODOS.includes(x) } };
+      return VISTAS.includes(v) && resto.every(kv => { const i = kv.indexOf('='), k = kv.slice(0, i); return Object.keys(admite[v]).includes(k) && admite[v][k](kv.slice(i + 1)); });
     } },
   cuerpo: { rutas: { es: 'el-censo-de-tu-cuerpo/', en: 'en/a-census-of-your-body/' }, tinte: '#ff7d6e',
     fuentes: ['../cuerpo/cuerpo-mat.js', '../cuerpo/cuerpo-data.js'], da: ['CUE', 'VISTAS', 'MODOS', 'HOMBRE', 'PARTES', 'EDAD', 'TIEMPOS', 'INICIAL'],

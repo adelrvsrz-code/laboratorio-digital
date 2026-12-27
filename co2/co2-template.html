@@ -49,8 +49,8 @@
 <section class="dock" id="dock" role="tabpanel" aria-labelledby="t-pulso">
   <div class="fila" id="f-tiempo">
     <div class="campo" id="c-t">
-      <button type="button" class="ib" id="b-play" aria-pressed="false"><svg class="i-corre" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><svg class="i-para" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>
-      <label for="r-t">{{t:tiempo}}</label><input type="range" id="r-t" step="1"><output id="o-t" for="r-t"></output>
+      <button type="button" class="ib" id="b-play" aria-pressed="false"><svg class="i-corre" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><svg class="i-para" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg><span aria-hidden="true"><b class="i-corre">{{t:correr.corto}}</b><b class="i-para">{{t:parar.corto}}</b></span></button>
+      <label for="r-t">{{t:tiempo}}</label><input type="range" id="r-t" step="1"><output id="o-t" for="r-t" aria-hidden="true"></output>
     </div>
     <div class="chips sec" id="fechas" role="group" aria-label="{{t:fechas}}"></div>
     <div class="chips" id="capas" role="group" aria-label="{{t:capas}}">
@@ -62,17 +62,18 @@
     <div class="chips" id="cantidades" role="group" aria-label="{{t:cuanto}}"></div>
   </div>
   <div class="fila" id="f-mar">
-    <div class="campo" id="c-p"><label for="r-p">{{t:aire}}</label><input type="range" id="r-p" step="1"><output id="o-p" for="r-p"></output></div>
+    <div class="campo" id="c-p"><label for="r-p">{{t:aire}}</label><input type="range" id="r-p" step="1"><output id="o-p" for="r-p" aria-hidden="true"></output></div>
     <div class="chips sec" id="aires" role="group" aria-label="{{t:aires}}"></div>
     <div class="chips" id="modos" role="group" aria-label="{{t:modos}}"></div>
   </div>
   <div class="pie">
     <p class="lectura" id="lectura"></p>
-    <a class="hito" id="a-tiempo" href="{{EXPO:tiempo}}" title="{{t:hito.tip}}"><small>{{t:hito}}</small> <span id="h-nom"></span></a>
+    <p class="sr" id="lec-mas" hidden></p>
+    <a class="hito" id="a-tiempo" href="{{EXPO:tiempo}}" title="{{t:hito.tip}}"><small id="h-cuando"></small> <span id="h-nom"></span></a>
   </div>
 </section>
 
-<div id="hint">{{t:pista}}</div>
+<div id="hint" class="off">{{t:pista}}</div>
 <div id="live" class="sr" role="status" aria-live="polite"></div>
 
 <dialog id="d-help" class="help" aria-label="{{t:ayuda}}">

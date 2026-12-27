@@ -247,12 +247,42 @@ for (const nombre of ['co2-app.js', 'co2-fis.js', 'co2-data.js', 'co2-tablas.js'
 { const color = /^([0-9a-f]{3}|[0-9a-f]{6})$/, ids = [...new Set([...app.matchAll(/['"`]#([a-z][\w-]*)(?=['"`\s>.,:\[])/g)].map(m => m[1]))].filter(id => !color.test(id));
   if (ids.length < 25) fail('la comprobación ya no encuentra los ids que busca co2-app.js:', ids.length);
   for (const id of ids) if (!/-$/.test(id) && !tpl.includes('id="' + id + '"')) fail('co2-app.js busca #' + id + ' y la plantilla no lo tiene'); }
+/* La cifra que hay junto a un mando es un <output>, que se anuncia solo detrás de la del propio mando: va oculta a la voz. Y lo que se
+   esconde a la vista (.sr) no se parte en renglones de una palabra */
+{ const salidas = [...tpl.matchAll(/<output [^>]*>/g)].map(m => m[0]), mandos = [...tpl.matchAll(/<input type="range"[^>]*>/g)].map(m => m[0]);
+  if (mandos.length !== 2 || salidas.length !== mandos.length || salidas.some(s => !/ aria-hidden="true"/.test(s))) fail('la cifra de cada mando debe llevar aria-hidden="true"');
+  if (!/\n\.sr\{[^}]*white-space:nowrap/.test(css)) fail('lo que va oculto a la vista (.sr) debe llevar white-space:nowrap'); }
+/* un peso de letra que solo usa el dibujo llega cuando ya está pintado: sin esto, algún rótulo se queda con la letra del sistema */
+if (!/document\.fonts\.ready\.then\(\(\) => \{ measure\(\); \}\)/.test(app) || !/document\.fonts\.addEventListener\('loadingdone', \(\) => \{ measure\(\); \}\)/.test(app)) fail('co2-app.js debe volver a pintar cuando llega una tipografía');
 /* la memoria, siempre dentro de try/catch; y lo que trae un enlace se busca en catálogos sin prototipo («q=constructor» no es
-   una cantidad) y sus números, entre sus límites */
+   una cantidad) */
 { const usos = (codigo.match(/localStorage\./g) || []).length, guardados = (codigo.match(/try\s*\{[^{}]*localStorage\./g) || []).length;
   if (usos < 2 || usos !== guardados) fail('co2-app.js debe usar localStorage dentro de try/catch, para leer y para guardar:', usos, guardados);
   if (!/const porId = l => \{ const o = Object\.create\(null\);/.test(app) || !/const CANT = porId\(CANTIDADES\), AIRE = porId\(AIRES\), MODO = porId\(MODOS\.map\(id => \(\{ id \}\)\)\);/.test(app)) fail('co2-app.js debe buscar lo que trae un enlace en catálogos sin prototipo');
-  if (!/\nfunction leer\(str\) \{[\s\S]*?if \(!VISTAS\.includes\(v\)\) return null;[\s\S]*?const o = Object\.create\(null\);[\s\S]*?\n\}\n/.test(app) || !/o\.q in CANT \? o\.q : INICIAL\.q/.test(app) || !/o\.modo in MODO \? o\.modo : INICIAL\.modo/.test(app) || !/numero\(o\.t, 0, EJE\.max, INICIAL\.t\)/.test(app) || !/numero\(o\.y, 0, MOLECULA\.max, INICIAL\.y\)/.test(app) || !/numero\(o\.ppm, MAR\.min, MAR\.max, INICIAL\.ppm\)/.test(app)) fail('co2-app.js ya no valida lo que trae el enlace: revisar esta comprobación'); }
+}
+/* lo que abre un enlace y la dirección que queda después, con las funciones de la lógica y sin navegador: lo que se sale va al extremo,
+   lo que no existe y lo de otra sala no cuentan, y una sala que no existe no abre nada. En la memoria van las tres salas */
+const linea = de => (new RegExp('\\n' + de + '[^\\n]*').exec(app) || [''])[0], DATOS = ['../base/base-azar.js', 'co2-fis.js', 'co2-tablas.js', 'co2-data.js'].map(read).join('\n') + linea('const clamp = ');
+{ const enlace = (/\nfunction estado\(todo\) \{[\s\S]*?(?=\nfunction guardarLuego)/.exec(app) || [''])[0], c = vm.createContext({}); let abre = null;
+  try {
+    vm.runInContext(DATOS + ['const porId = ', 'const CANT = ', 'const DECADAS = ', 'const aEje = ', 'const PASOS = ', 'const cercano = '].map(linea).join('') + '\nconst S = {};' + enlace
+      + "\nthis.abre = (h, todo, dice = todo) => { const o = leer(h); if (!o) return null; aplicar(o, todo); return estado(dice); };", c); abre = c.abre;
+  } catch (e) { fail('co2-app.js: no se puede ejecutar aquí lo que lee y escribe el enlace:', e.message); }
+  const IGUALES = ['pulso', 'molecula', 'mar', 'pulso&t=0', 'pulso&t=1.5', 'pulso&t=1000&q=mundo', 'pulso&t=100000&q=pulso', 'molecula&y=0', 'molecula&y=100&tu=0&c=1', 'mar&ppm=280&modo=disolver', 'mar&ppm=1000&modo=caliza'];
+  const CAMBIAN = { 'pulso&t=abc&q=inventado': 'pulso', 'pulso&t=999999': 'pulso&t=100000', 'pulso&t=-5': 'pulso&t=0', 'pulso&t=1050': 'pulso&t=1100', 'pulso&q=mundo&t=1000': 'pulso&t=1000&q=mundo', 'pulso&t=100&q=deposito': 'pulso', 'pulso&q=constructor&t=toString': 'pulso', 'pulso&__proto__=1&t': 'pulso', 'pulso&y=3&ppm=300&c=1': 'pulso',
+    'molecula&y=250': 'molecula&y=100', 'molecula&y=-1': 'molecula&y=0', 'molecula&y=35.7': 'molecula&y=36', 'molecula&tu=si&c=2': 'molecula', 'molecula&t=1000&ppm=700': 'molecula', 'mar&ppm=5000': 'mar&ppm=1000', 'mar&ppm=1': 'mar&ppm=280', 'mar&modo=hervir&ppm=x': 'mar', 'mar&modo=constructor': 'mar', 'mar&t=45&y=3&ppm=300': 'mar&ppm=300', 'mar&c=1': 'mar' };
+  for (const [h, da] of IGUALES.map(h => [h, h]).concat(Object.entries(CAMBIAN))) if (abre && abre(h) !== da) fail('el enlace #' + h, 'deja la dirección en', j(abre(h)), 'y debería dejarla en', j(da));
+  for (const h of ['', 'gases', 'constructor', '__proto__', '&t=1000']) if (abre && abre(h) !== null) fail('el enlace #' + h, 'abre algo y no es de ninguna sala');
+  if (abre) for (const t of TIEMPOS) if (abre('pulso&t=' + t) !== (t === INICIAL.t ? 'pulso' : 'pulso&t=' + t)) fail('el momento', t, 'no vuelve igual de un enlace');
+  for (const h of ['pulso&t=1000&q=mundo&y=35&c=1&ppm=700&modo=caliza', 'mar&t=0&tu=0&ppm=280']) if (abre && abre(h, true) !== h) fail('en la memoria no caben las tres salas:', h, 'vuelve como', j(abre(h, true)));
+  /* cada una por su lado: lo que llega de otra sala no se queda esperando en ella, y lo que hay en ella no sale en la dirección */
+  for (const [h, da] of [['molecula&t=1000&ppm=700', 'molecula'], ['pulso&c=1', 'pulso'], ['mar&q=mundo', 'mar']]) if (abre && abre(h, false, true) !== da) fail('el enlace #' + h, 'cambia otra sala sin que se vea:', j(abre(h, false, true)));
+  for (const [h, da] of [['pulso&t=1000&q=mundo&y=35&ppm=700', 'pulso&t=1000&q=mundo'], ['molecula&t=1000&y=35&modo=caliza', 'molecula&y=35'], ['mar&t=1000&c=1&ppm=700', 'mar&ppm=700']]) if (abre && abre(h, true, false) !== da) fail('la dirección lleva lo de otra sala:', j(abre(h, true, false))); }
+/* los granos de más de la sala 2, con las cuentas de la lógica: en cada año, tantos como dice la cifra, y huecos, tantos como su margen */
+const dudaDe = y => Math.round(MOLECULA.pulso * CO2.pulso(TABLAS, y).aireD / 100);
+{ const c = vm.createContext({}); let g = null;
+  try { vm.runInContext(DATOS + ['const quedanTuyos = ', 'const deMas = ', 'const duda = '].map(linea).join('') + '\nthis.g = y => [deMas(y), duda(y), seguros(y), mios(y)];', c); g = c.g; } catch (e) { fail('co2-app.js: no se pueden ejecutar aquí las cuentas de la sala 2:', e.message); }
+  for (let y = 0; g && y <= MOLECULA.max; y++) { const [n, d, s, m] = g(y); if (n !== demas(y) || d !== dudaDe(y) || m !== mios(y) || s !== n - d || s < 1 || (y ? d < 1 : d !== 0)) fail('a los', y, 'años la sala 2 no dibuja lo que dan los modelos:', n, '±', d, 'con', s, 'seguros y', m, 'tuyos'); } }
 /* El toque en el visor. En una pantalla táctil el navegador manda detrás un «mousedown» y un «click» al mismo punto, y ahí
    puede haber ya otra cosa, porque el pie crece cuando la lectura se alarga: el visor los anula en el «touchend» y, por si
    llegan, el click que no cae en él se descarta. Y el visor, que ocupa toda la ventana, no escucha el «click»: con ese
@@ -274,8 +304,11 @@ for (const nombre of ['co2-app.js', 'co2-fis.js', 'co2-data.js', 'co2-tablas.js'
   else {
     if (!rutas || j(EX.rutas) !== j(new Function('return ' + rutas)()) || !/notas: 'co2'/.test(build)) fail('las rutas de la exposición en notas-data.js no son las de co2-build.js');
     const d = NOTASLIB.expo('co2');
-    const si = ['pulso', 'molecula', 'mar', 'pulso&t=0', 'pulso&t=1.5', 'pulso&t=1000&q=mundo', 'pulso&t=100000&q=pulso', 'molecula&y=0', 'molecula&y=100&tu=0&c=1', 'mar&ppm=280&modo=disolver', 'mar&ppm=1000&modo=caliza', 'mar&t=45&y=3&ppm=300'];
-    const no = ['', 'nada', 'co2', 'pulso&t=1.2', 'pulso&t=-1', 'pulso&t=100001', 'pulso&t=', 'pulso&q=constructor', 'pulso&q=toString', 'pulso&q=', 'molecula&y=101', 'molecula&y=2.5', 'molecula&tu=2', 'molecula&c=si', 'mar&ppm=279', 'mar&ppm=1001', 'mar&ppm=x', 'mar&modo=constructor', 'mar&modo=hervir', 'pulso&__proto__=1', 'pulso&luna=1', 'pulso&t'];
+    const si = ['pulso', 'molecula', 'mar', 'pulso&t=0', 'pulso&t=1.5', 'pulso&t=1000&q=mundo', 'pulso&t=100000&q=pulso', 'molecula&y=0', 'molecula&y=100&tu=0&c=1', 'mar&ppm=280&modo=disolver', 'mar&ppm=1000&modo=caliza'];
+    const no = ['', 'nada', 'co2', 'pulso&t=1.2', 'pulso&t=-1', 'pulso&t=100001', 'pulso&t=', 'pulso&q=constructor', 'pulso&q=toString', 'pulso&q=', 'molecula&y=101', 'molecula&y=2.5', 'molecula&tu=2', 'molecula&c=si', 'mar&ppm=279', 'mar&ppm=1001', 'mar&ppm=x', 'mar&modo=constructor', 'mar&modo=hervir', 'pulso&__proto__=1', 'pulso&luna=1', 'pulso&t', 'mar&t=45&y=3&ppm=300'];
+    /* ni nada de una sala en el enlace de otra */
+    const suyos = { pulso: ['t=1000', 'q=mundo'], molecula: ['y=35', 'tu=0', 'c=1'], mar: ['ppm=300', 'modo=caliza'] };
+    for (const v in suyos) for (const w in suyos) for (const kv of suyos[w]) (v === w ? si : no).push(v + '&' + kv);
     for (const h of si) if (!EX.vale(d, h)) fail('notas-data.js rechaza un enlace que vale:', h);
     for (const h of no) if (EX.vale(d, h)) fail('notas-data.js acepta un enlace que no vale:', h);
     if (!TIEMPOS.every(t => EX.vale(d, 'pulso&t=' + t))) fail('notas-data.js no acepta todos los momentos del mando');
@@ -314,7 +347,10 @@ const DEBE = {
   'ui «ayuda.altos»': [sala('pulso'), sala('molecula'), sala('mar'), MOLECULA.mucho],
   'ui «ayuda.m»': [sala('pulso'), sala('molecula'), sala('mar')],
   'ui «ayuda.c»': [sala('molecula'), 14],
-  'ui «ayuda.rigor»': [14, sala('mar')],
+  'ui «ayuda.rigor»': [14, sala('molecula'), sala('mar')],
+  'ui «mas.tramos»': [EJE.cambio, MODELOS[0], 2010, 3],
+  'ui «mas.grano»': [1],
+  'ui «mas.carbonato»': [100],
   'cantidades.deposito.q': [LITROS],
   'cantidades.mundo.q': [2025],
   'aires.pulso': [2010],
@@ -333,7 +369,7 @@ const DEBE = {
   'pasos.cienmil.d': [...q2, 1e5, Math.round(dep), Math.round(dep * CO2.banda(ESTUDIOS, 1e5).min / 100), Math.round(dep * CO2.banda(ESTUDIOS, 1e5).max / 100)],
   'pasos.cuatro.n': [Math.round(VIDA)],
   'pasos.cuatro.d': [Math.round(VIDA), MOLECULA.aire, 2010, MOLECULA.pulso],
-  'pasos.tuyos.d': [20, MOLECULA.pulso, mios(20), MOLECULA.pulso - mios(20), demas(20), Math.round(VIDA), MILES],
+  'pasos.tuyos.d': [20, MOLECULA.pulso, mios(20), demas(20), dudaDe(20), Math.round(VIDA), MILES],
   'pasos.bombas.d': [MOLECULA.bomba.maximo, 14, 10, 20],
   'pasos.disolver.d': [100, mar3('disolver')],
   'pasos.reaccionar.d': [100, mar3('reaccionar', 280)],
@@ -348,16 +384,32 @@ for (const o of NOTAS) DEBE['notas.' + o.id] = o.cifras;
 const ARGS = (F, T) => {
   const y = t => F.withWord(t, 'y'), ppm = p => F.withUnit(F.fixed(p, 0), 'ppm'), pc = x => F.pct(x / 100), kg = x => F.withUnit(F.fixed(x, 0), 'kg'), t = x => F.withWord(x, 't');
   return {
-    paso: [[3, 15], [12, 15]], mas: [['13'], ['9']], entre: [['14', '19'], ['2', kg(8)]], alos: [[y(1)], [y(1000)]], unos: [[kg(48)], [t(1.8e10)]], despues: [[y(1)], [y(35)]],
+    paso: [[3, 15], [12, 15]], mas: [['13'], ['9']], entre: [['14', '19'], ['2', kg(8)]], alos: [[y(1)], [y(1000)]], unos: [[kg(48)], [t(1.8e10)]], despues: [[y(1)], [y(35)]], deA: [['6', '11'], ['2', '7']], hace: [[y(100)], [y(1e4)]],
     lecDia0: [[kg(117) + ' ' + T.cantidades.deposito.q], [t(42.8e9) + ' ' + T.cantidades.mundo.q]], lecAire: [[y(100), '41', '13'], [y(20), '60', '14']], lecAireBreve: [[y(100), '41', '13'], [y(20), '60', '14']], lecCuanto: [[kg(117), '48', '15'], [t(42.8e9), F.fmtCount(1.8e10), F.fmtCount(5.6e9)]],
-    lecResto: [['33', '12', '24', '23'], ['59', '12', '16', '14']], lecLargo: [[y(1e4), '6', '11'], [y(2000), '13', '16']], lecLargoBreve: [[y(1e4), '6', '11'], [y(2000), '13', '16']], lecCuantoEntre: [[kg(117), '7', '13'], [t(366e9), F.fmtCount(6.6e9), F.fmtCount(2.5e10)]],
-    cvDemas: [['47'], ['28']], cvTodos: [['47'], ['52']], cvTuyos: [['28', '8'], ['19', '3']], cvIdos: [['39'], ['44']], cvIdosC: [['39'], ['44']], cvGrano: [['99'], ['87']], cvGranoC: [[]],
-    lecMol0: [['389', '47'], ['426', '52']], lecMol: [[y(20), '28', '8'], [y(1), '45', '40']], lecMolSin: [[y(20), '28'], [y(1), '45']], lecBomba: [[y(20), '1964', pc(27)], [y(1), '1965', pc(91)]], lecBomba0: [['1964'], ['1965']],
-    lecDisolver: [['70'], ['68']], lecReaccionar: [[ppm(426), '27'], [ppm(1000), '51']], lecCarbonato: [[pc(72)], [pc(58)]], lecCaliza: [[ppm(426), '7'], [ppm(280), '6']], lecCalizaBreve: [['7'], ['6']], lecModelos: [['25', '9'], ['15', '5']],
+    lecResto: [['33', '12', '24', '23'], ['59', '12', '16', '14']], lecLargo: [[y(1e4), '6', '11'], [y(2000), '13', '16']], lecLargoBreve: [[y(1e4), '6', '11'], [y(2000), '13', '16']], lecLargoMinima: [['6', '11'], ['13', '16']], lecAireMinima: [['60', '14'], ['41', '13']], lecCuantoEntre: [[kg(117), '7', '13'], [t(366e9), F.fmtCount(6.6e9), F.fmtCount(2.5e10)]],
+    cvDemas: [['47'], ['28 ± 7']], cvTodos: [[T.ui['cv.dia0'], '47'], [T.ui['cv.dia0'], '52']], cvTuyos: [[T.f.despues(y(20)), '8'], [T.f.despues(y(1)), '40']], cvMios: [['8'], ['40']], cvIdos: [['39'], ['44']], cvIdosC: [['39'], ['44']], cvGrano: [['99'], ['87']], cvGranoC: [[]],
+    lecMol0: [['389', '47'], ['426', '52']], lecMol0Breve: [['389', '47'], ['426', '52']], lecMol: [[y(20), '28', '7', '8'], [y(1), '45', '4', '40']], lecMolBreve: [[y(20), '28', '7', '8'], [y(1), '45', '4', '40']], lecMolSin: [[y(20), '28', '7'], [y(1), '45', '4']], lecBomba: [[y(20), '1964', pc(27)], [y(1), '1965', pc(91)]], lecBomba0: [['1964'], ['1965']],
+    lecDisolver: [['70'], ['68']], lecDisolverBreve: [['70'], ['68']], lecReaccionar: [[ppm(426), '27'], [ppm(1000), '51']], lecReaccionarBreve: [[ppm(426), '27'], [ppm(1000), '51']], lecCarbonato: [[pc(72)], [pc(58)]],
+    lecCaliza: [[ppm(426), '7'], [ppm(280), '6']], lecCalizaBreve: [['7'], ['6']], lecCalizaMinima: [['7'], ['6']], lecModelos: [['25', '9'], ['15', '5']], lecModelosDos: [['15', '5', ppm(280), '25', '9', ppm(389)], ['16', '4', ppm(300), '26', '8', ppm(400)]], lecEstudios: [[y(1e4), '6', '11'], [y(2000), '13', '16']],
+    masFecha: [[T.ui['dia0.c'], '100'], [T.f.alos(y(20)), '60 ± 14']], masFechas: [[T.ui['dia0.c'] + ', 90; ' + T.f.alos(y(20)) + ', 60 ± 14'], [T.ui['dia0.c'] + ', 80']], masRespuestas: [[T.respuestas.molecula(y(4)).join(' ')], [T.respuestas.mitad(y(45)).join(' ')]],
+    masDia0: [['47'], ['52']], masDia0Sin: [['47'], ['52']], masBajan: [['99'], ['87']], masIdos: [['39'], ['44']], masExceso: [['60', '14'], ['41', '13']], masTuyos: [['17'], ['7']],
+    masModo: [[T.modos.disolver.c[0], '70'], [T.modos.caliza.c[0], '7']], masModos: [[T.f.masModo(T.modos.disolver.c[0], '70') + '; ' + T.f.masModo(T.modos.caliza.c[0], '7')], [T.f.masModo(T.modos.reaccionar.c[0], '27')]], masCurva: [[T.modos.reaccionar.c[0], '17', ppm(280), '51', ppm(1000)], [T.modos.caliza.c[0], '6', ppm(300), '8', ppm(900)]],
   };
 };
+/* las cifras que una frase pone por su cuenta, además de las que recibe */
+const CIEN = ['lecDia0', 'lecAire', 'lecAireBreve', 'lecAireMinima', 'lecLargo', 'lecLargoBreve', 'lecLargoMinima', 'lecDisolver', 'lecDisolverBreve', 'lecReaccionar', 'lecReaccionarBreve', 'lecCaliza', 'lecCalizaBreve', 'lecCalizaMinima', 'masFechas', 'masExceso', 'masTuyos'];
+const PONE = { cvGrano: [1], cvGranoC: [1], lecMol0: [1], lecBomba: [14], lecBomba0: [14], lecCaliza: [MILES], lecCalizaBreve: [MILES], lecCalizaMinima: [MILES], lecModelos: [EJE.cambio], lecModelosDos: [EJE.cambio], masRespuestas: [RESPUESTAS.length], masModos: [MODOS.length - 1] };
+for (const k of CIEN) PONE[k] = [100].concat(PONE[k] || []);
+/* lo mismo dicho de más largo a más corto: el dibujo y, si no le cabe ni la primera frase, la lectura ponen lo primero que cabe */
+const CORTAS = [['ui', 'cv.sinrepartir', 'cv.sinrepartir.c'], ['ui', 'cv.modelos', 'cv.modelos.c'], ['ui', 'cv.estudios', 'cv.estudios.c'], ['ui', 'cv.eje3', 'cv.eje3.c', 'cv.eje'], ['ui', 'cv.bomba', 'cv.bomba.c'], ['ui', 'cv.carbonato', 'cv.carbonato.c'], ['ui', 'cv.modelos1000', 'cv.modelos1000.c'], ['f', 'cvIdos', 'cvIdosC'], ['f', 'cvGrano', 'cvGranoC'],
+  ['f', 'lecAire', 'lecAireBreve', 'lecAireMinima'], ['f', 'lecLargo', 'lecLargoBreve', 'lecLargoMinima'], ['f', 'lecMol0', 'lecMol0Breve'], ['f', 'lecMol', 'lecMolBreve'], ['f', 'lecDisolver', 'lecDisolverBreve'], ['f', 'lecReaccionar', 'lecReaccionarBreve']];
+/* lo que no se pierde al acortar: el margen de una cifra o, si sale de una sola cuenta, que es aproximada */
+const CON_MARGEN = ['lecAire', 'lecAireBreve', 'lecAireMinima', 'lecCuanto', 'lecResto', 'lecMol', 'lecMolBreve', 'lecMolSin', 'lecModelos', 'lecModelosDos', 'masExceso'], MARGEN = { es: /±|con un margen de/, en: /±|plus or minus/ };
+const REDONDAS = ['unos', 'hace', 'cvTuyos', 'cvMios', 'cvIdos', 'cvIdosC', 'cvGrano', 'lecMol', 'lecMolBreve', 'lecDisolver', 'lecDisolverBreve', 'lecReaccionar', 'lecReaccionarBreve', 'lecCaliza', 'lecCalizaBreve', 'lecCalizaMinima', 'lecCarbonato', 'masBajan', 'masIdos', 'masTuyos', 'masModo', 'masCurva'], CASI = { es: /\b(unos|un \d)/i, en: /\babout\b/i };
+/* y de dónde sale: lo que hace el mar en la sala 3 lo calcula la página, y lo dice la primera frase entera y el título de la gráfica */
+const DE_AQUI = { es: /lo calcula esta página|esta página calcula|cálculo de esta página|^cálculo:/, en: /this page(’s calculation| calculates)|calculated by this page|^calculated:/ };
 /* los textos que se escriben en el dibujo: ninguno puede llevar «₂», que las tipografías no traen */
-const DEL_LIENZO = /^(ui «(cv\.|dia0\.c)|respuestas\.|modos\.|f\.(cv|mas|entre|alos|unos|despues))/;
+const DEL_LIENZO = /^(ui «(cv\.|dia0\.c)|respuestas\.|modos\.|f\.(cv|(mas|entre|alos|unos|despues) ))/;
 const texts = {}, summary = [], figSummary = [];
 for (const lang of langs) {
   const file = 'co2-textos.' + lang + '.js', T = texts[lang] = loadTexts(path.join(here, file)), tref = texts.es, err = (...a) => fail(file + ':', ...a);
@@ -387,8 +439,17 @@ for (const lang of langs) {
     if (T.f[k].length !== args[k][0].length) err('f.' + k, 'no recibe', args[k][0].length, 'datos');
     args[k].forEach((a, i) => { const s = T.f[k](...a); if (typeof s !== 'string' || !s.trim() || /undefined|NaN|\[object/.test(s)) err('f.' + k, 'no da un texto válido:', s); todos.push([`f.${k} (caso ${i + 1})`, s]);
       /* y usa todos sus argumentos: si se le cambia uno, la frase cambia */
-      a.forEach((v, n) => { const b = a.slice(); b[n] = '§'; if (T.f[k](...b) === s) err('f.' + k, 'no usa su argumento número', n + 1); }); });
+      a.forEach((v, n) => { const b = a.slice(); b[n] = '§'; if (T.f[k](...b) === s) err('f.' + k, 'no usa su argumento número', n + 1); });
+      /* y no dice más cifras que las que recibe y las que le tocan («al año» no dice su uno) */
+      const dice = [...new Set(figures(s, lang))], quiere = [...new Set(a.flatMap(v => figures(String(v), lang)).concat(PONE[k] || []))], esta = (x, l) => l.some(y => typeof x === typeof y && (typeof x === 'string' ? x === y : rel(x, y)));
+      if (!dice.every(x => esta(x, quiere)) || !quiere.every(x => esta(x, dice)) && !(k === 'alos' && a[0] === F.withWord(1, 'y'))) err('f.' + k, 'dice', j(dice), 'y debería decir', j(quiere)); });
   }
+  for (const [g, ...ks] of CORTAS) { const l = ks.map(k => g === 'ui' ? T.ui[k] : T.f[k](...args[k][0])); if (l.some((s, i) => i && s.length >= l[i - 1].length)) err(ks.join(', '), 'deben ir de más largo a más corto'); }
+  for (const k of CON_MARGEN) if (!MARGEN[lang].test(T.f[k](...args[k][0]))) err('f.' + k, 'da la cifra sin su margen');
+  for (const k of REDONDAS) if (!CASI[lang].test(T.f[k](...args[k][0]))) err('f.' + k, 'da por exacta una cifra que no lo es');
+  for (const k of ['tuyos', 'disolver', 'reaccionar', 'gasta', 'caliza']) if (!CASI[lang].test(T.pasos[k].d)) err('pasos.' + k, 'da por exacta una cifra que no lo es');
+  if (!T.pasos.tuyos.d.includes('±')) err('pasos.tuyos da los que hay de más sin su margen');
+  for (const [what, s] of [['cv.eje3', T.ui['cv.eje3']], ['cv.eje3.c', T.ui['cv.eje3.c']], ['pasos.disolver', T.pasos.disolver.d]].concat(['lecDisolver', 'lecReaccionar', 'lecCaliza'].map(k => ['f.' + k, T.f[k](...args[k][0])]))) if (!DE_AQUI[lang].test(s)) err(what, 'no dice que esa cuenta la hace la página');
   if (T.f.alos(F.withWord(1, 'y')) === T.f.alos(F.withWord(1000, 'y'))) err('f.alos', 'no distingue un año de mil');
   T.todos = Object.fromEntries(todos);
   /* cada texto dice las cifras que salen de los datos, y ninguna más */

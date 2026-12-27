@@ -9,7 +9,7 @@ const root = document.documentElement, body = document.body;
 const calma = matchMedia('(prefers-reduced-motion: reduce)');
 /* Las tipografías no traen el dos de «CO₂»: todo texto que va al documento lo lleva como subíndice. txt escribe solo si el
    texto ha cambiado */
-const rico = s => esc(s).replace(/₂/g, '<sub>2</sub>');
+const rico = s => esc(s).replace(/₂/g, '<sub>2</sub>').replace(/ ± /g, '\u00A0±\u00A0');      /* y una cifra no se separa de su margen */
 const escrito = new WeakMap();
 const txt = (el, s) => { if (escrito.get(el) !== s) { escrito.set(el, s); el.innerHTML = rico(s); } };
 
@@ -74,12 +74,17 @@ const RESP = (() => {
 /* Sala 2: qué parte del exceso y de los tuyos queda a los y años, y cuántos granos son */
 const quedanTuyos = CO2.curva(MOLECULA.tuyos), exceso = y => CO2.pulso(TABLAS, y).aire / 100;
 const deMas = y => Math.round(MOLECULA.pulso * exceso(y)), mios = y => Math.round(MOLECULA.pulso * Math.min(1, quedanTuyos(y)));
+/* y el margen de los que hay de más, que es el de los modelos en ese momento: con «28 ± 7», van huecos siete, y los que quedan, llenos.
+   Los tuyos salen de un solo modelo, que no da margen */
+const duda = y => Math.round(MOLECULA.pulso * CO2.pulso(TABLAS, y).aireD / 100), seguros = y => Math.max(0, deMas(y) - duda(y));
 /* el carbono 14 que sobraba respecto a antes de las pruebas, con el del año del máximo como 100: [años desde el máximo, %] */
 const BOMBA = (() => {
   const b = TABLAS.bomba, m = MOLECULA.bomba, v = a => b.v[a - b.desde], l = [];
   for (let a = m.maximo; a < b.desde + b.v.length; a++) l.push([a - m.maximo, 100 * (v(a) - v(m.antes)) / (v(m.maximo) - v(m.antes))]);
   return l;
 })();
+/* cuántos granos bajan cada año al mar y a las plantas, y casi los mismos suben */
+const BAJAN = (INTERCAMBIO.tierra + INTERCAMBIO.mar) / CO2.PPM;
 /* los sitios en que caen los tuyos cuando el aire los ha mezclado: siempre entre los granos que no faltan en ningún momento */
 const SITIOS = CO2.baraja(MOLECULA.aire + deMas(MOLECULA.max), MOLECULA.semilla).slice(0, MOLECULA.pulso);
 /* Sala 3: la química, y su curva para la gráfica, que se calcula la primera vez que se entra */
@@ -90,14 +95,17 @@ const curva3 = () => CURVA3 || (CURVA3 = Array.from({ length: 37 }, (_, i) => { 
 const queda3 = (modo, p) => modo === 'disolver' ? DISUELVE : OCEANO[modo === 'caliza' ? 'caliza' : 'reacciona'](p, MAR.gtc).queda;
 /* el carbonato que le queda al mar antes de soltar nada, en % del que tenía: solo se gasta si reacciona y nadie lo repone */
 const carbonato = (modo, p) => modo === 'reaccionar' ? 100 * OCEANO.estado(p).co3 / OCEANO.base.co3 : 100;
+/* lo que dan los estudios largos cuando la caliza ya ha hecho lo suyo, en años */
+const TRAS_CALIZA = 1e4;
 
 /* ---------- estado ---------- */
 /* i: el momento de la sala 1, por su puesto en TIEMPOS; q: cuánto se suelta. y: los años de la sala 2; tuyos y bomba, lo que
-   se marca. ppm y modo: el aire de partida y lo que hace el mar en la sala 3. corre: si el tiempo pasa solo */
+   se marca. ppm y modo: el aire de partida y lo que hace el mar en la sala 3. corre: si el tiempo pasa solo. mio: lo que había al
+   abrir el recorrido, que vuelve al cerrarlo. dicho: lo último que se ha dicho en voz alta, o está por decir */
 const S = {
   W: 1, H: 1, mob: false, low: false, vista: 'pulso',
   i: 0, q: INICIAL.q, y: INICIAL.y, tuyos: INICIAL.tuyos, bomba: INICIAL.bomba, ppm: INICIAL.ppm, modo: INICIAL.modo,
-  corre: false, espera: 0, paso: -1, dirty: true, guardar: 0, listo: false, hash: null, voz: 0, cajas: [0, 0], remide: 0,
+  corre: false, espera: 0, paso: -1, mio: null, dirty: true, guardar: 0, listo: false, hash: null, todo: null, voz: 0, dicho: '', cajas: [0, 0], remide: 0,
 };
 /* lo que se dibuja, que va detrás de lo que dice el estado hasta alcanzarlo: el momento (u, fracción del eje), los años de la
    sala 2 y las ppm de la 3 */
@@ -137,7 +145,7 @@ function measure(apretar) {
   disponer(apretar === true || S.paso > 0);
   if (hint && L.graf) { const o = L.graf; hint.style.top = GY(o, L.ancha ? 74 : 92) + 'px'; hint.style.left = (L.ancha ? GX(o, (aEje(EJE.cambio) + 1) / 2) : S.W / 2) + 'px'; }
   for (const k of Object.keys(CH)) { const c = CH[k].find(b => b.getAttribute('aria-pressed') === 'true'); if (c) aLaVista(c); }
-  S.dirty = true;
+  V.ya = false; S.dirty = true;      /* si la rejilla tiene ahora otras columnas, los granos han de ir a sus casillas nuevas */
 }
 
 /* ---------- letra ---------- */
@@ -146,11 +154,13 @@ const ancho = s => ctx.measureText(s).width;
 function rotulo(s, x, y, col, al) { ctx.fillStyle = col; ctx.textAlign = al || 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(s, x, y); }
 /* de varias maneras de decir lo mismo, de la más larga a la más corta, la primera que cabe en w; si ninguna, nada */
 const cabe = (lista, w) => [].concat(lista).find(s => ancho(s) <= w) || '';
-/* una cifra grande y, detrás, su margen en pequeño. al: si x es el centro de la cifra o su borde izquierdo */
-function cifra(s, mas, x, y, px, al) {
-  ctx.font = `700 ${px}px ${FD}`; const w = ancho(s); rotulo(s, x, y, TINTA, al);
-  if (mas) { fuente(Math.max(12.5, px * .42)); rotulo(mas, x + (al === 'center' ? w / 2 : w) + px * .2, y - px * .04, TENUE); }
-  return w;
+/* una cifra grande y, detrás, su margen en pequeño; o, si no tiene margen porque sale de una sola cuenta, delante, «unos» (antes).
+   al: si x es el centro de la cifra o el borde izquierdo del conjunto. Devuelve dónde acaba */
+function cifra(s, mas, x, y, px, al, antes) {
+  const menor = Math.max(12.5, px * .42); fuente(menor); const wa = antes ? ancho(antes) + px * .16 : 0;
+  ctx.font = `700 ${px}px ${FD}`; const w = ancho(s), x0 = al === 'center' ? x - w / 2 : x + wa; rotulo(s, x0, y, TINTA);
+  fuente(menor); if (antes) rotulo(antes, x0 - wa, y - px * .04, TENUE); if (!mas) return x0 + w;
+  rotulo(mas, x0 + w + px * .2, y - px * .04, TENUE); return x0 + w + px * .2 + ancho(mas);
 }
 
 /* ---------- granos ---------- */
@@ -404,10 +414,11 @@ function fondoUno(a, b) {
 }
 
 /* ---------- sala 2: la molécula ---------- */
-/* El aire entero, con un grano por cada ppm: los que ya estaban, los que hay de más y los tuyos. Las columnas de la rejilla
-   se eligen para que los granos salgan lo más grandes posible. Debajo del horizonte van cayendo los tuyos que ya se han ido,
-   en dos filas. En la disposición ancha hay dos rejillas, la del día que se sueltan y la del momento que se mira, y la gráfica
-   va junto a ellas o, si la ventana es más alta que ancha (una tableta de pie), debajo. */
+/* El aire entero, con un grano por cada ppm: los que ya estaban, los que hay de más (huecos, los dudosos: los que podrían no estar,
+   según el margen de los modelos) y los tuyos. Encima, la cifra de los que hay de más. Las columnas de la rejilla se eligen para que
+   los granos salgan lo más grandes posible. Debajo del horizonte van cayendo los tuyos que ya se han ido, en dos filas. En la
+   disposición ancha hay dos rejillas, la del día que se sueltan y la del momento que se mira, y la gráfica va junto a ellas o, si la
+   ventana es más alta que ancha (una tableta de pie), debajo. */
 const TODOS = MOLECULA.aire + MOLECULA.pulso;
 function rejilla(w, h, cuantas) {
   let m = { p: 0 };
@@ -415,7 +426,7 @@ function rejilla(w, h, cuantas) {
   return m;
 }
 function disponerMolecula(x, y, w, h, lado) {
-  const cab = L.ancha || h >= 300 ? 60 : 26, pie = 20;
+  const zn = clamp(h * .06, 24, 34), cab = L.ancha || h >= 300 ? Math.round(zn * .8) + 46 : 26, pie = 20; L.zn = zn;
   if (L.ancha) {
     const pila = depie(w, h), hg = pila ? clamp(h * .32, 170, 260) + 24 : 0, hueco = 48, r = rejilla((pila ? w - 20 : w * .6) - hueco, h - cab - pie - hg, 2), an = r.n * r.p;
     const alto = cab + (r.filas + r.bajo + 2 * SEPARA) * r.p + pie, y0 = y + Math.max(0, (h - alto - hg) / 2), wg = pila ? 2 * an + hueco - 84 : Math.min(w - 2 * an - hueco - 122, 640);
@@ -431,9 +442,9 @@ function disponerMolecula(x, y, w, h, lado) {
    mezclado el aire; y cuando se van, debajo del horizonte, por orden */
 const M2 = { x: new Float32Array(MOLECULA.pulso), y: new Float32Array(MOLECULA.pulso), n: 0 };
 function acercarTuyos(f) {
-  const n = L.r.n, quedan = mios(V.y); let vivo = false; if (M2.n !== n) { M2.n = n; f = 1; }
+  const n = L.r.n, ano = Math.round(V.y), quedan = mios(ano); let vivo = false; if (M2.n !== n) { M2.n = n; f = 1; }
   for (let i = 0; i < MOLECULA.pulso; i++) {
-    const dentro = V.y === 0 ? MOLECULA.aire + i : i < quedan ? SITIOS[i] : -1, j = dentro < 0 ? MOLECULA.pulso - 1 - i : dentro;
+    const dentro = !ano ? MOLECULA.aire + i : i < quedan ? SITIOS[i] : -1, j = dentro < 0 ? MOLECULA.pulso - 1 - i : dentro;
     const tx = j % n + .5, ty = (dentro < 0 ? 1 : -1) * (Math.floor(j / n) + .5 + SEPARA), dx = tx - M2.x[i], dy = ty - M2.y[i];
     if (f < 1 && Math.abs(dx) + Math.abs(dy) > .02) { M2.x[i] += dx * f; M2.y[i] += dy * f; vivo = true; } else { M2.x[i] = tx; M2.y[i] = ty; }
   }
@@ -445,29 +456,34 @@ function parrafo(lista, x, y, w, h, col) {
   const l = lista.map(parte).find(l => (l.length - 1) * 16 + 14 <= h); if (l) l.forEach((r, i) => rotulo(r, x, y + 11 + 16 * i, col));
 }
 function dibMolecula() {
-  const { r, w } = L, hz = L.hzm, R = r.p * .375, ano = Math.round(V.y), mas = deMas(V.y), quedan = mios(V.y);
+  const { r, w } = L, hz = L.hzm, R = r.p * .375, ano = Math.round(V.y), mas = deMas(ano), firmes = seguros(ano), quedan = mios(ano);
   ctx.fillStyle = MARINO; const x0 = L.ancha ? L.A.x - 4 : L.B.x - 4, xf = L.B.x + w + 4, yf = hz + (r.bajo + 2 * SEPARA) * r.p + 20;
   ctx.beginPath(); ctx.roundRect(x0, hz, xf - x0, yf - hz, [0, 0, 8, 8]); ctx.fill();
   ctx.beginPath(); ctx.moveTo(x0, Math.round(hz) + .5); ctx.lineTo(xf, Math.round(hz) + .5); ctx.strokeStyle = RAYA; ctx.lineWidth = 1; ctx.stroke();
-  const malla = (b, desde, hasta, col, rr) => { const P = []; for (let i = desde; i < hasta; i++) P.push(b.x + (i % r.n + .5) * r.p, hz - (Math.floor(i / r.n) + .5 + SEPARA) * r.p); puntos(P, col, rr || R); };
-  /* el momento, lo que se ve en él y de qué color es cada cosa; si falta alto, todo en una línea y sin la frase */
-  const cabeza = (b, tit, dice) => {
-    const una = L.cab < 60; let col = [[T.ui['cv.estaban'], COL.base], [T.ui['cv.demas'], COL.demas]].concat(S.tuyos ? [[T.ui['cv.tuyos'], COL.tuyos]] : []);
-    fuente(14, 700); tit = cabe(tit, w); rotulo(tit, b.x, b.y + 13, TINTA); let x = b.x + (una ? ancho(tit) + 18 : 0); const y = una ? b.y + 13 : b.y + 49;
-    fuente(12.5); if (!una) rotulo(cabe(dice, w), b.x, b.y + 31, TENUE); else while (x + col.reduce((n, c) => n + ancho(c[0]) + 25, -12) > b.x + w) col = col.slice(1);
-    for (const [s, c] of col) { puntos([x + 4.5, y - 4.5], c, 4.5); rotulo(s, x + 13, y, TENUE); x += 13 + ancho(s) + (una ? 12 : 14); }
+  const malla = (b, desde, hasta, col, rr, hueco) => { const P = []; for (let i = desde; i < hasta; i++) P.push(b.x + (i % r.n + .5) * r.p, hz - (Math.floor(i / r.n) + .5 + SEPARA) * r.p); puntos(P, col, rr || R, hueco); };
+  /* lo que se dice encima de los granos: cuántos hay de más, con su margen; cuándo es y cuántos son tuyos; y de qué color es cada
+     cosa. Si falta alto, una línea sola: los de más y los tuyos, cada uno con su color y su cifra, y delante el momento, si cabe */
+  const pon = (l, x, y, sep) => { for (const [s, c, hueco] of l) { puntos([x + 4.5, y - 4.5], c, 4.5, hueco); rotulo(s, x + 13, y, TENUE); x += 13 + ancho(s) + sep; } }, mide = (l, sep) => l.reduce((t, c) => t + 13 + ancho(c[0]) + sep, -sep);
+  const cabeza = (b, y) => {
+    const n = ent(deMas(y)), d = y ? T.f.mas(ent(duda(y))) : '', m = ent(mios(y)), cuando = y ? T.f.despues(anos(y)) : T.ui['cv.dia0'], base = [T.ui['cv.estaban'], COL.base];
+    if (L.cab < 60) {
+      fuente(13, 700); const wt = ancho(cuando) + 16; fuente(12.5, 600); let l = [[T.f.cvDemas(d ? n + ' ' + d : n), COL.demas]].concat(S.tuyos ? [[y ? T.f.cvMios(m) : T.ui['cv.todos'], COL.tuyos]] : []);
+      const x = mide(l, 12) + wt <= w ? wt : 0; if (x + mide(l.concat([base]), 12) <= w) l.push(base); else if (mide(l, 12) > w) l = l.slice(0, 1);
+      pon(l, b.x + x, b.y + 13, 12); if (x) { fuente(13, 700); rotulo(cuando, b.x, b.y + 13, TINTA); } return;
+    }
+    const y1 = b.y + L.zn * .8, x1 = cifra(n, d, b.x, y1, L.zn, 'left'); fuente(14, 600); rotulo(T.ui['cv.demas'], x1 + 8, y1, TINTA);
+    fuente(12.5); rotulo(cabe(S.tuyos ? [(y ? T.f.cvTuyos : T.f.cvTodos)(cuando, y ? m : n), cuando] : cuando, w), b.x, y1 + 20, TINTA);
+    const l = [base, [T.ui['cv.demas'], COL.demas]].concat(S.tuyos ? [[T.ui['cv.tuyos'], COL.tuyos]] : [], d ? [[T.ui['cv.dudosos'], COL.demas, true]] : []), sep = [14, 8].find(s => mide(l, s) <= w); pon(sep ? l : l.slice(1), b.x, y1 + 38, sep || 8);
   };
-  const diaCero = T.ui['cv.dia0'], todos = S.tuyos ? T.f.cvTodos(MOLECULA.pulso) : T.f.cvDemas(MOLECULA.pulso);
   if (L.ancha) {
-    cabeza(L.A, diaCero, [todos, T.f.cvDemas(MOLECULA.pulso)]); malla(L.A, 0, MOLECULA.aire, COL.base); malla(L.A, MOLECULA.aire, TODOS, S.tuyos ? COL.tuyos : COL.demas, S.tuyos ? r.p * .43 : R);
-    fuente(12.5); parrafo([T.f.cvGrano(ent((INTERCAMBIO.tierra + INTERCAMBIO.mar) / CO2.PPM)), T.f.cvGranoC()], L.A.x + 8, hz + 9, w - 12, yf - hz - 14, TENUE);
+    cabeza(L.A, 0); malla(L.A, 0, MOLECULA.aire, COL.base); malla(L.A, MOLECULA.aire, TODOS, S.tuyos ? COL.tuyos : COL.demas, S.tuyos ? r.p * .43 : R);
+    fuente(12.5); parrafo([T.f.cvGrano(ent(BAJAN)), T.f.cvGranoC()], L.A.x + 8, hz + 9, w - 12, yf - hz - 14, TENUE);
   }
-  cabeza(L.B, ano ? T.f.despues(anos(ano)) : diaCero, ano ? S.tuyos ? [T.f.cvTuyos(mas, quedan), T.f.cvDemas(mas)] : T.f.cvDemas(mas) : [todos, T.f.cvDemas(MOLECULA.pulso)]);
-  malla(L.B, 0, MOLECULA.aire, COL.base); malla(L.B, MOLECULA.aire, MOLECULA.aire + mas, COL.demas);
+  cabeza(L.B, ano); malla(L.B, 0, MOLECULA.aire, COL.base); malla(L.B, MOLECULA.aire, MOLECULA.aire + firmes, COL.demas); malla(L.B, MOLECULA.aire + firmes, MOLECULA.aire + mas, COL.demas, R, true);
   if (S.tuyos) {
     const P = [], idos = []; for (let i = 0; i < MOLECULA.pulso; i++) (M2.y[i] > 0 ? idos : P).push(L.B.x + M2.x[i] * r.p, hz + M2.y[i] * r.p);
     puntos(P, COL.tuyos, r.p * .43); ctx.globalAlpha = .62; puntos(idos, COL.tuyos, R); ctx.globalAlpha = 1;
-    const n = MOLECULA.pulso - quedan; if (n) { fuente(12.5); rotulo(cabe([T.f.cvIdos(n), T.f.cvIdosC(n)], w - 8), L.B.x + 4, yf - 7, TENUE); }
+    const n = MOLECULA.pulso - quedan; if (n) { fuente(12.5); rotulo(cabe([T.f.cvIdos(ent(n)), T.f.cvIdosC(ent(n))], w - 8), L.B.x + 4, yf - 7, TENUE); }
   }
   /* la gráfica: lo que queda del exceso, de los tuyos y, medido, del carbono 14 de las bombas */
   const o = L.graf; if (!o) return; const cajas = [], X = y => GX(o, y / MOLECULA.max), Y = v => GY(o, v), xc = X(V.y), alta = o.y0 - o.y1;
@@ -487,9 +503,10 @@ function dibMolecula() {
 }
 
 /* ---------- sala 3: el mar ---------- */
-/* Tres maneras de repartir los mismos cien granos, según lo que el mar haga con ellos. En la disposición ancha se ven las
-   tres, con la elegida encendida; si no, la elegida. Al lado o debajo, según la ventana, la gráfica: lo que se queda en el aire según el CO₂
-   que hubiera al soltarlos; y una barra con el carbonato que le queda al mar */
+/* Tres maneras de repartir los mismos cien granos, según lo que el mar haga con ellos. Salen de una cuenta de esta página, que no
+   lleva margen: su cifra va con «unos», y la gráfica dice que es un cálculo y enseña, con el suyo, lo que dan los modelos. En la
+   disposición ancha se ven las tres, con la elegida encendida; si no, la elegida. Al lado o debajo, según la ventana, la gráfica:
+   lo que se queda en el aire según el CO₂ que hubiera al soltarlos; y una barra con el carbonato que le queda al mar */
 const M3 = { uno: monton(), disolver: monton(), reaccionar: monton(), caliza: monton() };
 const repartoMar = q => { const a = Math.round(q); return { aire: [a, 0], mar: [0, 0], tierra: [0, 0], fuera: [100 - a, 0] }; };
 function disponerMar(x, y, w, h, lado) {
@@ -504,9 +521,10 @@ function disponerMar(x, y, w, h, lado) {
     L.b = { hz: a.y + (10 / k + SEPARA) * p, p, k }; L.uno = { x: a.x, y: a.y, w: a.w, h: a.h, bw: 10 * k * p }; L.graf = enGrafica(b, 80);
   }
 }
-/* el carbonato que le queda al mar, como una barra: [rótulo, barra, cifra] en una línea, o el rótulo encima si no cabe */
+/* el carbonato que le queda al mar, como una barra: [rótulo, barra, cifra] en una línea, o el rótulo encima si no cabe; y si no cabe
+   de ninguna manera, sin barra, que sola no diría de qué es (lo dice la lectura) */
 function barra(x, y, w, v) {
-  fuente(12.5, 700); const c = pct(v), wc = ancho(pct(100)) + 8; fuente(12.5); const largo = T.ui['cv.carbonato'], enLinea = ancho(largo) + wc + 90 <= w, s = enLinea ? largo : cabe([largo, T.ui['cv.carbonato.c']], w), wl = enLinea ? ancho(s) + 12 : 0;
+  fuente(12.5, 700); const c = pct(v), wc = ancho(pct(100)) + 8; fuente(12.5); const largo = T.ui['cv.carbonato'], enLinea = ancho(largo) + wc + 90 <= w, s = enLinea ? largo : cabe([largo, T.ui['cv.carbonato.c']], w), wl = enLinea ? ancho(s) + 12 : 0; if (!s) return;
   rotulo(s, x, enLinea ? y : y - 16, TENUE); const bx = x + wl, bw = w - wl - wc;
   ctx.beginPath(); ctx.roundRect(bx, y - 9, bw, 9, 4.5); ctx.fillStyle = 'rgba(255,255,255,.13)'; ctx.fill();
   ctx.beginPath(); ctx.roundRect(bx, y - 9, Math.max(9, bw * v / 100), 9, 4.5); ctx.fillStyle = COL.mar; ctx.fill();
@@ -520,21 +538,21 @@ function dibMar() {
     for (const z of L.zonas) {
       const on = z.modo === S.modo, q = queda3(z.modo, p), xb = z.x + z.w / 2; repartir(M3[z.modo], repartoMar(q));
       ctx.globalAlpha = on ? 1 : .42; bloque(b, xb, repartoMar(q), M3[z.modo], COL.mar); ctx.globalAlpha = on ? 1 : .78;
-      cifra(ent(q), '', xb, b.y + b.zn * .8, b.zn, 'center'); fuente(12.5, on ? 600 : 500);
+      cifra(ent(q), '', xb, b.y + b.zn * .8, b.zn, 'center', T.ui['cv.unos']); fuente(12.5, on ? 600 : 500);
       const [l1, l2] = renglones(T.modos[z.modo].c[0], z.w + 30); rotulo(l1, xb, b.y + b.zn * .8 + 22, on ? TINTA : TENUE, 'center'); if (l2) rotulo(l2, xb, b.y + b.zn * .8 + 38, on ? TINTA : TENUE, 'center'); ctx.globalAlpha = 1;
     }
     barra(L.barra.x, L.barra.y, L.barra.w, co3);
   } else {
     const a = L.uno, q = queda3(S.modo, p), g = repartoMar(q), xb = a.x + a.bw / 2 + 4; repartir(M3.uno, g); fondoUno(a, b); bloque(b, xb, g, M3.uno, COL.mar);
     const x = a.x + a.bw + 22, w = a.x + a.w - x, y1 = a.y + a.h, zn = clamp(Math.min(w * .3, a.h * .25), 26, 48); let y = a.y + zn * .8;
-    cifra(ent(q), '', x, y, zn, 'left'); y += 5; fuente(13.5, 600); for (const s of T.modos[S.modo].c.map(c => renglones(c, w)).find(r => r.every(s => ancho(s) <= w)) || []) if (s) { y += 18; rotulo(s, x, y, TINTA); }
+    cifra(ent(q), '', x, y, zn, 'left', T.ui['cv.unos']); y += 5; fuente(13.5, 600); for (const s of T.modos[S.modo].c.map(c => renglones(c, w)).find(r => r.every(s => ancho(s) <= w)) || []) if (s) { y += 18; rotulo(s, x, y, TINTA); }
     fuente(12.5); y += 18; if (y <= y1) rotulo(cabe([T.ui['cv.decien'], T.ui['cv.aire']], w), x, y, TENUE);
     y += 24; if (y <= y1) { puntos([x + 4.5, y - 4.5], COL.mar, 4.5); fuente(12.5); rotulo(T.ui['cv.enmar'], x + 14, y, TINTA); }
     if (y + 44 <= y1) barra(x, y1 - 6, w, co3);
   }
   /* la gráfica */
   const o = L.graf; if (!o) return; const cajas = [], X = v => GX(o, (v - MAR.min) / (MAR.max - MAR.min)), Y = v => GY(o, v), xc = X(p), alta = o.y0 - o.y1, C = curva3();
-  reja(o, [0, 25, 50, 75], [T.ui['cv.eje3'], T.ui['cv.eje']], cajas);
+  reja(o, [0, 25, 50, 75], [T.ui['cv.eje3'], T.ui['cv.eje3.c'], T.ui['cv.eje']], cajas);
   marcas(o, [MAR.max, MAR.min, 400, 600, 800].map((v, i) => [X(v), i ? F.num(v) : enPpm(v)]));
   cursor(o, xc);
   /* lo que dan los modelos a los 1 000 años, con su margen */
@@ -559,7 +577,7 @@ function draw() {
 }
 
 /* ---------- interfaz: controles y lectura ---------- */
-const rT = $('#r-t'), rP = $('#r-p'), bPlay = $('#b-play'), lecturaEl = $('#lectura');
+const rT = $('#r-t'), rP = $('#r-p'), bPlay = $('#b-play'), lecturaEl = $('#lectura'), masEl = $('#lec-mas');
 let CH = { fechas: [], cantidades: [], aires: [], modos: [] };
 function montarControles() {
   const ficha = (v, s) => `<button type="button" class="chipb" data-v="${v}" aria-pressed="false">${rico(prose(s))}</button>`;
@@ -584,39 +602,78 @@ function aLaVista(c) {
 }
 function marcar(lista, v) { for (const c of lista) { const on = c.dataset.v === String(v); if (on && c.getAttribute('aria-pressed') !== 'true') aLaVista(c); c.setAttribute('aria-pressed', on); } }
 
-/* La lectura, frase a frase y de más a menos necesaria. Sala 1: lo que queda en el aire, cuánto es de lo que se soltó y
-   dónde está lo demás. Sala 2: los que hay de más y cuántos son tuyos, y el carbono 14 si se ve. Sala 3: lo que se queda en
-   el aire y, si el mar reacciona, el carbonato que tenía y lo que dan los modelos con ese aire, si lo han calculado. En `breve`,
-   lo que se dice donde no cabe ni la primera frase. */
+/* La lectura, frase a frase y de más a menos necesaria; en `breve`, de más larga a más corta, lo que se dice donde no cabe ni la
+   primera. Cada cifra va con lo que se sabe de ella: su margen o, si sale de una sola cuenta, que no lo tiene, «unos». Sala 1: lo
+   que queda en el aire, cuánto es de lo que se soltó y dónde está lo demás. Sala 2: los que hay de más y cuántos son tuyos, y el
+   carbono 14 si se ve. Sala 3: lo que se queda en el aire según la cuenta de esta página, lo que dan, con su margen, los modelos o
+   los estudios largos, y el carbonato que le queda al mar si reacciona. */
 function lectura() {
-  const s = []; breve = '';
+  const s = []; breve = [];
   if (S.vista === 'pulso') {
     const t = TIEMPOS[S.i], m = momento(t), c = CANT[S.q], n = anos(t), q = total(c);
-    if (!t) { s.push(T.f.lecDia0(q + ' ' + T.cantidades[S.q].q)); breve = T.ui['lec.dia0']; }
-    else if (m.largo) { breve = T.f.lecLargoBreve(n, ent(m.b.min), ent(m.b.max)); s.push(T.f.lecLargo(n, ent(m.b.min), ent(m.b.max)), T.f.lecCuantoEntre(q, parte(c, m.b.min), parte(c, m.b.max)), T.ui['lec.fuera']); }
-    else { breve = T.f.lecAireBreve(n, ent(m.p.aire), ent(m.p.aireD)); s.push(T.f.lecAire(n, ent(m.p.aire), ent(m.p.aireD)), T.f.lecCuanto(q, parte(c, m.p.aire), parte(c, m.p.aireD)), T.f.lecResto(ent(m.p.mar), ent(m.p.marD), ent(m.p.tierra), ent(m.p.tierraD)), T.ui['lec.duda']); }
+    if (!t) { s.push(T.f.lecDia0(q + ' ' + T.cantidades[S.q].q)); breve = [T.ui['lec.dia0']]; }
+    else if (m.largo) { breve = [T.f.lecLargoBreve(n, ent(m.b.min), ent(m.b.max)), T.f.lecLargoMinima(ent(m.b.min), ent(m.b.max))]; s.push(T.f.lecLargo(n, ent(m.b.min), ent(m.b.max)), T.f.lecCuantoEntre(q, parte(c, m.b.min), parte(c, m.b.max)), T.ui['lec.fuera']); }
+    else { breve = [T.f.lecAireBreve(n, ent(m.p.aire), ent(m.p.aireD)), T.f.lecAireMinima(ent(m.p.aire), ent(m.p.aireD))]; s.push(T.f.lecAire(n, ent(m.p.aire), ent(m.p.aireD)), T.f.lecCuanto(q, parte(c, m.p.aire), parte(c, m.p.aireD)), T.f.lecResto(ent(m.p.mar), ent(m.p.marD), ent(m.p.tierra), ent(m.p.tierraD)), T.ui['lec.duda']); }
   } else if (S.vista === 'molecula') {
-    const n = anos(S.y);
-    if (!S.y) s.push(T.f.lecMol0(MOLECULA.aire, MOLECULA.pulso)); else if (S.tuyos) s.push(T.f.lecMol(n, deMas(S.y), mios(S.y)), T.ui['lec.otros']); else s.push(T.f.lecMolSin(n, deMas(S.y)));
+    const n = anos(S.y), q = [ent(deMas(S.y)), ent(duda(S.y))], m = ent(mios(S.y));
+    if (!S.y) { s.push(T.f.lecMol0(MOLECULA.aire, MOLECULA.pulso)); breve = [T.f.lecMol0Breve(MOLECULA.aire, MOLECULA.pulso)]; }
+    else if (S.tuyos) { s.push(T.f.lecMol(n, ...q, m), T.ui['lec.otros']); breve = [T.f.lecMolBreve(n, ...q, m)]; } else s.push(T.f.lecMolSin(n, ...q));
     if (S.bomba) s.push(S.y >= BOMBA.length ? T.ui['lec.bomba.fin'] : S.y ? T.f.lecBomba(n, String(MOLECULA.bomba.maximo), pct(BOMBA[S.y][1])) : T.f.lecBomba0(String(MOLECULA.bomba.maximo)));
   } else {
     const p = enPpm(S.ppm), q = ent(queda3(S.modo, S.ppm)), m = modelos1000.find(o => o.ppm === S.ppm);
-    if (S.modo === 'disolver') s.push(T.f.lecDisolver(q)); else if (S.modo === 'caliza') { s.push(T.f.lecCaliza(p, q)); breve = T.f.lecCalizaBreve(q); }
-    else { s.push(T.f.lecReaccionar(p, q), T.f.lecCarbonato(pct(carbonato(S.modo, S.ppm)))); if (m) s.push(T.f.lecModelos(ent(m.v), ent(m.d))); }
+    if (S.modo === 'disolver') { s.push(T.f.lecDisolver(q)); breve = [T.f.lecDisolverBreve(q)]; }
+    else if (S.modo === 'caliza') { const e = CO2.banda(ESTUDIOS, TRAS_CALIZA); s.push(T.f.lecCaliza(p, q), T.f.lecEstudios(anos(TRAS_CALIZA), ent(e.min), ent(e.max))); breve = [T.f.lecCalizaBreve(q), T.f.lecCalizaMinima(q)]; }
+    else { s.push(T.f.lecReaccionar(p, q), m ? T.f.lecModelos(ent(m.v), ent(m.d)) : losModelos(), T.f.lecCarbonato(pct(carbonato(S.modo, S.ppm)))); breve = [T.f.lecReaccionarBreve(p, q)]; }
+  }
+  return s;
+}
+/* lo que dan los modelos a los 1 000 años con los dos aires en que lo han calculado: para una ppm sin nombre, entre cuáles está */
+const losModelos = () => T.f.lecModelosDos(...modelos1000.flatMap(m => [ent(m.v), ent(m.d), enPpm(m.ppm)]));
+/* Lo que está en el dibujo y no en la lectura. Sala 1: lo que quedaba en las fechas ya pasadas, las cinco respuestas que marca la
+   gráfica y de quién es cada tramo. Sala 2: el día en que se sueltan, qué es un grano, lo que baja cada año, dónde están los tuyos que
+   faltan y lo que se lee en la gráfica. Sala 3: las otras dos maneras de contar el mar, los modelos, la gráfica y el carbonato. */
+function soloDibujo() {
+  const s = [];
+  if (S.vista === 'pulso') {
+    const t = TIEMPOS[S.i], ya = FECHAS.filter(f => f < t).map(momento), lista = RESP.slice().sort((a, b) => a.t - b.t);
+    if (ya.length) s.push(T.f.masFechas(ya.map(m => T.f.masFecha(m.t ? T.f.alos(anos(m.t)) : T.ui['dia0.c'], m.largo ? T.f.deA(ent(m.b.min), ent(m.b.max)) : m.t ? ent(m.p.aire) + ' ' + T.f.mas(ent(m.p.aireD)) : ent(m.p.aire))).join('; ')));
+    s.push(T.f.masRespuestas(lista.map(r => T.respuestas[r.id](anos(r.t)).join(' ')).join('; ')), T.ui['mas.tramos']);
+  } else if (S.vista === 'molecula') {
+    const y = S.y; if (y) { const p = CO2.pulso(TABLAS, y); s.push((S.tuyos ? T.f.masDia0 : T.f.masDia0Sin)(MOLECULA.pulso), T.ui['mas.grano']); if (S.tuyos) s.push(T.f.masIdos(ent(MOLECULA.pulso - mios(y)))); s.push(T.f.masExceso(ent(p.aire), ent(p.aireD))); if (S.tuyos) s.push(T.f.masTuyos(ent(100 * Math.min(1, quedanTuyos(y))))); }
+    s.push(T.f.masBajan(ent(BAJAN)));
+  } else {
+    const p = S.ppm, [a, b] = [MAR.min, MAR.max];
+    s.push(T.f.masModos(MODOS.filter(m => m !== S.modo).map(m => T.f.masModo(T.modos[m].c[0], ent(queda3(m, p)))).join('; '))); if (S.modo !== 'reaccionar') s.push(losModelos(), T.ui['mas.carbonato']);
+    if (S.modo !== 'disolver') s.push(T.f.masCurva(T.modos[S.modo].c[0], ent(queda3(S.modo, a)), enPpm(a), ent(queda3(S.modo, b)), enPpm(b)));
   }
   return s;
 }
 /* Donde la lectura tiene tope de alto (las pantallas bajas y los pasos de aprieto), no se corta a media frase: se le quitan
-   frases enteras, las últimas, hasta que cabe. Si no cabe ni la primera, se pone su versión breve, si la tiene: la del pulso,
-   que en un móvil tumbado comparte renglón con el enlace a «Hace cuánto», y la de la caliza, que ocupa tres. Y si tampoco, nada:
-   lo que diría está en el dibujo. Entera se le dice siempre a quien usa un lector de pantalla. */
-let frases = [], breve = '';
+   frases enteras, las últimas, hasta que cabe; si no cabe ni la primera, se pone una breve: la del pulso, que en un móvil tumbado
+   comparte renglón con el enlace a «Hace cuánto», o la de la caliza, que ocupa tres. Si al lado del enlace no cabe ni la más breve, el
+   que se quita es el enlace, que tampoco se corta; y si aun así no cabe, nada: lo que diría está en el dibujo. Para quien usa un lector
+   de pantalla no se pierde nada: lo que no está en la lectura, porque no cabe o porque solo lo dice el dibujo, va detrás de ella en un
+   párrafo que no se ve (#lec-mas), sin repetir nada. */
+let frases = [], dibujadas = [], breve = [];
 function ajustarLectura() {
   const sobra = () => lecturaEl.scrollHeight > lecturaEl.clientHeight + 1;
-  let n = frases.length; txt(lecturaEl, frases.join(' '));
-  while (n > 1 && sobra()) txt(lecturaEl, frases.slice(0, --n).join(' '));
-  if (breve && sobra()) txt(lecturaEl, breve);
-  if (sobra()) txt(lecturaEl, '');
+  /* cuántas frases enteras han cabido: 0 si lo que se lee es una breve, o nada, o si la lectura no se ve */
+  const poner = () => {
+    let n = frases.length; txt(lecturaEl, frases.join(' '));
+    while (n > 1 && sobra()) txt(lecturaEl, frases.slice(0, --n).join(' '));
+    if (!sobra()) return lecturaEl.getClientRects().length ? n : 0;
+    for (const b of breve.concat('')) { txt(lecturaEl, prose(b)); if (!sobra()) break; } return 0;
+  };
+  aTiempo.classList.remove('fuera'); let n = poner(); if (S.low && !lecturaEl.textContent) { aTiempo.classList.add('fuera'); n = poner(); }
+  if (n) lecturaEl.removeAttribute('aria-hidden'); else lecturaEl.setAttribute('aria-hidden', 'true');
+  const mas = frases.slice(n).concat(dibujadas).join(' '); masEl.hidden = !mas; txt(masEl, mas);
+}
+/* Lo que se oye es lo que se ve. La región viva se vacía en cuanto algo cambia, dice la lectura entera cuando el cambio se asienta y
+   se vacía a los cinco segundos, para que no quede en la página un segundo pie escondido. Al abrir no dice nada, que la lectura ya
+   está ahí; y mientras el tiempo pasa solo o se arrastra, tampoco: al pararse, dice dónde se ha quedado. */
+function decir(s) {
+  if (s === S.dicho) return; const voz = $('#live'); S.dicho = s; clearTimeout(S.voz); txt(voz, '');
+  if (s && S.listo) S.voz = setTimeout(() => { txt(voz, s); S.voz = setTimeout(() => txt(voz, ''), 5000); }, 700);
 }
 /* lo que pasó hace tanto tiempo como falta para el momento que se mira: el suceso de «Hace cuánto» más cercano, si está a
    menos de un 7 % o si su intervalo lo incluye. En la disposición en columna va junto a los granos (L.hito, que pone el
@@ -625,7 +682,7 @@ let hito = null;
 function buscarHito() {
   const t = TIEMPOS[S.i]; let m = null, d = 1e9;
   for (const h of HITOS.lista) { if (t < h.j * .93 || t > h.v * 1.07) continue; const e = Math.abs(Math.log(t / h.t)); if (e < d) { d = e; m = h; } }
-  hito = m; if (m) { txt($('#h-nom'), prose(m.n)); aTiempo.href = TIEMPO_BASE + '#linea&s=' + m.id + '&z=1.2'; }
+  hito = m; if (m) { txt($('#h-cuando'), T.f.hace(anos(t))); txt($('#h-nom'), prose(m.n)); aTiempo.href = TIEMPO_BASE + '#linea&s=' + m.id + '&z=1.2'; }
 }
 let hitoEn = '';
 function ponHito() {
@@ -643,9 +700,8 @@ function pintar() {
     if (uno) { marcar(CH.fechas, t); marcar(CH.cantidades, S.q); buscarHito(); ponHito(); }
     else { $('#b-tu').setAttribute('aria-pressed', S.tuyos); $('#b-bo').setAttribute('aria-pressed', S.bomba); }
   }
-  frases = lectura(); ajustarLectura();
-  const s = frases.join(' ');
-  clearTimeout(S.voz); S.voz = setTimeout(() => txt($('#live'), s), 700);          /* se anuncia cuando el cambio se asienta */
+  frases = lectura().map(prose); dibujadas = soloDibujo().map(prose); ajustarLectura();
+  decir(S.corre || arr && arr.lleva ? '' : frases.join(' '));
 }
 /* al cambiar algo: se pone al día la interfaz y se guarda; el dibujo va hacia lo que dice el estado (seguir) */
 function recalc() { V.ya = false; S.dirty = true; pintar(); guardarLuego(); }
@@ -660,34 +716,47 @@ function setVista(v, salto) {
 }
 
 /* ---------- recorrido guiado ---------- */
-/* Cada parada pone su sala y su momento. Dentro de una misma sala el dibujo va de una a otra pasando por en medio; al
-   cambiar de sala, aparece ya en su sitio. */
+/* Cada parada pone su sala y su momento, y lo que no dice, como al principio: lo que suelta es siempre el depósito del que habla.
+   Dentro de una misma sala el dibujo va de una a otra pasando por en medio; al cambiar de sala, aparece ya en su sitio. Es un paseo:
+   al abrirlo se aparta lo que había (S.mio), que vuelve al cerrarlo o al terminarlo, y mientras dura no se guarda nada. */
 function irPaso(i) {
-  const p = RECORRIDO[i], t = T.pasos[p.id], misma = p.vista === S.vista && S.paso >= 0; S.paso = i;
-  if (p.vista === 'pulso') S.i = TIEMPOS.indexOf(p.t);
+  const p = RECORRIDO[i], t = T.pasos[p.id], nuevo = S.paso < 0, misma = p.vista === S.vista && !nuevo;
+  if (nuevo) { if (S.guardar) guardar(); S.mio = { vista: S.vista, i: S.i, q: S.q, y: S.y, tuyos: S.tuyos, bomba: S.bomba, ppm: S.ppm, modo: S.modo }; }
+  S.paso = i;
+  if (p.vista === 'pulso') { S.i = TIEMPOS.indexOf(p.t); S.q = INICIAL.q; }
   else if (p.vista === 'molecula') { S.y = p.y; S.tuyos = true; S.bomba = !!p.bomba; }
   else { S.ppm = p.ppm; S.modo = p.modo; }
   txt($('#c-num'), T.f.paso(i + 1, RECORRIDO.length)); txt($('#c-tit'), prose(t.n)); txt($('#c-txt'), prose(t.d));
   $('#c-prev').disabled = i === 0; txt($('#c-next'), i === RECORRIDO.length - 1 ? T.ui['fin'] : T.ui['siguiente']);
   cartela.classList.add('open'); root.classList.add('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'true');
-  quitarPista(); setVista(p.vista, !misma);
+  quitarPista(); setVista(p.vista, !misma); if (nuevo) $('#c-next').focus({ preventScroll: true });      /* el foco entra en la cartela y, al cerrarla, vuelve a su botón */
 }
-function cerrarRecorrido() { if (S.paso < 0) return; S.paso = -1; cartela.classList.remove('open'); root.classList.remove('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'false'); measure(); }
+/* sigue: si se cierra para ir a otro sitio (una pestaña, un enlace) y lo que se ve lo pone quien lo cierra */
+function cerrarRecorrido(sigue) {
+  if (S.paso < 0) return; const { vista, ...mio } = S.mio, b = $('#b-tour'), dentro = cartela.contains(document.activeElement);
+  Object.assign(S, mio, { mio: null, paso: -1 });
+  cartela.classList.remove('open'); root.classList.remove('con-cartela'); b.setAttribute('aria-pressed', 'false');
+  if (sigue !== true) { setVista(vista, vista !== S.vista); corregirHash(location.hash.slice(1)); }
+  if (sigue !== true || dentro) b.focus({ preventScroll: true });
+}
+/* a otra sala desde las pestañas o el teclado: si está abierto el recorrido, se acaba */
+function irSala(v) { cerrarRecorrido(true); setVista(v, true); }
 const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irPaso(S.paso + 1);
 
 /* ---------- enlace y memoria ---------- */
-/* El estado es una cadena: la sala y, tras «&», lo que no vale lo de siempre. Va en el hash (#pulso&t=1000&q=mundo) y, igual,
-   en localStorage. t, los años de la sala 1; q, cuánto se suelta; y, los años de la sala 2; tu=0, sin marcar los tuyos; c=1,
-   con el carbono 14 medido; ppm, el aire de partida de la sala 3; modo, lo que hace el mar. */
-function estado() {
-  const p = [S.vista];
-  if (TIEMPOS[S.i] !== INICIAL.t) p.push('t=' + TIEMPOS[S.i]);
-  if (S.q !== INICIAL.q) p.push('q=' + S.q);
-  if (S.y !== INICIAL.y) p.push('y=' + S.y);
-  if (S.tuyos !== INICIAL.tuyos) p.push('tu=' + (S.tuyos ? 1 : 0));
-  if (S.bomba !== INICIAL.bomba) p.push('c=' + (S.bomba ? 1 : 0));
-  if (S.ppm !== INICIAL.ppm) p.push('ppm=' + S.ppm);
-  if (S.modo !== INICIAL.modo) p.push('modo=' + S.modo);
+/* El estado es una cadena: la sala y, tras «&», lo que no vale lo de siempre. Va en el hash (#pulso&t=1000&q=mundo), con lo de la sala
+   que se ve y nada más; y en localStorage y con la entrada del historial, que no se comparte, con lo de las tres (todo): así, al volver
+   o al recargar no se pierde nada. En la sala 1, t, los años, y q, cuánto se suelta; en la 2, y, los años, tu=0, sin marcar los tuyos,
+   y c=1, con el carbono 14 medido; en la 3, ppm, el aire de partida, y modo, lo que hace el mar. */
+function estado(todo) {
+  const p = [S.vista], en = v => todo === true || S.vista === v;
+  if (en('pulso') && TIEMPOS[S.i] !== INICIAL.t) p.push('t=' + TIEMPOS[S.i]);
+  if (en('pulso') && S.q !== INICIAL.q) p.push('q=' + S.q);
+  if (en('molecula') && S.y !== INICIAL.y) p.push('y=' + S.y);
+  if (en('molecula') && S.tuyos !== INICIAL.tuyos) p.push('tu=' + (S.tuyos ? 1 : 0));
+  if (en('molecula') && S.bomba !== INICIAL.bomba) p.push('c=' + (S.bomba ? 1 : 0));
+  if (en('mar') && S.ppm !== INICIAL.ppm) p.push('ppm=' + S.ppm);
+  if (en('mar') && S.modo !== INICIAL.modo) p.push('modo=' + S.modo);
   return p.join('&');
 }
 function leer(str) {
@@ -697,22 +766,36 @@ function leer(str) {
   for (const kv of resto) { const i = kv.indexOf('='); if (i > 0) o[kv.slice(0, i)] = kv.slice(i + 1); }
   return o;
 }
-/* un número que trae un enlace, si lo es y está entre a y b; si no, el de siempre */
-const numero = (s, a, b, d) => /^\d+(\.\d+)?$/.test(s || '') && +s >= a && +s <= b ? +s : d;
+/* Lo que trae un enlace se lleva a lo que se puede enseñar: un número que se sale va al extremo, y un momento que no está en el mando,
+   al más cercano; lo que no existe, y lo de otra sala, no cuenta, y queda lo de siempre. todo: viene de la memoria o del historial, con
+   lo de las tres salas. */
+const numero = (s, a, b, d) => /^-?\d{1,15}(\.\d+)?$/.test(s || '') ? clamp(+s, a, b) : d;
 const lleva = (s, d) => s === '1' ? true : s === '0' ? false : d;
-function aplicar(o) {
-  S.i = cercano(aEje(numero(o.t, 0, EJE.max, INICIAL.t))); S.q = o.q in CANT ? o.q : INICIAL.q;
-  S.y = Math.round(numero(o.y, 0, MOLECULA.max, INICIAL.y)); S.tuyos = lleva(o.tu, INICIAL.tuyos); S.bomba = lleva(o.c, INICIAL.bomba);
-  S.ppm = Math.round(numero(o.ppm, MAR.min, MAR.max, INICIAL.ppm)); S.modo = o.modo in MODO ? o.modo : INICIAL.modo;
+function aplicar(o, todo) {
+  const de = (v, k) => todo === true || o.vista === v ? o[k] : undefined, q = de('pulso', 'q'), modo = de('mar', 'modo');
+  S.i = cercano(aEje(numero(de('pulso', 't'), 0, EJE.max, INICIAL.t))); S.q = q in CANT ? q : INICIAL.q;
+  S.y = Math.round(numero(de('molecula', 'y'), 0, MOLECULA.max, INICIAL.y)); S.tuyos = lleva(de('molecula', 'tu'), INICIAL.tuyos); S.bomba = lleva(de('molecula', 'c'), INICIAL.bomba);
+  S.ppm = Math.round(numero(de('mar', 'ppm'), MAR.min, MAR.max, INICIAL.ppm)); S.modo = modo in MODO ? modo : INICIAL.modo;
   S.vista = o.vista;
 }
 function guardarLuego() { if (S.listo) S.guardar = performance.now() + 500; }
 function guardar() {
-  S.guardar = 0; const s = estado(); if (s === S.hash) return; S.hash = s;
-  try { history.replaceState(null, '', '#' + s); } catch (e) {}
-  try { localStorage.setItem(CLAVE, s); } catch (e) {}
+  S.guardar = 0; const s = estado(), todo = estado(true); if (s === S.hash && todo === S.todo) return; escribirHash(s, todo);
+  try { if (!S.mio) localStorage.setItem(CLAVE, todo); } catch (e) {}
 }
-addEventListener('hashchange', () => { const s = location.hash.slice(1), o = leer(s); if (!o || s === S.hash) return; S.hash = s; aplicar(o); setVista(S.vista); });
+function escribirHash(s, todo) { S.hash = s; S.todo = todo; try { history.replaceState(todo, '', '#' + s); } catch (e) {} }
+/* la dirección dice lo que se ve: si el enlace pedía otra cosa, o el historial guardaba otra, se corrige en el acto, sin guardar nada
+   para otra visita */
+function corregirHash(pide) { const s = estado(), todo = estado(true), h = history.state; S.hash = s; S.todo = todo; if (pide !== s || h && h !== todo) escribirHash(s, todo); }
+/* lo que esta entrada del historial guardó de las tres salas, si se recarga o se vuelve a ella; quien llega por un enlace no trae nada */
+const deAntes = () => leer(typeof history.state === 'string' ? history.state : '');
+/* un enlace que llega con la página abierta: se cierra lo que hubiera delante y se abre lo que pide; el de una sala que no existe deja lo
+   que se veía */
+addEventListener('hashchange', () => {
+  const s = location.hash.slice(1), suyo = deAntes(), o = suyo || leer(s); if (!s || s === S.hash) return;
+  if (o) { for (const d of $$('dialog[open]')) d.close(); cerrarRecorrido(true); aplicar(o, !!suyo); setVista(S.vista); }
+  corregirHash(s);
+});
 /* el enlace de idioma toma el hash de la página al pulsarlo: que esté al día */
 for (const ev of ['pointerdown', 'focusin']) document.addEventListener(ev, e => { if (S.guardar && e.target.closest && e.target.closest('.idioma')) guardar(); }, true);
 
@@ -841,7 +924,7 @@ addEventListener('keydown', e => {
   if ($('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey) return;
   if (tag === 'input' && /^(Arrow|Home|End|Page)/.test(k)) return;      /* lo que el control ya usa */
   if ((k === ' ' || k === 'Enter') && (tag === 'button' || tag === 'a')) return;
-  if (VISTA_TECLA[k]) setVista(VISTA_TECLA[k], true);
+  if (VISTA_TECLA[k]) irSala(VISTA_TECLA[k]);
   else if (k === 'ArrowLeft' || k === 'ArrowRight') principal(k === 'ArrowRight' ? 1 : -1, e.shiftKey);
   else if (k === 'ArrowUp' || k === 'ArrowDown') secundario(k === 'ArrowUp' ? 1 : -1);
   else if (k === ' ' && S.vista !== 'mar') correr();
@@ -859,10 +942,10 @@ addEventListener('keydown', e => {
 $('.salas').addEventListener('keydown', e => {              /* pestañas: las flechas cambian de sala */
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
   const v = VISTAS[(VISTAS.indexOf(S.vista) + (e.key === 'ArrowRight' ? 1 : VISTAS.length - 1)) % VISTAS.length];
-  setVista(v, true); $('#t-' + v).focus();
+  irSala(v); $('#t-' + v).focus();
   e.preventDefault(); e.stopPropagation();
 });
-for (const v of VISTAS) $('#t-' + v).addEventListener('click', () => setVista(v, true));
+for (const v of VISTAS) $('#t-' + v).addEventListener('click', () => irSala(v));
 rT.addEventListener('input', () => { quitarPista(); if (S.vista === 'pulso') ponI(+rT.value); else ponY(+rT.value); });
 /* Con el teclado puesto en un mando, sus flechas hacen lo mismo que fuera de él: en el de las ppm, de una en una, el imán de
    un aire con nombre lo devolvería a él y no se saldría nunca. Inicio y Fin se quedan como son, que llevan a los extremos. */
@@ -890,9 +973,13 @@ for (const b of $$('dialog .x')) b.addEventListener('click', () => b.closest('di
 for (const d of $$('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });
 
 /* ---------- pista inicial ---------- */
+/* Lo primero que se puede hacer. Solo en la escena de partida y a quien no ha tocado nada todavía: quien llega por un enlace, o vuelve,
+   ya sabe a qué viene. Se va con el primer cambio, o al rato, y no queda en la página */
 let hint = $('#hint');
-function quitarPista() { if (!hint) return; const h = hint; hint = null; h.classList.add('off'); setTimeout(() => h.remove(), 800); }
-setTimeout(quitarPista, 12000);
+function quitarPista(ya) {
+  if (!hint) return; const h = hint; hint = null; if (ya === true) { h.remove(); return; }
+  h.classList.add('off'); setTimeout(() => h.remove(), 800);
+}
 
 /* ---------- arranque ---------- */
 addEventListener('resize', () => { estrecha = false; measure(); });
@@ -910,14 +997,15 @@ if (window.ResizeObserver) {
   ro.observe(arriba); ro.observe(dock);
 }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); });
+/* un peso de letra que solo usa el dibujo se pide al escribir con él y llega cuando ya está pintado: hay que volver a medir y a pintar */
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { measure(); });
 (function start() {
-  montarControles(); rotularPlay(); S.i = TIEMPOS.indexOf(INICIAL.t);
-  let o = leer(location.hash.slice(1));
-  if (o) quitarPista(); else { try { o = leer(localStorage.getItem(CLAVE)); } catch (e) {} }
-  if (o) aplicar(o);
+  montarControles(); rotularPlay(); S.i = TIEMPOS.indexOf(INICIAL.t); const pide = location.hash.slice(1);
+  let o = deAntes(), todo = !!o; if (!o) o = leer(pide); if (!o) { todo = true; try { o = leer(localStorage.getItem(CLAVE)); } catch (e) {} }
+  if (o) aplicar(o, todo); if (pide || o) quitarPista(true);
   V.u = PASOS[S.i]; V.y = S.y; V.ppm = S.ppm;
-  setVista(S.vista, true);
-  S.hash = location.hash.slice(1) || null; S.listo = true;
+  setVista(S.vista, true); if (hint) { hint.classList.remove('off'); setTimeout(quitarPista, 12000); }
+  if (pide) corregirHash(pide); S.listo = true;
 })();
 requestAnimationFrame(frame);
 })();
