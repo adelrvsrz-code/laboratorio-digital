@@ -58,9 +58,9 @@
     </div>
   </div>
   <div class="fila" id="f-cuenta">
-    <div class="campo" id="c-g"><label for="r-g">{{t:generacion}}</label><div class="carril"><input type="range" id="r-g" min="1" step="1" dir="rtl"><span class="cabo" aria-hidden="true">{{t:generacion.lejos}}</span><span class="cabo fin" aria-hidden="true">{{t:generacion.cerca}}</span></div><output id="o-g" for="r-g"></output></div>
-    <div class="campo corto" id="c-a"><label for="r-a">{{t:anos}}</label><input type="range" id="r-a" step="1"><output id="o-a" for="r-a"></output></div>
-    <div class="campo corto sec" id="c-n"><label for="r-n">{{t:nace}}</label><input type="range" id="r-n"><output id="o-n" for="r-n"></output></div>
+    <div class="campo" id="c-g"><label for="r-g">{{t:generacion}}</label><div class="carril"><input type="range" id="r-g" min="1" step="1" dir="rtl"><span class="cabo" aria-hidden="true">{{t:generacion.lejos}}</span><span class="cabo fin" aria-hidden="true">{{t:generacion.cerca}}</span></div><output id="o-g" for="r-g" aria-hidden="true"></output></div>
+    <div class="campo corto" id="c-a"><label for="r-a">{{t:anos}}</label><input type="range" id="r-a" step="1"><output id="o-a" for="r-a" aria-hidden="true"></output></div>
+    <div class="campo corto sec" id="c-n"><label for="r-n">{{t:nace}}</label><input type="range" id="r-n"><output id="o-n" for="r-n" aria-hidden="true"></output></div>
     <div class="seg sm" id="s-vista" role="group" aria-label="{{t:vista}}">
       <button data-v="cerca" aria-pressed="true">{{t:vista.cerca}}</button>
       <button data-v="lejos" aria-pressed="false">{{t:vista.lejos}}</button>
@@ -79,15 +79,15 @@
     </div>
   </div>
   <div class="fila" id="f-herencia">
-    <div class="campo" id="c-k"><label for="r-k">{{t:generacion}}</label><input type="range" id="r-k" step="1"><output id="o-k" for="r-k"></output></div>
+    <div class="campo" id="c-k"><label for="r-k">{{t:generacion}}</label><input type="range" id="r-k" step="1"><output id="o-k" for="r-k" aria-hidden="true"></output></div>
     <div class="zoom">
       <button class="chipb" id="b-tirada3" type="button">{{t:tirada}}</button>
     </div>
   </div>
 </section>
 
-<div id="hint">{{t:pista}}</div>
-<div id="live" class="sr" role="status" aria-live="polite"></div>
+<div id="hint" class="off">{{t:pista}}</div>
+<div id="live" class="sr" role="status" aria-live="polite" aria-atomic="false"></div>
 
 <dialog id="d-help" class="help" aria-label="{{t:ayuda}}">
   <button class="x" aria-label="{{t:cerrar}}">×</button>

@@ -197,7 +197,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .idioma-x::after{inset:-19px -9px 0}      /* la del aviso de idioma crece hacia arriba, sobre el título, que no se pulsa: debajo ya hay botones */
 .leyenda,.formas{padding-block:7px;margin-block:-7px}      /* si se desplazan de lado, recortarían la zona de más */
 .salas,.seg{position:relative;z-index:1}                   /* y ese margen no tapa la de las pestañas */
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* en columna: pantalla estrecha, salvo la apaisada y baja, que es de las de abajo (la misma cuenta que hace ondas-app.js) */
 @media (max-width:760px) and (min-height:560px),(max-width:760px) and (orientation:portrait){
@@ -292,7 +292,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 /* paso 4: barras y eje más bajos y, de la lectura, solo la conclusión; con el recorrido, sin leyenda */
 .ap4 .barras{height:44px}
 .ap4 .eje{height:58px}
-.ap4 .lectura span{display:none}
+.ap4 .lectura span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ap4.con-cartela .leyenda{display:none}
 /* paso 5, el último: sin leyenda; con el recorrido, sin cabecera (la cartela tiene su propio botón de cerrar) */
 .ap5 .leyenda{display:none}
@@ -321,10 +321,11 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .low #c-n{flex-basis:300px}
 .low .transporte{flex:0 1 280px}
 .low .marcha{height:30px}
-/* la lectura, en dos líneas como mucho; si con el detalle no cabe, ondas-app.js deja sola la conclusión */
+/* la lectura, en dos líneas como mucho; si con el detalle no cabe, ondas-app.js deja sola la conclusión. El detalle se esconde a la vista y no
+   del todo: quien recorre la página sin verla lo sigue encontrando */
 .low .lectura{min-height:0;max-height:2.6em;overflow:hidden;font-size:12.5px;line-height:1.3}
 .low .lectura b{display:inline;font-size:14px;line-height:1.1}
-.low .lectura.sola span,.low.ap1 .lectura span{display:none}
+.low .lectura.sola span,.low.ap1 .lectura span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* y, si aún falta alto, la conclusión va en la fila del cursor, entre él y los botones (la mueve ondas-app.js) */
 .low .pie .lectura{flex:1 1 0;min-width:0;max-height:none;line-height:1.1}
 .low .pie .lectura b{display:block}

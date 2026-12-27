@@ -42,13 +42,13 @@ module.exports = {
     }),
     /* lo que oye quien no ve la pantalla no se queda en lo de antes, y el rótulo del dibujo es el de su sala */
     'la voz es la de lo que se ve': t => t.usa(t.MESA, { hash: 'pieza', calma: true }, async p => {
-      await t.quieto(p, 900); for (const tecla of ['e', '2', 'ArrowRight', '3', 'm', '1']) {
+      await t.quieto(p, 900); let primera = true; for (const tecla of ['e', '2', 'ArrowRight', '3', 'm', '1']) {
         const r = await p.eval(async tecla => {
           const M = window.__mira, voz = M.q('#live'), antes = voz.textContent; document.body.dispatchEvent(new KeyboardEvent('keydown', { key: tecla, bubbles: true })); const queda = voz.textContent;
           for (const t0 = performance.now(); !voz.textContent && performance.now() - t0 < 4000;) await new Promise(requestAnimationFrame);
           return { antes, queda, voz: M.T(voz.textContent), lee: M.estado().lectura, rotulo: M.q('#stage').getAttribute('aria-label'), debe: T.ui['escena.' + document.body.dataset.vista] };
         }, tecla);
-        t.exige(r.antes && !r.queda, `al pulsar «${tecla}» queda en la voz «${r.queda.slice(0, 80)}»`, p); t.exige(r.voz.startsWith(r.lee), `tras «${tecla}» se lee «${r.lee.slice(0, 80)}» y se oye «${r.voz.slice(0, 80)}»`, p);
+        t.exige(primera ? !r.antes : r.antes, `antes de pulsar «${tecla}» la voz dice «${r.antes.slice(0, 80)}»`, p); primera = false; t.exige(!r.queda, `al pulsar «${tecla}» queda en la voz «${r.queda.slice(0, 80)}»`, p); t.exige(r.voz.startsWith(r.lee), `tras «${tecla}» se lee «${r.lee.slice(0, 80)}» y se oye «${r.voz.slice(0, 80)}»`, p);
         t.exige(r.rotulo === r.debe, `tras «${tecla}», el rótulo del dibujo es «${r.rotulo.slice(0, 80)}»`, p);
       }
     }),

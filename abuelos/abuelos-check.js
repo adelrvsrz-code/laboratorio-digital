@@ -375,7 +375,7 @@ if (!/\nconst S = \{[^}]*\bvista: VISTAS\[0\],\s*g: G\.def, a: ANOS\.def, n: NAC
   /* la región que oye quien no ve el dibujo: al cambiar la escena, la frase de antes se borra en el acto (NOTAS, decisión 32) */
   try {
     const el = { textContent: '' }, espera = [], v = { el, espera }; vm.createContext(v);
-    vm.runInContext('const S = { frase: "", voz: 0 }, $ = () => el, txt = (e, s) => { e.textContent = s; }, clearTimeout = () => { espera.length = 0; }, setTimeout = (f, ms) => { espera.push([f, ms]); return 1; };' + trozo('\nfunction decir(frase) {', '\n}\n') + '\n}\nthis.decir = decir;', v);
+    vm.runInContext('const S = { dicho: "", voz: 0, listo: true }, $ = () => el, txt = (e, s) => { e.textContent = s; }, clearTimeout = () => { espera.length = 0; }, setTimeout = (f, ms) => { espera.push([f, ms]); return 1; };' + trozo('\nfunction decir(frase) {', '\n}\n') + '\n}\nthis.decir = decir;', v);
     const pasa = () => { const [f] = espera.shift() || [() => fail('decir: no queda nada por decir')]; f(); }, es = (s, cuando) => { if (el.textContent !== s) fail('la frase para lector de pantalla,', cuando + ', dice', j(el.textContent), 'y no', j(s)); };
     v.decir('una'); es('', 'recién cambiada la escena'); pasa(); es('una', 'cuando el cambio se asienta');
     v.decir('otra'); es('', 'al cambiar otra vez, conserva la de antes:'); v.decir('la tercera'); es('', 'con dos cambios seguidos'); if (espera.length !== 1) fail('decir: dos cambios seguidos deben anunciar solo el último');

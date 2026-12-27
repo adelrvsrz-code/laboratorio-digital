@@ -81,7 +81,7 @@ const TODO = TMP.limitar(0, 99, EJE);                          /* la línea ente
 const S = {
   W: 1, H: 1, mob: false, low: false, vista: VISTAS[0],
   c: TODO.c, z: TODO.z, sel: null, o: ORIGENES[0], u: UNIDADES[0], n0: 0, asoma: false,
-  paso: -1, dirty: true, guardar: 0, listo: false, hash: null, todo: null, frase: '', voz: 0,
+  paso: -1, mio: null, dirty: true, guardar: 0, listo: false, hash: null, todo: null, dicho: '', voz: 0,   /* mio: lo del visitante mientras dura el recorrido */
   cajas: [0, 0], remide: 0,                 /* dónde acababa la cabecera y empezaba el pie en la última medida */
 };
 const A = { on: false, c0: 0, z0: 0, c1: 0, z1: 0, t0: 0 };     /* el viaje de una vista de la línea a otra */
@@ -414,10 +414,12 @@ function ajustarLectura() {
 }
 
 /* La lectura entera se le dice a quien usa un lector de pantalla cuando el cambio se asienta. La de antes se borra en el
-   acto: en la región no puede quedar lo de un suceso que ya se ha soltado. */
+   acto: en la región no puede quedar lo de un suceso que ya se ha soltado. Y a los cinco segundos se vacía, para que no
+   quede en la página una segunda lectura escondida. Al abrir la página no se dice nada, que la lectura ya está ahí. */
 function decir(frase) {
-  if (frase === S.frase) return;
-  const voz = $('#live'); S.frase = frase; clearTimeout(S.voz); txt(voz, ''); S.voz = setTimeout(() => txt(voz, frase), 700);
+  if (frase === S.dicho) return;
+  const voz = $('#live'); S.dicho = frase; clearTimeout(S.voz); txt(voz, '');
+  if (S.listo) S.voz = setTimeout(() => { txt(voz, frase); S.voz = setTimeout(() => txt(voz, ''), 5000); }, 700);
 }
 
 function pintar() {
@@ -445,7 +447,7 @@ function setVista(v) {
   derivar(); pintar(); measure(); recalc();
 }
 /* cambiar de sala a mano cierra el recorrido: su cartela contaría una sala que ya no se ve */
-function irASala(v) { if (v !== S.vista) cerrarRecorrido(); setVista(v); }
+function irASala(v) { if (v !== S.vista) cerrarRecorrido(true); setVista(v); }
 /* elige un suceso (o ninguno); con `ver`, lo trae a la vista */
 function elegir(id, ver) {
   S.sel = id && DE[id] ? id : null;
@@ -463,7 +465,10 @@ function vecino(d) {
   const Lg = v.c + v.z / 2;
   if (e.lt > Lg - v.z * .08 || e.lt < Lg - v.z * .92) irA(e.lt, v.z, true); else recalc();
 }
-function empezarAqui() { if (!S.sel) return; S.o = S.sel; S.n0 = 0; S.sel = null; cerrar(); if (S.vista === 'ano') recalc(); else irASala('ano'); }
+function empezarAqui() {
+  const id = S.sel; if (!id) return; cerrar(); if (S.vista !== 'ano') cerrarRecorrido(true);      /* que devuelve lo del visitante: lo elegido va detrás */
+  S.o = id; S.n0 = 0; S.sel = null; if (S.vista === 'ano') recalc(); else setVista('ano');
+}
 /* acerca o aleja la línea con un botón o una tecla */
 function acercar(f) { const v = TMP.acercar(destino(), f, EV, S.sel, EJE); irA(v.c, v.z, true); }
 function ponTira(d) { S.n0 = clamp(S.n0 + d, 0, Math.max(0, Q.niv.length - Q.n)); recalc(); }
@@ -515,12 +520,16 @@ function buscar() {
 }
 
 /* ---------- recorrido guiado ---------- */
+/* Cada parada pone su escena. Lo que el visitante tenía en las dos salas se guarda aparte mientras dura (S.mio), y vuelve al
+   cerrarlo, a mitad o al final */
 function irPaso(i) {
-  const p = RECORRIDO[i], t = T.pasos[p.id]; S.paso = i;
+  const p = RECORRIDO[i], t = T.pasos[p.id], nuevo = S.paso < 0;
+  if (nuevo) { if (S.guardar) guardar(); S.mio = Object.assign({ vista: S.vista, sel: S.sel, o: S.o, u: S.u, n0: S.n0 }, destino()); }
+  S.paso = i;
   txt($('#c-num'), T.f.paso(i + 1, RECORRIDO.length)); txt($('#c-tit'), t.n); txt($('#c-txt'), prose(t.d));
   $('#c-prev').disabled = i === 0; txt($('#c-next'), i === RECORRIDO.length - 1 ? T.ui['fin'] : T.ui['siguiente']);
   cartela.classList.add('open'); root.classList.add('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'true');
-  quitarPista(); cerrar();
+  quitarPista(); cerrar(); if (nuevo) $('#c-next').focus({ preventScroll: true });           /* el foco entra en la cartela y, al cerrarla, vuelve a su botón */
   S.sel = p.sel || null;
   if (p.vista === 'ano') { S.o = p.o; S.u = p.u; S.n0 = 0; setVista('ano'); return; }
   const antes = S.vista === 'linea';
@@ -528,7 +537,14 @@ function irPaso(i) {
   const e = p.sel && DE[p.sel];
   if (e) irA(e.lt, p.z, antes); else irA(TODO.c, TODO.z, antes);
 }
-function cerrarRecorrido() { if (S.paso < 0) return; S.paso = -1; cartela.classList.remove('open'); root.classList.remove('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'false'); measure(); }
+/* sigue: si se cierra para ir a otro sitio (una pestaña, un enlace) y lo que se ve lo pone quien lo cierra */
+function cerrarRecorrido(sigue) {
+  if (S.paso < 0) return; const { vista, ...mio } = S.mio, b = $('#b-tour'), dentro = cartela.contains(document.activeElement);
+  Object.assign(S, mio, { mio: null, paso: -1 }); A.on = false;
+  cartela.classList.remove('open'); root.classList.remove('con-cartela'); b.setAttribute('aria-pressed', 'false');
+  if (sigue !== true) { setVista(vista); corregirHash(location.hash.slice(1)); }
+  if (sigue !== true || dentro) b.focus({ preventScroll: true });
+}
 const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irPaso(S.paso + 1);
 
 /* ---------- enlace y memoria ---------- */
@@ -538,7 +554,8 @@ const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irP
    En el hash va solo lo de la sala que se ve (#ano&s=escritura&o=sapiens): un enlace lleva a una escena, y lo puesto en la
    otra sala se la cambiaría a quien lo abre sin que nada se lo diga. El de las dos salas (todo) va en localStorage y con la
    entrada del historial, que no se comparte: así, al volver o al recargar no se pierde nada. Un enlace con lo de las dos,
-   como los de antes, se lee entero. */
+   como los de antes, se lee entero; lo que le falta o no vale lo pone la escena de partida, y la dirección pasa a decir lo
+   que se ve. */
 const mil = x => String(Math.round(x * 1000) / 1000);
 function estado(todo) {
   const p = [S.vista], v = destino(), va = sala => todo || sala === S.vista;
@@ -569,13 +586,19 @@ function aplicar(o) {
 }
 function guardarLuego() { if (S.listo) S.guardar = performance.now() + 500; }
 function guardar() {
-  S.guardar = 0; const s = estado(), todo = estado(true); if (s === S.hash && todo === S.todo) return; S.hash = s; S.todo = todo;
-  try { history.replaceState(todo, '', '#' + s); } catch (e) {}
-  try { localStorage.setItem(CLAVE, todo); } catch (e) {}
+  S.guardar = 0; const s = estado(), todo = estado(true); if (s === S.hash && todo === S.todo) return; escribirHash(s, todo);
+  try { if (!S.mio) localStorage.setItem(CLAVE, todo); } catch (e) {}      /* por donde pasa el recorrido no es donde se dejó */
 }
+function escribirHash(s, todo) { S.hash = s; S.todo = todo; try { history.replaceState(todo, '', '#' + s); } catch (e) {} }
+/* la dirección pasa a decir lo que se ve: lo que pedía (pide) podía traer algo que no vale, o de otra sala */
+function corregirHash(pide) { const s = estado(), todo = estado(true), h = history.state; S.hash = s; S.todo = todo; if (pide !== s || h && h !== todo) escribirHash(s, todo); }
 /* lo que pide la dirección: lo que esta entrada del historial guardó de las dos salas o, si se llega de fuera, su hash */
 const deLaDireccion = () => leer(typeof history.state === 'string' ? history.state : '') || leer(location.hash.slice(1));
-addEventListener('hashchange', () => { const s = location.hash.slice(1), o = deLaDireccion(); if (!o || s === S.hash) return; S.hash = s; cerrarRecorrido(); aplicar(o); setVista(S.vista); });
+addEventListener('hashchange', () => {
+  const s = location.hash.slice(1), o = deLaDireccion(); if (!s || s === S.hash) return;
+  if (o) { cerrar(); cerrarRecorrido(true); aplicar(o); setVista(S.vista); }      /* un enlace que llega cierra lo que tape lo que trae */
+  corregirHash(s);
+});
 /* el enlace de idioma toma el hash de la página al pulsarlo: que esté al día */
 for (const ev of ['pointerdown', 'focusin']) document.addEventListener(ev, e => { if (S.guardar && e.target.closest && e.target.closest('.idioma')) guardar(); }, true);
 
@@ -683,7 +706,7 @@ addEventListener('keydown', e => {
   else if (k === '+' || k === '=' || k === '-') { if (S.vista === 'linea') acercar(k === '-' ? 1.5 : 1 / 1.5); }   /* «=» es el «+» sin mayúsculas en muchos teclados */
   else if (k === 'Enter') abrirFicha();
   else if (k === 'o') empezarAqui();
-  else if (k === 'u') { S.u = UNIDADES[(UNIDADES.indexOf(S.u) + 1) % UNIDADES.length]; S.n0 = 0; S.asoma = true; if (S.vista === 'ano') recalc(); else irASala('ano'); }
+  else if (k === 'u') { if (S.vista !== 'ano') cerrarRecorrido(true); S.u = UNIDADES[(UNIDADES.indexOf(S.u) + 1) % UNIDADES.length]; S.n0 = 0; S.asoma = true; if (S.vista === 'ano') recalc(); else setVista('ano'); }
   else if (k === 't') { if (S.vista === 'linea') irA(TODO.c, TODO.z, true); else irASala('linea'); }
   else if (k === 'b' || k === '/') abrirBuscador();
   else if (k === 'r') { if (S.paso >= 0) cerrarRecorrido(); else irPaso(0); }
@@ -721,7 +744,7 @@ $('#b-quitar').addEventListener('click', () => elegir(null));
 $('#fi-prev').addEventListener('click', () => { vecino(-1); pintarFicha(); });
 $('#fi-next').addEventListener('click', () => { vecino(1); pintarFicha(); });
 $('#fi-aqui').addEventListener('click', empezarAqui);
-$('#fi-ver').addEventListener('click', () => { cerrar(); if (S.vista !== 'linea') irASala('linea'); verSuceso(DE[S.sel], EJE.ir); });
+$('#fi-ver').addEventListener('click', () => { const id = S.sel; cerrar(); if (S.vista !== 'linea') { cerrarRecorrido(true); S.sel = id; setVista('linea'); } verSuceso(DE[id], EJE.ir); });
 $('#b-buscar').addEventListener('click', abrirBuscador);
 $('#b-tour').addEventListener('click', () => { if (S.paso >= 0) cerrarRecorrido(); else irPaso(0); });
 $('#b-notas').addEventListener('click', () => abrir('#d-notas'));
@@ -768,12 +791,11 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { AN
 if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { ANCHOS = new Map(); lecClave = null; ajustarLectura(); S.dirty = true; });
 (function start() {
   montarControles();
-  let o = deLaDireccion(); const deFuera = !!o;
+  const pide = location.hash.slice(1); let o = deLaDireccion();
   if (!o) { try { o = leer(localStorage.getItem(CLAVE)); } catch (e) {} }
-  if (o) aplicar(o);
-  setVista(S.vista);
-  if (deFuera || estado(true) !== VISTAS[0]) quitarPista(true); else if (hint) { hint.classList.remove('off'); setTimeout(quitarPista, 12000); }
-  S.hash = location.hash.slice(1) || null; S.listo = true;
+  if (o) aplicar(o); if (pide || estado(true) !== VISTAS[0]) quitarPista(true);
+  setVista(S.vista); if (hint) { hint.classList.remove('off'); setTimeout(quitarPista, 12000); }
+  if (pide) corregirHash(pide); S.listo = true;
 })();
 requestAnimationFrame(frame);
 })();

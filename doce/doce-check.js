@@ -254,7 +254,7 @@ if (/[áéíóúñ]/i.test(tpl.replace(/\{\{t:[^{}]*\}\}/g, '').replace(/<!--[\s
   const pasos = [...(/const APRIETO = \[(.*?)\];/.exec(app0) || ['', ''])[1].matchAll(/\['(ap\d)', (\d+)\]/g)].map(m => [m[1], +m[2]]);
   if (!pasos.length || pasos.some((p, i) => i && p[1] > pasos[i - 1][1]) || !same(pasos.map(p => p[0]), [...new Set([...css0.matchAll(/\.(ap\d)\b/g)].map(m => m[1]))])) fail('APRIETO y doce-styles.css no tienen los mismos pasos, o no van de más a menos');
   /* «Empezar de nuevo» borra, sala por sala, todo lo que guarda el enlace: si se añade algo a uno, falta en el otro */
-  const guarda = [...app0.matchAll(/p\.push\('([a-z]+)=/g)].map(m => m[1]), propio = [...(/const PROPIO = \{(.*?)\};/.exec(app0) || ['', ''])[1].matchAll(/(\w+): \[(.*?)\]/g)].map(m => [m[1], [...m[2].matchAll(/'([a-z]+)'/g)].map(x => x[1])]);
+  const guarda = [...app0.matchAll(/\bpon\('([a-z]+)',/g)].map(m => m[1]), propio = [...(/const PROPIO = \{(.*?)\};/.exec(app0) || ['', ''])[1].matchAll(/(\w+): \[(.*?)\]/g)].map(m => [m[1], [...m[2].matchAll(/'([a-z]+)'/g)].map(x => x[1])]);
   if (!guarda.length || !same(propio.map(p => p[0]), VISTAS) || !same([...new Set(propio.flatMap(p => p[1]))], [...new Set(guarda)])) fail('PROPIO no reparte entre las vistas lo mismo que guarda estado()');
   /* lo que se pulsa responde en 44 px aunque se dibuje más pequeño: cada botón de la plantilla está en la regla de los
      estilos que pone esa zona, y los mandos, que no pueden llevarla, los miden */
@@ -270,12 +270,13 @@ if (/[áéíóúñ]/i.test(tpl.replace(/\{\{t:[^{}]*\}\}/g, '').replace(/<!--[\s
   const trozo = (de, a) => { const i = app.indexOf(de), k = app.indexOf(a, i + 1); if (i < 0 || k < 0) { fail('la comprobación ya no encuentra en doce-app.js:', de.trim()); return ''; } return app.slice(i, k); };
   try {
     const c = { ...ctx.X, PURO: Object.fromEntries(INTERVALOS.map(o => [o.id, MAT.cents(o.n / o.d)])), DELTA, S: { ult2: 'quintas' }, sincronizar() {}, recalc() {} }; vm.createContext(c);
-    vm.runInContext(trozo('\nconst mil = ', '\nfunction guardarLuego()') + '\nthis.E = { estado, leer, aplicar, enCero, empezar };', c);
+    vm.runInContext(trozo('\nconst PROPIO = ', '\nfunction guardarLuego()') + '\nthis.E = { PROPIO, estado, leer, aplicar, enCero, empezar };', c);
     const { estado, leer, aplicar, enCero, empezar } = c.E, S = c.S, abre = h => { const o = leer(h); if (!o) fail('el enlace #' + h + ' no abre nada'); else aplicar(o); return !!o; };
     const deEntrada = { cuerda: () => S.c === c.PURO[CUERDA.inicial] && S.tipo === 'pura' && S.P === 8 && S.voz === 'ab', quintas: () => S.n === 12, partes: () => S.n === 12 && S.oye === 'q', teclado: () => S.d === DELTA.igual && S.k === 0 && S.modo === 'acorde' };
     for (const h of [...VISTAS, ...Object.keys(ALIAS)]) { const v = ALIAS[h] || h; if (abre(h) && (S.vista !== v || !deEntrada[v]() || estado() !== v || !enCero())) fail('el enlace #' + h + ' no abre su sala como siempre'); }
     for (const h of ['cuerda&c=400&tp=t&p=12&v=a', 'quintas&n=53', 'partes&n=31&o=t', 'teclado&d=-5.377&k=8&m=quinta', 'cuerda&c=316.9&n=5&o=t&d=-1.5&k=3&m=nota', 'partes&c=1200&p=1&n=1&k=11']) {
-      if (!abre(h)) continue; if (estado() !== h) fail('el enlace #' + h + ' se vuelve a escribir como #' + estado());
+      if (!abre(h)) continue; if (estado(true) !== h) fail('el enlace #' + h + ' se guarda como', estado(true));
+      const suya = h.split('&').filter((kv, i) => !i || c.E.PROPIO[S.vista].includes(kv.split('=')[0])).join('&'); if (estado() !== suya) fail('el enlace #' + h + ' deja en la dirección #' + estado() + ' y no #' + suya + ', que es lo de su sala');
       const v = S.vista, otras = VISTAS.filter(x => x !== v && !(/quintas|partes/.test(x) && /quintas|partes/.test(v))), como = () => { const r = {}; for (const x of otras) { S.vista = x; r[x] = estado().split('&').slice(1).filter(kv => ({ cuerda: /^(c|tp|p|v)=/, quintas: /^n=/, partes: /^[no]=/, teclado: /^[dkm]=/ })[x].test(kv)).join('&'); } S.vista = v; return JSON.stringify(r); }, antes = como();
       empezar(); if (S.vista !== v || !deEntrada[v]() || !enCero()) fail('«Empezar de nuevo» no deja la vista', v, 'como se abre, viniendo de #' + h); if (como() !== antes) fail('«Empezar de nuevo» en', v, 'toca otra sala');
     }
@@ -285,7 +286,7 @@ if (/[áéíóúñ]/i.test(tpl.replace(/\{\{t:[^{}]*\}\}/g, '').replace(/<!--[\s
      cambio se asienta, una sola aunque haya varios seguidos, y luego se quita */
   try {
     const el = { textContent: '' }, espera = [], v = { el, espera }; vm.createContext(v);
-    vm.runInContext('const S = { frase: "", anuncio: 0 }, $ = () => el, txt = (e, s) => { e.textContent = s; }, clearTimeout = () => { espera.length = 0; }, setTimeout = (f, ms) => { espera.push([f, ms]); return 1; };' + trozo('\nfunction decir(frase) {', '\n}\n') + '\n}\nthis.decir = decir;', v);
+    vm.runInContext('const S = { dicho: "", anuncio: 0, listo: true }, $ = () => el, txt = (e, s) => { e.textContent = s; }, clearTimeout = () => { espera.length = 0; }, setTimeout = (f, ms) => { espera.push([f, ms]); return 1; };' + trozo('\nfunction decir(frase) {', '\n}\n') + '\n}\nthis.decir = decir;', v);
     const pasa = () => { const [f] = espera.shift() || [() => fail('decir: no queda nada por decir')]; f(); }, es = (s, cuando) => { if (el.textContent !== s) fail('la frase para lector de pantalla,', cuando + ', dice', JSON.stringify(el.textContent), 'y no', JSON.stringify(s)); };
     v.decir('una'); es('', 'recién cambiado algo'); pasa(); es('una', 'cuando el cambio se asienta');
     v.decir('otra'); es('', 'al cambiar otra vez'); v.decir('la tercera'); es('', 'con dos cambios seguidos'); if (espera.length !== 1) fail('decir: dos cambios seguidos deben anunciar solo el último');

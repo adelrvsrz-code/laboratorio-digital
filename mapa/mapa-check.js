@@ -518,7 +518,7 @@ vm.runInContext(fs.readFileSync(path.join(here, '..', 'base', 'base-fmt.js'), 'u
 /* cuántas letras puede tener, como mucho, la versión breve de lo que dice un mapa: en un móvil tumbado de 568 px a la
    lectura le queda una línea, donde caben unas 95; el margen es por si las letras salen anchas */
 const BREVE = 80;
-if (!/T\.breve\[S\.mapa\]/.test(app) || !/for \(const b of breves\) \{ if \(!sobra\(\)\) break; txt\(lecturaEl, b\); \}/.test(app)) fail('mapa-app.js ya no pone la versión breve cuando la frase de un mapa no cabe');
+if (!/T\.breve\[S\.mapa\]/.test(app) || !/for \(const b of breves\.concat\(''\)\) \{ txt\(lecturaEl, b\); if \(!sobra\(\)\) break; \}/.test(app)) fail('mapa-app.js ya no pone la versión breve cuando la frase de un mapa no cabe');
 /* de una pieza que entra con holgura, la aplicación dice cuánto se aparta y por qué: en el panel, bajo su cifra, y en
    la lectura, pegado a la frase que dice la cifra o que la usa; lo que se aparta sale de la superficie de su silueta */
 if (!/return d\.holgada \? SILUETAS\[d\.id\]\.km2 \/ d\.ref - 1 : 0;/.test(app) || !/dev = desvio\(d\);/.test(app) || !/o\.id === 'holgura' \? holgadas : ''/.test(app) || !/orden\.filter\(p => p\.holgada\)\.map\(p => `<p>\$\{esc\(prose\(T\.f\.lecApartaDe\(/.test(app) || !/lecDonde\([^;]*\) \+ aviso\(A, true\)/.test(app) || !/\(dos \? aviso\(A, false\) : ''\) \+ aviso\(Q\.B, false\)/.test(app) || !/T\.porque\[P\.id\]/.test(app) || !/if \(Q\.A\.dev\)[^\n]*cvAparta[^\n]*TENUE, 1\]\); sola = /.test(app) || !/if \(Q\.B && Q\.B\.dev\)[^\n]*cvApartaDe\([^\n]*TENUE, 2\]\);/.test(app) || !/if \(sola && \(suyo < 0 \|\| caben < 1 \+ avisos\)\)/.test(app) || !/if \(A\.dev\) breves = \[T\.f\.lecApartaDe\([^\n]*T\.f\.lecApartaBreve/.test(app))

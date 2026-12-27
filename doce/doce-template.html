@@ -59,20 +59,21 @@
     <p class="lec-d" id="lec-d"></p>
     <button class="chipb" id="b-cero" type="button" title="{{t:cero.tip}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5V10h5.5"/><path d="M4.6 10a8 8 0 1 1-.4 4.5"/></svg><span>{{t:cero}}</span></button>
   </div>
+  <p class="sr" id="lec-mas" hidden></p>
   <div class="barras" id="barras" role="group" aria-label="{{t:barras}}"></div>
   <div class="mandos">
     <div class="teclas" id="teclas" role="group" aria-label="{{t:teclas}}"></div>
     <div class="fila" id="f-cuerda">
-      <div class="campo" id="c-puente"><label for="r-puente">{{t:puente}}</label><input type="range" id="r-puente" step="1"><output id="o-puente" for="r-puente"></output></div>
+      <div class="campo" id="c-puente"><label for="r-puente">{{t:puente}}</label><input type="range" id="r-puente" step="1"><output id="o-puente" for="r-puente" aria-hidden="true"></output></div>
       <div class="chips sec" id="intervalos" role="group" aria-label="{{t:intervalos}}"></div>
-      <div class="campo corto sec" id="c-parciales"><label for="r-parciales">{{t:parciales}}</label><input type="range" id="r-parciales" step="1"><output id="o-parciales" for="r-parciales"></output></div>
+      <div class="campo corto sec" id="c-parciales"><label for="r-parciales">{{t:parciales}}</label><input type="range" id="r-parciales" step="1"><output id="o-parciales" for="r-parciales" aria-hidden="true"></output></div>
       <div class="seg sm sec" id="s-tipo" role="group" aria-label="{{t:tipo}}">
         <button data-v="pura" aria-pressed="true">{{t:pura}}</button>
         <button data-v="temperada" aria-pressed="false">{{t:temperada}}</button>
       </div>
     </div>
     <div class="fila" id="f-quintas">
-      <div class="campo" id="c-n"><label for="r-n" id="l-n"></label><input type="range" id="r-n" step="1"><output id="o-n" for="r-n"></output></div>
+      <div class="campo" id="c-n"><label for="r-n" id="l-n"></label><input type="range" id="r-n" step="1"><output id="o-n" for="r-n" aria-hidden="true"></output></div>
     </div>
     <div class="son" id="son" role="group" aria-label="{{t:sonido}}">
       <button class="oir" id="b-son" type="button" aria-pressed="false" aria-describedby="son-txt" title="{{t:sonido.tip}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4H4z"/><path class="si" d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path class="si" d="M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="no" d="m16 9.5 5 5M21 9.5l-5 5"/></svg><span>{{t:sonido}}</span></button>
@@ -95,14 +96,14 @@
       <p class="son-txt" id="son-txt"></p>
     </div>
     <div class="fila" id="f-teclado">
-      <div class="campo" id="c-q"><label for="r-q">{{t:cadaquinta}}</label><input type="range" id="r-q"><output id="o-q" for="r-q"></output></div>
+      <div class="campo" id="c-q"><label for="r-q">{{t:cadaquinta}}</label><input type="range" id="r-q"><output id="o-q" for="r-q" aria-hidden="true"></output></div>
       <div class="chips sec" id="afinaciones" role="group" aria-label="{{t:afinaciones}}"></div>
     </div>
   </div>
 </section>
 
-<div id="hint">{{t:pista}}</div>
-<div id="live" class="sr" role="status" aria-live="polite"></div>
+<div id="hint" class="off">{{t:pista}}</div>
+<div id="live" class="sr" role="status" aria-live="polite" aria-atomic="false"></div>
 
 <dialog id="d-help" class="help" aria-label="{{t:ayuda}}">
   <button class="x" aria-label="{{t:cerrar}}">×</button>

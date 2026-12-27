@@ -30,13 +30,13 @@ module.exports = {
     }); },
     /* lo que oye quien no ve la pantalla no se queda en lo de antes, y el rótulo del dibujo es el de su sala */
     'la voz es la de lo que se ve': t => t.usa(t.MESA, { hash: 'linea&s=vida', calma: true }, async p => {
-      await t.quieto(p, 900); for (const sel of ['#reinos button:nth-child(4)', '#t-ano', '#origenes button:nth-child(2)', '#s-unidad button:nth-child(2)', '#b-quitar', '#t-linea', '#b-mas']) {
+      await t.quieto(p, 900); let primera = true; for (const sel of ['#reinos button:nth-child(4)', '#t-ano', '#origenes button:nth-child(2)', '#s-unidad button:nth-child(2)', '#b-quitar', '#t-linea', '#b-mas']) {
         const r = await p.eval(async sel => {
           const M = window.__mira, voz = M.q('#live'), antes = voz.textContent; M.q(sel).click(); const queda = voz.textContent;
           for (const t0 = performance.now(); !voz.textContent && performance.now() - t0 < 4000;) await new Promise(requestAnimationFrame);
           return { boton: M.T(M.q(sel).textContent), antes, queda, voz: M.T(voz.textContent), lee: M.estado().lectura, rotulo: M.q('#stage').getAttribute('aria-label'), debe: T.ui['escena.' + document.body.dataset.vista] };
         }, sel);
-        t.exige(r.antes && !r.queda, `al pulsar «${r.boton}» queda en la voz «${r.queda.slice(0, 80)}»`, p); t.exige(r.voz.startsWith(r.lee), `tras «${r.boton}» se lee «${r.lee.slice(0, 80)}» y se oye «${r.voz.slice(0, 80)}»`, p);
+        t.exige(primera ? !r.antes : r.antes, `antes de pulsar «${r.boton}» la voz dice «${r.antes.slice(0, 80)}»`, p); primera = false; t.exige(!r.queda, `al pulsar «${r.boton}» queda en la voz «${r.queda.slice(0, 80)}»`, p); t.exige(r.voz.startsWith(r.lee), `tras «${r.boton}» se lee «${r.lee.slice(0, 80)}» y se oye «${r.voz.slice(0, 80)}»`, p);
         t.exige(r.rotulo === r.debe, `tras «${r.boton}», el rótulo del dibujo es «${r.rotulo.slice(0, 80)}»`, p);
       }
     }),

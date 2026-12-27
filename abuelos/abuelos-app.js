@@ -61,7 +61,7 @@ const S = {
   g: G.def, a: ANOS.def, n: NACE.def, z: EJE.cerca,
   modo: 'real', k: 0, tam: PUEBLO.tamDef, alc: PUEBLO.alcance[0].id, sem: PUEBLO.semilla, pa: -1, pb: -1, rev: 0,
   kh: HERENCIA.def, semh: HERENCIA.semilla, ph: -1,
-  paso: -1, dirty: true, guardar: 0, listo: false, hash: null, voz: 0, frase: '', lec: null,
+  paso: -1, mio: null, dirty: true, guardar: 0, listo: false, hash: null, voz: 0, dicho: '', lec: null,   /* mio: lo del visitante mientras dura el recorrido; dicho: la última lectura que se ha dicho, o que ya estaba al abrir */
   cajas: [0, 0], remide: 0,                 /* dónde acababa la cabecera y empezaba el pie en la última medida */
 };
 const A = { on: false, z0: 0, z1: 0, t0: 0 };       /* el viaje del eje de una amplitud a otra */
@@ -104,7 +104,7 @@ function derivar() {
     if (S.ph >= 2 ** S.kh) S.ph = -1;
   }
 }
-function recalc() { derivar(); S.dirty = true; pintar(); guardarLuego(); }
+function recalc() { if (S.listo) quitarPista(); derivar(); S.dirty = true; pintar(); guardarLuego(); }
 /* lleva el eje a otra amplitud; con `suave`, pasando por las intermedias */
 function irZ(z, suave) {
   z = clamp(z, EJE.min, EJE.lejos);
@@ -605,11 +605,11 @@ const ponerLectura = f => { if (S.lec) for (const k in LEC) txt(LEC[k], f(S.lec[
 const ajustarLectura = () => ponerLectura((vs, el) => vs.find(v => { txt(el, v); return el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 2; }) ?? vs[vs.length - 1]);
 /* A quien no ve el dibujo se le dice la lectura entera, cuando el cambio se asienta. La frase de antes se borra en el acto:
    en la región no puede quedar una cifra que ya no está en pantalla. Y pasado un momento se vacía, que la lectura se
-   puede leer en su sitio. */
+   puede leer en su sitio. Al abrir la página no se dice nada, que la lectura ya está ahí. */
 function decir(frase) {
-  if (frase === S.frase) return;
-  const voz = $('#live'); S.frase = frase; clearTimeout(S.voz); txt(voz, '');
-  S.voz = setTimeout(() => { txt(voz, frase); S.voz = setTimeout(() => txt(voz, ''), 5000); }, 700);
+  if (frase === S.dicho) return;
+  const voz = $('#live'); S.dicho = frase; clearTimeout(S.voz); txt(voz, '');
+  if (S.listo) S.voz = setTimeout(() => { txt(voz, frase); S.voz = setTimeout(() => txt(voz, ''), 5000); }, 700);
 }
 
 function pintar() {
@@ -692,8 +692,11 @@ function vertical(d) {
 /* ---------- recorrido guiado ---------- */
 const abrir = sel => { const d = $(sel); if (!d.open) d.showModal(); };
 function cerrar() { for (const d of $$('dialog[open]')) d.close(); }
+/* Mientras dura, lo que el visitante tenía en las tres salas se guarda aparte, y vuelve al cerrarlo, a mitad o al final */
 function irPaso(i) {
-  const p = RECORRIDO[i], t = T.pasos[p.id], antes = S.vista; S.paso = i;
+  const p = RECORRIDO[i], t = T.pasos[p.id], antes = S.vista, nuevo = S.paso < 0;
+  if (nuevo) S.mio = { vista: S.vista, g: S.g, a: S.a, n: S.n, z: zMeta(), modo: S.modo, k: S.k, tam: S.tam, alc: S.alc, sem: S.sem, pa: S.pa, pb: S.pb, kh: S.kh, semh: S.semh, ph: S.ph };
+  S.paso = i;
   txt($('#c-num'), T.f.paso(i + 1, RECORRIDO.length)); txt($('#c-tit'), t.n); txt($('#c-txt'), prose(t.d));
   $('#c-prev').disabled = i === 0; txt($('#c-next'), i === RECORRIDO.length - 1 ? T.ui['fin'] : T.ui['siguiente']);
   $('#c-primos').hidden = !p.primos; if (p.primos) $('#c-primos').href = PRIMOS_BASE + '#' + p.primos;
@@ -708,14 +711,23 @@ function irPaso(i) {
     if (p.modo === 'real') S.k = p.k || 0;
     else { S.tam = PUEBLO.tamDef; S.alc = p.alc || PUEBLO.alcance[0].id; S.sem = PUEBLO.semilla; S.pa = p.pa == null ? -1 : p.pa; S.pb = p.pb == null ? -1 : p.pb; S.rev = S.pa >= 0 && !reduced ? performance.now() : 0; }
   } else { S.kh = p.k; S.semh = HERENCIA.semilla; S.ph = -1; }
-  setVista(p.vista);
+  setVista(p.vista); if (nuevo) $('#c-next').focus({ preventScroll: true });           /* el foco entra en la cartela y, al cerrarla, vuelve a su botón */
 }
-function cerrarRecorrido() { if (S.paso < 0) return; S.paso = -1; cartela.classList.remove('open'); root.classList.remove('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'false'); pintar(); measure(); }
+/* sigue: si se cierra para ir a otro sitio (una pestaña, un enlace) y lo que se ve lo pone quien lo cierra */
+function cerrarRecorrido(sigue) {
+  if (S.paso < 0) return; const { vista, ...mio } = S.mio, b = $('#b-tour'), dentro = cartela.contains(document.activeElement);
+  Object.assign(S, mio, { mio: null, paso: -1, rev: 0 }); A.on = false;
+  cartela.classList.remove('open'); root.classList.remove('con-cartela'); b.setAttribute('aria-pressed', 'false');
+  if (sigue !== true) { setVista(vista); corregirHash(location.hash.slice(1)); }
+  if (sigue !== true || dentro) b.focus({ preventScroll: true });
+}
+function irSala(v) { cerrarRecorrido(true); setVista(v); }
 const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irPaso(S.paso + 1);
 
 /* ---------- enlace ---------- */
 /* El estado es una cadena: la sala y, tras «&», lo que no vale lo de siempre en ella. Va en el hash (#cuenta&g=40), y solo
-   ahí: la dirección sin hash abre siempre la misma escena, la del cruce. Cada sala escribe lo suyo y nada de las otras.
+   ahí: la dirección sin hash abre siempre la misma escena, la del cruce. Cada sala escribe lo suyo y nada de las otras; lo
+   que un enlace trae de otra no cuenta, y lo que falta o no vale lo pone la escena de partida, también en la dirección.
    Sala 1: g, la generación; a, los años por generación; n, el año de nacimiento; z, los años que abarca el eje («lejos»,
    todo lo que hay). Sala 2: k, el puesto elegido del árbol de verdad; o m=pueblo y, del pueblo, t, d y s, el tamaño, el
    alcance y la tirada, y p y q, las personas elegidas, contadas desde 1. Sala 3: h, la generación; r, la tirada; x, el
@@ -744,27 +756,32 @@ function leer(str) {
 /* un entero escrito con cifras y dentro de sus límites; si no, lo de siempre */
 const entero = (v, a, b, def) => v != null && /^\d{1,6}$/.test(v) && +v >= a && +v <= b ? +v : def;
 function aplicar(o) {
+  const si = x => x ? o : {}, c = si(o.vista === 'cuenta'), p = si(o.vista === 'pueblo' && o.m === 'pueblo'), h = si(o.vista === 'herencia');
   S.vista = o.vista; A.on = false; S.rev = 0;
-  S.a = entero(o.a, ANOS.min, ANOS.max, ANOS.def);
-  S.n = entero(o.n, NACE.min, NACE.max, NACE.def); if ((S.n - NACE.min) % NACE.paso) S.n = NACE.def;
-  S.z = o.z === 'lejos' ? EJE.lejos : entero(o.z, EJE.min, EJE.lejos, EJE.cerca);
-  S.g = entero(o.g, G.min, gTope(), G.def); if (S.g > gVista(S.z)) S.z = zPara(S.g);     /* que la generación del enlace se vea */
-  S.modo = o.m === 'pueblo' ? 'pueblo' : 'real';
-  S.k = entero(o.k, 1, 2 ** (REAL.gen + 1) - 1, 0);
-  S.tam = entero(o.t, 0, 1e5, PUEBLO.tamDef); if (!PUEBLO.tam.includes(S.tam)) S.tam = PUEBLO.tamDef;
-  S.alc = o.d != null && o.d in ALC ? o.d : PUEBLO.alcance[0].id;
-  S.sem = entero(o.s, 1, PUEBLO.semillas, PUEBLO.semilla);
-  S.pa = entero(o.p, 1, S.tam, 0) - 1; S.pb = S.pa >= 0 ? entero(o.q, 1, S.tam, 0) - 1 : -1; if (S.pb === S.pa) S.pb = -1;
-  S.kh = entero(o.h, HERENCIA.min, HERENCIA.max, HERENCIA.def);
-  S.semh = entero(o.r, 1, HERENCIA.semillas, HERENCIA.semilla);
-  S.ph = entero(o.x, 0, 2 ** S.kh - 1, -1);
+  S.a = entero(c.a, ANOS.min, ANOS.max, ANOS.def);
+  S.n = entero(c.n, NACE.min, NACE.max, NACE.def); if ((S.n - NACE.min) % NACE.paso) S.n = NACE.def;
+  S.z = c.z === 'lejos' ? EJE.lejos : entero(c.z, EJE.min, EJE.lejos, EJE.cerca);
+  S.g = entero(c.g, G.min, gTope(), G.def); if (S.g > gVista(S.z)) S.z = zPara(S.g);     /* que la generación del enlace se vea */
+  S.modo = p.m || 'real';
+  S.k = entero(si(o.vista === 'pueblo' && S.modo === 'real').k, 1, 2 ** (REAL.gen + 1) - 1, 0);
+  S.tam = entero(p.t, 0, 1e5, PUEBLO.tamDef); if (!PUEBLO.tam.includes(S.tam)) S.tam = PUEBLO.tamDef;
+  S.alc = p.d != null && p.d in ALC ? p.d : PUEBLO.alcance[0].id;
+  S.sem = entero(p.s, 1, PUEBLO.semillas, PUEBLO.semilla);
+  S.pa = entero(p.p, 1, S.tam, 0) - 1; S.pb = S.pa >= 0 ? entero(p.q, 1, S.tam, 0) - 1 : -1; if (S.pb === S.pa) S.pb = -1;
+  S.kh = entero(h.h, HERENCIA.min, HERENCIA.max, HERENCIA.def);
+  S.semh = entero(h.r, 1, HERENCIA.semillas, HERENCIA.semilla);
+  S.ph = entero(h.x, 0, 2 ** S.kh - 1, -1);
 }
 function guardarLuego() { if (S.listo) S.guardar = performance.now() + 500; }
-function guardar() {
-  S.guardar = 0; const s = estado(); if (s === S.hash) return; S.hash = s;
-  try { history.replaceState(null, '', '#' + s); } catch (e) {}
-}
-addEventListener('hashchange', () => { const s = location.hash.slice(1), o = leer(s); if (!o || s === S.hash) return; S.hash = s; aplicar(o); setVista(S.vista); });
+function guardar() { S.guardar = 0; const s = estado(); if (s !== S.hash) escribirHash(s); }
+function escribirHash(s) { S.hash = s; try { history.replaceState(null, '', '#' + s); } catch (e) {} }
+/* la dirección pasa a decir lo que se ve: lo que pedía (pide) podía traer algo que no vale, o de otra sala */
+function corregirHash(pide) { const s = estado(); S.hash = s; if (pide !== s) escribirHash(s); }
+addEventListener('hashchange', () => {
+  const s = location.hash.slice(1), o = leer(s); if (!s || s === S.hash) return;
+  if (o) { cerrar(); cerrarRecorrido(true); aplicar(o); setVista(S.vista); }      /* un enlace que llega cierra lo que tape lo que trae */
+  corregirHash(s);
+});
 /* el enlace de idioma toma el hash de la página al pulsarlo: que esté al día */
 for (const ev of ['pointerdown', 'focusin']) document.addEventListener(ev, e => { if (S.guardar && e.target.closest && e.target.closest('.idioma')) guardar(); }, true);
 
@@ -867,7 +884,7 @@ addEventListener('keydown', e => {
   if (k === 'Escape') { if ($('dialog[open]')) cerrar(); else if (S.paso >= 0) cerrarRecorrido(); else soltar(); return; }
   if ($('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey || tag === 'input') return;
   if ((k === ' ' || k === 'Enter') && (tag === 'button' || tag === 'a')) return;
-  if (VISTA_TECLA[k]) setVista(VISTA_TECLA[k]);
+  if (VISTA_TECLA[k]) irSala(VISTA_TECLA[k]);
   else if (k === 'ArrowLeft' || k === 'ArrowRight') lados(k === 'ArrowRight' ? 1 : -1);
   else if (k === 'ArrowUp' || k === 'ArrowDown') vertical(k === 'ArrowUp' ? 1 : -1);
   else if (k === '+' || k === '-') { if (S.vista === 'cuenta') acercar(k === '+' ? 1 / 1.5 : 1.5); }
@@ -885,10 +902,10 @@ addEventListener('keydown', e => {
 $('.salas').addEventListener('keydown', e => {              /* pestañas: las flechas cambian de sala */
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
   const v = VISTAS[(VISTAS.indexOf(S.vista) + (e.key === 'ArrowRight' ? 1 : VISTAS.length - 1)) % VISTAS.length];
-  setVista(v); $('#t-' + v).focus();
+  irSala(v); $('#t-' + v).focus();
   e.preventDefault(); e.stopPropagation();
 });
-for (const v of VISTAS) $('#t-' + v).addEventListener('click', () => setVista(v));
+for (const v of VISTAS) $('#t-' + v).addEventListener('click', () => irSala(v));
 function alPulsar(sel, f) { $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.v) f(b.dataset.v); }); }
 alPulsar('#s-vista', v => irZ(EJE[v], true));
 alPulsar('#s-modo', setModo);
@@ -915,9 +932,13 @@ for (const b of $$('dialog .x')) b.addEventListener('click', () => b.closest('di
 for (const d of $$('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });
 
 /* ---------- pista inicial ---------- */
+/* Lo primero que se puede hacer. Solo en la escena de partida: quien llega por un enlace ya sabe a qué viene. Se va con el
+   primer cambio, o al rato, y no queda en la página */
 let hint = $('#hint');
-function quitarPista() { if (!hint) return; const h = hint; hint = null; h.classList.add('off'); setTimeout(() => h.remove(), 800); }
-setTimeout(quitarPista, 12000);
+function quitarPista(ya) {
+  if (!hint) return; const h = hint; hint = null; if (ya === true) { h.remove(); return; }
+  h.classList.add('off'); setTimeout(() => h.remove(), 800);
+}
 
 /* ---------- arranque ---------- */
 addEventListener('resize', measure);
@@ -941,11 +962,10 @@ if (document.fonts) {
   if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', otraLetra);
 }
 (function start() {
-  montarControles();
-  const o = leer(location.hash.slice(1));
-  if (o) { quitarPista(); aplicar(o); }
-  setVista(S.vista);
-  S.hash = location.hash.slice(1) || null; S.listo = true;
+  montarControles(); const pide = location.hash.slice(1), o = leer(pide);
+  if (o) aplicar(o); if (pide) quitarPista(true);
+  setVista(S.vista); if (hint) { hint.classList.remove('off'); setTimeout(quitarPista, 12000); }
+  if (pide) corregirHash(pide); S.listo = true;
 })();
 requestAnimationFrame(frame);
 })();

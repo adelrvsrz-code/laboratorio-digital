@@ -48,7 +48,7 @@
 
 <section class="dock" id="dock" role="tabpanel" aria-labelledby="t-pieza">
   <div class="fila" id="f-precio">
-    <div class="campo" id="c-p"><label for="r-p">{{t:mando}}</label><input type="range" id="r-p" step="1"><output id="o-p" for="r-p"></output></div>
+    <div class="campo" id="c-p"><label for="r-p">{{t:mando}}</label><input type="range" id="r-p" step="1"><output id="o-p" for="r-p" aria-hidden="true"></output></div>
     <div class="chips" id="mapas" role="group" aria-label="{{t:mapas}}"></div>
     <div class="chips" id="capas" role="group" aria-label="{{t:capas}}">
       <button type="button" class="chipb conmuta" id="b-ci" aria-pressed="false">{{t:circulos}}</button>
@@ -65,7 +65,7 @@
     </div>
   </div>
   <div class="fila" id="f-cascara">
-    <div class="campo" id="c-r"><label for="r-r">{{t:radio}}</label><input type="range" id="r-r" step="1"><output id="o-r" for="r-r"></output></div>
+    <div class="campo" id="c-r"><label for="r-r">{{t:radio}}</label><input type="range" id="r-r" step="1"><output id="o-r" for="r-r" aria-hidden="true"></output></div>
     <div class="chips sec" id="marcas" role="group" aria-label="{{t:marcas}}"></div>
     <div class="chips" id="modos" role="group" aria-label="{{t:modos}}">
       <button type="button" class="chipb" data-v="cortar" aria-pressed="false">{{t:modo.cortar}}</button>
@@ -74,11 +74,12 @@
   </div>
   <div class="pie">
     <p class="lectura" id="lectura"></p>
+    <p class="sr" id="lec-mas" hidden></p>
   </div>
 </section>
 
 <div id="hint" class="off">{{t:pista}}</div>
-<div id="live" class="sr" role="status" aria-live="polite"></div>
+<div id="live" class="sr" role="status" aria-live="polite" aria-atomic="false"></div>
 
 <dialog id="d-help" class="help" aria-label="{{t:ayuda}}">
   <button class="x" aria-label="{{t:cerrar}}">×</button>

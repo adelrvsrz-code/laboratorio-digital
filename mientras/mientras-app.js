@@ -60,8 +60,9 @@ const pagina = (c, lugar, l) => FUENTES[c] ? FUENTES[c][1] : MTT.pagina(LUGARES,
 
 /* ---------- estado ---------- */
 /* c: el año que hay bajo el corte, en la cuenta seguida y con decimales; z: cuántos años se ven de lado a lado; corte: lo que
-   dura, un año o una vida; sel: lo elegido, un estado o un reinado (y entonces el corte dura lo que él) o un suceso */
-const S = { W: 1, H: 1, mob: false, low: false, ancha: false, c: 1492.5, z: EJE.ini, corte: 'ano', sel: null, raton: null, paso: -1, dirty: true, lee: true, guardar: 0, listo: false, hash: null, mio: null, cajas: [0, 0], remide: 0, voz: 0, vozDe: null, todo: false, esperan: 0, nsub: DEFECTO.length };
+   dura, un año o una vida; sel: lo elegido, un estado o un reinado (y entonces el corte dura lo que él) o un suceso. mio: lo que
+   el visitante tenía a la vista, mientras dura el recorrido; suyo: lo último que se ha guardado; dicho y espera: decir() */
+const S = { W: 1, H: 1, mob: false, low: false, ancha: false, c: 1492.5, z: EJE.ini, corte: 'ano', sel: null, raton: null, paso: -1, dirty: true, lee: true, guardar: 0, listo: false, hash: null, mio: null, suyo: null, cajas: [0, 0], remide: 0, voz: 0, dicho: null, espera: null, todo: false, esperan: 0, nsub: DEFECTO.length };
 const G = { top: 0, bot: 1 };                    /* el hueco entre la cabecera y el pie */
 const L = {};                                    /* dónde va cada cosa: lo pone disponer() */
 const V = { ir: null, v: 0 };                    /* adónde se va, y el impulso que deja el dedo */
@@ -492,7 +493,7 @@ function tope() { S.z = clamp(S.z, EJE.zMin, EJE.zMax); S.c = clamp(S.c, MTT.num
 function irA(c, z, ms = EJE.ms) {
   V.v = 0; c = clamp(c, MTT.num(EJE.min) + .5, hoy + .5); z = clamp(z || (V.ir ? V.ir.z : S.z), EJE.zMin, EJE.zMax);
   if (calma.matches || !ms) { S.c = c; S.z = z; V.ir = null; } else V.ir = { c0: S.c, z0: S.z, c, z, t: 0, ms };
-  S.dirty = S.lee = true; guardarLuego();
+  S.dirty = S.lee = true; quitarPista(); guardarLuego();
 }
 const destino = () => V.ir ? V.ir.c : S.c;
 function acercar(k) { irA(destino(), (V.ir ? V.ir.z : S.z) * k, 260); }
@@ -689,9 +690,13 @@ q.addEventListener('input', buscar);
 q.addEventListener('keydown', e => { if (e.key === 'Enter') { const b = $('button', res); if (b) b.click(); e.preventDefault(); } });
 
 /* ---------- recorrido guiado ---------- */
-/* Cada parada pone su año, su escala y su corte, y lo que no dice vuelve a lo de siempre */
+/* Cada parada pone su año, su escala y su corte, y lo que no dice vuelve a lo de siempre. Lo que el visitante tenía a la vista se
+   guarda aparte mientras dura (S.mio), y vuelve al cerrarlo, a mitad o al final; sus lugares no hace falta, que con el recorrido
+   no se tocan (ponerLugares) */
 function irPaso(i) {
-  const p = RECORRIDO[i], t = T.pasos[p.id], nuevo = S.paso < 0; S.paso = i;
+  const p = RECORRIDO[i], t = T.pasos[p.id], nuevo = S.paso < 0;
+  if (nuevo) { if (S.guardar) guardar(); S.mio = { c: Math.floor(destino()) + .5, z: V.ir ? V.ir.z : S.z, corte: S.corte, sel: S.sel, todo: antesDeTodo }; }
+  S.paso = i;
   txt($('#c-num'), prose(T.f.paso(i + 1, RECORRIDO.length))); txt($('#c-tit'), prose(t.n)); txt($('#c-txt'), prose(t.d));
   $('#c-prev').disabled = i === 0; txt($('#c-next'), i === RECORRIDO.length - 1 ? T.ui['fin'] : T.ui['siguiente']);
   cartela.classList.add('open'); root.classList.add('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'true'); quitarPista(); measure();
@@ -699,9 +704,13 @@ function irPaso(i) {
   if (p.e) elegir(DE[p.e[0]].E.find(e => e.id === p.e[1]), z); else if (p.h) elegir(H[p.h], z); else { S.sel = null; irA(z >= EJE.zMax ? entera(MTT.num(p.y) + .5) : MTT.num(p.y) + .5, z); }      /* la parada que lo enseña todo, con el año que lo deja ver entero en esta pantalla */
   if (nuevo) $('#c-next').focus({ preventScroll: true });                               /* el foco entra en la cartela y, al cerrarla, vuelve a su botón */
 }
-function cerrarRecorrido() {
-  if (S.paso < 0) return; S.paso = -1; cartela.classList.remove('open'); root.classList.remove('con-cartela');
-  const b = $('#b-tour'); b.setAttribute('aria-pressed', 'false'); measure(); guardarLuego(); b.focus({ preventScroll: true });
+/* sigue: si se cierra porque llega un enlace, y lo que se ve lo pone él */
+function cerrarRecorrido(sigue) {
+  if (S.paso < 0) return; const { c, z, corte, sel, todo } = S.mio, b = $('#b-tour'), dentro = cartela.contains(document.activeElement);
+  S.mio = null; S.paso = -1; S.corte = corte; S.sel = sel; antesDeTodo = todo;
+  cartela.classList.remove('open'); root.classList.remove('con-cartela'); b.setAttribute('aria-pressed', 'false'); measure();
+  if (sigue !== true) { irA(c, z); corregirHash(location.hash.slice(1)); }
+  if (sigue !== true || dentro) b.focus({ preventScroll: true });
 }
 const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irPaso(S.paso + 1);
 
@@ -713,8 +722,9 @@ const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irP
    (MTT.abre), al llegar (start) y con la página ya abierta (aplicar). Los que trae se buscan en el catálogo (MTT.pide): lo que
    no es un lugar no cuenta, y con menos de dos no valen. Los del visitante (MIOS) van aparte: vuelven con la dirección sin
    enlace, solo los cambia él al quitar o poner (mudar), y abrir un enlace no los toca. Por eso lo que se guarda no es lo que
-   va en el hash, sino lo mismo con sus lugares: estado(MIOS) */
-function estado(q = QUIERE) {
+   va en el hash, sino lo mismo con sus lugares: estado(MIOS). La dirección dice siempre lo que se ve: con el recorrido, los
+   lugares de partida; y lo que un enlace pide y no vale, lo corrige (corregirHash) */
+function estado(q = S.paso >= 0 ? DEFECTO : QUIERE) {
   const s = S.sel, c = V.ir ? V.ir.c : S.c, z = Math.round(V.ir ? V.ir.z : S.z), p = [String(MTT.ano(Math.floor(c)))];
   if (z !== EJE.ini) p.push('z=' + z); if (S.corte === 'vida' && !s) p.push('v=vida');
   if (s) p.push(s.tipo === 'h' ? 'e=' + s.id : 's=' + s.lugar + '.' + s.id);
@@ -737,11 +747,14 @@ function aplicar(o) {
 }
 function guardarLuego() { if (S.listo) S.guardar = performance.now() + 500; }
 function guardar() {
-  S.guardar = 0; const s = estado(), m = estado(MIOS); if (s === S.hash && m === S.mio) return;
-  if (s !== S.hash) { S.hash = s; try { history.replaceState(null, '', '#' + s); } catch (e) {} }
-  S.mio = m; try { localStorage.setItem(CLAVE, m); } catch (e) {}
+  S.guardar = 0; const s = estado(), m = estado(MIOS); if (s === S.hash && m === S.suyo) return;
+  if (s !== S.hash) escribirHash(s);
+  if (S.mio) return;      /* por donde pasa el recorrido no es donde se dejó */
+  S.suyo = m; try { localStorage.setItem(CLAVE, m); } catch (e) {}
 }
-addEventListener('hashchange', () => { const s = location.hash.slice(1), o = leer(s); if (!o || s === S.hash) return; S.hash = s; aplicar(o); });
+function escribirHash(s) { S.hash = s; try { history.replaceState(null, '', '#' + s); } catch (e) {} }
+function corregirHash(pide) { const s = estado(); if (pide !== s) escribirHash(s); else S.hash = s; }
+addEventListener('hashchange', () => { const s = location.hash.slice(1), o = leer(s); if (!s || s === S.hash) return; if (o) { quitarPista(); cerrarRecorrido(true); aplicar(o); } corregirHash(s); });
 /* el enlace de idioma toma el hash de la página al pulsarlo: que esté al día */
 for (const ev of ['pointerdown', 'focusin']) document.addEventListener(ev, e => { if (S.guardar && e.target.closest && e.target.closest('.idioma')) guardar(); }, true);
 
@@ -760,6 +773,18 @@ function seguir(dt) {
     tope(); S.dirty = S.lee = true; if (Math.abs(V.v) * ppa() < .03) { V.v = 0; asentar(); }
   }
 }
+/* El texto para un lector de pantalla se dice cada vez que el corte se detiene en una lectura que no se ha dicho, se haya llegado
+   como se haya llegado: con el teclado, arrastrando, con la rueda, con un botón o por un enlace. Se espera a que pare, para no
+   decir cada año por el que pasa. Lo de antes se borra en cuanto deja de ser lo que se ve, y a los cinco segundos se vacía: en la
+   página no queda una segunda lectura escondida, que lo que dice está en la lectura y en la lista de lugares. La de entrada no se
+   anuncia: está escrita en la página. S.dicho: la última que se ha dicho, o la de entrada; S.espera: la que está por decir, ''
+   mientras el corte se mueve y null si no hay ninguna */
+function decir(que, quieto) {
+  if (S.dicho === null) S.dicho = que;
+  const pide = que === S.dicho ? null : quieto ? que : '', voz = $('#live'); if (pide === S.espera) return;
+  S.espera = pide; clearTimeout(S.voz); txt(voz, '');
+  if (pide) S.voz = setTimeout(() => { S.dicho = pide; S.espera = null; txt(voz, llano(lecturas()[4])); S.voz = setTimeout(() => txt(voz, ''), 5000); }, 700);
+}
 /* al soltar, el corte se queda en mitad del año que marca */
 function asentar() { const c = anoDe() + .5; if (Math.abs(c - S.c) * ppa() > .5) irA(c, 0, 160); else { S.c = c; S.dirty = true; } guardarLuego(); }
 let previo = 0;
@@ -768,17 +793,11 @@ function frame(t) {
   if (S.lee) { S.lee = false; leer1(); if (!S.low && movido(dock, 'top', 1)) measure(true); }
   if (S.dirty) { S.dirty = false; draw(); }
   if (S.guardar && t > S.guardar && !V.ir && !V.v) guardar();
-  /* El texto para un lector de pantalla se renueva cada vez que el corte se detiene en una lectura que no se ha dicho, se haya
-     llegado como se haya llegado: con el teclado, arrastrando, con la rueda, con un botón o por un enlace. Se espera a que pare,
-     para no decir cada año por el que pasa; la de entrada no se anuncia: está escrita en la página */
-  const que = corte().join() + '|' + (S.sel ? S.sel.tipo + S.sel.id : '');
-  if (dicha === null) dicha = que;
-  if (V.ir || V.v || dedos.size) { S.voz = 0; S.vozDe = null; } else if (que !== dicha && que !== S.vozDe) { S.vozDe = que; S.voz = t + 700; }
-  if (S.voz && t > S.voz) { S.voz = 0; S.vozDe = null; dicha = que; txt($('#live'), llano(lecturas()[4])); }
+  decir(corte().join() + '|' + (S.sel ? S.sel.tipo + S.sel.id : ''), !V.ir && !V.v && !dedos.size);
   const p = enTodo(); if (p !== S.todo) { S.todo = p; bTodo.setAttribute('aria-pressed', String(p)); } if (!p && !V.ir) antesDeTodo = null;
   requestAnimationFrame(frame);
 }
-let dicha = null; const bTodo = $('#b-todo');
+const bTodo = $('#b-todo');
 
 /* ---------- entrada ---------- */
 /* Lo que hay en un punto, a r píxeles como mucho: gana lo más cercano y, a igual distancia, un suceso. Con el dedo, una banda que
@@ -896,7 +915,7 @@ for (const b of $$('dialog .x')) b.addEventListener('click', () => b.closest('di
 }
 
 /* ---------- pista ---------- */
-/* La primera vez se dice que el tiempo se arrastra. Se va al primer gesto, o al rato. No tapa nada escrito: se pone, midiendo
+/* La primera vez se dice que el tiempo se arrastra. Se va con el primer cambio, o al rato. No tapa nada escrito: se pone, midiendo
    sobre lo que se acaba de dibujar (CAJAS), en el renglón de la fila más cercana al centro que tenga sitio a continuación de sus
    rótulos; y si ninguna lo tiene, donde menos tape. tapa(): los píxeles de letra que quedarían debajo, con 8 de aire a los lados
    de cada rótulo; de una caja, los 2 de arriba son el hueco que deja la letra sobre sus mayúsculas, y no cuentan */
@@ -934,9 +953,9 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => meas
 /* un peso de letra que solo usa el dibujo se pide al escribir con él y llega cuando ya está pintado: hay que volver a medir y pintar */
 if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => measure());
 (function start() {
-  measure(); const o = leer(location.hash.slice(1)); let g = null; try { g = leer(localStorage.getItem(CLAVE)); } catch (e) {}
+  measure(); const pide = location.hash.slice(1), o = leer(pide); let g = null; try { g = leer(localStorage.getItem(CLAVE)); } catch (e) {}
   MIOS = MTT.abre(g ? g.l : undefined, ORDEN, DEFECTO);      /* los del visitante: los que dejó guardados o, si no dejó ninguno, los de partida */
-  aplicar(o || g || leer(EJE.entrada)); S.hash = location.hash.slice(1) || null; S.listo = true; if (!o && !g) darPista();      /* con enlace, lo que dice el enlace; sin él, donde uno lo dejó, con sus lugares */
+  aplicar(o || g || leer(EJE.entrada)); if (pide) corregirHash(pide); S.listo = true; if (!pide && !g) darPista();      /* con enlace, lo que dice el enlace; sin él, donde uno lo dejó, con sus lugares */
 })();
 requestAnimationFrame(frame);
 })();
