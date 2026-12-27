@@ -325,8 +325,8 @@ function dibDiagrama() {
     for (const s of [ejes + '   ·   ' + marca, ejes, marca]) if (izq + ctx.measureText(s).width <= o.x + o.w) { rotulo(s, o.x + o.w, o.y + 13, hexA('#99a2cc', .85), 'right'); break; } }
   ctx.save(); ctx.beginPath(); ctx.rect(o.x, o.y + cab, o.w, o.h - cab); ctx.clip();
   /* la luz que sale con la nave, y la estrella */
-  { const s = Math.min(tMax - a[0], Math.max(xMax - a[1], 0)); if (s * k > 24) { const q = P([a[0] + s, a[1] + s]); ctx.setLineDash([2, 5]); ctx.strokeStyle = 'rgba(255,209,102,.55)'; ctx.lineWidth = 1.2; seg(pa, q); ctx.setLineDash([]);
-      fuente(10.5); const m = P([a[0] + s * .82, a[1] + s * .82]); rotulo(T.ui['cv.luz'], m[0] + (hor ? -4 : 7), m[1] + (hor ? -6 : 4), 'rgba(255,209,102,.8)', hor ? 'right' : 'left'); } }
+  const luz = f => { const s = Math.min(tMax - a[0], Math.max(xMax - a[1], 0)) * f; return P([a[0] + s, a[1] + s]); }, hayLuz = Math.abs(luz(1)[0] - pa[0]) > 24;
+  if (hayLuz) { ctx.setLineDash([2, 5]); ctx.strokeStyle = 'rgba(255,209,102,.55)'; ctx.lineWidth = 1.2; seg(pa, luz(1)); ctx.setLineDash([]); }
   ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(153,162,204,.6)'; ctx.lineWidth = 1.2; seg(P(e0), P(e1)); ctx.setLineDash([]);
   /* el ahora de la nave: de cada cumpleaños de a bordo al momento de casa que la nave llama «ahora»; en la media
      vuelta hay dos, y entre uno y otro, los años que se salta */
@@ -382,7 +382,12 @@ function dibDiagrama() {
   } else fuera([.5, .25, .75, .1, .9].map(en), 15, sCasa, TINTA, 'rgba(238,240,255,.25)', nc);
   fuente(10.5);
   { const p = P(e0), s = T.ui['cv.estrella'], wt = ctx.measureText(s).width; const x = hor ? p[0] + 6 : clamp(p[0] - wt / 2, o.x + 2, o.x + o.w - wt - 2), y = hor ? p[1] - 6 : p[1] + 14;
-    if (y > o.y + cab + 10 && y < o.y + o.h - 2 && Math.hypot(p[0] - pa[0], p[1] - pa[1]) > 30) rotulo(s, x, y, hexA('#99a2cc', .9)); }
+    if (y > o.y + cab + 10 && y < o.y + o.h - 2 && Math.hypot(p[0] - pa[0], p[1] - pa[1]) > 30) { rotulo(s, x, y, hexA('#99a2cc', .9)); puestos.push([x, y - 9, x + wt, y + 3]); } }
+  /* el del rayo de luz, el último: a lo largo de su línea, en el primer sitio donde no pisa a los demás */
+  if (hayLuz) { const s = T.ui['cv.luz'], wt = ctx.measureText(s).width;
+    for (const f of [.82, .7, .58, .46, .94]) { const p = luz(f), x = hor ? p[0] - 4 - wt : p[0] + 7, y = p[1] + (hor ? -6 : 4);
+      if (x < o.x || x + wt > o.x + o.w || y < o.y + cab + 10 || puestos.some(q => x - 3 < q[2] && x + wt + 3 > q[0] && y - 11 < q[3] && y + 5 > q[1])) continue;
+      rotulo(s, x, y, 'rgba(255,209,102,.8)'); break; } }
 }
 
 function draw() {

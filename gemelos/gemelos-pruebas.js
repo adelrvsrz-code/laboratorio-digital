@@ -22,6 +22,7 @@ const rotulos = p => p.eval(async () => {
   C.fillText = function (s, x, y) { if (this.canvas.id === 'scene') { const m = this.measureText(s); l.push({ s: M.T(s), l: x - m.actualBoundingBoxLeft, r: x + m.actualBoundingBoxRight, t: y - m.actualBoundingBoxAscent, b: y + m.actualBoundingBoxDescent }); } return fillText.apply(this, arguments); };
   dispatchEvent(new Event('resize')); for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame); Object.assign(C, { fillText, clearRect }); return l;
 });
+const pisa = (a, b, x = 1) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > x && Math.min(a.b, b.b) - Math.max(a.t, b.t) > x;
 const tics = async p => (await rotulos(p)).map(x => x.s).filter(s => /^\d.* tic/.test(s)).join(' y ');
 const frases = s => (s.match(/.+?\.(?= |$)/g) || []).map(x => x.trim());
 /* un sitio de la gráfica de la sala 1, en partes del ancho y del alto del hueco que deja la interfaz: en las anchas está a la derecha; en las altas, abajo */
@@ -184,7 +185,7 @@ module.exports = {
         await p.eval(() => history.replaceState(null, '', location.pathname)); await p.recarga(); await t.quieto(p, 300); const r = await ve(p), z = await hay(p); t.exige(r.hash !== 'luz' && !z, `al volver se ve #${r.hash}, y sale «${z}»`, p);
       });
     }), ...[t.MESA, raton(1920, 1000), raton(1024, 768), t.MOVIL, dedo(360, 640), dedo(390, 844), dedo(412, 915), dedo(768, 1024), dedo(844, 390), dedo(740, 360)].map(m => t.usa(m, { calma: true }, async p => {
-      await t.quieto(p, 300); const en = `a ${m.ancho} × ${m.alto}`, pisa = (a, b, x = 1) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > x && Math.min(a.b, b.b) - Math.max(a.t, b.t) > x;
+      await t.quieto(p, 300); const en = `a ${m.ancho} × ${m.alto}`;
       const mira = async donde => {
         const l = await rotulos(p), [nombres, h, mandos, limites] = await p.eval(() => { const M = window.__mira, caja = e => { const q = e.getBoundingClientRect(); return { s: M.T(e.textContent) || e.id, l: q.left, r: q.right, t: q.top, b: q.bottom }; }, h = document.getElementById('hint'); return [[...Object.values(T.velocidades), ...['cv.c', 'cv.exacta', 'cv.aprox'].map(k => T.ui[k])].map(M.T), h && !h.classList.contains('off') ? caja(h) : null, M.qq('button,input,output,a,#lectura').filter(e => e.getClientRects().length).map(caja), [M.q('.arriba').getBoundingClientRect().bottom, M.q('#dock').getBoundingClientRect().top]]; });
         const c = l.find(x => x.s === 'c'), yc = (c.t + c.b) / 2, son = l.filter(x => nombres.includes(x.s)), mal = [...son.filter(x => x.t < yc - 1 && x.b > yc + 1 && x.r > c.r).map(x => `«${x.s}» está tachado`), ...son.flatMap((x, i) => son.slice(i + 1).filter(y => pisa(x, y)).map(y => `«${x.s}» y «${y.s}» se pisan`))];
@@ -195,5 +196,14 @@ module.exports = {
       };
       await mira('al abrir'); for (const id of await p.eval(() => VELOCIDADES.map(o => o.id))) { await ir(t, p, 'luz&vel=' + id); await mira('con #luz&vel=' + id); }
     }))]),
+    /* En la sala 2 los rótulos se mueven con el punto de vista, y cada uno busca su sitio: ninguno pisa a otro ni se sale del dibujo. */
+    'los rótulos del viaje no se pisan': t => Promise.all([t.MESA, raton(1280, 640), t.MOVIL, dedo(390, 844), dedo(375, 667), dedo(768, 1024), dedo(844, 390)].map(m => t.usa(m, { hash: 'viaje', calma: true }, async p => {
+      await t.quieto(p, 300); const [luz, arriba, pie] = await p.eval(() => [T.ui['cv.luz'], document.querySelector('.arriba').getBoundingClientRect().bottom, document.querySelector('#dock').getBoundingClientRect().top]); let hay = 0;
+      for (const x of ['', '&desde=ida', '&desde=vuelta', '&capa=ahora', '&capa=luz', '&desde=ida&capa=ahora', '&desde=vuelta&capa=luz', '&v=0.1&d=20', '&v=0.99&d=1', '&v=0.6&d=8&desde=ida']) {
+        await ir(t, p, 'viaje' + x); const l = await rotulos(p), en = `a ${m.ancho} × ${m.alto}, en #viaje${x},`, mal = [...l.flatMap((a, i) => l.slice(i + 1).filter(b => pisa(a, b)).map(b => `«${a.s}» y «${b.s}» se pisan`)), ...l.filter(a => a.l < 0 || a.r > m.ancho || a.t < arriba - 1 || a.b > pie + 30).map(a => `«${a.s}» se sale`)]; hay += l.some(a => a.s === luz);
+        t.exige(l.length > 2 && !mal.length, `${en} ${mal.slice(0, 3).join('; ') || 'solo hay ' + l.map(a => a.s).join(', ')}`, p);
+      }
+      t.exige(hay > 6, `a ${m.ancho} × ${m.alto}, el rayo de luz solo lleva su nombre en ${hay} de diez escenas`, p);
+    }))),
   },
 };
