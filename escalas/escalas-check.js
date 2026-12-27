@@ -246,10 +246,10 @@ if (!tpl.includes('<html lang="{{LANG}}">')) fail('la plantilla debe declarar el
   else {
     const G = vm.runInNewContext(`(() => {
       let ahora = 0; const cajon = {}, escrito = [], oye = {}, nada = () => {}, addEventListener = (n, f) => { oye[n] = f; }, document = { addEventListener }, performance = { now: () => ahora }, location = { hash: '' };
-      const localStorage = { getItem: k => k in cajon ? cajon[k] : null, setItem: (k, v) => { cajon[k] = String(v); escrito.push(cajon[k]); } }, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), byId = {}, logFor = () => 0;
-      const rankOf = nada, stopTour = nada, select = nada, asienta = nada, layout = nada, processQueue = nada, drawScene = nada, requestAnimationFrame = nada, S = { min: -40, max: 40, logS: 0, target: 0, lastT: 0, frame: 0, dirty: true, saveAt: 0, saved: null, tour: false };
+      const avanza = nada, localStorage = { getItem: k => k in cajon ? cajon[k] : null, setItem: (k, v) => { cajon[k] = String(v); escrito.push(cajon[k]); } }, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), byId = {}, logFor = () => 0;
+      const reduced = false, pide = nada, ponHash = nada, hideHint = nada, setTimeout = nada, hint = { classList: { remove: nada } }, select = nada, asienta = nada, layout = nada, processQueue = nada, drawScene = nada, requestAnimationFrame = nada, S = { min: -40, max: 40, logS: 0, target: 0, lastT: 0, frame: 0, dirty: true, saveAt: 0, saved: null, tour: false };
       ${guarda}${sale}${bucle}
-      return { oye: n => oye[n] && oye[n](), saca: () => escrito.splice(0).join(' '), mueve: v => { S.target = v; },
+      return { oye: n => oye[n] && oye[n](), saca: () => escrito.splice(0).join(' '), mueve: v => { S.target = v; }, recorre: si => { S.tour = si; },
         pasan: ms => { for (const fin = ahora + ms; ahora < fin;) frame(ahora += 16); }, reabre: () => { S.logS = S.target = 0; ${abre} return [S.logS, S.target].join(); } }; })()`);
     const guardado = (que, v) => { const h = G.saca(); if (h !== v) fail('escalas-app.js: ' + que + ' (ha guardado «' + h + '» y se esperaba «' + v + '»)'); };
     G.oye('pagehide'); guardado('una pestaña que no se ha llegado a ver no tiene nada que guardar', '');
@@ -257,30 +257,40 @@ if (!tpl.includes('<html lang="{{LANG}}">')) fail('la plantilla debe declarar el
     G.mueve(.003); G.pasan(48); G.mueve(.0052); G.pasan(2000); guardado('lo que se movió justo antes de parar también se guarda, aunque sea poco', '0.0052');
     if (G.reabre() !== '0.0052,0.0052') fail('escalas-app.js: al volver a abrirse no lee la posición que guardó');
     G.pasan(5000); guardado('si nada se mueve, no vuelve a guardar', '');
+    G.recorre(true); G.mueve(1.5); G.pasan(2000); G.oye('pagehide'); guardado('por donde pasa el recorrido no es donde se dejó', ''); G.mueve(.0052); G.recorre(false); G.pasan(2000); guardado('tras el recorrido, si se vuelve al mismo sitio, tampoco guarda', '');
     for (const [n, v] of [['pagehide', 3.25], ['visibilitychange', 4.5]]) { G.mueve(v); G.oye(n); guardado('al salir o al cambiar de pestaña («' + n + '») guarda sin esperar adonde se iba', String(v)); }
   }
 }
-/* Dónde se está se anuncia al asentarse el movimiento, venga de donde venga; al abrir la página no se dice nada, ni se repite lo que ya
-   cuenta la ficha abierta (NOTAS). Se prueba la función de verdad con un reloj de mentira */
+/* Lo que se ve se dice con una sola frase al asentarse el movimiento, venga de donde venga, o al abrirse una ficha; lo de antes se borra en el
+   acto y lo dicho se vacía a los pocos segundos. Al abrir la página no se dice nada, ni se repite lo ya dicho (NOTAS). Se prueban las
+   funciones de verdad con un reloj de mentira */
 {
-  const voz = (/\nlet voz = 0, dicho = null;\nfunction asienta\(\) \{\n[^]*?\n\}\n/.exec(app) || [''])[0];
-  if (!voz || !/if \(S\.dirty\) \{ layout\(\); asienta\(\); S\.dirty = false; \}/.test(app) || !/\ndicho = S\.target;\nrequestAnimationFrame\(frame\);/.test(app) || !/id="live" class="sr" role="status" aria-live="polite"/.test(tpl)) fail('escalas-app.js: falta anunciar dónde se está cuando el movimiento se asienta (asienta y #live)');
+  const voz = (/\nconst live = \$\('#live'\);[^\n]*\nfunction callar\(\)[^]*?\nfunction frase\(\) \{\n[^]*?\n\}\n/.exec(app) || [''])[0];
+  if (!voz || !/if \(S\.dirty\) \{ layout\(\); asienta\(\); S\.dirty = false; \}/.test(app) || !/\ndicho = va = donde\(\);\nrequestAnimationFrame\(frame\);/.test(app) || !/id="live" class="sr" role="status" aria-live="polite"/.test(tpl)) fail('escalas-app.js: falta anunciar lo que se ve cuando el movimiento se asienta (asienta, frase y #live)');
+  else if (/<aside id="panel"[^>]*aria-live/.test(tpl)) fail('la ficha no es una región viva: lo que dice lo dice #live, entero y una vez');
   else {
     const V = vm.runInNewContext(`(() => {
-      let espera = null; const setTimeout = f => { espera = f; return 1; }, clearTimeout = () => { espera = null; }, el = {}, $ = id => el[id] || (el[id] = { textContent: id }), logFor = o => o.k, rankOf = x => x, S = { target: 0, sel: null, objs: [{ n: 'cero' }, { n: 'uno' }, { n: 'dos' }] };
-      ${voz} dicho = S.target;
-      return (v, sel) => { S.target = v; S.sel = sel; $('#live').textContent = ''; asienta(); asienta(); espera(); return $('#live').textContent; }; })()`);
+      let espera = null; const setTimeout = (f, ms) => { espera = { f, ms }; return 1; }, clearTimeout = () => { espera = null; }, el = {}, $ = id => el[id] || (el[id] = { textContent: '' });
+      const O = { 1: { n: 'uno', sub: 'largo', d: 'Es uno.' }, 2: { n: 'dos', sub: 'alto', d: 'Es dos.' } }, S = { target: 0, sel: null, tour: false }, foco = x => x, lectura = x => ({ o: O[x], ri: 0, cifra: x + ' m', luz: 'Luz' }), T = { realms: { r: ['Reino'] } }, REALMS = [[0, 'r']], luzDe = () => 'Tarda.';
+      ${voz} dicho = va = donde();
+      return { va: (x, ficha, tour) => { S.target = x; S.sel = ficha ? O[ficha] : null; S.tour = !!tour; asienta(); asienta(); return live.textContent; }, pasa: ms => { if (espera && espera.ms <= ms) { const { f } = espera; espera = null; f(); } return live.textContent; } }; })()`);
     const dice = (que, v, s) => { if (v !== s) fail('escalas-app.js: ' + que + ' (dice «' + v + '»)'); };
-    dice('al abrirse no anuncia nada', V(0, null), ''); dice('entre dos objetos anuncia la escala y la cifra', V(.5, null), '#realm-name: #sc-big. #sc-light.'); dice('parado en un objeto dice cuál es', V(1, null), 'uno. #realm-name: #sc-big. #sc-light.');
-    dice('no repite lo que cuenta la ficha abierta', V(2, { k: 2 }), ''); dice('sin moverse no vuelve a anunciar', V(2, null), '');
+    V.va(0); dice('al abrirse no anuncia nada', V.pasa(9e3), ''); V.va(.5); dice('mientras se mueve calla', V.pasa(100), ''); dice('entre dos objetos anuncia la escala y la cifra', V.pasa(1e3), 'Reino: 0.5 m. Luz.');
+    dice('repintar no lo borra', V.va(.5), 'Reino: 0.5 m. Luz.'); dice('con el cambio se borra en el acto', V.va(1), ''); dice('parado en un objeto dice cuál es', V.pasa(1e3), 'uno. Reino: 1 m. Luz.'); dice('a los tres segundos sigue ahí', V.pasa(3e3), 'uno. Reino: 1 m. Luz.'); dice('y a los pocos segundos se vacía', V.pasa(6e3), '');
+    V.va(2, 2); dice('la ficha se dice entera', V.pasa(1e3), 'dos. 2 m, alto. Es dos. Tarda.'); V.va(2); dice('al cerrarla no repite nada', V.pasa(1e3), ''); V.va(2.5, 2); dice('con la ficha abierta y en otro sitio dice el sitio', V.pasa(1e3), 'Reino: 2.5 m. Luz.');
+    V.va(1, 1, true); dice('en el recorrido, solo el nombre y la cifra', V.pasa(1e3), 'uno. Reino: 1 m. Luz.');
   }
 }
+/* un rótulo se mide con su letra, y cada peso llega cuando llega: al llegar se vuelven a medir, o se pisan o se cortan (NOTAS) */
+if (!/\nconst letras = \(\) => \{ medirRotulos\(\); bordes\(\); \};/.test(app) || !/document\.fonts\.ready\.then\(letras\)/.test(app) || !/document\.fonts\.addEventListener\('loadingdone', letras\)/.test(app)) fail('escalas-app.js debe volver a medir los rótulos y los bordes cuando llega una tipografía (fonts.ready y loadingdone)');
 const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]))];
 const uiApp = [...new Set([...app.matchAll(/T\.ui\[['"]([^'"]+)['"]\]/g)].map(m => m[1]))];
 const fApp = [...new Set([...app.matchAll(/T\.f\.(\w+)/g)].map(m => m[1]))];
 /* el buscador compara lo que se teclea, con espacios normales, con textos que `prose` ya ha afinado: norm los iguala */
 const norm = vm.runInNewContext((/\nconst norm = (s => .*);\n/.exec(app) || [])[1] || 'null');
 if (typeof norm !== 'function') fail('no encuentro en escalas-app.js la función norm del buscador');
+/* la cifra grande y la notación científica, que van juntas en la ficha y en el pie, se redondean igual */
+const cienDe = vm.runInNewContext('(withUnit, sci) => ' + ((/\nconst cien = (m => .*);\n/.exec(app) || [])[1] || 'null'));
 
 /* 3. textos: un archivo por idioma; el español es la referencia y los demás deben tener las mismas claves */
 const base = {}; vm.createContext(base);
@@ -293,7 +303,9 @@ for (const lang of langs) {
   const err = (...a) => fail(file + ':', ...a);
   if (T.lang !== lang) err('declara el idioma', T.lang);
   if (!base.BASEFMT.REG[lang]) { err('base-fmt.js no tiene configuración regional para', lang); continue; }
-  const { prose } = base.BASEFMT(lang);
+  const { prose, withUnit, sci, fmtLen } = base.BASEFMT(lang), cien = cienDe(withUnit, sci), cifras = s => s.split(/×|[a-zµ]/i)[0].replace(/\D/g, '').replace(/^0+/, '');
+  if (!cien) err('no encuentro en escalas-app.js la función cien de la notación científica');
+  else for (const o of OBJECTS) { const a = fmtLen(o.s), b = cien(o.s), n = Math.min(3, cifras(a).length), v = s => (+('.' + cifras(s))).toPrecision(n); if (/m$/.test(a) && v(a) !== v(b)) err('en', o.id, 'no casan', a, 'y', b); }
   const str = (v, what, min = 1) => { if (typeof v !== 'string' || v.trim().length < min) err(what, min > 1 ? 'falta o es demasiado corto' : 'falta'); else if (v !== v.trim() || / {2}/.test(v)) err(what, 'tiene espacios de más'); };
   for (const [k, v] of Object.entries(T.ui)) str(v, 'ui «' + k + '»');
   for (const [k, v] of Object.entries(T.f)) if (typeof v !== 'function') err('f.' + k, 'debe ser una función');

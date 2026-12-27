@@ -31,4 +31,5 @@ require('../base/base-build.js').buildAll({
   names: { es: 'ordenes-de-magnitud', en: 'orders-of-magnitude' },                  /* archivo en dist/ */
   routes: { es: 'ordenes-de-magnitud/', en: 'en/orders-of-magnitude/' },            /* ruta pública */
   notas: 'escalas',                                                                 /* su id en notas/notas-data.js */
+  partes: 'obj',                                                                    /* un objeto se abre también con el nombre que se lee (base/base-salas.js) */
 }, process.argv.slice(2));
