@@ -195,18 +195,25 @@ module.exports = {
       })));
     },
     /* Los nombres del dibujo no pisan la cabecera ni el pie, ni se pisan entre sí, tampoco en el móvil tumbado; y el del reino, en grande, se lee
-       entero y debajo de la cabecera. En uno de cada cuatro objetos, y a medio camino. */
+       entero y debajo de la cabecera. En uno de cada cuatro objetos, y a medio camino. La pista, que sale en la escena de partida, tampoco tapa
+       ningún nombre, ni una flecha, y no pasa de cuatro renglones. */
     'los nombres del dibujo tienen su sitio': async t => {
-      await Promise.all([t.MESA, t.MOVIL, dedo(320, 568), dedo(844, 390), ...(t.idioma === 'es' ? [raton(768, 1024), dedo(640, 331), dedo(568, 320)] : [])].map(m => t.usa(m, { calma: true }, async p => {
+      await Promise.all([t.MESA, t.MOVIL, dedo(320, 568), dedo(844, 390), ...(t.idioma === 'es' ? [raton(768, 1024), raton(1366, 657), dedo(640, 331), dedo(568, 320)] : [])].map(m => t.usa(m, { calma: true }, async p => {
         await t.quieto(p, 250); const { casos, mal } = await p.eval(async () => {
           const M = window.__mira, q = M.q, cuadro = () => new Promise(requestAnimationFrame), mal = [], tecla = key => document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })); let casos = 0;
           const caja = e => { const g = document.createRange(); g.selectNodeContents(e); const r = e.matches('button') ? e.getBoundingClientRect() : g.getBoundingClientRect(); return { x0: r.left, x1: r.right, y0: r.top + 1.5, y1: r.bottom - 1.5, dice: `«${M.T(e.innerText || e.getAttribute('aria-label'))}»` }; };
           const pisa = (a, b) => Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 1 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 1, fijo = s => M.qq(s).filter(M.seVe).map(caja);
+          const nombres = () => M.qq('.lbl.on:not(.tiny)').flatMap(e => [...e.children].map(k => ({ ...caja(k), de: e }))), mandos = () => fijo('.brand h1, .brand .sub, .brand a, .tools .ib, #realm-name, #realm-sub, #sc-big, #sc-sci, #sc-light, .zoom button');
           const mira = () => {
-            const donde = M.T(q('#sc-big').innerText), l = M.qq('.lbl.on:not(.tiny)').flatMap(e => [...e.children].map(k => ({ ...caja(k), de: e }))), resto = fijo('.brand h1, .brand .sub, .brand a, .tools .ib, #realm-name, #realm-sub, #sc-big, #sc-sci, #sc-light, .zoom button'); casos += l.length;
+            const donde = M.T(q('#sc-big').innerText), l = nombres(), resto = mandos(); casos += l.length;
             l.forEach((a, i) => { for (const b of [...l.slice(i + 1).filter(b => b.de !== a.de), ...resto]) if (pisa(a, b)) mal.push(`en ${donde} se pisan ${a.dice} y ${b.dice}`); });
             const g = caja(q('#wm')), arriba = q('#wm').getBoundingClientRect().top, y = Math.max(...['.brand', '.tools'].map(s => q(s).getBoundingClientRect().bottom)); if (g.dice !== `«${M.T(q('#realm-name').innerText)}»` || g.x0 < 0 || g.x1 > innerWidth || arriba < y) mal.push(`en ${donde}, el reino ${g.dice} va de ${g.x0.toFixed(0)} a ${g.x1.toFixed(0)} px, desde ${arriba.toFixed(0)}, y la cabecera acaba en ${y.toFixed(0)}`);
           };
+          const h = q('#hint'), r = h && M.seVe(h) && h.getBoundingClientRect(); if (!r && performance.now() < 9000) mal.push('no sale la pista');      /* a los nueve segundos se va sola */
+          if (r) {
+            for (const a of [...nombres(), ...mandos(), ...fijo('.arrow')]) if (pisa({ x0: r.left, x1: r.right, y0: r.top, y1: r.bottom }, a)) mal.push(`la pista tapa ${a.dice}`);
+            const g = document.createRange(); g.selectNodeContents(h); const n = new Set([...g.getClientRects()].map(c => Math.round(c.top))).size; if (n > 4) mal.push(`la pista ocupa ${n} renglones`);
+          }
           tecla('Home'); for (let k = 0; k < OBJECTS.length; k += 4) { for (let i = 0; i < 4 && k; i++) tecla('ArrowRight'); await cuadro(); await cuadro(); mira(); tecla('ArrowDown'); await cuadro(); await cuadro(); mira(); tecla('ArrowUp'); }
           return { casos, mal };
         }); t.exige(casos > 60 && !mal.length, `a ${m.ancho} × ${m.alto}, con ${casos} rótulos, ${mal.length} fallos: ${mal.slice(0, 3).join('; ')}`, p);

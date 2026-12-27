@@ -289,6 +289,7 @@ function sitio(ls) {
 /* Un objeto se nombra en el dibujo si no es ni un punto ni un fondo; y está a la vista si además su centro cae en la ventana */
 const conNombre = d => d >= 26 && d <= 1.25 * S.H;
 const aLaVista = (ls, vale) => { const { ds, xs } = sitio(ls); return S.objs.some((o, i) => vale(o) && conNombre(ds[i]) && xs[i] > 0 && xs[i] < S.W); };
+const pisa = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0;
 function layout() {
   const { W, H, cy } = S, list = S.objs, n = list.length, vis = S.vis = [], nombres = [], { ds, xs, r } = sitio(S.logS), fi = Math.round(r);
   for (let i = 0; i < n; i++) {
@@ -308,7 +309,7 @@ function layout() {
   }
   /* Los nombres, del centro hacia fuera: debajo de su figura o, uno sí y otro no, encima, si ahí no pisa la cabecera. El que pisaría a otro ya
      puesto no se escribe: pasa en el móvil tumbado, donde no hay alto para ponerlos a dos alturas */
-  const puestos = [], pisa = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0;
+  const puestos = [];
   nombres.sort((a, b) => Math.abs(a.sx - W / 2) - Math.abs(b.sx - W / 2));
   for (const { o, i, sx, d, op, lb } of nombres) {
     const f = o.f && o.f.t0 != null ? o.f.r : null, half = d / 2, caja = top => ({ left: sx - o.rw / 2, right: sx + o.rw / 2, top, bottom: top + o.rh });     /* con imagen, el rótulo va pegado a ella, no a su cuadro */
@@ -321,6 +322,7 @@ function layout() {
     lb.style.opacity = Math.min(1, op);
     lb.style.transform = `translate(${sx.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, ${encima ? '-100%' : '0'})`;
   }
+  if (hint) ponPista(puestos);
   updateHud();
 }
 function hitAt(x, y) {
@@ -756,6 +758,12 @@ $('#cmp-swap').addEventListener('click', () => { const t = selA.value; selA.valu
    Es de la escena de partida: sale en la primera visita y se va con lo primero que se haga */
 let hint = $('#hint');
 function hideHint() { if (!hint) return; const h = hint; hint = null; h.classList.add('off'); setTimeout(() => h.remove(), 800); }
+/* Va encima del pie. Donde ahí taparía un nombre, que en un móvil era el del objeto de partida, sube hasta quedar encima de él */
+function ponPista(nombres) {
+  const w = hint.offsetWidth / 2, h = hint.offsetHeight, caja = y => ({ left: S.W / 2 - w, right: S.W / 2 + w, top: y - h, bottom: y });
+  const y = [S.y1 - 12, S.y1 - 2, ...nombres.map(n => n.top - 4).sort((a, b) => b - a)].find(y => !nombres.some(n => pisa(n, caja(y))));
+  hint.style.bottom = S.H - (y || S.y1 - 12) + 'px';
+}
 
 /* ---------- arranque ---------- */
 addEventListener('resize', () => { measure(); if (dCmp.open) renderCompare(); if (S.sel && S.sel.f) ponFigura($('#p-ico'), S.sel); });
