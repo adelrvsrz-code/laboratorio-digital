@@ -281,7 +281,7 @@ function dibGrafica() {
     if (m.y > py - 1) punto(xm, m.y, m.col === MAL ? 3.6 : 5, m.col, FONDO);
     fuente(m.tam, m.peso); rotulo(m.s, x0 + 5, yr[i] + .5, m.col, 'left', 'middle');
   });
-  L.r = { x0: px, x1: px + pw, y1: py + ph, aire: ph < 200 ? 4 : 8, xm, cajas: cajas.filter(c => c !== raya), curva: x => Y(lbDe(VEL.min + (x - px) / pw * (VEL.max - VEL.min))) };
+  L.r = { x0: px, x1: px + pw, y1: py + ph, yc, aire: ph < 200 ? 4 : 8, xm, cajas: cajas.filter(c => c !== raya), curva: x => Y(lbDe(VEL.min + (x - px) / pw * (VEL.max - VEL.min))) };
 }
 
 /* Sala 2, el diagrama: un suceso es un punto, con su tiempo en una dirección y su distancia en la otra, a la misma
@@ -431,10 +431,10 @@ function lectura() {
     };
   }
   const v = Q.vj, t = T.f.lecViaje(anos(v.T), anos(v.tau)), cuantos = l => F.num(String(l.length));
-  const que = S.capa === 'ahora' ? T.f.lecAhora(F.auto(v.antes), F.auto(v.despues), anos(v.salto)) : S.capa === 'luz' ? T.f.lecLuz(F.fmtTimes(v.k))
-    : S.desde === 'casa' ? T.f.lecCasa(al(v.dNave)) : (S.desde === 'ida' ? T.f.lecIda : T.f.lecVuelta)(F.fmtC(v.beta, 2), F.fmtC(v.regreso, 3));
+  const visto = S.desde === 'casa' ? T.f.lecCasa(al(v.dNave)) : (S.desde === 'ida' ? T.f.lecIda : T.f.lecVuelta)(F.fmtC(v.beta, 2), F.fmtC(v.regreso, 3));
+  const capa = S.capa === 'ahora' ? T.f.lecAhora(F.auto(v.antes), F.auto(v.despues), anos(v.salto)) : S.capa === 'luz' ? T.f.lecLuz(F.fmtTimes(v.k)) : '';
   return {
-    t, t0: t, z: T.ui['lec.calculado'], d: [que], mas: [T.ui['lec.particulas'], T.f.lecTrayecto(F.fmtC(v.beta, 2), al(v.d))],      /* el trayecto, que ya lo dicen los mandos, el último */
+    t, t0: t, z: T.ui['lec.calculado'], d: [capa || visto], mas: [T.ui['lec.particulas'], capa && visto, T.f.lecTrayecto(F.fmtC(v.beta, 2), al(v.d))].filter(Boolean),      /* el trayecto, que ya lo dicen los mandos, el último */
     dibujo: [T.f.lecPuntos(Q.paso === 1 ? T.ui['cv.marca1'] : T.f.cvMarca(anos(Q.paso)), cuantos(Q.mk.casa), cuantos(Q.mk.nave))],
   };
 }
@@ -565,7 +565,7 @@ const entre = (s, m) => /^-?\d{1,6}(\.\d+)?$/.test(s || '') ? clamp(+s, m.min, m
 const redondo = x => Math.round(x * 1e6) / 1e6, alPaso = (x, m) => redondo(Math.round(clamp(x, m.min, m.max) / m.paso) * m.paso);
 function aplicar(o, todo) {
   const de = todo || o.vista === 'luz' ? o : {}, dv = todo || o.vista === 'viaje' ? o : {}, vel = velDe(de.vel), w = entre(de.w, VEL), v = entre(dv.v, V), d = entre(dv.d, D);
-  S.w = vel ? WDE[vel] : w !== null ? w : WDE[VEL.inicial];
+  S.w = vel ? WDE[vel] : w !== null ? +mil(w) : WDE[VEL.inicial];
   S.v = v !== null ? alPaso(v, V) : V.inicial; S.d = d !== null ? alPaso(d, D) : D.inicial;
   S.desde = DESDE.includes(dv.desde) ? dv.desde : DESDE[0]; S.capa = CAPAS.includes(dv.capa) ? dv.capa : CAPAS[0];
   S.vista = o.vista; A.on = false;
@@ -614,11 +614,12 @@ const conNombre = (w, tol) => { let m = null; for (const o of VELS) if (Math.abs
 function ponW(w, tol) { S.w = conNombre(clamp(w, VEL.min, VEL.max), tol || 1e-9); sincronizar(); recalc(); }
 function ponV(v) { S.v = alPaso(v, V); A.on = false; sincronizar(); recalc(); }
 function ponD(d) { S.d = alPaso(d, D); sincronizar(); recalc(); }
-/* la velocidad que señala el puntero sobre la gráfica: la de su eje horizontal. Cerca de una con nombre se queda en ella */
+/* la velocidad que señala el puntero sobre la gráfica: la de su eje horizontal, con los decimales que lleva la dirección, para que un
+   enlace abra justo lo que se ve. Cerca de una con nombre se queda en ella */
 function wEn(e, dentro) {
   const g = L.g, x = e.clientX, y = e.clientY; if (!g) return null;
   if (!dentro && !(x >= L.gx - 12 && x <= L.gx + L.gw + 12 && y >= g.y && y <= g.y + g.h)) return null;
-  return { w: VEL.min + (x - L.gx) / L.gw * (VEL.max - VEL.min), tol: 5 * (VEL.max - VEL.min) / L.gw };
+  return { w: +mil(VEL.min + (x - L.gx) / L.gw * (VEL.max - VEL.min)), tol: 5 * (VEL.max - VEL.min) / L.gw };
 }
 let arr = null;
 stage.addEventListener('pointerdown', e => {
@@ -693,8 +694,9 @@ for (const d of $$('dialog')) d.addEventListener('click', e => { if (e.target ==
 
 /* ---------- pista inicial ---------- */
 /* Solo en la escena de partida: quien llega por un enlace o vuelve a lo que dejó ya sabe manejarla. Va dentro de la gráfica,
-   en el hueco que la curva deja debajo: junto a la línea que hay que arrastrar o, si ahí pisaría un rótulo, en la esquina;
-   en un renglón o, si no cabe, en dos. Donde no hay hueco no sale: el mando está a la vista, y la ayuda lo dice. */
+   sin tocar la curva ni ningún rótulo: debajo, junto a la línea que hay que arrastrar o en la esquina; si no, en la otra
+   esquina, encima. En un renglón o, si no cabe, en dos. Donde no hay hueco no sale: el mando está a la vista, y la ayuda
+   lo dice. */
 let hint = $('#hint');
 function quitarPista(ya) { if (!hint) return; const h = hint; hint = null; S.pista = false; if (ya === true) h.remove(); else { h.classList.add('off'); setTimeout(() => h.remove(), 800); } }
 function ponerPista() {
@@ -703,9 +705,9 @@ function ponerPista() {
   for (const dos of [false, true]) {
     hint.classList.toggle('dos', dos); hint.style.width = '';
     if (dos) hint.style.width = Math.ceil(Math.max(...[...texto.getClientRects()].map(c => c.width))) + hint.offsetWidth - hint.clientWidth + 2 * parseFloat(getComputedStyle(hint).paddingLeft) + 1 + 'px';      /* la caja, del ancho de su renglón más largo */
-    const w = hint.offsetWidth, h = hint.offsetHeight, y = g.y1 - h - g.aire;
-    for (const x of [g.xm - 14 - w, g.x1 - w]) {
-      if (x < g.x0 + 6 || g.curva(x) > y - g.aire || g.cajas.some(c => x < c[2] + 4 && x + w > c[0] - 4 && y < c[3] + 4 && y + h > c[1] - 4)) continue;
+    const w = hint.offsetWidth, h = hint.offsetHeight, abajo = g.y1 - h - g.aire;
+    for (const [x, y] of [[g.xm - 14 - w, abajo], [g.x1 - w, abajo], [g.x0 + 6, g.yc + g.aire]]) {
+      if (x < g.x0 + 6 || g.curva(x) > y - g.aire && g.curva(x + w) < y + h + g.aire || g.cajas.some(c => x < c[2] + 4 && x + w > c[0] - 4 && y < c[3] + 4 && y + h > c[1] - 4)) continue;
       hint.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; hint.classList.remove('off'); return;
     }
   }

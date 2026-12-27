@@ -237,6 +237,23 @@ for (const [nombre, src] of [['gemelos-app.js', app], ['gemelos-fis.js', read('g
 }
 if (/[áéíóúñ]/i.test(tpl.replace(/\{\{t:[^{}]*\}\}/g, '').replace(/<!--[\s\S]*?-->/g, ''))) fail('la plantilla parece llevar texto en español fuera de los marcadores');
 
+const css = read('gemelos-styles.css'), codigo = app.replace(/\/\*[\s\S]*?\*\//g, '');
+/* La cifra que hay junto a un mando es un <output>, que se anuncia solo detrás de la del propio mando: va oculta a la voz. Y lo que se esconde a la
+   vista (.sr) no se parte en renglones de una palabra */
+{ const salidas = [...tpl.matchAll(/<output [^>]*>/g)].map(m => m[0]), mandos = [...tpl.matchAll(/<input type="range"[^>]*>/g)];
+  if (mandos.length !== 3 || salidas.length !== mandos.length || salidas.some(s => !/ aria-hidden="true"/.test(s))) fail('la cifra de cada mando debe llevar aria-hidden="true"');
+  if (!/\n\.sr\{[^}]*white-space:nowrap/.test(css)) fail('lo que va oculto a la vista (.sr) debe llevar white-space:nowrap'); }
+/* cualquier selector por id que escriba la lógica tiene que existir en la plantilla («t-» se completa con la sala; los colores, que también empiezan por
+   «#», no cuentan) */
+{ const color = /^([0-9a-f]{3}|[0-9a-f]{6})$/, ids = [...new Set([...codigo.matchAll(/['"`]#([a-z][\w-]*)(?=['"`\s>.,:\[])/g)].map(m => m[1]))].filter(id => !color.test(id));
+  if (ids.length < 30) fail('la comprobación ya no encuentra los ids que busca gemelos-app.js:', ids.length);
+  for (const id of ids) if (!/-$/.test(id) && !tpl.includes('id="' + id + '"')) fail('gemelos-app.js busca #' + id + ' y la plantilla no lo tiene'); }
+/* la memoria, siempre dentro de try/catch */
+{ const usos = (codigo.match(/localStorage\./g) || []).length, guardados = (codigo.match(/try\s*\{[^{}]*localStorage\./g) || []).length;
+  if (usos < 2 || usos !== guardados) fail('gemelos-app.js debe usar localStorage dentro de try/catch, para leer y para guardar:', usos, guardados); }
+/* un peso de letra que solo usa el dibujo llega cuando ya está pintado: sin esto, algún rótulo se queda con la letra del sistema */
+if (!/document\.fonts\.ready\.then\(\(\) => \{ measure\(\); \}\)/.test(app) || !/document\.fonts\.addEventListener\('loadingdone', \(\) => \{ measure\(\); \}\)/.test(app)) fail('gemelos-app.js debe volver a pintar cuando llega una tipografía');
+
 /* ---------- 6. textos: un archivo por idioma; el español es la referencia ---------- */
 const base = {}; vm.createContext(base);
 vm.runInContext(fs.readFileSync(path.join(here, '..', 'base', 'base-fmt.js'), 'utf8') + '\nthis.BASEFMT = BASEFMT;', base);
