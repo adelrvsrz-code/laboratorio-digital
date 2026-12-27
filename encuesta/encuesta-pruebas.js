@@ -16,19 +16,20 @@ const oye = (p, f, ...x) => p.eval(async (f, x) => {
 const pon = h => { location.hash = h; }, clic = s => window.__mira.q(s).click(), tecla = key => document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })), mando = (s, v) => { const e = window.__mira.q(s); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); };
 /* una serie entera, con los botones de la cara y de la cruz */
 const SERIE = '010110010110', escribe = p => p.eval(s => { for (const c of s) window.__mira.q(c === '0' ? '#b-cara' : '#b-cruz').click(); }, SERIE);
-/* los rótulos del último fotograma del dibujo, con la caja de cada uno, y los puntos que haya en él. El dibujo se pinta otra vez al cerrarse una
-   ficha: así no se toca el tamaño de la ventana, que volvería a medirlo todo y escondería lo que solo falla con la escena quieta */
+/* los rótulos del último fotograma del dibujo, con la caja de cada uno, y los puntos y las barras que haya en él. El dibujo se pinta otra vez al
+   cerrarse una ficha: así no se toca el tamaño de la ventana, que volvería a medirlo todo y escondería lo que solo falla con la escena quieta */
 const rotulos = p => p.eval(async () => {
-  const M = window.__mira, C = CanvasRenderingContext2D.prototype, { fillText, clearRect, arc, fill } = C; let l = [], puntos = [], punto = null;
-  C.clearRect = function (...a) { if (this.canvas.id === 'scene') { l = []; puntos = []; } return clearRect.apply(this, a); };
+  const M = window.__mira, C = CanvasRenderingContext2D.prototype, { fillText, clearRect, fillRect, arc, fill } = C; let l = [], puntos = [], barras = [], punto = null;
+  C.clearRect = function (...a) { if (this.canvas.id === 'scene') { l = []; puntos = []; barras = []; } return clearRect.apply(this, a); };
+  C.fillRect = function (x, y, w, h) { if (this.canvas.id === 'scene' && h > 0) barras.push([x + w, y]); return fillRect.call(this, x, y, w, h); };
   C.arc = function (x, y, r, ...a) { punto = { x, y, r }; return arc.call(this, x, y, r, ...a); };
   C.fill = function (...a) { if (this.canvas.id === 'scene' && punto && !a.length) puntos.push(punto); punto = null; return fill.apply(this, a); };
   C.fillText = function (s, x, y) {
     if (this.canvas.id === 'scene' && s) { const px = +/([\d.]+)px/.exec(this.font)[1], w = this.measureText(s).width, x0 = this.textAlign === 'right' ? x - w : this.textAlign === 'center' ? x - w / 2 : x; l.push({ s: M.T(s), px, l: x0, r: x0 + w, t: y - px * .74, b: y + px * .2 }); }
     return fillText.apply(this, arguments);
   };
-  for (let i = 0; i < 3; i++) { M.q('#d-ficha').dispatchEvent(new Event('close')); await new Promise(requestAnimationFrame); } Object.assign(C, { fillText, clearRect, arc, fill });
-  return { l, puntos, techo: M.q('.arriba').getBoundingClientRect().bottom, suelo: M.q('#dock').getBoundingClientRect().top, ancho: innerWidth };
+  for (let i = 0; i < 3; i++) { M.q('#d-ficha').dispatchEvent(new Event('close')); await new Promise(requestAnimationFrame); } Object.assign(C, { fillText, clearRect, fillRect, arc, fill });
+  return { l, puntos, barras, techo: M.q('.arriba').getBoundingClientRect().bottom, suelo: M.q('#dock').getBoundingClientRect().top, ancho: innerWidth };
 });
 /* los que se pisan, los que se salen del dibujo y los que tapan alguna encuesta del montón */
 const estorban = ({ l, puntos, techo, suelo, ancho }) => {
@@ -142,18 +143,22 @@ module.exports = {
         await p.tecla('Escape'); await t.quieto(p, 700); const r = await ve(p), queda = suya ? de.moneda : 'moneda'; t.exige(!r.abierto && r.hash === queda && r.guardado === (suya ? queda : null), `en una primera visita, al cerrarlo ${suya ? 'tras escribir una serie ' : ''}se ve #${r.hash} y se guarda ${r.guardado}`, p);
       })));
     },
-    /* El margen no va solo: con su cifra va a cuántas encuestas abarca, pregunte a cuánta gente pregunte. Lo que dicen las cifras de cada sala va
-       entero, sin un renglón de menos. Una cuenta de lo que se ve dice «de estas 100», y la de todo, «de todas las series». Y ningún rótulo pisa a otro
-       ni tapa el montón. Donde no cabe con el 95, en los móviles más pequeños, el margen va solo. */
+    /* El margen no va solo: con su cifra va a cuántas encuestas abarca, pregunte a cuánta gente pregunte. Si pregunta a todos es cero justo, y no
+       «± 0,0», y la lectura no añade que eso es hablar con el 100 %. Lo que dicen las cifras de cada sala va entero, sin un renglón de menos. Una cuenta
+       de lo que se ve dice «de estas 100»; la de todo, «de todas las series», y la de las urnas, «de cada 100», sin tocar el montón. Y ningún rótulo
+       pisa a otro ni tapa el montón. En los móviles más pequeños no cabe todo: el margen va sin el 95, y las cuentas, en corto. */
     'el 95 va con la cifra del margen': async t => {
-      const [abarca, estas, todas] = { es: [/95 de cada 100/, /\d de estas 100$/, /de todas las series/], en: [/95 in every 100/, /\d of these 100$/, /of all the made-up series/] }[t.idioma];
-      const van = ['encuesta', 'encuesta&n=10&p=50', 'encuesta&n=10&p=95', 'encuesta&k=100', 'encuesta&n=100&k=100', 'encuesta&n=5000&k=100&p=50', 'encuesta&n=100000&k=100&p=50', 'encuesta&n=100&k=100&pais=pueblo', 'encuesta&n=5000&k=100&pais=pueblo'];
-      await Promise.all([[t.MESA, 'columna'], [raton(1920, 1000), 'columna'], [raton(700, 620)], [raton(761, 561), 'estrecho'], [t.MOVIL], [dedo(360, 640)], [dedo(390, 844)], [dedo(375, 553)], [dedo(768, 1024)], [dedo(844, 390)], [dedo(568, 320), 'estrecho'], [dedo(320, 568), 'justo'], [dedo(320, 480), 'justo']].map(([m, como = '']) => t.usa(m, { calma: true }, async p => {
+      const [abarca, estas, todas, cada] = { es: [/95 de cada 100/, /\d de estas 100$/, /de todas las series/, /^75 de cada 100$/], en: [/95 in every 100/, /\d of these 100$/, /of all the made-up series/, /^75 in every 100$/] }[t.idioma];
+      const van = ['encuesta', 'encuesta&n=10&p=50', 'encuesta&n=10&p=95', 'encuesta&k=100', 'encuesta&n=100&k=100', 'encuesta&n=5000&k=100&p=50', 'encuesta&n=100000&k=100&p=50', 'encuesta&n=100&k=100&pais=pueblo', 'encuesta&n=5000&k=100&pais=pueblo', 'encuesta&n=100000&pais=ciudad'];
+      await Promise.all([[t.MESA, 'columna'], [raton(1920, 1000), 'columna'], [raton(700, 620)], [raton(761, 561), 'estrecho'], [t.MOVIL], [dedo(360, 640)], [dedo(390, 844)], [dedo(375, 553)], [dedo(768, 1024)], [dedo(844, 390)], [dedo(568, 320), 'estrecho'], [dedo(320, 568), 'justo'], [dedo(320, 480), 'justo'], [dedo(332, 932), 'justo']].map(([m, como = '']) => t.usa(m, { calma: true }, async p => {
         const en = `a ${m.ancho} × ${m.alto}`, dibujo = async hash => { await ir(t, p, hash); const r = await rotulos(p); return { ...r, todo: r.l.map(x => x.s).join(' ') }; };
-        await t.quieto(p, 300); for (const hash of van) {
-          const r = await dibujo(hash), mal = estorban(r), hay = r.l.filter(x => /^± \d/.test(x.s)), nada = /n=5000.*pueblo/.test(hash); t.exige(!mal.length, `${en}, con #${hash}, ${mal.slice(0, 3).join('; ')}`, p);
-          t.exige(nada ? !abarca.test(r.todo) : hay.length && (como === 'justo' || abarca.test(r.todo)), `${en}, con #${hash}, del margen se escribe «${hay.map(x => x.s).join('» y «')}», entre ${r.l.map(x => `«${x.s}»`).join(', ')}`, p);
+        await t.quieto(p, 300); const cero = await p.eval(() => ['cv.cero', 'cv.todos.c'].map(k => T.ui[k]).join(' ')); for (const hash of van) {
+          const r = await dibujo(hash), mal = estorban(r), hay = r.l.filter(x => /^± \d/.test(x.s)), atodos = /n=5000.*pueblo|n=100000.*ciudad/.test(hash); t.exige(!mal.length, `${en}, con #${hash}, ${mal.slice(0, 3).join('; ')}`, p);
+          t.exige(atodos ? r.todo.includes(cero) && !hay.length && !abarca.test(r.todo) : hay.length && (como === 'justo' || abarca.test(r.todo)), `${en}, con #${hash}, del margen se escribe «${hay.map(x => x.s).join('» y «')}», entre ${r.l.map(x => `«${x.s}»`).join(', ')}`, p);
+          if (atodos) { const { sinVer } = await ve(p); t.exige(!/100\s?%/.test(sinVer), `${en}, con #${hash}, se lee «${sinVer}»`, p); }
         }
+        const u = await dibujo('dos&modo=urnas'), c = u.l.find(x => x.px > 15 && /100$/.test(x.s)), mal = estorban(u); t.exige(c && (como === 'justo' || cada.test(c.s)), `${en}, en las urnas, la cifra es «${c && c.s}»`, p);
+        if (c && u.barras.some(([x, y]) => x > c.l && x < c.r && y < c.b)) mal.push(`«${c.s}» pisa el montón`); t.exige(!mal.length, `${en}, en las urnas, ${mal.slice(0, 3).join('; ')}`, p);
         if (como === 'columna') for (const [hash, f] of [['encuesta', () => [T.ui['cv.noventa']]], ['dos&modo=urnas&r=-2.2', () => [T.ui['cv.acertaron'], T.ui['cv.serian'], T.f.cvUrnas(TABLAS.desde, TABLAS.hasta), T.f.cvTuerce('§', false).split('§').pop()]]]) {
           const { todo } = await dibujo(hash), faltan = (await p.eval(f)).map(s => s.replace(/\s+/g, ' ').trim()).filter(s => !todo.replace(/\s+/g, ' ').includes(s)); t.exige(!faltan.length, `${en}, con #${hash}, falta «${faltan.join('» y «')}» en «${todo.slice(0, 400)}»`, p);
         }

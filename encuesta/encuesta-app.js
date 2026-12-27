@@ -163,9 +163,10 @@ const capsula = (x, y, w, h, relleno, borde, g = 1.2) => { ctx.beginPath(); ctx.
 /* Una cifra grande y, debajo, lo que es: el rótulo de más peso de cada sala. Devuelve lo que ocupa de alto. s: la cifra, o varias maneras de
    decirla, de la más larga a la más corta; si no cabe ninguna, la última, más pequeña. lineas: [texto, color]. El texto es una lista de
    renglones, cada uno con una o varias maneras de decirlo, o un párrafo, que se parte en los que haga falta. Los párrafos se parten aquí, con
-   su letra ya puesta: partidos antes, con la que hubiera, un renglón podía salir más ancho que su sitio, y entonces no se escribía */
-function cifra(s, x, y, w, col, px, lineas, al) {
-  titulo(px); s = cabe(s, w) || prose([].concat(s).pop()); const a = ancho(s); if (a > w) titulo(px * w / a); rotulo(s, x, y, col, al); let b = y; fuente(S.mob ? 12.5 : 13.5);
+   su letra ya puesta: partidos antes, con la que hubiera, un renglón podía salir más ancho que su sitio, y entonces no se escribía. wc: el
+   sitio de la cifra, si no es el de sus renglones */
+function cifra(s, x, y, w, col, px, lineas, al, wc = w) {
+  titulo(px); s = cabe(s, wc) || prose([].concat(s).pop()); const a = ancho(s); if (a > wc) titulo(px * wc / a); rotulo(s, x, y, col, al); let b = y; fuente(S.mob ? 12.5 : 13.5);
   for (const [t, c] of lineas) for (const r of Array.isArray(t) ? t.map(q => cabe(q, w)) : renglones(t, w)) if (r) { b += 18; rotulo(r, x, b, c || TENUE, al); }
   return b - y;
 }
@@ -361,14 +362,15 @@ function dibEncuesta() {
 }
 /* El margen, a lo ancho del embudo, justo pasado el corte; si se sale del dibujo, de lado a lado y acabado en puntas de flecha. Con su cifra
    va a cuántas encuestas abarca, salvo donde eso lo dice la columna de las cifras. Se escriben en el primer sitio en que no tapan nada, detrás,
-   delante o debajo, y mejor cortas que lejos; si no hay sitio para las dos, la cifra sola. estorban: las cajas de lo que ya está escrito */
+   delante o debajo, y mejor cortas que lejos; si no hay sitio para las dos, la cifra sola. Si se pregunta a todos no hay raya, y el cero
+   va con letras: «± 0,0» parece un redondeo, y el 0 de la letra de los titulares, una «o». estorban: las cajas de lo que ya está escrito */
+const delMargen = m => m ? T.f.mas(puntos(m)) : T.ui['cv.cero'];
 function pintarMargen(Y, estorban) {
-  const m = margen(), o = L.emb, t = L.pila; if (!m) return;                             /* si se pregunta a todos, no hay */
-  const sale = enX(o, m) > o.x + o.w - 4, xb = sale ? o.x + o.w - 2 : enX(o, m), xa = 2 * o.cx - xb, col = 'rgba(238,240,255,.8)'; linea(xa, Y, xb, Y, col, 1.4);
-  for (const [x, d] of [[xa, 6], [xb, -6]]) for (const h of [-4, 4]) linea(x, Y, x + (sale ? d : 0), Y + h, col, 1.4);
+  const m = margen(), o = L.emb, t = L.pila, sale = enX(o, m) > o.x + o.w - 4, xb = sale ? o.x + o.w - 2 : enX(o, m), xa = 2 * o.cx - xb, col = 'rgba(238,240,255,.8)';
+  if (m) { linea(xa, Y, xb, Y, col, 1.4); for (const [x, d] of [[xa, 6], [xb, -6]]) for (const h of [-4, 4]) linea(x, Y, x + (sale ? d : 0), Y + h, col, 1.4); }
   /* el asa; el montón, hasta donde puede llegar su columna del centro; y sus cifras */
-  const q = S.k * Math.max(CAJA, 100 / S.n) * .4 * ENC.Z / m, no = [...estorban, [o.x + o.w - 32, Y - 25, o.x + o.w, Y - 1], [enX(o, -m), t.base - Math.min(t.alto, t.d * (q + 3 * Math.sqrt(q))), enX(o, m), t.base], ...(L.col ? [] : [[o.x + o.w * .67, t.ycif - 13, o.x + o.w, t.base]])];
-  const s = T.f.mas(puntos(m)), abarca = L.col ? [] : [T.ui['cv.noventa.c'], T.ui['cv.noventa.cc']].map(prose), sitios = [[xb + 8, Y + 4.5, 0, 'left'], [xa - 8, Y + 4.5, 1, 'right'], [o.cx, Y + 19, .5, 'center']]; fuente(13, 600); const a = ancho(s); fuente(12.5);
+  const q = m ? S.k * Math.max(CAJA, 100 / S.n) * .4 * ENC.Z / m : S.k, no = [...estorban, [o.x + o.w - 32, Y - 25, o.x + o.w, Y - 1], [enX(o, -m), t.base - Math.min(t.alto, t.d * (q + 3 * Math.sqrt(q))), enX(o, m), t.base], ...(L.col ? [] : [[o.x + o.w * .67, t.ycif - 13, o.x + o.w, t.base]])];
+  const s = delMargen(m), abarca = L.col ? [] : (m ? [T.ui['cv.noventa.c'], T.ui['cv.noventa.cc']] : [T.ui['cv.todos'], T.ui['cv.todos.c']]).map(prose), sitios = [[xb + 8, Y + 4.5, 0, 'left'], [xa - 8, Y + 4.5, 1, 'right'], [o.cx, Y + 19, .5, 'center']]; fuente(13, 600); const a = ancho(s); fuente(12.5);
   for (const [[x, y, f, al], r] of [...sitios.flatMap(z => abarca.map(r => [z, r])), ...sitios.map(z => [z, ''])]) {
     const w = Math.max(a, ancho(r)), x0 = x - f * w; if (x0 < o.x || x0 + w > o.x + o.w || no.some(c => c[0] < x0 + w && c[2] > x0 && c[1] < y + (r ? 19 : 3) && c[3] > y - 10)) continue;
     fuente(13, 600); rotuloSobre(s, x, y, TINTA, al); fuente(12.5); rotuloSobre(r, x, y + 16, TINTA, al); return;
@@ -379,8 +381,8 @@ function cifrasEncuesta(fin, sel) {
   const o = L.emb, t = L.pila, c = L.col, r = fin ? sabe() : null, e = r && sel !== null ? r.e[sel] : null, unas = S.k < TANDA / 5;
   const una = e === null ? null : [pct(S.p + e), COL.ambar, [[[T.f.cvEsta(puntos(e), Math.round(e * 10))]]]], todas = r && !unas ? [T.f.cvDe(ent(r.dentro), ent(S.k)), COL.cian, [[[[T.ui['cv.dentro'], T.ui['cv.dentro.c']]]], ...(S.k - r.dentro ? [[[T.f.cvFuera(ent(S.k - r.dentro))], COL.naranja]] : [])]] : null;
   if (c) {
-    const px = S.low ? 19 : 28, sep = S.low ? 28 : 54, n = muchas(S.n), m = margen(), abarca = !m ? S.low ? '' : T.ui['lec.todos'] : S.low ? [[T.ui['cv.noventa.c'], T.ui['cv.noventa.cc']]] : T.ui['cv.noventa']; let y = o.y + (S.low ? 14 : 34);
-    y += cifra(T.f.mas(puntos(m)), c.x, y, c.w, TINTA, px, [[[[T.f.cvAl(n), T.f.cvAlC(n)]]], [abarca]]) + sep;
+    const px = S.low ? 19 : 28, sep = S.low ? 28 : 54, n = muchas(S.n), m = margen(), al = m ? [T.f.cvAl(n), T.f.cvAlC(n)] : [T.ui['cv.todos'], T.ui['cv.todos.c']], abarca = m ? S.low ? [[T.ui['cv.noventa.c'], T.ui['cv.noventa.cc']]] : T.ui['cv.noventa'] : S.low ? '' : T.ui['cv.todos.d']; let y = o.y + (S.low ? 14 : 34);
+    y += cifra(delMargen(m), c.x, y, c.w, TINTA, px, [[[al]], [abarca]]) + sep;
     if (todas) y += cifra(todas[0], c.x, y, c.w, todas[1], px, todas[2]) + sep;
     if (una && y < t.base - 24) cifra(una[0], c.x, y, c.w, una[1], px, una[2]);
     return;
@@ -473,7 +475,11 @@ function dibUrnas() {
     const q = L.col, sep = S.low ? 26 : 50, px = S.low ? 17 : 22; let y = o.y + (S.low ? 14 : 34); y += cifra(s, q.x, y, q.w, COL.cian, S.low ? 19 : 28, [[T.ui['cv.acertaron']], [T.ui['cv.serian'], TINTA]]) + sep;
     if (y < t.base - 20) y += cifra(T.f.cvEncuestas(ent(N)), q.x, y, q.w, TINTA, px, [[S.low ? T.ui['cv.urnas.c'] : T.f.cvUrnas(TABLAS.desde, TABLAS.hasta)]]) + sep;
     if (S.r !== 1 && y < t.base - 20) cifra(puntos(irse(S.r)), q.x, y, q.w, COL.ambar, px, [[S.low ? T.ui['cv.tuerce.c'] : T.f.cvTuerce(F.num(Math.abs(S.r)), S.r > 0)]]);
-  } else cifra(s, o.x + o.w, t.ycif, o.w * .3, COL.cian, 17, [[[[T.ui['cv.dentro'], T.ui['cv.dentro.c']]]], ...(t.tres ? [[[[T.ui['cv.serian'], T.ui['cv.serian.c']]], TINTA]] : [])], 'right');
+  } else {
+    /* a la altura de la cifra el montón es más estrecho que a la de sus renglones: ella puede llegar hasta la última columna que sube tanto */
+    const w = o.w * .3, tope = c.azar.reduce((x, q, i) => Math.max(q, c.si[i] + c.no[i]) * k > t.base - t.ycif - 5 ? enX(o, (i - c.t + .5) * CAJA) : x, o.cx);
+    cifra(s, o.x + o.w, t.ycif, w, COL.cian, 17, [[[[T.ui['cv.dentro'], T.ui['cv.dentro.c']]]], ...(t.tres ? [[[[T.ui['cv.serian'], T.ui['cv.serian.c']]], TINTA]] : [])], 'right', Math.max(w, o.x + o.w - tope - 6));
+  }
 }
 /* de cada cien, si son bastantes; si no, cuántas y de cuántas */
 const BASTANTES = 50, deCien = (c, n) => n >= BASTANTES ? [ent(100 * c / n), ent(100)] : [ent(c), ent(n)];
@@ -523,7 +529,7 @@ function lectura() {
     if (!r) s.push(T.f.lecPreguntando(muchas(S.n), S.k > 1 && !subiendo() ? ent(S.k) : ''));
     else if (S.k >= TANDA / 5) { s.push(T.f.lecCien(ent(r.dentro), ent(S.k), S.k - r.dentro ? puntos(Math.max(r.max, -r.min)) : '')); breve = T.f.lecCien(ent(r.dentro), ent(S.k), ''); }
     else if (e !== null) s.push(T.f.lecUna(pct(S.p + e), puntos(e), Math.round(10 * e)));
-    if (margen()) { s.push(T.f.lecMargen(muchas(S.n), m)); breve = breve || T.f.lecMargenC(muchas(S.n), m); } else { s.push(T.ui['lec.todos']); breve = breve || T.ui['lec.todos']; } if (r && r.otro) s.push(T.f.lecOtro(r.otro, ent(r.otro))); if (S.n > N / 20) s.push(T.f.lecPueblo(muchas(N), F.pct(S.n / N))); else if (N > 1e6) s.push(T.ui['lec.pais']); return s;
+    if (margen()) { s.push(T.f.lecMargen(muchas(S.n), m)); breve = breve || T.f.lecMargenC(muchas(S.n), m); } else { s.push(T.ui['lec.todos']); breve = breve || T.ui['lec.todos']; } if (r && r.otro) s.push(T.f.lecOtro(r.otro, ent(r.otro))); if (S.n < N && S.n > N / 20) s.push(T.f.lecPueblo(muchas(N), F.pct(S.n / N))); else if (N > 1e6) s.push(T.ui['lec.pais']); return s;
   }
   if (S.modo === 'tortilla') { const p = losPares(); return [T.f.lecTortilla(S.a, S.b, puntos(p.d), Math.round(10 * p.d)), T.f.lecAzar(deCada(p.q)), T.ui[p.q > .05 ? 'lec.puede' : 'lec.no'], T.ui['lec.cis']]; }
   const i = desdeQue(S.desde), n = URNAS.n - i, [c, de] = deCien(aciertan(i), n), son = [ent(n), i ? muchas(S.desde) : '', c, de], s = [];
