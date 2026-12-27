@@ -57,13 +57,13 @@ const irse = r => r < 0 ? -ENC.sesgo(.5, -r) : ENC.sesgo(.5, r);
    moneda; su, la de la que se tira suelta. Sala 2. se: la semilla; n, a cuánta gente se pregunta; p, la verdad, en %; pais; k,
    cuántas encuestas hay; sel, la que se señala. Sala 3. modo: la tortilla o las urnas; a y b, los dos años que se comparan; sd,
    la semilla de los pares; desde, el tamaño desde el que se cuentan las de verdad; r, cuántas veces más contestan los de un lado.
-   foco: lo que enseña el recorrido */
+   foco: lo que enseña el recorrido; mio: lo que había antes de empezarlo. voz, dicho, oido y eco: ver decir() */
 const S = {
   W: 1, H: 1, mob: false, low: false, ancha: false, vista: 'moneda',
   t: '', ver: false, sm: INICIAL.moneda, su: INICIAL.tira,
   se: INICIAL.encuesta, n: INICIAL.n, p: INICIAL.p, pais: INICIAL.pais, k: INICIAL.k, sel: 0,
   modo: INICIAL.modo, a: INICIAL.a, b: INICIAL.b, sd: INICIAL.dos, desde: INICIAL.desde, r: INICIAL.r,
-  ficha: null, foco: null, raton: null, paso: -1, dirty: true, guardar: 0, listo: false, hash: null, voz: 0, cajas: [0, 0], remide: 0,
+  ficha: null, foco: null, raton: null, paso: -1, mio: null, dirty: true, guardar: 0, listo: false, hash: null, voz: 0, dicho: null, oido: ['', []], eco: '', cajas: [0, 0], remide: 0,
 };
 /* Lo que se dibuja, que va detrás de lo que dice el estado hasta alcanzarlo. muro: cuántas series de la moneda han salido, de 0
    a 100; tira, cuántas caras de la tirada suelta; f: hasta cuánta gente (en logaritmos) han llegado las encuestas que salen de
@@ -103,6 +103,9 @@ function resultados() {
   const e = l.map(h => seVa(h, j)), m = margen() + 1e-9; return (dan = { clave: claveDan(), r: { e, dentro: e.filter(x => Math.abs(x) <= m).length, min: Math.min(...e), max: Math.max(...e), otro: S.p > 50 ? e.filter(x => S.p + x < 50 - 1e-9).length : 0 } }).r;
 }
 
+/* lo que han dado, si ya se sabe: mientras se pregunta, no */
+const sabe = () => V.f < 9 || subiendo() ? null : resultados();
+
 /* ---------- los pares ---------- */
 let paresDe = { clave: '', l: [] };
 const par = () => [ANO[S.a], ANO[S.b]].map(c => ({ n: c.n, p: c.con / 100 }));
@@ -137,7 +140,7 @@ function measure(apretar) {
   dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (S.W * S.H)));
   const cw = Math.round(S.W * dpr), ch = Math.round(S.H * dpr);
   if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
-  disponer(); colocar(true); ponerPista(); S.dirty = true;
+  disponer(); colocar(true); S.dirty = true;
 }
 
 /* si ese borde ya no está donde se midió */
@@ -151,16 +154,19 @@ function rotulo(s, x, y, col, al) { ctx.fillStyle = col; ctx.textAlign = al || '
 function rotuloSobre(s, x, y, col, al) { ctx.textAlign = al || 'left'; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(5,8,26,.88)'; ctx.strokeText(s, x, y); rotulo(s, x, y, col, al); }
 /* de varias maneras de decir lo mismo, de la más larga a la más corta, la primera que cabe en w; si ninguna, nada */
 const cabe = (lista, w) => [].concat(lista).map(prose).find(s => ancho(s) <= w) || '';
-/* un texto en varios renglones de w como mucho */
+/* un texto en varios renglones de w como mucho; mide con la letra que esté puesta */
 const renglones = (s, w) => { const l = ['']; for (const p of prose(s).split(' ')) { const u = l.length - 1, q = l[u] ? l[u] + ' ' + p : p; if (l[u] && ancho(q) > w) l.push(p); else l[u] = q; } return l; };
 const linea = (x1, y1, x2, y2, col, g = 1, guion) => { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.strokeStyle = col; ctx.lineWidth = g; ctx.setLineDash(guion || []); ctx.stroke(); ctx.setLineDash([]); };
 const disco = (x, y, r, col) => { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = col; ctx.fill(); };
 const aro = (x, y, r, col, g = 1.4) => { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.strokeStyle = col; ctx.lineWidth = g; ctx.stroke(); };
 const capsula = (x, y, w, h, relleno, borde, g = 1.2) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2); if (relleno) { ctx.fillStyle = relleno; ctx.fill(); } if (borde) { ctx.strokeStyle = borde; ctx.lineWidth = g; ctx.stroke(); } };
-/* Una cifra grande y, debajo o detrás, lo que es: el rótulo de más peso de cada sala. Devuelve lo que ocupa de alto */
+/* Una cifra grande y, debajo, lo que es: el rótulo de más peso de cada sala. Devuelve lo que ocupa de alto. s: la cifra, o varias maneras de
+   decirla, de la más larga a la más corta; si no cabe ninguna, la última, más pequeña. lineas: [texto, color]. El texto es una lista de
+   renglones, cada uno con una o varias maneras de decirlo, o un párrafo, que se parte en los que haga falta. Los párrafos se parten aquí, con
+   su letra ya puesta: partidos antes, con la que hubiera, un renglón podía salir más ancho que su sitio, y entonces no se escribía */
 function cifra(s, x, y, w, col, px, lineas, al) {
-  titulo(px); const a = ancho(s); if (a > w) titulo(px * w / a); rotulo(s, x, y, col, al); let b = y;
-  for (const [t, c, peso] of lineas) { fuente(S.mob ? 12.5 : 13.5, peso || 500); for (const r of [].concat(t)) { const q = cabe(r, w); if (q) { b += 18; rotulo(q, x, b, c || TENUE, al); } } }
+  titulo(px); s = cabe(s, w) || prose([].concat(s).pop()); const a = ancho(s); if (a > w) titulo(px * w / a); rotulo(s, x, y, col, al); let b = y; fuente(S.mob ? 12.5 : 13.5);
+  for (const [t, c] of lineas) for (const r of Array.isArray(t) ? t.map(q => cabe(q, w)) : renglones(t, w)) if (r) { b += 18; rotulo(r, x, b, c || TENUE, al); }
   return b - y;
 }
 /* las marcas de un eje: [x, texto, color], por orden de preferencia. Cada una se escribe si no pisa a las ya puestas */
@@ -242,22 +248,23 @@ function dibMonton(l, x, col, mia) {
   const m = L.mon.mon; if (!m.d) return; const x0 = x + m.x, pc = m.w / (MONEDA.n + 1), c = Array(MONEDA.n + 1).fill(0); for (const q of l) c[q.cruces]++;
   linea(x0, m.base + .5, x0 + m.w, m.base + .5, RAYA);
   c.forEach((n, k) => { const medias = Math.abs(k - MONEDA.n / 2) <= 1, X = x0 + (k + .5) * pc; for (let i = 0; i < n; i++) { const u = Math.floor(i / m.n), en = Math.min(m.n, n - u * m.n); disco(X + (i % m.n - (en - 1) / 2) * m.d, m.base - (u + .5) * m.d - 1, m.d * .45, medias ? col : 'rgba(150,160,206,.6)'); } });
-  const mitad = MONEDA.n / 2; marcas([[x0 + (mitad + .5) * pc, T.f.cvReparto(mitad, mitad), TINTA, 600], [x0 + .5 * pc, T.f.cvReparto(MONEDA.n, 0)], [x0 + (MONEDA.n + .5) * pc, T.f.cvReparto(0, MONEDA.n)], [x0 + 3.5 * pc, T.f.cvReparto(9, 3)], [x0 + 9.5 * pc, T.f.cvReparto(3, 9)]], m.base + 16, x0 - 6, x0 + m.w + 6);
+  const mitad = MONEDA.n / 2, aire = S.mob ? 0 : 6; marcas([[x0 + (mitad + .5) * pc, T.f.cvReparto(mitad, mitad), TINTA, 600], [x0 + .5 * pc, T.f.cvReparto(MONEDA.n, 0)], [x0 + (MONEDA.n + .5) * pc, T.f.cvReparto(0, MONEDA.n)], [x0 + 3.5 * pc, T.f.cvReparto(9, 3)], [x0 + 9.5 * pc, T.f.cvReparto(3, 9)]], m.base + 16, x0 - aire, x0 + m.w + aire);          /* en columna, los dos ejes van casi pegados */
   if (mia !== null) { const X = x0 + (mia + .5) * pc, y = m.base - Math.ceil(c[mia] / m.n) * m.d - 5; ctx.beginPath(); ctx.moveTo(X, y); ctx.lineTo(X - 5, y - 8); ctx.lineTo(X + 5, y - 8); ctx.closePath(); ctx.fillStyle = '#fff'; ctx.fill(); }
 }
 function dibMoneda() {
   const o = L.mon; if (o.esc) { dibEscribe(); return; }
   const f = o.filas, mia = S.t.length === MONEDA.n ? medir(S.t) : null, filas = (mia ? [[T.ui['cv.tu'], S.t, MONEDA.n]] : []).concat([[T.ui['cv.moneda'], suelta(), V.tira]]).slice(-f.y.length || 9);
   filas.forEach(([s, t, van], i) => { fuente(13, 600); rotulo(s, f.x - 10, f.y[i] + 4.5, i === filas.length - 1 ? COL.cian : '#fff', 'right'); doce(t, f.x, f.y[i], f.p, f.r, van); if (van >= MONEDA.n) { const l = ENC.larga(t); fuente(13, 600); rotulo(T.f.cvRacha(ent(l)), f.x + f.p * MONEDA.n + 10, f.y[i] + 4.5, l >= MONEDA.racha ? COL.ambar : TENUE); } });
-  const van = Math.round(V.muro), suyas = deMoneda().slice(0, van), foco = S.foco;
-  const letra = S.mob ? 13.5 : 15; fuente(letra, 600); const corto = ['cv.gente', 'cv.cien'].some(k => ancho(prose(T.ui[k])) > o.pw) ? '.c' : '';          /* los dos rótulos, largos o cortos a la vez */
-  [['cv.gente', ordena(GENTE), COL.violeta], ['cv.cien', ordena(suyas), COL.cian]].forEach(([s, l, col], i) => {
-    const x = o.x + i * (o.pw + o.sep), xc = x + (o.lado ? o.mon.x : 0), wc = o.lado ? o.mon.w : o.pw, n = l.length;
-    fuente(letra, 600); rotulo(cabe(T.ui[s + corto], o.pw), x, o.y1 + 13, col);
-    ctx.save(); ctx.globalAlpha = foco === 'reparto' ? .35 : 1; dibMuro(l, x, o.y1 + o.tit);
-    const h = cifra(T.f.cvDe(ent(conRacha(l)), ent(n)), xc, o.yc, wc, COL.ambar, S.mob ? 17 : o.lado ? 18 : 22, [[[[T.ui['cv.conracha'], T.ui['cv.conracha.c'], T.ui['cv.conracha.cc']]], TINTA]]); ctx.restore();
-    ctx.save(); ctx.globalAlpha = foco === 'rachas' ? .35 : 1; fuente(S.mob ? 12.5 : 13.5, 600); rotulo(cabe([T.f.cvMedias(ent(aMedias(l)), ent(n)), T.f.cvMediasC(ent(aMedias(l)), ent(n)), T.f.cvMediasCC(ent(aMedias(l)))], wc), xc, o.yc + h + (S.mob ? 17 : 20), col);
-    dibMonton(l, x, col, mia && mia.cruces); ctx.restore();
+  const van = Math.round(V.muro), foco = S.foco, wc = o.lado ? o.mon.w : o.pw, letra = S.mob ? 13.5 : 15, grande = S.mob ? 17 : o.lado ? 18 : 22, chica = S.mob ? 12.5 : 13.5;
+  const muros = [['cv.gente', GENTE, COL.violeta], ['cv.cien', deMoneda().slice(0, van), COL.cian]].map(([s, l, col]) => ({ s, l: ordena(l), col, n: ent(l.length), racha: ent(conRacha(l)), medias: ent(aMedias(l)) }));
+  /* de cada rótulo, la manera más larga que cabe en los dos muros: si uno se acorta, el otro también */
+  const enLosDos = (w, ...l) => l.find(f => muros.every(m => ancho(prose(f(m))) <= w)) || l[l.length - 1];
+  fuente(letra, 600); const corto = muros.some(m => ancho(prose(T.ui[m.s])) > o.pw) ? '.c' : ''; titulo(grande); const estas = enLosDos(wc, m => T.f.cvEstas(m.racha, m.n), m => T.f.cvDe(m.racha, m.n));
+  fuente(chica, 600); const medias = enLosDos(wc, m => T.f.cvMedias(m.medias, m.n), m => T.f.cvMediasC(m.medias, m.n), m => T.f.cvMediasCC(m.medias));
+  muros.forEach((m, i) => {
+    const x = o.x + i * (o.pw + o.sep), xc = x + (o.lado ? o.mon.x : 0); fuente(letra, 600); rotulo(cabe(T.ui[m.s + corto], o.pw), x, o.y1 + 13, m.col);
+    ctx.save(); ctx.globalAlpha = foco === 'reparto' ? .35 : 1; dibMuro(m.l, x, o.y1 + o.tit); const h = cifra(estas(m), xc, o.yc, wc, COL.ambar, grande, [[[[T.ui['cv.conracha'], T.ui['cv.conracha.c'], T.ui['cv.conracha.cc']]], TINTA]]); ctx.restore();
+    ctx.save(); ctx.globalAlpha = foco === 'rachas' ? .35 : 1; fuente(chica, 600); rotulo(medias(m), xc, o.yc + h + (S.mob ? 17 : 20), m.col); dibMonton(m.l, x, m.col, mia && mia.cruces); ctx.restore();
   });
 }
 
@@ -280,9 +287,11 @@ function pintarEmbudo(o, m, de, a, dx, relleno, borde, guion) {
   ctx.strokeStyle = borde; ctx.lineWidth = 1.3; ctx.setLineDash(guion || []); for (const q of [izq, der]) { ctx.beginPath(); q.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.stroke(); } ctx.restore();
 }
 /* a cuánta gente corresponde cada altura. En una ventana ancha los rótulos van fuera del embudo; salvo: el del corte; aros: [x, y]
-   de lo que no se puede pisar */
+   de lo que no se puede pisar. Devuelve las cajas [x0, y0, x1, y1] de los que van dentro */
 function escala(o, lista, salvo, aros = []) {
-  for (const n of lista) { const Y = enY(o, n), d = salvo ? Y - enY(o, salvo) : 99; if ((L.izq ? Math.abs(d) < 15 : d > -30 && d < 15) || !L.izq && aros.some(([x, y]) => x < o.x + 90 && Math.abs(y - Y) < 24)) continue; const s = n === lista[0] ? T.f.personas(muchas(n)) : muchas(n); fuente(12.5); if (L.izq) { rotulo(n === lista[0] && ancho(s) > L.izq - 14 ? muchas(n) : s, o.x - 14, Y + 4.5, TENUE, 'right'); linea(o.x - 8, Y, o.x, Y, REJA); } else rotuloSobre(s, o.x + 3, n === lista[0] ? Y - 6 : Y + 4.5, TENUE); }
+  const cajas = [];
+  for (const n of lista) { const Y = enY(o, n), d = salvo ? Y - enY(o, salvo) : 99; if ((L.izq ? Math.abs(d) < 15 : d > -30 && d < 15) || !L.izq && aros.some(([x, y]) => x < o.x + 90 && Math.abs(y - Y) < 24)) continue; const s = n === lista[0] ? T.f.personas(muchas(n)) : muchas(n); fuente(12.5); if (L.izq) { rotulo(n === lista[0] && ancho(s) > L.izq - 14 ? muchas(n) : s, o.x - 14, Y + 4.5, TENUE, 'right'); linea(o.x - 8, Y, o.x, Y, REJA); } else { const y = n === lista[0] ? Y - 6 : Y + 4.5; rotuloSobre(s, o.x + 3, y, TENUE); cajas.push([o.x, y - 10, o.x + 3 + ancho(s), y + 3]); } }
+  return cajas;
 }
 /* la línea que se arrastra, con su asa y lo que marca */
 function corte(o, n, s) {
@@ -346,24 +355,38 @@ function dibEncuesta() {
     fuente(12.5, 600); const X = enX(o, 1.7 * s) + 8, r = cabe(T.ui['cv.toca'], (L.col ? o.x + o.w : o.x + o.w * .67) - X); rotuloSobre(r, X, t.base - 1 - alto(Math.round(1.7 * s / CAJA)) - 6, '#fff');
   }
   fuente(12.5, 600); rotuloSobre(T.ui['cv.verdad'], o.cx, o.y - 6, TINTA, 'center');
-  escala(o, [10, 100, 1000, 10000, 100000].filter(q => q <= N), S.n); corte(o, S.n, T.f.personas(muchas(S.n)));
+  const dentro = escala(o, [10, 100, 1000, 10000, 100000].filter(q => q <= N), S.n); corte(o, S.n, T.f.personas(muchas(S.n)));
   const en = e => [enX(o, e), F.pct((S.p + e) / 100), TENUE]; marcas([[o.cx, F.pct(S.p / 100), TINTA, 700], ...(S.p > 50 && S.p < 50 + EMBUDO.puntos ? [[enX(o, 50 - S.p), F.pct(.5), COL.naranja, 600]] : []), en(-20), en(20), en(-10), en(10), [enX(o, 100 - S.p), F.pct(1), TENUE]].filter(q => q[0] <= Math.min(o.x + o.w + 1, enX(o, 100 - S.p) + .5) && q[0] >= o.x - 1), t.base + 17, o.x - 6, o.x + o.w + 6);
-  /* el margen, a lo ancho del embudo, justo pasado el corte */
-  const m = margen(), xm = enX(o, m); if (m > 0 && xm < o.x + o.w - 4) { const Y = yc + 13; linea(enX(o, -m), Y, xm, Y, 'rgba(238,240,255,.8)', 1.4); for (const q of [-m, m]) linea(enX(o, q), Y - 4, enX(o, q), Y + 4, 'rgba(238,240,255,.8)', 1.4); fuente(13, 600); const s = T.f.mas(puntos(m)); if (xm + 8 + ancho(s) < o.x + o.w * (!L.col && Y + 22 > t.ycif ? .66 : 1)) rotuloSobre(s, xm + 8, Y + 4.5, TINTA); }
-  cifrasEncuesta(fin, sel, m);
+  pintarMargen(yc + 13, dentro); cifrasEncuesta(fin, sel);
+}
+/* El margen, a lo ancho del embudo, justo pasado el corte; si se sale del dibujo, de lado a lado y acabado en puntas de flecha. Con su cifra
+   va a cuántas encuestas abarca, salvo donde eso lo dice la columna de las cifras. Se escriben en el primer sitio en que no tapan nada, detrás,
+   delante o debajo, y mejor cortas que lejos; si no hay sitio para las dos, la cifra sola. estorban: las cajas de lo que ya está escrito */
+function pintarMargen(Y, estorban) {
+  const m = margen(), o = L.emb, t = L.pila; if (!m) return;                             /* si se pregunta a todos, no hay */
+  const sale = enX(o, m) > o.x + o.w - 4, xb = sale ? o.x + o.w - 2 : enX(o, m), xa = 2 * o.cx - xb, col = 'rgba(238,240,255,.8)'; linea(xa, Y, xb, Y, col, 1.4);
+  for (const [x, d] of [[xa, 6], [xb, -6]]) for (const h of [-4, 4]) linea(x, Y, x + (sale ? d : 0), Y + h, col, 1.4);
+  /* el asa; el montón, hasta donde puede llegar su columna del centro; y sus cifras */
+  const q = S.k * Math.max(CAJA, 100 / S.n) * .4 * ENC.Z / m, no = [...estorban, [o.x + o.w - 32, Y - 25, o.x + o.w, Y - 1], [enX(o, -m), t.base - Math.min(t.alto, t.d * (q + 3 * Math.sqrt(q))), enX(o, m), t.base], ...(L.col ? [] : [[o.x + o.w * .67, t.ycif - 13, o.x + o.w, t.base]])];
+  const s = T.f.mas(puntos(m)), abarca = L.col ? [] : [T.ui['cv.noventa.c'], T.ui['cv.noventa.cc']].map(prose), sitios = [[xb + 8, Y + 4.5, 0, 'left'], [xa - 8, Y + 4.5, 1, 'right'], [o.cx, Y + 19, .5, 'center']]; fuente(13, 600); const a = ancho(s); fuente(12.5);
+  for (const [[x, y, f, al], r] of [...sitios.flatMap(z => abarca.map(r => [z, r])), ...sitios.map(z => [z, ''])]) {
+    const w = Math.max(a, ancho(r)), x0 = x - f * w; if (x0 < o.x || x0 + w > o.x + o.w || no.some(c => c[0] < x0 + w && c[2] > x0 && c[1] < y + (r ? 19 : 3) && c[3] > y - 10)) continue;
+    fuente(13, 600); rotuloSobre(s, x, y, TINTA, al); fuente(12.5); rotuloSobre(r, x, y + 16, TINTA, al); return;
+  }
 }
 /* las cifras: en una ventana ancha, a un lado; si no, junto al montón */
-function cifrasEncuesta(fin, sel, m) {
-  const o = L.emb, t = L.pila, c = L.col, r = fin && !subiendo() ? resultados() : null, e = r && sel !== null ? r.e[sel] : null, unas = S.k < TANDA / 5;
-  const una = e === null ? null : [pct(S.p + e), COL.ambar, T.f.cvEsta(puntos(e), Math.round(e * 10))], todas = r && !unas ? [T.f.cvDe(ent(r.dentro), ent(S.k)), COL.cian, [T.ui['cv.dentro'], T.ui['cv.dentro.c']], S.k - r.dentro ? T.f.cvFuera(ent(S.k - r.dentro)) : ''] : null;
+function cifrasEncuesta(fin, sel) {
+  const o = L.emb, t = L.pila, c = L.col, r = fin ? sabe() : null, e = r && sel !== null ? r.e[sel] : null, unas = S.k < TANDA / 5;
+  const una = e === null ? null : [pct(S.p + e), COL.ambar, [[[T.f.cvEsta(puntos(e), Math.round(e * 10))]]]], todas = r && !unas ? [T.f.cvDe(ent(r.dentro), ent(S.k)), COL.cian, [[[[T.ui['cv.dentro'], T.ui['cv.dentro.c']]]], ...(S.k - r.dentro ? [[[T.f.cvFuera(ent(S.k - r.dentro))], COL.naranja]] : [])]] : null;
   if (c) {
-    const px = S.low ? 19 : 28; let y = L.emb.y + (S.low ? 14 : 34); y += cifra(T.f.mas(puntos(m)), c.x, y, c.w, TINTA, px, [[[[T.f.cvAl(muchas(S.n)), T.f.cvAlC(muchas(S.n))]]], ...(S.low ? [] : [[renglones(T.ui['cv.noventa'], c.w)]])]) + (S.low ? 28 : 54);
-    if (todas) y += cifra(todas[0], c.x, y, c.w, todas[1], px, [[[todas[2]]], ...(todas[3] ? [[[todas[3]], COL.naranja]] : [])]) + (S.low ? 28 : 54);
-    if (una && y < t.base - 24) cifra(una[0], c.x, y, c.w, una[1], px, [[[una[2]]]]);
+    const px = S.low ? 19 : 28, sep = S.low ? 28 : 54, n = muchas(S.n), m = margen(), abarca = !m ? S.low ? '' : T.ui['lec.todos'] : S.low ? [[T.ui['cv.noventa.c'], T.ui['cv.noventa.cc']]] : T.ui['cv.noventa']; let y = o.y + (S.low ? 14 : 34);
+    y += cifra(T.f.mas(puntos(m)), c.x, y, c.w, TINTA, px, [[[[T.f.cvAl(n), T.f.cvAlC(n)]]], [abarca]]) + sep;
+    if (todas) y += cifra(todas[0], c.x, y, c.w, todas[1], px, todas[2]) + sep;
+    if (una && y < t.base - 24) cifra(una[0], c.x, y, c.w, una[1], px, una[2]);
     return;
   }
   const q = una || todas; if (!q) return; const w = o.w * .33, d = Math.max(0, ...Array.from({ length: capa.k }, (_, i) => V.px[i] - o.cx)); if (o.cx + d + 12 > o.x + o.w - w) return;
-  cifra(q[0], o.x + o.w, t.ycif, w, q[1], 17, [[[q[2]]], ...(q[3] && t.tres ? [[[q[3]], COL.naranja]] : [])], 'right');
+  cifra(q[0], o.x + o.w, t.ycif, w, q[1], 17, t.tres ? q[2] : q[2].slice(0, 1), 'right');
 }
 
 /* ---------- sala 3: la tortilla ---------- */
@@ -394,12 +417,13 @@ function dibTortilla() {
   const alta = Math.max(...todas.values()), paso = Math.min(b.d, (b.alto - b.d) / Math.max(1, alta - 1)); let fuera = 0;
   fuente(S.mob || S.low ? 13 : 14, 600); rotulo(cabe([T.ui['cv.pares'], T.ui['cv.pares.c'], T.ui['cv.pares.cc']], b.w), b.x, b.y + 12, TINTA); linea(b.x, b.base + .5, b.x + b.w, b.base + .5, RAYA);
   for (let i = 0; i < van; i++) { const c = cajaPar(p.l[i]), k = ya.get(c) || 0, no = Math.abs(p.l[i]) >= corteP; ya.set(c, k + 1); if (no) fuera++; disco(b.cx + c * b.d, b.base - b.d / 2 - 1 - k * paso, b.d * .46, no ? DE_B : 'rgba(150,160,206,.75)'); }
-  for (const s of [-1, 1]) linea(enP(s * d), b.base + 3, enP(s * d), b.base - Math.min(b.alto, 74), DE_B, 1.3, [4, 4]);
   marcas([[enP(p.d), signo(p.d), DE_B, 700], [b.cx, dec(0), TINTA, 600], [enP(-p.d), signo(-p.d), DE_B, 500], ...[-5, 5, -4, 4, -3, 3, -2, 2].map(q => [enP(q), (q > 0 ? '+' : '') + ent(q), TENUE])], b.base + 16, b.x - 4, b.x + b.w + 4);
   /* la cuenta, en la esquina que el montón deja libre; si lo que dice no cabe entero, la dice solo la lectura */
   const ancha = Math.max(...[...todas].filter(([, n]) => n * paso > b.alto * .3).map(([c]) => Math.abs(c))) * b.d + 14, w = b.w / 2 - ancha; fuente(S.mob ? 12.5 : 13.5); const que = cabe([T.f.cvSeparan(dec(d)), T.f.cvSeparanC(dec(d))], w); if (van && que) {
     const px = S.mob || S.low ? 17 : 24, m = b.y + (S.low ? 40 : 46); cifra(T.f.cvDe(ent(fuera), ent(van)), b.x + b.w, m, w, DE_B, px, [[[que]], ...(van === PARES ? [[[[T.f.cvUna(deCada(p.q)), T.f.cvUnaC(deCada(p.q))]], TINTA]] : [])], 'right');
   }
+  /* las dos rayas de lo que se separan las elegidas; la de la derecha se queda por debajo de esa cuenta */
+  const punta = b.base - Math.min(b.alto, 74), bajo = van && que && enP(d) > b.cx + ancha ? b.y + (S.low ? 40 : 46) + (van === PARES ? 48 : 30) : 0; for (const s of [-1, 1]) linea(enP(s * d), b.base + 3, enP(s * d), s > 0 ? Math.max(punta, bajo) : punta, DE_B, 1.3, [4, 4]);
 }
 /* una barra vertical de puntas redondas */
 const capsulaV = (x, y1, y2, g, col) => { ctx.beginPath(); ctx.roundRect(x - g / 2, y1, g, y2 - y1, Math.min(g, y2 - y1) / 2); ctx.fillStyle = col; ctx.fill(); };
@@ -444,12 +468,15 @@ function dibUrnas() {
   }
   marcas([[o.cx, dec(0), TINTA, 700], ...[-20, 20].map(q => [enX(o, q), (q < 0 ? T.f.cvMenos : T.f.cvMas)(ent(Math.abs(q)))]), ...[-10, 10].map(q => [enX(o, q), (q > 0 ? '+' : '') + ent(q)])], t.base + 17, o.x - 6, o.x + o.w + 6);
   /* cuántas acertaron */
-  const s = T.f.cvDe(...deCien(si, N)), px = S.low ? 19 : 28; if (L.col) { const q = L.col; let y = o.y + (S.low ? 14 : 34); y += cifra(s, q.x, y, q.w, COL.cian, px, [[renglones(T.ui['cv.acertaron'], q.w)], [[T.ui['cv.serian']], TINTA]]) + (S.low ? 26 : 50); if (y < t.base - 20) y += cifra(muchasUrnas(N), q.x, y, q.w, TINTA, S.low ? 17 : 22, [[S.low ? [T.ui['cv.urnas.c']] : renglones(T.f.cvUrnas(TABLAS.desde, TABLAS.hasta), q.w)]]) + (S.low ? 26 : 50);
-    if (S.r !== 1 && y < t.base - 20) cifra(puntos(irse(S.r)), q.x, y, q.w, COL.ambar, S.low ? 17 : 22, [[S.low ? [T.ui['cv.tuerce.c']] : renglones(T.f.cvTuerce(F.num(Math.abs(S.r)), S.r > 0), q.w)]]); }
-  else cifra(s, o.x + o.w, t.ycif, o.w * .3, COL.cian, 17, [[[[T.ui['cv.dentro'], T.ui['cv.dentro.c']]]], ...(t.tres ? [[[[T.ui['cv.serian'], T.ui['cv.serian.c']]], TINTA]] : [])], 'right');
+  const [a, de] = deCien(si, N), s = [...(N >= BASTANTES ? [T.f.cvCada(a, de)] : []), T.f.cvDe(a, de)];
+  if (L.col) {
+    const q = L.col, sep = S.low ? 26 : 50, px = S.low ? 17 : 22; let y = o.y + (S.low ? 14 : 34); y += cifra(s, q.x, y, q.w, COL.cian, S.low ? 19 : 28, [[T.ui['cv.acertaron']], [T.ui['cv.serian'], TINTA]]) + sep;
+    if (y < t.base - 20) y += cifra(T.f.cvEncuestas(ent(N)), q.x, y, q.w, TINTA, px, [[S.low ? T.ui['cv.urnas.c'] : T.f.cvUrnas(TABLAS.desde, TABLAS.hasta)]]) + sep;
+    if (S.r !== 1 && y < t.base - 20) cifra(puntos(irse(S.r)), q.x, y, q.w, COL.ambar, px, [[S.low ? T.ui['cv.tuerce.c'] : T.f.cvTuerce(F.num(Math.abs(S.r)), S.r > 0)]]);
+  } else cifra(s, o.x + o.w, t.ycif, o.w * .3, COL.cian, 17, [[[[T.ui['cv.dentro'], T.ui['cv.dentro.c']]]], ...(t.tres ? [[[[T.ui['cv.serian'], T.ui['cv.serian.c']]], TINTA]] : [])], 'right');
 }
 /* de cada cien, si son bastantes; si no, cuántas y de cuántas */
-const deCien = (c, n) => n >= 50 ? [ent(100 * c / n), ent(100)] : [ent(c), ent(n)], muchasUrnas = n => T.f.cvEncuestas(ent(n));
+const BASTANTES = 50, deCien = (c, n) => n >= BASTANTES ? [ent(100 * c / n), ent(100)] : [ent(c), ent(n)];
 
 /* ---------- la escena ---------- */
 function disponer() {
@@ -462,13 +489,15 @@ function draw() {
 }
 
 /* ---------- interfaz: controles y lectura ---------- */
-const rN = $('#r-n'), rP = $('#r-p'), rD = $('#r-d'), rR = $('#r-r'), lecturaEl = $('#lectura');
+const rN = $('#r-n'), rP = $('#r-p'), rD = $('#r-d'), rR = $('#r-r'), lecturaEl = $('#lectura'), masEl = $('#lec-mas');
 const CH = { paises: [], modos: [], anos: [] };
 function montarControles() {
   const boton = (v, s, clase) => `<button type="button"${clase ? ` class="${clase}"` : ''} data-v="${v}" aria-pressed="false">${esc(prose(s))}</button>`;
   $('#paises').innerHTML = PAISES.map(p => boton(p.id, T.paises[p.id]).replace('</button>', ` <small>${esc(muchas(p.N))}</small></button>`)).join(''); $('#modos').innerHTML = Object.keys(MODO).map(m => boton(m, T.modos[m])).join(''); $('#anos').innerHTML = CIS.map(c => boton(c.id, c.id, 'chipb')).join('');
   for (const k of Object.keys(CH)) CH[k] = $$('#' + k + ' button');
   rN.min = 0; rP.min = VERDAD.min; rP.max = VERDAD.max; rD.min = 0; rD.max = DESDES.length - 1; rR.min = -PASOS; rR.max = PASOS;
+  /* de dónde a dónde va cada mando, para quien no lo ve: lo que dice el navegador son sus puestos, de 0 a 360 */
+  txt($('#q-p'), prose(T.f.alcance(F.pct(VERDAD.min / 100), F.pct(VERDAD.max / 100)))); txt($('#q-d'), prose(T.f.alcance(muchas(DESDE.min), T.f.personas(muchas(DESDE.max))))); txt($('#q-r'), prose(T.f.alcanceR(F.num(RESPONDE.max))));
   $('#notas').innerHTML = NOTAS.map(o => {
     const t = T.notas[o.id], z = T.cert[o.z];
     return `<article class="nota"><h3>${esc(prose(t.n))}</h3><span class="cz"><b>${esc(z[0])}</b>${esc(z[1])}</span><p>${esc(prose(t.d))}</p></article>`;
@@ -490,27 +519,56 @@ function lectura() {
     s.push(T.f.lecRachas(hay, toca)); breve = T.ui['lec.evita']; return s;
   }
   if (S.vista === 'encuesta') {
-    const r = V.f < 9 || subiendo() ? null : resultados(), m = puntos(margen()), N = habitantes(), s = [], e = r && S.sel !== null && S.sel < S.k ? r.e[S.sel] : null;
+    const r = sabe(), m = puntos(margen()), N = habitantes(), s = [], e = r && S.sel !== null && S.sel < S.k ? r.e[S.sel] : null;
     if (!r) s.push(T.f.lecPreguntando(muchas(S.n), S.k > 1 && !subiendo() ? ent(S.k) : ''));
     else if (S.k >= TANDA / 5) { s.push(T.f.lecCien(ent(r.dentro), ent(S.k), S.k - r.dentro ? puntos(Math.max(r.max, -r.min)) : '')); breve = T.f.lecCien(ent(r.dentro), ent(S.k), ''); }
     else if (e !== null) s.push(T.f.lecUna(pct(S.p + e), puntos(e), Math.round(10 * e)));
-    s.push(T.f.lecMargen(muchas(S.n), m)); breve = breve || T.f.lecMargenC(muchas(S.n), m); if (r && r.otro) s.push(T.f.lecOtro(r.otro, ent(r.otro))); if (S.n > N / 20) s.push(T.f.lecPueblo(muchas(N), F.pct(S.n / N))); else if (N > 1e6) s.push(T.ui['lec.pais']); return s;
+    if (margen()) { s.push(T.f.lecMargen(muchas(S.n), m)); breve = breve || T.f.lecMargenC(muchas(S.n), m); } else { s.push(T.ui['lec.todos']); breve = breve || T.ui['lec.todos']; } if (r && r.otro) s.push(T.f.lecOtro(r.otro, ent(r.otro))); if (S.n > N / 20) s.push(T.f.lecPueblo(muchas(N), F.pct(S.n / N))); else if (N > 1e6) s.push(T.ui['lec.pais']); return s;
   }
   if (S.modo === 'tortilla') { const p = losPares(); return [T.f.lecTortilla(S.a, S.b, puntos(p.d), Math.round(10 * p.d)), T.f.lecAzar(deCada(p.q)), T.ui[p.q > .05 ? 'lec.puede' : 'lec.no'], T.ui['lec.cis']]; }
   const i = desdeQue(S.desde), n = URNAS.n - i, [c, de] = deCien(aciertan(i), n), son = [ent(n), i ? muchas(S.desde) : '', c, de], s = [];
   if (S.r !== 1) s.push(T.f.lecResponde(F.num(Math.abs(S.r)), S.r > 0, puntos(irse(S.r))), T.ui['lec.mas']); s.push(T.f.lecUrnas(...son), T.ui['lec.solo']);
   breve = S.r !== 1 ? T.f.lecRespondeC(S.r > 0, puntos(irse(S.r))) : T.f.lecUrnasC(...son); return s;
 }
+/* Lo que el dibujo dice con letras y la lectura no, frase a frase, con las palabras del dibujo: las tiradas y las cuentas de los dos muros, los
+   cuatro veranos y sus parejas, las encuestas enormes y la que se ha señalado del montón */
+function soloDibujo() {
+  const l = [], tiradas = s => [...s].map(c => T.ui[c === '0' ? 'cara' : 'cruz'].toLowerCase()).join(', '), di = (que, ...s) => l.push(que + ': ' + s.join('; ') + '.');
+  if (S.vista === 'moneda') {
+    if (S.t) di(T.ui['cv.tu'], tiradas(S.t)); if (!visto()) return l; const s = suelta(); di(T.ui['cv.moneda'], tiradas(s), T.f.cvRacha(ent(ENC.larga(s))));
+    for (const [k, q] of [['cv.gente', GENTE], ['cv.cien', deMoneda()]]) di(T.ui[k], T.f.cvEstas(ent(conRacha(q)), ent(q.length)) + ' ' + T.ui['cv.conracha'], T.f.cvMedias(ent(aMedias(q)), ent(q.length)));
+  } else if (S.vista === 'encuesta') { const r = sabe(); if (r && S.sel !== null && S.sel < S.k && S.k >= TANDA / 5) { const e = r.e[S.sel]; l.push(T.f.lecUna(pct(S.p + e), puntos(e), Math.round(10 * e))); } }
+  else if (S.modo === 'tortilla') {
+    const p = losPares(), d = Math.abs(p.d); di(T.ui['cv.cis'], ...CIS.map(c => c.id + ', ' + F.pct(c.con / 100, 1) + ' ' + T.f.mas(dec(c.margen))));
+    di(T.ui['cv.pares'], T.f.cvDe(ent(p.l.filter(q => Math.abs(q) >= d - REDONDEO).length), ent(PARES)) + ' ' + T.f.cvSeparan(dec(d)));
+  } else for (const g of GRANDES) { const e = falloDe(g); di(T.grandes[g.id], T.f.cvEsta(puntos(e), Math.round(10 * e))); }
+  return l;
+}
 /* Donde la lectura tiene tope de alto (las pantallas bajas y los pasos de aprieto), no se corta a media frase: se le quitan
    frases enteras, las últimas, hasta que cabe; si no cabe ni la primera, se pone la breve; y si tampoco, nada: lo que diría está
-   en el dibujo. Entera se le dice siempre a quien usa un lector de pantalla. */
-let frases = [], breve = '';
+   en el dibujo. A quien no ve la pantalla no le falta ninguna: las que se quitan siguen detrás, escondidas (#lec-mas), con lo que solo dice el
+   dibujo. Si se ha quedado la breve, van todas, y la breve no se le dice, para que no lo oiga dos veces; y también si no hay lectura a la vista,
+   que es lo que pasa con el recorrido en una pantalla pequeña */
+let frases = [], breve = '', dibujadas = [];
 function ajustarLectura() {
   const sobra = () => lecturaEl.scrollHeight > lecturaEl.clientHeight + 1;
   let n = frases.length; txt(lecturaEl, frases.join(' '));
   while (n > 1 && sobra()) txt(lecturaEl, frases.slice(0, --n).join(' '));
-  if (breve && sobra()) txt(lecturaEl, prose(breve));
-  if (sobra()) txt(lecturaEl, '');
+  if (sobra()) { n = 0; if (breve) txt(lecturaEl, prose(breve)); if (sobra()) txt(lecturaEl, ''); } else if (!lecturaEl.getClientRects().length) n = 0;
+  if (n) lecturaEl.removeAttribute('aria-hidden'); else lecturaEl.setAttribute('aria-hidden', 'true');
+  const mas = frases.slice(n).concat(dibujadas).join(' '); masEl.hidden = !mas; txt(masEl, mas);
+}
+/* Lo que se oye tras un cambio, cuando la escena se asienta: la lectura entera si ha cambiado, y si no, lo que haya cambiado de lo que solo
+   dice el dibujo, que es lo único que cambian «Tirar otra vez» u «Otras mil». Con muchas encuestas, delante de la lectura va lo que ha dado la
+   elegida, que entonces solo está en el dibujo y es justo lo que se pide al hacer una más. Lo de antes se borra en el acto, para que no quede la
+   frase de una sala que ya no se ve, y lo dicho se vacía a los pocos segundos: si no, quien recorre la página lo encuentra otra vez al final. Al
+   abrir la página no se dice nada, que nadie ha pedido nada. ya: si ya se sabe lo que ha salido; oido: lo último que se ha dicho, o lo que había
+   al abrir; eco: lo que contesta un botón, si hay algo más corto que decir */
+function decir(ya) {
+  const l = frases.join(' '), d = dibujadas, clave = [ya, l, ...d].join('\n'), eco = S.eco; S.eco = ''; if (clave === S.dicho) return;
+  const voz = $('#live'); S.dicho = clave; clearTimeout(S.voz); txt(voz, ''); if (!S.listo) { S.oido = [l, d]; return; }
+  const mas = d.filter(s => !S.oido[1].includes(s)), di = eco || (l === S.oido[0] ? mas : [...S.vista === 'encuesta' ? mas : [], l]).join(' '); if (!ya || !di) return;
+  S.voz = setTimeout(() => { S.oido = [l, d]; txt(voz, di); S.voz = setTimeout(() => txt(voz, ''), 5000); }, eco ? 250 : 700);
 }
 /* un mando y su valor */
 const poner = (r, sal, v, s, mas) => { if (+r.value !== v) r.value = v; txt(sal, s); r.setAttribute('aria-valuetext', mas || s); };
@@ -518,10 +576,10 @@ function pintar() {
   const paso = visto() ? 'visto' : 'escribe'; body.dataset.modo = S.modo; body.dataset.paso = paso;
   if (S.vista === 'moneda') { $('#b-des').disabled = !S.t.length; txt($('#b-otra'), T.ui[S.t.length === MONEDA.n ? 'inventar' : 'inventar.mia']); }
   else if (S.vista === 'encuesta') {
-    rN.max = CORTES.filter(n => n <= habitantes()).length - 1; poner(rN, $('#o-n'), CORTES.indexOf(S.n), T.f.personas(muchas(S.n))); poner(rP, $('#o-p'), S.p, F.pct(S.p / 100)); marcar(CH.paises, S.pais);
-  } else { marcar(CH.modos, S.modo); marcar(CH.anos, S.a, S.b); poner(rD, $('#o-d'), DESDES.indexOf(S.desde), T.f.personas(muchas(S.desde))); poner(rR, $('#o-r'), aMando(S.r), T.f.veces(F.num(Math.abs(S.r)), Math.sign(aMando(S.r)))); }
-  if (!(arr && arr.lleva)) { frases = lectura().map(prose); ajustarLectura(); } if (S.ficha) pintarFicha();
-  const s = frases.join(' '); clearTimeout(S.voz); S.voz = setTimeout(() => txt($('#live'), s), 700);          /* se anuncia cuando el cambio se asienta */
+    const l = CORTES.filter(n => n <= habitantes()); rN.max = l.length - 1; txt($('#q-n'), prose(T.f.alcance(muchas(l[0]), T.f.personas(muchas(l[l.length - 1]))))); poner(rN, $('#o-n'), CORTES.indexOf(S.n), T.f.personas(muchas(S.n))); poner(rP, $('#o-p'), S.p, F.pct(S.p / 100)); marcar(CH.paises, S.pais);
+  } else { marcar(CH.modos, S.modo); marcar(CH.anos, S.a, S.b); for (const c of CH.anos) c.dataset.de = c.dataset.v === S.a ? 'a' : c.dataset.v === S.b ? 'b' : ''; poner(rD, $('#o-d'), DESDES.indexOf(S.desde), T.f.personas(muchas(S.desde))); poner(rR, $('#o-r'), aMando(S.r), T.f.veces(F.num(Math.abs(S.r)), Math.sign(aMando(S.r)))); }
+  if (!(arr && arr.lleva)) { frases = lectura().map(prose); dibujadas = soloDibujo().map(prose); ajustarLectura(); } if (S.ficha) pintarFicha();
+  decir(S.vista !== 'encuesta' || !!sabe());
 }
 /* al cambiar algo: se pone al día la interfaz y se guarda; el dibujo va hacia lo que dice el estado (seguir) */
 function recalc() { V.ya = false; S.dirty = true; pintar(); guardarLuego(); }
@@ -530,42 +588,45 @@ function rehacer() { pintar(); measure(); recalc(); }
 /* deja todo en su sitio, sin animación */
 function asentar() { V.muro = MONEDA.muro; V.tira = MONEDA.n; V.f = V.g = 9; V.pares = PARES; V.ir = irse(S.r); }
 
+/* a otra sala, por su pestaña o con una tecla: el recorrido, si lo hay, se cierra, y en ella está lo que se hubiera dejado */
+const irSala = v => { cerrarRecorrido(true); setVista(v); };
 function setVista(v, salto) {
   if (v !== S.vista) asentar(); S.vista = v; S.raton = null; body.dataset.vista = v; root.style.setProperty('--tint', TINTE[v]); if (S.paso < 0) S.foco = null;
   for (const t of $$('.salas [role=tab]')) { const on = t.id === 't-' + v; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; }
-  dock.setAttribute('aria-labelledby', 't-' + v); rotularEscena(); stage.className = ''; if (salto) asentar(); rehacer(); darPista();
+  dock.setAttribute('aria-labelledby', 't-' + v); rotularEscena(); stage.className = ''; if (salto) asentar(); rehacer();
 }
 const rotularEscena = () => stage.setAttribute('aria-label', T.ui['escena.' + (S.vista === 'dos' && S.modo === 'urnas' ? 'urnas' : S.vista)]);
 
 /* ---------- lo que se puede hacer ---------- */
 /* sala 1 */
 function escribe(c) {
-  if (S.vista !== 'moneda' || visto()) return; S.t += c; quitarPista(); if (S.t.length < MONEDA.n) { recalc(); clearTimeout(S.voz); S.voz = setTimeout(() => txt($('#live'), T.f.vaz(c, S.t.length, MONEDA.n)), 250); return; }
-  descubrir();
+  if (S.vista !== 'moneda' || visto()) return; S.t += c; if (S.t.length === MONEDA.n) { descubrir(); return; }
+  S.eco = T.f.vaz(c, S.t.length, MONEDA.n); recalc();
 }
-function borra() { if (S.vista !== 'moneda' || visto() || !S.t) return; S.t = S.t.slice(0, -1); recalc(); }
+function borra() { if (S.vista !== 'moneda' || visto() || !S.t) return; S.t = S.t.slice(0, -1); S.eco = T.f.vaz('', S.t.length, MONEDA.n); recalc(); }
 /* se enseñan los muros: cae la tirada suelta y se llena el de la moneda. Si el recorrido estaba pidiendo la serie, sigue */
 function descubrir() {
   const f = document.activeElement, dentro = f && $('#f-escribe').contains(f); S.ver = true; if (!calma.matches) V.tira = V.muro = 0;
   if (S.paso >= 0 && RECORRIDO[S.paso].id === 'inventa') irPaso(S.paso + 1); else rehacer(); if (dentro) $('#b-tira').focus({ preventScroll: true });
 }
-function tira() { S.su = azarNuevo(S.su); if (!calma.matches) V.tira = 0; quitarPista(); recalc(); }
-function otroMuro() { S.sm = azarNuevo(S.sm); if (!calma.matches) V.muro = 0; quitarPista(); recalc(); }
-function inventa() { S.t = ''; S.ver = false; quitarPista(); rehacer(); $('#b-cara').focus({ preventScroll: true }); }
-/* sala 2. Las que salen de golpe empiezan otra vez desde la primera persona; la suelta se añade a las que hay */
+function tira() { S.su = azarNuevo(S.su); if (!calma.matches) V.tira = 0; recalc(); }
+function otroMuro() { S.sm = azarNuevo(S.sm); if (!calma.matches) V.muro = 0; recalc(); }
+function inventa() { S.t = ''; S.ver = false; rehacer(); $('#b-cara').focus({ preventScroll: true }); }
+/* sala 2. Las que salen de golpe empiezan otra vez desde la primera persona; la suelta se añade a las que hay. Lo que salga se dice siempre,
+   aunque sea justo lo mismo que antes */
 function otraEncuesta() {
-  terminar(); if (S.k >= MAX) { S.se = azarNuevo(S.se); S.k = 1; } else S.k++; S.sel = S.k - 1; if (!calma.matches) V.g = LG9; quitarPista(); recalc();
+  terminar(); S.oido = ['', []]; if (S.k >= MAX) { S.se = azarNuevo(S.se); S.k = 1; } else S.k++; S.sel = S.k - 1; if (!calma.matches) V.g = LG9; recalc();
 }
-function cienEncuestas() { terminar(); S.se = azarNuevo(S.se); S.k = TANDA; S.sel = null; if (!calma.matches) V.f = LG9; quitarPista(); recalc(); }
+function cienEncuestas() { terminar(); S.oido = ['', []]; S.se = azarNuevo(S.se); S.k = TANDA; S.sel = null; if (!calma.matches) V.f = LG9; recalc(); }
 function terminar() { if (subiendo()) V.g = 9; if (V.f < 9) V.f = 9; }
 function ponN(n) { n = Math.min(n, habitantes()); if (n === S.n) return; terminar(); S.n = n; recalc(); }
 function ponP(p) { terminar(); S.p = clamp(Math.round(p), VERDAD.min, VERDAD.max); recalc(); }
 function ponPais(id) { terminar(); S.pais = id; S.n = Math.min(S.n, habitantes()); recalc(); }
 /* sala 3. Siempre hay dos veranos elegidos: el que se añade quita al que lleva más tiempo */
 let turno = [S.a, S.b];
-function ponAno(id) { turno = turno.filter(x => x !== id).concat(id).slice(-2); [S.a, S.b] = turno.slice().sort(); if (!calma.matches) V.pares = 0; quitarPista(); recalc(); }
-function otrosMil() { S.sd = azarNuevo(S.sd); if (!calma.matches) V.pares = 0; quitarPista(); recalc(); }
-function ponModo(m) { if (m === S.modo) return; S.modo = m; S.raton = null; asentar(); rotularEscena(); rehacer(); darPista(); }
+function ponAno(id) { turno = turno.filter(x => x !== id).concat(id).slice(-2); [S.a, S.b] = turno.slice().sort(); if (!calma.matches) V.pares = 0; recalc(); }
+function otrosMil() { S.sd = azarNuevo(S.sd); if (!calma.matches) V.pares = 0; recalc(); }
+function ponModo(m) { if (m === S.modo) return; S.modo = m; S.raton = null; asentar(); rotularEscena(); rehacer(); }
 function ponDesde(n) { if (n === S.desde) return; S.desde = n; recalc(); }
 function ponR(i) { S.r = deMando(clamp(i, -PASOS, PASOS)); recalc(); }
 
@@ -589,7 +650,7 @@ function datosGrande(g) {
 }
 function datosFicha(id) {
   if (GRANDE[id]) return datosGrande(GRANDE[id]);
-  if (id === 'urnas') { const e2 = URNAS.e.reduce((a, e) => a + e * e, 0) / URNAS.n, v = URNAS.m.reduce((a, m) => a + 2500 / m, 0) / URNAS.n; return [['encuestas', ent(URNAS.n)], ['elecciones', ent(TABLAS.elecciones)], ['anos', TABLAS.desde + '–' + TABLAS.hasta], ['dentro', T.f.cvDe(...deCien(aciertan(0), URNAS.n))], ['tipico', T.f.puntos(dec(Math.sqrt(e2)), false)], ['azar', T.f.puntos(dec(Math.sqrt(v)), false)]]; }
+  if (id === 'urnas') { const e2 = URNAS.e.reduce((a, e) => a + e * e, 0) / URNAS.n, v = URNAS.m.reduce((a, m) => a + 2500 / m, 0) / URNAS.n; return [['encuestas', ent(URNAS.n)], ['elecciones', ent(TABLAS.elecciones)], ['anos', TABLAS.desde + '–' + TABLAS.hasta], ['dentro', T.f.cvCada(...deCien(aciertan(0), URNAS.n))], ['tipico', T.f.puntos(dec(Math.sqrt(e2)), false)], ['azar', T.f.puntos(dec(Math.sqrt(v)), false)]]; }
   if (id === 'sorteo') return [['semilla', String(S.vista === 'moneda' ? S.sm : S.vista === 'encuesta' ? S.se : S.sd)]];
   return [];
 }
@@ -599,16 +660,19 @@ function pintarFicha() {
   dl.hidden = !filas.length; dl.innerHTML = filas.map(([k, v]) => `<dt>${esc(T.ui['fi.' + k])}</dt><dd>${esc(prose(v))}</dd>`).join('');
   tabla.hidden = id !== 'gente' && id !== 'cis'; if (id === 'gente') tabla.innerHTML = tablaGente(); if (id === 'cis') tabla.innerHTML = tablaCis();
 }
-function abrirFicha(id) { if (!(id in FICHA)) return; S.ficha = id; quitarPista(); abrir('#d-ficha'); pintarFicha(); dFicha.scrollTop = 0; S.dirty = true; }
+function abrirFicha(id) { if (!(id in FICHA)) return; S.ficha = id; abrir('#d-ficha'); pintarFicha(); dFicha.scrollTop = 0; S.dirty = true; }
 const vecina = d => abrirFicha(FICHAS[(FICHAS.indexOf(FICHA[S.ficha]) + d + FICHAS.length) % FICHAS.length].id);
 /* la ficha de lo que se está viendo */
 const suya = () => S.vista === 'moneda' ? 'gente' : S.vista === 'encuesta' ? 'sorteo' : S.modo === 'urnas' ? 'urnas' : 'cis';
 
 /* ---------- recorrido guiado ---------- */
 /* Cada parada pone su sala y lo que se ve en ella, y lo que no dice vuelve a lo de siempre, para que cada texto hable de lo
-   que hay delante. Lo que ha escrito el visitante se conserva, salvo en la parada que se lo pide */
+   que hay delante. Lo que se estaba viendo, en las tres salas, se apunta al empezar (S.mio) y vuelve al cerrarlo. Mientras dura, la dirección es la de cada
+   parada, que se puede compartir, y lo guardado para otra visita no cambia */
+const MIO = ['vista', 't', 'ver', 'sm', 'su', 'se', 'n', 'p', 'pais', 'k', 'sel', 'modo', 'a', 'b', 'sd', 'desde', 'r'];
 function irPaso(i) {
-  const p = RECORRIDO[i], t = T.pasos[p.id], nuevo = S.paso < 0, antes = [S.vista, S.se, S.k, S.pais, S.p, S.modo, S.a, S.b, S.n].join(); S.paso = i; S.foco = p.foco || null; asentar();
+  const p = RECORRIDO[i], t = T.pasos[p.id], nuevo = S.paso < 0, antes = [S.vista, S.se, S.k, S.pais, S.p, S.modo, S.a, S.b, S.n].join();
+  if (nuevo) { if (S.guardar) guardar(); S.mio = { turno }; for (const k of MIO) S.mio[k] = S[k]; } S.paso = i; S.foco = p.foco || null; asentar();
   if (p.vista === 'moneda') { if (p.ver) S.ver = true; else { S.t = ''; S.ver = false; } S.sm = INICIAL.moneda; }
   else if (p.vista === 'encuesta') { S.se = INICIAL.encuesta; S.n = p.n || INICIAL.n; S.p = INICIAL.p; S.pais = p.pais || INICIAL.pais; S.k = p.k; S.sel = p.k < TANDA / 5 ? p.k - 1 : null; }
   else { S.modo = p.modo; S.a = p.a || INICIAL.a; S.b = p.b || INICIAL.b; turno = [S.a, S.b]; S.sd = INICIAL.dos; S.desde = INICIAL.desde; S.r = p.r || 1; }
@@ -616,13 +680,17 @@ function irPaso(i) {
   txt($('#c-num'), T.f.paso(i + 1, RECORRIDO.length)); txt($('#c-tit'), prose(t.n)); txt($('#c-txt'), prose(t.d));
   $('#c-prev').disabled = i === 0; txt($('#c-next'), i === RECORRIDO.length - 1 ? T.ui['fin'] : T.ui['siguiente']);
   cartela.classList.add('open'); root.classList.add('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'true');
-  const ir = V.ir; quitarPista(); setVista(p.vista); V.ir = misma ? ir : 0;
+  const ir = V.ir; setVista(p.vista); V.ir = misma ? ir : 0;
   if (cambia && !calma.matches) { if (p.vista === 'encuesta' && !(misma && p.n)) V[p.k > 1 ? 'f' : 'g'] = LG9; if (p.vista === 'dos' && p.modo === 'tortilla') V.pares = 0; } recalc();
   if (nuevo) $('#c-next').focus({ preventScroll: true });                               /* el foco entra en la cartela y, al cerrarla, vuelve a su botón */
 }
-function cerrarRecorrido() {
-  if (S.paso < 0) return; S.paso = -1; S.foco = null; cartela.classList.remove('open'); root.classList.remove('con-cartela');
-  const b = $('#b-tour'); b.setAttribute('aria-pressed', 'false'); measure(); recalc(); b.focus({ preventScroll: true });
+/* sigue: lo que lo cierra lleva ya a otro sitio (una pestaña, un enlace). Vuelve lo que hubiera en cada sala, y cuál se ve lo pone quien llama.
+   Las tiradas que se hayan escrito en la parada que las pide se quedan si antes no había ninguna: también son del visitante, y entonces lo que
+   se ve sí se guarda */
+function cerrarRecorrido(sigue) {
+  if (S.paso < 0) return; const { turno: suyo, vista, ...mio } = S.mio, b = $('#b-tour'), nuevas = !mio.t && !!S.t && (!mio.ver || S.t.length === MONEDA.n); if (nuevas) mio.t = S.t;
+  Object.assign(S, mio, { mio: null, paso: -1, foco: null }); turno = suyo; asentar(); cartela.classList.remove('open'); root.classList.remove('con-cartela'); b.setAttribute('aria-pressed', 'false'); if (sigue === true) return;
+  setVista(vista, true); if (nuevas) S.hash = null; else corregirHash(location.hash.slice(1)); b.focus({ preventScroll: true });
 }
 const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irPaso(S.paso + 1);
 
@@ -631,7 +699,8 @@ const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irP
    en localStorage. En la sala 1: t, lo escrito (0, cara; 1, cruz); ver=1, los muros sin haber escrito nada; s, la semilla de las
    cien de la moneda, y u, la de la tirada suelta. En la 2: n, a cuántos se pregunta; p, la verdad; pais; s, la semilla; k,
    cuántas encuestas. En la 3: modo; a y b, los dos veranos; s, la semilla de los pares; desde, el tamaño desde el que se
-   cuentan; r, cuántas veces más contestan los de un lado, con signo menos si son los del no. */
+   cuentan; r, cuántas veces más contestan los de un lado, con signo menos si son los del no. En vez de la sala 3 se puede pedir lo que se
+   compara en ella: #urnas es #dos&modo=urnas */
 function estado() {
   const p = [S.vista], pon = (k, v, siempre) => { if (v !== siempre) p.push(k + '=' + v); };
   if (S.vista === 'moneda') { pon('t', S.t, ''); if (S.ver && S.t.length < MONEDA.n) p.push('ver=1'); pon('s', S.sm, INICIAL.moneda); pon('u', S.su, INICIAL.tira); }
@@ -642,30 +711,37 @@ function estado() {
 }
 function leer(str) {
   if (!str) return null;
-  const [v, ...resto] = str.split('&'); if (!VISTAS.includes(v)) return null;
+  const [pide, ...resto] = str.split('&'), v = pide in MODO ? 'dos' : pide; if (!VISTAS.includes(v)) return null;
   const o = Object.create(null); o.vista = v;
   for (const kv of resto) { const i = kv.indexOf('='); if (i > 0) o[kv.slice(0, i)] = kv.slice(i + 1); }
-  return o;
+  if (pide in MODO) o.modo = pide; return o;
 }
+/* Una cantidad que se sale de sus límites, o que cae entre dos paradas de su mando, va a la más cercana que vale. Lo que no es una cantidad (una
+   semilla, un año, una serie de tiradas) no tiene nada más cercano: o vale, o es lo de siempre */
 function aplicar(o) {
-  const num = (s, vale, no) => /^\d{1,6}$/.test(s || '') && vale(+s) ? +s : no, semilla = no => num(o.s, x => x >= 1 && x <= SEMILLAS, no), en = v => o.vista === v;
-  S.t = en('moneda') && /^[01]{1,12}$/.test(o.t || '') ? o.t : ''; S.ver = en('moneda') && o.ver === '1'; S.sm = en('moneda') ? semilla(INICIAL.moneda) : INICIAL.moneda; S.su = num(o.u, x => x >= 1 && x <= SEMILLAS, INICIAL.tira);
-  S.pais = o.pais in PAIS ? o.pais : INICIAL.pais; S.p = num(o.p, x => x >= VERDAD.min && x <= VERDAD.max, INICIAL.p); S.n = num(o.n, x => ENC.PUESTO.has(x) && CORTES.includes(x), INICIAL.n); S.n = Math.min(S.n, habitantes());
-  S.se = en('encuesta') ? semilla(INICIAL.encuesta) : INICIAL.encuesta; S.k = num(o.k, x => x >= 1 && x <= MAX, INICIAL.k); S.sel = S.k < TANDA / 5 ? S.k - 1 : null;
+  const num = s => /^-?\d+(\.\d+)?$/.test(s || '') ? +s : null, entre = (s, a, b, no) => num(s) === null ? no : clamp(Math.round(num(s)), a, b), corteDe = (s, l, no) => num(s) === null ? no : l[cercano(l, clamp(num(s), l[0], l[l.length - 1]))];
+  const semilla = (s, no) => { const x = num(s); return Number.isInteger(x) && x >= 1 && x <= SEMILLAS ? x : no; }, en = v => o.vista === v;
+  S.t = en('moneda') && /^[01]{1,12}$/.test(o.t || '') ? o.t : ''; S.ver = en('moneda') && o.ver === '1'; S.sm = en('moneda') ? semilla(o.s, INICIAL.moneda) : INICIAL.moneda; S.su = semilla(o.u, INICIAL.tira);
+  S.pais = o.pais in PAIS ? o.pais : INICIAL.pais; S.p = entre(o.p, VERDAD.min, VERDAD.max, INICIAL.p); S.n = Math.min(corteDe(o.n, CORTES, INICIAL.n), habitantes());
+  S.se = en('encuesta') ? semilla(o.s, INICIAL.encuesta) : INICIAL.encuesta; S.k = entre(o.k, 1, MAX, INICIAL.k); S.sel = S.k < TANDA / 5 ? S.k - 1 : null;
   S.modo = o.modo in MODO ? o.modo : INICIAL.modo; const a = o.a in ANO ? o.a : INICIAL.a, b = o.b in ANO ? o.b : INICIAL.b; [S.a, S.b] = a === b ? [INICIAL.a, INICIAL.b] : [a, b].sort(); turno = [S.a, S.b];
-  S.sd = en('dos') ? semilla(INICIAL.dos) : INICIAL.dos; S.desde = num(o.desde, x => DESDES.includes(x), INICIAL.desde);
-  const r = /^-?\d(\.\d{1,2})?$/.test(o.r || '') ? +o.r : 1; S.r = Math.abs(r) >= 1 && Math.abs(r) <= RESPONDE.max ? deMando(aMando(r)) : 1;
-  S.vista = o.vista;
+  S.sd = en('dos') ? semilla(o.s, INICIAL.dos) : INICIAL.dos; S.desde = corteDe(o.desde, DESDES, INICIAL.desde);
+  const r = num(o.r) || 1; S.r = deMando(aMando(clamp(Math.abs(r), 1, RESPONDE.max) * (r < 0 ? -1 : 1))); S.vista = o.vista;
 }
 function guardarLuego() { if (S.listo) S.guardar = performance.now() + 500; }
+const escribirHash = s => { try { history.replaceState(null, '', '#' + s); } catch (e) {} };
 function guardar() {
-  S.guardar = 0; const s = estado(); if (s === S.hash) return; S.hash = s;
-  try { history.replaceState(null, '', '#' + s); } catch (e) {}
-  try { localStorage.setItem(CLAVE, s); } catch (e) {}
+  S.guardar = 0; const s = estado(); if (s === S.hash) return; S.hash = s; escribirHash(s);
+  try { if (!S.mio) localStorage.setItem(CLAVE, s); } catch (e) {}                       /* lo de una parada del recorrido no es de quien lo mira */
 }
+/* Una dirección a medias, fuera de sus límites o que no es de aquí pasa a decir lo que se ve; y lo guardado para otra visita no cambia, que nadie ha
+   tocado nada */
+function corregirHash(pide) { S.hash = estado(); if (pide !== S.hash) escribirHash(S.hash); }
+/* Una dirección nueva cambia la escena por debajo de lo que hubiera abierto: el recorrido y las ventanas hablarían de otra, y se cierran */
 addEventListener('hashchange', () => {
-  const s = location.hash.slice(1), o = leer(s); if (!o || s === S.hash) return;
-  S.hash = s; aplicar(o); asentar(); setVista(S.vista, true);
+  const s = location.hash.slice(1), o = leer(s); if (!s || s === S.hash) return;
+  if (o) { for (const d of $$('dialog[open]')) d.close(); cerrarRecorrido(true); aplicar(o); asentar(); setVista(S.vista, true); }
+  corregirHash(s);
 });
 /* el enlace de idioma toma el hash de la página al pulsarlo: que esté al día */
 for (const ev of ['pointerdown', 'focusin']) document.addEventListener(ev, e => { if (S.guardar && e.target.closest && e.target.closest('.idioma')) guardar(); }, true);
@@ -713,7 +789,7 @@ function llevar(y) { const n = deY(L.emb, y); if (S.vista === 'encuesta') ponN(C
 let arr = null, atendido = 0;
 stage.addEventListener('pointerdown', e => {
   if (e.button > 0 || arr) return; const z = zona(e.clientX, e.clientY, e.pointerType === 'mouse' ? 10 : 20); if (!z) return;
-  arr = { id: e.pointerId, x: e.clientX, y: e.clientY, z, lleva: z.q === 'corte' }; stage.setPointerCapture(e.pointerId); quitarPista(); S.raton = null; if (arr.lleva) llevar(e.clientY);
+  arr = { id: e.pointerId, x: e.clientX, y: e.clientY, z, lleva: z.q === 'corte' }; stage.setPointerCapture(e.pointerId); S.raton = null; if (arr.lleva) llevar(e.clientY);
 });
 stage.addEventListener('pointermove', e => {
   if (arr) { if (e.pointerId === arr.id && arr.lleva) llevar(e.clientY); return; }
@@ -766,7 +842,7 @@ addEventListener('keydown', e => {
   if (tag === 'input' && /^(Arrow|Home|End|Page)/.test(k)) return;      /* lo que el control ya usa */
   if ((k === ' ' || k === 'Enter') && (tag === 'button' || tag === 'a')) return;
   const lado = k === 'ArrowRight' ? 1 : k === 'ArrowLeft' ? -1 : 0, alto = k === 'ArrowDown' ? 1 : k === 'ArrowUp' ? -1 : 0, mucho = e.shiftKey ? 10 : 1;
-  if (VISTA_TECLA[k]) setVista(VISTA_TECLA[k]);
+  if (VISTA_TECLA[k]) irSala(VISTA_TECLA[k]);
   else if (S.vista === 'moneda' && !visto() && lado) { if (!e.repeat) escribe(lado > 0 ? '1' : '0'); }
   else if (S.vista === 'moneda' && !visto() && k === 'Backspace') borra();
   else if (S.vista !== 'moneda' && lado) deLado(lado * mucho);
@@ -782,24 +858,24 @@ addEventListener('keydown', e => {
   else if (k === 'PageDown' && S.paso >= 0) siguiente();
   else if (k === 'PageUp' && S.paso > 0) irPaso(S.paso - 1);
   else return;
-  e.preventDefault(); quitarPista();
+  e.preventDefault();
 });
 
 $('.salas').addEventListener('keydown', e => {              /* pestañas: las flechas cambian de sala */
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
   const v = VISTAS[(VISTAS.indexOf(S.vista) + (e.key === 'ArrowRight' ? 1 : VISTAS.length - 1)) % VISTAS.length];
-  setVista(v); $('#t-' + v).focus();
+  irSala(v); $('#t-' + v).focus();
   e.preventDefault(); e.stopPropagation();
 });
-for (const v of VISTAS) $('#t-' + v).addEventListener('click', () => { quitarPista(); setVista(v); });
+for (const v of VISTAS) $('#t-' + v).addEventListener('click', () => irSala(v));
 for (const [sel, f] of [['#b-cara', () => escribe('0')], ['#b-cruz', () => escribe('1')], ['#b-des', borra], ['#b-ella', descubrir], ['#b-tira', tira], ['#b-series', otroMuro], ['#b-otra', inventa], ['#b-una', otraEncuesta], ['#b-cien', cienEncuestas], ['#b-mil', otrosMil], ['#b-datos', () => abrirFicha(suya())]]) $(sel).addEventListener('click', f);
-rN.addEventListener('input', () => { quitarPista(); ponN(CORTES[+rN.value]); }); rP.addEventListener('input', () => ponP(+rP.value));
-rD.addEventListener('input', () => { quitarPista(); ponDesde(DESDES[+rD.value]); }); rR.addEventListener('input', () => ponR(+rR.value));
+rN.addEventListener('input', () => ponN(CORTES[+rN.value])); rP.addEventListener('input', () => ponP(+rP.value));
+rD.addEventListener('input', () => ponDesde(DESDES[+rD.value])); rR.addEventListener('input', () => ponR(+rR.value));
 /* con el teclado puesto en un mando, mayúsculas y Re Pág y Av Pág van de diez en diez, como fuera de él */
 for (const [r, mueve] of [[rN, masGente], [rD, masGente], [rP, deLado], [rR, deLado]]) r.addEventListener('keydown', e => {
   const d = { ArrowRight: 1, ArrowUp: 1, PageUp: 1, ArrowLeft: -1, ArrowDown: -1, PageDown: -1 }[e.key];
   if (!d || e.ctrlKey || e.metaKey || e.altKey) return;
-  mueve(d * (e.shiftKey || e.key.startsWith('Page') ? 10 : 1)); e.preventDefault(); quitarPista();
+  mueve(d * (e.shiftKey || e.key.startsWith('Page') ? 10 : 1)); e.preventDefault();
 });
 function alPulsar(sel, vale, f) { $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.v in vale) f(b.dataset.v); }); }
 alPulsar('#paises', PAIS, ponPais); alPulsar('#modos', MODO, ponModo); alPulsar('#anos', ANO, ponAno);
@@ -813,17 +889,6 @@ $('#c-next').addEventListener('click', siguiente);
 $('#c-close').addEventListener('click', cerrarRecorrido);
 for (const b of $$('dialog .x')) b.addEventListener('click', () => b.closest('dialog').close());
 for (const d of $$('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });
-
-/* ---------- pista ---------- */
-/* La primera vez que se ve un embudo se dice que el corte se arrastra. Se va al primer gesto, o al rato. */
-const hint = $('#hint'), dadas = new Set(); let pista = 0;
-const conCorte = () => S.vista === 'encuesta' || S.vista === 'dos' && S.modo === 'urnas';
-function darPista() {
-  quitarPista(); if (!S.listo || S.paso >= 0 || !conCorte() || dadas.has(S.vista)) return; dadas.add(S.vista);
-  txt(hint, prose(T.ui['pista.' + S.vista])); hint.classList.remove('off'); pista = setTimeout(quitarPista, 9000); ponerPista();
-}
-function ponerPista() { if (hint.classList.contains('off') || !L.emb) return; const o = L.emb; hint.style.left = o.x + o.w / 2 + 'px'; hint.style.top = Math.min(o.y + o.h - 40, enY(o, conCorte() && S.vista === 'dos' ? S.desde : S.n) + 34) + 'px'; }
-function quitarPista() { clearTimeout(pista); hint.classList.add('off'); }
 
 /* ---------- arranque ---------- */
 addEventListener('resize', () => { measure(); if (S.ficha) pintarFicha(); });
@@ -844,11 +909,9 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { me
 /* un peso de letra que solo usa el dibujo se pide al escribir con él y llega cuando ya está pintado: hay que volver a pintar */
 if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { measure(); });
 (function start() {
-  montarControles();
-  let o = leer(location.hash.slice(1)); if (!o) { try { o = leer(localStorage.getItem(CLAVE)); } catch (e) {} }
-  if (o) aplicar(o);
-  setVista(S.vista, true);
-  S.hash = location.hash.slice(1) || null; S.listo = true;
+  montarControles(); const pide = location.hash.slice(1);
+  let o = leer(pide); if (!o) { try { o = leer(localStorage.getItem(CLAVE)); } catch (e) {} }
+  if (o) aplicar(o); setVista(S.vista, true); if (pide) corregirHash(pide); S.listo = true;
 })();
 requestAnimationFrame(frame);
 })();
