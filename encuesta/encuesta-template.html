@@ -64,8 +64,8 @@
     <button type="button" class="btn ghost" id="b-cien">{{t:cien}}</button>
   </div>
   <div class="fila" id="f-mandos">
-    <div class="campo sec" id="c-n"><label for="r-n">{{t:preguntas}}</label><input type="range" id="r-n" step="1"><output id="o-n" for="r-n"></output></div>
-    <div class="campo" id="c-p"><label for="r-p">{{t:verdad}}</label><input type="range" id="r-p" step="1"><output id="o-p" for="r-p"></output></div>
+    <div class="campo sec" id="c-n"><label for="r-n">{{t:preguntas}}</label><input type="range" id="r-n" step="1" aria-describedby="q-n"><output id="o-n" for="r-n" aria-hidden="true"></output><span id="q-n" hidden></span></div>
+    <div class="campo" id="c-p"><label for="r-p">{{t:verdad}}</label><input type="range" id="r-p" step="1" aria-describedby="q-p"><output id="o-p" for="r-p" aria-hidden="true"></output><span id="q-p" hidden></span></div>
     <div class="seg" id="paises" role="group" aria-label="{{t:paises}}"></div>
   </div>
 
@@ -77,19 +77,19 @@
     </div>
   </div>
   <div class="fila" id="f-urnas">
-    <div class="campo sec" id="c-d"><label for="r-d">{{t:desde}}</label><input type="range" id="r-d" step="1"><output id="o-d" for="r-d"></output></div>
-    <div class="campo" id="c-r"><label for="r-r">{{t:responde}}</label><input type="range" id="r-r" step="1"><output id="o-r" for="r-r"></output></div>
+    <div class="campo sec" id="c-d"><label for="r-d">{{t:desde}}</label><input type="range" id="r-d" step="1" aria-describedby="q-d"><output id="o-d" for="r-d" aria-hidden="true"></output><span id="q-d" hidden></span></div>
+    <div class="campo" id="c-r"><label for="r-r">{{t:responde}}</label><input type="range" id="r-r" step="1" aria-describedby="q-r"><output id="o-r" for="r-r" aria-hidden="true"></output><span id="q-r" hidden></span></div>
   </div>
 
   <div class="pie">
     <p class="lectura" id="lectura"></p>
+    <p class="sr" id="lec-mas" hidden></p>
     <button type="button" class="chipb" id="b-datos" aria-haspopup="dialog">{{t:datos}}</button>
     <a class="vec" id="a-abuelos" href="{{EXPO:abuelos}}#herencia"><small>{{t:vec.abuelos}}</small> <span>{{t:vec.abuelos.n}}</span></a>
     <a class="vec" id="a-ondas" href="{{EXPO:ondas}}#muestras"><small>{{t:vec.ondas}}</small> <span>{{t:vec.ondas.n}}</span></a>
   </div>
 </section>
 
-<div id="hint" class="off"></div>
 <div id="live" class="sr" role="status" aria-live="polite"></div>
 
 <dialog id="d-ficha" class="ficha" aria-labelledby="fi-tit">

@@ -19,4 +19,5 @@ require('../base/base-build.js').buildAll({
   routes: { es: 'cuanto-margen-tiene-una-encuesta/', en: 'en/how-far-off-a-poll-can-be/' },
   notas: 'encuesta',
   vecinas: ['abuelos', 'ondas'],                                 /* otro azar con semilla, y otra manera de medir solo unos cuantos puntos */
+  partes: 'modos',                                               /* el nombre de lo que se compara en la sala 3 también lo abre: #las-urnas es #dos&modo=urnas */
 }, process.argv.slice(2));

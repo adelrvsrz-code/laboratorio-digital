@@ -179,13 +179,14 @@ if (!tpl.includes('<html lang="{{LANG}}">') || tpl.split('{{ERRORES}}').length !
 if (MARCAS.some((m, i) => i && tpl.indexOf('{{' + m + '}}') < tpl.indexOf('{{' + MARCAS[i - 1] + '}}'))) fail('la plantilla debe cargar en este orden:', MARCAS.join(', '));
 for (const v of VISTAS) if (!tpl.includes('id="t-' + v + '"')) fail('la plantilla debe tener la pestaña de la sala', v);
 if (!/MAT: \['\.\.\/base\/base-azar\.js', 'encuesta-mat\.js'\],/.test(build) || !/DATA: \['encuesta-tablas\.js', 'encuesta-data\.js'\],/.test(build) || !/vecinas: \['abuelos', 'ondas'\]/.test(build)) fail('encuesta-build.js debe poner el azar de la base, las tablas y los datos, y declarar a sus dos vecinas');
+if (!/ partes: 'modos',/.test(build)) fail('encuesta-build.js debe dar el nombre de lo que se compara en la sala 3, para que también la abra');
 const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]))];
 /* los textos que pide la lógica: los que nombra y los que salen de una clave calculada, que van aquí uno a uno */
 const CALCULADAS = {
-  "T.ui[p.q > .05 ? 'lec.puede' : 'lec.no']": ['lec.puede', 'lec.no'], "T.ui[S.t.length === MONEDA.n ? 'inventar' : 'inventar.mia']": ['inventar', 'inventar.mia'], "T.ui[s + corto]": ['cv.gente', 'cv.gente.c', 'cv.cien', 'cv.cien.c'],
-  "T.ui['escena.' + (S.vista === 'dos' && S.modo === 'urnas' ? 'urnas' : S.vista)]": VISTAS.concat('urnas').map(v => 'escena.' + v), "T.ui['pista.' + S.vista]": ['pista.encuesta', 'pista.dos'],
+  "T.ui[p.q > .05 ? 'lec.puede' : 'lec.no']": ['lec.puede', 'lec.no'], "T.ui[S.t.length === MONEDA.n ? 'inventar' : 'inventar.mia']": ['inventar', 'inventar.mia'], "T.ui[m.s + corto]": ['cv.gente', 'cv.gente.c', 'cv.cien', 'cv.cien.c'],
+  "T.ui['escena.' + (S.vista === 'dos' && S.modo === 'urnas' ? 'urnas' : S.vista)]": VISTAS.concat('urnas').map(v => 'escena.' + v), "T.ui[c === '0' ? 'cara' : 'cruz']": ['cara', 'cruz'],
   "T.ui['ta.' + k]": ['ano', 'entrevistas', 'con', 'sin', 'igual', 'margen'].map(k => 'ta.' + k), "T.ui['fi.' + k]": ['gente', 'suyo', 'fallo', 'dijo', 'salio', 'vale', 'veces', 'encuestas', 'elecciones', 'anos', 'dentro', 'tipico', 'azar', 'semilla'].map(k => 'fi.' + k),
-  'T.ui[k]': ['cv.tu', 'cv.moneda', 'cv.gente', 'cv.cien'],
+  'T.ui[k]': ['cv.tu', 'cv.moneda', 'cv.gente', 'cv.cien'], 'T.ui[m.s]': ['cv.gente', 'cv.cien'],
 };
 const pide = [...codigo.matchAll(/T\.ui\[(?:'([^']+)'|(?:[^\[\]]|\[[^\]]*\])+?)\]/g)].map(m => [m[0], /^T\.ui\['[^']+'\]$/.test(m[0]) ? m[1] : null]);
 for (const x of new Set(pide.filter(q => q[1] === null).map(q => q[0]))) if (!(x in CALCULADAS)) fail('encuesta-app.js pide un texto con una clave calculada que esta comprobación no sigue:', x);
@@ -200,6 +201,17 @@ for (const nombre of ['encuesta-app.js', 'encuesta-mat.js', 'encuesta-data.js', 
 { const limpio = tpl.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->|<kbd>[^<]*<\/kbd>/g, '');
   for (const m of limpio.replace(/\{\{[^{}]*\}\}/g, '').matchAll(/>([^<]*)</g)) if (/\p{L}/u.test(m[1])) fail('la plantilla lleva texto fuera de los marcadores:', m[1].trim());
   for (const m of limpio.matchAll(/\s(aria-label|title|alt|placeholder)="([^"]*)"/g)) if (/\p{L}/u.test(m[2].replace(/\{\{[^{}]*\}\}/g, ''))) fail('la plantilla lleva un rótulo sin marcador:', m[0].trim()); }
+/* La cifra que hay junto a un mando es un <output>, que se anuncia solo detrás de la del propio mando: va oculta a la voz. Y cada mando dice de dónde a
+   dónde va, que en su sitio lo que expone el navegador son sus puestos. Lo que se esconde a la vista (.sr) no se parte en renglones de una palabra */
+{ const salidas = [...tpl.matchAll(/<output [^>]*>/g)].map(m => m[0]), mandos = [...tpl.matchAll(/<input type="range"[^>]*>/g)].map(m => m[0]);
+  if (mandos.length !== 4 || salidas.length !== mandos.length || salidas.some(s => !/ aria-hidden="true"/.test(s))) fail('la cifra de cada mando debe llevar aria-hidden="true"');
+  for (const m of mandos) { const id = (/ aria-describedby="([^"]+)"/.exec(m) || [])[1]; if (!id || !tpl.includes('<span id="' + id + '" hidden></span>') || !codigo.includes("txt($('#" + id + "'), ")) fail('un mando no dice de dónde a dónde va:', m); }
+  if (!/\n\.sr\{[^}]*white-space:nowrap/.test(css)) fail('lo que va oculto a la vista (.sr) debe llevar white-space:nowrap'); }
+/* los dos veranos llevan en su ficha el color que tienen en el dibujo */
+{ const col = k => (new RegExp(k + ": '(#[0-9a-f]{6})'").exec(app) || [])[1], en = k => (new RegExp('--' + k + ':(#[0-9a-f]{6})').exec(css) || [])[1];
+  if (!/DE_A = COL\.cian, DE_B = COL\.naranja;/.test(app) || !col('cian') || en('de-a') !== col('cian') || en('de-b') !== col('naranja')) fail('los veranos elegidos no llevan los colores del dibujo:', en('de-a'), en('de-b')); }
+/* un texto se parte en renglones con la letra con que se va a escribir, así que solo lo parte quien la pone */
+{ const parte = codigo.split('\n').filter(l => /\brenglones\(/.test(l)); if (parte.length !== 2 || !/for \(const \[t, c\] of lineas\)/.test(parte[0]) || !/cv\.haz\.d/.test(parte[1])) fail('encuesta-app.js parte un texto en renglones fuera de cifra() y de dibEscribe(): con otra letra puesta, un renglón puede no caber y no se escribe'); }
 /* cualquier selector por id que escriba la lógica tiene que existir en la plantilla (los colores, que también empiezan por
    «#», no cuentan; «t-» se completa con la sala) */
 { const color = /^([0-9a-f]{3}|[0-9a-f]{6})$/, ids = [...new Set([...app.matchAll(/['"`]#([a-z][\w-]*)(?=['"`\s>.,:\[])/g)].map(m => m[1]))].filter(id => !color.test(id));
@@ -211,7 +223,7 @@ for (const nombre of ['encuesta-app.js', 'encuesta-mat.js', 'encuesta-data.js', 
   if (usos < 2 || usos !== guardados) fail('encuesta-app.js debe usar localStorage dentro de try/catch, para leer y para guardar:', usos, guardados);
   if (!/const porId = l => \{ const o = Object\.create\(null\);/.test(app) || !/const PAIS = porId\(PAISES\), ANO = porId\(CIS\), FICHA = porId\(FICHAS\), MODO = porId\(\['tortilla', 'urnas'\]/.test(app)) fail('encuesta-app.js debe buscar lo que trae un enlace en catálogos sin prototipo');
   if (!/\nfunction leer\(str\) \{[\s\S]*?if \(!VISTAS\.includes\(v\)\) return null;[\s\S]*?const o = Object\.create\(null\);[\s\S]*?\n\}\n/.test(app)) fail('encuesta-app.js debe leer el enlace en un objeto sin prototipo');
-  for (const trozo of ['o.pais in PAIS ? o.pais : INICIAL.pais', 'o.modo in MODO ? o.modo : INICIAL.modo', 'o.a in ANO ? o.a : INICIAL.a', 'o.b in ANO ? o.b : INICIAL.b', 'x => ENC.PUESTO.has(x) && CORTES.includes(x)', 'x => DESDES.includes(x)', 'x => x >= VERDAD.min && x <= VERDAD.max', 'x => x >= 1 && x <= MAX', 'x => x >= 1 && x <= SEMILLAS', '/^[01]{1,12}$/.test(o.t ||', 'INICIAL.n); S.n = Math.min(S.n, habitantes());', 'Math.abs(r) >= 1 && Math.abs(r) <= RESPONDE.max']) if (!codigo.includes(trozo)) fail('encuesta-app.js ya no valida lo que trae el enlace, o lo hace de otra manera: revisar esta comprobación:', trozo); }
+  for (const trozo of ["v = pide in MODO ? 'dos' : pide", 'o.pais in PAIS ? o.pais : INICIAL.pais', 'o.modo in MODO ? o.modo : INICIAL.modo', 'o.a in ANO ? o.a : INICIAL.a', 'o.b in ANO ? o.b : INICIAL.b', 'S.n = Math.min(corteDe(o.n, CORTES, INICIAL.n), habitantes());', 'corteDe(o.desde, DESDES, INICIAL.desde)', 'entre(o.p, VERDAD.min, VERDAD.max, INICIAL.p)', 'entre(o.k, 1, MAX, INICIAL.k)', 'Number.isInteger(x) && x >= 1 && x <= SEMILLAS ? x : no', '/^[01]{1,12}$/.test(o.t ||', 'clamp(Math.abs(r), 1, RESPONDE.max)']) if (!codigo.includes(trozo)) fail('encuesta-app.js ya no valida lo que trae el enlace, o lo hace de otra manera: revisar esta comprobación:', trozo); }
 /* El toque en el visor. En una pantalla táctil el navegador manda detrás un «mousedown» y un «click» al mismo punto, y ahí
    está ya la ficha que se acaba de abrir: el visor los anula en el «touchend» y, por si llegan, el click que no cae en él se
    descarta. Y el visor, que ocupa toda la ventana, no escucha el «click»: con ese listener el navegador deja de corregir el
@@ -267,7 +279,7 @@ const DEBE = {
   'ui «descripcion»': [N12, CIEN, DE_CIEN, 95], 'ui «subtitulo»': [DOS], 'ui «escena.moneda»': [DOS, CIEN], 'ui «escena.dos»': [CIS.length, MIL, DOS],
   'ui «sala.dos»': [DOS], 'ui «series»': [CIEN], 'ui «cien»': [TANDA], 'ui «mil»': [MIL], 'ui «anos»': [DOS],
   'ui «cv.haz»': [N12], 'ui «cv.haz.c»': [N12], 'ui «cv.gente»': [CIEN], 'ui «cv.cien»': [CIEN], 'ui «cv.conracha»': [R4], 'ui «cv.conracha.c»': [R4], 'ui «cv.conracha.cc»': [R4],
-  'ui «cv.noventa»': [95, 100], 'ui «cv.pares»': [MIL], 'ui «cv.pares.c»': [MIL], 'ui «cv.serian»': [95], 'ui «cv.serian.c»': [95], 'ui «lec.solo»': [95, 100],
+  'ui «cv.noventa»': [95, 100], 'ui «cv.noventa.c»': [95, 100], 'ui «cv.noventa.cc»': [95, 100], 'ui «lec.todos»': [ENC.margen(.5, PAIS.pueblo, PAIS.pueblo)], 'ui «cv.pares»': [MIL], 'ui «cv.pares.c»': [MIL], 'ui «cv.serian»': [95], 'ui «cv.serian.c»': [95], 'ui «lec.solo»': [95, 100],
   'ui «ayuda.moneda»': [N12, CIEN, R4], 'ui «ayuda.dos»': [DOS, MIL], 'ui «ayuda.altos»': [10], 'ui «ayuda.espacio»': [MIL], 'ui «ayuda.c»': [CIEN], 'ui «ayuda.rigor»': [SALA2, MIL],
   'fichas.gente.n': [N12], 'fichas.gente.d': [2022, N12, GENTE, CIEN], 'fichas.gente.f': [2026],
   'fichas.sorteo.d': [4000, 1000, 3000], 'fichas.sorteo.f': [95, 100], 'fichas.cis.d': [CIS.length, DOS], 'fichas.cis.f': CIS.map(c => c.est), 'fichas.urnas.d': [21, DOS],
@@ -294,8 +306,8 @@ const ARGS = (F, T) => {
   const n = F.fmtCount, d1 = x => F.fixed(x, 1), pt = x => T.f.puntos(d1(x), x === 1), pc = (x, d) => F.pct(x / 100, d), e = x => F.fixed(x, 0);
   return {
     paso: [[3, 12], [11, 12]], puntos: [[d1(2.8), false], [d1(1), true]], personas: [[n(4000)], [n(120)]], veces: [[F.num(2.2), 1], [F.num(1.35), -1], [F.num(1), 0]], vecesMas: [[d1(2.2)], [d1(3.4)]],
-    vaz: [['0', 3, 12], ['1', 11, 12]], dias: [[[7, 31], [8, 11]], [[7, 18], [7, 26]]], mas: [[d1(1.5)], [pt(2.8)]],
-    cvRacha: [['5'], ['7']], cvReparto: [['6', '6'], ['9', '3']], cvDe: [['34', '100'], ['0', e(1000)]], cvMedias: [['81', '100'], ['61', '99']], cvMediasC: [['81', '100'], ['61', '99']], cvMediasCC: [['81'], ['61']],
+    vaz: [['0', 3, 12], ['1', 11, 12], ['', 0, 12]], dias: [[[7, 31], [8, 11]], [[7, 18], [7, 26]]], mas: [[d1(1.5)], [pt(2.8)]], alcance: [[n(10), T.f.personas(n(100000))], [pc(50), pc(95)]], alcanceR: [[F.num(2.5)], [F.num(1.8)]],
+    cvRacha: [['5'], ['7']], cvReparto: [['6', '6'], ['9', '3']], cvDe: [['34', '100'], ['0', e(1000)]], cvEstas: [['34', '100'], ['55', '99']], cvCada: [['75', '100'], ['44', '99']], cvMedias: [['81', '100'], ['61', '99']], cvMediasC: [['81', '100'], ['61', '99']], cvMediasCC: [['81'], ['61']],
     cvEsta: [[pt(1.2), 12], [pt(3.6), -36], [pt(0), 0]], cvFuera: [['5'], ['7']], cvAl: [[n(1000)], [n(120)]], cvAlC: [[n(1000)], [n(120)]], cvSeparan: [[d1(1.4)], [d1(3.7)]], cvSeparanC: [[d1(1.4)], [d1(3.7)]], cvUna: [['6'], [e(3300)]], cvUnaC: [['6'], [e(3300)]],
     cvDesde: [[n(5000)], [n(700)]], cvMenos: [['20'], ['15']], cvMas: [['20'], ['15']], cvEncuestas: [[e(6789)], ['77']], cvUrnas: [[1998, 2022], [2000, 2020]].map(l => l.map(String)), cvTuerce: [[F.num(2.2), true], [F.num(1.35), false]],
     taRacha: [['4'], ['6']], taReparto: [['6', '6'], ['5', '7']],
@@ -310,8 +322,8 @@ const PONE = { vaz: (c, n, de) => [n, de], paso: (i, n) => [i, n], dias: ([, a],
 /* y las que recibe y no dice: el lado que ha caído, lo que sobra cuando todos contestan por igual o la encuesta clava la verdad, y cuántas encuestas son, que la breve calla */
 const CALLA = { vaz: a => a.slice(1), veces: a => a[1] === 0 ? [] : a, cvEsta: a => a[1] === 0 ? [] : a, lecUrnasC: a => a.slice(1) };
 /* lo mismo dicho de más largo a más corto: el dibujo, y la lectura si no le cabe ni la primera frase, ponen lo primero que cabe */
-const CORTAS = [['ui', 'cv.haz', 'cv.haz.c'], ['ui', 'cv.haz.d', 'cv.haz.dc'], ['ui', 'cv.gente', 'cv.gente.c'], ['ui', 'cv.cien', 'cv.cien.c'], ['ui', 'cv.conracha', 'cv.conracha.c', 'cv.conracha.cc'], ['ui', 'cv.dentro', 'cv.dentro.c'], ['ui', 'cv.cis', 'cv.cis.c'], ['ui', 'cv.pares', 'cv.pares.c', 'cv.pares.cc'], ['ui', 'cv.serian', 'cv.serian.c'],
-  ['f', 'cvMedias', 'cvMediasC', 'cvMediasCC'], ['f', 'cvSeparan', 'cvSeparanC'], ['f', 'cvUna', 'cvUnaC'], ['f', 'cvAl', 'cvAlC'], ['f', 'lecMargen', 'lecMargenC'], ['f', 'lecResponde', 'lecRespondeC'], ['f', 'lecUrnas', 'lecUrnasC']];
+const CORTAS = [['ui', 'cv.haz', 'cv.haz.c'], ['ui', 'cv.haz.d', 'cv.haz.dc'], ['ui', 'cv.gente', 'cv.gente.c'], ['ui', 'cv.cien', 'cv.cien.c'], ['ui', 'cv.conracha', 'cv.conracha.c', 'cv.conracha.cc'], ['ui', 'cv.dentro', 'cv.dentro.c'], ['ui', 'cv.cis', 'cv.cis.c'], ['ui', 'cv.pares', 'cv.pares.c', 'cv.pares.cc'], ['ui', 'cv.serian', 'cv.serian.c'], ['ui', 'cv.noventa', 'cv.noventa.c', 'cv.noventa.cc'],
+  ['f', 'cvEstas', 'cvDe'], ['f', 'cvCada', 'cvDe'], ['f', 'cvMedias', 'cvMediasC', 'cvMediasCC'], ['f', 'cvSeparan', 'cvSeparanC'], ['f', 'cvUna', 'cvUnaC'], ['f', 'cvAl', 'cvAlC'], ['f', 'lecMargen', 'lecMargenC'], ['f', 'lecResponde', 'lecRespondeC'], ['f', 'lecUrnas', 'lecUrnasC']];
 /* los textos que se escriben en el dibujo: ninguno puede llevar «₂», que las tipografías no traen */
 const texts = {}, summary = [], figSummary = [], junto = d => [].concat(d).join(' | ');
 for (const lang of langs) {
@@ -349,6 +361,8 @@ for (const lang of langs) {
   /* al acortar, lo último que se quita es lo que dice qué se cuenta */
   const uds = lang === 'es' ? { racha: /seguidas/, puntos: /\bpuntos\b/, una: /una de cada/ } : { racha: /in a row/, puntos: /\bpoints\b/, una: /one in/ };
   for (const k of ['cv.conracha', 'cv.conracha.c', 'cv.conracha.cc']) if (!uds.racha.test(T.ui[k])) err(k, 'no dice que son seguidas'); for (const k of ['cvSeparan', 'cvSeparanC']) if (!uds.puntos.test(T.f[k]('9'))) err('f.' + k, 'no dice que son puntos'); for (const k of ['cvUna', 'cvUnaC']) if (!uds.una.test(T.f[k]('9'))) err('f.' + k, 'no dice una de cada cuántas');
+  /* al revés, «100 de 34» también lleva las dos cifras: en estas, la parte va delante del total */
+  for (const k of ['cvDe', 'cvEstas', 'cvCada', 'cvMedias', 'cvMediasC']) { const s = T.f[k]('7', '9'); if (!/7.*9/.test(s)) err('f.' + k, 'da el total delante de la parte:', s); }
   T.todos = Object.fromEntries(todos);
   /* cada texto dice las cifras que salen de los datos, y ninguna más. De cada nota, el título y el texto juntos */
   const cabe = (x, n) => typeof x === typeof n && (typeof x === 'string' ? x === n : rel(x, n)), mira = (what, s, nums) => { const figs = figures(s, lang);
