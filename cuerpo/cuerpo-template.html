@@ -48,8 +48,8 @@
 <section class="dock" id="dock" role="tabpanel" aria-labelledby="t-censo">
   <div class="fila" id="f-tiempo">
     <div class="campo" id="c-t">
-      <button type="button" class="ib" id="b-play" aria-pressed="false"><svg class="i-corre" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><svg class="i-para" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>
-      <label for="r-t">{{t:atras}}</label><input type="range" id="r-t" step="1"><output id="o-t" for="r-t"></output>
+      <button type="button" class="ib" id="b-play" aria-pressed="false"><svg class="i-corre" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><svg class="i-para" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg><span aria-hidden="true"><b class="i-corre">{{t:correr.corto}}</b><b class="i-para">{{t:parar.corto}}</b></span></button>
+      <label for="r-t">{{t:atras}}</label><input type="range" id="r-t" step="1" aria-describedby="n-e"><output id="o-t" for="r-t" aria-hidden="true"></output>
     </div>
     <div class="chips" id="fechas" role="group" aria-label="{{t:fechas}}"></div>
   </div>
@@ -57,17 +57,19 @@
     <div class="seg" id="modos" role="group" aria-label="{{t:modo}}"></div>
     <button type="button" class="chipb conmuta" id="b-nu" aria-pressed="false">{{t:nucleo}}</button>
     <button type="button" class="chipb" id="b-otros" aria-haspopup="dialog">{{t:otros}}</button>
-    <div class="campo" id="c-e"><label for="r-e">{{t:edad}}</label><input type="range" id="r-e" step="1"><output id="o-e" for="r-e"></output></div>
+    <div class="campo" id="c-e"><label for="r-e">{{t:edad}}</label><input type="range" id="r-e" step="1" aria-describedby="n-e"><output id="o-e" for="r-e" aria-hidden="true"></output></div>
+    <p id="n-e"></p>
   </div>
   <div class="partes sec" id="partes" role="group" aria-label="{{t:partes}}"></div>
   <div class="pie">
     <p class="lectura" id="lectura"></p>
+    <p class="sr" id="lec-mas" hidden></p>
     <a class="vec" id="a-elementos" href="{{EXPO:elementos}}#balanza&amp;m=atomos"><small>{{t:vec.elementos}}</small> <span>{{t:vec.elementos.n}}</span></a>
     <a class="vec" id="a-co2" href="{{EXPO:co2}}#molecula&amp;c=1"><small>{{t:vec.co2}}</small> <span>{{t:vec.co2.n}}</span></a>
   </div>
 </section>
 
-<div id="hint">{{t:pista}}</div>
+<div id="hint" class="off">{{t:pista}}</div>
 <div id="live" class="sr" role="status" aria-live="polite"></div>
 
 <dialog id="d-ficha" class="ficha" aria-labelledby="fi-tit">

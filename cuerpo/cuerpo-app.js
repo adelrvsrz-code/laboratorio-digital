@@ -20,7 +20,7 @@ const ent = x => F.fixed(x, 0), anos = n => F.withWord(n, 'y'), mayus = s => s[0
 /* cuántas células, a partir de billones, con las cifras que da el censo (tres; en los totales, dos) */
 const cuantas = (n, cifras = 3) => F.fmtCount(Number((n * 1e12).toPrecision(cifras)));
 /* un peso, a partir de kilos: con un decimal o, por debajo del kilo, en gramos con dos cifras */
-const peso = kg => kg >= 1 ? F.withUnit(F.sig(Math.round(kg * 10) / 10, 3), 'kg') : F.withUnit(ent(Number((kg * 1000).toPrecision(2))), 'g');
+const peso = kg => kg >= 1 ? F.withUnit(F.sig(Math.round(kg * 10) / 10, 3), 'kg') : F.withUnit(ent(Number((kg * 1000).toPrecision(2))), 'g'), kilos = kg => F.withUnit(ent(kg), 'kg');
 /* una parte de cien: con un decimal si no llega a diez; la que ni así se ve, como menor que la primera que se ve */
 const porc = x => x >= 9.95 ? F.pct(x / 100) : x >= .05 ? F.pct(x / 100, 1) : '< ' + F.pct(.001, 1);
 /* qué parte sigue ahí, entera; ni «100 %» si falta alguna ni «0 %» si queda alguna */
@@ -39,7 +39,9 @@ const CLAVE = 'cuerpo:estado';
 /* los catálogos, sin prototipo, para validar lo que trae un enlace */
 const porId = l => { const o = Object.create(null); for (const x of l) o[x.id] = x; return o; };
 const PARTE = porId(PARTES), MODO = porId(MODOS.map(id => ({ id }))), MOMENTO = porId(TIEMPOS), FICHA = porId(Object.keys(CERTEZA).map(id => ({ id })));
-const suma = (l, k) => l.reduce((s, p) => s + p[k], 0), TODO = { contar: suma(PARTES, 'n'), pesar: suma(PARTES, 'kg') }, CON = suma(PARTES.filter(p => p.nucleo !== false), 'n');
+/* los totales, contados y pesados: de todas, de las que tienen núcleo y de las que no */
+const suma = (l, k) => l.reduce((s, p) => s + p[k], 0), total = l => ({ contar: suma(l, 'n'), pesar: suma(l, 'kg') });
+const TODO = total(PARTES), CON = total(PARTES.filter(p => p.nucleo !== false)), SIN = total(PARTES.filter(p => p.nucleo === false));
 const colDe = id => COL[id] || (PARTE[id] ? COL[PARTE[id].g] : id === 'fuera' ? '#5b7bd0' : '#fff'), hueca = id => id in PARTE && !PARTE[id].v;
 
 /* El eje del tiempo de la sala 2: de los días que hace a la fracción del ancho, y al revés. La infancia tiene su sitio, al
@@ -101,11 +103,12 @@ const DEL_NINO = ['neuronas', 'cristalino', 'esmalte', 'corazon', 'tendon'];
 /* ---------- estado ---------- */
 /* i: el momento de la sala 2, por su puesto en TIEMPOS. ficha: la que está abierta; encima: la parte que señala el ratón o el
    foco en la lista; guia, la que enseña el recorrido; prueba, si el recorrido enseña la del carbono 14. raton: qué hay debajo
-   del puntero. corre: si el tiempo pasa solo */
+   del puntero. corre: si el tiempo pasa solo. mio: lo que había al abrir el recorrido, que vuelve al cerrarlo. dicho: lo último
+   que se ha dicho en voz alta, o está por decir */
 const S = {
   W: 1, H: 1, mob: false, low: false, ancha: false, vista: 'censo', modo: INICIAL.modo, nucleo: INICIAL.nucleo, i: 0, edad: INICIAL.edad,
   ficha: null, encima: null, guia: null, prueba: null, raton: null,
-  corre: false, espera: 0, paso: -1, dirty: true, guardar: 0, listo: false, hash: null, voz: 0, cajas: [0, 0], remide: 0,
+  corre: false, espera: 0, paso: -1, mio: null, dirty: true, guardar: 0, listo: false, hash: null, todo: null, voz: 0, dicho: '', cajas: [0, 0], remide: 0,
 };
 /* lo que se dibuja, que va detrás de lo que dice el estado hasta alcanzarlo: el momento (u, fracción del eje), la sala (q, 0 es
    el censo y 1 lo que queda), si se apagan las que no tienen núcleo (nu), por dónde va la raya que cambia de contar a pesar
@@ -198,7 +201,7 @@ function figura(modo, b) {
       continue;
     }
     if (V.q === 0) {
-      const apaga = t.p.nucleo === false && modo === 'contar' ? V.nu : 0;
+      const apaga = t.p.nucleo === false ? V.nu : 0;
       if (apaga > 0) granos(c, b, no, t.desde, fin);
       if (apaga < 1) { ctx.globalAlpha = brillo * (1 - apaga); granos(c, b, si, t.desde, fin); }
       continue;
@@ -260,14 +263,19 @@ function cifraCuerpo(o, grande, lineas) {
   let y = o.y - 17 * (l.length - 1); if (y - 20 - px * .8 < G.top - 6 && l.length > 1) { l.pop(); y += 17; }
   titulo(px); rotulo(g, o.x, y - 19, TINTA, 'center'); l.forEach(([s, peso], i) => { fuente(13, peso); rotulo(s, o.x, y + 17 * i, i ? TENUE : TINTA, 'center'); });
 }
+/* Cada cifra va con lo que se sabe de ella: su margen, en el primer renglón, que es el que queda si falta alto; y lo que da otra
+   cuenta, que en las que no traen margen es lo único que dice cuánto pueden cambiar */
+const tocan = () => { const r = BACTERIAS.n / (S.nucleo ? CON : TODO).contar; return r < 9.5 ? F.fixed(r, 1) : ent(r); };
 function rotulosCenso(modo) {
-  const pesar = modo === 'pesar', nucleo = !pesar && S.nucleo, n = nucleo ? CON : TODO.contar, [a, b] = L.rot, m = F.pct(BACTERIAS.err), razon = BACTERIAS.n / n, r = razon < 9.5 ? F.fixed(razon, 1) : ent(razon);
+  const pesar = modo === 'pesar', nucleo = S.nucleo, [a, b] = L.rot, m = F.pct(BACTERIAS.err), r = tocan(), otra = q => [T.f.cvOtra(q), T.f.cvOtraC(q)];
   if (pesar) {
-    cifraCuerpo(a, peso(HOMBRE.peso), [[[T.f.cvTu(peso(HOMBRE.kg))], 600]]);
-    cifraCuerpo({ x: b.x, y: L.t ? b.y : L.bi.y - CUERPO.pesar.paso * L.bi.k * 6.4 - 8, w: b.w }, peso(BACTERIAS.kg), [[[T.ui['cv.mismas']], 600]]);
+    const kg = kilos(nucleo ? CON.pesar : HOMBRE.kg);
+    cifraCuerpo(a, peso(HOMBRE.peso), nucleo ? [[[T.f.cvTuNucleo(kg), T.f.cvTuNucleoC(kg), T.f.cvTuNucleoCC(kg)], 600]] : [[[T.f.cvTu(kg), T.f.cvTuC(kg)], 600], [otra(kilos(OTRA.kg)), 500]]);
+    cifraCuerpo({ x: b.x, y: L.t ? b.y : L.bi.y - CUERPO.pesar.paso * L.bi.k * 6.4 - 8, w: b.w }, T.f.cvUnos(peso(BACTERIAS.kg)), [[[T.ui['cv.mismas']], 600]]);
   } else {
-    cifraCuerpo(a, cuantas(n, 2), [[nucleo ? [T.ui['cv.nucleo'], T.ui['cv.tuyas']] : [T.ui['cv.tuyas']], 600]]);
-    cifraCuerpo(b, cuantas(BACTERIAS.n, 2), [[[T.ui['cv.bacterias'], T.ui['cv.bacterias.c'], T.ui['cv.bacterias.m']], 600], [nucleo ? [T.f.cvPorNucleo(r), T.f.cvPorNucleoC(r)] : [T.f.cvPorCelula(r)], 500]]);
+    if (nucleo) cifraCuerpo(a, cuantas(CON.contar, 2), [[[T.ui['cv.nucleo'], T.ui['cv.nucleo.c'], T.ui['cv.nucleo.m']], 600], [otra(cuantas(OTRA.con, 2)), 500]]);
+    else cifraCuerpo(a, cuantas(TODO.contar, 2), [[[T.f.cvTuyas(F.pct(HOMBRE.err)), T.f.cvTuyasC(F.pct(HOMBRE.err))], 600], [otra(cuantas(OTRA.n, 2)), 500]]);
+    cifraCuerpo(b, cuantas(BACTERIAS.n, 2), [[[T.f.cvBacterias(m), T.f.cvBacteriasC(m), T.f.cvBacteriasCC(m)], 600], [nucleo ? [T.f.cvPorNucleo(r), T.f.cvPorNucleoC(r)] : [T.f.cvPorCelula(r), T.f.cvPorCelulaC(r)], 500]]);
   }
   const g = pesar ? T.f.cvGranoKg(peso(GRANO.kg)) : T.f.cvGrano(cuantas(GRANO.n)), margen = pesar ? [] : [T.f.cvMargen(m), T.f.cvMargenC(m)];
   fuente(12.5); const q = cabe(margen, (G.xR - G.xL) - ancho(g) - 36);
@@ -514,7 +522,7 @@ function draw() {
 }
 
 /* ---------- interfaz: controles, lista y lectura ---------- */
-const rT = $('#r-t'), rE = $('#r-e'), bPlay = $('#b-play'), lecturaEl = $('#lectura');
+const rT = $('#r-t'), rE = $('#r-e'), bPlay = $('#b-play'), lecturaEl = $('#lectura'), masEl = $('#lec-mas');
 let CH = { fechas: [], modos: [] };
 function montarControles() {
   const ficha = (v, s, clase) => `<button type="button"${clase ? ` class="${clase}"` : ''} data-v="${v}" aria-pressed="false">${rico(prose(s))}</button>`;
@@ -548,9 +556,9 @@ function marcar(lista, v) { for (const c of lista) { const on = c.dataset.v === 
 let enLista = [], montada = '';
 function ordenLista() {
   if (S.vista === 'queda') return [['partes.queda', DURAN[S.modo]], ['partes.materia', MATERIA.map(m => m.id)]];
-  const nucleo = S.modo === 'contar' && S.nucleo, detras = p => nucleo && p.nucleo === false ? 1 : 0;
+  const detras = p => S.nucleo && p.nucleo === false ? 1 : 0;
   const l = PARTES.slice().sort((a, b) => detras(a) - detras(b) || CUE.tanto(b, S.modo) - CUE.tanto(a, S.modo)).map(p => p.id);
-  return [[nucleo ? 'partes.nucleo' : 'partes.' + S.modo, l], ['partes.ademas', (S.modo === 'pesar' ? ['fuera'] : []).concat('bacterias', 'cuerpos')]];
+  return [['partes.' + S.modo + (S.nucleo ? '.nucleo' : ''), l], ['partes.ademas', (S.modo === 'pesar' ? ['fuera'] : []).concat('bacterias', 'cuerpos')]];
 }
 /* la cifra de cada renglón, y qué parte de la barra llena (sin barra, null) */
 function valorLista(id) {
@@ -559,9 +567,8 @@ function valorLista(id) {
   if (id === 'cuerpos') return ['', null];
   if (id === 'bacterias') return [S.modo === 'pesar' ? peso(BACTERIAS.kg) : cuantas(BACTERIAS.n, 2), null];
   if (id === 'fuera') return [peso(HOMBRE.fuera), null];
-  if (S.modo === 'pesar') return [peso(p.kg), 100 * p.kg / TODO.pesar];
-  if (S.nucleo) return p.nucleo === false ? [T.ui['sinnucleo'], null] : [porc(100 * p.n / CON), 100 * p.n / CON];
-  return [porc(100 * p.n / TODO.contar), 100 * p.n / TODO.contar];
+  if (S.nucleo && p.nucleo === false) return [T.ui['sinnucleo'], null];
+  const parte = 100 * CUE.tanto(p, S.modo) / (S.nucleo ? CON : TODO)[S.modo]; return [S.modo === 'pesar' ? peso(p.kg) : porc(parte), parte];
 }
 function pintarLista() {
   const o = ordenLista(), clave = JSON.stringify(o);
@@ -580,49 +587,79 @@ function pintarLista() {
 }
 function senalar() { const id = S.ficha || S.encima || S.guia || (S.raton && S.raton.id); for (const b of $$('.pz', partesEl)) b.classList.toggle('viva', b.dataset.v === id); }
 
-/* La lectura, frase a frase y de más a menos necesaria, y en `breve`, lo que se dice donde no cabe ni la primera. En el censo,
-   las bacterias empiezan por dónde están. */
+/* La lectura, frase a frase y de más a menos necesaria, y en `breve`, de más larga a más corta, lo que se dice donde no cabe ni la
+   primera. En el censo, las bacterias empiezan por dónde están, y las dos cifras llevan su margen. */
 function lectura() {
-  const pesar = S.modo === 'pesar', s = []; breve = '';
+  const pesar = S.modo === 'pesar', s = []; breve = [];
   if (S.vista === 'censo') {
-    const carne = [PARTE.musculo, PARTE.grasa];
-    if (pesar) {
-      s.push(T.f.lecPesar(peso(BACTERIAS.kg), peso(HOMBRE.peso), ent(BACTERIAS.kg / GRANO.kg)));
-      s.push(T.f.lecCarne(porc(100 * suma(carne, 'kg') / TODO.pesar), porc(100 * suma(carne, 'n') / TODO.contar)), T.f.lecFuera(peso(HOMBRE.fuera)));
-    } else if (S.nucleo) { const n = [cuantas(CON, 2), ent(BACTERIAS.n / CON)]; s.push(T.f.lecNucleo(...n)); breve = T.f.lecNucleoC(...n); }
-    else s.push(T.f.lecCenso(cuantas(BACTERIAS.n, 2), cuantas(TODO.contar, 2)), T.f.lecRojos(ent(100 * PARTE.rojos.n / TODO.contar)), T.ui['lec.menos']);
+    const carne = [PARTE.musculo, PARTE.grasa], bichos = T.f.lecPesar(peso(BACTERIAS.kg), peso(HOMBRE.peso), ent(BACTERIAS.kg / GRANO.kg));
+    if (pesar && S.nucleo) { const n = [kilos(CON.pesar), ent(100 * SIN.contar / TODO.contar), peso(SIN.pesar)]; s.push(T.f.lecNucleoKg(...n), bichos); breve = [T.f.lecNucleoKgC(n[0], n[2])]; }
+    else if (pesar) {
+      s.push(bichos, T.f.lecCarne(porc(100 * suma(carne, 'kg') / TODO.pesar), porc(100 * suma(carne, 'n') / TODO.contar)));
+      s.push(T.f.lecFuera(kilos(HOMBRE.fuera)));
+    } else if (S.nucleo) { const n = [cuantas(CON.contar, 2), tocan()]; s.push(T.f.lecNucleo(...n)); breve = [T.f.lecNucleoC(...n), T.f.lecNucleoCC(...n)]; }
+    else {
+      const n = [cuantas(BACTERIAS.n, 2), cuantas(TODO.contar, 2), F.pct(BACTERIAS.err), F.pct(HOMBRE.err)]; breve = [T.f.lecCensoC(...n), T.f.lecCensoCC(...n)];
+      s.push(T.f.lecCenso(...n), T.f.lecRojos(ent(100 * PARTE.rojos.n / TODO.contar)), T.ui['lec.menos']);
+    }
     return s;
   }
   const d = TIEMPOS[S.i].d, c = cuenta(entero(S.modo, d)), n = [ent(c.n), F.num(c.base)];
   if (d === 0) return [T.f.lecHoy(nuevasHoy())];
-  if (d === Infinity) { s.push((pesar ? T.f.lecNinoKg : T.f.lecNino)(...n)); breve = (pesar ? T.f.lecNinoKgC : T.f.lecNinoC)(...n); }
-  else { n.push(cuando(S.i), ent(c.a), ent(c.b)); s.push((pesar ? T.f.lecQuedaKg : T.f.lecQueda)(...n)); breve = (pesar ? T.f.lecQuedaKgC : T.f.lecQuedaC)(...n); }
+  if (d === Infinity) { s.push((pesar ? T.f.lecNinoKg : T.f.lecNino)(...n)); breve = [(pesar ? T.f.lecNinoKgC : T.f.lecNinoC)(...n)]; }
+  else { n.push(cuando(S.i), ent(c.a), ent(c.b)); s.push((pesar ? T.f.lecQuedaKg : T.f.lecQueda)(...n)); breve = [(pesar ? T.f.lecQuedaKgC : T.f.lecQuedaC)(...n)]; }
   if (c.sin) s.push((pesar ? T.f.lecSinKg : T.f.lecSin)(ent(c.sin)));
   if (pesar && d !== Infinity) s.push(T.ui['lec.materia']);
   return s;
 }
+/* Lo que está en el dibujo y no en la lectura ni en la lista: lo que da otra cuenta, cuánto es un grano, los contornos, la misma
+   cuenta hecha de la otra manera o, de la infancia, resto a resto y cómo se sabe */
+function soloDibujo() {
+  const pesar = S.modo === 'pesar', d = TIEMPOS[S.i].d, prueba = id => prose(textoPrueba(id));
+  if (S.vista === 'censo') {
+    if (pesar) return (S.nucleo ? [] : [T.f.masOtraKg(kilos(HOMBRE.peso), kilos(HOMBRE.kg), kilos(OTRA.kg))]).concat(T.f.masGranoKg(peso(GRANO.kg)));
+    const m = F.pct(BACTERIAS.err), otra = S.nucleo ? [T.f.masOtraNucleo(cuantas(OTRA.con, 2)), T.f.masBacterias(cuantas(BACTERIAS.n, 2), m)] : [T.f.masPorCelula(tocan()), T.f.masOtra(cuantas(OTRA.n, 2))];
+    return otra.concat(T.f.masGrano(cuantas(GRANO.n)), T.f.masContornos(m));
+  }
+  if (S.prueba) return [prueba(S.prueba)]; if (d === 0) return [];
+  if (d === Infinity) return DEL_NINO.map(id => T.f.masNino(...T.nino[id])).concat(prueba('neuronas'));
+  const c = cuenta(entero(pesar ? 'contar' : 'pesar', d)); return [(pesar ? T.f.masContando : T.f.masPesando)(ent(c.n), F.num(c.base), cuando(S.i))];
+}
 /* Donde la lectura tiene tope de alto (las pantallas bajas y los pasos de aprieto), no se corta a media frase: se le quitan
-   frases enteras, las últimas, hasta que cabe; si no cabe ni la primera, se pone la breve; y si tampoco, nada: lo que diría está
-   en el dibujo. Entera se le dice siempre a quien usa un lector de pantalla. */
-let frases = [], breve = '';
+   frases enteras, las últimas, hasta que cabe; si no cabe ni la primera, se pone una breve; y si tampoco, nada: lo que diría está
+   en el dibujo. Para quien usa un lector de pantalla no se pierde nada: lo que no está en la lectura, porque no cabe o porque solo
+   lo dice el dibujo, va detrás de ella en un párrafo que no se ve (#lec-mas), sin repetir nada. */
+let frases = [], dibujadas = [], breve = [];
 function ajustarLectura() {
   const sobra = () => lecturaEl.scrollHeight > lecturaEl.clientHeight + 1;
   let n = frases.length; txt(lecturaEl, frases.join(' '));
   while (n > 1 && sobra()) txt(lecturaEl, frases.slice(0, --n).join(' '));
-  if (breve && sobra()) txt(lecturaEl, prose(breve));
-  if (sobra()) txt(lecturaEl, '');
+  if (sobra()) { n = 0; for (const b of breve.concat('')) { txt(lecturaEl, prose(b)); if (!sobra()) break; } } else if (!lecturaEl.getClientRects().length) n = 0;
+  if (n) lecturaEl.removeAttribute('aria-hidden'); else lecturaEl.setAttribute('aria-hidden', 'true');
+  const mas = frases.slice(n).concat(dibujadas).join(' '); masEl.hidden = !mas; txt(masEl, mas);
+}
+/* Lo que se oye es lo que se ve. La región viva se vacía en cuanto algo cambia, dice la lectura entera cuando el cambio se asienta y
+   se vacía a los cinco segundos, para que no quede en la página un segundo pie escondido. Al abrir no dice nada, que la lectura ya
+   está ahí; y mientras el tiempo pasa solo o se arrastra, tampoco: al pararse, dice dónde se ha quedado. */
+function decir(s) {
+  if (s === S.dicho) return; const voz = $('#live'); S.dicho = s; clearTimeout(S.voz); txt(voz, '');
+  if (s && S.listo) S.voz = setTimeout(() => { txt(voz, s); S.voz = setTimeout(() => txt(voz, ''), 5000); }, 700);
 }
 function pintar() {
-  body.dataset.modo = S.modo; marcar(CH.modos, S.modo); $('#b-nu').setAttribute('aria-pressed', S.nucleo && S.modo === 'contar');
+  body.dataset.modo = S.modo; marcar(CH.modos, S.modo); $('#b-nu').setAttribute('aria-pressed', S.nucleo);
   if (S.vista === 'queda') {
     const p = primero(S.edad), v = S.i === 0 ? 0 : S.i - p + 1; rT.min = 0; rT.max = ULTIMO - p + 1; if (+rT.value !== v) rT.value = v;
     txt($('#o-t'), cuando(S.i)); rT.setAttribute('aria-valuetext', cuando(S.i)); marcar(CH.fechas, TIEMPOS[S.i].id);
-    for (const b of CH.fechas) { const { d } = MOMENTO[b.dataset.v]; b.disabled = d !== Infinity && d > limite(S.edad) + .5; }
+    /* hasta dónde se puede mirar con esa edad y por qué: se lee junto a ella, y es la descripción de los dos mandos y de las fechas apagadas */
+    const tope = prose(T.f.tope(anos(Math.round(limite(S.edad) / CUE.ANO)))); txt($('#n-e'), tope);
+    for (const b of CH.fechas) {
+      const { d } = MOMENTO[b.dataset.v]; b.disabled = d !== Infinity && d > limite(S.edad) + .5;
+      if (b.disabled) { b.title = tope; b.setAttribute('aria-describedby', 'n-e'); } else { b.removeAttribute('title'); b.removeAttribute('aria-describedby'); }
+    }
     if (+rE.value !== S.edad) rE.value = S.edad; txt($('#o-e'), anos(S.edad)); rE.setAttribute('aria-valuetext', T.f.ariaEdad(anos(S.edad)));
   }
-  pintarLista(); senalar(); frases = lectura().map(prose); ajustarLectura(); if (S.ficha) pintarFicha();
-  const s = frases.join(' ');
-  clearTimeout(S.voz); S.voz = setTimeout(() => txt($('#live'), s), 700);          /* se anuncia cuando el cambio se asienta */
+  pintarLista(); senalar(); frases = lectura().map(prose); dibujadas = soloDibujo().map(prose); ajustarLectura(); if (S.ficha) pintarFicha();
+  decir(S.corre || arr && arr.lleva ? '' : frases.join(' '));
 }
 /* al cambiar algo: se pone al día la interfaz y se guarda; el dibujo va hacia lo que dice el estado (seguir) */
 function recalc() { V.ya = false; S.dirty = true; pintar(); guardarLuego(); }
@@ -656,7 +693,10 @@ function pintarFicha() {
     ['son', T.f.fiSon(cuantas(p.n), porc(100 * p.n / TODO.contar))], ['pesan', T.f.fiPesan(peso(p.kg), porc(100 * p.kg / TODO.pesar))],
     ['granos', T.f.fiGranos(ent(granosDe(id, 'contar')), ent(granosDe(id, 'pesar')))],
   ] : [];
-  if (p && S.vista === 'queda' && d > 0) { const f = quedan(p, S.modo, d); filas.push(['siguen', f === null ? T.f.fiSin() : T.f.fiSiguen(sigue(f), cuando(S.i))]); }
+  if (p && S.vista === 'queda' && d > 0) {
+    const [a, f, b] = [0, 1, 2].map(i => quedan(p, S.modo, d, i)); if (f === null) filas.push(['siguen', T.f.fiSin()]);
+    else filas.push(['siguen', sigue(a) === sigue(b) ? T.f.fiSiguen(sigue(f), cuando(S.i)) : T.f.fiSiguenEntre(sigue(f), cuando(S.i), sigue(a), sigue(b))]);
+  }
   dl.hidden = !filas.length; dl.innerHTML = filas.map(([k, v]) => `<dt>${rico(T.ui['ficha.' + k])}</dt><dd>${rico(v)}</dd>`).join('');
   const conCurva = !!(p && CUE.dura(p, S.modo)), pr = PRUEBA_DE[id]; $('#fi-curva').hidden = !conCurva; $('#fi-prueba').hidden = !pr;
   if (pr) { const s = prose(textoPrueba(pr)); txt($('#fi-prueba-t'), s); enLienzo('#cv-prueba', 206, s, o => dibPrueba(o, pr)); }
@@ -669,33 +709,44 @@ const vecina = d => { const l = enLista.includes(S.ficha) ? enLista : enLista.co
 
 /* ---------- recorrido guiado ---------- */
 /* Cada parada pone su sala, si se cuenta o se pesa, el momento y la parte que se enseña. Si con la edad elegida no se puede
-   mirar tan atrás, se vuelve a la del principio. */
+   mirar tan atrás, se pone la del principio. Es un paseo: al abrirlo se aparta lo que había (S.mio), que vuelve al cerrarlo o al
+   terminarlo, y mientras dura no se guarda nada. */
+const conRayaNueva = antes => { if (antes !== S.modo) V.m = calma.matches ? 1 : 0; };
 function irPaso(i) {
-  const p = RECORRIDO[i], t = T.pasos[p.id], nuevo = S.paso < 0, antes = S.modo; S.paso = i;
+  const p = RECORRIDO[i], t = T.pasos[p.id], nuevo = S.paso < 0, antes = S.modo;
+  if (nuevo) { if (S.guardar) guardar(); S.mio = { vista: S.vista, modo: S.modo, nucleo: S.nucleo, i: S.i, edad: S.edad }; }
+  S.paso = i;
   S.modo = p.modo; S.nucleo = !!p.nucleo; S.guia = p.foco || null; S.prueba = p.prueba || null;
   if (p.hace) { const m = MOMENTO[p.hace]; if (m.d !== Infinity && m.d > limite(S.edad) + .5) S.edad = INICIAL.edad; S.i = TIEMPOS.indexOf(m); }
-  if (antes !== S.modo) V.m = calma.matches ? 1 : 0;
+  conRayaNueva(antes);
   txt($('#c-num'), T.f.paso(i + 1, RECORRIDO.length)); txt($('#c-tit'), prose(t.n)); txt($('#c-txt'), prose(t.d));
   $('#c-prev').disabled = i === 0; txt($('#c-next'), i === RECORRIDO.length - 1 ? T.ui['fin'] : T.ui['siguiente']);
   cartela.classList.add('open'); root.classList.add('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'true');
   quitarPista(); setVista(p.vista); if (nuevo) $('#c-next').focus({ preventScroll: true });           /* el foco entra en la cartela y, al cerrarla, vuelve a su botón */
 }
-function cerrarRecorrido() {
-  if (S.paso < 0) return; S.paso = -1; S.guia = S.prueba = null; cartela.classList.remove('open'); root.classList.remove('con-cartela');
-  const b = $('#b-tour'); b.setAttribute('aria-pressed', 'false'); measure(); recalc(); b.focus({ preventScroll: true });
+/* sigue: si se cierra para ir a otro sitio (una pestaña, un enlace) y lo que se ve lo pone quien lo cierra */
+function cerrarRecorrido(sigue) {
+  if (S.paso < 0) return; const { vista, ...mio } = S.mio, antes = S.modo, b = $('#b-tour'), dentro = cartela.contains(document.activeElement);
+  Object.assign(S, mio, { mio: null, paso: -1 });      /* lo que señalaba la parada lo quita setVista, que va siempre detrás */
+  cartela.classList.remove('open'); root.classList.remove('con-cartela'); b.setAttribute('aria-pressed', 'false');
+  if (sigue !== true) { conRayaNueva(antes); setVista(vista); corregirHash(location.hash.slice(1)); }
+  if (sigue !== true || dentro) b.focus({ preventScroll: true });
 }
+/* a otra sala desde las pestañas o el teclado: si está abierto el recorrido, se acaba */
+function irSala(v) { const antes = S.modo; cerrarRecorrido(true); conRayaNueva(antes); setVista(v); }
 const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irPaso(S.paso + 1);
 
 /* ---------- enlace y memoria ---------- */
-/* El estado es una cadena: la sala y, tras «&», lo que no vale lo de siempre. Va en el hash (#queda&hace=10a&modo=pesar) y,
-   igual, en localStorage. modo, contar o pesar; nucleo=1, solo las que lo tienen; hace, el momento de la sala 2 (10a, 80d,
-   infancia, hoy); edad, los años de quien mira. */
-function estado() {
-  const p = [S.vista];
+/* El estado es una cadena: la sala y, tras «&», lo que no vale lo de siempre. Va en el hash (#queda&hace=10a&modo=pesar), con lo de
+   la sala que se ve y nada más; y en localStorage y con la entrada del historial, que no se comparte, con lo de las dos (todo): así, al
+   volver o al recargar no se pierde nada. modo, contar o pesar; nucleo=1, solo las que lo tienen, en la sala 1; hace, el momento (10a,
+   80d, infancia, hoy), y edad, los años de quien mira, en la 2. */
+function estado(todo) {
+  const p = [S.vista], en = v => todo === true || S.vista === v;
   if (S.modo !== INICIAL.modo) p.push('modo=' + S.modo);
-  if (S.nucleo !== INICIAL.nucleo) p.push('nucleo=' + (S.nucleo ? 1 : 0));
-  if (TIEMPOS[S.i].id !== INICIAL.hace) p.push('hace=' + TIEMPOS[S.i].id);
-  if (S.edad !== INICIAL.edad) p.push('edad=' + S.edad);
+  if (en('censo') && S.nucleo !== INICIAL.nucleo) p.push('nucleo=' + (S.nucleo ? 1 : 0));
+  if (en('queda') && TIEMPOS[S.i].id !== INICIAL.hace) p.push('hace=' + TIEMPOS[S.i].id);
+  if (en('queda') && S.edad !== INICIAL.edad) p.push('edad=' + S.edad);
   return p.join('&');
 }
 function leer(str) {
@@ -705,21 +756,37 @@ function leer(str) {
   for (const kv of resto) { const i = kv.indexOf('='); if (i > 0) o[kv.slice(0, i)] = kv.slice(i + 1); }
   return o;
 }
-function aplicar(o) {
-  S.modo = o.modo in MODO ? o.modo : INICIAL.modo; S.nucleo = o.nucleo === '1' ? true : o.nucleo === '0' ? false : INICIAL.nucleo;
-  S.edad = /^\d{2}$/.test(o.edad || '') && +o.edad >= EDAD.min && +o.edad <= EDAD.max ? +o.edad : INICIAL.edad;
-  const i = TIEMPOS.indexOf(MOMENTO[o.hace in MOMENTO ? o.hace : INICIAL.hace]); S.i = i ? Math.max(i, primero(S.edad)) : 0;
-  S.vista = o.vista;
+/* Lo que trae un enlace se lleva a lo que se puede enseñar: una edad que se sale va al extremo; un momento que no está en el mando, al
+   más cercano de los que hay con esa edad; lo que no existe, y lo de la otra sala, no cuenta. todo: viene de la memoria o del
+   historial, con lo de las dos salas. */
+const num = s => /^-?\d{1,6}(\.\d+)?$/.test(s || '') ? +s : null, entre = (s, a, b, no) => num(s) === null ? no : clamp(Math.round(num(s)), a, b);
+function momento(id) {
+  const p = primero(S.edad), m = /^(\d{1,6})([ad])$/.exec(id || ''); if (id in MOMENTO) { const i = TIEMPOS.indexOf(MOMENTO[id]); return i ? Math.max(i, p) : 0; }
+  if (!m) return Math.max(TIEMPOS.indexOf(MOMENTO[INICIAL.hace]), p);
+  const u = aEje(m[1] * (m[2] === 'a' ? CUE.ANO : 1)); let i = ULTIMO; for (let j = p; j < ULTIMO; j++) if (Math.abs(PASOS[j] - u) < Math.abs(PASOS[i] - u)) i = j; return i;
+}
+function aplicar(o, todo) {
+  const de = v => todo === true || o.vista === v;
+  S.vista = o.vista; S.modo = o.modo in MODO ? o.modo : INICIAL.modo; S.nucleo = de('censo') && o.nucleo === '1' ? true : INICIAL.nucleo;
+  S.edad = entre(de('queda') && o.edad, EDAD.min, EDAD.max, INICIAL.edad); S.i = momento(de('queda') ? o.hace : INICIAL.hace);
 }
 function guardarLuego() { if (S.listo) S.guardar = performance.now() + 500; }
 function guardar() {
-  S.guardar = 0; const s = estado(); if (s === S.hash) return; S.hash = s;
-  try { history.replaceState(null, '', '#' + s); } catch (e) {}
-  try { localStorage.setItem(CLAVE, s); } catch (e) {}
+  S.guardar = 0; const s = estado(), todo = estado(true); if (s === S.hash && todo === S.todo) return; escribirHash(s, todo);
+  try { if (!S.mio) localStorage.setItem(CLAVE, todo); } catch (e) {}
 }
+function escribirHash(s, todo) { S.hash = s; S.todo = todo; try { history.replaceState(todo, '', '#' + s); } catch (e) {} }
+/* la dirección dice lo que se ve: si el enlace pedía otra cosa, o el historial guardaba otra, se corrige en el acto, sin guardar nada
+   para otra visita */
+function corregirHash(pide) { const s = estado(), todo = estado(true), h = history.state; S.hash = s; S.todo = todo; if (pide !== s || h && h !== todo) escribirHash(s, todo); }
+/* lo que esta entrada del historial guardó de las dos salas, si se recarga o se vuelve a ella; quien llega por un enlace no trae nada */
+const deAntes = () => leer(typeof history.state === 'string' ? history.state : '');
+/* un enlace que llega con la página abierta: se cierra lo que hubiera delante y se abre lo que pide; el de una sala que no existe deja lo
+   que se veía */
 addEventListener('hashchange', () => {
-  const s = location.hash.slice(1), o = leer(s), m = S.modo; if (!o || s === S.hash) return;
-  S.hash = s; aplicar(o); if (m !== S.modo) V.m = calma.matches ? 1 : 0; setVista(S.vista);
+  const s = location.hash.slice(1), suyo = deAntes(), o = suyo || leer(s), antes = S.modo; if (!s || s === S.hash) return;
+  if (o) { for (const d of $$('dialog[open]')) d.close(); cerrarRecorrido(true); aplicar(o, !!suyo); conRayaNueva(antes); setVista(S.vista); }
+  corregirHash(s);
 });
 /* el enlace de idioma toma el hash de la página al pulsarlo: que esté al día */
 for (const ev of ['pointerdown', 'focusin']) document.addEventListener(ev, e => { if (S.guardar && e.target.closest && e.target.closest('.idioma')) guardar(); }, true);
@@ -732,7 +799,7 @@ function seguir(dt) {
   const f = q => calma.matches || dt > 1e6 ? 1 : 1 - Math.exp(-dt / q); let vivo = false;
   const va = (o, k, a, ms, junto) => { const d = a - o[k]; if (!d) return; const e = f(ms); if (e === 1 || Math.abs(d) < junto) o[k] = a; else o[k] += d * e; vivo = true; };
   if (arr && arr.lleva || S.corre && !calma.matches) vivo = true; else va(V, 'u', PASOS[S.i], RESORTE.eje, 4e-4);       /* mientras se arrastra o pasa el tiempo, V.u lo lleva quien lo mueve */
-  va(V, 'q', S.vista === 'queda' ? 1 : 0, RESORTE.sala, .004); va(V, 'nu', S.nucleo && S.modo === 'contar' ? 1 : 0, RESORTE.luz, .01);
+  va(V, 'q', S.vista === 'queda' ? 1 : 0, RESORTE.sala, .004); va(V, 'nu', S.nucleo ? 1 : 0, RESORTE.luz, .01);
   for (const k of ['x', 'y', 'k']) va(V.yo, k, L.yo[k], RESORTE.sitio, k === 'k' ? .004 : .25);
   if (V.m < 1) { V.m = calma.matches || dt > 1e6 ? 1 : Math.min(1, V.m + dt / BARRIDO); vivo = true; }
   return vivo;
@@ -770,8 +837,8 @@ function frame(t) {
 function ponI(i, de) { parar(); S.prueba = null; const p = primero(S.edad); i = clamp(i, 0, ULTIMO); if (i > 0 && i < p) i = de > 0 ? p : 0; S.i = i; recalc(); }
 const muevele = n => { const p = primero(S.edad), v = (S.i === 0 ? 0 : S.i - p + 1) + n; ponI(v <= 0 ? 0 : v + p - 1); };
 function ponEdad(e) { parar(); S.edad = clamp(Math.round(e), EDAD.min, EDAD.max); if (S.i) S.i = Math.max(S.i, primero(S.edad)); recalc(); }
-function ponModo(m) { if (m === S.modo) return; S.modo = m; V.m = calma.matches ? 1 : 0; quitarPista(); recalc(); }
-function ponNucleo() { if (S.modo === 'pesar') { S.nucleo = true; ponModo('contar'); return; } S.nucleo = !S.nucleo; quitarPista(); recalc(); }
+function ponModo(m) { const antes = S.modo; if (m === antes) return; S.modo = m; conRayaNueva(antes); quitarPista(); recalc(); }
+function ponNucleo() { S.nucleo = !S.nucleo; quitarPista(); recalc(); }
 /* Qué hay en un punto del dibujo: 'graf', la gráfica del tiempo; el id de una ficha; o nada. Un grano se busca hasta a `r`
    píxeles, y gana el más cercano; de las bacterias vale cualquier sitio de su figura */
 function dentro(b, x, y, k) {
@@ -842,7 +909,7 @@ addEventListener('keydown', e => {
   if (tag === 'input' && /^(Arrow|Home|End|Page)/.test(k)) return;      /* lo que el control ya usa */
   if ((k === ' ' || k === 'Enter') && (tag === 'button' || tag === 'a')) return;
   const queda = S.vista === 'queda';
-  if (VISTA_TECLA[k]) setVista(VISTA_TECLA[k]);
+  if (VISTA_TECLA[k]) irSala(VISTA_TECLA[k]);
   else if (queda && (k === 'ArrowLeft' || k === 'ArrowRight')) muevele((k === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 10 : 1));
   else if (queda && (k === 'ArrowUp' || k === 'ArrowDown')) ponEdad(S.edad + (k === 'ArrowUp' ? 1 : -1) * (e.shiftKey ? EDAD.mucho : 1));
   else if (k === ' ' && queda) correr();
@@ -860,10 +927,10 @@ addEventListener('keydown', e => {
 $('.salas').addEventListener('keydown', e => {              /* pestañas: las flechas cambian de sala */
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
   const v = VISTAS[(VISTAS.indexOf(S.vista) + (e.key === 'ArrowRight' ? 1 : VISTAS.length - 1)) % VISTAS.length];
-  setVista(v); $('#t-' + v).focus();
+  irSala(v); $('#t-' + v).focus();
   e.preventDefault(); e.stopPropagation();
 });
-for (const v of VISTAS) $('#t-' + v).addEventListener('click', () => { quitarPista(); setVista(v); });
+for (const v of VISTAS) $('#t-' + v).addEventListener('click', () => { quitarPista(); irSala(v); });
 rT.addEventListener('input', () => { quitarPista(); const v = +rT.value; ponI(v ? v + primero(S.edad) - 1 : 0); });
 rE.addEventListener('input', () => ponEdad(+rE.value));
 /* con el teclado puesto en un mando, mayúsculas y Re Pág y Av Pág van de diez en diez, como fuera de él */
@@ -894,9 +961,13 @@ for (const b of $$('dialog .x')) b.addEventListener('click', () => b.closest('di
 for (const d of $$('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });
 
 /* ---------- pista inicial ---------- */
+/* Lo primero que se puede hacer. Solo en la escena de partida: quien llega por un enlace, o vuelve a donde lo dejó, ya sabe a qué
+   viene. Se va con el primer cambio, o al rato, y no queda en la página */
 let hint = $('#hint');
-function quitarPista() { if (!hint) return; const h = hint; hint = null; h.classList.add('off'); setTimeout(() => h.remove(), 800); }
-setTimeout(quitarPista, 12000);
+function quitarPista(ya) {
+  if (!hint) return; const h = hint; hint = null; if (ya === true) { h.remove(); return; }
+  h.classList.add('off'); setTimeout(() => h.remove(), 800);
+}
 
 /* ---------- arranque ---------- */
 addEventListener('resize', () => { measure(); if (S.ficha) pintarFicha(); });
@@ -914,13 +985,15 @@ if (window.ResizeObserver) {
   ro.observe(arriba); ro.observe(dock);
 }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); });
+/* un peso de letra que solo usa el dibujo se pide al escribir con él y llega cuando ya está pintado: hay que volver a pintar, y la
+   ficha abierta también */
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { measure(); if (S.ficha) pintarFicha(); });
 (function start() {
-  montarControles(); rotularPlay(); S.i = TIEMPOS.indexOf(MOMENTO[INICIAL.hace]);
-  let o = leer(location.hash.slice(1));
-  if (o) quitarPista(); else { try { o = leer(localStorage.getItem(CLAVE)); } catch (e) {} }
-  if (o) aplicar(o);
-  setVista(S.vista, true); Object.assign(V.yo, L.yo);
-  S.hash = location.hash.slice(1) || null; S.listo = true;
+  montarControles(); rotularPlay(); S.i = TIEMPOS.indexOf(MOMENTO[INICIAL.hace]); const partida = estado(true), pide = location.hash.slice(1);
+  let o = deAntes(), todo = !!o; if (!o) o = leer(pide); if (!o) { todo = true; try { o = leer(localStorage.getItem(CLAVE)); } catch (e) {} }
+  if (o) aplicar(o, todo); if (pide || estado(true) !== partida) quitarPista(true);
+  setVista(S.vista, true); Object.assign(V.yo, L.yo); if (hint) { hint.classList.remove('off'); setTimeout(quitarPista, 12000); }
+  if (pide) corregirHash(pide); S.listo = true;
 })();
 requestAnimationFrame(frame);
 })();

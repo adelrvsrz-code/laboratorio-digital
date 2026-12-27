@@ -20,6 +20,11 @@ const GRANO = { n: .01, kg: .025 };
 const HOMBRE = { peso: 70, alto: 170, n: 29.668, err: .02, var: .14, kg: 46, fuera: 24, solido: 4.9 };
 /* sus bacterias, casi todas en el colon: err, el margen de la cuenta; var, lo que cambia de una persona a otra */
 const BACTERIAS = { n: 38.235, err: .25, var: .52, kg: .2 };
+/* Lo que da otra cuenta para otro hombre de 70 kg: Hatton y otros, «The human cell count and size distribution», PNAS 120(39):
+   e2303077120 (2023), doi 10.1073/pnas.2303077120. n, todas las células; con, las que tienen núcleo; kg, lo que pesan todas. Va al
+   lado de las del censo porque de ahí se ve cuánto pueden cambiar: al 2 % sus autores no se fían del todo, y a los kilos y a las que
+   tienen núcleo no les ponen margen. La otra cuenta tampoco se lo pone a las suyas. */
+const OTRA = { n: 36, con: 7, kg: 45 };
 
 /* Las diecisiete partes del censo. g: su color. n: billones de células; kg: lo que pesan (de una célula, con su grasa dentro).
    nucleo: false, si no tienen. v: cuánto duran (cuerpo-mat.js dice cómo se escribe), siempre lo de un estudio concreto; vkg,

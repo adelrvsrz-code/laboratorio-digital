@@ -17,8 +17,8 @@ const redondo = (x, d = 0) => Math.round(x * 10 ** d) / 10 ** d, cifras = (x, n)
 
 const ctx = {}; vm.createContext(ctx);
 vm.runInContext(['cuerpo-mat.js', 'cuerpo-data.js'].map(read).join('\n')
-  + '\nthis.X = { CUE, VISTAS, MODOS, GRANO, HOMBRE, BACTERIAS, PARTES, MATERIA, PRUEBAS, PRUEBA_DE, HUESOS, CUERPOS, EDAD, DIAS, ANOS, TIEMPOS, FECHAS, EJE, RITMO, INICIAL, SEMILLAS, CERTEZAS, CERTEZA, NOTAS, RECORRIDO };', ctx);
-const { CUE, VISTAS, MODOS, GRANO, HOMBRE, BACTERIAS, PARTES, MATERIA, PRUEBAS, PRUEBA_DE, HUESOS, CUERPOS, EDAD, DIAS, ANOS, TIEMPOS, FECHAS, EJE, RITMO, INICIAL, SEMILLAS, CERTEZAS, CERTEZA, NOTAS, RECORRIDO } = ctx.X;
+  + '\nthis.X = { CUE, VISTAS, MODOS, GRANO, HOMBRE, BACTERIAS, OTRA, PARTES, MATERIA, PRUEBAS, PRUEBA_DE, HUESOS, CUERPOS, EDAD, DIAS, ANOS, TIEMPOS, FECHAS, EJE, RITMO, INICIAL, SEMILLAS, CERTEZAS, CERTEZA, NOTAS, RECORRIDO };', ctx);
+const { CUE, VISTAS, MODOS, GRANO, HOMBRE, BACTERIAS, OTRA, PARTES, MATERIA, PRUEBAS, PRUEBA_DE, HUESOS, CUERPOS, EDAD, DIAS, ANOS, TIEMPOS, FECHAS, EJE, RITMO, INICIAL, SEMILLAS, CERTEZAS, CERTEZA, NOTAS, RECORRIDO } = ctx.X;
 const ANO = 365.25, PARTE = Object.create(null); for (const p of PARTES) PARTE[p.id] = p;
 const suma = (l, k) => l.reduce((s, p) => s + p[k], 0);
 
@@ -79,6 +79,9 @@ if (!igual(suma(PARTES, 'n'), 29.668, 1e-9) || !igual(suma(PARTES, 'kg'), 46, 1e
 if (j(HOMBRE) !== j({ peso: 70, alto: 170, n: 29.668, err: .02, var: .14, kg: 46, fuera: 24, solido: 4.9 }) || HOMBRE.kg + HOMBRE.fuera !== HOMBRE.peso || !igual(HOMBRE.solido, .07 * HOMBRE.peso)) fail('el hombre de la tabla no es el de su fuente');
 if (!rel(BACTERIAS.n, .91912e11 * .4 * 1040 / 1e12, 2e-4) || BACTERIAS.err !== .25 || BACTERIAS.var !== .52 || BACTERIAS.kg !== .2) fail('las bacterias no son las de su fuente');
 if (!same(PARTES.filter(p => p.nucleo === false).map(p => p.id), ['rojos', 'plaquetas'])) fail('sin núcleo solo están los glóbulos rojos y las plaquetas');
+/* Hatton y otros (2023), para otro hombre de 70 kg: «≈36 trillion cells in the male», «≈7 trillion nucleated cell count», «all 45 kg of cell biomass in the body».
+   Se enseña al lado de las del censo, así que tiene que ser de verdad otra */
+if (j(OTRA) !== j({ n: 36, con: 7, kg: 45 }) || OTRA.n < HOMBRE.n * (1 + HOMBRE.err) || OTRA.kg === HOMBRE.kg) fail('la otra cuenta no es la de su fuente');
 /* su tabla 3: kg, billones de células, billones de bacterias y su cociente */
 const TABLA3 = { hombre: [70, 30, 38, 1.3], mujer: [63, 21, 44, 2.2], mes: [4.4, 1.9, 4.4, 2.3], ano: [9.6, 4, 7, 1.7], mayor: [70, 22, 38, 1.8], obesidad: [140, 40, 56, 1.4] };
 if (j(CUERPOS.map(c => [c.id, [c.kg, c.n, c.b, c.r]])) !== j(Object.entries(TABLA3)) || CUERPOS.some(c => Math.abs(c.b / c.n - c.r) > .11)) fail('los otros cuerpos no son los de su fuente');
@@ -252,7 +255,7 @@ if (!/GRANOS: \(\) => granos\(\) \+ '\\n' \+ bomba\(\),/.test(build) || !/vecina
 const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]))];
 /* los textos que pide la lógica: los que nombra y los que salen de una clave calculada, que van aquí uno a uno */
 const CALCULADAS = {
-  'T.ui[t]': ['infancia', 'hoy', 'partes.contar', 'partes.nucleo', 'partes.pesar', 'partes.ademas', 'partes.queda', 'partes.materia'], "T.ui['escena.' + v]": VISTAS.map(v => 'escena.' + v), "T.ui['cv.' + otro]": MODOS.map(m => 'cv.' + m),
+  'T.ui[t]': ['infancia', 'hoy', 'partes.contar', 'partes.contar.nucleo', 'partes.pesar', 'partes.pesar.nucleo', 'partes.ademas', 'partes.queda', 'partes.materia'], "T.ui['escena.' + v]": VISTAS.map(v => 'escena.' + v), "T.ui['cv.' + otro]": MODOS.map(m => 'cv.' + m),
   "T.ui['ficha.' + k]": ['son', 'pesan', 'granos', 'siguen', 'quien', 'kilos', 'celulas', 'bacterias', 'razon', 'hueso', 'antes'].map(k => 'ficha.' + k), "T.ui['cv.g.' + b.g]": ['rojos', 'sangre', 'organos', 'grasa', 'musculo'].map(g => 'cv.g.' + g),
   'T.ui[s]': ['correr', 'parar'], "T.ui[s + '.tip']": ['correr.tip', 'parar.tip'],
 };
@@ -268,6 +271,12 @@ for (const nombre of ['cuerpo-app.js', 'cuerpo-mat.js', 'cuerpo-data.js']) if (/
 { const limpio = tpl.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->|<kbd>[^<]*<\/kbd>/g, '');
   for (const m of limpio.replace(/\{\{[^{}]*\}\}/g, '').matchAll(/>([^<]*)</g)) if (/\p{L}/u.test(m[1])) fail('la plantilla lleva texto fuera de los marcadores:', m[1].trim());
   for (const m of limpio.matchAll(/\s(aria-label|title|alt|placeholder)="([^"]*)"/g)) if (/\p{L}/u.test(m[2].replace(/\{\{[^{}]*\}\}/g, ''))) fail('la plantilla lleva un rótulo sin marcador:', m[0].trim()); }
+/* La cifra que hay junto a un mando es un <output>, que se anuncia solo detrás de la del propio mando: va oculta a la voz. Los dos mandos dicen hasta
+   dónde se puede mirar con la edad que hay puesta y por qué. Y lo que se esconde a la vista (.sr) no se parte en renglones de una palabra */
+{ const salidas = [...tpl.matchAll(/<output [^>]*>/g)].map(m => m[0]), mandos = [...tpl.matchAll(/<input type="range"[^>]*>/g)].map(m => m[0]);
+  if (mandos.length !== 2 || salidas.length !== mandos.length || salidas.some(s => !/ aria-hidden="true"/.test(s))) fail('la cifra de cada mando debe llevar aria-hidden="true"');
+  if (mandos.some(m => !/ aria-describedby="n-e"/.test(m)) || !tpl.includes('<p id="n-e"></p>') || !codigo.includes("txt($('#n-e'), tope)")) fail('los dos mandos deben decir hasta dónde se puede mirar con esa edad (#n-e)');
+  if (!/\n\.sr\{[^}]*white-space:nowrap/.test(css)) fail('lo que va oculto a la vista (.sr) debe llevar white-space:nowrap'); }
 /* cualquier selector por id que escriba la lógica tiene que existir en la plantilla (los colores, que también empiezan por
    «#», no cuentan; «t-» se completa con la sala) */
 { const color = /^([0-9a-f]{3}|[0-9a-f]{6})$/, ids = [...new Set([...app.matchAll(/['"`]#([a-z][\w-]*)(?=['"`\s>.,:\[])/g)].map(m => m[1]))].filter(id => !color.test(id));
@@ -278,7 +287,24 @@ for (const nombre of ['cuerpo-app.js', 'cuerpo-mat.js', 'cuerpo-data.js']) if (/
 { const usos = (codigo.match(/localStorage\./g) || []).length, guardados = (codigo.match(/try\s*\{[^{}]*localStorage\./g) || []).length;
   if (usos < 2 || usos !== guardados) fail('cuerpo-app.js debe usar localStorage dentro de try/catch, para leer y para guardar:', usos, guardados);
   if (!/const porId = l => \{ const o = Object\.create\(null\);/.test(app) || !/const PARTE = porId\(PARTES\), MODO = porId\(MODOS\.map\(id => \(\{ id \}\)\)\), MOMENTO = porId\(TIEMPOS\), FICHA = porId\(/.test(app)) fail('cuerpo-app.js debe buscar lo que trae un enlace en catálogos sin prototipo');
-  if (!/\nfunction leer\(str\) \{[\s\S]*?if \(!VISTAS\.includes\(v\)\) return null;[\s\S]*?const o = Object\.create\(null\);[\s\S]*?\n\}\n/.test(app) || !/o\.modo in MODO \? o\.modo : INICIAL\.modo/.test(app) || !/o\.hace in MOMENTO \? o\.hace : INICIAL\.hace/.test(app) || !/\/\^\\d\{2\}\$\/\.test\(o\.edad \|\| ''\) && \+o\.edad >= EDAD\.min && \+o\.edad <= EDAD\.max \? \+o\.edad : INICIAL\.edad/.test(app)) fail('cuerpo-app.js ya no valida lo que trae el enlace: revisar esta comprobación'); }
+}
+/* lo que abre un enlace y la dirección que queda después, con las funciones de la lógica y sin navegador: lo que se sale va al
+   extremo, lo que no existe y lo de la otra sala no cuentan, y una sala que no existe no abre nada. En la memoria van las dos salas */
+{ const linea = de => (new RegExp('\\n' + de + '[^\\n]*').exec(app) || [''])[0], enlace = (/\nfunction estado\(todo\) \{[\s\S]*?(?=\nfunction guardarLuego)/.exec(app) || [''])[0];
+  const c = vm.createContext({}); let abre = null;
+  try {
+    vm.runInContext(['cuerpo-mat.js', 'cuerpo-data.js'].map(read).join('\n') + ['const clamp = ', 'const porId = ', 'const PARTE = ', 'const LOG = ', 'const aEje = ', 'const PASOS = ', 'const limite = '].map(linea).join('') + '\nconst S = {};' + enlace
+      + "\nthis.abre = (h, todo, dice = todo) => { const o = leer(h); if (!o) return null; aplicar(o, todo); return estado(dice); };", c); abre = c.abre;
+  } catch (e) { fail('cuerpo-app.js: no se puede ejecutar aquí lo que lee y escribe el enlace:', e.message); }
+  const IGUALES = ['censo', 'queda', 'censo&modo=pesar', 'censo&nucleo=1', 'censo&modo=pesar&nucleo=1', 'queda&hace=infancia', 'queda&modo=pesar&hace=10a&edad=55', 'queda&hace=70a&edad=90', 'queda&hace=1a&edad=20'];
+  const CAMBIAN = { 'censo&hace=10a&edad=55': 'censo', 'queda&nucleo=1': 'queda', 'queda&modo=inventado&edad=999&hace=ayer': 'queda&edad=90', 'queda&edad=5': 'queda&hace=1a&edad=20', 'queda&edad=-3&hace=hoy': 'queda&hace=hoy&edad=20', 'queda&edad=25&hace=20a': 'queda&hace=5a&edad=25',
+    'queda&hace=100a': 'queda&hace=20a', 'queda&hace=71a&edad=90': 'queda&hace=70a&edad=90', 'queda&hace=21a&edad=90': 'queda&hace=22a&edad=90', 'queda&hace=31d': 'queda&hace=30d', 'queda&hace=0d': 'queda&hace=hoy', 'queda&hace=constructor&edad=toString': 'queda', 'censo&modo=constructor&nucleo=si': 'censo', 'queda&__proto__=1&hace': 'queda', 'queda&hace=7a&edad=40&modo=contar': 'queda' };
+  for (const [h, da] of IGUALES.map(h => [h, h]).concat(Object.entries(CAMBIAN))) if (abre && abre(h) !== da) fail('el enlace #' + h, 'deja la dirección en', j(abre(h)), 'y debería dejarla en', j(da));
+  for (const h of ['', 'ritmo', 'constructor', '__proto__', '&modo=pesar']) if (abre && abre(h) !== null) fail('el enlace #' + h, 'abre algo y no es de ninguna sala');
+  for (const h of ['censo&modo=pesar&nucleo=1&hace=10a&edad=55', 'queda&nucleo=1&hace=infancia']) if (abre && abre(h, true) !== h) fail('en la memoria no caben las dos salas:', h, 'vuelve como', j(abre(h, true)));
+  /* cada una de las dos por su lado: lo que llega de la otra sala no se queda esperando en ella, y lo que hay en ella no sale en la dirección */
+  for (const [h, da] of [['queda&nucleo=1', 'queda'], ['censo&hace=10a&edad=55', 'censo']]) if (abre && abre(h, false, true) !== da) fail('el enlace #' + h, 'cambia la otra sala sin que se vea:', j(abre(h, false, true)));
+  for (const [h, da] of [['censo&modo=pesar&nucleo=1&hace=10a&edad=55', 'censo&modo=pesar&nucleo=1'], ['queda&nucleo=1&hace=10a', 'queda&hace=10a']]) if (abre && abre(h, true, false) !== da) fail('la dirección lleva lo de la otra sala:', j(abre(h, true, false))); }
 /* El toque en el visor. En una pantalla táctil el navegador manda detrás un «mousedown» y un «click» al mismo punto, y ahí
    está ya la ficha que se acaba de abrir: el visor los anula en el «touchend» y, por si llegan, el click que no cae en él se
    descarta. Y el visor, que ocupa toda la ventana, no escucha el «click»: con ese listener el navegador deja de corregir el
@@ -288,6 +314,8 @@ for (const nombre of ['cuerpo-app.js', 'cuerpo-mat.js', 'cuerpo-data.js']) if (/
   if (/(cv|stage|\$\('#stage'\)|\$\('#scene'\))\.addEventListener\('click'/.test(app)) fail('cuerpo-app.js: el visor no debe escuchar «click»');
   if (!/\nstage\.addEventListener\('touchend', e => \{\s*if \(atendido && e\.cancelable\) e\.preventDefault\(\);\s*\}, \{ passive: false \}\);/.test(app) || !/\naddEventListener\('pointerdown', \(\) => \{\s*atendido = 0;\s*\}, true\)/.test(app)) fail('cuerpo-app.js: falta anular lo que el navegador manda detrás de un toque ya atendido, o ponerlo a cero con cada toque nuevo');
   if (!/atendido = 0;/.test(quita) || !/e\.target !== stage/.test(quita) || !/e\.stopPropagation\(\)/.test(quita) || !/e\.preventDefault\(\)/.test(quita)) fail('cuerpo-app.js: falta el «click» en captura que descarta el que llega tras un toque atendido y no cae en el visor'); }
+/* un peso de letra que solo usa el dibujo llega cuando ya está pintado: sin esto, algún rótulo se queda con la letra del sistema, y en la ficha abierta, también */
+if (!/document\.fonts\.ready\.then\(\(\) => \{ measure\(\); \}\)/.test(app) || !/document\.fonts\.addEventListener\('loadingdone', \(\) => \{ measure\(\); if \(S\.ficha\) pintarFicha\(\); \}\)/.test(app)) fail('cuerpo-app.js debe volver a pintar cuando llega una tipografía');
 /* los pasos de aprieto y sus mínimos: cada clase existe en los estilos, y los mínimos bajan */
 { const m = /const APRIETO = \[([^\]]*)\], MINIMO = \{([^}]*)\}/.exec(app), clases = m ? [...m[1].matchAll(/'(\w+)'/g)].map(x => x[1]) : [];
   if (clases.length < 3 || clases.some(c => !css.includes('.' + c + ' ') && !css.includes('.' + c + '.'))) fail('cuerpo-app.js y cuerpo-styles.css no hablan de los mismos pasos de aprieto');
@@ -306,8 +334,8 @@ if (!DEL_NINO || PARTES.some(p => p.nino > 0 && !DEL_NINO.includes(p.id))) fail(
   else {
     if (!rutas || j(EX.rutas) !== j(new Function('return ' + rutas)()) || !/notas: 'cuerpo'/.test(build)) fail('las rutas de la exposición en notas-data.js no son las de cuerpo-build.js');
     const d = NOTASLIB.expo('cuerpo');
-    const si = ['censo', 'queda', 'censo&modo=pesar', 'censo&nucleo=1', 'censo&modo=contar&nucleo=0', 'queda&hace=infancia', 'queda&hace=hoy&modo=pesar', 'queda&hace=80d', 'queda&hace=20a', 'queda&hace=70a&edad=90', 'queda&edad=20&hace=1a', 'queda&modo=pesar&hace=10a&edad=55'];
-    const no = ['', 'nada', 'cuerpo', 'censo&modo=constructor', 'censo&modo=', 'censo&nucleo=2', 'censo&nucleo=si', 'queda&hace=toString', 'queda&hace=71a', 'queda&hace=0d', 'queda&hace=21a', 'queda&hace=2a&edad=20', 'queda&edad=19', 'queda&edad=91', 'queda&edad=040', 'queda&edad=40.5', 'queda&edad=', 'queda&__proto__=1', 'queda&luna=1', 'queda&hace'];
+    const si = ['censo', 'queda', 'censo&modo=pesar', 'censo&nucleo=1', 'censo&modo=pesar&nucleo=1', 'censo&modo=contar&nucleo=0', 'queda&hace=infancia', 'queda&hace=hoy&modo=pesar', 'queda&hace=80d', 'queda&hace=20a', 'queda&hace=70a&edad=90', 'queda&edad=20&hace=1a', 'queda&modo=pesar&hace=10a&edad=55'];
+    const no = ['', 'nada', 'cuerpo', 'censo&hace=10a', 'censo&edad=55', 'queda&nucleo=1', 'censo&modo=constructor', 'censo&modo=', 'censo&nucleo=2', 'censo&nucleo=si', 'queda&hace=toString', 'queda&hace=71a', 'queda&hace=0d', 'queda&hace=21a', 'queda&hace=2a&edad=20', 'queda&edad=19', 'queda&edad=91', 'queda&edad=040', 'queda&edad=40.5', 'queda&edad=', 'queda&__proto__=1', 'queda&luna=1', 'queda&hace'];
     for (const h of si) if (!EX.vale(d, h)) fail('notas-data.js rechaza un enlace que vale:', h);
     for (const h of no) if (EX.vale(d, h)) fail('notas-data.js acepta un enlace que no vale:', h);
     if (!TIEMPOS.every(t => EX.vale(d, 'queda&edad=90&hace=' + t.id))) fail('notas-data.js no acepta todos los momentos del mando');
@@ -333,17 +361,17 @@ const DEBE = {
   'ui «descripcion»': [CELULAS, 7, 2], 'ui «subtitulo»': [parseInt(INICIAL.hace, 10)], 'ui «ficha.antes»': [M.huesos.antes], 'ui «cv.carbono»': [14], 'ui «ayuda.censo»': [GRN, G25],
   'ui «ayuda.arrastrar.que»': [SALA2], 'ui «ayuda.flechas»': [SALA2, EDAD.mucho], 'ui «ayuda.altos»': [SALA2], 'ui «ayuda.espacio»': [SALA2],
   'fichas.rojos.d': [M.rojos.dias, M.rojos.dias - M.rojos.dos, M.rojos.dias + M.rojos.dos, M.rojos.gente], 'fichas.rojos.f': [2015, 2012],
-  'fichas.plaquetas.d': [M.plaquetas.gente, M.plaquetas.horas, redondo(M.plaquetas.horas / 24)], 'fichas.plaquetas.f': [1985],
+  'fichas.plaquetas.d': [M.plaquetas.gente, M.plaquetas.horas, M.plaquetas.mas, redondo(M.plaquetas.horas / 24)], 'fichas.plaquetas.f': [1985],
   'fichas.medula.d': [M.medula.dias], 'fichas.medula.f': [1976], 'fichas.vasos.d': [M.vasos.anos], 'fichas.vasos.f': [2015],
-  'fichas.linfocitos.d': [...M.linfocitos.t, M.linfocitos.b], 'fichas.linfocitos.f': [2008, 2013, 2005],
+  'fichas.linfocitos.d': [...M.linfocitos.t, M.linfocitos.b, M.linfocitos.mas], 'fichas.linfocitos.f': [2008, 2013, 2005],
   'fichas.otras.f': [2016], 'fichas.pulmon.f': [2016], 'fichas.dermis.f': [2016], 'fichas.rinon.f': [2016],
-  'fichas.higado.d': [M.higado.anos, M.higado.de, M.higado.a, redondo(M.higado.deprisa / M.higado.despacio)], 'fichas.higado.f': [2022, M.higado.gente],
+  'fichas.higado.d': [M.higado.anos, M.higado.de, M.higado.a, M.higado.deprisa, M.higado.despacio, redondo(M.higado.deprisa / M.higado.despacio)], 'fichas.higado.f': [2022, M.higado.gente],
   'fichas.epidermis.d': [M.epidermis.dias], 'fichas.epidermis.f': [1984], 'fichas.neuronas.d': [M.neuronas.despues, M.neuronas.antes], 'fichas.neuronas.f': [2006, 2005],
   'fichas.glia.d': [M.glia.gris, 1, redondo(1 / M.glia.blanca) * 100], 'fichas.glia.f': [2014],
-  'fichas.grasa.d': [redondo(M.grasa.alAno), M.grasa.celula, M.grasa.dentro], 'fichas.grasa.f': [2008, 2011],
-  'fichas.intestino.d': [redondo(M.intestino.dias, 1), M.intestino.en, redondo(M.intestino.con), redondo(M.intestino.pared)], 'fichas.intestino.f': [2014, M.intestino.gente, 2005],
+  'fichas.grasa.d': [redondo(M.grasa.alAno), redondo(M.grasa.mas), M.grasa.celula, M.grasa.dentro], 'fichas.grasa.f': [2008, 2011],
+  'fichas.intestino.d': [redondo(M.intestino.dias, 1), redondo(M.intestino.dias - M.intestino.mas), redondo(M.intestino.dias + M.intestino.mas), M.intestino.en, redondo(M.intestino.con), redondo(M.intestino.pared)], 'fichas.intestino.f': [2014, M.intestino.gente, 2005],
   'fichas.corazon.d': [M.corazon.alAno, M.corazon.vida / 10, 10], 'fichas.corazon.f': [2009, 2015, 2024],
-  'fichas.musculo.d': ['~1e2', 2, ...M.musculo.en, M.musculo.anos], 'fichas.musculo.f': [2005],
+  'fichas.musculo.d': ['~1e2', 2, ...M.musculo.en, M.musculo.anos, M.musculo.mas], 'fichas.musculo.f': [2005],
   'fichas.fuera.d': [HOMBRE.peso, HOMBRE.fuera, 7], 'fichas.fuera.f': [2016, 2022],
   'fichas.bacterias.d': [BACT, 100 * BACTERIAS.err, 1e3 * BACTERIAS.kg], 'fichas.bacterias.f': [2016],
   'fichas.cuerpos.f': [2016, 2023, 36e12, 70, 28, 60, 17, 10],                                         /* Hatton (2023): 36, 28 y 17 billones; en inglés, igual */
@@ -372,13 +400,17 @@ if (Math.floor(N.nace) !== Math.floor(N.lee[0].ano)) fail('las neuronas de la pr
    en una traducción que coincidiera con la de prueba pasaría por buena */
 const ARGS = (F, T) => {
   const y = n => F.withWord(n, 'y'), d = n => F.withWord(n, 'd'), kg = x => F.withUnit(F.sig(x, 3), 'kg'), g = x => F.withUnit(F.fixed(x, 0), 'g'), pc = (x, n) => F.pct(x / 100, n), N = F.fmtCount, mil = F.num(1000), hace = T.f.hace;
-  const queda = [['6', '100', hace(d(120)), '5', '13'], ['12', mil, hace(y(10)), '11', '36']], nino = [['3', mil], ['2', '100']];
+  const queda = [['6', '100', hace(d(120)), '5', '13'], ['12', mil, hace(y(10)), '11', '36']], nino = [['3', mil], ['2', '100']], cuantasYa = [['6', '100', hace(d(120))], ['12', mil, hace(y(10))]];
+  const censo = [[N(38e12), N(30e12), pc(25), pc(2)], [N(44e12), N(21e12), pc(30), pc(3)]], sinNucleo = [[kg(43), '89', kg(2.5)], [kg(39), '86', kg(2.2)]];
   return {
     paso: [[3, 12], [11, 12]], hace: [[y(10)], [d(80)]], decada: [['50', '100'], ['3', mil]],
-    lecCenso: [[N(38e12), N(30e12)], [N(44e12), N(21e12)]], lecRojos: [['84'], ['79']], lecNucleo: [[N(3.3e12), '11'], [N(2.4e12), '18']], lecNucleoC: [[N(3.3e12), '11'], [N(2.4e12), '18']], lecPesar: [[g(200), kg(70), '8'], [g(150), kg(63), '6']], lecCarne: [[pc(71), pc(.2, 1)], [pc(64), pc(.3, 1)]], lecFuera: [[kg(24)], [kg(21)]],
+    lecCenso: censo, lecCensoC: censo.map(l => l.slice()), lecCensoCC: censo.map(l => l.slice()), lecRojos: [['84'], ['79']], lecNucleo: [[N(3.3e12), '11'], [N(2.4e12), '18']], lecNucleoKg: sinNucleo, lecNucleoKgC: sinNucleo.map(l => [l[0], l[2]]), lecNucleoC: [[N(3.3e12), '11'], [N(2.4e12), '18']], lecNucleoCC: [[N(3.3e12), '11'], [N(2.4e12), '18']], lecPesar: [[g(200), kg(70), '8'], [g(150), kg(63), '6']], lecCarne: [[pc(71), pc(.2, 1)], [pc(64), pc(.3, 1)]], lecFuera: [[kg(24)], [kg(21)]],
+    masGrano: [[N(1e10)], [N(2e10)]], masGranoKg: [[g(25)], [g(50)]], masPorCelula: [[F.fixed(1.3, 1)], [F.fixed(2.2, 1)]], masOtra: [[N(36e12)], [N(28e12)]], masOtraKg: [[kg(70), kg(46), kg(45)], [kg(63), kg(41), kg(39)]], masOtraNucleo: [[N(7e12)], [N(6e12)]], masBacterias: [[N(38e12), pc(25)], [N(44e12), pc(30)]], masContornos: [[pc(25)], [pc(30)]], masContando: cuantasYa, masPesando: cuantasYa, masNino: [T.nino.neuronas.slice(0, 2), T.nino.tendon.slice(0, 2)], tope: [[y(20)], [y(1)]],
     lecQueda: queda, lecQuedaC: queda, lecQuedaKg: queda, lecQuedaKgC: queda, lecNino: nino, lecNinoC: nino, lecNinoKg: nino, lecNinoKgC: nino, lecSin: [['3'], ['12']], lecSinKg: [['11'], ['84']], lecHoy: [[N(3.6e11)], [N(3.5e11)]],
-    ariaEdad: [[y(40)], [y(71)]], fiSon: [[N(2.49e13), pc(84)], [N(2.5e8), pc(.1, 1)]], fiPesan: [[kg(2.5), pc(5.4, 1)], [kg(19.8), pc(43)]], fiGranos: [['151', '52'], ['0', '790']], fiSiguen: [[pc(50), hace(y(7))], [pc(13), hace(d(80))]], fiSin: [[]],
-    cvTu: [[kg(46)], [kg(41)]], cvPorCelula: [[F.fixed(1.3, 1)], [F.fixed(2.2, 1)]], cvPorNucleo: [['11'], ['18']], cvPorNucleoC: [['11'], ['18']], cvMargen: [[pc(25)], [pc(30)]], cvMargenC: [[pc(25)], [pc(30)]], cvMargenCC: [[pc(25)], [pc(30)]], cvGrano: [[N(1e10)], [N(2e10)]], cvGranoKg: [[g(25)], [g(50)]],
+    ariaEdad: [[y(40)], [y(71)]], fiSon: [[N(2.49e13), pc(84)], [N(2.5e8), pc(.1, 1)]], fiPesan: [[kg(2.5), pc(5.4, 1)], [kg(19.8), pc(43)]], fiGranos: [['151', '52'], ['0', '790']], fiSiguen: [[pc(50), hace(y(7))], [pc(13), hace(d(80))]], fiSiguenEntre: [[pc(50), hace(y(7)), pc(41), pc(63)], [pc(13), hace(d(80)), pc(9), pc(28)]], fiSin: [[]],
+    cvTu: [[kg(46)], [kg(41)]], cvTuC: [[kg(46)], [kg(41)]], cvTuNucleo: [[kg(43)], [kg(39)]], cvTuNucleoC: [[kg(43)], [kg(39)]], cvTuNucleoCC: [[kg(43)], [kg(39)]], cvUnos: [[g(200)], [g(150)]], cvOtra: [[N(36e12)], [kg(45)]], cvOtraC: [[N(36e12)], [kg(45)]],
+    cvTuyas: [[pc(2)], [pc(3)]], cvTuyasC: [[pc(2)], [pc(3)]], cvBacterias: [[pc(25)], [pc(30)]], cvBacteriasC: [[pc(25)], [pc(30)]], cvBacteriasCC: [[pc(25)], [pc(30)]],
+    cvPorCelula: [[F.fixed(1.3, 1)], [F.fixed(2.2, 1)]], cvPorCelulaC: [[F.fixed(1.3, 1)], [F.fixed(2.2, 1)]], cvPorNucleo: [['11'], ['18']], cvPorNucleoC: [['11'], ['18']], cvMargen: [[pc(25)], [pc(30)]], cvMargenC: [[pc(25)], [pc(30)]], cvMargenCC: [[pc(25)], [pc(30)]], cvGrano: [[N(1e10)], [N(2e10)]], cvGranoKg: [[g(25)], [g(50)]],
     cvYa: [[hace(y(7))], [hace(d(80))]], cvYaKg: [[hace(y(7))], [hace(d(80))]], cvYaC: [[hace(y(7))], [hace(d(80))]], cvYaKgC: [[hace(y(7))], [hace(d(80))]], cvYaCC: [[hace(y(7))], [hace(d(80))]],
     cvNino: [[]], cvNinoKg: [[]], cvNinoC: [[]], cvNinoKgC: [[]], cvHoy: [[]], cvHoySin: [[]],
     cvEstudios: [['41', '63'], ['13', '36']], cvEstudiosC: [['41', '63'], ['13', '36']], cvSin: [['3'], ['12']], cvSinKg: [['11'], ['84']], cvSinC: [['11'], ['84']],
@@ -386,11 +418,15 @@ const ARGS = (F, T) => {
   };
 };
 /* las cifras que una frase pone por su cuenta, además de las que recibe */
-const PONE = { lecRojos: [100], cvGrano: [1], cvGranoKg: [1], prNeuronas: [14], prTendon: [14] };
+const PONE = { lecRojos: [100], lecNucleoKg: [100], masContornos: [2], cvGrano: [1], cvGranoKg: [1], prNeuronas: [14], prTendon: [14] };
 /* lo mismo dicho de más largo a más corto: el dibujo, y la lectura si no le cabe ni la primera frase, ponen lo primero que cabe */
-const CORTAS = [['ui', 'cv.bacterias', 'cv.bacterias.c', 'cv.bacterias.m'], ['ui', 'cv.renovadas', 'cv.renovadas.c'], ['f', 'cvPorNucleo', 'cvPorNucleoC'], ['f', 'cvYa', 'cvYaC', 'cvYaCC'], ['f', 'cvYaKg', 'cvYaKgC', 'cvYaCC'], ['f', 'cvNino', 'cvNinoC'], ['f', 'cvNinoKg', 'cvNinoKgC'], ['f', 'cvEstudios', 'cvEstudiosC'], ['f', 'cvSin', 'cvSinC'], ['f', 'cvSinKg', 'cvSinC'], ['f', 'cvMargen', 'cvMargenC', 'cvMargenCC'],
-  ['f', 'lecNucleo', 'lecNucleoC'], ['f', 'lecQueda', 'lecQuedaC'], ['f', 'lecQuedaKg', 'lecQuedaKgC'], ['f', 'lecNino', 'lecNinoC'], ['f', 'lecNinoKg', 'lecNinoKgC']];
+const CORTAS = [['ui', 'cv.nucleo', 'cv.nucleo.c', 'cv.nucleo.m'], ['f', 'cvTuyas', 'cvTuyasC'], ['f', 'cvOtra', 'cvOtraC'], ['f', 'cvBacterias', 'cvBacteriasC', 'cvBacteriasCC'], ['f', 'cvPorCelula', 'cvPorCelulaC'], ['f', 'cvTu', 'cvTuC'], ['f', 'cvTuNucleo', 'cvTuNucleoC', 'cvTuNucleoCC'], ['ui', 'cv.renovadas', 'cv.renovadas.c'], ['f', 'cvPorNucleo', 'cvPorNucleoC'], ['f', 'cvYa', 'cvYaC', 'cvYaCC'], ['f', 'cvYaKg', 'cvYaKgC', 'cvYaCC'], ['f', 'cvNino', 'cvNinoC'], ['f', 'cvNinoKg', 'cvNinoKgC'], ['f', 'cvEstudios', 'cvEstudiosC'], ['f', 'cvSin', 'cvSinC'], ['f', 'cvSinKg', 'cvSinC'], ['f', 'cvMargen', 'cvMargenC', 'cvMargenCC'],
+  ['f', 'lecCenso', 'lecCensoC', 'lecCensoCC'], ['f', 'lecNucleo', 'lecNucleoC', 'lecNucleoCC'], ['f', 'lecNucleoKg', 'lecNucleoKgC'], ['f', 'lecQueda', 'lecQuedaC'], ['f', 'lecQuedaKg', 'lecQuedaKgC'], ['f', 'lecNino', 'lecNinoC'], ['f', 'lecNinoKg', 'lecNinoKgC']];
 /* los textos que se escriben en el dibujo: ninguno puede llevar «₂», que las tipografías no traen */
+/* lo que no se pierde al acortar: el margen de una cifra o, si su fuente no se lo pone, que es una cifra redonda */
+const CON_MARGEN = ['cvTuyas', 'cvTuyasC', 'cvBacterias', 'cvBacteriasC', 'cvBacteriasCC', 'lecCenso', 'lecCensoC', 'lecCensoCC', 'masBacterias'], REDONDAS = ['cvTu', 'cvTuC', 'cvTuNucleo', 'cvTuNucleoC', 'cvTuNucleoCC', 'cvUnos', 'lecNucleo', 'lecNucleoC', 'lecNucleoCC', 'lecNucleoKg', 'lecNucleoKgC', 'lecPesar', 'lecFuera', 'lecHoy', 'fiSon', 'fiPesan'], CASI = { es: /\b(unos|unas)\b/i, en: /\babout\b/i };
+/* y dónde están las bacterias, que no se reparten por el cuerpo aunque el dibujo haga uno con ellas */
+const EN_EL_COLON = ['lecCenso', 'lecCensoC', 'lecNucleo', 'lecNucleoC', 'lecPesar', 'cvBacterias'], COLON = { es: /casi todas en el colon/, en: /almost all in the colon/ };
 const DEL_LIENZO = /^(ui «cv\.|f\.(cv|pr|hace|decada)|fichas\.\w+\.n|nino\.)/;
 const texts = {}, summary = [], figSummary = [];
 for (const lang of langs) {
@@ -427,7 +463,10 @@ for (const lang of langs) {
   }
   for (const [g, ...ks] of CORTAS) { const l = ks.map(k => g === 'ui' ? T.ui[k] : T.f[k](...args[k][0])); if (l.some((s, i) => i && s.length >= l[i - 1].length)) err(ks.join(', '), 'deben ir de más largo a más corto'); }
   /* bajo la cifra grande y en la lectura, al pesar, lo que se acorta no es la unidad */
-  for (const k of ['cvYaKg', 'cvYaKgC', 'cvNinoKg', 'cvNinoKgC', 'lecQuedaKgC', 'lecNinoKgC']) if (!/\bkilos\b/.test(T.f[k](...args[k][0]))) err('f.' + k, 'no dice que son kilos');
+  for (const k of ['cvYaKg', 'cvYaKgC', 'cvNinoKg', 'cvNinoKgC', 'lecQuedaKg', 'lecQuedaKgC', 'lecNinoKg', 'lecNinoKgC', 'masPesando']) if (!/\bkilos\b/.test(T.f[k](...args[k][0]))) err('f.' + k, 'no dice que son kilos');
+  for (const k of CON_MARGEN) if (!T.f[k](...args[k][0]).includes('±')) err('f.' + k, 'da la cifra sin su margen');
+  for (const k of REDONDAS) if (!CASI[lang].test(T.f[k](...args[k][0]))) err('f.' + k, 'da por exacta una cifra que no lo es');
+  for (const k of EN_EL_COLON) if (!COLON[lang].test(T.f[k](...args[k][0]))) err('f.' + k, 'no dice que las bacterias están casi todas en el colon');
   T.todos = Object.fromEntries(todos);
   /* cada texto dice las cifras que salen de los datos, y ninguna más. De cada nota, el título y el texto juntos */
   const cabe = (x, n) => typeof x === typeof n && (typeof x === 'string' ? x === n : rel(x, n)), mira = (what, s, nums) => { const figs = figures(s, lang);
