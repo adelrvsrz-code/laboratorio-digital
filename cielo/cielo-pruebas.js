@@ -93,7 +93,11 @@ module.exports = {
     },
     /* Donde la lectura no cabe entera se acorta, pero no se queda en blanco ni se corta, ni pierde de su titular la pureza del color, que es lo que
        dice cuánto de azul tiene: en el móvil más estrecho, en uno corriente, tumbado y en la pantalla más pequeña del barrido. */
-    'la lectura, nunca en blanco': t => Promise.all([dedo(320, 568), dedo(360, 640), dedo(568, 320), dedo(480, 320)].map(m => t.usa(m, { hash: 'rayo', calma: true }, async p => {
+    'la lectura, nunca en blanco': t => Promise.all([t.usa(dedo(390, 664), { hash: 'rayo', calma: true }, async p => {
+      /* y en un iPhone con las barras de Safari, la de la sala 1 cabe entera, con sus tres frases, a cualquier altura con marca: ocho letras más en la segunda le quitaban la última */
+      await t.quieto(p, 300); const l = await p.eval(async () => { const M = window.__mira, l = []; for (const a of ALTURAS) { M.q(`#alturas [data-v="${a}"]`).click(); for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame); l.push([a, M.T(M.q('#lectura').textContent)]); } return l; });
+      const cortas = l.filter(([, s]) => frases(s).length !== 3); t.exige(l.length > 4 && !cortas.length, `a 390 × 664 la lectura no cabe entera: ${cortas.map(([a, s]) => `con el Sol a ${a}°, «${s}»`).join('; ')}`, p);
+    }), ...[dedo(320, 568), dedo(360, 640), dedo(568, 320), dedo(480, 320)].map(m => t.usa(m, { hash: 'rayo', calma: true }, async p => {
       await t.quieto(p, 300); const [n, mal] = await p.eval(async () => {
         const e = window.__mira.q('#lectura'), van = [], mal = []; for (const a of ALTURAS) for (const s of ['', '&gris=1', '&plano=1']) van.push('rayo&alt=' + a + s); for (const s of [...SOLES.map(o => o.e), SOL.min, SOL.max, 2.5]) for (const l of LUGARES) for (const o of ['', '&ozono=0']) van.push('cielo&sol=' + s + '&aire=' + l.id + o);
         for (const h of van) {
@@ -102,7 +106,7 @@ module.exports = {
         } return [van.length, mal];
       });
       t.exige(n > 90 && !mal.length, `a ${m.ancho} × ${m.alto}, de ${n} escenas, la lectura se queda en blanco, no cabe o no dice la pureza en ${mal.length}: ${mal.slice(0, 4).join(', ')}`, p);
-    }))),
+    }))]),
     /* La dirección dice lo que se ve: el nombre de una sala la abre; una cantidad que se sale va al extremo; lo que no existe y lo de la otra sala no
        cuentan, y lo que falta es lo de siempre, no lo que hubiera. Nada de eso cambia lo guardado, que es lo de las dos salas: al recargar, al volver
        atrás y al volver sin enlace, las dos están como se dejaron. Un enlace nuevo cierra la ventana o el recorrido, que hablarían de otra escena; uno

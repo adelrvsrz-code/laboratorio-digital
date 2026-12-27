@@ -124,7 +124,7 @@ const T = {
     como: (tono, nm, pureza) => `like a ${nm} ${tono} mixed with white, ${pureza} pure`,
     casiPuro: (tono, nm, pureza) => `a ${nm} ${tono}, ${pureza} pure`,
 
-    lecRayo: (alt, veces) => `With the Sun ${alt} above the horizon, its light travels through ${veces} the air above us.`,
+    lecRayo: (alt, veces) => `With the Sun ${alt} high, its light travels through ${veces} the air above us.`,
     lecRayoBajo: veces => `With the Sun on the horizon, its light travels through ${veces} the air above us.`,
     lecRecto: (pa, na, pr, nr) => `In clean air, ${pa} of the ${na} blue and ${pr} of the ${nr} red pass straight through.`,
     lecRectoCorto: (pa, na, pr, nr) => `${pa} of ${na} blue and ${pr} of ${nr} red pass straight through.`,
@@ -134,7 +134,7 @@ const T = {
     lecSol: alt => `Sun: ${alt} above the horizon.`,
     lecSolBajo: alt => `Sun: ${alt} below the horizon.`,
     lecLugar: (alt, parte) => `At an altitude of ${alt}, with ${parte} of the air above.`,
-    lecMasAire: veces => `With ${veces} as much air as on Earth.`,
+    lecMasAire: veces => `With ${veces} the air on Earth.`,
     lecCenit: (cd, color) => `Zenith: ${cd}, ${color}.`,
     lecCenitSin: (cd, color) => `Zenith without ozone: ${cd}, ${color}.`,
     lecHorizonte: (cd, color) => `Horizon: ${cd}, ${color}.`,
