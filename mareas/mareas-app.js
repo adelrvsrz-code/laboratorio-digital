@@ -349,10 +349,11 @@ function disponerCorro(d, tx) {
   const con = R => { const ro = 2.34 * R; Object.assign(o, { R, ro, rl: R * LUNA_R, rs: R * .36, cx: d.x + d.w - ro - R * .32 - (S.low ? 0 : Math.max(0, (d.w - 6.1 * R) / 2)), cy: d.y + d.h / 2, k: .5 * R / .62 }); };
   fuente(px); const pide = 20 + ancho(prose(T.f.cvDeLuna(enCm(.88)))), falta = () => aire(o, d.y + d.h - 4 - 2 * alto) < pide; con(todo); for (let R = todo; falta() && R > .84 * todo;) con(R *= .97); if (falta()) con(todo);
 }
-/* la Tierra gira cada día, y al pasar los días deprisa no se vería: se dibuja siempre a la misma hora del reloj, la del estado */
+/* la Tierra gira cada día, y al pasar los días deprisa no se vería: se dibuja siempre a la misma hora del reloj, la del estado.
+   D es el cielo que se dibuja, y A, e, zl y zs, el de las cifras (alDia) */
 function dibCorro() {
-  const o = L.corro, { A, e } = cielo(V.t), giro = PI - cielo(S.t).s[0] * RAD, am = PI + e * RAD, zl = MAREA.sube('luna', A.dl), zs = MAREA.sube('sol', A.ds), R1 = o.R * NIVEL_MAR;
-  const una = (z, a) => b => z * (3 * cos(b - a) ** 2 - 1) / 2, deL = una(zl, am), deS = una(zs, PI), N = 120, punto = f => (_, i) => { const a = i / N * TAU, r = R1 + o.k * f(a); return [r * cos(a), -r * sin(a)]; };
+  const o = L.corro, D = cielo(V.t), { A, e } = cielo(alDia(V.t)), giro = PI - cielo(S.t).s[0] * RAD, am = PI + D.e * RAD, zl = MAREA.sube('luna', A.dl), zs = MAREA.sube('sol', A.ds), R1 = o.R * NIVEL_MAR;
+  const una = (z, a) => b => z * (3 * cos(b - a) ** 2 - 1) / 2, deL = una(MAREA.sube('luna', D.A.dl), am), deS = una(MAREA.sube('sol', D.A.ds), PI), N = 120, punto = f => (_, i) => { const a = i / N * TAU, r = R1 + o.k * f(a); return [r * cos(a), -r * sin(a)]; };
   aro(o.cx, o.cy, o.ro, 'rgba(238,240,255,.2)', 1, [2, 5]); sol(Math.max(o.cx - o.ro - o.rl - o.rs * 1.5, o.x + o.rs * .2), o.cy, o.rs);
   corona(o.cx, o.cy, R1, Array.from({ length: N }, punto(a => deL(a) + deS(a))));
   for (const [f, col] of [[deL, COL.luna], [deS, COL.ambar]]) { ctx.beginPath(); Array.from({ length: N }, punto(f)).forEach(([a, b], i) => i ? ctx.lineTo(o.cx + a, o.cy + b) : ctx.moveTo(o.cx + a, o.cy + b)); ctx.closePath(); ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.stroke(); }
@@ -362,9 +363,9 @@ function dibCorro() {
   o.xl = o.cx + o.ro * cos(am); o.yl = o.cy - o.ro * sin(am); luna(o.xl, o.yl, o.rl); if (cogida()) aro(o.xl, o.yl, o.rl + 5, '#fff', 1.6);
   /* En las esquinas: qué luna es y a cuánto está, y lo que sube y baja el mar por la Luna, por el Sol y por los dos. De cada renglón,
      lo que cabe */
-  const { px, alto } = o, c = cielo(alDia(V.t)), lejos = km(round(c.A.dl / 100) * 100), di = (y, col, peso, x, ...l) => { fuente(px, peso); rotulo(cabe(l, aire(o, y) - x), o.tx + x, y, col); };
-  di(o.y + px, TINTA, 700, 0, T.fases[faseDe(P(), V.t)]); di(o.y + px + alto, TENUE, 500, 0, T.f.cvLuna(lejos), lejos);
-  [[COL.luna, 'cvDeLuna', 1.5 * MAREA.sube('luna', c.A.dl)], [COL.ambar, 'cvDeSol', 1.5 * MAREA.sube('sol', c.A.ds)], [COL.cian, 'cvDeAmbos', MAREA.recorrido(c.A.dl, c.A.ds, c.e)]].forEach(([col, f, z], i) => { const y = o.y + o.h - 4 - (2 - i) * alto; if (i < 2) linea(o.tx, y - 4, o.tx + 14, y - 4, col, 2); else { ctx.fillStyle = 'rgba(94,224,255,.72)'; ctx.fillRect(o.tx, y - 9, 14, 10); } di(y, i < 2 ? TENUE : TINTA, i < 2 ? 500 : 700, 20, T.f[f](enCm(z)), enCm(z)); });
+  const { px, alto } = o, di = (y, col, peso, x, ...l) => { fuente(px, peso); rotulo(cabe(l, aire(o, y) - x), o.tx + x, y, col); };
+  di(o.y + px, TINTA, 700, 0, T.fases[faseDe(P(), V.t)]); di(o.y + px + alto, TENUE, 500, 0, T.f.cvLuna(km(round(A.dl / 100) * 100)), km(round(A.dl / 100) * 100));
+  [[COL.luna, 'cvDeLuna', 1.5 * zl], [COL.ambar, 'cvDeSol', 1.5 * zs], [COL.cian, 'cvDeAmbos', MAREA.recorrido(A.dl, A.ds, e)]].forEach(([col, f, z], i) => { const y = o.y + o.h - 4 - (2 - i) * alto; if (i < 2) linea(o.tx, y - 4, o.tx + 14, y - 4, col, 2); else { ctx.fillStyle = 'rgba(94,224,255,.72)'; ctx.fillRect(o.tx, y - 9, 14, 10); } di(y, i < 2 ? TENUE : TINTA, i < 2 ? 500 : 700, 20, T.f[f](enCm(z)), enCm(z)); });
 }
 /* si la Luna está bajo el ratón, o cogida */
 const cogida = () => S.raton === 'luna' || !!arr && arr.z.q === 'luna';
@@ -609,7 +610,7 @@ function andar() {
   if (S.vista === 'caer') { if (S.caer === 'clavada') { ponCaer('suelta'); return; } if (S.h >= CAIDA.max) alPrincipio(); }
   S.juega = true; recalc();
 }
-/* Sala 1. Al soltarla, cae desde el principio */
+/* Sala 1. Al soltarla, cae desde el principio, con el pie ya medido con todo lo que va a decir (medirAntes) */
 const alPrincipio = () => { S.h = V.h = 0; };
 function ponCaer(v) {
   if (v === S.caer) return; const cae = S.caer === 'clavada', foco = document.activeElement === $('#b-suelta'); S.caer = v;
