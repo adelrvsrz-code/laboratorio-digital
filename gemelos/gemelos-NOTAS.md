@@ -21,7 +21,7 @@ El elemento memorable es el cambio de punto de vista de la sala 2: se pulsa «na
 
 ## Modelo de datos (`gemelos-data.js`)
 
-- `VELOCIDADES`: las velocidades con nombre, cada una como la publica su fuente (m/s, millas por hora, una órbita, v/c, el factor, o energía y masa). El estado de cada una lo deducen igual `gemelos-app.js` y `gemelos-check.js`.
+- `VELOCIDADES`: las velocidades con nombre, cada una como la publica su fuente (m/s, millas por hora, una órbita, v/c, el factor, o energía y masa). El estado de cada una lo deducen igual `gemelos-app.js` y `gemelos-check.js`. `medido` dice si a esa velocidad se ha medido lo que atrasa un reloj: `true` si lo medido es lo que da la fórmula, `false` si es otra cosa y hay que decir cuál (los muones de la atmósfera, que se frenan al bajar). Las demás no lo llevan.
 - `VEL`: el mando de la sala 1, lineal en log₁₀(γ − 1), de 10⁻¹⁶ a 10⁴. `LENTO`: el γ − 1 por debajo del cual la lectura habla de lo que el reloj atrasa al día y por encima, de lo que dura su segundo.
 - `GRAFICA`, `RELOJ`: el dibujo de la sala 1.
 - `V`, `D`, `DESDE`, `CAPAS`, `MARCAS`, `CAMBIO`: la sala 2.
@@ -31,7 +31,7 @@ El elemento memorable es el cambio de punto de vista de la sala 2: se pulsa «na
 
 ## Textos (`gemelos-textos.<idioma>.js`)
 
-Grupos: `ui`, `f` (frases con datos), `velocidades`, `desde`, `cert`, `notas`, `pasos`. Dos avisos propios de esta exposición, que la comprobación vigila:
+Grupos: `ui`, `f` (frases con datos), `velocidades`, `medido` (qué se midió a las velocidades que lo tienen en los datos), `desde`, `cert`, `notas`, `pasos`. Dos avisos propios de esta exposición, que la comprobación vigila:
 
 - Los números escritos con letra cuentan como cifras («dos», «two»): se escriben igual en los dos idiomas o se evitan.
 - En la sala 2 el tiempo corre hacia arriba en las pantallas altas y hacia la derecha en las anchas. Ningún texto que se lea junto al diagrama dice «arriba», «abajo», «horizontal» ni «vertical»: habla de «una dirección» y «la otra», de la línea blanca y de la de color.
@@ -51,7 +51,8 @@ Mismo esqueleto que `reloj-app.js`: estado `S`, lo deducido `Q`, medida con apri
 
 - **Sala 1.** Dos relojes (`dibLuz`) y la gráfica (`dibGrafica`). En pantalla ancha, los relojes a la izquierda, uno encima de otro; en una franja baja, uno al lado del otro, el quieto en una columna estrecha. El reloj que pasa cruza su calle y vuelve a entrar; su zigzag es el camino ya recorrido, de rebote en rebote. La gráfica es también un mando: se arrastra, y cerca de una velocidad con nombre se queda en ella.
 - **Sala 2.** `dibDiagrama` calcula todo desde casa y aplica `REL.boost` con la rapidez del fotograma. Al cambiar de punto de vista se interpola la rapidez, que es lo que se suma al encadenar cambios: todos los fotogramas intermedios son puntos de vista de verdad. La escala se ajusta para que quepa el viaje entero y los rótulos de las dos cuentas prueban varios sitios hasta no pisarse.
-- **Enlace.** `#luz&vel=gps`, `#luz&w=-3.25` (log₁₀(γ − 1)), `#viaje&v=0.6&d=8&desde=ida&capa=ahora`. El estado guarda las dos salas; la clave de `localStorage` es `gemelos:estado`.
+- **Lectura.** `lectura()` la da por partes: el titular (`t`; `t0`, el mismo donde no cabe entero), si su cifra está calculada o también medida (`z`), lo que dice la opción elegida (`d`), lo que solo sale si no añade un renglón (`mas`) y lo que solo dice el dibujo (`dibujo`). `ajustarLectura()` pone lo que cabe, midiendo, y lo demás va a `#lec-mas`, un párrafo escondido a la vista. `decir()` la manda a la región viva.
+- **Enlace.** `#luz&vel=gps`, `#luz&w=-3.25` (log₁₀(γ − 1)), `#viaje&v=0.6&d=8&desde=ida&capa=ahora`. La dirección lleva solo lo de la sala que se ve; lo de las dos se guarda en `localStorage` (`gemelos:estado`) y en `history.state`. Una velocidad se pide por su id o por el nombre que se lee, también sola: `#satelite-gps` es `#luz&vel=gps`.
 - **Teclado.** 1 y 2, salas; ↑ ↓, la velocidad; ← →, la velocidad con nombre de al lado o, en la sala 2, la distancia; espacio, pausa o siguiente punto de vista; c, la capa; 0, relojes a cero; r, i, ?, Esc; AvPág y RePág en el recorrido.
 - **Sin movimiento** (`prefers-reduced-motion`): los relojes no corren y enseñan lo que marcan tras cien tics del quieto; el punto de vista cambia de golpe.
 
@@ -82,6 +83,31 @@ Las tomó quien construyó la exposición; el autor aprobó el enfoque («Los ge
 19. **Una velocidad inventada no es una velocidad.** Hasta el 24 de diciembre de 2026, `#luz&vel=constructor` decía «Cada segundo del reloj que pasa dura NaN millones de años»: esa palabra está en cualquier mapa de JavaScript, y el de las velocidades (`WDE`) la daba por buena. Ahora ese mapa no tiene prototipo y se abre la de siempre. Los enlaces buenos no cambian. Lo vigila la prueba de enlaces (`base/base-pruebas.js`).
 20. **Una sola pintada a la vez.** Las pestañas de las salas y los conmutadores cambiaban de color con un fundido de 0,2 s, y mientras duraba había dos pintadas. Desde el 26 de diciembre de 2026 el cambio es inmediato, como en El mapa que miente. La comprobación de la base lo exige (README, «Estilos»).
 21. **El nombre de una sala también la abre.** `#viaje` no se adivina: en la pestaña se lee «Ida y vuelta». Desde el 26 de diciembre de 2026, `#ida-y-vuelta` y `#out-and-back` llevan a `#viaje`, y `#el-reloj-de-luz`, a `#luz`; la dirección lo dice en el acto y los enlaces de siempre no cambian. Lo hace la base con el nombre que lleve cada pestaña (README, «Estado y enlaces»).
+
+### Revisión de diseño del 27 de diciembre de 2026
+
+El autor pasó un informe de diseño con diez puntos y una lista de calcos del inglés. Se comprobó cada uno en la página publicada antes de tocarla. Se cumplían todos menos dos a medias: de los bocadillos que tapan, el del recorrido no tapaba nada, y la zona táctil solo fallaba en una fila. Lo que se decidió:
+
+- **El recorrido devuelve lo que había.** Al cerrarlo, a la mitad o al final, se quedaba puesta la escena de su última parada, y la velocidad, el viaje y la pausa de quien miraba se perdían. Ahora todo eso se aparta al empezar (`S.mio`), lo de las dos salas y la cuenta de los relojes, y vuelve al cerrarlo, se cierre como se cierre. Por eso no avisa de que vaya a cambiar nada. Una pestaña, una tecla de sala o un enlace lo cierran y van adonde se pide. Lo guardado para otra visita no cambia mientras dura.
+- **Lo que se oye es lo que se ve.** La región oculta decía la lectura nada más abrir la página, la dejaba escrita y guardaba siete décimas la de la escena anterior. Ahora se vacía con el cambio, dice la lectura entera cuando la escena se asienta y se vuelve a vaciar a los cinco segundos, como en las demás que ya han pasado esta revisión. Mientras se arrastra la gráfica calla, y al soltar dice dónde se ha quedado. Las cifras que van junto a los mandos, que un navegador trata como regiones vivas, llevan `aria-hidden`: el mando ya las dice.
+- **Cambiar de punto de vista se dice siempre.** Con «el ahora» o «destellos» puestos, la lectura solo hablaba de ellos, y al pasar de casa a la nave no cambiaba ni una palabra. Ahora lo del punto de vista va también, y donde no cabe, en el párrafo escondido.
+- **Lo que solo dice el dibujo se encuentra sin verlo.** La descripción del dibujo promete que todo lo que muestra está también en la lectura, y no era verdad: faltaban la velocidad imposible que pediría la fórmula de los satélites (la pastilla naranja), cada cuánto va un punto y cuántos hay en cada línea, que es lo que demuestra la sala 2. Ahora va detrás de la lectura, en `#lec-mas`, con lo que la pantalla haya tenido que recortar y sin repetir nada.
+- **Cada cifra dice si está calculada o medida.** Solo lo decían las notas. Ahora va detrás del titular, con él siempre: «Calculado» o «Calculado y medido». Lo segundo, solo donde un experimento ha medido eso mismo a esa velocidad: el reloj óptico (2010), los iones de litio (2014) y el anillo del CERN (1977), y donde cabe se lee con qué margen. El muon de la atmósfera, no: a 0,995 c el factor es 10, y lo que se midió, de media, 8,8 ± 0,8, porque al bajar pierde velocidad. Lo dice la lectura. El satélite GPS y los demás tampoco, porque la exposición no trae de ellos ninguna medida de lo que pone la velocidad sola. En la sala 2, «Calculado» y «A esta velocidad solo hemos lanzado partículas». La comprobación lleva la lista tecleada aparte (`MEDIDAS`).
+- **«Solo cumpleaños», «con el ahora», «con destellos».** Se elige uno de los tres, y con los nombres de antes («cumpleaños», «el ahora», «destellos») parecían tres cosas que se suman. Se ha cambiado el nombre y no la forma: la pastilla rellena es lo elegido en todas las exposiciones, y cómo se dice eso a un lector de pantalla (`aria-pressed` dentro de un grupo con nombre) también es de la casa. Si algún día pasan a ser botones de opción, que sea en todas.
+- **«Pausa» pasa a «Seguir».** Con los relojes parados, el botón seguía diciendo «Pausa», encendido. Ahora dice lo que va a hacer, con su icono, y mide lo mismo. «Reanudar» no cabe en la fila de las pestañas a 390 px.
+- **La dirección dice lo que se ve.** `#luz&w=99` se quedaba escrita hasta que se tocaba algo, y una sala que no existe abría la 1 sin decirlo. Ahora lo que se sale va al extremo (`w=99` es `w=4`), lo que no existe no cuenta y la dirección se corrige en el acto, al llegar y en caliente, sin guardar nada. Con una sala que no existe se queda lo que se estaba viendo o, al abrir la página, lo de la última vez. Un enlace que sí vale cierra la ventana o el recorrido que hubiera, que hablarían de otra escena.
+- **Cada dirección, lo de su sala; la memoria, lo de las dos.** El enlace de la sala 1 llevaba el viaje de la 2, y al revés: quien lo abría se lo encontraba puesto al cambiar de sala, sin haberlo elegido. Ahora lleva solo lo de la sala que se ve, y lo de la otra, si viene, no cuenta. Lo de las dos se guarda en la memoria del navegador y con la entrada del historial, que no se comparte: al recargar, al volver atrás y al volver otro día todo sigue como se dejó. Los enlaces de las notas pasan por la misma regla (`notas/notas-data.js`).
+- **Se escribe al acabar el gesto.** La dirección iba medio segundo por detrás: copiarla nada más soltar daba la de antes, y recargar perdía el último cambio. Ahora se escribe al soltar, y una velocidad elegida arrastrando tiene los mismos tres decimales que lleva la dirección, para que el enlace abra justo la cifra que se veía.
+- **El nombre de una velocidad también la abre**, en los dos idiomas: `#luz&vel=satelite-gps` o, sola, `#satelite-gps` y `#gps-satellite`. La dirección pasa en el acto a la de siempre, que no cambia.
+- **La pista no tapa nada, y solo sale en la partida.** «Arrastra la gráfica para cambiar la velocidad» caía en mitad de la gráfica, encima de «la de verdad», de «con la fórmula de los satélites» y de la Estación Espacial en un ordenador, y de la nave, de su «0,8 c» y de la velocidad de la luz en un móvil. Y salía con cualquier enlace. Ahora busca hueco donde no toque ni la curva ni un rótulo, en un renglón o en dos, y donde no lo hay no sale («Límites conocidos»).
+- **Ningún rótulo tapado ni tachado.** El barrido sacó cuatro que ya estaban en la publicada: «luz», debajo de «a bordo: 6 años» en casi todos los móviles, con la nave a la ida; la línea de la velocidad de la luz, por encima de «con la fórmula de los satélites» en algunas pantallas; la línea naranja, por encima de su propio nombre; y en los móviles más bajos, «en casa: 10 años» encima del primer número de «6,4 años». Las líneas cuentan ahora como sitio ocupado, y cada rótulo prueba más sitios o no se escribe.
+- **La partida habla de los gemelos.** Se abre con dos relojes, y quién viaja no salía hasta la sala 2. La escena no se toca; la lectura, donde cabe, acaba en «En la sala 2, lleva a un gemelo».
+- **La tipografía que llega tarde.** Un peso de letra que solo usa el dibujo se pide al escribir con él y llega cuando ya está pintado. Aquí se notaba: con el movimiento reducido, al pasar de la sala 2 a la 1 y en el recorrido, los rótulos de la gráfica se quedaban con la letra del sistema, aun con todas las letras a su hora. Ahora, cuando llega (`loadingdone`), se vuelve a medir y a pintar.
+- **Oída con un lector de pantalla de verdad**, Orca 46.1, el de Linux, con Chromium y en español, la publicada y la nueva (cómo se hace, en la decisión 62 de `primos/primos-NOTAS.md`). La publicada hablaba sola al abrirse, decía dos veces la velocidad al moverla y al cerrar el recorrido no decía nada. La nueva calla al abrirse y con una dirección que no existe, y cada cambio lo dice una vez y entero. La cartela del recorrido se sigue oyendo a trozos: está hecha como en las demás, y aquí no se ha tocado.
+- **El inglés**, releído entero y solo: cambian 29 de sus 155 textos, y hay 15 nuevos. Los puntos de vista son *home*, *outbound ship* y *returning ship*; las opciones, *birthdays only*, *with “now” lines* y *with flashes*, bajo *What the diagram shows*; el eje, *extra time per second*; las dos líneas, *exact formula* y *satellite formula*; la distancia, *Distance* (era *Star at*), y el botón, *Reset clocks*. Y fuera de la lista del informe: *lithium ion* en singular, *one dot per year*, *numbers* donde ponía *sums*, y «now» siempre entre comillas.
+- **Lo que no se cambió.** La cartela del recorrido no tapa ningún reloj, rótulo ni mando en ninguna de sus diez paradas, en diez tamaños. Todo lo que se pulsa respondía ya en 44 px, salvo los puntos de vista en la octava parada a 320 × 568, que respondían en 40 y ahora en 44. «Correcciones satélites», que el informe da por tapado, no está en la página. La escena de partida y las direcciones de siempre siguen igual.
+
+Cómo se probó todo esto, en «Pruebas hechas».
 
 ## Qué es exacto y qué no
 
@@ -119,16 +145,32 @@ Contrastado el 13 de diciembre de 2026 salvo donde se dice.
 - En un móvil apaisado, los puntos de vista de la nave dejan el diagrama pequeño: el viaje mide casi lo mismo de largo que de ancho y el hueco es una franja.
 - La velocidad fluida (fps) no se ha medido; el dibujo son líneas y puntos en un `canvas`.
 - No hay enlace entre esta exposición y «El reloj que adelanta»: la base solo sabe enlazar una exposición con sus notas. Se nombran una a otra en los textos.
-- No se ha probado con lector de pantalla. La lectura bajo el dibujo dice todo lo que este enseña y se anuncia al cambiar.
+- **Con un lector de pantalla, solo con Orca**, en Linux y en español (27-12-2026): faltan NVDA, JAWS, VoiceOver y TalkBack.
+- **La pista no sale en algunos móviles**, donde no hay hueco para ella sin tapar nada: en español, a 320 × 568, 360 × 640, 360 × 740, 375 × 667, 390 × 844, 393 × 852 y 412 × 732, y en los más bajos tumbados; en inglés, que es más corta, en menos. El mando de la velocidad está a la vista, y la ayuda lo cuenta.
+- **En las pantallas más bajas quedan rótulos que se tocan con el recorrido abierto**: a 568 × 320, «6,4 años» con «en casa: 10 años» y la cifra del muon del CERN con la «c» del eje; a 320 × 480, además, el diagrama queda en parte debajo del pie en las paradas 7 a 9. Ya era así.
 - El viaje es ideal (sin aceleración) y de una sola dimensión. La relatividad general no aparece.
 
 ## Cómo ampliar
 
-- **Otra velocidad con nombre**: una entrada en `VELOCIDADES`, en su sitio por orden, como la dé su fuente; su nombre en `velocidades` de los dos idiomas; su turno en `GRAFICA.rotulos`; si lleva nota, la nota y su fila en la tabla de arriba.
+- **Otra velocidad con nombre**: una entrada en `VELOCIDADES`, en su sitio por orden, como la dé su fuente; su nombre en `velocidades` de los dos idiomas; su turno en `GRAFICA.rotulos`; si a esa velocidad se ha medido algo, `medido` en los datos, la frase que lo cuenta en `medido` de los dos idiomas y su línea en `MEDIDAS` de la comprobación; si lleva nota, la nota y su fila en la tabla de arriba.
 - **Otra nota**: entrada en `NOTAS` con sus `cifras`; texto en los dos idiomas; en `gemelos-check.js`, su línea `exige(...)` si alguna cifra sale de la física.
 - **Otra parada**: entrada en `RECORRIDO` y texto en `pasos`; si cita cifras, su línea en `DEBE`.
 - **Otra capa en la sala 2**: id en `CAPAS`, botón en la plantilla, su rama en `dibDiagrama` y en `lectura`, y su texto.
 - Siempre: `node --check`, `node gemelos/gemelos-check.js`, `node base/base-check.js` si se toca la base, build, y navegador.
+
+## Pruebas hechas
+
+Las de la revisión de diseño, del 27 de diciembre de 2026, en Chromium sin cabeza y con las tipografías reales servidas en local. Las anteriores están en «Límites conocidos» y en las decisiones.
+
+- **Los diez puntos del informe**, uno a uno, en la página publicada y en la nueva, en los dos idiomas.
+- **Nueve pruebas propias** (`gemelos-pruebas.js`), que desde ahora pasa GitHub en cada PR: lo que se oye; lo que se encuentra sin ver la pantalla; si cada cifra dice que está medida; la dirección, el historial y la memoria; la dirección al soltar; el recorrido, cerrado de todas las maneras; el botón de la pausa; la pista y los rótulos de la gráfica, y los rótulos del viaje.
+- **Las pruebas, probadas.** La página, estropeada a propósito de 98 maneras, una cada vez, y las fuentes, de 30: todas se ven. Las que al principio pasaron limpias dijeron qué faltaba por mirar.
+- **Barrido.** 3 024 pantallas, en 42 tamaños y en los dos idiomas, con las diez paradas del recorrido: ningún error de consola y nada pisado, cortado ni fuera de la pantalla salvo lo que dicen los «Límites conocidos».
+- **Zona de 44 px**, por todo el ancho y el alto de cada control, en cinco tamaños, de 320 × 568 a 1280 × 800, con ratón y con dedo.
+- **Tipografía tardía.** Ocho escenas con el movimiento reducido, con cada peso de letra retrasado: la nueva queda siempre igual que con todas las letras cargadas; la publicada, en cuatro no.
+- **Con Orca**, la publicada y la nueva, con las mismas órdenes, y la nueva recorrida con las flechas en las dos salas.
+
+Los guiones con que se hicieron no están en el repositorio.
 
 ## Ideas pendientes
 
