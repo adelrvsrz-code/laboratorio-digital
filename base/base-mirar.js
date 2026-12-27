@@ -29,6 +29,19 @@ function mirar(semilla, dia, { cifra, escena, dibujado, rotulos, encima, conRato
   /* con qué letras se ha escrito en los lienzos */
   const listas = new Set(), lienzo = CanvasRenderingContext2D.prototype, letra = Object.getOwnPropertyDescriptor(lienzo, 'font');
   Object.defineProperty(lienzo, 'font', { ...letra, set(v) { letra.set.call(this, v); listas.add(letra.get.call(this).replace(/^.*?px /, '')); } });
+  /* y, mientras se mira la pista, dónde está escrito cada rótulo en el último dibujo: [texto, izquierda, arriba, derecha, abajo] */
+  let escrito = []; const { fillText, clearRect } = lienzo, esEscena = c => c.canvas.id === 'scene';
+  if (fijas) Object.assign(lienzo, {
+    clearRect(...a) { if (esEscena(this)) escrito = []; return clearRect.apply(this, a); },
+    fillText(s, x, y, ...a) {
+      if (esEscena(this) && String(s).trim() && this.globalAlpha > .05) {
+        const m = this.measureText(s), t = this.getTransform(), k = this.canvas.width / this.canvas.clientWidth;
+        const p = [x - m.actualBoundingBoxLeft, x + m.actualBoundingBoxRight].flatMap(x => [y - m.actualBoundingBoxAscent, y + m.actualBoundingBoxDescent].map(y => [(t.a * x + t.c * y + t.e) / k, (t.b * x + t.d * y + t.f) / k])), xs = p.map(q => q[0]), ys = p.map(q => q[1]);
+        escrito.push([String(s), Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]);
+      }
+      return fillText.call(this, s, x, y, ...a);
+    },
+  });
   /* cuántas veces se ha preparado para sonar */
   let sonidos = 0;
   if (window.AudioContext) window.AudioContext = class extends AudioContext { constructor(...a) { super(...a); sonidos++; } };
@@ -129,13 +142,25 @@ function mirar(semilla, dia, { cifra, escena, dibujado, rotulos, encima, conRato
   /* ---------- lo que flota ---------- */
   /* Los textos sueltos encima del dibujo que no son un mando ni llevan ninguno: la pista de la primera visita, se llame como se llame. Los que
      son del dibujo los dice la ficha (`rotulos`), para que tampoco se escape una pista que no se vaya nunca */
-  const flota = () => {
-    const c = campo(), o = {};
-    for (const e of qq('body *')) {
-      const k = estilo(e); if (!/absolute|fixed/.test(k.position) || !seVe(e) || e.id === 'stage' || e.closest('dialog,.sr,button,a') || e.querySelector(PULSA) || [dibujado, rotulos].some(x => x && e.matches(x))) continue;
-      const r = caja(e), y = r.top + r.height / 2, dice = T(e.innerText); if (dice && r.width > 3 && y > c.y && y < c.y + c.h) o[e.id ? '#' + e.id : e.tagName.toLowerCase() + '.' + e.className] = dice;
+  const flotan = () => {
+    const c = campo();
+    return qq('body *').filter(e => {
+      if (!/absolute|fixed/.test(estilo(e).position) || !seVe(e) || e.id === 'stage' || e.closest('dialog,.sr,button,a') || e.querySelector(PULSA) || [dibujado, rotulos].some(x => x && e.matches(x))) return false;
+      const r = caja(e), y = r.top + r.height / 2; return T(e.innerText) && r.width > 3 && (e.id === 'hint' || y > c.y && y < c.y + c.h);
+    });
+  };
+  const flota = () => Object.fromEntries(flotan().map(e => [e.id ? '#' + e.id : e.tagName.toLowerCase() + '.' + e.className, T(e.innerText)]));
+  /* lo que hay debajo de ellos: un rótulo del dibujo, un texto de la página o un control, que puede rozar porque su zona es mayor que él */
+  const tapa = () => {
+    const o = caja(q('#scene')), pisa = (r, a, n) => r.left < a.right - n && r.right > a.left + n && r.top < a.bottom - n && r.bottom > a.top + n, mal = [];
+    for (const e of flotan()) {
+      const r = caja(e); if (r.left < 0 || r.right > ANCHO()) mal.push('se sale de la pantalla');
+      for (const [s, x0, y0, x1, y1] of escrito) if (pisa(r, { left: x0 + o.left, top: y0 + o.top, right: x1 + o.left, bottom: y1 + o.top }, 1)) mal.push(`tapa «${T(s)}»`);
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+      while ((n = w.nextNode())) { const p = n.parentElement; if (!T(n.data) || e.contains(p) || p.closest('dialog,.sr,script,style,[aria-hidden=true]') || !seVe(p)) continue; const g = document.createRange(); g.selectNodeContents(n); if ([...g.getClientRects()].some(a => pisa(r, a, 1))) mal.push(`tapa «${T(n.data).slice(0, 40)}»`); }
+      for (const b of controles()) if (b.id !== 'stage' && pisa(r, caja(b), 3)) mal.push('tapa ' + como(b));
     }
-    return o;
+    return [...new Set(mal)];
   };
 
   /* ---------- lo que se pulsa ---------- */
@@ -249,7 +274,7 @@ function mirar(semilla, dia, { cifra, escena, dibujado, rotulos, encima, conRato
     return { n, mal: mal.filter((x, i) => mal.findIndex(y => y.join() === x.join()) === i), dibujo };
   }
 
-  window.__mira = { T, q, qq, seVe, apagado, asoma, centro, campo, como, controles, cabecera, estado, grupos, marcada, mandos, miles, quieto, oir, copias, flota, sonidos: () => sonidos, tactil, nombres, cabe };
+  window.__mira = { T, q, qq, seVe, apagado, asoma, centro, campo, como, controles, cabecera, estado, grupos, marcada, mandos, miles, quieto, oir, copias, flota, tapa, sonidos: () => sonidos, tactil, nombres, cabe };
 }
 
 module.exports = { mirar };

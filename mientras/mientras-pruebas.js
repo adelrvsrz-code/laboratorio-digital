@@ -65,5 +65,14 @@ module.exports = {
       await p.tecla('Enter'); await t.quieto(p, 60); e = await filas(p);
       t.exige(!e.abierta && e.n === 2, `otro Intro tiene que cerrar la lista sin tocar los lugares: abierta, ${e.abierta}; lugares, ${e.n}`, p);
     }),
+    /* en el sitio de «Arrastra el tiempo» va también el aviso de que no caben todos los lugares pedidos. La pista se esconde donde no hay
+       hueco para ella (base/base-pista.js), y el aviso no: aquí, con todos los lugares y en un móvil muy bajo, no lo hay */
+    'el aviso de los lugares que no caben sale aunque no haya hueco': t => {
+      const c = cargar(t.idioma), ids = c.D.LS.map(l => l.id);
+      return t.usa({ ancho: 320, alto: 454, dedo: true }, { hash: '1475&l=' + ids.join(','), fijas: true }, async p => {
+        await t.quieto(p, 700); const dice = await p.eval(() => (e => window.__mira.seVe(e) ? window.__mira.T(e.innerText) : '')(document.querySelector('#hint')));
+        t.exige(ids.some((_, k) => c.T.f.noCaben(k + 1) === dice), `con los ${ids.length} lugares en el enlace, a 320 × 454, tiene que avisar de que no caben, y dice «${dice}»`, p);
+      });
+    },
   },
 };

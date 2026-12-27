@@ -23,7 +23,7 @@
      recorrido al cerrarlo, a mitad o al terminarlo, vuelve lo que el visitante tenía en todas las salas; y mientras dura no cambia
                lo que se guarda para otra visita
      pista     el bocadillo de la primera visita: como mucho uno, solo en la escena de partida, y se va con el primer cambio, se
-               cambie lo que se cambie
+               cambie lo que se cambie; y no tapa ningún rótulo ni ningún mando, en siete pantallas
      voz       si un gesto cambia lo que se lee, se anuncia a quien no ve la pantalla, y con las mismas cifras: al arrastrar o
                tocar el dibujo, al arrastrar un mando y con el teclado. Al abrir la página no se dice nada; lo que se decía se borra con
                cada cambio; lo nuevo se dice una sola vez, cuando la escena se asienta, y a los pocos segundos se vacía; y en la
@@ -50,6 +50,7 @@ const PRUEBAS = ['entrada', 'enlaces', 'recorrido', 'pista', 'voz', 'nombres', '
 const MOVIL = { ancho: 390, alto: 664, dedo: true }, MESA = { ancho: 1280, alto: 800, dedo: false };
 const PEQUENOS = [{ ancho: 375, alto: 548, dedo: true }, { ancho: 640, alto: 331, dedo: true }], PASOS = 120;      // de pie, un iPhone SE con las barras de Safari; tumbado, el alto de ese y el ancho de un Android pequeño. Y cuántas veces se mueve algo en cada sala
 const ESTRECHOS = [{ ancho: 320, alto: 568, dedo: true }, { ancho: 360, alto: 640, dedo: true }, { ancho: 384, alto: 700, dedo: true }];      // los móviles más estrechos: en ellos la cabecera tiene el sitio justo
+const TABLETA = { ancho: 768, alto: 1024, dedo: true };      // de pie: la cabecera es ya la del ordenador, y va llena
 const elDeSiempre = () => MOVIL.ancho === 390 && MOVIL.alto === 664;      // las fichas dan el alto del dibujo y los gestos del dedo para este móvil: con otro no se exigen
 /* las pruebas viven siempre en el mismo día, con el reloj en marcha, y con el mismo azar */
 const HOY = '2026-12-24T09:00:00Z', OTRO_DIA = '2027-01-30T14:47:00Z', AZAR = 20261224;
@@ -347,6 +348,12 @@ async function pista(t) {
   ]);
 }
 
+/* El bocadillo no tapa nada escrito ni nada que se pulse, y no se sale. Se mira en todos los idiomas y en más pantallas, porque los rótulos cambian de
+   sitio con las dos cosas. De que lo cumpla se ocupa base-pista.js, que donde no cabe sin tapar lo esconde. */
+const pistaTapa = t => Promise.all([MESA, TABLETA, MOVIL, ...PEQUENOS, ...ESTRECHOS.slice(0, 2)].map(m => usa(t, m, { calma: true, fijas: true }, async p => {
+  await quieto(p, 700, 6000); const l = await p.eval(() => window.__mira.tapa()); t.exige('pista', !l.length, `al abrirla, a ${m.ancho} × ${m.alto}`, 'el bocadillo ' + l.slice(0, 4).join(', '), p);
+})));
+
 /* Lo que cambia, se dice. En el segundo idioma la lógica es la misma: basta, por sala, un gesto que cambie la lectura. */
 const voz = t => Promise.all([...(t.segundo ? [MOVIL] : [MOVIL, MESA]).map(async m => {
   const salas = await usa(t, m, {}, salasDe); await Promise.all(salas.map(s => usa(t, m, {}, p => vozEnSala(t, p, s))));
@@ -576,7 +583,7 @@ async function main(args) {
   const deEnlaces = idiomas.includes('es') ? 'es' : idiomas[0];
   const trabajos = ids.flatMap(id => idiomas.flatMap((idioma, i) => {
     const vistas = VISTAS.filter(k => solo.includes(k)), uno = (k, f) => solo.includes(k) && { id, idioma, que: [k], f, segundo: i > 0 };
-    return [vistas.length && { id, idioma, que: vistas, f: paseo }, uno('tactil', cabecera), uno('cabe', alAzar), uno('voz', voz), uno('entrada', entrada), uno('propias', propias), ...(idioma === deEnlaces ? [uno('enlaces', enlaces), uno('recorrido', recorrido), uno('pista', pista)] : [])].filter(Boolean);
+    return [vistas.length && { id, idioma, que: vistas, f: paseo }, uno('tactil', cabecera), uno('cabe', alAzar), uno('voz', voz), uno('pista', pistaTapa), uno('entrada', entrada), uno('propias', propias), ...(idioma === deEnlaces ? [uno('enlaces', enlaces), uno('recorrido', recorrido), uno('pista', pista)] : [])].filter(Boolean);
   }));
   const linea = m => `${m.idioma}, ${m.k}, ${m.donde}: ${m.dice}` + (m.mas ? ` (y en ${m.mas} vista${m.mas > 1 ? 's' : ''} más)` : ''), deUna = id => malos.filter(m => m.id === id).sort((a, b) => idiomas.indexOf(a.idioma) - idiomas.indexOf(b.idioma) || PRUEBAS.indexOf(a.k) - PRUEBAS.indexOf(b.k));
   const saldo = n => n ? 'PROBLEMAS: ' + n : 'sin problemas', quedan = Object.fromEntries(ids.map(id => [id, trabajos.filter(j => j.id === id).length])), repite = [];
