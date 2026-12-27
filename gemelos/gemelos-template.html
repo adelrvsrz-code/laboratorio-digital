@@ -36,7 +36,7 @@
       <button role="tab" id="t-luz" aria-selected="true" aria-controls="dock"><b>1</b><span>{{t:sala.luz}}</span></button>
       <button role="tab" id="t-viaje" aria-selected="false" aria-controls="dock" tabindex="-1"><b>2</b><span>{{t:sala.viaje}}</span></button>
     </div>
-    <button class="oir" id="b-pausa" aria-pressed="false" title="{{t:pausa.tip}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><span>{{t:pausa}}</span></button>
+    <button class="oir" id="b-pausa" title="{{t:pausa.tip}}"><svg class="i-para" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><svg class="i-corre" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span><b class="i-para">{{t:pausa}}</b><b class="i-corre">{{t:seguir}}</b></span></button>
   </div>
 
   <aside id="cartela" aria-label="{{t:recorrido}}" aria-live="polite">
@@ -48,16 +48,17 @@
 
 <section class="dock" id="dock" role="tabpanel" aria-labelledby="t-luz">
   <div class="pie">
-    <p class="lectura" id="lectura"><b id="lec-t"></b> <span id="lec-d"></span></p>
+    <p class="lectura" id="lectura"><b id="lec-t"></b> <span class="z" id="lec-z"></span> <span id="lec-d"></span></p>
   </div>
+  <p class="sr" id="lec-mas" hidden></p>
   <div class="fila" id="f-luz">
-    <div class="campo" id="c-vel"><label for="r-vel">{{t:velocidad}}</label><input type="range" id="r-vel" step="1"><output id="o-vel" for="r-vel"></output></div>
+    <div class="campo" id="c-vel"><label for="r-vel">{{t:velocidad}}</label><input type="range" id="r-vel" step="1"><output id="o-vel" for="r-vel" aria-hidden="true"></output></div>
     <div class="chips sec" id="velocidades" role="group" aria-label="{{t:velocidades}}"></div>
     <button class="chipb sec" id="b-cero" type="button"><svg viewBox="0 0 26 14" aria-hidden="true"><path d="M8 7a5 5 0 1 0 1.6-3.7M8 2v3h3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" transform="translate(4 0)"/></svg>{{t:acero}}</button>
   </div>
   <div class="fila" id="f-viaje">
-    <div class="campo" id="c-v"><label for="r-v">{{t:v}}</label><input type="range" id="r-v"><output id="o-v" for="r-v"></output></div>
-    <div class="campo corto sec" id="c-d"><label for="r-d">{{t:d}}</label><input type="range" id="r-d"><output id="o-d" for="r-d"></output></div>
+    <div class="campo" id="c-v"><label for="r-v">{{t:v}}</label><input type="range" id="r-v"><output id="o-v" for="r-v" aria-hidden="true"></output></div>
+    <div class="campo corto sec" id="c-d"><label for="r-d">{{t:d}}</label><input type="range" id="r-d"><output id="o-d" for="r-d" aria-hidden="true"></output></div>
     <div class="seg sm" id="s-desde" role="group" aria-label="{{t:desde}}">
       <button data-v="casa" aria-pressed="true">{{t:desde.casa}}</button>
       <button data-v="ida" aria-pressed="false">{{t:desde.ida}}</button>
@@ -71,7 +72,7 @@
   </div>
 </section>
 
-<div id="hint">{{t:pista}}</div>
+<div id="hint" class="off">{{t:pista}}</div>
 <div id="live" class="sr" role="status" aria-live="polite"></div>
 
 <dialog id="d-help" class="help" aria-label="{{t:ayuda}}">

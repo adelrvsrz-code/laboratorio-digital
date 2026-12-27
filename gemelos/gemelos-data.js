@@ -19,17 +19,21 @@ const VISTAS = ['luz', 'viaje'];
    Parker Solar Probe en su paso más cercano al Sol, el 24 de diciembre de 2024 (NASA). litio: los iones de litio de
    Botermann y otros (2014). nave: la de la sala 2. muon: los muones de la atmósfera que midieron Frisch y Smith
    (1963). anillo: los muones del anillo de almacenamiento del CERN (Bailey y otros, 1977). lhc: un protón del LHC
-   a 6,8 TeV, los que llevó de 2022 a 2026; su masa, 0,93827208816 GeV, es la de CODATA 2018. */
+   a 6,8 TeV, los que llevó de 2022 a 2026; su masa, 0,93827208816 GeV, es la de CODATA 2018.
+     medido   si a esa velocidad se ha medido lo que atrasa un reloj: true, lo medido es lo que da la fórmula, y la
+              lectura dice que la cifra está calculada y medida; false, lo medido es otra cosa (los muones se frenan al
+              bajar), y la cifra está solo calculada. Lo que se midió lo dice T.medido. Las demás no lo llevan: la
+              exposición no trae de ellas ninguna medida de la parte de la velocidad sola */
 const VELOCIDADES = [
-  { id: 'optico', v: 10 },
+  { id: 'optico', v: 10, medido: true },
   { id: 'avion', v: 250 },
   { id: 'gps', vueltas: 2, dias: 1 },
   { id: 'iss', h: 400 },
   { id: 'parker', mph: 430000 },
-  { id: 'litio', beta: 0.338 },
+  { id: 'litio', beta: 0.338, medido: true },
   { id: 'nave', beta: 0.8 },
-  { id: 'muon', beta: 0.995 },
-  { id: 'anillo', gamma: 29.33 },
+  { id: 'muon', beta: 0.995, medido: false },
+  { id: 'anillo', gamma: 29.33, medido: true },
   { id: 'lhc', E: 6800, m: 0.93827208816 },
 ];
 /* el mando de velocidad de la sala 1 es logarítmico en γ − 1: de 10^min a 10^max, con `pasos` posiciones; tecla, las

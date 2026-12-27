@@ -172,6 +172,11 @@ if (!(V.min > 0 && V.max < 1 && V.paso > 0 && enPaso(V.inicial, V)) || !(D.min >
 if (!same(DESDE, ['casa', 'ida', 'vuelta']) || DESDE[0] !== 'casa' || !same(CAPAS, ['marcas', 'ahora', 'luz']) || CAPAS[0] !== 'marcas') fail('DESDE o CAPAS mal definidos');
 if (!(MARCAS.max >= 10 && MARCAS.pasos[0] === 1 && MARCAS.pasos.every((p, i) => !i || p > MARCAS.pasos[i - 1])) || 2 * D.max / V.min / MARCAS.pasos[MARCAS.pasos.length - 1] > MARCAS.max) fail('MARCAS no alcanza para el viaje más largo de los mandos');
 if (!(CAMBIO.ms >= 200 && CAMBIO.ms <= 3000)) fail('CAMBIO mal definido');
+/* la lectura dice «calculado y medido» donde un experimento de las notas da, a esa velocidad, lo que da la fórmula. En los
+   muones de la atmósfera, que se frenan al bajar, lo medido es otra cosa: el factor de su velocidad cae fuera del margen */
+const MEDIDAS = { optico: 'optico', litio: 'litio', muon: 'muones', anillo: 'anillo' }, medidas = VELOCIDADES.filter(o => o.medido != null);
+if (!same(medidas.map(o => o.id), Object.keys(MEDIDAS)) || medidas.some(o => (NOTAS.find(n => n.id === MEDIDAS[o.id]) || {}).z !== 'med')) fail('las velocidades con algo medido no son las que tienen una nota con la medida:', medidas.map(o => o.id).join(', '));
+if (medidas.some(o => o.medido !== (o.id !== 'muon')) || Math.abs(ST.muon.gamma - MONTE.factor) <= MONTE.mas) fail('la lectura no puede decir de esa velocidad que está medida, o debería decirlo:', medidas.map(o => o.id + ' ' + o.medido).join(', '));
 /* lo medido, como lo dan sus fuentes (contrastado el 13 de diciembre de 2026; ver gemelos-NOTAS.md) */
 if (MUON.vida !== 2.1969811e-6 || ANILLO.mas !== 64.419 || ANILLO.menos !== 64.368 || ANILLO.radio !== 7 || MONTE.alto !== 1917 || MONTE.arriba !== 563 || MONTE.abajo !== 412 || MONTE.factor !== 8.8 || MONTE.mas !== .8) fail('MUON, ANILLO o MONTE no son los de sus fuentes');
 { const o = id => VELOCIDADES.find(x => x.id === id) || {};
@@ -230,7 +235,32 @@ for (const k of ['cv.marcha', 'cv.quieto']) if (app.includes("'" + k + "'")) uiA
 for (const [nombre, src] of [['gemelos-app.js', app], ['gemelos-fis.js', read('gemelos-fis.js')], ['gemelos-data.js', read('gemelos-data.js')]]) {
   if (/[áéíóúñ¿¡]/i.test(src.replace(/\/\*[\s\S]*?\*\//g, ''))) fail(nombre, 'parece llevar texto en español fuera de los comentarios (va en gemelos-textos.<idioma>.js)');
 }
-if (/[áéíóúñ]/i.test(tpl.replace(/\{\{t:[^{}]*\}\}/g, '').replace(/<!--[\s\S]*?-->/g, ''))) fail('la plantilla parece llevar texto en español fuera de los marcadores');
+/* fuera de los marcadores y de los scripts, la plantilla no lleva más letras que los nombres de las teclas (<kbd>); y los rótulos
+   que no se ven (aria-label, title…) son marcadores */
+{ const limpio = tpl.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->|<kbd>[^<]*<\/kbd>/g, '');
+  for (const m of limpio.replace(/\{\{[^{}]*\}\}/g, '').matchAll(/>([^<]*)</g)) if (/\p{L}/u.test(m[1])) fail('la plantilla lleva texto fuera de los marcadores:', m[1].trim());
+  for (const m of limpio.matchAll(/\s(aria-label|title|alt|placeholder)="([^"]*)"/g)) if (/\p{L}/u.test(m[2].replace(/\{\{[^{}]*\}\}/g, ''))) fail('la plantilla lleva un rótulo sin marcador:', m[0].trim()); }
+
+const css = read('gemelos-styles.css'), codigo = app.replace(/\/\*[\s\S]*?\*\//g, '');
+/* La cifra que hay junto a un mando es un <output>, que se anuncia solo detrás de la del propio mando: va oculta a la voz. Y lo que se esconde a la
+   vista (.sr) no se parte en renglones de una palabra */
+{ const salidas = [...tpl.matchAll(/<output [^>]*>/g)].map(m => m[0]), mandos = [...tpl.matchAll(/<input type="range"[^>]*>/g)];
+  if (mandos.length !== 3 || salidas.length !== mandos.length || salidas.some(s => !/ aria-hidden="true"/.test(s))) fail('la cifra de cada mando debe llevar aria-hidden="true"');
+  if (!/\n\.sr\{[^}]*white-space:nowrap/.test(css)) fail('lo que va oculto a la vista (.sr) debe llevar white-space:nowrap'); }
+/* cualquier selector por id que escriba la lógica tiene que existir en la plantilla («t-» se completa con la sala; los colores, que también empiezan por
+   «#», no cuentan) */
+{ const color = /^([0-9a-f]{3}|[0-9a-f]{6})$/, ids = [...new Set([...codigo.matchAll(/['"`]#([a-z][\w-]*)(?=['"`\s>.,:\[])/g)].map(m => m[1]))].filter(id => !color.test(id));
+  if (ids.length < 30) fail('la comprobación ya no encuentra los ids que busca gemelos-app.js:', ids.length);
+  for (const id of ids) if (!/-$/.test(id) && !tpl.includes('id="' + id + '"')) fail('gemelos-app.js busca #' + id + ' y la plantilla no lo tiene'); }
+/* la memoria, siempre dentro de try/catch */
+{ const usos = (codigo.match(/localStorage\./g) || []).length, guardados = (codigo.match(/try\s*\{[^{}]*localStorage\./g) || []).length;
+  if (usos < 2 || usos !== guardados) fail('gemelos-app.js debe usar localStorage dentro de try/catch, para leer y para guardar:', usos, guardados); }
+/* un peso de letra que solo usa el dibujo llega cuando ya está pintado: sin esto, algún rótulo se queda con la letra del sistema */
+if (!/document\.fonts\.ready\.then\(\(\) => \{ measure\(\); \}\)/.test(app) || !/document\.fonts\.addEventListener\('loadingdone', \(\) => \{ measure\(\); \}\)/.test(app)) fail('gemelos-app.js debe volver a pintar cuando llega una tipografía');
+/* los pasos de aprieto y sus mínimos: cada clase existe en los estilos, y los mínimos bajan */
+{ const m = /const APRIETO = \[([^\]]*)\], MINIMO = \{([^}]*)\}/.exec(app), clases = m ? [...m[1].matchAll(/'(\w+)'/g)].map(x => x[1]) : [];
+  if (clases.length < 3 || clases.some(c => !css.includes('.' + c + ' ') && !css.includes('.' + c + '.'))) fail('gemelos-app.js y gemelos-styles.css no hablan de los mismos pasos de aprieto');
+  for (const v of VISTAS) { const l = m && new RegExp(v + ': \\[([\\d, ]+)\\]').exec(m[2]), n = l ? l[1].split(',').map(Number) : []; if (n.length !== clases.length || n.some((x, i) => i && x >= n[i - 1])) fail('los mínimos de la sala', v, 'deben ser uno por paso y de más a menos'); } }
 
 /* ---------- 6. textos: un archivo por idioma; el español es la referencia ---------- */
 const base = {}; vm.createContext(base);
@@ -250,22 +280,25 @@ const DEBE = {
   'pasos.ahora.d': [vj.tau / 2, r1(vj.antes), r1(vj.despues), r1(vj.salto)],
   'pasos.destellos.d': [vj.k, vj.T / 2 + vj.d, llegaCasa.length + 1, FL.deCasa.length + 1],
   'pasos.hecho.d': [r1(MUON.vida * 1e6), 1977, 2 * ANILLO.radio, anillo.gamma, r1(enAnillo), Math.round(anillo.gamma), 2, 1000],
+  'medido.optico': [2010], 'medido.litio': [2014, 2.3, 1e9], 'medido.muon': [1963, MONTE.factor, MONTE.mas], 'medido.anillo': [1977, 2, 1000],
 };
 for (const o of NOTAS) DEBE['notas.' + o.id + '.d'] = o.cifras;
 /* las paradas están donde dice su texto */
 if (paso('zigzag').foco !== 'relojes' || paso('reloj').foco !== 'relojes' || paso('zigzag').vel !== 'nave' || paso('reloj').vel !== 'nave' || paso('lento').vel !== 'gps' || paso('medido').vel !== 'litio' || paso('techo').vel !== 'lhc' || paso('hecho').vel !== 'anillo') fail('las paradas de la sala 1 no están en la velocidad de la que hablan');
 if (['viaje', 'paradoja', 'ahora', 'destellos'].some(id => paso(id).v !== V.inicial || paso(id).d !== D.inicial) || paso('viaje').desde !== 'casa' || paso('paradoja').desde !== 'ida' || paso('ahora').capa !== 'ahora' || paso('destellos').capa !== 'luz' || paso('viaje').capa !== 'marcas' || paso('paradoja').capa !== 'marcas') fail('las paradas de la sala 2 no enseñan lo que cuenta su texto');
 /* argumentos de prueba para las frases, ya escritos como los escribiría la base en cada idioma */
-const ARGS = F => {
+const ARGS = (F, T) => {
   const anos = x => F.withWord(x, 'y'), al = x => F.withWord(x, 'ly');
   return {
     paso: [[3, 10]], mayus: [['x']], tics: [['1'], ['12']], casiC: [[F.fmtVel(2.85)]],
     cvCasa: [[anos(10)]], cvNave: [[anos(6)]], cvMarca: [[anos(5)]],
-    lecLento: [[F.fmtTime(7.21e-6), 'x'], [F.fmtTime(2.24e-6), '']], lecTic: [[F.fmtVel(3873.8), F.fmtTime(8.35e-11), F.fmtCount(1.198e10)]],
+    lecLento: [[F.fmtTime(7.21e-6), 'x'], [F.fmtTime(2.24e-6), '']], lecTic: [[F.fmtVel(3873.8), F.fmtTime(8.35e-11)]], lecPierde: [[F.fmtCount(1.198e10)]],
     lecRapido: [[F.fmtTime(5 / 3), 'x'], [F.fmtTime(1.25), '']], lecDia: [[F.fmtC(.8), F.fmtTime(51840)]],
+    lecLento0: [[F.fmtTimeSym(7.21e-6), 'x'], [F.fmtTimeSym(2.24e-6), '']], lecRapido0: [[F.fmtTimeSym(5 / 3), 'x'], [F.fmtTimeSym(1.25), '']], lecCorta: [[F.fmtC(REL.betaLenta(2 / 3), 3)]],
     lecViaje: [[anos(10), anos(6)]], lecTrayecto: [[F.fmtC(.8, 2), al(4)]], lecCasa: [[al(2.4)]],
     lecIda: [[F.fmtC(.8, 2), F.fmtC(40 / 41, 3)]], lecVuelta: [[F.fmtC(.8, 2), F.fmtC(40 / 41, 3)]],
     lecAhora: [[F.auto(1.8), F.auto(8.2), anos(6.4)]], lecLuz: [[F.fmtTimes(3)]],
+    lecPuntos: [[T.ui['cv.marca1'], '10', '6'], [T.f.cvMarca(anos(5)), '12', '8']],
   };
 };
 const texts = {}, summary = [], figSummary = [];
@@ -281,9 +314,9 @@ for (const lang of langs) {
   for (const k of uiTpl) if (!(k in T.ui)) err('la plantilla pide el texto «' + k + '»');
   for (const k of uiApp) if (!(k in T.ui)) err('gemelos-app.js pide el texto «' + k + '»');
   for (const k of fApp) if (!(k in T.f)) err('gemelos-app.js pide la frase', k);
-  for (const k of Object.keys(T.ui)) if (!uiTpl.includes(k) && !uiApp.includes(k)) console.log('aviso:', file, 'tiene un texto que nadie usa:', k);
-  for (const k of Object.keys(T.f)) if (!fApp.includes(k)) console.log('aviso:', file, 'tiene una frase que nadie usa:', k);
-  for (const [grupo, ids] of [['velocidades', velIds], ['desde', DESDE]]) {
+  for (const k of Object.keys(T.ui)) if (!uiTpl.includes(k) && !uiApp.includes(k)) err('tiene un texto que nadie usa:', k);
+  for (const k of Object.keys(T.f)) if (!fApp.includes(k)) err('tiene una frase que nadie usa:', k);
+  for (const [grupo, ids] of [['velocidades', velIds], ['medido', medidas.map(o => o.id)], ['desde', DESDE]]) {
     if (!same(Object.keys(T[grupo] || {}), ids)) err(grupo, 'no coincide con los datos'); else for (const id of ids) str(T[grupo][id], grupo + '.' + id);
   }
   if (!same(Object.keys(T.cert), CERTEZAS)) err('cert no coincide con los niveles de certeza');
@@ -294,10 +327,10 @@ for (const lang of langs) {
   }
   /* todos los textos de este idioma, con su nombre */
   const todos = Object.keys(T.ui).map(k => ['ui «' + k + '»', T.ui[k]]);
-  for (const g of ['velocidades', 'desde']) for (const k of Object.keys(T[g] || {})) todos.push([g + '.' + k, T[g][k]]);
+  for (const g of ['velocidades', 'medido', 'desde']) for (const k of Object.keys(T[g] || {})) todos.push([g + '.' + k, T[g][k]]);
   for (const k of Object.keys(T.cert)) if (Array.isArray(T.cert[k])) todos.push(['cert.' + k, T.cert[k].join(' | ')]);
   for (const g of ['notas', 'pasos']) for (const id of Object.keys(T[g])) for (const k of ['n', 'd']) todos.push([`${g}.${id}.${k}`, T[g][id][k]]);
-  const args = ARGS(F);
+  const args = ARGS(F, T);
   for (const k of Object.keys(T.f)) {
     if (typeof T.f[k] !== 'function') continue;
     if (!args[k]) { err('gemelos-check.js no tiene argumentos de prueba para la frase', k); continue; }
@@ -312,17 +345,19 @@ for (const lang of langs) {
   }
   /* el dibujo de la sala 2 gira según la pantalla: lo que se lee junto a él (sus paradas, su lectura, los rótulos y
      la ayuda de la sala) no puede decir hacia dónde corre el tiempo */
-  for (const [what, s] of todos) if (typeof s === 'string' && (/^(f\.(cv|lec[VCIALT])|desde\.|ui «(cv\.|ayuda\.viaje))/.test(what) || RECORRIDO.some(p => p.vista === 'viaje' && what.startsWith('pasos.' + p.id + '.'))) && /\b(arriba|abajo|izquierda|derecha|horizontal|vertical|up|upwards?|down|downwards?|left|right|leftwards?|rightwards?)\b/i.test(s)) err(what, 'dice hacia dónde va algo en un dibujo que cambia de orientación con la pantalla');
+  for (const [what, s] of todos) if (typeof s === 'string' && (/^(f\.(cv|lec[VCIALTP])|desde\.|ui «(cv\.|lec\.|desde|capa|ayuda\.viaje))/.test(what) || RECORRIDO.some(p => p.vista === 'viaje' && what.startsWith('pasos.' + p.id + '.'))) && /\b(arriba|abajo|izquierda|derecha|horizontal|vertical|up|upwards?|down|downwards?|left|right|leftwards?|rightwards?)\b/i.test(s)) err(what, 'dice hacia dónde va algo en un dibujo que cambia de orientación con la pantalla');
+  /* la ayuda explica las dos cosas que la lectura puede decir de una cifra, con las mismas palabras */
+  for (const k of ['lec.calculado', 'lec.medido']) if (!new RegExp('[«“]' + String(T.ui[k]).replace(/\.$/, '') + '[»”]').test(T.ui['ayuda.rigor'])) err('ui «ayuda.rigor»', 'no explica qué quiere decir', T.ui[k]);
   /* ninguna cifra con más de cuatro dígitos seguidos sin el espacio de los miles (los años no llegan) */
   for (const [what, s] of todos) if (typeof s === 'string' && /\d{5,}/.test(s.replace(/\d[.,]\d+/g, ''))) err(what, 'tiene una cifra larga sin separar los miles');
   if (ref && T !== ref) {
     for (const g of ['ui', 'f']) if (!same(Object.keys(T[g]), Object.keys(ref[g]))) err(g, 'no tiene las mismas claves que el español:', Object.keys(ref[g]).filter(k => !(k in T[g])).concat(Object.keys(T[g]).filter(k => !(k in ref[g]))).join(', '));
     for (const k of Object.keys(ref.f)) if (T.f[k] && T.f[k].length !== ref.f[k].length) err('f.' + k, 'no recibe los mismos datos que en español');
-    /* las cifras de cada texto deben ser las del original, con su formato y su escala */
+    /* las cifras de cada texto deben ser las del original, con su formato y su escala. La de «poner a cero» no lo es: en inglés es «reset» */
     let figs = 0;
     for (const [what, a] of Object.entries(ref.todos)) {
       const b = T.todos[what]; if (typeof a !== 'string' || typeof b !== 'string') continue;
-      figs++; const d = sameFigures(a, 'es', b, lang);
+      figs++; const d = sameFigures(a.replace(/\ba cero\b/gi, ''), 'es', b, lang);
       if (d) err(what, 'no dice las mismas cifras que en español:', JSON.stringify(d[0]), 'frente a', JSON.stringify(d[1]));
     }
     figSummary.push(`${lang} frente a es en ${figs} textos`);

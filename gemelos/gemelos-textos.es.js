@@ -5,6 +5,7 @@
      f             frases con datos dentro; son funciones porque el orden de las palabras cambia con el idioma.
                    Las cifras llegan ya escritas en el formato del idioma (base-fmt.js), con su unidad
      velocidades   nombre de cada velocidad de la sala 1
+     medido        lo que se ha medido a las velocidades que lo tienen en los datos: el experimento, con su margen
      desde         cómo se llama en el dibujo cada punto de vista de la sala 2
      cert          niveles de certeza de las notas: [nombre, qué significa]
      notas         «fuera de la pantalla»: n (título) y d (texto propio)
@@ -46,7 +47,9 @@ const T = {
     'sala.luz': 'El reloj de luz',
     'sala.viaje': 'Ida y vuelta',
     'pausa': 'Pausa',
-    'pausa.tip': 'Parar o reanudar los relojes (espacio)',
+    'seguir': 'Seguir',
+    'pausa.tip': 'Parar los relojes (espacio)',
+    'seguir.tip': 'Dejar que los relojes sigan (espacio)',
 
     'velocidad': 'Velocidad',
     'velocidades': 'Velocidades con nombre',
@@ -58,9 +61,9 @@ const T = {
     'desde.ida': 'nave, a la ida',
     'desde.vuelta': 'nave, a la vuelta',
     'capa': 'Qué se dibuja sobre las líneas',
-    'capa.marcas': 'cumpleaños',
-    'capa.ahora': 'el ahora',
-    'capa.luz': 'destellos',
+    'capa.marcas': 'solo cumpleaños',
+    'capa.ahora': 'con el ahora',
+    'capa.luz': 'con destellos',
 
     'cv.quieto': 'Reloj quieto',
     'cv.marcha': 'Reloj que pasa',
@@ -76,6 +79,11 @@ const T = {
     'cv.espacio': 'distancia',
     'cv.marca1': 'un punto por año',
 
+    'lec.calculado': 'Calculado.',
+    'lec.medido': 'Calculado y medido.',
+    'lec.gemelo': 'En la sala 2, lleva a un gemelo.',
+    'lec.particulas': 'A esta velocidad solo hemos lanzado partículas.',
+
     'ayuda.titulo': 'Qué estás viendo',
     'ayuda.luz': 'Sala 1. Dos relojes iguales, cada uno hecho con un destello de luz que va y viene entre dos espejos: cada ida y vuelta es un tic. Uno está quieto y el otro pasa de largo a la velocidad del mando. Visto pasar, su destello recorre un zigzag más largo, y como la luz va igual de deprisa para todos, tarda más en cada tic. La gráfica dice qué velocidad hace falta para alargar cada segundo en una cantidad dada: la línea blanca es la de verdad, que nunca cruza la velocidad de la luz; la naranja, la fórmula sencilla que vale para los satélites.',
     'ayuda.viaje': 'Sala 2. Un diagrama de espacio-tiempo: una dirección es el tiempo y la otra, la distancia, y la luz va siempre en diagonal. La línea blanca es quien se queda en casa; la de color, la nave que va a la estrella y vuelve. Cada punto es un cumpleaños. El punto de vista cambia quién está quieto y deforma el dibujo, pero no el número de cumpleaños de cada línea.',
@@ -90,7 +98,7 @@ const T = {
     'ayuda.cero': 'Poner los relojes a cero',
     'ayuda.ri': 'Recorrido guiado; fuera de la pantalla',
     'ayuda.cerrar': 'Cerrar ventanas y el recorrido',
-    'ayuda.rigor': 'Qué es exacto y qué no. Todo lo que se dibuja sale de una sola constante, la velocidad de la luz, con fórmulas exactas. En el dibujo de los relojes la luz tarda más de un segundo en ir y volver: sería un reloj enorme; las proporciones sí son las de verdad, incluido lo que se estrecha el reloj que pasa. El viaje de la sala 2 es ideal: la nave alcanza su velocidad al instante y da la vuelta en seco. Nadie sabe construir una nave así. El experimento sí está hecho, con partículas.',
+    'ayuda.rigor': 'Qué es exacto y qué no. Todo lo que se dibuja sale de una sola constante, la velocidad de la luz, con fórmulas exactas. En el dibujo de los relojes la luz tarda más de un segundo en ir y volver: sería un reloj enorme; las proporciones sí son las de verdad, incluido lo que se estrecha el reloj que pasa. El viaje de la sala 2 es ideal: la nave alcanza su velocidad al instante y da la vuelta en seco. Nadie sabe construir una nave así. El experimento sí está hecho, con partículas. Junto a cada cifra, la lectura dice «Calculado» si sale de la fórmula, y «Calculado y medido» si además la ha confirmado, a esa velocidad, un experimento de los que cuentan las notas.',
   },
 
   f: {
@@ -102,19 +110,26 @@ const T = {
     cvNave: a => `a bordo: ${a}`,
     cvMarca: a => `un punto cada ${a}`,
 
-    /* cada sala tiene un titular (lecLento, lecRapido; lecViaje), y lo demás es el detalle */
+    /* cada sala tiene un titular (lecLento, lecRapido; lecViaje), y lo demás es el detalle. Las que acaban en 0 son el
+       mismo titular donde no cabe entero, con el símbolo de la unidad */
     lecLento: (dia, nombre) => nombre ? `${nombre}: su reloj atrasa ${dia} al día.` : `El reloj que pasa atrasa ${dia} al día.`,
-    lecTic: (vel, mas, cada) => `A ${vel}, cada segundo de su reloj dura ${mas} más: pierde un tic de cada ${cada}.`,
+    lecLento0: (dia, nombre) => nombre ? `${nombre}: atrasa ${dia} al día.` : `El que pasa atrasa ${dia} al día.`,
+    lecTic: (vel, mas) => `A ${vel}, cada segundo de su reloj dura ${mas} más.`,
+    lecPierde: cada => `Pierde un tic de cada ${cada}.`,
     lecRapido: (dura, nombre) => nombre ? `${nombre}: cada segundo de su reloj dura ${dura}.` : `Cada segundo del reloj que pasa dura ${dura}.`,
+    lecRapido0: (dura, nombre) => nombre ? `${nombre}: cada segundo suyo dura ${dura}.` : `Cada segundo del que pasa dura ${dura}.`,
     lecDia: (vel, dia) => `A ${vel}, mientras el reloj quieto marca un día, el suyo marca ${dia}.`,
 
     lecViaje: (casa, nave) => `En casa pasan ${casa} y a bordo, ${nave}.`,
     lecTrayecto: (vel, dist) => `A ${vel} hasta una estrella a ${dist}, y vuelta.`,
-    lecCasa: dNave => `Medida desde la nave, la estrella queda a ${dNave}.`,
+    lecCasa: dNave => `Para la nave, la estrella está a ${dNave}.`,
     lecIda: (vel, reg) => `Para quien acompaña a la nave a la ida, es la Tierra la que se aleja a ${vel}, y la nave que vuelve la persigue a ${reg}.`,
     lecVuelta: (vel, reg) => `Para quien acompaña a la nave a la vuelta, la Tierra viene a su encuentro a ${vel}, y la nave que iba se alejaba a ${reg}.`,
     lecAhora: (antes, despues, salto) => `En la media vuelta, el «ahora» de la nave pasa del año ${antes} de casa al ${despues}: ${salto} que a bordo nadie cuenta.`,
     lecLuz: k => `Mientras se alejan, cada gemelo ve los cumpleaños del otro ${k} más espaciados; mientras se acercan, ${k} más seguidos.`,
+    /* lo que solo dice el dibujo, para quien no lo ve */
+    lecCorta: vel => `Con la fórmula de los satélites, para eso haría falta ir a ${vel}.`,
+    lecPuntos: (marca, casa, nave) => `Hay ${marca}: ${casa} en la línea de casa y ${nave} en la de la nave.`,
   },
 
   velocidades: {
@@ -128,6 +143,13 @@ const T = {
     'muon': 'muon de la atmósfera',
     'anillo': 'muon del CERN',
     'lhc': 'protón del LHC',
+  },
+
+  medido: {
+    'optico': 'La medida es de 2010.',
+    'litio': 'La medida, de 2014, tiene un margen de 2,3 partes en 1 000 millones.',
+    'muon': 'Una medida de 1963 dio 8,8 segundos de media, con un margen de 0,8: al bajar pierde velocidad.',
+    'anillo': 'La medida, de 1977, tiene un margen de 2 partes en 1 000.',
   },
 
   desde: {

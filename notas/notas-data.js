@@ -36,11 +36,11 @@ const EXPOS = {
     } },
   gemelos: { rutas: { es: 'el-gemelo-que-vuelve-mas-joven/', en: 'en/the-twin-who-comes-back-younger/' }, tinte: '#5ee0ff',
     fuentes: ['../reloj/reloj-fis.js', '../gemelos/gemelos-fis.js', '../gemelos/gemelos-data.js'], da: ['REL', 'VISTAS', 'VELOCIDADES', 'VEL', 'V', 'D', 'DESDE', 'CAPAS', 'MUON', 'ANILLO'],
-    /* la sala y, tras «&», vel (una velocidad con nombre), w (log₁₀(γ − 1)), v y d (el viaje), desde (el punto de vista) o capa */
+    /* la sala y, tras «&», lo suyo dentro de sus límites: vel (una velocidad con nombre) o w (log₁₀(γ − 1)) en la 1; v y d (el viaje), desde (el punto de vista) y capa en la 2 */
     vale: ({ VISTAS, VELOCIDADES, VEL, V, D, DESDE, CAPAS }, h) => {
       const [v, ...resto] = h.split('&'), entre = (x, l) => x !== '' && +x >= l.min && +x <= l.max;
       return VISTAS.includes(v) && resto.every(kv => { const i = kv.indexOf('='), k = kv.slice(0, i), x = kv.slice(i + 1);
-        return k === 'vel' ? VELOCIDADES.some(o => o.id === x) : k === 'w' ? entre(x, VEL) : k === 'v' ? entre(x, V) : k === 'd' ? entre(x, D) : k === 'desde' ? DESDE.includes(x) : k === 'capa' && CAPAS.includes(x); });
+        return v === 'luz' ? (k === 'vel' ? VELOCIDADES.some(o => o.id === x) : k === 'w' && entre(x, VEL)) : k === 'v' ? entre(x, V) : k === 'd' ? entre(x, D) : k === 'desde' ? DESDE.includes(x) : k === 'capa' && CAPAS.includes(x); });
     } },
   elementos: { rutas: { es: 'donde-se-forjo-cada-elemento/', en: 'en/where-each-element-was-forged/' }, tinte: '#f58ef5',
     fuentes: ['../elementos/elementos-mat.js', '../elementos/elementos-data.js'], da: ['MAT', 'VISTAS', 'FRAGUAS', 'SIMBOLOS', 'PESOS', 'LIGEROS', 'SRP', 'REGLA', 'SOLAR', 'COSAS', 'MODOS', 'CAPAS', 'VIDAS'],

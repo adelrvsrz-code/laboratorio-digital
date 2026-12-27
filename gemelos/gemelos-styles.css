@@ -44,13 +44,16 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .salas button[aria-selected="true"]{background:var(--tint);color:#071020}
 .seg button{padding:6px 13px;font-size:13.5px}
 .seg.sm{background:transparent;flex:none}
-.seg.sm button{padding:5px 11px;font-size:13px;font-weight:500}
+.seg.sm button{padding:5px 9px;font-size:13px;font-weight:500}
 /* la pausa de los relojes de la sala 1; no está donde nada corre: en la sala 2 y con movimiento reducido */
 .oir{display:inline-flex;align-items:center;gap:8px;margin-left:auto;padding:7px 14px 7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--glass);cursor:pointer;font-size:13.5px;font-weight:600;white-space:nowrap;transition:background .15s,border-color .15s}
 .oir:hover{background:rgba(255,255,255,.1)}
 .oir svg{width:18px;height:18px;flex:none;color:var(--dust)}
-.oir[aria-pressed="true"]{background:var(--tint);color:#071020;border-color:transparent}
-.oir[aria-pressed="true"] svg{color:#071020}
+/* dice lo que hará: «Pausa» o, parados, «Seguir». Mide siempre lo que el rótulo más largo, para no moverse al cambiar */
+.oir span{display:grid;justify-items:center}
+.oir b{grid-area:1/1;font-weight:inherit}
+.oir:not(.parado) svg.i-corre,.oir.parado svg.i-para{display:none}
+.oir:not(.parado) b.i-corre,.oir.parado b.i-para{visibility:hidden}
 
 /* el aviso de idioma de la base, en una línea aunque el título sea estrecho */
 .idioma.aviso{white-space:nowrap}
@@ -77,10 +80,12 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 
 
 .fila{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px}
-.campo{display:flex;align-items:center;gap:10px;flex:1 1 300px;min-width:0;min-height:31px}
-.campo.corto{flex:0 1 250px}
+.campo{display:flex;align-items:center;gap:10px;flex:1 1 220px;min-width:0;min-height:31px}      /* con lo que miden los conmutadores, los mandos de la sala 2 caben en una fila desde 1 210 px de ancho */
+.campo.corto{flex:1 1 264px}
 .campo label{font-size:12.5px;color:var(--dust);white-space:nowrap}
 .campo output{font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:9ch;text-align:right}
+#o-v{min-width:5ch}
+:lang(en) #o-d{min-width:10.5ch}      /* «10.5 light-years»: con menos, el mando cambia de ancho mientras se arrastra */
 input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;flex:1;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--tint);border:2px solid var(--void);margin-top:-7px}
@@ -95,6 +100,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 /* La lectura: su titular (base-controles.css) y el detalle. No se corta a media frase: donde tiene tope de alto,
    gemelos-app.js pone el titular y las frases que caben enteras. */
 .lectura{margin:0;font-size:13.5px;line-height:1.45;color:var(--dust);min-height:2.9em;overflow:hidden;-webkit-user-select:text;user-select:text}
+.lectura .z{color:var(--ink);white-space:nowrap}      /* si la cifra del titular está calculada o también medida */
 
 /* qué se ve en cada vista */
 body[data-vista="luz"] #f-viaje,body[data-vista="viaje"] #f-luz,body[data-vista="viaje"] #b-pausa,.quieto #b-pausa,.quieto #b-cero{display:none}
@@ -118,9 +124,10 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .nota p{color:var(--ink);font-size:14.5px;line-height:1.5}
 
 /* varios */
-#hint{position:fixed;left:50%;top:40%;transform:translate(-50%,0);background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13.5px;pointer-events:none;z-index:4;transition:opacity .6s;white-space:nowrap}
+#hint{position:fixed;left:0;top:0;background:var(--glass2);border:1px solid var(--line);border-radius:16px;padding:7px 14px;font-size:13.5px;pointer-events:none;z-index:4;transition:opacity .6s;width:max-content;white-space:nowrap}      /* dónde va lo dice gemelos-app.js (ponerPista) */
+#hint.dos{white-space:normal;text-wrap:balance;max-width:200px;text-align:center}
 #hint.off{opacity:0}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0;white-space:nowrap}      /* sin nowrap, cada palabra es un renglón, y quien recorre la página con un lector de pantalla las oye de una en una */
 
 /* en columna: pantalla estrecha, salvo la apaisada y baja, que es de las de abajo (la misma cuenta que hace gemelos-app.js) */
 @media (max-width:760px) and (min-height:560px),(max-width:760px) and (orientation:portrait){
@@ -142,11 +149,13 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .dock{padding:8px calc(12px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));gap:14px}
   .fila{gap:14px 10px}
   .campo,.campo.corto{flex:1 1 100%}
+  #o-v{min-width:9ch}      /* una encima de la otra, las dos cifras miden lo mismo */
+  :lang(en) #o-v{min-width:10.5ch}
   .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-12px;padding-right:12px;flex:1 1 100%}
   .chips::-webkit-scrollbar{display:none}
   .seg.sm button{padding:5px 9px;font-size:12.5px}
   .lectura{font-size:13px;min-height:4.3em}
-  #hint{white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 48px);border-radius:16px}
+  #hint{padding:5px 12px;font-size:13px}
 }
 @media (max-width:380px){
   .brand h1{font-size:13.5px}
@@ -158,6 +167,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 @media (max-width:350px){
   .salas b{display:none}
   .salas button{padding:6px 10px}
+  .seg.sm button{padding:5px 6px}
 }
 /* Cuando el dibujo se queda sin alto, gemelos-app.js aprieta la interfaz por pasos hasta que quepa (APRIETO dice con
    cuántos píxeles salta cada uno); cada clase se suma a las anteriores. Con el recorrido abierto se retira antes lo
@@ -174,9 +184,11 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 /* paso 3: la lectura en dos líneas, las de su titular; con el recorrido, sin controles secundarios ni los dos mandos de la sala 2 (la
    parada ya fija el viaje; quedan el punto de vista y la capa, y el teclado) */
 .ap3 .lectura{max-height:36px}
+.ap3 .lectura b{display:inline;font-size:13px;line-height:1}      /* el titular, seguido de lo demás: si no, el renglón que deja a medias se pierde */
 .ap3.con-cartela .sec,.ap3.con-cartela #f-viaje .campo{display:none}
 /* paso 4, el último: sin controles secundarios; con el recorrido, sin cabecera (la cartela tiene su propio botón de cerrar) */
-.ap4 .dock,.ap4 .fila{row-gap:4px}      /* las filas, más juntas de lo que piden sus zonas: solo en las pantallas más bajas */
+.ap4 .dock,.ap4 .fila{row-gap:8px}
+.low.ap4 .dock,.low.ap4 .fila{row-gap:4px}      /* las filas, más juntas de lo que piden sus zonas: solo en las pantallas más bajas */
 .ap4 .sec{display:none}
 .ap4.con-cartela .top{display:none}
 /* pantallas bajas (móvil apaisado): cabecera y pie mínimos para que quede dibujo */
@@ -198,6 +210,9 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .low .salas button[aria-selected="false"]{padding:5px 11px}
   .low .salas button[aria-selected="false"] span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 }
+@media (max-width:719px){
+  .low .seg.sm button{padding:5px 6px;font-size:12.5px}      /* los dos conmutadores, en una fila */
+}
 @media (max-width:759px){
   .low .oir span{display:none}
   .low .oir{padding:7px 9px}
@@ -210,7 +225,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
    Ajustada a su texto, la caja no se encoge sola hasta el hueco que hay (su alto mínimo es el del texto entero): el
    tope de alto es lo que la detiene antes del pie y hace que el texto se desplace. */
 .low.con-cartela .salas,.low.con-cartela .pie{display:none}
-.low.con-cartela .oir span{display:inline}
+.low.con-cartela .oir span{display:grid}
 .low.con-cartela .oir{padding:7px 14px 7px 11px}
 .low #cartela.open{grid-template-areas:"cab nav" "txt txt";padding:8px 8px 8px 12px}
 .low #c-tit{font-size:15.5px}
