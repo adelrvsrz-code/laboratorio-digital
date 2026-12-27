@@ -159,6 +159,29 @@ module.exports = {
       await t.pulsa(p, '#b-suelta'); let r = {}; for (let i = 0; i < 100 && !(r.n > 20 && r.fin); i++) { await t.espera(200); r = await p.eval(() => ({ n: window.__cae.n, pie: [...window.__cae.pie], fin: +window.__mira.q('#r-h').value === CAIDA.max && !window.__mira.q('#b-anda').classList.contains('va') })); }
       t.exige(r.fin && r.n > 20, `a ${m.ancho} × ${m.alto} no llega al final de la caída (${r.n} fotogramas)`, p); t.exige(Math.max(...r.pie) - Math.min(...r.pie) < 2, `a ${m.ancho} × ${m.alto}, mientras cae, el pie va de ${r.pie.join(' a ')}`, p);
     }))),
+    /* Lo que anda cambia de cifras sin parar. Las del dibujo iban con cada fotograma y las del pie, a pasos: a la vez se leía «27 m» en un sitio y
+       «37 m» en el otro, y con el mes en marcha pasaba lo mismo. Se mira, fotograma a fotograma, que las cifras del pie y las de la ficha del dibujo
+       estén también en él. Y que el pie tampoco crezca a mitad de un mes, ni al seguir una caída que se abrió parada: lo hacía en cuanto un paso
+       pedía otro renglón. Al empezar el mes sí puede, y por eso se cuenta mes a mes. */
+    'lo que anda dice lo mismo en el dibujo y en el pie': t => Promise.all([
+      [t.MESA, 'caer&v=suelta&h=0'], [t.MOVIL, 'caer&v=tierra&h=5'], [dedo(600, 960), 'caer&v=suelta&h=5'], [dedo(375, 664), 'caer&v=suelta&h=0', 30],
+      [t.MESA, 'luna-y-sol&p=cadiz&t=2026-12-10T00:00'], [t.MOVIL, 'luna-y-sol&p=cadiz&t=2026-12-01T01:00'], [dedo(412, 915), 'luna-y-sol&p=tasiujaq&t=2026-12-14T12:00'], [dedo(400, 740), 'luna-y-sol&p=cadiz&t=2026-12-30T12:00', 20],
+    ].map(([m, hash, pasos = 14]) => t.usa(m, { hash }, async p => {
+      await t.quieto(p, 400, 8000);
+      const r = await p.eval(async (mes, ficha, pasos) => {
+        const M = window.__mira, C = CanvasRenderingContext2D.prototype, { fillText, clearRect } = C, cifras = x => M.T(x).match(mes ? /\d+(?= cm\b)/g : /\d[\d.,]*(?: \d{3})*(?= m\b)/g) || [], r = { n: 0, mal: [], pie: [], dado: [] }; let l = [], cual, van;
+        C.clearRect = function (...a) { if (this.canvas.id === 'scene') l = []; return clearRect.apply(this, a); }; C.fillText = function (s, ...a) { if (this.canvas.id === 'scene') l.push(s); return fillText.call(this, s, ...a); };
+        const mira = (v, x) => { if (!v.includes(x)) v.push(x); }; if (ficha) { M.q('#b-datos').click(); M.q('#fi-prev').click(); } for (let i = 0; i < 3; i++) M.q('#b-anda').click();          /* se echa a andar, se para y se sigue */
+        for (let i = 0; i < 1500 && r.dado.length < pasos; i++) {
+          await new Promise(requestAnimationFrame); if (!l.length) continue; mira(r.dado, M.q(mes ? '#r-t' : '#r-h').value);
+          if (cual !== M.q('#n-t').textContent) { cual = M.q('#n-t').textContent; van = 0; r.pie.push([]); } if (++van > 5) mira(r.pie[r.pie.length - 1], Math.round(M.q('#dock').getBoundingClientRect().top));
+          const dib = l.flatMap(cifras), pie = cifras(M.q('#lectura').textContent), dl = ficha ? M.qq('#fi-dl dd').flatMap(e => cifras(e.textContent)) : []; if (pie.length && (!ficha || dl.length)) r.n++;
+          if ([...pie, ...dl].some(x => !dib.includes(x)) || mes && new Set(dib).size > 3) mira(r.mal, `${pie.join(', ')} en el pie${ficha ? `, ${dl.join(', ')} en la ficha` : ''} y ${dib.join(', ')} en el dibujo`);          /* las del mes son tres: la Luna, el Sol y los dos juntos */
+        }
+        Object.assign(C, { fillText, clearRect }); return r;
+      }, hash.startsWith('luna'), hash.startsWith('luna') && m === t.MESA, pasos), donde = `a ${m.ancho} × ${m.alto}, con #${hash} en marcha,`;
+      t.exige(r.dado.length === pasos && r.n > 20, `${donde} da ${r.dado.length} pasos de ${pasos}, y solo hay cifras en ${r.n} fotogramas`, p); t.exige(!r.mal.length, `${donde} se lee ${r.mal.slice(0, 2).join('; ')} (y ${r.mal.length} veces en total)`, p); for (const v of r.pie) t.exige(Math.max(...v) - Math.min(...v) < 2, `${donde} el pie va de ${v.join(' a ')}`, p);
+    }))),
     /* Lo que hay que llevarse de la sala 1 va escrito en grande en el dibujo, una marea clavada y dos suelta, con su certeza donde cabe. Va también
        en la lectura, que donde el dibujo no tiene sitio, en los móviles más pequeños, es quien lo dice. Y ni eso ni la pista pisan otro rótulo, con
        la Luna cerca y lejos y en cualquier momento de la caída. */

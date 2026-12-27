@@ -102,7 +102,7 @@ const T = {
     'ayuda.mar': 'The sea. Why it does not take it all, and why the more there is in the air, the more of it stays. A slider changes the CO₂ that was there when the hundred grains were released; three buttons change what the sea does with them.',
     'ayuda.arrastrar': 'Drag',
     'ayuda.arrastrar.que': 'move time on the chart; in room 3, the starting air',
-    'ayuda.vistas': 'change room',
+    'ayuda.vistas': 'switch rooms',
     'ayuda.flechas': 'forwards and backwards in time, or more and less starting CO₂ (with shift, faster)',
     'ayuda.altos': 'in room 1, go to the next marked date or the previous one; in room 2, jump ten years forwards or back; in room 3, to the next named starting point or the previous one',
     'tecla.espacio': 'space',
