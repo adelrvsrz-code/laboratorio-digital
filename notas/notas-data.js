@@ -29,18 +29,18 @@ const EXPOS = {
     vale: ({ VISTAS }, h) => VISTAS.includes(h.split('&')[0]) },
   reloj: { rutas: { es: 'el-reloj-que-adelanta/', en: 'en/the-clock-that-runs-fast/' }, tinte: '#ffd166',
     fuentes: ['../reloj/reloj-fis.js', '../reloj/reloj-data.js'], da: ['FIS', 'VISTAS', 'ORBITAS', 'ALTURA', 'TIEMPO', 'RECEPTORES', 'SISTEMA', 'SATELITES', 'MOVIL', 'FABRICA'],
-    /* la vista y, tras «&», h (altura en km), t (segundos sin corregir) o rx (el receptor), dentro de sus límites */
+    /* la sala y, tras «&», lo suyo dentro de sus límites: h (altura, en kilómetros enteros) en la 1; t (segundos sin corregir) y rx (el receptor) en la 2 */
     vale: ({ VISTAS, ALTURA, TIEMPO, RECEPTORES }, h) => {
-      const [v, ...resto] = h.split('&'), entre = (x, l) => x !== '' && +x >= l.min && +x <= l.max;
-      return VISTAS.includes(v) && resto.every(kv => { const i = kv.indexOf('='), k = kv.slice(0, i), x = kv.slice(i + 1); return k === 'h' ? entre(x, ALTURA) : k === 't' ? entre(x, TIEMPO) : k === 'rx' && RECEPTORES.includes(x); });
+      const [v, ...resto] = h.split('&'), entre = (x, l, forma) => forma.test(x) && +x >= l.min && +x <= l.max;
+      return VISTAS.includes(v) && resto.every(kv => { const i = kv.indexOf('='), k = kv.slice(0, i), x = kv.slice(i + 1); return v === 'relojes' ? k === 'h' && entre(x, ALTURA, /^\d+$/) : k === 't' ? entre(x, TIEMPO, /^\d+(\.\d+)?$/) : k === 'rx' && RECEPTORES.includes(x); });
     } },
   gemelos: { rutas: { es: 'el-gemelo-que-vuelve-mas-joven/', en: 'en/the-twin-who-comes-back-younger/' }, tinte: '#5ee0ff',
     fuentes: ['../reloj/reloj-fis.js', '../gemelos/gemelos-fis.js', '../gemelos/gemelos-data.js'], da: ['REL', 'VISTAS', 'VELOCIDADES', 'VEL', 'V', 'D', 'DESDE', 'CAPAS', 'MUON', 'ANILLO'],
-    /* la sala y, tras «&», vel (una velocidad con nombre), w (log₁₀(γ − 1)), v y d (el viaje), desde (el punto de vista) o capa */
+    /* la sala y, tras «&», lo suyo dentro de sus límites: vel (una velocidad con nombre) o w (log₁₀(γ − 1)) en la 1; v y d (el viaje), desde (el punto de vista) y capa en la 2 */
     vale: ({ VISTAS, VELOCIDADES, VEL, V, D, DESDE, CAPAS }, h) => {
       const [v, ...resto] = h.split('&'), entre = (x, l) => x !== '' && +x >= l.min && +x <= l.max;
       return VISTAS.includes(v) && resto.every(kv => { const i = kv.indexOf('='), k = kv.slice(0, i), x = kv.slice(i + 1);
-        return k === 'vel' ? VELOCIDADES.some(o => o.id === x) : k === 'w' ? entre(x, VEL) : k === 'v' ? entre(x, V) : k === 'd' ? entre(x, D) : k === 'desde' ? DESDE.includes(x) : k === 'capa' && CAPAS.includes(x); });
+        return v === 'luz' ? (k === 'vel' ? VELOCIDADES.some(o => o.id === x) : k === 'w' && entre(x, VEL)) : k === 'v' ? entre(x, V) : k === 'd' ? entre(x, D) : k === 'desde' ? DESDE.includes(x) : k === 'capa' && CAPAS.includes(x); });
     } },
   elementos: { rutas: { es: 'donde-se-forjo-cada-elemento/', en: 'en/where-each-element-was-forged/' }, tinte: '#f58ef5',
     fuentes: ['../elementos/elementos-mat.js', '../elementos/elementos-data.js'], da: ['MAT', 'VISTAS', 'FRAGUAS', 'SIMBOLOS', 'PESOS', 'LIGEROS', 'SRP', 'REGLA', 'SOLAR', 'COSAS', 'MODOS', 'CAPAS', 'VIDAS'],
@@ -112,14 +112,16 @@ const EXPOS = {
     } },
   co2: { rutas: { es: 'cuanto-tarda-en-irse-el-co2/', en: 'en/how-long-co2-stays/' }, tinte: '#ffd166',
     fuentes: ['../base/base-azar.js', '../co2/co2-fis.js', '../co2/co2-tablas.js', '../co2/co2-data.js'], da: ['CO2', 'TABLAS', 'VISTAS', 'TIEMPOS', 'FECHAS', 'EJE', 'CANTIDADES', 'AIRES', 'ESTUDIOS', 'MOLECULA', 'INTERCAMBIO', 'MAR', 'MODOS', 'INICIAL', 'RECORRIDO'],
-    /* la sala y, tras «&»: t (los años de la sala 1: uno de los momentos del mando), q (cuánto se suelta), y (los años de la
-       sala 2), tu y c (si se marcan los tuyos y si se ve el carbono 14 medido), ppm (el aire de partida de la sala 3) y modo
-       (lo que hace el mar) */
+    /* la sala y, tras «&», lo suyo y nada de las otras: en la 1, t (los años: uno de los momentos del mando) y q (cuánto se
+       suelta); en la 2, y (los años), tu y c (si se marcan los tuyos y si se ve el carbono 14 medido); en la 3, ppm (el aire
+       de partida) y modo (lo que hace el mar) */
     vale: ({ VISTAS, TIEMPOS, CANTIDADES, MOLECULA, MAR, MODOS }, h) => {
-      const [v, ...resto] = h.split('&'), entero = (x, a, b) => /^\d+$/.test(x) && +x >= a && +x <= b;
-      const admite = { t: x => TIEMPOS.some(t => String(t) === x), q: x => CANTIDADES.some(c => c.id === x), y: x => entero(x, 0, MOLECULA.max), tu: x => x === '0' || x === '1', c: x => x === '0' || x === '1',
-        ppm: x => entero(x, MAR.min, MAR.max), modo: x => MODOS.includes(x) };
-      return VISTAS.includes(v) && resto.every(kv => { const i = kv.indexOf('='), k = kv.slice(0, i); return Object.keys(admite).includes(k) && admite[k](kv.slice(i + 1)); });
+      const [v, ...resto] = h.split('&'), entero = (x, a, b) => /^\d+$/.test(x) && +x >= a && +x <= b, bit = x => x === '0' || x === '1';
+      const admite = {
+        pulso: { t: x => TIEMPOS.some(t => String(t) === x), q: x => CANTIDADES.some(c => c.id === x) },
+        molecula: { y: x => entero(x, 0, MOLECULA.max), tu: bit, c: bit },
+        mar: { ppm: x => entero(x, MAR.min, MAR.max), modo: x => MODOS.includes(x) } };
+      return VISTAS.includes(v) && resto.every(kv => { const i = kv.indexOf('='), k = kv.slice(0, i); return Object.keys(admite[v]).includes(k) && admite[v][k](kv.slice(i + 1)); });
     } },
   cuerpo: { rutas: { es: 'el-censo-de-tu-cuerpo/', en: 'en/a-census-of-your-body/' }, tinte: '#ff7d6e',
     fuentes: ['../cuerpo/cuerpo-mat.js', '../cuerpo/cuerpo-data.js'], da: ['CUE', 'VISTAS', 'MODOS', 'HOMBRE', 'PARTES', 'EDAD', 'TIEMPOS', 'INICIAL'],
@@ -449,7 +451,7 @@ const NOTAS = [
     },
   },
   {
-    id: 'violeta', expo: 'cielo', fecha: '2026-12-21', cambio: { en: '2026-12-24' },
+    id: 'violeta', expo: 'cielo', fecha: '2026-12-21', cambio: { en: '2026-12-27' },
     slug: { es: 'por-que-el-cielo-no-es-violeta', en: 'why-the-sky-is-not-violet' },
     /* el caso: el rayo de la sala 1 de la exposición. bandas(o): las de la luz, con un supuesto si se pide. de(B, luz):
        a qué color puro equivale una luz, con qué pureza y qué parte del brillo pone ese color, tomando por blanco la
@@ -645,8 +647,8 @@ const NOTAS = [
       const error = real => { const p = FIS.fijar(m.sats, m.rhos, real, m.P).p; return Math.hypot(p[0] - m.P[0], p[1] - m.P[1]); };
       return { a, r, DIA, iss: de('iss'), perfecto: error(false), real: error(true) };
     },
-    /* la altura del equilibrio va al enlace con tres decimales, como la escribe la exposición, que así la reconoce */
-    enlaces({ FIS }) { return { expo: 'relojes', iss: 'relojes&h=400', cruce: 'relojes&h=' + String(Math.round((FIS.CRUCE - FIS.RE)) / 1000), perfecto: 'posicion', real: 'posicion&rx=real' }; },
+    /* la altura del equilibrio va al enlace en kilómetros enteros, como la escribe la exposición, que así la reconoce */
+    enlaces({ FIS }) { return { expo: 'relojes', iss: 'relojes&h=400', cruce: 'relojes&h=' + Math.round((FIS.CRUCE - FIS.RE) / 1e3), perfecto: 'posicion', real: 'posicion&rx=real' }; },
     figuras: ['ritmo'],
     cifras(x) {
       const { FIS, MOVIL, FABRICA } = x, c = this.caso(x), us = v => v * c.DIA * 1e6;   /* de ritmo a microsegundos al día */

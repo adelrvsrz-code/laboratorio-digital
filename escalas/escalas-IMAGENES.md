@@ -65,11 +65,11 @@ Dos fronteras ayudan a decidir:
 | Núcleos atómicos | — | — | Protón, Núcleo de carbono, Núcleo de uranio, Radiación gamma |
 | Átomos y moléculas | — | Hélice de ADN, Hemoglobina, Anticuerpo, Transistor de un chip, Ribosoma, Rinovirus | Rayos X, Átomo de hidrógeno, Molécula de agua, Átomo de cesio, Fulereno C₆₀, Molécula de glucosa |
 | Vida microscópica | Bacteria E. coli, Glóbulo rojo, Grano de polen, Píxel de un móvil, Cabello humano | Coronavirus, Bacteriófago, Mitocondria | Luz ultravioleta, Luz visible |
-| Escala humana | Óvulo humano, Ácaro del polvo, Tardígrado, Grano de arena, Hormiga, Grano de arroz, Pelota de tenis, Teléfono móvil, Balón de fútbol, Gato doméstico, Ser humano, Coche, Elefante africano, Ballena azul, Airbus A380, Secuoya gigante, Estatua de la Libertad, Estación Espacial Internacional | Tiranosaurio rex | Moneda de 1 euro, Microondas, Onda de radio FM, Campo de fútbol |
+| Escala humana | Óvulo humano, Ácaro del polvo, Tardígrado, Grano de arena, Hormiga, Grano de arroz, Pelota de tenis, Teléfono móvil, Balón de fútbol, Gato doméstico, Ser humano, Coche, Elefante africano, Ballena azul, Airbus A380, Secuoya gigante, Estatua de la Libertad, Estación Espacial Internacional | Tiranosaurio rex | Moneda de un euro, Microondas, Onda de radio FM, Campo de fútbol |
 | Geografía y mundos pequeños | Gran Pirámide de Guiza, Torre Eiffel, Asteroide Bennu, Burj Khalifa, Monte Everest, Isla de Manhattan, Fobos, Monte Olimpo (Marte), Ceres, Península ibérica | — | Onda de radio AM, Fosa de las Marianas, Gran Barrera de Coral |
 | Lunas y planetas | Plutón, Luna, Mercurio, Ganímedes, Marte, Tierra, Neptuno, Saturno, Júpiter | — | Distancia Tierra–Luna |
-| Estrellas | Sol | Sirio A, Sagitario A*, Arturo, Aldebarán, Rigel, Betelgeuse, Stephenson 2-18, M87* | Unidad astronómica, Sistema solar, Un día luz, Heliosfera |
-| Vecindario estelar | Nebulosa del Cangrejo, Nebulosa de Orión | Nube de Oort | Un año luz, Distancia a Próxima Centauri, Burbuja Local |
+| Estrellas | Sol | Sirio A, Sagitario A*, Arturo, Aldebarán, Rigel, Betelgeuse, Stephenson 2-18, M87* | Unidad astronómica, Sistema solar, Día luz, Heliosfera |
+| Vecindario estelar | Nebulosa del Cangrejo, Nebulosa de Orión | Nube de Oort | Año luz, Distancia a Próxima Centauri, Burbuja Local |
 | Galaxias | Gran Nube de Magallanes, Galaxia de Andrómeda | Vía Láctea | Brazo de Orión, Distancia a Andrómeda |
 | Cosmos | Cúmulo de Virgo | Universo observable | Grupo Local, Vacío de Bootes, Supercúmulo de Laniakea, Gran Muralla de Hércules-Corona Boreal |
 
@@ -1663,7 +1663,7 @@ Son 37, en seis familias. Uno llevó prompt en el lote 12 y sigue sin imagen: el
 
 ### Medidas, no cosas (7)
 
-Longitud de Planck, Distancia Tierra–Luna, Unidad astronómica, Un día luz, Un año luz, Distancia a Próxima Centauri, Distancia a Andrómeda.
+Longitud de Planck, Distancia Tierra–Luna, Unidad astronómica, Día luz, Año luz, Distancia a Próxima Centauri, Distancia a Andrómeda.
 
 Una longitud o una distancia no tiene aspecto. Las distancias se dibujan como una cota entre dos extremos o como un rayo de luz que las recorre, y eso es exactamente lo que se mide. Desde el 13-12-2026 la cota va de borde a borde del cuadro y lleva en cada extremo su cuerpo, a su tamaño. La longitud de Planck lleva un esquema que no pretende ser un retrato; una imagen «bonita» de ella sería una invención.
 
@@ -1687,7 +1687,7 @@ Son modelos, y lo que cuentan es geometría exacta: cuántos átomos, cuántas c
 
 ### Una moneda, un campo, una profundidad y un mapa (4)
 
-Moneda de 1 euro, Campo de fútbol, Fosa de las Marianas, Gran Barrera de Coral.
+Moneda de un euro, Campo de fútbol, Fosa de las Marianas, Gran Barrera de Coral.
 
 La moneda lleva una cifra y un diseño que es de la Unión Europea (ver «Derechos y originalidad»): un generador inventa otra, y lo que cabe es una fotografía propia de la cara común. El campo de fútbol se probó en el lote 12 y salió un 16 % estrecho, con el círculo central grande: lo que cuenta de él son medidas, y se dibuja por código con las de la regla 1. La fosa es una profundidad y su icono, un corte con la escala y las zonas en su sitio. La Gran Barrera es un mapa: un generador inventa las costas, y se dibuja con los datos de Natural Earth.
 
@@ -1704,7 +1704,7 @@ Esto no es asesoramiento legal; es lo que he podido contrastar y lo que no.
 - **Parecidos.** Hay imágenes tan repetidas que un generador tiende a devolverlas: el coronavirus gris de espículas rojas de los CDC, la Vía Láctea de la NASA, el agujero negro del cine. Si una imagen se parece a una concreta y conocida, se descarta. Los prompts ya lo esquivan donde se puede (otros colores, otra vista).
 - **Marcas.** El coche y el teléfono son diseños inventados; el avión va sin librea; el balón y la pelota, sin marca.
 - **Torre Eiffel.** Según la sociedad que la gestiona, las imágenes de la torre de día son de dominio público, y lo que está protegido es su alumbrado (la iluminación dorada, los destellos, el faro). El prompt la pide sin ninguna luz encendida.
-- **Moneda de 1 euro.** Los derechos del diseño de la cara común son de la Unión Europea, que permite reproducirla en formatos sin relieve, como un dibujo, si no perjudica la imagen del euro. El problema no es legal: un generador no la reproduce, inventa otra con las cifras y las estrellas deformes. Por eso se queda el icono actual, que es un esquema.
+- **Moneda de un euro.** Los derechos del diseño de la cara común son de la Unión Europea, que permite reproducirla en formatos sin relieve, como un dibujo, si no perjudica la imagen del euro. El problema no es legal: un generador no la reproduce, inventa otra con las cifras y las estrellas deformes. Por eso se queda el icono actual, que es un esquema.
 - **Burj Khalifa.** Emaar pide autorización previa para usar imágenes de sus edificios en publicidad, medios y campañas de marca. Su política no habla de un dibujo propio con fin divulgativo; el prompt pide una torre «del tipo de», sin rótulos ni luces.
 - **Autoría y licencia.** `LICENSE-CONTENIDOS.md` decía que las ilustraciones son obra del autor y las publica con CC BY-SA 4.0. Con imágenes generadas había que comprobar que las condiciones del generador permiten publicarlas y darles otra licencia, y contar la autoría como es. Las condiciones de uso de OpenAI para Europa, actualizadas el 16 de enero de 2026, dicen que, entre OpenAI y quien usa el servicio y hasta donde la ley lo permita, lo generado es de quien lo usa, y que OpenAI le cede los derechos que pudiera tener; avisan de que otro usuario puede recibir un resultado parecido. La Oficina de Derechos de Autor de Estados Unidos concluyó en enero de 2025 que dar el prompt no basta para ser autor de la imagen; en España y en la Unión Europea no conozco un criterio asentado (sin contrastar). Desde la integración, `LICENSE-CONTENIDOS.md` dice qué imágenes son generadas, con qué herramienta y a partir de qué prompts, y las publica con la misma licencia en la medida en que haya derechos sobre ellas; en la exposición, la ficha de cada objeto dice que su imagen es generada.
 - **El principio de originalidad.** Las instrucciones del proyecto dicen que las ilustraciones son propias. Con esta tanda hay que matizarlo: generadas a partir de descripciones propias. El README lo dice ya así; el texto de las instrucciones del proyecto no se ha tocado.

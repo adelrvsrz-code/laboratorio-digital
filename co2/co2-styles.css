@@ -68,8 +68,8 @@ sub{font-size:.68em;line-height:0;position:relative;bottom:-.24em;vertical-align
 #cartela .x:hover{background:rgba(255,255,255,.1);color:var(--ink)}
 .btn{border-radius:999px;padding:8px 16px;border:1px solid transparent;background:var(--tint);color:#071020;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .3s}
 .btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
-.btn.ghost:hover{background:rgba(255,255,255,.08)}
-.btn:disabled{opacity:.35;cursor:default}
+.btn.ghost:where(:not(:disabled)):hover{background:rgba(255,255,255,.08)}
+.btn:disabled{opacity:.6;color:var(--dust);cursor:default}      /* apagado, pero se lee */
 
 /* pie: controles de la sala y lectura */
 .dock{position:fixed;left:0;right:0;bottom:0;padding:10px calc(18px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px));background:var(--void);border-top:1px solid var(--line);z-index:5;display:flex;flex-direction:column;gap:14px}      /* entre los centros de dos filas de controles, 44 px o más (base-controles.css) */
@@ -82,8 +82,8 @@ sub{font-size:.68em;line-height:0;position:relative;bottom:-.24em;vertical-align
 .campo output{font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:12ch;text-align:right}
 .campo .ib{width:36px;height:36px;margin-right:3px;color:var(--tint)}      /* 3 px: junto a la zona del mando, la suya no llegaba a 44 */
 .campo .ib[aria-pressed="true"]{color:#071020}
-#b-play .i-para,#b-play[aria-pressed="true"] .i-corre{display:none}
-#b-play[aria-pressed="true"] .i-para{display:block}
+#b-play svg.i-para,#b-play[aria-pressed="true"] svg.i-corre,#b-play span{display:none}
+#b-play[aria-pressed="true"] svg.i-para{display:block}
 #o-p{min-width:8ch}
 input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;width:120px;flex:1 1 120px;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}
@@ -95,9 +95,12 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 /* lo que dice de qué son las fichas de una fila, cuando no lo dicen ellas */
 .chips .rot{align-self:center;font-size:12.5px;color:var(--dust);white-space:nowrap;margin-right:2px}
 .chipb:hover{color:var(--ink);background:rgba(255,255,255,.06)}
-.chipb[aria-pressed="true"]{color:var(--ink);border-color:var(--tint);background:rgba(255,255,255,.1)}
-/* un interruptor: lleva una luz que dice si está puesto */
+/* de una fila de fichas (cuándo, cuánto, qué aire, qué hace el mar), la elegida va rellena, sin fundido y con la misma letra, para que
+   la fila no se mueva al pasar el tiempo. Un interruptor, en cambio, lleva una luz que dice si está puesto */
+.chipb:not(.conmuta){transition:none}
+.chipb[aria-pressed="true"]{background:var(--tint);border-color:transparent;color:#071020}
 .chipb.conmuta::before{content:"";width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor;flex:none}
+.chipb.conmuta[aria-pressed="true"]{color:var(--ink);border-color:var(--tint);background:rgba(255,255,255,.1)}
 .chipb.conmuta[aria-pressed="true"]::before{background:var(--tint);border-color:var(--tint)}
 .pie{display:flex;align-items:center;gap:20px}
 /* La lectura no se corta a media frase: donde tiene tope de alto, co2-app.js le quita frases enteras, las últimas,
@@ -138,7 +141,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 /* varios */
 #hint{position:fixed;left:50%;top:40%;transform:translate(-50%,0);background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13.5px;pointer-events:none;z-index:4;transition:opacity .6s;white-space:nowrap}
 #hint.off{opacity:0}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0;white-space:nowrap}      /* sin nowrap, cada palabra es un renglón, y quien recorre la página con un lector de pantalla las oye de una en una */
 
 /* en columna: pantalla estrecha, salvo la apaisada y baja, que es de las de abajo (la misma cuenta que hace co2-app.js) */
 @media (max-width:760px) and (min-height:560px),(max-width:760px) and (orientation:portrait){
@@ -168,6 +171,17 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .hito small{font-size:12px}
   #hint{white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 48px);border-radius:16px}
 }
+/* el botón que deja correr el tiempo dice lo que hace donde su rótulo no parte la fila en dos: entre 857 y 979 px, y desde 1 123 (medido
+   en las salas 1 y 2 y en los dos idiomas; aquí, con tres píxeles de holgura). Los dos rótulos ocupan el mismo sitio, para que el botón
+   no cambie de ancho al pulsarlo */
+@media (min-width:860px) and (max-width:976px),(min-width:1126px){
+  :root:not(.low) #b-play{display:inline-flex;align-items:center;justify-content:center;gap:5px;width:auto;padding:0 13px 0 8px}
+  :root:not(.low) #b-play span{display:grid;justify-items:center;font-size:13px;line-height:1;white-space:nowrap;color:var(--ink)}
+  :root:not(.low) #b-play[aria-pressed="true"] span{color:inherit}
+  #b-play b{grid-area:1/1;font-weight:600}
+  #b-play b.i-para,#b-play[aria-pressed="true"] b.i-corre{visibility:hidden}
+  #b-play[aria-pressed="true"] b.i-para{visibility:visible}
+}
 /* en un móvil el ancho es para el mando: «años después» ya lo dice la cifra, y sigue ahí para quien usa un lector de pantalla */
 @media (max-width:479px){
   #c-t label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -195,9 +209,11 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .ap1 .lectura{min-height:0;font-size:12.5px;line-height:18px}
 .ap1 #c-txt{font-size:13px;line-height:1.4}
 .ap1.con-cartela:not(.low) .salas{display:none}
-/* paso 2: la lectura, en tres líneas como mucho; con el recorrido, sin ella */
+/* paso 2: la lectura, en tres líneas como mucho; con el recorrido, sin ella. Quien no la ve la sigue teniendo entera, en el párrafo
+   escondido (.sr), y aquí tampoco se quita */
 .ap2 .lectura{max-height:54px}
-.ap2.con-cartela .pie{display:none}
+:is(.ap2,.low).con-cartela .pie{position:absolute;min-height:0}
+:is(.ap2,.low).con-cartela .pie>:not(.sr){display:none}
 /* paso 3: la lectura en dos líneas; con el recorrido, sin controles secundarios */
 .ap3 .lectura{max-height:36px}
 .ap3.con-cartela .sec{display:none}
@@ -220,12 +236,13 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .low .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0}
 .low .chips::-webkit-scrollbar{display:none}
 .low .chips .rot{display:none}
-.low .campo{min-width:0;flex:1 1 300px;max-width:420px}
+.low .campo{min-width:0;flex:1 1 278px;max-width:420px}      /* con 278 px de partida, las fichas de las salas 2 y 3 caben a su lado desde 640 de ancho */
 .low .campo label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .low #fechas,.low #aires{flex:100 1 120px;max-width:max-content}
 .low .lectura{min-height:0;font-size:12.5px;line-height:18px;max-height:18px}
-.low .hito{width:auto;max-width:46%;font-size:12.5px;line-height:18px;padding:0 0 0 10px;white-space:nowrap;border-left-width:1px}
+.low .hito{width:auto;font-size:12.5px;line-height:18px;padding:0 0 0 10px;white-space:nowrap;border-left-width:1px}
 .low .hito small{display:inline;font-size:12px}
+.low .hito.nada,.low .hito.fuera{display:none}      /* aquí su ancho es el de su texto, y sin él la lectura se queda con toda la línea: .fuera, si no caben los dos */
 .low .hito::after{inset:-18px 0 -8px}      /* debajo está el borde de la pantalla: su zona crece hacia arriba, donde no hay nada */
 /* Con el recorrido se retiran las salas, que la cartela ya lleva de una a otra, y la lectura. Y si hay ancho (560 px, la
    misma cuenta que hace co2-app.js), la cartela se pone de lado: una columna a la derecha, bajo las herramientas y hasta el
@@ -234,7 +251,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
    puesto); donde no, ocupa todo el alto, que también vale. Ajustada a su texto, la caja no se encoge sola hasta el hueco que
    hay (su alto mínimo es el del texto entero): el tope de alto es lo que la detiene antes del pie y hace que el texto se
    desplace. */
-.low.con-cartela .salas,.low.con-cartela .pie{display:none}
+.low.con-cartela .salas{display:none}
 .low #cartela.open{grid-template-areas:"cab nav" "txt txt";padding:8px 8px 8px 12px}
 .low #c-tit{font-size:15.5px}
 .low #c-txt{font-size:13px;line-height:1.4}

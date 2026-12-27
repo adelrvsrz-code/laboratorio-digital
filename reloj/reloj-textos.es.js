@@ -43,7 +43,9 @@ const T = {
     'sala.relojes': 'Los relojes',
     'sala.posicion': 'La posición',
     'pausa': 'Pausa',
-    'pausa.tip': 'Parar o reanudar los relojes (espacio)',
+    'pausa.tip': 'Parar los relojes (espacio)',
+    'seguir': 'Seguir',
+    'seguir.tip': 'Reanudar los relojes (espacio)',
 
     'altura': 'Altura',
     'orbitas': 'Órbitas con nombre',
@@ -56,6 +58,9 @@ const T = {
 
     'cv.tierra': 'Reloj en tierra',
     'cv.orbita': 'Reloj en órbita',
+    'cv.pausa': 'en pausa',
+    'cv.acumulado': 'acumulado',
+    'cv.acumulados': 'acumulados',
     'cv.escala': 'a escala',
     'cv.aldia': 'µs al día',
     'cv.altura': 'por la altura',
@@ -89,6 +94,9 @@ const T = {
     paso: (i, total) => `${i} de ${total}`,
     mayus: s => s.charAt(0).toUpperCase() + s.slice(1),
     transcurrido: (d, h) => d === '0' ? `${h} h` : `${d} d ${h} h`,
+    cvPaso: t => `un día cada ${t}`,
+    cvPasoC: t => `1 d = ${t}`,
+    cvAlDia: neto => `${neto} al día`,
     cvFix: err => `te sitúa a ${err}`,
     cvHora: dt => `hora del receptor: ${dt} adelantada`,
     altura: h => `${h} sobre el ecuador`,
@@ -107,6 +115,13 @@ const T = {
     lecReal: err => `Un receptor real acierta la posición, con un error de unos ${err}.`,
     lecRealBien: () => 'Un receptor real acierta la posición, con menos de un centímetro de error.',
     lecAchaca: dt => `Lo achaca todo a su propio reloj y da la hora con ${dt} de adelanto.`,
+
+    /* lo que solo dice el dibujo, para quien no lo ve: va detrás de la lectura, en un párrafo escondido */
+    masPaso: t => `En el dibujo, un día pasa en ${t}; junto al reloj en órbita va lo que lleva acumulado desde que se pusieron en hora.`,
+    masQuieto: () => 'El dibujo enseña lo que marcan los dos relojes al cabo de un día.',
+    masCurva: (h, max) => `Por debajo de ${h} de altura, un reloj en órbita atrasa; por encima, adelanta, y cada kilómetro de más añade menos: ni uno quieto muy lejos de la Tierra pasaría de ${max} al día.`,
+    masMovil: r => `Un móvil a cielo abierto suele acertar dentro de un círculo de ${r} de radio.`,
+    masHora: () => 'La hora que da ese receptor es exacta.',
   },
 
   orbitas: {

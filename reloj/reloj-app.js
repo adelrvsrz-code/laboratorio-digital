@@ -34,8 +34,9 @@ const A_SIS = ORB.find(o => o.id === SISTEMA).a, NETO_SIS = FIS.ritmo(A_SIS).net
 const SATS = SATELITES.map(o => ({ fi: o.fi * DEG, s: o.s }));
 const SEG = Object.fromEntries(TIEMPOS.map(o => [o.id, o.s]));
 const DEC = Math.log(TIEMPO.max / TIEMPO.min);
-const aMando = t => Math.round(TIEMPO.pasos * Math.log(t / TIEMPO.min) / DEC);           /* el mando del tiempo es logarítmico */
-const deMando = u => TIEMPO.min * Math.exp(DEC * u / TIEMPO.pasos);
+/* El mando del tiempo es logarítmico, y en el sitio de un tiempo con nombre da ese, exacto */
+const aMando = t => Math.round(TIEMPO.pasos * Math.log(t / TIEMPO.min) / DEC);
+const deMando = u => (TIEMPOS.find(o => aMando(o.s) === u) || { s: TIEMPO.min * Math.exp(DEC * u / TIEMPO.pasos) }).s;
 /* el menor de lista·10^k que no baja de x, y el mayor que no pasa de x */
 function bonito(x, lista, abajo) {
   const k = Math.floor(Math.log10(x)), c = [];
@@ -46,12 +47,14 @@ function bonito(x, lista, abajo) {
 
 /* ---------- estado ---------- */
 /* Sala 1: h, altura de la órbita en km sobre el ecuador; pausa, si los relojes están parados. Sala 2: t, segundos que
-   llevan los relojes de los satélites sin corregir; rx, qué reloj lleva el receptor. */
+   llevan los relojes de los satélites sin corregir; rx, qué reloj lleva el receptor. mio, lo que había al abrir el recorrido;
+   hash y todo, lo que dice la dirección y lo que se guarda con ella; dicho, lo último que se ha dicho en voz alta, o está por
+   decir. */
 const S = {
   W: 1, H: 1, mob: false, low: false, vista: 'relojes',
   h: ALT[ALTURA.inicial], pausa: false,
   t: SEG[TIEMPO.inicial], rx: RECEPTORES[0],
-  paso: -1, dirty: true, guardar: 0, listo: false, hash: null, voz2: 0,
+  paso: -1, mio: null, dirty: true, guardar: 0, listo: false, hash: null, todo: null, voz: 0, dicho: '',
   cajas: [0, 0], remide: 0,                 /* dónde acababa la cabecera y empezaba el pie en la última medida */
 };
 /* los relojes del dibujo de la sala 1: T, segundos que ha marcado el de tierra desde que se pusieron en hora; d, lo que
@@ -108,6 +111,7 @@ function measure(apretar) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   disponer();
   if (hint) hint.style.top = Math.max(G.top + 4, (G.top + G.bot) / 2 - 18) + 'px';
+  if (apretar !== true) elegidasALaVista();      /* la fila de fichas puede haberse estrechado */
   S.dirty = true;
 }
 /* Reparte el hueco. Sala 1: la órbita a escala (o), los dos relojes (rel) y la gráfica (g); si la pantalla es ancha, la
@@ -117,15 +121,16 @@ function disponer() {
   const w = G.xR - G.xL, h = G.bot - G.top, ancho = w >= 560 && w >= h * 1.25;
   if (S.vista === 'relojes') {
     if (ancho) {
-      const hr = h >= 210 ? 58 : 0, lado = Math.max(60, Math.min(h - hr, w * .38, 440)), y0 = G.top + (h - hr - lado) / 2;
-      L.rel = hr ? { x: G.xL, y: y0, w: lado, h: hr } : null;
+      /* los relojes, en dos filas si caben con su nota detrás; si no, cada uno en dos renglones, que piden más alto */
+      const hueco = clamp(w * .04, 18, 52), queda = alto => Math.max(60, Math.min(h - alto, w * .38, 440)), filas = filasRel() <= queda(58) + hueco - 10;
+      const hr = h < 210 ? 0 : filas ? 58 : 76, lado = queda(hr), y0 = G.top + (h - hr - lado) / 2, gx = G.xL + lado + hueco, gh = Math.min(h, 420);
+      L.rel = hr ? { x: G.xL, y: y0, w: gx - 10 - G.xL, h: hr, filas } : null;      /* más ancho que la órbita: hasta la gráfica */
       L.o = { x: G.xL, y: y0 + hr, w: lado, h: lado };
-      const gx = G.xL + lado + clamp(w * .04, 18, 52), gh = Math.min(h, 420);
       L.g = { x: gx, y: G.top + (h - gh) / 2, w: G.xR - gx, h: gh };
     } else {
       const lado = h >= 250 ? Math.round(clamp(h * .42, 92, Math.min(w * .5, 280))) : 0;
       L.o = lado ? { x: G.xR - lado, y: G.top, w: lado, h: lado } : null;
-      L.rel = lado ? { x: G.xL, y: G.top + 4, w: w - lado - 10, h: lado - 4 } : null;
+      L.rel = lado ? { x: G.xL, y: G.top + 4, w: w - lado - 10, h: lado - 4, filas: false } : null;
       L.g = { x: G.xL, y: G.top + (lado ? lado + 10 : 0), w, h: h - (lado ? lado + 10 : 0) };
     }
     return;
@@ -144,6 +149,7 @@ function disponer() {
 
 /* ---------- dibujo ---------- */
 const fuente = (px, peso) => { ctx.font = `${peso || 500} ${px}px ${FT}`; };
+const anchoDe = (px, peso, s) => { fuente(px, peso); return ctx.measureText(s).width; };
 function rotulo(s, x, y, col, al, base) { ctx.fillStyle = col; ctx.textAlign = al || 'left'; ctx.textBaseline = base || 'alphabetic'; ctx.fillText(s, x, y); }
 function linea(x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
 function circulo(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke(); }
@@ -154,30 +160,41 @@ function punto(x, y, r, col, aro) {
 
 /* Sala 1, los dos relojes: lo que ha marcado el de tierra desde que se pusieron en hora y lo que marca el de órbita,
    que es lo mismo más (o menos) lo que le lleva. Una fila cada uno si cabe; si no, el rótulo encima de la cifra, y si
-   ni así cabe la del reloj en órbita, de ella solo la diferencia. */
+   ni así cabe la del reloj en órbita, de ella solo la diferencia. Cada uno lleva una nota en pequeño con lo que hace falta
+   para leerlo: el de tierra, a qué paso va el dibujo, o que está en pausa; el de órbita, que la diferencia es lo acumulado,
+   no lo de cada día, que es lo que da la gráfica. Con movimiento reducido no corre nada: es lo que marcan al cabo de un día. */
+const rotuloRel = () => Math.max(anchoDe(12.5, 500, T.ui['cv.tierra']), anchoDe(12.5, 500, T.ui['cv.orbita'])) + 14;
+/* las cifras más anchas a las que llega el reloj en órbita en el día d, con ceros, que son los más anchos de su letra: la nota va
+   detrás de ese sitio, y así no baila con cada cifra */
+const cifrasRel = d => (T.f.transcurrido(d ? String(d).replace(/\d/g, '9') : '0', '99') + ' ' + F.fmtMicro(d < 1 ? 99.9e-6 : d < 21 ? 999.9e-6 : 9999.9e-6, 1, true, true)).replace(/9/g, '0');
+const pasoRel = () => { const s = F.fmtTimeSym(SIM.dia); return [T.f.cvPaso(s), T.f.cvPasoC(s)]; };
+/* lo que ocupan en dos filas durante las tres primeras semanas del dibujo, con la nota más corta */
+const filasRel = () => rotuloRel() + anchoDe(19, 700, cifrasRel(20)) + 10 + Math.max(...[pasoRel()[1], T.ui['cv.pausa'], T.ui['cv.acumulados']].map(s => anchoDe(11.5, 500, s)));
 function dibRelojes() {
   const o = L.rel; if (!o) return;
   const tint = TINTE.relojes, d = Math.floor(R.T / DIA + 1e-9), h = Math.floor((R.T - d * DIA) / 3600 + 1e-9);
   const tierra = reduced ? lapso(R.T) : T.f.transcurrido(F.num(String(d)), String(h));
   const dif = Math.abs(R.d) < .05e-6 ? '' : F.fmtMicro(R.d, 1, true, true);
-  const a1 = T.ui['cv.tierra'], a2 = T.ui['cv.orbita'];
-  fuente(12.5); const wl = Math.max(ctx.measureText(a1).width, ctx.measureText(a2).width) + 14;
-  const ancho = (px, s) => { fuente(px, 700); return ctx.measureText(s).width; };
+  const a1 = T.ui['cv.tierra'], a2 = T.ui['cv.orbita'], paso = reduced ? [] : S.pausa ? [T.ui['cv.pausa']] : pasoRel();
   /* el de órbita: la hora del de tierra en blanco y la diferencia en color */
   const orbita = (x, y, px, todo) => {
     fuente(px, 700);
     if (todo) { rotulo(tierra, x, y, TINTA); if (dif) rotulo(dif, x + ctx.measureText(tierra + ' ').width, y, tint); }
     else rotulo(dif || tierra, x, y, dif ? tint : TINTA);
   };
-  const entero = px => ancho(px, tierra + ' ' + (dif || '')), holgura = px => ancho(px, tierra + ' +888,8 µs');
-  if (wl + holgura(19) <= o.w && o.h < 80) {
-    const y1 = o.y + o.h / 2 - 7, y2 = y1 + 27;
+  /* la nota: de varias maneras de decirlo, de más larga a más corta, la primera que cabe a la derecha de x; si ninguna, nada */
+  const nota = (l, x, y, col) => { const q = l.find(s => x + ctx.measureText(s).width <= o.x + o.w); if (q) rotulo(q, x, y, col); };
+  if (o.filas) {
+    const wl = rotuloRel(), x = o.x + wl + anchoDe(19, 700, cifrasRel(d)) + 10, y1 = o.y + o.h / 2 - 7, y2 = y1 + 27;
     fuente(12.5); rotulo(a1, o.x, y1, TENUE); rotulo(a2, o.x, y2, TENUE);
     fuente(19, 700); rotulo(tierra, o.x + wl, y1, TINTA); orbita(o.x + wl, y2, 19, true);
+    fuente(11.5); nota(paso, x, y1, TENUE); if (dif && !reduced) nota([T.ui['cv.acumulados']], x, y2, tint);
   } else {
-    const paso = clamp((o.h - 6) / 4, 19, 25), px = clamp(paso - 2, 17, 20), y = o.y + 13;
-    fuente(12); rotulo(a1, o.x, y, TENUE); rotulo(a2, o.x, y + paso * 2.1, TENUE);
-    fuente(px, 700); rotulo(tierra, o.x, y + paso, TINTA); orbita(o.x, y + paso * 3.1, px, holgura(px) <= o.w);
+    const alto = clamp((o.h - 6) / 4, 19, 25), px = clamp(alto - 2, 17, 20), y = o.y + 13, y2 = y + alto * 2.1;
+    fuente(12); rotulo(a1, o.x, y, TENUE); rotulo(a2, o.x, y2, TENUE);
+    nota(paso.map(s => ' · ' + s), o.x + ctx.measureText(a1).width, y, TENUE);
+    if (!reduced) nota([' · ' + T.ui['cv.acumulado']], o.x + ctx.measureText(a2).width, y2, tint);
+    fuente(px, 700); rotulo(tierra, o.x, y + alto, TINTA); orbita(o.x, y + alto * 3.1, px, anchoDe(px, 700, tierra + ' +888,8 µs') <= o.w);
   }
 }
 /* Sala 1, la órbita: la Tierra desde encima del polo y la órbita del satélite, a escala. El punto blanco es el reloj
@@ -196,7 +213,7 @@ function dibOrbita() {
   punto(gx, gy, Math.max(2.2, Math.min(3.4, rT * .16)), '#eef0ff', FONDO);
   const sx = cx + rS * Math.cos(R.ang), sy = cy - rS * Math.sin(R.ang);
   punto(sx, sy, 5, tint, FONDO);
-  fuente(10.5); if (o.w >= 150) rotulo(T.ui['cv.escala'], o.x + o.w - 2, o.y + o.h - 3, hexA('#99a2cc', .8), 'right');
+  fuente(10.5); if (o.w >= 120) rotulo(T.ui['cv.escala'], o.x + o.w - 2, o.y + o.h - 3, hexA('#99a2cc', .8), 'right');
 }
 /* Sala 1, la gráfica: lo que adelanta (hacia arriba) o atrasa el reloj en órbita cada día, frente a la altura. En
    azul, la parte de la gravedad; en naranja, la de la velocidad; en blanco, la suma. La línea vertical es la órbita
@@ -210,15 +227,15 @@ function dibGrafica() {
   const yDe = (x, k) => Y(us(en(hDe(x))[k]));                      /* por dónde pasa cada curva en ese punto del eje */
   L.gx = px; L.gw = pw;
   ctx.setLineDash([]); ctx.lineCap = 'butt'; ctx.lineJoin = 'round'; ctx.lineWidth = 1;
-  /* los rótulos ya puestos: cajas [x0, y0, x1, y1] */
-  const cajas = [];
+  /* los rótulos ya puestos: cajas [x0, y0, x1, y1], y lo que dice cada uno, que se escribe al final */
+  const cajas = [], escritos = [];
   const libre = (x0, y0, x1, y1) => !cajas.some(c => x0 < c[2] + 6 && x1 > c[0] - 6 && y0 < c[3] + 2 && y1 > c[1] - 2);
-  /* escribe s con la esquina izquierda de su línea de base en (x0, yb) si no pisa nada y cabe en la gráfica */
+  /* pone s con la esquina izquierda de su línea de base en (x0, yb) si no pisa nada y cabe en la gráfica */
   const pon = (s, x0, yb, col, dentro) => {
     const w = ctx.measureText(s).width, c = [x0, yb - 10, x0 + w, yb + 3];
     if (dentro !== false && (c[0] < px + 1 || c[2] > px + pw || c[1] < py - 2 || c[3] > py + ph)) return false;
     if (!libre(...c)) return false;
-    cajas.push(c); rotulo(s, x0, yb, col); return true;
+    cajas.push(c); escritos.push([ctx.font, s, x0, yb, col]); return true;
   };
   /* rejilla y ejes */
   fuente(10.5);
@@ -253,23 +270,19 @@ function dibGrafica() {
   /* la órbita elegida: una línea, un punto en cada curva y, al lado que quepan, sus cifras, separadas para que no se pisen */
   const xm = X(S.h), r = D.r;
   ctx.strokeStyle = hexA(tint, .55); ctx.lineWidth = 1.2; linea(xm, py, xm, py + ph);
-  const marcas = [['grav', SUBE, 12, 500], ['neto', '#eef0ff', 13, 700], ['vel', MAL, 12, 500]].map(([k, col, tam, peso]) => {
-    const s = conSigno(r[k]); fuente(tam, peso);
-    return { y: Y(us(r[k])), col, tam, peso, s, w: ctx.measureText(s).width };
-  });
-  const wm = Math.max(...marcas.map(m => m.w)), der = xm + 15 + wm + 5 <= px + pw;
+  const marcas = [['grav', SUBE, 12, 500], ['neto', '#eef0ff', 13, 700], ['vel', MAL, 12, 500]].map(([k, col, tam, peso]) => ({ y: Y(us(r[k])), col, tam, peso, s: conSigno(r[k]), w: 0 }));
   const orden = [0, 1, 2].sort((a, b) => marcas[a].y - marcas[b].y), yr = marcas.map(m => m.y);
   for (let j = 1; j < 3; j++) if (yr[orden[j]] - yr[orden[j - 1]] < 20) yr[orden[j]] = yr[orden[j - 1]] + 20;
   yr[orden[2]] = Math.min(yr[orden[2]], py + ph - 10);
   for (let j = 1; j >= 0; j--) yr[orden[j]] = Math.min(yr[orden[j]], yr[orden[j + 1]] - 20);
-  marcas.forEach((m, i) => cajas.push(der ? [xm - 6, yr[i] - 9, xm + 15 + m.w + 5, yr[i] + 9] : [xm - 15 - m.w - 5, yr[i] - 9, xm + 6, yr[i] + 9]));
-  /* encima de la línea, el nombre de la órbita o su altura */
-  fuente(11.5, 600);
-  { const s = D.orb ? T.f.mayus(T.orbitas[D.orb]) : largo(S.h * 1e3), w = ctx.measureText(s).width; pon(s, clamp(xm - w / 2, Math.max(px, xTit), px + pw - w), py - 6, tint, false); }
-  fuente(10.5); if (pw >= 250) { const s = T.ui['cv.lejos']; pon(s, px + pw - 2 - ctx.measureText(s).width, yL - 5, hexA('#99a2cc', .85), false); }
-  /* qué es cada curva: las tres a la misma altura del eje, donde no estorben a las cifras. Sobre una curva que sube,
-     el rótulo de encima se apoya en su extremo derecho y el de debajo, en el izquierdo */
-  if (pw >= 230 && ph >= 120) {
+  /* los rótulos que hacen sitio a esas cifras: encima de la línea, el nombre de la órbita o su altura; el del techo; y qué es cada
+     curva, las tres a la misma altura del eje. Sobre una curva que sube, el rótulo de encima se apoya en su extremo derecho y el de
+     debajo, en el izquierdo. Devuelve si han cabido los de las curvas */
+  const rotular = () => {
+    fuente(11.5, 600);
+    { const s = D.orb ? T.f.mayus(T.orbitas[D.orb]) : largo(S.h * 1e3), w = ctx.measureText(s).width; pon(s, clamp(xm - w / 2, Math.max(px, xTit), px + pw - w), py - 6, tint, false); }
+    fuente(10.5); if (pw >= 250) { const s = T.ui['cv.lejos']; pon(s, px + pw - 2 - ctx.measureText(s).width, yL - 5, hexA('#99a2cc', .85), false); }
+    if (pw < 230 || ph < 120) return false;
     fuente(11);
     const nom = [T.ui['cv.altura'], T.ui['cv.total'], T.ui['cv.velocidad']], ws = nom.map(s => ctx.measureText(s).width);
     for (const q of [.8, .31, .56]) {
@@ -278,8 +291,17 @@ function dibGrafica() {
       yb[1] = yDe(xr, 'neto') - 16 >= yDe(x0[1], 'grav') + 5 ? yDe(xr, 'neto') - 6 : yDe(x0[1], 'neto') + 14;
       if (!nom.every((s, i) => x0[i] > px + 2 && yb[i] + 3 < py + ph && libre(x0[i], yb[i] - 10, xr, yb[i] + 3))) continue;
       [hexA(SUBE, .95), TINTA, hexA(MAL, .95)].forEach((col, i) => pon(nom[i], x0[i], yb[i], col));
-      break;
+      return true;
     }
+    return false;
+  };
+  /* la cifra de la suma dice además que es lo de cada día, salvo que sea eso lo que no deja sitio a los nombres de las curvas */
+  const suma = marcas[1].s, larga = pw >= 230 ? T.f.cvAlDia(suma) : suma; let der = true;
+  for (const s of [larga, suma, larga]) {
+    cajas.length = escritos.length = 0; marcas[1].s = s; for (const m of marcas) { fuente(m.tam, m.peso); m.w = ctx.measureText(m.s).width; }
+    der = xm + 15 + Math.max(...marcas.map(m => m.w)) + 5 <= px + pw;
+    marcas.forEach((m, i) => cajas.push(der ? [xm - 6, yr[i] - 9, xm + 15 + m.w + 5, yr[i] + 9] : [xm - 15 - m.w - 5, yr[i] - 9, xm + 6, yr[i] + 9]));
+    if (rotular()) break;
   }
   /* las órbitas con nombre: un punto sobre la suma y, donde cabe, su nombre: debajo de la curva blanca; la que está
      en el equilibrio, bajo el eje; la que atrasa, debajo de la naranja */
@@ -293,6 +315,7 @@ function dibGrafica() {
     else if (u < -8) pon(s, x0, yDe(x0, 'vel') + 15, hexA('#99a2cc', .9));
     else pon(s, x + 8, y + 15, hexA('#99a2cc', .9));
   }
+  for (const [f, ...r] of escritos) { ctx.font = f; rotulo(...r); }
   /* las cifras de la órbita elegida, cada una en su pastilla para que la curva no la cruce */
   marcas.forEach((m, i) => {
     const x0 = der ? xm + 10 : xm - 10 - m.w - 10, alto = 18;
@@ -394,7 +417,7 @@ const rAltura = $('#r-altura'), rTiempo = $('#r-tiempo'), bPausa = $('#b-pausa')
 let CH_ORB = [], CH_T = [];
 const seg = (sel, v) => { for (const b of $$(sel + ' button')) b.setAttribute('aria-pressed', b.dataset.v === v); };
 function montarControles() {
-  $('#orbitas').innerHTML = ORB.map(o => `<button type="button" class="chipb" data-v="${o.id}" aria-pressed="false">${esc(T.orbitas[o.id])}</button>`).join('');
+  $('#orbitas').innerHTML = ORB.map(o => `<button type="button" class="chipb" data-v="${o.id}" aria-pressed="false">${esc(T.f.mayus(T.orbitas[o.id]))}</button>`).join('');
   $('#tiempos').innerHTML = TIEMPOS.map(o => `<button type="button" class="chipb" data-v="${o.id}" aria-pressed="false">${esc(T.tiempos[o.id])}</button>`).join('');
   CH_ORB = $$('#orbitas .chipb'); CH_T = $$('#tiempos .chipb');
   rAltura.min = ALTURA.min; rAltura.max = ALTURA.max; rAltura.step = ALTURA.paso;
@@ -411,6 +434,7 @@ function aLaVista(c) {
   const a = c.offsetLeft - p.offsetLeft, b = a + c.offsetWidth;
   if (a < p.scrollLeft + 8) p.scrollLeft = a - 8; else if (b > p.scrollLeft + p.clientWidth - 8) p.scrollLeft = b - p.clientWidth + 8;
 }
+const elegidasALaVista = () => { for (const c of CH_ORB.concat(CH_T)) if (c.getAttribute('aria-pressed') === 'true') aLaVista(c); };
 const tiempoNombre = () => (TIEMPOS.find(o => Math.abs(o.s - S.t) < 1e-6 * o.s) || {}).id;
 
 function lectura() {
@@ -423,16 +447,36 @@ function lectura() {
   if (S.rx !== 'real') return [corta, T.f.lecPerfecto(unos(D.err)), T.f.lecAdelanto(lapso(D.dt))];
   return [D.err < .01 ? T.f.lecRealBien() : T.f.lecReal(unos(D.err)), T.f.lecAchaca(lapso(D.dt)), corta];
 }
+/* Lo que está en el dibujo y no en la lectura ni en los controles, para quien no lo ve: en la sala 1, a qué paso corre y qué dice la
+   curva del resto de las alturas; en la 2, el círculo del móvil y, si la lectura no la da, la hora del receptor. Es lo mismo en
+   todas las pantallas, aunque en alguna no quepa su rótulo. */
+function soloDibujo() {
+  if (S.vista === 'relojes') return [reduced ? T.f.masQuieto() : T.f.masPaso(lapso(SIM.dia)), T.f.masCurva(largo(Math.round(ALT.cruce) * 1e3), alDia(FIS.LEJOS))];
+  return [T.f.masMovil(largo(MOVIL))].concat(S.rx === 'real' ? [] : T.f.masHora());
+}
 /* La primera frase es el titular: lo principal de la escena, con su cifra. Donde la lectura tiene tope de alto (las
    pantallas bajas y los pasos de aprieto), no se corta a media frase: detrás del titular van, por orden, las frases que
-   caben enteras. Entera se le dice siempre a quien usa un lector de pantalla. */
-let frases = [''];
-const escribir = l => { txt($('#lec-t'), l[0]); txt($('#lec-d'), l.slice(1).join(' ')); }, sobra = () => lecturaEl.scrollHeight > lecturaEl.clientHeight + 1;
+   caben enteras. Para quien usa un lector de pantalla no se pierde nada: lo que no está en la lectura, porque no cabe o
+   porque solo lo dice el dibujo, va detrás de ella en un párrafo que no se ve (#lec-mas), sin repetir nada; y si el
+   recorrido la retira, va ahí entera. */
+let frases = [''], dibujadas = [];
+const masEl = $('#lec-mas'), escribir = l => { txt($('#lec-t'), l[0]); txt($('#lec-d'), l.slice(1).join(' ')); }, sobra = () => lecturaEl.scrollHeight > lecturaEl.clientHeight + 1;
 function ajustarLectura() {
-  escribir(frases); if (!sobra()) return;
-  let l = [frases[0]];
-  for (const f of frases.slice(1)) { escribir(l.concat(f)); if (!sobra()) l = l.concat(f); }
-  escribir(l);
+  let l = frases; escribir(l);
+  if (sobra()) {
+    l = [frases[0]];
+    for (const f of frases.slice(1)) { escribir(l.concat(f)); if (!sobra()) l = l.concat(f); }
+    escribir(l);
+  }
+  const vista = lecturaEl.getClientRects().length ? l : [], mas = frases.filter(f => !vista.includes(f)).concat(dibujadas).join(' ');
+  masEl.hidden = !mas; txt(masEl, mas);
+}
+/* Lo que se oye es lo que se ve. La región viva se vacía en cuanto algo cambia, dice la lectura entera cuando el cambio se
+   asienta y se vacía a los cinco segundos, para que no quede en la página un segundo pie escondido. Al abrir no dice nada,
+   que la lectura ya está ahí. */
+function decir(s) {
+  if (s === S.dicho) return; const voz = $('#live'); S.dicho = s; clearTimeout(S.voz); txt(voz, '');
+  if (s && S.listo) S.voz = setTimeout(() => { txt(voz, s); S.voz = setTimeout(() => txt(voz, ''), 5000); }, 700);
 }
 
 function pintar() {
@@ -446,10 +490,8 @@ function pintar() {
     for (const c of CH_T) { const on = c.dataset.v === n; if (on && c.getAttribute('aria-pressed') !== 'true') aLaVista(c); c.setAttribute('aria-pressed', on); }
     seg('#s-rx', S.rx);
   }
-  bPausa.setAttribute('aria-pressed', S.pausa);
-  frases = lectura(); ajustarLectura();
-  const s = frases.join(' ');
-  clearTimeout(S.voz2); S.voz2 = setTimeout(() => txt($('#live'), s), 700);        /* se anuncia cuando el cambio se asienta */
+  bPausa.classList.toggle('parado', S.pausa); bPausa.title = S.pausa ? T.ui['seguir.tip'] : T.ui['pausa.tip'];
+  frases = lectura(); dibujadas = soloDibujo(); ajustarLectura(); decir(frases.join(' '));
 }
 
 function setVista(v) {
@@ -458,59 +500,87 @@ function setVista(v) {
   dock.setAttribute('aria-labelledby', 't-' + v);
   stage.className = v === 'relojes' ? 'mano' : '';
   if (v !== 'relojes') quitarPista();
-  derivar(); pintar(); measure(); recalc();
+  sincronizar(); derivar(); pintar(); measure(); recalc();
 }
 function enHora() { if (!reduced) { R.T = 0; R.d = 0; } S.dirty = true; }
 function pausar(on) { S.pausa = !reduced && on; S.dirty = true; pintar(); }
 
 /* ---------- recorrido guiado ---------- */
+/* Cada parada pone su sala y lo que haga falta de ella, y los relojes empiezan en hora. Es un paseo: al abrirlo se aparta lo que
+   había (S.mio), con los relojes del dibujo y la pausa, que vuelve al cerrarlo o al terminarlo; mientras dura no se guarda nada. */
 function irPaso(i) {
-  const p = RECORRIDO[i], t = T.pasos[p.id]; S.paso = i;
+  const p = RECORRIDO[i], t = T.pasos[p.id], nuevo = S.paso < 0;
+  if (nuevo) { if (S.guardar) guardar(); S.mio = { vista: S.vista, h: S.h, t: S.t, rx: S.rx, pausa: S.pausa, reloj: { T: R.T, d: R.d, ang: R.ang, gir: R.gir } }; enHora(); }
+  S.paso = i;
   if (p.orb) { if (S.h !== ALT[p.orb]) { S.h = ALT[p.orb]; enHora(); } S.pausa = false; }
   if (p.t) S.t = SEG[p.t];
   if (p.rx) S.rx = p.rx;
   txt($('#c-num'), T.f.paso(i + 1, RECORRIDO.length)); txt($('#c-tit'), t.n); txt($('#c-txt'), prose(t.d));
   $('#c-prev').disabled = i === 0; txt($('#c-next'), i === RECORRIDO.length - 1 ? T.ui['fin'] : T.ui['siguiente']);
   cartela.classList.add('open'); root.classList.add('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'true');
-  quitarPista(); sincronizar(); setVista(p.vista);
+  quitarPista(); setVista(p.vista); if (nuevo) $('#c-next').focus({ preventScroll: true });           /* el foco entra en la cartela y, al cerrarla, vuelve a su botón */
 }
-function cerrarRecorrido() { if (S.paso < 0) return; S.paso = -1; cartela.classList.remove('open'); root.classList.remove('con-cartela'); $('#b-tour').setAttribute('aria-pressed', 'false'); measure(); }
+/* sigue: si se cierra para ir a otro sitio (una pestaña, un enlace) y lo que se ve lo pone quien lo cierra */
+function cerrarRecorrido(sigue) {
+  if (S.paso < 0) return; const { vista, reloj, ...mio } = S.mio, b = $('#b-tour'), dentro = cartela.contains(document.activeElement);
+  Object.assign(S, mio, { mio: null, paso: -1 }); Object.assign(R, reloj);
+  cartela.classList.remove('open'); root.classList.remove('con-cartela'); b.setAttribute('aria-pressed', 'false');
+  if (sigue !== true) { setVista(vista); corregirHash(location.hash.slice(1)); }
+  if (sigue !== true || dentro) b.focus({ preventScroll: true });
+}
+/* a otra sala desde las pestañas o el teclado: si está abierto el recorrido, se acaba */
+function irSala(v) { cerrarRecorrido(true); setVista(v); }
 const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irPaso(S.paso + 1);
 
 /* ---------- enlace y memoria ---------- */
-/* El estado es una cadena: la vista y, tras «&», lo que no vale lo de siempre. Va en el hash (#posicion&t=3600&rx=real)
-   y, igual, en localStorage. h: altura de la órbita, en km; t: segundos sin corregir; rx: el receptor. */
-const mil = x => String(Math.round(x * 1000) / 1000);
-function estado() {
-  const p = [S.vista];
-  if (Math.abs(S.h - ALT[ALTURA.inicial]) > 1e-9) p.push('h=' + mil(S.h));
-  if (Math.abs(S.t - SEG[TIEMPO.inicial]) > 1e-9) p.push('t=' + mil(S.t));
-  if (S.rx !== RECEPTORES[0]) p.push('rx=' + S.rx);
+/* El estado es una cadena: la vista y, tras «&», lo que no vale lo de siempre. Va en el hash (#posicion&t=3600&rx=real), con lo de la
+   sala que se ve y nada más; y en localStorage y con la entrada del historial, que no se comparte, con lo de las dos (todo): así, al
+   volver o al recargar no se pierde nada. h: altura de la órbita, en kilómetros enteros, en la sala 1; t: segundos sin corregir, y
+   rx: el receptor, en la 2. */
+function estado(todo) {
+  const p = [S.vista], en = v => todo === true || S.vista === v;
+  if (en('relojes') && S.h !== ALT[ALTURA.inicial]) p.push('h=' + Math.round(S.h));
+  if (en('posicion') && S.t !== SEG[TIEMPO.inicial]) p.push('t=' + S.t);
+  if (en('posicion') && S.rx !== RECEPTORES[0]) p.push('rx=' + S.rx);
   return p.join('&');
 }
 function leer(str) {
   if (!str) return null;
   const [v, ...resto] = str.split('&'); if (!VISTAS.includes(v)) return null;
-  const o = { vista: v };
+  const o = Object.create(null); o.vista = v;
   for (const kv of resto) { const i = kv.indexOf('='); if (i > 0) o[kv.slice(0, i)] = kv.slice(i + 1); }
   return o;
 }
-/* un valor que viene redondeado en el enlace vuelve a ser el exacto si era uno con nombre */
+/* Las alturas van de kilómetro en kilómetro y los tiempos, de milésima en milésima de segundo, igual en el mando, con el puntero y en un
+   enlace. El valor que se lee como el de una órbita o un tiempo con nombre es el suyo, exacto: 20184 es GPS. Lo que se sale va al extremo. */
 const exacto = (x, lista, tol) => { for (const v of lista) if (Math.abs(x - v) < tol) return v; return x; };
-function aplicar(o) {
-  const h = +o.h, t = +o.t;
-  S.h = o.h != null && h >= ALTURA.min && h <= ALTURA.max ? exacto(h, Object.values(ALT), 2e-3) : ALT[ALTURA.inicial];
-  S.t = o.t != null && t >= TIEMPO.min && t <= TIEMPO.max ? exacto(t, Object.values(SEG), 2e-3) : SEG[TIEMPO.inicial];
-  S.rx = RECEPTORES.includes(o.rx) ? o.rx : RECEPTORES[0];
-  S.vista = o.vista;
+const alturaDe = h => exacto(Math.round(clamp(h, ALTURA.min, ALTURA.max)), Object.values(ALT), .5);
+const tiempoDe = t => { const x = Math.round(clamp(t, TIEMPO.min, TIEMPO.max) * 1e3) / 1e3, n = TIEMPOS.find(o => lapso(o.s) === lapso(x)); return n ? n.s : x; };
+/* lo que no existe, y lo de la otra sala, no cuenta. todo: viene de la memoria o del historial, con lo de las dos salas */
+const num = s => /^-?\d+(\.\d+)?$/.test(s || '') ? +s : null;
+function aplicar(o, todo) {
+  const de = v => todo === true || o.vista === v, h = de('relojes') ? num(o.h) : null, t = de('posicion') ? num(o.t) : null;
+  S.vista = o.vista; S.h = h === null ? ALT[ALTURA.inicial] : alturaDe(h); S.t = t === null ? SEG[TIEMPO.inicial] : tiempoDe(t);
+  S.rx = de('posicion') && RECEPTORES.includes(o.rx) ? o.rx : RECEPTORES[0];
 }
 function guardarLuego() { if (S.listo) S.guardar = performance.now() + 500; }
 function guardar() {
-  S.guardar = 0; const s = estado(); if (s === S.hash) return; S.hash = s;
-  try { history.replaceState(null, '', '#' + s); } catch (e) {}
-  try { localStorage.setItem(CLAVE, s); } catch (e) {}
+  S.guardar = 0; const s = estado(), todo = estado(true); if (s === S.hash && todo === S.todo) return; escribirHash(s, todo);
+  try { if (!S.mio) localStorage.setItem(CLAVE, todo); } catch (e) {}
 }
-addEventListener('hashchange', () => { const s = location.hash.slice(1), o = leer(s); if (!o || s === S.hash) return; S.hash = s; aplicar(o); sincronizar(); setVista(S.vista); });
+function escribirHash(s, todo) { S.hash = s; S.todo = todo; try { history.replaceState(todo, '', '#' + s); } catch (e) {} }
+/* la dirección dice lo que se ve: si el enlace pedía otra cosa, o el historial guardaba otra, se corrige en el acto, sin guardar nada
+   para otra visita */
+function corregirHash(pide) { const s = estado(), todo = estado(true), h = history.state; S.hash = s; S.todo = todo; if (pide !== s || h && h !== todo) escribirHash(s, todo); }
+/* lo que esta entrada del historial guardó de las dos salas, si se recarga o se vuelve a ella; quien llega por un enlace no trae nada */
+const deAntes = () => leer(typeof history.state === 'string' ? history.state : '');
+/* un enlace que llega con la página abierta: se cierra lo que hubiera delante y se abre lo que pide; el de una sala que no existe deja lo
+   que se veía */
+addEventListener('hashchange', () => {
+  const s = location.hash.slice(1), suyo = deAntes(), o = suyo || leer(s); if (!s || s === S.hash) return;
+  if (o) { for (const d of $$('dialog[open]')) d.close(); cerrarRecorrido(true); aplicar(o, !!suyo); setVista(S.vista); }
+  corregirHash(s);
+});
 /* el enlace de idioma toma el hash de la página al pulsarlo: que esté al día */
 for (const ev of ['pointerdown', 'focusin']) document.addEventListener(ev, e => { if (S.guardar && e.target.closest && e.target.closest('.idioma')) guardar(); }, true);
 
@@ -528,8 +598,8 @@ function frame(t) {
 }
 
 /* ---------- entrada ---------- */
-function ponerH(h) { S.h = exacto(clamp(h, ALTURA.min, ALTURA.max), Object.values(ALT), .5); sincronizar(); recalc(); }
-function ponerT(t) { S.t = clamp(t, TIEMPO.min, TIEMPO.max); sincronizar(); recalc(); }
+function ponerH(h) { S.h = alturaDe(h); quitarPista(); sincronizar(); recalc(); }
+function ponerT(t) { S.t = tiempoDe(t); sincronizar(); recalc(); }
 /* la altura que señala el puntero: sobre la gráfica, la de su eje; sobre la órbita, la de su distancia al centro.
    Cerca de una órbita con nombre se queda en ella */
 function alturaEn(e, zona) {
@@ -544,7 +614,7 @@ let arr = null;
 stage.addEventListener('pointerdown', e => {
   if (e.button > 0 || S.vista !== 'relojes') return;
   const q = alturaEn(e); if (!q) return;
-  stage.setPointerCapture(e.pointerId); arr = { id: e.pointerId, zona: q.zona }; stage.classList.add('tira'); quitarPista(); ponerH(q.h);
+  stage.setPointerCapture(e.pointerId); arr = { id: e.pointerId, zona: q.zona }; stage.classList.add('tira'); ponerH(q.h);
 });
 stage.addEventListener('pointermove', e => { if (arr && e.pointerId === arr.id) ponerH(alturaEn(e, arr.zona).h); });
 function finArr(e) { if (arr && e.pointerId === arr.id) { arr = null; stage.classList.remove('tira'); } }
@@ -572,7 +642,7 @@ addEventListener('keydown', e => {
   if ($('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey) return;
   if (tag === 'input' && /^(Arrow|Home|End|Page)/.test(k)) return;      /* lo que el control ya usa */
   if ((k === ' ' || k === 'Enter') && (tag === 'button' || tag === 'a')) return;
-  if (VISTA_TECLA[k]) setVista(VISTA_TECLA[k]);
+  if (VISTA_TECLA[k]) irSala(VISTA_TECLA[k]);
   else if (k === ' ') { if (S.vista === 'relojes') pausar(!S.pausa); else cambiarRx(); }
   else if (k === '0') enHora();
   else if (k === 'ArrowUp' || k === 'ArrowDown') principal(k === 'ArrowUp' ? 1 : -1, e.shiftKey);
@@ -589,13 +659,13 @@ addEventListener('keydown', e => {
 $('.salas').addEventListener('keydown', e => {              /* pestañas: las flechas cambian de sala */
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
   const v = VISTAS[(VISTAS.indexOf(S.vista) + (e.key === 'ArrowRight' ? 1 : VISTAS.length - 1)) % VISTAS.length];
-  setVista(v); $('#t-' + v).focus();
+  irSala(v); $('#t-' + v).focus();
   e.preventDefault(); e.stopPropagation();
 });
-for (const v of VISTAS) $('#t-' + v).addEventListener('click', () => setVista(v));
+for (const v of VISTAS) $('#t-' + v).addEventListener('click', () => irSala(v));
 bPausa.addEventListener('click', () => pausar(!S.pausa));
 rAltura.addEventListener('input', () => ponerH(+rAltura.value));
-rTiempo.addEventListener('input', () => { const u = +rTiempo.value, n = TIEMPOS.find(o => aMando(o.s) === u); S.t = n ? n.s : deMando(u); recalc(); });
+rTiempo.addEventListener('input', () => ponerT(deMando(+rTiempo.value)));
 function alPulsar(sel, f) { $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (b) f(b.dataset.v); }); }
 alPulsar('#orbitas', id => ponerH(ALT[id]));
 alPulsar('#tiempos', id => ponerT(SEG[id]));
@@ -611,9 +681,13 @@ for (const b of $$('dialog .x')) b.addEventListener('click', () => b.closest('di
 for (const d of $$('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });
 
 /* ---------- pista inicial ---------- */
+/* Lo primero que se puede hacer. Solo en la escena de partida, donde hay un satélite que arrastrar: quien llega por un enlace, o vuelve
+   a donde lo dejó, ya sabe a qué viene. Se va con el primer cambio, o al rato, y no queda en la página */
 let hint = $('#hint');
-function quitarPista() { if (!hint) return; const h = hint; hint = null; h.classList.add('off'); setTimeout(() => h.remove(), 800); }
-setTimeout(quitarPista, 12000);
+function quitarPista(ya) {
+  if (!hint) return; const h = hint; hint = null; if (ya === true) { h.remove(); return; }
+  h.classList.add('off'); setTimeout(() => h.remove(), 800);
+}
 
 /* ---------- arranque ---------- */
 addEventListener('resize', measure);
@@ -631,13 +705,14 @@ if (window.ResizeObserver) {
   ro.observe(arriba); ro.observe(dock);
 }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); });
+/* un peso de letra que solo usa el dibujo se pide al escribir con él y llega cuando ya está pintado: hay que volver a pintar */
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { measure(); });
 (function start() {
-  montarControles();
-  let o = leer(location.hash.slice(1));
-  if (o) quitarPista(); else { try { o = leer(localStorage.getItem(CLAVE)); } catch (e) {} }
-  if (o) aplicar(o);
-  sincronizar(); setVista(S.vista);
-  S.hash = location.hash.slice(1) || null; S.listo = true;
+  montarControles(); const partida = estado(true), pide = location.hash.slice(1);
+  let o = deAntes(), todo = !!o; if (!o) o = leer(pide); if (!o) { todo = true; try { o = leer(localStorage.getItem(CLAVE)); } catch (e) {} }
+  if (o) aplicar(o, todo); if (pide || estado(true) !== partida) quitarPista(true);
+  setVista(S.vista); if (hint) { hint.classList.remove('off'); setTimeout(quitarPista, 12000); }
+  if (pide) corregirHash(pide); S.listo = true;
 })();
 requestAnimationFrame(frame);
 })();
