@@ -2,6 +2,7 @@
   color-scheme:dark;
   --void:#070b1c;--void2:#0d1330;
   --ink:#eef0ff;--dust:#99a2cc;--line:rgba(255,255,255,.12);
+  --activo:#c6cdee;--borde:rgba(255,255,255,.4);      /* una ficha que se puede pulsar y no está elegida: más clara que un texto secundario, y su contorno, a más de 3:1 */
   --glass:rgba(10,14,36,.78);--glass2:rgba(13,18,46,.94);
   --tint:#ff7d6e;             /* acento de la sala (lo pone cuerpo-app.js): el rojo de la sangre en la 1 y el cian de las neuronas en la 2 */
   --elegido:var(--ink);       /* la opción elegida de un conmutador, en blanco: el acento es de la sala que se ve (base-controles.css) */
@@ -70,9 +71,9 @@ sub{font-size:.68em;line-height:0;position:relative;bottom:-.24em;vertical-align
 #cartela .x{position:relative;width:32px;height:32px;flex:none;border-radius:999px;border:0;background:transparent;color:var(--dust);font-size:22px;line-height:1;cursor:pointer}
 #cartela .x:hover{background:rgba(255,255,255,.1);color:var(--ink)}
 .btn{border-radius:999px;padding:8px 16px;border:1px solid transparent;background:var(--tint);color:#071020;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .3s}
-.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
-.btn.ghost:hover{background:rgba(255,255,255,.08)}
-.btn:disabled{opacity:.35;cursor:default}
+.btn.ghost{background:transparent;border-color:var(--borde);color:var(--ink)}
+.btn.ghost:where(:not(:disabled)):hover{background:rgba(255,255,255,.08)}
+.btn:disabled{opacity:.6;color:var(--dust);cursor:default}      /* apagado, pero se lee */
 
 /* pie: controles de la sala y lectura */
 .dock{position:fixed;left:0;right:0;bottom:0;padding:10px calc(18px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px));background:var(--void);border-top:1px solid var(--line);z-index:5;display:flex;flex-direction:column;gap:10px}
@@ -87,17 +88,34 @@ sub{font-size:.68em;line-height:0;position:relative;bottom:-.24em;vertical-align
 .campo .ib[aria-pressed="true"]{color:#071020}
 #c-e{flex:0 1 340px}
 #o-e{min-width:7ch}
-#b-play .i-para,#b-play[aria-pressed="true"] .i-corre{display:none}
-#b-play[aria-pressed="true"] .i-para{display:block}
+#b-play svg.i-para,#b-play[aria-pressed="true"] svg.i-corre,#b-play span{display:none}
+#b-play[aria-pressed="true"] svg.i-para{display:block}
+/* Donde sobra ancho, el botón dice lo que hace. No de 1050 a 1190 px, que es donde las fechas caben justas en esta fila y el rótulo
+   las bajaría a otra, a costa del dibujo. Sus dos rótulos ocupan el mismo sitio: así la fila no se mueve al pulsarlo */
+@media (min-width:761px) and (max-width:1049px),(min-width:1190px){
+  :root:not(.low) #b-play{display:inline-flex;align-items:center;justify-content:center;gap:5px;width:auto;padding:0 13px 0 8px}
+  :root:not(.low) #b-play span{display:grid;justify-items:center;font-size:13px;line-height:1;white-space:nowrap;color:var(--ink)}
+  :root:not(.low) #b-play[aria-pressed="true"] span{color:inherit}
+  #b-play b{grid-area:1/1;font-weight:600}
+  #b-play b.i-para,#b-play[aria-pressed="true"] b.i-corre{visibility:hidden}
+  #b-play[aria-pressed="true"] b.i-para{visibility:visible}
+}
+/* hasta dónde se puede mirar atrás con esa edad, y por qué: junto a ella, en una línea o en dos, que caben en el alto de la fila */
+#n-e{flex:1 1 180px;margin:0;font-size:12.5px;line-height:1.3;color:var(--dust);text-wrap:balance}
 input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;width:136px;flex:1 1 136px;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--tint);border:2px solid var(--void);margin-top:-7px}
 input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}
 input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--tint);border:2px solid var(--void)}
 .chips{display:flex;flex-wrap:wrap;gap:14px 6px}
-.chipb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--dust);transition:background .15s,color .15s}
-.chipb:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+.chipb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--borde);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--activo);transition:background .15s,color .15s}
+.chipb:where(:not(:disabled)):hover{color:var(--ink);background:rgba(255,255,255,.06)}
 .chipb[aria-pressed="true"]{color:var(--ink);border-color:var(--tint);background:rgba(255,255,255,.1)}
+/* los momentos: el elegido, relleno, sin fundido y con la misma letra, para que la fila no se mueva al pasar el tiempo; el que no se
+   puede mirar con esa edad, a trazos y más oscuro, pero se lee */
+#fechas .chipb{transition:none}
+#fechas [aria-pressed="true"]{background:var(--tint);border-color:transparent;color:#071020}
+.chipb:disabled{border:1px dashed rgba(255,255,255,.3);color:#7f89b6;cursor:default}
 .chipb.redondo{padding:5px 11px;font-size:15px;line-height:1.2}
 /* un interruptor: lleva una luz que dice si está puesto */
 .chipb.conmuta::before{content:"";width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor;flex:none}
@@ -133,7 +151,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .ancha .pz.sinbarra u{display:none}
 
 /* qué se ve en cada sala */
-body[data-vista="censo"] #f-tiempo,body[data-vista="censo"] #c-e,body[data-vista="censo"] #a-co2,
+body[data-vista="censo"] #f-tiempo,body[data-vista="censo"] #c-e,body[data-vista="censo"] #n-e,body[data-vista="censo"] #a-co2,
 body[data-vista="queda"] #b-nu,body[data-vista="queda"] #b-otros,body[data-vista="queda"] #a-elementos{display:none}
 
 /* diálogos */
@@ -183,7 +201,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 /* varios */
 #hint{position:fixed;left:50%;top:40%;transform:translate(-50%,0);background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13.5px;pointer-events:none;z-index:4;transition:opacity .6s;white-space:nowrap}
 #hint.off{opacity:0}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0;white-space:nowrap}      /* sin nowrap, cada palabra es un renglón, y quien recorre la página con un lector de pantalla las oye de una en una */
 /* Los pedazos de la barra responden en 44 px, como lo demás que se pulsa (base-controles.css). La lista de la ventana ancha es
    la excepción: sus filas van pegadas y miden 28 px (44 con el dedo) */
 :root:not(.ancha) .pz{position:relative}
@@ -214,8 +232,8 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .campo{flex:1 1 100%;max-width:none;min-width:0}
   .campo .ib{width:34px;height:34px}
   #c-e{flex:1 1 140px}
-  /* están el mando, la gráfica y las teclas: las fechas con ficha solo van donde sobra sitio */
-  #fechas{display:none}
+  /* están el mando, la gráfica y las teclas: las fechas con ficha solo van donde sobra sitio, y con ellas, por qué se apagan */
+  #fechas,#n-e{display:none}
   /* «otros cuerpos» va en la tira de las partes */
   #b-otros{display:none}
   .chipb{padding:5px 10px}
@@ -253,9 +271,11 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .ap1 .lectura{min-height:0;font-size:12.5px;line-height:18px}
 .ap1 #c-txt{font-size:13px;line-height:1.4}
 .ap1.con-cartela:not(.low) .salas{display:none}
-/* paso 2: la lectura, en tres líneas como mucho; con el recorrido, sin ella */
+/* paso 2: la lectura, en tres líneas como mucho; con el recorrido, sin ella. Quien no la ve la sigue teniendo entera, en el párrafo
+   escondido (.sr), y aquí tampoco se quita */
 .ap2 .lectura{max-height:54px}
-.ap2.con-cartela .pie{display:none}
+:is(.ap2,.low).con-cartela .pie{position:absolute;min-height:0}
+:is(.ap2,.low).con-cartela .pie>:not(.sr){display:none}
 /* paso 3: la lectura en dos líneas; con el recorrido, sin la tira de las partes */
 .ap3 .lectura{max-height:36px}
 .ap3.con-cartela:not(.ancha) .sec{display:none}
@@ -274,7 +294,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .low .chipb,.low .pz{padding:4px 10px}
 .low .partes{padding-block:9px;margin-block:-1px -9px}
 .low .campo .ib{width:30px;height:30px;margin-right:5px}
-.low #fechas,.low .vec,.low #b-otros{display:none}
+.low #fechas,.low #n-e,.low .vec,.low #b-otros{display:none}
 .low .campo{min-width:0;flex:1 1 200px;max-width:none}
 .low .campo label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* los dos mandos de la sala 2, en una línea con el interruptor */
@@ -289,7 +309,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
    pie (--pie), y el dibujo se queda con el resto. El texto, si no cabe, se desplaza dentro de la cartela. La columna se ajusta
    a su texto donde el navegador aplica align-self a una caja de posición fija; donde no, ocupa todo el alto, que también vale.
    El tope de alto es lo que la detiene antes del pie y hace que el texto se desplace. */
-.low.con-cartela .salas,.low.con-cartela .pie{display:none}
+.low.con-cartela .salas{display:none}
 .low.con-cartela .dock{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}      /* la tira queda la última: que su zona no se salga de la pantalla */
 .low #cartela.open{grid-template-areas:"cab nav" "txt txt";padding:8px 8px 8px 12px}
 .low #c-tit{font-size:15.5px}

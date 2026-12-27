@@ -123,14 +123,14 @@ const EXPOS = {
     } },
   cuerpo: { rutas: { es: 'el-censo-de-tu-cuerpo/', en: 'en/a-census-of-your-body/' }, tinte: '#ff7d6e',
     fuentes: ['../cuerpo/cuerpo-mat.js', '../cuerpo/cuerpo-data.js'], da: ['CUE', 'VISTAS', 'MODOS', 'HOMBRE', 'PARTES', 'EDAD', 'TIEMPOS', 'INICIAL'],
-    /* la sala y, tras «&»: modo (contar o pesar), nucleo (1, solo las células que lo tienen), hace (uno de los momentos del mando
-       de la sala 2) y edad (la de quien mira). El momento no puede quedar antes de que esa persona dejara de crecer; la infancia
-       va aparte */
+    /* la sala y, tras «&», modo (contar o pesar) y lo suyo: en la primera, nucleo (1, solo las células que lo tienen); en la segunda,
+       hace (uno de los momentos del mando) y edad (la de quien mira). El momento no puede quedar antes de que esa persona dejara de
+       crecer; la infancia va aparte */
     vale: ({ CUE, VISTAS, MODOS, EDAD, TIEMPOS, INICIAL }, h) => {
       const [v, ...resto] = h.split('&'), o = Object.create(null);
       for (const kv of resto) { const i = kv.indexOf('='); if (i < 1) return false; o[kv.slice(0, i)] = kv.slice(i + 1); }
       const edad = x => /^\d{2}$/.test(x) && +x >= EDAD.min && +x <= EDAD.max, tope = Math.max(1, ('edad' in o && edad(o.edad) ? +o.edad : INICIAL.edad) - EDAD.crece) * CUE.ANO;
-      const admite = { modo: x => MODOS.includes(x), nucleo: x => x === '0' || x === '1', edad, hace: x => TIEMPOS.some(t => t.id === x && (t.d === Infinity || t.d <= tope)) };
+      const admite = { modo: x => MODOS.includes(x), ...(v === 'censo' ? { nucleo: x => x === '0' || x === '1' } : { edad, hace: x => TIEMPOS.some(t => t.id === x && (t.d === Infinity || t.d <= tope)) }) };
       return VISTAS.includes(v) && Object.keys(o).every(k => Object.keys(admite).includes(k) && admite[k](o[k]));
     } },
   encuesta: { rutas: { es: 'cuanto-margen-tiene-una-encuesta/', en: 'en/how-far-off-a-poll-can-be/' }, tinte: '#5ee0ff',
