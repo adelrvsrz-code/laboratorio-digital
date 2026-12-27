@@ -251,12 +251,14 @@ for (const [nombre, src] of [['reloj-app.js', app], ['reloj-fis.js', read('reloj
 if (/[áéíóúñ]/i.test(tpl.replace(/\{\{t:[^{}]*\}\}/g, '').replace(/<!--[\s\S]*?-->/g, ''))) fail('la plantilla parece llevar texto en español fuera de los marcadores');
 /* cualquier selector por id que escriba la lógica tiene que existir en la plantilla (los colores, que también empiezan por «#», no
    cuentan). La cifra que hay junto a un mando es un <output>, que se anuncia solo detrás de la del propio mando: va oculta a la voz.
-   Y lo que se esconde a la vista (.sr) no se parte en renglones de una palabra */
+   Lo que se esconde a la vista (.sr) no se parte en renglones de una palabra. Y la región que habla lleva aria-atomic="false": Orca se
+   guarda si un nodo tiene texto, y si la encuentra vacía al llegar a un botón de la sala 2, calla lo que se escribe en ella después */
 { const ids = [...new Set([...app.matchAll(/['"`]#([a-z][\w-]*)(?=['"`\s>.,:\[])/g)].map(m => m[1]))].filter(id => !/^([0-9a-f]{3}|[0-9a-f]{6})$/.test(id)), salidas = [...tpl.matchAll(/<output [^>]*>/g)].map(m => m[0]);
   if (ids.length < 30) fail('la comprobación ya no encuentra los ids que busca reloj-app.js:', ids.length);
   for (const id of ids) if (!/-$/.test(id) && !tpl.includes('id="' + id + '"')) fail('reloj-app.js busca #' + id + ' y la plantilla no lo tiene');
   if (salidas.length !== 2 || salidas.some(s => !/ aria-hidden="true"/.test(s))) fail('la cifra de cada mando debe llevar aria-hidden="true"');
-  if (!/\n\.sr\{[^}]*white-space:nowrap/.test(read('reloj-styles.css'))) fail('lo que va oculto a la vista (.sr) debe llevar white-space:nowrap'); }
+  if (!/\n\.sr\{[^}]*white-space:nowrap/.test(read('reloj-styles.css'))) fail('lo que va oculto a la vista (.sr) debe llevar white-space:nowrap');
+  if (!/<div id="live" class="sr" role="status" aria-live="polite" aria-atomic="false"><\/div>/.test(tpl)) fail('la región viva debe llevar aria-atomic="false", o Orca se calla en la sala 2'); }
 /* la memoria, siempre dentro de try/catch. Y un peso de letra que solo usa el dibujo llega cuando ya está pintado: hay que medir y pintar otra vez */
 { const usos = (app.match(/localStorage\./g) || []).length, guardados = (app.match(/try\s*\{[^{}]*localStorage\./g) || []).length;
   if (usos < 2 || usos !== guardados) fail('reloj-app.js debe usar localStorage dentro de try/catch, para leer y para guardar:', usos, guardados);
