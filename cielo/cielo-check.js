@@ -222,6 +222,8 @@ let eV = 0, eA = 0, eT = 0, yV = 0, yT = 0;
 for (let b = 0; b < B.n; b++) { const d = ry1.desviado[b]; eT += d; yT += d * B.y[b]; if (B.lam[b] < hastaV) { eV += d; yV += d * B.y[b]; } else if (B.lam[b] < hastaA) eA += d; }
 if (TONOS[0][1] !== 'violeta' || TONOS[1][1] !== 'azul' || hastaV !== COLOR.azul) fail('el violeta de TONOS debe acabar en el azul que se compara (COLOR.azul)');
 if (!(eV > eA)) fail('en lo desviado debería haber más violeta que azul');
+/* los dos colores que se comparan se llaman en la gráfica como en la lectura, que los nombra: azul y rojo */
+if (['azul', 'rojo'].some(k => TONOS.find(t => COLOR[k] < t[0])[1] !== k)) fail('TONOS no llama azul y rojo a los dos colores que se comparan (COLOR)');
 /* los dos supuestos */
 const Bp = C.bandas(TABLAS, 1, { plano: true }), Bg = C.bandas(TABLAS, 1, { gris: true });
 const desP = colorDe(Bp, C.rayo(Bp, 1).desviado, C.crom(C.xyz(Bp, Bp.E))), rg = C.rayo(Bg, 1), desG = colorDe(Bg, rg.desviado, BLANCO);
@@ -410,6 +412,13 @@ for (const [nombre, src] of [['cielo-app.js', app], ['cielo-fis.js', read('cielo
 if (/[áéíóúñ]/i.test(tpl.replace(/\{\{t:[^{}]*\}\}/g, '').replace(/<!--[\s\S]*?-->/g, ''))) fail('la plantilla parece llevar texto en español fuera de los marcadores');
 /* el gris del supuesto es el verde que dice su parada: el de 550 nm, escrito en cielo-fis.js */
 if (!/opt\.gris \? sigma\(550\)/.test(read('cielo-fis.js'))) fail('el aire «gris» debe desviar lo que desvía el verde de 550 nm, que es lo que dice su parada');
+/* La cifra que hay junto a un mando es un <output>, que se anuncia solo detrás de la del propio mando: va oculta a la voz. Y lo que se
+   esconde a la vista (.sr) no se parte en renglones de una palabra */
+{ const salidas = [...tpl.matchAll(/<output [^>]*>/g)].map(m => m[0]), mandos = tpl.match(/<input type="range"/g) || [];
+  if (mandos.length !== 3 || salidas.length !== mandos.length || salidas.some(s => !/ aria-hidden="true"/.test(s))) fail('la cifra de cada mando debe llevar aria-hidden="true"');
+  if (!/\n\.sr\{[^}]*white-space:nowrap/.test(read('cielo-styles.css'))) fail('lo que va oculto a la vista (.sr) debe llevar white-space:nowrap'); }
+/* el dibujo se vuelve a medir y a pintar cuando llegan las tipografías y con cada una que llegue después */
+if (!/document\.fonts\.ready\.then\(\(\) => \{ measure\(\); \}\)/.test(app) || !/document\.fonts\.addEventListener\('loadingdone', \(\) => measure\(\)\)/.test(app)) fail('cielo-app.js debe volver a pintar cuando llega una tipografía, también con «loadingdone»');
 /* cualquier selector por id que escriba la lógica tiene que existir en la plantilla (los colores, que también empiezan
    por «#», no cuentan; «t-» se completa con la sala, y esas pestañas ya se han mirado arriba) */
 { const color = /^([0-9a-f]{3}|[0-9a-f]{6})$/, ids = [...new Set([...app.matchAll(/['"`]#([a-z][\w-]*)(?=['"`\s>.,:\[])/g)].map(m => m[1]))].filter(id => !color.test(id));
@@ -423,7 +432,7 @@ if (!/opt\.gris \? sigma\(550\)/.test(read('cielo-fis.js'))) fail('el aire «gri
   for (const k of ['ALTDE', 'LUGDE', 'SOLDE']) if (!new RegExp('\\nconst ' + k + ' = Object\\.create\\(null\\);').test(app)) fail('cielo-app.js debe buscar lo que trae un enlace en mapas sin prototipo:', k);
   if (!/\nfunction leer\(str\) \{[\s\S]*?const o = Object\.create\(null\);[\s\S]*?\n\}\n/.test(app)) fail('cielo-app.js debe leer el enlace en un objeto sin prototipo');
   if (!/s = \[S\.gris \? T\.f\.lecGris\(/.test(app) || !/\(S\.ozono \? T\.f\.lecCenit : T\.f\.lecCenitSin\)\(/.test(app)) fail('cielo-app.js: un supuesto que cambia la cifra del titular (un aire que desvía todo por igual, sin ozono) se dice en el propio titular, que es lo único que queda en las pantallas más bajas');
-  if (!/S\.m = o\.alt in ALTDE \?/.test(app) || !/S\.f = o\.aire in LUGDE \?/.test(app)) fail('cielo-app.js ya no valida la altura y el lugar del enlace contra sus mapas: revisar esta comprobación'); }
+  if (!/S\.m = r\.alt in ALTDE \?/.test(app) || !/S\.f = c\.aire in LUGDE \?/.test(app)) fail('cielo-app.js ya no valida la altura y el lugar del enlace contra sus mapas: revisar esta comprobación'); }
 /* El toque en el visor mueve el Sol desde que el dedo se posa. En una pantalla táctil el navegador manda detrás un
    «mousedown» y un «click» al mismo punto, y ahí puede haber ya otra cosa, porque el pie crece cuando la lectura se
    alarga: el visor los anula en el «touchend» y, por si llegan, el click que no cae en él se descarta. Y el visor,
@@ -489,10 +498,13 @@ const ARGS = (F, T) => {
   const t = T.tonos.azul;
   return {
     paso: [[3, 11]], cono: [['L']], puro: [[t, F.fmtNm(477)]], parte: [[F.pct(.16)]], pureza: [[F.pct(.38)]],
-    cvAires: [[F.fmtTimes(38.1)], [F.fmtTimes(1)]], cvAire: [[F.fmtTimes(35.1)]], como: [[t, F.fmtNm(477)]], casiPuro: [[T.tonos.naranja, F.fmtNm(592)]],
-    lecRayo: [[F.fmtDeg(5), F.fmtTimes(10.3)], [F.fmtDeg(90), F.fmtTimes(1)]], lecRecto: [[F.pct(.8), F.fmtNm(450), F.pct(.96), F.fmtNm(700)]], lecGris: [[F.pct(.82)]], lecTono: [[t, F.fmtNm(476), F.pct(.16)]],
+    mando: [[F.fmtTimes(38.1), F.fmtCount(38.1)], [F.fmtTimes(1), F.fmtCount(1)]], cvAires: [[F.fmtTimes(38.1)]], cvAire: [[F.fmtTimes(35.1)]], cvSigue: [[F.pct(.8), t]], cvParte: [[F.pct(.8), t]],
+    como: [[t, F.fmtNm(477), F.pct(.38)]], casiPuro: [[T.tonos.naranja, F.fmtNm(592), F.pct(.95)]],
+    lecRayo: [[F.fmtDeg(5), F.fmtTimes(10.3)]], lecRayoBajo: [[F.fmtTimes(38.1)]], lecGris: [[F.pct(.82)]], lecTono: [[t, F.fmtNm(476), F.pct(.16)]],
+    lecRecto: [[F.pct(.8), F.fmtNm(450), F.pct(.96), F.fmtNm(700)]], lecRectoCorto: [[F.pct(.8), F.fmtNm(450), F.pct(.96), F.fmtNm(700)]],
     lecSol: [[F.fmtDeg(60)]], lecSolBajo: [[F.fmtDeg(4)]], lecLugar: [[F.fmtLen(35000), F.pct(.006, 1)]], lecMasAire: [[F.fmtTimes(2)]],
-    lecCenit: [[F.fmtLum(1157), 'x']], lecCenitSin: [[F.fmtLum(1157), 'x']], lecHorizonte: [[F.fmtLum(8242), 'x', F.fmtTimes(35.1)]], lecDisco: [['x']],
+    lecCenit: [[F.fmtLum(1157), 'x']], lecCenitSin: [[F.fmtLum(1157), 'x']], lecHorizonte: [[F.fmtLum(8242), 'x']], lecHacia: [[F.fmtTimes(35.1)]], lecDisco: [['x']],
+    masRecto: [['x']], masConos: [[F.pct(.45), F.pct(.52), F.pct(1)]], masDisco: [[T.f.cvAire(F.fmtTimes(1.15))]],
   };
 };
 const texts = {}, summary = [], figSummary = [];
@@ -529,9 +541,17 @@ for (const lang of langs) {
   for (const k of Object.keys(T.f)) {
     if (typeof T.f[k] !== 'function') continue;
     if (!args[k]) { err('cielo-check.js no tiene argumentos de prueba para la frase', k); continue; }
-    args[k].forEach((a, i) => { const s = T.f[k](...a); if (typeof s !== 'string' || !s.trim() || /undefined|NaN|\[object/.test(s)) err('f.' + k, 'no da un texto válido:', s); todos.push([`f.${k} (caso ${i + 1})`, s]); });
+    args[k].forEach((a, i) => {
+      const s = T.f[k](...a); if (typeof s !== 'string' || !s.trim() || /undefined|NaN|\[object/.test(s)) err('f.' + k, 'no da un texto válido:', s); todos.push([`f.${k} (caso ${i + 1})`, s]);
+      /* una frase no se calla ninguna de las cifras que recibe (la pureza de un color, lo que sigue recto): si no, el dibujo la diría y la lectura no */
+      const hay = figures(String(s), lang), faltan = a.flatMap(x => figures(String(x), lang)).filter(x => !hay.includes(x)); if (faltan.length) err('f.' + k, 'recibe', faltan.join(' y '), 'y no lo dice:', s);
+    });
   }
   T.todos = Object.fromEntries(todos);
+  /* la versión corta de un texto no es más larga que la otra: no cabría donde no cabe ella */
+  for (const [c, l] of [...Object.keys(T.ui).filter(k => k.endsWith('.corto') && k.slice(0, -6) in T.ui).map(k => ['ui «' + k + '»', 'ui «' + k.slice(0, -6) + '»']), ['f.lecRectoCorto (caso 1)', 'f.lecRecto (caso 1)'], ['f.cvParte (caso 1)', 'f.cvSigue (caso 1)']]) {
+    const [a, b] = [c, l].map(k => T.todos[k]); if (typeof a !== 'string' || typeof b !== 'string') err('falta', c, 'o', l); else if (a.length > b.length) err(c, 'es más largo que', l + ':', a);
+  }
   /* cada texto que cita un dato debe decir su cifra */
   for (const [what, nums] of Object.entries(DEBE)) {
     const s = T.todos[what]; if (typeof s !== 'string') { err('no existe el texto', what); continue; }

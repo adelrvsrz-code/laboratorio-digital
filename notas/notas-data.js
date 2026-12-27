@@ -449,7 +449,7 @@ const NOTAS = [
     },
   },
   {
-    id: 'violeta', expo: 'cielo', fecha: '2026-12-21', cambio: { en: '2026-12-24' },
+    id: 'violeta', expo: 'cielo', fecha: '2026-12-21', cambio: { en: '2026-12-27' },
     slug: { es: 'por-que-el-cielo-no-es-violeta', en: 'why-the-sky-is-not-violet' },
     /* el caso: el rayo de la sala 1 de la exposición. bandas(o): las de la luz, con un supuesto si se pide. de(B, luz):
        a qué color puro equivale una luz, con qué pureza y qué parte del brillo pone ese color, tomando por blanco la

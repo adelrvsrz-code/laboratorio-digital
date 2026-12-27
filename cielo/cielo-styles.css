@@ -3,6 +3,7 @@
   --void:#070b1c;--void2:#0d1330;
   --ink:#eef0ff;--dust:#99a2cc;--line:rgba(255,255,255,.12);
   --glass:rgba(10,14,36,.78);--glass2:rgba(13,18,46,.94);
+  --activo:#c6cdee;--borde:rgba(255,255,255,.4);      /* una ficha que se puede pulsar y no está elegida: más clara que un texto secundario, y su contorno, a más de 3:1 */
   --tint:#ffd166;             /* acento de la sala: el ámbar del Sol en la 1 y el azul del cielo en la 2 (lo pone cielo-app.js) */
   --f-display:"Fino","Syne",ui-sans-serif,system-ui,sans-serif;
   --f-text:"Fino","Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -33,7 +34,7 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
 .top>*{pointer-events:auto}
 .brand h1{font-size:19px;font-weight:800;letter-spacing:-.02em}
-.brand .sub{margin:2px 0 0;font-size:12.5px;color:var(--dust);max-width:70ch}
+.brand .sub{margin:2px 0 0;font-size:12.5px;color:var(--dust);max-width:90ch}
 
 .banda{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;pointer-events:none}
 .banda>*{pointer-events:auto}
@@ -57,7 +58,7 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 #cartela .x{width:32px;height:32px;flex:none;border-radius:999px;border:0;background:transparent;color:var(--dust);font-size:22px;line-height:1;cursor:pointer}
 #cartela .x:hover{background:rgba(255,255,255,.1);color:var(--ink)}
 .btn{border-radius:999px;padding:8px 16px;border:1px solid transparent;background:var(--tint);color:#071020;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .3s}
-.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn.ghost{background:transparent;border-color:var(--borde);color:var(--ink)}
 .btn.ghost:hover{background:rgba(255,255,255,.08)}
 .btn:disabled{opacity:.35;cursor:default}
 
@@ -71,7 +72,7 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .campo{display:flex;align-items:center;gap:10px;flex:1 0 auto;max-width:560px;min-height:31px}
 .campo label{font-size:12.5px;color:var(--dust);white-space:nowrap}
 .campo output{font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:5ch;text-align:right}
-#o-masa{min-width:9ch}
+:lang(es) #o-masa{min-width:9ch}      /* «38,1 veces»; en inglés, «38.1×» */
 input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;width:120px;flex:1 1 120px;cursor:pointer}
 /* sala 1: el mando con sus alturas, y los dos interruptores en su propia línea */
 #supuestos{flex:1 1 100%}
@@ -80,7 +81,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;background:transparent
 #f-cielo{display:grid;grid-template-columns:auto minmax(150px,1fr) auto minmax(0,auto) auto;gap:14px 12px}
 #f-cielo .campo{display:contents}
 #f-cielo label{grid-column:1}
-#f-cielo input{grid-column:2}
+#f-cielo input{grid-column:2;width:100%}
 #f-cielo output{grid-column:3}
 #c-sol>*,#soles{grid-row:1}
 #c-aire>*,#lugares,#b-ozono{grid-row:2}
@@ -92,7 +93,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}
 input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--tint);border:2px solid var(--void)}
 .chips{display:flex;flex-wrap:wrap;gap:14px 6px}
-.chipb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--dust);transition:background .15s,color .15s}
+.chipb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--borde);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--activo);transition:background .15s,color .15s}
 /* lo que dice de qué son las fichas de una fila, cuando no lo dicen ellas */
 .chips .rot{align-self:center;font-size:12.5px;color:var(--dust);white-space:nowrap;margin-right:2px}
 .chipb small{font-size:11.5px;font-variant-numeric:tabular-nums;opacity:.8}
@@ -100,6 +101,10 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .chips .chipb{flex:none;min-width:38px;justify-content:center}      /* con los 6 px que las separan, 44 para la más corta */
 .chipb:hover{color:var(--ink);background:rgba(255,255,255,.06)}
 .chipb[aria-pressed="true"]{color:var(--ink);border-color:var(--tint);background:rgba(255,255,255,.1)}
+/* de cada fila, la ficha elegida va rellena del color de la sala, como su pestaña, y cambia en el acto; los interruptores no, que
+   se pueden poner a la vez */
+#alturas .chipb,#soles .chipb,#lugares .chipb{transition:none}
+#alturas [aria-pressed="true"],#soles [aria-pressed="true"],#lugares [aria-pressed="true"]{background:var(--tint);border-color:transparent;color:#071020}
 /* un interruptor: lleva una luz que dice si está puesto */
 .chipb.conmuta::before{content:"";width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor;flex:none}
 .chipb.conmuta[aria-pressed="true"]::before{background:var(--tint);border-color:var(--tint)}
@@ -129,9 +134,9 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .nota p{color:var(--ink);font-size:14.5px;line-height:1.5}
 
 /* varios */
-#hint{position:fixed;left:50%;top:40%;transform:translate(-50%,0);background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13.5px;pointer-events:none;z-index:4;transition:opacity .6s;white-space:nowrap}
+#hint{position:fixed;left:50%;bottom:40%;transform:translate(-50%,0);background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13.5px;pointer-events:none;z-index:4;transition:opacity .6s;white-space:nowrap}
 #hint.off{opacity:0}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0;white-space:nowrap}      /* sin nowrap, cada palabra es un renglón, y quien recorre la página con un lector de pantalla las oye de una en una */
 
 /* en columna: pantalla estrecha, salvo la apaisada y baja, que es de las de abajo (la misma cuenta que hace cielo-app.js) */
 @media (max-width:760px) and (min-height:560px),(max-width:760px) and (orientation:portrait){
@@ -166,7 +171,11 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   #supuestos{overflow:visible;margin-right:0;padding-right:0}
   #supuestos .chipb{flex:1 1 0;min-width:0;white-space:normal;line-height:1.2;border-radius:16px;padding:6px 11px}
   .lectura{font-size:13px;min-height:4.3em}
-  #hint{white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 48px);border-radius:16px}
+  #hint{white-space:normal;text-align:center;width:max-content;max-width:220px;border-radius:16px;text-wrap:balance}      /* en dos líneas y sin más ancho que el de ellas: así cabe entre las dos cifras de la gráfica */
+}
+/* «Sun’s height» en dos líneas donde, en una, dejaría fuera la última altura, que es la de la puesta */
+@media (max-width:389px){
+  :lang(en) #alturas .rot{white-space:normal;width:min-content;line-height:1.15}
 }
 @media (max-width:380px){
   .brand h1{font-size:14px}
@@ -187,9 +196,11 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .ap1 .lectura{min-height:0;font-size:12.5px;line-height:18px}
 .ap1 #c-txt{font-size:13px;line-height:1.4}
 .ap1.con-cartela:not(.low) .salas{display:none}
-/* paso 2: la lectura, en cuatro líneas como mucho; con el recorrido, sin ella */
+/* paso 2: la lectura, en cuatro líneas como mucho; con el recorrido, sin ella (tampoco en las pantallas bajas): el pie deja de ocupar
+   sitio y queda solo lo que se encuentra sin verla (#lec-mas) */
 .ap2 .lectura{max-height:72px}
-.ap2.con-cartela .pie{display:none}
+:is(.ap2,.low).con-cartela .pie{position:absolute;min-height:0}
+:is(.ap2,.low).con-cartela .pie>:not(.sr){display:none}
 /* paso 3: la lectura en dos líneas, las de su titular; con el recorrido, sin controles secundarios ni el mando del aire de la sala 2
    (la parada ya lo fija; quedan el Sol, el ozono y el teclado) */
 .ap3 .lectura{max-height:36px}
@@ -223,7 +234,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
    align-self a una caja de posición fija (la cartela lo trae puesto); donde no, ocupa todo el alto, que también vale.
    Ajustada a su texto, la caja no se encoge sola hasta el hueco que hay (su alto mínimo es el del texto entero): el
    tope de alto es lo que la detiene antes del pie y hace que el texto se desplace. */
-.low.con-cartela .salas,.low.con-cartela .pie{display:none}
+.low.con-cartela .salas{display:none}
 .low #cartela.open{grid-template-areas:"cab nav" "txt txt";padding:8px 8px 8px 12px}
 .low #c-tit{font-size:15.5px}
 .low #c-txt{font-size:13px;line-height:1.4}
