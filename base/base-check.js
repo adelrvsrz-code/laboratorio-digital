@@ -3,8 +3,8 @@
    de base-build.js, la atmósfera de referencia de base-atm.js, el azar con semilla de base-azar.js y, en cada
    exposición, las teclas que deja al navegador, los sitios que cubre base-toque.js, que el nombre de cada sala la abra
    (base-salas.js), los nombres de sus iconos
-   (base-controles.css), que lo elegido cambie de color sin fundido y que los miles se separen siempre con el mismo espacio
-   (base-fino.css), también en las notas y en la portada.
+   (base-controles.css), que lo elegido cambie de color sin fundido, la región que habla a quien no ve la página y que los miles se
+   separen siempre con el mismo espacio (base-fino.css), también en las notas y en la portada.
    Uso: node base-check.js
    Cada caso lleva el resultado esperado en cada idioma, en el orden de LANGS. En esos textos, «_» representa
    el espacio fino de los miles (U+202F) y «~», el espacio sin salto que va delante del símbolo de una unidad y de
@@ -639,6 +639,24 @@ let nCon = 0; const con = (ok, ...a) => { nCon++; if (!ok) fail('controles:', ..
   }
 }
 
+/* ---------- lo que oye quien no ve la página ---------- */
+/* Lo dice una sola región viva, #live, que se escribe cuando la escena se asienta y se vacía a los cinco segundos (cuándo lo hace, lo miran las
+   pruebas en el navegador: voz, en base-pruebas.js). Lleva aria-atomic="false": Orca guarda si un nodo tiene texto, y si la encuentra vacía cuando el foco
+   llega al mando que va justo antes de ella, se calla lo que se escribe después. Así lee lo que ha entrado, y no el nodo entero, y no le pasa.
+   La cifra que hay junto a un mando es un <output>, que también es una región viva y se anunciaría detrás de la del propio mando: va oculta a
+   la voz. Y lo que se esconde a la vista (.sr) no se parte: en una caja de un píxel cada palabra sería un renglón, y se oiría palabra a palabra. */
+let nVoz = 0; const voz = (ok, ...a) => { nVoz++; if (!ok) fail('voz:', ...a); };
+{
+  const raiz = path.join(__dirname, '..');
+  for (const p of Object.keys(require('../notas/notas-lib.js').datos().EXPOS)) {
+    const lee = f => fs.readFileSync(path.join(raiz, p, p + f), 'utf8'), tpl = lee('-template.html'), viva = [...tpl.matchAll(/<(\w+) id="live"([^>]*)>([^<]*)/g)];
+    voz(viva.length === 1 && / class="sr"/.test(viva[0][2]) && / aria-live="polite"/.test(viva[0][2]) && !viva[0][3].trim(), p + ': la plantilla lleva una región viva, id="live", con class="sr" y aria-live="polite", y vacía');
+    for (const v of viva) voz(/ aria-atomic="false"/.test(v[2]), p + ': #live debe llevar aria-atomic="false", o Orca se calla lo que cambia el mando que va justo antes de ella:', v[0]);
+    for (const [o] of tpl.matchAll(/<output\b[^>]*>/g)) voz(/ aria-hidden="true"/.test(o), p + ': la cifra de un mando debe llevar aria-hidden="true", que el mando ya la dice (en su valor o en aria-valuetext):', o);
+    voz(/(^|\n)\.sr\{[^}]*white-space:nowrap/.test(lee('-styles.css')), p + ': lo que va oculto a la vista (.sr) debe llevar white-space:nowrap');
+  }
+}
+
 /* ---------- el espacio de los miles (base-fino.css) ---------- */
 /* «Fino» trae el espacio de los miles, y solo se ve si va la primera en todas las listas de tipografías: donde falte, el espacio
    vuelve a ser el de cada navegador, tan estrecho que «362 400» se lee de un tirón. Los estilos escriben sus listas una vez, en
@@ -661,5 +679,5 @@ let nFin = 0; const fin = (ok, ...a) => { nFin++; if (!ok) fail('miles:', ...a);
   }
 }
 
-console.log('base: formato,', CASES.length, 'casos en', LANGS.join(' y ') + '; unidades de', nTextos, 'textos; cifras,', SAME.length, 'pares; sitio,', nSitio, 'casos; ensamblado,', nBuild, 'casos; atmósfera,', nAtm, 'casos; azar,', nAz, 'casos; teclado,', nTec, 'casos; toque,', nToq, 'casos; salas,', nSal, 'casos; controles,', nCon, 'casos; miles,', nFin, 'casos', bad ? `PROBLEMAS: ${bad}` : 'sin problemas');
+console.log('base: formato,', CASES.length, 'casos en', LANGS.join(' y ') + '; unidades de', nTextos, 'textos; cifras,', SAME.length, 'pares; sitio,', nSitio, 'casos; ensamblado,', nBuild, 'casos; atmósfera,', nAtm, 'casos; azar,', nAz, 'casos; teclado,', nTec, 'casos; toque,', nToq, 'casos; salas,', nSal, 'casos; controles,', nCon, 'casos; voz,', nVoz, 'casos; miles,', nFin, 'casos', bad ? `PROBLEMAS: ${bad}` : 'sin problemas');
 process.exit(bad ? 1 : 0);
