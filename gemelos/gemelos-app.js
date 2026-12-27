@@ -67,7 +67,7 @@ function derivar() {
   if (!A.on) A.fi = rapidezDe(S.desde);
   if (reduced) { R.T = RELOJ.quieto * RELOJ.tic; R.tau = R.T / Q.st.gamma; }      /* sin movimiento: lo que marcan tras cien tics */
 }
-function recalc() { derivar(); S.dirty = true; pintar(); guardarLuego(); }
+function recalc() { if (S.listo) quitarPista(); derivar(); S.dirty = true; pintar(); guardarLuego(); }
 
 /* ---------- medidas ---------- */
 /* Tres disposiciones, las mismas que en gemelos-styles.css: baja (apaisada y con poco alto), en columna (estrecha) y

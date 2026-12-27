@@ -665,7 +665,7 @@ function pintar() {
   decir(S.corre || arr && arr.lleva ? '' : frases.join(' '));
 }
 /* al cambiar algo: se pone al día la interfaz y se guarda; el dibujo va hacia lo que dice el estado (seguir) */
-function recalc() { V.ya = false; S.dirty = true; pintar(); guardarLuego(); }
+function recalc() { if (S.listo) quitarPista(); V.ya = false; S.dirty = true; pintar(); guardarLuego(); }
 
 function setVista(v, salto) {
   parar(); S.vista = v; S.encima = S.raton = null; body.dataset.vista = v; root.style.setProperty('--tint', TINTE[v]); if (S.paso < 0) S.guia = S.prueba = null;
