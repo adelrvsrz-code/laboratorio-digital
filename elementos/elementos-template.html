@@ -50,6 +50,7 @@
     <p class="lectura" id="lectura"><b id="lec-t"></b> <span id="lec-d"></span></p>
     <button class="btn ghost" id="b-ficha" type="button" title="{{t:ficha.tip}}" hidden>{{t:ficha}}</button>
   </div>
+  <p class="sr" id="lec-mas" hidden></p>
   <div class="fila" id="f-tabla">
     <div class="chips" id="fraguas" role="group" aria-label="{{t:fraguas}}"></div>
     <div class="seg sm sec" id="s-capa" role="group" aria-label="{{t:capa}}">
@@ -66,8 +67,7 @@
   </div>
 </section>
 
-<div id="hint">{{t:pista}}</div>
-<div id="live" class="sr" role="status" aria-live="polite"></div>
+<div id="live" class="sr" role="status" aria-live="polite" aria-atomic="false"></div>
 
 <dialog id="d-help" class="help" aria-label="{{t:ayuda}}">
   <button class="x" aria-label="{{t:cerrar}}">×</button>

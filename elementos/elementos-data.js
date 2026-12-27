@@ -6,7 +6,8 @@
 const VISTAS = ['tabla', 'balanza'];
 
 /* Las seis fraguas, en el orden en que se reparten una casilla, de izquierda a derecha. La última se nombra por el
-   proceso y no por el lugar: `lugar: false` dice que dónde ocurre sigue en debate. */
+   proceso y no por el lugar: `lugar: false` dice que dónde ocurre sigue en debate. Ninguna lleva el color del acento
+   (--tint, en elementos-styles.css), que es el de lo elegido. */
 const FRAGUAS = [
   { id: 'bb', color: '#b794f6' },                 /* el Big Bang */
   { id: 'rc', color: '#7ee8a2' },                 /* rayos cósmicos que parten núcleos */
@@ -15,8 +16,6 @@ const FRAGUAS = [
   { id: 'ena', color: '#5ee0ff' },                /* enanas blancas que estallan (supernovas de tipo Ia) */
   { id: 'rap', color: '#ffd166', lugar: false },  /* capturas rápidas de neutrones (proceso r) */
 ];
-/* el acento de la exposición cuando no hay ninguna fragua elegida: el único color de la paleta que no es de ninguna */
-const ACENTO = '#f58ef5';
 
 /* Los 118 elementos, por número atómico. */
 const SIMBOLOS = ('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr '
@@ -60,8 +59,7 @@ const HELIO = { primordial: 0.245 };
 
 /* Del arsénico al uranio, el reparto se deduce de cuánto de cada elemento hicieron las capturas lentas de neutrones
    (s), las rápidas (r) y el proceso p, según la tabla 4 de Prantzos et al. 2020: [s, r, p], fracciones del total del
-   sistema solar. Dos celdas no cuadran con su fila en la tabla publicada tal como se leyó y se toman de la suma: la
-   p del erbio y, fuera de aquí, la s del germanio. */
+   sistema solar. */
 const SRP = {
   As: [.581, .419, 0], Se: [.379, .612, .008], Br: [.265, .735, 0], Kr: [.387, .610, .003], Rb: [.510, .490, 0],
   Sr: [.912, .083, .005], Y: [.778, .222, 0], Zr: [.817, .183, 0], Nb: [.651, .349, 0], Mo: [.497, .275, .228],
@@ -69,7 +67,7 @@ const SRP = {
   In: [.374, .582, .044], Sn: [.680, .301, .019], Sb: [.247, .753, 0], Te: [.192, .807, .001], I: [.032, .968, 0],
   Xe: [.182, .816, .002], Cs: [.157, .843, 0], Ba: [.888, .109, .002], La: [.799, .200, .001], Ce: [.848, .148, .004],
   Pr: [.535, .465, 0], Nd: [.615, .385, 0], Sm: [.325, .647, .029], Eu: [.049, .951, 0], Gd: [.163, .835, .002],
-  Tb: [.072, .928, 0], Dy: [.151, .847, 0], Ho: [.074, .926, .001], Er: [.184, .799, .017], Tm: [.128, .872, 0],
+  Tb: [.072, .928, 0], Dy: [.151, .847, .001], Ho: [.074, .926, 0], Er: [.184, .799, .017], Tm: [.128, .872, 0],
   Yb: [.429, .570, .001], Lu: [.204, .796, 0], Hf: [.605, .393, .002], Ta: [.503, .497, 0], W: [.601, .397, .001],
   Re: [.154, .846, 0], Os: [.103, .897, 0], Ir: [.011, .989, 0], Pt: [.078, .922, 0], Au: [.058, .942, 0],
   Hg: [.548, .450, .002], Tl: [.760, .240, 0], Pb: [.831, .169, 0], Bi: [.216, .784, 0], Th: [0, 1, 0], U: [0, 1, 0],
@@ -80,6 +78,31 @@ const SRP = {
    El corte entre unas y otras no es limpio en la realidad: es una regla. `paso`: a qué se redondea, en %. */
 const REGLA = { s: 'peq', r: 'rap', p: 'gra', debil: [33, 37], sDebil: 'gra', paso: 5 };
 
+/* ---------- lo que da otro estudio ---------- */
+/* La cifra de la certeza: al lado de un reparto que no está establecido se dice lo que da otro estudio para la fragua que
+   más pone en él. No es un margen de error, porque ninguna fuente lo da, sino cuánto cambia la respuesta al preguntar a
+   otro. De qué mide cada uno y de dónde sale cada cifra, elementos-NOTAS.md.
+   OTRO, hasta el zinc: [fragua, %, fuente], sin redondear; o [del, al] donde lo que hay son varios modelos. El cloro y el
+   argón no están: no se ha encontrado otro estudio que dé una cifra. */
+const OTRO = {
+  He: ['bb', 90.7, 'pitrou'], Li: ['peq', [50, 70], 'prantzos12'], B: ['rc', 70, 'antes'],
+  C: ['peq', 33, 'prantzos18'], N: ['peq', 45, 'prantzos18'], F: ['peq', 33, 'prantzos18'],
+  Na: ['gra', 53, 'galah'], Al: ['gra', 91, 'galah'], Si: ['gra', 73, 'galah'], P: ['gra', 38, 'apogee19'], S: ['gra', 92, 'apogee22'],
+  K: ['gra', 66, 'galah'], Ca: ['gra', 60, 'galah'], Sc: ['gra', 63, 'galah'], Ti: ['gra', 78, 'galah'], V: ['gra', 74, 'apogee22'],
+  Cr: ['ena', 50, 'galah'], Mn: ['ena', 63, 'galah'], Fe: ['ena', [33, 70], 'hierro'], Co: ['gra', 67, 'apogee22'], Ni: ['ena', 47, 'galah'],
+  Cu: ['gra', 60, 'galah'], Zn: ['gra', 73, 'galah'],
+};
+/* SEGUNDA, del galio al bismuto: la fracción que hicieron las capturas rápidas según la tabla 10 de Simmerer et al. 2004;
+   el resto lo hicieron las lentas (esa tabla no separa el proceso p). Pasa a las fraguas con la misma REGLA. */
+const SEGUNDA = {
+  Ga: .431, Ge: .516, As: .785, Se: .655, Br: .833, Kr: .437, Rb: .499, Sr: .110, Y: .281, Zr: .191, Nb: .324, Mo: .323, Ru: .610, Rh: .839,
+  Pd: .555, Ag: .788, Cd: .499, In: .678, Sn: .225, Sb: .839, Te: .803, I: .944, Xe: .796, Cs: .850, Ba: .147, La: .246, Ce: .186, Pr: .508,
+  Nd: .421, Sm: .669, Eu: .973, Gd: .819, Tb: .933, Dy: .879, Ho: .936, Er: .832, Tm: .829, Yb: .682, Lu: .796, Hf: .510, Ta: .588, W: .462,
+  Re: .911, Os: .916, Ir: .988, Pt: .949, Au: .944, Hg: .420, Tl: .341, Pb: .214, Bi: .647,
+};
+/* quién dice cada cosa: los ids de `fuentes`, en los textos. La última es la de SEGUNDA. */
+const FUENTES = ['pitrou', 'prantzos12', 'antes', 'prantzos18', 'galah', 'apogee19', 'apogee22', 'hierro', 'simmerer'];
+
 /* Los que no tienen ningún isótopo estable ni lo bastante duradero: no queda nada del que hubiera cuando se formó el
    sistema solar. `cadena`: existen en la naturaleza solo de paso, mientras el uranio y el torio se desintegran;
    `lab`: lo que hay de ellos se ha fabricado, salvo trazas. Números atómicos. */
@@ -89,7 +112,7 @@ const SIN = {
 };
 
 /* Cuánto se sabe del origen de cada elemento. `ref`: establecido; `deb`: en debate; el resto de los que tienen
-   reparto, `est`: la fragua principal está clara y el reparto es una estimación. Símbolos. */
+   reparto, `est`: sale de modelos, y de uno a otro cambia. Símbolos. */
 const NIVELES = ['ref', 'est', 'deb'];
 const NIVEL = {
   ref: ['H', 'Be', 'O', 'Ne', 'Mg', 'Th', 'U'],
@@ -98,7 +121,7 @@ const NIVEL = {
 
 /* Elementos con un apunte propio en su ficha: símbolo → id del apunte (varios pueden compartir uno). */
 const APUNTES = {
-  H: 'h', He: 'he', Li: 'li', Be: 'be', B: 'b', C: 'c', N: 'n', O: 'o', F: 'f', Ar: 'ar', Fe: 'fe',
+  H: 'h', He: 'he', Li: 'li', Be: 'be', B: 'b', C: 'c', N: 'n', O: 'o', F: 'f', P: 'p', Ar: 'ar', Fe: 'fe',
   Ga: 'zona', Ge: 'zona', As: 'zona', Se: 'zona', Br: 'zona', Kr: 'zona', Rb: 'zona', Sr: 'zona', Y: 'zona', Zr: 'zona',
   Tc: 'tc', Eu: 'eu', Au: 'au', Pb: 'pb', Th: 'th', U: 'u', Og: 'og',
 };
@@ -133,7 +156,7 @@ const SOLAR = {
 /* Las cosas que se pesan, de la mayor a la menor. `receta`: de qué está hecha, [fórmula, cantidad]; la fórmula es
    un elemento o un compuesto escrito con símbolos y números («H2O»). `unidad`: en qué va la cantidad: `masa` (partes
    en peso: da igual gramos que tantos por ciento) o `moles` (partes en número de moléculas, que en un gas es lo mismo
-   que en volumen). `origen`: un reparto propio para un elemento de esa cosa, si no vale el general.
+   que en volumen). `origen`: los elementos que en esa cosa no llevan su reparto sino el de otro.
      tierra   el planeta entero, núcleo incluido: McDonough, % en peso
      mar      agua de mar de salinidad de referencia, 35,165 04 g/kg: gramos por kilogramo de agua y de cada ion
               (composición de referencia de Millero et al. 2008)
@@ -146,7 +169,7 @@ const COSAS = [
   { id: 'solar', solar: true },
   { id: 'tierra', unidad: 'masa', receta: [['Fe', 32.0], ['O', 29.7], ['Si', 16.1], ['Mg', 15.4], ['Ni', 1.82], ['Ca', 1.71], ['Al', 1.59], ['S', 0.635], ['Cr', 0.47], ['Na', 0.18], ['Co', 0.088], ['Ti', 0.081], ['Mn', 0.08], ['C', 0.073], ['P', 0.0715], ['H', 0.026], ['K', 0.016], ['V', 0.0105]] },
   { id: 'mar', unidad: 'masa', receta: [['H2O', 964.83496], ['Cl', 19.35271], ['Na', 10.78145], ['SO4', 2.71235], ['Mg', 1.28372], ['Ca', 0.41208], ['K', 0.39910], ['HCO3', 0.10481], ['Br', 0.06728], ['BO3H3', 0.01944], ['CO3', 0.01434], ['BO4H4', 0.00795], ['Sr', 0.00795], ['F', 0.00130], ['OH', 0.00014], ['CO2', 0.00042]] },
-  { id: 'aire', unidad: 'moles', receta: [['N2', 78.084], ['O2', 20.946], ['Ar', 0.934], ['CO2', 0.042]], origen: { Ar: { gra: 100 } } },
+  { id: 'aire', unidad: 'moles', receta: [['N2', 78.084], ['O2', 20.946], ['Ar', 0.934], ['CO2', 0.042]], origen: { Ar: 'K' } },
   { id: 'cuerpo', unidad: 'masa', receta: [['O', 43000], ['C', 16000], ['H', 7000], ['N', 1800], ['Ca', 1000], ['P', 780], ['S', 140], ['K', 140], ['Na', 100], ['Cl', 95], ['Mg', 19], ['Fe', 4.2]] },
   { id: 'anillo', unidad: 'masa', receta: [['Au', 75], ['Ag', 12.5], ['Cu', 12.5]] },
 ];
@@ -165,6 +188,7 @@ const CERTEZAS = ['calc', 'ref', 'med', 'est', 'deb'];
    (elementos-check.js lo exige y recalcula las que salen de los datos); las fuentes están en elementos-NOTAS.md. */
 const NOTAS = [
   { id: 'reparto', z: 'est', cifras: [2020, 5] },                    /* las fuentes del reparto y a cuánto se redondea */
+  { id: 'otros', z: 'calc', cifras: [76, 74, 2004, 11, 21, 5, 8, 76, 79, 57, 34] },   /* elementos sin origen establecido y, de ellos, con otro estudio; el año de Simmerer; puntos de diferencia: de media, hasta el zinc y desde el niobio; en cuántos la fragua principal baja de la mitad; y lo que cambia la cuenta en el cuerpo y en el aire */
   { id: 'helio', z: 'calc', cifras: [24.5, 27.25, 90] },             /* helio primordial, helio protosolar y su cociente */
   { id: 'litio', z: 'deb', cifras: [3] },                            /* las veces que sobra litio en la predicción */
   { id: 'tecnecio', z: 'med', cifras: [1952, 4e6] },                 /* el año de Merrill y los años que dura */
