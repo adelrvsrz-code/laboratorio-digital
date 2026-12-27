@@ -435,25 +435,25 @@ let nBuild = 0; const bld = (ok, ...a) => { nBuild++; if (!ok) fail('ensamblado:
   falla(() => B.buildAll(dos({ es: v }, ['x.css']), []), 'se ensambla un tutorial sin sus estilos');
   plantilla('<style>{{CSS}}</style>{{t:x}}');
   falla(() => B.buildAll(dos({ es: v }), []), 'se ensambla un tutorial que la plantilla no pone en ningún sitio');
-  /* base-toque.js y base-fino.js van siempre en BASE, detrás de lo que pide la exposición, aunque su build no los nombre; y
-     base-fino.css, en CSS */
+  /* base-toque.js, base-pista.js y base-fino.js van siempre en BASE, detrás de lo que pide la exposición, aunque su build no los nombre;
+     y base-pista.css y base-fino.css, en CSS */
   fs.writeFileSync(path.join(d, 'b.js'), '/* b */');
   plantilla('{{t:x}}<script>{{BASE}}</script>');
   for (const BASE of ['b.js', ['b.js']]) {
     callado(() => B.buildAll(Object.assign(opciones(undefined), { parts: { BASE } }), []));
-    bld(fs.readFileSync(path.join(raiz, 'dist', 'ab.html'), 'utf8').includes('<script>/* b */\n' + ['base-toque.js', 'base-fino.js'].map(x => fs.readFileSync(path.join(__dirname, x), 'utf8')).join('\n') + '</script>'), 'el ensamblado no pone base-toque.js y base-fino.js detrás de lo que la exposición pide en BASE');
+    bld(fs.readFileSync(path.join(raiz, 'dist', 'ab.html'), 'utf8').includes('<script>/* b */\n' + ['base-toque.js', 'base-pista.js', 'base-fino.js'].map(x => fs.readFileSync(path.join(__dirname, x), 'utf8')).join('\n') + '</script>'), 'el ensamblado no pone base-toque.js, base-pista.js y base-fino.js detrás de lo que la exposición pide en BASE');
   }
   fs.writeFileSync(path.join(d, 'c.css'), 'i{}'); plantilla('{{t:x}}<style>{{CSS}}</style>');
   for (const CSS of ['c.css', ['c.css']]) {
     callado(() => B.buildAll(Object.assign(opciones(undefined), { parts: { CSS } }), []));
-    bld(fs.readFileSync(path.join(raiz, 'dist', 'ab.html'), 'utf8').includes('<style>i{}\n' + fs.readFileSync(path.join(__dirname, 'base-fino.css'), 'utf8') + '</style>'), 'el ensamblado no pone base-fino.css detrás de los estilos que pide la exposición');
+    bld(fs.readFileSync(path.join(raiz, 'dist', 'ab.html'), 'utf8').includes('<style>i{}\n' + ['base-pista.css', 'base-fino.css'].map(x => fs.readFileSync(path.join(__dirname, x), 'utf8')).join('\n') + '</style>'), 'el ensamblado no pone base-pista.css y base-fino.css detrás de los estilos que pide la exposición');
   }
   /* base-salas.js va con los nombres de las salas en todos los idiomas, y solo si hay pestañas */
   const pestana = dentro => plantilla('<button role="tab" id="t-a" aria-selected="true"><b>1</b><span>' + dentro + '</span></button><script>{{BASE}}</script><style>{{CSS}}</style>');
   const conSalas = () => Object.assign(dos(undefined, ['x.css']), { parts: { BASE: 'b.js', CSS: 'x.css' } });
   fs.writeFileSync(path.join(d, 't.en.js'), "const T = { lang: 'en', ui: { x: 'z' } };"); pestana('{{t:x}}');
   callado(() => B.buildAll(conSalas(), []));
-  for (const f of ['ab', 'cd']) bld(fs.readFileSync(path.join(raiz, 'dist', f + '.html'), 'utf8').includes(['base-salas.js', 'base-toque.js', 'base-fino.js'].map(x => fs.readFileSync(path.join(__dirname, x), 'utf8')).join('\n') + '\nBASESALAS({"a":["y","z"]});</script>'), f + ': el ensamblado no pone base-salas.js con el nombre de cada sala en los dos idiomas');
+  for (const f of ['ab', 'cd']) bld(fs.readFileSync(path.join(raiz, 'dist', f + '.html'), 'utf8').includes(['base-salas.js', 'base-toque.js', 'base-pista.js', 'base-fino.js'].map(x => fs.readFileSync(path.join(__dirname, x), 'utf8')).join('\n') + '\nBASESALAS({"a":["y","z"]});</script>'), f + ': el ensamblado no pone base-salas.js con el nombre de cada sala en los dos idiomas');
   /* y con los de lo que no es una sala y también se abre por su nombre, si el build da el grupo de los textos en que están (partes): en n o a secas */
   for (const [l, x, n] of [['es', 'y', 'v'], ['en', 'z', 'w']]) fs.writeFileSync(path.join(d, 't.' + l + '.js'), `const T = { lang: '${l}', ui: { x: '${x}' }, g: { q: { n: '${n}', sub: 'u' }, k: '${n}${n}' } };`);
   const pide = () => { callado(() => B.buildAll(Object.assign(conSalas(), { partes: 'g' }), [])); return (/BASESALAS\((\{.*\})\);<\/script>/.exec(fs.readFileSync(path.join(raiz, 'dist', 'cd.html'), 'utf8')) || [])[1]; };
