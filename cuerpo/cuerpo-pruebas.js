@@ -185,6 +185,28 @@ module.exports = {
         }
       })));
     },
+    /* En la sala 2 la cifra va siempre con lo que cambia de un estudio a otro, lo mismo en el dibujo que en la lectura. Donde con todos sale igual se
+       dice eso, y solo ahí: «entre 83 y 83» no es un margen. La lectura se mira en todos los momentos del mando, contando y pesando; el dibujo, donde
+       los estudios coinciden y en uno de cada seis de los demás. */
+    'lo que queda de ti, con su margen': t => t.usa(t.MESA, { hash: 'queda&edad=90', calma: true }, async p => {
+      await t.quieto(p, 300); const l = await p.eval(async () => {
+        const M = window.__mira, C = CanvasRenderingContext2D.prototype, { fillText, clearRect } = C, r = M.q('#r-t'), cuadro = () => new Promise(requestAnimationFrame), sale = []; let pone = [];
+        C.clearRect = function (...a) { if (this.canvas.id === 'scene') pone = []; return clearRect.apply(this, a); }; C.fillText = function (s, ...a) { if (this.canvas.id === 'scene') pone.push(M.T(s)); return fillText.call(this, s, ...a); };
+        for (const modo of ['contar', 'pesar']) {
+          M.q(`#modos [data-v="${modo}"]`).click();
+          for (let i = +r.min + 1; i < +r.max; i++) {
+            pone = []; r.value = i; r.dispatchEvent(new Event('input', { bubbles: true })); const lee = M.T(M.q('#lectura').textContent), m = (/\(([^)]*)\)/.exec(lee) || [])[1] || '', { q } = CUE.cuerpo(PARTES, modo, TIEMPOS[i].d), [corta, larga] = [q[0], q[2]].map(x => Math.round(x * (q[1] < 1.5 ? 10 : 1))), mira = i % 6 < 1 || corta === larga;
+            for (let k = 0; mira && k < 60 && !pone.includes(m); k++) await cuadro(); sale.push({ modo, cuando: M.T(r.getAttribute('aria-valuetext')), lee, m, van: corta === larga ? '' : `${corta} y ${larga}`, dibujado: !mira || pone.includes(m), pone: pone.slice(0, 4).join(' / ') });
+          }
+        }
+        Object.assign(C, { fillText, clearRect }); return sale;
+      });
+      t.exige(l.length > 100, `solo hay ${l.length} momentos que mirar`, p);
+      for (const x of l) {
+        t.exige(x.m && (x.m.match(/\d+/g) || []).join(' y ') === x.van, `${x.cuando}, al ${x.modo}, los estudios dan ${x.van || 'todos lo mismo'} y la lectura dice «${x.lee.slice(0, 160)}»`, p);
+        t.exige(x.dibujado, `${x.cuando}, al ${x.modo}, la lectura dice «${x.m}» y el dibujo, «${x.pone}»`, p);
+      }
+    }),
     /* La fecha elegida se distingue de un vistazo. La que no se puede elegir se lee, no se confunde con las demás y dice por qué: el motivo va escrito
        junto a la edad y es también su descripción y la de los dos mandos. */
     'las fechas, la elegida y las apagadas': t => Promise.all([t.MESA, raton(1024, 768)].map(m => t.usa(m, { hash: 'queda&edad=20', calma: true }, async p => {

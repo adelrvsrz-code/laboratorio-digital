@@ -65,6 +65,9 @@ function quedan(p, modo, d, i = 1) {
 const entero = (modo, d) => d === 0 ? { q: [100, 100, 100], sin: 0 } : d === Infinity ? CUE.infancia(PARTES, modo) : CUE.cuerpo(PARTES, modo, d);
 /* la misma cuenta como se lee: de cada cien o, si son muy pocas, de cada mil */
 function cuenta(c) { const base = c.q[1] < 1.5 ? 1000 : 100, r = x => Math.round(x * base / 100); return { base, n: r(c.q[1]), a: r(c.q[0]), b: r(c.q[2]), sin: r(c.sin) }; }
+/* lo que cambia esa cifra de un estudio a otro, de más largo a más corto. Si con todos sale la misma, se dice eso, y no «entre 83 y 83»;
+   y donde no cabe, nada */
+const margenes = c => c.a === c.b ? [T.ui['cv.mismo'], T.ui['cv.mismo.c'], ''] : [T.f.cvEstudios(ent(c.a), ent(c.b)), T.f.cvEstudiosC(ent(c.a), ent(c.b))];
 /* de la que más dura a la que menos, contadas y pesadas: por cuánto de cada una va quedando a lo largo de la regla. Detrás, las
    que nadie ha medido, como vienen */
 const DURAN = Object.create(null);
@@ -307,7 +310,7 @@ function cifraQueda(modo) {
   if (d === 0) l.push([[T.f.cvHoy()], 600, TINTA], [[T.f.cvHoySin()], 500, TENUE]);
   else {
     l.push([d === Infinity ? [f('cvNino', 'cvNinoKg')(), f('cvNinoC', 'cvNinoKgC')()] : [f('cvYa', 'cvYaKg')(h), f('cvYaC', 'cvYaKgC')(h), T.f.cvYaCC(h)], 600, TINTA]);
-    if (d !== Infinity) l.push([[T.f.cvEstudios(ent(c.a), ent(c.b)), T.f.cvEstudiosC(ent(c.a), ent(c.b))], 500, TENUE]);
+    if (d !== Infinity) l.push([margenes(c), 500, TENUE]);
     if (c.sin) l.push([[f('cvSin', 'cvSinKg')(ent(c.sin)), T.f.cvSinC(ent(c.sin))], 500, TENUE, true]);
   }
   let px = clamp(o.w * .1, 20, 32); titulo(px); const w = ancho(grande); if (w > o.w) { px *= o.w / w; titulo(px); }
@@ -607,7 +610,7 @@ function lectura() {
   const d = TIEMPOS[S.i].d, c = cuenta(entero(S.modo, d)), n = [ent(c.n), F.num(c.base)];
   if (d === 0) return [T.f.lecHoy(nuevasHoy())];
   if (d === Infinity) { s.push((pesar ? T.f.lecNinoKg : T.f.lecNino)(...n)); breve = [(pesar ? T.f.lecNinoKgC : T.f.lecNinoC)(...n)]; }
-  else { n.push(cuando(S.i), ent(c.a), ent(c.b)); s.push((pesar ? T.f.lecQuedaKg : T.f.lecQueda)(...n)); breve = [(pesar ? T.f.lecQuedaKgC : T.f.lecQuedaC)(...n)]; }
+  else { const m = margenes(c); n.push(cuando(S.i)); s.push((pesar ? T.f.lecQuedaKg : T.f.lecQueda)(...n, m[0])); breve = m.map(x => (pesar ? T.f.lecQuedaKgC : T.f.lecQueda)(...n, x)); }
   if (c.sin) s.push((pesar ? T.f.lecSinKg : T.f.lecSin)(ent(c.sin)));
   if (pesar && d !== Infinity) s.push(T.ui['lec.materia']);
   return s;
