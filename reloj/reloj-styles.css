@@ -50,8 +50,11 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .oir{display:inline-flex;align-items:center;gap:8px;margin-left:auto;padding:7px 14px 7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--glass);cursor:pointer;font-size:13.5px;font-weight:600;white-space:nowrap;transition:background .15s,border-color .15s}
 .oir:hover{background:rgba(255,255,255,.1)}
 .oir svg{width:18px;height:18px;flex:none;color:var(--dust)}
-.oir[aria-pressed="true"]{background:var(--tint);color:#071020;border-color:transparent}
-.oir[aria-pressed="true"] svg{color:#071020}
+/* no es un interruptor: dice lo que hace si se pulsa, «Pausa» con los relojes en marcha y «Seguir» con ellos parados. Los dos
+   nombres ocupan el mismo sitio, para que no cambie de ancho */
+.oir span{display:inline-grid;justify-items:center}
+.oir b{grid-area:1/1;font-weight:inherit}
+.oir:not(.parado) .i-sigue,.oir.parado .i-para{visibility:hidden}
 
 /* el aviso de idioma de la base, en una línea aunque el título sea estrecho */
 .idioma.aviso{white-space:nowrap}
@@ -88,12 +91,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}
 input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--tint);border:2px solid var(--void)}
 .chips{display:flex;flex-wrap:wrap;gap:14px 6px}
-.chipb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--dust);transition:background .15s,color .15s}
+.chipb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--dust)}      /* sin fundido: mientras durase, habría dos elegidas a la vez */
 .chipb small{font-size:11.5px;font-variant-numeric:tabular-nums;opacity:.8}
 .chipb svg{width:26px;height:14px;flex:none}
 .chips .chipb{flex:none;min-width:38px;justify-content:center}      /* con los 6 px que las separan, 44 para la más corta */
 .chipb:hover{color:var(--ink);background:rgba(255,255,255,.06)}
-.chipb[aria-pressed="true"]{color:var(--ink);border-color:var(--tint);background:rgba(255,255,255,.1)}
+.chipb[aria-pressed="true"]{color:#071020;border-color:transparent;background:var(--tint)}
 /* La lectura: su titular (base-controles.css) y el detalle. No se corta a media frase: donde tiene tope de alto,
    reloj-app.js pone el titular y las frases que caben enteras. */
 .lectura{margin:0;font-size:13.5px;line-height:1.45;color:var(--dust);min-height:2.9em;overflow:hidden;-webkit-user-select:text;user-select:text}
@@ -122,7 +125,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 /* varios */
 #hint{position:fixed;left:50%;top:40%;transform:translate(-50%,0);background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13.5px;pointer-events:none;z-index:4;transition:opacity .6s;white-space:nowrap}
 #hint.off{opacity:0}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0;white-space:nowrap}      /* sin nowrap, cada palabra es un renglón, y quien recorre la página con un lector de pantalla las oye de una en una */
 
 /* en columna: pantalla estrecha, salvo la apaisada y baja, que es de las de abajo (la misma cuenta que hace reloj-app.js) */
 @media (max-width:760px) and (min-height:560px),(max-width:760px) and (orientation:portrait){
@@ -170,9 +173,11 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .ap1 .lectura{min-height:0;font-size:12.5px;line-height:18px}
 .ap1 #c-txt{font-size:13px;line-height:1.4}
 .ap1.con-cartela:not(.low) .salas{display:none}
-/* paso 2: la lectura, en cuatro líneas como mucho; con el recorrido, sin ella */
+/* paso 2: la lectura, en cuatro líneas como mucho; con el recorrido, sin ella. Quien no la ve la sigue teniendo entera, en el
+   párrafo escondido (.sr), y aquí tampoco se quita */
 .ap2 .lectura{max-height:72px}
-.ap2.con-cartela .pie{display:none}
+:is(.ap2,.low).con-cartela .pie{position:absolute}
+:is(.ap2,.low).con-cartela .pie>:not(.sr){display:none}
 /* paso 3: la lectura en dos líneas, las de su titular; con el recorrido, sin controles secundarios */
 .ap3 .lectura{max-height:36px}
 .ap3.con-cartela .sec{display:none}
@@ -210,8 +215,8 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
    align-self a una caja de posición fija (la cartela lo trae puesto); donde no, ocupa todo el alto, que también vale.
    Ajustada a su texto, la caja no se encoge sola hasta el hueco que hay (su alto mínimo es el del texto entero): el
    tope de alto es lo que la detiene antes del pie y hace que el texto se desplace. */
-.low.con-cartela .salas,.low.con-cartela .pie{display:none}
-.low.con-cartela .oir span{display:inline}
+.low.con-cartela .salas{display:none}
+.low.con-cartela .oir span{display:inline-grid}
 .low.con-cartela .oir{padding:7px 14px 7px 11px}
 .low #cartela.open{grid-template-areas:"cab nav" "txt txt";padding:8px 8px 8px 12px}
 .low #c-tit{font-size:15.5px}
@@ -226,6 +231,11 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .low #c-tit{grid-area:tit}
   .low #c-txt{overflow-y:auto;padding-right:4px;overscroll-behavior:contain}
 }
+/* más estrecha, la cartela va encima del dibujo, en el sitio de las herramientas: en la sala 2, que no tiene la fila de la pausa que
+   la baja, se retiran, como en el paso 4 (la cartela tiene su propio botón de cerrar) */
+@media (max-width:559px){
+  .low.con-cartela [data-vista="posicion"] .top{display:none}
+}
 @media (prefers-reduced-motion:reduce){
-  .btn,.oir,.chipb,#hint{transition:none}
+  .btn,.oir,#hint{transition:none}
 }

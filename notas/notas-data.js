@@ -29,10 +29,10 @@ const EXPOS = {
     vale: ({ VISTAS }, h) => VISTAS.includes(h.split('&')[0]) },
   reloj: { rutas: { es: 'el-reloj-que-adelanta/', en: 'en/the-clock-that-runs-fast/' }, tinte: '#ffd166',
     fuentes: ['../reloj/reloj-fis.js', '../reloj/reloj-data.js'], da: ['FIS', 'VISTAS', 'ORBITAS', 'ALTURA', 'TIEMPO', 'RECEPTORES', 'SISTEMA', 'SATELITES', 'MOVIL', 'FABRICA'],
-    /* la vista y, tras «&», h (altura en km), t (segundos sin corregir) o rx (el receptor), dentro de sus límites */
+    /* la sala y, tras «&», lo suyo dentro de sus límites: h (altura, en kilómetros enteros) en la 1; t (segundos sin corregir) y rx (el receptor) en la 2 */
     vale: ({ VISTAS, ALTURA, TIEMPO, RECEPTORES }, h) => {
-      const [v, ...resto] = h.split('&'), entre = (x, l) => x !== '' && +x >= l.min && +x <= l.max;
-      return VISTAS.includes(v) && resto.every(kv => { const i = kv.indexOf('='), k = kv.slice(0, i), x = kv.slice(i + 1); return k === 'h' ? entre(x, ALTURA) : k === 't' ? entre(x, TIEMPO) : k === 'rx' && RECEPTORES.includes(x); });
+      const [v, ...resto] = h.split('&'), entre = (x, l, forma) => forma.test(x) && +x >= l.min && +x <= l.max;
+      return VISTAS.includes(v) && resto.every(kv => { const i = kv.indexOf('='), k = kv.slice(0, i), x = kv.slice(i + 1); return v === 'relojes' ? k === 'h' && entre(x, ALTURA, /^\d+$/) : k === 't' ? entre(x, TIEMPO, /^\d+(\.\d+)?$/) : k === 'rx' && RECEPTORES.includes(x); });
     } },
   gemelos: { rutas: { es: 'el-gemelo-que-vuelve-mas-joven/', en: 'en/the-twin-who-comes-back-younger/' }, tinte: '#5ee0ff',
     fuentes: ['../reloj/reloj-fis.js', '../gemelos/gemelos-fis.js', '../gemelos/gemelos-data.js'], da: ['REL', 'VISTAS', 'VELOCIDADES', 'VEL', 'V', 'D', 'DESDE', 'CAPAS', 'MUON', 'ANILLO'],
@@ -647,8 +647,8 @@ const NOTAS = [
       const error = real => { const p = FIS.fijar(m.sats, m.rhos, real, m.P).p; return Math.hypot(p[0] - m.P[0], p[1] - m.P[1]); };
       return { a, r, DIA, iss: de('iss'), perfecto: error(false), real: error(true) };
     },
-    /* la altura del equilibrio va al enlace con tres decimales, como la escribe la exposición, que así la reconoce */
-    enlaces({ FIS }) { return { expo: 'relojes', iss: 'relojes&h=400', cruce: 'relojes&h=' + String(Math.round((FIS.CRUCE - FIS.RE)) / 1000), perfecto: 'posicion', real: 'posicion&rx=real' }; },
+    /* la altura del equilibrio va al enlace en kilómetros enteros, como la escribe la exposición, que así la reconoce */
+    enlaces({ FIS }) { return { expo: 'relojes', iss: 'relojes&h=400', cruce: 'relojes&h=' + Math.round((FIS.CRUCE - FIS.RE) / 1e3), perfecto: 'posicion', real: 'posicion&rx=real' }; },
     figuras: ['ritmo'],
     cifras(x) {
       const { FIS, MOVIL, FABRICA } = x, c = this.caso(x), us = v => v * c.DIA * 1e6;   /* de ritmo a microsegundos al día */
