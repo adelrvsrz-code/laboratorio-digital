@@ -81,7 +81,8 @@ const AIRE = (() => {
   return { alt1: [alt(1, 100, 110), 1], alt10: [alt(10, 60, 70), 1], altGlobo: [alt(30, 40, 45), 1], aire1: 10 / (MU[1] * RHO), aire10: 1 / (MU[10] * RHO) / 100,
     columna: [P[0] / G0 / 1e4, 1e-4], agua: [P[0] / G0 / 1e3, 1e-3], gtc: 2.267, sobreGtc: [tropo(2.267), .003], globo: 40, sobreGlobo: [col(40) / col(0), 5e-5] };
 })();
-/* ruedas: aritmética del neumático 205/55 R16, cinco radios y 24 fotogramas por segundo, escrita de otra manera */
+/* ruedas: aritmética del neumático 205/55 R16, cinco radios y 24 fotogramas por segundo, escrita de otra manera. La rueda
+   es la de la sala 3 de «Suma de ondas» (más abajo se mira que la sala se abra con ella y adónde llevan los enlaces) */
 const RUEDAS = (() => {
   const cm = 16 * 2.54 + 2 * 20.5 * .55, m = Math.PI * cm / 100, kmh = huecos => huecos * 24 / 5 * m * 3.6, t = 1e-9;
   return { fps: 24, radios: 5, hueco: 72, diam: [cm, t], perim: [m, t], real: [64.8, t], visto: [72 - 64.8, t], vueltas: [4.32, t], vistas: [4.8 - 4.32, t],
@@ -230,6 +231,18 @@ const BILLON = (() => {
   ok(padre.p === abuela.p && padre.ma === abuela.ma && padre.id !== abuela.id, 'billon: los padres de Carlos II ya no son tío y sobrina');
   const k = Number(new URLSearchParams(N.enlacesDe(D.NOTAS.find(n => n.id === 'billon')).rey.split('&').slice(1).join('&')).get('k'));
   ok(x.ABU.arbol(x.REAL).sitios.some(q => q.k === k && q.id === 'fernando1'), 'billon: el enlace «rey» ya no lleva a un puesto del emperador Fernando I');
+}
+{
+  /* ruedas: lo que el texto dice de la sala 3 de «Suma de ondas» sin dar la cuenta. Que se abre con la rueda y la cámara de
+     la nota, a la velocidad de su ejemplo y girando al revés; que el enlace «quieta» lleva a la casilla del mando que da la
+     primera parada, y «borron», a una foto en la que los radios ya no se distinguen */
+  const x = N.expo('ondas'), nota = D.NOTAS.find(n => n.id === 'ruedas'), e = N.enlacesDe(nota), R = x.RUEDA, A = x.ASPAS, coche = A.objetos.coche;
+  const porKmh = 1 / (3.6 * x.MAT.contorno(R)), de = h => new URLSearchParams(h.split('&').slice(1).join('&'));
+  const pasos = v => x.MAT.pasos(coche.n, x.MAT.vueltasDe(v, coche.paso, porKmh, coche.n, A.camara), A.camara);
+  ok(Object.keys(A.objetos)[0] === 'coche' && coche.n === R.radios && A.camara === R.fps, 'ruedas: la sala 3 ya no se abre con la rueda y la cámara de la nota');
+  ok(e.expo === 'aspas' && coche.inicial === Math.round(N.crudas(nota).vAtras[0]) && x.MAT.corto(pasos(coche.inicial)) < 0, 'ruedas: la sala 3 ya no se abre a la velocidad del ejemplo de la nota, con la rueda girando al revés');
+  ok(Math.abs(pasos(Number(de(e.quieta).get('v'))) - 1) < 1e-12, 'ruedas: el enlace «quieta» ya no lleva a la primera parada de la rueda');
+  ok(de(e.borron).get('larga') === '1' && !de(e.borron).has('v') && x.MAT.contraste(pasos(coche.inicial)) < A.borron, 'ruedas: el enlace «borron» ya no lleva a una foto en la que los radios no se distinguen');
 }
 /* violeta: la luz que el aire desvía de un rayo de sol, contada otra vez sin las funciones de la exposición. De ella
    solo se toman las tablas por bandas (el Sol, el observador de 1931 y los conos). Lo demás va tecleado: la

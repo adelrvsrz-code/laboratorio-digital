@@ -22,8 +22,14 @@ const EXPOS = {
     modulos: { ATM: '../espectro/espectro-atm-gen.js' },
     vale: ({ ITEMS }, h) => ITEMS.some(o => o.id === h) },
   ondas: { rutas: { es: 'suma-de-ondas/', en: 'en/sum-of-waves/' }, tinte: '#b794f6',
-    fuentes: ['../ondas/ondas-mat.js', '../ondas/ondas-data.js'], da: ['MAT', 'VISTAS', 'TONO'],
-    vale: ({ VISTAS }, h) => VISTAS.includes(h.split('&')[0]) },
+    fuentes: ['../ondas/ondas-mat.js', '../ondas/ondas-data.js'], da: ['MAT', 'VISTAS', 'TONO', 'RUEDA', 'ASPAS'],
+    /* la sala y, tras «&», lo suyo. De la sala 3 se mira lo que una nota puede querer enseñar: la velocidad del coche (v),
+       que ha de ser una casilla de su mando, y sus interruptores */
+    vale: ({ VISTAS, ASPAS, MAT }, h) => {
+      const [sala, ...resto] = h.split('&'), coche = ASPAS.objetos.coche; if (!VISTAS.includes(sala)) return false;
+      if (sala !== 'aspas') return true;
+      return resto.every(kv => { const [k, x] = kv.split('='); return k === 'v' ? +x > 0 && +x <= coche.max && MAT.rejilla(+x, coche.paso) === +x : ['marca', 'larga', 'lenta'].includes(k) && x === '1'; });
+    } },
   doce: { rutas: { es: 'por-que-doce-notas/', en: 'en/why-twelve-notes/' }, tinte: '#5ee0ff',
     fuentes: ['../doce/doce-mat.js', '../doce/doce-data.js'], da: ['MAT', 'REF', 'LA', 'VISTAS'],
     vale: ({ VISTAS }, h) => VISTAS.includes(h.split('&')[0]) },
@@ -219,9 +225,6 @@ const COSMO = { H0: 67.4, Om: 0.315, z: 1090, rh2: 2.473e-5 * (1 + 0.2271 * 3.04
 /* integral de f entre a y b por la regla de Simpson con n tramos (n par) */
 function simpson(f, a, b, n) { let s = f(a) + f(b); const d = (b - a) / n; for (let i = 1; i < n; i++) s += f(a + i * d) * (i % 2 ? 4 : 2); return s * d / 3; }
 
-/* Rueda de la nota de las ruedas: un neumático 205/55 R16 (ancho en mm, perfil en % del ancho, llanta en pulgadas)
-   con una llanta de 5 radios, filmada a 24 fotogramas por segundo. */
-const RUEDA = { ancho: 205, perfil: 55, llanta: 16, radios: 5, fps: 24 };
 /* Nota del cielo: lo que responden los conos S a la luz de 400 nm, con su máximo en 1. Es la fila de 400 nm de los
    fundamentales de conos de la CIE (2006, campo de 2°, por unidad de energía). Va tecleada porque las tablas de la
    exposición son medias de bandas de 5 nm, y ahí la curva se dobla cada 5 nm: una media no dice lo que vale en un punto.
@@ -746,12 +749,16 @@ const NOTAS = [
     },
   },
   {
-    id: 'ruedas', expo: 'ondas', fecha: '2026-12-11', cambio: { en: '2026-12-24' },
+    id: 'ruedas', expo: 'ondas', fecha: '2026-12-11', cambio: '2026-12-28',
     slug: { es: 'por-que-las-ruedas-giran-hacia-atras-en-los-videos', en: 'why-wheels-spin-backwards-on-video' },
-    enlaces: { expo: 'tono&r=0.9', quieta: 'tono&r=1', limite: 'tono&r=0.5' },
+    /* la rueda es la de la sala 3 de la exposición (RUEDA, en ondas-data.js): un neumático 205/55 R16 con una llanta de 5
+       radios, filmado a 24 fotogramas por segundo. expo: la sala, que se abre con el ejemplo de la nota; quieta: la casilla
+       del mando que da la primera parada; borron: el ejemplo, con fotos largas (notas-check.js mira las tres cosas); tono
+       y limite: lo mismo con una onda, en la sala 2 */
+    enlaces: { expo: 'aspas', quieta: 'aspas&v=34.3', limite: 'tono&r=0.5', borron: 'aspas&larga=1', tono: 'tono&r=0.9' },
     figuras: ['muestras', 'plegado'],
-    cifras: ({ MAT }) => {
-      const R = RUEDA, diam = R.llanta * 25.4 + 2 * R.ancho * R.perfil / 100, perim = Math.PI * diam / 1000;   /* mm y m */
+    cifras: ({ MAT, RUEDA }) => {
+      const R = RUEDA, diam = R.llanta * 25.4 + 2 * R.ancho * R.perfil / 100, perim = MAT.contorno(R);         /* mm y m */
       const kmh = r => r * R.fps / R.radios * perim * 3.6;                       /* velocidad a la que los radios avanzan r huecos por fotograma */
       const r = 0.9, hueco = 360 / R.radios;
       return {
