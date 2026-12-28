@@ -569,6 +569,8 @@ node base/base-pruebas.js tiempo co2         solo esas
 node base/base-pruebas.js tiempo --solo enlaces,voz --idioma es --fotos fallos
 ```
 
+Un *pull request* que solo cambia archivos `.md` no las pasa, porque esos archivos no salen en ninguna página. Al fusionarlo se despliega igual, y ahí sí importa lo que dicen dos de ellos, `escalas/escalas-NOTAS.md` y `primos/primos-IMAGENES.md`: los leen las comprobaciones de su exposición y, si algo no les cuadra, no se publica nada.
+
 | Prueba | Qué exige |
 |---|---|
 | `entrada` | Se abre sin errores, sin sonar y sin pedir nada de fuera salvo las tipografías, y siempre con la misma escena. El espacio de los miles mide lo que tiene que medir, en los textos y en los dibujos |
