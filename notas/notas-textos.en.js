@@ -76,7 +76,7 @@ const T = {
         ['h', 'The other way round: the window that mists up'],
         ['p', `Cooling does the opposite. The air in a room at ${c.tInt} °C and ${c.hInt} carries ${c.gInt} g per cubic metre. Cool it, and the limit comes down to meet it, reaching it [at ${c.td} °C](#rocio): that is its dew point. Any colder and there is water left over. Next to a windowpane at ${c.tCristal} °C, [each cubic metre of that air leaves ${c.rocio} g on the glass](#cristal).`],
         ['h', 'How much water is missing'],
-        ['p', `Less than it seems. Between the freshly warmed air and air at ${c.hInt} there are ${c.falta} g per cubic metre: in a living room of ${c.salon} cubic metres, ${c.vaso} g, a glass of water. The catch is that the air in a home keeps being replaced, and what comes in from outside in winter brings very little again.`],
+        ['p', `Less than it seems. Between the freshly warmed air and air at ${c.hInt} there are just over ${c.falta} g per cubic metre: in a living room of ${c.salon} cubic metres, ${c.vaso} g, a glass of water. The catch is that the air in a home keeps being replaced, and what comes in from outside in winter brings very little again.`],
         ['p', 'All of this is calculated for air in equilibrium at one atmosphere of pressure, with a reference formula for water. The fog at the start is an example: in a real home the air mixes, and it takes up water from showers, saucepans and whoever is breathing indoors.'],
         ['p', `The exhibit has that same air, with one grain for every ${c.grano} g of water: [you choose where it comes from and what temperature it is taken to](#expo), and you can see that the grains stay the same while the percentage goes up and down.`],
       ],
@@ -99,7 +99,7 @@ const T = {
         [`Less than ${c.aire}`, 'What air, at one atmosphere, adds to the vapour in equilibrium with water, between 0 and 40 °C. It is Greenspan’s fit to Hyland’s calculations.', 'ref'],
         [`${c.fin} °C`, `Temperature at which a dish with ${c.agua} g of water runs dry in a sealed box of one cubic metre; at ${c.t0} °C it has ${c.aire10} g in the air and ${c.plato10} g in the dish. After that, ${c.hr30} at 30 °C and ${c.hr40} at 40 °C. Calculated, with the box always in equilibrium.`, 'ref'],
         [`${c.td} °C`, `Dew point of air at ${c.tInt} °C and ${c.hInt}, which carries ${c.gInt} g per cubic metre. Cooled to ${c.tCristal} °C, it leaves ${c.rocio} g of each cubic metre it started with. A calculation on an example.`, 'ref'],
-        [`${c.vaso} g`, `Water between ${c.hr} and ${c.hInt} in ${c.salon} cubic metres of air at ${c.tDentro} °C: ${c.falta} g per cubic metre. The size of the room is an example.`, 'est'],
+        [`${c.vaso} g`, `Water between ${c.hr} and ${c.hInt} in ${c.salon} cubic metres of air at ${c.tDentro} °C: just over ${c.falta} g per cubic metre. The size of the room is an example.`, 'est'],
       ],
       fuentes: [
         'IAPWS, “Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam” (Lucerne, 2007): the pressure of vapour in equilibrium with liquid water, in its equation 30.',

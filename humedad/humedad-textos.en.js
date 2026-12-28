@@ -93,6 +93,7 @@ const T = {
     'ayuda.titulo': 'What you are looking at',
     'ayuda.caja': 'Room 1. A sealed box of one cubic metre with a dish of water. Each grain is a tenth of a gram: the floating ones are vapour, the ones in the dish are liquid water, and the dim ones are those missing to reach 100%, the extra there would be with water to spare. The chart shows how many grams are in the air at each temperature: the dashed line, with water to spare; the coloured one, with the water in this box.',
     'ayuda.aire': 'Room 2. Two boxes with the same air: in one, as it is here; in the other, taken there, to another temperature without changing pressure. If cooling takes it past its dew point, the surplus grains settle on the walls. On the chart, the amber dot marks the dew point.',
+    'ayuda.casilla': 'The temperature sliders move half a degree at a time, with one exception: the step nearest the moment the dish runs dry, or the dew point in room 2, gives that exact temperature. That is why, with 20 g of water, between 22 °C and 23 °C the slider reads 22.4 °C.',
     'ayuda.arrastrar': 'Drag the drawing',
     'ayuda.arrastrar.que': 'Change the temperature',
     'ayuda.vistas': 'The box, the same air',

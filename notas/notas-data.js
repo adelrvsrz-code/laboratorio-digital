@@ -315,7 +315,10 @@ const NOTAS = [
         agua: grados(k.agua), t0: grados(k.t0), aire10: g(c10.aire), plato10: g(c10.plato),               /* la caja cerrada, como se abre */
         fin: [k.fin, 'num', 1], hr30: pc(k.caja(30).hr), hr40: pc(k.caja(40).hr),                         /* cuándo se acaba el plato, y después */
         tInt: grados(cri.t1), hInt: pc(cri.h1), tCristal: grados(cri.t2), gInt: g(frio.g), td: [frio.td, 'num', 1], rocio: g(frio.rocio),   /* el aire de dentro, su punto de rocío y lo que deja en un cristal frío */
-        falta: g(k.falta), salon: grados(k.SALON), vaso: grados(k.SALON * k.falta),                       /* lo que separa el aire recién calentado del de dentro, por metro cúbico y en el salón */
+        /* Lo que separa el aire recién calentado del de dentro, por metro cúbico y en el salón. Por metro cúbico va sin
+           decimales, y el texto dice «algo más de»: con uno (4,1) no era la resta de las dos cifras que la nota da de ese
+           aire (8,7 menos 4,5), ni el reparto de los gramos del salón (207 entre 50) */
+        falta: grados(k.falta), salon: grados(k.SALON), vaso: grados(k.SALON * k.falta),
       };
     },
   },

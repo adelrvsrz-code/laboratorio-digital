@@ -292,9 +292,9 @@ function dibCaja() {
     escribeUna(l, nx + 16 + w + 6, y, { px: 12.5, col: TENUE, zona: zn }); y += 22;
   };
   const entera = c.justo || c.seca;
-  fila(VAPOR, entera ? gr0(S.agua) : gr(c.aire), [S.sin ? T.ui['cv.vapor'] : T.ui['cv.enaire']]);
-  fila(AGUA_C, entera ? gr0(0) : gr(c.plato), [T.ui['cv.enplato']]);
-  if (c.seca) fila(FALTA, gr(c.falta), [prose(T.ui['cv.faltan']), T.ui['cv.faltan.c']]);
+  fila(VAPOR, entera ? gr0(S.agua) : gr(c.dice.aire), [S.sin ? T.ui['cv.vapor'] : T.ui['cv.enaire']]);
+  fila(AGUA_C, entera ? gr0(0) : gr(c.dice.plato), [T.ui['cv.enplato']]);
+  if (c.seca) fila(FALTA, gr(c.dice.falta), [prose(T.ui['cv.faltan']), T.ui['cv.faltan.c']]);
   else if (!o.baja) { y += 6; if (c.justo) escribeDos(T.ui['cv.acaba'], T.ui['cv.acaba2'], nx, y, 16, { px: 12, col: MARCA, zona: zn }); else escribeDos(T.ui['cv.mientras'], prose(T.ui['cv.mientras2']), nx, y, 16, { px: 12, col: TENUE, zona: zn }); }
   /* la gráfica: de trazos, lo que habría con agua de sobra; de color, lo que hay en el aire de esta caja; rellena, el agua
      que queda en el plato */
@@ -340,15 +340,15 @@ function dibAire() {
     escribeUna([prose(T.f.cvAqui(aqui, tc(S.t1))), tc(S.t1)], ax, by - 8, { px: pq, col: TENUE, zona: za });
     escribeUna([prose(T.f.cvAlli(alli, t2)), prose(T.f.cvAlliC(t2)), T.ui['cv.calculada']], bx, by - sube - 8, { px: pq, col: TENUE, zona: zb });
   }
-  /* los pies */
-  const py = by + s + 16, g = gr(r.g), falta1 = r.tope1 - r.g, falta2 = r.tope2 - r.g, pie = { px: 12, col: TENUE, zona: zb };
+  /* los pies: los gramos son los de los granos dibujados (`dice`), y lo que falta se dice donde hay algún grano apagado */
+  const py = by + s + 16, d = r.dice, g = gr(d.agua), pie = { px: 12, col: TENUE, zona: zb };
   escribe(prose(T.f.cvEnAire(g)), ax, py, { px: 12, col: TENUE, zona: za });
-  if (falta1 >= .05) escribeUna([prose(T.f.cvFaltan(gr(falta1))), prose(T.f.cvFaltanC(gr(falta1)))], ax, py + 16, { px: 12, col: TENUE, zona: za });
+  if (r.nSitios1 > r.n) escribeUna([prose(T.f.cvFaltan(gr(d.falta1))), prose(T.f.cvFaltanC(gr(d.falta1)))], ax, py + 16, { px: 12, col: TENUE, zona: za });
   if (o.baja) {      /* dos renglones nada más: el nivel de la cifra y, si lo hay, el rocío; si no, el agua, que es la misma */
     escribeUna([prose(T.f.cvAlliC(t2)), T.ui['cv.calculada']], bx, py, pie);
-    if (r.moja) escribe(prose(T.f.cvRocioG(gr(r.rocio))), bx, py + 16, { ...pie, px: 12.5, peso: 600, col: AGUA_C }); else escribe(prose(T.f.cvMismos(g)), bx, py + 16, pie);
-  } else if (r.moja) { escribe(prose(T.f.cvEnAire(gr(r.aire))), bx, py, pie); escribe(prose(T.f.cvRocioG(gr(r.rocio))), bx, py + 16, { ...pie, px: 12.5, peso: 600, col: AGUA_C }); }
-  else { escribe(prose(T.f.cvMismos(g)), bx, py, pie); if (falta2 >= .05) escribeUna([prose(T.f.cvFaltan(gr(falta2))), prose(T.f.cvFaltanC(gr(falta2)))], bx, py + 16, pie); }
+    if (r.moja) escribe(prose(T.f.cvRocioG(gr(d.rocio))), bx, py + 16, { ...pie, px: 12.5, peso: 600, col: AGUA_C }); else escribe(prose(T.f.cvMismos(g)), bx, py + 16, pie);
+  } else if (r.moja) { escribe(prose(T.f.cvEnAire(gr(d.aire2))), bx, py, pie); escribe(prose(T.f.cvRocioG(gr(d.rocio))), bx, py + 16, { ...pie, px: 12.5, peso: 600, col: AGUA_C }); }
+  else { escribe(prose(T.f.cvMismos(g)), bx, py, pie); if (r.nSitios2 > r.n) escribeUna([prose(T.f.cvFaltan(gr(d.falta2))), prose(T.f.cvFaltanC(gr(d.falta2)))], bx, py + 16, pie); }
   /* la gráfica: de trazos, lo que habría con agua de sobra; de color, el camino de este aire, que sigue con la misma agua
      hasta su punto de rocío y, más frío, baja por la curva dejando lo que le sobra */
   L.gr = null; if (!o.gr) return;
@@ -400,21 +400,21 @@ function lectura() {
   if (S.vista === 'caja') {
     const c = D.c, h = pc(c.hr), s = [];
     if (c.justo) { breve = [T.f.cajaJustoB(h, tc1(c.t))]; s.push(T.f.cajaJusto(h, tc1(c.t)), T.f.cajaToda(gr0(S.agua), S.sin), T.ui['lec.desde']); }
-    else if (c.seca) { breve = [T.f.cajaSecaB(h, gr0(S.agua), gr(c.tope))]; s.push(T.f.cajaSeca(h, gr0(S.agua), gr(c.tope), S.sin), T.f.cajaFaltan(tc(S.t), gr(c.falta)), T.ui['lec.nigota']); }
-    else { breve = [T.f.cajaAguaB(h, gr(c.aire), gr(c.plato), S.sin)]; s.push(T.f.cajaAgua(h, gr(c.aire), gr(c.plato), S.sin), T.ui['lec.mientras'], T.ui['lec.calentar']); }
+    else if (c.seca) { breve = [T.f.cajaSecaB(h, gr0(S.agua), gr(c.dice.tope))]; s.push(T.f.cajaSeca(h, gr0(S.agua), gr(c.dice.tope), S.sin), T.f.cajaFaltan(tc(S.t), gr(c.dice.falta)), T.ui['lec.nigota']); }
+    else { breve = [T.f.cajaAguaB(h, gr(c.dice.aire), gr(c.dice.plato), S.sin)]; s.push(T.f.cajaAgua(h, gr(c.dice.aire), gr(c.dice.plato), S.sin), T.ui['lec.mientras'], T.ui['lec.calentar']); }
     if (S.sin) s.splice(1, 0, T.ui['lec.sinaire']);
     breve = breve.map(prose); return s.map(prose);
   }
-  const r = D.r, h1 = pc(S.h1), h2 = pc(r.hr), g = gr(r.g), s = [];
+  const r = D.r, h1 = pc(S.h1), h2 = pc(r.hr), g = gr(r.dice.agua), s = [];
   const suRocio = S.h1 >= 100 ? T.ui['lec.yaesta'] : isFinite(r.td) ? T.f.aireRocio(tc1(r.td)) : T.ui['lec.bajocero'];
   if (r.igual) { breve = [T.f.aireIgualB(h1)]; s.push(T.f.aireIgual(h1), T.ui['lec.mueve'], suRocio); }
   else if (r.justo) { breve = [T.f.aireJustoB(h2, tc1(r.t2))]; s.push(T.f.aireJusto(h1, h2, tc1(r.t2)), T.f.aireLleva(g), T.ui['lec.empana']); }
   else if (r.moja) {
-    const sobra = gr(r.rocio), quedan = T.f.aireQuedan(tc(S.t2), gr(r.aire), g);
+    const sobra = gr(r.dice.rocio), quedan = T.f.aireQuedan(tc(S.t2), gr(r.dice.aire2), g);
     if (h1 === h2) { breve = [T.f.aireMojaYaB(h2, sobra)]; s.push(T.f.aireMojaYa(h2, sobra), T.ui['lec.yaestaba'], quedan); }
     else { breve = [T.f.aireMojaB(h1, h2, sobra)]; s.push(T.f.aireMoja(h1, h2, sobra), T.f.aireLlega(tc1(r.td)), quedan); }
   } else {
-    const cambia = (S.t2 > S.t1 ? T.f.aireSube : T.f.aireBaja)(tc(S.t2), gr(r.tope2));
+    const cambia = (S.t2 > S.t1 ? T.f.aireSube : T.f.aireBaja)(tc(S.t2), gr(r.dice.tope2));
     if (h1 === h2) { breve = [T.f.aireCasiB(h2, g)]; s.push(T.f.aireCasi(h2, g), cambia, suRocio); }
     else { breve = [T.f.aireCambiaB(h1, h2, g)]; s.push(T.f.aireCambia(h1, h2, g), cambia, suRocio); }
   }

@@ -398,7 +398,7 @@ Todas las cifras salen de las funciones y de los datos de la exposición y cambi
 | El aire añade menos de un 0,5 % | Referencia | El ajuste de Greenspan a los cálculos de Hyland, de 0 a 40 °C: lo más, un 0,47 %, a 40 °C |
 | La caja: a 10 °C, 9,4 g en el aire y 10,6 g en el plato; el plato se acaba a 22,4 °C; después, 66 % a 30 °C y 39 % a 40 °C | Referencia | Cálculo, con la caja siempre en equilibrio |
 | Aire a 20 °C y al 50 %: 8,7 g por metro cúbico y punto de rocío a 9,3 °C; a 5 °C deja 2,2 g | Referencia | Cálculo sobre un ejemplo. Los gramos que deja son los de cada metro cúbico de partida |
-| Entre el 26 % y el 50 %, 4,1 g por metro cúbico: 207 g en un salón de 50 metros cúbicos | Estimación | Cálculo sobre un ejemplo: el tamaño del salón es de la nota |
+| Entre el 26 % y el 50 %, algo más de 4 g por metro cúbico (4,14): 207 g en un salón de 50 metros cúbicos | Estimación | Cálculo sobre un ejemplo: el tamaño del salón es de la nota |
 | Cada grano de las figuras, 0,1 g | Convenio | El grano de la exposición (`GRANO`) |
 
 Lo que afirma sin dar cifra: que el 100 % es el equilibrio entre el agua que sale del charco y la que vuelve, y que el aire «solo comparte el sitio», es la explicación corriente (NPL; Fraser, «Bad Clouds») y la definición de la guía de la OMM. Que el aire de una casa se renueva y recibe agua de las duchas y de las cazuelas se dice sin cifra, y no se ha leído en ninguna fuente: es para avisar de que el ejemplo no es una casa. El vaso de agua es mío.

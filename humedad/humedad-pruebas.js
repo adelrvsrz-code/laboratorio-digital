@@ -36,6 +36,31 @@ const mando = (p, sel, v) => p.eval((sel, v) => { const e = document.querySelect
 const lee = p => p.eval(() => { const M = window.__mira, de = s => M.T(M.q(s).innerText);
   return { hash: location.hash, lectura: M.estado().lectura, t: de('#o-t'), t2: de('#o-t2'), dice: M.T(M.q('#r-t').getAttribute('aria-valuetext')), dice2: M.T(M.q('#r-t2').getAttribute('aria-valuetext')) }; });
 
+/* Escenas en que se mira que los gramos sumen. Menos las de la caja y la del cristal, son de las que no sumaban cuando cada
+   cifra se redondeaba por su cuenta: la de entrada de la sala 2, dos de sus ejemplos (el sótano y, en el recorrido, el
+   desierto), un aire que se calienta y otro al que le falta poco para el 100 % */
+const SUMAS = ['caja', 'caja&t=30', 'caja&t=30&sin=1', 'caja&t=40&agua=5', 'caja&t=3&agua=40',
+  'aire', 'aire&t1=20&h1=50&t2=5', 'aire&t1=30&h1=70&t2=18', 'aire&t1=35&h1=20&t2=5', 'aire&t1=0&h1=95&t2=20', 'aire&t1=20&h1=62&t2=30', 'aire&t1=0.5&h1=100&t2=0'];
+/* Lo que cada frase de la página dice en sus huecos, leído con la propia frase: se la llama con una marca en cada argumento
+   y se busca en lo escrito, así que vale en los dos idiomas y aquí no se copian sus palabras. De cada pedido
+   [clave, huecos, argumentos que no son cifras] devuelve todas las veces que aparece, por orden, con lo que dice en cada
+   hueco. En el dibujo la frase tiene que ser el rótulo entero; en la lectura y en el párrafo escondido se la busca dentro.
+   Si la clave es una lista, son maneras de decir lo mismo, de la más larga a la más breve: cada rótulo cuenta una vez, por
+   la primera que le vale («faltan 3 g» también casa con «faltan 3 g para el 100 %») */
+const dichos = (p, dibujo, pedidos) => p.eval((dibujo, pedidos) => {
+  const limpia = s => String(s).replace(/\s+/g, ' ').trim(), F = BASEFMT(T.lang), M = window.__mira;
+  const lectura = limpia(M.q('#lectura').innerText), mas = limpia(M.q('#lec-mas').textContent);
+  const patron = (clave, huecos, fijos) => limpia(F.prose(T.f[clave](...Array.from({ length: huecos }, (_, i) => '\u00a7' + 'abcdef'[i] + '\u00a7'), ...(fijos || [])))).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\u00a7[a-f]\u00a7/g, '(.+?)');
+  const r = { lectura, mas, agua: +M.q('#r-agua').value, sin: M.q('#b-sin').getAttribute('aria-pressed') === 'true' };
+  for (const [claves, huecos, fijos] of pedidos) {
+    const clave = [].concat(claves)[0], pts = [].concat(claves).map(k => patron(k, huecos, fijos)), enteros = pts.map(pt => new RegExp('^' + pt + '$'));
+    r[clave] = /^cv/.test(clave) ? dibujo.map(limpia).map(s => enteros.map(e => e.exec(s)).find(Boolean)).filter(Boolean).map(m => m.slice(1)) : [new RegExp(pts[0]).exec(/^mas/.test(clave) ? mas : lectura)].filter(Boolean).map(m => m.slice(1));
+  }
+  return r;
+}, dibujo, pedidos);
+/* una cifra escrita («13,7 g», “13.7 g”), en décimas de gramo */
+const decimas = s => Math.round(parseFloat(String(s).replace(/\s/g, '').replace(',', '.')) * 10);
+
 module.exports = {
   salas: { caja: { dedo: 'arrastre', raton: 'arrastre' }, aire: { dedo: 'arrastre', raton: 'arrastre' } },
   dibujo: { caja: 362, aire: 317 },
@@ -82,6 +107,46 @@ module.exports = {
         const son = await escrito(t, p, hash), donde = `a ${mide(m)}, en #${hash}`;
         t.exige(son.some(s => /^\d+([,.]\d)?\s?%$/.test(s)), 'el dibujo no escribe el porcentaje ' + donde + ': ' + son.join(' | '), p);
         t.exige(son.some(s => NIVEL[t.idioma].test(s)), 'el dibujo da el porcentaje sin decir que es calculado ' + donde + ': ' + son.join(' | '), p);
+      }
+    }))),
+
+    /* Los gramos que se dicen son los granos que se dibujan, y por eso suman: lo del aire y lo del plato, el agua de la
+       caja; lo que hay y lo que falta, lo que habría con agua de sobra; lo que sigue en el aire y el rocío, lo que ese aire
+       traía. Se lee en el dibujo y en la lectura, y los dos dicen lo mismo. En un ordenador cabe todo y tiene que estar; en
+       una tableta, todos los rótulos del dibujo (`entero`), y de la lectura, como en el móvil, se mira lo que haya. La página
+       se abre en una escena que no es ninguna de ellas: con el movimiento reducido, el dibujo solo se rehace si algo cambia */
+    'los gramos que se dicen suman': t => Promise.all([t.MESA, { ancho: 768, alto: 1024, dedo: true }, t.MOVIL].map(m => t.usa(m, { hash: 'caja&t=1', calma: true }, async p => {
+      await apunta(p);
+      for (const hash of SUMAS) {
+        const dibujo = await escrito(t, p, hash), donde = ` en #${hash}, a ${mide(m)}`, entero = m !== t.MOVIL, todo = m === t.MESA;
+        const uno = l => l.length ? l[0].map(decimas) : null, pide = (que, ok) => t.exige(ok, que + donde + ': ' + dibujo.join(' | '), p);
+        if (/^caja/.test(hash)) {
+          const d = await dichos(p, dibujo, [['cajaAgua', 3, [false]], ['cajaSeca', 3, [false]], ['cajaFaltan', 2]]), sin = d.sin;
+          const e = sin ? await dichos(p, dibujo, [['cajaAgua', 3, [true]], ['cajaSeca', 3, [true]], ['cajaFaltan', 2]]) : d, agua = uno(e.cajaAgua), seca = uno(e.cajaSeca), falta = uno(e.cajaFaltan), escritas = dibujo.filter(s => /^[\d.,]+\s?g$/.test(s.trim())).map(decimas);
+          pide('la lectura no dice los gramos de la caja', !!agua !== !!seca && (!todo || !seca || !!falta));
+          if (agua) { t.exige(agua[1] + agua[2] === e.agua * 10, `lo del aire y lo del plato no suman los ${e.agua} g de la caja` + donde + ': ' + e.lectura, p); if (entero) pide('el dibujo no dice los mismos gramos que la lectura', escritas.includes(agua[1]) && escritas.includes(agua[2])); }
+          if (seca && falta) { t.exige(seca[1] === e.agua * 10 && seca[1] + falta[1] === seca[2], 'lo que hay y lo que falta no suman lo que habría con agua de sobra' + donde + ': ' + e.lectura, p); if (entero) pide('el dibujo no dice lo que falta como la lectura', escritas.includes(falta[1])); }
+        } else {
+          const d = await dichos(p, dibujo, [['cvEnAire', 1], ['cvMismos', 1], [['cvFaltan', 'cvFaltanC'], 1], ['cvRocioG', 1], ['aireCambia', 3], ['aireCasi', 2], ['aireMoja', 3], ['aireMojaYa', 2], ['aireSube', 2], ['aireBaja', 2], ['aireQuedan', 3], ['masCurva', 6]]);
+          const h1 = +new URLSearchParams(hash.replace(/^aire&?/, '')).get('h1') || 100, t1 = +new URLSearchParams(hash.replace(/^aire&?/, '')).get('t1') || 0;
+          const aqui = d.cvEnAire.length ? decimas(d.cvEnAire[0][0]) : null, faltan = d.cvFaltan.map(l => decimas(l[0])), rocio = uno(d.cvRocioG), mojaL = uno(d.aireMoja) || uno(d.aireMojaYa), quedan = uno(d.aireQuedan);
+          pide('el dibujo no dice los gramos del aire de «aquí»', aqui !== null);
+          if (mojaL || rocio) {      /* sobra agua: lo que queda en el aire y el rocío son lo que traía */
+            const sobra = mojaL ? mojaL[mojaL.length - 1] : null, alli = d.cvEnAire.length > 1 ? decimas(d.cvEnAire[1][0]) : null;
+            pide('la lectura o el dibujo no dicen el rocío', sobra !== null && rocio !== null && sobra === rocio[0]);
+            if (entero) pide('el dibujo no dice lo que sigue en el aire', alli !== null); if (todo) pide('la lectura no dice lo que queda en el aire', !!quedan);
+            if (alli !== null) pide(`lo que sigue en el aire y el rocío no suman lo que traía`, alli + rocio[0] === aqui);
+            if (quedan) t.exige(quedan[1] + sobra === quedan[2] && quedan[2] === aqui && (alli === null || alli === quedan[1]), 'lo que queda en el aire y lo que sobra no suman lo que traía, o no es lo que dice el dibujo' + donde + ': ' + d.lectura, p);
+          } else {                   /* no sobra: lo que lleva y lo que le falta son lo que habría con agua de sobra */
+            const lleva = uno(d.aireCambia) || uno(d.aireCasi), habria = uno(d.aireSube) || uno(d.aireBaja), mismos = uno(d.cvMismos), enB = h1 < 100 ? faltan[1] : faltan[0];
+            pide('la lectura no dice los gramos que lleva el aire', !!lleva && lleva[lleva.length - 1] === aqui);
+            if (entero) pide('el dibujo no dice los mismos gramos «allí», o no dice lo que falta', !!mismos && mismos[0] === aqui && enB !== undefined); if (todo) pide('la lectura no dice lo que habría con agua de sobra', !!habria);
+            if (habria && enB !== undefined) pide(`lo que lleva y lo que falta no suman lo que habría con agua de sobra (${habria[1] / 10})`, aqui + enB === habria[1]);
+          }
+          /* «aquí»: lo que lleva y lo que le falta son lo que habría a esa temperatura, que el párrafo escondido da para tres */
+          const curva = uno(d.masCurva), i = curva ? [1, 3, 5].find(i => curva[i] === t1 * 10) : undefined;
+          if (h1 < 100 && i !== undefined && (entero || faltan.length === 2)) pide(`«aquí», lo que lleva y lo que le falta no suman lo que habría con agua de sobra (${curva[i - 1] / 10})`, faltan.length > 0 && aqui + faltan[0] === curva[i - 1]);
+        }
       }
     }))),
 

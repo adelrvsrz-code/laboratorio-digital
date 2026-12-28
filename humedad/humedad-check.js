@@ -142,10 +142,17 @@ for (const sin of [false, true]) for (const agua of AGUAS) {
 /* Lo que se busca con el mando de temperatura no cae en uno de sus pasos: el momento en que se acaba el plato (sala 1) y
    el punto de rocío (sala 2). La casilla más cercana da el valor justo, y cada valor tiene su casilla y solo una. Además,
    lo que se enseña no se contradice: junto a la casilla justa, el plato o el rocío que queda no se redondea a «0,0 g», ni
-   una caja ya seca a «100 %»; y de los granos no se pierde ninguno */
+   una caja ya seca a «100 %»; y de los granos no se pierde ninguno.
+   Y los gramos que se dicen (`dice`) son los de esos granos, en todas las casillas de todos los mandos: así suman siempre
+   (lo del aire y lo del plato, el agua de la caja; lo que hay y lo que falta, lo que habría; lo que sigue en el aire y el
+   rocío, lo que traía). Lo que tiene nombre propio es su valor exacto redondeado al grano, y lo que es una resta se aparta
+   del suyo menos de un grano. `sueltas` cuenta las escenas de la sala 2 en que no sumarían si cada cifra se redondeara por
+   su cuenta, que es como se hacía: no es un fallo, es la medida de por qué se cuenta en granos */
 const enGrano = x => igual(x / GRANO, Math.round(x / GRANO), 1e-9);
 if (!AGUAS.every(enGrano)) fail('el agua de la caja debe ser siempre un número entero de granos');
 let justasCaja = 0, justasAire = 0, sinCasilla = 0, menorPlato = Infinity, menorRocio = Infinity, bajoCero = 0, raros = 0;
+let peorResta = 0, sueltas = 0, escenas2 = 0;
+const granos = (d, pares) => !!d && pares.every(([k, n]) => igual(d[k], n * GRANO, 1e-9)), alGrano = (dicho, exacto) => Math.abs(dicho - exacto) <= GRANO / 2 + 1e-9, suelto = x => Math.round(x / GRANO);
 for (const sin of [false, true]) for (const agua of AGUAS) {
   const fin = HUM.finPlato(agua, sin), es = TS.map(t => HUM.escenaCaja(t, agua, sin, TEMP.paso, GRANO)), justas = es.filter(e => e.justo);
   if (!(fin > TEMP.min && fin < TEMP.max)) { fail('con', agua, 'g el plato no se acaba dentro del mando de temperatura:', fin); continue; }
@@ -154,6 +161,11 @@ for (const sin of [false, true]) for (const agua of AGUAS) {
   es.forEach((e, i) => {
     const t = TS[i], donde = `caja de ${agua} g a ${t} °C${sin ? ', sin aire' : ''}`;
     if (e.n !== Math.round(agua / GRANO) || e.nAire > e.n || e.nSitios < e.nAire || e.fin !== fin) fail(donde + ': los granos no cuadran');
+    const d = e.dice || {};
+    if (!granos(e.dice, [['aire', e.nAire], ['plato', e.n - e.nAire], ['tope', e.nSitios], ['falta', e.nSitios - e.nAire]])) fail(donde + ': los gramos que se dicen no son los de los granos del dibujo');
+    if (!igual(d.aire + d.plato, agua, 1e-9) || !igual(d.aire + d.falta, d.tope, 1e-9)) fail(donde + `: los gramos que se dicen no suman (${d.aire} en el aire, ${d.plato} en el plato, faltan ${d.falta} para ${d.tope})`);
+    if (!alGrano(d.aire, e.aire) || !alGrano(d.tope, e.tope) || !alGrano(d.plato, e.plato) || !alGrano(d.falta, e.falta)) fail(donde + ': un gramo que se dice se aparta del exacto más de medio grano');
+    if ((e.plato > 0 && !(d.plato >= GRANO - 1e-9)) || (e.seca && !(d.falta >= GRANO - 1e-9))) fail(donde + ': del plato queda algo, o a la caja seca le falta algo, y se diría «0,0 g»');
     if (e.justo) {
       if (Math.abs(t - fin) > TEMP.paso / 2 + 1e-9 || e.t !== fin || e.hr !== 100 || e.plato !== 0 || e.aire !== agua || e.falta !== 0 || e.seca || e.nAire !== e.n || e.nSitios !== e.n) fail(donde + ': la casilla justa no enseña el momento en que se acaba el plato');
     } else if (e.seca) {
@@ -179,6 +191,13 @@ for (const t1 of TS) for (const h1 of HS) {
     if ((ve === 100) !== (e.justo || e.moja || (e.igual && h1 === 100)) || !(ve > 0) || (dec ? !(ve < 1 || ve > 99) : ve !== Math.round(e.hr))) { fail(donde + `: se enseñaría ${ve} % y es ${e.hr}`); }
     if (dec) raros++;
     if (e.n !== Math.round(e.g / GRANO) || e.n < 1 || e.nAire2 + e.nRocio !== e.n || e.nSitios1 < e.n || e.nSitios2 < e.nAire2 || e.igual !== (t === t1)) fail(donde + ': los granos no cuadran');
+    const d = e.dice || {}; escenas2++;
+    if (!granos(e.dice, [['agua', e.n], ['falta1', e.nSitios1 - e.n], ['aire2', e.nAire2], ['rocio', e.nRocio], ['tope2', e.nSitios2], ['falta2', e.nSitios2 - e.nAire2]])) fail(donde + ': los gramos que se dicen no son los de los granos del dibujo');
+    if (!igual(d.aire2 + d.rocio, d.agua, 1e-9) || !igual(d.aire2 + d.falta2, d.tope2, 1e-9) || (e.moja ? d.falta2 !== 0 : !igual(d.aire2, d.agua, 1e-9))) fail(donde + `: los gramos que se dicen no suman (${d.agua} que lleva; ${d.aire2} en el aire y ${d.rocio} de rocío; faltan ${d.falta2} para ${d.tope2})`);
+    if (!alGrano(d.agua, e.g) || !alGrano(d.rocio, e.rocio) || (!e.moja && !alGrano(d.tope2, e.tope2))) fail(donde + ': el agua que lleva el aire, el rocío o lo que habría con agua de sobra no es su valor exacto redondeado al grano');
+    peorResta = Math.max(peorResta, Math.abs(d.aire2 - e.aire), Math.abs(d.falta2 - (e.tope2 - e.aire)), Math.abs(d.falta1 - (e.tope1 - e.g)));
+    if (e.moja && !(d.rocio >= GRANO - 1e-9)) fail(donde + `: sobra agua (${e.rocio} g) y se diría «0,0 g»`);
+    if (e.moja ? suelto(e.aire) + suelto(e.rocio) !== suelto(e.g) : suelto(e.g) + suelto(e.tope2 - e.g) !== suelto(e.tope2)) sueltas++;
     if (e.justo) { if (t !== suya || e.t2 !== td || e.hr !== 100 || e.moja || e.rocio !== 0 || e.nRocio !== 0 || e.aire !== e.g || e.nSitios2 !== e.n) fail(donde + ': la casilla justa no enseña el punto de rocío'); }
     else if (e.t2 !== t) fail(donde + ': la casilla no enseña la temperatura que marca');
     else if (e.moja) { menorRocio = Math.min(menorRocio, e.rocio); if (!(e.rocio >= GRANO / 2) || e.hr !== 100 || e.nSitios2 !== e.nAire2) fail(donde + `: sobra agua (${e.rocio} g) y se enseñaría sin rocío`); }
@@ -187,6 +206,12 @@ for (const t1 of TS) for (const h1 of HS) {
   });
 }
 if (justasCaja !== 2 * AGUAS.length) fail('no todas las cajas tienen su casilla justa:', justasCaja);
+if (!(peorResta < GRANO)) fail('una resta de granos se aparta de su valor exacto un grano o más:', peorResta);
+if (!(sueltas > escenas2 / 10)) fail('redondeadas una a una, las cifras de la sala 2 deberían dejar de sumar en muchas escenas, y son', sueltas, 'de', escenas2, '(¿ha cambiado el grano?)');
+/* la escena con que se abre la sala 2 es una de ellas: 4,9 g que hay y 18,6 g que habría; faltan 13,7 g, y no los 13,8 g de
+   la resta exacta (13,76) */
+{ const e = HUM.escenaAire(INICIAL.t1, INICIAL.h1, INICIAL.t2, TEMP.paso, GRANO);
+  if (!(r1(e.dice.agua) === 4.9 && r1(e.dice.tope2) === 18.6 && r1(e.dice.falta2) === 13.7 && r1(e.tope2 - e.g) === 13.8)) fail('la sala 2 no se abre con 4,9 g, 18,6 g y 13,7 g:', e.dice.agua, e.dice.tope2, e.dice.falta2); }
 /* la excepción de la sala 2, medida: solo un aire casi saturado se queda sin casilla para su punto de rocío */
 for (const t1 of TS) for (const h1 of HS) if (h1 < 96 && !isNaN(HUM.mismo(t1, h1, t1).td) && HUM.casilla(HUM.mismo(t1, h1, t1).td, TEMP.paso) === t1) fail(`el aire de ${t1} °C y ${h1} % se queda sin casilla para su punto de rocío, y no está casi saturado`);
 
@@ -261,6 +286,14 @@ const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]
 const uiApp = [...new Set([...app.matchAll(/T\.ui\[['"]([^'"]+)['"]\]/g)].map(m => m[1]))];
 const fApp = [...new Set([...app.matchAll(/T\.f\.(\w+)/g)].map(m => m[1]))];
 if (/T\.(ui|f)\[[^'"\]]/.test(app)) fail('humedad-app.js pide un texto con una clave calculada: la comprobación no puede seguirla');
+/* Los gramos de una escena se dicen contados en granos (`dice`, de humedad-fis.js): la lógica no redondea por su cuenta un
+   valor exacto, que es como dejaban de sumar. Con un decimal solo escribe lo de `dice`, el grano y las muestras de la curva */
+{ const usos = [...app.matchAll(/\bgr\(((?:[^()]|\([^()]*\))*)\)/g)].map(m => m[1].trim()), vale = /^(?:(?:[cr]\.dice|d)\.\w+|GRANO|HUM\.tope\(t, sin\))$/;
+  if (usos.length < 12) fail('humedad-app.js debería escribir gramos con gr() en una docena de sitios, y son', usos.length);
+  for (const u of usos) if (!vale.test(u)) fail('humedad-app.js escribe unos gramos que no salen de los granos de la escena: gr(' + u + ')');
+  for (const k of ['aire', 'plato', 'tope', 'falta']) if (!new RegExp('gr\\(c\\.dice\\.' + k + '\\)').test(app)) fail('humedad-app.js no dice en la sala 1 lo de `dice.' + k + '`');
+  for (const k of ['agua', 'falta1', 'aire2', 'rocio', 'tope2', 'falta2']) if (!new RegExp('gr\\((?:r\\.dice|d)\\.' + k + '\\)').test(app)) fail('humedad-app.js no dice en la sala 2 lo de `dice.' + k + '`');
+  if (/falta[12]?\s*>=?\s*\.0?5/.test(app) || !/r\.nSitios1 > r\.n\b/.test(app) || !/r\.nSitios2 > r\.n\b/.test(app)) fail('humedad-app.js debe decir lo que falta en la sala 2 donde hay algún grano apagado, no desde medio grano exacto'); }
 for (const [nombre, src] of [['humedad-app.js', app], ['humedad-fis.js', read('humedad-fis.js')], ['humedad-data.js', read('humedad-data.js')]]) {
   if (/[áéíóúñ¿¡]/i.test(src.replace(/\/\*[\s\S]*?\*\//g, ''))) fail(nombre, 'parece llevar texto en español fuera de los comentarios (va en humedad-textos.<idioma>.js)');
 }
@@ -362,27 +395,32 @@ const base = {}; vm.createContext(base);
 vm.runInContext(fs.readFileSync(path.join(here, '..', 'base', 'base-fmt.js'), 'utf8') + '\nthis.BASEFMT = BASEFMT;', base);
 const langs = fs.readdirSync(here).map(f => (f.match(/^humedad-textos\.([a-z]{2})\.js$/) || [])[1]).filter(Boolean).sort((a, b) => (b === 'es') - (a === 'es') || a.localeCompare(b));
 if (langs[0] !== 'es') fail('falta humedad-textos.es.js');
-/* cifras que ciertos textos deben decir porque salen de los datos o de la cuenta; se redondean como en la aplicación: los
-   gramos y las temperaturas calculadas, con un decimal; los porcentajes, sin ninguno */
+/* cifras que ciertos textos deben decir porque salen de los datos o de la cuenta; se dicen como en la aplicación: los
+   gramos de una escena, contados en granos (`dice`); las temperaturas calculadas, con un decimal; los porcentajes, sin
+   ninguno */
 const paso = id => RECORRIDO.find(p => p.id === id) || {};
 const cajaDe = id => { const p = paso(id); return HUM.escenaCaja(p.t, p.agua, p.sin, TEMP.paso, GRANO); }, aireDe = id => { const p = paso(id); return HUM.escenaAire(p.t1, p.h1, p.t2, TEMP.paso, GRANO); };
 const pc = x => HUM.porCiento(x)[0];
+/* el ejemplo de la ayuda: la casilla en que se acaba el plato de la caja como se abre, y las dos de al lado */
+const finInicial = HUM.finPlato(INICIAL.agua, INICIAL.sin), finCasilla = HUM.casilla(finInicial, TEMP.paso);
+if (!(Number.isInteger(finCasilla - TEMP.paso) && Number.isInteger(finCasilla + TEMP.paso) && r1(finInicial) !== finCasilla)) fail('el ejemplo de la ayuda («entre 22 °C y 23 °C el mando marca 22,4 °C») ya no vale: el plato de', INICIAL.agua, 'g se acaba a', finInicial);
 const DEBE = {
   'ui «descripcion»': [100],
   'ui «lec.sinaire»': [.5],
   'ui «ayuda.control»': [2, TEMP.salto],
+  'ui «ayuda.casilla»': [2, INICIAL.agua, finCasilla - TEMP.paso, finCasilla + TEMP.paso, r1(finInicial)],
   'ui «ayuda.rigor»': [r1(aireMax * 100), r1(solaMax * 100), 2, TEMP.min],
-  'pasos.caja.d': [paso('caja').agua, paso('caja').t, r1(cajaDe('caja').aire), pc(cajaDe('caja').hr), r1(cajaDe('caja').plato)],
-  'pasos.calentar.d': [paso('calentar').t, r1(cajaDe('calentar').aire), r1(cajaDe('calentar').plato), pc(cajaDe('calentar').hr)],
+  'pasos.caja.d': [paso('caja').agua, paso('caja').t, r1(cajaDe('caja').dice.aire), pc(cajaDe('caja').hr), r1(cajaDe('caja').dice.plato)],
+  'pasos.calentar.d': [paso('calentar').t, r1(cajaDe('calentar').dice.aire), r1(cajaDe('calentar').dice.plato), pc(cajaDe('calentar').hr)],
   'pasos.acaba.d': [r1(cajaDe('acaba').t), paso('acaba').agua, pc(cajaDe('acaba').hr)],
-  'pasos.baja.d': [paso('baja').t, pc(cajaDe('baja').hr), paso('baja').agua, r1(cajaDe('baja').tope), r1(cajaDe('baja').falta)],
-  'pasos.relativa.d': [paso('relativa').t, pc(cajaDe('relativa').hr), r1(cajaDe('relativa').tope)],
+  'pasos.baja.d': [paso('baja').t, pc(cajaDe('baja').hr), paso('baja').agua, r1(cajaDe('baja').dice.tope), r1(cajaDe('baja').dice.falta)],
+  'pasos.relativa.d': [paso('relativa').t, pc(cajaDe('relativa').hr), r1(cajaDe('relativa').dice.tope)],
   'pasos.sinaire.d': [pc(cajaDe('sinaire').hr), paso('sinaire').t, .5],
-  'pasos.calefaccion.d': [paso('calefaccion').t1, paso('calefaccion').h1, r1(aireDe('calefaccion').g), paso('calefaccion').t2, pc(aireDe('calefaccion').hr)],
+  'pasos.calefaccion.d': [paso('calefaccion').t1, paso('calefaccion').h1, r1(aireDe('calefaccion').dice.agua), paso('calefaccion').t2, pc(aireDe('calefaccion').hr)],
   'pasos.rocio.d': [paso('rocio').t1, paso('rocio').h1, r1(aireDe('rocio').td), 100],
-  'pasos.cristal.d': [paso('cristal').t2, r1(aireDe('cristal').g), r1(aireDe('cristal').rocio), 100],
-  'pasos.sotano.d': [paso('sotano').t1, paso('sotano').h1, paso('sotano').t2, r1(aireDe('sotano').td), r1(aireDe('sotano').rocio)],
-  'pasos.desierto.d': [paso('desierto').t1, paso('desierto').h1, r1(aireDe('desierto').g), paso('desierto').t2, tp(paso('desierto').t2), r1(aireDe('desierto').td), r1(aireDe('desierto').rocio)],
+  'pasos.cristal.d': [paso('cristal').t2, r1(aireDe('cristal').dice.agua), r1(aireDe('cristal').dice.rocio), 100],
+  'pasos.sotano.d': [paso('sotano').t1, paso('sotano').h1, paso('sotano').t2, r1(aireDe('sotano').td), r1(aireDe('sotano').dice.rocio)],
+  'pasos.desierto.d': [paso('desierto').t1, paso('desierto').h1, r1(aireDe('desierto').dice.agua), paso('desierto').t2, tp(paso('desierto').t2), r1(aireDe('desierto').td), r1(aireDe('desierto').dice.rocio)],
 };
 for (const o of NOTAS) DEBE['notas.' + o.id + '.d'] = o.cifras;
 /* y lo que las paradas afirman con palabras */
@@ -431,8 +469,10 @@ for (const lang of langs) {
   for (const k of uiTpl) if (!(k in T.ui)) err('la plantilla pide el texto «' + k + '»');
   for (const k of uiApp) if (!(k in T.ui)) err('humedad-app.js pide el texto «' + k + '»');
   for (const k of fApp) if (!(k in T.f)) err('humedad-app.js pide la frase', k);
-  for (const k of Object.keys(T.ui)) if (!uiTpl.includes(k) && !uiApp.includes(k)) console.log('aviso:', file, 'tiene un texto que nadie usa:', k);
-  for (const k of Object.keys(T.f)) if (!fApp.includes(k)) console.log('aviso:', file, 'tiene una frase que nadie usa:', k);
+  /* un texto que nadie pide es un fallo, no un aviso: o sobra, o es una frase que se ha caído de la página (la de la ayuda
+     que explica el paso de 22,4 °C se podía quitar de la plantilla sin que nada lo notase) */
+  for (const k of Object.keys(T.ui)) if (!uiTpl.includes(k) && !uiApp.includes(k)) err('ui «' + k + '»', 'es un texto que no piden ni la plantilla ni humedad-app.js');
+  for (const k of Object.keys(T.f)) if (!fApp.includes(k)) err('f.' + k, 'es una frase que humedad-app.js no pide');
   if (!same(Object.keys(T.casos || {}), [...casoIds])) err('casos no coincide con los datos'); else for (const id of casoIds) str(T.casos[id], 'casos.' + id);
   if (!same(Object.keys(T.lugares || {}), [...casoIds])) err('lugares no coincide con los datos');
   else for (const id of casoIds) { const l = T.lugares[id]; if (!Array.isArray(l) || l.length !== 2) err('lugares.' + id, 'debe ser [de dónde sale, adónde llega]'); else l.forEach((s, i) => str(s, `lugares.${id}[${i}]`)); }
@@ -509,6 +549,7 @@ const pct = (x, d = 2) => (x * 100).toFixed(d).replace('.', ',') + ' %';
 console.log(`física: IF97, sus seis valores de verificación; la ecuación 31 deshace la 30 con ${peorInversa.toExponential(1)} °C; con aire, de ${pct(aireMin)} a ${pct(aireMax)} por debajo de CoolProp; sin aire, de ${pct(solaMin)} a ${pct(solaMax)} (${falta40.toFixed(3)} g a ${TEMP.max} °C); punto de rocío, a ${peorRocio.toFixed(4)} °C; el aire añade como mucho ${pct(masAire)}, y la caja cerrada, ${pct(peorCaja, 3)}`);
 console.log('con agua de sobra (g/m³): ' + GRAFICA.marcasT.map(t => `${t} °C ${HUM.tope(t, false).toFixed(3)}`).join('; ') + '; el plato se acaba a ' + AGUAS.map(a => `${a} g ${HUM.finPlato(a, false).toFixed(2)}`).join(', ') + ' °C');
 console.log(`casillas: ${justasCaja} cajas con la suya (el plato que menos deja al lado, ${menorPlato.toFixed(3)} g); ${justasAire} aires con la de su punto de rocío, ${sinCasilla} casi saturados sin ella y ${bajoCero} con el rocío bajo cero (el rocío más pequeño que se enseña, ${menorRocio.toFixed(3)} g); ${raros} escenas con un decimal en el porcentaje`);
+console.log(`gramos: los que se dicen son los de los granos y suman en las ${2 * AGUAS.length * TS.length} escenas de la sala 1 y en las ${escenas2} de la 2; una resta se aparta de la exacta menos de un grano (${peorResta.toFixed(4)} g como mucho); redondeadas una a una no sumarían en ${sueltas} escenas de la sala 2 (${pct(sueltas / escenas2, 0)})`);
 console.log('textos:', summary.join(', '));
 if (figSummary.length) console.log('cifras:', figSummary.join(', '));
 console.log(bad ? `PROBLEMAS: ${bad}` : 'sin problemas');

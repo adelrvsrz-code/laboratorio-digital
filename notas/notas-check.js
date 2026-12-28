@@ -554,9 +554,17 @@ const HUMEDAD = (() => {
     vecesMin: [Math.min(...veces), .001], vecesMax: [Math.max(...veces), .003],
     /* lo que añade el aire: el programa da un 0,413 % a 20 °C y crece con la temperatura; la nota dice «menos de un 0,5 %» */
     aire: v => v > .00413 && v < .005,
-    grano: .1, agua: 20, t0: 10, aire10: de(T[10], .0012), plato10: [20 - T[10], .012], fin: [REF.fin, .02], hr30: [20 / T[30], .001], hr40: [20 / T[40], .001],
+    /* la caja: lo del aire y lo del plato, que la nota da con un decimal, son los 20 g de la caja */
+    grano: .1, agua: 20, t0: 10, aire10: de(T[10], .0012), plato10: (v, c) => Math.abs(v - (20 - T[10])) <= .012 && Math.round(c.aire10[0] * 10) + Math.round(v * 10) === c.agua[0] * 10,
+    fin: [REF.fin, .02], hr30: [20 / T[30], .001], hr40: [20 / T[40], .001],
     tInt: 20, hInt: .5, tCristal: 5, gInt: de(REF.frio.g, .0012), td: [REF.frio.td, .006], rocio: [REF.frio.rocio, .005],
-    falta: [falta, .012], salon: 50, vaso: [50 * falta, .6],
+    /* Lo que separa el aire recién calentado del de dentro. La nota dice «algo más de 4 g» por metro cúbico, sin decimales, y
+       eso tiene que valer para la cuenta exacta, para la resta de las dos cifras que da de ese aire con un decimal (8,7 menos
+       4,5) y para el reparto de los gramos del salón: así ninguna cuenta que haga el lector con las cifras de la nota le
+       lleva la contraria. Con un decimal decía 4,1, que no era ni esa resta (4,2) ni dejaba el salón en 207 g (205) */
+    falta: (v, c) => { const dicha = Math.round(v), resta = (Math.round(c.gInt[0] * 10) - Math.round(c.gDentro[0] * 10)) / 10, reparto = Math.round(c.vaso[0]) / c.salon[0];
+      return Math.abs(v - falta) <= .012 && c.falta[2] === 0 && [v, resta, reparto].every(x => x > dicha && x < dicha + .5); },
+    salon: 50, vaso: [50 * falta, .6],
   };
 })();
 const SABIDO = {
