@@ -61,6 +61,7 @@ const T = {
     'mareas': 'Dos mareas al día',
     'mientras': 'Mientras tanto',
     'humedad': 'Relativa a qué',
+    'mirada': 'Qué verían hoy de nosotros',
   },
 
   cert: {

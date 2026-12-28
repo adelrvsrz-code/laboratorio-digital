@@ -202,6 +202,20 @@ const EXPOS = {
       const admite = v === 'caja' ? { t: x => casilla(x, TEMP), agua: x => casilla(x, AGUA), sin: x => x === '1' } : { t1: x => casilla(x, TEMP), h1: x => casilla(x, HUMEDAD), t2: x => casilla(x, TEMP) };
       return VISTAS.includes(v) && Object.keys(o).every(k => Object.prototype.hasOwnProperty.call(admite, k) && admite[k](o[k]));
     } },
+  mirada: { rutas: { es: 'que-verian-hoy-de-nosotros/', en: 'en/what-they-would-see-of-us-today/' }, tinte: '#ffd166',
+    fuentes: ['../base/base-cosmos.js', '../mirada/mirada-mat.js', '../mirada/mirada-data.js'], da: ['MIRADA', 'COSMOS', 'VISTAS', 'REGLA', 'ESPEJOS', 'LUGARES', 'COSAS', 'LUZ', 'TELESCOPIOS', 'TIERRA_LUZ', 'SENALES', 'RADIO', 'HWO', 'INICIAL'],
+    /* la sala y, tras «&», la distancia, que es la misma en las tres: lugar (un lugar de los datos) o x (una casilla de la regla, en log₁₀ de
+       años luz, con dos decimales); en la sala 2, además, cosa (lo que se mira) y d (el espejo, en log₁₀ de metros, en una casilla de su regla).
+       En ese orden, que es en el que los escribe la página. La casilla de un lugar se dice con su nombre, y la regla acaba en la del más lejano */
+    vale: ({ MIRADA, COSMOS, VISTAS, REGLA, ESPEJOS, LUGARES, COSAS, INICIAL }, h) => {
+      const [v, ...resto] = h.split('&'), o = Object.create(null), casilla = (x, m) => /^-?\d+\.\d\d$/.test(x) && +x >= m.min && +x <= m.max && Math.abs((+x - m.min) / m.paso - Math.round((+x - m.min) / m.paso)) < 1e-6;
+      for (const kv of resto) { const i = kv.indexOf('='), k = kv.slice(0, i); if (i < 1 || k in o) return false; o[k] = kv.slice(i + 1); }
+      const suyas = LUGARES.map(g => MIRADA.casilla(Math.log10(MIRADA.lugar(g, 2027, COSMOS).d), REGLA)), libre = x => { const i = MIRADA.casilla(+x, REGLA); return i < Math.max(...suyas) && !suyas.includes(i); };
+      const admite = { lugar: x => !('x' in o) && x !== INICIAL.lugar && LUGARES.some(g => g.id === x), x: x => casilla(x, REGLA) && libre(x) };
+      if (v === 'espejo') Object.assign(admite, { cosa: x => x !== INICIAL.cosa && COSAS.some(c => c.id === x), d: x => casilla(x, ESPEJOS) });
+      const orden = ['lugar', 'x', 'cosa', 'd'], puesto = Object.keys(o).map(k => orden.indexOf(k));
+      return VISTAS.includes(v) && puesto.every((n, i) => !i || n > puesto[i - 1]) && Object.keys(o).every(k => Object.prototype.hasOwnProperty.call(admite, k) && admite[k](o[k]));
+    } },
 };
 
 /* Rutas públicas de la sección por idioma: el índice, y cada nota en <índice><slug>/. */
@@ -227,13 +241,9 @@ const CERTEZAS = ['mat', 'ref', 'conv', 'est', 'deb'];
             fuente o los dos extremos de su intervalo; ano, un año del calendario, sin separador de miles; hora, un
             instante como hora local en la zona que va en el tercer lugar. El texto las recibe ya escritas en su idioma. */
 
-/* Parámetros cosmológicos de referencia para la nota del universo observable: modelo ΛCDM plano con los valores de
-   Planck 2018 (Planck Collaboration, A&A 641, A6, 2020: TT,TE,EE+lowE+lensing). H0 en km/s/Mpc; Om, densidad de
-   materia; z, desplazamiento al rojo de la última dispersión; rh2, densidad de radiación (fotones a 2,7255 K y tres
-   neutrinos sin masa, N = 3,046) por h². MPC en metros; ANO, año juliano en segundos; C en m/s. */
-const COSMO = { H0: 67.4, Om: 0.315, z: 1090, rh2: 2.473e-5 * (1 + 0.2271 * 3.046), MPC: 3.0856775814913673e22, ANO: 31557600, C: 299792458 };
-/* integral de f entre a y b por la regla de Simpson con n tramos (n par) */
-function simpson(f, a, b, n) { let s = f(a) + f(b); const d = (b - a) / n; for (let i = 1; i < n; i++) s += f(a + i * d) * (i % 2 ? 4 : 2); return s * d / 3; }
+/* La nota del universo observable calcula con el universo de referencia de la base (base/base-cosmos.js: un modelo ΛCDM
+   plano con los valores de Planck 2018), que notas-lib.js carga delante de este archivo: COSMOS. Es el mismo con el que
+   «Qué verían hoy de nosotros» dice por dónde va hoy la luz. */
 
 /* Nota del cielo: lo que responden los conos S a la luz de 400 nm, con su máximo en 1. Es la fila de 400 nm de los
    fundamentales de conos de la CIE (2006, campo de 2°, por unidad de energía). Va tecleada porque las tablas de la
@@ -729,13 +739,8 @@ const NOTAS = [
     enlaces: { expo: 'universo' },
     figuras: ['distancias'],
     cifras: ({ OBJECTS }) => {
-      const K = COSMO, h = K.H0 / 100, Or = K.rh2 / (h * h), OL = 1 - K.Om - Or;
-      const tH = K.MPC / (K.H0 * 1e3) / K.ANO;                                   /* 1/H0 en años; en años luz, c/H0 */
-      /* con a = x², las integrales de dt = da/(aH) y de c·dt/a quedan sin singularidad en el origen */
-      const E2 = a => Or + K.Om * a + OL * a ** 4;                               /* a⁴·H²/H0² */
-      const edad = tH * simpson(x => 2 * x ** 3 / Math.sqrt(E2(x * x)), 0, 1, 20000);
-      const dist = desde => tH * simpson(x => 2 * x / Math.sqrt(E2(x * x)), Math.sqrt(desde), 1, 20000);
-      const radio = dist(0), fondo = dist(1 / (1 + K.z));
+      /* la edad, el borde y a qué distancia está hoy lo que emitió el fondo cósmico, del modelo de la base */
+      const K = COSMOS, tH = K.tH, edad = K.edad, radio = K.borde, fondo = K.dist(1 / (1 + K.z));     /* tH: 1/H0 en años; en años luz, c/H0 */
       const LY = K.C * K.ANO;
       return {
         expo: [OBJECTS.find(o => o.id === 'universo').s / LY, 'ly'],             /* el diámetro que da la exposición */

@@ -1,6 +1,7 @@
 /* Comprueba la base compartida sin navegador: los formateadores de base-fmt.js en cada idioma, el extractor de
    cifras de base-cifras.js, la cabecera, la comprobación y el mapa de base-sitio.js, el enlace entre exposiciones
-   de base-build.js, la atmósfera de referencia de base-atm.js, el azar con semilla de base-azar.js y, en cada
+   de base-build.js, la atmósfera de referencia de base-atm.js, el universo de referencia de base-cosmos.js, el azar con
+   semilla de base-azar.js y, en cada
    exposición, las teclas que deja al navegador, los sitios que cubre base-toque.js, que el nombre de cada sala la abra
    (base-salas.js), los nombres de sus iconos
    (base-controles.css), que lo elegido cambie de color sin fundido, la región que habla a quien no ve la página y que los miles se
@@ -492,6 +493,41 @@ let nAtm = 0; const atm = (ok, ...a) => { nAtm++; if (!ok) fail('atmósfera:', .
   atm(salta, 'por encima del techo no hay temperatura que dar');
 }
 
+/* ---------- el universo de referencia (base-cosmos.js) ---------- */
+/* Contra un programa independiente: astropy 8.0.3, FlatLambdaCDM(H0 = 67,4, Om0 = 0,315, Tcmb0 = 2,7255, Neff = 3,046 y neutrinos
+   sin masa), el 28-12-2026; los dos horizontes, que astropy no da, con las mismas integrales en scipy 1.18.1 (quad). Los valores
+   van tecleados, en miles de millones de años y de años luz. Los dos programas no parten de la misma radiación (astropy la saca
+   de la temperatura del fondo; aquí va tecleada con cuatro cifras), y se nota en la séptima: de ahí la holgura. */
+let nCos = 0; const cos = (ok, ...a) => { nCos++; if (!ok) fail('universo:', ...a); };
+{
+  const c = {}; vm.createContext(c);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, 'base-cosmos.js'), 'utf8') + '\nthis.COSMOS = COSMOS;', c);
+  const K = c.COSMOS, G = 1e9, cerca = (a, b, tol = 1e-6) => Math.abs(a - b) <= tol * Math.abs(b);
+  cos(K.H0 === 67.4 && K.Om === .315 && K.z === 1090 && cerca(K.rh2, 4.1837e-5, 1e-5) && cerca(K.Or, 9.209605e-5, 1e-5) && cerca(K.OL, .6849079, 1e-7), 'los parámetros no son los de Planck 2018 que usa la nota del universo');
+  cos(cerca(K.tH / G, 14.507302992, 1e-9), 'el tiempo de Hubble debería ser de 14,507302992 Ga:', K.tH / G);
+  cos(cerca(K.edad / G, 13.790686825), 'la edad debería ser de 13,790686825 Ga:', K.edad / G);
+  cos(cerca(K.borde / G, 46.132820351), 'el borde debería estar a 46,132820351 miles de millones de años luz:', K.borde / G);
+  cos(cerca(K.sucesos / G, 16.679351385), 'la luz de hoy no debería pasar de 16,679351385 miles de millones de años luz:', K.sucesos / G);
+  cos(K.dist(0) === K.borde && cerca(K.dist(1 / 1091) / G, 45.219275487), 'lo que emitió el fondo cósmico debería estar hoy a 45,219275487:', K.dist(1 / 1091) / G);
+  /* [z, años de viaje, distancia de hoy] */
+  for (const [z, t, d] of [[.01, .144011213, .144729505], [.158, 2.048755241, 2.204487837], [.375, 4.217571800, 4.939713011], [1, 7.949944828, 11.092368485], [3, 11.652261365, 21.215123286], [14.32, 13.505103503, 33.779940097], [1090, 13.790315698, 45.219275487]]) {
+    const r = K.deZ(z); cos(cerca(r.t / G, t) && cerca(r.d / G, d), 'con z =', z, 'deberían salir', t, 'y', d, 'y salen', r.t / G, 'y', r.d / G);
+  }
+  /* [años de viaje, distancia de hoy], y la vuelta */
+  for (const [t, d] of [[.001, .001000034], [.066052, .066202705], [.315, .318456805], [2.46, 2.688147982], [4.5, 5.332756150], [4.5673, 5.427828387], [13, 28.469662262]]) {
+    cos(cerca(K.dDeT(t * G) / G, d), 'la luz de hace', t, 'Ga debería ir por', d, 'y va por', K.dDeT(t * G) / G);
+    cos(cerca(K.tDeD(d * G) / G, t), 'a', d, 'debería llegar la luz de hace', t, 'Ga y llega la de hace', K.tDeD(d * G) / G);
+  }
+  /* cerca, los años de viaje y los años luz son el mismo número, y lo que los separa es lo que dice la ley de Hubble: t²/(2·tH) */
+  cos(cerca(K.dDeT(1e-7), 1e-7, 1e-14) && cerca(K.tDeD(4e-8), 4e-8, 1e-14), 'a un segundo luz, la distancia y el tiempo no son el mismo número');
+  for (const t of [1, 4.2465, 1e3, 1e6]) cos(cerca(K.dDeT(t) - t, t * t / (2 * K.tH), 2e-3) && cerca(t - K.tDeD(t), t * t / (2 * K.tH), 2e-3), 'a', t, 'años luz, la distancia no se aparta del tiempo lo que debe:', K.dDeT(t) - t);
+  cos(K.dDeT(0) === 0 && K.tDeD(0) === 0 && K.deZ(0).d === 0 && K.dDeT(2 * K.edad) === K.borde && K.tDeD(2 * K.borde) === K.edad, 'fuera de lo que hay (antes del principio, más allá del borde) no se queda en el extremo');
+  { let sube = true, antes = 0; for (let x = -7; x <= 10.6; x += .01) { const t = K.tDeD(10 ** x); if (!(t > antes)) sube = false; antes = t; } cos(sube, 'los años de viaje no crecen siempre con la distancia'); }
+  /* con el otro valor de H0 y lo demás igual, también contra astropy */
+  const K73 = K.con({ H0: 73 });
+  cos(K73.H0 === 73 && K73.Om === .315 && K.H0 === 67.4 && cerca(K73.edad / G, 12.733516746) && cerca(K73.dDeT(4.5673e9) / G, 5.516170856) && cerca(K73.borde / G, 42.655048146) && cerca(K73.sucesos / G, 15.399722341), 'con H0 = 73 no sale lo que da astropy:', K73.edad / G, K73.dDeT(4.5673e9) / G, K73.borde / G, K73.sucesos / G);
+}
+
 /* ---------- el azar con semilla (base-azar.js) ---------- */
 /* Los primeros números de unas semillas, guardados: si cambian, cambian todas las tiradas de las exposiciones, también las
    de los enlaces ya compartidos. Están multiplicados por 2³², que es como salen del generador: enteros exactos. */
@@ -685,5 +721,5 @@ let nFin = 0; const fin = (ok, ...a) => { nFin++; if (!ok) fail('miles:', ...a);
   }
 }
 
-console.log('base: formato,', CASES.length, 'casos en', LANGS.join(' y ') + '; unidades de', nTextos, 'textos; cifras,', SAME.length, 'pares; sitio,', nSitio, 'casos; ensamblado,', nBuild, 'casos; atmósfera,', nAtm, 'casos; azar,', nAz, 'casos; teclado,', nTec, 'casos; toque,', nToq, 'casos; salas,', nSal, 'casos; controles,', nCon, 'casos; voz,', nVoz, 'casos; miles,', nFin, 'casos', bad ? `PROBLEMAS: ${bad}` : 'sin problemas');
+console.log('base: formato,', CASES.length, 'casos en', LANGS.join(' y ') + '; unidades de', nTextos, 'textos; cifras,', SAME.length, 'pares; sitio,', nSitio, 'casos; ensamblado,', nBuild, 'casos; atmósfera,', nAtm, 'casos; universo,', nCos, 'casos; azar,', nAz, 'casos; teclado,', nTec, 'casos; toque,', nToq, 'casos; salas,', nSal, 'casos; controles,', nCon, 'casos; voz,', nVoz, 'casos; miles,', nFin, 'casos', bad ? `PROBLEMAS: ${bad}` : 'sin problemas');
 process.exit(bad ? 1 : 0);

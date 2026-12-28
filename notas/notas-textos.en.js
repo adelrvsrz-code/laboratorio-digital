@@ -45,6 +45,7 @@ const T = {
     'mareas': 'Two tides a day',
     'mientras': 'Meanwhile',
     'humedad': 'Relative to what',
+    'mirada': 'What they would see of us today',
   },
 
   cert: {
