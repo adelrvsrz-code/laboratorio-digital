@@ -12,7 +12,7 @@ const here = __dirname, repo = path.join(here, '..'), read = f => fs.readFileSyn
 let bad = 0, n = 0; const fail = (...a) => { bad++; console.log('ERROR:', ...a); };
 const ok = (cond, ...a) => { n++; if (!cond) fail(...a); };
 
-const { LISTA, MEDIDAS, MUESTRA, ICONOS } = P.datos(), { EXPOS, NOTAS } = N.datos(), langs = P.idiomas();
+const { LISTA, MEDIDAS, CORTE, MUESTRA, ICONOS } = P.datos(), { EXPOS, NOTAS } = N.datos(), langs = P.idiomas();
 const ids = LISTA.map(x => x.id), junto = a => [...a].sort().join(' '), claves = o => junto(Object.keys(o));
 
 /* ---------- 1. datos ---------- */
@@ -24,7 +24,7 @@ ok(claves(EXPOS) === junto(ids), 'las exposiciones de LISTA no son las de EXPOS 
 const forma = m => m[0] / m[1], cerca = (a, b, tol) => Math.abs(a / b - 1) <= tol;
 LISTA.forEach((x, i) => {
   const w = 'LISTA, «' + x.id + '»: ', [W, H] = x.ventana || [0, 0];
-  for (const k of Object.keys(x)) ok(['id', 'hash', 'ventana', 'recorte', 'grande', 'rotulos', 'cajas', 'calidad'].includes(k), w + 'no se sabe qué es «' + k + '»');
+  for (const k of Object.keys(x)) ok(['id', 'hash', 'ventana', 'recorte', 'grande', 'rotulos', 'cajas', 'calidad', 'margen'].includes(k), w + 'no se sabe qué es «' + k + '»');
   ok(typeof x.hash === 'string' && EXPOS[x.id] && (x.hash === '' || EXPOS[x.id].vale(N.expo(x.id), x.hash)), w + 'la exposición no entiende la vista «' + x.hash + '»');
   ok(W >= 300 && W <= 1600 && H >= 300 && H <= 1000, w + 'ventana de ' + W + ' × ' + H);
   ok(i ? x.grande === undefined : Array.isArray(x.grande), w + (i ? 'solo la primera lleva recorte grande' : 'a la primera le falta el recorte grande'));
@@ -36,7 +36,12 @@ LISTA.forEach((x, i) => {
   }
   ok([undefined, true].includes(x.rotulos) && [undefined, false].includes(x.cajas) && !(x.rotulos && x.cajas === false), w + 'rotulos o cajas mal puestos');
   ok(x.calidad === undefined || (x.calidad >= .5 && x.calidad < 1), w + 'la calidad tiene que estar entre 0,5 y 1');
+  /* con margen, el recorte ocupa lo que queda: se le pide lo mismo que sin él, que ampliado no se vea borroso */
+  ok(x.margen === undefined || (Array.isArray(x.grande) && x.margen >= .02 && x.margen <= .12 && x.grande[2] * 2 >= MEDIDAS.grande[0] * (1 - 2 * x.margen) * .85), w + 'el margen es solo para el recorte grande y va de 0,02 a 0,12');
 });
+/* en dos columnas el hueco grande tiene la proporción de los demás: lo que le quita a su imagen por arriba y por abajo
+   sale de las medidas, y CORTE no puede decir menos */
+ok(Array.isArray(CORTE) && CORTE.length === 2 && CORTE.every(v => v > 0 && v < .15) && CORTE[1] >= (1 - forma(MEDIDAS.grande) / forma(MEDIDAS.normal)) / 2, 'CORTE no cubre lo que el hueco grande le recorta a su imagen en dos columnas');
 ok(MUESTRA.length === 8 && new Set(MUESTRA).size === 8 && MUESTRA.every(id => ids.includes(id)), 'MUESTRA debe tener ocho exposiciones distintas de LISTA');
 ok(claves(ICONOS) === junto(ids), 'los iconos no son los de las exposiciones de LISTA');
 for (const [id, s] of Object.entries(ICONOS)) {

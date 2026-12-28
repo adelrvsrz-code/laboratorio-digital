@@ -14,6 +14,7 @@ const T = {
   },
 
   frases: {
+    'humedad': 'Calienta una caja cerrada y mira bajar la humedad sin que salga ni una gota.',
     'mientras': 'Elige un año y mira qué pasaba, a la vez, en catorce lugares del mundo.',
     'mareas': 'Mira moverse todo el mar y descubre por qué tu playa no hace caso al dibujo de los libros.',
     'encuesta': 'Haz cien encuestas al mismo país y mira cuánto se alejan sin que nadie se equivoque.',

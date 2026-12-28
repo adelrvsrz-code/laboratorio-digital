@@ -114,6 +114,11 @@
     "sub": "On the map we all know, Greenland takes up as much room as Africa. On the Earth, Africa is 14 times its size: the map is not badly made, but it chose what to preserve, and it did not choose sizes.",
     "nombre": "Escalario"
   },
+  "compartir/en-notes-why-heating-dries-the-air.jpg": {
+    "titulo": "Why heating dries the air",
+    "sub": "Heating takes not a drop out of the air. It just warms it: relative humidity compares the water there is with what there would be, at that temperature, beside a puddle. And that grows very fast.",
+    "nombre": "Escalario"
+  },
   "compartir/en-notes-why-the-mediterranean-has-almost-no-tides.jpg": {
     "titulo": "Why the Mediterranean has almost no tides",
     "sub": "On 24 December 2026, the sea rises and falls 3.16 m in Cádiz and 20 cm in Alicante. The Moon is the same. What changes is the sea: the Mediterranean is short, and its door is narrow.",
@@ -177,6 +182,11 @@
   "compartir/en-portada.jpg": {
     "titulo": "Escalario",
     "sub": "Interactive exhibits for exploring one idea directly. Each is a single file with no dependencies, and its own text, drawings and code.",
+    "nombre": "Escalario"
+  },
+  "compartir/en-relative-to-what.jpg": {
+    "titulo": "Relative to what",
+    "sub": "Relative humidity compares the water in the air with what there would be if water were to spare. That is why it falls when a sealed box is warmed, though not a drop gets out.",
     "nombre": "Escalario"
   },
   "compartir/en-sum-of-waves.jpg": {
@@ -299,6 +309,11 @@
     "sub": "En el mapa de siempre, Groenlandia abulta lo mismo que África. En la Tierra, África mide 14 veces lo que ella: el mapa no está mal hecho, pero eligió qué conservar, y no fueron los tamaños.",
     "nombre": "Escalario"
   },
+  "compartir/notas-por-que-la-calefaccion-reseca-el-aire.jpg": {
+    "titulo": "Por qué la calefacción reseca el aire",
+    "sub": "La calefacción no le quita ni una gota al aire. Lo calienta, y basta: la humedad relativa compara el agua que hay con la que habría, a esa temperatura, junto a un charco. Y esa crece muy deprisa.",
+    "nombre": "Escalario"
+  },
   "compartir/notas-por-que-la-luna-se-ve-del-reves-en-el-hemisferio-sur.jpg": {
     "titulo": "Por qué la Luna se ve del revés desde el hemisferio sur",
     "sub": "La Luna no cambia: cambias tú. Quien la mira desde el sur lo hace de cara al norte y con otra vertical, y ve el mismo disco girado media vuelta.",
@@ -367,6 +382,11 @@
   "compartir/portada.jpg": {
     "titulo": "Escalario",
     "sub": "Exposiciones interactivas para explorar una idea de forma directa. Cada una es un único archivo, sin dependencias, con textos, dibujos y código propios.",
+    "nombre": "Escalario"
+  },
+  "compartir/relativa-a-que.jpg": {
+    "titulo": "Relativa a qué",
+    "sub": "La humedad relativa compara el agua que hay en el aire con la que habría si sobrase agua. Por eso baja al calentar una caja cerrada, aunque no salga ni una gota.",
     "nombre": "Escalario"
   },
   "compartir/suma-de-ondas.jpg": {
