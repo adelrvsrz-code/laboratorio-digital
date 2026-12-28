@@ -3,6 +3,8 @@
    encima de alguno. Mientras está, aquí se apunta dónde se escribe cada texto en el lienzo; si pisa alguno, se corre al hueco más
    cercano, y si no cabe en ninguno se estrecha, con más renglones. Donde ni así cabe no sale: lo que dice está también en la ayuda.
    Si el mismo sitio lleva un aviso que hay que leer (data-aviso), no se esconde: donde no hay hueco va donde lo pone la exposición.
+   Y si la exposición no quiere que tape algo que no es un rótulo ni un mando (la caja de «Relativa a qué», que es de lo que habla su
+   pista), lo dice en data-evita: «izquierda,arriba,derecha,abajo», en píxeles de la ventana; si son varias zonas, separadas por «;».
    El ensamblado lo pone en todas, con base-pista.css (base-build.js); cuando la pista se va, el lienzo vuelve a ser el de siempre. */
 (function () {
 'use strict';
@@ -15,6 +17,7 @@ const ctx = cv.getContext('2d'), de = CanvasRenderingContext2D.prototype, est = 
 /* sitio: a dónde se corre y con qué ancho; null, si está bien donde la pone la exposición, y false, si no hay hueco */
 let escrito = [], puesto = [], espera = false, clave = '', sitio = null;
 const caja = () => pista.getBoundingClientRect(), callada = () => pista.classList.contains('off') || est.visibility === 'hidden';      /* la exposición la ha quitado o la ha escondido */
+const evita = () => (pista.dataset.evita || '').split(';').map(z => z.split(',').map(Number)).filter(z => z.length === 4 && z.every(isFinite));
 function forma(parte, ancho) {
   est.translate = ''; if (parte === 1) { delete pista.dataset.cabe; return; }
   pista.dataset.cabe = 'estrecha'; est.setProperty('--estrecha', Math.round(ancho * parte) + 'px');
@@ -51,7 +54,7 @@ function hueco(ancho, libre) {
    sitio o el tamaño, se empieza de nuevo. Donde no hay hueco no se busca en cada fotograma, sino de vez en cuando (busca) */
 function coloca(busca) {
   if (callada()) return; forma(1);
-  const r = caja(), o = cv.getBoundingClientRect(), k = [innerWidth, innerHeight, r.left, r.top, r.width, r.height].join(), ocupa = [...escrito.map(c => [c[0] + o.left, c[1] + o.top, c[2] + o.left, c[3] + o.top]), ...puesto];
+  const r = caja(), o = cv.getBoundingClientRect(), k = [innerWidth, innerHeight, r.left, r.top, r.width, r.height, pista.dataset.evita].join(), ocupa = [...escrito.map(c => [c[0] + o.left, c[1] + o.top, c[2] + o.left, c[3] + o.top]), ...puesto, ...evita()];
   const libre = (x, y, w, h) => x >= 0 && x + w <= innerWidth && !ocupa.some(c => x < c[2] && x + w > c[0] && y < c[3] && y + h > c[1]);
   if (k !== clave) { clave = k; sitio = null; }
   if (sitio === false ? busca : sitio ? !libre(sitio.x, sitio.y, sitio.w, sitio.h) : !libre(r.left, r.top, r.width, r.height)) sitio = hueco(r.width, libre);
