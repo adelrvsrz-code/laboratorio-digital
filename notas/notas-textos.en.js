@@ -832,8 +832,8 @@ const T = {
         ['fig', 'plegado'],
         ['h', 'It is not about wheels'],
         ['p', 'The same thing happens to any signal measured at intervals. A sound recorded with too few samples a second does not lose its high notes: it turns them into low ones that were never there. That is why a CD holds 44 100 samples a second, more than twice the 20 000 Hz a young ear can hear, and why whatever does not fit is filtered out before sampling.'],
-        ['p', 'The speeds in this note hold for that tyre, that wheel and that camera. With a different number of spokes, a different size or a different frame rate they all change, and if each frame lasts long enough the spokes come out blurred and there is nothing to mistake. This note is only about cameras: what people sometimes think they see with the naked eye is another matter.'],
-        ['p', 'In the exhibit the same trick is played on a wave: [a tone almost as fast as the samples](#expo) leaves in them a slow wave going the other way.'],
+        ['p', 'The speeds in this note hold for that tyre, that wheel and that camera. With a different number of spokes, a different size or a different frame rate they all change, and if each frame lasts long enough [the spokes come out blurred](#borron) and there is nothing to mistake. This note is only about cameras: what people sometimes think they see with the naked eye is another matter.'],
+        ['p', `The exhibit has this same wheel, with its camera: [at ${c.vAtras} km/h it turns backwards](#expo), and the speed control lets you look for the point where it stops. And the same trick is played on a wave: [a tone almost as fast as the samples](#tono) leaves in them a slow wave going the other way.`],
       ],
       figs: {
         'muestras': {
@@ -847,7 +847,7 @@ const T = {
           r: () => ({ adelante: 'forwards', atras: 'backwards', unidad: 'km/h', quieta: 'still' }),
         },
       },
-      boton: 'A tone sampled at almost its own rate: the wave you see is not the one that is there.',
+      boton: 'The wheel from this note and what the camera records: change the speed and look for the point where it stops.',
       cifras: c => [
         [`${c.fps} a second`, 'Frames in cinema. It is an industry convention; video uses other rates.', 'conv'],
         [`${c.diam} cm`, `Diameter of a 205/55 R16 tyre, calculated from its nominal dimensions; it is ${c.perim} m around. Rolling under load it measures slightly less.`, 'est'],
@@ -858,7 +858,7 @@ const T = {
         ['20 000 Hz', 'Roughly the highest pitch a young ear can hear.', 'est'],
       ],
       fuentes: [
-        'The rotations and speeds are our own calculation, with the same sampling functions the exhibit uses.',
+        'The rotations and speeds are our own calculation, with the wheel and the sampling functions of the exhibit, whose third room does the same sum.',
         'C. E. Shannon, “Communication in the presence of noise”, _Proceedings of the IRE_ 37, no. 1, 10–21 (1949): the sampling theorem.',
         'The cinema frame rate, the CD sample rate and the limit of hearing are those in the exhibit’s own notes, with their sources in the repository.',
       ],

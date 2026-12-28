@@ -36,11 +36,13 @@
     <div class="salas" role="tablist" aria-label="{{t:salas}}">
       <button role="tab" id="t-curva" aria-selected="true" aria-controls="dock"><b>1</b>{{t:sala.curva}}</button>
       <button role="tab" id="t-muestras" aria-selected="false" aria-controls="dock" tabindex="-1"><b>2</b>{{t:sala.muestras}}</button>
+      <button role="tab" id="t-aspas" aria-selected="false" aria-controls="dock" tabindex="-1"><b>3</b>{{t:sala.aspas}}</button>
     </div>
     <div class="seg" id="paso2" role="group" aria-label="{{t:pasos2}}">
       <button id="p-tono" aria-pressed="true">{{t:paso.tono}}</button>
       <button id="p-muestras" aria-pressed="false">{{t:paso.muestras}}</button>
     </div>
+    <div class="seg" id="objetos" role="group" aria-label="{{t:objetos}}"></div>
     <div class="leyenda" role="group" aria-label="{{t:leyenda}}">
       <span class="largo" aria-hidden="true">{{t:oir.largo}}</span><span class="corto" aria-hidden="true">{{t:oir.corto}}</span><span class="sr" id="o-vol">{{t:oir.aviso}}</span>
       <button class="oir a" id="o-a" aria-pressed="false" aria-describedby="o-vol"><i></i><span id="l-a"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4H4z"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path class="w" d="M18 6.5a7.8 7.8 0 0 1 0 11"/></svg></button>
@@ -63,16 +65,26 @@
     <svg id="eje-svg" aria-hidden="true"></svg>
     <input type="range" id="r-tono" min="0" max="2" step="0.005" aria-label="{{t:tono}}">
   </div>
+  <div class="eje" id="eje-v">
+    <svg id="eje-v-svg" aria-hidden="true"></svg>
+    <input type="range" id="r-v" min="0" aria-label="{{t:velocidad}}">
+  </div>
   <div class="fila">
     <div class="campo" id="c-n"><label for="r-n">{{t:armonicos}}</label><input type="range" id="r-n" min="0" step="1" aria-label="{{t:armonicos.que}}"><output id="o-n" for="r-n" aria-hidden="true"></output></div>
     <div class="campo" id="c-m"><label for="r-m">{{t:muestras}}</label><input type="range" id="r-m" step="1"><output id="o-m" for="r-m" aria-hidden="true"></output></div>
     <label class="chk" id="c-filtro"><input type="checkbox" id="k-filtro"><span>{{t:filtro}}</span></label>
     <div class="formas" id="formas" role="group" aria-label="{{t:formas}}"></div>
+    <div class="campo" id="c-cam"><span class="et" id="l-cam">{{t:camara}}</span><div class="seg" id="fps" role="group" aria-labelledby="l-cam"></div></div>
+    <div class="cuantas" id="c-palas" role="group" aria-label="{{t:palas}}"><button class="pm" id="b-menos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button><output id="o-palas" for="b-menos b-mas" aria-hidden="true"></output><button class="pm" id="b-mas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button></div>
+    <label class="chk" id="c-marca"><input type="checkbox" id="k-marca"><span id="l-marca"></span></label>
+    <label class="chk" id="c-larga"><input type="checkbox" id="k-larga"><span>{{t:larga}}</span></label>
   </div>
   <div class="pie">
     <div class="transporte">
       <button class="marcha" id="b-play" title="{{t:play.tip}}"><svg id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><svg id="i-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg><span id="t-play"></span></button>
       <input type="range" id="r-fase" min="0" max="1000" step="1" aria-label="{{t:cursor}}">
+      <button class="marcha" id="b-foto" title="{{t:foto.tip}}" aria-label="{{t:foto}}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5v14l9-7z"/><path d="M16 5h2.6v14H16z"/></svg></button>
+      <label class="chk" id="c-lenta"><input type="checkbox" id="k-lenta"><span>{{t:lenta}}</span></label>
     </div>
     <div class="acciones"><button class="chipb acc" id="b-des" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 4 9l4 4"/><path d="M4 9h10a5.5 5.5 0 0 1 0 11h-4"/></svg>{{t:deshacer}}</button><button class="chipb acc" id="b-cero" disabled>{{t:cero}}</button></div>
   </div>
@@ -88,11 +100,12 @@
   <p>{{t:ayuda.curva}}</p>
   <p>{{t:ayuda.barras}}</p>
   <p>{{t:ayuda.muestras}}</p>
+  <p>{{t:ayuda.aspas}}</p>
   <p>{{t:ayuda.sonido}}</p>
   <dl>
     <dt>{{t:ayuda.arrastrar}}</dt><dd>{{t:ayuda.arrastrar.que}}</dd>
     <dt><kbd>Ctrl</kbd> / <kbd>Cmd</kbd> + <kbd>z</kbd></dt><dd>{{t:ayuda.deshacer}}</dd>
-    <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>{{t:ayuda.vistas}}</dd>
+    <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></dt><dd>{{t:ayuda.vistas}}</dd>
     <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>{{t:ayuda.control}}</dd>
     <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>{{t:ayuda.cursor}}</dd>
     <dt><kbd>{{t:tecla.espacio}}</kbd></dt><dd>{{t:ayuda.espacio}}</dd>

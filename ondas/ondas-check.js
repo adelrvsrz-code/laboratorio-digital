@@ -9,8 +9,8 @@ let bad = 0; const fail = (...a) => { console.log('ERROR:', ...a); bad++; };
 const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
 
 const ctx = {}; vm.createContext(ctx);
-vm.runInContext(read('ondas-mat.js') + '\n' + read('ondas-data.js') + '\nthis.X = { MAT, N_PUNTOS, AMPLITUD, CICLO, VISTAS, FORMAS, TRAZO, PASOS_N, N_INICIAL, BARRAS, TONO, MUESTRAS, SONIDO, GIBBS, CERTEZAS, NOTAS, RECORRIDO };', ctx);
-const { MAT, N_PUNTOS: N, AMPLITUD: AMP, VISTAS, FORMAS, TRAZO, PASOS_N, N_INICIAL, BARRAS, TONO, MUESTRAS, SONIDO, GIBBS, CERTEZAS, NOTAS, RECORRIDO } = ctx.X;
+vm.runInContext(read('ondas-mat.js') + '\n' + read('ondas-data.js') + '\nthis.X = { MAT, N_PUNTOS, AMPLITUD, CICLO, VISTAS, FORMAS, TRAZO, PASOS_N, N_INICIAL, BARRAS, TONO, MUESTRAS, RUEDA, ASPAS, SONIDO, GIBBS, CERTEZAS, NOTAS, RECORRIDO };', ctx);
+const { MAT, N_PUNTOS: N, AMPLITUD: AMP, VISTAS, FORMAS, TRAZO, PASOS_N, N_INICIAL, BARRAS, TONO, MUESTRAS, RUEDA, ASPAS, SONIDO, GIBBS, CERTEZAS, NOTAS, RECORRIDO } = ctx.X;
 const K = N / 2, TAU = Math.PI * 2;
 const dif = (u, v) => { let m = 0; for (let i = 0; i < u.length; i++) m = Math.max(m, Math.abs(u[i] - v[i])); return m; };
 const hasta = n => { const on = new Uint8Array(K + 1); for (let k = 1; k <= Math.min(n, K); k++) on[k] = 1; return on; };
@@ -78,6 +78,57 @@ for (const [r, a, s] of [[.2, .2, 1], [.5, .5, -1], [.9, .1, -1], [1, 0, 0], [1.
 }
 for (const [k, m, a] of [[1, 12, 1], [6, 12, 6], [7, 12, 5], [11, 12, 1], [12, 12, 0], [13, 12, 1], [19, 12, 5], [9, 11, 2]]) if (MAT.plegar(k, m) !== a) fail(`plegar(${k}, ${m}) debería dar ${a}`);
 for (const [m, t] of [[4, 1], [5, 2], [11, 5], [12, 5], [64, 31]]) if (MAT.tope(m) !== t) fail(`tope(${m}) debería dar ${t}`);
+/* la rueda y la cámara (sala 3). Fuerza bruta, sin la fórmula: se gira la rueda lo que gira entre dos fotos y se busca,
+   pala por pala y vuelta por vuelta, el camino más corto de una pala de la foto nueva a una de la anterior. Da las vueltas
+   que parece haber girado; en el empate (medio hueco), los dos sentidos valen y se queda con el de MAT.corto */
+const caminoCorto = (n, f, F) => {
+  const giro = f / F; let mejor = Infinity;
+  for (let j = 0; j < n; j++) for (let v = -Math.ceil(giro) - 1; v <= 1; v++) { const d = giro - j / n + v; if (Math.abs(d) < Math.abs(mejor) - 1e-12 || (Math.abs(Math.abs(d) - Math.abs(mejor)) <= 1e-12 && d < mejor)) mejor = d; }
+  return mejor;
+};
+let ruedaCasos = 0, ruedaPeor = 0;
+for (let n = ASPAS.palas.min; n <= ASPAS.palas.max; n++) for (const F of ASPAS.camaras) {
+  for (let f = 0; f <= 31; f += .137) {
+    const r = MAT.pasos(n, f, F), d = MAT.corto(r), bruto = caminoCorto(n, f, F), err = Math.abs(d / n - bruto); ruedaCasos++; ruedaPeor = Math.max(ruedaPeor, err);
+    if (!(d >= -.5 && d < .5)) fail('corto() se sale de ±½ con', n, f, F);
+    if (err > 1e-9) fail(`la rueda de ${n} palas a ${f.toFixed(3)} vueltas/s y ${F} fotos/s: corto()/n da ${d / n} y la fuerza bruta ${bruto}`);
+    if (Math.abs(Math.abs(d) - MAT.aparente(r)) > 1e-12 || (d && Math.sign(d) !== MAT.sentido(r))) fail('corto() no es aparente() con el signo de sentido() en', r);
+    if (Math.abs(MAT.giroVisto(n, f, F) - bruto * F) > 1e-9) fail('giroVisto() no es el camino corto por las fotos de un segundo:', n, f, F);
+  }
+  /* las paradas: justo en k · F / n, y en ningún sitio entre una y la siguiente */
+  for (let k = 1; k <= 6; k++) {
+    const p = MAT.parada(k, n, F);
+    if (Math.abs(caminoCorto(n, p, F)) > 1e-12 || Math.abs(MAT.giroVisto(n, p, F)) > 1e-9) fail(`la parada ${k} de ${n} palas con ${F} fotos/s no deja la rueda quieta`);
+    for (const t of [.03, .25, .5, .75, .97]) if (Math.abs(caminoCorto(n, MAT.parada(k - 1 + t, n, F), F)) < 1e-6) fail(`entre las paradas ${k - 1} y ${k} de ${n} palas hay otra`);
+    if (MAT.aParada(p + .004, n, F, .005) !== p || MAT.aParada(p - .004, n, F, .005) !== p || MAT.aParada(p + .006, n, F, .005) !== p + .006) fail('aParada() no lleva a la parada lo que está dentro de su margen, o lleva lo que está fuera');
+  }
+  if (MAT.aParada(.001, n, F, .005) !== .001) fail('aParada() no debe parar una rueda que gira despacio');
+}
+/* una marca en una pala es una rueda de una pala: su camino corto, por fuerza bruta, con todas las palas menos ella quitadas */
+for (const [f, F] of [[4.3377, 24], [11.9, 24], [12.1, 24], [30, 50]]) if (Math.abs(MAT.corto(MAT.pasos(1, f, F)) - caminoCorto(1, f, F)) > 1e-9) fail('la marca no sale como una rueda de una pala');
+/* foto larga: el contraste del dibujo de las palas (su primer armónico) al promediarlo mientras barren x huecos */
+for (const x of [0, .1, .5, .79, .9, 1, 1.43, 1.5, 2, 2.5, 7.3]) {
+  let c = 0, q = 0; const M = 20000;
+  for (let i = 0; i < M; i++) { const u = (i + .5) / M * x; c += Math.cos(TAU * u) / M; q += Math.sin(TAU * u) / M; }
+  if (Math.abs(Math.hypot(c, q) - MAT.contraste(x)) > 1e-6) fail('contraste() no es el promedio numérico con', x, 'huecos');
+}
+/* con foto larga, de cierta velocidad en adelante todo es un borrón: el umbral no deja ventanas */
+let borronDesde = 0;
+for (let x = 0; x <= 40; x += .001) if (MAT.contraste(x) >= ASPAS.borron) borronDesde = x;
+if (!(borronDesde > .5 && borronDesde < 1)) fail('ASPAS.borron: con foto larga debe quedar un tramo en el que se ve girar al revés y, más allá de un hueco, siempre un borrón; el último sitio nítido cae en', borronDesde.toFixed(3));
+/* el coche. Las medidas, tecleadas otra vez, y su cuenta por otro camino: diámetro en milímetros */
+{
+  const tecleado = { ancho: 205, perfil: 55, llanta: 16, radios: 5, fps: 24 };
+  for (const k of Object.keys(tecleado)) if (RUEDA[k] !== tecleado[k]) fail('RUEDA.' + k, 'no es lo tecleado en la comprobación');
+  if (Object.keys(RUEDA).length !== Object.keys(tecleado).length) fail('RUEDA tiene un campo que la comprobación no conoce');
+  const diam = tecleado.llanta * 25.4 + 2 * tecleado.ancho * tecleado.perfil / 100, cont = Math.PI * diam / 1000;       /* mm y m */
+  if (Math.abs(diam - 631.9) > 1e-9 || Math.abs(MAT.contorno(RUEDA) - cont) > 1e-12) fail('contorno() no da el del neumático:', MAT.contorno(RUEDA), cont);
+  const kmh = k => k * tecleado.fps / tecleado.radios * cont * 3.6, c = (NOTAS.find(o => o.id === 'rueda') || { cifras: [] }).cifras;
+  const debe = [205, 55, 16, Math.round(diam / 10), Math.round(cont * 100) / 100, 5, 24, Math.round(kmh(1)), Math.round(kmh(2)), Math.round(kmh(3))];
+  if (JSON.stringify(c) !== JSON.stringify(debe)) fail('nota rueda: sus cifras deben ser', JSON.stringify(debe), 'y son', JSON.stringify(c));
+  if (JSON.stringify(debe.slice(3)) !== JSON.stringify([63, 1.99, 5, 24, 34, 69, 103])) fail('las cifras del coche ya no son las que dicen los textos:', JSON.stringify(debe));
+  console.log(`rueda: ${ruedaCasos} casos contra la fuerza bruta (error máximo ${ruedaPeor.toExponential(1)}); coche, contorno ${cont.toFixed(4)} m y paradas a ${[1, 2, 3].map(k => kmh(k).toFixed(2)).join(', ')} km/h; con foto larga, borrón desde ${borronDesde.toFixed(2)} huecos por foto`);
+}
 /* muestreo: la curva que sale pasa por las muestras; con filtro es la suma truncada; sin él, cada armónico
    reconstruido es la suma de todos los que se pliegan en él */
 for (const f of ['trazo', 'sierra', 'rizada']) {
@@ -120,8 +171,57 @@ if (!(BARRAS.estrecha <= BARRAS.ancha && BARRAS.ancha <= K) || !(BARRAS.tope >= 
 if (!(TONO.min > 0 && TONO.min < TONO.inicial && TONO.inicial < TONO.max) || !Number.isInteger(TONO.ventana)) fail('TONO mal definido');
 if (!(MUESTRAS.min >= 3 && MUESTRAS.min <= MUESTRAS.inicial && MUESTRAS.inicial <= MUESTRAS.max && MUESTRAS.max <= N)) fail('MUESTRAS mal definido');
 if (!(SONIDO.parciales <= K && SONIDO.nota * SONIDO.parciales <= 24000)) fail('SONIDO: los parciales pasan de lo que cabe en un altavoz a 48 kHz');
-if (!same(VISTAS, ['curva', 'tono', 'muestras'])) fail('VISTAS debe tener curva, tono y muestras');
+if (!same(VISTAS, ['curva', 'tono', 'muestras', 'aspas'])) fail('VISTAS debe tener curva, tono, muestras y aspas');
+/* sala 3: lo que gira, las cámaras y los umbrales */
+const idOkObjeto = id => /^[a-z]+$/.test(id);
+const UNIDADES = ['kmh', 'vps'], PALAS = ['radio', 'aspa'], enPaso = (x, paso) => Math.abs(x / paso - Math.round(x / paso)) < 1e-9;
+/* vueltas por segundo de lo que marca el mando de un objeto, llevadas a la parada si es su casilla: como lo hace la lógica */
+const porUnidad = o => o.unidad === 'kmh' ? 1 / 3.6 / MAT.contorno(RUEDA) : 1;
+const vueltasDe = (o, v, n, F) => MAT.vueltasDe(v, o.paso, porUnidad(o), n, F);
+/* Cada parada que cabe en un mando tiene una casilla y solo una, la más cercana, y esa casilla da la parada justa; las
+   dos de al lado dan lo que marcan, de modo que con las flechas del teclado siempre se sale de ella. Con todas las
+   palas, todas las cámaras y los dos objetos */
+{
+  let paradas = 0;
+  for (const o of Object.values(ASPAS.objetos)) for (const F of ASPAS.camaras) for (let n = ASPAS.palas.min; n <= ASPAS.palas.max; n++) {
+    const k = porUnidad(o);
+    for (let j = 1; ; j++) {
+      const p = MAT.parada(j, n, F), v = MAT.rejilla(p / k, o.paso); if (v > o.max) break; paradas++;
+      if (Math.abs(v - p / k) > o.paso / 2 + 1e-9) fail('rejilla() no da la casilla más cercana a la parada', j, 'de', n, 'palas con', F, 'fotos/s');
+      if (MAT.vueltasDe(v, o.paso, k, n, F) !== p) fail('la casilla de la parada', j, 'de', n, 'palas con', F, 'fotos/s no da la parada justa');
+      for (const d of [-1, 1]) {
+        const w = MAT.rejilla(v + d * o.paso, o.paso); if (w < 0 || w > o.max) continue;
+        if (MAT.vueltasDe(w, o.paso, k, n, F) !== w * k) fail('la casilla de al lado de la parada', j, 'de', n, 'palas con', F, 'fotos/s no da lo que marca');
+      }
+    }
+  }
+  if (paradas < 300) fail('se han mirado pocas paradas:', paradas);
+  for (const [v, paso] of [[34.3038, .1], [34.26, .1], [3.125, .01], [0, .1], [129.96, .1]]) if (!enPaso(MAT.rejilla(v, paso), paso) || Math.abs(MAT.rejilla(v, paso) - v) > paso / 2 + 1e-9) fail('rejilla() no lleva', v, 'a su casilla');
+  console.log(`mando: ${paradas} paradas, cada una con su casilla y solo una`);
+}
+if (!same(Object.keys(ASPAS.objetos), ['coche', 'aspas'])) fail('ASPAS.objetos debe tener coche y aspas');
+if (!(Number.isInteger(ASPAS.palas.min) && ASPAS.palas.min >= 1 && Number.isInteger(ASPAS.palas.max) && ASPAS.palas.max > ASPAS.palas.min && ASPAS.palas.max <= 16)) fail('ASPAS.palas mal definido');
+if (!ASPAS.camaras.length || ASPAS.camaras.some((c, i) => !Number.isInteger(c) || (i && !(c > ASPAS.camaras[i - 1]))) || !ASPAS.camaras.includes(ASPAS.camara) || ASPAS.camara !== RUEDA.fps) fail('ASPAS.camaras debe ser creciente, de enteros, y la de partida, la de la rueda del coche');
+/* de 1 a 12 palas, las del plan: es con las que se ha mirado el dibujo, y el número lleva sitio para dos cifras */
+if (ASPAS.palas.min !== 1 || ASPAS.palas.max !== 12) fail('ASPAS.palas: van de 1 a 12');
+if (!(ASPAS.lenta > 0 && ASPAS.lenta < 6) || !(ASPAS.borron > 0 && ASPAS.borron < 1) || !(ASPAS.medio > .4 && ASPAS.medio < .5) || !(Number.isInteger(ASPAS.ventana) && ASPAS.ventana >= 4)) fail('ASPAS: lenta, borron, medio o ventana, fuera de lo razonable');
+for (const [id, o] of Object.entries(ASPAS.objetos)) {
+  if (!idOkObjeto(id)) fail('id de objeto no válido:', id);
+  if (!UNIDADES.includes(o.unidad) || !PALAS.includes(o.forma)) fail('objeto', id + ':', 'unidad o forma desconocidas');
+  if (!(Number.isInteger(o.n) && o.n >= ASPAS.palas.min && o.n <= ASPAS.palas.max)) fail('objeto', id + ':', 'sus palas de partida no caben en ASPAS.palas');
+  if (!(o.paso > 0 && o.inicial > 0 && o.inicial < o.max && enPaso(o.inicial, o.paso) && enPaso(o.max, o.paso))) fail('objeto', id + ':', 'la velocidad de partida y la máxima deben caer en un paso del mando');
+  /* la escena de partida enseña la rueda girando al revés, y en el mando caben al menos dos paradas con cada cámara */
+  const f0 = vueltasDe(o, o.inicial, o.n, ASPAS.camara), fMax = vueltasDe(o, o.max, o.n, ASPAS.camara);
+  if (!(MAT.corto(MAT.pasos(o.n, f0, ASPAS.camara)) < -.02)) fail('objeto', id + ':', 'de partida la rueda del vídeo no gira al revés');
+  for (const F of ASPAS.camaras) if (!(MAT.parada(1, o.n, F) < fMax)) fail('objeto', id + ':', 'con', F, 'fotos por segundo no cabe ni una parada en el mando');
+  if (!(MAT.parada(2, o.n, ASPAS.camara) < fMax)) fail('objeto', id + ':', 'con la cámara de partida no caben dos paradas en el mando');
+}
+if (ASPAS.objetos.coche && (ASPAS.objetos.coche.n !== RUEDA.radios || ASPAS.objetos.coche.unidad !== 'kmh')) fail('el coche lleva los radios de RUEDA y va en km/h');
+/* los ritmos de la cámara son de la norma UIT-R BT.2020-2 (tabla 2), tecleados aquí otra vez; la nota «cine» dice estos */
+const BT2020 = [24, 25, 30, 50, 60, 100, 120];
+for (const c of ASPAS.camaras) if (!BT2020.includes(c)) fail('la cámara de', c, 'fotos por segundo no está en la norma');
 const idOk = id => /^[a-z0-9-]+$/.test(id);
+const paso = id => RECORRIDO.find(p => p.id === id) || {};
 const notaIds = new Set(), pasoIds = new Set();
 for (const o of NOTAS) {
   if (!idOk(o.id) || notaIds.has(o.id)) fail('id de nota repetido o no válido:', o.id); notaIds.add(o.id);
@@ -132,6 +232,8 @@ const cifrasDe = id => (NOTAS.find(o => o.id === id) || { cifras: [] }).cifras;
 if (cifrasDe('cd')[1] !== cifrasDe('cd')[0] / 2) fail('nota cd: la segunda cifra debe ser la mitad de la primera');
 if (cifrasDe('telefono')[1] !== cifrasDe('telefono')[0] / 2) fail('nota telefono: la segunda cifra debe ser la mitad de la primera');
 if (cifrasDe('gibbs')[0] !== Math.round(GIBBS * 100)) fail('nota gibbs: el porcentaje no es el de GIBBS');
+if (JSON.stringify(cifrasDe('cine')) !== JSON.stringify(BT2020)) fail('nota cine: sus cifras son los ritmos de la norma');
+if (!ASPAS.camaras.every(c => cifrasDe('cine').includes(c))) fail('nota cine: debe decir todas las cámaras de la sala 3');
 for (const p of RECORRIDO) {
   if (!idOk(p.id) || pasoIds.has(p.id)) fail('parada repetida o con id no válido:', p.id); pasoIds.add(p.id);
   if (!VISTAS.includes(p.vista)) fail('vista desconocida en la parada', p.id);
@@ -139,6 +241,25 @@ for (const p of RECORRIDO) {
   if (p.n != null && !PASOS_N.includes(p.n)) fail('la parada', p.id, 'pide un número de armónicos que no es un escalón');
   if (p.r != null && !(p.r >= TONO.min && p.r <= TONO.max)) fail('la parada', p.id, 'pide un tono fuera de rango');
   if (p.m != null && !(Number.isInteger(p.m) && p.m >= MUESTRAS.min && p.m <= MUESTRAS.max)) fail('la parada', p.id, 'pide unas muestras fuera de rango');
+  /* las de la sala 3 parten de su escena de partida (el coche) y solo cambian la velocidad y los tres interruptores */
+  const suyas = ['v', 'marca', 'larga', 'lenta'], otras = ['forma', 'n', 'r', 'm', 'filtro'];
+  if (p.vista === 'aspas') {
+    const o = ASPAS.objetos.coche;
+    for (const k of otras) if (p[k] != null) fail('la parada', p.id, 'es de la sala 3 y pide', k);
+    if (p.v != null && !(p.v > 0 && p.v <= o.max && enPaso(p.v, o.paso))) fail('la parada', p.id, 'pide una velocidad que no cae en un paso del mando');
+    for (const k of suyas.slice(1)) if (p[k] != null && p[k] !== true) fail('la parada', p.id + ':', k, 'solo puede ser true');
+  } else for (const k of suyas) if (p[k] != null) fail('la parada', p.id, 'no es de la sala 3 y pide', k);
+}
+/* lo que cuentan las paradas de la sala 3 */
+{
+  const o = ASPAS.objetos.coche, F = ASPAS.camara, de = id => { const p = paso(id); return { p, f: vueltasDe(o, p.v == null ? o.inicial : p.v, o.n, F) }; };
+  const r0 = MAT.pasos(o.n, de('aspas-video').f, F);
+  if (!(MAT.corto(r0) < 0 && r0 > .8 && r0 < 1)) fail('aspas-video: los radios deben ir casi tan deprisa como las fotos, y el vídeo, al revés');
+  if (!paso('aspas-corto').lenta || paso('aspas-corto').v != null) fail('aspas-corto: es la escena de partida, despacio');
+  for (const id of ['aspas-parada', 'aspas-marca']) if (de(id).f !== MAT.parada(1, o.n, F)) fail(id + ':', 'su velocidad debe caer en la primera parada');
+  if (!(Math.abs(paso('aspas-parada').v - MAT.parada(1, o.n, F) * MAT.contorno(RUEDA) * 3.6) <= o.paso / 2)) fail('aspas-parada: su velocidad debe ser la de la primera parada, al paso del mando');
+  if (!paso('aspas-marca').marca || !(de('aspas-marca').f / F < ASPAS.medio)) fail('aspas-marca: lleva la marca, y a esa velocidad se la sigue bien');
+  if (!paso('aspas-largas').larga || !(MAT.contraste(MAT.pasos(o.n, de('aspas-largas').f, F)) < ASPAS.borron)) fail('aspas-largas: con fotos largas debe salir un borrón');
 }
 
 /* ---------- 3. plantilla y lógica: qué textos piden ---------- */
@@ -162,7 +283,6 @@ vm.runInContext(fs.readFileSync(path.join(here, '..', 'base', 'base-fmt.js'), 'u
 const langs = fs.readdirSync(here).map(f => (f.match(/^ondas-textos\.([a-z]{2})\.js$/) || [])[1]).filter(Boolean).sort((a, b) => (b === 'es') - (a === 'es') || a.localeCompare(b));
 if (langs[0] !== 'es') fail('falta ondas-textos.es.js');
 /* cifras que ciertos textos deben decir porque salen de los datos */
-const paso = id => RECORRIDO.find(p => p.id === id) || {};
 const DEBE = {
   'ui «ayuda.sonido»': [SONIDO.nota, SONIDO.ritmo],
   'ui «ayuda.rigor»': [Math.round(GIBBS * 100), SONIDO.parciales, MAT.PTS], 'ui «ayuda.mareas.ver»': [2],
@@ -173,13 +293,17 @@ const DEBE = {
   'pasos.tono-bien.d': [1 / paso('tono-bien').r],
   'pasos.tono-limite.d': [1 / paso('tono-limite').r],
   'pasos.plegado.d': [1, MAT.RIZO, paso('plegado').m],
+  'pasos.aspas-video.d': [ASPAS.objetos.coche.inicial, ASPAS.camara],
+  'pasos.aspas-parada.d': [Math.round(paso('aspas-parada').v), ASPAS.camara, RUEDA.radios, MAT.parada(1, RUEDA.radios, ASPAS.camara)],
+  'ui «ayuda.aspas»': [3], 'ui «ayuda.vistas»': [],
 };
 for (const o of NOTAS) DEBE['notas.' + o.id + '.d'] = o.cifras;
 /* una lectura es una frase o un par [conclusión, detalle], con el detalle vacío si no lo hay; para cotejar cifras se leen seguidas */
 const corrida = v => Array.isArray(v) ? v.filter(Boolean).join(' ') : v;
 const parValido = v => !Array.isArray(v) || (v.length === 2 && v.every(s => typeof s === 'string') && !!v[0].trim());
 /* argumentos de prueba para las frases, ya escritos como los escribiría la base en cada idioma */
-const ARGS = (F, T) => ({
+const CAMPOS_OBJETO = ['n', 'una', 'varias', 'un', 'Un', 'el', 'cada', 'los', 'delante', 'otro', 'marcar', 'marca'];
+const ARGS = (F, T) => { const P = T.objetos || {}, co = P.coche || {}, as = P.aspas || {}, kmh = (v, d = 0) => F.withUnit(F.fixed(v, d), 'km/h'), vps = (x, d = 1) => T.f.aspVps(F.fixed(x, d)), pal = (n, p) => T.f.aspPalas(String(n), p), todas = (hacer) => [0, 1, 2, 3].flatMap(c => hacer(c)); return {
   leySuma: [[F.num('24'), 24], ['1', 1], ['0', 0]], oir: [['x']], cuenta: [[F.num('6'), F.num('512')]], paso: [[3, 12]],
   armonico: [[3]], barra: [[F.fixed(.34, 2), true], [F.fixed(.34, 2), false]], barraMedida: [[F.fixed(.34, 2), F.fixed(.12, 2)]], barraFuera: [[F.fixed(.34, 2)]],
   gibbs: [[F.pct(GIBBS)]], suma: [[F.num('6'), F.pct(.992, 1), false], ['1', F.pct(.81), true]], exacta: [[F.num('512'), F.num('1024')]], salto: [[F.pct(GIBBS)]],
@@ -188,7 +312,21 @@ const ARGS = (F, T) => ({
   muestras: [[F.num('12'), F.num('5')]], cabe: [[T.f.muestras(F.num('12'), F.num('5'))]], plegado: [[F.num('11'), F.num('1'), T.f.muestras(F.num('12'), F.num('5'))]],
   plegadoMedia: [[F.num('12'), T.f.muestras(F.num('12'), F.num('5'))]], filtrado: [[F.num('6'), T.f.muestras(F.num('12'), F.num('5'))]],
   rotulo: [[F.num(String(BARRAS.estrecha))]], rotuloMedido: [[F.num(String(BARRAS.ancha))]],
-});
+  /* sala 3: con los dos objetos, con una sola pala, con la marca y en sus tres largos */
+  aspPalas: [['5', co], ['1', as], ['12', as]], aspCamara: [['24']], aspMenos: [[pal(5, co), co], [pal(4, as), as]], aspMas: [[pal(5, co), co], [pal(4, as), as]],
+  aspTope: [[pal(12, co), true], [pal(1, as), false]], aspUnos: [[kmh(34)]], aspVps: [['1'], [F.fixed(4.8, 1)], [F.fixed(.46, 2)]],
+  aspEscena: [[pal(5, co), kmh(31), '24', co, false, false, false], [pal(4, as), vps(5.5), '30', as, true, true, true], [pal(1, as), vps(5.5), '60', as, false, true, false]],
+  aspRotReal: [[kmh(31), vps(4.3)], [vps(5.5), '']], aspRotVideo: [[vps(.46, 2), true], [vps(1.2), false]], aspPantalla: [['30', F.pct(.5)]],
+  aspQuieta: [['24']], aspBien: todas(c => [[kmh(12), F.fixed(.35, 2), c]]),
+  aspMedio: todas(c => [[kmh(17.2, 1), F.fixed(.5, 2), false, co, false, false, c], [vps(9), F.fixed(1.5, 2), true, as, false, true, c], [vps(12), F.fixed(.5, 2), false, as, true, false, c]]),
+  aspParada: todas(c => [[T.f.aspUnos(kmh(34)), '24', pal(5, co), vps(4.8), '1', co, false, false, c], [vps(12), '24', pal(4, as), vps(12), '2', as, false, true, c], [vps(24), '24', pal(1, as), vps(24), '1', as, true, false, c]]),
+  aspAtras: todas(c => [[kmh(31), F.fixed(.9, 2), false, F.fixed(.1, 2), co, false, false, c], [vps(11.5), F.fixed(1.92, 2), true, F.fixed(.08, 2), as, false, true, c], [vps(20), F.fixed(.83, 2), false, F.fixed(.17, 2), as, true, false, c]]),
+  aspDelante: todas(c => [[kmh(38), F.fixed(1.1, 2), false, F.fixed(.1, 2), co, false, false, c], [vps(13), F.fixed(2.17, 2), true, F.fixed(.17, 2), as, false, true, c], [vps(30), F.fixed(1.25, 2), false, F.fixed(.25, 2), as, true, false, c]]),
+  aspBorron: todas(c => [[kmh(31), F.fixed(.9, 2), false, co, false, c], [vps(9), F.fixed(1.5, 2), true, as, false, c], [vps(40), F.fixed(1.67, 2), true, as, true, c]]),
+  aspSeVe: [[vps(4.3), F.fixed(.46, 2), true], [vps(5.4), F.fixed(.6, 2), false], ['', vps(.5, 2), true], ['', vps(.5, 2), false]], aspGira: [[vps(4.3)]],
+  aspMarca: [[F.fixed(.18, 2), false, true, 0], [F.fixed(.18, 2), false, true, 1], [F.fixed(.52, 2), false, false, 0], [F.fixed(1.25, 2), true, false, 0], [F.fixed(.52, 2), false, false, 1]],
+  aspEstela: [[co], [as]],
+}; };
 const texts = {}, summary = [], figSummary = [];
 for (const lang of langs) {
   const file = 'ondas-textos.' + lang + '.js', T = texts[lang] = loadTexts(path.join(here, file)), ref = texts.es;
@@ -204,6 +342,8 @@ for (const lang of langs) {
   for (const k of fApp) if (!(k in T.f)) err('ondas-app.js pide la frase', k);
   for (const k of Object.keys(T.ui)) if (!uiTpl.includes(k) && !uiApp.includes(k)) console.log('aviso:', file, 'tiene un texto que nadie usa:', k);
   for (const k of Object.keys(T.f)) if (!fApp.includes(k)) console.log('aviso:', file, 'tiene una frase que nadie usa:', k);
+  if (!T.objetos || !same(Object.keys(T.objetos), Object.keys(ASPAS.objetos))) { err('objetos no coincide con lo que gira en la sala 3'); T.objetos = T.objetos || {}; }
+  for (const [id, o] of Object.entries(T.objetos)) { if (!same(Object.keys(o), CAMPOS_OBJETO)) err('objetos.' + id, 'debe tener', CAMPOS_OBJETO.join(', ')); for (const k of CAMPOS_OBJETO) str(o[k], `objetos.${id}.${k}`); }
   if (!same(Object.keys(T.formas), ['trazo'].concat(FORMAS))) err('formas no coincide con las formas de partida');
   for (const [k, v] of Object.entries(T.formas)) str(v, 'formas.' + k);
   if (!same(Object.keys(T.cert), CERTEZAS)) err('cert no coincide con los niveles de certeza');
@@ -215,6 +355,7 @@ for (const lang of langs) {
   /* todos los textos de este idioma, con su nombre */
   const todos = Object.keys(T.ui).map(k => ['ui «' + k + '»', corrida(T.ui[k])]).concat(Object.keys(T.formas).map(k => ['formas.' + k, T.formas[k]]));
   for (const k of Object.keys(T.cert)) if (Array.isArray(T.cert[k])) todos.push(['cert.' + k, T.cert[k].join(' | ')]);
+  for (const id of Object.keys(T.objetos)) for (const k of CAMPOS_OBJETO) todos.push([`objetos.${id}.${k}`, String(T.objetos[id][k])]);
   for (const g of ['notas', 'pasos']) for (const id of Object.keys(T[g])) for (const k of ['n', 'd']) todos.push([`${g}.${id}.${k}`, T[g][id][k]]);
   const args = ARGS(F, T);
   for (const k of Object.keys(T.f)) {

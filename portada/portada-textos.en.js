@@ -24,7 +24,7 @@ const T = {
     'elementos': 'The periodic table, coloured by origin.',
     'reloj': 'On a GPS satellite, by 38.6 microseconds a day.',
     'doce': 'A sum that never comes out even, and how each tuning hides the gap.',
-    'ondas': 'Draw a curve and see which waves it is made of.',
+    'ondas': 'Draw a curve, see which waves it is made of, and why a wheel spins backwards on video.',
     'espectro': 'All light, from radio to gamma rays, and the part of it that reaches the ground.',
     'luna': 'The same phase for everyone, turned a different way in each place.',
     'escalas': 'From the Planck length to the observable universe, in a single zoom.',

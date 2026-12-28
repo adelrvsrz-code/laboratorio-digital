@@ -84,12 +84,14 @@ Que el sitio se encuentre y se comparta. Una exposición interactiva apenas tien
 
 | Dato | Nivel | Fuente |
 |---|---|---|
-| Neumático 205/55 R16: 63 cm de diámetro y 1,99 m de contorno | Estimación | Aritmética con las medidas nominales (`RUEDA` en `notas-data.js`); el radio de rodadura real es algo menor |
+| Neumático 205/55 R16: 63 cm de diámetro y 1,99 m de contorno | Estimación | Aritmética con las medidas nominales (`RUEDA`, en `ondas-data.js`: la rueda de la sala 3 de la exposición, que la nota lee de allí); el radio de rodadura real es algo menor |
 | Con 5 radios y 24 fotogramas por segundo: atrás a 31 km/h, parada a 34 y a 69, adelante a 38; fiel hasta 17 km/h | Estimación (hereda la del neumático) | `MAT.aparente` de `ondas-mat.js`, la misma función de plegado de la exposición |
 | 24 fotogramas por segundo; 44 100 muestras por segundo; 20 000 Hz | Convenio, convenio, estimación | Las de `ondas-NOTAS.md` |
 | Más de dos muestras por ciclo | Exacto | Teorema del muestreo: C. E. Shannon, *Proc. IRE* 37, n.º 1, 10–21 (enero de 1949), teorema 1. Cita contrastada el 11 de diciembre de 2026 con la reimpresión de *Proc. IEEE* 86 (1998) |
 
 El ejemplo supone una llanta con cinco radios iguales y un obturador muy rápido; con el desenfoque de movimiento de una cámara real el efecto se ve peor, y con obturador rodante la rueda además se deforma. La nota no entra en eso.
+
+Revisada el 28 de diciembre de 2026, al abrirse la sala 3 de la exposición («Las aspas»), que hace la misma cuenta con la misma rueda. La nota ya no lleva una rueda propia: lee `RUEDA` de `ondas-data.js` y el contorno, de `MAT.contorno`, así que no puede decir una cifra y la sala otra. Sus enlaces cambian con ello: «expo» abre la sala, que arranca en el ejemplo de la nota (31 km/h, girando al revés); «quieta», la casilla del mando que da la primera parada (`aspas&v=34.3`; antes llevaba a un tono de la sala 2); «borron», el mismo ejemplo con fotos largas; «limite» y el nuevo «tono» siguen en la sala 2, con la onda. `notas-check.js` mira que la sala se abra con esa rueda, esa cámara y esa velocidad, que «quieta» dé la parada exacta y que «borron» caiga donde los radios ya no se distinguen; y `vale`, en `EXPOS.ondas`, que la velocidad de un enlace a la sala 3 sea una casilla de su mando. El texto dice ahora «el sitio del de delante», como la sala, donde decía «del anterior».
 
 ### Por qué un piano nunca está del todo afinado (`piano`, de Por qué doce notas)
 

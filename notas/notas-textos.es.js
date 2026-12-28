@@ -843,13 +843,13 @@ const T = {
         ['fig', 'muestras'],
         ['h', 'A qué velocidad pasa'],
         ['p', `Con una rueda corriente, de ${c.diam} cm de diámetro y ${c.perim} m de contorno, y una cámara a ${c.fps} fotogramas por segundo, eso ocurre a unos ${c.vAtras} km/h. La rueda da ${c.vueltas} vueltas por segundo y en la pantalla parece dar ${c.vistas}, al revés.`],
-        ['p', `Un poco más deprisa, a ${c.vQuieta} km/h, cada radio cae justo en el sitio del anterior y la rueda [parece parada](#quieta) mientras el coche avanza. A ${c.vAdelante} km/h vuelve a girar hacia delante, despacio. Y el ciclo se repite: a ${c.vQuieta2} km/h se para otra vez.`],
+        ['p', `Un poco más deprisa, a ${c.vQuieta} km/h, cada radio cae justo en el sitio del de delante y la rueda [parece parada](#quieta) mientras el coche avanza. A ${c.vAdelante} km/h vuelve a girar hacia delante, despacio. Y el ciclo se repite: a ${c.vQuieta2} km/h se para otra vez.`],
         ['p', `Por debajo de ${c.vLimite} km/h no hay engaño. Hasta ahí los radios avanzan menos de medio hueco por fotograma y el camino corto es el verdadero. Es la regla general del muestreo: para seguir algo que se repite hacen falta más de 2 muestras por ciclo. [Con menos](#limite), las muestras cuentan otra historia.`],
         ['fig', 'plegado'],
         ['h', 'No es cosa de ruedas'],
         ['p', 'Lo mismo le pasa a cualquier señal medida a saltos. Un sonido grabado con pocas muestras por segundo no pierde sus agudos: los convierte en graves que no estaban. Por eso un CD toma 44 100 muestras por segundo, más del doble de los 20 000 Hz que alcanza un oído joven, y por eso antes de muestrear se filtra lo que no cabe.'],
-        ['p', 'Las velocidades de esta nota valen para esa rueda, esa llanta y esa cámara. Con otro número de radios, otro tamaño u otro ritmo de fotogramas cambian todas, y si cada fotograma dura lo bastante los radios salen borrosos y no hay nada que confundir. Aquí se habla solo de cámaras: lo que a veces se cree ver a simple vista es otra discusión.'],
-        ['p', 'En la exposición el mismo engaño se ve con una onda: [un tono casi tan rápido como las muestras](#expo) deja en ellas una onda lenta que va al revés.'],
+        ['p', 'Las velocidades de esta nota valen para esa rueda, esa llanta y esa cámara. Con otro número de radios, otro tamaño u otro ritmo de fotogramas cambian todas, y si cada fotograma dura lo bastante [los radios salen borrosos](#borron) y no hay nada que confundir. Aquí se habla solo de cámaras: lo que a veces se cree ver a simple vista es otra discusión.'],
+        ['p', `En la exposición está esta misma rueda, con su cámara: [a ${c.vAtras} km/h gira al revés](#expo), y con el mando de la velocidad se busca el punto en que se para. Y el mismo engaño se ve con una onda: [un tono casi tan rápido como las muestras](#tono) deja en ellas una onda lenta que va al revés.`],
       ],
       figs: {
         'muestras': {
@@ -863,7 +863,7 @@ const T = {
           r: () => ({ adelante: 'hacia delante', atras: 'hacia atrás', unidad: 'km/h', quieta: 'parada' }),
         },
       },
-      boton: 'Un tono muestreado casi a su propio ritmo: la onda que se ve no es la que hay.',
+      boton: 'La rueda de esta nota y lo que graba la cámara: cambia la velocidad y busca el punto en que se para.',
       cifras: c => [
         [`${c.fps} por segundo`, 'Fotogramas del cine. Es un convenio de la industria; el vídeo usa otros ritmos.', 'conv'],
         [`${c.diam} cm`, `Diámetro de un neumático 205/55 R16, calculado con sus medidas nominales; el contorno son ${c.perim} m. Al rodar, cargado, mide algo menos.`, 'est'],
@@ -874,7 +874,7 @@ const T = {
         ['20 000 Hz', 'Lo más agudo que alcanza, aproximadamente, un oído joven.', 'est'],
       ],
       fuentes: [
-        'Los giros y las velocidades son cálculo propio, con las mismas funciones de muestreo que usa la exposición.',
+        'Los giros y las velocidades son cálculo propio, con la rueda y las funciones de muestreo de la exposición, que en su tercera sala hace la misma cuenta.',
         'C. E. Shannon, «Communication in the presence of noise», _Proceedings of the IRE_ 37, n.º 1, 10–21 (1949): el teorema del muestreo.',
         'Los fotogramas del cine, las muestras del CD y el límite del oído son los de las notas de la propia exposición, con sus fuentes en el repositorio.',
       ],
