@@ -1,0 +1,206 @@
+/* English texts for “Relative to what” («Relativa a qué»). Same keys and same figures as humedad-textos.es.js, which is the
+   original: humedad-check.js checks both. An adaptation, not a word-for-word translation.
+     ui        fixed texts: those of the template (t:key markers) and those humedad-app.js asks for
+     f         sentences with data in them; functions, because word order changes with the language.
+               Figures arrive already written in the language’s format (base-fmt.js), with their unit
+     casos     name of each example in room 2
+     lugares   where the air of each example comes from and where it ends up, for the headings in the drawing
+     cert      certainty levels of the notes: [name, what it means]
+     notas     “beyond the screen”: n (title) and d (text)
+     pasos     stops of the guided tour: n (title) and d (text)
+   Every humidity figure is calculated, and says so where it is given: “calculated humidity”, “by the calculation”.
+   It says “with water to spare”, never that air “holds” water: the equilibrium is the water’s business (humedad-NOTAS.md).
+   One of the two typefaces lacks “³”: it is written “cubic metre”.
+   Mind numbers written out as words: the check counts them as figures (“two”, “four”, “zero”). */
+const T = {
+  lang: 'en',
+
+  ui: {
+    'titulo': 'Relative to what',
+    'descripcion': 'A sealed box with a dish of water: as it warms, relative humidity stays at 100% while water is left and falls once the dish runs dry, though not a drop gets out. And why heating dries the air.',
+    'subtitulo': 'Relative humidity compares the water in the air with what there would be if water were to spare. That is why it falls when a sealed box is warmed, though not a drop gets out.',
+    'pista': 'Raise the temperature until the dish runs dry.',
+    'escena.caja': 'The drawing for this room: a sealed box of one cubic metre with a dish of water. Each grain is a tenth of a gram of water: the floating ones are in the air, the ones at the bottom are still in the dish, and the dim ones are those missing to reach 100%. With it, a chart of the grams in the air at each temperature. Everything it shows is also in the reading below, and all of it can be operated with the controls.',
+    'escena.aire': 'The drawing for this room: two boxes with the same air; in one, as it is here, and in the other, taken to another temperature. Each grain is a tenth of a gram of water, and the ones that settle on the walls are dew. With them, a chart of the path that air follows and its dew point. Everything it shows is also in the reading below, and all of it can be operated with the controls.',
+
+    'herramientas': 'Tools',
+    'cerrar': 'Close',
+    'recorrido': 'Guided tour',
+    'recorrido.corto': 'Tour',
+    'recorrido.tip': 'Guided tour (r)',
+    'recorrido.cerrar': 'Close the tour',
+    'anterior': 'Back',
+    'siguiente': 'Next',
+    'fin': 'Finish',
+    'fuera': 'Beyond the screen',
+    'fuera.corto': 'Notes',
+    'fuera.boton': 'Notes: beyond the screen',
+    'fuera.tip': 'Beyond the screen (i)',
+    'fuera.titulo': 'Beyond the screen',
+    'fuera.texto': 'Where each figure comes from, what the page simplifies, and how certain it all is.',
+    'ayuda': 'Help',
+    'ayuda.corto': 'Help',
+    'ayuda.tip': 'Help (?)',
+
+    'salas': 'Rooms',
+    'sala.caja': 'The box',
+    'sala.aire': 'The same air',
+
+    'm.t': 'Temperature',
+    'm.agua': 'Water in the box',
+    'm.sin': 'No air',
+    'm.sin.tip': 'Take the air out of the box (a)',
+    'm.t1': 'Here',
+    'm.t1.voz': 'Temperature here',
+    'm.h1': 'Humidity',
+    'm.h1.voz': 'Relative humidity here',
+    'm.t2': 'There',
+    'm.t2.voz': 'Temperature there',
+    'm.casos': 'Examples',
+
+    'cv.caja': 'sealed box of one cubic metre',
+    'cv.caja.c': 'one cubic metre',
+    'cv.caja.sin': 'sealed box of one cubic metre, no air',
+    'cv.caja.sin.c': 'one cubic metre, no air',
+    'cv.hr': 'relative humidity',
+    'cv.enaire': 'in the air',
+    'cv.vapor': 'as vapour',
+    'cv.enplato': 'in the dish',
+    'cv.faltan': 'short of 100%',
+    'cv.faltan.c': 'short',
+    'cv.mientras': 'While water is left,',
+    'cv.mientras2': 'it stays at 100%.',
+    'cv.acaba': 'Here the dish runs dry:',
+    'cv.acaba2': 'from here on, it falls.',
+    'cv.sobra': 'with water to spare',
+    'cv.fin': 'the dish runs dry',
+    'cv.eje': 'grams per cubic metre',
+    'cv.aqui': 'here',
+    'cv.alli': 'there',
+    'cv.calculada': 'calculated',
+
+    'lec.mientras': 'While there is water left in the dish, the box ends up at 100%, given time.',
+    'lec.calentar': 'As it warms, the dish empties and the percentage does not move.',
+    'lec.desde': 'From here on, more heat lowers the percentage, though not a drop gets out.',
+    'lec.nigota': 'Not a drop has left the box: what has risen is the amount there would be with water to spare.',
+    'lec.sinaire': 'With no air in the box, the calculation comes out almost the same: the difference is under 0.5%.',
+    'lec.yaesta': 'Here it is already at 100%: as soon as it cools, it will have water to shed.',
+    'lec.yaestaba': 'This air was already at 100%: any cooling leaves it with water to shed.',
+    'lec.bajocero': 'Its dew point lies below zero, outside what this page covers.',
+    'lec.empana': 'A little colder and it would have water to shed: that is how a window mists up.',
+    'lec.mueve': 'Change the temperature there: the water will be the same and the percentage will not.',
+
+    'ayuda.titulo': 'What you are looking at',
+    'ayuda.caja': 'Room 1. A sealed box of one cubic metre with a dish of water. Each grain is a tenth of a gram: the floating ones are vapour, the ones in the dish are liquid water, and the dim ones are those missing to reach 100%, the extra there would be with water to spare. The chart shows how many grams are in the air at each temperature: the dashed line, with water to spare; the coloured one, with the water in this box.',
+    'ayuda.aire': 'Room 2. Two boxes with the same air: in one, as it is here; in the other, taken there, to another temperature without changing pressure. If cooling takes it past its dew point, the surplus grains settle on the walls. On the chart, the amber dot marks the dew point.',
+    'ayuda.arrastrar': 'Drag the drawing',
+    'ayuda.arrastrar.que': 'Change the temperature',
+    'ayuda.vistas': 'The box, the same air',
+    'ayuda.control': 'Raise or lower the temperature (in room 2, the one there); with Shift, in steps of 5 °C',
+    'ayuda.lados': 'Less or more water in the box; in room 2, the previous or next example',
+    'ayuda.a': 'Take the air out of the box or put it back',
+    'ayuda.ri': 'Guided tour; beyond the screen',
+    'ayuda.cerrar': 'Close windows and the tour',
+    'ayuda.rigor': 'What is exact and what is not. Every figure is calculated: they follow from the reference formula for the vapour pressure of water, with the vapour treated as an ideal gas, and come within 0.1% of an independent program (0.3% with no air). The box is shown in equilibrium, given time. The examples in room 2 are chosen situations, not measurements. Below 0 °C water freezes, and the page does not go there.',
+  },
+
+  f: {
+    paso: (i, total) => `${i} of ${total}`,
+
+    cvGrano: g => `each grain, ${g} of water`,
+    cvCalc: t => `calculated, at ${t}`,
+    cvEnCaja: g => `${g} in the box`,
+    cvRocio: t => `dew: ${t}`,
+    cvAqui: (lugar, t) => `${lugar}, at ${t}`,
+    cvAlli: (lugar, t) => `calculated: ${lugar}, at ${t}`,
+    cvAlliC: t => `calculated, at ${t}`,
+    cvEnAire: g => `${g} in the air`,
+    cvMismos: g => `the same ${g}`,
+    cvFaltan: g => `${g} short of 100%`,
+    cvFaltanC: g => `${g} short`,
+    cvRocioG: g => `${g} of dew`,
+
+    cajaAgua: (h, a, p, sin) => `Calculated humidity: ${h}, with ${a} ${sin ? 'as vapour' : 'in the air'} and ${p} in the dish.`,
+    cajaAguaB: (h, a, p, sin) => `Calculated: ${h}; ${a} ${sin ? 'as vapour' : 'in the air'}, ${p} in the dish.`,
+    cajaJusto: (h, t) => `Calculated humidity: ${h}, and at ${t} the dish runs dry.`,
+    cajaJustoB: (h, t) => `Calculated: ${h}; the dish runs dry at ${t}.`,
+    cajaSeca: (h, a, tp, sin) => `Calculated humidity: ${h}, with ${a} ${sin ? 'as vapour' : 'in the air'} out of the ${tp} there would be with water to spare.`,
+    cajaSecaB: (h, a, tp) => `Calculated: ${h}; ${a} out of ${tp} with water to spare.`,
+    cajaToda: (g, sin) => `All ${g} of the water in the box is now ${sin ? 'vapour' : 'in the air'}.`,
+    cajaFaltan: (t, f) => `At ${t} it is ${f} short of 100%.`,
+
+    aireCambia: (h1, h2, g) => `Calculated humidity goes from ${h1} to ${h2}, with the same ${g} of water.`,
+    aireCambiaB: (h1, h2, g) => `Calculated: from ${h1} to ${h2}, with the same ${g}.`,
+    aireCasi: (h, g) => `Calculated humidity barely changes: ${h}, with the same ${g} of water.`,
+    aireCasiB: (h, g) => `Calculated: ${h}, with the same ${g}.`,
+    aireMoja: (h1, h2, r) => `Calculated humidity goes from ${h1} to ${h2}, and ${r} is left over, as droplets.`,
+    aireMojaB: (h1, h2, r) => `Calculated: from ${h1} to ${h2}; ${r} left over.`,
+    aireMojaYa: (h, r) => `Calculated humidity stays at ${h}, and ${r} is left over, as droplets.`,
+    aireMojaYaB: (h, r) => `Calculated: still ${h}; ${r} left over.`,
+    aireJusto: (h1, h2, td) => `Calculated humidity goes from ${h1} to ${h2} at exactly ${td}, the dew point of this air.`,
+    aireJustoB: (h2, td) => `Calculated: ${h2} at exactly ${td}, its dew point.`,
+    aireIgual: h => `Calculated humidity: ${h} here and there, at the same temperature.`,
+    aireIgualB: h => `Calculated: ${h} here and there.`,
+    aireSube: (t2, tp) => `Warming takes no water away: it raises what there would be with water to spare, which at ${t2} is ${tp} in that volume.`,
+    aireBaja: (t2, tp) => `Cooling adds no water: it lowers what there would be with water to spare, which at ${t2} is ${tp} in that volume.`,
+    aireRocio: td => `This air would reach 100% at ${td}: that is its dew point.`,
+    aireLlega: td => `This air reaches 100% at ${td}, its dew point; any colder, and the surplus water stops being vapour.`,
+    aireQuedan: (t2, a, g) => `At ${t2}, ${a} stays in the air out of the ${g} it carried.`,
+    aireLleva: g => `It carries ${g} of water, exactly what there would be at that temperature with water to spare.`,
+
+    masGrano: g => `Each grain in the drawing is ${g} of water.`,
+    masCurva: (g0, t0, g1, t1, g2, t2) => `The chart shows what there would be with water to spare in a cubic metre: ${g0} at ${t0}, ${g1} at ${t1} and ${g2} at ${t2}.`,
+    masFin: (g, t) => `With ${g} of water, the dish in this box runs dry at ${t}, by the calculation.`,
+    masCrece: p => `There, that air takes up ${p} more room than here.`,
+    masMengua: p => `There, that air takes up ${p} less room than here.`,
+  },
+
+  casos: {
+    'calefaccion': 'Heating',
+    'cristal': 'Cold window',
+    'espejo': 'Bathroom mirror',
+    'sotano': 'Cellar',
+  },
+
+  lugares: {
+    'calefaccion': ['outdoors', 'indoors'],
+    'cristal': ['the room', 'at the window'],
+    'espejo': ['after a shower', 'at the mirror'],
+    'sotano': ['outdoors', 'in the cellar'],
+  },
+
+  cert: {
+    calc: ['Calculation', 'It follows from the reference formula; the exhibit’s check repeats it and compares it with another program.'],
+    ref: ['Reference fact', 'A formula or fact published by whoever defines or maintains it, read in its source.'],
+    conv: ['Definition', 'Neither measured nor calculated: it is what people have agreed to call it.'],
+    mod: ['Model', 'A simplification this page makes: it says which, and what it leaves out.'],
+    eje: ['Example', 'A situation chosen to show something, with round starting figures; not a measurement.'],
+  },
+
+  notas: {
+    'cuenta': { n: 'Where the calculation comes from', d: 'The pressure of the vapour in equilibrium with liquid water is calculated with the IAPWS-IF97 formulation (its equation 30), and the little that air adds to it, with Greenspan’s 1976 fit. The vapour is treated as an ideal gas. With water to spare, a cubic metre has 4.9 g of vapour in it at 0 °C, 17.4 g at 20 °C and 51.3 g at 40 °C: over those forty degrees it grows 10.5-fold.' },
+    'precision': { n: 'How accurate it is', d: 'Checked against an independent reference program, CoolProp, the calculation with air comes out about 0.1% low between 0 and 40 °C: the last digit of the grams can be off by a tenth. With no air it strays further, up to 0.3% at 40 °C, about 0.15 g, because it treats the vapour as an ideal gas and it is not quite one.' },
+    'definicion': { n: 'What is being compared', d: 'Relative humidity compares the vapour there is with what there would be, at that same temperature, in equilibrium with liquid water: that is the definition the World Meteorological Organization uses, in terms of vapour pressures. 100% is not a limit set by the air but that equilibrium: above it, the surplus vapour turns back into water.' },
+    'aire': { n: 'With air or without', d: 'The equilibrium is the water’s business, not the air’s: in a box with no air, almost the same amount of vapour is left. Air, at one atmosphere, adds less than 0.5%: at 30 °C, 30.5 g per cubic metre with air and 30.4 g without. Saying that warm air “holds” more water is a figure of speech: what changes with temperature is how much the water evaporates.' },
+    'tiempo': { n: 'Given time', d: 'The box is always shown in equilibrium, as if after every change one waited as long as it took. In a real box, reaching 100% takes time, depending on the size of the dish and on whether the air is moving. How long is not something this page works out.' },
+    'presion': { n: 'The second room, at constant pressure', d: 'In room 2 the air changes temperature without changing pressure, which is what happens to air coming into a house: warming from 0 to 20 °C, it takes up 7% more room, which is why the second box is drawn slightly larger. Its humidity ends up at 26%; shut in a rigid box it would have ended up at 28%. What is missing to reach 100% is worked out for the volume that air takes up.' },
+    'cero': { n: 'Where it starts and where it stops', d: 'Below 0 °C water freezes and the equilibrium is with ice, which is a different calculation: the page does not go below that. If a dew point falls below zero, it says so and gives no figure. At the top it stops at 40 °C, enough for the air in a house and for a summer’s day.' },
+    'espejo': { n: 'The mirror that mists up', d: 'Chilling a surface until it mists up and reading its temperature is how chilled-mirror hygrometers work: they give the dew point directly. They are described in the World Meteorological Organization’s guide to instruments, its publication No. 8.' },
+    'casos': { n: 'The examples', d: 'The four examples in room 2 (heating, a cold window, a bathroom mirror and a cellar) are situations chosen for this page, with round temperatures and humidities: they are not measurements from any house. What follows from them is calculation.' },
+    'salon': { n: 'How much water is in a room', d: 'A room of 50 cubic metres at 20 °C and 50% humidity has about 430 g of water in its air: less than half a litre, all of it vapour, which cannot be seen.' },
+  },
+
+  pasos: {
+    'caja': { n: 'A sealed box', d: 'A cubic metre of air, sealed, with 20 g of water in a dish. Each grain is a tenth of a gram. By the calculation, at 10 °C 9.4 g evaporates and there it stops: relative humidity is 100%. The other 10.6 g stays in the dish.' },
+    'calentar': { n: 'Warming with water to spare', d: 'At 20 °C there is 17.4 g in the air and only 2.6 g in the dish, and the percentage has not moved: it is still 100%. While liquid water is left, cold or warm, the box ends up at 100%.' },
+    'acaba': { n: 'The dish runs dry', d: 'At 22.4 °C the last grain evaporates: all 20 g is in the air and humidity is still 100%. This is the interesting moment: from here on there is no more water to draw on.' },
+    'baja': { n: 'And now it falls', d: 'At 30 °C relative humidity is 66%, and not a drop has left the box: the same 20 g is still there. What has changed is what it is compared with: with water to spare, at 30 °C there would be 30.5 g. The dim grains are the 10.5 g that is missing.' },
+    'relativa': { n: 'Relative to what', d: 'At 40 °C, 39%. That is what “relative” means: what is in the air compared with what there would be at that temperature with water to spare, which at 40 °C is 51.3 g. That is why the same percentage does not mean the same water in winter as in summer.' },
+    'sinaire': { n: 'No air', d: 'Now the air is pumped out of the box, leaving only the water. The calculation comes out almost the same: 66% at 30 °C, with under 0.5% of a difference in what there would be with water to spare. It is not that air “holds” more or less water: it is the water, which evaporates more the warmer it is.' },
+    'calefaccion': { n: 'Why heating dries the air', d: 'Outdoor air at 0 °C and 100% humidity: it carries 4.9 g of water in a cubic metre. It comes indoors and warms up to 20 °C. It still carries the same 4.9 g, but at 20 °C that is 26%. The heating has taken no water out of it.' },
+    'rocio': { n: 'The dew point', d: 'The other way round: air at 20 °C and 50%, cooling down. With the same water, the percentage rises, and at 9.3 °C it reaches 100%. That temperature is its dew point. Some hygrometers measure it just so: they chill a mirror until it mists up and read its temperature.' },
+    'cristal': { n: 'The window that mists up', d: 'The same air next to a window pane at 5 °C, below its dew point. Not all the water can stay as vapour any more: of the 8.7 g, 2.2 g ends up as droplets and the air stays at 100%. This is what mists up a window in winter.' },
+    'sotano': { n: 'The cellar in summer', d: 'Summer air, at 30 °C and 70%, going down into a cellar at 18 °C. Its dew point is 23.9 °C: in the cellar it has 6.7 g to shed for every cubic metre that comes in. That is why airing a cool cellar on a muggy day can leave it wetter, not drier.' },
+    'desierto': { n: 'Dry does not mean no water', d: 'Desert air: 35 °C and 20%. It feels dry, yet it carries 8.0 g of water per cubic metre, more than the vapour in a fog at 5 °C, which is 6.8 g. If it cools to 5 °C overnight, it passes its dew point, at 8.7 °C, and leaves 1.8 g of dew.' },
+  },
+};
