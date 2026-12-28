@@ -54,7 +54,7 @@ const FREQ = [[1e12, 'THz'], [1e9, 'GHz'], [1e6, 'MHz'], [1e3, 'kHz'], [1, 'Hz']
 const SCI_FROM = 1e30;                    /* a partir de aquí no hay palabra de uso corriente: notación científica */
 /* los símbolos que `prose` reconoce detrás de una cifra; un compuesto («km/h», «cd/m²»), por el primero. No están «am» ni
    «as», que en inglés son palabras, y «d» no cuenta en «d. C.». Si un texto estrena una unidad, base-check.js la echa en falta */
-const SYM = '[fpnµmck]?m|k?g|[fpnµm]?s|min|h|d(?!\\. C)|Ma|[kMGT]?Hz|[fpnµmkMGTP]?eV|cd|c|ppm|UA|AU';
+const SYM = '[fpnµmck]?m|k?g|[fpnµm]?s|min|h|d(?!\\. C)|Ma|[kMGT]?Hz|[fpnµmkMGTP]?eV|cd|c|ppm|UA|AU|°C';
 const TYPED = new RegExp('([\\d⁰¹²³⁴-⁹]) (?=(?:' + SYM + ')(?![\\p{L}\\d]))', 'gu');
 
 function make(lang) {
@@ -217,6 +217,9 @@ function make(lang) {
   const fmtLum = cd => withUnit(sig(cd, 3), 'cd/m²');
   /* ángulo en grados con d decimales, con su signo y sin espacio antes del símbolo: «60°», «−4°», «0,5°» */
   const fmtDeg = (x, d = 0) => fixed(x, d) + '°';
+  /* temperatura en grados Celsius con d decimales (Relativa a qué): «20 °C», «22,4 °C». El símbolo es «°C» entero y va
+     separado de la cifra, como el de cualquier unidad; el de un ángulo, «°» a secas, va pegado */
+  const fmtTemp = (x, d = 0) => withUnit(fixed(x, d), '°C');
 
   /* cifras escritas a mano dentro de un texto, para que no se partan entre dos líneas: el espacio de los miles («13 800
      millones») pasa a ser fino y sin salto; el que va delante de «%», el de pct; el que va delante del símbolo de una unidad
@@ -225,7 +228,7 @@ function make(lang) {
   const prose = s => s.replace(/(\d) (?=\d{3}(?!\d))/g, '$1' + L.mil).replace(/(\d) %/g, '$1' + L.pct)
     .replace(/(\d) × (?=10[⁻⁰¹²³⁴-⁹])/g, '$1' + POR).replace(TYPED, '$1' + SP);
 
-  return { lang, num, sci, sup, auto, fixed, sig, fmtCount, fmtMult: fmtCount, fmtTimes, withUnit, withWord, scaleOf, decimalsIn, fmtMa, fmtLen, fmtTime, fmtFreq, fmtHz, fmtCents, fmtMicro, fmtSpeed, fmtHM, fmtVel, fmtC, fmtTimeSym, fmtNm, fmtLum, fmtDeg, pct, prose };
+  return { lang, num, sci, sup, auto, fixed, sig, fmtCount, fmtMult: fmtCount, fmtTimes, withUnit, withWord, scaleOf, decimalsIn, fmtMa, fmtLen, fmtTime, fmtFreq, fmtHz, fmtCents, fmtMicro, fmtSpeed, fmtHM, fmtVel, fmtC, fmtTimeSym, fmtNm, fmtLum, fmtDeg, fmtTemp, pct, prose };
 }
 make.REG = REG;                          /* a la vista para las comprobaciones */
 return make;

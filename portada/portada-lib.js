@@ -16,7 +16,7 @@ function cargar(file, names) {
   return ctx;
 }
 let _d;
-const datos = () => _d || (_d = Object.assign(cargar('portada-data.js', ['LISTA', 'MEDIDAS', 'MUESTRA']), cargar('portada-iconos.js', ['ICONOS'])));
+const datos = () => _d || (_d = Object.assign(cargar('portada-data.js', ['LISTA', 'MEDIDAS', 'CORTE', 'MUESTRA']), cargar('portada-iconos.js', ['ICONOS'])));
 const idiomas = () => Object.keys(S.PORTADAS).filter(l => fs.existsSync(path.resolve(here, 'portada-textos.' + l + '.js')));
 const _t = {};
 function textos(lang) {

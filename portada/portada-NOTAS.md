@@ -28,6 +28,7 @@ Que quien llega vea todo lo que hay sin recorrer una lista. La portada anterior 
 12. **La imagen para compartir de la portada es una muestra de la rejilla** (`MUESTRA`, ocho imágenes), no todas. Así no hay que rehacerla con cada exposición nueva.
 13. **`decoding="async"` no se usa.** Con él la imagen grande podía quedarse sin pintar un momento en la primera carga.
 14. **El color de cada exposición** (`--tint`) solo se ve al pasar por encima o al llegar con el teclado, en el borde de su imagen, y en el rótulo de la más reciente. Quince colores a la vez, al lado de quince imágenes, serían ruido.
+15. **La imagen grande puede llevar margen** (`margen`, en `portada-data.js`). Su hueco no tiene siempre la proporción de la imagen y la recorta: por arriba y por abajo en dos columnas, y por los lados en tres y en cuatro, según los renglones que ocupen los textos de las fichas vecinas (`CORTE` dice cuánto, medido). A una imagen que llena su marco no se le nota. A la de Relativa a qué, sí: sus dos cajas llegan casi al borde de la ventana y, en un escritorio y en español, a la primera le faltaba un lado. Con margen, la herramienta pone la captura más pequeña y centrada sobre su propio fondo, que tiene que ser liso, y se para si queda dibujo en lo que el hueco puede recortar. No se ha tocado la rejilla: que la imagen grande llene su hueco es lo que les conviene a las demás.
 
 ## El enlace desde las exposiciones
 
@@ -43,7 +44,7 @@ Hasta el 22 de diciembre de 2026 ninguna de las 26 páginas de exposición enlaz
 
 ## Añadir una exposición
 
-1. En `portada-data.js`, una entrada la primera de `LISTA`, con su vista, su ventana, su `recorte` (16 : 10) y su `grande` (1280 : 940). La que era la primera pierde su `grande`. En la rejilla, el hueco de la grande no siempre tiene esa proporción: en dos columnas se le recorta por arriba y por abajo. Lo que haya que ver sin falta va en la franja central.
+1. En `portada-data.js`, una entrada la primera de `LISTA`, con su vista, su ventana, su `recorte` (16 : 10) y su `grande` (1280 : 940). La que era la primera pierde su `grande`. En la rejilla, el hueco de la grande no siempre tiene esa proporción: en dos columnas se le recorta por arriba y por abajo, y en tres y en cuatro, por los lados (`CORTE`). Lo que haya que ver sin falta va en el centro; si el dibujo llega hasta el borde y no se puede enseñar cortado, la entrada lleva `margen` (decisión 15).
 2. Su frase en `portada-textos.es.js` y en `portada-textos.en.js`. Si lleva una cifra, de dónde sale va en `CIFRAS` de `portada-check.js`.
 3. Su icono en `portada-iconos.js`, para las imágenes de redes.
 4. Ensamblar las exposiciones en `_site` y lanzar `node portada/portada-imagenes-gen.js _site`. Sin ids, rehace todas y borra la grande que ya no se usa.
@@ -58,7 +59,7 @@ El autor quiere poder agrupar por categorías más adelante. Con quince no hace 
 | Tema | Exposiciones |
 |---|---|
 | Universo | Órdenes de magnitud, Dónde se forjó cada elemento |
-| Cielo y Tierra | La misma Luna, Por qué el cielo es azul, El mapa que miente, Cuánto tarda en irse el CO₂, Dos mareas al día |
+| Cielo y Tierra | La misma Luna, Por qué el cielo es azul, El mapa que miente, Cuánto tarda en irse el CO₂, Dos mareas al día, Relativa a qué |
 | Luz y sonido | El espectro, Suma de ondas, Por qué doce notas |
 | Tiempo | Hace cuánto, Mientras tanto, El reloj que adelanta, El gemelo que vuelve más joven |
 | Vida y gente | Todos somos primos, El árbol que no cabe, El censo de tu cuerpo, Cuánto margen tiene una encuesta |
@@ -72,6 +73,7 @@ Lo que hay que saber para hacerlo: cada entrada de `LISTA` llevaría su tema, y 
 - **Algunas imágenes dicen poco sin su nombre**, sobre todo la de El reloj que adelanta, la de El espectro y la de Hace cuánto. Son dibujos abstractos; de cada una se eligió la vista que mejor se reconoce.
 - **Las de Órdenes de magnitud y Todos somos primos llevan ilustraciones generadas** (Saturno, y las cuatro figuras del árbol). Lo dicen la ficha y la ayuda de cada exposición, y `LICENSE-CONTENIDOS.md`; la portada, no.
 - **Las imágenes no se rehacen solas** si una exposición cambia de aspecto, y nada avisa: hay que acordarse de lanzar la herramienta.
+- **`CORTE` es una medida de hoy.** Lo que el hueco grande le quita a su imagen por los lados depende de los textos de las fichas que tiene al lado, que cambian con cada exposición nueva. Va con holgura (un 8 % donde se midió un 6,5 %), pero ninguna comprobación lo vuelve a medir: se repite con `hueco-grande.js` al añadir una exposición cuya imagen lleve margen.
 - **El bloque de notas enseña solo los títulos** de las tres más recientes. Antes llevaba también la entrada de cada una.
 - **Tiene menos texto que un buscador pueda leer**: 286 palabras en español, y la lista llevaba 769, porque cada exposición tenía su párrafo. No se sabe si influye en cómo se encuentra el sitio; las consultas que llegan a la portada se ven en Search Console. Si hiciera falta, los párrafos tienen mejor sitio en las propias exposiciones, que apenas tienen texto.
 - La portada y las notas definen los mismos tokens por separado; no hay todavía una hoja de estilos de la base.
@@ -89,4 +91,5 @@ Todas el 22 de diciembre de 2026, en Chromium sin cabeza, con las tipografías r
 - **Con la decimoquinta**, el 23 de diciembre de 2026, cuatro tamaños en español y dos en inglés (de 390 a 1 897 px de ancho), mirados uno a uno, y el paseo de la portada a la exposición, a su nota y vuelta, en los dos idiomas y en tamaño de escritorio y de móvil. Lo demás tampoco se ha repetido.
 - **Con la decimoséptima**, el mismo día, cuatro tamaños (1366 × 768 y 390 × 664 en español, 820 × 900 y 390 × 664 en inglés): la imagen grande, su nombre y su frase se ven enteros sin bajar en los cuatro. En las imágenes para compartir, una palabra larga («Mediterranean») se metía en el icono: `base-compartir-gen.js` mide ahora también el ancho del título.
 - **Con la decimoctava**, el mismo día, cinco tamaños (1366 × 768, 390 × 664 y 1897 × 942 en español, 820 × 900 y 390 × 664 en inglés): ninguna imagen sin cargar, nada fuera de la página y ningún error de consola. Y de la ficha a la exposición, a su nota y vuelta, en los dos idiomas, con ratón y con dedo.
+- **Con la decimonovena**, el 28 de diciembre de 2026: la imagen grande, medida cada 2 px de ancho, de 300 a 2 600 px, y en los dos idiomas (2 302 medidas, `hueco-grande.js`). Su hueco le recorta hasta 84 px de 1280 por cada lado y 70 de 940 por arriba y por abajo, y al dibujo le quedan siempre 17 px de pantalla o más hasta el borde. Antes del margen, a la primera caja le faltaba el lado izquierdo en un escritorio y en español. Cinco tamaños mirados uno a uno (1366 × 768, 1224 × 800 y 390 × 664 en español, 1366 × 768 y 768 × 1024 en inglés). Lo nuevo de la herramienta y de la comprobación, estropeado a propósito de siete maneras: se enteran de las siete. El barrido entero y las pruebas de manejo no se han repetido: la plantilla y los estilos son los mismos.
 - Los scripts están fuera del repositorio, en la carpeta compartida del proyecto (`portada/pruebas/`).

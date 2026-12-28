@@ -17,9 +17,13 @@
      rotulos  true: el dibujo conserva sus rótulos (los símbolos de los elementos, que son los mismos en todos los
               idiomas). En las demás se quitan: así una imagen vale para todos los idiomas, y a este tamaño no se leerían
      cajas    false: quita también las cajas de los rótulos, que sin ellos se quedarían vacías
-     calidad  la del WebP, de 0 a 1, si no es la de todas: un dibujo de miles de puntos pesa el doble y no la necesita */
+     calidad  la del WebP, de 0 a 1, si no es la de todas: un dibujo de miles de puntos pesa el doble y no la necesita
+     margen   solo con «grande»: la parte del ancho y del alto que se deja de fondo a cada lado, con el recorte más pequeño
+              y centrado. Para un dibujo que llega hasta el borde de su ventana y no se puede enseñar cortado (una caja
+              sin un lado): el hueco grande recorta su imagen (CORTE) y, con el margen, lo que recorta es fondo */
 const LISTA = [
-  { id: 'mientras', hash: '117&z=2400', ventana: [1280, 800], recorte: [352, 304, 400, 250], grande: [240, 232, 604, 444] },
+  { id: 'humedad', hash: 'aire', ventana: [856, 890], recorte: [0, 190, 856, 535], grande: [0, 144, 856, 629], margen: .08 },
+  { id: 'mientras', hash: '117&z=2400', ventana: [1280, 800], recorte: [352, 304, 400, 250] },
   { id: 'mareas', hash: 'mar&t=2026-12-24T02:00', ventana: [1500, 900], recorte: [66, 224, 746, 466] },
   { id: 'encuesta', hash: 'encuesta&k=100', ventana: [1280, 900], recorte: [41, 152, 912, 570] },
   { id: 'cuerpo', hash: 'censo', ventana: [1280, 1000], recorte: [171, 222, 640, 400], calidad: .6 },
@@ -41,6 +45,13 @@ const LISTA = [
 
 /* Tamaño en px de cada imagen: el doble de lo que ocupa en pantalla, para las de doble densidad. */
 const MEDIDAS = { normal: [640, 400], grande: [1280, 940] };
+
+/* Lo que el hueco grande puede recortar de su imagen por cada lado: [de su ancho, de su alto]. El hueco no tiene siempre
+   la proporción de la imagen. En dos columnas tiene la de las demás, 16 : 10, y le quita 70 px por arriba y otros tantos
+   por abajo (un 7,45 %). En tres y en cuatro depende de los renglones que ocupen los textos de sus dos filas: medido el
+   28 de diciembre de 2026 cada 2 px de ancho, de 300 a 2 600, y en los dos idiomas, le quita hasta 84 px por cada lado
+   (un 6,5 %, a 1 224 px y en español). Las fichas vecinas cambian con cada exposición nueva: por eso va con holgura. */
+const CORTE = [.08, .075];
 
 /* Las que salen en la imagen para compartir de la portada (base/base-compartir-gen.js): ocho, variadas y de las que se
    distinguen en pequeño. Es una muestra y no la lista entera para que no haya que rehacerla con cada exposición nueva. */

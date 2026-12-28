@@ -179,6 +179,12 @@ jobs:
           node --check mientras/mientras-textos.en.js
           node --check mientras/mientras-app.js
           node mientras/mientras-check.js
+          node --check humedad/humedad-fis.js
+          node --check humedad/humedad-data.js
+          node --check humedad/humedad-textos.es.js
+          node --check humedad/humedad-textos.en.js
+          node --check humedad/humedad-app.js
+          node humedad/humedad-check.js
           node --check notas/notas-data.js
           node --check notas/notas-figuras.js
           node --check notas/notas-textos.es.js
@@ -228,6 +234,7 @@ jobs:
           node encuesta/encuesta-build.js --sitio _site
           node mareas/mareas-build.js --sitio _site
           node mientras/mientras-build.js --sitio _site
+          node humedad/humedad-build.js --sitio _site
           node notas/notas-build.js --sitio _site
           node portada/portada-build.js --sitio _site
           node base/base-sitio.js --sitio _site

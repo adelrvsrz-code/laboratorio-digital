@@ -535,8 +535,32 @@ const MEDITERRANEO = (() => {
   return { cadiz: [hoy('cadiz'), t], tarifa: [hoy('tarifa'), t], malaga: [100 * hoy('malaga'), .45], alicante: [100 * hoy('alicante'), .3], venecia: [hoy('venecia'), t], ano: [100 * mueve('alicante', Date.UTC(2027, 0, 1), Date.UTC(2028, 0, 1)), .3],
     entra: [entra[0], 1e-5], entraMas: [entra[1], 1e-5], sube: [(entra[0] + entra[1]) / 2 / 2.5e6 * 1e5, 1e-5], metro: 2500, largo: 3700, punta: [15, puntas > 13 && puntas < 17 ? 1e-9 : -1], parte: [10 * quieto, .1], poco: 20 };
 })();
+/* calefaccion: las cifras de la nota, calculadas con un programa de referencia independiente y tecleadas aquí: CoolProp
+   8.2.0, sus funciones de aire húmedo (HAPropsSI) a 101 325 Pa. tope: gramos de vapor por metro cúbico de aire saturado.
+   El programa no baja del punto triple, 0,01 °C, y la exposición empieza en 0 °C: de ahí la holgura mayor de lo que sale
+   de esa temperatura (una centésima de grado es un 0,07 %). calor: ese aire saturado a 0,01 °C, llevado a 20 °C con la
+   misma agua y a la misma presión; su humedad relativa, lo que se dilata y los gramos que le quedan a cada metro cúbico.
+   fin: la temperatura a la que el tope son 20 g. frio: el aire a 20 °C y al 50 %, sus gramos, su punto de rocío y lo
+   que deja de cada metro cúbico al enfriarlo a 5 °C. La exposición se queda alrededor de un 0,1 % por debajo del
+   programa, que es lo que dice la nota en su tabla; las holguras son ese 0,1 % y lo del punto triple. Lo que se teclea
+   en el texto sin calcular (las temperaturas de las cinco marcas) se mira después */
+const REF_HUMEDAD = { tope: { 0: 4.8751, 10: 9.4415, 20: 17.3696, 30: 30.5007, 40: 51.3677 }, calor: { hr: 26.149, V: 1.07343, g: 4.5416 }, fin: 22.4318, frio: { g: 8.6844, td: 9.2744, rocio: 2.2254 } };
+const HUMEDAD = (() => {
+  const REF = REF_HUMEDAD;
+  const de = (v, rel) => [v, Math.abs(v) * rel], T = REF.tope, falta = T[20] / 2 - REF.calor.g, veces = [T[10] / T[0], T[20] / T[10], T[30] / T[20], T[40] / T[30]];
+  return {
+    tFuera: 0, tDentro: 20, hFuera: 1, g: de(T[0], .0025), gDentro: de(REF.calor.g, .0025), crece: [REF.calor.V - 1, .0005], hr: [REF.calor.hr / 100, .0005],
+    tope0: de(T[0], .0025), tope10: de(T[10], .0012), tope20: de(T[20], .0012), tope30: de(T[30], .0012), tope40: de(T[40], .0012),
+    vecesMin: [Math.min(...veces), .001], vecesMax: [Math.max(...veces), .003],
+    /* lo que añade el aire: el programa da un 0,413 % a 20 °C y crece con la temperatura; la nota dice «menos de un 0,5 %» */
+    aire: v => v > .00413 && v < .005,
+    grano: .1, agua: 20, t0: 10, aire10: de(T[10], .0012), plato10: [20 - T[10], .012], fin: [REF.fin, .02], hr30: [20 / T[30], .001], hr40: [20 / T[40], .001],
+    tInt: 20, hInt: .5, tCristal: 5, gInt: de(REF.frio.g, .0012), td: [REF.frio.td, .006], rocio: [REF.frio.rocio, .005],
+    falta: [falta, .012], salon: 50, vaso: [50 * falta, .6],
+  };
+})();
 const SABIDO = {
-  imperio: IMPERIOS, mediterraneo: MEDITERRANEO, honradas: HONRADAS, siete: RENUEVA, cuatro: CARBONO, groenlandia: MAPA, violeta: VIOLETA, billon: BILLON, hongos: HONGOS, fechas: FECHAS, gemelos: GEMELOS, atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
+  calefaccion: HUMEDAD, imperio: IMPERIOS, mediterraneo: MEDITERRANEO, honradas: HONRADAS, siete: RENUEVA, cuatro: CARBONO, groenlandia: MAPA, violeta: VIOLETA, billon: BILLON, hongos: HONGOS, fechas: FECHAS, gemelos: GEMELOS, atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
   piano: {
     quintas: 12 * cents(1.5), octavas: 8400, coma, tres: Number(3n ** 12n), dos: Number(2n ** 19n), igual: coma / 12, raiz: Math.pow(2, 1 / 12),
     meso: sintonica / 4, loboMeso: 8400 - 11 * (cents(1.5) - sintonica / 4) - cents(1.5), pura: cents(5 / 4), tercera: 400 - cents(5 / 4), doHz: DO,
@@ -552,6 +576,24 @@ for (const nota of D.NOTAS) {
     const e = s[k], cuadra = typeof e === 'function' ? e(v, c) : Array.isArray(e) ? Math.abs(v - e[0]) <= e[1] : k in s && Math.abs(v - e) <= 1e-9 * Math.max(1, Math.abs(e));
     ok(cuadra, 'nota «' + nota.id + '»: la cifra «' + k + '» vale ' + v + ' y recalculada, ' + (typeof e === 'function' ? 'no cuadra con las demás' : [].concat(e)[0]));
   }
+}
+
+/* calefaccion: lo que el texto teclea y adónde llevan sus enlaces. Las temperaturas de la lista son las marcas de la gráfica de
+   la exposición, de diez en diez grados, que es lo que dice «con cada diez grados»; el aire de la calle y la caja son los que
+   la exposición enseña al entrar en cada sala, así que «expo» y «caja» los abren sin más; «fin» y «rocio» llevan a la casilla
+   del mando más cercana al final del plato y al punto de rocío que da el programa de referencia; «seca», a los 30 °C que el
+   texto teclea, y «cristal», al aire de dentro junto al cristal */
+{
+  const x = N.expo('humedad'), nota = D.NOTAS.find(n => n.id === 'calefaccion'), e = N.enlacesDe(nota), c = N.crudas(nota), v = k => c[k][0];
+  const casilla = g => Math.round(g / x.TEMP.paso) * x.TEMP.paso, dentro = `aire&t1=${v('tInt')}&h1=${Math.round(v('hInt') * 100)}&t2=`;
+  ok(JSON.stringify(x.GRAFICA.marcasT) === '[0,10,20,30,40]' && x.TEMP.min === 0 && x.TEMP.max === 40, 'calefaccion: las marcas de la gráfica ya no van de 0 a 40 °C de diez en diez, que es lo que teclea el texto');
+  ok(e.expo === 'aire' && x.INICIAL.t1 === v('tFuera') && x.INICIAL.h1 === Math.round(v('hFuera') * 100) && x.INICIAL.t2 === v('tDentro'), 'calefaccion: la sala 2 ya no se abre con el aire de la nota');
+  ok(e.caja === 'caja' && x.INICIAL.t === v('t0') && x.INICIAL.agua === v('agua') && x.INICIAL.sin === false, 'calefaccion: la sala 1 ya no se abre con la caja de la nota');
+  ok(e.fin === 'caja&t=' + casilla(REF_HUMEDAD.fin), 'calefaccion: el enlace «fin» ya no lleva a la casilla en que se acaba el plato: ' + e.fin);
+  ok(e.seca === 'caja&t=30', 'calefaccion: el enlace «seca» ya no lleva a los 30 °C del texto: ' + e.seca);
+  ok(e.rocio === dentro + casilla(REF_HUMEDAD.frio.td), 'calefaccion: el enlace «rocio» ya no lleva a la casilla del punto de rocío: ' + e.rocio);
+  ok(e.cristal === dentro + v('tCristal'), 'calefaccion: el enlace «cristal» ya no lleva al aire de dentro junto al cristal: ' + e.cristal);
+  ok(Object.keys(e).length === 6, 'calefaccion: hay un enlace que esta comprobación no mira: ' + Object.keys(e));
 }
 
 /* las fechas que en un idioma cambian de escalón, escritas en él y vueltas a teclear: los ceros finales son un dato de su fuente, y sin su valor

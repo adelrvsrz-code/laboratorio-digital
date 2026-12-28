@@ -44,6 +44,7 @@ const T = {
     'encuesta': 'How far off a poll can be',
     'mareas': 'Two tides a day',
     'mientras': 'Meanwhile',
+    'humedad': 'Relative to what',
   },
 
   cert: {
@@ -55,6 +56,58 @@ const T = {
   },
 
   notas: {
+    'calefaccion': {
+      titulo: 'Why heating dries the air',
+      descripcion: c => `Heating takes no water out of the air: it warms it. Air from a foggy day at ${c.tFuera} °C, brought to ${c.tDentro} °C, ends up at ${c.hr} humidity without losing a drop.`,
+      entrada: () => 'Heating takes not a drop out of the air. It just warms it: relative humidity compares the water there is with what there would be, at that temperature, beside a puddle. And that grows very fast.',
+      cuerpo: c => [
+        ['h', 'Same water, different percentage'],
+        ['p', `On a foggy day at ${c.tFuera} °C, the air outside is at ${c.hFuera} humidity: each cubic metre carries ${c.g} g of water as vapour, which is the limit at that temperature. That air comes indoors and the heating brings it to ${c.tDentro} °C. Nobody has taken any water out of it. It carries the same amount, although on warming it has expanded by ${c.crece}, and each cubic metre now gets ${c.gDentro} g.`],
+        ['p', `What has changed is the other number in the sum. At ${c.tDentro} °C, a cubic metre of air with water to spare would carry ${c.tope20} g. Relative humidity is what is there divided by what there would be: ${c.gDentro} over ${c.tope20}, or [${c.hr}](#expo). From ${c.hFuera} to ${c.hr} without losing a drop.`],
+        ['fig', 'cajas'],
+        ['h', 'Relative to what'],
+        ['p', 'Relative humidity does not say how much water is in the air. It says what fraction that is of the water there would be if the air had spent a good while over a puddle, at the same temperature. There, water evaporates until as much goes back into the puddle as leaves it, and the vapour stops increasing: that is 100%.'],
+        ['p', `That limit depends on temperature, and it grows very fast: ${c.tope0} g per cubic metre at 0 °C, ${c.tope10} g at 10 °C, ${c.tope20} g at 20 °C, ${c.tope30} g at 30 °C and ${c.tope40} g at 40 °C. Every ten degrees multiplies it by between ${c.vecesMin} and ${c.vecesMax}. That is why winter air carries so little water even when it is saturated, and why warming it is enough to make the percentage collapse.`],
+        ['fig', 'sube'],
+        ['p', `People often say that warm air “holds” more water, like a bigger sponge. The air has little to do with it: in a box with the air pumped out, the vapour would reach almost the same limit, less than ${c.aire} away. The balance is between liquid water and its vapour, and the air merely shares the space.`],
+        ['h', 'The sealed box'],
+        ['p', `It is easier to see with the water shut in. In a sealed box of one cubic metre, at ${c.t0} °C and with a dish holding ${c.agua} g of water, [${c.aire10} g are in the air and ${c.plato10} g are still in the dish](#caja). Humidity is 100%. As the box warms, water moves from the dish to the air, and the percentage does not budge: while any liquid is left, the vapour sits at its limit.`],
+        ['p', `At ${c.fin} °C [the dish runs dry](#fin). From there on the box behaves like the air indoors: the same ${c.agua} g in the air, and a limit that keeps rising. At 30 °C humidity is down to [${c.hr30}](#seca), and at 40 °C, to ${c.hr40}, though nothing has left the box.`],
+        ['h', 'The other way round: the window that mists up'],
+        ['p', `Cooling does the opposite. The air in a room at ${c.tInt} °C and ${c.hInt} carries ${c.gInt} g per cubic metre. Cool it, and the limit comes down to meet it, reaching it [at ${c.td} °C](#rocio): that is its dew point. Any colder and there is water left over. Next to a windowpane at ${c.tCristal} °C, [each cubic metre of that air leaves ${c.rocio} g on the glass](#cristal).`],
+        ['h', 'How much water is missing'],
+        ['p', `Less than it seems. Between the freshly warmed air and air at ${c.hInt} there are ${c.falta} g per cubic metre: in a living room of ${c.salon} cubic metres, ${c.vaso} g, a glass of water. The catch is that the air in a home keeps being replaced, and what comes in from outside in winter brings very little again.`],
+        ['p', 'All of this is calculated for air in equilibrium at one atmosphere of pressure, with a reference formula for water. The fog at the start is an example: in a real home the air mixes, and it takes up water from showers, saucepans and whoever is breathing indoors.'],
+        ['p', `The exhibit has that same air, with one grain for every ${c.grano} g of water: [you choose where it comes from and what temperature it is taken to](#expo), and you can see that the grains stay the same while the percentage goes up and down.`],
+      ],
+      figs: {
+        'cajas': {
+          alt: c => `Two boxes with grains of water. In the first, at ${c.tFuera} °C, every place has its grain: ${c.hFuera}. In the second, at ${c.tDentro} °C and slightly bigger, the same grains sit among many empty places: ${c.hr}.`,
+          pie: c => `Each grain is ${c.grano} g of water in a cubic metre of air. The lit ones are those the air carries, the same in both boxes; the dim ones, those it lacks to have what there would be with water to spare. The second box is ${c.crece} bigger: that is how much the air expands when warmed.`,
+          r: c => ({ fuera: `outside, at ${c.tFuera} °C`, dentro: `indoors, at ${c.tDentro} °C`, llena: c.hFuera, queda: c.hr }),
+        },
+        'sube': {
+          alt: c => `Chart of the grams of vapour per cubic metre there are with water to spare, from 0 to 40 °C: a curve that climbs faster and faster, from ${c.tope0} to ${c.tope40} g. Below it, an almost flat line takes the outside air from ${c.tFuera} to ${c.tDentro} °C and ends up far from the curve.`,
+          pie: c => `The curve is what a cubic metre of air carries with water to spare. The other line is the outside air being warmed: it carries the same water and, as it expands, each cubic metre gets slightly less. At ${c.tDentro} °C it has ${c.gDentro} g of the curve’s ${c.tope20} g.`,
+          r: () => ({ curva: 'with water to spare', aire: 'the outside air', unidad: 'grams per cubic metre' }),
+        },
+      },
+      boton: 'The air from this note, grain by grain: warm it, cool it and look for the temperature at which it mists up.',
+      cifras: c => [
+        [`${c.tope0}, ${c.tope20} and ${c.tope40} g`, `Water vapour in a cubic metre of air with water to spare at 0, 20 and 40 °C, at one atmosphere; at 10 °C it is ${c.tope10} g and at 30 °C, ${c.tope30} g. Every ten degrees multiplies it by between ${c.vecesMin} and ${c.vecesMax}. Calculated with the vapour pressure of the IAPWS-IF97 formulation and with the vapour treated as an ideal gas; an independent reference program gives about 0.1% more.`, 'ref'],
+        [`${c.hr}`, `Relative humidity of air that was at ${c.hFuera} at ${c.tFuera} °C, once at ${c.tDentro} °C and the same pressure: it expands by ${c.crece} and goes from ${c.g} to ${c.gDentro} g per cubic metre. It is a calculation on an example, not a measurement.`, 'ref'],
+        [`Less than ${c.aire}`, 'What air, at one atmosphere, adds to the vapour in equilibrium with water, between 0 and 40 °C. It is Greenspan’s fit to Hyland’s calculations.', 'ref'],
+        [`${c.fin} °C`, `Temperature at which a dish with ${c.agua} g of water runs dry in a sealed box of one cubic metre; at ${c.t0} °C it has ${c.aire10} g in the air and ${c.plato10} g in the dish. After that, ${c.hr30} at 30 °C and ${c.hr40} at 40 °C. Calculated, with the box always in equilibrium.`, 'ref'],
+        [`${c.td} °C`, `Dew point of air at ${c.tInt} °C and ${c.hInt}, which carries ${c.gInt} g per cubic metre. Cooled to ${c.tCristal} °C, it leaves ${c.rocio} g of each cubic metre it started with. A calculation on an example.`, 'ref'],
+        [`${c.vaso} g`, `Water between ${c.hr} and ${c.hInt} in ${c.salon} cubic metres of air at ${c.tDentro} °C: ${c.falta} g per cubic metre. The size of the room is an example.`, 'est'],
+      ],
+      fuentes: [
+        'IAPWS, “Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam” (Lucerne, 2007): the pressure of vapour in equilibrium with liquid water, in its equation 30.',
+        'L. Greenspan, “Functional equations for the enhancement factors for CO₂-free moist air”, _Journal of Research of the National Bureau of Standards_ 80A, 41–44 (1976): what the air adds.',
+        'World Meteorological Organization, _Guide to Instruments and Methods of Observation_ (WMO-No. 8), preliminary 2018 edition, chapter 4: what is called relative humidity and what is called dew point.',
+        'The figures are our own calculation with the exhibit’s functions, and the laboratory’s check compares them with an independent reference program, CoolProp. The examples (the fog, the room, the windowpane and the living room) are this note’s own.',
+      ],
+    },
     'imperio': {
       titulo: 'When does an empire begin?',
       descripcion: c => `Take ${c.extremos} beginnings and ends of states: in ${c.difieren} of them, the sources give different years. Often nobody is wrong: they are counting different things.`,

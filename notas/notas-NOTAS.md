@@ -386,6 +386,27 @@ En el mapa de la segunda figura, el color cambia poco a poco de una celda a la s
 
 Para abrir el atlas, `notas-lib.js` le da a la exposición la función `atob` del navegador, que Node también tiene.
 
+### Por qué la calefacción reseca el aire (`calefaccion`, de Relativa a qué)
+
+Todas las cifras salen de las funciones y de los datos de la exposición y cambian con ellos: el aire de la calle es su ejemplo de la calefacción; la habitación y el cristal, su ejemplo del cristal frío, y la caja, la de su primera sala al abrirla. Van tecleados en el texto las temperaturas de la lista (0, 10, 20, 30 y 40 °C), los 30 y los 40 °C de la caja, la atmósfera de presión y el «alrededor de un 0,1 %» que separa la cuenta del programa de referencia. El salón de 50 metros cúbicos es de la nota (`SALON`, en su `caso`). Qué fórmulas son, qué se ha leído de cada fuente y qué no, está en `humedad/humedad-NOTAS.md`.
+
+| Dato | Nivel | Fuente |
+|---|---|---|
+| 4,9, 9,4, 17,4, 30,5 y 51,3 g de vapor por metro cúbico con agua de sobra, a 0, 10, 20, 30 y 40 °C | Referencia | Cálculo con la presión de vapor de IAPWS-IF97 (ecuación 30), el factor del aire de Greenspan (1976) a una atmósfera y el vapor como gas ideal. CoolProp 8.2.0 da alrededor de un 0,1 % más |
+| Con cada diez grados se multiplica por entre 1,7 y 1,9 | Referencia | La misma cuenta, de una marca de la gráfica a la siguiente: 1,94 de 0 a 10 °C y 1,68 de 30 a 40 °C |
+| Del 100 % a 0 °C al 26 % a 20 °C; el aire se dilata un 7 % y pasa de 4,9 a 4,5 g por metro cúbico | Referencia | Cálculo a presión constante sobre un ejemplo. En una caja rígida saldría un 28 %, y la nota no lo dice: habla del aire de una casa |
+| El aire añade menos de un 0,5 % | Referencia | El ajuste de Greenspan a los cálculos de Hyland, de 0 a 40 °C: lo más, un 0,47 %, a 40 °C |
+| La caja: a 10 °C, 9,4 g en el aire y 10,6 g en el plato; el plato se acaba a 22,4 °C; después, 66 % a 30 °C y 39 % a 40 °C | Referencia | Cálculo, con la caja siempre en equilibrio |
+| Aire a 20 °C y al 50 %: 8,7 g por metro cúbico y punto de rocío a 9,3 °C; a 5 °C deja 2,2 g | Referencia | Cálculo sobre un ejemplo. Los gramos que deja son los de cada metro cúbico de partida |
+| Entre el 26 % y el 50 %, 4,1 g por metro cúbico: 207 g en un salón de 50 metros cúbicos | Estimación | Cálculo sobre un ejemplo: el tamaño del salón es de la nota |
+| Cada grano de las figuras, 0,1 g | Convenio | El grano de la exposición (`GRANO`) |
+
+Lo que afirma sin dar cifra: que el 100 % es el equilibrio entre el agua que sale del charco y la que vuelve, y que el aire «solo comparte el sitio», es la explicación corriente (NPL; Fraser, «Bad Clouds») y la definición de la guía de la OMM. Que el aire de una casa se renueva y recibe agua de las duchas y de las cazuelas se dice sin cifra, y no se ha leído en ninguna fuente: es para avisar de que el ejemplo no es una casa. El vaso de agua es mío.
+
+`notas-check.js` no llama a las funciones de la exposición para esto: lleva tecleado lo que da CoolProp 8.2.0 para cada cifra (`HUMEDAD`), con una holgura declarada para cada una, que es lo que la cuenta de la página se aparta de ese programa. Lo que añade el aire se acota: más que el 0,413 % que da el programa a 20 °C y menos que el 0,5 % que dice el texto. También mira que cada enlace lleve a lo que dice su frase: que `#caja&t=22.5` sea la casilla del mando más cercana al final del plato que da ese programa, que `#aire&t1=20&h1=50&t2=9.5` sea la de su punto de rocío, que las dos salas se abran con el aire y la caja de la nota, y que las marcas de la gráfica sigan yendo de diez en diez grados, que es lo que el texto teclea.
+
+La primera figura reparte los granos con la misma sucesión que la exposición, y la segunda caja es mayor en lo que el aire se dilata (su lado crece con la raíz de 1,07), para que los mismos granos quepan más sueltos. La flecha entre las dos está dibujada: ninguna de las dos tipografías trae ese signo. En la segunda figura, la línea del aire no es plana del todo porque a cada metro cúbico le toca algo menos al dilatarse, y el pie lo dice.
+
 ## Cómo escribir una nota nueva
 
 1. En `notas-data.js`, una entrada al principio de `NOTAS` (van de la más reciente a la más antigua): `id`, `expo`, `fecha`, `slug` en cada idioma, `enlaces` (al menos `expo`, el del botón final), `figuras` y `cifras`. Si la exposición no declara aún `fuentes` y `da` en `EXPOS`, se añaden: son sus archivos de matemáticas y datos, y los nombres que definen.

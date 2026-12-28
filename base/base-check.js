@@ -123,6 +123,11 @@ const CASES = [
   ['fmtDeg', [-4], '−4°', '−4°'],
   ['fmtDeg', [5.25, 1], '5,3°', '5.3°'],
   ['fmtDeg', [-0.01, 1], '0,0°', '0.0°'],
+  /* temperatura (Relativa a qué): el símbolo es «°C» y va separado, sin salto; un cero no lleva signo */
+  ['fmtTemp', [20], '20~°C', '20~°C'],
+  ['fmtTemp', [22.4426, 1], '22,4~°C', '22.4~°C'],
+  ['fmtTemp', [-0.04, 1], '0,0~°C', '0.0~°C'],
+  ['fmtTemp', [-4], '−4~°C', '−4~°C'],
   /* porcentajes a partir de una fracción: en español el signo va separado por un espacio sin salto (U+00A0); en inglés, pegado */
   ['pct', [0.0894899], '9~%', '9%'],
   ['pct', [0.973, 1], '97,3~%', '97.3%'],
@@ -160,6 +165,7 @@ const CASES = [
   /* y el que separa una cifra del símbolo de su unidad, pero no el de una palabra; una potencia es una sola cifra */
   ['prose', ['De 380 a 450 nm, 6 371 km, 36 km/h, 124 cd/m², 2 166 086 km², (2,45 GHz), 11 h 58 min, 1 UA y 3,3 × 10¹⁵ Hz.'], 'De 380 a 450~nm, 6_371~km, 36~km/h, 124~cd/m², 2_166_086~km², (2,45~GHz), 11~h 58~min, 1~UA y 3,3~×~10¹⁵~Hz.', 'De 380 a 450~nm, 6_371~km, 36~km/h, 124~cd/m², 2_166_086~km², (2,45~GHz), 11~h 58~min, 1~UA y 3,3~×~10¹⁵~Hz.'],
   ['prose', ['De 280 ppm a 1 000 ppm, y 426 ppm.'], 'De 280~ppm a 1_000~ppm, y 426~ppm.', 'De 280~ppm a 1_000~ppm, y 426~ppm.'],
+  ['prose', ['A 22,4 °C quedan 20 g, y a 9 °C, 8,8 g; un giro de 30° no es 30 °C.'], 'A 22,4~°C quedan 20~g, y a 9~°C, 8,8~g; un giro de 30° no es 30~°C.', 'A 22,4~°C quedan 20~g, y a 9~°C, 8,8~g; un giro de 30° no es 30~°C.'],
   ['prose', ['3 metros, 7 días, 12 mapas, 24 horas, 2 cents, 10 as long, 9 am, 55 d. C.'], '3 metros, 7 días, 12 mapas, 24 horas, 2 cents, 10 as long, 9 am, 55 d. C.', '3 metros, 7 días, 12 mapas, 24 horas, 2 cents, 10 as long, 9 am, 55 d. C.'],
 ];
 
