@@ -96,6 +96,7 @@ const T = {
     'ayuda.titulo': 'Qué estás viendo',
     'ayuda.caja': 'Sala 1. Una caja cerrada de un metro cúbico con un plato de agua. Cada grano es una décima de gramo: los que flotan son vapor, los del plato son agua líquida y los apagados, los que faltan para el 100 %, que son los que habría además con agua de sobra. La gráfica dice cuántos gramos hay en el aire a cada temperatura: la línea de trazos, con agua de sobra; la de color, con el agua de esta caja.',
     'ayuda.aire': 'Sala 2. Dos cajas con el mismo aire: en una, como está aquí; en la otra, llevado allí, a otra temperatura y sin cambiar de presión. Si al enfriarse pasa de su punto de rocío, los granos que sobran se quedan en las paredes. En la gráfica, el punto de color ámbar señala el punto de rocío.',
+    'ayuda.casilla': 'Los mandos de temperatura avanzan de medio en medio grado, con una excepción: el paso más cercano al momento en que se acaba el plato, o al punto de rocío en la sala 2, da esa temperatura justa. Por eso, con 20 g de agua, entre 22 °C y 23 °C el mando marca 22,4 °C.',
     'ayuda.arrastrar': 'Arrastrar el dibujo',
     'ayuda.arrastrar.que': 'Cambiar la temperatura',
     'ayuda.vistas': 'La caja, el mismo aire',

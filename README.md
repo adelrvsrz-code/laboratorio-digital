@@ -417,7 +417,8 @@ humedad/                     exposición «Relativa a qué»
                              niveles de certeza, las notas con las cifras que dicen y el recorrido; sin texto
   humedad-fis.js             física: la presión de vapor (IAPWS-IF97, ecuaciones 30 y 31), lo que añade el aire (Greenspan, 1976), de la
                              presión a los gramos, la caja cerrada, el mismo aire a otra temperatura, la casilla justa de cada mando,
-                             el porcentaje que se enseña y lo que se ve en cada escena; funciones puras
+                             el porcentaje que se enseña y lo que se ve en cada escena, con los gramos contados en granos para
+                             que sumen; funciones puras
   humedad-textos.es.js       textos en español, el original: interfaz, frases, ejemplos, notas y paradas del recorrido
   humedad-textos.en.js       su adaptación al inglés, con las mismas claves y las mismas cifras
   humedad-app.js             lógica: estado, medida, disposición, granos, dibujo de las dos salas, arrastre, lectura, recorrido, enlace
@@ -426,13 +427,15 @@ humedad/                     exposición «Relativa a qué»
   humedad-build.js           ensambla un HTML por idioma
   humedad-check.js           comprobaciones sin navegador: la presión de vapor contra los valores de verificación de su norma, los gramos y
                              el punto de rocío contra los de CoolProp, tecleados, la caja y el aire contra el balance de masa, que
-                             cada valor que se busca tenga su casilla y solo una, que el porcentaje no se redondee a 100 ni a 0, el
-                             enlace y lo que se anuncia, ejecutados, que ni la plantilla ni la lógica lleven texto, que lo que se
-                             pulsa sin letras tenga nombre, y cada cifra de los textos, recalculada
+                             cada valor que se busca tenga su casilla y solo una, que el porcentaje no se redondee a 100 ni a 0, que
+                             los gramos que se dicen sean los de los granos y sumen en todas las casillas de los mandos, el enlace
+                             y lo que se anuncia, ejecutados, que ni la plantilla ni la lógica lleven texto, que lo que se pulsa
+                             sin letras tenga nombre, que no sobre ningún texto, y cada cifra de los textos, recalculada
   humedad-pruebas.js         su ficha para las pruebas en el navegador: el gesto que cambia la lectura, el alto del dibujo, ocho enlaces y
-                             seis pruebas propias (la casilla justa con las flechas, la certeza junto a la cifra del dibujo, el
-                             dibujo que no cambia de tamaño al mover un mando, la pista que no tapa la caja, los granos quietos
-                             con movimiento reducido y la lectura breve en un móvil tumbado y estrecho)
+                             siete pruebas propias (los gramos que se dicen suman, la casilla justa con las flechas, la certeza
+                             junto a la cifra del dibujo, el dibujo que no cambia de tamaño al mover un mando, la pista que no
+                             tapa la caja, los granos quietos con movimiento reducido y la lectura breve en un móvil tumbado y
+                             estrecho)
   humedad-NOTAS.md           decisiones de diseño, fórmulas y fuentes, qué está contrastado y qué no, límites y guía para ampliar
 notas/                       sección de notas: textos cortos que salen de las exposiciones
   notas-data.js              exposiciones y sus rutas, y las notas: fecha, slugs, enlaces a la exposición, figuras y cifras calculadas; sin texto

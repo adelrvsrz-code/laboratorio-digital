@@ -132,30 +132,45 @@ function porCiento(hr) {
   if (r <= 0) return [Math.max(.1, Math.round(hr * 10) / 10), 1];
   return [r, 0];
 }
+/* Los gramos que se dicen son los granos que se dibujan. Las cifras en gramos de una escena (`dice`) salen de contar sus
+   granos, y no de redondear cada una por su cuenta: redondeadas una a una, tres cifras que tienen que sumar dejan de
+   hacerlo en una de cada cuatro escenas de la sala 2 (4,9 g que hay y 13,8 g que faltan no son los 18,6 g que habría). Se
+   redondea al grano lo que tiene nombre propio (el agua que lleva el aire, la que habría con agua de sobra, el rocío), y lo
+   que es una resta (lo que queda en el plato, lo que falta, lo que sigue en el aire cuando sobra) es la resta de los
+   granos: puede apartarse de su valor exacto hasta un grano, que es lo que el dibujo distingue. El porcentaje no sale de
+   los granos: es el de la cuenta exacta. */
+const deGranos = (k, grano) => k * grano;
+
 /* La sala 1 con el mando de temperatura en la casilla `marca`, que va de `paso` en `paso` grados: si esa casilla es la más
    cercana al momento en que se acaba el plato, la escena es la de ese momento justo; si no, la de la casilla. A lo que da
    `caja` le añade: t, la temperatura de la escena; fin, a la que se acaba el plato; justo, si es esa; seca, si ya no queda
    agua líquida. Y los granos de `grano` gramos: n, los que hay en la caja, que siempre son enteros; nAire, los que están en
    el aire (los demás, en el plato); nSitios, los sitios que se dibujan en el aire: los ocupados y, con la caja seca, los que
-   faltan para el 100 %. */
+   faltan para el 100 %. Y lo que se dice en gramos, contado en esos granos (`dice`): aire, plato, tope y falta. */
 function escenaCaja(marca, agua, sinAire, paso, grano) {
   const fin = finPlato(agua, sinAire), justo = isFinite(fin) && casilla(fin, paso) === marca, t = justo ? fin : marca, c = caja(t, agua, sinAire);
   if (justo) { c.tope = agua; c.aire = agua; c.plato = 0; c.hr = 100; c.falta = 0; }
   const seca = !justo && c.plato <= 0, n = Math.round(agua / grano), nAire = justo || seca ? n : Math.min(n, Math.round(c.aire / grano));
-  return Object.assign(c, { t, fin, justo, seca, n, nAire, nSitios: seca ? Math.max(n, Math.round(c.tope / grano)) : nAire });
+  const nSitios = seca ? Math.max(n, Math.round(c.tope / grano)) : nAire, g = k => deGranos(k, grano);
+  return Object.assign(c, { t, fin, justo, seca, n, nAire, nSitios, dice: { aire: g(nAire), plato: g(n - nAire), tope: g(nSitios), falta: g(nSitios - nAire) } });
 }
 /* La sala 2 con el mando de «allí» en la casilla `marca`: si es la más cercana al punto de rocío de ese aire, la escena es la
    del punto de rocío justo. La excepción es la casilla de la temperatura de «aquí», que siempre es «la misma temperatura»:
    un aire casi saturado tiene el punto de rocío en esa misma casilla, y entonces ninguna lo da justo. A lo que da `mismo`
    le añade: t2, la temperatura de la escena; justo, si es el punto de rocío; igual, si es la de partida. Y los granos: n,
    los que lleva el aire; nSitios1, los sitios de la primera caja; nRocio, los que se quedan en gotas en la segunda; nAire2,
-   los que siguen en su aire, que son los demás, para que no se pierda ninguno; nSitios2, los sitios de la segunda caja. */
+   los que siguen en su aire, que son los demás, para que no se pierda ninguno; nSitios2, los sitios de la segunda caja. Y
+   lo que se dice en gramos, contado en esos granos (`dice`): agua, la que lleva el aire; falta1, lo que le falta «aquí»
+   para el 100 %; aire2 y rocio, lo que sigue en el aire «allí» y lo que se queda en gotas; tope2 y falta2, lo que habría
+   «allí» con agua de sobra, en lo que ocupa ese aire, y lo que le falta para tenerlo. */
 function escenaAire(t1, h1, marca, paso, grano) {
   const td = rocio(h1 / 100 * pTope(t1, false)), justo = isFinite(td) && marca !== t1 && casilla(td, paso) === marca, t2 = justo ? td : marca, r = mismo(t1, h1, t2);
   if (justo) { r.moja = false; r.hr = 100; r.V = (t2 + K0) / (t1 + K0); r.aire = r.g; r.rocio = 0; r.tope2 = r.g; }
   if (marca === t1) r.hr = h1;      /* a la misma temperatura, la misma humedad: sin el último decimal de la división */
-  const n = Math.round(r.g / grano), nRocio = r.moja ? Math.min(n, Math.round(r.rocio / grano)) : 0;
-  return Object.assign(r, { t2, justo, igual: marca === t1, n, nSitios1: Math.max(n, Math.round(r.tope1 / grano)), nRocio, nAire2: n - nRocio, nSitios2: r.moja ? n - nRocio : Math.max(n, Math.round(r.tope2 / grano)) });
+  const n = Math.round(r.g / grano), nRocio = r.moja ? Math.min(n, Math.round(r.rocio / grano)) : 0, nAire2 = n - nRocio;
+  const nSitios1 = Math.max(n, Math.round(r.tope1 / grano)), nSitios2 = r.moja ? nAire2 : Math.max(n, Math.round(r.tope2 / grano)), g = k => deGranos(k, grano);
+  return Object.assign(r, { t2, justo, igual: marca === t1, n, nSitios1, nRocio, nAire2, nSitios2,
+    dice: { agua: g(n), falta1: g(nSitios1 - n), aire2: g(nAire2), rocio: g(nRocio), tope2: g(nSitios2), falta2: g(nSitios2 - nAire2) } });
 }
 
 return { K0, ATM, R, M, RV, N, T_MAX, pSatK, tSatK, pSat, tSat, fAire, pTope, gramos, tope, tDeTope, rocio, caja, finPlato, mismo, casilla, enCasilla, porCiento, escenaCaja, escenaAire };
