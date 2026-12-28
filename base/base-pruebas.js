@@ -5,7 +5,7 @@
      node base/base-pruebas.js tiempo co2      solo esas
      --solo enlaces,voz                        solo esas pruebas
      --idioma en                               solo en ese idioma
-     --parte 2/6                               la segunda de seis partes: así las reparte GitHub entre seis máquinas
+     --parte 2/7                               la segunda de siete partes: así las reparte GitHub entre siete máquinas
      --movil 360x640                           otro móvil, en vez del de 390 × 664 y de los dos pequeños
      --sitio <carpeta>                         un sitio ya ensamblado: ni comprueba las fuentes ni lo ensambla
      --fotos <carpeta>                         una captura de cada fallo
@@ -541,7 +541,7 @@ async function main(args) {
   const todas = args.length ? args : Object.keys(EXPOS).filter(id => !APARTE.includes(id)), raro = [...todas.filter(id => !EXPOS[id]), ...solo.filter(s => !PRUEBAS.includes(s))];
   if (raro.length) { console.log(`no conozco ${raro.join(', ')}. Exposiciones: ${Object.keys(EXPOS).join(' ')}. Pruebas: ${PRUEBAS.join(' ')}`); return 2; }
   const [cual, partes] = parte.split('/').map(Number), ids = parte ? todas.filter((_, i) => i % partes === cual - 1) : todas;
-  if (!ids.length) { console.log(`--parte ${parte} no deja ninguna exposición: de seis partes, la segunda es 2/6`); return 2; }
+  if (!ids.length) { console.log(`--parte ${parte} no deja ninguna exposición: de siete partes, la segunda es 2/7`); return 2; }
   const t0 = Date.now(), avisa = s => console.log('  ' + s), nav = await abrir(), sinFicha = ids.filter(id => !fs.existsSync(archivoDe(id))); console.log('pruebas en el navegador:', nav.version);
   if (solo.includes('enlaces') && !idiomas.includes('es')) avisa('sin el español, de los enlaces de cada ficha no se mira qué se lee');
   if (sinFicha.length) avisa(`sin ficha, solo se prueba lo común: ${sinFicha.map(id => path.relative(RAIZ, archivoDe(id))).join(', ')}`);
