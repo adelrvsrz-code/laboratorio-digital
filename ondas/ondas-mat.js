@@ -1,5 +1,5 @@
-/* Matemáticas de «Suma de ondas»: transformada, síntesis, muestreo y plegado. Funciones puras, sin DOM:
-   se cargan igual en el navegador y en Node (ondas-check.js).
+/* Matemáticas de «Suma de ondas»: transformada, síntesis, muestreo, plegado y la rueda que graba una cámara.
+   Funciones puras, sin DOM: se cargan igual en el navegador y en Node (ondas-check.js).
    Un «espectro» es { n, media, A, F }: describe una curva periódica que, en la fracción de ciclo x (de 0 a 1), vale
      media + Σ A[k] · sin(2π·k·x + F[k]),   k = 1 … n/2
    A (amplitudes) y F (fases) son Float64Array de n/2 + 1 posiciones; la posición 0 no se usa. Con n puntos por ciclo
@@ -86,6 +86,38 @@ function plegar(k, m) { const a = k % m; return a > m / 2 ? m - a : a; }
 /* último armónico que m muestras por ciclo distinguen sin ambigüedad: el mayor por debajo de m/2 */
 const tope = m => Math.ceil(m / 2) - 1;
 
+/* Sala 3, la rueda y la cámara: la misma cuenta, con otras unidades. Una rueda de n palas iguales da f vueltas por
+   segundo y una cámara le hace F fotos por segundo. Entre dos fotos pasan por un punto fijo pasos(n, f, F) palas: es
+   la «r» de la sala 2, con el hueco entre dos palas en el papel del ciclo y la foto en el de la muestra. En el vídeo,
+   cada pala se junta con la que queda más cerca en la foto anterior, así que la rueda parece avanzar corto(r) huecos por
+   foto, de −½ a ½: es aparente(r) con el signo de sentido(r). Con r entero, cada pala cae donde estaba otra y la rueda
+   parece parada; con medio hueco, tan cerca queda de una como de otra y no hay un giro que ver.
+   Una marca en una sola pala es otra rueda, de una pala: para ella n = 1. */
+const pasos = (n, f, F) => n * f / F;
+const corto = r => r - Math.round(r);
+/* vueltas por segundo que da la rueda del vídeo; negativas, al revés */
+const giroVisto = (n, f, F) => corto(pasos(n, f, F)) * F / n;
+/* la parada número k: vueltas por segundo con las que pasan justo k palas entre dos fotos */
+const parada = (k, n, F) => k * F / n;
+/* la parada, si f queda a menos de tol de una; si no, f. Es el imán del mando: al arrastrarlo, las paradas tiran de él */
+function aParada(f, n, F, tol) { const k = Math.round(pasos(n, f, F)), p = parada(k, n, F); return k >= 1 && Math.abs(p - f) < tol ? p : f; }
+/* un valor del mando, llevado a su casilla: los múltiplos de paso, que tiene dos decimales como mucho */
+const rejilla = (v, paso) => +(Math.round(v / paso) * paso).toFixed(2);
+/* Las vueltas por segundo que da de verdad lo que gira cuando el mando marca v. El mando va en su unidad (porUnidad
+   vueltas por segundo cada una) y a saltos de paso, así que casi ninguna parada cae en una casilla: se da por parada
+   la casilla que le queda más cerca, y solo esa. Así, el «34,3 km/h» de un enlace o de las flechas del teclado es la
+   parada justa y no un giro lentísimo, y las casillas vecinas siguen siendo lo que marcan */
+function vueltasDe(v, paso, porUnidad, n, F) {
+  const f = v * porUnidad, k = Math.round(pasos(n, f, F)), p = parada(k, n, F);
+  return k >= 1 && rejilla(p / porUnidad, paso) === v ? p : f;
+}
+/* Una foto que dura lo suyo promedia lo que pasa mientras tanto. De un dibujo que se repite cada hueco, y que barre x
+   huecos durante la foto, queda de su onda más lenta |sin(πx) / (πx)|: entera si no se mueve y nada si barre justo
+   un hueco, o dos. Es el filtro de la sala 2 hecho con el obturador: promediar antes de medir. */
+function contraste(x) { const a = Math.PI * Math.abs(x); return a < 1e-9 ? 1 : Math.abs(Math.sin(a) / a); }
+/* contorno de un neumático, en metros, a partir de su medida: ancho en mm, perfil en % del ancho y llanta en pulgadas */
+const contorno = R => Math.PI * (R.llanta * 25.4 + 2 * R.ancho * R.perfil / 100) / 1000;
+
 /* Muestreo: m muestras por ciclo, a intervalos iguales. Devuelve las muestras (y), el último armónico que pasó
    (lim) y el espectro de la única curva con armónicos hasta m/2 que pasa por todas ellas (rec): es la que
    devolvería una reconstrucción ideal. Con filtrar, antes de medir se quitan los armónicos desde m/2. */
@@ -168,5 +200,5 @@ function decodificar(str, n) {
   return y;
 }
 
-return { TAU, fft, analizar, sintetizar, valor, energia, aparente, sentido, plegar, tope, muestrear, FORMA, RIZO, forma, desdePuntos, codificar, decodificar, PTS, TOPE, LARGO };
+return { TAU, fft, analizar, sintetizar, valor, energia, aparente, sentido, plegar, tope, pasos, corto, giroVisto, parada, aParada, rejilla, vueltasDe, contraste, contorno, muestrear, FORMA, RIZO, forma, desdePuntos, codificar, decodificar, PTS, TOPE, LARGO };
 })();

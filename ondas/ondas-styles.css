@@ -3,7 +3,7 @@
   --void:#070b1c;--void2:#0d1330;
   --ink:#eef0ff;--dust:#99a2cc;--line:rgba(255,255,255,.12);
   --glass:rgba(10,14,36,.78);--glass2:rgba(13,18,46,.94);
-  --tint:#b794f6;             /* acento de la sala: violeta en la 1, naranja en la 2 (lo pone ondas-app.js) */
+  --tint:#b794f6;             /* acento de la sala: violeta en la 1, naranja en la 2 y azul en la 3 (lo pone ondas-app.js) */
   --trazo:#99a2cc;            /* la línea de trazos: lo que se quiere reproducir */
   --f-display:"Fino","Syne",ui-sans-serif,system-ui,sans-serif;
   --f-text:"Fino","Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -145,6 +145,18 @@ input[type=range]:focus-visible{outline-offset:-8px;border-radius:16px}
 .marcha:hover{background:rgba(255,255,255,.1)}
 .marcha:active{transform:scale(.95)}
 .marcha:active::after{transform:scale(1.06)}      /* al encoger, su zona no encoge: un clic en el borde se perdía */
+/* sala 3: la cámara, cuántas palas y pasar una foto */
+.et{font-size:12.5px;color:var(--dust);white-space:nowrap}
+#c-cam{flex:0 0 auto}
+#fps button{min-width:44px;justify-content:center;padding:6px 0;font-variant-numeric:tabular-nums}
+.cuantas{display:flex;align-items:center;gap:4px;flex:none}
+.cuantas output{min-width:7ch;text-align:center;font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pm{position:relative;flex:none;width:36px;height:36px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:999px;background:var(--glass);cursor:pointer;transition:background .15s}
+.pm svg{width:16px;height:16px}
+.pm:hover{background:rgba(255,255,255,.1)}
+.pm[aria-disabled="true"]{color:var(--dust);border-style:dashed;background:transparent;cursor:default}      /* apagado, y se lee: su nombre dice por qué */
+#b-foto{min-width:44px;padding:0 13px}
+#c-lenta{margin-left:6px}
 #r-fase::-webkit-slider-thumb{background:var(--ink)}
 #r-fase::-moz-range-thumb{background:var(--ink)}
 .acciones{display:flex;gap:6px;margin-left:auto}
@@ -160,12 +172,20 @@ input[type=range]:focus-visible{outline-offset:-8px;border-radius:16px}
 .eje input::-webkit-slider-thumb{width:20px;height:20px;margin-top:-8px;background:var(--void);border:2.5px solid var(--ink)}
 .eje input::-moz-range-thumb{width:15px;height:15px;background:var(--void);border:2.5px solid var(--ink)}
 .eje text{font-family:var(--f-text);font-size:11.5px;fill:var(--dust)}
+/* sala 3: el deslizador es el eje de velocidades, con lo que enseña el vídeo a cada una dibujado encima */
+#eje-v input::-webkit-slider-thumb{background:transparent}      /* un aro: dentro se ve el punto de la línea */
+#eje-v input::-moz-range-thumb{background:transparent}
 
 /* qué se ve en cada vista */
 body[data-vista="curva"] #eje,body[data-vista="curva"] #c-m,body[data-vista="curva"] #c-filtro{display:none}
 body[data-vista="tono"] #barras,body[data-vista="tono"] .fila,body[data-vista="tono"] .rotulo,body[data-vista="tono"] .acciones{display:none}
 body[data-vista="muestras"] #eje,body[data-vista="muestras"] #c-n,body[data-vista="muestras"] .pie{display:none}
 body:not([data-vista="curva"]) #hint{display:none}      /* la pista es de la sala 1: no se queda desvaneciéndose en la otra */
+body:not([data-vista="aspas"]) #objetos,body:not([data-vista="aspas"]) #eje-v,body:not([data-vista="aspas"]) #c-cam,body:not([data-vista="aspas"]) #c-palas,body:not([data-vista="aspas"]) #c-marca,body:not([data-vista="aspas"]) #c-larga,body:not([data-vista="aspas"]) #b-foto,body:not([data-vista="aspas"]) #c-lenta{display:none}
+body[data-vista="aspas"] #paso2,body[data-vista="aspas"] .leyenda,body[data-vista="aspas"] #barras,body[data-vista="aspas"] .rotulo,body[data-vista="aspas"] #eje,body[data-vista="aspas"] #c-n,body[data-vista="aspas"] #c-m,body[data-vista="aspas"] #c-filtro,body[data-vista="aspas"] #formas,body[data-vista="aspas"] #r-fase,body[data-vista="aspas"] .acciones{display:none}
+/* y su lectura tiene el alto fijo: ondas-app.js pone en ella, de más larga a más corta, la primera frase que cabe entera, y el dibujo no se mueve con cada una */
+body[data-vista="aspas"] .lectura{overflow:hidden}
+@media (min-width:761px){body[data-vista="aspas"] .lectura{height:42px}}
 
 /* diálogos */
 dialog{background:var(--glass2);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:20px;width:min(560px,calc(100vw - 32px));max-height:min(84vh,760px);box-shadow:0 30px 80px rgba(0,0,0,.5);-webkit-user-select:text;user-select:text}
@@ -191,7 +211,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 /* lo que se pulsa responde en 44 px, con el ratón y con el dedo, aunque se dibuje más pequeño: la zona de más no se ve
    ni ocupa. A cambio, los centros de dos filas de controles están a 44 px o más, para que sus zonas no se pisen */
 .salas button,.seg button,.oir,.chipb,.chk,.btn,.idioma-x,#cartela .x{position:relative}
-.ib::after,.salas button::after,.seg button::after,.oir::after,.chipb::after,.chk::after,.marcha::after,.btn::after,.x::after,.idioma-x::after{content:"";position:absolute;inset:min(0px,calc((100% - 44px)/2))}
+.ib::after,.salas button::after,.seg button::after,.oir::after,.chipb::after,.chk::after,.marcha::after,.pm::after,.btn::after,.x::after,.idioma-x::after{content:"";position:absolute;inset:min(0px,calc((100% - 44px)/2))}
 .idioma a,.mas{position:relative}
 .idioma a::before,.mas::before{content:"";position:absolute;inset:-9px -4px -10px}
 .idioma-x::after{inset:-19px -9px 0}      /* la del aviso de idioma crece hacia arriba, sobre el título, que no se pulsa: debajo ya hay botones */
@@ -237,11 +257,45 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .formas::-webkit-scrollbar{display:none}
   .transporte{flex:1 1 0}
   #hint{white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 48px);border-radius:16px}
+  /* sala 3: la cámara, en su renglón; debajo, las palas y dos interruptores, a 44 px un renglón de otro. La lectura, el titular y dos líneas */
+  body[data-vista="aspas"] .lectura{height:56px}
+  body[data-vista="aspas"] .fila{row-gap:8px;column-gap:10px}
+  #c-cam{flex:1 1 100%}
+  /* su rótulo cabe en un renglón al lado de los cinco ritmos desde 378 px de ancho (367 en inglés); con menos se parte en
+     dos, y son los ritmos los que no encogen: cada uno responde en sus 44 px */
+  #c-cam .et{white-space:normal;line-height:1.2;min-width:0}
+  #c-cam .seg{flex:none}
+  body[data-vista="aspas"] .chk{min-height:36px}
+}
+@media (max-width:340px){
+  #c-cam{gap:6px}
+  #c-cam .et{font-size:11.5px}
+}
+/* el renglón de las palas y los dos interruptores cabe entero desde 360 px de ancho en español y desde 375 en inglés
+   («Long exposures»). Con los huecos más justos cabe desde 344 y desde 360, y no gasta otro renglón, que al dibujo le
+   cuesta 44 px */
+@media (max-width:374px){
+  body[data-vista="aspas"] .fila{column-gap:6px}
+  .cuantas{gap:2px}
 }
 /* El tutorial en vídeo. En un móvil no cabe en la línea de los otros enlaces, y otra línea le quitaría alto al dibujo: va a
-   la derecha de las pestañas, donde sobra sitio. Si el recorrido las retira, se va con ellas. Por debajo de 344 px, y con
+   la derecha de las pestañas, donde sobra sitio. Si el recorrido las retira, se va con ellas. Por debajo de 357 px, y con
    el móvil tumbado, que no tiene cabecera, queda el de la ayuda. */
+@media (max-width:599px){
+  /* tres pestañas con su número miden 357 px (373 en inglés) y en un móvil no caben al lado de lo que llevan a la derecha:
+     el tutorial o, en la sala 2, sus dos pasos, que con ellas no entran hasta los 556 px (583 en inglés). Hasta los 600
+     van sin el círculo, con el alto que tenían con él: lo de debajo no se mueve */
+  .salas b{display:none}
+  .salas button{padding:6px 11px;min-height:34px}
+}
+/* a la derecha de tres pestañas, el tutorial se queda a menos de 12 px de ellas por debajo de 375 px de ancho (con dos se
+   quedaba a 12 en 344): hasta ahí van más juntas, y a 360 le quedan 15. Con menos de 357 ya no cabe ni así. Lo mide una
+   prueba de ondas-pruebas.js */
+@media (max-width:374px){
+  .salas button{padding:6px 8px}
+}
 @media (max-width:443px){
+  .brand .tuto-d{display:none}      /* y el enlace, sin lo que dura */
   .brand .tuto,.brand .aviso~.tuto{position:absolute;right:0;top:calc(100% + 16.5px);display:flex;margin:0}
   .brand .tuto a::before,.con-cartela .brand .tuto a::before{inset:-9.5px -4px}
   .ap1 .brand .tuto{top:calc(100% + 14.5px)}
@@ -269,7 +323,7 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .tools{gap:0}
   .ib span{display:none}
 }
-@media (max-width:343px){
+@media (max-width:356px){
   .top .brand .tuto{display:none}
 }
 /* Cuando el dibujo se queda sin alto, ondas-app.js aprieta la interfaz por pasos hasta que quepa (APRIETO dice con
@@ -281,22 +335,29 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .ap1 .barras{height:52px}
 .ap1 .brand .sub{display:none}
 .ap1 .lectura{min-height:0;font-size:12.5px}
+/* sala 3: el eje de la velocidad se queda sin su renglón de arriba, el de la leyenda, y la unidad pasa al último rótulo */
+.ap1 #eje-v{height:50px}
+.ap1 #eje-v input{top:0}
 .ap1 #c-txt{font-size:13px;line-height:1.4}
-.ap1.con-cartela:not(.low) .salas,.ap1.con-cartela:not(.low) #paso2,.ap1.con-cartela .formas,.ap1.con-cartela .acciones{display:none}
+.ap1.con-cartela:not(.low) .salas,.ap1.con-cartela:not(.low) #paso2,.ap1.con-cartela:not(.low) #objetos,.ap1.con-cartela .formas,.ap1.con-cartela .acciones{display:none}
 /* paso 2: sin el rótulo de las barras y, en la sala 2, sin formas (se eligen en la 1); con el recorrido, sin cursor ni lectura */
 .ap2 .rotulo,.ap2 body[data-vista="muestras"] #formas{display:none}
 .ap2.con-cartela .pie,.ap2.con-cartela .lectura{display:none}
+.ap2 body[data-vista="aspas"] .lectura{height:39px}      /* sala 3: el titular y una línea o, si el titular pide dos, él solo */
 /* paso 3: las filas de controles se juntan; algunos responden entonces en unos 35 px de alto, y no en 44 */
 .ap3 .fila{row-gap:6px}
 .ap3 .pie{margin-top:0}
 /* paso 4: barras y eje más bajos y, de la lectura, solo la conclusión; con el recorrido, sin leyenda */
 .ap4 .barras{height:44px}
 .ap4 .eje{height:58px}
-.ap4 .lectura span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ap4 body:not([data-vista="aspas"]) .lectura span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ap4.con-cartela .leyenda{display:none}
 /* paso 5, el último: sin leyenda; con el recorrido, sin cabecera (la cartela tiene su propio botón de cerrar) */
 .ap5 .leyenda{display:none}
-.ap5.con-cartela .top,.ap5.con-cartela .salas,.ap5.con-cartela #paso2{display:none}
+.ap5.con-cartela .top,.ap5.con-cartela .salas,.ap5.con-cartela #paso2,.ap5.con-cartela #objetos{display:none}
+/* y en la sala 3, con el móvil tumbado, sin la fila de la cámara y los radios: las paradas ya los ponen, y con ella a las
+   ruedas les quedaban 74 px. El mando de la velocidad sigue, que una parada pide usarlo */
+.low.ap5.con-cartela body[data-vista="aspas"] .fila{display:none}
 /* pantallas bajas (móvil apaisado): cabecera y pie mínimos para que quede dibujo */
 .low .arriba{padding-top:calc(5px + env(safe-area-inset-top,0px));gap:6px}
 .low .top{position:absolute;right:18px;top:calc(5px + env(safe-area-inset-top,0px));left:auto}
@@ -310,11 +371,18 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .low .leyenda .largo{display:none}
 .low .leyenda .corto{display:block}
 .low .oir{padding:5px 7px 5px 8px;gap:6px}
-.low .salas button{padding:5px 12px 5px 6px}
+.low .salas button{padding:5px 11px;min-height:32px}
+.low .salas b{display:none}
 .low .dock{--hueco:3px;padding-top:4px;padding-bottom:calc(7px + env(safe-area-inset-bottom,0px))}
 .low .rotulo{display:none}
 .low .barras{height:44px}
 .low .eje{height:58px;margin-bottom:-6px}
+.low #eje-v{height:50px;margin-bottom:0}      /* sala 3: su eje, sin el renglón de la leyenda */
+.low #eje-v input{top:0}
+.low #c-cam{flex:0 0 auto}
+.low body[data-vista="aspas"] .lectura{height:2.6em}
+.low.ap1 body[data-vista="aspas"] .lectura{height:1.3em}
+.low body[data-vista="aspas"] .transporte{flex:0 1 auto}
 .low .fila{column-gap:14px;min-height:31px}
 .low .pie{margin-top:calc(13.5px - var(--hueco))}
 .low .campo{flex-basis:210px}
@@ -325,7 +393,36 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
    del todo: quien recorre la página sin verla lo sigue encontrando */
 .low .lectura{min-height:0;max-height:2.6em;overflow:hidden;font-size:12.5px;line-height:1.3}
 .low .lectura b{display:inline;font-size:14px;line-height:1.1}
-.low .lectura.sola span,.low.ap1 .lectura span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.low .lectura.sola span,.low.ap1 body:not([data-vista="aspas"]) .lectura span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* en un móvil tumbado de menos de 600 px de ancho, el rótulo de la cámara va en dos renglones, para que el número de
+   radios quepa a su lado y no gane otro renglón el panel */
+@media (max-width:599px){
+  .low #c-cam .et{white-space:normal;line-height:1.2;max-width:5.5em}
+}
+/* La banda, junta por pasos. Con tres pestañas, lo que llevan a su derecha (los dos pasos de la sala 2, «Coche» y «Aspas»
+   en la 3, la fila de «Óyelo») dejaba de caber a su lado en anchos en que cabía con dos, y cada renglón de más le cuesta
+   al dibujo más de 40 px; con poco alto, el apriete quitaba además la fila de «Óyelo» (pasaba, tumbados, en móviles de
+   640, 800, 812 y 844 px de ancho). ondas-app.js («juntar») mide y pone solo los pasos que ahorran un renglón, y ninguno
+   si ninguno lo ahorra. j1: «Óyelo» dice su rótulo corto, el que ya llevan los móviles. j2: las pestañas, lo que llevan
+   al lado y el hueco entre ellos, más justos. j3: la fila de «Óyelo», como en los móviles de menos de 400 px. j4: las
+   pestañas, lo más juntas que se leen bien. Cada paso vale por sí solo: no cuenta con que esté puesto otro. Las pruebas
+   de ondas-pruebas.js miran que nada baje de renglón donde antes cabía */
+.j1 .leyenda .largo{display:none}
+.j1 .leyenda .corto{display:block}
+.j2 .banda{column-gap:6px}
+.j2 .salas button{padding-left:7px;padding-right:11px;gap:6px}
+.j2 .banda .seg button{padding-left:9px;padding-right:9px;min-width:44px;justify-content:center}
+.j3 .leyenda{gap:4px}
+.j3 .oir{gap:4px;padding:5px 5px 5px 6px}
+.j3 .oir i{width:13px}
+.j3 .oir svg{width:18px;height:18px}
+.j4 .salas button{padding-left:6px;padding-right:9px;gap:5px}
+.low.j2 .salas button{padding:5px 8px}
+.low.j4 .salas button{padding:5px 6px}
+@media (max-width:599px){
+  .j2 .salas button{padding:6px 8px}
+  .j4 .salas button{padding:6px}
+}
 /* y, si aún falta alto, la conclusión va en la fila del cursor, entre él y los botones (la mueve ondas-app.js) */
 .low .pie .lectura{flex:1 1 0;min-width:0;max-height:none;line-height:1.1}
 .low .pie .lectura b{display:block}
@@ -335,5 +432,5 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 .low #c-txt{font-size:13px}
 @media (max-width:430px){.low .tools{gap:6px}}
 @media (prefers-reduced-motion:reduce){
-  .ib svg,.marcha,.btn,.oir,.chipb,#hint{transition:none}
+  .ib svg,.marcha,.btn,.oir,.chipb,.pm,#hint{transition:none}
 }

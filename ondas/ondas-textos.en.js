@@ -1,13 +1,13 @@
 /* English texts for «Suma de ondas» (A sum of waves). Adaptación del original en español (ondas-textos.es.js):
    mismas claves y mismas cifras, no las mismas palabras; lo comprueba ondas-check.js.
    Ortografía británica, punto decimal y miles con espacio (se teclea normal; la base lo convierte al cargar).
-   «Trazo» es aquí «your curve»; «sala», «room». */
+   «Trazo» es aquí «your curve»; «sala», «room»; en la sala 3, «foto» es «frame», «hueco», «gap», y «la cuenta», «the arithmetic». */
 const T = {
   lang: 'en',
 
   ui: {
     'titulo': 'A sum of waves',
-    'descripcion': 'Draw a curve and watch a chain of turning wheels rebuild it; then measure it in steps and find out when the samples describe a wave that was never there.',
+    'descripcion': 'Draw a curve and watch a chain of turning wheels rebuild it; measure it in steps and find out when the samples describe a wave that was never there, and why a wheel turns backwards on video.',
     'subtitulo': 'Any curve that repeats is a sum of simple waves. Draw your own, take harmonics away and measure it in steps.',
     'pista': 'Draw your own curve here: drag from side to side.',
     'escena': 'The curve, the sum of the harmonics that are switched on and the wheels that draw it. Draw by dragging with the mouse or a finger; with the keyboard, choose a starting shape and edit the harmonic bars.',
@@ -37,6 +37,8 @@ const T = {
     'salas': 'Rooms',
     'sala.curva': 'The curve',
     'sala.muestras': 'The samples',
+    'sala.aspas': 'The blades',
+    'objetos': 'What is turning',
     'pasos2': 'What is measured',
     'paso.tono': 'A tone',
     'paso.muestras': 'Your curve',
@@ -73,6 +75,22 @@ const T = {
     'eje.ritmo.c': 'rate',
     'eje.doble': 'twice',
 
+    'velocidad': 'Speed',
+    'camara': 'Frames a second',
+    'palas': 'How many spokes or blades it has',
+    'larga': 'Long exposures',
+    'lenta': 'Slow motion',
+    'foto': 'Step one frame',
+    'foto.tip': 'Step one frame, with the video paused (right arrow)',
+    'asp.pasa': 'what happens',
+    'asp.graba': 'what the camera records',
+    'asp.parada': 'standing still',
+    'asp.borron': 'a blur',
+    'asp.duda': ['no telling which way', 'no telling'],
+    'asp.vps': 'turns a second',
+    'asp.eje': ['the line is what the video shows: backwards in the bands, standing still at the dots', 'backwards in the bands, still at the dots'],
+    'asp.onda': ['the same arithmetic as in room 2: what passes a fixed point of the wheel, with one sample in each frame', 'the same arithmetic as in room 2'],
+
     'lec.nada': ['With no harmonics only the average value is left: a straight line.', ''],
     'lec.limite': ['Two samples per cycle, exactly: this is the limit.', 'A little faster and the samples will start describing a different wave.'],
 
@@ -80,19 +98,20 @@ const T = {
     'ayuda.curva': 'The dashed line is one cycle of your curve; its repeats show at either side. The solid line is the sum of the harmonics that are switched on: simple waves that fit one, two, three times… into the cycle. Each harmonic is a wheel: its radius is its amplitude, and it turns as many times per cycle as its number says. Stack them one on another, and the height of the tip of the last wheel is the height of the curve.',
     'ayuda.barras': 'Each bar is the amplitude of one harmonic. Press it to remove the harmonic or put it back; drag it to change its height, and the curve changes with it. The curve and the bars are two ways of writing the same thing.',
     'ayuda.muestras': 'In room 2 the signal is looked at only at equal intervals. The solid line is the slowest curve that passes through every sample: what an ideal reconstruction would give back. In “Your curve”, the hollow bar is the harmonic in the curve and the filled bar is the one the samples report.',
+    'ayuda.aspas': 'Room 3 shows two copies of the same wheel. The grey one turns for real; the coloured one is what is left on the video of a camera that takes separate frames of it. Between two frames there is nothing: whoever is watching pairs each spoke with the nearest one in the frame before and, since they are all alike, cannot tell whether it is the same one. A gap is the space from one spoke to the next. On the speed control, the zigzag line is what the video shows: in the shaded bands it turns backwards and, at each dot, it seems to stand still.',
     'ayuda.sonido': 'Each line can be heard by pressing its name, at the top. The cycle repeats 220 times a second; the tone in room 2 is heard at a rate of 2 000 samples a second. Start with the volume low; headphones work best.',
     'ayuda.arrastrar': 'Drag over the curve',
     'ayuda.arrastrar.que': 'Draw your curve',
     'ayuda.deshacer': 'Undo, just like the button',
-    'ayuda.vistas': 'The curve, a tone, your curve in samples',
-    'ayuda.control': 'More or fewer harmonics, frequency or samples',
-    'ayuda.cursor': 'Move the cursor through the cycle',
+    'ayuda.vistas': 'The curve, a tone, your curve in samples, the blades',
+    'ayuda.control': 'More or fewer harmonics, frequency, samples or speed',
+    'ayuda.cursor': 'Move the cursor through the cycle; in room 3, step through the frames one at a time',
     'tecla.espacio': 'Space',
     'ayuda.espacio': 'Pause or run the animation',
     'ayuda.oir': 'Hear the solid line, or silence it',
     'ayuda.ri': 'Guided tour; beyond the screen',
     'ayuda.cerrar': 'Close windows and the tour',
-    'ayuda.rigor': 'What is exact and what is not. With every harmonic switched on, the sum passes through the points of the curve with no error. “Any curve” means any reasonable periodic curve: at a jump the sum converges, but always overshoots by 9% of the jump. Energy is the mean of the squares of the curve, leaving out its average value. When you listen, the loudspeaker only receives the first 96 harmonics. And the curve that travels in the link is a copy of 128 points: recognisable, not identical.',
+    'ayuda.rigor': 'What is exact and what is not. With every harmonic switched on, the sum passes through the points of the curve with no error. “Any curve” means any reasonable periodic curve: at a jump the sum converges, but always overshoots by 9% of the jump. Energy is the mean of the squares of the curve, leaving out its average value. When you listen, the loudspeaker only receives the first 96 harmonics. And the curve that travels in the link is a copy of 128 points: recognisable, not identical. In room 3 the arithmetic is exact for identical spokes and instantaneous frames; the km/h come from the nominal measurements of one tyre, and change with another. Your screen works in steps too: if it shows fewer images a second than the camera takes frames, everything looks slower, and the drawing says so.',
     'ayuda.encuesta': 'In room 2, all that is known of the curve is a handful of samples. A poll does just that with a country, and how wrong it can go is in',
     'ayuda.encuesta.ver': 'How far off a poll can be',
     'ayuda.mareas': 'The tide at a harbour is a sum of waves too: the Moon and the Sun set the rhythms, and the coast decides how much each of them counts. See it in',
@@ -127,6 +146,44 @@ const T = {
     plegado: (k, a, s) => [`Harmonic ${k} does not fit and is counted as number\u00a0${a}.`, `${s} Number ${k} does not disappear: it leaves the same samples as number ${a}.`],
     plegadoMedia: (k, s) => [`Harmonic ${k} does not fit, and is counted as average value.`, `${s} Number ${k} does not disappear: every sample finds it at the same point.`],
     filtrado: (k, s) => ['With the filter, nothing that comes out is made up.', `${s} Harmonics from number ${k} up are removed before measuring: what is left is smoother than the curve, but true.`],
+
+    /* Room 3: los mismos datos y el mismo orden que en español (ondas-textos.es.js lo explica) */
+    aspPalas: (n, p) => `${n} ${n === '1' ? p.una : p.varias}`,
+    aspCamara: c => `${c} frames a second`,
+    aspMenos: (palas, p) => `Remove ${p.un}: there are ${palas} now`,
+    aspMas: (palas, p) => `Add ${p.un}: there are ${palas} now`,
+    aspTope: (palas, mas) => mas ? `There is no room for more than ${palas}` : `There cannot be fewer than ${palas}`,
+    aspUnos: x => `about ${x}`,
+    aspVps: x => x === '1' ? '1 turn a second' : `${x} turns a second`,
+    aspEscena: (palas, v, c, p, marca, larga, lenta) => `Two identical wheels, with ${palas}. One turns as it really turns, at ${v}; the other is what a camera records when it takes ${c} frames of it every second.${marca ? ` ${p.Un} is a different colour.` : ''}${larga ? ' Each frame lasts until the next begins.' : ''}${lenta ? ' It is shown slowly, frame by frame.' : ''}`,
+    aspRotReal: (v, f) => f ? [`${v} · about ${f}`, v] : [v, v],
+    aspRotVideo: (fa, atras) => atras ? [`${fa}, backwards`, 'backwards'] : [fa, 'forwards'],
+    aspPantalla: (imagenes, pct) => [`Your screen shows about ${imagenes} images a second: everything here runs at ${pct} of its speed`, `everything runs at ${pct} of its speed`],
+
+    aspQuieta: c => ['It really is standing still.', `Give it some speed: the camera takes ${c} frames of it every second.`],
+    aspBien: (v, r, corta) => [`At ${v}, the video tells the truth.`, corta > 2 ? '' : corta > 1 ? `Between two frames, ${r} of a gap goes by.` : `Between two frames, ${r} of a gap goes by, less than half` + (corta ? '.' : ': the shortest path is the real one, and it is seen turning as it turns.')],
+    aspMedio: (v, r, lejos, p, sola, marca, corta) => [
+      marca ? (corta > 2 ? `At ${v}, only the mark can tell.` : `At ${v}, only the mark tells which way it turns.`) : `At ${v}, there is no telling which way it turns.`,
+      corta > 2 ? '' : corta > 1 ? `Between two frames, ${lejos ? `${r} gaps go by` : `${r} of a gap goes by`}.` : `Between two frames, ${lejos ? `${r} gaps go by` : `${r} of a gap goes by`}: ${sola ? `${p.el} lands opposite where it was` : `${p.cada} lands between two from the frame before`}` + (corta ? '.' : `${sola ? '' : ', halfway'}, and one path is as short as the other.`)],
+    aspParada: (v, c, palas, fk, k, p, sola, marca, corta) => [
+      marca ? (corta > 2 ? `At ${v}, only the mark moves.` : `At ${v}, only the mark moves on video: it jumps from one ${p.una} to another.`) : (corta > 2 ? `At ${v}, still on video.` : `At ${v}, it stands still on video.`),
+      corta > 2 ? '' : corta > 1 ? `Between two frames, ${k === '1' ? 'exactly one gap goes by' : `exactly ${k} gaps go by`}.` : `${k === '1' ? '' : `${k} × `}${c} frames a second ÷ ${palas} = ${fk}` + (corta ? '.' : `: between two frames ${k === '1' ? 'exactly one gap goes by' : `exactly ${k} gaps go by`}, and ${sola ? `${p.el} lands where it was` : `${p.cada} lands where ${k === '1' ? p.delante : p.otro} was`}.`)],
+    aspAtras: (v, r, varios, d, p, sola, marca, corta) => [
+      marca ? (corta > 2 ? `At ${v}, only the mark goes forwards.` : `At ${v}, on video ${p.los} go backwards and the mark, forwards.`) : (corta > 2 ? `At ${v}, backwards on video.` : `At ${v}, it turns backwards on video.`),
+      corta > 2 ? '' : corta > 1 ? `Between two frames, ${varios ? `${r} gaps go by` : `${r} of a gap goes by`}.` : `Between two frames, ${varios ? `${r} gaps go by` : `${r} of a gap goes by`}: ${sola ? p.el : p.cada} lands ${d} of a gap short of where ${sola ? 'it' : varios ? p.otro : p.delante} was` + (corta ? '.' : ', and that is how far it seems to have slipped back.')],
+    aspDelante: (v, r, varios, d, p, sola, marca, corta) => [
+      marca ? (corta > 2 ? `At ${v}, the mark overtakes ${p.los}.` : `At ${v}, on video the mark overtakes ${p.los}.`) : (corta > 2 ? `At ${v}, slower on video.` : `At ${v}, it turns forwards on video, but more slowly.`),
+      corta > 2 ? '' : corta > 1 ? `Between two frames, ${r} gaps go by.` : `Between two frames, ${r} gaps go by: ${sola ? p.el : p.cada} lands ${d} of a gap past where ${sola ? 'it' : varios ? p.otro : p.delante} was` + (corta ? '.' : ', and that is all it seems to have advanced.')],
+    aspBorron: (v, r, lejos, p, sola, corta) => [
+      corta > 2 ? `At ${v}, a blur.` : `At ${v}, long exposures leave a blur.`,
+      corta > 2 ? '' : corta ? `While the frame lasts, ${sola ? p.el : p.cada} sweeps ${lejos ? `${r} gaps` : `${r} of a gap`}.`
+        : `Each frame lasts until the next begins, and in that time ${sola ? p.el : p.cada} sweeps ${lejos ? `${r} gaps` : `${r} of a gap`}: what was going to deceive is smeared out before it reaches the frame. It is the filter from room 2.`],
+    aspSeVe: (f, fa, atras) => f ? `It makes about ${f}; on video, ${fa}${atras ? ' backwards' : ''}.` : `On video it makes ${fa}${atras ? ', backwards' : ''}.`,
+    aspGira: f => `It makes about ${f}.`,
+    aspMarca: (r1, vueltas, fiel, corta) => fiel
+      ? (corta ? `The mark makes ${r1} of a turn between two frames: it is easy to follow.` : `The mark is a wheel of its own, in a single piece: between two frames it makes ${r1} of a turn, less than half, and it is easy to follow.`)
+      : (corta ? 'At this speed even the mark deceives.' : `At this speed even the mark deceives: between two frames it makes ${vueltas ? `${r1} turns` : `${r1} of a turn`}, and that is already half a turn or more.`),
+    aspEstela: p => `With long exposures, ${p.los} come out with a trail.`,
   },
 
   formas: {
@@ -138,11 +195,17 @@ const T = {
     rizada: 'sine with a ripple',
   },
 
+  objetos: {
+    coche: { n: 'Car', una: 'spoke', varias: 'spokes', un: 'a spoke', Un: 'One spoke', el: 'the spoke', cada: 'each spoke', los: 'the spokes', delante: 'the one ahead', otro: 'another', marcar: 'Mark one', marca: 'Mark' },
+    aspas: { n: 'Blades', una: 'blade', varias: 'blades', un: 'a blade', Un: 'One blade', el: 'the blade', cada: 'each blade', los: 'the blades', delante: 'the one ahead', otro: 'another', marcar: 'Mark one', marca: 'Mark' },
+  },
+
   cert: {
     mat: ['Exact result', 'Proved or computed; it does not depend on any measurement.'],
     ref: ['Reference fact', 'Documented in primary or official sources.'],
     conv: ['Convention', 'A value fixed by a standard; it could have been a different one.'],
-    est: ['Estimate', 'An approximate value, which varies from person to person.'],
+    est: ['Estimate', 'An approximate value, which varies from case to case.'],
+    deb: ['Under debate', 'What is observed has been measured; its explanation has not been settled: the studies disagree.'],
   },
 
   notas: {
@@ -153,7 +216,10 @@ const T = {
     'cd': { n: 'The compact disc', d: 'It stores 44 100 samples of sound every second, so it cannot hold anything higher than half that: 22 050 Hz. The figure is a convention: it had to exceed twice what we can hear, and the exact value was inherited from the video equipment on which digital sound was recorded.' },
     'oido': { n: 'The ear', d: 'A young, healthy ear reaches from about 20 Hz to about 20 000 Hz. The upper limit falls with age: in an adult it usually stops a little short of that.' },
     'telefono': { n: 'The telephone voice', d: 'Classic digital telephony takes 8 000 samples a second, so nothing above 4 000 Hz can travel through it. In fact it only lets the voice through between 300 and 3 400 Hz, which is why it sounds “like a telephone”.' },
-    'cine': { n: 'The wheel that turns backwards', d: 'A film camera takes 24 frames a second, and each frame is a sample. If the spokes of a wheel advance almost a whole gap between two frames, on screen they seem to slip back a little. It is what happens to the tone in room 2.' },
+    'cine': { n: 'Cameras', d: 'A film camera takes 24 frames a second, and the international standard for ultra-high-definition television allows 24, 25, 30, 50 and 60, as well as 100 and 120. They are conventions, and each frame is a sample: if the spokes of a wheel advance almost a whole gap between two frames, on screen they seem to slip back a little. That is room 3, and it is what happens to the tone in room 2.' },
+    'rueda': { n: 'The car wheel', d: 'It is a tyre of size 205/55 R16: 205 mm wide, a profile of 55% and a 16-inch rim. Its nominal measurements give about 63 cm across and 1.99 m around; with 5 spokes and 24 frames a second, it stands still at about 34, 69 and 103 km/h. Rolling under load, the tyre measures a little less: hence “about”, and hence each car has its own speeds.' },
+    'luz': { n: 'When the light flickers', d: 'Even with no camera, something may be doing the sampling: the light. That of many lamps rises and falls with the mains supply, 50 or 60 times a second, or twice that. If that rhythm matches that of something turning, it looks stationary: this is the stroboscopic effect, which the International Commission on Illumination defined in 2016, among the effects of light that fluctuates.' },
+    'ojo': { n: 'With the naked eye', d: 'In steady light and with no camera, a wheel is sometimes seen turning backwards too. A study from 1996 took it as a sign that vision works like film, in a series of episodes; another, from 2008, tested that idea, rejected it and puts it down to the brain’s motion detectors competing with one another. There is no agreement, and this room does not simulate it: here it is the camera that samples.' },
   },
 
   pasos: {
@@ -169,5 +235,10 @@ const T = {
     'tono-quieto': { n: 'Standing still', d: 'If the tone makes exactly one turn between one sample and the next, they all find it in the same place. As far as the samples can tell, it is not moving.' },
     'plegado': { n: 'A ripple in disguise', d: 'A slow wave with a fast ripple on top: harmonics 1 and 11. With 12 samples per cycle, number 11 leaves the same samples as number 1 and is subtracted from it. A slow wave smaller than the real one passes through the points, and no trace of the ripple is left.' },
     'filtro': { n: 'Remove before measuring', d: 'The cure is to remove the ripple before measuring, just as harmonics are removed in room 1. Now the points fall on the real slow wave. The ripple is lost, but what remains is true.' },
+    'aspas-video': { n: 'The wheel on video', d: 'The same arithmetic, with a wheel. On one side, the wheel of a car doing 31 km/h, turning as it turns; on the other, what a camera records when it takes 24 frames of it every second. The spokes go almost as fast as the frames, just like that tone: on video, the wheel turns slowly and backwards.' },
+    'aspas-corto': { n: 'The short path', d: 'Slowly, frame by frame. The dashed lines are the frame before. Each spoke has advanced almost a whole gap, but they are all alike and the frame does not say which is which: whoever is watching pairs each one with the nearest, and that short path runs backwards.' },
+    'aspas-parada': { n: 'The exact point', d: 'At about 34 km/h each spoke lands exactly where the one ahead was, and on video the wheel does not move. That point is the arithmetic: 24 frames a second shared among 5 spokes make 4.8 turns a second. At double and triple the speed it stands still again: look for them with the control.' },
+    'aspas-marca': { n: 'One spoke unlike the rest', d: 'With one spoke in a different colour, the wheel is no longer the same as itself at every fifth of a turn. The spokes still land in the same places, but the mark jumps from one to another and gives the turning away. The trick needs identical pieces.' },
+    'aspas-largas': { n: 'Long exposures', d: 'If each frame lasts until the next begins, the spokes sweep across their gap meanwhile and nothing is left to mistake: a blur. It is the filter from room 2, done with the shutter: removing what is fast before measuring. With short exposures, the trick comes back.' },
   },
 };
