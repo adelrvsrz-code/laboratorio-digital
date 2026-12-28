@@ -192,6 +192,16 @@ const EXPOS = {
         l: x => { const q = MTT.pide(x, LUGARES.map(l => l.id), DEFECTO); return !!q && MTT.escribe(q, DEFECTO) === x; } };
       return Object.keys(o).every(k => tiene(admite, k) && admite[k](o[k]));
     } },
+  humedad: { rutas: { es: 'relativa-a-que/', en: 'en/relative-to-what/' }, tinte: '#5ee0ff',
+    fuentes: ['../humedad/humedad-fis.js', '../humedad/humedad-data.js'], da: ['HUM', 'VISTAS', 'GRANO', 'TEMP', 'AGUA', 'HUMEDAD', 'INICIAL', 'CASOS', 'GRAFICA'],
+    /* la sala y, tras «&», lo suyo, siempre en una casilla de su mando: t (la temperatura), agua (los gramos de la caja) y sin=1 (sin aire) en
+       la 1; t1 y h1 (la temperatura y la humedad de «aquí») y t2 (la temperatura de «allí») en la 2 */
+    vale: ({ VISTAS, TEMP, AGUA, HUMEDAD }, h) => {
+      const [v, ...resto] = h.split('&'), o = Object.create(null), casilla = (x, m) => /^\d+(\.\d+)?$/.test(x) && +x >= m.min && +x <= m.max && Number.isInteger((+x - m.min) / m.paso);
+      for (const kv of resto) { const i = kv.indexOf('='), k = kv.slice(0, i); if (i < 1 || k in o) return false; o[k] = kv.slice(i + 1); }
+      const admite = v === 'caja' ? { t: x => casilla(x, TEMP), agua: x => casilla(x, AGUA), sin: x => x === '1' } : { t1: x => casilla(x, TEMP), h1: x => casilla(x, HUMEDAD), t2: x => casilla(x, TEMP) };
+      return VISTAS.includes(v) && Object.keys(o).every(k => Object.prototype.hasOwnProperty.call(admite, k) && admite[k](o[k]));
+    } },
 };
 
 /* Rutas públicas de la sección por idioma: el índice, y cada nota en <índice><slug>/. */
@@ -269,6 +279,46 @@ const MEDITERRANEO = {
 const IMPERIO = { antes: 1000, desde: 1500, lejos: 10, corte: 1603 };
 
 const NOTAS = [
+  {
+    id: 'calefaccion', expo: 'humedad', fecha: '2026-12-28',
+    slug: { es: 'por-que-la-calefaccion-reseca-el-aire', en: 'why-heating-dries-the-air' },
+    /* el caso: dos de los ejemplos de la sala 2 de la exposición (CASOS), el aire de la calle que entra en una casa con
+       calefacción y el de dentro junto a un cristal frío, y la caja de la sala 1 como se abre (INICIAL), con las mismas
+       llamadas que hace la exposición. veces: por cuánto se multiplica lo que habría con agua de sobra de una marca de
+       la gráfica a la siguiente, que van de diez en diez grados. falta: los gramos por metro cúbico que separan el aire
+       recién calentado de la humedad del segundo ejemplo, que está a la misma temperatura (notas-check.js lo mira).
+       SALON: los metros cúbicos del salón de la nota, que es un ejemplo suyo */
+    caso: ({ HUM, CASOS, INICIAL, GRAFICA, TEMP }) => {
+      const de = id => CASOS.find(c => c.id === id), cal = de('calefaccion'), cri = de('cristal'), tope = t => HUM.tope(t, false), m = GRAFICA.marcasT;
+      const calor = HUM.mismo(cal.t1, cal.h1, cal.t2), frio = HUM.mismo(cri.t1, cri.h1, cri.t2), pasos = Array.from({ length: Math.round((TEMP.max - TEMP.min) / TEMP.paso) + 1 }, (_, i) => TEMP.min + i * TEMP.paso);
+      return { cal, cri, calor, frio, tope, marcas: m, veces: m.slice(1).map((t, i) => tope(t) / tope(m[i])), aire: Math.max(...pasos.map(t => tope(t) / HUM.tope(t, true) - 1)),
+        agua: INICIAL.agua, t0: INICIAL.t, fin: HUM.finPlato(INICIAL.agua, false), caja: t => HUM.caja(t, INICIAL.agua, false), falta: cri.h1 / 100 * tope(cal.t2) - calor.g / calor.V, SALON: 50 };
+    },
+    /* expo: la sala 2 como se abre, que es el aire de la nota; caja, fin y seca: la caja de la sala 1 al abrirla, en la
+       casilla del mando en que se acaba el plato y a 30 °C; rocio y cristal: el aire de dentro en la casilla de su punto
+       de rocío y junto al cristal (notas-check.js mira que cada uno lleve a lo que dice la nota) */
+    enlaces({ HUM, INICIAL, TEMP, CASOS }) {
+      const cri = CASOS.find(c => c.id === 'cristal'), dentro = `aire&t1=${cri.t1}&h1=${cri.h1}&t2=`;
+      return { expo: 'aire', caja: 'caja', fin: 'caja&t=' + HUM.casilla(HUM.finPlato(INICIAL.agua, false), TEMP.paso), seca: 'caja&t=30',
+        rocio: dentro + HUM.casilla(HUM.mismo(cri.t1, cri.h1, cri.t1).td, TEMP.paso), cristal: dentro + cri.t2 };
+    },
+    figuras: ['cajas', 'sube'],
+    cifras(x) {
+      const k = this.caso(x), { cal, cri, calor, frio } = k, g = v => [v, 'num', 1], pc = v => [v / 100, 'pct', 0], grados = v => [v, 'num', 0], c10 = k.caja(k.t0);
+      return {
+        tFuera: grados(cal.t1), tDentro: grados(cal.t2), hFuera: pc(cal.h1),                              /* el aire de la calle y la temperatura de la casa */
+        g: g(calor.g), gDentro: g(calor.g / calor.V), crece: [calor.V - 1, 'pct', 0], hr: pc(calor.hr),    /* gramos por metro cúbico fuera y dentro, lo que se dilata y su humedad una vez dentro */
+        tope0: g(k.tope(0)), tope10: g(k.tope(10)), tope20: g(k.tope(20)), tope30: g(k.tope(30)), tope40: g(k.tope(40)),   /* lo que habría con agua de sobra */
+        vecesMin: [Math.min(...k.veces), 'num', 1], vecesMax: [Math.max(...k.veces), 'num', 1],          /* por cuánto se multiplica cada diez grados */
+        aire: [k.aire, 'pct', 1],                                                                         /* lo más que añade el aire, de 0 a 40 °C */
+        grano: [x.GRANO, 'num', 1],                                                                       /* gramos de cada grano de la figura */
+        agua: grados(k.agua), t0: grados(k.t0), aire10: g(c10.aire), plato10: g(c10.plato),               /* la caja cerrada, como se abre */
+        fin: [k.fin, 'num', 1], hr30: pc(k.caja(30).hr), hr40: pc(k.caja(40).hr),                         /* cuándo se acaba el plato, y después */
+        tInt: grados(cri.t1), hInt: pc(cri.h1), tCristal: grados(cri.t2), gInt: g(frio.g), td: [frio.td, 'num', 1], rocio: g(frio.rocio),   /* el aire de dentro, su punto de rocío y lo que deja en un cristal frío */
+        falta: g(k.falta), salon: grados(k.SALON), vaso: grados(k.SALON * k.falta),                       /* lo que separa el aire recién calentado del de dentro, por metro cúbico y en el salón */
+      };
+    },
+  },
   {
     id: 'imperio', expo: 'mientras', fecha: '2026-12-23', cambio: '2026-12-24',
     slug: { es: 'cuando-empieza-un-imperio', en: 'when-does-an-empire-begin' },

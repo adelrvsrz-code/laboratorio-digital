@@ -560,5 +560,49 @@ function rincones({ LAND, MAPA }, r, F, v, nota) {
   return { w: W, h: Math.ceil(y + 28), svg: s };
 }
 
-return { apagan, rincones, circulo, reparto, muestras, plegado, discos, altitud, distancias, ritmo, cuerpo, viaje, ramas, mapas, gajos, dosvidas, quedan, mitades, parejas, caben, tokugawa, separan };
+/* El mismo aire en la calle y en casa: dos cajas con un grano por cada GRANO gramos de agua, como las de la sala 2 de
+   «Relativa a qué». Los granos encendidos son los que lleva ese aire, los mismos en las dos; los apagados, los sitios que
+   quedarían por ocupar con agua de sobra, que en la calle no hay ninguno. La segunda caja es mayor en lo que el aire se
+   dilata al calentarse. Los sitios salen de una sucesión que reparte por igual cualquier principio de la lista (la del
+   número plástico), así que los granos encendidos caen en los mismos sitios de las dos cajas.
+   Rótulos: fuera, dentro (dónde está el aire y a qué temperatura), llena, queda (su humedad relativa). */
+function cajas(x, r, F, v, nota) {
+  const W = 560, H = 318, k = nota.caso(x), PL = 1.324717957244746, frac = t => t - Math.floor(t), s1 = 214, s2 = s1 * Math.sqrt(k.calor.V), y1 = 14 + (s2 - s1) / 2, x1 = 16, x2 = W - 16 - s2, y2 = 14;
+  const nAire = Math.round(k.calor.g / x.GRANO), sitios = [Math.max(nAire, Math.round(k.calor.tope1 / x.GRANO)), Math.max(nAire, Math.round(k.calor.tope2 / x.GRANO))];
+  const en = (i, bx, by, s) => [bx + s * (.055 + .89 * frac(.5 + (i + 1) / PL)), by + s * (.055 + .89 * frac(.5 + (i + 1) / (PL * PL)))];
+  let svg = '';
+  [[x1, y1, s1, sitios[0], r.llena, r.fuera], [x2, y2, s2, sitios[1], r.queda, r.dentro]].forEach(([bx, by, s, caben, pct, donde]) => {
+    svg += `<rect x="${n(bx)}" y="${n(by)}" width="${n(s)}" height="${n(s)}" rx="14" class="f-caja"/>`;
+    for (let i = nAire; i < caben; i++) { const [gx, gy] = en(i, bx, by, s); svg += `<circle cx="${n(gx)}" cy="${n(gy)}" r="3.4" class="f-sitio"/>`; }
+    for (let i = 0; i < nAire; i++) { const [gx, gy] = en(i, bx, by, s); svg += `<circle cx="${n(gx)}" cy="${n(gy)}" r="4" class="f-punto"/>`; }
+    svg += texto(bx + s / 2, 14 + s2 + 34, pct, 'f-rot f-fuerte', 'middle') + texto(bx + s / 2, 14 + s2 + 60, donde, 'f-num', 'middle');
+  });
+  const ya = 14 + s2 / 2, xa = x1 + s1 + 14, xb = x2 - 14;
+  svg += `<path d="M${n(xa)} ${n(ya)}H${n(xb)}M${n(xb - 8)} ${n(ya - 6)}L${n(xb)} ${n(ya)}L${n(xb - 8)} ${n(ya + 6)}" class="f-fina"/>`;
+  return { w: W, h: H, svg };
+}
+
+/* Lo que hay en un metro cúbico de aire con agua de sobra, de la temperatura más baja a la más alta de la exposición
+   (TEMP), con su cifra en cada marca de la gráfica (GRAFICA.marcasT); y, debajo, el camino del aire de la calle al
+   calentarlo: lleva la misma agua, y como se dilata, a cada metro cúbico le toca algo menos. La raya de puntos es lo que
+   le falta para llegar a la curva. La última marca del eje lleva la unidad, que es la misma en todos los idiomas.
+   Rótulos: curva, aire (qué es cada línea), unidad (la de las cifras). */
+function sube(x, r, F, v, nota) {
+  const W = 560, H = 330, x0 = 34, xf = 528, y0 = 286, yf = 30, { HUM, TEMP } = x, k = nota.caso(x), gMax = k.tope(TEMP.max) * 1.04;
+  const X = t => x0 + (xf - x0) * (t - TEMP.min) / (TEMP.max - TEMP.min), Y = g => y0 - (y0 - yf) * g / gMax, pasos = 80;
+  const linea = (f, a, b) => Array.from({ length: pasos + 1 }, (_, i) => { const t = a + (b - a) * i / pasos; return (i ? 'L' : 'M') + n(X(t)) + ' ' + n(Y(f(t))); }).join('');
+  let svg = `<line x1="${x0}" y1="${y0}" x2="${xf}" y2="${y0}" class="f-guia"/>`;
+  for (const t of k.marcas) svg += `<line x1="${n(X(t))}" y1="${y0 - 4}" x2="${n(X(t))}" y2="${y0 + 4}" class="f-guia"/>` + texto(X(t), H - 16, t === TEMP.max ? F.fmtTemp(t) : F.fixed(t, 0), 'f-num', t === TEMP.min ? 'start' : t === TEMP.max ? 'end' : 'middle');
+  svg += `<path d="${linea(t => k.tope(t), TEMP.min, TEMP.max)}" class="f-linea f-gruesa"/>`;
+  k.marcas.forEach((t, i) => { const ult = i === k.marcas.length - 1;
+    svg += `<circle cx="${n(X(t))}" cy="${n(Y(k.tope(t)))}" r="5" class="f-punto"/>` + texto(X(t) + (ult ? -12 : i ? -8 : 4), Y(k.tope(t)) - (ult ? -6 : 12), F.fixed(k.tope(t), 1), 'f-num', i ? 'end' : 'start'); });
+  /* el aire de la calle, de la temperatura de fuera a la de dentro, a presión constante */
+  const { cal, calor } = k, enCamino = t => calor.g * (cal.t1 + HUM.K0) / (t + HUM.K0), xd = X(cal.t2), yd = Y(enCamino(cal.t2));
+  svg += `<line x1="${n(xd)}" y1="${n(yd)}" x2="${n(xd)}" y2="${n(Y(k.tope(cal.t2)))}" class="f-raya"/>`;
+  svg += `<path d="${linea(enCamino, cal.t1, cal.t2)}" class="f-suya"/><circle cx="${n(xd)}" cy="${n(yd)}" r="6" class="f-fin"/>`;
+  svg += texto(xd + 14, yd + 6, r.aire, 'f-rot f-acento') + texto(x0, yf - 6, r.unidad, 'f-num') + texto(X(x.GRAFICA.enCurva) - 14, Y(k.tope(x.GRAFICA.enCurva)) + 4, r.curva, 'f-rot', 'end');      /* el nombre de la curva, a la altura en que lo lleva la exposición */
+  return { w: W, h: H, svg };
+}
+
+return { apagan, rincones, circulo, reparto, muestras, plegado, discos, altitud, distancias, ritmo, cuerpo, viaje, ramas, mapas, gajos, dosvidas, quedan, mitades, parejas, caben, tokugawa, separan, cajas, sube };
 })();

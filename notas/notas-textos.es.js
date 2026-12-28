@@ -60,6 +60,7 @@ const T = {
     'encuesta': 'Cuánto margen tiene una encuesta',
     'mareas': 'Dos mareas al día',
     'mientras': 'Mientras tanto',
+    'humedad': 'Relativa a qué',
   },
 
   cert: {
@@ -71,6 +72,58 @@ const T = {
   },
 
   notas: {
+    'calefaccion': {
+      titulo: 'Por qué la calefacción reseca el aire',
+      descripcion: c => `La calefacción no le quita agua al aire: lo calienta. El de un día de niebla a ${c.tFuera} °C, puesto a ${c.tDentro} °C, se queda en un ${c.hr} de humedad sin perder una gota.`,
+      entrada: () => 'La calefacción no le quita ni una gota al aire. Lo calienta, y basta: la humedad relativa compara el agua que hay con la que habría, a esa temperatura, junto a un charco. Y esa crece muy deprisa.',
+      cuerpo: c => [
+        ['h', 'La misma agua, otro porcentaje'],
+        ['p', `Un día de niebla a ${c.tFuera} °C, el aire de la calle está al ${c.hFuera} de humedad: cada metro cúbico lleva ${c.g} g de agua en vapor, que es el tope a esa temperatura. Ese aire entra en casa y la calefacción lo pone a ${c.tDentro} °C. Nadie le ha quitado agua. Lleva la misma, aunque al calentarse se ha dilatado un ${c.crece} y a cada metro cúbico le tocan ahora ${c.gDentro} g.`],
+        ['p', `Lo que ha cambiado es el otro número de la cuenta. A ${c.tDentro} °C, un metro cúbico de aire con agua de sobra llevaría ${c.tope20} g. La humedad relativa es lo que hay partido por lo que habría: ${c.gDentro} entre ${c.tope20}, [un ${c.hr}](#expo). Del ${c.hFuera} al ${c.hr} sin perder una gota.`],
+        ['fig', 'cajas'],
+        ['h', 'Relativa a qué'],
+        ['p', 'La humedad relativa no dice cuánta agua hay en el aire. Dice qué parte es de la que habría si ese aire llevara un buen rato encima de un charco, a su misma temperatura. Ahí el agua se evapora hasta que vuelve al charco tanta como sale, y el vapor deja de aumentar: eso es el 100 %.'],
+        ['p', `Ese tope depende de la temperatura, y crece muy deprisa: ${c.tope0} g por metro cúbico a 0 °C, ${c.tope10} g a 10 °C, ${c.tope20} g a 20 °C, ${c.tope30} g a 30 °C y ${c.tope40} g a 40 °C. Con cada diez grados se multiplica por entre ${c.vecesMin} y ${c.vecesMax}. Por eso el aire del invierno lleva tan poca agua aunque esté saturado, y por eso basta calentarlo para que el porcentaje se hunda.`],
+        ['fig', 'sube'],
+        ['p', `Se suele decir que el aire caliente «admite» más agua, como una esponja mayor. El aire pinta poco en esto: en una caja de la que se hubiera sacado, el vapor llegaría casi al mismo tope, con menos de un ${c.aire} de diferencia. El equilibrio es entre el agua líquida y su vapor, y el aire solo comparte el sitio.`],
+        ['h', 'La caja cerrada'],
+        ['p', `Se ve mejor encerrando el agua. En una caja cerrada de un metro cúbico, a ${c.t0} °C y con un plato con ${c.agua} g de agua, [${c.aire10} g están en el aire y ${c.plato10} g siguen en el plato](#caja). La humedad es del 100 %. Al calentarla pasa agua del plato al aire, y el porcentaje no se mueve: mientras quede líquido, el vapor está en su tope.`],
+        ['p', `A ${c.fin} °C [el plato se acaba](#fin). Desde ahí la caja se porta como el aire de la casa: los mismos ${c.agua} g en el aire y un tope que sigue subiendo. A 30 °C la humedad es ya del [${c.hr30}](#seca), y a 40 °C, del ${c.hr40}, sin que de la caja haya salido nada.`],
+        ['h', 'Al revés: el cristal que se empaña'],
+        ['p', `Enfriar hace lo contrario. El aire de una habitación a ${c.tInt} °C y al ${c.hInt} lleva ${c.gInt} g por metro cúbico. Si se enfría, el tope baja a su encuentro y lo alcanza [a ${c.td} °C](#rocio): es su punto de rocío. Más frío que eso, sobra agua. Junto a un cristal a ${c.tCristal} °C, [cada metro cúbico de ese aire deja ${c.rocio} g en el vidrio](#cristal).`],
+        ['h', 'Cuánta agua falta'],
+        ['p', `Menos de la que parece. Entre el aire recién calentado y uno al ${c.hInt} hay ${c.falta} g por metro cúbico: en un salón de ${c.salon} metros cúbicos, ${c.vaso} g, un vaso de agua. La pega es que el aire de una casa se renueva, y el que entra de la calle en invierno vuelve a traer muy poca.`],
+        ['p', 'Todo esto son cuentas con el aire en equilibrio y a una atmósfera de presión, hechas con una fórmula de referencia para el agua. La niebla del principio es un ejemplo: en una casa de verdad el aire se mezcla, y recibe el agua de las duchas, de las cazuelas y de quien respira dentro.'],
+        ['p', `En la exposición está ese mismo aire, con un grano por cada ${c.grano} g de agua: [se elige de dónde viene y a qué temperatura se lleva](#expo), y se ve que los granos no cambian mientras el porcentaje sube y baja.`],
+      ],
+      figs: {
+        'cajas': {
+          alt: c => `Dos cajas con granos de agua. En la primera, a ${c.tFuera} °C, todos los sitios tienen su grano: ${c.hFuera}. En la segunda, a ${c.tDentro} °C y algo mayor, están los mismos granos entre muchos sitios vacíos: ${c.hr}.`,
+          pie: c => `Cada grano son ${c.grano} g de agua en un metro cúbico de aire. Los encendidos son los que lleva ese aire, los mismos en una caja y en la otra; los apagados, los que le faltan para tener lo que habría con agua de sobra. La segunda caja es un ${c.crece} mayor: lo que se dilata el aire al calentarlo.`,
+          r: c => ({ fuera: `en la calle, a ${c.tFuera} °C`, dentro: `en casa, a ${c.tDentro} °C`, llena: c.hFuera, queda: c.hr }),
+        },
+        'sube': {
+          alt: c => `Gráfica de los gramos de vapor por metro cúbico que hay con agua de sobra, de 0 a 40 °C: una curva que sube cada vez más deprisa, de ${c.tope0} a ${c.tope40} g. Debajo, una línea casi plana lleva el aire de la calle de ${c.tFuera} a ${c.tDentro} °C y se queda muy lejos de la curva.`,
+          pie: c => `La curva es lo que lleva un metro cúbico de aire con agua de sobra. La otra línea es el aire de la calle al calentarlo: lleva la misma agua y, como se dilata, a cada metro cúbico le toca algo menos. A ${c.tDentro} °C tiene ${c.gDentro} g de los ${c.tope20} g de la curva.`,
+          r: () => ({ curva: 'con agua de sobra', aire: 'el aire de la calle', unidad: 'gramos por metro cúbico' }),
+        },
+      },
+      boton: 'El aire de esta nota, grano a grano: caliéntalo, enfríalo y busca la temperatura a la que empaña.',
+      cifras: c => [
+        [`${c.tope0}, ${c.tope20} y ${c.tope40} g`, `Vapor de agua que hay en un metro cúbico de aire con agua de sobra a 0, 20 y 40 °C, a una atmósfera; a 10 °C son ${c.tope10} g y a 30 °C, ${c.tope30} g. Con cada diez grados se multiplica por entre ${c.vecesMin} y ${c.vecesMax}. Cálculo con la presión de vapor de la formulación IAPWS-IF97 y con el vapor tratado como un gas ideal; un programa de referencia independiente da alrededor de un 0,1 % más.`, 'ref'],
+        [`${c.hr}`, `Humedad relativa del aire que estaba al ${c.hFuera} a ${c.tFuera} °C, una vez a ${c.tDentro} °C y a la misma presión: se dilata un ${c.crece} y pasa de ${c.g} a ${c.gDentro} g por metro cúbico. Es un cálculo sobre un ejemplo, no una medida.`, 'ref'],
+        [`Menos de un ${c.aire}`, 'Lo que añade el aire, a una atmósfera, al vapor que hay en equilibrio con el agua, entre 0 y 40 °C. Es el ajuste de Greenspan a los cálculos de Hyland.', 'ref'],
+        [`${c.fin} °C`, `Temperatura a la que se acaba un plato con ${c.agua} g de agua en una caja cerrada de un metro cúbico; a ${c.t0} °C tiene ${c.aire10} g en el aire y ${c.plato10} g en el plato. Después, ${c.hr30} a 30 °C y ${c.hr40} a 40 °C. Cálculo, con la caja siempre en equilibrio.`, 'ref'],
+        [`${c.td} °C`, `Punto de rocío del aire a ${c.tInt} °C y al ${c.hInt}, que lleva ${c.gInt} g por metro cúbico. Enfriado a ${c.tCristal} °C, deja ${c.rocio} g de cada metro cúbico de partida. Cálculo sobre un ejemplo.`, 'ref'],
+        [`${c.vaso} g`, `Agua que separa el ${c.hr} del ${c.hInt} en ${c.salon} metros cúbicos de aire a ${c.tDentro} °C: ${c.falta} g por metro cúbico. El tamaño del salón es un ejemplo.`, 'est'],
+      ],
+      fuentes: [
+        'IAPWS, «Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam» (Lucerna, 2007): la presión del vapor en equilibrio con el agua líquida, en su ecuación 30.',
+        'L. Greenspan, «Functional equations for the enhancement factors for CO₂-free moist air», _Journal of Research of the National Bureau of Standards_ 80A, 41–44 (1976): lo que añade el aire.',
+        'Organización Meteorológica Mundial, _Guide to Instruments and Methods of Observation_ (OMM n.º 8), edición preliminar de 2018, capítulo 4: a qué se llama humedad relativa y a qué punto de rocío.',
+        'Las cifras son cálculo propio con las funciones de la exposición, y la comprobación del laboratorio las coteja con un programa de referencia independiente, CoolProp. Los ejemplos (la niebla, la habitación, el cristal y el salón) son de esta nota.',
+      ],
+    },
     'imperio': {
       titulo: 'Cuándo empieza un imperio',
       descripcion: c => `De ${c.extremos} principios y finales de estados, en ${c.difieren} las fuentes no dan el mismo año. Muchas veces nadie se equivoca: cuentan cosas distintas.`,
