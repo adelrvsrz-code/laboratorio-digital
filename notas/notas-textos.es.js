@@ -92,7 +92,7 @@ const T = {
         ['h', 'Al revés: el cristal que se empaña'],
         ['p', `Enfriar hace lo contrario. El aire de una habitación a ${c.tInt} °C y al ${c.hInt} lleva ${c.gInt} g por metro cúbico. Si se enfría, el tope baja a su encuentro y lo alcanza [a ${c.td} °C](#rocio): es su punto de rocío. Más frío que eso, sobra agua. Junto a un cristal a ${c.tCristal} °C, [cada metro cúbico de ese aire deja ${c.rocio} g en el vidrio](#cristal).`],
         ['h', 'Cuánta agua falta'],
-        ['p', `Menos de la que parece. Entre el aire recién calentado y uno al ${c.hInt} hay ${c.falta} g por metro cúbico: en un salón de ${c.salon} metros cúbicos, ${c.vaso} g, un vaso de agua. La pega es que el aire de una casa se renueva, y el que entra de la calle en invierno vuelve a traer muy poca.`],
+        ['p', `Menos de la que parece. Entre el aire recién calentado y uno al ${c.hInt} hay algo más de ${c.falta} g por metro cúbico: en un salón de ${c.salon} metros cúbicos, ${c.vaso} g, un vaso de agua. La pega es que el aire de una casa se renueva, y el que entra de la calle en invierno vuelve a traer muy poca.`],
         ['p', 'Todo esto son cuentas con el aire en equilibrio y a una atmósfera de presión, hechas con una fórmula de referencia para el agua. La niebla del principio es un ejemplo: en una casa de verdad el aire se mezcla, y recibe el agua de las duchas, de las cazuelas y de quien respira dentro.'],
         ['p', `En la exposición está ese mismo aire, con un grano por cada ${c.grano} g de agua: [se elige de dónde viene y a qué temperatura se lleva](#expo), y se ve que los granos no cambian mientras el porcentaje sube y baja.`],
       ],
@@ -115,7 +115,7 @@ const T = {
         [`Menos de un ${c.aire}`, 'Lo que añade el aire, a una atmósfera, al vapor que hay en equilibrio con el agua, entre 0 y 40 °C. Es el ajuste de Greenspan a los cálculos de Hyland.', 'ref'],
         [`${c.fin} °C`, `Temperatura a la que se acaba un plato con ${c.agua} g de agua en una caja cerrada de un metro cúbico; a ${c.t0} °C tiene ${c.aire10} g en el aire y ${c.plato10} g en el plato. Después, ${c.hr30} a 30 °C y ${c.hr40} a 40 °C. Cálculo, con la caja siempre en equilibrio.`, 'ref'],
         [`${c.td} °C`, `Punto de rocío del aire a ${c.tInt} °C y al ${c.hInt}, que lleva ${c.gInt} g por metro cúbico. Enfriado a ${c.tCristal} °C, deja ${c.rocio} g de cada metro cúbico de partida. Cálculo sobre un ejemplo.`, 'ref'],
-        [`${c.vaso} g`, `Agua que separa el ${c.hr} del ${c.hInt} en ${c.salon} metros cúbicos de aire a ${c.tDentro} °C: ${c.falta} g por metro cúbico. El tamaño del salón es un ejemplo.`, 'est'],
+        [`${c.vaso} g`, `Agua que separa el ${c.hr} del ${c.hInt} en ${c.salon} metros cúbicos de aire a ${c.tDentro} °C: algo más de ${c.falta} g por metro cúbico. El tamaño del salón es un ejemplo.`, 'est'],
       ],
       fuentes: [
         'IAPWS, «Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam» (Lucerna, 2007): la presión del vapor en equilibrio con el agua líquida, en su ecuación 30.',
