@@ -28,7 +28,7 @@ const T = {
     'elementos': 'La tabla periódica, pintada por procedencias.',
     'reloj': 'En un satélite GPS, 38,6 microsegundos al día.',
     'doce': 'Una cuenta que no cierra, y cómo esconde el hueco cada afinación.',
-    'ondas': 'Dibuja una curva y mira de qué ondas está hecha.',
+    'ondas': 'Dibuja una curva, mira de qué ondas está hecha y por qué una rueda gira al revés en vídeo.',
     'espectro': 'Toda la luz, de la radio a los rayos gamma, y la parte que llega al suelo.',
     'luna': 'La misma fase para todos, girada según desde dónde se mire.',
     'escalas': 'De la longitud de Planck al universo observable, en un solo zoom.',
