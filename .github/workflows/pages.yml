@@ -35,6 +35,7 @@ jobs:
           node --check base/base-errores.js
           node --check base/base-salas.js
           node --check base/base-toque.js
+          node --check base/base-apriete.js
           node --check base/base-pista.js
           node --check base/base-fino.js
           node --check base/base-cifras.js

@@ -57,13 +57,14 @@ const irse = r => r < 0 ? -ENC.sesgo(.5, -r) : ENC.sesgo(.5, r);
    moneda; su, la de la que se tira suelta. Sala 2. se: la semilla; n, a cuánta gente se pregunta; p, la verdad, en %; pais; k,
    cuántas encuestas hay; sel, la que se señala. Sala 3. modo: la tortilla o las urnas; a y b, los dos años que se comparan; sd,
    la semilla de los pares; desde, el tamaño desde el que se cuentan las de verdad; r, cuántas veces más contestan los de un lado.
-   foco: lo que enseña el recorrido; mio: lo que había antes de empezarlo. voz, dicho, oido y eco: ver decir() */
+   foco: lo que enseña el recorrido; mio: lo que había antes de empezarlo; falta: la lectura se escribió sin saber aún lo que ha salido.
+   voz, dicho, oido y eco: ver decir() */
 const S = {
   W: 1, H: 1, mob: false, low: false, ancha: false, vista: 'moneda',
   t: '', ver: false, sm: INICIAL.moneda, su: INICIAL.tira,
   se: INICIAL.encuesta, n: INICIAL.n, p: INICIAL.p, pais: INICIAL.pais, k: INICIAL.k, sel: 0,
   modo: INICIAL.modo, a: INICIAL.a, b: INICIAL.b, sd: INICIAL.dos, desde: INICIAL.desde, r: INICIAL.r,
-  ficha: null, foco: null, raton: null, paso: -1, mio: null, dirty: true, guardar: 0, listo: false, hash: null, voz: 0, dicho: null, oido: ['', []], eco: '', cajas: [0, 0], remide: 0,
+  ficha: null, foco: null, raton: null, paso: -1, mio: null, dirty: true, guardar: 0, listo: false, hash: null, voz: 0, dicho: null, oido: ['', []], eco: '', cajas: [0, 0], remide: 0, falta: false,
 };
 /* Lo que se dibuja, que va detrás de lo que dice el estado hasta alcanzarlo. muro: cuántas series de la moneda han salido, de 0
    a 100; tira, cuántas caras de la tirada suelta; f: hasta cuánta gente (en logaritmos) han llegado las encuestas que salen de
@@ -118,11 +119,11 @@ function losPares() {
 /* Tres disposiciones, las mismas que en encuesta-styles.css: baja (apaisada y con poco alto), en columna (estrecha) y en filas;
    y en filas, si además es ancha, con las cifras a un lado del dibujo. Si aun así el dibujo se queda sin alto, la interfaz se
    aprieta por pasos: cada clase de APRIETO retira algo más (encuesta-styles.css dice qué) y se aplica cuando al dibujo le quedan
-   menos píxeles de los que la acompañan en la lista de su sala, o en BAJO si es la baja. Al cambiar de tamaño, de sala o de parada se empieza de cero;
-   si solo ha cambiado el alto del pie, que es la lectura (apretar === true), no se afloja, para que la interfaz no baile. El
-   aprieto se decide con la lectura entera y después se le quitan las frases que no quepan. En la disposición baja los controles van
-   en una sola línea, y si no caben se retira algo por pasos (ESTRECHA); la cartela del recorrido va al lado del dibujo, en una columna
-   que llega hasta el pie (--pie). */
+   menos píxeles de los que la acompañan en la lista de su sala, o en BAJO si es la baja. Al cambiar de tamaño, de sala o de parada
+   se empieza de cero, y también tras cada cambio (medirDeCero); si solo ha cambiado el alto del pie, que es la lectura (apretar ===
+   true), no se afloja, para que la interfaz no baile. El aprieto se decide con la lectura entera y después se le quitan las frases
+   que no quepan. En la disposición baja los controles van en una sola línea, y si no caben se retira algo por pasos (ESTRECHA); la
+   cartela del recorrido va al lado del dibujo, en una columna que llega hasta el pie (--pie). */
 const cv = $('#scene'), stage = $('#stage'), dock = $('#dock'), arriba = $('.arriba'), cartela = $('#cartela');
 let ctx = cv.getContext('2d'), dpr = 1;
 const APRIETO = ['ap1', 'ap2', 'ap3', 'ap4'], MINIMO = { moneda: [420, 380, 330, 280], encuesta: [390, 350, 300, 250], dos: [400, 360, 310, 260] }, BAJO = [300, 270, 240, 205], ANCHA = 980, ESTRECHA = ['es1', 'es2'], FILAS = $$('.dock .fila');
@@ -140,7 +141,8 @@ function measure(apretar) {
   dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (S.W * S.H)));
   const cw = Math.round(S.W * dpr), ch = Math.round(S.H * dpr);
   if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
-  disponer(); colocar(true); S.dirty = true;
+  /* el montón se coloca de golpe solo si se ha movido de sitio: lo que aún está cayendo, sigue cayendo */
+  const sitio = S.vista + Object.values(G); disponer(); colocar(sitio !== L.sitio); L.sitio = sitio; S.dirty = true;
 }
 
 /* si ese borde ya no está donde se midió */
@@ -585,14 +587,16 @@ function pintar() {
     const l = CORTES.filter(n => n <= habitantes()); rN.max = l.length - 1; txt($('#q-n'), prose(T.f.alcance(muchas(l[0]), T.f.personas(muchas(l[l.length - 1]))))); poner(rN, $('#o-n'), CORTES.indexOf(S.n), T.f.personas(muchas(S.n))); poner(rP, $('#o-p'), S.p, F.pct(S.p / 100)); marcar(CH.paises, S.pais);
   } else { marcar(CH.modos, S.modo); marcar(CH.anos, S.a, S.b); for (const c of CH.anos) c.dataset.de = c.dataset.v === S.a ? 'a' : c.dataset.v === S.b ? 'b' : ''; poner(rD, $('#o-d'), DESDES.indexOf(S.desde), T.f.personas(muchas(S.desde))); poner(rR, $('#o-r'), aMando(S.r), T.f.veces(F.num(Math.abs(S.r)), Math.sign(aMando(S.r)))); }
   if (!(arr && arr.lleva)) { frases = lectura().map(prose); dibujadas = soloDibujo().map(prose); ajustarLectura(); } if (S.ficha) pintarFicha();
-  decir(S.vista !== 'encuesta' || !!sabe());
+  S.falta = S.vista === 'encuesta' && !sabe(); decir(!S.falta);
 }
 /* al cambiar algo: se pone al día la interfaz y se guarda; el dibujo va hacia lo que dice el estado (seguir) */
-function recalc() { V.ya = false; S.dirty = true; pintar(); guardarLuego(); }
+/* lo último es volver a medir de cero; con un mando cogido o las encuestas a medio hacer, al soltarlo o al acabar (base-apriete.js) */
+const medirDeCero = BASEAPRIETE(() => { if (S.listo) measure(); }, () => S.vista === 'encuesta' && !listas());
+function recalc() { V.ya = false; S.dirty = true; pintar(); guardarLuego(); medirDeCero(); }
 /* lo mismo cuando además cambia qué controles hay */
 function rehacer() { pintar(); measure(); recalc(); }
-/* deja todo en su sitio, sin animación */
-function asentar() { V.muro = MONEDA.muro; V.tira = MONEDA.n; V.f = V.g = 9; V.pares = PARES; V.ir = irse(S.r); }
+/* deja todo en su sitio, sin animación; las encuestas del montón, en cuanto se mida */
+function asentar() { V.muro = MONEDA.muro; V.tira = MONEDA.n; V.f = V.g = 9; V.pares = PARES; V.ir = irse(S.r); L.sitio = ''; }
 
 /* a otra sala, por su pestaña o con una tecla: el recorrido, si lo hay, se cierra, y en ella está lo que se hubiera dejado */
 const irSala = v => { cerrarRecorrido(true); setVista(v); };
@@ -763,11 +767,11 @@ function seguir(dt) {
   const ir = irse(S.r); if (V.ir !== ir) { const d = ir - V.ir; V.ir = Math.abs(d) < .02 || ya ? ir : V.ir + d * f(RESORTE.ir); vivo = true; }
   if (S.vista !== 'encuesta') return vivo;
   /* las encuestas: primero se pregunta, y al llegar al corte cada una cae al montón */
-  const fin = Math.log10(S.n), habia = V.f < 9 || subiendo(), o = L.emb; if (V.f < 9) { V.f += (fin - LG9) * dt / DURA.cien; if (V.f >= fin || ya) V.f = 9; vivo = true; }
+  const fin = Math.log10(S.n), o = L.emb; if (V.f < 9) { V.f += (fin - LG9) * dt / DURA.cien; if (V.f >= fin || ya) V.f = 9; vivo = true; }
   if (V.g < 9) { V.g += (fin - LG9) * dt / DURA.una; vivo = true; if (V.g >= fin || ya) { V.g = 9; const i = S.k - 1, h = encuestas()[i], j = fila(S.n); h.sigue(S.n); V.px[i] = enX(o, clamp(seVa(h, j), -EMBUDO.puntos, EMBUDO.puntos)); V.py[i] = enY(o, S.n); } }
-  const antes = listas(); if (!tejer(Math.min(fila(S.n), filaHasta(V.f)), ya ? 1e9 : TEJE)) vivo = true; colocar(false);
+  if (!tejer(Math.min(fila(S.n), filaHasta(V.f)), ya ? 1e9 : TEJE)) vivo = true; colocar(false);
   if (listas()) for (let i = 0; i < capa.k; i++) for (const [p, m, q] of [[V.px, M.x, RESORTE.x], [V.py, M.y, RESORTE.y]]) { const d = m[i] - p[i]; if (d) { p[i] = Math.abs(d) < .3 || ya ? m[i] : p[i] + d * f(q); vivo = true; } }
-  if (habia && !(V.f < 9 || subiendo()) || !antes && listas()) { pintar(); vivo = true; }                                  /* ya se puede decir lo que ha salido */
+  if (S.falta && sabe()) { pintar(); vivo = true; }                                                    /* ya se puede decir lo que ha salido */
   return vivo;
 }
 let previo = 0;

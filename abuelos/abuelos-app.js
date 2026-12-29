@@ -104,7 +104,9 @@ function derivar() {
     if (S.ph >= 2 ** S.kh) S.ph = -1;
   }
 }
-function recalc() { if (S.listo) quitarPista(); derivar(); S.dirty = true; pintar(); guardarLuego(); }
+/* lo último de cada cambio es volver a medir de cero; con un mando cogido, al soltarlo (base-apriete.js) */
+const medirDeCero = BASEAPRIETE(() => { if (S.listo) measure(); });
+function recalc() { if (S.listo) quitarPista(); derivar(); S.dirty = true; pintar(); guardarLuego(); medirDeCero(); }
 /* lleva el eje a otra amplitud; con `suave`, pasando por las intermedias */
 function irZ(z, suave) {
   z = clamp(z, EJE.min, EJE.lejos);
@@ -127,10 +129,10 @@ function lugar(ids, p) { let a = 0, b = ids.length - 1; while (a <= b) { const m
 /* Tres disposiciones, las mismas que en abuelos-styles.css: baja (apaisada y con poco alto), en columna (estrecha) y
    en filas. Si aun así el dibujo se queda sin alto, la interfaz se aprieta por pasos: cada clase de APRIETO retira
    algo más (abuelos-styles.css dice qué) y se aplica cuando al dibujo le quedan menos píxeles de los que la
-   acompañan en la lista de su sala. Al cambiar de tamaño, de vista o de parada se empieza de cero; si solo ha
-   cambiado el alto del pie, que es la lectura (apretar === true), no se afloja, para que la interfaz no baile. En el
-   recorrido el paso 4 quita la cabecera y sube la cartela, y «Siguiente» se iría de debajo del dedo en una parada sí y
-   otra no: ahí se aguanta CON_CARTELA píxeles más.
+   acompañan en la lista de su sala. Al cambiar de tamaño, de vista o de parada se empieza de cero, y también tras cada
+   cambio (medirDeCero); si solo ha cambiado el alto del pie, que es la lectura (apretar === true), no se afloja, para
+   que la interfaz no baile. En el recorrido el paso 4 quita la cabecera y sube la cartela, y «Siguiente» se iría de
+   debajo del dedo en una parada sí y otra no: ahí se aguanta CON_CARTELA píxeles más.
    En la disposición baja la cartela del recorrido no va encima del dibujo sino a su lado, en una columna que llega
    hasta el pie (--pie), y el dibujo acaba donde ella empieza. */
 const cv = $('#scene'), ctx = cv.getContext('2d'), stage = $('#stage'), dock = $('#dock'), arriba = $('.arriba'), cartela = $('#cartela'), LEC = { a: $('#lec-a'), t: $('#lec-t'), d: $('#lec-d') };

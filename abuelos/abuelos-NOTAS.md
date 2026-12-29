@@ -159,6 +159,12 @@ Todas las cifras coinciden con su fuente. Cambiaron tres frases que le hacían d
 - **Los cromosomas pintados «representan» los tuyos.** La parada decía «son los tuyos», y la misma página avisa de que cada tirada es un reparto posible, no el tuyo. Cambia en los dos idiomas (*stand for yours*). La parada se midió en seis tamaños al lado de la publicada: en español la cartela gana un renglón en un móvil de 320 × 568, en inglés queda igual en los seis, y nada rebosa donde no rebosaba ya.
 - **En inglés, *runs* donde se habla de repetir la simulación.** La nota del modelo dice «over 200 runs of this exhibit». El botón sigue siendo *Another draw*, y una tirada, *draw*: es el azar de un reparto, y así se entiende.
 
+### La misma dirección, lo mismo que en una visita nueva (29 de diciembre de 2026)
+
+Donde al dibujo le falta alto, la interfaz se aprieta por pasos, y nada la aflojaba después: una escena podía verse más apretada que la misma recién abierta. Se vio ese día en Por qué el cielo es azul y en El censo de tu cuerpo, y el autor dijo que sí a llevar el arreglo a las quince que tenían el mismo código. Lo lleva la base (`base/base-apriete.js`): se mide de cero con cada cambio y, con algo en la mano o en marcha, al soltarlo o al pararse. Cómo y por qué, en «Apretar y aflojar», en el README.
+
+- **Aquí no se vio fallar**, en 2 016 cambios al azar de la página publicada, a catorce tamaños y en los dos idiomas; en la nueva, tampoco. Se pone igual, para que una frase nueva o un tamaño que nadie ha mirado no lo traigan sin que se note.
+
 ## Qué está contrastado y qué no
 
 Leído el 16 de diciembre de 2026, salvo que se diga otra cosa.

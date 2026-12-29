@@ -120,18 +120,21 @@ function derivar() {
 }
 /* al cambiar algo: se deduce lo demás, se reparte otra vez el hueco (en la sala 2 cada mapa tiene sus proporciones)
    y se pone al día la interfaz. Quien ya ha cambiado algo no necesita la pista del principio */
-function recalc() { derivar(); disponer(); S.dirty = true; pintar(); if (S.listo) quitarPista(); guardarLuego(); }
+/* lo último de cada cambio es volver a medir de cero; con un mando cogido, al soltarlo (base-apriete.js) */
+const medirDeCero = BASEAPRIETE(() => { if (S.listo) measure(); });
+function recalc() { derivar(); disponer(); S.dirty = true; pintar(); if (S.listo) quitarPista(); guardarLuego(); medirDeCero(); }
 
 /* ---------- medidas ---------- */
 /* Tres disposiciones, las mismas que en mapa-styles.css: baja (apaisada y con poco alto), en columna (estrecha) y
    en filas. Si aun así el dibujo se queda sin alto, la interfaz se aprieta por pasos: cada clase de APRIETO retira
    algo más (mapa-styles.css dice qué) y se aplica cuando al dibujo le quedan menos píxeles de los que la acompañan
-   en la lista de su sala. Al cambiar de tamaño, de sala o de parada se empieza de cero; si solo ha cambiado el alto
-   del pie, que es la lectura (apretar === true), no se afloja, para que la interfaz no baile mientras se mueve un
-   control. El aprieto se decide con la lectura entera y después se le quitan las frases que no quepan en las líneas
-   que le deje. En la disposición baja la cartela del recorrido no va encima del dibujo sino a su lado, en una
-   columna que llega hasta el pie (--pie), y el dibujo acaba donde ella empieza. Los márgenes del dibujo salen de
-   los de la cabecera, que ya cuentan con la zona segura de las pantallas con muesca. */
+   en la lista de su sala. Al cambiar de tamaño, de sala o de parada se empieza de cero, y también tras cada cambio
+   (medirDeCero); si solo ha cambiado el alto del pie, que es la lectura (apretar === true), no se afloja, para que
+   la interfaz no baile mientras se mueve un control. El aprieto se decide con la lectura entera y después se le
+   quitan las frases que no quepan en las líneas que le deje. En la disposición baja la cartela del recorrido no va
+   encima del dibujo sino a su lado, en una columna que llega hasta el pie (--pie), y el dibujo acaba donde ella
+   empieza. Los márgenes del dibujo salen de los de la cabecera, que ya cuentan con la zona segura de las pantallas
+   con muesca. */
 const cv = $('#scene'), ctx = cv.getContext('2d'), stage = $('#stage'), dock = $('#dock'), arriba = $('.arriba'), cartela = $('#cartela');
 const APRIETO = ['ap1', 'ap2', 'ap3', 'ap4'], MINIMO = { pieza: [430, 400, 300, 200], precio: [380, 350, 250, 150], cascara: [400, 370, 290, 200] };
 let dpr = 1;

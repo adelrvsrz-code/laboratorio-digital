@@ -60,7 +60,9 @@ function derivar() {
   D.r = HUM.escenaAire(S.t1, S.h1, S.t2, TEMP.paso, GRANO);
   D.caso = (CASOS.find(k => k.t1 === S.t1 && k.h1 === S.h1 && k.t2 === S.t2) || {}).id || null;
 }
-function recalc() { derivar(); S.dirty = true; pintar(); guardarLuego(); }
+/* lo último de cada cambio es volver a medir de cero; con un mando cogido, al soltarlo (base-apriete.js) */
+const medirDeCero = BASEAPRIETE(() => { if (S.listo) measure(); });
+function recalc() { derivar(); S.dirty = true; pintar(); guardarLuego(); medirDeCero(); }
 
 /* ---------- medidas ---------- */
 /* Tres disposiciones, las mismas que en humedad-styles.css: baja (apaisada y con poco alto), en columna (estrecha) y en

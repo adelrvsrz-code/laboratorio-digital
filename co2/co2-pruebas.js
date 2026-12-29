@@ -46,6 +46,7 @@ module.exports = {
     'molecula&y=20&c=1': 'quedan 28 ± 7 granos de más, pero solo unos 8 de los tuyos',
     'mar&ppm=560&modo=caliza': 'se quedan unos 7 de cada 100',
   },
+  marcha: ['#b-play', '[aria-pressed="true"]'],
   vuelve: true,
   propias: {
     /* en un móvil más bajo que el de siempre, la frase de la caliza no cabe: se dice la corta, y no nada */

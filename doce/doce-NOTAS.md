@@ -204,6 +204,13 @@ Lo que le cuesta al dibujo, en píxeles de alto (antes y después):
 
 A cambio, a 390 × 664 «partes iguales» gana la lupa, que antes no cabía. Con el recorrido abierto, el dibujo de un móvil de pie se queda como estaba o gana: a 390 × 844, de 269 a 322 en la parada de las doce quintas.
 
+### La misma dirección, lo mismo que en una visita nueva (29 de diciembre de 2026)
+
+Donde al dibujo le falta alto, la interfaz se aprieta por pasos, y nada la aflojaba después: una escena podía verse más apretada que la misma recién abierta. Se vio ese día en Por qué el cielo es azul y en El censo de tu cuerpo, y el autor dijo que sí a llevar el arreglo a las quince que tenían el mismo código. Lo lleva la base (`base/base-apriete.js`): se mide de cero con cada cambio y, con algo en la mano o en marcha, al soltarlo o al pararse. Cómo y por qué, en «Apretar y aflojar», en el README.
+
+- **Aquí no se vio fallar**, en 2 016 cambios al azar de la página publicada, a catorce tamaños y en los dos idiomas; en la nueva, tampoco. Se pone igual, para que una frase nueva o un tamaño que nadie ha mirado no lo traigan sin que se note.
+- **«Sonido» también mide.** Cambia lo que dicen la lectura y la línea de lo que se oye, y no pasa por `recalc`: lo pide él (`sonar`).
+
 ## Qué es exacto y qué no
 
 - **Exacto.** Las razones, los cents, las comas, los pasos de las escalas, los errores de las partes iguales, los intervalos de cada afinación y la frecuencia de cada batido, para notas cuyos armónicos son múltiplos exactos de su frecuencia.
@@ -256,7 +263,7 @@ A cambio, a 390 × 664 «partes iguales» gana la lupa, que antes no cabía. Con
 - La cartela de lado se ajusta a su texto en Chrome; en un navegador que no aplique `align-self` a las cajas con posición fija ocupará toda la columna, con hueco debajo del texto.
 - En ventanas pequeñas que no son un móvil (hasta 540 px de ancho y 430 de alto), con el recorrido abierto al dibujo le quedan menos de 100 px.
 - Los márgenes para pantallas con muesca están escritos pero no probados en un aparato con muesca.
-- Mientras se mueve un control la interfaz no se afloja, como en Suma de ondas.
+- Mientras se mueve un control la interfaz no se afloja, como en Suma de ondas; al soltarlo, sí, desde el 29 de diciembre de 2026.
 - En móvil la fila de intervalos se desplaza de lado, sin indicio de que hay más.
 - Sin red se usa la tipografía del sistema.
 - No hay botón para copiar el enlace. «Empezar de nuevo» no se puede deshacer.

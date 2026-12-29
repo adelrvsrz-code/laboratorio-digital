@@ -10,7 +10,7 @@ require('../base/base-build.js').buildAll({
   texts: lang => 'abuelos-textos.' + lang + '.js',
   parts: {
     CSS: ['abuelos-styles.css', '../base/base-idioma.css', '../base/base-errores.css'],
-    BASE: ['../base/base-fmt.js', '../base/base-idioma.js', '../base/base-errores.js'],
+    BASE: ['../base/base-fmt.js', '../base/base-apriete.js', '../base/base-idioma.js', '../base/base-errores.js'],
     MAT: ['../base/base-azar.js', 'abuelos-mat.js'], DATA: 'abuelos-data.js', APP: 'abuelos-app.js',
     HITOS: hitos,                                                /* los sucesos de «Hace cuánto» que caen en el eje de la sala 1 */
   },

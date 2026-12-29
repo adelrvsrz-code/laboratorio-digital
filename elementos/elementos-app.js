@@ -83,8 +83,9 @@ const porParte = segs => segs.slice().sort((a, b) => b.p - a.p);        /* de la
 /* Tres disposiciones, las mismas que en elementos-styles.css: baja (apaisada y con poco alto), en columna (estrecha)
    y en filas. Si aun así el dibujo se queda sin alto, la interfaz se aprieta por pasos: cada clase de APRIETO retira
    algo más (elementos-styles.css dice qué) y se aplica cuando al dibujo le quedan menos píxeles de los que la
-   acompañan. Al cambiar de tamaño, de vista o de parada se empieza de cero; si solo ha cambiado el alto del pie, que
-   es la lectura (apretar === true), no se afloja, para que la interfaz no baile mientras se elige.
+   acompañan. Al cambiar de tamaño, de vista o de parada se empieza de cero, y también tras cada cambio (medirDeCero);
+   si solo ha cambiado el alto del pie, que es la lectura (apretar === true), no se afloja, para que la interfaz no
+   baile mientras se elige.
    En la disposición baja la cartela del recorrido no va encima del dibujo sino a su derecha, en una columna que llega
    hasta el pie (--pie), y el dibujo acaba donde ella empieza. */
 const cv = $('#scene'), ctx = cv.getContext('2d'), stage = $('#stage'), dock = $('#dock'), arriba = $('.arriba'), cartela = $('#cartela');
@@ -487,7 +488,9 @@ function pintar() {
   frases = lectura().map(f => f.map(prose)); dibujadas = soloDibujo().map(prose); ajustarLectura();
   decir(frases.map(f => f[0]).join(' '));
 }
-function recalc() { S.dirty = true; pintar(); guardarLuego(); }
+/* lo último de cada cambio es volver a medir de cero; con un mando cogido, al soltarlo (base-apriete.js) */
+const medirDeCero = BASEAPRIETE(() => { if (S.listo) measure(); });
+function recalc() { S.dirty = true; pintar(); guardarLuego(); medirDeCero(); }
 
 /* La ficha: lo que se sabe del elemento elegido o, si no hay ninguno, de la fragua elegida. */
 function abrirFicha() {
@@ -734,7 +737,7 @@ if (window.ResizeObserver) {
    plano, que no dibuja hasta que se mira), ese dibujo sale con la tipografía de reserva y `fonts.ready` ya ha pasado.
    Por eso se vuelve a medir y a dibujar cada vez que termina de cargarse alguna, no solo la primera vez. */
 if (document.fonts) {
-  const alCargar = () => { measure(true); };
+  const alCargar = () => { measure(); };
   if (document.fonts.ready) document.fonts.ready.then(alCargar);
   if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', alCargar);
 }

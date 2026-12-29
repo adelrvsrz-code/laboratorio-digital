@@ -99,6 +99,13 @@ Las que tomé por mi cuenta y el autor no ha confirmado llevan «(sin confirmar)
 20. **La ayuda explica el paso que no es de medio grado.** La misma revisión: «el deslizador vale 22,5 y la página muestra 22,4 sin explicarlo». El 22,5 es la casilla del mando, que no se ve: lo que se lee a su lado y lo que oye quien no lo ve (`aria-valuetext`) es 22,4 °C, y la lectura dice que ahí se acaba el plato. Faltaba decir por qué entre 22 °C y 23 °C hay un paso de cuatro décimas: lo dice la ayuda, con ese ejemplo, que la comprobación recalcula.
 21. **Lo que esa revisión pedía y se queda como estaba.** La dirección guarda solo la sala abierta: es la regla de la casa («el hash dice lo que se ve, y solo lo de la sala abierta»); lo que el visitante dejó en la otra lo guarda su navegador, no el enlace. Y no hay tercera sala: la revisión daba por hecha una sala «Tu casa», con rocío, cristal, moho y ropa tendida, que no se podía abrir. No existe ni ha existido: ni en la página publicada (texto visible, texto escondido, nombres accesibles y lo que se anuncia), ni en el resto del sitio, ni en las fuentes, ni en el plan. `#casa` abre la sala 1 porque es una dirección que no vale, y se corrige. Lo único que se llama «casa» es el rótulo de la segunda caja en el ejemplo de la calefacción («en casa, a 20 °C»), y lo práctico que hay son los cuatro ejemplos de la sala 2; de moho y de ropa tendida la página no dice nada.
 
+### La misma dirección, lo mismo que en una visita nueva (29 de diciembre de 2026)
+
+Donde al dibujo le falta alto, la interfaz se aprieta por pasos, y nada la aflojaba después: una escena podía verse más apretada que la misma recién abierta. Se vio ese día en Por qué el cielo es azul y en El censo de tu cuerpo, y el autor dijo que sí a llevar el arreglo a las quince que tenían el mismo código. Lo lleva la base (`base/base-apriete.js`): se mide de cero con cada cambio y, con algo en la mano o en marcha, al soltarlo o al pararse. Cómo y por qué, en «Apretar y aflojar», en el README.
+
+- **Aquí no se vio fallar**, en 1 344 cambios al azar de la página publicada, a catorce tamaños y en los dos idiomas; en la nueva, tampoco. Se pone igual, para que una frase nueva o un tamaño que nadie ha mirado no lo traigan sin que se note.
+- La lectura tiene aquí el alto fijo en cada paso del apriete (decisión 12), y por eso era difícil que pasara.
+
 ### Cambios respecto al plan
 
 - El porcentaje con un decimal junto a los extremos (decisión 9) y la excepción de la casilla justa (decisión 8) no estaban en el plan: salieron de la comprobación.

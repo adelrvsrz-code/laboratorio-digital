@@ -80,14 +80,17 @@ function derivar() {
   D.lupa = bonito(Math.max(LUPA.min, LUPA.holgura * (S.rx === 'real' ? D.err : Math.max(D.err, 2.1 * FIS.C * D.dt))), [1, 1.5, 2, 3, 5, 7.5]);
   if (reduced) { R.T = DIA; R.d = D.r.neto * DIA; }               /* sin movimiento: lo que marcan al cabo de un día */
 }
-function recalc() { derivar(); S.dirty = true; pintar(); guardarLuego(); }
+/* lo último de cada cambio es volver a medir de cero; con un mando cogido, al soltarlo (base-apriete.js) */
+const medirDeCero = BASEAPRIETE(() => { if (S.listo) measure(); });
+function recalc() { derivar(); S.dirty = true; pintar(); guardarLuego(); medirDeCero(); }
 
 /* ---------- medidas ---------- */
 /* Tres disposiciones, las mismas que en reloj-styles.css: baja (apaisada y con poco alto), en columna (estrecha) y en
    filas. Si aun así el dibujo se queda sin alto, la interfaz se aprieta por pasos: cada clase de APRIETO retira algo
    más (reloj-styles.css dice qué) y se aplica cuando al dibujo le quedan menos píxeles de los que la acompañan. Al
-   cambiar de tamaño, de vista o de parada se empieza de cero; si solo ha cambiado el alto del pie, que es la lectura
-   (apretar === true), no se afloja, para que la interfaz no baile mientras se mueve un control.
+   cambiar de tamaño, de vista o de parada se empieza de cero, y también tras cada cambio (medirDeCero); si solo ha
+   cambiado el alto del pie, que es la lectura (apretar === true), no se afloja, para que la interfaz no baile
+   mientras se mueve un control.
    En la disposición baja la cartela del recorrido no va encima del dibujo sino a su derecha, en una columna que
    llega hasta el pie (--pie), y el dibujo acaba donde ella empieza. Los márgenes del dibujo salen de los de la
    cabecera, que ya cuentan con la zona segura de las pantallas con muesca. */
@@ -503,7 +506,7 @@ function setVista(v) {
   sincronizar(); derivar(); pintar(); measure(); recalc();
 }
 function enHora() { if (!reduced) { R.T = 0; R.d = 0; } S.dirty = true; }
-function pausar(on) { S.pausa = !reduced && on; S.dirty = true; pintar(); }
+function pausar(on) { S.pausa = !reduced && on; S.dirty = true; pintar(); medirDeCero(); }
 
 /* ---------- recorrido guiado ---------- */
 /* Cada parada pone su sala y lo que haga falta de ella, y los relojes empiezan en hora. Es un paseo: al abrirlo se aparta lo que

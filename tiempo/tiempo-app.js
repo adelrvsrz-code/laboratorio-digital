@@ -96,7 +96,9 @@ function derivar() {
   if (!DE[S.o]) S.o = ORIGENES[0];
   Q.T0 = DE[S.o].t; Q.niv = TMP.niveles(S.u);
 }
-function recalc() { derivar(); S.dirty = true; pintar(); if (S.listo) quitarPista(); guardarLuego(); }
+/* lo último de cada cambio es volver a medir de cero; con un mando cogido, al soltarlo (base-apriete.js) */
+const medirDeCero = BASEAPRIETE(() => { if (S.listo) measure(); });
+function recalc() { derivar(); S.dirty = true; pintar(); if (S.listo) quitarPista(); guardarLuego(); medirDeCero(); }
 /* lo que falta para el final, en segundos comprimidos, cuando ocurre algo de hace t años */
 const resto = t => TMP.comprimir(t, Q.T0, Q.niv[0].L);
 /* lleva la línea a otra vista; con `suave`, pasando por las intermedias */
@@ -115,10 +117,10 @@ const verSuceso = (e, z) => irA(e.lt, Math.max(z || Math.min(destino().z, EJE.ir
 /* Tres disposiciones, las mismas que en tiempo-styles.css: baja (apaisada y con poco alto), en columna (estrecha) y
    en filas. Si aun así el dibujo se queda sin alto, la interfaz se aprieta por pasos: cada clase de APRIETO retira
    algo más (tiempo-styles.css dice qué) y se aplica cuando al dibujo le quedan menos píxeles de los que la
-   acompañan en la lista de su sala. Al cambiar de tamaño, de vista o de parada se empieza de cero; si solo ha
-   cambiado el alto del pie, que es la lectura (apretar === true), no se afloja, para que la interfaz no baile.
-   En la disposición baja la cartela del recorrido no va encima del dibujo sino a su derecha, en una columna que
-   llega hasta el pie (--pie), y el dibujo acaba donde ella empieza. */
+   acompañan en la lista de su sala. Al cambiar de tamaño, de vista o de parada se empieza de cero, y también tras
+   cada cambio (medirDeCero); si solo ha cambiado el alto del pie, que es la lectura (apretar === true), no se
+   afloja, para que la interfaz no baile. En la disposición baja la cartela del recorrido no va encima del dibujo
+   sino a su derecha, en una columna que llega hasta el pie (--pie), y el dibujo acaba donde ella empieza. */
 const cv = $('#scene'), ctx = cv.getContext('2d'), stage = $('#stage'), dock = $('#dock'), arriba = $('.arriba'), cartela = $('#cartela');
 const APRIETO = ['ap1', 'ap2', 'ap3', 'ap4'], MINIMO = { linea: [230, 215, 200, 170], ano: [240, 225, 205, 170] };
 let dpr = 1;

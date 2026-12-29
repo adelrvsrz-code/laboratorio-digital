@@ -11,7 +11,7 @@ require('../base/base-build.js').buildAll({
   texts: lang => 'cielo-textos.' + lang + '.js',
   parts: {
     CSS: ['cielo-styles.css', '../base/base-idioma.css', '../base/base-errores.css', '../base/base-controles.css'],
-    BASE: ['../base/base-fmt.js', '../base/base-idioma.js', '../base/base-errores.js'],
+    BASE: ['../base/base-fmt.js', '../base/base-apriete.js', '../base/base-idioma.js', '../base/base-errores.js'],
     FIS: ['../base/base-atm.js', 'cielo-fis.js'],
     DATA: ['cielo-tablas.js', 'cielo-data.js'],
     APP: 'cielo-app.js',

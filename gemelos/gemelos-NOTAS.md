@@ -117,6 +117,13 @@ Aquella exposición enlaza con esta desde su ayuda, y el autor dio el sí al cam
 - **La ayuda acaba con un enlace a la otra exposición.** Lo que cada gemelo ve del otro es luz que salió antes (los destellos de la sala 2), y de eso va aquella: de qué Tierra llega hoy a cada distancia. Va en la ayuda, detrás de lo que es exacto y lo que no, y no en el dibujo ni en el pie: ninguna escena de aquí es un lugar de allí, así que el enlace lleva a su escena de partida, sin hash. Dice «Lo que cada gemelo ve del otro es luz que salió antes. Qué Tierra llega hoy a cada distancia, y qué haría falta para verla, está en otra exposición: Qué verían hoy de nosotros». El nombre es el que la otra se da a sí misma en cada idioma, y la comprobación lo exige. La dirección la pone el ensamblado (`{{EXPO:mirada}}` en la plantilla y `vecinas` en el build).
 - **La página ya no se lleva los enlaces de la ayuda.** Al arrancar reescribe los párrafos de la ayuda para poner en las cifras el espacio de los miles y el del tanto por ciento (`prose`), y lo hace con `textContent`: un párrafo con un enlace se quedaba en texto corrido, y el enlace desaparecía sin que nada lo avisara. El párrafo del enlace lleva la clase `lee` y la reescritura se lo salta, como en «Qué verían hoy de nosotros»; no tiene cifras. La comprobación exige que la excepción siga en el código, y una prueba propia abre la ayuda en un navegador y sigue el enlace.
 
+### La misma dirección, lo mismo que en una visita nueva (29 de diciembre de 2026)
+
+Donde al dibujo le falta alto, la interfaz se aprieta por pasos, y nada la aflojaba después: una escena podía verse más apretada que la misma recién abierta. Se vio ese día en Por qué el cielo es azul y en El censo de tu cuerpo, y el autor dijo que sí a llevar el arreglo a las quince que tenían el mismo código. Lo lleva la base (`base/base-apriete.js`): se mide de cero con cada cambio y, con algo en la mano o en marcha, al soltarlo o al pararse. Cómo y por qué, en «Apretar y aflojar», en el README.
+
+- **Qué se quedaba apretado.** De 1 344 cambios al azar, a catorce tamaños y en los dos idiomas, 28 dejaban la página más apretada que recién abierta, en móviles pequeños (360 × 560 y 375 × 548) y en una ventana baja (900 × 560). A 375 × 548, al volver a «Reloj óptico» desde otra velocidad, a la lectura le faltaba «La medida es de 2010». Ahora, ninguno.
+- **Parar los relojes también mide.** La pausa no pasa por `recalc`: lo pide ella (`pausar`).
+
 ## Qué es exacto y qué no
 
 Contrastado el 13 de diciembre de 2026 salvo donde se dice.
@@ -189,4 +196,4 @@ Los guiones con que se hicieron no están en el repositorio.
 - El reloj de luz visto desde el que pasa: el mismo dibujo con los papeles cambiados.
 - Las hipérbolas de tiempo propio constante en el diagrama, para ver por dónde se mueven los cumpleaños al cambiar de punto de vista.
 - Los muones de la atmósfera como sala propia, y un viaje a 1 g con dos calendarios: los otros dos enfoques que se propusieron.
-- Extraer a `base/` el recorrido y el apriete por pasos, que ya van copiados cuatro veces.
+- Extraer a `base/` el recorrido y el apriete por pasos, que ya van copiados cuatro veces. (Cuándo se vuelve a medir de cero ya está, en `base/base-apriete.js`.)

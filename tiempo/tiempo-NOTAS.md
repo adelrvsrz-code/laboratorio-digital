@@ -146,6 +146,12 @@ Aquella exposición lee de esta sus sucesos y la enlaza desde su ayuda. El autor
 
 Las pruebas propias son dos más. Una mira que la pastilla no salga en las dos fichas de antes del sistema solar y que salga, con la dirección de su suceso, en cuatro de las otras, también al pasar de una ficha a otra con sus flechas; y la sigue: se llega a la otra exposición, en el mismo idioma, con ese suceso seguido y nombrado. La otra mide punto a punto, como las de la casa, todo lo que se pulsa en seis fichas (sin pastilla, con una y con dos) y en cuatro tamaños, con la fila de botones entera y partida. Los 48 enlaces, uno a uno, los valida la comprobación. Estropeadas a propósito de nueve maneras, una cada vez, las nueve se ven: el enlace en todas las fichas, el que no cambia con la ficha, el que lleva a un lugar, las tres separaciones de antes, la plantilla sin él, el nombre de la otra exposición mal escrito y el build sin la vecina.
 
+### La misma dirección, lo mismo que en una visita nueva (29 de diciembre de 2026)
+
+Donde al dibujo le falta alto, la interfaz se aprieta por pasos, y nada la aflojaba después: una escena podía verse más apretada que la misma recién abierta. Se vio ese día en Por qué el cielo es azul y en El censo de tu cuerpo, y el autor dijo que sí a llevar el arreglo a las quince que tenían el mismo código. Lo lleva la base (`base/base-apriete.js`): se mide de cero con cada cambio y, con algo en la mano o en marcha, al soltarlo o al pararse. Cómo y por qué, en «Apretar y aflojar», en el README.
+
+- **Aquí no se vio fallar**, en 1 296 cambios al azar de la página publicada, a catorce tamaños y en los dos idiomas; en la nueva, tampoco. Se pone igual, para que una frase nueva o un tamaño que nadie ha mirado no lo traigan sin que se note.
+
 ## Qué está contrastado y qué no
 
 Contrastado el 15 de diciembre de 2026, leyendo la cifra en la fuente o en su resumen publicado. `tiempo-check.js` vuelve a teclear estas fechas (`FUENTE`, `INTERVALO`, `REDONDA`) y la cifra de la tabla para el final del Cretácico (`TABLA_KPG`).

@@ -125,6 +125,13 @@ El autor pasó un informe de diseño con diez puntos y una lista de calcos del i
 
 Cómo se probó todo esto, en «Pruebas de la revisión».
 
+### La misma dirección, lo mismo que en una visita nueva (29 de diciembre de 2026)
+
+Donde al dibujo le falta alto, la interfaz se aprieta por pasos, y nada la aflojaba después: una escena podía verse más apretada que la misma recién abierta. Se vio ese día en Por qué el cielo es azul y en El censo de tu cuerpo, y el autor dijo que sí a llevar el arreglo a las quince que tenían el mismo código. Lo lleva la base (`base/base-apriete.js`): se mide de cero con cada cambio y, con algo en la mano o en marcha, al soltarlo o al pararse. Cómo y por qué, en «Apretar y aflojar», en el README.
+
+- **Qué se quedaba apretado.** De 1 344 cambios al azar, a catorce tamaños y en los dos idiomas, 6 dejaban la página más apretada que recién abierta, en el móvil más pequeño (320 × 480), sin que cambiara nada de lo que se lee. Ahora, ninguno.
+- **Parar los relojes también mide.** La pausa no pasa por `recalc`: lo pide ella (`pausar`).
+
 ## Qué es exacto y qué no
 
 | Dato | Nivel | Fuente | Contrastado |

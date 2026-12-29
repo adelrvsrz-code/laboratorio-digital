@@ -14,7 +14,7 @@ require('../base/base-build.js').buildAll({
   texts: lang => 'mirada-textos.' + lang + '.js',
   parts: {
     CSS: ['mirada-styles.css', '../base/base-idioma.css', '../base/base-errores.css', '../base/base-controles.css'],
-    BASE: ['../base/base-fmt.js', '../base/base-idioma.js', '../base/base-errores.js'],
+    BASE: ['../base/base-fmt.js', '../base/base-apriete.js', '../base/base-idioma.js', '../base/base-errores.js'],
     COSMOS: '../base/base-cosmos.js',
     TIEMPO: '../tiempo/tiempo-mat.js',
     GEO: ['../luna/luna-mapa.js', '../luna/luna-render.js'],

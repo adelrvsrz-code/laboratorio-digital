@@ -1,7 +1,7 @@
 /* Comprueba la base compartida sin navegador: los formateadores de base-fmt.js en cada idioma, el extractor de
    cifras de base-cifras.js, la cabecera, la comprobación y el mapa de base-sitio.js, el enlace entre exposiciones
    de base-build.js, la atmósfera de referencia de base-atm.js, el universo de referencia de base-cosmos.js, el azar con
-   semilla de base-azar.js y, en cada
+   semilla de base-azar.js, cuándo mide de cero la interfaz que se aprieta (base-apriete.js) y, en cada
    exposición, las teclas que deja al navegador, los sitios que cubre base-toque.js, que el nombre de cada sala la abra
    (base-salas.js), los nombres de sus iconos
    (base-controles.css), que lo elegido cambie de color sin fundido, la región que habla a quien no ve la página y que los miles se
@@ -629,6 +629,61 @@ let nToq = 0; const toq = (ok, ...a) => { nToq++; if (!ok) fail('toque:', ...a);
   }
 }
 
+/* ---------- la interfaz que se aprieta también se afloja (base-apriete.js) ---------- */
+/* Se ejecuta sin navegador, con una ventana fingida que lleva su reloj y sus fotogramas: un cambio de una vez mide de cero en el acto, y con algo en
+   la mano, o andando, una sola vez, al soltarlo o al pararse. Y se mira, exposición por exposición, que la que se aprieta pida la pieza y la llame
+   donde acaban sus cambios. Que en cada una se vea lo que tiene que verse lo miran las pruebas en el navegador (apriete, en base-pruebas.js). */
+let nApr = 0; const apr = (ok, ...a) => { nApr++; if (!ok) fail('apriete:', ...a); };
+{
+  const codigo = fs.readFileSync(path.join(__dirname, 'base-apriete.js'), 'utf8'), raiz = path.join(__dirname, '..');
+  /* veces: cuántas se ha medido; pasa(ev, e): llega algo a la ventana; cuadro(ms): pasa ese tiempo y toca un fotograma */
+  const ventana = anda => {
+    let hora = 5000, n = 0; const cola = new Map(), v = { veces: 0, oye: [], filas: [], alMedir() {} };
+    v.cambia = vm.runInNewContext(codigo + '\nBASEAPRIETE', {
+      performance: { now: () => hora }, document: { querySelectorAll: () => v.filas }, addEventListener(ev, f, captura) { v.oye.push({ ev, f, captura: !!captura }); },
+      requestAnimationFrame(f) { cola.set(++n, f); return n; }, cancelAnimationFrame(k) { cola.delete(k); },
+    })(() => { v.veces++; v.alMedir(); }, anda);
+    v.pasa = (ev, e) => { for (const o of v.oye) if (o.ev === ev) o.f({ target: { localName: 'input' }, ...e }); };
+    v.cuadro = (ms = 16) => { hora += ms; const l = [...cola.values()]; cola.clear(); for (const f of l) f(hora); };
+    return v;
+  };
+  const dedo = (pointerId, isPrimary = pointerId === 1, button = 0) => ({ pointerId, isPrimary, button });
+  /* guion: pasos separados por espacios; ! es un cambio, . un fotograma, y lo demás, los eventos de aquí. Devuelve cuántas veces se había medido tras cada cambio y cada fotograma */
+  const EV = {
+    baja: ['pointerdown', dedo(1)], sube: ['pointerup', dedo(1)], quita: ['pointercancel', dedo(1)], baja2: ['pointerdown', dedo(2)], sube2: ['pointerup', dedo(2)], derecho: ['pointerdown', dedo(1, true, 2)], otro: ['pointerdown', dedo(7, true)], otrosube: ['pointerup', dedo(7, true)],
+    tecla: ['keydown', { repeat: false }], repite: ['keydown', { repeat: true }], suelta: ['keyup', {}], rueda: ['wheel', {}], mueve: ['input', {}], elige: ['input', { target: { localName: 'select' } }], cambia: ['change', { target: { localName: 'select' } }], fuera: ['blur', {}],
+  };
+  const guion = (pasos, v = ventana()) => pasos.split(' ').flatMap(x => { if (x === '!') v.cambia(); else if (x === '.') v.cuadro(); else if (+x) v.cuadro(+x); else { v.pasa(...EV[x]); return []; } return [v.veces]; }).join('');
+  for (const [pasos, veces, que] of [
+    ['! ! . .', '1222', 'un cambio de una vez mide en el acto, y no vuelve a medir en el fotograma'],
+    ['baja ! ! . . sube . .', '000011', 'con un dedo en la pantalla no se mide, y al levantarlo se mide una vez'],
+    ['baja ! . quita .', '001', 'un gesto que se queda el navegador (pointercancel) también suelta'],
+    ['baja sube . ! .', '011', 'sin nada pendiente, soltar no mide'],
+    ['baja ! sube ! . .', '0111', 'un cambio de una vez se lleva por delante lo que quedaba por medir'],
+    ['baja baja2 ! sube . sube2 .', '001', 'con dos dedos, hasta que se levantan los dos'],
+    ['baja ! . otro . otrosube .', '0001', 'un dedo del que no se supo que se levantaba no cuenta cuando llega otro primero'],
+    ['derecho ! .', '11', 'el botón derecho del ratón no coge nada'],
+    ['tecla ! . repite ! ! . suelta . .', '1111122', 'una tecla pulsada una vez mide en el acto; si se repite, al soltarla'],
+    ['rueda ! 150 rueda ! 150 60 .', '000011', 'con la rueda, 200 ms después de la última muesca'],
+    ['baja mueve ! .', '00', 'mover un mando no es soltarlo'],
+    ['baja elige ! .', '11', 'elegir en la lista del navegador, que se queda con el «pointerup», suelta'],
+    ['baja cambia ! .', '11', 'elegir en la lista del navegador suelta también con «change»'],
+    ['baja repite fuera ! .', '11', 'al irse a otra ventana no queda nada cogido'],
+  ]) { const r = guion(pasos); apr(r === veces, que + ': «' + pasos + '» mide', r, 'y no', veces); }
+  let anda = true; const v = ventana(() => anda), corre = guion('! ! . . .', v); anda = false; apr(corre === '00000' && guion('. .', v) === '11', 'con algo que anda solo se mide al pararse, y una vez');
+  const { oye } = ventana(); apr(oye.length && oye.every(o => o.captura === (o.ev !== 'blur')), 'se escucha en captura, por si la exposición no deja subir el evento, salvo «blur»: en captura llegaría el de cada control, que salta justo después de «pointerdown»');
+  /* las filas que se desplazan de lado se quedan donde estaban, aunque al medir se muevan; lo que no se desplaza no se toca */
+  const f = ventana(); f.filas = [{ scrollWidth: 500, clientWidth: 300, scrollLeft: 120 }, { scrollWidth: 300, clientWidth: 300, scrollLeft: 0 }]; f.alMedir = () => { for (const e of f.filas) e.scrollLeft = 40; }; f.cambia();
+  apr(f.filas.map(e => e.scrollLeft).join() === '120,40', 'al medir, la fila que se desplaza de lado acaba en', f.filas.map(e => e.scrollLeft).join(), 'y no donde la dejó quien visita');
+  for (const p of Object.keys(require('../notas/notas-lib.js').datos().EXPOS)) {
+    const lee = f => fs.readFileSync(path.join(raiz, p, p + f), 'utf8'), app = lee('-app.js'), aprieta = /^const APRIETO = /m.test(app), pide = lee('-build.js').includes("'../base/base-apriete.js'");
+    apr(aprieta === /\.ap\d/.test(lee('-styles.css')), p + ': los pasos del apriete van en APRIETO, en la lógica, y en las clases ap1, ap2… de los estilos, y aquí solo están en un sitio');
+    apr(aprieta === pide, p + ':', aprieta ? 'se aprieta y su build no pide ../base/base-apriete.js en BASE: nadie la aflojaría' : 'su build pide base-apriete.js, y no se aprieta'); if (!aprieta) continue;
+    const cambio = /^function recalc\(\) \{(.*\}|[^]*?^\})$/m.exec(app);
+    apr(/^const medirDeCero = BASEAPRIETE\(/m.test(app) && (cambio ? /\bmedirDeCero\(\);\s*\}$/.test(cambio[1]) : /\bmedirDeCero\(\)/.test(app)), p + ': lo último de recalc(), donde acaban sus cambios, es medirDeCero(), que sale de BASEAPRIETE');
+  }
+}
+
 /* ---------- el nombre de una sala también la abre (base-salas.js) ---------- */
 /* Se ejecuta sin navegador, con una dirección fingida. El nombre que se lee en cada pestaña, en cada idioma y escrito como lo
    escribiría cualquiera, tiene que acabar en el identificador de su sala, sin perder lo que lleve detrás; y un identificador, o lo que
@@ -734,5 +789,5 @@ let nFin = 0; const fin = (ok, ...a) => { nFin++; if (!ok) fail('miles:', ...a);
   }
 }
 
-console.log('base: formato,', CASES.length, 'casos en', LANGS.join(' y ') + '; unidades de', nTextos, 'textos; cifras,', SAME.length, 'pares; sitio,', nSitio, 'casos; ensamblado,', nBuild, 'casos; atmósfera,', nAtm, 'casos; universo,', nCos, 'casos; azar,', nAz, 'casos; teclado,', nTec, 'casos; toque,', nToq, 'casos; salas,', nSal, 'casos; controles,', nCon, 'casos; voz,', nVoz, 'casos; miles,', nFin, 'casos', bad ? `PROBLEMAS: ${bad}` : 'sin problemas');
+console.log('base: formato,', CASES.length, 'casos en', LANGS.join(' y ') + '; unidades de', nTextos, 'textos; cifras,', SAME.length, 'pares; sitio,', nSitio, 'casos; ensamblado,', nBuild, 'casos; atmósfera,', nAtm, 'casos; universo,', nCos, 'casos; azar,', nAz, 'casos; teclado,', nTec, 'casos; toque,', nToq, 'casos; apriete,', nApr, 'casos; salas,', nSal, 'casos; controles,', nCon, 'casos; voz,', nVoz, 'casos; miles,', nFin, 'casos', bad ? `PROBLEMAS: ${bad}` : 'sin problemas');
 process.exit(bad ? 1 : 0);

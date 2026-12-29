@@ -32,6 +32,9 @@
      tactil    todo lo que se pulsa responde en 44 × 44 px, medidos punto a punto desde el rectángulo del elemento, con el dedo y con el
                ratón; y la cabecera, además, en los móviles más estrechos, con el aviso de idioma y sin él
      cabe      nada se sale de la pantalla, nada se corta, nada se pisa, la lectura no se queda en blanco y al dibujo le queda su sitio
+     apriete   la interfaz, que retira cosas por pasos donde al dibujo le falta alto, las devuelve en cuanto caben: al elegir una opción, al
+               soltar un mando y al parar el tiempo, y no antes. Y en el móvil pequeño, tras mover los mandos al azar, la escena se ve como en
+               una visita nueva
      propias   lo que solo tiene sentido en ella
    Nombres, tactil y cabe se miran a 390 × 664 (un iPhone con las barras de Safari) y con el dedo, en cada sala, en cada
    ventana, en cada parada del recorrido y tras pulsar cada botón. Y lo de caber, además, en un móvil pequeño, de pie y tumbado,
@@ -46,7 +49,7 @@ const RAIZ = path.join(__dirname, '..'), EXPOS = require('../notas/notas-lib.js'
 /* Las exposiciones que aún no pasan lo común y se dejan fuera hasta que lo pasen. Hoy, ninguna: «Mientras tanto» lo estuvo
    hasta el 25 de diciembre de 2026. */
 const APARTE = [];
-const PRUEBAS = ['entrada', 'enlaces', 'recorrido', 'pista', 'voz', 'nombres', 'tactil', 'cabe', 'propias'], VISTAS = ['nombres', 'tactil', 'cabe'];
+const PRUEBAS = ['entrada', 'enlaces', 'recorrido', 'pista', 'voz', 'nombres', 'tactil', 'cabe', 'apriete', 'propias'], VISTAS = ['nombres', 'tactil', 'cabe'];
 const MOVIL = { ancho: 390, alto: 664, dedo: true }, MESA = { ancho: 1280, alto: 800, dedo: false };
 const PEQUENOS = [{ ancho: 375, alto: 548, dedo: true }, { ancho: 640, alto: 331, dedo: true }], PASOS = 120;      // de pie, un iPhone SE con las barras de Safari; tumbado, el alto de ese y el ancho de un Android pequeño. Y cuántas veces se mueve algo en cada sala
 const ESTRECHOS = [{ ancho: 320, alto: 568, dedo: true }, { ancho: 360, alto: 640, dedo: true }, { ancho: 384, alto: 700, dedo: true }];      // los móviles más estrechos: en ellos la cabecera tiene el sitio justo
@@ -65,6 +68,7 @@ const HOY = '2026-12-24T09:00:00Z', OTRO_DIA = '2027-01-30T14:47:00Z', AZAR = 20
                 de una cosa, en una lista
      abierto    /…/: los enlaces que, a propósito, no llevan todo lo que se lee
      sinEnlace  los botones y los mandos que, a propósito, no van en el enlace: el sonido, la marcha, por dónde va una animación
+     marcha     ['#b-play', '[aria-pressed="true"]']: el botón que echa a andar el tiempo, si lo hay, y cómo está mientras corre
      vuelve     true si la dirección limpia abre la escena en que se dejó; false si abre siempre la misma
      hoy        true si su primera escena depende del día en que se abre
      cifra      dónde está la cifra que hay que oír, si no es el titular de la lectura
@@ -78,7 +82,7 @@ const HOY = '2026-12-24T09:00:00Z', OTRO_DIA = '2027-01-30T14:47:00Z', AZAR = 20
      conRaton   { selector: px }: lo que con el ratón responde en menos de 44 px de alto a propósito, y en cuántos por lo menos. Con el dedo no
                 hay excepciones
      propias    { nombre: async t => … }: sus propias pruebas; qué lleva `t`, en `propias`, más abajo */
-const FICHA = { salas: {}, dibujo: {}, enlaces: {}, abierto: null, sinEnlace: '', vuelve: null, hoy: false, cifra: '', escena: '', recorrido: { siguiente: '#c-next' }, dibujado: '', rotulos: '', encima: '', conRaton: {}, propias: {} };
+const FICHA = { salas: {}, dibujo: {}, enlaces: {}, abierto: null, sinEnlace: '', marcha: null, vuelve: null, hoy: false, cifra: '', escena: '', recorrido: { siguiente: '#c-next' }, dibujado: '', rotulos: '', encima: '', conRaton: {}, propias: {} };
 const archivoDe = id => path.join(RAIZ, id, id + '-pruebas.js'), fichaDe = id => ({ ...FICHA, ...(fs.existsSync(archivoDe(id)) ? require(archivoDe(id)) : {}) });
 
 /* ---------- el sitio que se prueba ---------- */
@@ -514,9 +518,13 @@ async function alAzar(t) {
           let r = M.cabe(0); if (r.mal.some(x => !ya.has(x.join()))) { await M.quieto(140, 2000); r = M.cabe(0); for (const x of r.mal) ya.add(x.join()); }
           sale.n += r.n; for (const x of r.mal) sale.mal.push([i, que, ...x]);
         }
+        /* venga de donde venga, la escena se ve como en una visita nueva, que es lo que deja medirla de cero (un cambio de tamaño de la ventana). Con
+           el tiempo en marcha la interfaz no se afloja: antes se para */
+        const b = M.anda(); if (b) b.click(); if (await M.quieto(140, 2000)) { sale.queda = M.reparto(); dispatchEvent(new Event('resize')); await cuadro(); sale.nueva = M.reparto(); }
         return sale;
       }, 20, 1 + k + 1000 * n);
       t.cuenta('cabe', r.n); for (const [i, que, quien, dice] of r.mal) t.mal('cabe', `${donde}, paso ${k + i + 1}, ${que}`, quien + ': ' + dice, p);
+      if (r.nueva) { const mal = Object.keys(r.nueva).filter(c => r.nueva[c] !== r.queda[c]); t.exige('apriete', !mal.length, `${donde}, paso ${k + 20}`, 'no se ve como en una visita nueva: ' + mal.map(c => c === 'lectura' ? 'se lee, y se leería, ' + separan(r.queda[c], r.nueva[c]) : `${c}, «${r.queda[c]}» y no «${r.nueva[c]}»`).join('; '), p); }
       if (k % 40 && !t.segundo) { await quieto(p, ESCRITA, 2500); enlaces.add((await estado(p)).hash); }
     }
     t.sinErrores('cabe', p, donde);
@@ -525,6 +533,44 @@ async function alAzar(t) {
     const donde = `a ${m.ancho} × ${m.alto}, al abrir ${hash}`; await quieto(p, 300, 8000); const r = await p.eval(() => window.__mira.cabe(0));
     t.cuenta('cabe', r.n); for (const [quien, dice] of r.mal) t.mal('cabe', donde, quien + ': ' + dice, p); t.sinErrores('cabe', p, donde);
   }))); }));
+}
+
+/* La interfaz que se aprieta (base-apriete.js). En el ordenador, donde sobra alto, se pone a mano un paso que la escena no pide, como lo dejaría
+   otra con la lectura más larga. Aguanta mientras no se toca nada, mientras se lleva un mando cogido y mientras el tiempo corre, y se va al elegir una
+   opción, al soltar el mando y al parar el tiempo. Qué paso: el más fuerte de los que dejan algo que pulsar y no tocan la cabecera, porque con
+   los que la tocan la página se mide de cero ella sola. */
+async function apriete(t) {
+  const salas = await usa(t, MESA, { calma: true }, salasDe); let probadas = 0, hay = false;
+  await Promise.all(salas.map(s => usa(t, MESA, { calma: true }, async p => {
+    const donde = s ? 'sala ' + nombre(s) : 'al abrirla', pide = (ok, dice) => t.exige('apriete', ok, donde, dice, p); await quieto(p, 250, 6000); if (s) await pulsa(p, '#' + s); await quieto(p, 300, 6000);
+    const pasos = await p.eval(() => [...new Set([...document.styleSheets].filter(h => !h.href).flatMap(h => [...h.cssRules]).flatMap(r => r.cssText.match(/\.ap\d+\b/g) || []))].map(c => c.slice(1)).sort().reverse()); if (!pasos.length) return; hay = true;
+    let paso = ''; const tiene = () => p.eval(c => document.documentElement.classList.contains(c), paso), pon = async () => { await p.eval(c => document.documentElement.classList.add(c), paso); await pasan(p, 250); };
+    /* lo que hay a la vista: una opción sin elegir de un grupo que tiene otra elegida o, si no hay, otro botón que no sea el del tiempo, y un mando deslizante */
+    const queHay = () => p.eval(marcha => {
+      const M = window.__mira, pie = M.pie(), vale = e => pie.contains(e) && M.seVe(e) && !M.apagado(e) && M.asoma(e) && !(marcha && e.matches(marcha[0])), l = Object.values(M.grupos()).filter(g => g.length > 1 && g.some(M.marcada)).map(g => g.find(e => !M.marcada(e) && vale(e))).filter(Boolean), r = M.mandos().find(vale);
+      const o = [...l, ...M.controles().filter(e => e.tagName === 'BUTTON' && !e.matches('[role=tab],#b-tour') && !l.includes(e) && vale(e))].slice(0, 8); o.forEach((e, i) => { e.dataset.prueba = 'a' + i; });
+      const c = r && r.getBoundingClientRect(); return { botones: o.map((e, i) => ['a' + i, M.como(e)]), mando: r ? { id: r.id, a: [c.left + c.width * .3, c.top + c.height / 2], b: [c.left + c.width * .7, c.top + c.height / 2] } : null };
+    }, t.ficha.marcha);
+    let q = null; for (const c of pasos) { paso = c; if (await tiene()) continue; await pon(); q = await queHay(); if (await tiene() && (q.botones.length || q.mando)) break; await p.eval(c => { document.documentElement.classList.remove(c); dispatchEvent(new Event('resize')); }, c); q = null; await quieto(p); }
+    if (!pide(q, 'ningún paso del apriete aguanta puesto a mano y deja algo que pulsar, y así la prueba no vale')) return;
+    for (const [id, como] of q.botones) {
+      await pon(); const a = await estado(p); if (!await pulsa(p, `[data-prueba="${id}"]`)) continue; await quieto(p, 200); const b = await estado(p); if (b.dialogo) { await p.tecla('Escape'); await quieto(p); continue; } if (!cambia(a, b)) continue;
+      probadas++; pide(!await tiene(), `tras pulsar ${como}, la interfaz sigue apretada como la dejó la escena anterior`);
+    }
+    if (q.mando) {
+      await p.eval(() => dispatchEvent(new Event('resize'))); await pon(); const { mando } = await queHay(); if (mando) {
+        const lleva = p.arrastra(mando.a, mando.b, { queda: 1100 }); await espera(800); const cogido = await tiene(); await lleva; await quieto(p, 200); probadas++;
+        pide(cogido, `la interfaz se afloja con el mando #${mando.id} todavía cogido`); pide(!await tiene(), `tras soltar el mando #${mando.id}, la interfaz sigue apretada`);
+      }
+    }
+    const boton = t.ficha.marcha && t.ficha.marcha[0]; if (boton && await p.eval(b => { const M = window.__mira, e = M.q(b); return !!e && M.seVe(e) && !M.apagado(e); }, boton)) {
+      const alterna = () => p.eval(b => window.__mira.q(b).click(), boton), corre = () => p.eval(() => !!window.__mira.anda()); if (await corre()) { await alterna(); await quieto(p, 200); }
+      await pon(); await alterna(); const a = await estado(p); for (let i = 0; i < 20 && !cambia(a, await estado(p)); i++) await pasan(p, 200);      // con movimiento reducido, el tiempo va a saltos
+      if (pide(await corre(), `con ${boton} el tiempo no echa a andar, y así la prueba no vale`)) { pide(await tiene(), 'la interfaz se afloja con el tiempo corriendo'); await alterna(); await quieto(p, 200); probadas++; pide(!await tiene(), 'tras parar el tiempo, la interfaz sigue apretada'); }
+    }
+    t.sinErrores('apriete', p, donde);
+  })));
+  if (hay) t.exige('apriete', probadas, 'en todas las salas', 'no hay nada que pulsar que cambie la escena');
 }
 
 /* Las de su ficha. Allí, `t` lleva `usa(tamaño, { hash, calma }, async p => …)` para una visita, `exige(cierto, 'qué se dice si
@@ -583,7 +629,7 @@ async function main(args) {
   const deEnlaces = idiomas.includes('es') ? 'es' : idiomas[0];
   const trabajos = ids.flatMap(id => idiomas.flatMap((idioma, i) => {
     const vistas = VISTAS.filter(k => solo.includes(k)), uno = (k, f) => solo.includes(k) && { id, idioma, que: [k], f, segundo: i > 0 };
-    return [vistas.length && { id, idioma, que: vistas, f: paseo }, uno('tactil', cabecera), uno('cabe', alAzar), uno('voz', voz), uno('pista', pistaTapa), uno('entrada', entrada), uno('propias', propias), ...(idioma === deEnlaces ? [uno('enlaces', enlaces), uno('recorrido', recorrido), uno('pista', pista)] : [])].filter(Boolean);
+    return [vistas.length && { id, idioma, que: vistas, f: paseo }, uno('tactil', cabecera), uno('cabe', alAzar), uno('voz', voz), uno('pista', pistaTapa), uno('entrada', entrada), uno('propias', propias), ...(idioma === deEnlaces ? [uno('enlaces', enlaces), uno('recorrido', recorrido), uno('pista', pista), uno('apriete', apriete)] : [])].filter(Boolean);
   }));
   const linea = m => `${m.idioma}, ${m.k}, ${m.donde}: ${m.dice}` + (m.mas ? ` (y en ${m.mas} vista${m.mas > 1 ? 's' : ''} más)` : ''), deUna = id => malos.filter(m => m.id === id).sort((a, b) => idiomas.indexOf(a.idioma) - idiomas.indexOf(b.idioma) || PRUEBAS.indexOf(a.k) - PRUEBAS.indexOf(b.k));
   const saldo = n => n ? 'PROBLEMAS: ' + n : 'sin problemas', quedan = Object.fromEntries(ids.map(id => [id, trabajos.filter(j => j.id === id).length])), repite = [];

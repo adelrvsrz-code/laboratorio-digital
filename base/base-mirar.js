@@ -7,7 +7,7 @@
 /* `semilla`, el azar de la visita; en negativo, el contrario: donde uno saca un número bajo, el otro lo saca alto. `dia`, el día en
    que ocurre. `letras`: ya están, como para quien vuelve. `fijas`: lo que se va solo al rato se queda. Lo demás, de la ficha de la
    exposición (FICHA, en base-pruebas.js). */
-function mirar(semilla, dia, { cifra, escena, dibujado, rotulos, encima, conRaton, letras, fijas }) {
+function mirar(semilla, dia, { cifra, escena, dibujado, rotulos, encima, conRaton, marcha, letras, fijas }) {
   /* ---------- el mismo azar y el mismo día en todas las visitas: un fallo se repite ---------- */
   let s = Math.abs(semilla) >>> 0;
   Math.random = () => {
@@ -98,6 +98,11 @@ function mirar(semilla, dia, { cifra, escena, dibujado, rotulos, encima, conRato
   const etiqueta = () => T((q('#stage') || document.body).getAttribute('aria-label'));
   const rotulo = () => [etiqueta(), ...(escena ? qq(escena).filter(seVe).map(e => T(e.textContent)) : [])].join(' · ');
   const estado = () => ({ hash: location.hash, lectura: lectura(), principal: principal(), elegidos: elegidos(), rotulo: rotulo(), dialogo: (q('dialog[open]') || {}).id || '' });
+  /* cómo está repartida la pantalla: los pasos del apriete que hay puestos (y las demás clases de la página), dónde acaba la cabecera, dónde
+     empieza el pie y lo que se lee */
+  const reparto = () => ({ pasos: [...document.documentElement.classList].sort().join(' '), cabecera: cabecera() ? Math.round(caja(cabecera()).bottom) : 0, pie: pie() ? Math.round(caja(pie()).top) : 0, lectura: lectura() });
+  /* el botón que para el tiempo, si está en marcha */
+  const anda = () => (marcha ? qq(marcha.join('')).find(e => seVe(e) && !apagado(e)) : null) || null;
   /* espera a que lo que se lee y lo que ocupa lleven `ms` sin cambiar, y a que después la página haya dibujado un par de veces: en
      una máquina lenta, lo que hace al dibujar (escribir su dirección, por ejemplo) llega más tarde de lo que dice el reloj */
   const huella = () => JSON.stringify([estado(), document.documentElement.className, pie() && caja(pie()).top, qq('aside').map(a => [a.className, caja(a).top, T(a.innerText).length]), qq('dialog[open] *').length]);
@@ -274,7 +279,7 @@ function mirar(semilla, dia, { cifra, escena, dibujado, rotulos, encima, conRato
     return { n, mal: mal.filter((x, i) => mal.findIndex(y => y.join() === x.join()) === i), dibujo };
   }
 
-  window.__mira = { T, q, qq, seVe, apagado, asoma, centro, campo, como, controles, cabecera, estado, grupos, marcada, mandos, miles, quieto, oir, copias, flota, tapa, sonidos: () => sonidos, tactil, nombres, cabe };
+  window.__mira = { T, q, qq, seVe, apagado, asoma, centro, campo, como, controles, cabecera, pie, estado, grupos, marcada, mandos, reparto, anda, miles, quieto, oir, copias, flota, tapa, sonidos: () => sonidos, tactil, nombres, cabe };
 }
 
 module.exports = { mirar };

@@ -79,15 +79,18 @@ function derivar() {
   D.pares = MAT.pares(D.par, D.amps, BATIDO.aspero);
   D.suenan = D.frecs.length > 1 ? MAT.pares(D.frecs, D.amps, BATIDO.corte) : [];
 }
-function recalc() { derivar(); afinar(); S.dirty = true; pintar(); if (S.listo) quitarPista(); guardarLuego(); }
+/* lo último de cada cambio es volver a medir de cero; con un mando cogido, al soltarlo (base-apriete.js) */
+const medirDeCero = BASEAPRIETE(() => { if (S.listo) measure(); });
+function recalc() { derivar(); afinar(); S.dirty = true; pintar(); if (S.listo) quitarPista(); guardarLuego(); medirDeCero(); }
 
 /* ---------- medidas ---------- */
 /* Tres disposiciones, las mismas que en doce-styles.css: baja (apaisada y con poco alto), en columna (estrecha) y en
    filas. Si aun así el dibujo se queda sin alto, la interfaz se aprieta por pasos: cada clase de APRIETO retira algo
    más (doce-styles.css dice qué) y se aplica cuando al dibujo le quedan menos píxeles de los que la acompañan. Al
-   cambiar de tamaño, de vista o de parada se empieza de cero; si solo ha cambiado el alto del pie (apretar === true),
-   no se afloja, para que la interfaz no baile mientras se mueve un control. La lectura ocupa siempre los renglones que
-   le da doce-styles.css, así que se ajusta a ellos después de medir.
+   cambiar de tamaño, de vista o de parada se empieza de cero, y también tras cada cambio (medirDeCero); si solo ha
+   cambiado el alto del pie (apretar === true), no se afloja, para que la interfaz no baile mientras se mueve un
+   control. La lectura ocupa siempre los renglones que le da doce-styles.css, así que se ajusta a ellos después de
+   medir.
    Con el recorrido abierto, las salas y los modos se retiran si en alguna parada no fueran a caber, y siempre en las
    disposiciones baja y en columna (la cartela ya lleva de una a otra). Se decide una vez para todas las paradas, al
    abrirlo o al cambiar de tamaño: si no, «Siguiente» cambiaría de sitio de una a otra.
@@ -672,7 +675,7 @@ function sonar(on) {
   if (on && !motor()) on = false;
   S.sonido = on;
   if (on) { AU.m.arrancar(); afinar(); } else if (AU.m) AU.m.callar();
-  S.dirty = true; quitarPista(); pintar();
+  S.dirty = true; quitarPista(); pintar(); medirDeCero();
 }
 function oirEscala() {
   if (S.vista !== 'quintas' && S.vista !== 'partes') return;

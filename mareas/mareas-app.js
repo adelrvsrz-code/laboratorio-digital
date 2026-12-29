@@ -87,9 +87,10 @@ const P = () => puerto(S.p);
    filas, si además es ancha, con las cifras junto a la curva. Si aun así el dibujo se queda sin alto, la interfaz se aprieta por
    pasos: cada clase de APRIETO retira algo más (mareas-styles.css dice qué) y se aplica cuando al dibujo le quedan menos píxeles de
    los que la acompañan en la lista de su sala, o en BAJO si es la baja; del segundo en adelante, solo si no basta con quitarle a la
-   lectura sus últimas frases. Al cambiar de tamaño, de sala, de manera de mirar o de parada se empieza de cero; si solo ha
-   cambiado el alto del pie, que es la lectura (apretar === true), no se afloja, para que la interfaz no baile. La cartela del
-   recorrido, en la disposición baja, va al lado del dibujo, en una columna que llega hasta el pie (--pie). */
+   lectura sus últimas frases. Al cambiar de tamaño, de sala, de manera de mirar o de parada se empieza de cero, y también tras cada
+   cambio (medirDeCero); si solo ha cambiado el alto del pie, que es la lectura (apretar === true), no se afloja, para que la
+   interfaz no baile. La cartela del recorrido, en la disposición baja, va al lado del dibujo, en una columna que llega hasta el pie
+   (--pie). */
 const cv = $('#scene'), stage = $('#stage'), dock = $('#dock'), arriba = $('.arriba'), cartela = $('#cartela'), titEl = $('#tit');
 let ctx = cv.getContext('2d'), dpr = 1;
 const APRIETO = ['ap1', 'ap2', 'ap3', 'ap4'], MINIMO = { caer: [330, 290, 250, 210], 'luna-y-sol': [430, 390, 350, 300], mar: [420, 380, 340, 300] }, BAJO = [250, 225, 200, 170], ANCHA = 980;
@@ -538,7 +539,9 @@ function lectura() {
 }
 /* La lectura no se corta a media frase: se le quitan frases enteras, las últimas, hasta que deja sitio al dibujo. La primera solo
    se cambia, por la breve, si no cabe en el tope que ponen las pantallas bajas y los últimos pasos de aprieto; y si tampoco cabe
-   la breve, no se pone nada: lo que diría está en el dibujo.
+   la breve, no se pone nada: lo que diría está en el dibujo. La caída no tiene breve: salvo en las pantallas bajas, el tope de los
+   pasos cede ante la primera frase, que es lo que pasa al medir de cero con ella puesta. Si no, quien la coge (o la echa a andar)
+   desde el principio, donde la lectura es corta, se quedaba en blanco hasta el final.
    Entera se le dice siempre a quien usa un lector de pantalla. Y su alto crece si hace falta, pero no encoge hasta la siguiente
    medida: si no, el dibujo daría saltos al arrastrar un mando. */
 let frases = [], breve = '', altoLectura = 0;
@@ -546,7 +549,7 @@ function ajustarLectura() {
   const m = minimo(APRIETO.filter(c => root.classList.contains(c)).length), sobra = () => lecturaEl.scrollHeight > lecturaEl.clientHeight + 1;
   let n = frases.length; txt(lecturaEl, frases.join(' '));
   while (n > 1 && (sobra() || hueco() < m)) txt(lecturaEl, frases.slice(0, --n).join(' '));
-  if (breve && sobra()) txt(lecturaEl, prose(breve));
+  if (sobra()) { if (breve) txt(lecturaEl, prose(breve)); else if (!S.low) lecturaEl.style.minHeight = lecturaEl.scrollHeight + 'px'; }
   if (sobra()) txt(lecturaEl, '');
   const h = lecturaEl.getBoundingClientRect().height; if (h > altoLectura) { altoLectura = h; lecturaEl.style.minHeight = h + 'px'; }
 }
@@ -588,7 +591,10 @@ function decir(s) {
    dice la altura, que cambia sin parar */
 let lecturaDe = ''; const clavelec = () => { if (S.vista === 'caer') return ''; const q = P(); if (S.vista === 'luna-y-sol') return [S.p, S.juega, floor(local(S.t, q.tz) / DIA)].join(); const d = marea(q, S.t, S.mar === 'dibujo' ? 'dibujo' : 'real'); return [S.p, S.mar, S.juega, d.sube, d.alta && d.alta[0]].join(); };
 /* al cambiar algo: se pone al día la interfaz y se guarda; el dibujo va hacia lo que dice el estado (seguir) */
-function recalc() { V.ya = false; S.dirty = true; if (S.listo && !S.solo) quitarPista(); pintar(); guardarLuego(); }
+/* lo último es volver a medir de cero; con un mando cogido o algo en marcha, al soltarlo o al pararse (base-apriete.js). La hora de ahora mismo, que corre
+   sola, no lo pide: el dibujo no cambia de tamaño sin que nadie toque nada */
+const medirDeCero = BASEAPRIETE(() => { if (S.listo) measure(); }, () => S.juega);
+function recalc() { V.ya = false; S.dirty = true; if (S.listo && !S.solo) quitarPista(); pintar(); guardarLuego(); if (!S.solo) medirDeCero(); }
 /* lo mismo cuando además cambia qué controles hay */
 function rehacer() { pintar(); measure(); recalc(); }
 /* deja todo en su sitio, sin animación */

@@ -11,7 +11,7 @@ require('../base/base-build.js').buildAll({
   texts: lang => 'primos-textos.' + lang + '.js',
   parts: {
     CSS: ['primos-styles.css', '../base/base-idioma.css', '../base/base-errores.css', '../base/base-controles.css'],
-    BASE: ['../base/base-fmt.js', '../base/base-idioma.js', '../base/base-errores.js'],
+    BASE: ['../base/base-fmt.js', '../base/base-apriete.js', '../base/base-idioma.js', '../base/base-errores.js'],
     MAT: 'primos-mat.js', DATA: ['primos-data.js', 'primos-iconos.js'], APP: 'primos-app.js',
     HITOS: hitos, FOTOS: fotos,
   },

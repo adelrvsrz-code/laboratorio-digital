@@ -118,12 +118,12 @@ const tDe = u => { const i = cercano(u); return Math.abs(PASOS[i] - u) < 1e-9 ? 
 /* Tres disposiciones, las mismas que en co2-styles.css: baja (apaisada y con poco alto), en columna (estrecha) y en filas.
    Si aun así el dibujo se queda sin alto, la interfaz se aprieta por pasos: cada clase de APRIETO retira algo más
    (co2-styles.css dice qué) y se aplica cuando al dibujo le quedan menos píxeles de los que la acompañan en la lista de su
-   sala. Al cambiar de tamaño, de sala o de parada se empieza de cero; si solo ha cambiado el alto del pie, que es la lectura
-   (apretar === true), no se afloja, para que la interfaz no baile mientras pasa el tiempo. El aprieto se decide con la
-   lectura entera y después se le quitan las frases que no quepan en las líneas que le deje. En la disposición baja la
-   cartela del recorrido no va encima del dibujo sino a su lado, en una columna que llega hasta el pie (--pie), y el dibujo
-   acaba donde ella empieza. Los márgenes del dibujo salen de los de la cabecera, que ya cuentan con la zona segura de las
-   pantallas con muesca. */
+   sala. Al cambiar de tamaño, de sala o de parada se empieza de cero, y también tras cada cambio (medirDeCero); si solo ha
+   cambiado el alto del pie, que es la lectura (apretar === true), no se afloja, para que la interfaz no baile mientras pasa
+   el tiempo. El aprieto se decide con la lectura entera y después se le quitan las frases que no quepan en las líneas que le
+   deje. En la disposición baja la cartela del recorrido no va encima del dibujo sino a su lado, en una columna que llega
+   hasta el pie (--pie), y el dibujo acaba donde ella empieza. Los márgenes del dibujo salen de los de la cabecera, que ya
+   cuentan con la zona segura de las pantallas con muesca. */
 const cv = $('#scene'), ctx = cv.getContext('2d'), stage = $('#stage'), dock = $('#dock'), arriba = $('.arriba'), cartela = $('#cartela'), aTiempo = $('#a-tiempo');
 const APRIETO = ['ap1', 'ap2', 'ap3', 'ap4'], MINIMO = { pulso: [400, 370, 320, 250], molecula: [400, 370, 320, 250], mar: [400, 370, 320, 250] };
 let dpr = 1;
@@ -709,7 +709,9 @@ function pintar() {
   decir(S.corre || arr && arr.lleva ? '' : frases.join(' '));
 }
 /* al cambiar algo: se pone al día la interfaz y se guarda; el dibujo va hacia lo que dice el estado (seguir) */
-function recalc() { if (S.listo) quitarPista(); V.ya = false; S.dirty = true; pintar(); guardarLuego(); }
+/* lo último es volver a medir de cero; con un mando cogido o el tiempo en marcha, al soltarlo o al pararlo (base-apriete.js) */
+const medirDeCero = BASEAPRIETE(() => { if (S.listo) measure(); }, () => S.corre);
+function recalc() { if (S.listo) quitarPista(); V.ya = false; S.dirty = true; pintar(); guardarLuego(); medirDeCero(); }
 
 function setVista(v, salto) {
   parar(); S.vista = v; body.dataset.vista = v; root.style.setProperty('--tint', TINTE[v]);

@@ -297,7 +297,9 @@ function derivar() {
   D.P = SEN.map(s => ({ s, v: MIRADA.veredicto(A.d, s) }));
   D.Q = llegadas(A); D.R = rotulos(A);
 }
-function recalc() { derivar(); S.dirty = true; pintar(); guardarLuego(); }
+/* lo último de cada cambio es volver a medir de cero; con un mando cogido, al soltarlo (base-apriete.js) */
+const medirDeCero = BASEAPRIETE(() => { if (S.listo) measure(); });
+function recalc() { derivar(); S.dirty = true; pintar(); guardarLuego(); medirDeCero(); }
 
 /* Lo que el dibujo de la sala 1 escribe de donde se está: lugar, la línea del sitio, de más larga a más corta; grande, la
    fecha; c, debajo, su margen o su nivel; F, la fecha con todo, para la lectura */
