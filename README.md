@@ -60,7 +60,9 @@ No hay ninguna elegida para la siguiente: las que estaban aquí ya son exposicio
 
 ```
 README.md                    visión, diseño, arquitectura, flujo (este archivo)
-INSTRUCCIONES-PROYECTO.md    texto de las instrucciones del proyecto de Claude
+INSTRUCCIONES-PROYECTO.md    texto de las instrucciones del proyecto de Claude: las reglas y una línea por exposición. El porqué largo de una regla
+                             va en este archivo, y lo propio de cada exposición, aquí y en sus NOTAS. En los ajustes del proyecto caben 32 768
+                             bytes: se mide con wc -c antes de proponer una versión
 base/                        lo que comparten las exposiciones
   base-fmt.js                formato de números y unidades según el idioma (funciones puras)
   base-atm.js                la atmósfera de referencia (U.S. Standard Atmosphere 1976: presión, temperatura, densidad y gravedad con la altitud);
@@ -166,8 +168,8 @@ espectro/                    exposición «El espectro»
   espectro-atm-gen.js        herramienta de desarrollo: calcula el tramo de rayos X y gamma del perfil de la atmósfera (con la de base-atm.js)
   espectro-NOTAS.md          decisiones de diseño y guía para ampliar
 ondas/                       exposición «Suma de ondas»
-  ondas-data.js              formas de partida, trazo inicial, límites de los controles, la rueda y las aspas de la sala 3, notas
-                             y recorrido; sin texto
+  ondas-data.js              formas de partida, trazo inicial, límites de los controles, la rueda del coche (de aquí la lee también la nota
+                             del sitio que habla de ella) y las aspas de la sala 3, notas y recorrido; sin texto
   ondas-mat.js               matemáticas: transformada, síntesis, energía, muestreo y plegado, y la cuenta de la rueda que graba
                              una cámara (funciones puras)
   ondas-textos.es.js         textos en español, el original: interfaz, frases, notas y paradas del recorrido
@@ -216,7 +218,7 @@ elementos/                   exposición «Dónde se forjó cada elemento»
   elementos-styles.css       estilos y tokens
   elementos-template.html    esqueleto HTML con marcadores {{CSS}} {{BASE}} {{TEXTOS}} {{MAT}} {{DATA}} {{APP}}, {{LANG}} {{SITIO}} {{CABECERA}} {{IDIOMA}} {{ERRORES}} {{NOTAS}} y {{t:clave}}
   elementos-build.js         ensambla un HTML por idioma
-  elementos-check.js         comprobaciones sin navegador: cuentas contra casos exactos, reparto contra las tablas de las fuentes y una segunda tabla, composiciones, datos, textos, plantilla y cifras entre idiomas
+  elementos-check.js         comprobaciones sin navegador: cuentas contra casos exactos, reparto contra las tablas de las fuentes, tecleadas otra vez, y contra una segunda tabla independiente, composiciones, las cifras de los textos que salen de los datos, recalculadas; datos, textos, plantilla y cifras entre idiomas
   elementos-NOTAS.md         decisiones de diseño, fuentes de las cifras y guía para ampliar
 gemelos/                     exposición «El gemelo que vuelve más joven»
   gemelos-data.js            velocidades con nombre, límites de los controles, lo medido que citan las notas, notas y recorrido; sin texto
@@ -270,8 +272,9 @@ primos/                      exposición «Todos somos primos»
 abuelos/                     exposición «El árbol que no cabe»
   abuelos-data.js            lo de entrada y los límites de cada mando, la población del mundo como la publican sus fuentes, el árbol de Carlos II,
                              el pueblo, los mapas genéticos, las notas y el recorrido; sin texto
-  abuelos-mat.js             cuentas: los puestos, la población en un año cualquiera, el cruce, el azar con semilla, el pueblo y sus linajes,
-                             un árbol de verdad puesto a puesto y la herencia (una tirada, la cuenta aproximada y la media exacta); funciones puras
+  abuelos-mat.js             cuentas: los puestos, la población en un año cualquiera (una banda, entre la estimación más baja y la más alta
+                             de su tabla), el cruce, el azar con semilla, el pueblo y sus linajes, un árbol de verdad puesto a puesto y la
+                             herencia (una tirada, la cuenta aproximada y la media exacta); funciones puras
   abuelos-textos.es.js       textos en español, el original: interfaz, frases, personas del árbol, notas y paradas del recorrido
   abuelos-textos.en.js       su adaptación al inglés, con las mismas claves y las mismas cifras
   abuelos-app.js             lógica: estado, dibujo de las tres salas, controles, lectura, recorrido, enlace
@@ -302,8 +305,8 @@ cielo/                       exposición «Por qué el cielo es azul»
                              de los textos; datos, textos, plantilla y cifras entre idiomas
   cielo-NOTAS.md             decisiones de diseño, fuentes de las cifras (contrastadas y no), condiciones de las tablas y guía para ampliar
 mapa/                        exposición «El mapa que miente»
-  mapa-data.js               las salas, el catálogo de piezas con su superficie de referencia y su fuente, los siete mapas y lo que conserva
-                             cada uno, el mando, los círculos, la ruta, la sala 3, las notas y el recorrido (sin texto)
+  mapa-data.js               las salas, el catálogo de piezas con su superficie de referencia y su fuente, los siete mapas y cuál de las cuatro
+                             propiedades conserva cada uno, el mando, los círculos, la ruta, la sala 3, las notas y el recorrido (sin texto)
   mapa-piezas.js             las siluetas de las piezas, de Natural Earth 1:50m, simplificadas (lo escribe mapa-piezas-gen.js)
   mapa-piezas-gen.js         herramienta de desarrollo: lee los archivos de Natural Earth, que no están en el repositorio, y escribe las siluetas
   mapa-geo.js                geometría: la esfera y sus giros, los siete mapas, lo que estira cada uno en un punto y lo que agranda una figura
@@ -312,7 +315,8 @@ mapa/                        exposición «El mapa que miente»
                              y el casquete aplanado (funciones puras)
   mapa-textos.es.js          textos en español, el original: interfaz, frases, notas y paradas del recorrido
   mapa-textos.en.js          su adaptación al inglés, con las mismas claves y las mismas cifras
-  mapa-app.js                lógica: estado, medida, dibujo de las tres salas, arrastre, controles, lectura, recorrido, enlace
+  mapa-app.js                lógica: estado, medida, dibujo de las tres salas (el globo gira para tener la pieza de frente), arrastre, controles,
+                             lectura, recorrido, enlace
   mapa-styles.css            estilos y tokens
   mapa-template.html         esqueleto HTML con marcadores {{CSS}} {{BASE}} {{TEXTOS}} {{GEO}} {{DATA}} {{APP}}, {{LANG}} {{SITIO}} {{CABECERA}} {{IDIOMA}} {{ERRORES}} {{NOTAS}} {{EXPO:mareas}} y {{t:clave}}
   mapa-build.js              ensambla un HTML por idioma; la tierra y el mar del fondo los lee de «La misma Luna»
@@ -336,8 +340,9 @@ co2/                         exposición «Cuánto tarda en irse el CO₂»
                              en granos, la química contra PyCO2SYS y contra el balance de masa, y cada cifra de los textos
   co2-NOTAS.md               decisiones de diseño, fuentes de las cifras (contrastadas y no), qué no cuadra entre ellas, condiciones de las tablas y guía para ampliar
 cuerpo/                      exposición «El censo de tu cuerpo»
-  cuerpo-data.js             el censo de las 17 partes, con lo que pesa y lo que dura cada una y de qué estudio sale, las bacterias, las pruebas
-                             del carbono 14, los momentos del mando, las notas y el recorrido (sin texto)
+  cuerpo-data.js             el censo de las 17 partes, con lo que pesa y lo que dura cada una (el valor más corto, el central y el más largo,
+                             de qué estudio concreto salen y en cuánta gente se midió), las bacterias, las pruebas del carbono 14, los momentos
+                             del mando, las notas y el recorrido (sin texto)
   cuerpo-mat.js              cuentas: qué parte de las células de hoy ya estaba hace un tiempo, según lo que dura cada clase, y el reparto en granos
                              (funciones puras)
   cuerpo-partes.js           lo que genera el ensamblado: la silueta y el sitio de cada grano, con semilla, y la curva del carbono 14 de
@@ -352,8 +357,8 @@ cuerpo/                      exposición «El censo de tu cuerpo»
                              fuente, tecleada otra vez, los granos uno a uno, y cada cifra de los textos
   cuerpo-NOTAS.md            decisiones de diseño, fuentes de las cifras y cómo se ha leído cada una, qué no cuadra entre ellas, límites y guía para ampliar
 encuesta/                    exposición «Cuánto margen tiene una encuesta»
-  encuesta-data.js           los tamaños de país, las cuatro encuestas del CIS, las enormes, los topes de cada mando, con qué se empieza, las
-                             notas y el recorrido (sin texto)
+  encuesta-data.js           los tamaños de país, las cuatro encuestas del CIS (solo su pregunta de la tortilla, y sin compararlas con las de
+                             otras casas), las enormes, los topes de cada mando, con qué se empieza, las notas y el recorrido (sin texto)
   encuesta-mat.js            cuentas: rachas y repartos de una moneda, la encuesta que pregunta de una en una, el margen, dos encuestas en un país que
                              no cambia y lo que tuerce que un bando conteste más (funciones puras)
   encuesta-tablas.js         tablas generadas: las encuestas de Estados Unidos comprobadas y las tiradas inventadas, resumidas
@@ -365,7 +370,7 @@ encuesta/                    exposición «Cuánto margen tiene una encuesta»
   encuesta-template.html     esqueleto HTML con marcadores {{CSS}} {{BASE}} {{TEXTOS}} {{MAT}} {{DATA}} {{APP}}, {{LANG}} {{SITIO}} {{CABECERA}} {{IDIOMA}} {{ERRORES}} {{NOTAS}} {{EXPO:abuelos}} {{EXPO:ondas}} y {{t:clave}}
   encuesta-build.js          ensambla un HTML por idioma
   encuesta-check.js          comprobaciones sin navegador: las cuentas contra las mismas hechas de otra manera, las tablas contra sus totales, los
-                             datos del CIS tecleados otra vez, los enlaces y cada cifra de los textos
+                             datos del CIS tecleados otra vez, lo que se ve con las semillas de la entrada, los enlaces y cada cifra de los textos
   encuesta-NOTAS.md          decisiones de diseño, qué entra de cada tabla y cómo repetirlo, fuentes de las cifras, límites y guía para ampliar
 mareas/                      exposición «Dos mareas al día»
   mareas-data.js             las maneras de mirar, los topes de cada mando, los cien puertos con su huso horario, las fichas, las notas y el
@@ -444,11 +449,12 @@ humedad/                     exposición «Relativa a qué»
   humedad-NOTAS.md           decisiones de diseño, fórmulas y fuentes, qué está contrastado y qué no, límites y guía para ampliar
 mirada/                      exposición «Qué verían hoy de nosotros»
   mirada-data.js             las salas, las dos reglas, los 22 lugares con la distancia como la da su fuente, la luz de la cuenta del
-                             espejo, los telescopios, la Tierra como punto de luz, las seis señales, la escena de partida, los
-                             niveles de certeza, las notas y el recorrido; sin texto
-  mirada-mat.js              las cuentas: de lo que da una fuente a una distancia con su margen, el espejo (criterio de Rayleigh, con
-                             la distancia de diámetro angular donde manda el modelo), los fotones, las señales y las casillas de
-                             los mandos; funciones puras
+                             espejo, los telescopios, la Tierra como punto de luz, las seis señales (el alcance de cada una, el que le da un
+                             estudio con un instrumento), la escena de partida, los niveles de certeza, las notas y el recorrido; sin texto
+  mirada-mat.js              las cuentas: de lo que da una fuente a una distancia con su margen (donde está medida, los años de viaje se
+                             toman iguales a los años luz; donde no, salen del modelo), el espejo (criterio de Rayleigh, con la distancia
+                             de diámetro angular donde manda el modelo, y sin cifras donde no hay Tierra que mirar), los fotones, las
+                             señales y las casillas de los mandos; funciones puras
   mirada-partes.js           módulo de Node: lo que el ensamblado lee de «Hace cuánto» (los sucesos, con su fecha y su margen) y de
                              «Órdenes de magnitud» (los tamaños), para no copiarlo
   mirada-textos.es.js        textos en español, el original: interfaz, frases, lugares, señales, citas, notas y paradas del recorrido
@@ -533,6 +539,8 @@ Formas: botones redondos (`999px`), paneles y diálogos a `20px`, cajas internas
 
 Colores de categoría (paleta que puede reutilizarse como paleta general): violeta `#b794f6`, cian `#5ee0ff`, verde `#7ee8a2`, ámbar `#ffd166`, azul `#5fb3ff`, naranja `#ff9a6a`, magenta `#f58ef5`.
 
+Un color que sale de una cuenta (el del cielo, el de un rayo) se da también en cifras: a qué color puro equivale y con qué pureza. La pantalla no puede enseñar su brillo ni lo que cae fuera de su gama, así que la exposición dice además cómo lo ha llevado a la pantalla. Y dónde acaba un color y empieza otro no lo da la física: es un convenio, va en los datos (`TONOS`, en Por qué el cielo es azul) y se dice.
+
 Texto: frase corta, sin relleno. Nombres propios sin artículo en etiquetas; comparaciones con `×` y `÷`. El original es español de España y el inglés es su adaptación: mismas cifras, no las mismas palabras.
 
 | | Español | Inglés |
@@ -554,7 +562,7 @@ Con los 18 artículos se hizo lo mismo esa tarde, y cambiaron 378 frases y un t�
 
 Lo que se llama igual en todas las exposiciones se llama igual también en inglés: «Fuera de la pantalla», *Beyond the screen*; «En debate», *Under debate*; «Medida», *Measurement*; «Cálculo» y «calculado», *Calculation* y *calculated*; «Valor de referencia», *Reference value*, y «Dato de referencia», *Reference fact*; «Elección declarada», *Stated choice*; «sala», *room*; «recorrido», *guided tour*; «exposición», *exhibit*.
 
-Las cifras calculadas las escribe `base/base-fmt.js` con esas reglas; si una exposición necesita una unidad que ningún formateador pone, la añade con `withUnit`, no con `+ ' km'`. La cifra de una fuente, que va con sus decimales y sin redondear, toma su palabra de `scaleOf`, que sabe en qué escalón la dice cada idioma: «4 567,30 millones de años» es «4.56730 billion years». Una fecha guardada en millones de años la escribe entera `fmtMa`, con los dos extremos de un intervalo en el mismo escalón y con los mismos decimales: «entre 1 842 y 1 210 millones» es «between 1.842 and 1.210 billion». Lo tecleado a mano sigue la misma regla, y `base-check.js` falla si un texto en inglés dice «1 707 million». En los textos escritos a mano, los miles, el «%» y las unidades se teclean con un espacio normal y la base pone al cargar el que no deja partir la cifra entre dos renglones ni separarla de su unidad. Reconoce los símbolos de una lista (`SYM`, en `base-fmt.js`): si un texto estrena uno, `base-check.js` lo avisa.
+Las cifras calculadas las escribe `base/base-fmt.js` con esas reglas; si una exposición necesita una unidad que ningún formateador pone, la añade con `withUnit`, no con `+ ' km'`. La cifra de una fuente, que va con sus decimales y sin redondear (cuántos son es un dato de la fuente, no algo que decida el formato), toma su palabra de `scaleOf`, que sabe en qué escalón la dice cada idioma: «4 567,30 millones de años» es «4.56730 billion years». Una fecha guardada en millones de años la escribe entera `fmtMa`, con los dos extremos de un intervalo en el mismo escalón y con los mismos decimales: «entre 1 842 y 1 210 millones» es «between 1.842 and 1.210 billion». Lo tecleado a mano sigue la misma regla, y `base-check.js` falla si un texto en inglés dice «1 707 million». En los textos escritos a mano, los miles, el «%» y las unidades se teclean con un espacio normal y la base pone al cargar el que no deja partir la cifra entre dos renglones ni separarla de su unidad. Reconoce los símbolos de una lista (`SYM`, en `base-fmt.js`): si un texto estrena uno, `base-check.js` lo avisa.
 
 ## Arquitectura común de una exposición
 
@@ -573,6 +581,8 @@ Las cifras calculadas las escribe `base/base-fmt.js` con esas reglas; si una exp
 Lectura: la frase que dice con palabras y cifras lo que se ve va lo primero del pie, pegada al dibujo, y empieza por un titular con la cifra de la escena (`<p class="lectura" id="lectura"><b id="lec-t"></b> <span id="lec-d"></span></p>`; el estilo del titular está en `base/base-controles.css`). Donde no cabe entera se quitan frases enteras y no se corta ninguna; la última que se va es el titular. Donde no cabe ni la primera, se pone otra más corta, escrita para eso (`breve`, en `lectura()`), con la misma cifra y su margen: en blanco no se queda. Se vuelve a medir después de cada paso del apriete, también cuando es la propia lectura, al crecer un renglón, la que ha hecho apretar, y al cambiar de vista: si no, la frase nueva hereda el hueco de la anterior. Si algo en marcha la reescribe sin parar, se mide antes de echarlo a andar con todo lo que vaya a decir: si no, en algún ancho le hace falta un renglón más a la mitad, y el dibujo da un salto (Dos mareas al día, `medirAntes`). Y las cifras que el dibujo repite cambian al mismo paso que las suyas: si unas van con cada fotograma y las otras no, a la vez se leen dos distintas. Si un supuesto cambia la cifra del titular, va dentro de él; y lo que avisa de cuánto se sabe entra antes que las demás frases, o va dentro de la misma que la cifra, que es como no se puede perder (Dos mareas al día). Así están Suma de ondas, El árbol que no cabe y Por qué doce notas y, desde el 24 de diciembre de 2026, El reloj que adelanta, Dónde se forjó cada elemento, El gemelo que vuelve más joven, Hace cuánto, Todos somos primos y Por qué el cielo es azul. El mapa que miente, Cuánto tarda en irse el CO₂, El censo de tu cuerpo, Cuánto margen tiene una encuesta y Dos mareas al día ya enseñan esa cifra en grande en el dibujo, y su lectura no la repite de titular.
 
 Rendimiento: lo que se anima de forma continua se dibuja en un único `canvas`, con mapas de bits pre-rasterizados cuando hay imágenes (ver `escalas-NOTAS.md`) o con trazos cuando son solo líneas y rectángulos (Suma de ondas, Por qué doce notas, El reloj que adelanta, Dónde se forjó cada elemento, El gemelo que vuelve más joven, Hace cuánto, Todos somos primos, El árbol que no cabe, Mientras tanto, la sala 1 de Por qué el cielo es azul, Cuánto tarda en irse el CO₂, que traza de una vez todos los granos de un color, y El censo de tu cuerpo, que dibuja una sola vez el grano de cada color y tamaño y después lo copia, casi siete mil por fotograma, y Cuánto margen tiene una encuesta, que guarda en lienzos aparte los hilos y los puntos ya dibujados y al mover el corte solo copia el trozo que se ve), o con una imagen pequeña que se calcula en el navegador, punto a punto, y se pinta ampliada de una vez (el cielo de la sala 2 de Por qué el cielo es azul: gruesa mientras se arrastra el Sol y fina cuando se queda quieto), o con mapas de píxeles que se calculan preguntando a cada píxel qué punto de la Tierra es y si cae dentro de la pieza (El mapa que miente: con la mitad de píxeles por lado mientras se arrastra y enteros cuando se queda quieta), o con un mapa calculado celda a celda y pintado ampliado (Dos mareas al día, con la tierra en un lienzo aparte que se dibuja una sola vez). El DOM queda para la interfaz. Nada de `will-change` en muchos elementos, filtros CSS animados, `backdrop-filter` o `mix-blend-mode` a pantalla completa: en entornos con GPU compartida (el visor de artefactos de Claude, portátiles modestos) dejan mosaicos sin pintar.
+
+Rótulos en el lienzo: el lienzo se borra una vez por fotograma. Si hay que elegir entre varias maneras de poner unos rótulos, se prueban sin pintar y se escribe la que cabe. Borrar una franja a medias para probar otra se lleva lo que ya estaba escrito, y las pruebas, que apuntan cada rótulo cuando se escribe, dejan de verlo: pasó en Relativa a qué, al elegir cuántas marcas de la temperatura cabían.
 
 Letra que llega tarde: un peso que solo usa el dibujo se pide al escribir con él en el `canvas`, y puede llegar cuando `document.fonts.ready` ya se ha cumplido. Si no se vuelve a pintar, el rótulo se queda con la letra del sistema. Por eso se mide y se pinta otra vez también en cada `loadingdone` de `document.fonts`, como hacen las dieciocho. Se prueba retrasando cada peso, uno cada vez, y comparando capturas.
 
@@ -598,9 +608,9 @@ Sonido, cuando lo hay: Web Audio, sin dependencias; apagado hasta que el visitan
 2. Editar los archivos fuente; `node --check` en cada JS; `node <prefijo>-check.js` y, si se toca la base o un texto estrena una unidad, `node base/base-check.js`.
 3. `node <prefijo>-build.js` → `dist/<nombre>.html` (un HTML por idioma en las exposiciones con textos separados).
    Con varios idiomas, la prueba en navegador se hace en todos, y el cambio de idioma y el aviso se prueban sirviendo el sitio en local (`--sitio`).
-4. Prueba en navegador. Lo que se puede exigir siempre lo exige `node base/base-pruebas.js <prefijo>`, y se repite solo en cada *pull request* (ver «Pruebas en el navegador»). Lo que hay que ver, sin cabeza (Playwright) a 1366×820 y 390×780, y en apaisado (844×390): capturas, interacción básica, cero errores de consola, fps aproximados. Para dar por buena la disposición no bastan tres tamaños: un barrido de anchos y altos, con el recorrido y los paneles abiertos, encuentra lo que se rompe entre medias, y hay que contar con que un móvil deja menos alto que su pantalla (390×664 en un iPhone con las barras de Safari, 375×548 en un iPhone SE). Las dieciocho lo tienen hecho (ver sus NOTAS). El barrido mira también los controles, y no solo el dibujo: que ninguno pise a otro ni se salga del margen, que en Cuánto margen tiene una encuesta pasaba en varios tamaños y se vio tarde. En el móvil tumbado no cabe una cartela encima del dibujo: en Por qué doce notas va a su lado. El manejo se prueba también con dedos emulados (un contexto con pantalla táctil), no solo con el ratón: así salió en Todos somos primos que un toque en el dibujo que abría una ventana la cerraba con el `click` que el navegador manda después. Se ha buscado en las diez: lo tenían también Hace cuánto y, solo con las animaciones quitadas, Órdenes de magnitud y El espectro. Las cuatro lo resuelven igual: el toque se atiende al levantar el dedo, el visor anula lo que el navegador mandaría detrás y descarta el `click` que aun así llegue. Atenderlo en un `click` del visor también quitaba el fallo, pero entonces el navegador deja de corregir el toque que cae junto a un botón; por eso el manejo junto a los controles se prueba con un dedo que tenga radio (las NOTAS de cada una dicen qué se midió). En Por qué el cielo es azul el toque en el dibujo no abre nada, mueve el Sol, y aun así el visor anula lo que el navegador mandaría detrás: al mover el Sol cambia la lectura, y con ella lo que queda bajo el dedo. En El mapa que miente el toque solo hace algo si cae sobre la pieza, que la coge; en el resto del mapa no hace nada, para que un toque sin querer no la mande lejos. Y si un segundo toque en el mismo sitio hace otra cosa que el primero (en Hace cuánto abre la ficha del suceso recién elegido), al elegir no puede moverse nada de lo que hay bajo el dedo: allí el pie crecía con los botones del suceso y los rótulos cambiaban de carril, y el segundo toque casi nunca caía donde el primero. Se prueba con dos toques en cada zona, también desplazando el segundo unos píxeles (`tiempo-NOTAS.md`, decisión 19). Se prueba también un arrastre rápido seguido de un toque en un botón, empezando en el dibujo, en los mandos y en los paneles: se perdía en todas y no se supo hasta Dos mareas al día (ver «Arrastres rápidos»). La hora de cada movimiento la escribe la prueba: si la pone el reloj, el dedo va más lento de lo que se le pide y una página que falla pasa por buena.
+4. Prueba en navegador. Lo que se puede exigir siempre lo exige `node base/base-pruebas.js <prefijo>`, y se repite solo en cada *pull request* (ver «Pruebas en el navegador»). Lo que hay que ver, sin cabeza (Playwright) a 1366×820 y 390×780, y en apaisado (844×390): capturas, interacción básica, cero errores de consola, fps aproximados. Para dar por buena la disposición no bastan tres tamaños: un barrido de anchos y altos, con el recorrido y los paneles abiertos, encuentra lo que se rompe entre medias, y hay que contar con que un móvil deja menos alto que su pantalla (390×664 en un iPhone con las barras de Safari, 375×548 en un iPhone SE). Se hace sobre la página enlazada, con el aviso de idioma puesto, que es la que tiene más cosas en la cabecera. Las dieciocho lo tienen hecho (ver sus NOTAS). El barrido mira también los controles, y no solo el dibujo: que ninguno pise a otro ni se salga del margen, que en Cuánto margen tiene una encuesta pasaba en varios tamaños y se vio tarde. En el móvil tumbado no cabe una cartela encima del dibujo: en Por qué doce notas va a su lado. El manejo se prueba también con dedos emulados (un contexto con pantalla táctil), no solo con el ratón: así salió en Todos somos primos que un toque en el dibujo que abría una ventana la cerraba con el `click` que el navegador manda después. Detrás del toque llegan un `mousedown` y un `click` al mismo punto, y caen en lo recién abierto: lo cierran, pulsan lo que haya quedado bajo el dedo o mueven el foco. Se ha buscado en las diez: lo tenían también Hace cuánto y, solo con las animaciones quitadas, Órdenes de magnitud y El espectro. Las cuatro lo resuelven igual: el toque se atiende al levantar el dedo, el visor anula lo que el navegador mandaría detrás y descarta el `click` que aun así llegue. Atenderlo en un `click` del visor, que ocupa toda la ventana, también quitaba el fallo, pero entonces el navegador deja de corregir el toque que cae junto a un botón; por eso el manejo junto a los controles se prueba con un dedo que tenga radio (las NOTAS de cada una dicen qué se midió). Y si algo se puede coger desde un poco fuera de su sitio, ese margen es para el ratón y no para el dedo, porque junto al borde hay controles. En Por qué el cielo es azul el toque en el dibujo no abre nada, mueve el Sol, y aun así el visor anula lo que el navegador mandaría detrás: al mover el Sol cambia la lectura, y con ella lo que queda bajo el dedo. En El mapa que miente el toque solo hace algo si cae sobre la pieza, que la coge; en el resto del mapa no hace nada, para que un toque sin querer no la mande lejos. Y si un segundo toque en el mismo sitio hace otra cosa que el primero (en Hace cuánto abre la ficha del suceso recién elegido), al elegir no puede moverse nada de lo que hay bajo el dedo: allí el pie crecía con los botones del suceso y los rótulos cambiaban de carril, y el segundo toque casi nunca caía donde el primero. Se prueba con dos toques en cada zona, también desplazando el segundo unos píxeles (`tiempo-NOTAS.md`, decisión 19). Se prueba también un arrastre rápido seguido de un toque en un botón, empezando en el dibujo, en los mandos y en los paneles: se perdía en todas y no se supo hasta Dos mareas al día (ver «Arrastres rápidos»). La hora de cada movimiento la escribe la prueba: si la pone el reloj, el dedo va más lento de lo que se le pide y una página que falla pasa por buena.
 5. Publicar como artefacto de Claude para probar en otros dispositivos. La versión pública no se sube a mano: en cada push a `main`, GitHub Actions (`.github/workflows/pages.yml`) repite `node --check` y `<prefijo>-check.js`, ensambla cada exposición con `--sitio _site` en `_site/<ruta>/index.html`, después las notas y la portada, completa el sitio con `node base/base-sitio.js --sitio _site` (imágenes, `sitemap.xml`, `robots.txt` y su comprobación) y despliega en GitHub Pages. Si una comprobación falla, no se publica nada. Al añadir una exposición: una línea más de build en el workflow, su entrada, su frase y su imagen en la portada (`portada/portada-NOTAS.md`; sin ellas, el despliegue se para) y su imagen para compartir (`node base/base-compartir-gen.js _site <ruta>`).
-6. Actualizar el índice de este README y las NOTAS de la exposición.
+6. Actualizar el índice de este README y las NOTAS de la exposición. En `INSTRUCCIONES-PROYECTO.md`, una exposición nueva es una línea de la lista, y una lección nueva, su regla; el porqué, los ejemplos y lo que pasó van aquí o en las NOTAS. Es lo que lee Claude al empezar cada hilo, y no puede pasar de 32 768 bytes.
 
 Receta de prueba (Node + Playwright):
 
@@ -654,7 +664,7 @@ Un *pull request* que solo cambia archivos `.md` no las pasa, porque esos archiv
 
 **Si se corrige algo que no veían**, primero se añade la prueba que lo ve. Y una prueba nueva se prueba: se estropea lo que vigila y tiene que fallar.
 
-**Lo que no ven.** Un móvil de verdad, Safari, Firefox y un lector de pantalla (Orca, el de Linux, se puede pasar aparte, sin pantalla ni altavoz: decisión 62 de `primos/primos-NOTAS.md`). Si lo que se pinta en el `canvas` está bien. Si a una lectura se le ha quitado un aviso por falta de sitio. «Mientras tanto» estuvo fuera hasta el 25 de diciembre de 2026; una exposición que aún no pase lo común se aparta en `APARTE`, que hoy está vacía.
+**Lo que no ven.** Un móvil de verdad, Safari, Firefox y un lector de pantalla (Orca, el de Linux, se puede pasar aparte, sin pantalla ni altavoz: decisión 62 de `primos/primos-NOTAS.md`). Si lo que se pinta en el `canvas` está bien. Si a una lectura se le ha quitado un aviso por falta de sitio. Lo que una sala nueva les hace a las demás: una pestaña más puede quitarle una fila a otra sala sin que nada se pise ni se salga, y para verlo hay que comparar la página nueva con la publicada, sala a sala y tamaño a tamaño. «Mientras tanto» estuvo fuera hasta el 25 de diciembre de 2026; una exposición que aún no pase lo común se aparta en `APARTE`, que hoy está vacía.
 
 ## Notas
 
