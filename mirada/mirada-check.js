@@ -618,6 +618,69 @@ for (const regla of ['.lectura', '.ap1 .lectura', '.ap2 .lectura', '.ap3 .lectur
 }
 if (!/vale: Dm <= dm/.test(app) || !/E\.fot >= 1\.5/.test(app)) fail('mirada-app.js debe callar la cuenta del espejo cuando es más ancho que la distancia, y contar fotones solo de 1,5 por segundo para arriba');
 
+/* Lo que abarca la ventana de la sala 2 es una cuenta de la escena, y no algo que deje el dibujo al pasar: lo dicen el
+   rótulo del dibujo («ventana de 50 m») y el texto de quien no lo ve («La ventana abarca 50 m.»), que se escribe antes de
+   pintar. Tomado del dibujo, ese texto decía la ventana de la escena anterior, y «1 m» al abrir la página (revisión de
+   Muse del 29-12-2026). Aquí se ejecutan, sin dibujo, las funciones que lo calculan y lo escriben, y se compara con la
+   cuenta hecha a mano: lo que se mira con algo de aire alrededor (1,5 veces la Tierra; 2,2 veces lo demás) o, si el espejo
+   lo emborrona más, cinco veces lo que separa. Desde Próxima, que no cambia con el día: con «El justo», el espejo separa
+   10 m, o el diámetro de la Tierra, y la ventana son 50 m, o cinco Tierras; con un espejo de mil millones de kilómetros,
+   que separa unos centímetros, manda lo que se mira. Y se pasa de una escena a otra y se vuelve: cada una dice la suya. */
+let vistoVentana = 0, vistoLeyenda = '';
+{
+  const SALA2 = '\nconst D = {};\n' + ['aqui', 'espejo', 'soloDibujo'].map(funcion).join('\n');
+  for (const lang of fs.readdirSync(here).map(f => (f.match(/^mirada-textos\.([a-z]{2})\.js$/) || [])[1]).filter(Boolean)) {
+    let X; try { X = pagina(lang, AHORA, ENLACE + SALA2, ', S, D, aqui, espejo, soloDibujo'); } catch (e) { fail('la ventana de la sala 2 no se puede calcular sin dibujo (' + lang + '):', e.message); continue; }
+    const grande = MIRADA.casilla(12, ESPEJOS), rGrande = MIRADA.separa(10 ** MIRADA.enCasilla(grande, ESPEJOS), DP, LUZ.onda);
+    const [antes, despues] = llano(X.T.f.masVentana('§')).split('§'), mira = (cosa, justo, d) => { Object.assign(X.S, { vista: 'espejo', i: CAS.proxima, cosa, justo }); if (d != null) X.S.d = d; X.D.A = X.aqui(); X.D.E = X.espejo(X.D.A); return { E: X.D.E, dice: X.soloDibujo().map(llano) }; };
+    const CASOS = [['cosa', true, null, 5 * LUZ.detalle, 50], ['tierra', true, null, 5 * TIERRA, 63710e3], ['cosa', false, grande, 2.2 * TAM.cosa, 26.4], ['tierra', false, grande, 1.5 * TIERRA, 19113e3], ['cosa', true, null, 50, 50]];
+    if (!(5 * rGrande < TAM.cosa)) fail('la comprobación de la ventana necesita un espejo que separe mucho menos que lo que se mira, y el de la casilla', grande, 'separa', rGrande, 'm');
+    for (const [cosa, justo, d, cuenta, tecleado] of CASOS) {
+      const r = mira(cosa, justo, d), debe = llano(X.prose(X.T.f.masVentana(X.tam(tecleado)))), aqui = `desde Próxima, mirando ${cosa === 'tierra' ? 'la Tierra' : 'algo de 12 m'} con ${justo ? '«El justo»' : 'un espejo de mil millones de km'} (${lang})`;
+      if (!rel(cuenta, tecleado, 1e-3) || !rel(r.E.campo, tecleado, 1e-3)) fail('la ventana de la sala 2,', aqui + ', debería abarcar', tecleado, 'm y abarca', r.E.campo);
+      if (!r.E.vale || !r.dice.includes(debe) || r.dice.filter(q => q.startsWith(antes) && q.endsWith(despues)).length !== 1) fail('el texto de quien no ve el dibujo,', aqui + ', debería decir «' + debe + '» y dice:', r.dice.join(' '));
+      vistoVentana++;
+    }
+    if (lang === 'es' && !mira('cosa', true).dice.includes('La ventana abarca 50 m.')) fail('desde Próxima, con «El justo» y algo de 12 m, el texto de quien no ve el dibujo debería decir «La ventana abarca 50 m.»');
+  }
+  /* y el dibujo escribe esa misma cuenta: ni la rehace ni se la guarda para después */
+  if (!/const campo = E\.campo,/.test(funcion('ventana')) || !/escribe\(T\.f\.cvVentana\(tam\(E\.campo\)\)/.test(funcion('dibEspejo')) || !/pxObj = E\.obj \/ E\.campo \* dv/.test(funcion('dibEspejo')) || !/T\.f\.masVentana\(tam\(D\.E\.campo\)\)/.test(funcion('soloDibujo')))
+    fail('mirada-app.js: la ventana de la sala 2 (su dibujo, su rótulo y el texto de quien no la ve) debe leer lo que abarca de la cuenta de la escena (E.campo)');
+}
+
+/* La leyenda de la sala 3 (qué dice cada trazo de una barra) pide un renglón más al pie, y solo lo tiene si a las filas no
+   les cuesta nada que se vea: siguen con el nombre donde estaba (al lado o encima) y, donde lo llevaban, con su veredicto
+   escrito (al lado, desde 28 px de fila). Se ejecuta disponer() sin documento, con una leyenda de 300 px de ancho, en todos
+   los altos del hueco de 60 a 1 200 px y en anchos a los dos lados de los 620 px en que el nombre pasa al lado, y se
+   compara con la disposición sin leyenda, tecleada aquí: con leyenda, las filas están puestas igual y todo cabe en el
+   hueco; sin ella, la disposición es la de siempre, y no falta donde no costaría nada. */
+{
+  let X; try { X = pagina('es', AHORA, '\nconst G = {}, L = {};' + linea('TRAZOS') + '\nconst leyenda = w => w >= 300 ? { ts: [], ws: [], total: 300 } : null;\n' + funcion('disponer'), ', G, L, disponer'); } catch (e) { fail('la disposición de la sala 3 no se puede ejecutar sin documento:', e.message); }
+  const n = SEN.length, corta = (v, a, b) => Math.min(b, Math.max(a, v)), filas = (w, h, pie) => { const alto = corta((h - 50 - pie) / n, 13, 46), lado = w >= 620 || alto < 27; return { alto, lado, dos: !lado || alto >= 28 }; };
+  let con = 0, sin = 0;
+  if (X) for (const w of [280, 296, 366, 607, 619, 620, 700, 1256]) for (let h = 60; h <= 1200; h++) {
+    Object.assign(X.G, { xL: 12, xR: 12 + w, top: 100, bot: 100 + h }); X.disponer();
+    const o = X.L.punto, pie0 = h >= 200 ? 30 : 16, f0 = filas(w, h, pie0), f1 = filas(w, h, pie0 + 16), aqui = `con un hueco de ${w} × ${h} px`;
+    if (o.ley) {
+      con++;
+      if (pie0 < 30 || o.pie !== pie0 + 16 || !rel(o.alto, f1.alto, 1e-12) || o.lado !== f0.lado || (!o.lado || o.alto >= 28) !== f0.dos) fail('sala 3,', aqui + ': la leyenda cambia cómo están puestas las filas (el nombre, de sitio, o se quedan sin veredicto)');
+      if (o.y0 + o.alto * n + o.pie > 100 + h + 1e-9 || o.y0 < 150 - 1e-9) fail('sala 3,', aqui + ': con la leyenda, las filas y el pie no caben en el hueco');
+    } else {
+      sin++;
+      if (o.pie !== pie0 || !rel(o.alto, f0.alto, 1e-12) || o.lado !== f0.lado) fail('sala 3,', aqui + ': sin leyenda, la disposición no es la de siempre');
+      if (pie0 >= 30 && w - 4 >= 300 && f1.lado === f0.lado && f1.dos === f0.dos) fail('sala 3,', aqui + ': falta la leyenda, y no les costaría nada a las filas');
+    }
+  }
+  if (X && (!con || !sin)) fail('sala 3: la comprobación de la leyenda no ha visto disposiciones con ella y sin ella:', con, sin);
+  vistoLeyenda = `${con + sin} disposiciones de la sala 3, ${con} con la leyenda y ${sin} sin ella`;
+  /* la leyenda lleva las palabras de los veredictos, en su orden, y cada muestra se pinta como su trazo: lleno, tenue y de trazos */
+  if (!/const TRAZOS = \['si', 'debil', 'aun'\]/.test(app) || !/TRAZOS\.map\(v => T\.ui\['cv\.' \+ v \+ c\]\)/.test(funcion('leyenda')) || !/ctx\.globalAlpha = v === 'si' \? \.9 : \.3;/.test(funcion('muestra')) || !/if \(v === 'aun'\) \{[^}]*setLineDash\(\[3, 2\.5\]\)/.test(funcion('muestra')))
+    fail('mirada-app.js: la leyenda de la sala 3 ya no lleva los tres veredictos en su orden, o sus muestras no se pintan como los trazos de las barras');
+  { const d = funcion('dibPunto');
+    if (!/lleno = xF === null \? xA : Math\.min\(xA, xF\)/.test(d) || !/ctx\.globalAlpha = \.9; ctx\.beginPath\(\); ctx\.roundRect\(x0, yc - bh \/ 2, Math\.max\(2, lleno - x0\)/.test(d) || !/ctx\.globalAlpha = \.3; ctx\.fillRect\(xA,/.test(d) || !/if \(xF !== null && xA > xF\) \{[^}]*setLineDash\(\[3, 2\.5\]\); ctx\.strokeRect\(xF \+ \.5,/.test(d))
+      fail('mirada-app.js: las barras de la sala 3 ya no se pintan llenas hasta donde la señal ha llegado y se notaría, tenues desde su alcance y de trazos de donde va a donde se notaría: la leyenda dice eso'); }
+}
+
 /* ---------- 10. enlaces ---------- */
 /* Lo que abre un enlace y la dirección que queda después, con las funciones de la lógica y sin navegador. El lugar, por su
    nombre; fuera de un lugar, la casilla de la regla; lo que se sale, al extremo; lo que no es un número, un lugar que no
@@ -672,9 +735,9 @@ const M = 1e6, DEBE = {
   'pasos.luna.d': [1.28], 'pasos.proxima.d': [4.25], 'pasos.pleyades.d': [1582], 'pasos.betelgeuse.d': [548, 724], 'pasos.fornax.d': [65.2, 4.7 * M, 66.052 * M], 'pasos.a370.d': [4220 * M, 4940 * M], 'pasos.borde.d': [5430 * M, 16700 * M, 46100 * M],
   'pasos.hubble.d': [2.4, 11 * M, 880], 'pasos.redonda.d': [2100], 'pasos.dinosaurio.d': [10, 4.4, 12], 'pasos.trappist.d': [40.5], 'pasos.nada.d': [132, 65.2],
   'notas.viaje.d': [1.3], 'notas.modelo.d': [67.4, 13800 * M, 4570 * M, 5430 * M], 'notas.final.d': [5430 * M, 16700 * M, 46100 * M], 'notas.tension.d': [98.5, 111.8, 76.5, 67.4, 5570 * M, 14700 * M],
-  'notas.rayleigh.d': [1.22, 550, 2.4, .058, .05, 10, 14.9 * M], 'notas.entero.d': [547.8, 2018], 'notas.fotones.d': [29.4, 12, 640000], 'notas.brillo.d': [4000 * M, .77], 'notas.instrumentos.d': [2025, 6, 300],
+  'notas.rayleigh.d': [1.22, 550, 2.4, .058, .05, 10, 14.9 * M, 12], 'notas.entero.d': [547.8, 2018], 'notas.fotones.d': [29.4, 12, 640000], 'notas.brillo.d': [4000 * M, .77], 'notas.instrumentos.d': [2025, 6, 300],
   'notas.fechas.d': [16, 1974, 1963, 2009, 1895], 'notas.transito.d': [2021, 1715, 100, 75, 1642], 'notas.fuera.d': [1 * M, 12],
-  'ui «ayuda.espejo»': [10], 'ui «escena.espejo»': [10],
+  'ui «ayuda.espejo»': [10, 12], 'ui «escena.espejo»': [10],
 };
 /* Lo que cada frase tiene que decir además de sus cifras: su nivel. La distancia medida lleva su «±» o dice de dónde sale
    la duda; lo que sale del modelo, del cálculo o de un cálculo publicado, lo dice, también en su versión breve */
@@ -822,6 +885,7 @@ console.log(`lugares: ${LUG.length}, cada uno en su casilla (de la ${LUG[0].i} a
 console.log(`final de la regla: Sol ${al(SOL.d / 1e9)}, luz de hoy ${al(K.sucesos / 1e9)}, borde ${al(K.borde / 1e9)} miles de millones de años luz; señales: ${SEN.map(s => s.id + ' ' + al(s.alcance, 3) + (isFinite(s.frente) && !s.suceso ? ' (va por ' + al(s.frente, 3) + ')' : '')).join(', ')}; radio, ${al(RADIO_D, 4)}`);
 console.log(`sucesos de «Hace cuánto»: ${SUC.length}; cifras calculadas que dicen los textos: ${Object.keys(CIFRAS).length}`);
 if (sumas) console.log(sumas);
+console.log(`ventana y leyenda: ${vistoVentana} escenas de la sala 2 con lo que abarca la ventana tecleado (la cuenta y el texto de quien no ve el dibujo); ${vistoLeyenda}`);
 console.log('textos:', summary.join(', '));
 if (figSummary.length) console.log('cifras:', figSummary.join(', '));
 console.log(bad ? `PROBLEMAS: ${bad}` : 'sin problemas');

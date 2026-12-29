@@ -32,18 +32,22 @@ const CON_NIVEL = { 'luz': 'med', 'luz&lugar=sol': 'dia', 'luz&lugar=luna': 'dia
   'espejo&lugar=borde': 'mod', 'espejo&lugar=borde&d=3.00': 'mod', 'espejo&lugar=marte': ['calc', 'entre'], 'espejo&lugar=marte&cosa=tierra&d=0.38': ['calc', 'entre'], 'espejo&lugar=betelgeuse': ['calc', 'deb'], 'espejo&lugar=coma&cosa=tierra': ['calc', 'deb'],
   'espejo&lugar=c273': ['calc', 'mod'], 'espejo&lugar=a370&cosa=tierra&d=0.38': ['calc', 'mod'], 'espejo&cosa=tierra&d=0.38': ['calc', 'med'], 'espejo&d=18.98': ['calc', 'med'], 'espejo&x=9.50': ['calc', 'mod'], 'punto': 'pub', 'punto&lugar=luna': 'pub', 'punto&lugar=trappist': 'pub', 'punto&x=-0.28': 'pub', 'punto&lugar=borde': 'pub' };
 /* Apunta lo que el dibujo escribe: cada vez que el lienzo se borra, la lista empieza de nuevo, así que al leerla tiene lo
-   del último fotograma. */
+   del último fotograma. Y, en otra lista, dónde: [texto, izquierda, línea de base, ancho], en px de la página. */
 const apunta = p => p.eval(() => {
-  if (window.__escrito) return; const c = CanvasRenderingContext2D.prototype, { fillText, clearRect } = c; window.__escrito = []; window.__borrados = 0;
-  c.clearRect = function (...a) { if (this.canvas.id === 'scene') { window.__escrito = []; window.__borrados++; } return clearRect.apply(this, a); };
-  c.fillText = function (s, ...a) { if (this.canvas.id === 'scene' && String(s).trim() && this.globalAlpha > .05) window.__escrito.push(String(s)); return fillText.call(this, s, ...a); };
+  if (window.__escrito) return; const c = CanvasRenderingContext2D.prototype, { fillText, clearRect } = c; window.__escrito = []; window.__sitios = []; window.__borrados = 0;
+  c.clearRect = function (...a) { if (this.canvas.id === 'scene') { window.__escrito = []; window.__sitios = []; window.__borrados++; } return clearRect.apply(this, a); };
+  c.fillText = function (s, ...a) { if (this.canvas.id === 'scene' && String(s).trim() && this.globalAlpha > .05) { window.__escrito.push(String(s)); window.__sitios.push([String(s), a[0], a[1], this.measureText(s).width]); } return fillText.call(this, s, ...a); };
 });
+/* lo que el dibujo lleva escrito dos fotogramas después: con el movimiento reducido solo se pinta cuando algo cambia */
+const pintado = (p, que = '__escrito') => p.eval(que => new Promise(ya => requestAnimationFrame(() => requestAnimationFrame(() => ya(window[que].slice())))), que);
+/* el dibujo, pintado otra vez sin cambiar nada: para apuntar lo que escribe la escena con que se abre la página */
+const repinta = p => p.eval(() => { dispatchEvent(new Event('resize')); });
 /* otra escena con la página abierta, y lo que el dibujo escribe en ella */
 const va = async (t, p, hash) => {
   await p.eval(h => new Promise(ya => { if (location.hash === '#' + h) return ya(); addEventListener('hashchange', () => ya(), { once: true }); location.hash = h; }), hash);
   await asentada(t, p);
 };
-const escrito = async (t, p, hash) => { await va(t, p, hash); return p.eval(() => new Promise(ya => requestAnimationFrame(() => requestAnimationFrame(() => ya(window.__escrito.slice()))))); };
+const escrito = async (t, p, hash) => { await va(t, p, hash); return pintado(p); };
 /* un mando deslizante a un valor, como lo deja el dedo: con su aviso de cambio */
 const mando = (p, sel, v) => p.eval((sel, v) => { const e = document.querySelector(sel); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, sel, v);
 /* las casillas de la regla que son de un lugar, calculadas como las calcula la página, que no deja a la vista las suyas */
@@ -238,6 +242,83 @@ module.exports = {
         const dias = junto(await p.eval(n => BASEFMT(T.lang).withWord(n, 'd'), n));
         t.exige(epoca && k > 0 && [0, 1].includes(ano(suceso) - ano(epoca)) && n > 0 && n < 330 && falta === dias, `en #luz&x=${x}, entre «${epoca}» y «${suceso}» falta menos de un año y debería decirse en días: «${lec}»`, p); }
     }))),
+
+    /* Lo que abarca la ventana de la sala 2 lo dicen el dibujo («ventana de 50 m») y el texto de quien no lo ve («La ventana
+       abarca 50 m.»), y tienen que decir lo mismo. El texto se escribe antes de pintar y tomaba la cifra del dibujo: al
+       abrir por un enlace decía «1 m», y tras cada cambio, la ventana de la escena anterior (revisión de Muse del
+       29-12-2026). Se mira al abrir, con el dibujo vuelto a pintar sin cambiar nada, y tras cada cambio: lo que se mira,
+       el espejo, «El justo», el lugar y un enlace. Las dos frases, de los textos de la página, hacen de molde; y cada paso
+       tiene que cambiar la cifra, para que no se comparen dos que se han quedado atrás. Que digan lo mismo no dice que
+       sea lo que es: desde Próxima, mirando algo de 12 m con «El justo», que separa 10 m, la ventana abarca cinco veces
+       eso, 50 m (tecleado: con cuatro veces, las dos dirían «40 m» y nada lo vería). En un ordenador, que es donde el
+       rótulo del dibujo cabe siempre */
+    'la ventana del espejo, la misma en el dibujo y para quien no lo ve': t => Promise.all([['espejo&lugar=proxima', '50 m'], ['espejo&lugar=sirio&cosa=tierra', null]].map(([abre, tecleado]) => t.usa(t.MESA, { hash: abre, calma: true }, async p => {
+      await asentada(t, p);
+      const junto = s => String(s).replace(/\s+/g, ' ').trim(), f = await p.eval(() => ({ cv: T.f.cvVentana('§'), mas: T.f.masVentana('§') }));
+      const hueco = (s, molde) => { const [a, b] = molde.split('§').map(junto), i = s.indexOf(a); if (i < 0) return null; const r = s.slice(i + a.length), j = b ? r.indexOf(b) : r.length; return j < 0 ? null : r.slice(0, j).trim(); };
+      const oculto = async () => hueco(junto(await p.eval(() => document.querySelector('#lec-mas').textContent)), f.mas);
+      const dibujo = async () => { const [a, b] = f.cv.split('§').map(junto), v = (await pintado(p)).map(junto).filter(q => q.startsWith(a) && q.endsWith(b)); return v.length === 1 ? hueco(v[0], f.cv) : null; };
+      const alAbrir = await oculto(); await apunta(p); await repinta(p); let antes = await dibujo();
+      t.exige(alAbrir && alAbrir === antes, `al abrir #${abre}, el dibujo dice que la ventana abarca «${antes}» y el texto de quien no lo ve, «${alAbrir}»`, p);
+      if (tecleado) t.exige(antes === tecleado, `al abrir #${abre}, la ventana debería abarcar «${tecleado}», cinco veces los 10 m que separa «El justo», y abarca «${antes}»`, p);
+      const otro = (await casillas(p)).find(q => q.id === 'trappist').i, pulsa = sel => p.eval(sel => document.querySelector(sel).click(), sel);
+      for (const [como, haz] of [['al cambiar lo que se mira', () => pulsa('#cosa button[aria-pressed="false"]')], ['al volver a lo de antes', () => pulsa('#cosa button[aria-pressed="false"]')],
+        ['con un espejo pequeño', () => mando(p, '#r-d', 119)], ['con uno mayor', () => mando(p, '#r-d', 300)], ['al volver a «El justo»', () => pulsa('#b-justo')], ['al cambiar lo que se mira con «El justo»', () => pulsa('#cosa button[aria-pressed="false"]')],
+        ['con otro espejo y en otro lugar', async () => { await mando(p, '#r-d', 200); await mando(p, '#r-x', otro); }], ['con un enlace', () => va(t, p, 'espejo&lugar=centro&d=4.00')]]) {
+        await haz(); await asentada(t, p); const o = await oculto(), d = await dibujo();
+        t.exige(o && d && o === d, `${como} (abierta en #${abre}), el dibujo dice que la ventana abarca «${d}» y el texto de quien no lo ve, «${o}»`, p);
+        t.exige(o !== antes, `${como} (abierta en #${abre}), la ventana sigue abarcando «${o}»: este paso de la prueba no cambia nada`, p); antes = o;
+      }
+    }))),
+
+    /* La leyenda de la sala 3 dice qué es cada trazo de una barra con las palabras de los veredictos: lleno, «se notaría»;
+       tenue, «llega, demasiado débil»; un contorno de trazos, «aún no ha llegado» (revisión de Muse del 29-12-2026: las
+       barras seguían, tenues o de trazos, más allá de su alcance y nada decía qué eran). Va entera o no va: los tres
+       textos de una misma versión, la larga o la breve, en un renglón, en su orden, sin pisarse y por debajo de todo lo
+       demás; cada uno, con su muestra delante, pintada como su trazo (se miran los píxeles: llena, a medias y hueca con
+       borde). En el móvil de las pruebas, en una tableta y en un ordenador tiene que estar. Y no le quita nada a las
+       filas: las seis señales llevan su nombre en todos los tamaños y, donde sin la leyenda caben sus veredictos (en una
+       pantalla ancha, filas de 28 px o más; se calcula con el hueco del dibujo, medido), siguen escritos: por eso en un
+       móvil tumbado de 844 × 390 la leyenda no sale.
+       Y el umbral de un móvil, en el paso de antes y en el de después. Allí el nombre va encima de cada barra mientras
+       las filas midan 27 px, y la leyenda les quita 16 px entre las seis: sale si el hueco mide 258 px o más (27 × 6, más
+       50 de la cabecera, 30 de la escala y 16 suyos). Con un píxel menos las dejaría en menos de 27, con el nombre al lado
+       y sin veredicto: no sale, y las filas siguen como estaban. Los dos altos de ventana se calculan con el hueco medido
+       a 375 × 548, y la prueba exige que caigan uno a cada lado: si no, es que ya no mira el umbral */
+    'la leyenda de los trazos de la sala 3, entera y sin quitar rótulos': async t => {
+     const UMBRAL = 258, MOVIL2 = { ancho: 375, alto: 548, dedo: true }, mira = (m, umbral) => t.usa(m, { hash: 'luz', calma: true }, async p => {
+      await apunta(p); await va(t, p, 'punto&lugar=trappist'); const son = await pintado(p, '__sitios'), donde = ` a ${mide(m)}`, junto = s => String(s).replace(/\s+/g, ' ').trim();
+      const x = await p.eval(() => ({ ley: ['si', 'debil', 'aun'].map(v => [T.ui['cv.' + v], T.ui['cv.' + v + '.c']]), todos: ['si', 'debil', 'aun', 'lejos'].flatMap(v => [T.ui['cv.' + v], T.ui['cv.' + v + '.c']]), nombres: SENALES.map(s => [T.senales[s.id].n, T.senales[s.id].c]),
+        hueco: Math.max(60, document.querySelector('#dock').getBoundingClientRect().top - document.querySelector('.arriba').getBoundingClientRect().bottom - 16) }));
+      /* el renglón de más abajo: el de la leyenda, si la hay */
+      const fondo = Math.max(...son.map(q => q[2])), abajo = son.filter(q => q[2] === fondo), resto = son.filter(q => q[2] !== fondo);
+      const version = [0, 1].find(k => abajo.length === 3 && x.ley.every((l, i) => junto(abajo[i][0]) === junto(l[k]))), hay = version != null;
+      /* sin leyenda, el último renglón es el de la escala o, en una pantalla muy baja, el nombre de la última fila: ningún veredicto */
+      t.exige(hay || !abajo.some(q => x.ley.flat().some(l => junto(l) === junto(q[0]))), `la leyenda de la sala 3 no va entera, o mezcla la versión larga con la breve,${donde}: ${abajo.map(q => q[0]).join(' | ')}`, p);
+      if ([t.MOVIL, t.MESA].includes(m) || m.ancho === 768) t.exige(hay, `la leyenda de la sala 3 no sale${donde}: en el último renglón, ${abajo.map(q => q[0]).join(' | ')}`, p);
+      for (const [n, c] of x.nombres) t.exige((hay ? resto : son).some(q => [n, c].map(junto).includes(junto(q[0]))), `en la sala 3,${donde}, la fila de «${n}» no lleva su nombre`, p);
+      /* los veredictos de las filas: los de la leyenda no cuentan */
+      const veredictos = (hay ? resto : son).filter(q => x.todos.some(l => junto(l) === junto(q[0]))).length, caben = m.ancho >= 760 && (x.hueco - 80) / x.nombres.length >= 28;
+      if (caben) t.exige(veredictos === x.nombres.length, `en la sala 3,${donde}, las filas darían para escribir su veredicto (${((x.hueco - 80) / x.nombres.length).toFixed(1)} px sin la leyenda) y solo lo llevan ${veredictos} de ${x.nombres.length}${hay ? ': se lo ha quitado la leyenda' : ''}`, p);
+      if (umbral) {
+        const sale = umbral === 'con';
+        t.exige(sale ? x.hueco >= UMBRAL && x.hueco < UMBRAL + 1 : x.hueco >= UMBRAL - 1 && x.hueco < UMBRAL, `en la sala 3,${donde}, el hueco del dibujo debería medir ${sale ? `de ${UMBRAL} a ${UMBRAL + 1}` : `de ${UMBRAL - 1} a ${UMBRAL}`} px y mide ${x.hueco.toFixed(2)}: la prueba ya no mira el umbral de la leyenda en un móvil`, p);
+        t.exige(hay === sale, sale ? `en la sala 3,${donde}, la leyenda cabe sin mover el nombre de las filas (hueco de ${x.hueco.toFixed(2)} px) y no sale` : `en la sala 3,${donde}, la leyenda sale y deja las filas en menos de 27 px (hueco de ${x.hueco.toFixed(2)} px): el nombre pasa al lado de la barra`, p);
+        t.exige(veredictos === x.nombres.length, `en la sala 3,${donde}, junto al umbral de la leyenda, las filas llevan ${veredictos} veredictos de ${x.nombres.length}: el nombre ya no va encima de la barra`, p);
+      }
+      if (!hay) return x.hueco;
+      t.exige(abajo.every((q, i) => !i || q[1] > abajo[i - 1][1] + abajo[i - 1][3] + 19) && abajo[0][1] >= 19 && resto.every(q => q[2] < fondo - 11), `la leyenda de la sala 3 se pisa, o pisa lo de encima,${donde}: ${abajo.map(q => `${q[0]} en ${Math.round(q[1])}`).join(' | ')}`, p);
+      /* las muestras: 14 px de ancho y 8 de alto, 5 px antes de cada texto y centradas 3,5 px sobre su línea de base. El
+         lienzo es transparente donde no hay nada pintado: se mira cuánto tapa cada píxel (de 0 a 255) */
+      const px = await p.eval((abajo, fondo) => { const c = document.querySelector('#scene'), g = c.getContext('2d'), k = c.width / c.clientWidth, tapa = (x, y) => g.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data[3];
+        return abajo.map(q => { const x0 = q[1] - 19, yc = fondo - 3.5; let borde = 0; for (let x = x0; x <= x0 + 14; x += .5) borde = Math.max(borde, tapa(x, yc - 3.5)); return { centro: tapa(x0 + 7, yc), borde, fuera: tapa(x0 - 3, yc) }; }); }, abajo, fondo);
+      t.exige(px[0].centro > 200 && px[1].centro > 40 && px[1].centro < 130 && px[2].centro < 10 && px[2].borde > 100 && px.every(q => q.fuera < 10), `las muestras de la leyenda de la sala 3 no son un trazo lleno, uno tenue y un contorno de trazos,${donde}: ${JSON.stringify(px)}`, p);
+      return x.hueco;
+     });
+     const tam = [...TAMANOS(t), { ancho: 844, alto: 390, dedo: true }, { ancho: 1280, alto: 600, dedo: false }], huecos = await Promise.all(tam.map(m => mira(m)));
+     const con = MOVIL2.alto - Math.floor(huecos[tam.findIndex(m => m.ancho === MOVIL2.ancho && m.alto === MOVIL2.alto)] - UMBRAL);
+     await Promise.all([[con, 'con'], [con - 1, 'sin']].map(([alto, umbral]) => mira({ ancho: MOVIL2.ancho, alto, dedo: true }, umbral)));
+    },
 
     /* «Hoy» es el día en que se abre la página, y solo se nota donde la luz tarda poco: a Próxima llega la Tierra de un día
        concreto, que cambia con el día de la visita. La primera escena, en cambio, no depende del día (lo mira `entrada`) */

@@ -274,7 +274,9 @@ function llegadas(A) {
 /* Lo que da el espejo elegido desde donde se está, con lo que el universo se ha estirado por el camino (A.z). j: el justo
    para lo que se mira (jT, para ver redonda la Tierra; jC, para separar el detalle). El justo y los espejos con nombre son dueños de su casilla: en ella el diámetro es el suyo. Dm,
    el diámetro; r, lo que separa; n, cuántas veces cabe eso en lo que se mira; fot, los fotones de toda la Tierra que recoge
-   cada segundo. */
+   cada segundo; campo, lo que abarca la ventana del dibujo de lado a lado: lo que se mira con algo de aire alrededor o, si
+   el espejo lo emborrona más, cinco veces lo que separa. Va aquí, y no en el dibujo, porque también lo dice el texto de
+   quien no lo ve, que se escribe antes de pintar: tomado del dibujo, decía la ventana de la escena anterior. */
 function espejo(A) {
   /* donde aún no hay Tierra que mirar, el justo se queda en el del último sitio donde la hay: no hay nada que separar */
   const q = A.sin ? SIN : A, dm = q.d * AL, z = q.z, tierra = S.cosa === 'tierra', obj = TAM[S.cosa], sep = tierra ? TAM.tierra : LUZ.detalle;
@@ -284,7 +286,8 @@ function espejo(A) {
   const es = S.justo || (cabe && S.d === ij), tel = es ? null : TEL_EN[S.d] || null, Dm = es ? j : tel ? tel.d : 10 ** MIRADA.enCasilla(S.d, ESPEJOS), r = MIRADA.separa(Dm, dm, LUZ.onda, z);
   const ref = [...REFS].reverse().find(q => q.s <= Dm * 1.12) || null;
   /* vale: la cuenta es para un espejo mucho menor que la distancia a lo que mira; con uno más ancho que ella, no se da */
-  return { tierra, obj, sep, j, jT, jC, es, tel, Dm, r, n: obj / r, vale: Dm <= dm, fot: MIRADA.llegan(NFOT, Dm, dm, z), ref, veces: ref ? Dm / ref.s : 0, forma: MIRADA.espejo(LUZ.forma, dm, LUZ.onda, z) };
+  return { tierra, obj, sep, j, jT, jC, es, tel, Dm, r, n: obj / r, vale: Dm <= dm, fot: MIRADA.llegan(NFOT, Dm, dm, z), ref, veces: ref ? Dm / ref.s : 0, forma: MIRADA.espejo(LUZ.forma, dm, LUZ.onda, z),
+    campo: Math.max((tierra ? 1.5 : 2.2) * obj, 5 * r) };
 }
 function derivar() {
   const A = D.A = aqui(); D.E = espejo(A);
@@ -367,7 +370,7 @@ function measure(apretar) {
    Sala 2: la ventana (de diámetro dv, con centro en vx, vy), las cifras a su lado (desde nx, ny, con nw de ancho) y la regla
    de espejos, de rx0 a rx1 a la altura ry: debajo de todo o, si la pantalla es baja, a la derecha.
    Sala 3: una fila por señal, de x0 a x1, con su nombre a la izquierda (lado) o encima; arriba, el sitio elegido y los
-   lugares; abajo, la escala. */
+   lugares; abajo, la escala y, si tiene sitio, la leyenda de los trazos (ley). */
 function disponer() {
   const w = G.xR - G.xL, h = G.bot - G.top, baja = h < 230, xc = Math.round(G.xL + w / 2);
   {
@@ -385,9 +388,13 @@ function disponer() {
     L.espejo = { dv, vx, vy, nx, ny, nw, rx0, rx1, ry, filasR, baja: lado, corta, ancha };
   }
   {
-    const n = SEN.length, cab = 50, pie = h >= 200 ? 30 : 16, alto = clamp((h - cab - pie) / n, 13, 46), lado = w >= 620 || alto < 27, cw = lado ? Math.min(206, w * .3) : 0;
-    const y0 = G.top + cab + Math.max(0, (h - cab - pie - alto * n) / 2);
-    L.punto = { x0: G.xL + cw + (lado ? 10 : 6), x1: G.xR - 8, y0, alto, lado, cw, pie, yFin: y0 + alto * n };
+    /* La leyenda pide un renglón más al pie. Lo tiene si cabe a lo ancho y si las filas, que pueden quedar algo más bajas,
+       siguen puestas igual: con el nombre en su sitio y, donde lo llevaban, con su veredicto escrito. Si no, el pie se
+       queda como estaba, y lo que dice cada trazo lo cuentan la ayuda y, de cada sitio, la lectura. */
+    const n = SEN.length, cab = 50, filas = pie => { const alto = clamp((h - cab - pie) / n, 13, 46), lado = w >= 620 || alto < 27; return { pie, alto, lado, dos: !lado || alto >= 28 }; };
+    const sin = filas(h >= 200 ? 30 : 16), con = filas(sin.pie + LEY.alto), cabe = sin.pie >= 30 && con.lado === sin.lado && con.dos === sin.dos ? leyenda(w - 4) : null;
+    const { pie, alto, lado } = cabe ? con : sin, cw = lado ? Math.min(206, w * .3) : 0, y0 = G.top + cab + Math.max(0, (h - cab - pie - alto * n) / 2);
+    L.punto = { x0: G.xL + cw + (lado ? 10 : 6), x1: G.xR - 8, y0, alto, lado, cw, pie, ley: cabe, yFin: y0 + alto * n };
   }
 }
 
@@ -499,7 +506,7 @@ function dibLuz() {
    de luz con su mancha. */
 const VN = 168, vcan = document.createElement('canvas'); vcan.width = vcan.height = VN;
 const vctx = vcan.getContext('2d', { willReadFrequently: true });
-let vClave = '', vCampo = 1; const tierras = {};
+let vClave = ''; const tierras = {};
 /* la Tierra de «La misma Luna», de frente y de día; lisa, sin continentes, para la luz de cuando estaban en otro sitio */
 function tierraDe(lisa) {
   const k = lisa ? 'lisa' : 'hoy'; if (tierras[k]) return tierras[k];
@@ -519,8 +526,8 @@ function pintaCosa(g, x, y, largo) {
   g.closePath(); g.fill(); g.fillRect(x - largo / 2 + 60 * k, y - 42 * k + 44 * k, 7 * k, 3 * k);
 }
 function ventana(E, A) {
-  const campo = Math.max((E.tierra ? 1.5 : 2.2) * E.obj, 5 * E.r), sg = .35 * E.r / campo * VN, px = E.obj / campo * VN, lisa = A.thi > LUZ.continentes;
-  const clave = [S.cosa, lisa, sg.toFixed(2), px.toFixed(1), A.sin, E.vale].join('|'); vCampo = campo;
+  const campo = E.campo, sg = .35 * E.r / campo * VN, px = E.obj / campo * VN, lisa = A.thi > LUZ.continentes;
+  const clave = [S.cosa, lisa, sg.toFixed(2), px.toFixed(1), A.sin, E.vale].join('|');
   if (clave === vClave) return; vClave = clave;
   vctx.setTransform(1, 0, 0, 1, 0, 0); vctx.fillStyle = '#000'; vctx.fillRect(0, 0, VN, VN);
   if (A.sin || !E.vale) return;
@@ -549,7 +556,7 @@ function dibEspejo() {
   ventana(E, A);
   ctx.save(); ctx.beginPath(); ctx.arc(vx, vy, dv / 2, 0, TAU); ctx.clip(); ctx.imageSmoothingEnabled = true; ctx.drawImage(vcan, vx - dv / 2, vy - dv / 2, dv, dv); ctx.restore();
   ctx.strokeStyle = 'rgba(238,240,255,.45)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(vx, vy, dv / 2, 0, TAU); ctx.stroke();
-  const pxObj = E.obj / vCampo * dv, hay = !A.sin && E.vale;
+  const pxObj = E.obj / E.campo * dv, hay = !A.sin && E.vale;
   if (hay && pxObj < dv * .2) { ctx.strokeStyle = C_LUGAR; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(vx, vy, Math.max(1.2, pxObj / 2), 0, TAU); ctx.stroke(); }      /* el tamaño de verdad de lo que se mira, dentro de su mancha */
   /* sin Tierra que mirar, lo dice la ventana, con quién lo dice: el modelo. Lo que no quepa en ella va con las cifras */
   const enV = { px: 12, col: TENUE, al: 'center', zona: [vx - dv / 2, vy - dv / 2, vx + dv / 2, vy + dv / 2] }, MOD = [T.ui['cv.mod'], T.ui['cv.mod.c']];
@@ -581,7 +588,7 @@ function dibEspejo() {
   if (E.vale && !A.sin) par([T.ui['cv.separa']], tam(E.r), E.es ? null : J.c);
   /* la luz, con dos cifras: de 1,5 fotones por segundo para arriba, cuántos; por debajo, cada cuánto llega uno */
   if (hay && !varia) E.fot >= 1.5 ? par([T.ui['cv.llega'], T.ui['cv.llega.c'], T.ui['cv.llega.cc']], F.fmtCount(sig(E.fot, 2)), [T.ui['cv.estimado']]) : par([T.ui['cv.uno'], T.ui['cv.uno.c']], rato(1 / E.fot, 2), [T.ui['cv.estimado']]);
-  if (hay && y + 2 < yFin) escribe(T.f.cvVentana(tam(vCampo)), nx, y, { px: 11, col: TENUE, zona: zn });
+  if (hay && y + 2 < yFin) escribe(T.f.cvVentana(tam(E.campo)), nx, y, { px: 11, col: TENUE, zona: zn });
   /* la regla de espejos: abajo, tamaños conocidos; arriba, los dos espejos justos; y el botón del elegido */
   const zr = [rx0 - 4, ry - 34, rx1 + 4, G.bot + 1];
   ctx.strokeStyle = LINEA; ctx.lineWidth = 1; linea(rx0, ry + .5, rx1, ry + .5);
@@ -608,6 +615,24 @@ function senalDe(x, y, v, col) {
   if (v === 'aun') ctx.setLineDash([2.4, 2.4]);
   ctx.beginPath(); ctx.arc(x, y, 4.6, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
   if (v === 'debil') punto(x, y, 1.8, col);
+}
+/* La leyenda: qué dice cada trazo de una barra, con las palabras de los veredictos. Lleno, hasta donde la señal ha llegado
+   y se notaría; tenue, por donde llega demasiado débil; un contorno de trazos, donde se notaría y aún no ha llegado. Las
+   muestras van en un color neutro, porque valen para las barras de radio y para las de luz. Va entera o no va: de la más
+   larga a la más corta, la primera que cabe en un renglón de ancho w. */
+const TRAZOS = ['si', 'debil', 'aun'], LEY = { alto: 16, px: 10.5, mu: 14, sep: 5, entre: 12, col: 'rgb(153,162,204)' };
+function leyenda(w) {
+  fuente(LEY.px);
+  for (const c of ['', '.c']) {
+    const ts = TRAZOS.map(v => T.ui['cv.' + v + c]), ws = ts.map(ancho), total = ws.reduce((a, b) => a + b, 0) + TRAZOS.length * (LEY.mu + LEY.sep) + (TRAZOS.length - 1) * LEY.entre;
+    if (total <= w) return { ts, ws, total };
+  }
+  return null;
+}
+function muestra(x, yc, v) {
+  const w = LEY.mu, h = 8;
+  if (v === 'aun') { ctx.strokeStyle = LEY.col; ctx.lineWidth = 1; ctx.setLineDash([3, 2.5]); ctx.strokeRect(x + .5, yc - h / 2 + .5, w - 1, h - 1); ctx.setLineDash([]); return; }
+  ctx.fillStyle = LEY.col; ctx.globalAlpha = v === 'si' ? .9 : .3; ctx.beginPath(); ctx.roundRect(x, yc - h / 2, w, h, v === 'si' ? 2 : 0); ctx.fill(); ctx.globalAlpha = 1;
 }
 function dibPunto() {
   const o = L.punto, A = D.A, R = D.R, { x0, x1, y0, alto } = o, n = SEN.length, xa = clamp(Xp(V.x), x0, x1), yFin = o.yFin;
@@ -643,12 +668,17 @@ function dibPunto() {
       if (escribeUna([t.n, t.c], x0 + 2, yt, { px: 12, peso: 600, zona: zn, fondo: true })) escribeUna([dice, T.ui['cv.' + v + '.c']], x1 - 2, yt, { px: 10.5, col: TENUE, al: 'right', zona: zn, fondo: true });
     }
   });
-  /* abajo: la escala y qué es cada barra */
+  /* abajo: la escala y qué dice cada trazo de una barra */
   if (o.pie >= 30) {
     ctx.strokeStyle = MARCA; ctx.lineWidth = 1;
     for (const [lx] of MARCAS) { const x = Math.round(Xp(lx)) + .5; linea(x, yFin + 3, x, yFin + 7); }
     const ye = yFin + 19, ze = [G.xL, yFin + 6, G.xR, G.bot + 1];
     for (const k of [4, 14, 10, 7, 0, 12, 8, 6, 2]) rotulo(MARCAS[k][1], Xp(MARCAS[k][0]), [ye], { px: 10.5, col: 'rgba(153,162,204,.78)', zona: ze });
+  }
+  if (o.ley) {      /* bajo las barras si cabe desde donde empiezan y, si no, desde el margen; se prueba sin pintar */
+    const { ts, ws, total } = o.ley, yl = yFin + 20 + LEY.alto, zl = [G.xL, yFin + 24, G.xR, G.bot + 1], paso = LEY.mu + LEY.sep, opt = { px: LEY.px, col: TENUE, zona: zl };
+    let x = x0 + total <= G.xR - 2 ? x0 : G.xL + 2; const xs = ws.map(a => { const r = x; x += paso + a + LEY.entre; return r; });
+    if (ts.every((t, k) => escribe(t, xs[k] + paso, yl, Object.assign({ prueba: true }, opt)))) ts.forEach((t, k) => { escribe(t, xs[k] + paso, yl, opt); muestra(xs[k], yl - 3.5, TRAZOS[k]); });
   }
   const zt = [G.xL, yNom + 3, G.xR, y0 - 14], radio = [T.f.cvRadio(dist(RADIO_D)), T.f.cvRadioC(dist(RADIO_D))];
   escribeUna(radio, xr + 5, y0 - 18, { px: 10.5, col: C_RADIO, zona: zt }) || escribeUna(radio, xr - 5, y0 - 18, { px: 10.5, col: C_RADIO, al: 'right', zona: zt });
@@ -786,7 +816,7 @@ function soloDibujo() {
   if (S.vista === 'luz') {
     s.push(ant && sig2 ? T.f.masVecinos(n(ant), n(sig2)) : sig2 ? T.f.masPrimero(n(sig2)) : T.f.masUltimo(n(ant)));
     s.push(T.f.masFinal(dist(SOL.d), dist(K.sucesos), dist(K.borde)));
-  } else if (S.vista === 'espejo') { if (!A.sin) { s.push(T.f.masMarcas(conD(D.E.jT, A).l, tam(LUZ.detalle), conD(D.E.jC, A).l)); if (D.E.vale) s.push(T.f.masVentana(tam(vCampo))); } }
+  } else if (S.vista === 'espejo') { if (!A.sin) { s.push(T.f.masMarcas(conD(D.E.jT, A).l, tam(LUZ.detalle), conD(D.E.jC, A).l)); if (D.E.vale) s.push(T.f.masVentana(tam(D.E.campo))); } }
   else for (const q of D.P) { const t = T.senales[q.s.id], a = dist(q.s.alcance), pl = !!t.pl; s.push(T.f.masSenal(t.n, q.v === 'si' ? T.f.masSi(a, pl) : q.v === 'debil' ? T.f.masDebil(a, pl) : q.v === 'lejos' ? T.f.masLejos(a, pl) : q.s.suceso ? T.ui['mas.ox.aun'] : T.f.masAun(dist(q.s.frente), a, pl))); }
   return s.map(prose);
 }
