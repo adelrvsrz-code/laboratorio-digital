@@ -129,9 +129,15 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
 #fi-mientras{position:relative}
 #fi-mientras::after{content:"";position:absolute;inset:-10px -6px}   /* 44 px para el dedo, sin separar los renglones de la ficha */
 .ficha dd small{display:block;font-size:13px;color:var(--dust);margin-top:2px}
-.fi-nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+/* Los botones y las fichas-enlace del final de la ficha miden 30,8 px de alto y responden en 44: lo que les falta lo toman de arriba y de
+   abajo, 6,6 px por lado. Por eso van a 14 px unos de otros, y no a 6 ni a 10: con menos, la zona del de abajo pisaba la del de arriba
+   (37 px donde la fila se parte en dos, en un móvil de 320 px, y 41 sobre una ficha-enlace). Y entre las dos flechas, que miden 32 px de
+   ancho, 12 px: con 6, la de la derecha se quedaba con los que le faltan a la otra, que respondía en 38. Lo mide una prueba propia. */
+.fi-nav{display:flex;flex-wrap:wrap;gap:14px 6px;margin-top:16px}
 .fi-nav #fi-ver{margin-left:auto}
-.fi-otra{display:flex;margin:10px 0 0}
+.fi-nav #fi-next{margin-left:6px}
+.fi-otras{display:flex;flex-wrap:wrap;column-gap:8px}      /* las fichas-enlace van seguidas y bajan de renglón donde no caben: dos no alargan la ficha en un ordenador */
+.fi-otra{display:flex;margin:14px 0 0;min-width:0}
 .fi-otra[hidden]{display:none}
 #fi-abuelos,#fi-co2,#fi-mientras{white-space:normal;text-align:left;border-radius:16px}   /* sus rótulos son frases con cifras: en un móvil estrecho ocupan dos líneas */
 #fi-co2 sub{font-size:.68em;line-height:0;position:relative;bottom:-.24em;vertical-align:baseline}   /* sin alto propio, para que no separe las líneas */

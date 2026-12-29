@@ -219,5 +219,44 @@ module.exports = {
         }); t.exige(casos > 60 && !mal.length, `a ${m.ancho} × ${m.alto}, con ${casos} rótulos, ${mal.length} fallos: ${mal.slice(0, 3).join('; ')}`, p);
       })));
     },
+    /* La ficha de un objeto que es un lugar de «Qué verían hoy de nosotros» lleva allí, a ese lugar de su regla: «Desde la Luna: qué verían hoy de
+       nosotros». Las demás no llevan nada, y al pasar de una ficha a otra el enlace cambia o se quita. Va en el párrafo de la luz, detrás de ella,
+       sin partirse entre dos renglones y sin salirse de la ficha, y responde en 44 px de alto, medidos punto a punto preguntando quién responde: las
+       pruebas de la casa no miden un enlace que va en un párrafo. Y allí la página se abre en ese lugar, en el mismo idioma. La tabla de qué objeto
+       lleva a qué lugar va tecleada otra vez; en el ordenador se miran todas las fichas, y en los móviles, las que llevan enlace y una de cada nueve. */
+    'la ficha lleva a lo que verían desde allí': async t => {
+      const MIRAN = { luna: 'luna', 'tierra-luna': 'luna', marte: 'marte', jupiter: 'jupiter', neptuno: 'neptuno', sol: 'sol', ua: 'sol', 'dia-luz': 'voyager', proxima: 'proxima', sirio: 'sirio', betelgeuse: 'betelgeuse', orion: 'orion',
+        sgra: 'centro', 'nube-magallanes': 'nube', andromeda: 'andromeda', 'dist-andromeda': 'andromeda', virgo: 'virgo', universo: 'borde' };
+      await Promise.all([t.MESA, t.MOVIL, dedo(320, 568), dedo(640, 331)].map(m => t.usa(m, { calma: true }, async p => {
+        await t.quieto(p, 250); const { casos, sin, mal } = await p.eval(async (MIRAN, todas) => {
+          const M = window.__mira, q = M.q, di = s => M.T(q(s).textContent), cuadro = () => new Promise(requestAnimationFrame), mal = [], a = q('#p-mirada'), panel = q('#panel'); let casos = 0, sin = 0;
+          for (const id of OBJECTS.map(o => o.id).filter((id, i) => todas || Object.prototype.hasOwnProperty.call(MIRAN, id) || i % 9 === 0)) {
+            location.hash = id; for (let i = 0; i < 40 && (location.hash !== '#' + id || di('#p-name') !== M.T(T.obj[id].n)); i++) await cuadro(); await cuadro(); await cuadro();
+            if (!M.seVe(panel) || di('#p-name') !== M.T(T.obj[id].n)) { mal.push(`${id}: no se abre su ficha`); continue; }
+            const lugar = Object.prototype.hasOwnProperty.call(MIRAN, id) ? MIRAN[id] : '', sale = M.seVe(a);
+            if (!lugar) { sin++; if (sale) mal.push(`${id}: no es un lugar de la otra exposición y lleva el enlace «${M.T(a.innerText)}»`); continue; }
+            casos++; if (!sale) { mal.push(`${id}: no lleva el enlace`); continue; }
+            const dice = M.T(a.innerText), de = M.T(DESDE_LUGAR[lugar] || '');
+            if (!de || !dice.startsWith(de + ':') || dice.length < de.length + 12) mal.push(`${id}: el enlace dice «${dice}» y debería empezar por «${de}:»`);
+            if (!a.getAttribute('href').endsWith('#luz&lugar=' + lugar)) mal.push(`${id}: el enlace lleva a ${a.getAttribute('href')}`);
+            a.scrollIntoView({ block: 'center' }); await cuadro();
+            const r = a.getBoundingClientRect(), luz = q('#p-light').getBoundingClientRect(), pr = panel.getBoundingClientRect(), dentro = q('.p-luz').getBoundingClientRect();
+            if (a.getClientRects().length !== 1 || r.height > 40 || r.left < dentro.left - 1 || r.right > dentro.right + 1 || r.top < luz.top - 1 || r.bottom < luz.bottom - 1) mal.push(`${id}: el enlace se parte, se sale de la ficha o no va detrás de lo de la luz (${r.left.toFixed(0)} a ${r.right.toFixed(0)} px, ${r.height.toFixed(1)} de alto)`);
+            for (const fx of [.04, .5, .96]) { let cae = null; for (let dy = -21; dy <= 21 && !cae; dy += 3) { const x = r.left + r.width * fx, y = (r.top + r.bottom) / 2 + dy; if (y < pr.top + 1 || y > pr.bottom - 1) continue; const e = document.elementFromPoint(x, y); if (e !== a) cae = `${id}: a ${dy} px del centro del enlace responde ${e ? M.como(e) : 'nadie'}`; } if (cae) { mal.push(cae); break; } }
+          }
+          return { casos, sin, mal };
+        }, MIRAN, m === t.MESA);
+        t.exige(casos === Object.keys(MIRAN).length && sin >= 8 && !mal.length, `a ${m.ancho} × ${m.alto}, con ${casos} fichas con enlace y ${sin} sin él, ${mal.length} fallos: ${mal.slice(0, 4).join('; ')}`, p);
+      })));
+      /* y el enlace lleva adonde dice */
+      await Promise.all([[t.MESA, 'proxima', 'proxima'], [t.MOVIL, 'universo', 'borde']].map(([m, id, lugar]) => t.usa(m, { hash: id, calma: true }, async p => {
+        await t.quieto(p, 600); const de = await p.eval(() => { const M = window.__mira, a = M.q('#p-mirada'); return { sale: M.seVe(a), va: a.href, dice: M.T(a.innerText) }; });
+        t.exige(de.sale, `a ${m.ancho} × ${m.alto}, la ficha de «${id}» no lleva el enlace`, p); if (!de.sale) return;
+        await p.ir(de.va); await t.quieto(p, 650, 6000);
+        const alli = await p.eval(lugar => ({ hash: location.hash, lang: document.documentElement.lang, sala: !!window.__mira.q('#t-luz'), lee: window.__mira.T(window.__mira.q('#lectura').innerText), n: typeof T === 'object' && T.lugares && T.lugares[lugar] ? window.__mira.T(T.lugares[lugar].n) : '' }), lugar);
+        t.exige(alli.sala && alli.lang === t.idioma && alli.hash === '#luz&lugar=' + lugar, `el enlace «${de.dice}» lleva a ${de.va}, que queda en ${alli.hash}, en «${alli.lang}»`, p);
+        t.exige(alli.n && alli.lee.toLowerCase().includes(alli.n.toLowerCase()), `allí no se nombra «${alli.n}»: se lee «${alli.lee.slice(0, 200)}»`, p);
+      })));
+    },
   },
 };

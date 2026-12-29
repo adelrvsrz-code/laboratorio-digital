@@ -54,7 +54,7 @@
   <div class="p-size"><div class="big" id="p-size"></div> <div class="sm" id="p-sub"></div> <div class="sm" id="p-sci"></div></div>
   <p id="p-desc"></p>
   <p id="p-img" hidden></p>
-  <p id="p-light"></p>
+  <p class="p-luz"><span id="p-light"></span><span id="p-otra" hidden> <a id="p-mirada" href="{{EXPO:mirada}}"></a></span></p>
   <h3>{{t:ficha.comparado}}</h3>
   <div id="p-cmp" class="cmp-rows"></div>
   <div class="p-actions"><button class="btn" id="p-center">{{t:ficha.centrar}}</button><button class="btn ghost" id="p-compare">{{t:comparar}}</button></div>
@@ -119,6 +119,9 @@
 </script>
 <script>
 {{DATA}}
+</script>
+<script>
+{{MIRADA}}
 </script>
 <script>
 {{ICONS}}

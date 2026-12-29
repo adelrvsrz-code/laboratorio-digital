@@ -103,7 +103,13 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 .p-size .sm{font-size:12.5px;color:var(--dust);margin-top:2px;font-variant-numeric:tabular-nums}
 #p-desc{margin:0 0 10px;font-size:15px;line-height:1.5}
 #p-img{margin:0 0 10px;font-size:13px;color:var(--dust)}
-#p-light{margin:0 0 16px;font-size:13px;color:var(--dust)}
+.p-luz{margin:0 0 16px;font-size:13px;color:var(--dust)}
+/* El enlace a otra exposición va detrás de lo de la luz, en su mismo párrafo: si cabe entero en lo que queda del renglón, la ficha no
+   crece, y si no, baja al siguiente. En un párrafo aparte alargaba la ficha 27 px, y a 1280 × 800 se llevaba de la vista los botones del
+   final en fichas que los enseñaban enteros. No se parte entre dos renglones (inline-block), para que responda en 44 px de alto: lo que le
+   falta lo toma del renglón de arriba y del hueco de abajo, donde no hay nada más que se pulse */
+#p-mirada{position:relative;display:inline-block;max-width:100%;color:var(--ink);text-decoration:underline;text-decoration-color:var(--tint);text-underline-offset:3px}
+#p-mirada::after{content:"";position:absolute;inset:min(0px,calc((100% - 44px)/2)) 0}
 #panel h3{font-size:13.5px;font-weight:600;color:var(--dust);margin-bottom:6px;font-family:var(--f-text)}
 .cmp-rows{display:grid;gap:4px;margin-bottom:16px}
 .cmp-row{display:flex;justify-content:space-between;gap:12px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.04);font-size:13.5px}

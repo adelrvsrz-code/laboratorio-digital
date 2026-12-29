@@ -540,6 +540,7 @@ function select(o, go, tour) {
 }
 function closePanel() { panel.classList.remove('open'); root.classList.remove('con-ficha'); S.sel = null; S.dirty = true; ponHash(); }
 const luzDe = o => T.f.luzTarda(fmtTime(o.s / C), o.k);
+const MIRADA_BASE = $('#p-mirada').getAttribute('href');      /* la dirección de «Qué verían hoy de nosotros», que pone el ensamblado */
 function renderPanel(o) {
   const vista = !!o.f && o.f.st === 3, pi = $('#p-img');      /* la ficha enseña la imagen cuando está lista; antes, el icono */
   ponFigura($('#p-ico'), o);
@@ -551,6 +552,10 @@ function renderPanel(o) {
   $('#p-sci').textContent = cien(o.s);
   $('#p-desc').textContent = o.d;
   $('#p-light').textContent = luzDe(o);
+  /* si el objeto es también un lugar de «Qué verían hoy de nosotros» (MIRADA, en los datos), el enlace a lo que allí se ve desde él;
+     cómo se dice «desde» ese lugar lo da aquella exposición al ensamblar (DESDE_LUGAR, de mirada-partes.js) */
+  const lugar = Object.prototype.hasOwnProperty.call(MIRADA, o.id) ? MIRADA[o.id] : '', de = lugar && Object.prototype.hasOwnProperty.call(DESDE_LUGAR, lugar) ? DESDE_LUGAR[lugar] : '';
+  $('#p-otra').hidden = !de; if (de) { $('#p-mirada').textContent = T.f.fichaMirada(de); $('#p-mirada').href = MIRADA_BASE + '#luz&lugar=' + lugar; }
   const refs = o.id === 'humano' ? [byId.hidrogeno, byId.tierra] : [byId.humano];
   const i = S.objs.indexOf(o); if (i > 0) refs.push(S.objs[i - 1]); if (i >= 0 && i < S.objs.length - 1) refs.push(S.objs[i + 1]);
   const seen = new Set([o.id]), rows = [];

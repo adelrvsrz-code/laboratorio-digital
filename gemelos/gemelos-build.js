@@ -16,5 +16,6 @@ require('../base/base-build.js').buildAll({
   names: { es: 'el-gemelo-que-vuelve-mas-joven', en: 'the-twin-who-comes-back-younger' },             /* archivo en dist/ */
   routes: { es: 'el-gemelo-que-vuelve-mas-joven/', en: 'en/the-twin-who-comes-back-younger/' },       /* ruta pública */
   notas: 'gemelos',
+  vecinas: ['mirada'],                                               /* la ayuda enlaza con «Qué verían hoy de nosotros» */
   partes: 'velocidades',                                              /* el nombre de una velocidad también la abre: #satelite-gps es #luz&vel=gps */
 }, process.argv.slice(2));

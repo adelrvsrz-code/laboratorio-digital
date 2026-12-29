@@ -1,6 +1,12 @@
 /* Lo que las pruebas en el navegador (base/base-pruebas.js) tienen que saber de «Hace cuánto». El formato, en su FICHA.
    Uso: node base/base-pruebas.js tiempo */
 const pulsada = p => p.eval(() => window.__mira.q('#cartela').classList.contains('open'));      // si el recorrido está abierto
+/* abre la ficha de un suceso, y lo que se ve en ella del enlace a «Qué verían hoy de nosotros» */
+const abreFicha = async (t, p, id) => {
+  await p.eval(id => new Promise(ya => { const d = window.__mira.q('#d-ficha'), h = '#linea&s=' + id; if (d.open) d.close(); if (location.hash === h) return ya(); addEventListener('hashchange', () => ya(), { once: true }); location.hash = h; }), id);
+  await t.quieto(p, 150); await p.eval(() => window.__mira.q('#b-ficha').click()); await t.quieto(p, 150);
+};
+const enlaceLuz = p => p.eval(() => { const M = window.__mira, a = M.q('#fi-mirada'); return { abierta: M.q('#d-ficha').open, sale: M.seVe(a), href: a.getAttribute('href'), va: a.href, dice: M.T(a.textContent), titulo: M.T(M.q('#fi-tit').textContent) }; });
 module.exports = {
   salas: { linea: { dedo: 'arrastre', raton: 'arrastre', antes: '#b-mas' } },      // con toda la línea a la vista no hay adónde ir
   dibujo: { linea: 360, ano: 355 },
@@ -101,5 +107,47 @@ module.exports = {
       });
       t.exige(r.length >= n, `con #${hash} solo hay ${r.length} apagados`, p); for (const [id, k, o] of r) t.exige(k >= 3 && o < .8, `con #${hash}, #${id} tiene un contraste de ${k.toFixed(2)} y una opacidad de ${o}`, p);
     }); },
+    /* La ficha de un suceso lleva a «Qué verían hoy de nosotros», a seguir la luz que salió entonces de aquí: la de los sucesos que aquella
+       enseña, y no la de los de antes del sistema solar. El enlace es el del suceso de la ficha, también al pasar de una a otra con sus
+       flechas; y allí la página sigue ese suceso y lo nombra. */
+    'la ficha lleva a seguir la luz del suceso': t => t.usa(t.MESA, { hash: 'linea&s=luna69', calma: true }, async p => {
+      await t.quieto(p, 300); const hay = await p.eval(() => ({ luz: LUZ_HOY, ids: SUCESOS.map(s => s.id) }));
+      t.exige(hay.luz.length >= 40 && hay.luz.length < hay.ids.length && hay.luz.every(id => hay.ids.includes(id)), `la página trae ${hay.luz.length} sucesos con luz que seguir, de ${hay.ids.length}`, p);
+      for (const id of ['bigbang', 'galaxias']) { await abreFicha(t, p, id); const r = await enlaceLuz(p); t.exige(r.abierta && !r.sale && !hay.luz.includes(id), `la ficha de «${r.titulo}», de antes del sistema solar, lleva el enlace a su luz`, p); }
+      for (const id of ['sol', 'kpg', 'imprenta', 'luna69']) { await abreFicha(t, p, id); const r = await enlaceLuz(p); t.exige(r.abierta && r.sale && r.dice.length > 8 && r.href.endsWith('#luz&suceso=' + id), `en la ficha de «${r.titulo}», el enlace a su luz ${r.sale ? 'lleva a ' + r.href : 'no sale'}`, p); }
+      await p.eval(() => window.__mira.q('#fi-prev').click()); await t.quieto(p, 650); const otra = await enlaceLuz(p), id = new URLSearchParams((await t.estado(p)).hash.slice(1)).get('s');
+      t.exige(id && id !== 'luna69' && otra.href.endsWith('#luz&suceso=' + id), `con la flecha se pasa a la ficha de «${otra.titulo}» (${id}) y su enlace lleva a ${otra.href}`, p);
+      await abreFicha(t, p, 'luna69'); const de = await enlaceLuz(p); await p.ir(de.va); await t.quieto(p, 650, 6000);
+      const alli = await p.eval(() => ({ hash: location.hash, lang: document.documentElement.lang, sala: !!window.__mira.q('#t-luz'), lee: window.__mira.T(window.__mira.q('#lectura').innerText) }));
+      t.exige(alli.sala && alli.lang === t.idioma && alli.hash === '#luz&suceso=luna69', `el enlace de «${de.titulo}» lleva a ${de.va}, que queda en ${alli.hash}, en «${alli.lang}»`, p);
+      t.exige(alli.lee.includes(de.titulo), `allí no se nombra «${de.titulo}»: se lee «${alli.lee.slice(0, 200)}»`, p);
+    }),
+    /* Lo que se pulsa al final de la ficha responde en 44 × 44 px: con una ficha-enlace debajo de la fila de botones, con dos seguidas y
+       con la fila partida en dos renglones, que es como queda en un móvil estrecho. Las pruebas de la casa no lo ven: no miden un enlace que
+       va en un párrafo, y la ficha que abren no lleva ninguno. Se mide como en ellas (base-mirar.js): punto a punto, preguntando quién
+       responde. */
+    'lo que se pulsa en la ficha responde en 44 px': async t => {
+      const cuenta = { partida: 0, seguidas: 0, medidos: 0 };
+      for (const m of [t.MOVIL, { ancho: 320, alto: 568, dedo: true }, { ancho: 375, alto: 548, dedo: true }, t.MESA]) await t.usa(m, { hash: 'linea&s=luna69', calma: true }, async p => {
+        await t.quieto(p, 300);
+        for (const id of ['bigbang', 'luna69', 'dinosaurios', 'imprenta', 'penicilina', 'agujero']) {
+          await abreFicha(t, p, id); const r = await p.eval(() => {
+            const M = window.__mira, d = M.q('#d-ficha'), mal = [], van = M.qq('a.chipb, button', d).filter(e => M.seVe(e) && !e.disabled), filas = l => new Set(l.map(e => Math.round(e.getBoundingClientRect().top + d.scrollTop))).size;
+            for (const e of van) {
+              e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+              const suyo = (x, y) => { const t = document.elementFromPoint(x, y); return !!t && (t === e || e.contains(t)); };
+              const corre = (x, y, dx, dy, tope) => { let k = 0; while (k < tope && suyo(x + dx * (k + .5), y + dy * (k + .5))) k += .5; return k; };
+              const mide = (x, y, dx, dy) => { if (!suyo(x, y)) return 0; const a = corre(x, y, dx, dy, 44); return a >= 44 ? 44 : a + corre(x, y, -dx, -dy, 44 - a); };
+              const alto = Math.min(...[-.42, -.2, 0, .2, .42].map(f => mide(cx + f * r.width, cy, 0, 1))), ancho = Math.min(...[-7, 0, 7].filter(k => Math.abs(k) < r.height / 2 && suyo(cx, cy + k)).map(k => mide(cx, cy + k, 1, 0)));
+              if (alto < 43 || ancho < 43) mal.push(`${M.como(e)}, en ${Math.round(ancho)} × ${Math.round(alto)} px`);
+            }
+            return { abierta: d.open, n: van.length, mal, botones: filas(M.qq('.fi-nav button', d)), enlaces: filas(M.qq('.fi-otra a', d).filter(M.seVe)) };
+          });
+          cuenta.medidos += r.n; if (r.botones > 1) cuenta.partida++; if (r.enlaces > 1) cuenta.seguidas++;
+          t.exige(r.abierta && r.n >= 3 && !r.mal.length, `a ${m.ancho} × ${m.alto}, en la ficha de ${id}, ${r.abierta ? 'responden en menos de 44 px: ' + r.mal.join('; ') : 'la ficha no se abre'}`, p);
+        }
+      });
+      t.exige(cuenta.partida >= 6 && cuenta.seguidas >= 6 && cuenta.medidos >= 120, `solo se ha visto la fila de botones partida en ${cuenta.partida} fichas y dos renglones de fichas-enlace en ${cuenta.seguidas}, y se han medido ${cuenta.medidos} cosas: esta prueba ya no mira lo que dice`);
+    },
   },
 };

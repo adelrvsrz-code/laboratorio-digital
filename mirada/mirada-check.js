@@ -9,7 +9,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { loadTexts } = require('../base/base-build.js');
 const { figures, sameFigures } = require('../base/base-cifras.js');
-const { partes, hitos, tamanos } = require('./mirada-partes.js');
+const { partes, hitos, tamanos, sucesos, luzHoy, desde } = require('./mirada-partes.js');
 const here = __dirname, read = f => fs.readFileSync(path.join(here, f), 'utf8');
 let bad = 0; const fail = (...a) => { console.log('ERROR:', ...a); bad++; };
 let sumas = '';
@@ -43,12 +43,14 @@ function funcion(n) {
 }
 /* El «hoy» de la comprobación: el 28 de diciembre de 2026 a mediodía, que es cuando se cotejaron las cifras. */
 const AHORA = Date.UTC(2026, 11, 28, 12);
-const ENLACE = '\n;const S = { vista: VISTAS[0], i: CAS[INICIAL.lugar], cosa: INICIAL.cosa, justo: INICIAL.justo, d: MIRADA.casilla(INICIAL.d, ESPEJOS) };' + bloque('enlace');
+const ENLACE = '\n;const S = { vista: VISTAS[0], i: CAS[INICIAL.lugar], suc: null, cosa: INICIAL.cosa, justo: INICIAL.justo, d: MIRADA.casilla(INICIAL.d, ESPEJOS) };' + bloque('enlace');
 let P;
 try { P = pagina('es', AHORA, ENLACE); } catch (e) { fail('las cuentas de mirada-app.js no se pueden ejecutar aquí:', e.message); console.log('PROBLEMAS:', bad); process.exit(1); }
 const { MIRADA, COSMOS: K, HOY, LUG, EN, CAS, DE, TOPE, SUC, SUCD, SOL, SIN, DINOS, SEN, RADIO_D, TAM, REFS, TEL, NFOT, CIF, conD, tams, tamPm,
   VISTAS, REGLA, ESPEJOS, LUZ, COSAS, TELESCOPIOS, REFERENCIAS, TIERRA_LUZ, LUGARES, SUCESOS_CLAVE, SENALES, RADIO, HWO, LENTE_SOL, TRANSITO, INICIAL, CERTEZAS, NOTAS, RECORRIDO } = P;
 const L10 = Math.log10, lugar = id => DE[id];
+/* todos los sucesos de «Hace cuánto», para saber cuáles no entran aquí: los anteriores al sistema solar */
+const TODOS = (() => { const c = vm.createContext({}); vm.runInContext(read('../tiempo/tiempo-mat.js') + '\n;' + read('../tiempo/tiempo-data.js') + '\n;this.X = SUCESOS.map(s => s.id);', c); return c.X; })();
 /* una cifra y su margen no se separan al saltar de renglón: `prose` pone el espacio que no se parte a los lados del «±» (en
    un móvil, la lectura de la sala 2 dejaba «4,4 ±» colgado al final de un renglón), y tras él cuando abre un inciso */
 if (P.prose('un espejo de 4,4 ± 0,3 años luz') !== 'un espejo de 4,4\u00a0±\u00a00,3 años luz' || P.prose('hace 26 673 años, ± 83 años') !== 'hace 26\u202f673 años, ±\u00a083 años') fail('prose() ya no pega el «±» a su cifra y a su margen:', JSON.stringify(P.prose('un espejo de 4,4 ± 0,3 años luz')), JSON.stringify(P.prose('hace 26 673 años, ± 83 años')));
@@ -420,14 +422,14 @@ for (const [k, v] of Object.entries(CIFRAS)) if (llano(CIF[k]) !== v) fail('la c
    la sala 1 que dicen dónde se está y qué se escribe (aqui, llegadas, rotulos), y la que arma las frases de su lectura
    (lecLuz), no tocan el documento y se ejecutan tal cual. */
 {
-  const SALA1 = linea('C_LUGAR') + linea('TINTA') + '\nlet breve = [];\nconst D = {};' + linea('mayus') + linea('donde') + '\n' + ['aqui', 'distancias', 'llegadas', 'rotulos', 'lecLuz'].map(funcion).join('\n');
+  const SALA1 = linea('C_LUGAR') + linea('TINTA') + '\nlet breve = [];\nconst pares = [];\nconst D = {};' + linea('mayus') + linea('donde') + '\n' + ['aqui', 'distancias', 'llegadas', 'rotulos', 'lecLuz'].map(funcion).join('\n') + '\nconst breves = () => breve;';
   const DIAS = [AHORA, Date.UTC(2026, 11, 31, 22), Date.UTC(2027, 0, 1, 2), Date.UTC(2027, 5, 30, 12), Date.UTC(2031, 8, 9, 12)];
   const N = '\u0001', U = '\u0002', G = '\u0003', esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const molde = s => new RegExp('^' + esc(s).split(N).join('([\\d ,.]+?)').split(U).join('(\\D.*?)').split(G).join('(.+?)') + '$');
   const cuentaDe = () => ({ margen: 0, sintesis: 0, lectura: 0, ancha: 0, espera: 0, resta: 0, empate: 0, dias: 0, exacta: 0, calla: 0, minimo: 0, peor: 0, peorRel: 0, donde: '' });
   const total = cuentaDe(), malas = [];
   for (const lang of fs.readdirSync(here).map(f => (f.match(/^mirada-textos\.([a-z]{2})\.js$/) || [])[1]).filter(Boolean)) for (const dia of DIAS) {
-    let X; try { X = pagina(lang, dia, ENLACE + SALA1, ', S, D, aqui, llegadas, rotulos, lecLuz'); } catch (e) { fail('sumas: la sala 1 no se puede ejecutar aquí (' + lang + '):', e.message); break; }
+    let X; try { X = pagina(lang, dia, ENLACE + SALA1, ', S, D, aqui, llegadas, rotulos, lecLuz, breves'); } catch (e) { fail('sumas: la sala 1 no se puede ejecutar aquí (' + lang + '):', e.message); break; }
     const { T: TX, F: FX } = X, hoy = new Date(dia).getFullYear(), c = cuentaDe(), aqui = `${lang}, ${new Date(dia).toISOString().slice(0, 10)}`;
     const mal = (...a) => { if (malas.length < 12) malas.push([aqui, ...a].join(' ')); bad++; };
     /* cuánto vale una cifra escrita, un año y una cantidad de años */
@@ -474,6 +476,8 @@ for (const [k, v] of Object.entries(CIFRAS)) if (llano(CIF[k]) !== v) fail('la c
       /* la lectura de la sala, con sus frases enteras como las arma la página: el titular dice esa fecha y ese margen, la
          segunda, esos dos años, y la última, el suceso que viene con lo que le falta según las cifras que se leen */
       X.D.A = A; X.D.R = R; X.D.Q = Q; const lec = X.lecLuz(); c.lectura++;
+      /* una frase que acaba en una fecha de antes de Cristo no lleva dos puntos seguidos: el de «a. C.» es el suyo */
+      if ([...lec, ...X.breves()].some(x => /\.\./.test(llano(x)))) mal(sitio + ': una frase lleva dos puntos seguidos:', [...lec, ...X.breves()].filter(x => /\.\./.test(llano(x))).map(llano).join(' '));
       if (!lec[0].includes(f.f) || (f.r && !(lec[0].includes(f.m) && lec[1] === TX.f.luzMargen(f.r[0], f.r[1])))) mal(sitio + ': la lectura no dice la fecha, el margen o los dos años de los rótulos:', lec.slice(0, 2).map(llano).join(' '));
       if (!Q.aun) continue;
       const falta = X.porLlegar(A, f.q, Q.aun), s = suceso(X.cuando(Q.aun)), x = (A.dlo - Q.aun.dv + A.dhi - Q.aun.dj) / 2;
@@ -685,22 +689,41 @@ let vistoVentana = 0, vistoLeyenda = '';
 /* Lo que abre un enlace y la dirección que queda después, con las funciones de la lógica y sin navegador. El lugar, por su
    nombre; fuera de un lugar, la casilla de la regla; lo que se sale, al extremo; lo que no es un número, un lugar que no
    existe y lo de otra sala no cuentan, y una sala que no existe no abre nada. La dirección dice lo que se ve: la casilla de
-   un lugar se escribe con su nombre, y la escena de partida, con nada. En la memoria van las tres salas */
+   un lugar se escribe con su nombre, y la escena de partida, con nada. En la memoria van las tres salas. En la sala 1, en
+   vez de la distancia puede ir un suceso de «Hace cuánto», el de la luz que se sigue (así enlaza aquella su ficha): la regla
+   va a la casilla por donde anda hoy esa luz, manda sobre un lugar o una casilla que vengan con él, no vale el de un suceso
+   que esta exposición no enseña ni en otra sala, y fuera de la sala 1 la dirección dice la casilla */
 { const enlace = bloque('enlace'), { S, estado, leer, aplicar } = P;
-  if (!/const o = Object\.create\(null\)/.test(enlace) || /=\s*\{\s*\}/.test(enlace) || !/in CAS/.test(enlace) || !/in TAM/.test(enlace)) fail('el bloque del enlace debe leer la dirección en un mapa sin prototipo y validar contra mapas sin prototipo');
-  if (!/const EN = Object\.create\(null\), CAS = Object\.create\(null\), DE = Object\.create\(null\)/.test(app) || !/const TAM = Object\.create\(null\)/.test(app)) fail('los catálogos contra los que se valida un enlace (CAS, EN, TAM) deben ser mapas sin prototipo');
+  if (!/const o = Object\.create\(null\)/.test(enlace) || /=\s*\{\s*\}/.test(enlace) || !/in CAS/.test(enlace) || !/in TAM/.test(enlace) || !/in SUCD/.test(enlace)) fail('el bloque del enlace debe leer la dirección en un mapa sin prototipo y validar contra mapas sin prototipo');
+  if (!/const EN = Object\.create\(null\), CAS = Object\.create\(null\), DE = Object\.create\(null\)/.test(app) || !/const TAM = Object\.create\(null\)/.test(app) || !/const SUCD = Object\.create\(null\)/.test(app)) fail('los catálogos contra los que se valida un enlace (CAS, EN, TAM, SUCD) deben ser mapas sin prototipo');
   const abre = (h, todo, dice = todo) => { const o = leer(h); if (!o) return null; aplicar(o, todo); return estado(dice); };
   const cas = id => MIRADA.enCasilla(CAS[id], REGLA).toFixed(2);
   const IGUALES = ['luz', 'espejo', 'punto', 'luz&lugar=luna', 'luz&lugar=borde', 'luz&lugar=proxima', 'luz&x=0.50', 'luz&x=-7.70', 'luz&x=3.30', 'espejo&lugar=proxima&cosa=tierra', 'espejo&lugar=proxima&cosa=tierra&d=0.38', 'espejo&d=19.00', 'espejo&d=-2.00',
-    'espejo&x=1.00&d=3.00', 'espejo&cosa=tierra', 'punto&lugar=trappist', 'punto&x=2.00'];
+    'espejo&x=1.00&d=3.00', 'espejo&cosa=tierra', 'punto&lugar=trappist', 'punto&x=2.00', 'luz&suceso=luna69', 'luz&suceso=circon', 'luz&suceso=' + SUCESOS_CLAVE.sol, 'luz&suceso=' + SUCESOS_CLAVE.dinosaurios[1]];
+  const xDe = id => (EN[SUCD[id].i] ? 'lugar=' + EN[SUCD[id].i] : 'x=' + MIRADA.enCasilla(SUCD[id].i, REGLA).toFixed(2)), ANTES = TODOS.filter(id => !SUCD[id]);
+  if (EN[SUCD.luna69.i] || !ANTES.length) fail('la comprobación del enlace de un suceso contaba con que la luz de la llegada a la Luna no cae en la casilla de un lugar, y con que «Hace cuánto» tiene sucesos anteriores al sistema solar');
   const CAMBIAN = { 'luz&lugar=fornax': 'luz', 'luz&lugar=nada': 'luz', 'luz&lugar=constructor': 'luz', 'luz&lugar=__proto__': 'luz', 'luz&lugar=': 'luz', 'luz&lugar': 'luz', 'luz&x=0.5': 'luz&x=0.50', 'luz&x=0.507': 'luz&x=0.50', 'luz&x=0.511': 'luz&x=0.52',
     'luz&x=99': 'luz&lugar=borde', 'luz&x=999999999': 'luz&lugar=borde', 'luz&x=-99': 'luz&x=-7.70', 'luz&x=lejos': 'luz', 'luz&x=': 'luz', 'luz&x': 'luz', 'luz&x=1e3': 'luz', 'luz&x=NaN': 'luz', 'luz&x=-1e999': 'luz', 'luz&x=constructor': 'luz',
     ['luz&x=' + cas('fornax')]: 'luz', ['luz&x=' + cas('proxima')]: 'luz&lugar=proxima', ['punto&x=' + cas('trappist')]: 'punto&lugar=trappist', 'luz&cosa=tierra': 'luz', 'luz&d=3.00': 'luz', 'punto&cosa=tierra&d=3.00': 'punto', 'luz&lugar=luna&d=3.00': 'luz&lugar=luna',
     'espejo&cosa=cosa': 'espejo', 'espejo&cosa=nada': 'espejo', 'espejo&cosa=constructor': 'espejo', 'espejo&d=0.381': 'espejo&d=0.38', 'espejo&d=99': 'espejo&d=19.00', 'espejo&d=-9': 'espejo&d=-2.00', 'espejo&d=grande': 'espejo', 'espejo&d=': 'espejo',
-    'luz&lugar=proxima&x=3.30': 'luz&lugar=proxima', 'luz&x=3.30&lugar=nada': 'luz&x=3.30', 'luz&lugar=luna&lugar=sol': 'luz&lugar=sol', 'espejo&d=0.38&cosa=tierra&lugar=proxima': 'espejo&lugar=proxima&cosa=tierra&d=0.38', 'luz&__proto__=1&constructor=2': 'luz' };
+    'luz&lugar=proxima&x=3.30': 'luz&lugar=proxima', 'luz&x=3.30&lugar=nada': 'luz&x=3.30', 'luz&lugar=luna&lugar=sol': 'luz&lugar=sol', 'espejo&d=0.38&cosa=tierra&lugar=proxima': 'espejo&lugar=proxima&cosa=tierra&d=0.38', 'luz&__proto__=1&constructor=2': 'luz',
+    'luz&suceso=nada': 'luz', 'luz&suceso=constructor': 'luz', 'luz&suceso=__proto__': 'luz', 'luz&suceso=toString': 'luz', 'luz&suceso=': 'luz', 'luz&suceso': 'luz', 'luz&suceso=Luna69': 'luz', ['luz&suceso=' + ANTES[0]]: 'luz',
+    'luz&suceso=luna69&lugar=sirio': 'luz&suceso=luna69', 'luz&lugar=sirio&suceso=luna69': 'luz&suceso=luna69', 'luz&suceso=luna69&x=3.30': 'luz&suceso=luna69', 'luz&suceso=nada&lugar=sirio': 'luz&lugar=sirio', 'luz&suceso=nada&x=3.30': 'luz&x=3.30',
+    'luz&suceso=luna69&suceso=circon': 'luz&suceso=circon', 'luz&suceso=luna69&cosa=tierra&d=3.00': 'luz&suceso=luna69',
+    'espejo&suceso=luna69': 'espejo', 'punto&suceso=luna69': 'punto', 'espejo&suceso=luna69&lugar=sirio': 'espejo&lugar=sirio', 'punto&suceso=luna69&x=3.30': 'punto&x=3.30' };
   for (const [h, da] of IGUALES.map(h => [h, h]).concat(Object.entries(CAMBIAN))) if (abre(h) !== da) fail('el enlace #' + h, 'deja la dirección en', abre(h), 'y debería dejarla en', da);
   for (const h of ['', 'xyz-invalido', 'constructor', '__proto__', 'toString', '&lugar=luna', 'Luz', 'mirada']) if (abre(h) !== null) fail('el enlace #' + h, 'abre algo y no es de ninguna sala');
-  for (const h of ['luz&lugar=luna&cosa=tierra&d=0.38', 'punto&cosa=tierra', 'espejo&x=1.00&cosa=tierra&d=3.00', 'luz&d=1.60']) if (abre(h, true) !== h) fail('en la memoria no caben las tres salas:', h, 'vuelve como', abre(h, true));
+  for (const h of ['luz&lugar=luna&cosa=tierra&d=0.38', 'punto&cosa=tierra', 'espejo&x=1.00&cosa=tierra&d=3.00', 'luz&d=1.60', 'luz&suceso=luna69&cosa=tierra&d=0.38', 'espejo&suceso=luna69&cosa=tierra', 'punto&suceso=circon']) if (abre(h, true) !== h) fail('en la memoria no caben las tres salas:', h, 'vuelve como', abre(h, true));
+  /* el suceso que se sigue es de la sala 1: en las otras dos la dirección dice la casilla por donde va su luz, y al volver a la 1 se sigue siguiendo */
+  for (const [h, da] of [['espejo&suceso=luna69&cosa=tierra', 'espejo&' + xDe('luna69') + '&cosa=tierra'], ['punto&suceso=circon', 'punto&' + xDe('circon')], ['luz&suceso=luna69&cosa=tierra&d=0.38', 'luz&suceso=luna69']]) if (abre(h, true, false) !== da) fail('la dirección de', h, 'debería ser', da, 'y es', abre(h, true, false));
+  /* cada suceso que la exposición enseña tiene su enlace, que deja la regla en la casilla de su luz y vuelve a sí mismo; con la regla en otra casilla ya no se sigue */
+  for (const e of SUC) {
+    const h = 'luz&suceso=' + e.id, v = abre(h);
+    if (v !== h || S.suc !== e.id || S.i !== e.i || e.i !== Math.min(TOPE, MIRADA.casilla(e.lx, REGLA))) { fail('el enlace #' + h, 'no deja la regla en la casilla de la luz de ese suceso, o no vuelve a sí mismo:', v, S.i, e.i); break; }
+    S.vista = 'punto'; if (estado() !== 'punto' + (EN[e.i] === INICIAL.lugar ? '' : '&' + xDe(e.id)) || estado(true) !== 'punto&suceso=' + e.id) { fail('con el suceso', e.id, 'seguido, la dirección de otra sala debería decir la casilla, y la memoria, el suceso:', estado(), estado(true)); break; }
+  }
+  abre('luz&suceso=luna69'); abre('luz&x=3.30'); if (S.suc !== null || estado(true).includes('suceso')) fail('un enlace sin suceso debe dejar de seguir el que se seguía');
+  abre('luz&suceso=luna69'); abre('espejo'); if (S.suc !== null) fail('un enlace a otra sala debe dejar de seguir el suceso que se seguía');
   /* lo de la sala 2 no se queda esperando si llega por otra, ni sale en la dirección de otra */
   for (const [h, da] of [['luz&cosa=tierra&d=3.00', 'luz'], ['punto&lugar=sirio&cosa=tierra', 'punto&lugar=sirio']]) if (abre(h, false, true) !== da) fail('el enlace #' + h, 'cambia la sala 2 sin que se vea:', abre(h, false, true));
   for (const [h, da] of [['luz&lugar=luna&cosa=tierra&d=0.38', 'luz&lugar=luna'], ['punto&cosa=tierra', 'punto']]) if (abre(h, true, false) !== da) fail('la dirección lleva lo de otra sala:', abre(h, true, false));
@@ -718,10 +741,100 @@ let vistoVentana = 0, vistoLeyenda = '';
   if (!EX) fail('falta la entrada de la exposición en notas/notas-data.js (EXPOS.mirada)');
   else {
     const d = NOTASLIB.expo('mirada'), cas = id => MIRADA.enCasilla(CAS[id], REGLA).toFixed(2);
-    for (const h of ['luz', 'espejo', 'punto', 'luz&lugar=luna', 'luz&lugar=borde', 'luz&x=0.50', 'luz&x=-7.70', 'espejo&lugar=proxima&cosa=tierra&d=0.38', 'espejo&d=19.00', 'espejo&x=1.00&d=3.00', 'punto&lugar=trappist', 'punto&x=2.00']) if (!EX.vale(d, h)) fail('notas-data.js rechaza un enlace que vale:', h);
+    for (const h of ['luz', 'espejo', 'punto', 'luz&lugar=luna', 'luz&lugar=borde', 'luz&x=0.50', 'luz&x=-7.70', 'espejo&lugar=proxima&cosa=tierra&d=0.38', 'espejo&d=19.00', 'espejo&x=1.00&d=3.00', 'punto&lugar=trappist', 'punto&x=2.00', ...SUC.map(e => 'luz&suceso=' + e.id)]) if (!EX.vale(d, h)) fail('notas-data.js rechaza un enlace que vale:', h);
+    for (const h of ['luz&suceso=nada', 'luz&suceso=constructor', 'luz&suceso=__proto__', 'luz&suceso=', 'luz&suceso', 'luz&suceso=Luna69', 'luz&suceso=' + TODOS.find(id => !SUCD[id]), 'luz&suceso=luna69&lugar=sirio', 'luz&lugar=sirio&suceso=luna69', 'luz&suceso=luna69&x=0.50', 'luz&suceso=luna69&suceso=circon',
+      'luz&suceso=luna69&cosa=tierra', 'espejo&suceso=luna69', 'punto&suceso=luna69', 'espejo&suceso=luna69&cosa=tierra']) if (EX.vale(d, h)) fail('notas-data.js acepta un enlace que no vale:', h);
+    /* y quien enlaza un suceso lee de aquí cuáles valen: los que la página tiene, ni uno más ni uno menos, y en el orden de «Hace cuánto» */
+    if (sucesos().join() !== hitos('es').lista.map(x => x.id).join() || [...sucesos()].sort().join() !== SUC.map(e => e.id).sort().join() || luzHoy('en') !== 'const LUZ_HOY = ' + JSON.stringify(sucesos()) + ';') fail('mirada-partes.js no da a «Hace cuánto» los mismos sucesos que la página sabe seguir');
     for (const h of ['', 'mirada', 'Luz', 'luz&lugar=fornax', 'luz&lugar=nada', 'luz&lugar=constructor', 'luz&lugar=', 'luz&x=0.5', 'luz&x=0.507', 'luz&x=99.00', 'luz&x=10.70', 'luz&x=' + cas('fornax'), 'luz&x=' + cas('proxima'), 'luz&x=1e3', 'luz&x=', 'luz&x', 'luz&lugar=luna&x=0.50', 'luz&cosa=tierra', 'luz&d=3.00', 'espejo&d=0.38&cosa=tierra', 'espejo&cosa=tierra&lugar=proxima',
       'punto&d=3.00', 'espejo&cosa=cosa', 'espejo&cosa=nada', 'espejo&d=0.381', 'espejo&d=19.02', 'espejo&d=-2.02', 'espejo&d=constructor', 'luz&lugar=luna&lugar=sol', 'luz&__proto__=1']) if (EX.vale(d, h)) fail('notas-data.js acepta un enlace que no vale:', h);
   }
+}
+
+/* ---------- 10 bis. seguir la luz de un suceso ---------- */
+/* Con #luz&suceso=<id> la sala 1 sigue la luz de ese suceso hasta que se mueve la regla. Aquí, la lectura que arma la
+   página (aqui, llegadas, rotulos y lecLuz, tal cual), suceso a suceso y en los dos idiomas:
+   (a) nombra el suceso seguido justo detrás del titular y de sus dos años, una vez y solo una, aunque en su casilla haya
+       otro de más preferencia, que sin seguirlo sería el nombrado; el titular no cambia, y lo demás que dice ya lo decía
+       la escena sin seguirlo;
+   (b) el nacimiento del sistema solar es el borde: su casilla cae del lado donde aún no ha llegado nada de la Tierra, y la
+       frase que dice por dónde va esa luz es la de siempre;
+   (c) la casilla de la luz de un suceso puede ser la de un lugar con el margen más estrecho que ella. Entonces esa luz puede
+       no haber llegado aún al lugar o haber pasado ya entera, y la lectura lo dice con su frase, y con la misma espera que
+       dice la escena sin seguirlo (la que el apartado 7 lee cifra a cifra). El día de esta comprobación no le pasa a ningún
+       suceso: se buscan los días en que pasará, calculados de los datos (cerca, un año luz más lejos es un año después), y
+       en cada uno se miran el antes (recién entrada la luz en la casilla y a medio camino), el durante y el después. */
+{
+  const SALA1 = linea('C_LUGAR') + linea('TINTA') + '\nlet breve = [];\nconst pares = [];\nconst D = {};' + linea('mayus') + linea('donde') + '\n' + ['aqui', 'distancias', 'llegadas', 'rotulos', 'lecLuz'].map(funcion).join('\n');
+  const LANGS = fs.readdirSync(here).map(f => (f.match(/^mirada-textos\.([a-z]{2})\.js$/) || [])[1]).filter(Boolean), ANO = 365.25 * 864e5;
+  const c = { seguidos: 0, dentro: 0, adelantado: 0, sin: 0, aun: 0, ya: 0, espera: 0, dias: 0, cortas: 0 }, malas = [];
+  const mal = (...a) => { if (malas.length < 12) malas.push(a.join(' ')); bad++; };
+  const abre = (lang, dia) => { try { return pagina(lang, dia, ENLACE + SALA1, ', S, D, pares, aqui, llegadas, rotulos, lecLuz'); } catch (e) { fail('seguir un suceso: la sala 1 no se puede ejecutar aquí (' + lang + '):', e.message); return null; } };
+  const lee = (X, id, i) => { X.S.suc = id; X.S.i = i; const A = X.aqui(), R = X.rotulos(A), Q = X.llegadas(A); X.D.A = A; X.D.R = R; X.D.Q = Q; X.pares.length = 0; const lec = X.lecLuz(); return { A, R, Q, lec, pares: X.pares.map(q => q.slice()) }; };
+  /* la escena con el suceso e seguido, contra la misma sin seguirlo; lado: lo que se espera, si se sabe */
+  const mira = (X, e, que, lado) => {
+    const TX = X.T, con = lee(X, e.id, e.i), sin = lee(X, null, e.i), { A, Q, R } = con, f = R.F, lec = con.lec;
+    c.seguidos++;
+    if (Q.k !== e || sin.Q.k !== null) return mal(que + ': la escena no sabe qué suceso se sigue');
+    if (lado != null && Q.lado !== lado) return mal(que + ': su luz debería ' + (lado < 0 ? 'no haber llegado aún al lugar' : lado > 0 ? 'haber pasado ya entera por el lugar' : 'caer en el margen del lugar') + ' y la página dice', Q.lado);
+    if (lec[0] !== sin.lec[0]) mal(que + ': seguir un suceso cambia el titular');
+    if (sin.pares.length) mal(que + ': sin seguir ningún suceso, una frase trae versión corta');
+    if (A.sin) {
+      c.sin++; if (e.id !== SUCESOS_CLAVE.sol) mal(que + ': su casilla cae donde aún no ha llegado nada de la Tierra, y no es el nacimiento del sistema solar');
+      if (!lec.includes(TX.f.luzSol(X.dist(X.SOL.d))) || lec.join('|') !== sin.lec.join('|')) mal(que + ': la lectura no dice por dónde va esa luz, o no es la de siempre');
+      if (con.pares.length) mal(que + ': donde no ha llegado nada de la Tierra no hay frase suya que acortar');
+      return;
+    }
+    const suya = lec[f.clase === 'med' && f.r ? 2 : 1], margen = !!A.p && A.p.dhi > A.p.dlo * 1.0001, cu = X.cuando(e); let debe, corta;
+    if (!Q.lado) {
+      c.dentro++; if (Q.dentro[0] !== e) mal(que + ': no va el primero de los que pasan por allí');
+      debe = margen ? TX.f.luzDentro(e.n) : TX.f.luzPasa(e.n); corta = margen ? TX.f.luzDentroB(e.n) : TX.f.luzPasaB(e.n);
+      if (sin.Q.dentro[0] !== e) { c.adelantado++; if (sin.lec.includes(debe)) mal(que + ': sin seguirlo ya se nombraba, y no era el primero'); }
+      else if ([...lec].sort().join('|') !== [...sin.lec].sort().join('|')) mal(que + ': ya era el primero y seguirlo cambia lo que se dice');
+    } else {
+      if (!margen) mal(que + ': su luz cae fuera de una casilla que no es la de un lugar con margen');
+      if (Q.lado > 0) { c.ya++; debe = TX.f.sucYa(e.n, cu); corta = TX.f.sucYaB(e.n, cu); if (!(e.dj > A.dhi)) mal(que + ': se dice que su luz ha pasado, y no ha pasado entera'); if (lec.includes(TX.f.luzYa(e.n, cu))) mal(que + ': se dice dos veces que su luz ha pasado'); }
+      else {
+        c.aun++; const falta = X.porLlegar(A, f.q, e); debe = falta ? TX.f.sucAun(e.n, cu, falta) : TX.f.sucAunNo(e.n, cu); corta = falta ? TX.f.sucAunB(e.n, cu, falta) : TX.f.sucAunNoB(e.n, cu);
+        if (!(e.dv < A.dlo)) mal(que + ': se dice que su luz no ha llegado, y ha llegado');
+        if (lec.includes(TX.f.luzAun(e.n, cu, falta)) || lec.includes(TX.f.luzAunNo(e.n, cu))) mal(que + ': se dice dos veces que su luz está por llegar');
+        /* la espera es la que dice la escena sin seguirlo, si allí es el siguiente en llegar */
+        if (sin.Q.aun === e) { if (sin.lec[sin.lec.length - 1] !== (falta ? TX.f.luzAun(e.n, cu, falta) : TX.f.luzAunNo(e.n, cu))) mal(que + ': la espera no es la que dice la escena sin seguirlo'); else if (falta) c.espera++; }
+      }
+    }
+    if (suya !== debe) mal(que + ': tras el titular debería decir «' + llano(debe) + '» y dice «' + llano(suya || '') + '»');
+    /* y trae su versión corta, para donde la larga no cabe: nombra el suceso, dice las mismas cifras, ninguna más, y es más corta */
+    const lang = TX.lang, par = con.pares;
+    if (par.length !== 1 || par[0][0] !== debe || par[0][1] !== corta) mal(que + ': lo del suceso seguido debería traer su versión corta, «' + llano(corta) + '», y trae', JSON.stringify(par).slice(0, 200));
+    else {
+      c.cortas++; const fl = figures(debe, lang).slice().sort().join(' '), fc = figures(corta, lang).slice().sort().join(' ');
+      if (!corta.includes(e.n) || fl !== fc || !(corta.length < debe.length) || !/[^.]\.$/.test(corta)) mal(que + ': la versión corta no nombra el suceso, no dice las mismas cifras, no es más corta o no acaba en un punto: «' + llano(corta) + '» frente a «' + llano(debe) + '»');
+    }
+    if (lec.filter(x => x.includes(e.n)).length !== 1) mal(que + ': la lectura debe nombrar el suceso seguido una vez y solo una:', lec.map(llano).join(' '));
+    if (!lec.every(x => x === debe || sin.lec.includes(x))) mal(que + ': al seguirlo la lectura dice algo más que no decía:', lec.filter(x => x !== debe && !sin.lec.includes(x)).map(llano).join(' '));
+  };
+  /* (a) y (b): todos, el día de la comprobación y otro, cinco años después */
+  for (const lang of LANGS) for (const dia of [AHORA, Date.UTC(2031, 8, 9, 12)]) { const X = abre(lang, dia); if (!X) break; for (const e of X.SUC) mira(X, e, lang + ', ' + new Date(dia).toISOString().slice(0, 10) + ', ' + e.id); }
+  if (c.sin !== 2 * LANGS.length || !c.adelantado) fail('seguir un suceso: se esperaba el nacimiento del sistema solar del lado sin Tierra, y algún suceso que no fuera el primero de su casilla:', JSON.stringify(c));
+  /* (c) los días: un lugar cercano con la distancia medida, un suceso con fecha exacta cuya luz aún no ha entrado en su casilla */
+  const h = REGLA.paso / 2, casos = [];
+  for (const p of LUG) for (const e of SUC) {
+    const cen = MIRADA.enCasilla(p.i, REGLA), lo = 10 ** (cen - h), hi = 10 ** (cen + h);
+    if (!p.medida || p.otra || !(p.d < 2000) || e.dv - e.dj > .01 || !(e.d < lo) || lo - e.d > 60) continue;
+    /* recién entrada en la casilla, que es cuando la espera aún se conoce con un 10 %, y a medio camino del margen */
+    if (lo < p.dlo) casos.push({ p, e, lado: -1, d: lo + (p.dlo - lo) * .04 }, { p, e, lado: -1, d: (lo + p.dlo) / 2 });
+    casos.push({ p, e, lado: 0, d: (Math.max(lo, p.dlo) + Math.min(hi, p.dhi)) / 2 });
+    if (p.dhi < hi) casos.push({ p, e, lado: 1, d: (p.dhi + hi) / 2 });
+  }
+  for (const q of casos) for (const lang of LANGS) {
+    const dia = Math.round(AHORA + (q.d - q.e.d) * ANO), X = abre(lang, dia); if (!X) break; const e = X.SUCD[q.e.id], que = lang + ', ' + new Date(dia).toISOString().slice(0, 10) + ', ' + e.id + ' en ' + q.p.id;
+    c.dias++; if (e.i !== X.CAS[q.p.id]) { mal(que + ': ese día su luz debería andar por la casilla del lugar, y anda por la', e.i); continue; }
+    mira(X, e, que, q.lado);
+  }
+  if (c.cortas !== c.seguidos - c.sin) fail('seguir un suceso: de', c.seguidos - c.sin, 'escenas con frase suya, solo', c.cortas, 'traen su versión corta');
+  if (!(c.aun >= 2 * LANGS.length && c.ya >= 2 * LANGS.length && c.espera >= LANGS.length)) fail('seguir un suceso: ya no hay días en que la luz de un suceso ande por la casilla de un lugar sin caer en su margen, antes y después (con su espera): buscar otros casos', JSON.stringify(c));
+  for (const m of malas) fail('seguir un suceso:', m);
+  console.log(`seguir un suceso: ${c.seguidos} escenas con un suceso seguido, en ${LANGS.length} idiomas; ${c.dentro} con su luz pasando por allí (${c.adelantado} en que sin seguirlo se nombraba otro) y ${c.sin} en el borde; ${c.dias} días calculados con la luz en la casilla de un lugar: ${c.aun} sin haber llegado (${c.espera} con su espera) y ${c.ya} ya pasada; ${c.cortas} con su versión corta`);
 }
 
 /* ---------- 11. textos: un archivo por idioma; el español es la referencia ---------- */
@@ -785,7 +898,9 @@ for (const lang of langs) {
   for (const k of uiApp) if (!(k in T.ui)) err('mirada-app.js pide el texto «' + k + '»');
   for (const k of fApp) if (!(k in T.f)) err('mirada-app.js pide la frase', k);
   for (const k of Object.keys(T.ui)) if (!uiTpl.includes(k) && !uiApp.has(k)) err('ui «' + k + '»', 'es un texto que no piden ni la plantilla ni mirada-app.js');
-  for (const k of Object.keys(T.f)) if (!fApp.includes(k)) err('f.' + k, 'es una frase que mirada-app.js no pide');
+  /* una frase la pide la lógica o, si es una pieza de otras (el punto final de las que acaban en una fecha), otra frase del archivo */
+  const fSuyas = new Set([...read(file).matchAll(/\bT\.f\.(\w+)\(/g)].map(m => m[1]));
+  for (const k of Object.keys(T.f)) if (!fApp.includes(k) && !fSuyas.has(k)) err('f.' + k, 'es una frase que no piden ni mirada-app.js ni otra frase');
   /* los grupos que cuelgan de los datos */
   const todos = Object.keys(T.ui).map(k => ['ui «' + k + '»', T.ui[k]]);
   const grupo = (nombre, ids, campos, opcionales = []) => {

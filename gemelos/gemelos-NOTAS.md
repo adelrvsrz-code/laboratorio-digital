@@ -110,6 +110,13 @@ El autor pasó un informe de diseño con diez puntos y una lista de calcos del i
 
 Cómo se probó todo esto, en «Pruebas hechas».
 
+### Enlace con «Qué verían hoy de nosotros» (29 de diciembre de 2026)
+
+Aquella exposición enlaza con esta desde su ayuda, y el autor dio el sí al camino de vuelta ese día. Dónde va y qué dice lo eligió quien lo construyó.
+
+- **La ayuda acaba con un enlace a la otra exposición.** Lo que cada gemelo ve del otro es luz que salió antes (los destellos de la sala 2), y de eso va aquella: de qué Tierra llega hoy a cada distancia. Va en la ayuda, detrás de lo que es exacto y lo que no, y no en el dibujo ni en el pie: ninguna escena de aquí es un lugar de allí, así que el enlace lleva a su escena de partida, sin hash. Dice «Lo que cada gemelo ve del otro es luz que salió antes. Qué Tierra llega hoy a cada distancia, y qué haría falta para verla, está en otra exposición: Qué verían hoy de nosotros». El nombre es el que la otra se da a sí misma en cada idioma, y la comprobación lo exige. La dirección la pone el ensamblado (`{{EXPO:mirada}}` en la plantilla y `vecinas` en el build).
+- **La página ya no se lleva los enlaces de la ayuda.** Al arrancar reescribe los párrafos de la ayuda para poner en las cifras el espacio de los miles y el del tanto por ciento (`prose`), y lo hace con `textContent`: un párrafo con un enlace se quedaba en texto corrido, y el enlace desaparecía sin que nada lo avisara. El párrafo del enlace lleva la clase `lee` y la reescritura se lo salta, como en «Qué verían hoy de nosotros»; no tiene cifras. La comprobación exige que la excepción siga en el código, y una prueba propia abre la ayuda en un navegador y sigue el enlace.
+
 ## Qué es exacto y qué no
 
 Contrastado el 13 de diciembre de 2026 salvo donde se dice.
@@ -145,7 +152,7 @@ Contrastado el 13 de diciembre de 2026 salvo donde se dice.
 - En el barrido, con el recorrido abierto no cabe todo por debajo de unos 360×560 (o de 640×360 en apaisado): la cartela pisa el pie. Les pasa igual a las exposiciones anteriores.
 - En un móvil apaisado, los puntos de vista de la nave dejan el diagrama pequeño: el viaje mide casi lo mismo de largo que de ancho y el hueco es una franja.
 - La velocidad fluida (fps) no se ha medido; el dibujo son líneas y puntos en un `canvas`.
-- No hay enlace entre esta exposición y «El reloj que adelanta»: la base solo sabe enlazar una exposición con sus notas. Se nombran una a otra en los textos.
+- No hay enlace entre esta exposición y «El reloj que adelanta»: se nombran una a otra en los textos. La base ya sabe enlazar dos exposiciones (`{{EXPO:id}}`, que es como se enlaza esta con «Qué verían hoy de nosotros»).
 - **Con un lector de pantalla, solo con Orca**, en Linux y en español (27-12-2026): faltan NVDA, JAWS, VoiceOver y TalkBack.
 - **La pista no sale en algunos móviles**, donde no hay hueco para ella sin tapar nada: en español, a 320 × 568, 360 × 640, 360 × 740, 375 × 667, 390 × 844, 393 × 852 y 412 × 732, y en los más bajos tumbados; en inglés, que es más corta, en menos. El mando de la velocidad está a la vista, y la ayuda lo cuenta.
 - **En las pantallas más bajas quedan rótulos que se tocan con el recorrido abierto**: a 568 × 320, «6,4 años» con «en casa: 10 años» y la cifra del muon del CERN con la «c» del eje; a 320 × 480, además, el diagrama queda en parte debajo del pie en las paradas 7 a 9. Ya era así.
@@ -157,6 +164,7 @@ Contrastado el 13 de diciembre de 2026 salvo donde se dice.
 - **Otra nota**: entrada en `NOTAS` con sus `cifras`; texto en los dos idiomas; en `gemelos-check.js`, su línea `exige(...)` si alguna cifra sale de la física.
 - **Otra parada**: entrada en `RECORRIDO` y texto en `pasos`; si cita cifras, su línea en `DEBE`.
 - **Otra capa en la sala 2**: id en `CAPAS`, botón en la plantilla, su rama en `dibDiagrama` y en `lectura`, y su texto.
+- **Otro enlace en la ayuda**: su párrafo lleva la clase `lee`, para que la página no lo reescriba; la exposición enlazada va en `vecinas`, en `gemelos-build.js`, y su nombre, en los textos de los dos idiomas.
 - Siempre: `node --check`, `node gemelos/gemelos-check.js`, `node base/base-check.js` si se toca la base, build, y navegador.
 
 ## Pruebas hechas
@@ -170,12 +178,13 @@ Las de la revisión de diseño, del 27 de diciembre de 2026, en Chromium sin cab
 - **Zona de 44 px**, por todo el ancho y el alto de cada control, en cinco tamaños, de 320 × 568 a 1280 × 800, con ratón y con dedo.
 - **Tipografía tardía.** Ocho escenas con el movimiento reducido, con cada peso de letra retrasado: la nueva queda siempre igual que con todas las letras cargadas; la publicada, en cuatro no.
 - **Con Orca**, la publicada y la nueva, con las mismas órdenes, y la nueva recorrida con las flechas en las dos salas.
+- **El enlace con «Qué verían hoy de nosotros»** (29-12-2026). Una prueba propia más, la décima: abre la ayuda en un ordenador y en un móvil, en los dos idiomas, mira que el enlace esté, se vea, cierre su párrafo y sea lo último antes del aviso de errores, y lo sigue: se llega a la otra exposición, en el mismo idioma, y se llama como dice el enlace. Estropeado a propósito de cinco maneras, una cada vez (la lista, en `mirada/mirada-NOTAS.md`), las cinco se ven. No se ha oído con un lector de pantalla.
 
 Los guiones con que se hicieron no están en el repositorio.
 
 ## Ideas pendientes
 
-- El enlace de ida y vuelta con «El reloj que adelanta» (pide un marcador nuevo en `base/base-build.js`).
+- El enlace de ida y vuelta con «El reloj que adelanta» (con `{{EXPO:id}}` y `vecinas`, como el de «Qué verían hoy de nosotros»).
 - La media vuelta con aceleración, dibujada: la esquina redondeada y el «ahora» barriendo en vez de saltar.
 - El reloj de luz visto desde el que pasa: el mismo dibujo con los papeles cambiados.
 - Las hipérbolas de tiempo propio constante en el diagrama, para ver por dónde se mueven los cumpleaños al cambiar de punto de vista.

@@ -287,3 +287,15 @@ for (const o of OBJECTS) if (o.i[0] === 'bursts') {
     if (c > 0 && Math.abs(x - 50) < 108 && Math.abs(y - 50) < 108) q.pts.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
   }
 }
+
+/* Objetos que son también un lugar de «Qué verían hoy de nosotros»: su id → el lugar de aquella exposición, que enseña qué
+   Tierra llega hoy hasta allí. La ficha enlaza con él. Un cuerpo va con su lugar, y una distancia, con el lugar que queda a
+   esa distancia: la de la Luna, la del Sol, la de Próxima y la de Andrómeda, y el día luz, con la Voyager 1, que está a esa
+   distancia y es de quien habla su ficha. Sagitario A* está en el centro de la Galaxia, y el universo observable acaba en el
+   borde de lo que vemos. Sin texto; escalas-check.js comprueba que aquella exposición entiende cada enlace y que cada
+   distancia es la de su lugar. */
+const MIRADA = {
+  luna: 'luna', 'tierra-luna': 'luna', marte: 'marte', jupiter: 'jupiter', neptuno: 'neptuno', sol: 'sol', ua: 'sol', 'dia-luz': 'voyager',
+  proxima: 'proxima', sirio: 'sirio', betelgeuse: 'betelgeuse', orion: 'orion', sgra: 'centro', 'nube-magallanes': 'nube',
+  andromeda: 'andromeda', 'dist-andromeda': 'andromeda', virgo: 'virgo', universo: 'borde',
+};

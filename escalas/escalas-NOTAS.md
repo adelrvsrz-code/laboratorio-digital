@@ -27,6 +27,8 @@ El array no necesita estar ordenado: la aplicación ordena por `s` al arrancar. 
 
 `REALMS` son los once reinos, de menor a mayor: `[límite superior en log10(metros), id, tinte]`.
 
+`MIRADA` dice qué objetos son también un lugar de «Qué verían hoy de nosotros», y cuál: `{ luna: 'luna', 'tierra-luna': 'luna', … }`. La ficha de esos objetos enlaza con ese lugar (más abajo, «Enlace con «Qué verían hoy de nosotros»»).
+
 ## Textos (`escalas-textos.<idioma>.js`)
 
 Todo lo que se lee está en un archivo por idioma, con las mismas claves en todos: `escalas-textos.es.js`, que es el original, y `escalas-textos.en.js`, que es su adaptación al inglés (no una traducción palabra por palabra). Cada uno define un objeto `T`:
@@ -222,6 +224,27 @@ El autor pasó un informe de diseño con diez puntos y notas sobre el inglés. S
 - **Lo que no se cambió.** Sin enlace se abre donde se dejó: es la decisión del 23-12-2026, más arriba. Los botones de la cabecera, el zoom, las pastillas de «Qué mostrar» y las cruces responden en 44 px, medidos en ocho tamaños. Entre la cifra y su unidad hay un espacio, uno que no se parte, y hay herramientas que lo quitan al enseñar el árbol accesible («241UA»). No se encontró ningún texto accesible truncado. *More exhibits* es el nombre de la casa.
 
 Medido con los 106 objetos: la ficha abierta, en trece tamaños de pantalla, de 320 × 568 a 1280 × 800, y en nueve en inglés, sin nada cortado ni pisado y con las cifras del pie iguales a las suyas; los nombres del dibujo, en diez tamaños y 142 posiciones en cada uno, sin que se pisen entre sí ni pisen la cabecera ni el pie. Los que corta el borde de la ventana o pasan por debajo de una flecha se quedan como estaban: se mueven con su objeto. La pista, en dieciocho tamaños y en los dos idiomas: tapaba algún nombre en ocho, y ya en ninguno. Las doce pruebas propias y la comprobación se probaron estropeando la página y sus archivos de 116 maneras, una cada vez: las notan todas.
+
+### Enlace con «Qué verían hoy de nosotros» (29 de diciembre de 2026)
+
+Aquella exposición lee de esta los tamaños de su sala 2 y la enlaza desde su ayuda. El autor dio el sí al camino de vuelta ese día; qué objetos lo llevan, dónde va y qué dice lo eligió quien lo construyó.
+
+- **Dieciocho fichas llevan a lo que verían desde allí.** La ficha de un objeto que allí es un lugar de la regla lleva, detrás de la frase de la luz, un enlace: «Desde la Luna: qué verían hoy de nosotros», que abre la primera sala de aquella exposición en ese lugar (`#luz&lugar=luna`). Un cuerpo va con su lugar (la Luna, Marte, Júpiter, Neptuno, el Sol, Sirio, Betelgeuse, la nebulosa de Orión, la Gran Nube de Magallanes, Andrómeda y el cúmulo de Virgo), y una distancia, con el lugar que queda a esa distancia: la de la Tierra a la Luna, la unidad astronómica, la de Próxima Centauri, la de Andrómeda y el día luz, que va con la Voyager 1, la sonda que está a esa distancia y de la que habla su ficha. Sagitario A* lleva al centro de la Galaxia, donde está, y el universo observable, al borde de lo que vemos. La tabla es `MIRADA`, en `escalas-data.js`; la comprobación la tiene tecleada otra vez, exige que aquella exposición entienda cada enlace y que cada distancia sea la de su lugar con un 2 % de margen. Los otros 88 objetos no lo llevan: la Tierra no es un sitio desde el que mirarla, y los demás no son lugares de allí.
+- **El texto no se copia.** «Desde la Luna» es como aquella exposición nombra cada lugar, y lo que sigue, su título: lo primero llega al ensamblar (`{{MIRADA}}`, que escribe `mirada-partes.js` con los textos de allí, en cada idioma) y lo segundo lo exige la comprobación, letra a letra. La dirección la pone el ensamblado (`{{EXPO:mirada}}` y `vecinas`), y la página le añade el lugar al abrir cada ficha.
+- **Va dentro del párrafo de la luz, no en uno propio.** Se probó primero debajo, en su párrafo: la ficha crecía 27 px (46 donde el enlace ocupa dos renglones), y a 1280 × 800, en español, de seis fichas que enseñaban enteros sus dos botones quedaban tres. Detrás de la frase de la luz crece menos, y a veces nada: en español cabe en el último renglón de la frase en cinco de las 18 fichas (la Luna, Marte, Júpiter, Neptuno y la distancia a Andrómeda; en un móvil de 390 px, en las cuatro primeras), y en inglés, en ninguna. En las demás la ficha crece un renglón, 18 o 19 px, o dos, 37 o 38, donde el enlace no cabe en uno (la Gran Nube de Magallanes y el universo observable; en inglés, también Sagitario A*). En el móvil tumbado ocupa dos renglones en las 18, y en una tableta de pie, en 11 en español y en las 18 en inglés. El enlace no se parte a mitad: es una caja que baja entera de renglón.
+- **Lo que cuesta, medido.** La ficha publicada y la nueva, con 22 objetos (los 18 del enlace y cuatro sin él), en los dos idiomas. Cuántas fichas caben enteras y cuántas enseñan enteros sus dos botones, antes y después:
+
+  | Ventana | Caben enteras (es · en) | Con los dos botones enteros (es · en) |
+  |---|---|---|
+  | 1440 × 900 | 19 → 16 · 20 → 18 | 20 → 18 · 21 → 20 |
+  | 1366 × 768 | 1 → 1 · 1 → 1 | 2 → 1 · 2 → 1 |
+  | 1280 × 800 | 2 → 1 · 5 → 2 | 6 → 5 · 7 → 5 |
+  | 768 × 1024 | 20 → 17 · 19 → 18 | 21 → 21 · 21 → 21 |
+  | 390 × 664 y 640 × 331 | ninguna, antes y después | ninguna, antes y después |
+
+  Donde no cabe, la ficha se desplaza, como ya hacía. Es el precio del enlace, y es de las 18 fichas que lo llevan: las otras 88 miden lo mismo que antes.
+- **Responde en 44 px.** El enlace se dibuja como texto, de 19 px de alto, y su zona crece hacia arriba y hacia abajo hasta los 44 (`#p-mirada::after`), sin salirse a los lados. Las pruebas de la casa no miden un enlace que va dentro de un párrafo, así que lo mide una propia, punto a punto, en las 18 fichas y en cuatro tamaños.
+- **Probado.** Una prueba propia más, que GitHub repite en cada PR: abre las 106 fichas en un ordenador, y las 18 del enlace y una de cada nueve de las otras en tres móviles (390 × 664, 320 × 568 y 640 × 331); mira que el enlace esté en las 18 y en ninguna más, que empiece por su lugar y lleve a él, que vaya entero detrás de la frase de la luz y que responda en 44 px; y lo sigue desde Próxima Centauri y desde el universo observable: se llega a ese lugar, en el mismo idioma, y la lectura lo nombra. Estropeado a propósito de diez maneras, una cada vez (la lista, en `mirada/mirada-NOTAS.md`), las diez se ven. Sin probar en dispositivos reales, ni en Firefox ni en Safari.
 
 ## De dónde sale cada tamaño
 

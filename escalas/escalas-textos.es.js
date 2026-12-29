@@ -93,6 +93,7 @@ const T = {
   /* los nombres de objeto llegan ya escapados para HTML; las cifras, ya formateadas */
   f: {
     luzRecorre: t => `La luz la recorre en ${t}`,
+    fichaMirada: de => `${de}: qué verían hoy de nosotros`,      /* de: «Desde la Luna», como lo dice aquella exposición */
     luzTarda: (t, k) => `La luz tarda ${t} ${k === 'd' ? 'en recorrer esta distancia' : k === 'w' ? 'en completar una oscilación' : 'en atravesarlo de lado a lado'}.`,
     igual: (a, b) => `<b>${a}</b> y <b>${b}</b> tienen prácticamente el mismo tamaño.`,
     mayor: veces => `Es decir, ${veces} mayor.`,

@@ -185,11 +185,13 @@ const T = {
     /* The reading of room 1. The headline says when the light arriving there left the Earth, with its uncertainty or its
        level; there is one for each way of knowing the distance, and a brief version (…B) of each for a single line.
        a: “the Moon”; de: “1.28 seconds ago”; n: the short name; t: the date alone */
+    /* the full stop of a sentence that ends with a date: in Spanish, the one in “a. C.” is also the sentence’s */
+    punto: s => /\.$/.test(s) ? s : s + '.',
     luzMed: (a, de, m) => `The light reaching ${a} today left the Earth ${de}, ± ${m}.`,
     breve: (n, s) => `${n}: ${s}`,
     luzMedB: (t, m) => `${t}, ± ${m}.`,
-    luzLejos: (a, de) => `The light reaching ${a} today left the Earth ${de}.`,
-    luzLejosB: de => `the Earth of ${de}.`,
+    luzLejos: (a, de) => T.f.punto(`The light reaching ${a} today left the Earth ${de}`),
+    luzLejosB: de => T.f.punto(`the Earth of ${de}`),
     luzVar: (a, de) => `The light reaching ${a} today left the Earth ${de}, depending on the day.`,
     luzVarB: t => `${t}, depending on the day.`,
     luzVarC: (a, de, lo, hi) => `The light reaching ${a} today left the Earth ${de}; depending on the day, between ${lo} and ${hi} ago.`,
@@ -199,17 +201,27 @@ const T = {
     luzDebB: (t, o) => `${t} or ${o}, under debate.`,
     luzMod: (a, de) => `The light arriving today at ${a} left the Earth ${de}, according to the model of the universe.`,
     luzModB: t => `${t}, according to the model.`,
-    luzLibre: (a, de) => `The light arriving today at ${a} left the Earth ${de}.`,
-    luzLibreB: t => `${t}.`,
+    luzLibre: (a, de) => T.f.punto(`The light arriving today at ${a} left the Earth ${de}`),
+    luzLibreB: t => T.f.punto(`${t}`),
     sinTierra: a => `Nothing from the Earth has reached ${a}, according to the model of the universe.`,
     sinTierraB: () => `nothing from the Earth, according to the model.`,
     /* and the detail. The names of the events are those of “How long ago”, and stand as titles, without quotation marks */
-    luzMargen: (lo, hi) => `With the uncertainty in its distance, that light left between ${lo} and ${hi}.`,
+    luzMargen: (lo, hi) => T.f.punto(`With the uncertainty in its distance, that light left between ${lo} and ${hi}`),
     luzDentro: n => `The light of one event (${n}) falls within that uncertainty: it may already have passed there or be about to arrive.`,
     luzPasa: n => `The light of one event is passing there today: ${n}.`,
     luzYa: (n, c) => `The latest event whose light has already gone past: ${n} (${c}).`,
     luzAun: (n, c, falta) => `Next to arrive: ${n} (${c}), in ${falta}.`,
     luzAunNo: (n, c) => `Next to arrive: ${n} (${c}).`,
+    /* of the event whose light is being followed (#luz&suceso=…), when its box belongs to a place and its light falls outside that place’s uncertainty */
+    sucYa: (n, c) => `The light of one event has already passed there: ${n} (${c}).`,
+    sucAun: (n, c, falta) => `The light of one event has not arrived there yet: ${n} (${c}); it will in ${falta}.`,
+    sucAunNo: (n, c) => `The light of one event has not arrived there yet: ${n} (${c}).`,
+    /* and the same about the event being followed in fewer words, with the same data: used where the long sentence does not fit after the headline */
+    luzDentroB: n => `Within that uncertainty, ${n}: already past or about to arrive.`,
+    luzPasaB: n => `Passing there today: ${n}.`,
+    sucYaB: (n, c) => `Already gone past: ${n} (${c}).`,
+    sucAunB: (n, c, falta) => `Not there yet: ${n} (${c}); arriving in ${falta}.`,
+    sucAunNoB: (n, c) => `Not there yet: ${n} (${c}).`,
     luzEstira: (t, d) => `That light has travelled for ${t} and the place is now ${d} away: the universe has stretched along the way.`,
     luzSol: d => `The light from the birth of the solar system is now ${d} out: whatever reaches farther left here earlier.`,
     luzBorde: t => `The light reaching us from there set out ${t} ago, soon after it all began.`,
