@@ -37,7 +37,10 @@ const HOY = MIRADA.anoDecimal(AHORA), K = COSMOS, ANO = MIRADA.ANO, AL = MIRADA.
 /* Los formateadores son los de la base compartida (base-fmt.js), en el idioma del archivo de textos. Una cifra medida va
    con las cifras que da su margen (dos del margen); una calculada o leída en la regla, con tres, y el tamaño de un espejo y
    lo que separa, con dos. Una distancia menor que un año luz se dice con lo que tarda la luz. */
-const F = BASEFMT(T.lang), prose = F.prose;
+/* `prose` es el de la base, que pone el espacio que no se parte en los miles y ante una unidad; aquí, además, a los lados
+   del «±» que va entre una cifra y su margen, para que al saltar de renglón no se separen («4,4 ±» y, debajo, «0,3 años
+   luz») */
+const F = BASEFMT(T.lang), prose = s => F.prose(s).replace(/± (?=\d)/g, '±\u00a0').replace(/(\d) ±/g, '$1\u00a0±');
 const sig = (x, n) => Number(x.toPrecision(n));
 const RATOS = [[60, 1, 's'], [3600, 60, 'min'], [86400, 3600, 'h'], [ANO * .9, 86400, 'd']];
 const unidadDe = s => RATOS.find(r => s < r[0]) || [0, ANO, 'y'];

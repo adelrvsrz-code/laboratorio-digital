@@ -25,7 +25,7 @@ if (/document|getComputedStyle|\$\(|localStorage|innerWidth/.test(bloque('cuenta
 
 /* La página, sin documento: lo que carga antes de su lógica y, de ella, las cuentas. ahora: el instante en que «se abre». */
 const FUENTES = ['../base/base-fmt.js', '../base/base-cosmos.js', '../tiempo/tiempo-mat.js'].map(read).join('\n;');
-const DA = 'T, F, HOY, K, LUG, EN, CAS, DE, TOPE, SUC, SUCD, SOL, DINOS, SEN, RADIO_D, TAM, REFS, TEL, TEL_EN, NFOT, MARCAS, CIF, texto, fecha, cuando, dist, anos, rato, ratos, tam, tams, tamPm, conD, SIN, conMargen, anoTxt, fechaLarga, '
+const DA = 'T, F, prose, HOY, K, LUG, EN, CAS, DE, TOPE, SUC, SUCD, SOL, DINOS, SEN, RADIO_D, TAM, REFS, TEL, TEL_EN, NFOT, MARCAS, CIF, texto, fecha, cuando, dist, anos, rato, ratos, tam, tams, tamPm, conD, SIN, conMargen, anoTxt, fechaLarga, '
   + 'MIRADA, COSMOS, TMP, HITOS, TAMANOS, VISTAS, REGLA, ESPEJOS, LUZ, COSAS, TELESCOPIOS, REFERENCIAS, TIERRA_LUZ, LUGARES, SUCESOS_CLAVE, SENALES, RADIO, HWO, LENTE_SOL, TRANSITO, INICIAL, CERTEZAS, NOTAS, RECORRIDO';
 function pagina(lang, ahora, mas = '') {
   const c = vm.createContext({});
@@ -41,6 +41,9 @@ try { P = pagina('es', AHORA, ENLACE); } catch (e) { fail('las cuentas de mirada
 const { MIRADA, COSMOS: K, HOY, LUG, EN, CAS, DE, TOPE, SUC, SUCD, SOL, SIN, DINOS, SEN, RADIO_D, TAM, REFS, TEL, NFOT, CIF, conD, tams, tamPm,
   VISTAS, REGLA, ESPEJOS, LUZ, COSAS, TELESCOPIOS, REFERENCIAS, TIERRA_LUZ, LUGARES, SUCESOS_CLAVE, SENALES, RADIO, HWO, LENTE_SOL, TRANSITO, INICIAL, CERTEZAS, NOTAS, RECORRIDO } = P;
 const L10 = Math.log10, lugar = id => DE[id];
+/* una cifra y su margen no se separan al saltar de renglón: `prose` pone el espacio que no se parte a los lados del «±» (en
+   un móvil, la lectura de la sala 2 dejaba «4,4 ±» colgado al final de un renglón), y tras él cuando abre un inciso */
+if (P.prose('un espejo de 4,4 ± 0,3 años luz') !== 'un espejo de 4,4\u00a0±\u00a00,3 años luz' || P.prose('hace 26 673 años, ± 83 años') !== 'hace 26\u202f673 años, ±\u00a083 años') fail('prose() ya no pega el «±» a su cifra y a su margen:', JSON.stringify(P.prose('un espejo de 4,4 ± 0,3 años luz')), JSON.stringify(P.prose('hace 26 673 años, ± 83 años')));
 
 /* ---------- 1. cuentas ---------- */
 /* Las constantes. La velocidad de la luz, el año juliano y la unidad astronómica son exactas por definición; el pársec
@@ -319,6 +322,12 @@ if (!igualQue(SEN.map(s => s.id), SENALES.map(s => s.id)) || SEN.some(s => !(s.a
      (65 años luz, y lo primero va por 63) y el oxígeno; a las Pléyades no ha llegado ninguna onda de radio */
   const VEREDICTOS = { luna: 'si si si si si si', proxima: 'si si si si debil lejos', sirio: 'si si si lejos debil lejos', trappist: 'si si si lejos aun lejos', pleyades: 'aun aun debil lejos aun lejos', fornax: 'aun aun debil lejos aun lejos', borde: 'aun aun aun lejos aun lejos' };
   for (const [id, v] of Object.entries(VEREDICTOS)) { const da = SEN.map(q => MIRADA.veredicto(lugar(id).d, q)).join(' '); if (da !== v) fail('en', id, 'las señales deberían dar', v, 'y dan', da); }
+  /* y sus bordes, con señales de mentira, porque ningún lugar cae justo en ellos (un sabotaje que daba por llegada una señal
+     hasta vez y media más allá de su frente pasó limpio): se nota hasta su alcance, este incluido; llega hasta su frente, este
+     incluido; y sin fecha no hay «aún no ha llegado» */
+  for (const [q, casos] of [[{ frente: 10, alcance: 4 }, [[3, 'si'], [4, 'si'], [4.0001, 'debil'], [10, 'debil'], [10.0001, 'aun'], [1e12, 'aun']]],
+    [{ frente: 3, alcance: 10 }, [[3, 'si'], [3.0001, 'aun'], [10, 'aun']]], [{ frente: Infinity, alcance: 4 }, [[4, 'si'], [4.0001, 'lejos'], [1e12, 'lejos']]]])
+    for (const [d, v] of casos) if (MIRADA.veredicto(d, q) !== v) fail('veredicto(): a', d, 'años luz, una señal que va por', q.frente, 'y se nota hasta', q.alcance, 'debería dar', v, 'y da', MIRADA.veredicto(d, q));
   /* lo que las notas dicen con palabras: la telefonía, menos que de aquí a la estrella más cercana; las luces, unas 13 veces
      más lejos que la Voyager 1 y menos de una centésima del camino a esa estrella */
   if (!(s('lte').alcance < lugar('proxima').d)) fail('nota de la telefonía: su alcance ya no es menor que la distancia a Próxima');
@@ -457,6 +466,8 @@ for (const m of tpl.matchAll(/<dialog\b([^>]*)>/g)) if (!/\saria-label="\{\{t:[^
    Sans: esta exposición los usa (el margen de cada distancia, y el micrómetro que escribe base-fmt.js) y ahí el navegador los
    pinta con la letra del sistema, como en las otras cinco exposiciones que escriben «±». El azar no entra en esta página */
 const SIN_LETRA = /[→←≈″′₀-₉½]/;
+/* el inglés de la casa es el británico: las palabras de estos textos que se escriben distinto en el americano (un sabotaje con «color» pasó limpio) */
+const AMERICANO = /\b(colors?|colored|centers?|centered|(kilo|centi|milli|nano)?meters?|gray|favor(s|ite|ed)?|neighbors?|neighboring|travel(ed|ing|er)s?|model(ed|ing)|label(ed|ing)|analyze[ds]?|fibers?|defense|sulfur|aluminum|skeptic(al|s)?|catalog(s|ed)?)\b/i;
 if (SIN_LETRA.test(limpia)) fail('mirada-app.js escribe un signo que no trae ninguna de las dos tipografías');
 if (/Math\.random/.test(app)) fail('mirada-app.js no debe tirar dados');
 /* el lienzo se borra una vez por fotograma, al empezar a dibujarlo, y solo ahí */
@@ -661,6 +672,7 @@ for (const lang of langs) {
     if (/\d{5,}/.test(s.replace(/\d[.,]\d+/g, '').replace(/arXiv:\d+/g, ''))) err(what, 'tiene una cifra larga sin separar los miles');
     if (SIN_LETRA.test(s)) err(what, 'lleva un signo que no trae ninguna de las dos tipografías:', s.match(SIN_LETRA)[0]);
     if (DIRECCION[lang] && DIRECCION[lang].test(s)) err(what, 'dice dónde está una cosa del dibujo respecto a otra, y eso cambia con la pantalla:', s.match(DIRECCION[lang])[0]);
+    if (lang === 'en' && AMERICANO.test(s)) err(what, 'no lleva la ortografía británica:', s.match(AMERICANO)[0]);
   }
   /* los nombres que se ven junto a los mandos son parte de los que oye quien no los ve */
   for (const k of ['m.x', 'm.d']) if (!(T.ui[k + '.voz'] || '').toLowerCase().includes((T.ui[k] || '\n').toLowerCase())) err(`ui «${k}.voz»`, 'debe contener el nombre que se ve, «' + T.ui[k] + '»');

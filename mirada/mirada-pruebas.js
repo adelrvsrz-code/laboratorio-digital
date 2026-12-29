@@ -96,6 +96,14 @@ module.exports = {
       t.exige(elt.hash === '#espejo&d=1.60' && /^39\sm$/.test(elt.d) && elt.diceD.includes(elt.d) && elt.justo === 'false', 'un paso más no da el espejo justo del ELT' + donde + ': se lee «' + elt.d + '», se oye «' + elt.diceD + '» y la dirección es ' + elt.hash, p);
       const otro = await flecha('#r-d', 'ArrowRight');
       t.exige(otro.hash === '#espejo&d=1.62' && /^42\sm$/.test(otro.d), 'la casilla de después del espejo del ELT no da lo que marca' + donde + ': «' + otro.d + '», ' + otro.hash, p);
+      /* Y con el foco fuera de los mandos, que es otro camino: las flechas las atiende la página, y tampoco llevan imán (un
+         sabotaje que se lo ponía solo lo veía la comprobación sin navegador, leyendo el código). Con imán, de la casilla de
+         Fornax no se saldría */
+      const suelta = async k => { await p.eval(() => { if (document.activeElement) document.activeElement.blur(); }); await p.tecla(k); await asentada(t, p); return lee(p); };
+      await va(t, p, 'luz&x=7.80'); const f1 = await suelta('ArrowRight'), f2 = await suelta('ArrowRight'); await suelta('ArrowLeft'); const f0 = await suelta('ArrowLeft');
+      t.exige(f1.hash === '#luz' && f2.hash === '#luz&x=7.84' && f0.hash === '#luz&x=7.80', 'con el foco fuera de los mandos, las flechas no avanzan un paso cada vez por delante de Fornax' + donde + ': ' + [f1.hash, f2.hash, f0.hash].join(', '), p);
+      await va(t, p, 'espejo&d=1.58'); const e1 = await suelta('ArrowUp'), e2 = await suelta('ArrowUp'); await suelta('ArrowDown'); const e0 = await suelta('ArrowDown');
+      t.exige(e1.hash === '#espejo&d=1.60' && /^39\sm$/.test(e1.d) && e2.hash === '#espejo&d=1.62' && e0.hash === '#espejo&d=1.58', 'con el foco fuera de los mandos, las flechas no llevan el espejo un paso cada vez por delante del ELT' + donde + ': ' + [e1.hash, e1.d, e2.hash, e0.hash].join(', '), p);
     }))),
 
     /* Los lugares atraen a la regla cuando se arrastra, desde dos casillas, para que el dedo pueda parar en ellos; y solo
@@ -158,6 +166,28 @@ module.exports = {
       await t.pulsa(p, '#t-punto'); await asentada(t, p); const de3 = await techo();
       for (const v of [0, ...lugares, 300, 371, 471, 640, tope]) { await mando(p, '#r-x', v); const es = await techo(); t.exige(es === de3, `con la distancia en la casilla ${v}, los mandos de la sala 3 empiezan en ${es} px y no en ${de3}` + donde, p); }
     }))),
+
+    /* Los dos finales de la regla caen entre dos casillas, y ningún lugar los pisa: más allá de donde va hoy la luz del
+       nacimiento del sistema solar (5 430 millones de años luz) no hay Tierra que llegue, que mirar ni que delate nada; y más
+       allá de 16 700 millones, la luz que sale hoy de aquí no llegará nunca. Se miran la casilla de antes y la de después de
+       cada uno, tecleadas, en las tres salas: lo que dice la lectura y lo que escribe el dibujo (dos sabotajes, uno que
+       llevaba el primer final al doble de lejos y otro que quitaba el segundo, pasaron limpios antes de esta prueba) */
+    'los dos finales de la regla, cada uno en su casilla': t => t.usa(t.MESA, { hash: 'luz&x=9.00', calma: true }, async p => {
+      await apunta(p); const junto = s => String(s).replace(/\s+/g, ' ').trim();
+      for (const [x, mly, sin, nunca] of [['9.72', 5250, false, false], ['9.74', 5500, true, false], ['10.22', 16600, true, false], ['10.24', 17400, true, true]]) {
+        /* las frases, de los textos de la página y con un hueco donde va la distancia, que escribe la lógica */
+        const f = await p.eval(() => ({ sol: T.f.luzSol('§'), sinTierra: T.f.sinTierra('§'), sinMirar: T.f.sinMirar('§'), nunca: T.ui['lec.nunca'], antes: T.ui['cv.antes'], cvSin: T.ui['cv.sintierra'], cvNunca: T.ui['cv.nunca'] }));
+        const mira = async sala => { const son = await escrito(t, p, sala + '&x=' + x); return { son, l: junto((await lee(p)).lectura) }; }, trozos = s => s.split('§').map(junto).filter(q => q.length > 3);
+        const dice = (a, s) => trozos(s).every(q => a.l.includes(q)), pinta = (a, s) => a.son.some(q => junto(q).includes(junto(s)));
+        const donde = sala => `a ${mly} millones de años luz (#${sala}&x=${x})`, luz = await mira('luz');
+        t.exige(dice(luz, f.sinTierra) === sin && dice(luz, f.sol) === sin && pinta(luz, f.antes) === sin, (sin ? 'no se dice que no ha llegado nada de la Tierra ' : 'se dice que no ha llegado nada de la Tierra ') + donde('luz') + ': «' + luz.l + '»; el dibujo: ' + luz.son.join(' | '), p);
+        t.exige(dice(luz, f.nunca) === nunca && pinta(luz, f.cvNunca) === nunca, (nunca ? 'no se dice que la luz de hoy no llegará nunca ' : 'se dice que la luz de hoy no llegará nunca ') + donde('luz') + ': «' + luz.l + '»; el dibujo: ' + luz.son.join(' | '), p);
+        const espejo = await mira('espejo');
+        t.exige(dice(espejo, f.sinMirar) === sin && pinta(espejo, f.cvSin) === sin, (sin ? 'la sala 2 no dice que aún no hay Tierra que mirar ' : 'la sala 2 dice que aún no hay Tierra que mirar ') + donde('espejo') + ': «' + espejo.l + '»; el dibujo: ' + espejo.son.join(' | '), p);
+        const punto = await mira('punto');
+        t.exige(dice(punto, f.sinTierra) === sin, (sin ? 'la sala 3 no dice que no ha llegado nada de la Tierra ' : 'la sala 3 dice que no ha llegado nada de la Tierra ') + donde('punto') + ': «' + punto.l + '»', p);
+      }
+    }),
 
     /* «Hoy» es el día en que se abre la página, y solo se nota donde la luz tarda poco: a Próxima llega la Tierra de un día
        concreto, que cambia con el día de la visita. La primera escena, en cambio, no depende del día (lo mira `entrada`) */
