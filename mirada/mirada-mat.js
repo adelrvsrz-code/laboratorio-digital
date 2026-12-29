@@ -7,10 +7,11 @@
      MIRADA.aAnoDecimal(fecha)           [año, mes, día], [año, mes] o [año] como año con decimales: lo más pronto que cabe en esa fecha
      MIRADA.lugar(g, hoy, K)             un lugar de los datos, con su distancia de hoy en años luz y los años que ha viajado la
                                          luz que llega allí: { d, dlo, dhi, t, tlo, thi, centro, medida, otra }
-     MIRADA.espejo(tam, d, onda)         el diámetro del espejo que separa dos puntos a tam metros uno de otro desde d metros
-     MIRADA.separa(D, d, onda)           lo que separa un espejo de D metros desde d metros
+     MIRADA.espejo(tam, d, onda, z)      el diámetro del espejo que separa dos puntos a tam metros uno de otro desde d metros
+     MIRADA.separa(D, d, onda, z)        lo que separa un espejo de D metros desde d metros
      MIRADA.fotones(tierra)              los fotones de luz del Sol que la Tierra devuelve al espacio cada segundo
-     MIRADA.llegan(n, D, d)              de n fotones por segundo repartidos por igual, los que recoge un espejo de D metros a d metros
+     MIRADA.llegan(n, D, d, z)           de n fotones por segundo repartidos por igual, los que recoge un espejo de D metros a d metros
+                                         (z, en las tres: el desplazamiento al rojo, si el universo se ha estirado por el camino)
      MIRADA.contraste(tierra)            cuántas veces brilla menos la Tierra que el Sol, vista de lado (media Tierra iluminada)
      MIRADA.senal(s, hoy, K, suceso)     una señal de la sala 3: { alcance, frente, flo, fhi, visible } en años luz
      MIRADA.veredicto(d, s)              qué pasa con esa señal a d años luz: 'si', 'debil', 'aun' o 'lejos'
@@ -73,16 +74,21 @@ function lugar(g, hoy, K) {
 }
 
 /* El criterio de Rayleigh: un espejo redondo de D metros separa, a d metros, dos puntos que estén a 1,22·λ·d/D uno de otro.
-   Sin atmósfera y con el espejo entero, sin huecos. */
-const espejo = (tam, d, onda) => KR * onda * d / tam;
-const separa = (D, d, onda) => KR * onda * d / D;
+   Sin atmósfera y con el espejo entero, sin huecos. La longitud de onda es la que recoge el espejo.
+   Si el universo se ha estirado 1 + z veces mientras la luz viajaba, lo que se mira estaba más cerca cuando la luz salió, y
+   se ve 1 + z veces mayor de lo que tocaría a la distancia de hoy, d: la cuenta va con d/(1 + z), que es lo que los
+   astrónomos llaman distancia de diámetro angular. */
+const espejo = (tam, d, onda, z = 0) => KR * onda * d / ((1 + z) * tam);
+const separa = (D, d, onda, z = 0) => KR * onda * d / ((1 + z) * D);
 
 /* La luz del Sol que la Tierra devuelve: la que le cae encima (la irradiancia por el círculo que tapa) por su albedo de
    Bond. En fotones, con el fotón medio de un cuerpo negro a la temperatura del Sol. Es un orden de magnitud: ni la luz
    devuelta tiene ese reparto de colores ni sale por igual en todas direcciones. */
 const potencia = t => t.irradiancia * Math.PI * t.radio * t.radio * t.bond;
 const fotones = t => potencia(t) / (FOTON * KB * t.tSol);
-const llegan = (n, D, d) => n * D * D / (16 * d * d);      /* n · (π·D²/4) / (4·π·d²) */
+/* n · (π·D²/4) / (4·π·d²): se reparten por una esfera con el radio de hoy. Y si el universo se ha estirado 1 + z veces por
+   el camino, llegan 1 + z veces más espaciados de como salieron. */
+const llegan = (n, D, d, z = 0) => n * D * D / (16 * d * d * (1 + z));
 /* Vista de lado, con media cara iluminada, una esfera que devuelve la luz por igual brilla 1/π de lo que brilla de frente,
    que es su albedo geométrico por (radio/distancia al Sol)². */
 const contraste = t => Math.PI / (t.geometrico * (t.radio / UA) ** 2);

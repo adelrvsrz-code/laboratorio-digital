@@ -136,6 +136,7 @@ const NOTAS = [
   { id: 'final', z: 'mod' },
   { id: 'tension', z: 'deb' },
   { id: 'rayleigh', z: 'calc' },
+  { id: 'estiron', z: 'mod' },
   { id: 'entero', z: 'eje' },
   { id: 'fotones', z: 'est' },
   { id: 'brillo', z: 'calc' },

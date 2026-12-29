@@ -1,8 +1,8 @@
 /* Base compartida del laboratorio: el universo de referencia. Un modelo ΛCDM plano con los valores de Planck 2018
    (Planck Collaboration, A&A 641, A6, 2020: TT,TE,EE+lowE+lensing). Funciones puras, sin DOM: se cargan igual en el
    navegador y en Node. Lo usan la nota del universo observable (notas-data.js: la edad, el borde y el fondo cósmico) y
-   «Qué verían hoy de nosotros» (mirada-*: por dónde va hoy la luz que salió hace un tiempo, y de cuándo es la que llega
-   hoy a un sitio).
+   «Qué verían hoy de nosotros» (mirada-*: por dónde va hoy la luz que salió hace un tiempo, de cuándo es la que llega
+   hoy a un sitio y cuánto se ha estirado el universo mientras tanto).
      COSMOS.H0, Om, z, rh2    los parámetros: H0 en km/s/Mpc; Om, densidad de materia; z, desplazamiento al rojo de la última
                               dispersión; rh2, densidad de radiación (fotones a 2,7255 K y tres neutrinos sin masa,
                               N = 3,046) por h²
@@ -17,6 +17,8 @@
                               cuántos años luz está hoy
      COSMOS.dDeT(t)           la luz que salió hace t años, a cuántos años luz está hoy de donde salió
      COSMOS.tDeD(d)           la luz que llega hoy a d años luz de donde salió, hace cuántos años que salió
+     COSMOS.zDeD(d)           el desplazamiento al rojo con que se ve lo que hoy está a d años luz: lo que el universo se ha
+                              estirado, 1 + z veces, mientras su luz venía (y lo mismo, mientras iba la nuestra hacia allí)
      COSMOS.dist(a)           la distancia de hoy, en años luz, a lo que emitió cuando el universo medía a veces lo de hoy
                               (a = 0: el borde)
      COSMOS.con({ H0, Om })   el mismo modelo con otros parámetros (los que no se den, los de Planck)
@@ -60,12 +62,22 @@ function modelo(p) {
   /* lo que se ve con un desplazamiento al rojo dado se integra entero, sin tabla: son unas pocas llamadas */
   function deZ(z) {
     if (!(z > 0)) return { t: 0, d: 0 };
-    const u = -Math.log(1 + z);
+    const u = -Math.log1p(z);
     return { t: tH * simpson(ft, u, 0, 2000), d: tH * simpson(fd, u, 0, 2000) };
+  }
+  /* Y al revés, de la distancia de hoy al desplazamiento al rojo: la tabla dice por dónde cae y dos pasos de Newton con la
+     integral entera lo afinan (la distancia crece con z a razón de tH/E). Más allá del borde no se ve nada: infinito. */
+  function zDeD(d) {
+    if (!(d > 0)) return 0;
+    if (d >= D[N]) return d >= borde ? Infinity : 1 / A0 - 1;
+    let i = 0, j = N; while (j - i > 1) { const m = (i + j) >> 1; if (D[m] <= d) i = m; else j = m; }
+    let z = Math.expm1(-(i + (d - D[i]) / (D[j] - D[i])) * paso);
+    for (let k = 0; k < 2; k++) z -= (deZ(z).d - d) * E(1 / (1 + z)) / tH;
+    return z;
   }
   const dDeT = t => t <= 0 ? 0 : t >= edad ? borde : t * (1 + entre(T, EX, t));
   const tDeD = d => d <= 0 ? 0 : d >= borde ? edad : d * (1 - entre(D, FA, d));
-  return { H0, Om, z: p.z, rh2: p.rh2, MPC, ANO, C, Or, OL, tH, E, edad, borde, sucesos, dist, deZ, dDeT, tDeD };
+  return { H0, Om, z: p.z, rh2: p.rh2, MPC, ANO, C, Or, OL, tH, E, edad, borde, sucesos, dist, deZ, dDeT, tDeD, zDeD };
 }
 const base = modelo(PLANCK);
 base.con = otros => modelo(Object.assign({}, PLANCK, otros));

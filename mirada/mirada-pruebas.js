@@ -1,0 +1,169 @@
+/* Lo que las pruebas en el navegador (base/base-pruebas.js) tienen que saber de «Qué verían hoy de nosotros». El formato, en
+   su FICHA.
+   Uso: node base/base-pruebas.js mirada */
+/* la dirección se escribe medio segundo después del último cambio: una visita está asentada cuando lleva algo más sin moverse */
+const asentada = (t, p) => t.quieto(p, 650, 6000);
+/* los tamaños en que se mira el dibujo: el móvil de las pruebas, uno pequeño de pie y tumbado, el más estrecho, una tableta
+   de pie y un ordenador */
+const TAMANOS = t => [t.MOVIL, { ancho: 375, alto: 548, dedo: true }, { ancho: 640, alto: 331, dedo: true }, { ancho: 320, alto: 568, dedo: true }, { ancho: 768, alto: 1024, dedo: true }, t.MESA];
+const mide = m => `${m.ancho} × ${m.alto}`;
+/* Escenas de las tres salas, con cada una de las frases de la lectura: un lugar que cambia con el día, uno fechado, uno con
+   su margen, el de las dos cifras, los del modelo, el final de la regla y casillas sueltas; el espejo justo y uno elegido, con
+   la Tierra y con algo de 12 m, el que no llega a separar nada y el que es más ancho que la distancia; y las señales donde se
+   notarían todas, algunas y ninguna */
+const ESCENAS = ['luz', 'luz&lugar=luna', 'luz&lugar=sol', 'luz&lugar=voyager', 'luz&lugar=proxima', 'luz&lugar=sirio', 'luz&lugar=pleyades', 'luz&lugar=betelgeuse', 'luz&lugar=centro', 'luz&lugar=coma', 'luz&lugar=c273',
+  'luz&lugar=jades', 'luz&lugar=borde', 'luz&x=-7.70', 'luz&x=0.50', 'luz&x=3.30', 'luz&x=5.00', 'luz&x=9.80', 'luz&x=10.40',
+  'espejo', 'espejo&cosa=tierra', 'espejo&lugar=proxima&cosa=tierra', 'espejo&lugar=proxima&cosa=tierra&d=0.38', 'espejo&lugar=proxima&cosa=tierra&d=1.60', 'espejo&d=16.60', 'espejo&d=19.00', 'espejo&d=-2.00',
+  'espejo&lugar=luna&d=10.00', 'espejo&lugar=luna&cosa=tierra', 'espejo&lugar=borde', 'espejo&lugar=borde&d=3.00', 'espejo&x=2.00&cosa=tierra&d=5.00',
+  'espejo&lugar=marte', 'espejo&lugar=marte&cosa=tierra&d=0.38', 'espejo&lugar=betelgeuse', 'espejo&lugar=coma&cosa=tierra', 'espejo&lugar=c273', 'espejo&lugar=a370&cosa=tierra&d=0.38', 'espejo&cosa=tierra&d=0.38', 'espejo&d=18.98', 'espejo&x=9.50',
+  'punto', 'punto&lugar=luna', 'punto&lugar=proxima', 'punto&lugar=sirio', 'punto&lugar=trappist', 'punto&lugar=pleyades', 'punto&lugar=borde', 'punto&x=1.76', 'punto&x=-2.00'];
+/* El nivel de certeza de la cifra principal de cada escena, como lo dicen los textos de cada idioma: el margen de una medida,
+   lo que cambia con el día, la fecha de una distancia que no para de crecer, las dos cifras que no coinciden, el modelo, el
+   cálculo y los cálculos publicados. De cada escena, cuál le toca */
+const NIVELES = {
+  med: { es: /±/, en: /±/ }, dia: { es: /según el día/, en: /depending on the day/ }, fecha: { es: /con la distancia del|o algo más|sigue alejándose/, en: /with its distance on|or a little more|keeps moving away/ },
+  deb: { es: /no coinciden|en debate/, en: /disagree|under debate/ }, mod: { es: /modelo/, en: /model/ }, calc: { es: /cálculo/, en: /calculat/ }, pub: { es: /cálculos publicados|órdenes de magnitud/, en: /published calculations|orders of magnitude/ },
+  /* en la sala 2, lo que la cifra del espejo hereda de una distancia que cambia con el día: sus dos extremos, que en el
+     dibujo pueden ir sin decir por qué; la lectura lo dice siempre (lo mira mirada-check.js en sus frases) */
+  entre: { es: /según el día|\bentre\s.+\sy\s/, en: /depending on the day|\bbetween\s.+\sand\s/ },
+};
+const CON_NIVEL = { 'luz': 'med', 'luz&lugar=sol': 'dia', 'luz&lugar=luna': 'dia', 'luz&lugar=voyager': 'fecha', 'luz&lugar=proxima': 'med', 'luz&lugar=centro': 'med', 'luz&lugar=betelgeuse': 'deb', 'luz&lugar=coma': 'deb',
+  'luz&lugar=c273': 'mod', 'luz&lugar=jades': 'mod', 'luz&lugar=borde': 'mod', 'luz&x=9.00': 'mod', 'luz&x=10.40': 'mod', 'espejo': ['calc', 'med'], 'espejo&cosa=tierra': ['calc', 'med'], 'espejo&lugar=proxima&cosa=tierra&d=0.38': 'calc', 'espejo&d=19.00': 'calc',
+  'espejo&lugar=borde': 'mod', 'espejo&lugar=borde&d=3.00': 'mod', 'espejo&lugar=marte': ['calc', 'entre'], 'espejo&lugar=marte&cosa=tierra&d=0.38': ['calc', 'entre'], 'espejo&lugar=betelgeuse': ['calc', 'deb'], 'espejo&lugar=coma&cosa=tierra': ['calc', 'deb'],
+  'espejo&lugar=c273': ['calc', 'mod'], 'espejo&lugar=a370&cosa=tierra&d=0.38': ['calc', 'mod'], 'espejo&cosa=tierra&d=0.38': ['calc', 'med'], 'espejo&d=18.98': ['calc', 'med'], 'espejo&x=9.50': ['calc', 'mod'], 'punto': 'pub', 'punto&lugar=luna': 'pub', 'punto&lugar=trappist': 'pub', 'punto&x=-0.28': 'pub', 'punto&lugar=borde': 'pub' };
+/* Apunta lo que el dibujo escribe: cada vez que el lienzo se borra, la lista empieza de nuevo, así que al leerla tiene lo
+   del último fotograma. */
+const apunta = p => p.eval(() => {
+  if (window.__escrito) return; const c = CanvasRenderingContext2D.prototype, { fillText, clearRect } = c; window.__escrito = []; window.__borrados = 0;
+  c.clearRect = function (...a) { if (this.canvas.id === 'scene') { window.__escrito = []; window.__borrados++; } return clearRect.apply(this, a); };
+  c.fillText = function (s, ...a) { if (this.canvas.id === 'scene' && String(s).trim() && this.globalAlpha > .05) window.__escrito.push(String(s)); return fillText.call(this, s, ...a); };
+});
+/* otra escena con la página abierta, y lo que el dibujo escribe en ella */
+const va = async (t, p, hash) => {
+  await p.eval(h => new Promise(ya => { if (location.hash === '#' + h) return ya(); addEventListener('hashchange', () => ya(), { once: true }); location.hash = h; }), hash);
+  await asentada(t, p);
+};
+const escrito = async (t, p, hash) => { await va(t, p, hash); return p.eval(() => new Promise(ya => requestAnimationFrame(() => requestAnimationFrame(() => ya(window.__escrito.slice()))))); };
+/* un mando deslizante a un valor, como lo deja el dedo: con su aviso de cambio */
+const mando = (p, sel, v) => p.eval((sel, v) => { const e = document.querySelector(sel); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, sel, v);
+/* las casillas de la regla que son de un lugar, calculadas como las calcula la página, que no deja a la vista las suyas */
+const casillas = p => p.eval(() => LUGARES.map(g => ({ id: g.id, i: MIRADA.casilla(Math.log10(MIRADA.lugar(g, MIRADA.anoDecimal(Date.now()), COSMOS).d), REGLA) })));
+const lee = p => p.eval(() => { const M = window.__mira, de = s => M.T(M.q(s).innerText);
+  return { hash: location.hash, lectura: M.estado().lectura, titular: de('#lec-t'), x: de('#o-x'), d: de('#o-d'), diceX: M.T(M.q('#r-x').getAttribute('aria-valuetext')), diceD: M.T(M.q('#r-d').getAttribute('aria-valuetext')), justo: M.q('#b-justo').getAttribute('aria-pressed') }; });
+
+module.exports = {
+  /* en las tres salas el dibujo se arrastra: la regla de distancias va con el dedo */
+  salas: { luz: { dedo: 'arrastre', raton: 'arrastre' }, espejo: { dedo: 'arrastre', raton: 'arrastre' }, punto: { dedo: 'arrastre', raton: 'arrastre' } },
+  dibujo: { luz: 402, espejo: 306, punto: 402 },
+  enlaces: {
+    'luz': 'Al cúmulo de Fornax llega hoy la Tierra de hace 65,2 ± 4,7 millones de años',
+    'luz&lugar=sol': 'de hace 8,32 minutos; según el día, entre 8,18 y 8,46 minutos',
+    'luz&lugar=betelgeuse': 'hay dos cifras de su distancia que no coinciden',
+    'luz&lugar=centro': 'Al centro de la Galaxia llega hoy la Tierra de hace 26 673 ± 83 años',
+    'luz&lugar=c273': 'de hace 2 050 millones de años, según el modelo del universo',
+    'luz&lugar=borde': 'no ha llegado nada de la Tierra, según el modelo del universo',
+    'luz&x=3.30': 'A 2 000 años luz llega hoy la Tierra de hacia el año 30',
+    'espejo': 'separar dos puntos a 10 m pide un espejo de 4,4 ± 0,3 años luz: es un cálculo, con luz verde',
+    'espejo&lugar=marte': 'pide un espejo de entre 3,7 y 27 km, según el día: es un cálculo',
+    'espejo&lugar=betelgeuse': 'pide un espejo de 2,3 o 3,1 UA, porque su distancia está en debate',
+    /* donde la distancia sale del modelo, el espejo descuenta lo que el universo se ha estirado: 130 años luz, y no 150 */
+    'espejo&lugar=c273': 'pide un espejo de 130 años luz: es un cálculo con luz verde y con el modelo del universo',
+    'espejo&lugar=borde': 'aún no hay Tierra que mirar, según el modelo del universo',
+    /* la casilla del espejo del Hubble da su diámetro justo */
+    'espejo&lugar=proxima&cosa=tierra&d=0.38': ['un espejo de 2,4 m separa puntos a 11 millones de km', '880 veces menor que lo que ese espejo separa'],
+    'espejo&lugar=luna&d=10.00': 'es más ancho que la distancia a lo que mira: la cuenta del espejo ya no vale',
+    'punto': 'no se notaría nada nuestro, según los cálculos publicados',
+    'punto&lugar=trappist': ['se notarían el radar planetario, las antenas de espacio profundo y el oxígeno del aire, según los cálculos publicados', 'La telefonía móvil aún no ha llegado'],
+  },
+  vuelve: true,
+  propias: {
+    /* Un lugar es dueño de su casilla de la regla: en ella la distancia es la suya, justa, y no la que marca la casilla. Se
+       llega con las flechas, que avanzan siempre un paso; el mando lo dice (lo que se lee a su lado y lo que oye quien no lo
+       ve) y la dirección lleva el nombre del lugar. Lo mismo, en la regla de espejos, con el del ELT */
+    'la casilla justa, con las flechas': t => Promise.all([t.MOVIL, t.MESA].map(m => t.usa(m, { hash: 'luz&x=7.80', calma: true }, async p => {
+      const donde = ' en ' + mide(m), flecha = async (sel, k) => { await p.eval(sel => document.querySelector(sel).focus(), sel); await p.tecla(k); await asentada(t, p); return lee(p); };
+      await asentada(t, p); const antes = await lee(p);
+      t.exige(antes.hash === '#luz&x=7.80' && /^63[,.]1\b/.test(antes.x), 'la regla no se abre en la casilla de antes de Fornax' + donde + ': ' + antes.x + ', ' + antes.hash, p);
+      const justo = await flecha('#r-x', 'ArrowRight');
+      t.exige(justo.hash === '#luz' && /^65[,.]2\b/.test(justo.x) && /65[,.]2 ± 4[,.]7/.test(justo.diceX), 'un paso más no da la distancia justa de Fornax' + donde + ': se lee «' + justo.x + '», se oye «' + justo.diceX + '» y la dirección es ' + justo.hash, p);
+      t.exige(/65[,.]2 ± 4[,.]7/.test(justo.lectura), 'en la casilla de Fornax la lectura no da su distancia con su margen' + donde + ': ' + justo.lectura, p);
+      const mas = await flecha('#r-x', 'ArrowRight');
+      t.exige(mas.hash === '#luz&x=7.84' && /^69[,.]2\b/.test(mas.x) && !/±/.test(mas.titular), 'la casilla de después no da lo que marca' + donde + ': «' + mas.x + '», ' + mas.hash + ', ' + mas.titular, p);
+      await flecha('#r-x', 'ArrowLeft'); const vuelta = await flecha('#r-x', 'ArrowLeft');
+      t.exige(vuelta.hash === antes.hash && vuelta.x === antes.x && vuelta.lectura === antes.lectura, 'al volver con las flechas no se pasa por la casilla justa o no se vuelve a lo de antes' + donde + ': ' + vuelta.hash, p);
+      /* y en la sala 2: el espejo del ELT mide 39 m, y la casilla de su regla marcaría 40 */
+      await va(t, p, 'espejo&d=1.58'); const elt = await flecha('#r-d', 'ArrowRight');
+      t.exige(elt.hash === '#espejo&d=1.60' && /^39\sm$/.test(elt.d) && elt.diceD.includes(elt.d) && elt.justo === 'false', 'un paso más no da el espejo justo del ELT' + donde + ': se lee «' + elt.d + '», se oye «' + elt.diceD + '» y la dirección es ' + elt.hash, p);
+      const otro = await flecha('#r-d', 'ArrowRight');
+      t.exige(otro.hash === '#espejo&d=1.62' && /^42\sm$/.test(otro.d), 'la casilla de después del espejo del ELT no da lo que marca' + donde + ': «' + otro.d + '», ' + otro.hash, p);
+    }))),
+
+    /* Los lugares atraen a la regla cuando se arrastra, desde dos casillas, para que el dedo pueda parar en ellos; y solo
+       entonces: con el mando deslizante se para en cualquier casilla. Se arrastra despacio por delante de varios lugares
+       apuntando cada casilla por la que pasa: tienen que estar las de los lugares y faltar las dos de cada lado */
+    'el imán de los lugares, solo al arrastrar': t => Promise.all([t.MOVIL, t.MESA].map(m => t.usa(m, { hash: 'luz&x=7.56', calma: true }, async p => {
+      const donde = ' en ' + mide(m); await asentada(t, p);
+      await p.eval(() => { const r = document.querySelector('#r-x'); window.__vistas = new Set(); (function f() { window.__vistas.add(+r.value); requestAnimationFrame(f); })(); });
+      const c = await p.eval(() => window.__mira.campo()), en = (x, y) => [c.x + c.w * x, c.y + c.h * y];
+      await p.arrastra(en(.8, .5), en(.25, .5), { pasos: 260 }); await asentada(t, p);
+      const v = await p.eval(() => [...window.__vistas].sort((a, b) => a - b)), de = (await casillas(p)).filter(q => q.i > v[0] + 2 && q.i < v[v.length - 1] - 2), r = { v, lugares: de.map(q => q.i), ids: de.map(q => q.id) };
+      t.exige(r.lugares.length >= 2, 'el arrastre no pasa por delante de dos lugares' + donde + ': va de la casilla ' + r.v[0] + ' a la ' + r.v[r.v.length - 1], p);
+      for (const [k, i] of r.lugares.entries()) {
+        t.exige(r.v.includes(i), 'al arrastrar, la regla no para en el lugar «' + r.ids[k] + '»' + donde, p);
+        const pegadas = [i - 2, i - 1, i + 1, i + 2].filter(j => r.v.includes(j));
+        t.exige(!pegadas.length, 'al arrastrar, «' + r.ids[k] + '» no atrae a la regla desde dos casillas' + donde + ': pasa por la ' + pegadas.join(' y la '), p);
+      }
+      /* con el mando, la casilla de al lado de un lugar se queda donde se pone */
+      const i = r.lugares[0]; await mando(p, '#r-x', i + 1); await asentada(t, p); const al = await lee(p);
+      t.exige(/^#luz&x=-?\d+\.\d\d$/.test(al.hash) && await p.eval(() => +document.querySelector('#r-x').value) === i + 1, 'con el mando deslizante, la casilla de al lado de un lugar se va al lugar' + donde + ': ' + al.hash, p);
+    }))),
+
+    /* La cifra principal lleva su nivel al lado también en el dibujo, en cada tamaño: el margen de una distancia medida, lo
+       que cambia con el día, las dos cifras que no coinciden, el modelo, el cálculo del espejo y los cálculos publicados */
+    'la certeza, junto a la cifra del dibujo': t => Promise.all(TAMANOS(t).map(m => t.usa(m, { hash: 'luz&x=1.00', calma: true }, async p => {
+      await apunta(p);
+      for (const [hash, nivel] of Object.entries(CON_NIVEL)) {
+        const son = await escrito(t, p, hash), donde = `a ${mide(m)}, en #${hash}`;
+        for (const n of [].concat(nivel)) t.exige(son.some(s => NIVELES[n][t.idioma].test(s)), `el dibujo da su cifra sin el nivel que le toca (${n}) ` + donde + ': ' + son.join(' | '), p);
+        /* y una cifra de fotones no va sin el suyo, ni el suyo sin ella */
+        const fot = { es: /fot[oó]n/, en: /photon/ }[t.idioma], orden = { es: /orden de magnitud/, en: /order of magnitude/ }[t.idioma];
+        if (/^espejo/.test(hash)) t.exige(son.some(s => fot.test(s)) === son.some(s => orden.test(s)), 'el dibujo da los fotones sin decir que son un orden de magnitud, o lo dice sin darlos, ' + donde + ': ' + son.join(' | '), p);
+      }
+    }))),
+
+    /* Y la lectura: su titular, o su versión breve donde no cabe, dice la cifra con su nivel en todas las escenas y nunca se
+       queda en blanco, tampoco en un móvil pequeño tumbado, que es donde menos sitio tiene */
+    'la lectura dice la cifra con su nivel, también tumbado y estrecho': t => Promise.all([t.MOVIL, { ancho: 640, alto: 331, dedo: true }, { ancho: 568, alto: 320, dedo: true }, { ancho: 480, alto: 320, dedo: true }].map(m => t.usa(m, { hash: 'luz&x=1.00', calma: true }, async p => {
+      await asentada(t, p);
+      for (const e of ESCENAS) {
+        await p.eval(e => { location.hash = e; }, e); await t.quieto(p, 200, 4000);
+        const l = await p.eval(() => window.__mira.T(document.querySelector('#lec-t').innerText)), nivel = CON_NIVEL[e];
+        t.exige(l.length > 8, `en #${e}, a ${mide(m)}, la lectura se queda en blanco`, p);
+        for (const n of [].concat(nivel || [])) t.exige(NIVELES[n][t.idioma].test(l), `en #${e}, a ${mide(m)}, la lectura no dice el nivel de su cifra (${n}): «${l}»`, p);
+      }
+    }))),
+
+    /* La lectura tiene el alto fijo: si creciera con una frase más larga, el dibujo encogería al mover un mando. Se mira
+       dónde empiezan los mandos, que es donde acaba el dibujo, en un paseo por las tres salas */
+    'el dibujo no cambia de tamaño al mover los mandos': t => Promise.all(TAMANOS(t).map(m => t.usa(m, { hash: 'luz', calma: true }, async p => {
+      const donde = ' a ' + mide(m), techo = async () => { await t.quieto(p, 250, 4000); return p.eval(() => Math.round(document.querySelector('#dock').getBoundingClientRect().top)); };
+      const tope = await p.eval(() => +document.querySelector('#r-x').max), lugares = (await casillas(p)).map(q => q.i);
+      await asentada(t, p); const de = await techo();
+      for (const v of [0, ...lugares, 300, 640, 890, tope]) { await mando(p, '#r-x', v); const es = await techo(); t.exige(es === de, `con la distancia en la casilla ${v}, los mandos de la sala 1 empiezan en ${es} px y no en ${de}` + donde, p); }
+      await t.pulsa(p, '#t-espejo'); await asentada(t, p); const de2 = await techo(), topeD = await p.eval(() => +document.querySelector('#r-d').max);
+      for (const [sel, v] of [['#r-d', 0], ['#r-d', 119], ['#r-d', 180], ['#r-d', 600], ['#r-d', 930], ['#r-d', topeD], ['#r-x', 15], ['#r-d', 600], ['#r-x', 416], ['#r-d', 119], ['#r-x', 522], ['#r-x', tope], ['#r-x', 0]]) {
+        await mando(p, sel, v); const es = await techo(); t.exige(es === de2, `con ${sel} en la casilla ${v}, los mandos de la sala 2 empiezan en ${es} px y no en ${de2}` + donde, p);
+      }
+      for (const b of ['#b-justo', '#cosa button[aria-pressed="false"]', '#b-justo', '#b-justo', '#tels button']) { await p.eval(b => document.querySelector(b).click(), b); const es = await techo(); t.exige(es === de2, `al pulsar ${b}, los mandos de la sala 2 cambian de sitio` + donde, p); }
+      await t.pulsa(p, '#t-punto'); await asentada(t, p); const de3 = await techo();
+      for (const v of [0, ...lugares, 300, 371, 471, 640, tope]) { await mando(p, '#r-x', v); const es = await techo(); t.exige(es === de3, `con la distancia en la casilla ${v}, los mandos de la sala 3 empiezan en ${es} px y no en ${de3}` + donde, p); }
+    }))),
+
+    /* «Hoy» es el día en que se abre la página, y solo se nota donde la luz tarda poco: a Próxima llega la Tierra de un día
+       concreto, que cambia con el día de la visita. La primera escena, en cambio, no depende del día (lo mira `entrada`) */
+    'la fecha de Próxima es de un día y cambia con el día de la visita': t => Promise.all([['2026-12-24T09:00:00Z', 2022, 8], ['2027-01-30T14:47:00Z', 2022, 10]].map(([dia, ano, mes]) => t.usa(t.MESA, { hash: 'luz&lugar=proxima', calma: true, dia }, async p => {
+      await asentada(t, p); const l = await lee(p), nombre = await p.eval(m => T.meses[m], mes);
+      t.exige(l.titular.includes(nombre) && l.titular.includes(String(ano)) && /±/.test(l.titular), `abierta el ${dia.slice(0, 10)}, a Próxima no llega la Tierra de ${nombre} de ${ano} con su margen: «${l.titular}»`, p);
+    }))),
+  },
+};

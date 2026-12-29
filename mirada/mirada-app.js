@@ -49,11 +49,26 @@ const anos = (t, n = 3) => t < .9 ? rato(t * ANO, n) : F.withWord(sig(t, n), 'y'
 const dist = (d, n = 3) => d < .9 ? T.f.luzDe(rato(d * ANO, n)) : F.withWord(sig(d, n), 'ly');
 /* un tamaño, en metros, con dos cifras en la unidad en que se escribe (los umbrales son los de fmtLen) */
 const tam = m => m >= .9 * AL ? F.withWord(sig(m / AL, 2), 'ly') : m >= MIRADA.UA * .999 ? F.withWord(sig(m / MIRADA.UA, 2), 'au') : m >= 1e4 ? F.withWord(sig(m / 1e3, 2), 'km') : F.fmtLen(sig(m, 2));
+/* la unidad en que tam escribe un tamaño: [cuántos metros vale, su clave o su símbolo, si es un símbolo del SI] */
+const unidadTam = m => m >= .9 * AL ? [AL, 'ly'] : m >= MIRADA.UA * .999 ? [MIRADA.UA, 'au'] : m >= 1e4 ? [1e3, 'km'] : F.lenUnit(sig(m, 2)).concat(true);
+/* Dos tamaños que se dicen juntos («entre 3,7 y 27 km», «22 o 24 años luz»): el segundo, con su unidad, y el primero, en ella
+   y sin repetirla, si no se queda por debajo de la décima; si no, cada uno con la suya. */
+function tams(a, b) {
+  const [div, un, si] = unidadTam(b), k = si ? 1 : F.scaleOf(sig(b / div, 2), un)[0], va = sig(a / div, 2) / k;
+  return [va >= .1 && va < 1e5 ? F.auto(va) : tam(a), tam(b)];
+}
 /* una cifra con su margen, en el mismo escalón y con los mismos decimales: los que piden dos cifras del margen */
 function conMargen(v, ab, ar, unidad) {
   const [k, u] = F.scaleOf(v, unidad), m = Math.min(ab, ar) > 0 ? Math.min(ab, ar) : Math.max(ab, ar), e = Math.floor(L10(m / k) + 1e-9) - 1, p = 10 ** e;
   const f = x => F.num((Math.round(x / k / p) * p).toFixed(Math.max(0, -e)));
   return { v: f(v), ab: f(ab), ar: f(ar), u };
+}
+/* Un tamaño con su margen, en metros los dos: [las dos cifras del tamaño, el margen con sus mismos decimales, la unidad, y el
+   margen solo, como se escribe cuando va aparte: «1 año luz»]. null, si el margen no llega a la última cifra que se escribe. */
+function tamPm(x, m) {
+  const [div, un, si] = unidadTam(x), v = sig(x / div, 2), [k, u] = si ? [1, un] : F.scaleOf(v, un), e = Math.floor(L10(v / k) + 1e-9) - 1, p = 10 ** e, n = q => Math.round(q / k / p);
+  const dec = Math.max(0, -e), f = q => F.num((n(q) * p).toFixed(dec)), solo = Number((n(m / div) * p).toFixed(dec)) * k;
+  return n(m / div) >= 1 ? [f(v), f(m / div), u, si ? F.withUnit(F.auto(solo), un) : F.withWord(solo, un)] : null;
 }
 /* un año del calendario (0 es el 1 a. C.), sin separar los miles hasta las cinco cifras */
 const cifraAno = n => n < 1e4 ? String(n) : F.num(String(n));
@@ -77,6 +92,9 @@ const SUC = HITOS.lista.map(s => Object.assign({}, s, TMP.aAnos(s, HOY))).filter
 }).sort((a, b) => a.d - b.d);
 const SUCD = Object.create(null); for (const e of SUC) SUCD[e.id] = e;
 const SOL = SUCD[SUCESOS_CLAVE.sol], DINOS = SUCESOS_CLAVE.dinosaurios.map(id => SUCD[id]);
+/* el último sitio donde hay Tierra que mirar: por donde va hoy la luz del nacimiento del sistema solar, con lo que el
+   universo se ha estirado mientras tanto */
+const SIN = { d: SOL.d, z: K.zDeD(SOL.d) };
 /* cuándo fue un suceso, en pocas palabras y con la precisión de su fuente */
 function cuando(e) {
   if (e.fecha) return String(e.fecha[0]);
@@ -128,9 +146,9 @@ const CIF = (() => {
     betA: dist(g('betelgeuse').d), betB: dist(g('betelgeuse').otra.d), fornax: T.f.pm(mf.v, mf.ab, mf.u), kpg: cuando(DINOS[1]),
     a370t: anos(g('a370').t), a370d: dist(g('a370').d), solT: anos(SOL.t, 4), solD: dist(SOL.d), sucesos: dist(K.sucesos), borde: dist(K.borde),
     hubble: F.fmtLen(hub.d), hubbleSep: tam(sh), hubbleVeces: F.fmtTimes(sig(sh / TAM.tierra, 2)), redonda: tam(MIRADA.espejo(TAM.tierra, dp, LUZ.onda)),
-    detalle: F.fmtLen(LUZ.detalle), cosa: F.fmtLen(TAM.cosa), justoFornax: tam(MIRADA.espejo(LUZ.detalle, df, LUZ.onda)),
+    detalle: F.fmtLen(LUZ.detalle), cosa: F.fmtLen(TAM.cosa), justoFornax: T.f.pm(...tamPm(MIRADA.espejo(LUZ.detalle, df, LUZ.onda), MIRADA.espejo(LUZ.detalle, (f.d - f.dlo) * AL, LUZ.onda)).slice(0, 3)),
     trappist: dist(g('trappist').d), radio: dist(RADIO_D), oxigeno: dist(SEN.find(s => s.suceso).alcance),
-    estira: F.pct(Math.max(...medidos.map(d => 1 - K.tDeD(d) / d)), 1), h0: F.num(String(K.H0)), edad: anos(K.edad, 4),
+    estira: F.pct(Math.max(...medidos.map(d => 1 - K.tDeD(d) / d)), 1), estiraEspejo: F.pct(Math.max(...medidos.map(d => 1 - 1 / (1 + K.zDeD(d)))), 1), c273Mayor: F.pct(g('c273').g.z, 0), h0: F.num(String(K.H0)), edad: anos(K.edad, 4),
     comaA: mpc(coma.pc), comaB: mpc(coma.otra.pc), h0b: F.num(h0b.toFixed(1)), solDb: dist(K2.dDeT(SOL.t)), sucesosB: dist(K2.sucesos),
     kr: F.num(MIRADA.KR.toFixed(2)), onda: F.fmtNm(LUZ.onda * 1e9), hubbleArc: F.num((MIRADA.KR * LUZ.onda / hub.d * seg).toFixed(3)), hubbleNasa: F.num(String(TELESCOPIOS.find(t => t.id === 'hubble').separa)), por: F.fmtCount(sig(LUZ.detalle / (MIRADA.KR * LUZ.onda), 3)),
     lente: F.num(String(LENTE_SOL.ua)), albedo: F.pct(TIERRA_LUZ.bond, 1), fotProxima: F.auto(sig(NFOT / (4 * Math.PI * dp * dp), 2)), fotFornax: rato(4 * Math.PI * df * df / NFOT, 2),
@@ -141,6 +159,24 @@ const CIF = (() => {
   };
 })();
 const texto = d => typeof d === 'function' ? d(CIF) : d;
+/* Una cifra de la sala 2 que va con la distancia (el espejo justo, lo que separa uno elegido) hereda lo que no se sabe de
+   ella, en la misma proporción. l: cómo se escribe en una frase; b, en un titular breve; c, el renglón que lo dice en el
+   dibujo, de más largo a más corto, o null si no hay nada que decir. Con la distancia medida, la cifra lleva su margen si
+   llega a la última que se escribe; si la distancia cambia con el día, sus dos extremos, y si está en debate, las dos
+   cifras. rango: no es una sola cifra, y lo demás que depende de la distancia no se da. */
+function conD(x, A) {
+  const p = A.p, uno = tam(x), r = { l: uno, b: uno, c: null, rango: false };
+  if (!p || A.sin || !(p.dhi > p.dlo)) return r;
+  const lo = x * p.dlo / p.d, hi = x * p.dhi / p.d, [a, b] = tams(lo, hi), e = T.f.entre(a, b);
+  if (p.otra) { const xo = x * p.otra.d / p.d, o = tam(xo), [ua, ub] = tams(x, xo); return o === uno ? r : { l: T.f.dosD(ua, ub), b: T.f.dosDB(ua, ub), c: [T.f.cvOtra(o, T.ui['cv.deb']), T.f.cvOtra(o, T.ui['cv.deb.c'])], rango: true }; }
+  if (p.g.km) return tam(lo) === tam(hi) ? r : { l: T.f.diaD(a, b), b: T.f.diaDB(a, b), c: [T.f.cvMargen(T.ui['cv.var'], e), e], rango: true };
+  if (!p.medida) return r;
+  const ab = x - lo, ar = hi - x, m = tamPm(x, Math.max(ab, ar));
+  if (!m) return r;
+  /* un margen igual hacia los dos lados se escribe con «±»; uno que no lo es, con sus dos extremos */
+  if (Math.abs(ab - ar) > 1e-6 * x) return { l: T.f.margenD(a, b), b: T.f.margenDB(a, b), c: [T.f.cvMargen(e, T.ui['cv.med']), e], rango: true };
+  const mm = T.f.masMenos(m[3]), l = T.f.pm(m[0], m[1], m[2]); return { l, b: l, c: [T.f.cvMargen(mm, T.ui['cv.med']), mm], rango: false };
+}
 /* </cuentas> */
 
 /* ---------- estado ---------- */
@@ -171,6 +207,9 @@ function aqui() {
   else { const d = 10 ** MIRADA.enCasilla(S.i, REGLA), t = K.tDeD(d); A = { p: null, d, dlo: d, dhi: d, t, tlo: t, thi: t }; }
   A.lx = L10(A.d); A.sin = A.d > SOL.d * 1.0001; A.nunca = A.d > K.sucesos;
   A.modelo = p ? p.modelo : sig(A.t, 3) !== sig(A.d, 3);
+  /* z: lo que el universo se ha estirado mientras venía la luz, que cuenta en el espejo de la sala 2. Sale del modelo, en
+     los lugares que salen de él y en la regla; en un lugar con la distancia medida no se descuenta (nota «estiron») */
+  A.z = p ? p.g.z || 0 : K.zDeD(A.d);
   return A;
 }
 /* la distancia de un lugar como se escribe: l, con su margen o sus dos extremos; c, sola */
@@ -188,19 +227,20 @@ function llegadas(A) {
   const dentro = SUC.filter(e => e.lj <= b && e.lv >= a).sort((x, y) => x.prio - y.prio || Math.abs(x.lx - A.lx) - Math.abs(y.lx - A.lx));
   return { dentro, ya: SUC.find(e => e.lj > b) || null, aun: [...SUC].reverse().find(e => e.lv < a) || null };
 }
-/* Lo que da el espejo elegido desde donde se está. j: el justo para lo que se mira (jT, para ver redonda la Tierra; jC,
-   para separar el detalle). El justo y los espejos con nombre son dueños de su casilla: en ella el diámetro es el suyo. Dm,
+/* Lo que da el espejo elegido desde donde se está, con lo que el universo se ha estirado por el camino (A.z). j: el justo
+   para lo que se mira (jT, para ver redonda la Tierra; jC, para separar el detalle). El justo y los espejos con nombre son dueños de su casilla: en ella el diámetro es el suyo. Dm,
    el diámetro; r, lo que separa; n, cuántas veces cabe eso en lo que se mira; fot, los fotones de toda la Tierra que recoge
    cada segundo. */
 function espejo(A) {
-  const dm = A.d * AL, tierra = S.cosa === 'tierra', obj = TAM[S.cosa], sep = tierra ? TAM.tierra : LUZ.detalle;
-  const jT = MIRADA.espejo(TAM.tierra, dm, LUZ.onda), jC = MIRADA.espejo(LUZ.detalle, dm, LUZ.onda), j = tierra ? jT : jC, ij = MIRADA.casilla(L10(j), ESPEJOS);
+  /* donde aún no hay Tierra que mirar, el justo se queda en el del último sitio donde la hay: no hay nada que separar */
+  const q = A.sin ? SIN : A, dm = q.d * AL, z = q.z, tierra = S.cosa === 'tierra', obj = TAM[S.cosa], sep = tierra ? TAM.tierra : LUZ.detalle;
+  const jT = MIRADA.espejo(TAM.tierra, dm, LUZ.onda, z), jC = MIRADA.espejo(LUZ.detalle, dm, LUZ.onda, z), j = tierra ? jT : jC, ij = MIRADA.casilla(L10(j), ESPEJOS);
   const cabe = Math.abs(MIRADA.enCasilla(ij, ESPEJOS) - L10(j)) <= ESPEJOS.paso;
   if (S.justo) S.d = ij;
-  const es = S.justo || (cabe && S.d === ij), tel = es ? null : TEL_EN[S.d] || null, Dm = es ? j : tel ? tel.d : 10 ** MIRADA.enCasilla(S.d, ESPEJOS), r = MIRADA.separa(Dm, dm, LUZ.onda);
+  const es = S.justo || (cabe && S.d === ij), tel = es ? null : TEL_EN[S.d] || null, Dm = es ? j : tel ? tel.d : 10 ** MIRADA.enCasilla(S.d, ESPEJOS), r = MIRADA.separa(Dm, dm, LUZ.onda, z);
   const ref = [...REFS].reverse().find(q => q.s <= Dm * 1.12) || null;
   /* vale: la cuenta es para un espejo mucho menor que la distancia a lo que mira; con uno más ancho que ella, no se da */
-  return { tierra, obj, sep, j, jT, jC, es, tel, Dm, r, n: obj / r, vale: Dm <= dm, fot: MIRADA.llegan(NFOT, Dm, dm), ref, veces: ref ? Dm / ref.s : 0, forma: MIRADA.espejo(LUZ.forma, dm, LUZ.onda) };
+  return { tierra, obj, sep, j, jT, jC, es, tel, Dm, r, n: obj / r, vale: Dm <= dm, fot: MIRADA.llegan(NFOT, Dm, dm, z), ref, veces: ref ? Dm / ref.s : 0, forma: MIRADA.espejo(LUZ.forma, dm, LUZ.onda, z) };
 }
 function derivar() {
   const A = D.A = aqui(); D.E = espejo(A);
@@ -467,25 +507,43 @@ function dibEspejo() {
   ctx.strokeStyle = 'rgba(238,240,255,.45)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(vx, vy, dv / 2, 0, TAU); ctx.stroke();
   const pxObj = E.obj / vCampo * dv, hay = !A.sin && E.vale;
   if (hay && pxObj < dv * .2) { ctx.strokeStyle = C_LUGAR; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(vx, vy, Math.max(1.2, pxObj / 2), 0, TAU); ctx.stroke(); }      /* el tamaño de verdad de lo que se mira, dentro de su mancha */
-  if (!hay) escribeUna(A.sin ? [T.ui['cv.sintierra']] : [T.ui['cv.novale'], T.ui['cv.novale.c']], vx, vy + 4, { px: 12, col: TENUE, al: 'center', zona: [vx - dv / 2, vy - dv / 2, vx + dv / 2, vy + dv / 2] });
-  /* las cifras: el espejo, con su nivel; lo que separa, y la luz que recoge */
+  /* sin Tierra que mirar, lo dice la ventana, con quién lo dice: el modelo. Lo que no quepa en ella va con las cifras */
+  const enV = { px: 12, col: TENUE, al: 'center', zona: [vx - dv / 2, vy - dv / 2, vx + dv / 2, vy + dv / 2] }, MOD = [T.ui['cv.mod'], T.ui['cv.mod.c']];
+  let sinT = false, sinM = false;
+  if (A.sin) { sinT = escribe(T.ui['cv.sintierra'], vx, vy - 4, enV); sinM = sinT && escribeUna(MOD, vx, vy + 13, enV); }
+  else if (!hay) escribeUna([T.ui['cv.novale'], T.ui['cv.novale.c']], vx, vy + 4, enV);
+  /* las cifras: el espejo, con su nivel y con lo que hereda de la distancia; lo que separa, y la luz que recoge */
   const zn = [nx - 2, G.top, Math.min(G.xR, nx + nw), o.baja ? G.bot : ry - 34], yFin = zn[3]; let y = o.ny;
   escribe(T.ui['cv.espejo'], nx, y, { px: 12, col: TENUE, zona: zn }); y += 4;
   const px = cifra(tam(E.Dm), nx, y, o.baja || o.corta ? 22 : o.ancha ? 40 : 28, zn[2] - nx - 2, TINTA); y += px + 13;
-  escribeUna(E.vale ? [T.ui['cv.calc']] : [T.ui['cv.ancho'], T.ui['cv.ancho.c']], nx, y, { px: 11.5, col: TENUE, zona: zn }); y += o.corta ? 18 : 22;
-  /* un rótulo y, debajo, su cifra: van los dos o ninguno. El rótulo, el más largo que quepa; dice de qué es la cifra */
-  const par = (a, b) => { if (y + 16 > yFin) return; const r = a.find(t => escribe(t, nx, y, { px: 11.5, col: TENUE, zona: zn, prueba: true })); if (!r) return; escribe(r, nx, y, { px: 11.5, col: TENUE, zona: zn }); y += 16; escribe(b, nx, y, { px: 13.5, peso: 600, zona: zn }) || escribe(b, nx, y, { px: 12, peso: 600, zona: zn }); y += o.corta ? 18 : 21; };
-  if (E.vale) par([T.ui['cv.separa']], tam(E.r));
+  const nota = { px: 11.5, col: TENUE, zona: zn }, J = conD(E.es ? E.Dm : E.r, A), varia = !E.es && J.rango;
+  if (A.sin) { if (!sinT) { escribe(T.ui['cv.sintierra'], nx, y, nota); y += 15; } if (!sinM) escribeUna(MOD, nx, y, nota); }
+  else {
+    escribeUna(E.vale ? [T.ui['cv.calc']] : [T.ui['cv.ancho'], T.ui['cv.ancho.c']], nx, y, nota);
+    if (E.vale && A.modelo) { y += 15; escribeUna(MOD, nx, y, nota); }
+    if (E.vale && E.es && J.c) { y += 15; escribeUna(J.c, nx, y, nota); }
+  }
+  y += o.corta ? 18 : 22;
+  /* Un rótulo y, debajo, su cifra y, si lo lleva, el renglón que dice lo que la cifra no sabe (c): van todos o ninguno. El
+     rótulo y ese renglón, los más largos que quepan */
+  const par = (a, b, c) => {
+    if (y + 16 + (c ? 15 : 0) > yFin) return;
+    const r = a.find(t => escribe(t, nx, y, { px: 11.5, col: TENUE, zona: zn, prueba: true })), rc = c ? c.find(t => escribe(t, nx, y + 31, Object.assign({ prueba: true }, nota))) : '';
+    if (!r || rc == null) return;
+    escribe(r, nx, y, { px: 11.5, col: TENUE, zona: zn }); y += 16; escribe(b, nx, y, { px: 13.5, peso: 600, zona: zn }) || escribe(b, nx, y, { px: 12, peso: 600, zona: zn });
+    if (c) { y += 15; escribe(rc, nx, y, nota); }
+    y += o.corta ? 18 : 21;
+  };
+  if (E.vale && !A.sin) par([T.ui['cv.separa']], tam(E.r), E.es ? null : J.c);
   /* la luz, con dos cifras: de 1,5 fotones por segundo para arriba, cuántos; por debajo, cada cuánto llega uno */
-  if (hay) E.fot >= 1.5 ? par([T.ui['cv.llega'], T.ui['cv.llega.c'], T.ui['cv.llega.cc']], F.fmtCount(sig(E.fot, 2))) : par([T.ui['cv.uno'], T.ui['cv.uno.c']], rato(1 / E.fot, 2));
-  if (hay && y + 2 < yFin) { escribe(T.ui['cv.estimado'], nx, y - 4, { px: 11, col: TENUE, zona: zn }); y += 14; }
-  if (E.vale && y + 2 < yFin) escribe(T.f.cvVentana(tam(vCampo)), nx, y, { px: 11, col: TENUE, zona: zn });
+  if (hay && !varia) E.fot >= 1.5 ? par([T.ui['cv.llega'], T.ui['cv.llega.c'], T.ui['cv.llega.cc']], F.fmtCount(sig(E.fot, 2)), [T.ui['cv.estimado']]) : par([T.ui['cv.uno'], T.ui['cv.uno.c']], rato(1 / E.fot, 2), [T.ui['cv.estimado']]);
+  if (hay && y + 2 < yFin) escribe(T.f.cvVentana(tam(vCampo)), nx, y, { px: 11, col: TENUE, zona: zn });
   /* la regla de espejos: abajo, tamaños conocidos; arriba, los dos espejos justos; y el botón del elegido */
   const zr = [rx0 - 4, ry - 34, rx1 + 4, G.bot + 1];
   ctx.strokeStyle = LINEA; ctx.lineWidth = 1; linea(rx0, ry + .5, rx1, ry + .5);
   ctx.strokeStyle = MARCA;
   const ysR = Array.from({ length: o.filasR }, (_, k) => ry + 18 + k * 13), um = [{ v: E.jT, s: T.ui['cv.redonda'], sel: E.tierra }, { v: E.jC, s: T.f.cvSeparar(tam(LUZ.detalle)), sel: !E.tierra }];
-  for (const u of um.sort((a, b) => b.sel - a.sel)) {
+  for (const u of A.sin ? [] : um.sort((a, b) => b.sel - a.sel)) {
     const x = clamp(Xm(L10(u.v)), rx0, rx1); ctx.fillStyle = u.sel ? C_LUGAR : 'rgba(255,209,102,.5)';
     ctx.beginPath(); ctx.moveTo(x, ry - 1); ctx.lineTo(x - 5, ry - 9); ctx.lineTo(x + 5, ry - 9); ctx.closePath(); ctx.fill();
     rotulo(u.s, x, [ry - 14, ry - 27].slice(0, o.filasR), { px: 11, peso: 600, col: u.sel ? C_LUGAR : 'rgba(255,209,102,.72)', zona: zr });
@@ -611,25 +669,27 @@ function aLaVista(c) {
 /* La lectura, frase a frase y de más a menos necesaria. La primera es el titular, con lo principal de la escena y su margen o
    su nivel. En `breve` queda lo que se dice donde no cabe ni el titular, con la misma cifra y el mismo nivel. */
 let breve = [];
+/* con el nombre del sitio delante, de la más larga a la más corta; y la última, además, sin él: lo dice el dibujo */
+const mayus = x => x.charAt(0).toLocaleUpperCase(T.lang) + x.slice(1), br = (n, ...cuerpos) => [...cuerpos.map(c => T.f.breve(n, c)), mayus(cuerpos[cuerpos.length - 1])];
 const donde = A => A.p ? T.lugares[A.p.id] : { a: T.f.aDist(dist(A.d)), de: T.f.desdeDist(dist(A.d)), b: T.f.nDist(dist(A.d)), n: T.f.nDist(dist(A.d)) };
 function lecLuz() {
   const A = D.A, R = D.R, Q = D.Q, w = donde(A), p = A.p, s = [];
   if (A.sin) {
-    breve = [T.f.sinTierraB(w.b)]; s.push(T.f.sinTierra(w.a));
+    breve = br(w.b, T.f.sinTierraB()); s.push(T.f.sinTierra(w.a));
     if (p && p.g.borde) s.push(T.f.luzBorde(anos(A.t)));
     s.push(T.f.luzSol(dist(SOL.d))); if (A.nunca) s.push(T.ui['lec.nunca']);
     return s;
   }
   const f = R.F, g = R.grande;
-  if (f.clase === 'varc') { breve = [T.f.luzVarB(w.b, g)]; s.push(T.f.luzVarC(w.a, f.f, f.lo, f.hi)); }
-  else if (f.clase === 'var') { breve = [T.f.luzVarB(w.b, g)]; s.push(T.f.luzVar(w.a, f.f)); }
-  else if (f.clase === 'fecha') { breve = [T.f.luzFechaB(w.b, g)]; s.push(T.f.luzFecha(w.a, f.f, f.fecha)); }
-  else if (f.clase === 'deb') { breve = [T.f.luzDebB(w.b, g, f.og)]; s.push(T.f.luzDeb(w.a, f.f, f.otra)); }
+  if (f.clase === 'varc') { breve = br(w.b, T.f.luzVarB(g)); s.push(T.f.luzVarC(w.a, f.f, f.lo, f.hi)); }
+  else if (f.clase === 'var') { breve = br(w.b, T.f.luzVarB(g)); s.push(T.f.luzVar(w.a, f.f)); }
+  else if (f.clase === 'fecha') { breve = br(w.b, T.f.luzFechaB(g)); s.push(T.f.luzFecha(w.a, f.f, f.fecha)); }
+  else if (f.clase === 'deb') { breve = br(w.b, T.f.luzDebB(g, f.og)); s.push(T.f.luzDeb(w.a, f.f, f.otra)); }
   else if (f.clase === 'med') {
-    if (f.dentro || !f.m) { breve = [T.f.luzLejosB(w.b, f.dentro ? f.f : g)]; s.push(T.f.luzLejos(w.a, f.f)); }
-    else { breve = [T.f.luzMedB(w.b, g, f.m)]; s.push(T.f.luzMed(w.a, f.f, f.m)); }
-  } else if (f.clase === 'mod') { breve = [T.f.luzModB(w.b, g)]; s.push(T.f.luzMod(w.a, f.f)); }
-  else { breve = [T.f.luzLibreB(w.b, g)]; s.push(T.f.luzLibre(w.a, f.f)); }
+    if (f.dentro || !f.m) { breve = br(w.b, T.f.luzLejosB(f.dentro ? f.f : g)); s.push(T.f.luzLejos(w.a, f.f)); }
+    else { breve = br(w.b, T.f.luzMedB(g, f.m)); s.push(T.f.luzMed(w.a, f.f, f.m)); }
+  } else if (f.clase === 'mod') { breve = br(w.b, T.f.luzModB(g)); s.push(T.f.luzMod(w.a, f.f)); }
+  else { breve = br(w.b, T.f.luzLibreB(g)); s.push(T.f.luzLibre(w.a, f.f)); }
   /* el detalle: de dónde sale la duda, qué luz pasa por allí y cuál está por llegar */
   if (f.clase === 'med' && f.r) s.push(T.f.luzMargen(f.r[0], f.r[1]));
   if (f.clase === 'deb') { const o = p.otra, t = T.lugares[p.id]; s.push(t.dos({ a: dist(p.d), alo: dist(MIRADA.medida(p.g, HOY)[0]), ahi: dist(MIRADA.medida(p.g, HOY)[2]), b: dist(o.d), blo: dist(o.dlo), bhi: dist(o.dhi) })); }
@@ -646,25 +706,28 @@ function lecLuz() {
 }
 function lecEspejo() {
   const A = D.A, E = D.E, w = donde(A), s = [], D2 = tam(E.Dm), tC = F.fmtLen(TAM.cosa);
-  if (A.sin) { breve = [T.f.sinMirarB(w.b)]; s.push(T.f.sinMirar(w.de), T.f.luzSol(dist(SOL.d))); return s; }
-  if (!E.vale) { breve = [T.f.noValeB(w.b, D2)]; s.push(T.f.noVale(w.de, D2), T.ui['lec.novale']); return s; }
-  if (E.es) { if (E.tierra) { breve = [T.f.justoTierraB(w.b, D2)]; s.push(T.f.justoTierra(w.de, D2)); } else { breve = [T.f.justoCosaB(w.b, tam(LUZ.detalle), D2)]; s.push(T.f.justoCosa(w.de, tam(LUZ.detalle), D2)); } }
-  else { breve = [T.f.espejoDaB(w.b, D2, tam(E.r))]; s.push(T.f.espejoDa(w.de, D2, tam(E.r))); }
+  if (A.sin) { breve = br(w.b, T.f.sinMirarB()); s.push(T.f.sinMirar(w.de), T.f.luzSol(dist(SOL.d))); return s; }
+  if (!E.vale) { breve = br(w.b, T.f.noValeB(D2), T.f.noValeN()); s.push(T.f.noVale(w.de, D2), T.ui['lec.novale']); return s; }
+  /* el nivel: un cálculo, con luz verde y, donde la distancia sale de él, con el modelo del universo. Y la cifra que va con
+     la distancia, con lo que hereda de ella; si no es una sola, lo demás que depende de la distancia no se da */
+  const niv = T.ui[A.modelo ? 'niv.calc.mod' : 'niv.calc'], nivB = T.ui[A.modelo ? 'niv.calc.mod.b' : 'niv.calc.b'], J = conD(E.es ? E.Dm : E.r, A), varia = !E.es && J.rango;
+  if (E.es) { if (E.tierra) { breve = br(w.b, T.f.justoTierraB(J.l, nivB), T.f.justoB(J.b, nivB)); s.push(T.f.justoTierra(w.de, J.l, niv)); } else { breve = br(w.b, T.f.justoCosaB(tam(LUZ.detalle), J.l, nivB), T.f.justoB(J.b, nivB)); s.push(T.f.justoCosa(w.de, tam(LUZ.detalle), J.l, niv)); } }
+  else { breve = br(w.b, T.f.espejoDaB(D2, J.l, nivB), T.f.separaB(J.b, nivB)); s.push(T.f.espejoDa(w.de, D2, J.l, niv)); }
   const que = E.tierra ? T.ui['que.tierra'] : T.f.queCosa(tC), n = E.n;
-  if (!(E.es && E.tierra)) s.push(n < .8 ? T.f.esPunto(que, F.fmtTimes(sig(1 / n, 2))) : n < 1.6 ? T.f.esCasi(que) : n < 12 ? T.f.esMancha(que, F.auto(sig(n, 2))) : T.f.seVe(que, F.fmtCount(sig(n, 2))));
-  if (E.ref && E.veces >= 1.12) s.push(T.f.como(F.fmtTimes(sig(E.veces, 2)), T.refs[E.ref.id])); else if (E.ref) s.push(T.f.comoIgual(T.refs[E.ref.id]));
+  if (!(E.es && E.tierra) && !varia) s.push(n < .8 ? T.f.esPunto(que, F.fmtTimes(sig(1 / n, 2))) : n < 1.6 ? T.f.esCasi(que) : n < 12 ? T.f.esMancha(que, F.auto(sig(n, 2))) : T.f.seVe(que, F.fmtCount(sig(n, 2))));
+  if (E.es && J.rango) ; else if (E.ref && E.veces >= 1.12) s.push(T.f.como(F.fmtTimes(sig(E.veces, 2)), T.refs[E.ref.id])); else if (E.ref) s.push(T.f.comoIgual(T.refs[E.ref.id]));
   if (!E.tierra) { const d = MIRADA.hay(A.tlo, A.thi, DINOS[0].t, DINOS[1].t); s.push(T.ui[d === 'si' ? 'lec.dinos.si' : d === 'quiza' ? 'lec.dinos.quiza' : A.t < DINOS[1].t ? 'lec.dinos.ya' : 'lec.dinos.aun']); }
-  if (E.es && !E.tierra) s.push(T.f.forma(F.fmtLen(LUZ.forma), tam(E.forma)));
-  if (!E.es) s.push(T.f.elJusto(E.tierra ? T.ui['para.tierra'] : T.f.paraCosa(tam(LUZ.detalle)), tam(E.j)));
-  s.push(E.fot >= 1.5 ? T.f.fotones(F.withWord(sig(E.fot, 2), T.ui['u.fotones'])) : T.f.foton(rato(1 / E.fot, 2)));
+  if (E.es && !E.tierra) s.push(T.f.forma(F.fmtLen(LUZ.forma), conD(E.forma, A).l));
+  if (!E.es) s.push(T.f.elJusto(E.tierra ? T.ui['para.tierra'] : T.f.paraCosa(tam(LUZ.detalle)), conD(E.j, A).l));
+  if (!varia) s.push(E.fot >= 1.5 ? T.f.fotones(F.withWord(sig(E.fot, 2), T.ui['u.fotones'])) : T.f.foton(rato(1 / E.fot, 2)));
   return s;
 }
 function lecPunto() {
   const A = D.A, w = donde(A), s = [], si = D.P.filter(q => q.v === 'si'), nom = q => T.senales[q.s.id], lista = l => l.length > 1 ? T.f.y(l.slice(0, -1).reduce((a, b) => T.f.coma(a, b)), l[l.length - 1]) : l[0];
-  if (A.sin) { breve = [T.f.puntoNoB(w.b)]; s.push(T.f.puntoNo(w.de), T.f.sinTierra(w.a), T.f.puntoRadio(dist(RADIO_D))); return s; }
-  if (si.length === SEN.length) { breve = [T.f.puntoTodasB(w.b)]; s.push(T.f.puntoTodas(w.de)); }
-  else if (si.length) { const pl = si.length > 1 || !!nom(si[0]).pl; breve = [T.f.puntoSiB(w.b, lista(si.map(q => nom(q).b)), pl)]; s.push(T.f.puntoSi(w.de, lista(si.map(q => nom(q).el)), pl)); }
-  else { breve = [T.f.puntoNoB(w.b)]; s.push(T.f.puntoNo(w.de)); }
+  if (A.sin) { breve = br(w.b, T.f.puntoNoB()); s.push(T.f.puntoNo(w.de), T.f.sinTierra(w.a), T.f.puntoRadio(dist(RADIO_D))); return s; }
+  if (si.length === SEN.length) { breve = br(w.b, T.f.puntoTodasB()); s.push(T.f.puntoTodas(w.de)); }
+  else if (si.length) { const pl = si.length > 1 || !!nom(si[0]).pl; breve = br(w.b, T.f.puntoSiB(lista(si.map(q => nom(q).b)), pl), T.f.puntoSiN(F.num(String(si.length)), F.num(String(SEN.length)), si.length > 1)); s.push(T.f.puntoSi(w.de, lista(si.map(q => nom(q).el)), pl)); }
+  else { breve = br(w.b, T.f.puntoNoB()); s.push(T.f.puntoNo(w.de)); }
   if (si.some(q => q.s.haz)) s.push(T.ui['lec.haz']);
   const ox = D.P.find(q => q.s.suceso), r = D.P.filter(q => q.s.clase === 'radio');
   if (ox.v === 'aun') s.push(T.ui['lec.ox.aun']); else if (ox.v !== 'si') s.push((A.d > ox.s.visible ? T.f.puntoOxViejo : T.f.puntoOx)(dist(ox.s.alcance)));
@@ -682,7 +745,7 @@ function soloDibujo() {
   if (S.vista === 'luz') {
     s.push(ant && sig2 ? T.f.masVecinos(n(ant), n(sig2)) : sig2 ? T.f.masPrimero(n(sig2)) : T.f.masUltimo(n(ant)));
     s.push(T.f.masFinal(dist(SOL.d), dist(K.sucesos), dist(K.borde)));
-  } else if (S.vista === 'espejo') { s.push(T.f.masMarcas(tam(D.E.jT), tam(LUZ.detalle), tam(D.E.jC))); if (!A.sin && D.E.vale) s.push(T.f.masVentana(tam(vCampo))); }
+  } else if (S.vista === 'espejo') { if (!A.sin) { s.push(T.f.masMarcas(conD(D.E.jT, A).l, tam(LUZ.detalle), conD(D.E.jC, A).l)); if (D.E.vale) s.push(T.f.masVentana(tam(vCampo))); } }
   else for (const q of D.P) { const t = T.senales[q.s.id], a = dist(q.s.alcance), pl = !!t.pl; s.push(T.f.masSenal(t.n, q.v === 'si' ? T.f.masSi(a, pl) : q.v === 'debil' ? T.f.masDebil(a, pl) : q.v === 'lejos' ? T.f.masLejos(a, pl) : q.s.suceso ? T.ui['mas.ox.aun'] : T.f.masAun(dist(q.s.frente), a, pl))); }
   return s.map(prose);
 }
@@ -717,7 +780,7 @@ function pintar() {
   txt($('#o-x'), prose(dist(A.d))); rX.setAttribute('aria-valuetext', vx);
   for (const [b, hay, si, no] of [[bCerca, ant, 'm.cerca', 'm.cerca.no'], [bLejos, sg, 'm.lejos', 'm.lejos.no']]) { b.setAttribute('aria-disabled', !hay); b.setAttribute('aria-label', T.ui[hay ? si : no]); b.title = T.ui[hay ? si : no]; }
   if (S.vista === 'espejo') {
-    const d = prose(tam(E.Dm)); txt($('#o-d'), d); rD.setAttribute('aria-valuetext', d); bJusto.setAttribute('aria-pressed', S.justo);
+    const d = prose(tam(E.Dm)); txt($('#o-d'), d); rD.setAttribute('aria-valuetext', E.es && E.vale ? prose(conD(E.Dm, A).l) : d); bJusto.setAttribute('aria-pressed', S.justo);
     for (const b of COSA_B) b.setAttribute('aria-pressed', b.dataset.v === S.cosa);
     for (const b of TEL_B) b.setAttribute('aria-pressed', !!E.tel && E.tel.id === b.dataset.v);
   }

@@ -149,6 +149,15 @@ function make(lang) {
     return c + (word ? L.of : ' ') + (c === '1' ? L.times[0] : L.times[1]);
   }
   /* longitud en metros con la unidad más legible, del attómetro a los años luz */
+  /* La unidad con la que fmtLen escribe una longitud: [cuántos metros vale, su clave (ly, au, km) o su símbolo del SI]. Para
+     quien dice dos longitudes juntas, o una con su margen, y las quiere en la misma: «entre 3,7 y 27 km», «4,4 ± 0,3 cm» */
+  function lenUnit(m) {
+    if (m >= LY * .9) return [LY, 'ly'];
+    if (m >= AU * .999) return [AU, 'au'];
+    if (m >= 1e4) return [1e3, 'km'];
+    for (const [from, k, u] of SI_LEN) if (m >= from) return [1 / k, u];
+    return [1, 'm'];
+  }
   function fmtLen(m) {
     if (m >= LY * .9) return withWord(m / LY, 'ly');
     if (m >= AU * .999) return withWord(m / AU, 'au');
@@ -228,7 +237,7 @@ function make(lang) {
   const prose = s => s.replace(/(\d) (?=\d{3}(?!\d))/g, '$1' + L.mil).replace(/(\d) %/g, '$1' + L.pct)
     .replace(/(\d) × (?=10[⁻⁰¹²³⁴-⁹])/g, '$1' + POR).replace(TYPED, '$1' + SP);
 
-  return { lang, num, sci, sup, auto, fixed, sig, fmtCount, fmtMult: fmtCount, fmtTimes, withUnit, withWord, scaleOf, decimalsIn, fmtMa, fmtLen, fmtTime, fmtFreq, fmtHz, fmtCents, fmtMicro, fmtSpeed, fmtHM, fmtVel, fmtC, fmtTimeSym, fmtNm, fmtLum, fmtDeg, fmtTemp, pct, prose };
+  return { lang, num, sci, sup, auto, fixed, sig, fmtCount, fmtMult: fmtCount, fmtTimes, withUnit, withWord, scaleOf, decimalsIn, fmtMa, fmtLen, lenUnit, fmtTime, fmtFreq, fmtHz, fmtCents, fmtMicro, fmtSpeed, fmtHM, fmtVel, fmtC, fmtTimeSym, fmtNm, fmtLum, fmtDeg, fmtTemp, pct, prose };
 }
 make.REG = REG;                          /* a la vista para las comprobaciones */
 return make;

@@ -190,6 +190,14 @@ for (const lang of LANGS) {
 
 /* 2. casos */
 const conMarcas = s => s.replace(/\u202F/g, '_').replace(/\u00A0/g, '~');
+/* la unidad con la que fmtLen escribe una longitud: la misma en los dos idiomas, con los mismos umbrales que él */
+for (const lang of LANGS) {
+  const F = BASEFMT(lang);
+  for (const [m, vale, u] of [[1.616e-35, 1, 'm'], [5e-4, 1e-6, 'µm'], [.0044, 1e-3, 'mm'], [.044, 1e-2, 'cm'], [1.7, 1, 'm'], [9999, 1, 'm'], [1e4, 1e3, 'km'], [3.474e6, 1e3, 'km'], [1.3927e9, 1e3, 'km'], [1.495978707e11, 1.495978707e11, 'au'], [9.4607e15, 9.4607e15, 'ly'], [8.8e26, 9.4607e15, 'ly']]) {
+    const r = F.lenUnit(m);
+    if (!(Math.abs(r[0] - vale) <= 1e-12 * vale) || r[1] !== u || r.length !== 2) fail('lenUnit(' + m + ') en', lang, 'debería dar', vale, u, 'y da', r.join(' '));
+  }
+}
 for (const [fn, args, ...want] of CASES) LANGS.forEach((lang, i) => {
   if (typeof want[i] !== 'string') return fail('caso sin resultado esperado para', lang + ':', fn, args.join(', '));
   if (!REG[lang]) return;
@@ -521,6 +529,11 @@ let nCos = 0; const cos = (ok, ...a) => { nCos++; if (!ok) fail('universo:', ...
   /* cerca, los años de viaje y los años luz son el mismo número, y lo que los separa es lo que dice la ley de Hubble: t²/(2·tH) */
   cos(cerca(K.dDeT(1e-7), 1e-7, 1e-14) && cerca(K.tDeD(4e-8), 4e-8, 1e-14), 'a un segundo luz, la distancia y el tiempo no son el mismo número');
   for (const t of [1, 4.2465, 1e3, 1e6]) cos(cerca(K.dDeT(t) - t, t * t / (2 * K.tH), 2e-3) && cerca(t - K.tDeD(t), t * t / (2 * K.tH), 2e-3), 'a', t, 'años luz, la distancia no se aparta del tiempo lo que debe:', K.dDeT(t) - t);
+  /* de la distancia de hoy al desplazamiento al rojo: [años luz, z], con z_at_value de astropy; y la vuelta de deZ */
+  for (const [d, z] of [[1e6, 6.89319230228654e-5], [65231280, .004501237018678652], [321264000, .022262612370552465], [1e9, .07010672394006623], [5e9, .3801042991646764], [3e10, 8.250657343080007]]) cos(cerca(K.zDeD(d), z), 'lo que hoy está a', d, 'años luz debería verse con z =', z, 'y sale', K.zDeD(d));
+  for (const z of [1e-12, 1e-6, .158, .375, 1, 14.32, 1090]) cos(cerca(K.zDeD(K.deZ(z).d), z, 1e-9), 'de z =', z, 'a su distancia y vuelta sale', K.zDeD(K.deZ(z).d));
+  cos(K.zDeD(0) === 0 && K.zDeD(-1) === 0 && K.zDeD(K.borde) === Infinity && K.zDeD(2 * K.borde) === Infinity && cerca(K.zDeD(4e-8), 4e-8 / K.tH, 1e-9), 'el desplazamiento al rojo no se queda en sus extremos, o a un segundo luz no es el de la ley de Hubble:', K.zDeD(4e-8), 4e-8 / K.tH);
+  { let sube = true, antes = 0; for (let x = -7; x <= 10.66; x += .01) { const z = K.zDeD(10 ** x); if (!(z > antes)) sube = false; antes = z; } cos(sube, 'el desplazamiento al rojo no crece siempre con la distancia'); }
   cos(K.dDeT(0) === 0 && K.tDeD(0) === 0 && K.deZ(0).d === 0 && K.dDeT(2 * K.edad) === K.borde && K.tDeD(2 * K.borde) === K.edad, 'fuera de lo que hay (antes del principio, más allá del borde) no se queda en el extremo');
   { let sube = true, antes = 0; for (let x = -7; x <= 10.6; x += .01) { const t = K.tDeD(10 ** x); if (!(t > antes)) sube = false; antes = t; } cos(sube, 'los años de viaje no crecen siempre con la distancia'); }
   /* con el otro valor de H0 y lo demás igual, también contra astropy */

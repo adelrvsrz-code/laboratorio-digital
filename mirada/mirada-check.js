@@ -25,7 +25,7 @@ if (/document|getComputedStyle|\$\(|localStorage|innerWidth/.test(bloque('cuenta
 
 /* La página, sin documento: lo que carga antes de su lógica y, de ella, las cuentas. ahora: el instante en que «se abre». */
 const FUENTES = ['../base/base-fmt.js', '../base/base-cosmos.js', '../tiempo/tiempo-mat.js'].map(read).join('\n;');
-const DA = 'T, F, HOY, K, LUG, EN, CAS, DE, TOPE, SUC, SUCD, SOL, DINOS, SEN, RADIO_D, TAM, REFS, TEL, TEL_EN, NFOT, MARCAS, CIF, texto, fecha, cuando, dist, anos, rato, ratos, tam, conMargen, anoTxt, fechaLarga, '
+const DA = 'T, F, HOY, K, LUG, EN, CAS, DE, TOPE, SUC, SUCD, SOL, DINOS, SEN, RADIO_D, TAM, REFS, TEL, TEL_EN, NFOT, MARCAS, CIF, texto, fecha, cuando, dist, anos, rato, ratos, tam, tams, tamPm, conD, SIN, conMargen, anoTxt, fechaLarga, '
   + 'MIRADA, COSMOS, TMP, HITOS, TAMANOS, VISTAS, REGLA, ESPEJOS, LUZ, COSAS, TELESCOPIOS, REFERENCIAS, TIERRA_LUZ, LUGARES, SUCESOS_CLAVE, SENALES, RADIO, HWO, LENTE_SOL, TRANSITO, INICIAL, CERTEZAS, NOTAS, RECORRIDO';
 function pagina(lang, ahora, mas = '') {
   const c = vm.createContext({});
@@ -38,7 +38,7 @@ const AHORA = Date.UTC(2026, 11, 28, 12);
 const ENLACE = '\n;const S = { vista: VISTAS[0], i: CAS[INICIAL.lugar], cosa: INICIAL.cosa, justo: INICIAL.justo, d: MIRADA.casilla(INICIAL.d, ESPEJOS) };' + bloque('enlace');
 let P;
 try { P = pagina('es', AHORA, ENLACE); } catch (e) { fail('las cuentas de mirada-app.js no se pueden ejecutar aquí:', e.message); console.log('PROBLEMAS:', bad); process.exit(1); }
-const { MIRADA, COSMOS: K, HOY, LUG, EN, CAS, DE, TOPE, SUC, SUCD, SOL, DINOS, SEN, RADIO_D, TAM, REFS, TEL, NFOT, CIF,
+const { MIRADA, COSMOS: K, HOY, LUG, EN, CAS, DE, TOPE, SUC, SUCD, SOL, SIN, DINOS, SEN, RADIO_D, TAM, REFS, TEL, NFOT, CIF, conD, tams, tamPm,
   VISTAS, REGLA, ESPEJOS, LUZ, COSAS, TELESCOPIOS, REFERENCIAS, TIERRA_LUZ, LUGARES, SUCESOS_CLAVE, SENALES, RADIO, HWO, LENTE_SOL, TRANSITO, INICIAL, CERTEZAS, NOTAS, RECORRIDO } = P;
 const L10 = Math.log10, lugar = id => DE[id];
 
@@ -63,6 +63,13 @@ for (const [tam, d] of [[10, 6.17e23], [12742e3, 4.0167e16], [.5, 1e9], [1, 3.84
 }
 /* los fotones que recoge un espejo: los que pasan por su círculo, de todos los que cruzan la esfera de ese radio */
 for (const [D, d] of [[2.4, 4.0167e16], [39, 1e17], [4.14e16, 6.17e23]]) if (!rel(MIRADA.llegan(1e30, D, d), 1e30 * (Math.PI * D * D / 4) / (4 * Math.PI * d * d), 1e-12)) fail('llegan() no reparte los fotones por la esfera');
+/* si el universo se ha estirado 1 + z veces por el camino: lo que se mira se ve 1 + z veces mayor (el espejo y lo que separa,
+   1 + z veces menores) y los fotones llegan 1 + z veces más espaciados. Sin z, nada cambia */
+for (const z of [0, 1e-9, .0045, .158, .375, 3]) for (const [tam, d] of [[10, 6.17e23], [12742e3, 2.0856e25]]) {
+  const D = MIRADA.espejo(tam, d, LUZ.onda, z), D0 = MIRADA.espejo(tam, d, LUZ.onda);
+  if (!rel(D * (1 + z), D0, 1e-12) || !rel(MIRADA.separa(D, d, LUZ.onda, z), tam, 1e-12) || !rel(MIRADA.separa(D0, d, LUZ.onda, z) * (1 + z), tam, 1e-12) || !rel(MIRADA.llegan(1e30, D0, d, z) * (1 + z), MIRADA.llegan(1e30, D0, d), 1e-12)) fail('espejo(), separa() o llegan() no descuentan el estirón del universo como deben, con z =', z);
+  if (z === 0 && (D !== D0 || MIRADA.llegan(1e30, D0, d, 0) !== MIRADA.llegan(1e30, D0, d))) fail('con z = 0, espejo() y llegan() deben dar lo mismo que sin z');
+}
 /* las fechas de los datos, como año con decimales, a mano: el 16 de noviembre es el día 320 de un año de 365; diciembre de
    1963 empieza a los 334 días; 2016 es bisiesto. Y un instante cualquiera cae entre el principio y el final de su año */
 if (!rel(MIRADA.aAnoDecimal([1974, 11, 16]), 1974 + 319 / 365, 1e-12) || !rel(MIRADA.aAnoDecimal([1963, 12]), 1963 + 334 / 365, 1e-12) || MIRADA.aAnoDecimal([1895]) !== 1895 || !rel(MIRADA.aAnoDecimal([2016, 3, 1]), 2016 + 60 / 366, 1e-12)) fail('aAnoDecimal() no cuenta bien los días del año');
@@ -154,6 +161,10 @@ for (let i = 1; i < LUG.length; i++) if (!(LUG[i].d > LUG[i - 1].d)) fail('los l
     if (!(e >= 0 && e * d < m)) fail('en', p.id, 'lo que el universo se estira (', e * d, 'años luz) no es menos que el margen de su distancia (', m, ')');
   }
   if (!rel(peor, .012606664, 2e-4)) fail('lo más que se estira el camino a un lugar medido debería ser un 1,26 % (astropy), y sale', peor);
+  /* y el espejo de la sala 2, que en esos lugares no descuenta el estirón, saldría menor como mucho en un 2,505 %: lo más
+     lejos de un lugar medido son los 113,6 Mpc de Coma, que se ven con z = 0,0256966 (astropy), y 1 − 1/(1 + z) = 0,0250528 */
+  { const lejos = Math.max(...LUG.filter(q => q.medida).map(q => q.dhi)), z = K.zDeD(lejos);
+    if (!rel(lejos, 370513645.1, 1e-8) || !rel(z, .0256966, 3e-6) || !rel(1 - 1 / (1 + z), .0250528, 3e-6)) fail('lo más que cambiaría el espejo en un lugar medido debería ser un 2,505 %:', lejos, z, 1 - 1 / (1 + z)); }
   if (!rel(1 - K.tDeD(lugar('fornax').d) / lugar('fornax').d, .002243093, 1e-3)) fail('hasta Fornax el camino debería estirarse un 0,22 %'); }
 
 /* ---------- 3. casillas ---------- */
@@ -194,9 +205,68 @@ if (!rel(MIRADA.KR * LUZ.onda / hubble.d * seg, .05765260, 1e-6)) fail('el Hubbl
 if (!rel(MIRADA.espejo(LUZ.detalle, DF, LUZ.onda) / MIRADA.AL, 4.375834, 2e-6) || !rel(MIRADA.espejo(LUZ.forma, DF, LUZ.onda) / MIRADA.AL, 87.51669, 2e-6)) fail('el espejo para separar 10 m desde Fornax debería medir 4,3758 años luz:', MIRADA.espejo(LUZ.detalle, DF, LUZ.onda) / MIRADA.AL);
 if (!rel(MIRADA.espejo(TIERRA, DP, LUZ.onda), 2114.637, 2e-6) || !rel(MIRADA.separa(hubble.d, DP, LUZ.onda), 11226961030, 2e-6) || !rel(MIRADA.separa(hubble.d, DP, LUZ.onda) / TIERRA, 881.0988, 2e-6)) fail('desde Próxima, el espejo justo para la Tierra debería medir 2 114,6 m y el Hubble separar 1,1227 × 10¹⁰ m');
 if (!rel(LUZ.detalle / (MIRADA.KR * LUZ.onda), 14907163.25, 1e-8)) fail('el espejo para separar 10 m debería ser la distancia entre 14,907 millones');
-/* lo que el recorrido dice con palabras: el espejo de Fornax es más ancho que de aquí a la estrella más cercana, y con él
-   algo de 12 m es poco más que un punto (entre 0,8 y 1,6 veces lo que separa) */
-if (!(MIRADA.espejo(LUZ.detalle, DF, LUZ.onda) > DP)) fail('parada «dinosaurio»: el espejo de Fornax ya no es más ancho que la distancia a Próxima');
+/* lo que el recorrido dice con palabras: el espejo de Fornax es tan ancho como de aquí a la estrella más cercana (la
+   distancia a Próxima cae dentro de su margen, que es el de la distancia a Fornax: de 4,0626 a 4,6891 años luz, a mano
+   y con el 1,22 de scipy; no se puede decir «más ancho»), y con él algo de 12 m es poco más que un punto (entre 0,8 y 1,6 veces lo que separa) */
+{ const f = lugar('fornax'), j = d => MIRADA.espejo(LUZ.detalle, d * MIRADA.AL, LUZ.onda);
+  if (!(j(f.dlo) < DP && DP < j(f.dhi))) fail('parada «dinosaurio»: la distancia a Próxima ya no cae dentro del margen del espejo de Fornax');
+  if (!rel(j(f.dlo) / MIRADA.AL, 4.062572, 2e-6) || !rel(j(f.dhi) / MIRADA.AL, 4.689096, 2e-6)) fail('el espejo de Fornax debería ir de 4,0626 a 4,6891 años luz con el margen de su distancia:', j(f.dlo) / MIRADA.AL, j(f.dhi) / MIRADA.AL); }
+/* El espejo, donde el universo se estira. Contra astropy 8.0.3 (angular_diameter_distance, con el mismo universo que
+   base-check.js), el 29-12-2026, valores tecleados: lo que se ve con z = 0,158 (el cuásar 3C 273) está hoy a 2 204 487 837
+   años luz y su distancia de diámetro angular es de 1 903 702 795; con z = 0,375 (Abell 370), 4 939 713 011 y 3 592 518 554.
+   Separar 10 m pide allí 127,7039 y 240,9928 años luz, y no 147,88 y 331,37; ver redonda la Tierra, 9,481809 × 10¹¹ y
+   1,789333 × 10¹² m, y con ese espejo se recogen 2,644216 × 10⁷ y 1,579481 × 10⁷ fotones por segundo (sin estirón, 4,106 × 10⁷
+   en cualquier sitio). */
+for (const [id, z, dC, dA, j10, jT, fot] of [['c273', .158, 2204487837, 1903702795, 127.7039, 9.481809e11, 2.644216e7], ['a370', .375, 4939713011, 3592518554, 240.9928, 1.789333e12, 1.579481e7]]) {
+  const p = lugar(id), g = LUGARES.find(q => q.id === id), d = p.d * MIRADA.AL;
+  if (g.z !== z || !rel(p.d, dC, 2e-6) || !rel(p.d / (1 + z), dA, 2e-6)) fail(id + ': la distancia de hoy o la de diámetro angular no son las de astropy:', p.d, p.d / (1 + z));
+  if (!rel(MIRADA.espejo(LUZ.detalle, d, LUZ.onda, z) / MIRADA.AL, j10, 3e-6) || !rel(MIRADA.espejo(TIERRA, d, LUZ.onda, z), jT, 3e-6)) fail(id + ': el espejo, con el estirón del universo, no es el esperado:', MIRADA.espejo(LUZ.detalle, d, LUZ.onda, z) / MIRADA.AL, MIRADA.espejo(TIERRA, d, LUZ.onda, z));
+  if (!rel(MIRADA.llegan(NFOT, MIRADA.espejo(TIERRA, d, LUZ.onda, z), d, z), fot, 1e-5)) fail(id + ': los fotones que recoge el espejo justo de la Tierra no son los esperados:', MIRADA.llegan(NFOT, MIRADA.espejo(TIERRA, d, LUZ.onda, z), d, z));
+}
+/* y en la regla, entre un lugar y otro, el estirón lo da el modelo para la distancia de la casilla: a 3 162 277 660 años luz
+   (la casilla de 9,50), z = 0,2309813 y separar 10 m pide 172,3271 años luz (astropy: z_at_value y angular_diameter_distance) */
+{ const d = 10 ** 9.5, z = K.zDeD(d);
+  if (!rel(z, .2309813, 3e-6) || !rel(MIRADA.espejo(LUZ.detalle, d * MIRADA.AL, LUZ.onda, z) / MIRADA.AL, 172.3271, 3e-6)) fail('en la casilla de 3 160 millones de años luz, el estirón o el espejo no son los esperados:', z, MIRADA.espejo(LUZ.detalle, d * MIRADA.AL, LUZ.onda, z) / MIRADA.AL); }
+/* donde aún no hay Tierra que mirar, el justo se queda en el del último sitio donde la hay: por donde va la luz del
+   nacimiento del sistema solar, a 5 427,8 millones de años luz, que se ve con z = 0,4167806 (astropy) */
+if (SIN.d !== SOL.d || !rel(SIN.z, K.zDeD(SOL.d), 1e-12) || !rel(SIN.z, .4167806, 3e-6)) fail('el último sitio con Tierra que mirar debería verse con z = 0,4167806:', SIN.z);
+/* Lo que una cifra de la sala 2 hereda de la distancia (conD), con los valores de arriba: el margen, si llega a la última
+   cifra; los dos extremos, si cambia con el día, y las dos cifras, si está en debate */
+{ const j = (id, tam = LUZ.detalle) => MIRADA.espejo(tam, DE[id].d * MIRADA.AL, LUZ.onda), r = (id, D) => MIRADA.separa(D, DE[id].d * MIRADA.AL, LUZ.onda), en = (id, x) => conD(x, { p: DE[id] });
+  for (const [que, da, l, b, c, rango] of [
+    ['el justo de Fornax', en('fornax', j('fornax')), '4,4 ± 0,3 años luz', 0, '± 0,3 años luz: es el margen de su distancia', false],
+    ['el justo de Virgo', en('virgo', j('virgo')), '3,6 ± 0,2 años luz', 0, '± 0,2 años luz: es el margen de su distancia', false],
+    ['lo que separa el Hubble desde Fornax', en('fornax', r('fornax', 2.4)), '18 ± 1 años luz', 0, '± 1 año luz: es el margen de su distancia', false],
+    ['el justo de la Tierra desde Fornax', en('fornax', j('fornax', TIERRA)), '32 ± 2 millones de km', 0, '± 2 millones de km: es el margen de su distancia', false],
+    ['lo que separa desde Fornax un espejo de 1 000 años luz', en('fornax', r('fornax', 1e3 * MIRADA.AL)), '4,4 ± 0,3 cm', 0, '± 0,3 cm: es el margen de su distancia', false],
+    ['el justo de Marte', en('marte', j('marte')), 'entre 3,7 y 27 km, según el día', 'de 3,7 a 27 km, según el día', 'según el día: entre 3,7 y 27 km', true],
+    ['el justo de la Luna', en('luna', j('luna')), 'entre 24 y 27 m, según el día', 'de 24 a 27 m, según el día', 'según el día: entre 24 y 27 m', true],
+    ['el justo de la Tierra desde Marte', en('marte', j('marte', TIERRA)), 'entre 0,29 y 2,1 cm, según el día', 'de 0,29 a 2,1 cm, según el día', 'según el día: entre 0,29 y 2,1 cm', true],
+    ['lo que separa el Hubble desde Marte', en('marte', r('marte', 2.4)), 'entre 15 y 110 km, según el día', 'de 15 a 110 km, según el día', 'según el día: entre 15 y 110 km', true],
+    ['el justo de Betelgeuse', en('betelgeuse', j('betelgeuse')), '2,3 o 3,1 UA, porque su distancia está en debate', '2,3 o 3,1 UA, en debate', 'o 3,1 UA: dos cifras que no coinciden', true],
+    ['el justo de Coma', en('coma', j('coma')), '22 o 24 años luz, porque su distancia está en debate', '22 o 24 años luz, en debate', 'o 24 años luz: dos cifras que no coinciden', true],
+    ['el justo de Próxima', en('proxima', j('proxima')), '2,7 millones de km', 0, null, false],
+    ['el justo de Andrómeda', en('andromeda', j('andromeda')), '11 000 UA', 0, null, false],
+    ['el justo de la Voyager 1', en('voyager', j('voyager')), '1 700 km', 0, null, false],
+    ['el justo de 3C 273', en('c273', MIRADA.espejo(LUZ.detalle, DE.c273.d * MIRADA.AL, LUZ.onda, .158)), '130 años luz', 0, null, false],
+    ['un espejo en una casilla sin lugar', conD(4.14e16, { p: null }), '4,4 años luz', 0, null, false],
+    ['un espejo donde no hay Tierra', conD(4.14e16, { p: DE.fornax, sin: true }), '4,4 años luz', 0, null, false],
+    /* un lugar medido con un margen distinto hacia cada lado (hoy no hay ninguno): sus dos extremos */
+    ['un margen distinto hacia cada lado', conD(4.14e16, { p: { d: 100, dlo: 80, dhi: 110, medida: true, g: {} } }), 'entre 3,5 y 4,8 años luz, por el margen de su distancia', 'de 3,5 a 4,8 años luz, por su margen', 'entre 3,5 y 4,8 años luz: es el margen de su distancia', true],
+  ]) if (llano(da.l) !== l || llano(da.b) !== (b || l) || (da.c ? llano(da.c[0]) : null) !== c || da.rango !== rango || (da.c && !(da.c.length === 2 && da.c[1] && da.c[1].length < da.c[0].length))) fail('conD():', que, 'debería decirse «' + l + '», en breve «' + (b || l) + '» y en el dibujo «' + c + '», y sale «' + llano(da.l) + '», «' + llano(da.b) + '» y «' + (da.c ? llano(da.c[0]) : null) + '»', da.rango);
+  /* ningún lugar medido tiene hoy un margen distinto hacia cada lado; si lo tuviera, se darían sus dos extremos, y sus
+     titulares no han pasado por el barrido de tamaños: se avisa */
+  for (const p of LUG.filter(q => q.medida && !q.otra)) if (!rel(p.d - p.dlo, p.dhi - p.d, 1e-9)) console.log('aviso:', p.id, 'tiene un margen distinto hacia cada lado: sus cifras de la sala 2 se dan con los dos extremos; hay que mirar que sus titulares quepan');
+  /* y el margen que se escribe es el que es: de cada lugar medido, el del espejo justo, a mano */
+  for (const p of LUG.filter(q => q.medida && !q.otra)) { const x = j(p.id), m = tamPm(x, x * (p.d - p.dlo) / p.d), da = conD(x, { p });
+    if (m ? llano(da.l) !== llano(m[0] + ' ± ' + m[1] + ' ' + m[2]) : da.c !== null && !da.rango) fail('conD() no escribe el margen de', p.id, 'como tamPm():', da.l); }
+  /* dos tamaños juntos: si el mayor va en kilómetros, el menor también */
+  for (const [a, b, da] of [[3662.7, 26927, '3,7 | 27 km'], [.0029, .021, '0,29 | 2,1 cm'], [.00029, .021, '290 µm | 2,1 cm'], [.0031, .0052, '3,1 | 5,2 mm'], [24.3, 27.7, '24 | 28 m'], [9870, 10200, '9,9 | 10 km'], [9e8, 1.2e9, '0,9 | 1,2 millones de km'], [1.5e10, 1.1 * MIRADA.UA, '0,1 | 1,1 UA'], [1e9, 1.1 * MIRADA.UA, '1 millón de km | 1,1 UA'],
+    [22 * MIRADA.AL, 24.4 * MIRADA.AL, '22 | 24 años luz'], [2.3 * MIRADA.UA, 3.1 * MIRADA.UA, '2,3 | 3,1 UA'], [24.4 * MIRADA.AL, 22 * MIRADA.AL, '24 | 22 años luz']]) if (llano(tams(a, b).join(' | ')) !== da) fail('tams(' + a + ', ' + b + ') debería dar «' + da + '» y da «' + llano(tams(a, b).join(' | ')) + '»');
+  /* y un tamaño con su margen, en cualquier unidad: [cifra, margen, unidad, el margen solo] */
+  for (const [x, m, da] of [[4.3758 * MIRADA.AL, .3133 * MIRADA.AL, '4,4 | 0,3 | años luz | 0,3 años luz'], [18.2 * MIRADA.AL, 1.3 * MIRADA.AL, '18 | 1 | años luz | 1 año luz'], [3.2e10, 2.3e9, '32 | 2 | millones de km | 2 millones de km'], [.0436, .0031, '4,4 | 0,3 | cm | 0,3 cm'], [170, 12, '170 | 10 | m | 10 m'], [2.7e9, 1e5, null], [4.3758 * MIRADA.AL, .04 * MIRADA.AL, null]]) {
+    const r = tamPm(x, m); if ((r ? llano(r.join(' | ')) : null) !== da) fail('tamPm(' + x + ', ' + m + ') debería dar «' + da + '» y da «' + (r ? llano(r.join(' | ')) : null) + '»'); }
+}
 if (!(TAM.cosa / LUZ.detalle >= .8 && TAM.cosa / LUZ.detalle < 1.6)) fail('parada «dinosaurio»: con el espejo justo, algo de 12 m ya no es «poco más que un punto»');
 /* La luz. La Tierra devuelve 1 361,0 W/m² × π × (6 371,0 km)² × 0,294 = 5,10235 × 10¹⁶ W (hoja de datos de la NASA: irradiancia,
    radio medio y albedo de Bond; el geométrico, 0,434). Con el fotón medio de un cuerpo negro a 5 772 K (2,15260 × 10⁻¹⁹ J)
@@ -294,8 +364,8 @@ if (!igualQue(SEN.map(s => s.id), SENALES.map(s => s.id)) || SEN.some(s => !(s.a
 const CIFRAS = {
   luna: '1,28 segundos', proxima: '4,25 años', pleyades: 'de hacia 1582', betA: '548 años luz', betB: '724 años luz', fornax: '65,2 ± 4,7 millones de años luz', kpg: 'hace 66,052 millones de años',
   a370t: '4 220 millones de años', a370d: '4 940 millones de años luz', solT: '4 570 millones de años', solD: '5 430 millones de años luz', sucesos: '16 700 millones de años luz', borde: '46 100 millones de años luz',
-  hubble: '2,4 m', hubbleSep: '11 millones de km', hubbleVeces: '880 veces', redonda: '2 100 m', detalle: '10 m', cosa: '12 m', justoFornax: '4,4 años luz', trappist: '40,5 años luz', radio: '132 años luz', oxigeno: '65,2 años luz',
-  estira: '1,3 %', h0: '67,4', edad: '13 800 millones de años', comaA: '98,5', comaB: '111,8', h0b: '76,5', solDb: '5 570 millones de años luz', sucesosB: '14 700 millones de años luz',
+  hubble: '2,4 m', hubbleSep: '11 millones de km', hubbleVeces: '880 veces', redonda: '2 100 m', detalle: '10 m', cosa: '12 m', justoFornax: '4,4 ± 0,3 años luz', trappist: '40,5 años luz', radio: '132 años luz', oxigeno: '65,2 años luz',
+  estira: '1,3 %', estiraEspejo: '2,5 %', c273Mayor: '16 %', h0: '67,4', edad: '13 800 millones de años', comaA: '98,5', comaB: '111,8', h0b: '76,5', solDb: '5 570 millones de años luz', sucesosB: '14 700 millones de años luz',
   kr: '1,22', onda: '550 nm', hubbleArc: '0,058', hubbleNasa: '0,05', por: '14,9 millones', lente: '547,8', albedo: '29,4 %', fotProxima: '12', fotFornax: '640 000 años', contraste: '4 000 millones de veces', separa: '0,77',
   hwo: '6 m', horas: '300', radar: '16 de noviembre de 1974', dsn: 'diciembre de 1963', lte: 'diciembre de 2009', radioAno: '1895', transito: '1 715', transitoPc: '100', transitoRadio: '75', transitoTrappist: '1 642', continentes: '1 millón de años',
 };
@@ -342,13 +412,13 @@ const uiTpl = [...new Set([...tpl.matchAll(/\{\{t:([^{}]*)\}\}/g)].map(m => m[1]
    («cv.si», «cv.si.c»), la escena de cada sala y el nombre de un botón que no tiene adónde ir. Toda cadena de la lógica con
    forma de clave tiene que existir */
 const limpia = sinComentarios(app), literales = [...new Set([...limpia.matchAll(/'((?:[^'\\\n]|\\.)*)'/g)].map(m => m[1]))];
-const VEREDICTOS = ['si', 'debil', 'aun', 'lejos'], ESPACIOS = ['cv', 'lec', 'mas', 'que', 'para', 'm', 'u', 'cosa', 'fuera', 'escena', 'ayuda', 'recorrido', 'sala'];
+const VEREDICTOS = ['si', 'debil', 'aun', 'lejos'], ESPACIOS = ['cv', 'lec', 'niv', 'mas', 'que', 'para', 'm', 'u', 'cosa', 'fuera', 'escena', 'ayuda', 'recorrido', 'sala'];
 const uiApp = new Set(literales.filter(s => Object.prototype.hasOwnProperty.call(ES.ui, s)));
 if (!/T\.ui\['cv\.' \+ v\]/.test(app) || !/T\.ui\['cv\.' \+ v \+ '\.c'\]/.test(app) || !/T\.ui\['escena\.' \+ v\]/.test(app)) fail('mirada-app.js ya no compone las claves de los veredictos y de las escenas como esta comprobación espera');
 for (const v of VEREDICTOS) { uiApp.add('cv.' + v); uiApp.add('cv.' + v + '.c'); }
 for (const v of VISTAS) uiApp.add('escena.' + v);
 for (const s of literales) if (new RegExp('^(' + ESPACIOS.join('|') + ')(\\.[a-z0-9]+)+$').test(s) && !Object.prototype.hasOwnProperty.call(ES.ui, s)) fail('mirada-app.js pide el texto «' + s + '», que no existe');
-for (const m of limpia.matchAll(/T\.ui\[([^'\]][^\]]*)\]/g)) if (!/^(hay \? si : no|A\.sin \?|d === 'si' \?)/.test(m[1])) fail('mirada-app.js pide un texto con una clave calculada que esta comprobación no sigue:', m[0]);
+for (const m of limpia.matchAll(/T\.ui\[([^'\]][^\]]*)\]/g)) if (!/^(hay \? si : no|A\.sin \?|d === 'si' \?|A\.modelo \? 'niv\.calc\.mod(\.b)?' : 'niv\.calc(\.b)?'$)/.test(m[1])) fail('mirada-app.js pide un texto con una clave calculada que esta comprobación no sigue:', m[0]);
 const fApp = [...new Set([...app.matchAll(/T\.f\.(\w+)/g)].map(m => m[1]))];
 for (const [nombre, src] of [['mirada-app.js', app], ['mirada-mat.js', read('mirada-mat.js')], ['mirada-data.js', read('mirada-data.js')], ['mirada-partes.js', read('mirada-partes.js').replace(/throw new Error\([^\n]*/g, '')]]) {
   if (/[áéíóúñ¿¡]/i.test(sinComentarios(src))) fail(nombre, 'parece llevar texto en español fuera de los comentarios (va en mirada-textos.<idioma>.js)');
@@ -400,6 +470,18 @@ for (const regla of ['.lectura', '.ap1 .lectura', '.ap2 .lectura', '.ap3 .lectur
   if (!cuerpo.length || cuerpo.some(c => !/[{;]height:\d+(\.\d+)?(px|em)/.test(c))) fail('mirada-styles.css: la regla', regla, 'debe dar a la lectura un alto fijo');
 }
 /* la cuenta del espejo no se da cuando el espejo es más ancho que la distancia, y una cifra de fotones no se escribe «1 fotones» */
+/* El estirón del universo entra en todas las cuentas del espejo, y solo donde manda el modelo: en un lugar, su z (o ninguno,
+   si la distancia está medida); en la regla, el que da el modelo para esa distancia; y donde aún no hay Tierra, el del último
+   sitio donde la hay. */
+{ const f = (/\nfunction espejo\(A\) \{[\s\S]*?\n\}/.exec(app) || [''])[0];
+  if (!/A\.z = p \? p\.g\.z \|\| 0 : K\.zDeD\(A\.d\);/.test(app)) fail('mirada-app.js ya no toma el estirón del universo de donde esta comprobación espera (A.z)');
+  if (!/const q = A\.sin \? SIN : A, dm = q\.d \* AL, z = q\.z,/.test(f)) fail('mirada-app.js: espejo(A) ya no hace la cuenta con la distancia y el estirón del sitio (o, sin Tierra, del último donde la hay)');
+  const sinZ = [...f.matchAll(/MIRADA\.(espejo|separa|llegan)\(([^()]*)\)/g)].filter(m => !/, z$/.test(m[2]));
+  if (!f || sinZ.length || (f.match(/MIRADA\.(espejo|separa|llegan)\(/g) || []).length !== 5) fail('mirada-app.js: en espejo(A), alguna cuenta no descuenta el estirón del universo:', sinZ.map(m => m[0]).join(' '));
+  /* una cifra de fotones va con su nivel o no va, y lo que hereda de la distancia la cifra del espejo se escribe con ella */
+  if (/escribe\(T\.ui\['cv\.estimado'\]/.test(app) || (app.match(/\[T\.ui\['cv\.estimado'\]\]\)/g) || []).length !== 2) fail('mirada-app.js: el rótulo «orden de magnitud» debe escribirse con la cifra de fotones (par), no aparte');
+  if (!/J = conD\(E\.es \? E\.Dm : E\.r, A\)/.test(app) || (app.match(/J = conD\(E\.es \? E\.Dm : E\.r, A\)/g) || []).length !== 2) fail('mirada-app.js: el dibujo y la lectura de la sala 2 deben pedir a conD() lo que la cifra hereda de la distancia');
+}
 if (!/vale: Dm <= dm/.test(app) || !/E\.fot >= 1\.5/.test(app)) fail('mirada-app.js debe callar la cuenta del espejo cuando es más ancho que la distancia, y contar fotones solo de 1,5 por segundo para arriba');
 
 /* ---------- 10. enlaces ---------- */
@@ -464,11 +546,12 @@ const M = 1e6, DEBE = {
    la duda; lo que sale del modelo, del cálculo o de un cálculo publicado, lo dice, también en su versión breve */
 const NIVEL = {
   modelo: [{ es: /modelo/, en: /model/ }, ['luzMod', 'luzModB', 'sinTierra', 'sinTierraB', 'sinMirar', 'sinMirarB', 'masFinal', 'nZ', 'nZM', 'nBorde']],
-  debate: [{ es: /no coinciden|en debate/, en: /disagree|under debate/ }, ['luzDeb', 'luzDebB']],
-  dia: [{ es: /según el día|o algo más|sigue alejándose/, en: /depending on the day|or a little more|keeps moving away/ }, ['luzVar', 'luzVarB', 'luzVarC', 'luzFecha', 'luzFechaB']],
+  debate: [{ es: /no coinciden|en debate/, en: /disagree|under debate/ }, ['luzDeb', 'luzDebB', 'dosD', 'dosDB']],
+  dia: [{ es: /según el día|o algo más|sigue alejándose/, en: /depending on the day|or a little more|keeps moving away/ }, ['luzVar', 'luzVarB', 'luzVarC', 'luzFecha', 'luzFechaB', 'diaD', 'diaDB']],
+  suMargen: [{ es: /por (el|su) margen/, en: /uncertainty/ }, ['margenD', 'margenDB']],
   margen: [{ es: /±/, en: /±/ }, ['luzMed', 'luzMedB', 'pm', 'masMenos', 'nPlx', 'nPlxHoy', 'nPc', 'nPc2']],
-  calculo: [{ es: /cálculo/, en: /calculat/ }, ['justoTierra', 'justoTierraB', 'justoCosa', 'justoCosaB', 'espejoDa', 'espejoDaB', 'masMarcas']],
-  publicado: [{ es: /cálculos publicados/, en: /published calculations/ }, ['puntoTodas', 'puntoTodasB', 'puntoSi', 'puntoSiB', 'puntoNo', 'puntoNoB']],
+  calculo: [{ es: /cálculo/, en: /calculat/ }, ['justoTierra', 'justoTierraB', 'justoCosa', 'justoCosaB', 'espejoDa', 'espejoDaB', 'justoB', 'separaB', 'masMarcas']],
+  publicado: [{ es: /cálculos publicados/, en: /published calculations/ }, ['puntoTodas', 'puntoTodasB', 'puntoSi', 'puntoSiB', 'puntoSiN', 'puntoNo', 'puntoNoB']],
   orden: [{ es: /[oó]rden(es)? de magnitud/, en: /orders? of magnitude/ }, ['fotones', 'foton']],
 };
 const TITULARES = ['luzMed', 'luzLejos', 'luzVar', 'luzFecha', 'luzDeb', 'luzMod', 'luzLibre', 'sinTierra', 'justoTierra', 'justoCosa', 'espejoDa', 'sinMirar', 'noVale', 'puntoTodas', 'puntoSi', 'puntoNo'];
@@ -484,6 +567,8 @@ const parametros = f => { const s = String(f), m = /^\(?([^)=]*?)\)?\s*=>/.exec(
 const pruebas = f => { const ps = parametros(f), base = ps.map((p, i) => String(21 + i)); return ps.includes('pl') ? [true, false].map(v => base.map((x, i) => ps[i] === 'pl' ? v : x)) : [base]; };
 /* la que no recibe un dato sino una palabra: la que une el rótulo de encima de la fecha con ella («de», «del»), que el inglés no usa */
 const PALABRA = { cvAqui: ['de'] };
+/* y las que reciben, la última, el nivel de su cifra ya escrito (niv.calc…): se prueban con los dos que hay. true: en breve */
+const CON_NIV = { justoTierra: false, justoTierraB: true, justoCosa: false, justoCosaB: true, espejoDa: false, espejoDaB: true, justoB: true, separaB: true }, NIVS = ['niv.calc', 'niv.calc.mod'];
 /* y para las que reciben sus cifras por nombre (c.alcance): a cada nombre, un número distinto */
 /* el número de un artículo de arXiv no es una cifra: lleva un punto que cada idioma leería a su manera */
 const sinArxiv = s => s.replace(/arXiv:\s?\d{4}\.\d{4,5}/g, 'arXiv');
@@ -542,15 +627,17 @@ for (const lang of langs) {
   const frases = {};
   for (const k of Object.keys(T.f)) {
     if (typeof T.f[k] !== 'function') continue;
-    frases[k] = (PALABRA[k] ? [PALABRA[k]] : pruebas(T.f[k])).map((a, i) => { const s = T.f[k](...a), l = Array.isArray(s) ? s : [s];
+    if (k in CON_NIV && parametros(T.f[k]).pop() !== 'niv') err('f.' + k, 'debe recibir el nivel de su cifra como último dato (niv)');
+    frases[k] = (PALABRA[k] ? [PALABRA[k]] : k in CON_NIV ? NIVS.map(n => pruebas(T.f[k])[0].slice(0, -1).concat(T.ui[n + (CON_NIV[k] ? '.b' : '')])) : pruebas(T.f[k])).map((a, i) => { const s = T.f[k](...a), l = Array.isArray(s) ? s : [s];
       for (const x of l) if (typeof x !== 'string' || !x.trim() || /undefined|NaN|\[object/.test(x)) err('f.' + k, 'no da un texto válido:', x);
       todos.push([`f.${k} (caso ${i + 1})`, l.join(' | ')]); return l.join(' | '); });
   }
   T.todos = Object.fromEntries(todos);
   /* el nivel de cada cifra, donde se da */
   for (const [nombre, [re, ks]] of Object.entries(NIVEL)) for (const k of ks) for (const s of frases[k] || [err('falta la frase', k)].slice(1)) if (!re[lang] || !re[lang].test(s)) err('f.' + k, 'da una cifra sin su nivel (' + nombre + '):', s);
-  for (const k of ['cv.med', 'cv.deb', 'cv.mod', 'cv.var', 'cv.calc', 'cv.estimado', 'cv.publicado', 'cv.publicado.c']) if (!T.ui[k]) err('falta el rótulo de nivel «' + k + '»');
-  for (const [k, re] of [['cv.mod', NIVEL.modelo[0]], ['cv.calc', NIVEL.calculo[0]], ['cv.estimado', NIVEL.orden[0]], ['cv.publicado.c', NIVEL.orden[0]], ['cv.publicado', NIVEL.publicado[0]]]) if (re[lang] && !re[lang].test(T.ui[k] || '')) err('ui «' + k + '»', 'no dice el nivel que le toca');
+  for (const k of ['cv.med', 'cv.deb', 'cv.deb.c', 'cv.mod', 'cv.mod.c', 'cv.var', 'cv.calc', 'cv.estimado', 'cv.publicado', 'cv.publicado.c', 'niv.calc', 'niv.calc.b', 'niv.calc.mod', 'niv.calc.mod.b']) if (!T.ui[k]) err('falta el rótulo de nivel «' + k + '»');
+  for (const [k, re] of [['cv.mod', NIVEL.modelo[0]], ['cv.mod.c', NIVEL.modelo[0]], ['cv.deb', NIVEL.debate[0]], ['cv.deb.c', NIVEL.debate[0]], ['cv.var', NIVEL.dia[0]], ['cv.calc', NIVEL.calculo[0]], ['cv.estimado', NIVEL.orden[0]], ['cv.publicado.c', NIVEL.orden[0]], ['cv.publicado', NIVEL.publicado[0]],
+    ['niv.calc', NIVEL.calculo[0]], ['niv.calc.b', NIVEL.calculo[0]], ['niv.calc.mod', NIVEL.calculo[0]], ['niv.calc.mod.b', NIVEL.calculo[0]], ['niv.calc.mod', NIVEL.modelo[0]], ['niv.calc.mod.b', NIVEL.modelo[0]]]) if (re[lang] && !re[lang].test(T.ui[k] || '')) err('ui «' + k + '»', 'no dice el nivel que le toca');
   /* la versión breve de un titular no dice ninguna cifra que él no diga, lleva las suyas con la misma unidad y es más corta */
   for (const k of TITULARES) (frases[k + 'B'] || [err('falta la versión breve de', k)].slice(1)).forEach((b, i) => {
     const larga = (frases[k] || [])[i] || (frases[k] || [])[0] || '', fl = figures(larga, lang), fb = figures(b, lang);
