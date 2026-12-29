@@ -55,7 +55,7 @@ const unidadTam = m => m >= .9 * AL ? [AL, 'ly'] : m >= MIRADA.UA * .999 ? [MIRA
    y sin repetirla, si no se queda por debajo de la décima; si no, cada uno con la suya. */
 function tams(a, b) {
   const [div, un, si] = unidadTam(b), k = si ? 1 : F.scaleOf(sig(b / div, 2), un)[0], va = sig(a / div, 2) / k;
-  return [va >= .1 && va < 1e5 ? F.auto(va) : tam(a), tam(b)];
+  return [va >= .1 ? F.auto(va) : tam(a), tam(b)];
 }
 /* una cifra con su margen, en el mismo escalón y con los mismos decimales: los que piden dos cifras del margen */
 function conMargen(v, ab, ar, unidad) {
