@@ -57,6 +57,48 @@ const T = {
   },
 
   notas: {
+    'dinosaurios': {
+      titulo: 'Could the dinosaurs be seen today from another galaxy?',
+      descripcion: c => `Light from the Earth of the dinosaurs is passing other galaxies today. Making out a ${c.cosa} m animal from there would take a mirror ${c.justo} light-years across.`,
+      entrada: c => `Its light is reaching other galaxies today. But making out a ${c.cosa} m animal from there would take a mirror about ${c.justo0} light-years across: as far as it is from here to the nearest star.`,
+      cuerpo: c => [
+        ['h', 'The light is there'],
+        ['p', `The idea is well known: anyone looking at the Earth today from far enough away would not see our world but an old one, because light takes time to arrive. That much is true. An asteroid struck what is now Yucatán ${c.kpg} million years ago, and all the dinosaurs except the birds died out. The light the Earth reflected that day is still travelling in every direction, and today it is about ${c.kpgD} million light-years from here.`],
+        ['p', `There are named places at that distance. The Fornax cluster of galaxies lies ${c.fornax} million light-years away, with an uncertainty of ${c.fornaxE} million either way. [The Earth arriving there today](#luz) is the Earth of between ${c.fornaxLo} and ${c.fornaxHi} million years ago, and the end of the dinosaurs falls inside that range: its light may already have passed Fornax, or be about to arrive. Nobody can say more: the date of the asteroid is known to within ${c.kpgE} years, and the uncertainty in the distance to the cluster is ${c.veces} times larger.`],
+        ['h', 'Seeing it is another matter'],
+        ['p', `That the light arrives does not mean anything can be made out in it. Light spreads as it passes a telescope's mirror and blurs the image, the more so the smaller the mirror. The smallest angle a mirror can resolve is ${c.kr} times the wavelength divided by its diameter. In green light, at ${c.onda} nm, the Hubble Space Telescope, at ${c.hubble} m, [would resolve from Fornax two points about ${c.hubbleSep} light-years](#hubble) apart. The Sun, its planets and the nearest star would be a single dot. The largest optical telescope now being built, at ${c.elt} m, would bring that down to ${c.eltSep} light-years.`],
+        ['p', `The sum can be run the other way. To tell that a tyrannosaur, ${c.cosa} m long, is not a dot, you have to resolve at least two points ${c.detalle} m apart. From Fornax that takes [a mirror ${c.justo} light-years across](#expo), with an uncertainty of ${c.justoE} because the distance is known no better. From here to Proxima Centauri, the nearest star to the Sun, it is ${c.proxima} light-years.`],
+        ['fig', 'espejos'],
+        ['p', `And with that mirror the animal would be little more than a dot. To see its shape, with points ${c.formaD} m apart, the mirror would have to measure about ${c.forma} light-years. The rule is the same at any distance: in green light, and for detail of ${c.detalle} m, the mirror is the distance divided by ${c.por}. The sum is for a single mirror with no gaps and no atmosphere in front of it, and better optics do not bring it down.`],
+        ['h', 'And hardly any light arrives'],
+        ['p', `There is another limit, and this one is about quantity. The Earth sends back into space ${c.albedo} of the sunlight that falls on it, and that light spreads over an ever larger sphere. At the distance of Fornax, each square metre gets one photon from the whole Earth every ${c.foton} years. A mirror like Hubble's would collect one every ${c.fotonHubble} years. These are orders of magnitude: the sum spreads the light evenly in all directions, which is a simplification.`],
+        ['p', `The mirror ${c.justo} light-years across would not have that problem: it would collect about ${c.fotJusto} photons a second from the whole Earth. The hard part is the mirror.`],
+        ['p', 'In the exhibit you choose the place, from the Moon to the edge of what we can see, and find out [which Earth is arriving there today](#luz) and [what mirror it would take to make anything out in it](#expo). A third room covers what a shapeless dot gives away [from a nearby star](#punto): the oxygen in the air, or a radar signal.'],
+      ],
+      figs: {
+        'espejos': {
+          alt: c => `Six rows, each with a dot on a scale of sizes running from 1 m to hundreds of light-years. The mirrors of Hubble, at ${c.hubble} m, and of the largest optical telescope being built, at ${c.elt} m, sit at the start. The one it would take to see the Earth as a disc from Fornax, ${c.redonda} million km, sits about halfway. The one that resolves ${c.detalle} m, ${c.justo} light-years, falls where the distance to the nearest star does, ${c.proxima} light-years. The one that shows the shape of a ${c.cosa} m animal, ${c.forma} light-years, sits at the end.`,
+          pie: c => `Sizes are on a logarithmic scale: equal steps multiply by the same amount. The three mirrors that would be needed are for green light and for the Fornax cluster, ${c.fornax} million light-years away. The one that resolves ${c.detalle} m is as wide as it is from here to the nearest star.`,
+          r: c => ({ hubble: `Hubble: ${c.hubble} m`, elt: `the ELT, being built: ${c.elt} m`, tierra: `to see the Earth as a disc: ${c.redonda} million km`, justo: `to resolve ${c.detalle} m: ${c.justo} light-years`, proxima: `from here to the nearest star: ${c.proxima} light-years`, forma: `for the shape of a ${c.cosa} m animal: ${c.forma} light-years`, metro: '1 m', planeta: 'the Earth', al: '1 light-year' }),
+        },
+      },
+      boton: 'Choose where they are looking from and find the mirror it would take, from the Moon to the edge of what we can see.',
+      cifras: c => [
+        [`${c.kpgFecha} million years`, `How long ago the dinosaurs came to an end, known to within ${c.kpgE} years: it is the date of volcanic ash laid down just above the impact layer. Its light is about ${c.kpgD} million light-years away today.`, 'ref'],
+        [`${c.fornax} ± ${c.fornaxE} million light-years`, `Distance to the Fornax cluster: ${c.mpc} megaparsecs, with two uncertainties, ${c.mpcE1} and ${c.mpcE2}, added in quadrature here. The Earth arriving there today is the Earth of between ${c.fornaxLo} and ${c.fornaxHi} million years ago. That uncertainty is ${c.veces} times that of the date.`, 'ref'],
+        [`${c.justo} ± ${c.justoE} light-years`, `Width of the mirror that resolves two points ${c.detalle} m apart from Fornax, in green light at ${c.onda} nm: the distance divided by ${c.por}. It is calculated with the Rayleigh criterion, ${c.kr} times the wavelength divided by the diameter; its uncertainty is that of the distance. For points ${c.formaD} m apart it would be about ${c.forma} light-years, and to see the Earth as a disc, ${c.redonda} million km.`, 'ref'],
+        [`${c.proxima} light-years`, 'Distance to Proxima Centauri, the nearest star to the Sun, measured from its parallax.', 'ref'],
+        [`${c.hubbleSep} and ${c.eltSep} light-years`, `What a ${c.hubble} m mirror like the Hubble telescope's and a ${c.elt} m one like that of the ELT, now being built, would resolve from Fornax by the same sum.`, 'ref'],
+        [`${c.foton} years`, `How often one square metre, at the distance of Fornax, gets a photon of the light the Earth sends back into space, which is ${c.albedo} of what it receives from the Sun. A ${c.hubble} m mirror gets one every ${c.fotonHubble} years; the one ${c.justo} light-years across, ${c.fotJusto} every second. It is an order of magnitude: the light is spread evenly in all directions and counted in photons like the Sun's.`, 'est'],
+      ],
+      fuentes: [
+        'Sprain et al., _GSA Bulletin_ (2018): the date of the end of the dinosaurs, which this note takes from the exhibit “How long ago”.',
+        'Blakeslee et al., _The Astrophysical Journal_ (2009): the distance to the Fornax cluster, with its two uncertainties.',
+        'Gaia EDR3 (2020), for the parallax of Proxima Centauri, and Kervella et al. (2017), for the speed at which it is approaching.',
+        'NASA: the mirror of the Hubble Space Telescope and, in its Earth fact sheet (NSSDCA), the share of sunlight the planet sends back into space. ESO: the mirror of the ELT.',
+        'The Rayleigh criterion is textbook optics. The figures for the mirror and the photons are our own calculation with the exhibit’s functions, and the laboratory’s check repeats them with another program. The length of the tyrannosaur is the one in the exhibit “Orders of magnitude”.',
+      ],
+    },
     'calefaccion': {
       titulo: 'Why heating dries the air',
       descripcion: c => `Heating takes no water out of the air: it warms it. Air from a foggy day at ${c.tFuera} °C, brought to ${c.tDentro} °C, ends up at ${c.hr} humidity without losing a drop.`,

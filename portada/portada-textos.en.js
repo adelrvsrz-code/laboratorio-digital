@@ -10,6 +10,7 @@ const T = {
   },
 
   frases: {
+    'mirada': 'Step back and see which Earth reaches each place today, and the mirror it takes to see it.',
     'humedad': 'Heat a sealed box and watch the humidity fall though not a drop gets out.',
     'mientras': 'Pick a year and see what was going on, all at once, in fourteen parts of the world.',
     'mareas': 'Watch the whole sea move and find out why your beach ignores the textbook drawing.',

@@ -567,8 +567,31 @@ const HUMEDAD = (() => {
     salon: 50, vaso: [50 * falta, .6],
   };
 })();
+/* dinosaurios: las cifras de la nota, calculadas aparte y tecleadas aquí. Con Python: scipy da el primer cero de la función
+   de Bessel J1, que entre π es la constante del criterio de Rayleigh (kr); astropy 8.0.3, el año luz y el pársec y, con su
+   universo plano de H0 = 67,4 y Ωm = 0,315 (FlatLambdaCDM, con Tcmb0 = 2,7255 y Neff = 3,046), por dónde va hoy la luz
+   que salió hace 66,052 millones de años (kpgD: el corrimiento al rojo de ese tiempo de viaje, con z_at_value, y su
+   distancia comóvil). Lo demás son las mismas fórmulas escritas allí otra vez: la distancia a Fornax, 20,0 megapársecs, y
+   sus dos márgenes en cuadratura; el espejo, kr × 550 nm × distancia / detalle, y lo que separa uno dado; Próxima, con la
+   paralaje de Gaia EDR3 (768,0665 milésimas de segundo de arco en 2016,0) y lo que se ha acercado desde entonces a
+   22,204 km/s; y los fotones, con la irradiancia, el radio y el albedo de la hoja de datos de la NASA y la energía media
+   de un fotón de un cuerpo negro a 5 772 K. Lo que la nota toma tal cual de los datos (la fecha y su margen, los
+   megapársecs, los metros de los telescopios, del detalle y del tiranosaurio, el albedo) va tecleado, sin holgura. Los
+   fotones se dan con dos cifras, como órdenes de magnitud que son */
+const REF_MIRADA = { kr: 1.2196698912665045, fornax: 65.23127554334867, fornaxE: 4.6698486547947065, kpgD: 66.20270518848332, justo: 4.375834251202231, justoE: .313262059056347, forma: 87.51668502404462,
+  redonda: 32.489866930867784, hubbleSep: 18.23264271334263, eltSep: 1.1220087823595464, por: 14907163.251310723, proxima: 4.245646170419697, foton: 639822.1259726378, fotonHubble: 141431.74173348706, fotJusto: 6.6664975899567686e19 };
+const DINOSAURIOS = (() => {
+  const R = REF_MIRADA, de = (v, rel = 1e-6) => [v, Math.abs(v) * rel], dos = v => Number(v.toPrecision(2));
+  return {
+    kpg: 66.052, kpgFecha: 66.052, kpgE: 43000, kpgD: de(R.kpgD, 1e-5),
+    fornax: de(R.fornax), fornaxE: de(R.fornaxE), fornaxLo: de(R.fornax - R.fornaxE), fornaxHi: de(R.fornax + R.fornaxE), mpc: 20, mpcE1: .3, mpcE2: 1.4, veces: de(R.fornaxE * 1e6 / 43000),
+    kr: de(R.kr, 1e-9), onda: 550, hubble: 2.4, elt: 39, hubbleSep: de(R.hubbleSep), eltSep: de(R.eltSep),
+    cosa: 12, detalle: 10, formaD: .5, justo: de(R.justo), justo0: de(R.justo), justoE: de(R.justoE), forma: de(R.forma), redonda: de(R.redonda), por: de(R.por), proxima: de(R.proxima),
+    albedo: .294, foton: dos(R.foton), fotonHubble: dos(R.fotonHubble), fotJusto: dos(R.fotJusto),
+  };
+})();
 const SABIDO = {
-  calefaccion: HUMEDAD, imperio: IMPERIOS, mediterraneo: MEDITERRANEO, honradas: HONRADAS, siete: RENUEVA, cuatro: CARBONO, groenlandia: MAPA, violeta: VIOLETA, billon: BILLON, hongos: HONGOS, fechas: FECHAS, gemelos: GEMELOS, atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
+  dinosaurios: DINOSAURIOS, calefaccion: HUMEDAD, imperio: IMPERIOS, mediterraneo: MEDITERRANEO, honradas: HONRADAS, siete: RENUEVA, cuatro: CARBONO, groenlandia: MAPA, violeta: VIOLETA, billon: BILLON, hongos: HONGOS, fechas: FECHAS, gemelos: GEMELOS, atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
   piano: {
     quintas: 12 * cents(1.5), octavas: 8400, coma, tres: Number(3n ** 12n), dos: Number(2n ** 19n), igual: coma / 12, raiz: Math.pow(2, 1 / 12),
     meso: sintonica / 4, loboMeso: 8400 - 11 * (cents(1.5) - sintonica / 4) - cents(1.5), pura: cents(5 / 4), tercera: 400 - cents(5 / 4), doHz: DO,
@@ -602,6 +625,29 @@ for (const nota of D.NOTAS) {
   ok(e.rocio === dentro + casilla(REF_HUMEDAD.frio.td), 'calefaccion: el enlace «rocio» ya no lleva a la casilla del punto de rocío: ' + e.rocio);
   ok(e.cristal === dentro + v('tCristal'), 'calefaccion: el enlace «cristal» ya no lleva al aire de dentro junto al cristal: ' + e.cristal);
   ok(Object.keys(e).length === 6, 'calefaccion: hay un enlace que esta comprobación no mira: ' + Object.keys(e));
+}
+
+/* dinosaurios: adónde llevan sus enlaces y lo que el texto dice sin calcularlo. El caso de la nota es la exposición como se
+   abre (el cúmulo de Fornax, algo de 12 m y el espejo justo), así que «expo» y «luz» abren sus salas sin más; «hubble» lleva
+   a la casilla del espejo de 2,4 m, y «punto», a una estrella desde la que la exposición dice que sí se notarían el oxígeno y
+   un radar, que es lo que cuenta el último párrafo. La figura tiene los seis renglones que dice su texto, y los años de las
+   fuentes son los que dan las exposiciones de las que salen */
+{
+  const x = N.expo('mirada'), nota = D.NOTAS.find(n => n.id === 'dinosaurios'), e = N.enlacesDe(nota), k = nota.caso(x), M = x.MIRADA, hoy = M.aAnoDecimal(nota.fecha.split('-').map(Number));
+  ok(x.INICIAL.lugar === 'fornax' && x.INICIAL.cosa === 'cosa' && x.INICIAL.justo === true && x.SUCESOS_CLAVE.dinosaurios[1] === 'kpg' && k.kpg.id === 'kpg', 'dinosaurios: la exposición ya no se abre en el cúmulo de Fornax, con algo del largo de un tiranosaurio y el espejo justo, que es el caso de la nota');
+  ok(e.expo === 'espejo' && e.luz === 'luz', 'dinosaurios: los enlaces «expo» y «luz» ya no abren la sala 2 y la sala 1 como se abren: ' + e.expo + ', ' + e.luz);
+  ok(e.hubble === 'espejo&d=0.38' && Math.abs(10 ** .38 - 2.4) < .005, 'dinosaurios: el enlace «hubble» ya no lleva a la casilla del espejo de 2,4 m: ' + e.hubble);
+  const hitos = x.PARTES.hitos('es').lista, sen = id => { const s = x.SENALES.find(q => q.id === id); return M.senal(s, hoy, x.COSMOS, s.suceso ? x.TMP.aAnos(hitos.find(h => h.id === s.suceso), hoy) : null); };
+  const cerca = x.LUGARES.find(g => 'punto&lugar=' + g.id === e.punto);
+  ok(cerca && ['radar', 'oxigeno'].every(id => M.veredicto(M.lugar(cerca, hoy, x.COSMOS).d, sen(id)) === 'si'), 'dinosaurios: el enlace «punto» ya no lleva a un sitio desde el que se notarían el oxígeno y un radar: ' + e.punto);
+  ok(Object.keys(e).length === 4, 'dinosaurios: hay un enlace que esta comprobación no mira: ' + Object.keys(e));
+  for (const l of langs) {
+    const r = N.textos(l).notas.dinosaurios.figs.espejos.r(N.cifras(nota, l)), f = D.FIGURAS.espejos(x, r, null, null, nota);
+    ok((f.svg.match(/<circle /g) || []).length === 6 && (f.svg.match(/<text /g) || []).length === Object.keys(r).length, 'dinosaurios, ' + l + ': la figura ya no tiene seis renglones, o no escribe todos sus rótulos');
+  }
+  const cita = (f, s) => fs.readFileSync(path.join(here, f), 'utf8').includes(s);
+  ok(cita('../tiempo/tiempo-textos.es.js', 'Sprain y otros, GSA Bulletin, 2018') && cita('../mirada/mirada-textos.es.js', 'Blakeslee y otros (2009), The Astrophysical Journal') && cita('../mirada/mirada-textos.es.js', 'Gaia EDR3 (2020), para la paralaje; Kervella y otros (2017), para la velocidad'),
+    'dinosaurios: las exposiciones ya no citan sus fuentes con los años que teclea la nota');
 }
 
 /* las fechas que en un idioma cambian de escalón, escritas en él y vueltas a teclear: los ceros finales son un dato de su fuente, y sin su valor

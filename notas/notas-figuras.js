@@ -604,5 +604,25 @@ function sube(x, r, F, v, nota) {
   return { w: W, h: H, svg };
 }
 
-return { apagan, rincones, circulo, reparto, muestras, plegado, discos, altitud, distancias, ritmo, cuerpo, viaje, ramas, mapas, gajos, dosvidas, quedan, mitades, parejas, caben, tokugawa, separan, cajas, sube };
+/* Los espejos de la nota de los dinosaurios, cada uno en su renglón: su nombre y su cifra y, debajo, un punto en una
+   escala logarítmica de tamaños que va de 1 m a unos cientos de años luz. El del Hubble, el del mayor telescopio en
+   construcción y los tres que harían falta desde el cúmulo de Fornax: para ver redonda la Tierra, para separar 10 m, que
+   va resaltado, y para verle la forma a algo de 12 m. Debajo del que separa 10 m, con un aro en vez de un punto, lo que
+   hay de aquí a la estrella más cercana: los dos caen casi en el mismo sitio. Al pie, tres tamaños de referencia.
+   Rótulos: uno por renglón (hubble, elt, tierra, justo, proxima, forma) y las marcas del pie (metro, planeta, al). */
+function espejos(x, r, F, v, nota) {
+  const k = nota.caso(x), W = 560, x0 = 16, x1 = 544, MAX = 18.5, y0 = 30, paso = 54, X = m => x0 + (x1 - x0) * Math.log10(m) / MAX;
+  const filas = [['hubble', k.hubble], ['elt', k.elt], ['tierra', k.redonda], ['justo', k.justo], ['proxima', k.proxima], ['forma', k.forma]], yb = y0 + paso * filas.length + 4;
+  let s = '';
+  filas.forEach(([id, m], i) => {
+    const y = y0 + i * paso, suyo = id === 'justo', ref = id === 'proxima';
+    s += texto(x0, y, r[id], suyo ? 'f-rot f-acento f-fuerte' : ref ? 'f-num' : 'f-rot');
+    s += `<path d="M${x0} ${y + 20}H${x1}" class="f-guia"/><circle cx="${n(X(m))}" cy="${y + 20}" r="${suyo ? 7 : 6}" class="${suyo ? 'f-lobo' : ref ? 'f-dato' : 'f-punto'}"/>`;
+  });
+  s += `<path d="M${x0} ${yb}H${x1}" class="f-guia"/>`;
+  [[1, r.metro], [k.tierra, r.planeta, 'middle'], [k.al, r.al, 'middle']].forEach(([m, rot, a]) => { s += `<path d="M${n(X(m))} ${yb - 5}v10" class="f-guia"/>` + texto(X(m), yb + 30, rot, 'f-num', a); });
+  return { w: W, h: yb + 42, svg: s };
+}
+
+return { espejos, apagan, rincones, circulo, reparto, muestras, plegado, discos, altitud, distancias, ritmo, cuerpo, viaje, ramas, mapas, gajos, dosvidas, quedan, mitades, parejas, caben, tokugawa, separan, cajas, sube };
 })();
