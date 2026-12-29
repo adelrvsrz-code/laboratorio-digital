@@ -213,5 +213,18 @@ module.exports = {
       });
       return Promise.all([...[t.MESA, t.MOVIL, dedo(360, 640), dedo(320, 568), dedo(375, 553), dedo(844, 390), dedo(640, 331)].map(limpia), ...[t.MESA, t.MOVIL].flatMap(m => [sinElla(m), vuelta(m)])]);
     },
+    /* La interfaz se aprieta por pasos cuando al dibujo le falta sitio, y mientras se lleva un mando no se afloja, para que no baile bajo el dedo. Pero
+       se afloja al soltarlo y con cada opción que se elige: si no, la misma escena se ve más apretada por haber pasado antes por otra con la lectura más
+       larga, y no como en una visita nueva. Se le pone a mano el paso más fuerte, que a este tamaño no hace falta y solo toca al pie */
+    'la interfaz no se queda apretada': t => t.usa(t.MESA, { hash: 'cielo', calma: true }, async p => {
+      await t.quieto(p, 300); const tiene = () => p.eval(() => document.documentElement.classList.contains('ap4')), pon = async () => { await p.eval(() => document.documentElement.classList.add('ap4')); await t.espera(250); };
+      if (!t.exige(!await tiene(), 'a 1280 × 800 la interfaz sale con el paso más fuerte del apriete, y así la prueba no vale', p)) return;
+      await pon(); t.exige(await tiene(), 'el apriete puesto a mano no aguanta ni sin tocar nada, y así la prueba no vale', p);
+      /* el interruptor del ozono, que ese paso del apriete no esconde */
+      t.exige(await t.pulsa(p, '#b-ozono'), 'no se puede pulsar el interruptor del ozono', p); await t.quieto(p, 300); t.exige(!await tiene(), 'tras quitar el ozono, la interfaz sigue apretada como la dejó la escena anterior', p);
+      await pon(); const [a, b] = await p.eval(() => { const r = window.__mira.q('#r-sol').getBoundingClientRect(), y = r.top + r.height / 2; return [[r.left + r.width * .3, y], [r.left + r.width * .7, y]]; });
+      const lleva = p.arrastra(a, b, { queda: 2500 }); await t.espera(1200); const cogido = await tiene(); await lleva; await t.quieto(p, 300);
+      t.exige(cogido, 'la interfaz se afloja con el mando del Sol todavía cogido', p); t.exige(!await tiene(), 'tras soltar el mando del Sol, la interfaz sigue apretada', p);
+    }),
   },
 };

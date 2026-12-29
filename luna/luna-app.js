@@ -76,7 +76,7 @@ const S = {
   t: Date.now(), live: true,
   obs: [{ lat: CITIES[0].lat, lon: CITIES[0].lon, city: CITIES[0].id }], act: 0, cmp: false,
   b: null, mio: null,                      /* el B que se eligió, para cuando se vuelva a comparar; lo que se estaba viendo antes del recorrido */
-  field: true, spines: false, panel: null, step: 0,
+  field: true, spines: false, panel: null, step: 0, suya: null,      /* suya: el instante que puso la parada del recorrido (hashOf) */
   play: false, rate: 1, tAnim: null, anim: null, script: null,
   F: null, O: [], dirty: true, hud: true, moved: 0, tMoved: 0, hudAt: 0, settled: false, drag: null, focus: false, tint: '#b794f6',
   voz: 0, frase: null
@@ -618,11 +618,17 @@ function placeOf(tok) {
   const lat = (m[1] === 'n' ? 1 : -1) * m[2] / 100, lon = (m[3] === 'e' ? 1 : -1) * m[4] / 100;
   return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat: clamp(lat, -89.5, 89.5), lon, city: null } : null;
 }
+/* La dirección dice la parada del recorrido mientras el instante es el que ella puso (S.suya: 'ahora' si la parada pone el reloj en
+   hora, un instante si lo elige ella, null si no lo toca). Una parada, al abrirse, pone el suyo: si la dirección la siguiera diciendo
+   cuando quien visita ha pulsado «Ahora» o ha movido el tiempo, abierta de nuevo enseñaría otro instante que el que se veía. Cuenta
+   adonde va el tiempo, no por donde pasa, y con el minuto, que es lo que la dirección escribe. */
+const minuto = t => Math.floor(t / 60000), adonde = () => S.script && S.script.kind === 'night' ? S.script.to : S.tAnim ? S.tAnim.to : S.t;
+const enParada = () => S.suya == null || (S.suya === 'ahora' ? S.live : !S.live && minuto(adonde()) === minuto(S.suya));
 function hashOf() {
   let h = tokOf(S.obs[0]); if (S.cmp && S.obs[1]) h += '-vs-' + tokOf(S.obs[1]);
   if (!S.live) { const d = new Date(S.t); h += '-t' + d.getUTCFullYear() + pad(d.getUTCMonth() + 1, 2) + pad(d.getUTCDate(), 2) + pad(d.getUTCHours(), 2) + pad(d.getUTCMinutes(), 2); }
   if (!S.field) h += '-sinlunas';
-  if (S.panel === 'tour') h += '-paso' + (S.step + 1); else if (S.panel === 'data') h += '-datos';
+  if (S.panel === 'tour') { if (enParada()) h += '-paso' + (S.step + 1); } else if (S.panel === 'data') h += '-datos';
   return h;
 }
 let lastHash = '';
@@ -701,15 +707,15 @@ function visiblePlace() {                  /* asegura que el observador activo t
 /* ---------- recorrido ----------
    Cada parada pone su escena sin quedarse con el sitio de la que hubiera: al abrirlo se apunta lo que se estaba viendo (S.mio) y al
    cerrarlo, se cierre como se cierre, vuelve todo: el lugar o los dos, el instante, las lunas pequeñas y, si estaban abiertos, los datos,
-   que comparten panel con él. Mientras dura, la dirección es la de la parada, que se puede compartir, y lo guardado para otra visita no
-   cambia. */
+   que comparten panel con él. Mientras dura, la dirección es la de la parada, que se puede compartir, hasta que quien visita cambia el
+   instante que ella puso (enParada), y lo guardado para otra visita no cambia. */
 function apuntar() { posar(); return { obs: S.obs.map(o => Object.assign({}, o)), act: S.act, cmp: S.cmp, b: S.b, field: S.field, t: S.t, live: S.live }; }
 function devolver(m) {
   stopPlay(); S.script = S.tAnim = S.anim = null; S.spines = false;
   Object.assign(S, { obs: m.obs, act: m.act, cmp: m.cmp, b: m.b, live: m.live, t: m.live ? Date.now() : m.t }); setField(m.field); enciende('#b-compare', S.cmp);
 }
 const GO = {
-  intro() { setCompare(false); S.spines = false; setField(true); goLive(); visiblePlace(); },
+  intro() { setCompare(false); S.spines = false; setField(true); goLive(); S.suya = 'ahora'; visiblePlace(); },
   vertical() { setCompare(false); S.spines = true; visiblePlace(); },
   orbit() { setCompare(false); S.spines = false; setField(true); compute(); const v = A.toView(S.F, S.obs[0].lat, S.obs[0].lon); S.anim = null; S.script = { kind: 'orbit', t0: performance.now(), dur: 10000, th0: v[2] > 0 ? Math.atan2(v[0], v[1]) : 0, n: 0 }; },
   night() {
@@ -717,7 +723,7 @@ const GO = {
     const o = S.obs[0].city ? S.obs[0] : { lat: CITIES[0].lat, lon: CITIES[0].lon, city: CITIES[0].id }; S.obs[0] = o; S.anim = null;
     const rise = A.nextRise(o.lat, o.lon, S.t - 13 * HOUR), set = rise && A.nextSet(o.lat, o.lon, rise + 20 * 60000);
     const from = rise ? rise - 30 * 60000 : S.t, to = set ? set + 30 * 60000 : from + 14 * HOUR;
-    S.live = false; S.tAnim = null; stopPlay(); S.t = from; S.script = { kind: 'night', t0: performance.now(), from, to, dur: (to - from) / HOUR * 620, n: 0 }; touch();
+    S.live = false; S.tAnim = null; stopPlay(); S.t = from; S.suya = to; S.script = { kind: 'night', t0: performance.now(), from, to, dur: (to - from) / HOUR * 620, n: 0 }; touch();
   },
   border() {
     S.spines = false; setField(true);
@@ -731,7 +737,7 @@ const GO = {
       for (let j = 0; j < 30; j++) { const mid = (lo + hi) / 2; if (A.slerp(M.lat, M.lon, C.lat, C.lon, mid)[0] > dec) lo = mid; else hi = mid; }
       t = A.nextTransit(0, A.slerp(M.lat, M.lon, C.lat, C.lon, (lo + hi) / 2)[1], t - 2 * HOUR) || t;
     }
-    if (t) animateTime(t);
+    if (t) { animateTime(t); S.suya = clamp(t, T_MIN, T_MAX); }
   }
 };
 function showStep(k) {
@@ -740,7 +746,7 @@ function showStep(k) {
   $('#s-t').textContent = tx.n; $('#s-d').textContent = prose(tx.d); $('#s-d').scrollTop = 0;
   $('#s-prev').disabled = S.step === 0; $('#s-next').textContent = S.step === TOUR.length - 1 ? T.ui['fin'] : T.ui['siguiente'];
   const d = $('#s-demo'); d.hidden = !st.demo; if (st.demo) d.textContent = tx.demo;
-  S.script = null; stopPlay(); GO[st.go](); touch();
+  S.script = null; stopPlay(); S.suya = null; GO[st.go](); touch();
   if (S.script) syncHash();                /* la que se mueve sola tarda en quedarse quieta: su dirección, desde el principio */
 }
 function runScript(now) {
@@ -899,7 +905,7 @@ $('#b-help').addEventListener('click', () => $('#d-help').showModal());
 $('#p-close').addEventListener('click', closePanel);
 $('#s-prev').addEventListener('click', () => showStep(S.step - 1));
 $('#s-next').addEventListener('click', () => { if (S.step >= TOUR.length - 1) closePanel(); else showStep(S.step + 1); });
-$('#s-demo').addEventListener('click', () => { stopPlay(); GO[TOUR[S.step].go](); });
+$('#s-demo').addEventListener('click', () => { stopPlay(); GO[TOUR[S.step].go](); if (S.script) syncHash(); });      /* como al abrir la parada: su dirección, desde el principio */
 $('#d-jump').addEventListener('click', e => { const b = e.target.closest('[data-ph]'); if (!b) return; const t = A.phaseTime(S.t + 60000, +b.dataset.ph, 1); if (t) { stopPlay(); S.script = null; S.tAnim = null; setTime(t); } });
 for (const el of $$('.go')) el.addEventListener('click', () => { if (el.dataset.t) { stopPlay(); S.script = null; animateTime(+el.dataset.t); el.hidden = true; } });
 for (const b of $$('dialog .x')) b.addEventListener('click', () => b.closest('dialog').close());

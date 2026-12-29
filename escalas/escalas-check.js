@@ -158,6 +158,11 @@ const DICE = {};
   /* El electrón: el doble del radio de 2,8 × 10⁻¹⁹ m que deja el LEP; y es menor que la cota del quark */
   if (!cerca(m('electron'), 2 * 2.8e-19, .001) || !(m('electron') < m('quark'))) fail('la cota del electrón no es el doble de 2,8 × 10⁻¹⁹ m');
   DICE.elefante = ['90 000'];
+  /* Próxima: el texto dice los años luz que la ficha enseña en su cifra. La paralaje de Gaia EDR3, 768,0665 ± 0,0499 milisegundos de arco
+     (la que lleva «Qué verían hoy de nosotros»), son 1,30197 pársecs y 4,2465 años luz: 4,25, y con tres cifras, los 4,02 × 10¹⁶ m del
+     catálogo. El texto decía 4,24, que salía de otra paralaje (768,50) y no coincidía con la cifra de su propia ficha */
+  if ((1e3 / 768.0665 * 3.0857e16 / AL).toFixed(4) !== '4.2465' || (m('proxima') / AL).toFixed(2) !== '4.25' || !cerca(m('proxima'), 1e3 / 768.0665 * 3.0857e16, .002)) fail('la distancia a Próxima del catálogo no son los 4,25 años luz de la paralaje de Gaia EDR3:', (m('proxima') / AL).toFixed(4));
+  DICE.proxima = [/\b4[.,]25\b/];
 }
 for (let i = 1; i < sorted.length; i++) if (sorted[i].s === sorted[i - 1].s) fail(sorted[i - 1].id, 'y', sorted[i].id, 'miden lo mismo: la página coloca y centra por tamaño, y el enlace de uno abriría el otro');
 for (let i = 1; i < sorted.length; i++) if (sorted[i].s / sorted[i - 1].s < 1.03) console.log('aviso: tamaños casi iguales,', sorted[i - 1].id, 'y', sorted[i].id);

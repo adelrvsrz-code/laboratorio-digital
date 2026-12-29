@@ -236,5 +236,21 @@ module.exports = {
         await p.eval(() => history.replaceState(null, '', location.pathname)); await p.recarga(); await t.quieto(p, 300); const r = await ve(p), z = await hay(p); t.exige(r.modo === 'pesar' && !z, `al volver se ve ${r.modo}, y sale «${z}»`, p);
       });
     })),
+    /* La interfaz se aprieta por pasos cuando al dibujo le falta sitio, y mientras se lleva un mando o corre el tiempo no se afloja, para que no baile bajo el dedo. Pero
+       se afloja al soltarlo y con cada opción que se elige: si no, la misma escena se ve más apretada por haber pasado antes por otra con la lectura más
+       larga, y no como en una visita nueva. Se le pone a mano el paso más fuerte, que a este tamaño no hace falta y solo toca al pie */
+    'la interfaz no se queda apretada': t => t.usa(t.MESA, { hash: 'queda&hace=10a', calma: true }, async p => {
+      await t.quieto(p, 300); const tiene = () => p.eval(() => document.documentElement.classList.contains('ap4')), pon = async () => { await p.eval(() => document.documentElement.classList.add('ap4')); await t.espera(250); };
+      if (!t.exige(!await tiene(), 'a 1280 × 800 la interfaz sale con el paso más fuerte del apriete, y así la prueba no vale', p)) return;
+      await pon(); t.exige(await tiene(), 'el apriete puesto a mano no aguanta ni sin tocar nada, y así la prueba no vale', p);
+      /* con movimiento reducido el tiempo va de fecha en fecha, cada 1,7 s: se mira después de la primera, con el tiempo todavía corriendo */
+      await p.eval(() => window.__mira.q('#b-play').click()); await pon(); await t.espera(2100); const r = await p.eval(() => ({ corre: window.__mira.q('#b-play').getAttribute('aria-pressed') === 'true', tiene: document.documentElement.classList.contains('ap4') }));
+      t.exige(r.corre && r.tiene, r.corre ? 'la interfaz se afloja con el tiempo corriendo' : 'el tiempo se ha parado antes de poder mirarlo, y así la prueba no vale', p);
+      if (r.corre) await p.eval(() => window.__mira.q('#b-play').click()); await t.quieto(p, 300); t.exige(!await tiene(), 'tras parar el tiempo, la interfaz sigue apretada', p); await pon();
+      t.exige(await t.pulsa(p, '#modos button[aria-pressed="false"]'), 'no se puede pulsar la otra manera de mirar', p); await t.quieto(p, 300); t.exige(!await tiene(), 'tras cambiar entre contar y pesar, la interfaz sigue apretada como la dejó la escena anterior', p);
+      await pon(); const [a, b] = await p.eval(() => { const r = window.__mira.q('#r-e').getBoundingClientRect(), y = r.top + r.height / 2; return [[r.left + r.width * .3, y], [r.left + r.width * .7, y]]; });
+      const lleva = p.arrastra(a, b, { queda: 2500 }); await t.espera(1200); const cogido = await tiene(); await lleva; await t.quieto(p, 300);
+      t.exige(cogido, 'la interfaz se afloja con el mando de la edad todavía cogido', p); t.exige(!await tiene(), 'tras soltar el mando de la edad, la interfaz sigue apretada', p);
+    }),
   },
 };

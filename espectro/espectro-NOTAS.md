@@ -133,6 +133,14 @@ El autor pasó un informe de diseño con once puntos y notas sobre el inglés. S
 
 Medido con las 53 fichas y en los dos idiomas: el pie, en 21 tamaños de pantalla, de 320 × 568 a 1440 × 900 (2 226 casos), sin nada cortado, pisado ni sin su certeza; la ficha abierta, en 16 (1 696 casos), sin tapar flecha, aguja ni rótulo, cuando en la publicada tapaba alguna en los 16. Las once pruebas propias y la comprobación se probaron estropeando la página de 95 maneras, una cada vez: las notan todas.
 
+### La misma dirección, lo mismo que en una visita nueva (29 de diciembre de 2026)
+
+Ese día se compararon las diecinueve exposiciones que había con ellas mismas: cada escena, tras llegar a ella por varios caminos, contra la misma recién abierta. El autor dio el sí a arreglar lo que salió; cómo se arregla cada cosa lo eligió quien lo hizo. Aquí salió una.
+
+- **Quien llega a la dirección de una ficha con la página abierta la ve con el zoom de partida.** La dirección de una ficha dice la ficha y no el zoom. Al llegar a ella sin recargar (escribiéndola, o desde otra dirección de la misma página) se quedaba el zoom que hubiera: `#fondo-cosmico`, viniendo de su banda, se veía con la vista de la banda, más cerrada que la de una visita nueva. Ahora esa llegada pone antes el zoom con el que se abre la página (`pPartida`), y después centra la ficha, como al abrirse.
+- **Lo que queda.** Tocar un objeto en el dibujo abre su ficha sin mover el zoom, que es lo que quiere quien lo ha acercado; su dirección, abierta de nuevo, enseña la misma ficha con la vista de partida. Llevar el zoom en la dirección lo cerraría del todo y cambiaría todas las direcciones: no se ha hecho.
+- **Comprobado** con ese caso, en la página publicada y en la nueva: el dibujo escribe lo mismo que en una visita nueva. La comprobación lee en el código que la llegada pone el zoom de partida, y falla sin el arreglo.
+
 ## Qué es dato y qué es esquema
 
 **Constantes y conversiones.** Exactas (c y h del SI de 2019). `espectro-check.js` las contrasta con cuatro valores conocidos.

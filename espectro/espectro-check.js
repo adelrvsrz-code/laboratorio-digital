@@ -35,21 +35,25 @@ for (const id of new Set((app.match(/\$\('#[a-z][\w-]*'/g) || []).map(x => x.sli
   const quita = (/\naddEventListener\('click', e => \{([^]*?)\}, true\);/.exec(app) || [])[1] || '';
   if (!/abierta = 0;/.test(quita) || !/panel\.contains\(e\.target\)/.test(quita) || !/e\.stopPropagation\(\)/.test(quita) || !/e\.preventDefault\(\)/.test(quita)) fail('espectro-app.js: falta el «click» en captura que descarta el que cae en la ficha recién abierta por un toque');
 }
+/* La dirección de una ficha no dice el zoom. Quien llega a ella con la página abierta la ve con el de partida, que es con el que la abre una
+   visita nueva: el zoom que hubiera no se queda (NOTAS) */
+if (!/\naddEventListener\('hashchange', \(\) => \{\n[^]*?\n  stopTour\(true\); if \(o\) \{ setP\(pPartida\(\)\); select\(o, true\); \} else if \(b\) verBanda\(b\); else closePanel\(\);\n\}\);\n/.test(app) || !/\n  S\.ppd = S\.tppd = PARTIDA\.p = pPartida\(\);\n/.test(app))
+  fail('espectro-app.js: la dirección de una ficha, abierta con la página ya cargada (hashchange), debe poner el zoom de partida antes de elegirla, y el arranque, el mismo (pPartida)');
 /* La exposición se vuelve a abrir donde se dejó: se guarda también lo que se movió justo antes de parar o de salir (NOTAS). Se hace correr el
    bucle de verdad con un reloj de mentira y sin nada que dibujar, y se abre otra vez con lo guardado. Y la pista solo sale en la escena de partida:
    ni asoma si se vuelve a otro sitio o si se llega con un enlace */
 {
   const trozo = re => (re.exec(app) || [''])[0], bucle = trozo(/\nfunction frame\(t\) \{\n[^]*?\n\}\n/), guarda = trozo(/\nfunction guardar\(\) \{\n[^]*?\n\}\n(?=const alSalir = )/);
-  const sale = trozo(/\nconst alSalir = [^\n]*\naddEventListener\([^\n]*\n/), abre = trozo(/\n\(function start\(\) \{\n[^]*?\n\}\)\(\);\n/);
+  const sale = trozo(/\nconst alSalir = [^\n]*\naddEventListener\([^\n]*\n/), abre = trozo(/\n\(function start\(\) \{\n[^]*?\n\}\)\(\);\n/), partida = trozo(/\nconst pPartida = [^\n]*\n/);
   const FICHA = 9.3876543210987;      /* una ficha en un sitio que no cabe en los cuatro decimales que se guardan */
-  if (!bucle || !guarda || !sale || !abre) fail('no encuentro en espectro-app.js el bucle (frame), guardar, alSalir o start, los que guardan la vista y la vuelven a leer');
+  if (!bucle || !guarda || !sale || !abre || !partida) fail('no encuentro en espectro-app.js el bucle (frame), guardar, alSalir, start o pPartida, los que guardan la vista y la vuelven a leer');
   else {
     const G = vm.runInNewContext(`(() => {
       let ahora = 0; const cajon = {}, escrito = [], oye = {}, nada = () => {}, addEventListener = (n, f) => { oye[n] = f; }, document = { addEventListener }, performance = { now: () => ahora }, location = { hash: '' };
       const localStorage = { getItem: k => k in cajon ? cajon[k] : null, setItem: (k, v) => { cajon[k] = String(v); escrito.push(cajon[k]); } }, reduced = false, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), F0 = 0, F1 = 30, TOUR = [], byId = {};
       let pedido = {}, asoma = 0; const stopTour = nada, select = o => { S.tc = o.lg; }, updateHud = nada, asienta = nada, draw = nada, requestAnimationFrame = nada, S = { mob: true, pmin: 10, pmax: 1600, c: 14.75, tc: 14.75, ppd: 62, tppd: 62, lastT: 0, dirty: true, saveAt: 0, saved: '', tour: false };
       const pide = () => pedido, ALL = [{ lg: ${FICHA} }], PARTIDA = { c: 14.75, p: 0 }, setTimeout = nada, hideHint = nada; let hint = { classList: { remove: () => { asoma++; } } }, dicho, va;
-      ${guarda}${sale}${bucle}
+      ${partida}${guarda}${sale}${bucle}
       return { oye: n => oye[n] && oye[n](), saca: () => escrito.splice(0).join(' '), arrastra: c => { S.c = S.tc = c; S.dirty = true; }, manda: (c, ppd) => { S.tc = c; S.tppd = ppd; S.dirty = true; }, recorre: si => { S.tour = si; },
         pasan: ms => { for (const fin = ahora + ms; ahora < fin;) frame(ahora += 16); }, reabre: o => { S.c = S.tc = 14.75; pedido = { o }; ${abre} return [S.c, S.tc, S.ppd, S.tppd].join(); }, asoma: () => { const n = asoma; asoma = 0; return n; } }; })()`);
     const guardado = (que, v) => { const h = G.saca(); if (h !== v) fail('espectro-app.js: ' + que + ' (ha guardado «' + h + '» y se esperaba «' + v + '»)'); };

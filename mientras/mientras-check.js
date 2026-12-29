@@ -922,6 +922,10 @@ if (!codigo.includes("if (LS.length !== S.nsub) { S.nsub = LS.length; txt(subEl,
 for (const trozo of ['seDice = h => MTT.seDice(h, IX), delAno = a => SUC.filter(h => S.sel === h || seDice(h) && justo(h) && enCorte(h, a, a))', 'cerca = SUC.filter(h => !hs.includes(h) && seDice(h) && ',
   '&& (seDice(h) || !!s && h.en.includes(s.en))).sort((p, q) => p.p - q.p)', '.sort((p, q) => seDice(q) - seDice(p) || p.p - q.p || Math.abs(p.y - S.c) - Math.abs(q.y - S.c))'])
   if (!codigo.includes(trozo)) fail('mientras-app.js ya no calla en la frase, ni pospone en los rótulos, los sucesos de los lugares que no se ven:', trozo);
+/* la lectura se vuelve a componer cuando cambia la escala, que decide qué sucesos caen «cerca de ese año»: sin ellos en la clave se quedaba con la
+   escala a la que se compuso, y la misma dirección decía otra cosa en una visita nueva */
+if (!codigo.includes("const radio = () => Math.max(12, 34 / ppa());") || !codigo.includes("seDice(h) && Math.abs(h.y - a) <= radio()).sort(") || !codigo.includes("c[0] === c[1] ? SUC.filter(h => seDice(h) && Math.abs(h.y - c[0]) <= radio()).map(h => h.id).join() : ''].join('|'); if (clave === leido) return; leido = clave;"))
+  fail('mientras-app.js: la clave con que leer1() decide si vuelve a componer la lectura debe llevar los sucesos de cerca del año del corte, que dependen de la escala (radio)');
 if (!sinNotas(read('mientras-partes.js')).includes('LS = c.D.LS.filter(l => c.DEFECTO.includes(l.id))')) fail('mientras-partes.js: las líneas «A la vez» de «Hace cuánto» deben salir de los lugares de partida');
 /* la cola de la frase cuenta con MTT.callados los lugares que no nombran ni ella ni la frase de los imperios; y las bandas que
    comparten fila miden lo que dice MTT.alto, responden en su tramo y, con el dedo, en la franja de MTT.raya */

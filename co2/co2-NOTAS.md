@@ -28,7 +28,7 @@ Ningún texto dice que esta sea la primera exposición de esto: no se ha buscado
 - `co2-textos.es.js` y `co2-textos.en.js`: todo lo que se lee.
 - `co2-app.js`: estado, medida, dibujo en un `canvas`, arrastre, controles, lectura, recorrido, enlace y memoria.
 - `co2-styles.css`, `co2-template.html`, `co2-build.js`, `co2-check.js`.
-- `co2-pruebas.js`: su ficha para las pruebas en el navegador (`base/base-pruebas.js`), con doce pruebas propias.
+- `co2-pruebas.js`: su ficha para las pruebas en el navegador (`base/base-pruebas.js`), con trece pruebas propias.
 
 No hay imágenes ni sonido.
 
@@ -136,6 +136,13 @@ El autor pasó un informe de diseño con diez puntos y una lista de calcos del i
 Cómo se probó todo esto, en «Pruebas hechas».
 
 **Tras su validación**, el mismo día. Quien hizo el informe la dio por buena y añadió una cosa: en la sala 2 la cifra del año que se mira no destacaba frente a la de partida. Era verdad en el ordenador: «47 de más, en 2010» y «28 ± 7 de más, en 2030» iban a la vez, con el mismo cuerpo y el mismo blanco. Ahora la de partida, que no cambia, va más apagada (`cabeza`), y se ve primero la que responde al mando.
+
+### La misma dirección, lo mismo que en una visita nueva (29 de diciembre de 2026)
+
+Ese día se compararon las diecinueve exposiciones que había con ellas mismas: cada escena, tras llegar a ella por varios caminos, contra la misma recién abierta. El autor dio el sí a arreglar lo que salió; cómo se arregla cada cosa lo eligió quien lo hizo. Aquí salió una.
+
+- **El enlace escondido se vacía.** El enlace al suceso de «Hace cuánto» se esconde donde no hay ninguno (`.hito.nada`), pero sigue ocupando su sitio, y guardaba el texto y la dirección del suceso anterior. A 1280 × 800, el día cero visto después de los cien años tenía el pie 4 px más alto que recién abierto (161 y 157), y en inglés dos rótulos del dibujo perdían su segundo renglón. Ahora, sin suceso, el enlace se queda sin texto y con la dirección con que nace.
+- **Comprobado** con ese caso, en la página publicada y en la nueva: las 23 cajas del pie miden lo mismo que en una visita nueva. Una prueba propia más, «el enlace escondido no guarda el suceso anterior» (son trece), que falla sin el arreglo.
 
 ### Cambios respecto al plan
 

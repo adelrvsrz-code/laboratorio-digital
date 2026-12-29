@@ -153,6 +153,14 @@ El autor pasó un informe de diseño con diez puntos y una lista de calcos del i
 
 Cómo se probó todo esto, en «Pruebas hechas».
 
+### La misma dirección, lo mismo que en una visita nueva (29 de diciembre de 2026)
+
+Ese día se compararon las diecinueve exposiciones que había con ellas mismas: cada escena, tras llegar a ella por varios caminos, contra la misma recién abierta. El autor dio el sí a arreglar lo que salió; cómo se arregla cada cosa lo eligió quien lo hizo. Aquí salió una.
+
+- **La interfaz se afloja al soltar el mando.** Cuando al dibujo le falta sitio, la interfaz se aprieta por pasos, y mientras se mueve un mando no se afloja, para que no baile bajo el dedo. Pero tampoco se aflojaba después: en un móvil de 390 × 664, tras quitar y volver a poner «solo las que tienen núcleo» pesando (`#censo&modo=pesar&nucleo=1`), la lectura se quedaba en 54 px en vez de 72, y dos de sus frases pasaban al texto que solo encuentra quien no ve la pantalla. Girar el móvil lo arreglaba. Ahora se mide de cero al soltar el mando (el dedo, el ratón o una tecla que se repite), al parar el tiempo (o al acabar él) y con cada cambio que no es un arrastre: una opción, un interruptor, un paso con las flechas (`medirDeCero`). Con el mando cogido o el tiempo corriendo sigue sin aflojarse.
+- **Lo que cuesta.** Con las flechas, dos pasos vecinos de un mando pueden verse con distinto apriete, que es como se ve cada uno recién abierto; antes, el segundo heredaba el del primero.
+- **Comprobado** en un móvil de 390 × 664, en la página publicada y en la nueva: tras quitar y poner el interruptor queda como en una visita nueva, y con el tiempo corriendo no se afloja ni una vez. Una prueba propia más, «la interfaz no se queda apretada» (son doce), que falla sin el arreglo: pone a mano el paso más fuerte del apriete y mira que se va con una opción y al soltar un mando, y no antes.
+
 ### Cambios respecto al plan
 
 - **El músculo dura menos.** El plan le daba una vida de 18 000 días, que equivale a 20,9 años de edad media en las dos personas medidas. El estudio dice 15,1. Con eso, por peso quedan menos células: hace 7 años, de 41 a 63 y no de 49 a 77; hace 10, de 32 a 58 y no de 42 a 72; hace 20, de 16 a 44 y no de 29 a 59.

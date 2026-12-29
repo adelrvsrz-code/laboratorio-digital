@@ -378,6 +378,8 @@ function cabecera(a, b) {
 let leido = null;
 const enLugar = id => T.lugares[id].en, B = s => '*' + s + '*', M = s => '{' + s + '}';
 const quienes = v => v.map(x => T.f.alguien(B(nombre(x.r || x.e).f), enLugar(x.l)));
+/* hasta dónde llega «cerca de ese año»: 34 px de la línea, y nunca menos de doce años. Depende de la escala */
+const radio = () => Math.max(12, 34 / ppa());
 function lecturas() {
   const [a, b] = corte(), y = anoDe();
   if (a === b) {
@@ -385,7 +387,7 @@ function lecturas() {
     /* de los lugares de los `k` sucesos que cuenta la frase (o del que está en la pregunta), delante los que tienen a quién nombrar, y
        fuera los demás; pero el último sitio es siempre para alguien de otro lugar */
     const elige = (n, k, ya) => { const v = hs.slice(0, k || 1), en = [...new Set(v.flatMap(h => h.en))], antes = MTT.deCasa(T, LS, en, a, v.map(fraS).join(' ')).slice(0, n - 1); return MTT.elige(LS, a, n, en.filter(i => !antes.includes(i)), ya, antes); };
-    const imp = MTT.imperios(LS, a), cerca = SUC.filter(h => !hs.includes(h) && seDice(h) && Math.abs(h.y - a) <= Math.max(12, 34 / ppa())).sort((p, q) => Math.abs(p.y - a) - Math.abs(q.y - a) || p.p - q.p);
+    const imp = MTT.imperios(LS, a), cerca = SUC.filter(h => !hs.includes(h) && seDice(h) && Math.abs(h.y - a) <= radio()).sort((p, q) => Math.abs(p.y - a) - Math.abs(q.y - a) || p.p - q.p);
     /* Lo que la frase calla: en cuántos lugares más hay algo bajo el corte. No cuentan los que nombra ni los de los imperios que
        reparte (ocupa); los del suceso del año, si no los nombra, sí. Así, en todas las versiones, nombrados y callados suman los
        lugares que tienen algo. Va al final de la lista de nombres, y abre la lista de lugares */
@@ -420,7 +422,9 @@ function lecturas() {
   return V;
 }
 function leer1() {
-  const clave = [corte().join(), S.sel ? S.sel.tipo + S.sel.id : '', S.W, S.H, root.className].join('|'); if (clave === leido) return; leido = clave;
+  /* la lectura se vuelve a componer cuando cambia algo de lo que depende. También la escala, por los sucesos de cerca: sin ella en la
+     clave, la lectura se quedaba con la escala a la que se compuso, y la misma dirección decía otra cosa en una visita nueva */
+  const c = corte(), clave = [c.join(), S.sel ? S.sel.tipo + S.sel.id : '', S.W, S.H, root.className, c[0] === c[1] ? SUC.filter(h => seDice(h) && Math.abs(h.y - c[0]) <= radio()).map(h => h.id).join() : ''].join('|'); if (clave === leido) return; leido = clave;
   ponerSuceso(); ponerMandos();      /* antes de medir: los mandos cambian el sitio que le queda a la lectura */
   const V = lecturas(), f = document.activeElement, foco = !!f && f.classList.contains('mas-l') && lecturaEl.contains(f); let k = 0;
   /* Se mide en una gemela que no se ve, con el mismo ancho y la misma letra, y la lectura se escribe una vez y solo si cambia: así
