@@ -207,14 +207,16 @@ const EXPOS = {
     modulos: { PARTES: '../mirada/mirada-partes.js' },
     /* la sala y, tras «&», la distancia, que es la misma en las tres: lugar (un lugar de los datos) o x (una casilla de la regla, en log₁₀ de
        años luz, con dos decimales); en la sala 2, además, cosa (lo que se mira) y d (el espejo, en log₁₀ de metros, en una casilla de su regla).
-       En ese orden, que es en el que los escribe la página. La casilla de un lugar se dice con su nombre, y la regla acaba en la del más lejano */
-    vale: ({ MIRADA, COSMOS, VISTAS, REGLA, ESPEJOS, LUGARES, COSAS, INICIAL }, h) => {
+       En ese orden, que es en el que los escribe la página. La casilla de un lugar se dice con su nombre, y la regla acaba en la del más lejano.
+       En la sala 1, en vez de la distancia puede ir suceso: el de «Hace cuánto» cuya luz se sigue, uno de los que la exposición enseña */
+    vale: ({ MIRADA, COSMOS, VISTAS, REGLA, ESPEJOS, LUGARES, COSAS, INICIAL, PARTES }, h) => {
       const [v, ...resto] = h.split('&'), o = Object.create(null), casilla = (x, m) => /^-?\d+\.\d\d$/.test(x) && +x >= m.min && +x <= m.max && Math.abs((+x - m.min) / m.paso - Math.round((+x - m.min) / m.paso)) < 1e-6;
       for (const kv of resto) { const i = kv.indexOf('='), k = kv.slice(0, i); if (i < 1 || k in o) return false; o[k] = kv.slice(i + 1); }
       const suyas = LUGARES.map(g => MIRADA.casilla(Math.log10(MIRADA.lugar(g, 2027, COSMOS).d), REGLA)), libre = x => { const i = MIRADA.casilla(+x, REGLA); return i < Math.max(...suyas) && !suyas.includes(i); };
       const admite = { lugar: x => !('x' in o) && x !== INICIAL.lugar && LUGARES.some(g => g.id === x), x: x => casilla(x, REGLA) && libre(x) };
+      if (v === VISTAS[0]) admite.suceso = x => !('lugar' in o) && !('x' in o) && PARTES.sucesos().includes(x);
       if (v === 'espejo') Object.assign(admite, { cosa: x => x !== INICIAL.cosa && COSAS.some(c => c.id === x), d: x => casilla(x, ESPEJOS) });
-      const orden = ['lugar', 'x', 'cosa', 'd'], puesto = Object.keys(o).map(k => orden.indexOf(k));
+      const orden = ['suceso', 'lugar', 'x', 'cosa', 'd'], puesto = Object.keys(o).map(k => orden.indexOf(k));
       return VISTAS.includes(v) && puesto.every((n, i) => !i || n > puesto[i - 1]) && Object.keys(o).every(k => Object.prototype.hasOwnProperty.call(admite, k) && admite[k](o[k]));
     } },
 };

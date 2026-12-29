@@ -99,6 +99,8 @@ const T = {
     'ayuda.ri': 'Guided tour; beyond the screen',
     'ayuda.cerrar': 'Close windows and the tour',
     'ayuda.rigor': 'What is exact and what is not. Everything drawn follows from a single constant, the speed of light, through exact formulas. In the drawing of the clocks, light takes more than a second per round trip: that would be a huge clock. The proportions are the real ones, including how much the passing clock narrows. The trip in room 2 is ideal: the ship reaches its speed instantly and turns round on the spot. Nobody knows how to build such a ship. The experiment has been done, though, with particles. Next to each figure, the reading says “Calculated” if it comes from the formula, and “Calculated and measured” if one of the experiments in the notes has also confirmed it at that speed.',
+    'ayuda.mirada': 'What each twin sees of the other is light that left earlier. Which Earth reaches each distance today, and what it would take to see it, is in another exhibit:',
+    'ayuda.mirada.ver': 'What they would see of us today',
   },
 
   f: {

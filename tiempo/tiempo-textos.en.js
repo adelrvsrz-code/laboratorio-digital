@@ -68,6 +68,8 @@ const T = {
     'ficha.abuelos': 'See in “The tree that doesn’t fit”',
     'ficha.co2': 'See in “How long CO₂ stays in the air”',
     'ficha.mientras': 'See in “Meanwhile”',
+    'ficha.mirada': 'See in “What they would see of us today”',
+    'ficha.luz': 'Where its light is today',
     'ficha.anterior': 'Previous event',
     'ficha.siguiente': 'Next event',
     'ficha.red': 'The source gives a round figure with no margin, so the margin drawn is only that of the rounding.',

@@ -222,6 +222,12 @@ for (const p of RECORRIDO) {
 const tpl = read('gemelos-template.html'), app = read('gemelos-app.js');
 for (const m of ['CSS', 'BASE', 'TEXTOS', 'FIS', 'DATA', 'APP', 'NOTAS', 'CABECERA', 'IDIOMA']) if (tpl.split('{{' + m + '}}').length !== 2) fail('la plantilla debe tener una vez el marcador', m);
 if (!tpl.includes('<html lang="{{LANG}}">')) fail('la plantilla debe declarar el idioma con el marcador LANG');
+/* la ayuda enlaza con «Qué verían hoy de nosotros», que enlaza con esta desde la suya: la dirección la pone el ensamblado
+   ({{EXPO:mirada}} y vecinas) y el enlace, sin escena, es el último párrafo de la ayuda */
+if (tpl.split('{{EXPO:mirada}}').length !== 2 || !/vecinas: \[[^\]]*'mirada'/.test(read('gemelos-build.js'))) fail('la plantilla y gemelos-build.js deben enlazar con la exposición mirada');
+if (!/<p style="margin-top:14px">\{\{t:ayuda\.rigor\}\}<\/p>\s*<p class="lee">\{\{t:ayuda\.mirada\}\} <a href="\{\{EXPO:mirada\}\}">\{\{t:ayuda\.mirada\.ver\}\}<\/a>\.<\/p>\s*\{\{ERRORES\}\}/.test(tpl)) fail('el enlace con «Qué verían hoy de nosotros» debe ir en la ayuda, tras lo que es exacto y lo que no');
+/* la página pasa por `prose` el texto de cada párrafo de la ayuda, y eso se llevaría el enlace: el párrafo que lo lleva queda fuera */
+if (!app.includes("$$('#d-help p:not(.errores):not(.lee), #d-help dd')")) fail('gemelos-app.js reescribe el texto del párrafo de la ayuda que enlaza con «Qué verían hoy de nosotros», y el enlace se pierde');
 if (tpl.indexOf('{{BASE}}') > tpl.indexOf('{{TEXTOS}}') || tpl.indexOf('{{TEXTOS}}') > tpl.indexOf('{{FIS}}') || tpl.indexOf('{{FIS}}') > tpl.indexOf('{{DATA}}') || tpl.indexOf('{{DATA}}') > tpl.indexOf('{{APP}}')) fail('la plantilla debe cargar BASE, TEXTOS, FIS, DATA y APP en ese orden');
 for (const v of VISTAS) if (!tpl.includes('id="t-' + v + '"') || !tpl.includes('id="f-' + v + '"')) fail('la plantilla debe tener la pestaña y la fila de controles de la sala', v);
 for (const x of DESDE.concat(CAPAS)) if (!tpl.includes('data-v="' + x + '"')) fail('la plantilla debe tener el botón', x);
@@ -347,6 +353,12 @@ for (const lang of langs) {
      la ayuda de la sala) no puede decir hacia dónde corre el tiempo */
   for (const [what, s] of todos) if (typeof s === 'string' && (/^(f\.(cv|lec[VCIALTP])|desde\.|ui «(cv\.|lec\.|desde|capa|ayuda\.viaje))/.test(what) || RECORRIDO.some(p => p.vista === 'viaje' && what.startsWith('pasos.' + p.id + '.'))) && /\b(arriba|abajo|izquierda|derecha|horizontal|vertical|up|upwards?|down|downwards?|left|right|leftwards?|rightwards?)\b/i.test(s)) err(what, 'dice hacia dónde va algo en un dibujo que cambia de orientación con la pantalla');
   /* la ayuda explica las dos cosas que la lectura puede decir de una cifra, con las mismas palabras */
+  /* el enlace de la ayuda lleva el nombre que la otra exposición tiene en este idioma, que es una de sus páginas, y la frase que lo
+     presenta acaba en dos puntos */
+  { const otra = loadTexts(path.join(here, '..', 'mirada', 'mirada-textos.' + lang + '.js')).ui.titulo, rutas = (require('../notas/notas-lib.js').datos().EXPOS.mirada || {}).rutas || {};
+    if (typeof rutas[lang] !== 'string' || !rutas[lang]) err('«Qué verían hoy de nosotros» no tiene página en este idioma');
+    if (T.ui['ayuda.mirada.ver'] !== otra) err('ui «ayuda.mirada.ver»', 'no es el nombre de la exposición enlazada:', otra);
+    if (!/[^\s:]:$/.test(T.ui['ayuda.mirada'] || '')) err('ui «ayuda.mirada»', 'debe acabar en dos puntos: detrás va el enlace'); }
   for (const k of ['lec.calculado', 'lec.medido']) if (!new RegExp('[«“]' + String(T.ui[k]).replace(/\.$/, '') + '[»”]').test(T.ui['ayuda.rigor'])) err('ui «ayuda.rigor»', 'no explica qué quiere decir', T.ui[k]);
   /* ninguna cifra con más de cuatro dígitos seguidos sin el espacio de los miles (los años no llegan) */
   for (const [what, s] of todos) if (typeof s === 'string' && /\d{5,}/.test(s.replace(/\d[.,]\d+/g, ''))) err(what, 'tiene una cifra larga sin separar los miles');

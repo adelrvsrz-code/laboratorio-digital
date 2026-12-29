@@ -479,6 +479,7 @@ const PRIMOS_BASE = $('#fi-primos').getAttribute('href');                    /* 
 const ABUELOS_BASE = $('#fi-abuelos').getAttribute('href');                  /* y la de «El árbol que no cabe» */
 const CO2_BASE = $('#fi-co2').getAttribute('href');                          /* y la de «Cuánto tarda en irse el CO₂» */
 const MIENTRAS_BASE = $('#fi-mientras').getAttribute('href');                /* y la de «Mientras tanto» */
+const MIRADA_BASE = $('#fi-mirada').getAttribute('href');                    /* y la de «Qué verían hoy de nosotros» */
 const abrir = sel => { const d = $(sel); if (!d.open) d.showModal(); };
 function cerrar() { for (const d of $$('dialog[open]')) d.close(); }
 function pintarFicha() {
@@ -509,6 +510,10 @@ function pintarFicha() {
      dos de «CO₂»: va como subíndice */
   const c2 = Object.prototype.hasOwnProperty.call(CO2, e.id) ? CO2[e.id] : 0;
   $('#fi-gas').hidden = !c2; if (c2) { $('#fi-co2').innerHTML = '<span>' + esc(T.f.fichaCo2(F.withWord(c2, 'y'))).replace('₂', '<sub>2</sub>') + '</span>'; $('#fi-co2').href = CO2_BASE + '#pulso&t=' + c2; }
+  /* y «Qué verían hoy de nosotros»: por dónde va hoy la luz que salió entonces de aquí. Solo en los sucesos que aquella enseña,
+     los de desde que hay sistema solar, que da ella al ensamblar (LUZ_HOY, de mirada-partes.js) */
+  const luz = LUZ_HOY.includes(e.id);
+  $('#fi-luz').hidden = !luz; if (luz) $('#fi-mirada').href = MIRADA_BASE + '#luz&suceso=' + e.id;
 }
 function abrirFicha() { if (!S.sel) return; pintarFicha(); abrir('#d-ficha'); }
 /* lo que se teclea y los nombres, igualados para compararlos: sin tildes, en minúsculas y con las comillas y los apóstrofos

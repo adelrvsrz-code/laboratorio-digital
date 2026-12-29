@@ -82,6 +82,8 @@ const T = {
     'ficha.abuelos': 'Ver en «El árbol que no cabe»',
     'ficha.co2': 'Ver en «Cuánto tarda en irse el CO₂»',
     'ficha.mientras': 'Ver en «Mientras tanto»',
+    'ficha.mirada': 'Ver en «Qué verían hoy de nosotros»',
+    'ficha.luz': 'Por dónde va hoy su luz',
     'ficha.anterior': 'Suceso anterior',
     'ficha.siguiente': 'Suceso siguiente',
     'ficha.red': 'La fuente da una cifra redonda, sin margen: el que se dibuja es el de su redondeo.',

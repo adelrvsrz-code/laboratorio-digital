@@ -199,11 +199,13 @@ const T = {
     /* La lectura de la sala 1. El titular dice qué Tierra llega, con su margen o su nivel; hay uno por cada manera de saber la
        distancia (medida, cambiante, en debate, de modelo, o elegida con la regla) y de cada uno, una versión breve (…B) para
        donde solo hay un renglón. a: «A la Luna»; de: «de hace 1,28 segundos»; n: el nombre corto; t: la fecha sola */
+    /* el punto final de una frase que acaba en una fecha: si es de antes de Cristo, el de «a. C.» es también el de la frase */
+    punto: s => /\.$/.test(s) ? s : s + '.',
     luzMed: (a, de, m) => `${a} llega hoy la Tierra ${de}, ± ${m}.`,
     breve: (n, s) => `${n}: ${s}`,
     luzMedB: (t, m) => `${t}, ± ${m}.`,
-    luzLejos: (a, de) => `${a} llega hoy la Tierra ${de}.`,
-    luzLejosB: de => `la Tierra ${de}.`,
+    luzLejos: (a, de) => T.f.punto(`${a} llega hoy la Tierra ${de}`),
+    luzLejosB: de => T.f.punto(`la Tierra ${de}`),
     luzVar: (a, de) => `${a} llega hoy la Tierra ${de}, según el día.`,
     luzVarB: t => `${t}, según el día.`,
     luzVarC: (a, de, lo, hi) => `${a} llega hoy la Tierra ${de}; según el día, entre ${lo} y ${hi}.`,
@@ -213,17 +215,27 @@ const T = {
     luzDebB: (t, o) => `${t} o ${o}, en debate.`,
     luzMod: (a, de) => `${a} llega hoy la Tierra ${de}, según el modelo del universo.`,
     luzModB: t => `${t}, según el modelo.`,
-    luzLibre: (a, de) => `${a} llega hoy la Tierra ${de}.`,
-    luzLibreB: t => `${t}.`,
+    luzLibre: (a, de) => T.f.punto(`${a} llega hoy la Tierra ${de}`),
+    luzLibreB: t => T.f.punto(`${t}`),
     sinTierra: a => `${a} no ha llegado nada de la Tierra, según el modelo del universo.`,
     sinTierraB: () => `nada de la Tierra, según el modelo.`,
     /* y el detalle. Los nombres de los sucesos son los de «Hace cuánto» y van como títulos, sin comillas */
-    luzMargen: (lo, hi) => `Con el margen de su distancia, llega la Tierra de entre ${lo} y ${hi}.`,
+    luzMargen: (lo, hi) => T.f.punto(`Con el margen de su distancia, llega la Tierra de entre ${lo} y ${hi}`),
     luzDentro: n => `Dentro de ese margen cae la luz de un suceso (${n}): puede haber pasado ya por allí o estar al llegar.`,
     luzPasa: n => `Por allí pasa hoy la luz de un suceso: ${n}.`,
     luzYa: (n, c) => `Lo último cuya luz ha visto pasar: ${n} (${c}).`,
     luzAun: (n, c, falta) => `Lo siguiente en llegar: ${n} (${c}), dentro de ${falta}.`,
     luzAunNo: (n, c) => `Lo siguiente en llegar: ${n} (${c}).`,
+    /* del suceso cuya luz se sigue (#luz&suceso=…), cuando su casilla es la de un lugar y su luz no cae en el margen de ese lugar */
+    sucYa: (n, c) => `Por allí ya ha pasado la luz de un suceso: ${n} (${c}).`,
+    sucAun: (n, c, falta) => `Allí no ha llegado todavía la luz de un suceso: ${n} (${c}); llegará dentro de ${falta}.`,
+    sucAunNo: (n, c) => `Allí no ha llegado todavía la luz de un suceso: ${n} (${c}).`,
+    /* y lo del suceso seguido en menos palabras, con los mismos datos: va donde la frase larga no cabe detrás del titular */
+    luzDentroB: n => `En ese margen, ${n}: ha pasado ya o está al llegar.`,
+    luzPasaB: n => `Pasa hoy por allí: ${n}.`,
+    sucYaB: (n, c) => `Ya ha pasado por allí: ${n} (${c}).`,
+    sucAunB: (n, c, falta) => `Aún no ha llegado allí: ${n} (${c}); llegará dentro de ${falta}.`,
+    sucAunNoB: (n, c) => `Aún no ha llegado allí: ${n} (${c}).`,
     luzEstira: (t, d) => `Esa luz ha viajado ${t} y el sitio está hoy a ${d}: el universo se ha estirado por el camino.`,
     luzSol: d => `La luz del nacimiento del sistema solar va hoy por ${d}: lo que llega más lejos salió de aquí antes.`,
     luzBorde: t => `La luz que nos llega de allí salió hace ${t}, al poco de empezar todo.`,

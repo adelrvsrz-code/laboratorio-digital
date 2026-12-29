@@ -99,6 +99,8 @@ const T = {
     'ayuda.ri': 'Recorrido guiado; fuera de la pantalla',
     'ayuda.cerrar': 'Cerrar ventanas y el recorrido',
     'ayuda.rigor': 'Qué es exacto y qué no. Todo lo que se dibuja sale de una sola constante, la velocidad de la luz, con fórmulas exactas. En el dibujo de los relojes la luz tarda más de un segundo en ir y volver: sería un reloj enorme; las proporciones sí son las de verdad, incluido lo que se estrecha el reloj que pasa. El viaje de la sala 2 es ideal: la nave alcanza su velocidad al instante y da la vuelta en seco. Nadie sabe construir una nave así. El experimento sí está hecho, con partículas. Junto a cada cifra, la lectura dice «Calculado» si sale de la fórmula, y «Calculado y medido» si además la ha confirmado, a esa velocidad, un experimento de los que cuentan las notas.',
+    'ayuda.mirada': 'Lo que cada gemelo ve del otro es luz que salió antes. Qué Tierra llega hoy a cada distancia, y qué haría falta para verla, está en otra exposición:',
+    'ayuda.mirada.ver': 'Qué verían hoy de nosotros',
   },
 
   f: {

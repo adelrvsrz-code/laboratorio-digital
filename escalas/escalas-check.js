@@ -10,8 +10,8 @@ const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
 
 /* 1. catálogo, reinos e iconos */
 const ctx = {}; vm.createContext(ctx);
-vm.runInContext(read('escalas-data.js') + '\n' + read('escalas-imagenes.js') + '\n' + read('../base/base-azar.js') + '\n' + read('escalas-icons.js') + '\nthis.OBJECTS=OBJECTS;this.CATS=CATS;this.REALMS=REALMS;this.ICON=ICON;this.IMAGENES=IMAGENES;', ctx);
-const { OBJECTS, CATS, REALMS, ICON, IMAGENES } = ctx;
+vm.runInContext(read('escalas-data.js') + '\n' + read('escalas-imagenes.js') + '\n' + read('../base/base-azar.js') + '\n' + read('escalas-icons.js') + '\nthis.OBJECTS=OBJECTS;this.CATS=CATS;this.REALMS=REALMS;this.ICON=ICON;this.IMAGENES=IMAGENES;this.MIRADA=MIRADA;', ctx);
+const { OBJECTS, CATS, REALMS, ICON, IMAGENES, MIRADA } = ctx;
 const sorted = OBJECTS.slice().sort((a, b) => a.s - b.s);
 const ids = new Set();
 for (const o of OBJECTS) {
@@ -218,10 +218,39 @@ const pesoTotal = pesos.reduce((s, p) => s + p[1], 0), pesoMedio = pesos.length 
 if (pesoMedio > TOPE.media * 1024) fail(`las imágenes pesan ${(pesoMedio / 1024).toFixed(1)} KB de media y el tope es ${TOPE.media}`);
 for (const o of OBJECTS) if (IMAGENES[o.id] && ICON.glow(o.i) && !(Math.abs(IMAGENES[o.id].r[0] + IMAGENES[o.id].r[2] / 2 - 50) < 2 && Math.abs(IMAGENES[o.id].r[1] + IMAGENES[o.id].r[3] / 2 - 50) < 2)) fail('imagen', o.id + ':', 'lleva resplandor y no está centrada en su cuadro');
 
+/* Los objetos que son también un lugar de «Qué verían hoy de nosotros» (MIRADA): son los tecleados aquí; cada enlace lleva a un
+   lugar que aquella exposición entiende, y ninguno al de partida, que en un enlace no se nombra; y un objeto que es una distancia
+   mide lo que hay hasta el lugar con que se enlaza, con un 2 % de margen (la que más se aparta es la de Andrómeda: 2,37e22 m aquí
+   y 761 kpc allí, un 0,9 %). Lo que se lee en el enlace, en cada idioma, más abajo, con los textos */
+const DESDE = require('../mirada/mirada-partes.js').desde;
+{
+  const N = require('../notas/notas-lib.js'), M = N.datos().EXPOS.mirada, x = N.expo('mirada'), mir = {}; vm.createContext(mir);
+  vm.runInContext(['../base/base-cosmos.js', '../mirada/mirada-mat.js', '../mirada/mirada-data.js'].map(read).join('\n;') + '\n;this.LUGARES = LUGARES; this.K = MIRADA;', mir);
+  const DEBE = { luna: 'luna', 'tierra-luna': 'luna', marte: 'marte', jupiter: 'jupiter', neptuno: 'neptuno', sol: 'sol', ua: 'sol', 'dia-luz': 'voyager', proxima: 'proxima', sirio: 'sirio', betelgeuse: 'betelgeuse', orion: 'orion',
+    sgra: 'centro', 'nube-magallanes': 'nube', andromeda: 'andromeda', 'dist-andromeda': 'andromeda', virgo: 'virgo', universo: 'borde' };
+  const DISTANCIAS = ['tierra-luna', 'ua', 'dia-luz', 'proxima', 'dist-andromeda'], { C, DIA, PC } = mir.K, inicial = DESDE('es').inicial;
+  const metros = g => g.km ? g.km[1] * 1e3 : g.dias != null ? g.dias * DIA * C : g.plx != null ? 1e3 / g.plx * PC : g.pc != null ? g.pc * PC : NaN;
+  if (JSON.stringify(Object.entries(MIRADA || {}).sort()) !== JSON.stringify(Object.entries(DEBE).sort())) fail('los objetos que enlazan con «Qué verían hoy de nosotros» (MIRADA, en escalas-data.js) no son los tecleados en esta comprobación');
+  for (const [id, lugar] of Object.entries(MIRADA || {})) {
+    const o = OBJECTS.find(q => q.id === id), g = mir.LUGARES.find(q => q.id === lugar);
+    if (!o) { fail('MIRADA: «' + id + '» no es un objeto del catálogo'); continue; }
+    if (!g || lugar === inicial || !M.vale(x, 'luz&lugar=' + lugar)) fail('MIRADA: el enlace de', id, 'no lleva a un lugar que «Qué verían hoy de nosotros» entienda:', lugar);
+    else if ((o.k === 'd') !== DISTANCIAS.includes(id)) fail('MIRADA:', id, o.k === 'd' ? 'es una distancia y esta comprobación no la tiene por tal' : 'no es una distancia y esta comprobación la tiene por tal');
+    else if (o.k === 'd' && !(Math.abs(o.s / metros(g) - 1) < .02)) fail('MIRADA:', id, 'mide', o.s, 'm y hasta', lugar, 'hay', metros(g), 'm: se apartan más de un 2 %');
+  }
+}
+
 /* 2. plantilla y lógica: qué textos piden */
 const tpl = read('escalas-template.html'), app = read('escalas-app.js');
 if (!/window\.FOTO\s*=/.test(app) || !/FOTO\("/.test(read('escalas-build.js'))) fail('el ensamblado entrega cada imagen con FOTO(id, base64) y escalas-app.js tiene que definirla');
-for (const m of ['CSS', 'BASE', 'TEXTOS', 'DATA', 'ICONS', 'APP', 'FOTOS']) if (tpl.split('{{' + m + '}}').length !== 2) fail('la plantilla debe tener una vez el marcador', m);
+for (const m of ['CSS', 'BASE', 'TEXTOS', 'DATA', 'MIRADA', 'ICONS', 'APP', 'FOTOS']) if (tpl.split('{{' + m + '}}').length !== 2) fail('la plantilla debe tener una vez el marcador', m);
+/* el enlace con «Qué verían hoy de nosotros»: la dirección la pone el ensamblado, que también trae de allí cómo se dice «desde» cada lugar, antes de la lógica */
+{
+  const build = read('escalas-build.js'), o = ['DATA', 'MIRADA', 'APP'].map(k => tpl.indexOf('{{' + k + '}}'));
+  if (o.some((v, i) => i && v < o[i - 1])) fail('la plantilla debe cargar DATA, MIRADA y APP en ese orden');
+  if (tpl.split('{{EXPO:mirada}}').length !== 2 || !tpl.includes('<p class="p-luz"><span id="p-light"></span><span id="p-otra" hidden> <a id="p-mirada" href="{{EXPO:mirada}}"></a></span></p>') || !build.includes("vecinas: ['mirada']") || !build.includes("MIRADA: require('../mirada/mirada-partes.js').desdeJs,")) fail('la plantilla debe enlazar una vez con «Qué verían hoy de nosotros», en la ficha, y escalas-build.js declararla vecina y pedirle cómo dice «desde» cada lugar');
+  if (!/const MIRADA_BASE = \$\('#p-mirada'\)\.getAttribute\('href'\);/.test(app) || !/const lugar = Object\.prototype\.hasOwnProperty\.call\(MIRADA, o\.id\) \? MIRADA\[o\.id\] : ''/.test(app) || !/\$\('#p-otra'\)\.hidden = !de;/.test(app) || !/\$\('#p-mirada'\)\.href = MIRADA_BASE \+ '#luz&lugar=' \+ lugar;/.test(app)) fail('escalas-app.js ya no compone el enlace con «Qué verían hoy de nosotros» a partir de MIRADA y de DESDE_LUGAR: revisar esta comprobación');
+}
 if (!tpl.includes('<html lang="{{LANG}}">')) fail('la plantilla debe declarar el idioma con el marcador LANG');
 /* Un toque en el visor abre la ficha al levantar el dedo, y en una pantalla táctil el navegador manda después un «mousedown»
    y un «click» al mismo punto, que caen en la ficha recién abierta. El toque que la abre apunta la hora; el visor anula en
@@ -297,7 +326,7 @@ const base = {}; vm.createContext(base);
 vm.runInContext(fs.readFileSync(path.join(here, '..', 'base', 'base-fmt.js'), 'utf8') + '\nthis.BASEFMT = BASEFMT;', base);
 const langs = fs.readdirSync(here).map(f => (f.match(/^escalas-textos\.([a-z]{2})\.js$/) || [])[1]).filter(Boolean).sort((a, b) => (b === 'es') - (a === 'es') || a.localeCompare(b));
 if (langs[0] !== 'es') fail('falta escalas-textos.es.js');
-const texts = {}, summary = [], figSummary = [];
+const texts = {}, summary = [], figSummary = []; let enlaces = 0;
 for (const lang of langs) {
   const file = 'escalas-textos.' + lang + '.js', T = texts[lang] = loadTexts(path.join(here, file)), ref = texts.es;
   const err = (...a) => fail(file + ':', ...a);
@@ -331,6 +360,10 @@ for (const lang of langs) {
     if (!svg.startsWith('<svg') || !svg.endsWith('</svg>') || /NaN|undefined/.test(svg)) err('SVG defectuoso en', o.id);
   }
   for (const id of Object.keys(T.obj)) if (!ids.has(id)) err('objeto que no está en el catálogo:', id);
+  /* lo que se lee en el enlace de cada objeto que es un lugar de «Qué verían hoy de nosotros»: empieza por cómo dice ella «desde» ese lugar, sigue
+     con el nombre que ella se da en este idioma (en minúscula, tras los dos puntos) y no es una frase con punto */
+  { const de = DESDE(lang).lugares, otra = loadTexts(path.join(here, '..', 'mirada', 'mirada-textos.' + lang + '.js')).ui.titulo, cola = ': ' + otra.charAt(0).toLocaleLowerCase(lang) + otra.slice(1);
+    for (const [id, lugar] of Object.entries(MIRADA || {})) { const t = de[lugar] && typeof T.f.fichaMirada === 'function' ? T.f.fichaMirada(de[lugar]) : ''; str(t, 'el enlace de ' + id + ' con «Qué verían hoy de nosotros»', 20); if (t && (t !== de[lugar] + cola || t.length > 90)) err('el enlace de', id, 'con «Qué verían hoy de nosotros» debería ser «' + de[lugar] + cola + '» y es', '«' + t + '»'); enlaces++; } }
   if (ref && T !== ref) {
     if (!same(Object.keys(T.ui), Object.keys(ref.ui))) err('ui no tiene las mismas claves que el español:', Object.keys(ref.ui).filter(k => !(k in T.ui)).concat(Object.keys(T.ui).filter(k => !(k in ref.ui))).join(', '));
     if (!same(Object.keys(T.f), Object.keys(ref.f))) err('f no tiene las mismas frases que el español');
@@ -352,6 +385,7 @@ console.log('objetos:', OBJECTS.length, cats);
 const kb = n => (n / 1024).toFixed(1).replace('.', ','), mayor = pesos.slice().sort((a, b) => b[1] - a[1])[0];
 console.log(`imágenes: ${pesos.length}, ${kb(pesoTotal)} KB (${kb(pesoMedio)} de media; la mayor, ${mayor ? mayor[0] + ', ' + kb(mayor[1]) : '—'})`);
 if (salen.length) console.log('  se salen de su cuadro más de un 25 % del lado:', salen.sort((a, b) => b[1] - a[1]).map(([id, v]) => `${id} ${Math.round(v)} %`).join(', '));
+console.log(`enlaces con «Qué verían hoy de nosotros»: ${Object.keys(MIRADA || {}).length} objetos, ${enlaces} rótulos en ${langs.length} idiomas`);
 console.log('textos:', summary.join(', '));
 if (figSummary.length) console.log('cifras:', figSummary.join(', '));
 console.log(bad ? `PROBLEMAS: ${bad}` : 'sin problemas');

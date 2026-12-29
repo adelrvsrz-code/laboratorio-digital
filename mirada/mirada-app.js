@@ -226,11 +226,12 @@ function conD(x, A) {
 /* ---------- estado ---------- */
 /* Lo que guarda la página son casillas. i, la de la distancia, que es la misma en las tres salas. Sala 2: cosa, lo que se
    mira; justo, si el espejo es el que hace falta para distinguirlo desde ahí, y d, la casilla del espejo cuando no lo es.
-   mio, lo que había al abrir el recorrido; hash y todo, lo que dice la dirección y lo que se guarda con ella; dicho, lo
-   último que se ha dicho en voz alta, o está por decir. */
+   suc, el suceso cuya luz se sigue: lo pone un enlace (#luz&suceso=luna69, el de su ficha en «Hace cuánto») y lo quita mover
+   la regla. mio, lo que había al abrir el recorrido; hash y todo, lo que dice la dirección y lo que se guarda con ella;
+   dicho, lo último que se ha dicho en voz alta, o está por decir. */
 const S = {
   W: 1, H: 1, mob: false, low: false, vista: VISTAS[0],
-  i: CAS[INICIAL.lugar], cosa: INICIAL.cosa, justo: INICIAL.justo, d: MIRADA.casilla(INICIAL.d, ESPEJOS),
+  i: CAS[INICIAL.lugar], suc: null, cosa: INICIAL.cosa, justo: INICIAL.justo, d: MIRADA.casilla(INICIAL.d, ESPEJOS),
   paso: -1, mio: null, dirty: true, guardar: 0, listo: false, hash: null, todo: null, voz: 0, dicho: '',
   cajas: [0, 0], remide: 0,                 /* dónde acababa la cabecera y empezaba el pie en la última medida */
 };
@@ -265,11 +266,13 @@ function distancias(p) {
   return { l: c, c };
 }
 /* Qué pasa allí con la luz de cada suceso: dentro, los que caen en el margen de la distancia (o, en una casilla sin margen,
-   en la casilla); ya, el último cuya luz ha pasado entera; aun, el siguiente en llegar */
+   en la casilla); ya, el último cuya luz ha pasado entera; aun, el siguiente en llegar. k: el suceso cuya luz se sigue
+   (S.suc), que va el primero de los de dentro; su casilla puede ser la de un lugar con un margen más estrecho que ella, y
+   entonces su luz puede no haber llegado aún (lado −1) o haber pasado ya entera (lado 1). */
 function llegadas(A) {
-  const h = REGLA.paso / 2, a = A.p ? L10(A.dlo) : A.lx - h, b = A.p ? L10(A.dhi) : A.lx + h;
-  const dentro = SUC.filter(e => e.lj <= b && e.lv >= a).sort((x, y) => x.prio - y.prio || Math.abs(x.lx - A.lx) - Math.abs(y.lx - A.lx));
-  return { dentro, ya: SUC.find(e => e.lj > b) || null, aun: [...SUC].reverse().find(e => e.lv < a) || null };
+  const h = REGLA.paso / 2, a = A.p ? L10(A.dlo) : A.lx - h, b = A.p ? L10(A.dhi) : A.lx + h, k = SUCD[S.suc] || null;
+  const dentro = SUC.filter(e => e.lj <= b && e.lv >= a).sort((x, y) => (y === k) - (x === k) || x.prio - y.prio || Math.abs(x.lx - A.lx) - Math.abs(y.lx - A.lx));
+  return { dentro, ya: SUC.find(e => e.lj > b) || null, aun: [...SUC].reverse().find(e => e.lv < a) || null, k, lado: !k || dentro[0] === k ? 0 : k.lj > b ? 1 : -1 };
 }
 /* Lo que da el espejo elegido desde donde se está, con lo que el universo se ha estirado por el camino (A.z). j: el justo
    para lo que se mira (jT, para ver redonda la Tierra; jC, para separar el detalle). El justo y los espejos con nombre son dueños de su casilla: en ella el diámetro es el suyo. Dm,
@@ -439,7 +442,7 @@ const marca = (x, y, col) => { punto(x, y, 6.5, FONDO); punto(x, y, 4.5, col); }
 
 /* Sala 1: la regla de dos caras, que se desliza bajo una línea quieta. Arriba, lo que llega al sitio de la línea. */
 function dibLuz() {
-  const o = L.luz, A = D.A, R = D.R, { xL, xR } = G, { xc, yEje, yTop } = o, X = lx => xc + (lx - V.x) * o.ppd, w = xR - xL;
+  const o = L.luz, A = D.A, R = D.R, k = D.Q.k, { xL, xR } = G, { xc, yEje, yTop } = o, X = lx => xc + (lx - V.x) * o.ppd, w = xR - xL;
   /* el titular: el sitio, qué llega y su margen o su nivel */
   const hh = yTop - G.top, conB = hh >= 150, px0 = Math.round(clamp(hh * .19, 19, S.mob ? 32 : 46)), z = [xL, G.top, xR, yTop + 2];
   let y = G.top + Math.max(0, (hh - (20 + (conB ? 18 : 0) + px0 + 24)) / 2) + 14;
@@ -478,18 +481,21 @@ function dibLuz() {
     if (q.es) puestos.push([xc - 5, zl[1], xc + 5, zl[3]]);      /* los demás no se escriben encima de la línea */
   }
   if (!A.p) puestos.push([xc - 5, zl[1], xc + 5, zl[3]]);
-  /* los sucesos, por debajo: una banda tan ancha como el margen de su fecha, donde va hoy su luz */
+  /* los sucesos, por debajo: una banda tan ancha como el margen de su fecha, donde va hoy su luz. El que se sigue (k) va
+     más marcado, y su nombre, el primero y como el del lugar en que se está */
   const yS0 = yEje + 25, zs = [xL, yEje + 12, xR, yS0 + (o.filasS - 1) * 15 + 5], ysS = Array.from({ length: o.filasS }, (_, k) => yS0 + k * 15), suc = [];
   ctx.fillStyle = C_SUCESO;
   for (const e of SUC) {
     const a = X(e.lj), b = X(e.lv), x = X(e.lx); if (b < xL - 40 || a > xR + 40) continue;
     const a0 = Math.max(xL, Math.min(a, x - 1)), a1 = Math.min(xR, Math.max(b, x + 1));
-    ctx.globalAlpha = .7; if (a1 > a0) ctx.fillRect(a0, yEje + 4, a1 - a0, 6); ctx.globalAlpha = 1;
-    suc.push({ e, x: clamp(x, a0, a1), pr: e.prio * 10 + Math.abs(e.lx - V.x) });
+    ctx.globalAlpha = e === k ? 1 : .7; if (a1 > a0) ctx.fillRect(a0, yEje + 4, a1 - a0, 6); ctx.globalAlpha = 1;
+    suc.push({ e, x: clamp(x, a0, a1), es: e === k, pr: e.prio * 10 + Math.abs(e.lx - V.x) });
   }
+  suc.sort((a, b) => (b.es - a.es) || a.pr - b.pr);
+  const nombre = q => rotulo(q.e.n, q.x, ysS, { px: 11.5, peso: q.es ? 700 : 500, col: q.es ? TINTA : C_SUCESO, zona: zs }, q.e.i);
+  if (suc.length && suc[0].es) nombre(suc.shift());      /* antes que nada de esa cara: a quien llega por su enlace no se le queda sin escribir, ni con una sola fila */
   if (xh > xL + 2 && xh < xR - 2) escribeUna([T.ui['cv.hasta'], T.ui['cv.hasta.c']].map(s => s), 0, 0, { prueba: true }), rotulo(T.ui['cv.hasta'], xh, ysS, { px: 11.5, col: C_MOD, zona: zs }, Math.min(TOPE, MIRADA.casilla(L10(K.sucesos), REGLA))) || rotulo(T.ui['cv.hasta.c'], xh, ysS, { px: 11.5, col: C_MOD, zona: zs }, Math.min(TOPE, MIRADA.casilla(L10(K.sucesos), REGLA)));
-  suc.sort((a, b) => a.pr - b.pr);
-  for (const q of suc) rotulo(q.e.n, q.x, ysS, { px: 11.5, col: C_SUCESO, zona: zs }, q.e.i);
+  for (const q of suc) nombre(q);
   /* las cifras de la escala, las más cercanas a la línea primero; y qué es cada cara de la regla */
   if (o.escala) for (const m of marcas.sort((a, b) => Math.abs(a.lx - V.x) - Math.abs(b.lx - V.x))) escribe(m.s, m.x, o.yBase - 4, { px: 10.5, col: 'rgba(153,162,204,.78)', al: 'center' });
   if (o.ley) {      /* qué es cada cara: los lugares, a un lado de la línea; los sucesos, al otro */
@@ -741,8 +747,10 @@ function aLaVista(c) {
 }
 
 /* La lectura, frase a frase y de más a menos necesaria. La primera es el titular, con lo principal de la escena y su margen o
-   su nivel. En `breve` queda lo que se dice donde no cabe ni el titular, con la misma cifra y el mismo nivel. */
+   su nivel. En `breve` queda lo que se dice donde no cabe ni el titular, con la misma cifra y el mismo nivel. Y en `pares`,
+   las frases que traen su versión corta, [larga, corta], con lo mismo en menos palabras: va donde la larga no cabe. */
 let breve = [];
+const pares = [];
 /* con el nombre del sitio delante, de la más larga a la más corta; y la última, además, sin él: lo dice el dibujo */
 const mayus = x => x.charAt(0).toLocaleUpperCase(T.lang) + x.slice(1), br = (n, ...cuerpos) => [...cuerpos.map(c => T.f.breve(n, c)), mayus(cuerpos[cuerpos.length - 1])];
 const donde = A => A.p ? T.lugares[A.p.id] : { a: T.f.aDist(dist(A.d)), de: T.f.desdeDist(dist(A.d)), b: T.f.nDist(dist(A.d)), n: T.f.nDist(dist(A.d)) };
@@ -764,14 +772,19 @@ function lecLuz() {
     else { breve = br(w.b, T.f.luzMedB(g, f.m)); s.push(T.f.luzMed(w.a, f.f, f.m)); }
   } else if (f.clase === 'mod') { breve = br(w.b, T.f.luzModB(g)); s.push(T.f.luzMod(w.a, f.f)); }
   else { breve = br(w.b, T.f.luzLibreB(g)); s.push(T.f.luzLibre(w.a, f.f)); }
-  /* el detalle: de dónde sale la duda, qué luz pasa por allí y cuál está por llegar */
+  /* el detalle: de dónde sale la duda, qué luz pasa por allí y cuál está por llegar. Si se sigue la luz de un suceso (k), lo
+     suyo va delante, tras el titular y sus dos años: que pasa por allí, que ya ha pasado o lo que le falta para llegar */
+  const e = Q.dentro[0], k = Q.k, margen = !!p && p.dhi > p.dlo * 1.0001, pasa = e ? (margen ? T.f.luzDentro(e.n) : T.f.luzPasa(e.n)) : '';
+  const suya = (larga, corta) => { pares.push([larga, corta]); s.push(larga); };      /* lo del suceso seguido cabe casi siempre: trae su versión corta */
   if (f.clase === 'med' && f.r) s.push(T.f.luzMargen(f.r[0], f.r[1]));
+  if (k && Q.lado > 0) suya(T.f.sucYa(k.n, cuando(k)), T.f.sucYaB(k.n, cuando(k)));
+  else if (k && Q.lado < 0) { const falta = porLlegar(A, f.q, k), c = cuando(k); if (falta) suya(T.f.sucAun(k.n, c, falta), T.f.sucAunB(k.n, c, falta)); else suya(T.f.sucAunNo(k.n, c), T.f.sucAunNoB(k.n, c)); }
+  else if (k) suya(pasa, margen ? T.f.luzDentroB(k.n) : T.f.luzPasaB(k.n));
   if (f.clase === 'deb') { const o = p.otra, t = T.lugares[p.id]; s.push(t.dos({ a: dist(p.d), alo: dist(MIRADA.medida(p.g, HOY)[0]), ahi: dist(MIRADA.medida(p.g, HOY)[2]), b: dist(o.d), blo: dist(o.dlo), bhi: dist(o.dhi) })); }
   if (A.modelo) s.push(T.f.luzEstira(anos(A.t), dist(A.d)));
-  const e = Q.dentro[0];
-  if (e) s.push(p && p.dhi > p.dlo * 1.0001 ? T.f.luzDentro(e.n) : T.f.luzPasa(e.n));
-  if (Q.ya && (!e || s.length < 3)) s.push(T.f.luzYa(Q.ya.n, cuando(Q.ya)));
-  if (Q.aun) { const falta = porLlegar(A, f.q, Q.aun); s.push(falta ? T.f.luzAun(Q.aun.n, cuando(Q.aun), falta) : T.f.luzAunNo(Q.aun.n, cuando(Q.aun))); }
+  if (e && !(k && !Q.lado)) s.push(pasa);
+  if (Q.ya && Q.ya !== k && (!e || s.length < 3)) s.push(T.f.luzYa(Q.ya.n, cuando(Q.ya)));
+  if (Q.aun) { if (Q.aun !== k) { const falta = porLlegar(A, f.q, Q.aun); s.push(falta ? T.f.luzAun(Q.aun.n, cuando(Q.aun), falta) : T.f.luzAunNo(Q.aun.n, cuando(Q.aun))); } }
   else if (!e) s.push(T.ui['lec.todo']);
   return s;
 }
@@ -807,7 +820,7 @@ function lecPunto() {
   for (const q of D.P) if (q.v === 'lejos') s.push(T.f.puntoLejos(nom(q).El, dist(q.s.alcance), !!nom(q).pl));
   return s;
 }
-function lectura() { const s = S.vista === 'luz' ? lecLuz() : S.vista === 'espejo' ? lecEspejo() : lecPunto(); breve = breve.map(prose); return s.map(prose); }
+function lectura() { pares.length = 0; const s = S.vista === 'luz' ? lecLuz() : S.vista === 'espejo' ? lecEspejo() : lecPunto(); breve = breve.map(prose); cortas = new Map(pares.map(q => q.map(prose))); return s.map(prose); }
 /* Lo que está en el dibujo y no en la lectura ni en los controles, para quien no lo ve: en la sala 1, los lugares de al lado
    y las marcas del final de la regla; en la 2, los dos espejos justos y lo que abarca la ventana; en la 3, cada señal con su
    veredicto. Es lo mismo en todas las pantallas, aunque en alguna no quepa su rótulo. */
@@ -821,20 +834,22 @@ function soloDibujo() {
   return s.map(prose);
 }
 /* La lectura tiene el alto fijo y no se corta a media frase: detrás del titular van, por orden, las frases que caben
-   enteras; si no cabe ni el titular, la breve, y si tampoco, nada: lo que diría está en el dibujo. Para quien usa un lector
-   de pantalla no se pierde nada: lo que no está en la lectura, porque no cabe o porque solo lo dice el dibujo, va detrás de
-   ella en un párrafo que no se ve (#lec-mas), sin repetir nada; y si el recorrido la retira, va ahí entera. */
-let frases = [''], dibujadas = [];
+   enteras, y de la que trae versión corta (cortas), esa, si la larga no cabe; si no cabe ni el titular, la breve, y si
+   tampoco, nada: lo que diría está en el dibujo. Para quien usa un lector de pantalla no se pierde nada: lo que no está en
+   la lectura, porque no cabe o porque solo lo dice el dibujo, va detrás de ella en un párrafo que no se ve (#lec-mas), sin
+   repetir nada (de una frase que está con su versión corta no va la larga, que dice lo mismo); y si el recorrido la retira,
+   va ahí entera. */
+let frases = [''], dibujadas = [], cortas = new Map();
 const masEl = $('#lec-mas'), escribir = l => { txt($('#lec-t'), l[0] || ''); txt($('#lec-d'), l.slice(1).join(' ')); }, sobra = () => lecturaEl.scrollHeight > lecturaEl.clientHeight + 1;
 function ajustarLectura() {
   let l = frases; escribir(l);
   if (sobra()) {
     l = [frases[0]];
-    for (const f of frases.slice(1)) { escribir(l.concat(f)); if (!sobra()) l = l.concat(f); }
+    for (const f of frases.slice(1)) for (const v of cortas.has(f) ? [f, cortas.get(f)] : [f]) { escribir(l.concat(v)); if (!sobra()) { l = l.concat(v); break; } }
     escribir(l);
     if (sobra()) { l = []; for (const b of breve.concat('')) { escribir([b]); if (!sobra()) break; } }
   }
-  const vista = lecturaEl.getClientRects().length ? l : [], mas = frases.filter(f => !vista.includes(f)).concat(dibujadas).join(' ');
+  const vista = lecturaEl.getClientRects().length ? l : [], mas = frases.filter(f => !vista.includes(f) && !(cortas.has(f) && vista.includes(cortas.get(f)))).concat(dibujadas).join(' ');
   masEl.hidden = !mas; txt(masEl, mas);
 }
 /* Lo que se oye es lo que se ve. La región viva se vacía en cuanto algo cambia, dice la lectura entera cuando el cambio se
@@ -870,11 +885,11 @@ function setVista(v) {
 /* ---------- recorrido guiado ---------- */
 /* Cada parada pone su sala y todo lo de ella. Es un paseo: al abrirlo se aparta lo que había (S.mio), que vuelve al cerrarlo
    o al terminarlo; mientras dura no se guarda nada. */
-const SUYO = ['i', 'cosa', 'justo', 'd'];
+const SUYO = ['i', 'suc', 'cosa', 'justo', 'd'];
 function irPaso(k) {
   const p = RECORRIDO[k], t = T.pasos[p.id], nuevo = S.paso < 0;
   if (nuevo) { if (S.guardar) guardar(); S.mio = { vista: S.vista }; for (const q of SUYO) S.mio[q] = S[q]; }
-  S.paso = k; S.i = CAS[p.lugar];
+  S.paso = k; S.i = CAS[p.lugar]; S.suc = null;
   if (p.cosa) S.cosa = p.cosa; if (p.justo != null) S.justo = p.justo; if (p.d != null) S.d = MIRADA.casilla(p.d, ESPEJOS);
   txt($('#c-num'), T.f.paso(k + 1, RECORRIDO.length)); txt($('#c-tit'), t.n); txt($('#c-txt'), prose(texto(t.d)));
   $('#c-prev').disabled = k === 0; txt($('#c-next'), k === RECORRIDO.length - 1 ? T.ui['fin'] : T.ui['siguiente']);
@@ -897,14 +912,17 @@ const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irP
 /* El estado es una cadena: la vista y, tras «&», lo que no vale lo de siempre. Va en el hash (#espejo&lugar=proxima&cosa=tierra),
    con lo de la sala que se ve y nada más; y en localStorage y con la entrada del historial, que no se comparte, con lo de
    las tres (todo): así, al volver o al recargar no se pierde nada. La distancia es de las tres salas: lugar, el del sitio en
-   que se está, o x, la casilla de la regla, en log₁₀ de años luz. En la sala 2: cosa, lo que se mira, y d, el espejo, en
-   log₁₀ de metros; sin d, el espejo es el justo. Lo que va en el enlace es la casilla del mando, no el valor justo que da:
-   quien abre el enlace cae en la misma casilla y ve lo mismo.
+   que se está, o x, la casilla de la regla, en log₁₀ de años luz. En la sala 1 puede ir en su lugar suceso, el de «Hace
+   cuánto» cuya luz se sigue (#luz&suceso=luna69): la casilla es la de por dónde va esa luz el día de la visita, así que el
+   enlace no caduca aunque la luz siga avanzando; en las otras dos salas, y en cuanto se mueve la regla, vuelve a decir la
+   casilla. En la sala 2: cosa, lo que se mira, y d, el espejo, en log₁₀ de metros; sin d, el espejo es el justo. Lo que va en
+   el enlace es la casilla del mando, no el valor justo que da: quien abre el enlace cae en la misma casilla y ve lo mismo.
    Este bloque no toca el documento: mirada-check.js lo ejecuta tal cual para comprobar que un enlace va y vuelve. */
 /* <enlace> */
 function estado(todo) {
   const p = [S.vista], g = EN[S.i];
-  if (g !== INICIAL.lugar) p.push(g ? 'lugar=' + g : 'x=' + MIRADA.enCasilla(S.i, REGLA).toFixed(2));
+  if (S.suc && (todo === true || S.vista === 'luz')) p.push('suceso=' + S.suc);
+  else if (g !== INICIAL.lugar) p.push(g ? 'lugar=' + g : 'x=' + MIRADA.enCasilla(S.i, REGLA).toFixed(2));
   if (todo === true || S.vista === 'espejo') { if (S.cosa !== INICIAL.cosa) p.push('cosa=' + S.cosa); if (!S.justo) p.push('d=' + MIRADA.enCasilla(S.d, ESPEJOS).toFixed(2)); }
   return p.join('&');
 }
@@ -916,12 +934,13 @@ function leer(str) {
   return o;
 }
 /* Un número de un enlace va a la casilla más cercana de su mando; lo que se sale, al extremo, y lo que no es un número, un
-   lugar que no existe y lo de otra sala no cuentan. todo: viene de la memoria o del historial, con lo de las tres salas */
+   lugar o un suceso que no existen y lo de otra sala no cuentan. Un suceso manda sobre un lugar o una casilla que vengan con
+   él: la distancia es la de su luz, el día de la visita. todo: viene de la memoria o del historial, con lo de las tres salas */
 const num = s => /^-?\d+(\.\d+)?$/.test(s || '') ? +s : null;
 function aplicar(o, todo) {
   const esp = todo === true || o.vista === 'espejo', x = num(o.x), d = esp ? num(o.d) : null;
-  S.vista = o.vista;
-  S.i = typeof o.lugar === 'string' && o.lugar in CAS ? CAS[o.lugar] : x !== null ? Math.min(TOPE, MIRADA.casilla(clamp(x, REGLA.min, REGLA.max), REGLA)) : CAS[INICIAL.lugar];
+  S.vista = o.vista; S.suc = (todo === true || o.vista === 'luz') && typeof o.suceso === 'string' && o.suceso in SUCD ? o.suceso : null;
+  S.i = S.suc ? SUCD[S.suc].i : typeof o.lugar === 'string' && o.lugar in CAS ? CAS[o.lugar] : x !== null ? Math.min(TOPE, MIRADA.casilla(clamp(x, REGLA.min, REGLA.max), REGLA)) : CAS[INICIAL.lugar];
   S.cosa = esp && typeof o.cosa === 'string' && o.cosa in TAM ? o.cosa : INICIAL.cosa;
   S.justo = d === null; if (d !== null) S.d = MIRADA.casilla(clamp(d, ESPEJOS.min, ESPEJOS.max), ESPEJOS);
 }
@@ -965,7 +984,7 @@ function frame(t) {
 function ponerX(i, iman) {
   i = clamp(Math.round(i), 0, TOPE);
   if (iman) { let m = null; for (const p of LUG) if (Math.abs(p.i - i) <= 2 && (!m || Math.abs(p.i - i) < Math.abs(m.i - i))) m = p; if (m) i = m.i; }
-  if (i === S.i) return; S.i = i; quitarPista(); recalc();
+  if (i === S.i) return; S.i = i; S.suc = null; quitarPista(); recalc();
 }
 const irLugar = d => { const p = d < 0 ? [...LUG].reverse().find(q => q.i < S.i) : LUG.find(q => q.i > S.i); if (p) ponerX(p.i); };
 /* el espejo, a una casilla: deja de ser el justo, aunque caiga en su casilla */

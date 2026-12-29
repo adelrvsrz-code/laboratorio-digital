@@ -101,9 +101,12 @@
     <button class="chipb" id="fi-ver" type="button">{{t:ficha.ver}}</button>
     <button class="chipb fuerte" id="fi-aqui" type="button">{{t:aqui}}</button>
   </div>
-  <p class="fi-otra" id="fi-otra" hidden><a class="chipb" id="fi-primos" href="{{EXPO:primos}}">{{t:ficha.primos}}</a></p>
-  <p class="fi-otra" id="fi-arbol" hidden><a class="chipb" id="fi-abuelos" href="{{EXPO:abuelos}}" title="{{t:ficha.abuelos}}"></a></p>
-  <p class="fi-otra" id="fi-gas" hidden><a class="chipb" id="fi-co2" href="{{EXPO:co2}}" title="{{t:ficha.co2}}"></a></p>
+  <div class="fi-otras">
+    <p class="fi-otra" id="fi-otra" hidden><a class="chipb" id="fi-primos" href="{{EXPO:primos}}">{{t:ficha.primos}}</a></p>
+    <p class="fi-otra" id="fi-arbol" hidden><a class="chipb" id="fi-abuelos" href="{{EXPO:abuelos}}" title="{{t:ficha.abuelos}}"></a></p>
+    <p class="fi-otra" id="fi-gas" hidden><a class="chipb" id="fi-co2" href="{{EXPO:co2}}" title="{{t:ficha.co2}}"></a></p>
+    <p class="fi-otra" id="fi-luz" hidden><a class="chipb" id="fi-mirada" href="{{EXPO:mirada}}" title="{{t:ficha.mirada}}">{{t:ficha.luz}}</a></p>
+  </div>
 </dialog>
 
 <dialog id="d-buscar" class="buscar" aria-label="{{t:buscar}}">
@@ -160,6 +163,9 @@
 </script>
 <script>
 {{A_LA_VEZ}}
+</script>
+<script>
+{{LUZ_HOY}}
 </script>
 <script>
 {{APP}}

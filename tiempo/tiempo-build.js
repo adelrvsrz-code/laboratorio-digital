@@ -12,11 +12,13 @@ require('../base/base-build.js').buildAll({
     BASE: ['../base/base-fmt.js', '../base/base-idioma.js', '../base/base-errores.js'],
     MAT: 'tiempo-mat.js', DATA: 'tiempo-data.js', APP: 'tiempo-app.js',
     A_LA_VEZ: require('../mientras/mientras-partes.js').aLaVez,      /* quién había a la vez que cada suceso de historia escrita, en otros lugares */
+    LUZ_HOY: require('../mirada/mirada-partes.js').luzHoy,           /* los sucesos cuya luz sigue «Qué verían hoy de nosotros» */
   },
   names: { es: 'hace-cuanto', en: 'how-long-ago' },             /* archivo en dist/ */
   routes: { es: 'hace-cuanto/', en: 'en/how-long-ago/' },       /* ruta pública */
   notas: 'tiempo',
   /* la ficha de algunos sucesos enlaza con «Todos somos primos», con «El árbol que no cabe», con «Cuánto tarda en irse el CO₂»
-     (PRIMOS, ABUELOS y CO2, en tiempo-data.js) y, la de los de historia escrita, con «Mientras tanto» */
-  vecinas: ['primos', 'abuelos', 'co2', 'mientras'],
+     (PRIMOS, ABUELOS y CO2, en tiempo-data.js); la de los de historia escrita, con «Mientras tanto», y la de los de desde que
+     hay sistema solar, con «Qué verían hoy de nosotros» */
+  vecinas: ['primos', 'abuelos', 'co2', 'mientras', 'mirada'],
 }, process.argv.slice(2));

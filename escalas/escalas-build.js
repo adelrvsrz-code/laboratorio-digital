@@ -27,9 +27,12 @@ require('../base/base-build.js').buildAll({
     BASE: ['../base/base-fmt.js', '../base/base-idioma.js', '../base/base-errores.js'],
     DATA: ['escalas-data.js', 'escalas-imagenes.js'], ICONS: ['../base/base-azar.js', 'escalas-icons.js'], APP: 'escalas-app.js',
     FOTOS: fotos,
+    /* cómo dice «Qué verían hoy de nosotros» «desde» cada uno de sus lugares, para el enlace de la ficha: se lee de sus textos al ensamblar */
+    MIRADA: require('../mirada/mirada-partes.js').desdeJs,
   },
   names: { es: 'ordenes-de-magnitud', en: 'orders-of-magnitude' },                  /* archivo en dist/ */
   routes: { es: 'ordenes-de-magnitud/', en: 'en/orders-of-magnitude/' },            /* ruta pública */
   notas: 'escalas',                                                                 /* su id en notas/notas-data.js */
   partes: 'obj',                                                                    /* un objeto se abre también con el nombre que se lee (base/base-salas.js) */
+  vecinas: ['mirada'],                                                              /* {{EXPO:mirada}} en la plantilla: la ficha de 18 objetos enlaza con «Qué verían hoy de nosotros» */
 }, process.argv.slice(2));

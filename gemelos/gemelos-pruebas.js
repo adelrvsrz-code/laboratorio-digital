@@ -207,5 +207,20 @@ module.exports = {
       }
       t.exige(hay > 6, `a ${m.ancho} × ${m.alto}, el rayo de luz solo lleva su nombre en ${hay} de diez escenas`, p);
     }))),
+    /* La ayuda acaba con un enlace a «Qué verían hoy de nosotros», que enlaza con esta desde la suya. Es un enlace de verdad (la página reescribe
+       el texto de los párrafos de la ayuda, y con él se lo llevaría), lleva el nombre que la otra exposición se da en este idioma y la abre en
+       ese idioma, en su escena de partida. */
+    'la ayuda enlaza con «Qué verían hoy de nosotros»': t => Promise.all([t.MESA, t.MOVIL].map(m => t.usa(m, { calma: true }, async p => {
+      await t.quieto(p, 300); await t.pulsa(p, '#b-help'); await t.quieto(p, 200);
+      const de = await p.eval(() => { const M = window.__mira, d = M.q('#d-help'), l = M.qq('p.lee a', d), a = l[0]; if (a) a.scrollIntoView({ block: 'center' }); const r = a ? a.getBoundingClientRect() : null, c = d.getBoundingClientRect();
+        return { abierta: d.open, cuantos: l.length, sale: !!a && M.seVe(a) && r.top >= c.top && r.bottom <= c.bottom, dice: a ? M.T(a.innerText) : '', va: a ? a.href : '', parrafo: a ? M.T(a.closest('p').innerText) : '', ultimo: !!a && a.closest('p').nextElementSibling === M.q('#d-help .errores') }; });
+      const en = ` a ${m.ancho} × ${m.alto}`;
+      t.exige(de.abierta && de.cuantos === 1 && de.sale && de.dice.length > 8, `la ayuda no lleva un enlace a la otra exposición${en}: ${de.cuantos} enlaces, «${de.dice}»`, p); if (!de.va) return;
+      t.exige(de.parrafo.endsWith(': ' + de.dice + '.') && de.ultimo, `el enlace no cierra su párrafo, o no es lo último de la ayuda antes del aviso de errores${en}: «${de.parrafo.slice(-120)}»`, p);
+      await p.ir(de.va); await t.quieto(p, 650, 6000);
+      const alli = await p.eval(() => ({ hash: location.hash, lang: document.documentElement.lang, sala: !!window.__mira.q('#t-luz'), titulo: typeof T === 'object' && T.ui ? window.__mira.T(T.ui.titulo) : '', lee: window.__mira.T(window.__mira.q('#lectura') ? window.__mira.q('#lectura').innerText : '') }));
+      t.exige(alli.sala && alli.lang === t.idioma && !alli.hash && alli.lee.length > 20, `el enlace «${de.dice}» lleva a ${de.va}, que queda en «${alli.hash}», en «${alli.lang}»${en}`, p);
+      t.exige(alli.titulo === de.dice, `el enlace se llama «${de.dice}» y la exposición a la que lleva, «${alli.titulo}»${en}`, p);
+    }))),
   },
 };
