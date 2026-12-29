@@ -65,7 +65,7 @@ const suya = q => q.z, delDibujo = q => ms => MAREA.dibujo(q.v, ms);
 /* ---------- estado ---------- */
 /* Sala 1. caer: la manera de mirarla; h: los minutos que lleva cayendo; d: a cuántos km está la Luna. Salas 2 y 3, que comparten
    el puerto y la hora. p: el puerto; t: el instante; vivo: si es el de ahora mismo, que corre solo; mar: la manera de mirar el
-   mapa. juega: si anda solo */
+   mapa. juega: si anda solo; llego: la caída ha llegado sola al final, y desde entonces nadie ha tocado nada */
 const redondo = ms => clamp(round(ms / PASO) * PASO, T0, T1), ahora = () => redondo(Date.now());
 /* Lo que anda da sus cifras a pasos, y el mismo paso en el dibujo, en el pie y en la ficha: si no, en cada sitio se leería una cosa. El tiempo que
    lleva cayendo, como lo da su mando, de cinco en cinco minutos: mientras cae, el siguiente. Y el mes que corre, las del mediodía de cada día */
@@ -73,7 +73,7 @@ const enPasos = h => Math.ceil(h / CAIDA.paso) * CAIDA.paso, alDia = t => S.jueg
 const S = {
   W: 1, H: 1, mob: false, low: false, ancha: false, vista: 'caer',
   caer: INICIAL.caer, h: INICIAL.h, d: INICIAL.d, p: INICIAL.p, t: ahora(), vivo: true, mar: INICIAL.mar,
-  juega: false, ficha: null, raton: null, paso: -1, mio: null, dirty: true, guardar: 0, solo: false, listo: false, hash: null, voz: 0, dicho: '', debe: false, cajas: [0, 0], remide: 0,
+  juega: false, llego: false, ficha: null, raton: null, paso: -1, mio: null, dirty: true, guardar: 0, solo: false, listo: false, hash: null, voz: 0, dicho: '', debe: false, cajas: [0, 0], remide: 0,
 };
 /* Lo que se dibuja, que va detrás de lo que dice el estado hasta alcanzarlo. clava: 1 con la Tierra clavada y 0 suelta; cam: 0 si se
    mira desde fuera y 1 si se mira desde la Tierra; h y d, como arriba; t: el instante; real: 0, el mar del dibujo, y 1, el de verdad */
@@ -591,10 +591,11 @@ function decir(s) {
    dice la altura, que cambia sin parar */
 let lecturaDe = ''; const clavelec = () => { if (S.vista === 'caer') return ''; const q = P(); if (S.vista === 'luna-y-sol') return [S.p, S.juega, floor(local(S.t, q.tz) / DIA)].join(); const d = marea(q, S.t, S.mar === 'dibujo' ? 'dibujo' : 'real'); return [S.p, S.mar, S.juega, d.sube, d.alta && d.alta[0]].join(); };
 /* al cambiar algo: se pone al día la interfaz y se guarda; el dibujo va hacia lo que dice el estado (seguir) */
-/* lo último es volver a medir de cero; con un mando cogido o algo en marcha, al soltarlo o al pararse (base-apriete.js). La hora de ahora mismo, que corre
-   sola, no lo pide: el dibujo no cambia de tamaño sin que nadie toque nada */
-const medirDeCero = BASEAPRIETE(() => { if (S.listo) measure(); }, () => S.juega);
-function recalc() { V.ya = false; S.dirty = true; if (S.listo && !S.solo) quitarPista(); pintar(); guardarLuego(); if (!S.solo) medirDeCero(); }
+/* lo último es volver a medir de cero; con un mando cogido o algo en marcha, al soltarlo o al pararlo (base-apriete.js). Sin que nadie toque nada, el dibujo
+   no cambia de tamaño: la hora de ahora mismo, que corre sola, no lo pide, y la caída que llega sola al final deja el pie como iba, con sitio para lo más
+   largo que ha dicho, hasta el cambio siguiente */
+const medirDeCero = BASEAPRIETE(() => { if (S.listo && !S.llego) measure(); }, () => S.juega);
+function recalc() { S.llego = V.ya = false; S.dirty = true; if (S.listo && !S.solo) quitarPista(); pintar(); guardarLuego(); if (!S.solo) medirDeCero(); }
 /* lo mismo cuando además cambia qué controles hay */
 function rehacer() { pintar(); measure(); recalc(); }
 /* deja todo en su sitio, sin animación */
@@ -753,7 +754,7 @@ const ANDA = { caer: 40, 'luna-y-sol': 96, mar: 2.4 }, RESORTE = { clava: 160, c
 function seguir(dt) {
   const ya = calma.matches && !S.juega; let vivo = false;
   if (S.juega) {
-    vivo = true; if (S.vista === 'caer') { S.h = Math.min(CAIDA.max, S.h + ANDA.caer * dt / 1000); V.h = S.h; if (S.h >= CAIDA.max) { S.juega = false; } }
+    vivo = true; if (S.vista === 'caer') { S.h = Math.min(CAIDA.max, S.h + ANDA.caer * dt / 1000); V.h = S.h; if (S.h >= CAIDA.max) { S.juega = false; S.llego = true; } }
     else { S.t = V.t = S.t + ANDA[S.vista] * HORA * dt / 1000; if (S.t >= T1) { S.t = V.t = T1; parar(); } } pintar();
     if (!S.juega) guardarLuego();
   }
