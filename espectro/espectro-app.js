@@ -429,7 +429,8 @@ function ponHash() { const h = S.sel ? S.sel.id : S.tramo; try { history.replace
 addEventListener('hashchange', () => {
   const { h, o, b } = pide(); if (h && !o && !b) { ponHash(); return; }
   for (const d of document.querySelectorAll('dialog[open]')) d.close();
-  stopTour(true); if (o) select(o, true); else if (b) verBanda(b); else closePanel();
+  /* la dirección de una ficha no dice el zoom: quien llega a ella con la página abierta la ve con el de partida, como en una visita nueva */
+  stopTour(true); if (o) { setP(pPartida()); select(o, true); } else if (b) verBanda(b); else closePanel();
 });
 
 /* ---------- ficha ---------- */
@@ -601,10 +602,12 @@ if (window.ResizeObserver) new ResizeObserver(() => { if ($('.top').offsetHeight
 const letras = () => { wCache.clear(); measure(); };
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(letras);
 if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', letras);
+/* el zoom con el que se abre la página, en píxeles por década, con la ventana que haya en ese momento */
+const pPartida = () => clamp(S.mob ? 62 : 118, S.pmin, S.pmax);
 const PARTIDA = { c: S.c, p: 0 };
 measure();
 (function start() {
-  S.ppd = S.tppd = PARTIDA.p = clamp(S.mob ? 62 : 118, S.pmin, S.pmax);
+  S.ppd = S.tppd = PARTIDA.p = pPartida();
   const { o, b } = pide();
   if (o) select(o, true); else if (b) verBanda(b);
   else {

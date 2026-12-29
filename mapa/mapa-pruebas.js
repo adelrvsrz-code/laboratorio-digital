@@ -86,5 +86,15 @@ module.exports = {
       await t.pulsa(p, '#mapas [data-v="equi"]'); const b = await mira(); t.exige(!b.apagado && b.mapas.includes(b.dice), `con el equirrectangular ${b.apagado ? 'está apagado' : 'está encendido'} y dice «${b.dice}»`, p);
       await p.tecla('ArrowUp'); await t.quieto(p); t.exige((await mira()).lee !== b.lee, 'con el equirrectangular, la flecha hacia arriba no lo mueve', p);
     }),
+    /* Un mapa de fuera de la familia del mando no tiene sitio en él, y la dirección dice el mapa y no el paso: el mando, apagado, queda donde lo encuentra
+       quien abre esa dirección, que es donde nace, y no donde lo dejó el mapa anterior */
+    'el mando apagado, donde lo encuentra una visita nueva': t => t.usa(t.MESA, { hash: 'precio', calma: true }, async p => {
+      const va = () => p.eval(() => { const r = window.__mira.q('#r-p'); return { v: r.value, apagado: r.disabled }; });
+      await t.quieto(p, 300); const nace = (await va()).v;
+      for (const [de, a] of [['lambert', 'equalearth'], ['equi', 'winkel']]) {
+        await t.pulsa(p, `#mapas [data-v="${de}"]`); const d = await va(); await t.pulsa(p, `#mapas [data-v="${a}"]`); const r = await va();
+        t.exige(d.v !== nace && !d.apagado && r.apagado && r.v === nace, `de ${de} (mando en ${d.v}) a ${a}: el mando queda en ${r.v}${r.apagado ? '' : ', encendido'}, y nace en ${nace}`, p);
+      }
+    }),
   },
 };

@@ -35,6 +35,7 @@ const MARCADE = Object.create(null); for (const m of MARCAS) MARCADE[m.id] = m;
 /* el mando de la sala 2: del paso al exponente, y las tres paradas con nombre */
 const pDe = t => 1 - 2 * t / MANDO.pasos, tDe = p => Math.round((1 - p) * MANDO.pasos / 2);
 const PARADAS = MAPAS.filter(m => m.p !== undefined).map(m => ({ id: m.id, t: tDe(m.p) }));
+const T_PARTIDA = tDe(-1);      /* el paso del mando al abrir la página: la parada del mapa de siempre */
 /* el mando de la sala 3 es lineal en el logaritmo del radio; entre marcas, el radio va con tres cifras */
 const aMando = r => Math.round(CASCARA.pasos * Math.log(r / CASCARA.min) / Math.log(RMAX / CASCARA.min));
 const deMando = q => { const m = MARCAS.find(o => aMando(o.r) === q); return m ? m.r : Number((CASCARA.min * Math.pow(RMAX / CASCARA.min, q / CASCARA.pasos)).toPrecision(3)); };
@@ -83,7 +84,7 @@ const CENTRO3 = CIUDADES[CASCARA.centro].map(x => x * RAD), GIRO3 = GEO.giro(CEN
 const S = {
   W: 1, H: 1, mob: false, low: false, vista: 'pieza',
   a: INICIAL.a, b: INICIAL.b, c: [0, 0],
-  mapa: 'mercator', t: tDe(-1), ci: false, ru: false,
+  mapa: 'mercator', t: T_PARTIDA, ci: false, ru: false,
   r: CASCARA.inicial, modo: MODOS[0],
   paso: -1, mio: null, dirty: true, mueve: false, guardar: 0, listo: false, hash: null, todo: null, dicho: '', voz: 0,   /* mio: lo del visitante mientras dura el recorrido */
   cajas: [0, 0], remide: 0,
@@ -643,7 +644,9 @@ function leer(str) {
 }
 /* un centro, llevado a centésimas de grado: lo que guarda el enlace es, sin redondeos, lo que se ve */
 const centro = (lon, lat) => [Math.round(GEO.envuelve(lon) / RAD * 100) / 100 * RAD, Math.round(clamp(lat, -MEDIO, MEDIO) / RAD * 100) / 100 * RAD];
-function ponMapa(id) { S.mapa = id; if (MAPADE[id].p !== undefined) S.t = tDe(MAPADE[id].p); }
+/* un mapa de fuera de la familia del mando no tiene sitio en él: el mando, apagado, vuelve adonde estaba al abrir la página, que es
+   donde lo encuentra quien llega a esa dirección en una visita nueva (la dirección dice el mapa y no el paso) */
+function ponMapa(id) { S.mapa = id; S.t = MAPADE[id].p !== undefined ? tDe(MAPADE[id].p) : T_PARTIDA; }
 /* el mando: junto a una parada se queda en ella, y el mapa es el suyo; si no, uno sin nombre */
 function ponT(t) { t = clamp(Math.round(t), 0, MANDO.pasos); const par = PARADAS.find(o => Math.abs(o.t - t) <= MANDO.iman); S.t = par ? par.t : t; S.mapa = par ? par.id : ''; }
 function aplicar(o) {

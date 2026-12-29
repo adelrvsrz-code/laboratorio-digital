@@ -24,7 +24,7 @@ Elemento memorable: la Tierra vista desde la Luna sembrada de lunas pequeñas, c
 | `luna-styles.css`, `luna-template.html` | Estilos y esqueleto con los marcadores `{{CSS}} {{BASE}} {{TEXTOS}} {{DATA}} {{MAPA}} {{ASTRO}} {{RENDER}} {{APP}}`, los del sitio (`{{LANG}}`, `{{SITIO}}`, `{{CABECERA}}`, `{{IDIOMA}}`, `{{ERRORES}}`, `{{NOTAS}}`, `{{EXPO:mareas}}`) y un `{{t:clave}}` por cada texto fijo |
 | `luna-build.js` | Ensamblado con `base/base-build.js`: un HTML por cada `luna-textos.<idioma>.js` (`--sitio <dir>` para el despliegue, `--suelto [dir]` para probarlo sin enlace de idioma) |
 | `luna-check.js` | Comprobaciones sin navegador: datos, mapa, astronomía contra la tabla de referencia, y los textos de cada idioma (mismas claves y mismas cifras que el español) |
-| `luna-pruebas.js` | Su ficha para las pruebas en el navegador (`base/base-pruebas.js`), con diez propias: la pista, los enlaces, el recorrido, el margen, la comparación, la voz, la lista de lugares, los rótulos, los interruptores y lo que se recuerda |
+| `luna-pruebas.js` | Su ficha para las pruebas en el navegador (`base/base-pruebas.js`), con once propias: la pista, los enlaces, el recorrido, el margen, la comparación, la voz, la lista de lugares, los rótulos, los interruptores, lo que se recuerda y la parada en la dirección |
 | `luna-ref.json` | Tabla de referencia para las comprobaciones. Generada |
 | `luna-mapa-gen.js`, `luna-ref-gen.js` | Generadores de los dos archivos anteriores. Solo para desarrollo |
 
@@ -114,7 +114,7 @@ Solo letras, dígitos y guiones: `lugar[-vs-lugar][-tAAAAMMDDhhmm][-sinlunas][-d
 - `-vs-` añade el segundo observador.
 - La `t` lleva el instante en tiempo universal; sin ella, el instante es «ahora». Lo dice la ayuda.
 - `-sinlunas` quita las lunas pequeñas del globo; sin ella están puestas.
-- `-datos` abre los datos del instante y `-pasoN`, el recorrido en ese paso.
+- `-datos` abre los datos del instante y `-pasoN`, el recorrido en ese paso. Con el recorrido abierto, la dirección lleva `-pasoN` mientras el instante es el que puso la parada (decisión del 29 de diciembre de 2026).
 - `#comparar`, `#datos` y `#recorrido` (o `#compare`, `#data`, `#tour`), solos, hacen lo que su botón sobre lo que haya.
 
 Ejemplos: `#madrid`, `#sidney-t202611130930`, `#madrid-vs-elcabo-t202611141456`. Un enlace dice una escena entera: no hereda nada de la que hubiera, y lo que no dice es lo de la escena de partida. Lo que no existe no cuenta (un mes 13, una parada 9, un lugar inventado), y la dirección pasa a decir lo que se ve. Los que ya circulaban valen igual.
@@ -179,6 +179,15 @@ El autor pasó un informe de diseño con trece puntos y notas sobre el inglés. 
 - **Lo que no se cambió.** Los botones del tiempo responden de 22 px por encima de su centro a 21 por debajo, medido desde el rectángulo del botón, con el ratón y con el dedo; los que se quedaban cortos, en 36 px, eran los de «Ir a una fase», y ya llegan a 44. *Solar time* es el término de la astronomía. «Las Palmas de Gran Canaria» se llama igual en inglés. *Spotted a mistake in a number…* es un aviso común a las dieciocho exposiciones y es inglés natural.
 
 Medido en 21 tamaños de pantalla, de 320 × 568 a 1920 × 1080, por 14 escenas, en los dos idiomas: en la versión publicada había algo cortado, pisado o tapado en 175 de las 294 en español, y en la nueva, en ninguna de las 588. El botón «Ir a cuando sale», mirado aparte en esos tamaños, tapaba un rótulo, el otro cielo o el globo en 93 de 210 casos en español; ahora, en ninguno de 420. Las diez pruebas propias se probaron estropeando la página de 79 maneras, una cada vez: las notan todas.
+
+### La misma dirección, lo mismo que en una visita nueva (29 de diciembre de 2026)
+
+Ese día se compararon las diecinueve exposiciones que había con ellas mismas: cada escena, tras llegar a ella por varios caminos, contra la misma recién abierta. El autor dio el sí a arreglar lo que salió; cómo se arregla cada cosa lo eligió quien lo hizo. Aquí salió una.
+
+- **La dirección dice la parada mientras el instante es el suyo.** Con el recorrido abierto, la dirección llevaba siempre `-pasoN`. Pero una parada, al abrirse, pone su instante: la 1 pone el reloj en hora, la 4 recorre una noche y la 5 busca el momento en que Madrid y Ciudad del Cabo ven la Luna girada media vuelta. Si en la parada 5 se pulsaba «Ahora», quedaba `#madrid-vs-elcabo-paso5`, que abierta de nuevo volvía al instante de la parada y no al de ahora; con «+1 h» o «−1 h» en las paradas 1, 4 y 5 pasaba lo mismo. Ahora la dirección dice la parada mientras el instante es el que ella puso (`enParada`, con el minuto, que es lo que la dirección escribe). Si quien visita lo cambia, queda la dirección de lo que se ve, sin la parada; al pasar a otra parada o repetir la demostración, la vuelve a decir. Las paradas 2 y 3 no tocan el instante y la dicen siempre.
+- **El botón de la demostración escribe la dirección al empezar**, como ya hacía la parada al abrirse: antes se quedaba la anterior hasta que la animación acababa.
+- **Lo que queda.** Quien abre la dirección que queda tras cambiar el instante ve la misma escena, sin el recorrido abierto. El lugar y las lunas pequeñas no entran en la regla: si se cambian durante una parada, la dirección la sigue diciendo y, abierta, pone la escena de la parada. Y la dirección con que acaba la parada 4, abierta de nuevo, enseña la noche siguiente cuando la Luna pasa más de doce horas y media sobre el horizonte, porque la noche se busca desde trece horas antes del instante (visto con la del 24 al 25 de diciembre de 2026 en Madrid): es anterior a este cambio y no se ha tocado.
+- **Comprobado** en las cinco paradas, en la página publicada y en la nueva: tras «Ahora», «+1 h» o «−1 h», la dirección que queda, abierta de nuevo, enseña el mismo reloj. Una prueba propia más, «la dirección dice la parada mientras el instante es el suyo» (son once), que falla sin el arreglo.
 
 ## Límites conocidos
 

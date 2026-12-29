@@ -246,6 +246,10 @@ Aquella exposición lee de esta los tamaños de su sala 2 y la enlaza desde su a
 - **Responde en 44 px.** El enlace se dibuja como texto, de 19 px de alto, y su zona crece hacia arriba y hacia abajo hasta los 44 (`#p-mirada::after`), sin salirse a los lados. Las pruebas de la casa no miden un enlace que va dentro de un párrafo, así que lo mide una propia, punto a punto, en las 18 fichas y en cuatro tamaños.
 - **Probado.** Una prueba propia más, que GitHub repite en cada PR: abre las 106 fichas en un ordenador, y las 18 del enlace y una de cada nueve de las otras en tres móviles (390 × 664, 320 × 568 y 640 × 331); mira que el enlace esté en las 18 y en ninguna más, que empiece por su lugar y lleve a él, que vaya entero detrás de la frase de la luz y que responda en 44 px; y lo sigue desde Próxima Centauri y desde el universo observable: se llega a ese lugar, en el mismo idioma, y la lectura lo nombra. Estropeado a propósito de diez maneras, una cada vez (la lista, en `mirada/mirada-NOTAS.md`), las diez se ven. Sin probar en dispositivos reales, ni en Firefox ni en Safari.
 
+### La distancia a Próxima, la misma en la cifra y en el texto (29 de diciembre de 2026)
+
+La ficha «Distancia a Próxima Centauri» decía 4,25 años luz en su cifra y en la frase de la luz, y 4,24 en su texto. Las dos salían de paralajes distintas: 768,50 milisegundos de arco dan 4,244 años luz, y la de Gaia EDR3, 768,0665 ± 0,0499, da 4,2465. El catálogo guarda la distancia en metros con tres cifras (4,02 × 10¹⁶ m), que valen para las dos y que la página enseña como 4,25. El autor dio el sí a dejar 4,25 en los dos sitios, con la paralaje de Gaia EDR3, que es la que lleva «Qué verían hoy de nosotros». Cambian el texto, en los dos idiomas, y la fila de la tabla de abajo. La comprobación exige ahora que el texto diga la cifra de la ficha y que la del catálogo sea la de esa paralaje; falla con 4,24 en cualquiera de los dos idiomas.
+
 ## De dónde sale cada tamaño
 
 El catálogo se escribió sin apuntar sus fuentes. Estas se buscaron después, el 23 y el 24 de diciembre de 2026, para comprobarlo: no son las que se usaron al hacerlo. En la última columna:
@@ -321,7 +325,7 @@ Lo que remite a «decisión» o a la guía está en estas mismas NOTAS o en `esc
 | `heliosfera` | 240 UA | Dos veces las 120 a las que la cruzaron las Voyager; ver la decisión de su mapa | leída |
 | `m87` | 3,8 × 10¹³ m | 6 500 ± 700 millones de masas solares ([EHT, 2019](https://arxiv.org/abs/1906.11238)), y la misma cuenta que en `sgra` | leída, y cuenta |
 | `oort` | 3,2 años luz | El borde, entre 1,6 y 3,2 años luz del Sol ([Wikipedia](https://en.wikipedia.org/wiki/Oort_cloud)). El catálogo toma el corto | segunda mano |
-| `proxima` | 4,25 años luz | Paralaje de 768,50 ± 0,20 milisegundos de arco, 1,3012 pársecs, que son 4,24 años luz ([Faria y otros, 2022](https://arxiv.org/abs/2202.05188)) | leída |
+| `proxima` | 4,25 años luz | Paralaje de 768,0665 ± 0,0499 milisegundos de arco (Gaia EDR3, época 2016,0), 1,30197 pársecs, que son 4,2465 años luz: la misma que lleva «Qué verían hoy de nosotros», en `mirada-data.js`. Hasta el 29-12-2026 esta fila citaba 768,50 ± 0,20, que son 4,24 ([Faria y otros, 2022](https://arxiv.org/abs/2202.05188)), y el texto de la ficha decía 4,24 junto a una cifra de 4,25 | leída para «Qué verían hoy de nosotros» |
 | `cangrejo` | 11 años luz | 13,3 por 9,5 (catálogo de Green; guía): los 11 son la media | leída |
 | `orion` | 24 años luz | 66 por 60 minutos de arco (SEDS; guía), que a 1 300 años luz son 25 por 23 | segunda mano |
 | `burbuja`, `brazo` | 1 000 y 3 500 años luz | Ver las decisiones de sus mapas. La anchura del brazo no sale de los autores que se citan ahí | leída, y segunda mano |

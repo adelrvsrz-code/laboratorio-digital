@@ -235,5 +235,16 @@ module.exports = {
         await p.eval(() => history.replaceState(null, '', location.pathname)); await p.recarga(); await t.quieto(p, 300); const r = await ve(p), z = await hay(p); t.exige(/^1 000/.test(r.tiempo) && !z, `al volver se ve ${r.tiempo}, y sale «${z}»`, p);
       });
     })),
+    /* El enlace al suceso de «Hace cuánto» se esconde donde no hay ninguno, pero sigue ocupando su sitio: no puede guardar el texto ni la dirección del
+       anterior, o el pie mide más que en una visita nueva y los rótulos del dibujo pierden un renglón */
+    'el enlace escondido no guarda el suceso anterior': async t => {
+      const mira = p => p.eval(() => { const M = window.__mira, a = M.q('#a-tiempo'); return { nada: a.classList.contains('nada'), dice: M.T(a.textContent), va: a.getAttribute('href'), pie: M.q('#dock').getBoundingClientRect().height }; });
+      const nueva = await t.usa(t.MESA, { hash: 'pulso&t=0', calma: true }, async p => { await t.quieto(p, 300); return mira(p); });
+      await t.usa(t.MESA, { hash: 'pulso&t=100', calma: true }, async p => {
+        await t.quieto(p, 300); const con = await mira(p); t.exige(!con.nada && con.dice && con.va.includes('#'), `a los cien años no hay suceso que enlazar: ${JSON.stringify(con)}`, p);
+        await ir(t, p, 'pulso&t=0'); const sin = await mira(p); t.exige(sin.nada && !sin.dice && sin.va === nueva.va, `en el día cero, el enlace escondido dice «${sin.dice}» y va a ${sin.va}`, p);
+        t.exige(Math.abs(sin.pie - nueva.pie) < .5, `en el día cero el pie mide ${sin.pie} px viniendo de los cien años, y ${nueva.pie} en una visita nueva`, p);
+      });
+    },
   },
 };

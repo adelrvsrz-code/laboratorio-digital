@@ -154,6 +154,13 @@ Las pruebas de la base miran desde este día, en todas las exposiciones, lo que 
 
 **Comprobado con las pruebas de la base**, en los dos idiomas y sin problemas. La página de antes no las pasa: 25 avisos solo en español, 16 de la dirección, 6 del recorrido y 3 de la voz.
 
+### La misma dirección, lo mismo que en una visita nueva (29 de diciembre de 2026)
+
+Ese día se compararon las diecinueve exposiciones que había con ellas mismas: cada escena, tras llegar a ella por varios caminos, contra la misma recién abierta. El autor dio el sí a arreglar lo que salió; cómo se arregla cada cosa lo eligió quien lo hizo. Aquí salió una.
+
+- **El mando apagado vuelve adonde nace.** Con un mapa de fuera de su familia (Gall-Peters, Equal Earth, el acimutal o el Winkel Tripel) el mando se apaga, y se quedaba donde lo había dejado el mapa anterior: en el paso 0 tras el de Lambert, en el 100 tras el equirrectangular. La dirección dice el mapa y no el paso, así que una visita nueva lo encontraba en el 200, que es donde nace. Ahora vuelve ahí al elegir un mapa de fuera (`ponMapa`). Su texto para quien no ve la pantalla ya decía que el mapa no es de la familia, y no cambia.
+- **Comprobado** de cuatro maneras, en la página publicada y en la nueva. Una prueba propia más, «el mando apagado, donde lo encuentra una visita nueva» (son ocho), que falla sin el arreglo.
+
 ### Cambios respecto al plan
 
 - **África, 30,3 millones de km² y no 30,37** (decisión 7). La frase «14 veces» no cambia.

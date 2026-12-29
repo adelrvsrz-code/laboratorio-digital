@@ -174,5 +174,17 @@ module.exports = {
         await t.pulsa(p, '#b-places'); await t.pulsa(p, '#pl-list [data-id=tokio]'); await t.pulsa(p, '#b-field'); await t.quieto(p, 650); await otraVez(p); await t.quieto(p, 650); const r = await ve(p); t.exige(r.hash === 'tokio-sinlunas' && !r.lunas, `sin enlace se vuelve a #${r.hash}`, p);
       });
     },
+    /* La dirección dice la parada del recorrido mientras el instante es el que ella puso. Si quien visita pulsa «Ahora» o mueve el tiempo, deja de decirla:
+       abierta de nuevo, la parada pondría otra vez su instante y no se vería lo que se veía. Al pasar a otra parada, la dice otra vez */
+    'la dirección dice la parada mientras el instante es el suyo': t => t.usa(t.MESA, { hash: 'madrid-vs-elcabo-paso5', calma: true }, async p => {
+      const va = async () => { await t.quieto(p, 900, 12000); return p.eval(() => location.hash.slice(1)); }, pulsa = async sel => { await t.pulsa(p, sel); return va(); };
+      const a = await va(); t.exige(/^madrid-vs-elcabo-t\d{12}-paso5$/.test(a), `la parada 5 se abre con #${a}`, p);
+      const b = await pulsa('#t-now'); t.exige(b === 'madrid-vs-elcabo', `tras «Ahora» en la parada 5 queda #${b}`, p);
+      const c = await pulsa('#s-prev'); t.exige(/^madrid-t\d{12}-paso4$/.test(c), `al pasar a la parada 4 queda #${c}`, p);
+      const d = await pulsa('#t-hp'); t.exige(/^madrid-t\d{12}$/.test(d), `tras «+1 h» en la parada 4 queda #${d}`, p);
+      await pulsa('#s-prev'); await pulsa('#s-prev'); const e = await pulsa('#s-prev'); t.exige(/-paso1$/.test(e) && !/-t\d{12}/.test(e), `en la parada 1 queda #${e}`, p);
+      const f = await pulsa('#t-hp'); t.exige(/-t\d{12}$/.test(f), `tras «+1 h» en la parada 1 queda #${f}`, p);
+      const g = await pulsa('#t-now'); t.exige(/-paso1$/.test(g) && !/-t\d{12}/.test(g), `tras «Ahora» en la parada 1 queda #${g}`, p);
+    }),
   },
 };

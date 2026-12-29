@@ -685,6 +685,9 @@ function buscarHito() {
   const t = TIEMPOS[S.i]; let m = null, d = 1e9;
   for (const h of HITOS.lista) { if (t < h.j * .93 || t > h.v * 1.07) continue; const e = Math.abs(Math.log(t / h.t)); if (e < d) { d = e; m = h; } }
   hito = m; if (m) { txt($('#h-cuando'), T.f.hace(anos(t))); txt($('#h-nom'), prose(m.n)); aTiempo.href = TIEMPO_BASE + '#linea&s=' + m.id + '&z=1.2'; }
+  /* sin suceso, el enlace no se ve pero sigue ocupando su sitio (.hito.nada): se vacía, para que no guarde el alto ni la dirección del
+     anterior y el pie mida lo mismo que en una visita nueva */
+  else { txt($('#h-cuando'), ''); txt($('#h-nom'), ''); aTiempo.setAttribute('href', TIEMPO_BASE); }
 }
 let hitoEn = '';
 function ponHito() {
