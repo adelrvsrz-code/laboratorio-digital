@@ -230,7 +230,8 @@ kbd{font-family:inherit;font-size:12.5px;padding:1px 7px;border-radius:6px;borde
   .ficha td small{font-size:11px}
   .salas b{display:none}
   .salas button{padding:6px 9px}
-  body:not([data-vista="moneda"]) #b-datos{position:relative;top:0;right:0}
+  /* en la sala 2 «De dónde sale» no cabe en la primera línea, y vuelve al lado de la lectura; en la 3, sí */
+  body[data-vista="encuesta"] #b-datos{position:relative;top:0;right:0}
   .pie{margin-top:0}
   /* quién contesta más, en dos líneas: lo que se dice y el mando */
   #c-r{flex-wrap:wrap;row-gap:4px}

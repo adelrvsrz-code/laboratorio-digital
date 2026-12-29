@@ -31,7 +31,7 @@ No se dice en ningún sitio que sea la primera página sobre esto: no lo es. Ya 
 - `encuesta-textos.es.js` y `encuesta-textos.en.js`: todo lo que se lee.
 - `encuesta-app.js`: estado, medida, dibujo en un `canvas`, arrastre, controles, lectura, fichas, recorrido, enlace y memoria.
 - `encuesta-styles.css`, `encuesta-template.html`, `encuesta-build.js`, `encuesta-check.js`.
-- `encuesta-pruebas.js`: su ficha para las pruebas en el navegador (README), con diez propias.
+- `encuesta-pruebas.js`: su ficha para las pruebas en el navegador (README), con once propias.
 
 No hay imágenes ni sonido. Cada página pesa unos 245 KB (90 comprimida); las tablas son 40 de ellos.
 
@@ -209,6 +209,7 @@ Donde al dibujo le falta alto, la interfaz se aprieta por pasos, y nada la afloj
 - **Qué se quedaba apretado.** De 2 016 cambios al azar, a catorce tamaños y en los dos idiomas, 18 dejaban la página más apretada que recién abierta, en una tableta tumbada, en ordenadores bajos y en móviles (390 × 664 y 412 × 732). A 1 024 × 698, tras elegir «Ciudad», la cabecera se quedaba sin su subtítulo. Ahora, ninguno.
 - **Medir no da por caído lo que está cayendo.** `measure` ponía de golpe cada encuesta en su sitio del montón, y al medir con cada cambio se habrían perdido las caídas. Ahora solo las recoloca si se ha movido el hueco del dibujo (`L.sitio`). Y con las encuestas a medio hacer no se mide de cero hasta que acaban.
 - **La lectura no se queda preguntando.** Mientras se pregunta dice «100 encuestas nuevas al mismo país…», y al acabar, lo que ha salido. Si la página se medía justo al empezar (el móvil gira, la ventana cambia de tamaño), las encuestas quedaban hechas antes de que nadie mirase, y la frase se quedaba así hasta el cambio siguiente. Estaba publicado, y salió al comparar las dos versiones fotograma a fotograma. Ahora la página apunta que le falta decirlo (`S.falta`). Una prueba propia más, «el resultado, aunque se mida nada más preguntar», que falla con la publicada.
+- **La sala 3 no se queda sin lectura en los móviles de 320 px.** En español, y de pie, «Las urnas» no decía nada ahí: hasta 350 px de ancho «De dónde sale» iba al lado de la lectura, y en los 170 px que le dejaba no cabía ni la frase breve en sus dos líneas. A 320 × 568, en blanco en 268 de los 294 pasos de los mandos. Solo hacía falta en la sala 2, donde la primera línea va llena; en la 3 el botón cabe en ella, como en los demás móviles, y la lectura tiene todo el ancho. El dibujo no pierde nada en esos móviles; a 350 × 600, la lectura de «La tortilla» gana una frase y él pierde 18 px. Salió al buscar lecturas en blanco con el mando cogido. Otra prueba propia, «la lectura de la sala 3, en un móvil de 320 px», que falla con la publicada.
 
 ### Cambios respecto al plan
 

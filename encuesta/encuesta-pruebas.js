@@ -66,6 +66,10 @@ module.exports = {
         t.exige(queda !== pregunta && /^\d/.test(queda), `con el mando de la gente en ${n}, medido en el acto, la lectura se queda en «${queda.slice(0, 120)}»`, p); await t.quieto(p, 900, 8000);
       }
     }),
+    /* en los móviles de hasta 350 px «De dónde sale» iba al lado de la lectura, y a la de «Las urnas», en español, no le cabía ni la frase breve */
+    'la lectura de la sala 3, en un móvil de 320 px': t => Promise.all(['dos', 'dos&modo=urnas', 'dos&modo=urnas&r=2.5', 'dos&modo=urnas&desde=10000'].map(hash => t.usa(dedo(320, 568), { hash }, async p => {
+      await t.quieto(p); const { lectura } = await t.estado(p); t.exige(/\d/.test(lectura), `en #${hash} se lee «${lectura}»`, p);
+    }))),
     /* la ayuda nombra las teclas ← y → en ese orden; la inglesa las tuvo al revés */
     'flechas de la moneda': t => t.usa(t.MESA, { hash: 'moneda' }, async p => {
       await t.quieto(p); await p.tecla('ArrowLeft'); await p.tecla('ArrowRight', 2); await t.quieto(p, 650);
