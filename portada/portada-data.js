@@ -22,7 +22,8 @@
               y centrado. Para un dibujo que llega hasta el borde de su ventana y no se puede enseñar cortado (una caja
               sin un lado): el hueco grande recorta su imagen (CORTE) y, con el margen, lo que recorta es fondo */
 const LISTA = [
-  { id: 'humedad', hash: 'aire', ventana: [856, 890], recorte: [0, 190, 856, 535], grande: [0, 144, 856, 629], margen: .08 },
+  { id: 'mirada', hash: 'espejo&lugar=neptuno&cosa=tierra&d=0.38', ventana: [1280, 800], recorte: [0, 138, 630, 394], grande: [0, 104, 630, 463] },
+  { id: 'humedad', hash: 'aire', ventana: [856, 890], recorte: [0, 190, 856, 535] },
   { id: 'mientras', hash: '117&z=2400', ventana: [1280, 800], recorte: [352, 304, 400, 250] },
   { id: 'mareas', hash: 'mar&t=2026-12-24T02:00', ventana: [1500, 900], recorte: [66, 224, 746, 466] },
   { id: 'encuesta', hash: 'encuesta&k=100', ventana: [1280, 900], recorte: [41, 152, 912, 570] },

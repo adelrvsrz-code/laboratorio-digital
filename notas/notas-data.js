@@ -202,6 +202,21 @@ const EXPOS = {
       const admite = v === 'caja' ? { t: x => casilla(x, TEMP), agua: x => casilla(x, AGUA), sin: x => x === '1' } : { t1: x => casilla(x, TEMP), h1: x => casilla(x, HUMEDAD), t2: x => casilla(x, TEMP) };
       return VISTAS.includes(v) && Object.keys(o).every(k => Object.prototype.hasOwnProperty.call(admite, k) && admite[k](o[k]));
     } },
+  mirada: { rutas: { es: 'que-verian-hoy-de-nosotros/', en: 'en/what-they-would-see-of-us-today/' }, tinte: '#ffd166',
+    fuentes: ['../base/base-cosmos.js', '../tiempo/tiempo-mat.js', '../mirada/mirada-mat.js', '../mirada/mirada-data.js'], da: ['MIRADA', 'COSMOS', 'TMP', 'VISTAS', 'REGLA', 'ESPEJOS', 'LUGARES', 'COSAS', 'LUZ', 'TELESCOPIOS', 'TIERRA_LUZ', 'SUCESOS_CLAVE', 'SENALES', 'RADIO', 'HWO', 'INICIAL'],
+    modulos: { PARTES: '../mirada/mirada-partes.js' },
+    /* la sala y, tras «&», la distancia, que es la misma en las tres: lugar (un lugar de los datos) o x (una casilla de la regla, en log₁₀ de
+       años luz, con dos decimales); en la sala 2, además, cosa (lo que se mira) y d (el espejo, en log₁₀ de metros, en una casilla de su regla).
+       En ese orden, que es en el que los escribe la página. La casilla de un lugar se dice con su nombre, y la regla acaba en la del más lejano */
+    vale: ({ MIRADA, COSMOS, VISTAS, REGLA, ESPEJOS, LUGARES, COSAS, INICIAL }, h) => {
+      const [v, ...resto] = h.split('&'), o = Object.create(null), casilla = (x, m) => /^-?\d+\.\d\d$/.test(x) && +x >= m.min && +x <= m.max && Math.abs((+x - m.min) / m.paso - Math.round((+x - m.min) / m.paso)) < 1e-6;
+      for (const kv of resto) { const i = kv.indexOf('='), k = kv.slice(0, i); if (i < 1 || k in o) return false; o[k] = kv.slice(i + 1); }
+      const suyas = LUGARES.map(g => MIRADA.casilla(Math.log10(MIRADA.lugar(g, 2027, COSMOS).d), REGLA)), libre = x => { const i = MIRADA.casilla(+x, REGLA); return i < Math.max(...suyas) && !suyas.includes(i); };
+      const admite = { lugar: x => !('x' in o) && x !== INICIAL.lugar && LUGARES.some(g => g.id === x), x: x => casilla(x, REGLA) && libre(x) };
+      if (v === 'espejo') Object.assign(admite, { cosa: x => x !== INICIAL.cosa && COSAS.some(c => c.id === x), d: x => casilla(x, ESPEJOS) });
+      const orden = ['lugar', 'x', 'cosa', 'd'], puesto = Object.keys(o).map(k => orden.indexOf(k));
+      return VISTAS.includes(v) && puesto.every((n, i) => !i || n > puesto[i - 1]) && Object.keys(o).every(k => Object.prototype.hasOwnProperty.call(admite, k) && admite[k](o[k]));
+    } },
 };
 
 /* Rutas públicas de la sección por idioma: el índice, y cada nota en <índice><slug>/. */
@@ -227,13 +242,9 @@ const CERTEZAS = ['mat', 'ref', 'conv', 'est', 'deb'];
             fuente o los dos extremos de su intervalo; ano, un año del calendario, sin separador de miles; hora, un
             instante como hora local en la zona que va en el tercer lugar. El texto las recibe ya escritas en su idioma. */
 
-/* Parámetros cosmológicos de referencia para la nota del universo observable: modelo ΛCDM plano con los valores de
-   Planck 2018 (Planck Collaboration, A&A 641, A6, 2020: TT,TE,EE+lowE+lensing). H0 en km/s/Mpc; Om, densidad de
-   materia; z, desplazamiento al rojo de la última dispersión; rh2, densidad de radiación (fotones a 2,7255 K y tres
-   neutrinos sin masa, N = 3,046) por h². MPC en metros; ANO, año juliano en segundos; C en m/s. */
-const COSMO = { H0: 67.4, Om: 0.315, z: 1090, rh2: 2.473e-5 * (1 + 0.2271 * 3.046), MPC: 3.0856775814913673e22, ANO: 31557600, C: 299792458 };
-/* integral de f entre a y b por la regla de Simpson con n tramos (n par) */
-function simpson(f, a, b, n) { let s = f(a) + f(b); const d = (b - a) / n; for (let i = 1; i < n; i++) s += f(a + i * d) * (i % 2 ? 4 : 2); return s * d / 3; }
+/* La nota del universo observable calcula con el universo de referencia de la base (base/base-cosmos.js: un modelo ΛCDM
+   plano con los valores de Planck 2018), que notas-lib.js carga delante de este archivo: COSMOS. Es el mismo con el que
+   «Qué verían hoy de nosotros» dice por dónde va hoy la luz. */
 
 /* Nota del cielo: lo que responden los conos S a la luz de 400 nm, con su máximo en 1. Es la fila de 400 nm de los
    fundamentales de conos de la CIE (2006, campo de 2°, por unidad de energía). Va tecleada porque las tablas de la
@@ -279,6 +290,57 @@ const MEDITERRANEO = {
 const IMPERIO = { antes: 1000, desde: 1500, lejos: 10, corte: 1603 };
 
 const NOTAS = [
+  {
+    id: 'dinosaurios', expo: 'mirada', fecha: '2026-12-29',
+    slug: { es: 'se-podrian-ver-hoy-los-dinosaurios-desde-otra-galaxia', en: 'could-the-dinosaurs-be-seen-today-from-another-galaxy' },
+    /* el caso: el lugar con el que se abre la exposición (INICIAL: el cúmulo de Fornax), el día de la fecha de la nota y
+       con las mismas llamadas que hace la página. g, el lugar como está en los datos; f, su distancia en años luz, con sus
+       extremos; kpg, el fin de los dinosaurios como lo da «Hace cuánto» (la exposición lo lee de allí al ensamblar), y
+       luz, por dónde va hoy su luz, en años luz, con el universo de referencia de la base. m y e, la distancia y su margen
+       en metros. Los espejos, en metros de diámetro: los dos con nombre, y los que hacen falta desde allí para separar el
+       detalle de la exposición (justo), para verle la forma a lo que mide lo que un tiranosaurio (forma) y para ver
+       redonda la Tierra (redonda). Los tamaños de la Tierra y del tiranosaurio son los de «Órdenes de magnitud», que la
+       exposición también lee al ensamblar. proxima, la distancia a la estrella más cercana, en metros; N, los fotones
+       por segundo que la Tierra devuelve al espacio */
+    caso(x) {
+      const { MIRADA: M, COSMOS: K, TMP, LUGARES, COSAS, LUZ, TELESCOPIOS, TIERRA_LUZ, SUCESOS_CLAVE, INICIAL, PARTES } = x;
+      const hoy = M.aAnoDecimal(this.fecha.split('-').map(Number)), g = LUGARES.find(q => q.id === INICIAL.lugar), de = q => M.lugar(q, hoy, K), f = de(g);
+      const kpg = PARTES.hitos('es').lista.find(s => s.id === SUCESOS_CLAVE.dinosaurios[1]), tam = PARTES.tamanos('es'), mide = id => tam[COSAS.find(c => c.id === id).de].s;
+      const m = f.d * M.AL, e = (f.dhi - f.dlo) / 2 * M.AL, esp = (t, d) => M.espejo(t, d, LUZ.onda), tel = id => TELESCOPIOS.find(t => t.id === id).d;
+      return { g, f, kpg, luz: K.dDeT(TMP.aAnos(kpg, hoy).t), m, e, esp, hubble: tel('hubble'), elt: tel('elt'), tierra: mide('tierra'), cosa: mide('cosa'), al: M.AL,
+        justo: esp(LUZ.detalle, m), forma: esp(LUZ.forma, m), redonda: esp(mide('tierra'), m), proxima: de(LUGARES.find(q => q.id === 'proxima')).d * M.AL, N: M.fotones(TIERRA_LUZ) };
+    },
+    /* expo: la sala 2 como se abre, que es el espejo de la nota (desde Fornax, algo de 12 m y el espejo justo); luz, la
+       sala 1, también como se abre; hubble, la sala 2 con el espejo del Hubble, en su casilla; punto, la sala 3 desde una
+       estrella cercana, donde sí hay algo que notar (notas-check.js mira que cada uno lleve a lo que dice la nota) */
+    enlaces({ MIRADA, ESPEJOS, TELESCOPIOS }) {
+      const hubble = TELESCOPIOS.find(t => t.id === 'hubble'), i = MIRADA.casilla(Math.log10(hubble.d), ESPEJOS);
+      return { expo: 'espejo', luz: 'luz', hubble: 'espejo&d=' + (ESPEJOS.min + i * ESPEJOS.paso).toFixed(2), punto: 'punto&lugar=trappist' };
+    },
+    figuras: ['espejos'],
+    cifras(x) {
+      const k = this.caso(x), { MIRADA: M, LUZ, TIERRA_LUZ } = x, M6 = 1e6, al = v => v / M.AL, d0 = v => [v, 'num', 0], d1 = v => [v, 'num', 1], dos = v => [Number(v.toPrecision(2)), 'cuenta'];
+      const margen = (k.f.dhi - k.f.dlo) / 2, [e1, e2] = k.g.e, mpc = k.g.en[0];
+      /* La Tierra que llega hoy al cúmulo, entre dos fechas: son la distancia menos su margen y más su margen, y la nota
+         da las cuatro cifras juntas. Por eso los dos extremos salen de las otras dos ya redondeadas a la décima, que es
+         como se leen (65,2 menos 4,7), y no de la cuenta exacta, que redondeada por su lado daba 60,6: se apartan de
+         ella menos de una décima (notas-check.js lo mira) */
+      const decima = v => Math.round(v * 10) / 10, fd = decima(k.f.d / M6), fe = decima(margen / M6);
+      return {
+        kpg: d0(k.kpg.ma), kpgFecha: [k.kpg.ma, 'ma', k.kpg.dec], kpgE: d0(k.kpg.e * M6), kpgD: d0(k.luz / M6),                     /* el fin de los dinosaurios, su margen en años y por dónde va hoy su luz */
+        fornax: d1(k.f.d / M6), fornaxE: d1(margen / M6), fornaxLo: d1(fd - fe), fornaxHi: d1(fd + fe),                               /* el cúmulo: su distancia y la Tierra que llega hoy allí */
+        mpc: d1(k.g.pc / mpc), mpcE1: d1(e1 / mpc), mpcE2: d1(e2 / mpc), veces: d0(margen / (k.kpg.e * M6)),                        /* como la da su fuente, y cuántas veces es su margen el de la fecha */
+        kr: [M.KR, 'num', 2], onda: d0(LUZ.onda * 1e9), hubble: d1(k.hubble), elt: d0(k.elt),                                     /* la cuenta del espejo y los dos telescopios */
+        hubbleSep: d0(al(M.separa(k.hubble, k.m, LUZ.onda))), eltSep: d1(al(M.separa(k.elt, k.m, LUZ.onda))),                      /* lo que separarían desde Fornax, en años luz */
+        cosa: d0(k.cosa), detalle: d0(LUZ.detalle), formaD: d1(LUZ.forma),                                                        /* el largo del tiranosaurio y los dos detalles, en metros */
+        justo: d1(al(k.justo)), justo0: d0(al(k.justo)), justoE: d1(al(k.esp(LUZ.detalle, k.e))), forma: d0(al(k.forma)),          /* los espejos que harían falta, en años luz */
+        redonda: d0(k.redonda / 1e9), por: [LUZ.detalle / (M.KR * LUZ.onda), 'cuenta'], proxima: [al(k.proxima), 'num', 2],        /* el de la Tierra redonda, en millones de km; la regla, y la estrella más cercana */
+        /* la luz: lo que devuelve la Tierra, cada cuántos años llega un fotón a un metro cuadrado y a un espejo como el del
+           Hubble, y cuántos por segundo al espejo justo. Son órdenes de magnitud: van con dos cifras */
+        albedo: [TIERRA_LUZ.bond, 'pct', 1], foton: dos(4 * Math.PI * k.m * k.m / k.N / M.ANO), fotonHubble: dos(1 / M.llegan(k.N, k.hubble, k.m) / M.ANO), fotJusto: dos(M.llegan(k.N, k.justo, k.m)),
+      };
+    },
+  },
   {
     id: 'calefaccion', expo: 'humedad', fecha: '2026-12-28',
     slug: { es: 'por-que-la-calefaccion-reseca-el-aire', en: 'why-heating-dries-the-air' },
@@ -729,13 +791,8 @@ const NOTAS = [
     enlaces: { expo: 'universo' },
     figuras: ['distancias'],
     cifras: ({ OBJECTS }) => {
-      const K = COSMO, h = K.H0 / 100, Or = K.rh2 / (h * h), OL = 1 - K.Om - Or;
-      const tH = K.MPC / (K.H0 * 1e3) / K.ANO;                                   /* 1/H0 en años; en años luz, c/H0 */
-      /* con a = x², las integrales de dt = da/(aH) y de c·dt/a quedan sin singularidad en el origen */
-      const E2 = a => Or + K.Om * a + OL * a ** 4;                               /* a⁴·H²/H0² */
-      const edad = tH * simpson(x => 2 * x ** 3 / Math.sqrt(E2(x * x)), 0, 1, 20000);
-      const dist = desde => tH * simpson(x => 2 * x / Math.sqrt(E2(x * x)), Math.sqrt(desde), 1, 20000);
-      const radio = dist(0), fondo = dist(1 / (1 + K.z));
+      /* la edad, el borde y a qué distancia está hoy lo que emitió el fondo cósmico, del modelo de la base */
+      const K = COSMOS, tH = K.tH, edad = K.edad, radio = K.borde, fondo = K.dist(1 / (1 + K.z));     /* tH: 1/H0 en años; en años luz, c/H0 */
       const LY = K.C * K.ANO;
       return {
         expo: [OBJECTS.find(o => o.id === 'universo').s / LY, 'ly'],             /* el diámetro que da la exposición */

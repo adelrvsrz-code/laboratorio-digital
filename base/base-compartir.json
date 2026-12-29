@@ -74,6 +74,11 @@
     "sub": "Fourteen places side by side. Move the cut to a year and see who was around at the same time.",
     "nombre": "Escalario"
   },
+  "compartir/en-notes-could-the-dinosaurs-be-seen-today-from-another-galaxy.jpg": {
+    "titulo": "Could the dinosaurs be seen today from another galaxy?",
+    "sub": "Its light is reaching other galaxies today. But making out a 12 m animal from there would take a mirror about 4 light-years across: as far as it is from here to the nearest star.",
+    "nombre": "Escalario"
+  },
   "compartir/en-notes-how-the-universe-can-be-93-billion-light-years-across.jpg": {
     "titulo": "Why the universe is 93 billion light-years across",
     "sub": "The oldest light has been travelling for 13.8 billion years, but whatever emitted it is now much further away: while the light was on its way, the space behind it kept growing.",
@@ -234,6 +239,11 @@
     "sub": "Pick two living things and travel back to their common ancestor",
     "nombre": "Escalario"
   },
+  "compartir/en-what-they-would-see-of-us-today.jpg": {
+    "titulo": "What they would see of us today",
+    "sub": "The light that left the Earth is still travelling: a different Earth is arriving at each place today. Seeing it is another matter: it takes a mirror that grows with distance.",
+    "nombre": "Escalario"
+  },
   "compartir/en-where-each-element-was-forged.jpg": {
     "titulo": "Where each element was forged",
     "sub": "The periodic table as a map of origins: how much of each element came from the Big Bang or from stars that fade or explode, and how sure anyone can be.",
@@ -359,6 +369,11 @@
     "sub": "¿Cuánto dura el CO₂ en el aire? Unos dicen que 4 años; otros, que miles. Todos aciertan: unos cuentan lo que tarda en irse una molécula, y otros, lo que tarda en irse lo que sobra.",
     "nombre": "Escalario"
   },
+  "compartir/notas-se-podrian-ver-hoy-los-dinosaurios-desde-otra-galaxia.jpg": {
+    "titulo": "¿Se podrían ver hoy los dinosaurios desde otra galaxia?",
+    "sub": "Su luz sí está llegando hoy a otras galaxias. Pero para distinguir desde allí un animal de 12 m haría falta un espejo de unos 4 años luz de ancho: lo que hay de aquí a la estrella más cercana.",
+    "nombre": "Escalario"
+  },
   "compartir/notas.jpg": {
     "titulo": "Notas",
     "sub": "Cada nota responde a una pregunta y acaba dentro de una exposición, donde se puede comprobar.",
@@ -382,6 +397,11 @@
   "compartir/portada.jpg": {
     "titulo": "Escalario",
     "sub": "Exposiciones interactivas para explorar una idea de forma directa. Cada una es un único archivo, sin dependencias, con textos, dibujos y código propios.",
+    "nombre": "Escalario"
+  },
+  "compartir/que-verian-hoy-de-nosotros.jpg": {
+    "titulo": "Qué verían hoy de nosotros",
+    "sub": "La luz que salió de la Tierra sigue viajando: a cada sitio le llega hoy una Tierra distinta. Y verla es otra cosa: pide un espejo que crece con la distancia.",
     "nombre": "Escalario"
   },
   "compartir/relativa-a-que.jpg": {

@@ -61,6 +61,7 @@ const T = {
     'mareas': 'Dos mareas al día',
     'mientras': 'Mientras tanto',
     'humedad': 'Relativa a qué',
+    'mirada': 'Qué verían hoy de nosotros',
   },
 
   cert: {
@@ -72,6 +73,48 @@ const T = {
   },
 
   notas: {
+    'dinosaurios': {
+      titulo: '¿Se podrían ver hoy los dinosaurios desde otra galaxia?',
+      descripcion: c => `La luz de la Tierra de los dinosaurios pasa hoy por otras galaxias. Para distinguir desde allí un animal de ${c.cosa} m haría falta un espejo de ${c.justo} años luz de ancho.`,
+      entrada: c => `Su luz sí está llegando hoy a otras galaxias. Pero para distinguir desde allí un animal de ${c.cosa} m haría falta un espejo de unos ${c.justo0} años luz de ancho: lo que hay de aquí a la estrella más cercana.`,
+      cuerpo: c => [
+        ['h', 'La luz sí está allí'],
+        ['p', `La idea es conocida: quien mirase hoy la Tierra desde muy lejos no vería nuestro mundo, sino uno antiguo, porque la luz tarda en llegar. Es verdad. Hace ${c.kpg} millones de años cayó un asteroide en lo que hoy es Yucatán y se extinguieron los dinosaurios que no eran aves. La luz que la Tierra reflejó aquel día sigue viajando en todas direcciones, y hoy va a unos ${c.kpgD} millones de años luz de aquí.`],
+        ['p', `A esa distancia hay sitios con nombre. El cúmulo de galaxias de Fornax está a ${c.fornax} millones de años luz, con un margen de ${c.fornaxE} millones hacia cada lado. [La Tierra que llega hoy allí](#luz) es la de hace entre ${c.fornaxLo} y ${c.fornaxHi} millones de años, y el fin de los dinosaurios cae dentro de ese margen: su luz puede haber pasado ya por Fornax o estar al llegar. No se puede saber más: la fecha del asteroide se conoce con un margen de ${c.kpgE} años, y el de la distancia al cúmulo es ${c.veces} veces mayor.`],
+        ['h', 'Verla es otra cosa'],
+        ['p', `Que la luz llegue no quiere decir que en ella se distinga nada. La luz se abre al pasar por el espejo de un telescopio y emborrona la imagen, más cuanto menor es el espejo. El ángulo más pequeño que separa un espejo es ${c.kr} veces la longitud de onda partida por su diámetro. Con luz verde, de ${c.onda} nm, el telescopio espacial Hubble, de ${c.hubble} m, [separaría desde Fornax dos puntos a unos ${c.hubbleSep} años luz](#hubble) uno de otro. El Sol, sus planetas y la estrella más cercana serían un solo punto. El mayor telescopio óptico en construcción, de ${c.elt} m, lo dejaría en ${c.eltSep} años luz.`],
+        ['p', `La cuenta se puede hacer al revés. Para notar que un tiranosaurio, de ${c.cosa} m de largo, no es un punto, hay que separar al menos dos puntos a ${c.detalle} m. Desde Fornax eso pide [un espejo de ${c.justo} años luz de ancho](#expo), con un margen de ${c.justoE} porque la distancia no se conoce mejor. De aquí a Próxima Centauri, la estrella más cercana al Sol, hay ${c.proxima} años luz.`],
+        ['fig', 'espejos'],
+        ['p', `Y con ese espejo el animal sería poco más que un punto. Para verle la forma, con puntos a ${c.formaD} m, el espejo tendría que medir unos ${c.forma} años luz. La regla es la misma a cualquier distancia: con luz verde, y para detalles de ${c.detalle} m, el espejo mide la distancia partida por ${c.por}. La cuenta es para un espejo entero, sin huecos y sin atmósfera delante, y una óptica mejor no la rebaja.`],
+        ['h', 'Y casi no llega luz'],
+        ['p', `Hay otro límite, y este es de cantidad. La Tierra devuelve al espacio el ${c.albedo} de la luz del Sol que le cae encima, y esa luz se reparte por una esfera cada vez mayor. A la distancia de Fornax, a cada metro cuadrado le toca un fotón de toda la Tierra cada ${c.foton} años. Un espejo como el del Hubble recogería uno cada ${c.fotonHubble} años. Son órdenes de magnitud: la cuenta reparte la luz por igual en todas direcciones, que es simplificar.`],
+        ['p', `El espejo de ${c.justo} años luz no tendría ese problema: recogería de la Tierra entera unos ${c.fotJusto} de fotones por segundo. Lo difícil es el espejo.`],
+        ['p', 'En la exposición se elige el sitio, de la Luna al borde de lo que vemos, y se ve [qué Tierra llega hoy allí](#luz) y [qué espejo haría falta para distinguir algo en ella](#expo). Una tercera sala cuenta lo que delata un punto sin forma [desde una estrella cercana](#punto): el oxígeno del aire o la señal de un radar.'],
+      ],
+      figs: {
+        'espejos': {
+          alt: c => `Seis renglones, cada uno con un punto en una escala de tamaños que va de 1 m a cientos de años luz. Los espejos del Hubble, de ${c.hubble} m, y del mayor telescopio óptico en construcción, de ${c.elt} m, quedan al principio. El que haría falta para ver redonda la Tierra desde Fornax, de ${c.redonda} millones de km, hacia la mitad. El que separa ${c.detalle} m, de ${c.justo} años luz, cae donde la distancia a la estrella más cercana, ${c.proxima} años luz. El que deja ver la forma de un animal de ${c.cosa} m, de ${c.forma} años luz, al final.`,
+          pie: c => `Los tamaños van en escala logarítmica: a pasos iguales, se multiplican por lo mismo. Los tres espejos que harían falta son para luz verde y desde el cúmulo de Fornax, a ${c.fornax} millones de años luz. El que separa ${c.detalle} m mide lo que hay de aquí a la estrella más cercana.`,
+          r: c => ({ hubble: `el Hubble: ${c.hubble} m`, elt: `el ELT, en construcción: ${c.elt} m`, tierra: `para ver redonda la Tierra: ${c.redonda} millones de km`, justo: `para separar ${c.detalle} m: ${c.justo} años luz`, proxima: `de aquí a la estrella más cercana: ${c.proxima} años luz`, forma: `para la forma de un animal de ${c.cosa} m: ${c.forma} años luz`, metro: '1 m', planeta: 'la Tierra', al: '1 año luz' }),
+        },
+      },
+      boton: 'Elige desde dónde nos miran y busca el espejo que haría falta, de la Luna al borde de lo que vemos.',
+      cifras: c => [
+        [`${c.kpgFecha} millones de años`, `Lo que hace del fin de los dinosaurios, con un margen de ${c.kpgE} años: es la fecha de una ceniza volcánica que quedó justo encima de la capa del impacto. Su luz va hoy por unos ${c.kpgD} millones de años luz.`, 'ref'],
+        [`${c.fornax} ± ${c.fornaxE} millones de años luz`, `Distancia al cúmulo de Fornax: ${c.mpc} megapársecs, con dos márgenes, de ${c.mpcE1} y de ${c.mpcE2}, que aquí se suman en cuadratura. La Tierra que llega hoy allí es la de hace entre ${c.fornaxLo} y ${c.fornaxHi} millones de años. Ese margen es ${c.veces} veces el de la fecha.`, 'ref'],
+        [`${c.justo} ± ${c.justoE} años luz`, `Ancho del espejo que separa dos puntos a ${c.detalle} m desde Fornax, con luz verde de ${c.onda} nm: la distancia partida por ${c.por}. Es un cálculo con el criterio de Rayleigh, ${c.kr} veces la longitud de onda partida por el diámetro; su margen es el de la distancia. Para puntos a ${c.formaD} m serían unos ${c.forma} años luz, y para ver redonda la Tierra, ${c.redonda} millones de km.`, 'ref'],
+        [`${c.proxima} años luz`, 'Distancia a Próxima Centauri, la estrella más cercana al Sol, medida por su paralaje.', 'ref'],
+        [`${c.hubbleSep} y ${c.eltSep} años luz`, `Lo que separarían desde Fornax, con la misma cuenta, un espejo de ${c.hubble} m como el del telescopio Hubble y uno de ${c.elt} m como el del ELT, en construcción.`, 'ref'],
+        [`${c.foton} años`, `Cada cuánto llega a un metro cuadrado, a la distancia de Fornax, un fotón de la luz que la Tierra devuelve al espacio, que es el ${c.albedo} de la que recibe del Sol. A un espejo de ${c.hubble} m, uno cada ${c.fotonHubble} años; al de ${c.justo} años luz, ${c.fotJusto} cada segundo. Es un orden de magnitud: la luz se reparte por igual en todas direcciones y se cuenta en fotones como los del Sol.`, 'est'],
+      ],
+      fuentes: [
+        'Sprain y otros, _GSA Bulletin_ (2018): la fecha del fin de los dinosaurios, que esta nota toma de la exposición «Hace cuánto».',
+        'Blakeslee y otros, _The Astrophysical Journal_ (2009): la distancia al cúmulo de Fornax, con sus dos márgenes.',
+        'Gaia EDR3 (2020), para la paralaje de Próxima Centauri, y Kervella y otros (2017), para la velocidad con la que se acerca.',
+        'NASA: el espejo del telescopio espacial Hubble y, en su hoja de datos de la Tierra (NSSDCA), la parte de la luz del Sol que el planeta devuelve al espacio. ESO: el espejo del ELT.',
+        'El criterio de Rayleigh es óptica de libro de texto. Las cifras del espejo y de los fotones son cálculo propio con las funciones de la exposición, y la comprobación del laboratorio las repite con otro programa. El largo del tiranosaurio es el de la exposición «Órdenes de magnitud».',
+      ],
+    },
     'calefaccion': {
       titulo: 'Por qué la calefacción reseca el aire',
       descripcion: c => `La calefacción no le quita agua al aire: lo calienta. El de un día de niebla a ${c.tFuera} °C, puesto a ${c.tDentro} °C, se queda en un ${c.hr} de humedad sin perder una gota.`,

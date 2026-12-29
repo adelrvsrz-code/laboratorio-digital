@@ -16,7 +16,7 @@ function cargar(files, names) {
   return ctx;
 }
 let _d;
-const datos = () => _d || (_d = Object.assign(cargar(['notas-data.js'], ['EXPOS', 'SECCION', 'CERTEZAS', 'NOTAS']), cargar(['notas-figuras.js'], ['FIGURAS']), cargar(['../base/base-fmt.js'], ['BASEFMT'])));
+const datos = () => _d || (_d = Object.assign(cargar(['../base/base-cosmos.js', 'notas-data.js'], ['EXPOS', 'SECCION', 'CERTEZAS', 'NOTAS']), cargar(['notas-figuras.js'], ['FIGURAS']), cargar(['../base/base-fmt.js'], ['BASEFMT'])));
 const idiomas = () => Object.keys(datos().SECCION).filter(l => fs.existsSync(path.resolve(here, 'notas-textos.' + l + '.js')));
 const _t = {};
 function textos(lang) {

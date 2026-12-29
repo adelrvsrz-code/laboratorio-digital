@@ -233,7 +233,7 @@ function mirar(semilla, dia, { cifra, escena, dibujado, rotulos, encima, conRato
   /* ---------- que quepa: nada fuera de la pantalla, nada cortado y ningún texto encima de otro ---------- */
   /* lo que un texto no puede pasar sin cortarse: las cajas en las que está que recortan y no se desplazan */
   const recorte = e => {
-    const v = { l: -1e4, t: -1e4, r: 1e4, b: 1e4, puntos: false };
+    const v = { l: -1e6, t: -1e6, r: 1e6, b: 1e6, puntos: false };
     for (let f = e; f && f !== document.body; f = f.parentElement) {
       const c = estilo(f), r = caja(f), corta = x => /hidden|clip/.test(x) || f.matches('button'); if (/auto|scroll/.test(c.overflowX + c.overflowY)) break;
       if (corta(c.overflowX)) { v.l = Math.max(v.l, r.left); v.r = Math.min(v.r, r.right); v.puntos = v.puntos || c.textOverflow === 'ellipsis'; }

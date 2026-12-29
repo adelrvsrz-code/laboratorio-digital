@@ -20,8 +20,9 @@ concurrency:
 jobs:
   pruebas:
     # Las exposiciones, repartidas entre siete máquinas, tres en cada una como mucho: con cuatro habría que esperar unos diez
-    # minutos (con diecinueve exposiciones, a seis máquinas ya les tocaban cuatro a una). Cada una comprueba y ensambla por su
-    # cuenta. Partir por idiomas no sirve: los dos tendrían que probar los enlaces y todos los gestos.
+    # minutos (con diecinueve exposiciones, a seis máquinas ya les tocaban cuatro a una; con veinte, a siete les tocan tres como
+    # mucho, y con veintidós harán falta ocho). Cada una comprueba y ensambla por su cuenta. Partir por idiomas no sirve: los
+    # dos tendrían que probar los enlaces y todos los gestos.
     strategy:
       fail-fast: false
       matrix:
