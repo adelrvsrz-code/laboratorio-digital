@@ -407,6 +407,29 @@ Lo que afirma sin dar cifra: que el 100 % es el equilibrio entre el agua que sal
 
 La primera figura reparte los granos con la misma sucesión que la exposición, y la segunda caja es mayor en lo que el aire se dilata (su lado crece con la raíz de 1,07), para que los mismos granos quepan más sueltos. La flecha entre las dos está dibujada: ninguna de las dos tipografías trae ese signo. En la segunda figura, la línea del aire no es plana del todo porque a cada metro cúbico le toca algo menos al dilatarse, y el pie lo dice.
 
+### ¿Se podrían ver hoy los dinosaurios desde otra galaxia? (`dinosaurios`, de Qué verían hoy de nosotros)
+
+Todas las cifras salen de las funciones y de los datos de la exposición y cambian con ellos. El caso es la exposición como se abre: el cúmulo de Fornax, algo del largo de un tiranosaurio y el espejo justo. La fecha del fin de los dinosaurios es la de «Hace cuánto» y el largo del tiranosaurio, el de «Órdenes de magnitud», que la exposición lee de sus archivos al ensamblar; la nota los toma por el mismo camino (`mirada-partes.js`). «Hoy» es el día de la fecha de la nota. En el texto no va tecleada ninguna cifra, salvo los años de las fuentes y el «1» de dos marcas de la figura.
+
+| Dato | Nivel | Fuente |
+|---|---|---|
+| El fin de los dinosaurios, hace 66,052 millones de años, con un margen de 43 000 años; su luz va hoy por unos 66 millones de años luz (66,2) | Referencia | Sprain y otros (2018), como lo da «Hace cuánto». Por dónde va su luz sale del universo de referencia de la base (`base-cosmos.js`), y coincide con astropy |
+| El cúmulo de Fornax, a 65,2 ± 4,7 millones de años luz; la Tierra que llega hoy allí es la de hace entre 60,6 y 69,9 millones de años | Referencia | Blakeslee y otros (2009): 20,0 megapársecs, con dos márgenes, de 0,3 y de 1,4, que la exposición suma en cuadratura (1,43). Los años de viaje se toman iguales a los años luz: a esa distancia difieren un 0,2 %, mucho menos que el margen |
+| El margen de la distancia es 109 veces el de la fecha | Referencia | Cociente de los dos anteriores: 4,67 millones de años luz entre 43 000 años |
+| Un espejo separa un ángulo de 1,22 veces la longitud de onda partida por su diámetro | Resultado exacto | El criterio de Rayleigh: el primer cero de la función de Bessel J₁ entre π, 1,2197 |
+| Desde Fornax, con luz de 550 nm: el Hubble (2,4 m) separa 18 años luz y el ELT (39 m), 1,1 | Referencia | Cálculo con esa fórmula. Los espejos, de la NASA y de ESO. Con el margen de la distancia, 18 ± 1 y 1,1 ± 0,1, y la nota dice «unos 18» |
+| Para separar 10 m, un espejo de 4,4 ± 0,3 años luz: la distancia partida por 14,9 millones | Referencia | La misma cuenta, al revés, para un espejo entero y sin atmósfera delante. El margen es el de la distancia. La entrada dice «unos 4» |
+| Para puntos a 0,5 m, unos 88 años luz; para ver redonda la Tierra, 32 millones de km | Referencia | La misma cuenta. Con el margen de la distancia, 88 ± 6 y 32 ± 2 |
+| De aquí a Próxima Centauri, 4,25 años luz | Referencia | Paralaje de Gaia EDR3 (época 2016,0), traída al día de la nota con la velocidad de Kervella y otros (2017) |
+| La Tierra devuelve al espacio el 29,4 % de la luz del Sol | Referencia | Albedo de Bond de la hoja de datos de la Tierra de la NASA (NSSDCA) |
+| A la distancia de Fornax, un fotón por metro cuadrado cada 640 000 años; al espejo del Hubble, uno cada 140 000 años; al de 4,4 años luz, 67 trillones por segundo | Estimación | Orden de magnitud, con dos cifras: la luz que la Tierra devuelve, contada en fotones de la energía media de un cuerpo negro a 5 772 K y repartida por igual en todas direcciones |
+
+Lo que afirma sin dar cifra: que un asteroide cayó en lo que hoy es Yucatán y se extinguieron los dinosaurios que no eran aves, como lo dice la ficha de «Hace cuánto»; que la luz se abre al pasar por un espejo y emborrona más cuanto menor es, que es óptica de libro de texto; que el Sol, sus planetas y la estrella más cercana serían un solo punto para el Hubble, porque caben en los 18 años luz que separa, y que una óptica mejor no rebaja la cuenta, que vale para un espejo entero. Lo que se hace de verdad, juntar la luz de espejos separados, lo cuenta la exposición en su nota «Un espejo de años luz», y esta nota no.
+
+`notas-check.js` lleva tecleado lo que dan astropy 8.0.3 y scipy para cada cifra (`REF_MIRADA`), con una holgura de una millonésima: la constante de Rayleigh, el año luz y el pársec, la distancia de hoy a la luz que salió hace 66,052 millones de años (con el universo de Planck 2018) y las mismas fórmulas escritas otra vez. Lo que la nota toma tal cual de los datos va tecleado sin holgura. También mira que cada enlace lleve a lo que dice su frase: que «expo» y «luz» abran las salas como se abren y que la exposición siga abriéndose en Fornax, con algo del largo de un tiranosaurio y el espejo justo; que `#espejo&d=0.38` sea la casilla del espejo de 2,4 m, y que desde el sitio del último enlace (`#punto&lugar=trappist`) la exposición diga que se notarían el oxígeno y un radar. Y que la figura tenga los seis renglones que dice su texto y los años de las fuentes sean los que citan las exposiciones.
+
+En la figura, el punto del espejo que separa 10 m y el aro de la distancia a la estrella más cercana caen a menos de un punto de pantalla uno de otro: es lo que la nota quiere enseñar. La escala es logarítmica y el pie lo dice.
+
 ## Cómo escribir una nota nueva
 
 1. En `notas-data.js`, una entrada al principio de `NOTAS` (van de la más reciente a la más antigua): `id`, `expo`, `fecha`, `slug` en cada idioma, `enlaces` (al menos `expo`, el del botón final), `figuras` y `cifras`. Si la exposición no declara aún `fuentes` y `da` en `EXPOS`, se añaden: son sus archivos de matemáticas y datos, y los nombres que definen.
