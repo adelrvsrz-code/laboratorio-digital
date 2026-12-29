@@ -321,9 +321,14 @@ const NOTAS = [
     cifras(x) {
       const k = this.caso(x), { MIRADA: M, LUZ, TIERRA_LUZ } = x, M6 = 1e6, al = v => v / M.AL, d0 = v => [v, 'num', 0], d1 = v => [v, 'num', 1], dos = v => [Number(v.toPrecision(2)), 'cuenta'];
       const margen = (k.f.dhi - k.f.dlo) / 2, [e1, e2] = k.g.e, mpc = k.g.en[0];
+      /* La Tierra que llega hoy al cúmulo, entre dos fechas: son la distancia menos su margen y más su margen, y la nota
+         da las cuatro cifras juntas. Por eso los dos extremos salen de las otras dos ya redondeadas a la décima, que es
+         como se leen (65,2 menos 4,7), y no de la cuenta exacta, que redondeada por su lado daba 60,6: se apartan de
+         ella menos de una décima (notas-check.js lo mira) */
+      const decima = v => Math.round(v * 10) / 10, fd = decima(k.f.d / M6), fe = decima(margen / M6);
       return {
         kpg: d0(k.kpg.ma), kpgFecha: [k.kpg.ma, 'ma', k.kpg.dec], kpgE: d0(k.kpg.e * M6), kpgD: d0(k.luz / M6),                     /* el fin de los dinosaurios, su margen en años y por dónde va hoy su luz */
-        fornax: d1(k.f.d / M6), fornaxE: d1(margen / M6), fornaxLo: d1(k.f.tlo / M6), fornaxHi: d1(k.f.thi / M6),                 /* el cúmulo: su distancia y la Tierra que llega hoy allí */
+        fornax: d1(k.f.d / M6), fornaxE: d1(margen / M6), fornaxLo: d1(fd - fe), fornaxHi: d1(fd + fe),                               /* el cúmulo: su distancia y la Tierra que llega hoy allí */
         mpc: d1(k.g.pc / mpc), mpcE1: d1(e1 / mpc), mpcE2: d1(e2 / mpc), veces: d0(margen / (k.kpg.e * M6)),                        /* como la da su fuente, y cuántas veces es su margen el de la fecha */
         kr: [M.KR, 'num', 2], onda: d0(LUZ.onda * 1e9), hubble: d1(k.hubble), elt: d0(k.elt),                                     /* la cuenta del espejo y los dos telescopios */
         hubbleSep: d0(al(M.separa(k.hubble, k.m, LUZ.onda))), eltSep: d1(al(M.separa(k.elt, k.m, LUZ.onda))),                      /* lo que separarían desde Fornax, en años luz */

@@ -60,11 +60,12 @@ function tams(a, b) {
   const [div, un, si] = unidadTam(b), k = si ? 1 : F.scaleOf(sig(b / div, 2), un)[0], va = sig(a / div, 2) / k;
   return [va >= .1 ? F.auto(va) : tam(a), tam(b)];
 }
-/* una cifra con su margen, en el mismo escalón y con los mismos decimales: los que piden dos cifras del margen */
+/* una cifra con su margen, en el mismo escalón y con los mismos decimales: los que piden dos cifras del margen. n: la
+   cifra tal como queda escrita, y paso, su última cifra, las dos en la unidad de partida */
 function conMargen(v, ab, ar, unidad) {
   const [k, u] = F.scaleOf(v, unidad), m = Math.min(ab, ar) > 0 ? Math.min(ab, ar) : Math.max(ab, ar), e = Math.floor(L10(m / k) + 1e-9) - 1, p = 10 ** e;
   const f = x => F.num((Math.round(x / k / p) * p).toFixed(Math.max(0, -e)));
-  return { v: f(v), ab: f(ab), ar: f(ar), u };
+  return { v: f(v), ab: f(ab), ar: f(ar), u, n: Math.round(v / k / p) * p * k, paso: p * k };
 }
 /* Un tamaño con su margen, en metros los dos: [las dos cifras del tamaño, el margen con sus mismos decimales, la unidad, y el
    margen solo, como se escribe cuando va aparte: «1 año luz»]. null, si el margen no llega a la última cifra que se escribe. */
@@ -106,6 +107,15 @@ function cuando(e) {
   if (e.min) return T.f.cuandoMin(T.f.cuandoMa(c(e.joven), e.u));
   return e.centro ? T.f.cuandoMa(c(e.t), e.u) : T.f.cuandoEntre(c(e.viejo), c(e.joven), e.u);
 }
+/* Esa misma fecha, en cifras y tal como `cuando` la escribe: ano, su año o sus dos años (el 0 es el 1 a. C.), o hace, los
+   años que hace o sus dos extremos; paso, lo que vale su última cifra. null, si solo se sabe una fecha mínima. */
+function cuandoN(e) {
+  if (e.fecha) return { ano: [e.fecha[0]], paso: 1 };
+  if (e.ano != null) return { ano: [].concat(e.ano).map(a => a < 0 ? a + 1 : a), paso: 1 };
+  if (e.min) return null;
+  const p = e.ma != null ? e.k / 10 ** e.dec : e.paso, c = t => e.ma != null ? Number((t / e.k).toFixed(e.dec)) * e.k : Math.round(t / e.paso) * e.paso;
+  return { hace: e.centro ? [c(e.t)] : [c(e.viejo), c(e.joven)], paso: p };
+}
 /* Las señales de la sala 3 (MIRADA.senal): hasta dónde se notaría cada una y por dónde va. Y hasta dónde puede haber
    llegado una onda de radio nuestra. */
 const SEN = SENALES.map(s => Object.assign({}, s, MIRADA.senal(s, HOY, K, s.suceso ? SUCD[s.suceso] : null), { anos: s.visible || null }));
@@ -120,23 +130,54 @@ const NFOT = MIRADA.fotones(TIERRA_LUZ);
 const MARCAS = [...[[1, 's'], [60, 'min'], [3600, 'h'], [86400, 'd']].map(([s, u]) => [L10(s / ANO), T.f.luzDe(F.withWord(1, u))]), ...Array.from({ length: 11 }, (_, k) => [k, F.withWord(10 ** k, 'ly')])];
 
 /* Cuándo salió la luz que llega: t años hace, con un margen de m años. libre: es una casilla de la regla y no un lugar
-   medido. Devuelve g, lo que va en grande; f, lo que va tras «la Tierra»; de, con qué palabra se une a ella el rótulo de
-   encima; m, el margen ya escrito, si se dice aparte, y r, los dos años entre los que cae, si se dice «hacia». */
-function fecha(t, m, libre, ab, ar) {
+   medido. junto: el margen se escribe al lado del año y, con él, los dos años entre los que cae. Devuelve g, lo que va en
+   grande; f, lo que va tras «la Tierra»; de, con qué palabra se une a ella el rótulo de encima; m, el margen ya escrito,
+   si se dice aparte; r, los dos años entre los que cae, si se dice «hacia» con su margen, y q, la fecha en cifras tal
+   como queda escrita, para quien tenga que restar de ella: hace, los años que hace, o ano, el año (el 0 es el 1 a. C.), y
+   paso, lo que vale su última cifra. Sin q, si lo que se escribe es un mes, un día o un rato. */
+function fecha(t, m, libre, junto) {
   const da = (s, o) => Object.assign({ g: s[0], f: s[1], de: s[2] }, o);
   if (t < 2) return da(T.f.fHace(anos(t)), { m: '' });
   if (t >= 12000) {
-    if (libre || !(m > 0)) return da(T.f.fHace(anos(t)), { m: '' });
-    const c = conMargen(t, m, m, 'y'); return da(T.f.fLejos(c.v, c.ab, c.u), { m: c.ab + ' ' + c.u, dentro: true });
+    if (libre || !(m > 0)) return da(T.f.fHace(anos(t)), { m: '', q: { hace: sig(t, 3), paso: 10 ** (Math.floor(L10(sig(t, 3)) + 1e-9) - 2) } });
+    const c = conMargen(t, m, m, 'y'); return da(T.f.fLejos(c.v, c.ab, c.u), { m: c.ab + ' ' + c.u, dentro: true, q: { hace: c.n, paso: c.paso } });
   }
   const d = new Date(AHORA - t * ANO * 1e3), y = d.getFullYear(), mes = T.meses[d.getMonth()];
   if (!libre && m < 1 / 730) return da(T.f.fDia(d.getDate(), mes, anoTxt(y)), { m: m > 1 / 87660 ? rato(m * ANO, 2) : '' });
   if (!libre && m < .12) return da(T.f.fMes(mes, anoTxt(y)), { m: rato(m * ANO, 2) });
-  if (!libre && m < .75) return da((y > 0 ? T.f.fAno : T.f.fAc)(anoTxt(y)), { m: rato(m * ANO, 2) });
-  /* «hacia»: el año, redondeado a lo que da su margen o, en una casilla, a tres cifras de lo que hace */
-  const p = 10 ** Math.max(0, Math.floor(L10(libre ? t / 100 : m) + 1e-9)), red = v => v > 0 ? Math.max(1, Math.round(v / p) * p) : 1 - Math.max(1, Math.round((1 - v) / p) * p);
-  const yr = red(y), s = (yr > 0 ? T.f.fHacia : T.f.fHaciaAc)(anoTxt(yr)), de = t => new Date(AHORA - t * ANO * 1e3).getFullYear();
-  return da(s, { m: libre ? '' : rato(m * ANO, 2), r: libre ? null : [anoTxt(de(ar != null ? ar : t + m)), anoTxt(de(ab != null ? ab : t - m))] });
+  if (!libre && m < .75) return da((y > 0 ? T.f.fAno : T.f.fAc)(anoTxt(y)), { m: rato(m * ANO, 2), q: { ano: y, paso: 1 } });
+  /* «hacia»: el año. En una casilla, redondeado a tres cifras de lo que hace. En un lugar medido, si el margen no se
+     escribe a su lado, a lo que da ese margen; si se escribe (junto), al escalón de las dos cifras del margen, que no baja
+     del año. Entonces el margen se cuenta en ese mismo escalón, y los dos años entre los que cae salen de sumarle y
+     restarle al año escrito el margen escrito: son partes de una misma cuenta y, redondeados cada uno por su lado, no
+     sumaban («hacia el año 760, ± 16 años», «entre 745 y 777»). */
+  const e = Math.floor(L10(libre ? t / 100 : m) + 1e-9) - (junto && !libre ? 1 : 0), p = 10 ** Math.max(0, e);
+  const red = v => v > 0 ? Math.max(1, Math.round(v / p) * p) : 1 - Math.max(1, Math.round((1 - v) / p) * p);
+  const yr = red(y), s = (yr > 0 ? T.f.fHacia : T.f.fHaciaAc)(anoTxt(yr)), q = { ano: yr, paso: p };
+  if (libre) return da(s, { m: '', q });
+  if (!junto) return da(s, { m: rato(m * ANO, 2), q });
+  const M = Math.max(p, Math.round(m / p) * p);
+  return da(s, { m: F.withWord(M, 'y'), r: [anoTxt(yr - M), anoTxt(yr + M)], q });
+}
+/* Cuánto falta para que llegue adonde se está (A) la luz del suceso e, ya escrito; '' si no se dice. Se dice donde el
+   margen del sitio y el del suceso apenas lo cambian (un 10 % como mucho), y nunca de un suceso del que solo se sabe una
+   fecha mínima. Es una resta, y sale de las dos cifras que se leen con ella (q, la fecha de la luz que llega, de `fecha`,
+   y la del suceso, de `cuandoN`), no de la cuenta exacta: quien las reste obtiene lo que lee. Se escribe con dos cifras,
+   sin bajar del escalón de aquellas, y un empate lo decide la cuenta exacta. Y con la misma vara: si lo que sale de
+   restar lo que se lee se aparta de la cuenta exacta más de ese 10 % («hacia 2016» y «2019» dan 3 años, y son 2,3), no
+   se da. Dos casos no son una resta, y van con la cuenta exacta: donde lo que se lee es un mes, un día o un rato, y
+   entre dos años del calendario, iguales o seguidos, cuando falta menos de un año, que se dice en días. */
+const POCO = .1;
+function porLlegar(A, q, e) {
+  const lo = A.dlo - e.dv, hi = A.dhi - e.dj, x = (lo + hi) / 2, c = cuandoN(e);
+  if (!(A.d < 1e7 && lo > 0 && hi <= lo * (1 + POCO)) || !c) return '';
+  if (!q) return anos(x, 2);
+  if (x < .9 && q.ano != null && q.paso <= 1 && c.ano) return anos(x, 2);
+  const hoy = new Date(AHORA).getFullYear(), v = c.hace || c.ano.map(a => hoy - a), d = (q.hace != null ? q.hace : hoy - q.ano) - (v[0] + v[v.length - 1]) / 2;
+  if (!(d > 0)) return '';
+  const s = Math.max(q.paso, c.paso, 10 ** (Math.floor(L10(d) + 1e-9) - 1)), k = d / s, ab = Math.floor(k + 1e-9), cae = k - ab;
+  const n = Math.abs(cae - .5) < 1e-6 ? (Math.abs(x - ab * s) <= Math.abs(x - (ab + 1) * s) ? ab : ab + 1) : Math.round(k), r = Number((n * s).toPrecision(12));
+  return Math.abs(r - x) <= POCO * x ? F.withWord(r, 'y') : '';
 }
 /* Las cifras de las notas y del recorrido que salen de una cuenta: no se teclean en los textos, se calculan aquí y cada
    texto pide las suyas por su nombre. mirada-check.js las coteja con valores tecleados. */
@@ -145,7 +186,7 @@ const CIF = (() => {
   const coma = LUGARES.find(q => q.id === 'coma'), h0b = K.H0 * coma.otra.pc / coma.pc, K2 = K.con({ H0: h0b }), mpc = v => F.num((v / coma.en[0]).toFixed(coma.en[1])), seg = 180 * 3600 / Math.PI;
   const mes = s => fechaLarga(SENALES.find(q => q.id === s).desde), medidos = LUG.filter(p => p.medida).map(p => p.dhi);      /* lo más lejos que llega la barra de cada lugar medido */
   return {
-    luna: rato(g('luna').d * ANO), proxima: anos(g('proxima').t), pleyades: fecha(g('pleyades').t, (g('pleyades').thi - g('pleyades').tlo) / 2).f,
+    luna: rato(g('luna').d * ANO), proxima: anos(g('proxima').t), pleyades: fecha(g('pleyades').t, (g('pleyades').thi - g('pleyades').tlo) / 2, false, true).f,
     betA: dist(g('betelgeuse').d), betB: dist(g('betelgeuse').otra.d), fornax: T.f.pm(mf.v, mf.ab, mf.u), kpg: cuando(DINOS[1]),
     a370t: anos(g('a370').t), a370d: dist(g('a370').d), solT: anos(SOL.t, 4), solD: dist(SOL.d), sucesos: dist(K.sucesos), borde: dist(K.borde),
     hubble: F.fmtLen(hub.d), hubbleSep: tam(sh), hubbleVeces: F.fmtTimes(sig(sh / TAM.tierra, 2)), redonda: tam(MIRADA.espejo(TAM.tierra, dp, LUZ.onda)),
@@ -272,7 +313,7 @@ function rotulos(A) {
     const a = fecha(p.d, (p.g.mas != null ? (p.g.mas + p.g.menos) / 2 : MIRADA.margen(p.g)[0]) * MIRADA.PC / AL), o = p.g.otra, b = fecha(p.otra.d, (o.mas != null ? (o.mas + o.menos) / 2 : MIRADA.margen(o)[0]) * MIRADA.PC / AL);
     R.F = { f: a.f, otra: b.f, og: b.g, clase: 'deb' }; R.grande = a.g; R.de = a.de; R.c = [T.f.cvOtra(b.g, T.ui['cv.deb']), T.ui['cv.deb']];
   } else if (p && p.medida) {
-    const a = fecha(A.t, m, false, A.tlo, A.thi); R.F = { ...a, clase: 'med' }; R.grande = a.g; R.de = a.de;
+    const a = fecha(A.t, m, false, true); R.F = { ...a, clase: 'med' }; R.grande = a.g; R.de = a.de;
     R.c = a.m ? [T.f.cvMargen(T.f.masMenos(a.m), T.ui['cv.med']), T.f.masMenos(a.m)] : [T.ui['cv.med']];
   } else {
     const a = fecha(A.t, 0, true); R.F = { ...a, clase: A.modelo ? 'mod' : 'libre' }; R.grande = a.g; R.de = a.de; R.c = A.modelo ? [T.ui['cv.mod']] : [];
@@ -700,10 +741,7 @@ function lecLuz() {
   const e = Q.dentro[0];
   if (e) s.push(p && p.dhi > p.dlo * 1.0001 ? T.f.luzDentro(e.n) : T.f.luzPasa(e.n));
   if (Q.ya && (!e || s.length < 3)) s.push(T.f.luzYa(Q.ya.n, cuando(Q.ya)));
-  if (Q.aun) {      /* cuánto falta, solo donde el margen del sitio y el del suceso no cambian la cifra */
-    const lo = A.dlo - Q.aun.dv, hi = A.dhi - Q.aun.dj, fino = A.d < 1e7 && lo > 0 && hi <= lo * 1.1;
-    s.push(fino ? T.f.luzAun(Q.aun.n, cuando(Q.aun), anos((lo + hi) / 2, 2)) : T.f.luzAunNo(Q.aun.n, cuando(Q.aun)));
-  }
+  if (Q.aun) { const falta = porLlegar(A, f.q, Q.aun); s.push(falta ? T.f.luzAun(Q.aun.n, cuando(Q.aun), falta) : T.f.luzAunNo(Q.aun.n, cuando(Q.aun))); }
   else if (!e) s.push(T.ui['lec.todo']);
   return s;
 }

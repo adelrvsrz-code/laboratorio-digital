@@ -12,6 +12,7 @@ const { figures, sameFigures } = require('../base/base-cifras.js');
 const { partes, hitos, tamanos } = require('./mirada-partes.js');
 const here = __dirname, read = f => fs.readFileSync(path.join(here, f), 'utf8');
 let bad = 0; const fail = (...a) => { console.log('ERROR:', ...a); bad++; };
+let sumas = '';
 const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
 const rel = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(Math.abs(a), Math.abs(b));
 const llano = s => String(s).replace(/[\u202f\u00a0]/g, ' ');      /* sin el espacio fino de los miles ni el que no se parte */
@@ -25,13 +26,20 @@ if (/document|getComputedStyle|\$\(|localStorage|innerWidth/.test(bloque('cuenta
 
 /* La página, sin documento: lo que carga antes de su lógica y, de ella, las cuentas. ahora: el instante en que «se abre». */
 const FUENTES = ['../base/base-fmt.js', '../base/base-cosmos.js', '../tiempo/tiempo-mat.js'].map(read).join('\n;');
-const DA = 'T, F, prose, HOY, K, LUG, EN, CAS, DE, TOPE, SUC, SUCD, SOL, DINOS, SEN, RADIO_D, TAM, REFS, TEL, TEL_EN, NFOT, MARCAS, CIF, texto, fecha, cuando, dist, anos, rato, ratos, tam, tams, tamPm, conD, SIN, conMargen, anoTxt, fechaLarga, '
+const DA = 'T, F, prose, HOY, K, LUG, EN, CAS, DE, TOPE, SUC, SUCD, SOL, DINOS, SEN, RADIO_D, TAM, REFS, TEL, TEL_EN, NFOT, MARCAS, CIF, texto, fecha, cuando, cuandoN, porLlegar, dist, anos, rato, ratos, tam, tams, tamPm, conD, SIN, conMargen, anoTxt, fechaLarga, '
   + 'MIRADA, COSMOS, TMP, HITOS, TAMANOS, VISTAS, REGLA, ESPEJOS, LUZ, COSAS, TELESCOPIOS, REFERENCIAS, TIERRA_LUZ, LUGARES, SUCESOS_CLAVE, SENALES, RADIO, HWO, LENTE_SOL, TRANSITO, INICIAL, CERTEZAS, NOTAS, RECORRIDO';
-function pagina(lang, ahora, mas = '') {
+function pagina(lang, ahora, mas = '', da = ', S, estado, leer, aplicar') {
   const c = vm.createContext({});
   vm.runInContext(FUENTES + '\n;' + partes(lang) + '\n;' + read('mirada-mat.js') + '\n;' + read('mirada-data.js') + '\n;' + read('mirada-textos.' + lang + '.js')
-    + `\n;const AHORA = ${ahora};` + linea('TAU') + linea('clamp') + bloque('cuentas') + mas + '\n;this.X = { ' + DA + (mas ? ', S, estado, leer, aplicar' : '') + ' };', c, { filename: 'mirada (' + lang + ')' });
+    + `\n;const AHORA = ${ahora};` + linea('TAU') + linea('clamp') + bloque('cuentas') + mas + '\n;this.X = { ' + DA + (mas ? da : '') + ' };', c, { filename: 'mirada (' + lang + ')' });
   return c.X;
+}
+/* una función de la lógica, entera, por su nombre: las de la sala 1 que dicen dónde se está y qué se escribe de ello no
+   tocan el documento, y la comprobación de las sumas (apartado 7) las ejecuta tal cual */
+function funcion(n) {
+  const i = app.indexOf('\nfunction ' + n + '('); if (i < 0) return (fail('mirada-app.js: no se encuentra la función ' + n + '(), que esta comprobación ejecuta'), '');
+  for (let j = app.indexOf('{', app.indexOf(')', i)), h = 0; j < app.length; j++) { if (app[j] === '{') h++; else if (app[j] === '}' && !--h) return app.slice(i, j + 1); }
+  return '';
 }
 /* El «hoy» de la comprobación: el 28 de diciembre de 2026 a mediodía, que es cuando se cotejaron las cifras. */
 const AHORA = Date.UTC(2026, 11, 28, 12);
@@ -384,7 +392,13 @@ for (const [k, v] of Object.entries(CIFRAS)) if (llano(CIF[k]) !== v) fail('la c
 /* Cómo se dice cuándo salió la luz que llega a un sitio (fecha): hasta dos años, lo que hace; con el margen de horas, el
    día; de días, el mes; de meses, el año; si no, «hacia» el año, redondeado a lo que da su margen; y de doce mil años para
    arriba, otra vez lo que hace, con su margen. Con el reloj de esta comprobación: */
-{ const f = (t, m, libre) => { const r = P.fecha(t, m, libre); return llano(r.f) + (r.m ? ' | ' + llano(r.m) : ''); };
+{ const f = (t, m, libre, junto) => { const r = P.fecha(t, m, libre, junto); return llano(r.f) + (r.m ? ' | ' + llano(r.m) : '') + (r.r ? ' | ' + r.r.map(llano).join(' y ') : ''); };
+  /* Y cuando el margen se escribe al lado del año (junto), con los dos años entre los que cae: el año va al escalón de las
+     dos cifras del margen, sin bajar del año; el margen, en ese escalón, y los dos extremos son el año escrito menos y más
+     el margen escrito. El año 0 no existe: 16 años después del 6 a. C. es el 11 */
+  for (const [t, m, debe] of [[444.225, 3.914, 'de hacia 1582 | 4 años | 1578 y 1586'], [1265.487, 16.3, 'de hacia el año 761 | 16 años | 745 y 777'], [1265.487, 163, 'de hacia el año 760 | 160 años | 600 y 920'], [5000, 250, 'de hacia el 2980 a. C. | 250 años | 3230 a. C. y 2730 a. C.'],
+    [300, .8, 'de hacia 1726 | 1 año | 1725 y 1727'], [2031, 16, 'de hacia el 6 a. C. | 16 años | 22 a. C. y 11'], [11990, 4400, 'de hacia el 10 000 a. C. | 4 400 años | 14 400 a. C. y 5600 a. C.']]) {
+    const da = f(t, m, false, true); if (da !== debe) fail('la luz de hace', t, '±', m, 'años, con su margen al lado, debería decirse «' + debe + '» y se dice «' + da + '»'); }
   const CASOS = [[1.5, 0, true, 'de hace 1,5 años'], [4.2456, .0003, false, /^del (29|30) de septiembre de 2022 \| 2,6 horas$/], [8.608, .032, false, 'de mayo de 2018 | 12 días'], [40.54, .06, false, 'de junio de 1986 | 22 días'], [40.54, .5, false, 'de 1986 | 180 días'],
     [444.2, 3.9, false, 'de hacia 1582 | 3,9 años'], [548, 68, false, 'de hacia 1480 | 68 años'], [1995, 0, true, 'de hacia el año 30'], [2503, 0, true, 'de hacia el 480 a. C.'], [26673, 83, false, 'de hace 26 673 ± 83 años | 83 años'],
     [65231275, 4669845, false, 'de hace 65,2 ± 4,7 millones de años | 4,7 millones de años'], [3e9, 0, true, 'de hace 3 000 millones de años']];
@@ -394,6 +408,115 @@ for (const [k, v] of Object.entries(CIFRAS)) if (llano(CIF[k]) !== v) fail('la c
 { const c = (v, m, u) => { const r = P.conMargen(v, m, m, u); return llano(r.v + ' ± ' + r.ab + ' ' + r.u); };
   for (const [v, m, debe] of [[4.245646, .000276, '4,24565 ± 0,00028 años luz'], [8.60798, .0318, '8,608 ± 0,032 años luz'], [444.225, 3.914, '444,2 ± 3,9 años luz'], [26673.07, 83.35, '26 673 ± 83 años luz'], [161740.9, 1785.5, '161 700 ± 1 800 años luz'], [2482050, 35877, '2,482 ± 0,036 millones de años luz'], [65231280, 4669850, '65,2 ± 4,7 millones de años luz']])
     if (c(v, m, 'ly') !== debe) fail('la cifra', v, '±', m, 'debería escribirse «' + debe + '» y se escribe «' + c(v, m, 'ly') + '»');
+}
+
+/* Las cifras que se leen juntas suman tal como están escritas (las partes de un total no se redondean cada una por su
+   cuenta). En la sala 1 hay dos cuentas así: (a) el año al que se remonta la luz que llega a un lugar, su margen y los dos
+   años entre los que cae; (b) lo que hace de la luz que llega, lo que hace del suceso cuya luz viene detrás y lo que a
+   esa le falta por llegar. Aquí se leen como las lee el visitante: de lo ya escrito y no de las cuentas de la página. Con
+   las plantillas de los textos de cada idioma se sabe dónde va cada cifra, y con el formato de la casa, cuánto vale. Se
+   mira en todas las casillas de la regla, en cada idioma y en varios días, porque el año cambia de un día para otro: el de
+   esta comprobación, las dos orillas de un fin de año, un día de mitad de año y otro de dentro de cinco. Las funciones de
+   la sala 1 que dicen dónde se está y qué se escribe (aqui, llegadas, rotulos), y la que arma las frases de su lectura
+   (lecLuz), no tocan el documento y se ejecutan tal cual. */
+{
+  const SALA1 = linea('C_LUGAR') + linea('TINTA') + '\nlet breve = [];\nconst D = {};' + linea('mayus') + linea('donde') + '\n' + ['aqui', 'distancias', 'llegadas', 'rotulos', 'lecLuz'].map(funcion).join('\n');
+  const DIAS = [AHORA, Date.UTC(2026, 11, 31, 22), Date.UTC(2027, 0, 1, 2), Date.UTC(2027, 5, 30, 12), Date.UTC(2031, 8, 9, 12)];
+  const N = '\u0001', U = '\u0002', G = '\u0003', esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const molde = s => new RegExp('^' + esc(s).split(N).join('([\\d ,.]+?)').split(U).join('(\\D.*?)').split(G).join('(.+?)') + '$');
+  const cuentaDe = () => ({ margen: 0, sintesis: 0, lectura: 0, ancha: 0, espera: 0, resta: 0, empate: 0, dias: 0, exacta: 0, calla: 0, minimo: 0, peor: 0, peorRel: 0, donde: '' });
+  const total = cuentaDe(), malas = [];
+  for (const lang of fs.readdirSync(here).map(f => (f.match(/^mirada-textos\.([a-z]{2})\.js$/) || [])[1]).filter(Boolean)) for (const dia of DIAS) {
+    let X; try { X = pagina(lang, dia, ENLACE + SALA1, ', S, D, aqui, llegadas, rotulos, lecLuz'); } catch (e) { fail('sumas: la sala 1 no se puede ejecutar aquí (' + lang + '):', e.message); break; }
+    const { T: TX, F: FX } = X, hoy = new Date(dia).getFullYear(), c = cuentaDe(), aqui = `${lang}, ${new Date(dia).toISOString().slice(0, 10)}`;
+    const mal = (...a) => { if (malas.length < 12) malas.push([aqui, ...a].join(' ')); bad++; };
+    /* cuánto vale una cifra escrita, un año y una cantidad de años */
+    const coma = FX.num('1.5').replace(/\d/g, ''), numero = s => { const t = llano(s).replace(/ /g, ''); return /^\d+([.,]\d+)?$/.test(t) ? Number(t.replace(coma, '.')) : NaN; };
+    const UN = {}; for (const v of [1, 2, 1e3, 2e3, 1e6, 2e6, 1e9, 2e9, 1e12]) { const m = /^([\d ,.]+?) (\D.*)$/.exec(llano(FX.withWord(v, 'y'))); if (m) UN[m[2]] = v / numero(m[1]); }
+    const cantidad = s => { const m = /^([\d ,.]+?) (\D.*)$/.exec(llano(s)); if (!m || !UN[m[2]] || isNaN(numero(m[1]))) return null;
+      const dec = (m[1].split(coma)[1] || '').length, ceros = dec ? 0 : (/0*$/.exec(m[1].replace(/ /g, ''))[0] || '').length; return { v: numero(m[1]) * UN[m[2]], paso: UN[m[2]] * 10 ** (ceros - dec) }; };
+    const AC = molde(TX.f.ac(G)), ano = s => { const t = llano(s).trim(), m = AC.exec(t), n = numero(m ? m[1] : t); return isNaN(n) || n % 1 ? null : m ? 1 - n : n; };
+    /* la fecha de la luz que llega, de lo que va tras «la Tierra»: lo que hace, con margen o sin él, o un año */
+    const LEJOS = molde(llano(TX.f.fLejos(N, N, U)[1])), HACE = molde(llano(TX.f.fHace(G)[1]));
+    const ANOS = [TX.f.fHacia('999')[1].replace('999', G), TX.f.fHacia(G)[1], TX.f.fHaciaAc(G)[1], TX.f.fAno('999')[1].replace('999', G), TX.f.fAno(G)[1], TX.f.fAc(G)[1]].map(s => molde(llano(s)));
+    const epoca = s => { const t = llano(s); let m = LEJOS.exec(t), q;
+      if (m && (q = cantidad(m[1] + ' ' + m[3]))) return { hace: q.v, paso: q.paso };
+      if ((m = HACE.exec(t))) return (q = cantidad(m[1])) ? { hace: q.v, paso: q.paso } : null;
+      for (const r of ANOS) if ((m = r.exec(t)) && ano(m[1]) != null) return { ano: ano(m[1]) };
+      return null; };
+    /* la del suceso, como la escribe `cuando`: un año, dos, lo que hace o sus dos extremos; null si es un mínimo */
+    const MA = molde(llano(TX.f.cuandoMa(N, U))), ENTRE_MA = molde(llano(TX.f.cuandoEntre(N, N, U))), ENTRE = molde(llano(TX.f.entre(G, G))), MIN = molde(llano(TX.f.cuandoMin(G)));
+    const suceso = s => { const t = llano(s); let m, a, b;
+      if (MIN.test(t)) return null;
+      if ((m = ENTRE_MA.exec(t)) && (a = cantidad(m[1] + ' ' + m[3])) && (b = cantidad(m[2] + ' ' + m[3]))) return { hace: (a.v + b.v) / 2, paso: Math.max(a.paso, b.paso) };
+      if ((m = MA.exec(t)) && (a = cantidad(m[1] + ' ' + m[2]))) return { hace: a.v, paso: a.paso };
+      if ((m = ENTRE.exec(t)) && ano(m[1]) != null && ano(m[2]) != null) return { ano: (ano(m[1]) + ano(m[2])) / 2 };
+      return ano(t) != null ? { ano: ano(t) } : undefined; };
+    /* v, escrita con n cifras: lo que vale la más cercana, o las dos si cae justo en medio */
+    const redondas = (v, n) => { const p = 10 ** (Math.floor(L10(v) + 1e-9) - n + 1), k = v / p, ab = Math.floor(k + 1e-9); return Math.abs(k - ab - .5) < 1e-6 ? [ab * p, (ab + 1) * p] : [Math.round(k) * p]; };
+    const es = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
+
+    /* (a) el año, su margen y sus dos extremos: en los lugares que los dan y en muchos casos puestos a mano */
+    const sumaMargen = (f, que) => {
+      const y = (epoca(f.f) || {}).ano, m = cantidad(f.m), lo = ano(f.r[0]), hi = ano(f.r[1]);
+      if (y == null || !m || lo == null || hi == null) return mal('no sé leer el año, el margen o los extremos de', que + ':', llano(f.f), '|', llano(f.m), '|', f.r.map(llano).join(' y '));
+      if (m.v % 1 || m.v < 1 || lo !== y - m.v || hi !== y + m.v) mal(que + ':', llano(f.f) + ', ±', llano(f.m), 'no da', f.r.map(llano).join(' y '), `(${y} − ${m.v} = ${y - m.v}; ${y} + ${m.v} = ${y + m.v})`);
+      if (f.q.ano !== y) mal(que + ': la página resta de', f.q.ano, 'y lo que se lee es', y);
+    };
+    for (let t = 61; t < 11990; t *= 1.083) for (const k of [.0008, .0031, .0127, .041, .0935, .31]) { const m = t * k; if (m < .75) continue; c.sintesis++; sumaMargen(X.fecha(t, m, false, true), `una luz de hace ${t.toFixed(1)} ± ${m.toFixed(2)} años`); }
+
+    /* (b) en cada casilla: la fecha de la luz que llega, la del suceso que viene detrás y lo que le falta */
+    for (let i = 0; i <= TOPE; i++) {
+      X.S.i = i; const A = X.aqui(); if (A.sin) continue; const R = X.rotulos(A), Q = X.llegadas(A), f = R.F, sitio = A.p ? A.p.id : 'la casilla ' + i;
+      if (f.r) { c.margen++; sumaMargen(f, sitio); if (R.c[1] !== TX.f.masMenos(f.m) || R.grande !== f.g) mal(sitio + ': el dibujo no escribe el mismo año y el mismo margen que la lectura'); }
+      /* y el recorrido, que también dice a qué año se remonta la luz de las Pléyades, dice el mismo que la sala */
+      if (A.p && A.p.id === 'pleyades' && X.CIF.pleyades !== f.f) mal('el recorrido dice que a las Pléyades llega la Tierra', llano(X.CIF.pleyades), 'y la sala,', llano(f.f));
+      /* la lectura de la sala, con sus frases enteras como las arma la página: el titular dice esa fecha y ese margen, la
+         segunda, esos dos años, y la última, el suceso que viene con lo que le falta según las cifras que se leen */
+      X.D.A = A; X.D.R = R; X.D.Q = Q; const lec = X.lecLuz(); c.lectura++;
+      if (!lec[0].includes(f.f) || (f.r && !(lec[0].includes(f.m) && lec[1] === TX.f.luzMargen(f.r[0], f.r[1])))) mal(sitio + ': la lectura no dice la fecha, el margen o los dos años de los rótulos:', lec.slice(0, 2).map(llano).join(' '));
+      if (!Q.aun) continue;
+      const falta = X.porLlegar(A, f.q, Q.aun), s = suceso(X.cuando(Q.aun)), x = (A.dlo - Q.aun.dv + A.dhi - Q.aun.dj) / 2;
+      { const debe = falta ? TX.f.luzAun(Q.aun.n, X.cuando(Q.aun), falta) : TX.f.luzAunNo(Q.aun.n, X.cuando(Q.aun));
+        if (lec[lec.length - 1] !== debe) mal(sitio + ': la lectura debería acabar «' + llano(debe) + '» y acaba «' + llano(lec[lec.length - 1]) + '»'); }
+      if (s === undefined) { mal('no sé leer la fecha del suceso', Q.aun.id + ':', llano(X.cuando(Q.aun))); continue; }
+      if (s === null) { c.minimo++; if (falta) mal(sitio + ': de', Q.aun.id + ', del que solo se sabe una fecha mínima, no se puede decir que llega dentro de', llano(falta)); continue; }
+      /* del suceso, igual: la página resta de la fecha que `cuando` escribe */
+      { const n = X.cuandoN(Q.aun), v = n && (n.hace || n.ano), medio = v && (v[0] + v[v.length - 1]) / 2;
+        if (!n || (n.hace ? !es(medio, s.hace) : medio !== s.ano)) mal(sitio + ': de', Q.aun.id, 'se lee', llano(X.cuando(Q.aun)), 'y la página resta de', JSON.stringify(n)); }
+      /* ¿se conoce la espera con un 10 %, con el margen del sitio y el del suceso? Si no, no se dice */
+      const lo = A.dlo - Q.aun.dv, hi = A.dhi - Q.aun.dj, e = epoca(f.f);
+      if (!(A.d < 1e7 && lo > 0 && hi <= lo * 1.1)) { c.ancha++; if (falta) mal(sitio + ': se dice una espera,', llano(falta) + ', que el margen del sitio o el del suceso no dejan conocer con un 10 %'); continue; }
+      if (falta) c.espera++;
+      /* donde lo que se lee es un mes, un día o un rato no hay resta que hacer: la cuenta exacta, con dos cifras */
+      if (!f.q) { c.exacta++; if (falta !== X.anos(x, 2)) mal(sitio + ': donde se lee', llano(f.f) + ', la espera debería ser la exacta,', llano(X.anos(x, 2)) + ', y es', llano(falta) || 'ninguna'); continue; }
+      if (!e) { mal(sitio + ': no sé leer la fecha de la luz que llega:', llano(f.f)); continue; }
+      /* la página resta de lo que se lee, no de la cuenta que hay detrás */
+      if (!(f.q.hace != null ? es(f.q.hace, e.hace) : f.q.ano === e.ano)) mal(sitio + ': se lee', llano(f.f), 'y la página resta de', JSON.stringify(f.q));
+      const d = (e.hace != null ? e.hace : hoy - e.ano) - (s.hace != null ? s.hace : hoy - s.ano), anos2 = e.ano != null && s.ano != null;
+      /* menos de un año entre dos años del calendario, que entonces son el mismo o dos seguidos: en días, la cuenta exacta */
+      if (anos2 && x < .9 && f.q.paso <= 1) { c.dias++; if (falta !== X.anos(x, 2) || cantidad(falta) || !(d === 0 || d === 1)) mal(sitio + ':', llano(f.f), 'y', llano(X.cuando(Q.aun)) + ', a', x.toPrecision(3), 'años: la espera debería ir en días,', llano(X.anos(x, 2)) + ', y es', llano(falta) || 'ninguna'); continue; }
+      /* la resta de lo que se lee, con dos cifras; con una, si alguna de las dos fechas no da para más */
+      const basta = d > 0 ? redondas(d, 2).concat(Math.max(e.paso || 1, s.paso || 1) >= 10 ** Math.floor(L10(d) + 1e-9) ? redondas(d, 1) : []) : [];
+      /* si no se dice, es que esa resta se aparta de la cuenta exacta más de un 10 % */
+      if (!falta) { c.calla++; if (basta.length && basta.every(v => Math.abs(v - x) <= .1 * x * (1 - 1e-9))) mal(sitio + ':', llano(f.f), 'y', llano(X.cuando(Q.aun)), 'dan', d + ', que no se aparta de la cuenta exacta,', x.toPrecision(5) + ', más de un 10 %, y la página no lo dice'); continue; }
+      c.resta++; const w = cantidad(falta);
+      if (!w || !basta.some(v => es(v, w.v))) { mal(sitio + ':', llano(f.f), 'y', llano(X.cuando(Q.aun)), 'dan', d, 'y la página dice', llano(falta)); continue; }
+      /* si la resta cae justo entre dos, se escribe la que queda más cerca de la cuenta exacta */
+      if (basta.some(v => !es(v, w.v) && Math.abs(v - d) <= Math.abs(w.v - d) * (1 + 1e-9) && Math.abs(v - x) < Math.abs(w.v - x) * (1 - 1e-9))) { c.empate++; mal(sitio + ':', d, 'cae entre dos, y de las dos la página escribe la más lejana a la cuenta exacta,', x.toPrecision(6) + ':', llano(falta)); }
+      else if (redondas(d, 2).length > 1) c.empate++;
+      /* y sin apartarse de la cuenta exacta más de ese 10 %, ni más de lo que pesa su última cifra */
+      if (Math.abs(w.v - x) > .1 * x * (1 + 1e-9)) mal(sitio + ':', llano(falta), 'se aparta más de un 10 % de la cuenta exacta,', x.toPrecision(5));
+      const paso = Math.max(e.paso || 1, s.paso || 1, 10 ** (Math.floor(L10(d) + 1e-9) - 1)), lejos = Math.abs(w.v - x) / paso;
+      if (lejos > c.peor) { c.peor = lejos; c.donde = `${sitio}: ${llano(falta)} por ${x.toPrecision(5)}`; } c.peorRel = Math.max(c.peorRel, Math.abs(w.v - x) / x);
+    }
+    if (process.env.MIRADA_CUENTA) console.log(aqui, JSON.stringify(c));
+    if (c.margen < 2 || c.sintesis < 300 || c.lectura < 500 || c.ancha < 100 || c.espera < 150 || c.resta < 150 || c.dias < 1 || c.exacta < 1 || c.calla < 1 || c.minimo < 20) mal('esta comprobación ha mirado demasiado poco:', JSON.stringify(c));
+    if (c.peor > 1.5) mal('una espera se aparta de la cuenta exacta más de una cifra y media de su última:', c.donde, c.peor.toFixed(2));
+    for (const k of Object.keys(total)) if (k === 'peor' || k === 'peorRel') { if (c[k] > total[k]) { total[k] = c[k]; if (k === 'peor') total.donde = c.donde; } } else if (k !== 'donde') total[k] += c[k];
+  }
+  for (const m of malas) console.log('ERROR: sumas:', m);
+  sumas = `sumas: ${total.margen} lugares con su margen y sus dos años y ${total.sintesis} casos a mano; ${total.lectura} lecturas, frase a frase; ${total.espera} esperas (${total.resta} restas de lo que se lee, ${total.empate} de ellas justo entre dos, ${total.dias} en días y ${total.exacta} donde se lee un mes o un día); no se dicen ${total.calla} en que la resta se aparta más de un 10 % y ${total.minimo} de un suceso con fecha mínima; la que más se aparta de la exacta, ${total.peor.toFixed(2)} de su última cifra (${total.donde}) y un ${(100 * total.peorRel).toFixed(1)} %`;
 }
 
 /* ---------- 8. datos: notas, recorrido y lo demás ---------- */
@@ -698,6 +821,7 @@ console.log(`cuentas: KR = ${MIRADA.KR.toFixed(7)}; el Hubble, ${(MIRADA.KR * LU
 console.log(`lugares: ${LUG.length}, cada uno en su casilla (de la ${LUG[0].i} a la ${TOPE} de ${NREGLA}); ${LUG.filter(p => !p.medida && !p.modelo).length} que cambian con el día, ${LUG.filter(p => p.medida).length} con la distancia medida (${LUG.filter(p => p.otra).length} de ellos, con dos cifras) y ${LUG.filter(p => p.modelo).length} del modelo; Fornax, de ${al(lugar('fornax').dlo / 1e6)} a ${al(lugar('fornax').dhi / 1e6)} millones de años luz, y los dinosaurios acabaron hace ${al(DINOS[1].t / 1e6, 5)}`);
 console.log(`final de la regla: Sol ${al(SOL.d / 1e9)}, luz de hoy ${al(K.sucesos / 1e9)}, borde ${al(K.borde / 1e9)} miles de millones de años luz; señales: ${SEN.map(s => s.id + ' ' + al(s.alcance, 3) + (isFinite(s.frente) && !s.suceso ? ' (va por ' + al(s.frente, 3) + ')' : '')).join(', ')}; radio, ${al(RADIO_D, 4)}`);
 console.log(`sucesos de «Hace cuánto»: ${SUC.length}; cifras calculadas que dicen los textos: ${Object.keys(CIFRAS).length}`);
+if (sumas) console.log(sumas);
 console.log('textos:', summary.join(', '));
 if (figSummary.length) console.log('cifras:', figSummary.join(', '));
 console.log(bad ? `PROBLEMAS: ${bad}` : 'sin problemas');

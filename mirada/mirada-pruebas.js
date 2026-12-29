@@ -189,6 +189,56 @@ module.exports = {
       }
     }),
 
+    /* Las cifras que se leen juntas suman tal como están escritas (NOTAS, decisión 27). Se leen de la página, con las frases
+       de sus textos para saber dónde va cada una. En los dos lugares que dan el año con su margen y los dos años entre los
+       que cae, también al otro lado de un fin de año y un día, el 30 de junio de 2027, en que la cuenta exacta daría para
+       la nebulosa de Orión otros dos años (745 y 778, y no 761 − 16 y 761 + 16): el año escrito menos y más el margen
+       escrito, que va en años enteros, son esos dos años, y el dibujo escribe el mismo margen. Y, el día de la
+       comprobación, en casillas donde la cuenta exacta decía otra cosa: lo que falta para que llegue la luz del suceso
+       siguiente es la resta de las dos fechas que se leen con ello, con dos cifras (si cae justo en medio vale cualquiera
+       de las dos). No se dice cuánto falta de un suceso del que solo se sabe una fecha mínima, ni donde esa resta se
+       aparta de la cuenta más de un 10 %; y si falta menos de un año, va en días. mirada-check.js lo mira en todas las
+       casillas. Se abre en otra escena que la primera que se mira: con el movimiento reducido el dibujo solo se pinta
+       cuando algo cambia. */
+    'las cifras que se leen juntas suman': t => Promise.all([['2026-12-28T12:00:00Z', true], ['2027-01-01T02:00:00Z', false], ['2027-06-30T12:00:00Z', false]].map(([dia, esperas]) => t.usa(t.MESA, { hash: 'luz', calma: true, dia }, async p => {
+      await apunta(p); const junto = s => String(s).replace(/\s+/g, ' ').trim(), trozos = s => s.split('§').map(junto), entero = s => Number(junto(s).replace(/\D/g, ''));
+      const f = await p.eval(() => ({ med: T.f.luzMed('§', '§', '§'), libre: T.f.luzLibre('§', '§'), aun: T.f.luzAun('§', '§', '§'), no: T.f.luzAunNo('§', '§'), ac: T.f.ac('§'), min: T.f.cuandoMin('§') }));
+      /* un año escrito: sus cifras y, si es de antes de nuestra era, contado con el 0 (que es el 1 a. C.) */
+      const [ac0, ac1] = trozos(f.ac), ano = s => { const q = junto(s), n = entero(q); return (ac1 && q.endsWith(ac1)) || (ac0 && q.startsWith(ac0)) ? 1 - n : n; };
+      const tras = (s, antes, fin) => { const i = s.indexOf(antes); return i < 0 || !s.endsWith(fin) ? null : s.slice(i + antes.length, s.length - fin.length).trim(); };
+      for (const lugar of ['orion', 'pleyades']) {
+        const son = await escrito(t, p, 'luz&lugar=' + lugar), l = await lee(p), tit = junto(l.titular), lec = junto(l.lectura), [, m1, m2, m3] = trozos(f.med);
+        const cola = tras(tit, m1, m3), k = cola == null ? -1 : cola.lastIndexOf(m2), epoca = k < 0 ? '' : cola.slice(0, k), margen = k < 0 ? '' : cola.slice(k + m2.length).trim();
+        if (!t.exige(k > 0 && /^\d+ \D+$/.test(margen), `${lugar}, abierta el ${dia.slice(0, 10)}: el titular no da el año con su margen en años enteros: «${tit}»`, p)) continue;
+        const y = ano(epoca), m = entero(margen), debe = junto(await p.eval((a, b) => T.f.luzMargen(a, b), String(y - m), String(y + m)));
+        t.exige(y - m > 0 && lec.includes(debe), `${lugar}, abierta el ${dia.slice(0, 10)}: «${epoca}, ± ${margen}» y los dos años entre los que cae no suman; debería leerse «${debe}» y se lee «${lec}»`, p);
+        t.exige(son.some(q => junto(q).includes('± ' + margen)) && son.some(q => junto(q).includes(String(y))), `${lugar}, abierta el ${dia.slice(0, 10)}: el dibujo no escribe ${y} y «± ${margen}»: ${son.join(' | ')}`, p);
+      }
+      if (!esperas) return;
+      const X = i => p.eval(i => (REGLA.min + i * REGLA.paso).toFixed(2), i), [, a1, a2, a3] = trozos(f.aun), [, l1, l2] = trozos(f.libre);
+      const redondas = v => { if (v < 100) return [v]; const q = 10 ** (Math.floor(Math.log10(v) + 1e-9) - 1), k = v / q, ab = Math.floor(k + 1e-9); return Math.abs(k - ab - .5) < 1e-6 ? [ab * q, (ab + 1) * q] : [Math.round(k) * q]; };
+      /* lo que hace menos lo que hace (593, 599 y 600), y un año menos otro, de antes de nuestra era y de después (559, 561
+         y 537) y entre dos tan cercanos como 2016 y 2019 (436: dan 3 años y la cuenta, 2,75, un 9 % menos) */
+      for (const [i, anos] of [[593, false], [599, false], [600, false], [559, true], [561, true], [537, true], [436, true]]) {
+        const x = await X(i); await va(t, p, 'luz&x=' + x); const l = await lee(p), tit = junto(l.titular), lec = junto(l.lectura), epoca = tras(tit, l1, l2), k = lec.lastIndexOf(a2), aqui = `en #luz&x=${x}`;
+        if (!t.exige(epoca && k > 0 && lec.endsWith(a3) && lec.lastIndexOf(a1, k) > 0, `${aqui} no se lee la fecha de la luz que llega, la del suceso siguiente y lo que le falta: «${lec}»`, p)) continue;
+        const suceso = lec.slice(lec.lastIndexOf(a1, k) + a1.length, k), falta = lec.slice(k + a2.length, lec.length - a3.length).trim(), d = anos ? ano(suceso) - ano(epoca) : entero(epoca) - entero(suceso);
+        t.exige(d > 0 && redondas(d).includes(entero(falta)), `${aqui}: «${epoca}» y «${suceso}» dan ${d}, y la página dice que faltan «${falta}»`, p);
+      }
+      /* y donde lo siguiente es la escena pintada más antigua, fechada con un mínimo, no se dice cuánto falta */
+      { const x = await X(636); await va(t, p, 'luz&x=' + x); const lec = junto((await lee(p)).lectura), [n0] = trozos(f.no), [min0, min1] = trozos(f.min);
+        t.exige(lec.includes(n0) && (min0 ? lec.includes(min0) : lec.includes(min1)) && !lec.includes(a2), `en #luz&x=${x}, de un suceso con fecha mínima no se debe decir cuánto falta para que llegue su luz: «${lec}»`, p); }
+      /* ni donde restar los dos años que se leen se aparta de la cuenta más de un 10 %: en la 445 se leen 2011 y 2015, que
+         dan 4 años, y faltan 4,56, un 12 % más */
+      { const x = await X(445); await va(t, p, 'luz&x=' + x); const lec = junto((await lee(p)).lectura), [n0] = trozos(f.no);
+        t.exige(lec.includes(n0) && !lec.includes(a2), `en #luz&x=${x} la resta de los dos años que se leen se aparta de la cuenta más de un 10 %, y no se debe decir cuánto falta: «${lec}»`, p); }
+      /* y si falta menos de un año entre dos años iguales o seguidos, se dice en días (cuántos, lo mira mirada-check.js) */
+      { const x = await X(430); await va(t, p, 'luz&x=' + x); const l = await lee(p), tit = junto(l.titular), lec = junto(l.lectura), epoca = tras(tit, l1, l2), k = lec.lastIndexOf(a2);
+        const suceso = k > 0 ? lec.slice(lec.lastIndexOf(a1, k) + a1.length, k) : '', falta = k > 0 ? lec.slice(k + a2.length, lec.length - a3.length).trim() : '', n = entero(falta);
+        const dias = junto(await p.eval(n => BASEFMT(T.lang).withWord(n, 'd'), n));
+        t.exige(epoca && k > 0 && [0, 1].includes(ano(suceso) - ano(epoca)) && n > 0 && n < 330 && falta === dias, `en #luz&x=${x}, entre «${epoca}» y «${suceso}» falta menos de un año y debería decirse en días: «${lec}»`, p); }
+    }))),
+
     /* «Hoy» es el día en que se abre la página, y solo se nota donde la luz tarda poco: a Próxima llega la Tierra de un día
        concreto, que cambia con el día de la visita. La primera escena, en cambio, no depende del día (lo mira `entrada`) */
     'la fecha de Próxima es de un día y cambia con el día de la visita': t => Promise.all([['2026-12-24T09:00:00Z', 2022, 8], ['2027-01-30T14:47:00Z', 2022, 10]].map(([dia, ano, mes]) => t.usa(t.MESA, { hash: 'luz&lugar=proxima', calma: true, dia }, async p => {

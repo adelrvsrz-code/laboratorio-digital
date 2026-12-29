@@ -462,12 +462,15 @@ mirada/                      exposición «Qué verían hoy de nosotros»
                              fuentes vuelta a teclear, las distancias y los espejos donde manda el modelo contra astropy, que cada
                              lugar y cada telescopio tenga su casilla y solo una, que la cifra del espejo lleve lo que no se sabe
                              de la distancia, el enlace, que va y vuelve, que ni la plantilla ni la lógica lleven texto, que cada
-                             frase con una cifra principal diga su nivel, y cada cifra de los textos, recalculada
+                             frase con una cifra principal diga su nivel, que las cifras que se leen juntas sumen tal como están
+                             escritas (un año con su margen y sus dos extremos, y lo que falta entre dos fechas), en todas las
+                             casillas y en cinco días, y cada cifra de los textos, recalculada
   mirada-pruebas.js          su ficha para las pruebas en el navegador: el gesto que cambia la lectura, el alto del dibujo, los enlaces
-                             y siete pruebas propias (la casilla justa con las flechas, las del mando y las de la página; el imán
+                             y ocho pruebas propias (la casilla justa con las flechas, las del mando y las de la página; el imán
                              solo al arrastrar; los dos finales de la regla, cada uno entre sus dos casillas; la certeza junto a
                              la cifra del dibujo; la lectura con su nivel en 50 escenas; el dibujo que no cambia de tamaño al
-                             mover los mandos, y la fecha que cambia con el día de la visita)
+                             mover los mandos; las cifras que se leen juntas, que suman, y la fecha que cambia con el día de la
+                             visita)
   mirada-NOTAS.md            decisiones de diseño, cuentas y fuentes, qué está contrastado y qué no, límites y guía para ampliar
 notas/                       sección de notas: textos cortos que salen de las exposiciones
   notas-data.js              exposiciones y sus rutas, y las notas: fecha, slugs, enlaces a la exposición, figuras y cifras calculadas; sin texto

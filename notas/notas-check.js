@@ -584,7 +584,12 @@ const DINOSAURIOS = (() => {
   const R = REF_MIRADA, de = (v, rel = 1e-6) => [v, Math.abs(v) * rel], dos = v => Number(v.toPrecision(2));
   return {
     kpg: 66.052, kpgFecha: 66.052, kpgE: 43000, kpgD: de(R.kpgD, 1e-5),
-    fornax: de(R.fornax), fornaxE: de(R.fornaxE), fornaxLo: de(R.fornax - R.fornaxE), fornaxHi: de(R.fornax + R.fornaxE), mpc: 20, mpcE1: .3, mpcE2: 1.4, veces: de(R.fornaxE * 1e6 / 43000),
+    fornax: de(R.fornax), fornaxE: de(R.fornaxE), mpc: 20, mpcE1: .3, mpcE2: 1.4, veces: de(R.fornaxE * 1e6 / 43000),
+    /* Los dos extremos de la Tierra que llega al cúmulo se leen junto a su distancia y su margen, y son la una menos el otro
+       y la una más el otro: tienen que serlo con las cifras de la nota, que van con un decimal (65,2 − 4,7 = 60,5), y sin
+       apartarse de la cuenta exacta más de una décima. Redondeado por su cuenta, el primero decía 60,6 */
+    fornaxLo: (v, c) => c.fornaxLo[2] === 1 && c.fornax[2] === 1 && c.fornaxE[2] === 1 && Math.round(v * 10) === Math.round(c.fornax[0] * 10) - Math.round(c.fornaxE[0] * 10) && Math.abs(v - (R.fornax - R.fornaxE)) < .1,
+    fornaxHi: (v, c) => c.fornaxHi[2] === 1 && Math.round(v * 10) === Math.round(c.fornax[0] * 10) + Math.round(c.fornaxE[0] * 10) && Math.abs(v - (R.fornax + R.fornaxE)) < .1,
     kr: de(R.kr, 1e-9), onda: 550, hubble: 2.4, elt: 39, hubbleSep: de(R.hubbleSep), eltSep: de(R.eltSep),
     cosa: 12, detalle: 10, formaD: .5, justo: de(R.justo), justo0: de(R.justo), justoE: de(R.justoE), forma: de(R.forma), redonda: de(R.redonda), por: de(R.por), proxima: de(R.proxima),
     albedo: .294, foton: dos(R.foton), fotonHubble: dos(R.fotonHubble), fotJusto: dos(R.fotJusto),
