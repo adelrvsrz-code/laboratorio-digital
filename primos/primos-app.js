@@ -112,7 +112,9 @@ function derivar() {
 }
 /* En «El trío», hasta que se responde, los tres van del mismo color: el de su grupo diría cuáles dos van juntos. */
 const colorDe = id => S.vista === 'trio' && S.resp == null ? NEUTRO : tinteDe(id);
-function recalc() { derivar(); S.dirty = true; if (S.listo) quitarPista(); pintar(); guardarLuego(); }
+/* lo último de cada cambio es volver a medir de cero; con un mando cogido o el viaje en marcha, al soltarlo o al llegar (base-apriete.js) */
+const medirDeCero = BASEAPRIETE(() => { if (S.listo) measure(); }, () => VJ.on);
+function recalc() { derivar(); S.dirty = true; if (S.listo) quitarPista(); pintar(); guardarLuego(); medirDeCero(); }
 /* lleva la regla a otro encuadre; con `suave`, pasando por los intermedios */
 function irA(c, z, suave) {
   const v = PRI.limitar(c, z, EJE);
@@ -160,9 +162,9 @@ function responder(i, j) {
    en la lista de su sala, más los de POR_FILA por cada ser vivo que pase de dos en la sala 1 (cada uno es una fila
    más). El tercero deja la lectura en dos líneas, y ahí no caben las fechas de tres seres vivos o más (S.larga): antes de
    darlo se prueba con ellas en la unidad de la regla, que ocupan menos (S.desde). Al cambiar de tamaño, de vista, de parada
-   o de número de filas se empieza de cero; si solo ha cambiado el alto del pie, que es la lectura (apretar === true), no se
-   afloja, para que la interfaz no baile. En la disposición baja la cartela del recorrido no va encima del dibujo sino a su
-   lado, en una columna que llega hasta el pie (--pie). */
+   o de número de filas se empieza de cero, y también tras cada cambio (medirDeCero); si solo ha cambiado el alto del pie,
+   que es la lectura (apretar === true), no se afloja, para que la interfaz no baile. En la disposición baja la cartela del
+   recorrido no va encima del dibujo sino a su lado, en una columna que llega hasta el pie (--pie). */
 const cv = $('#scene'), ctx = cv.getContext('2d'), stage = $('#stage'), dock = $('#dock'), arriba = $('.arriba'), cartela = $('#cartela');
 const APRIETO = ['ap1', 'ap2', 'ap3', 'ap4'], MINIMO = { encuentro: [230, 215, 195, 170], trio: [250, 232, 212, 176] }, POR_FILA = [34, 30, 27, 24];
 const minimo = i => MINIMO[S.vista][i] + (S.vista === 'encuentro' ? Math.max(0, S.enc.length - 2) * POR_FILA[i] : 0);
@@ -910,7 +912,7 @@ q.addEventListener('input', buscar);
 q.addEventListener('keydown', e => { if (e.key === 'Enter') { const b = $('button:not(:disabled):not([aria-current])', res); if (b) b.click(); e.preventDefault(); } });
 $('#b-azar').addEventListener('click', () => { cerrarRecorrido(true); azar(); });
 $('#b-viajar').addEventListener('click', alternarViaje);
-viajeEl.addEventListener('input', () => { VJ.on = false; S.p = clamp(+viajeEl.value / 1000, 0, 1); S.dirty = true; pintar(); });
+viajeEl.addEventListener('input', () => { VJ.on = false; S.p = clamp(+viajeEl.value / 1000, 0, 1); S.dirty = true; pintar(); medirDeCero(); });
 $('#b-todo').addEventListener('click', () => { encuadrar(true); pintar(); });
 $('#b-mas').addEventListener('click', () => acercar(1 / 1.6));
 $('#b-menos').addEventListener('click', () => acercar(1.6));

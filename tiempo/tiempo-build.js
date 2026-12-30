@@ -9,7 +9,7 @@ require('../base/base-build.js').buildAll({
   texts: lang => 'tiempo-textos.' + lang + '.js',
   parts: {
     CSS: ['tiempo-styles.css', '../base/base-idioma.css', '../base/base-errores.css', '../base/base-controles.css'],
-    BASE: ['../base/base-fmt.js', '../base/base-idioma.js', '../base/base-errores.js'],
+    BASE: ['../base/base-fmt.js', '../base/base-apriete.js', '../base/base-idioma.js', '../base/base-errores.js'],
     MAT: 'tiempo-mat.js', DATA: 'tiempo-data.js', APP: 'tiempo-app.js',
     A_LA_VEZ: require('../mientras/mientras-partes.js').aLaVez,      /* quién había a la vez que cada suceso de historia escrita, en otros lugares */
     LUZ_HOY: require('../mirada/mirada-partes.js').luzHoy,           /* los sucesos cuya luz sigue «Qué verían hoy de nosotros» */

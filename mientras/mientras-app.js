@@ -74,9 +74,9 @@ const dura = () => S.sel && S.sel.tipo !== 'h', corte = () => dura() ? MTT.tramo
 /* Tres disposiciones, las mismas que en mientras-styles.css: estrecha y baja, con el nombre de cada lugar encima de su banda, y
    ancha, con los nombres en una columna a la izquierda. Si al dibujo le falta alto, la interfaz se aprieta por pasos: cada clase
    de APRIETO retira algo más (mientras-styles.css dice qué) y se aplica cuando quedan menos píxeles de los que la acompañan en
-   MINIMO o, en la baja, en BAJO. Al cambiar de tamaño o de parada se empieza de cero; si solo ha cambiado el alto del pie
-   (apretar === true), no se afloja, para que no baile. En la baja, la cartela del recorrido va al lado del dibujo (LADO) y llega
-   hasta el pie (--pie). */
+   MINIMO o, en la baja, en BAJO. Al cambiar de tamaño o de parada se empieza de cero, y también tras cada cambio (medirDeCero);
+   si solo ha cambiado el alto del pie (apretar === true), no se afloja, para que no baile. En la baja, la cartela del recorrido
+   va al lado del dibujo (LADO) y llega hasta el pie (--pie). */
 const cv = $('#scene'), stage = $('#stage'), dock = $('#dock'), arriba = $('.arriba'), cartela = $('#cartela'), lecturaEl = $('#lectura'), filaEl = $('.fila', dock), pasosEl = $('.pasos'), subEl = $('.sub');
 let ctx = cv.getContext('2d'), dpr = 1;
 const APRIETO = ['ap1', 'ap2', 'ap3', 'ap4'], MINIMO = [432, 404, 376, 344], BAJO = [262, 250, 240, 232], ANCHA = 980, LADO = 560;
@@ -791,10 +791,13 @@ function decir(que, quieto) {
 }
 /* al soltar, el corte se queda en mitad del año que marca */
 function asentar() { const c = anoDe() + .5; if (Math.abs(c - S.c) * ppa() > .5) irA(c, 0, 160); else { S.c = c; S.dirty = true; } guardarLuego(); }
+/* Con cada cambio se vuelve a medir de cero; con el dedo puesto, de viaje o con el impulso, al soltar o al pararse (base-apriete.js). Medir pide
+   componer otra vez la lectura (leido = null), y esa vuelta no cuenta: si no, no se acabaría nunca */
+const medirDeCero = BASEAPRIETE(() => { if (S.listo) measure(); }, () => !!(V.ir || V.v));
 let previo = 0;
 function frame(t) {
   const dt = Math.min(60, t - previo); previo = t; seguir(dt);
-  if (S.lee) { S.lee = false; leer1(); if (!S.low && movido(dock, 'top', 1)) measure(true); }
+  if (S.lee) { S.lee = false; const antes = leido; leer1(); if (!S.low && movido(dock, 'top', 1)) measure(true); if (antes) medirDeCero(); }
   if (S.dirty) { S.dirty = false; draw(); }
   if (S.guardar && t > S.guardar && !V.ir && !V.v) guardar();
   decir(corte().join() + '|' + (S.sel ? S.sel.tipo + S.sel.id : ''), !V.ir && !V.v && !dedos.size);

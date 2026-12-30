@@ -46,6 +46,7 @@ module.exports = {
     'luna-y-sol&p=port-adelaide&t=2027-05-14': 'En Port Adelaide, según la cuenta, la marea de ese día es de 1,03 m',
     'mar&p=cadiz&t=2026-12-24T05:00&v=dibujo': 'el mar en Cádiz estaría 0,04 m bajo su nivel medio',
   },
+  marcha: ['#b-anda', '.va'],
   vuelve: true,
   propias: {
     /* la dirección espera a que la escena se pare, y con el mar en marcha no se para: se quedaba la de la sala anterior */

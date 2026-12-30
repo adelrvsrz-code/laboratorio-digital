@@ -10,7 +10,7 @@ require('../base/base-build.js').buildAll({
   texts: lang => 'mientras-textos.' + lang + '.js',
   parts: {
     CSS: ['mientras-styles.css', '../base/base-idioma.css', '../base/base-errores.css'],
-    BASE: ['../base/base-fmt.js', '../base/base-idioma.js', '../base/base-errores.js'],
+    BASE: ['../base/base-fmt.js', '../base/base-apriete.js', '../base/base-idioma.js', '../base/base-errores.js'],
     MAT: 'mientras-mat.js',
     DATA: 'mientras-data.js',
     DE_TIEMPO: deTiempo,

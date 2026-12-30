@@ -177,6 +177,13 @@ Las decisiones 48 a 61 salen de una revisión de diseño que hizo otra IA y pas�
 62. **La frase que se anuncia no se queda escrita.** La lectura está en dos sitios: a la vista, en el pie, y en la región oculta donde se escribe para que el lector de pantalla la anuncie. La segunda se quedaba hasta el cambio siguiente, así que quien recorriera la página podía encontrarla otra vez al final. Ahora se vacía a los cinco segundos (`decir`), como en Por qué doce notas y en El árbol que no cabe. Donde no caben las fechas (decisión 51), quien la recorra después las tiene en la ficha.
     - **Oído con un lector de pantalla de verdad**, Orca 46.1, el de Linux, con Chromium, el 26 de diciembre de 2026. Al llegar un enlace, al acabar un viaje y al responder un trío dice la frase una sola vez, antes de este cambio y después, y que la región se vacíe ni lo interrumpe ni lo hace hablar. Al recorrer la página con las flechas la lee en el pie, y al llegar a la región dice solo que es una barra de estado, con texto o sin él: la repetición estaba en el árbol accesible, y otro lector podía leerla. No hace falta pantalla ni altavoz: `Xvfb`, un D-Bus propio con `at-spi-bus-launcher`, Chromium con `--force-renderer-accessibility` y `orca --debug-file`, que apunta en una línea «SPEECH OUTPUT» cada cosa que mandaría decir. NVDA, JAWS, VoiceOver y TalkBack, sin probar.
 
+### La misma dirección, lo mismo que en una visita nueva (29 de diciembre de 2026)
+
+Donde al dibujo le falta alto, la interfaz se aprieta por pasos, y nada la aflojaba después: una escena podía verse más apretada que la misma recién abierta. Se vio ese día en Por qué el cielo es azul y en El censo de tu cuerpo, y el autor dijo que sí a llevar el arreglo a las quince que tenían el mismo código. Lo lleva la base (`base/base-apriete.js`): se mide de cero con cada cambio y, con algo en la mano o en marcha, al soltarlo o al pararse. Cómo y por qué, en «Apretar y aflojar», en el README.
+
+- **Qué se quedaba apretado.** De 1 344 cambios al azar, a catorce tamaños y en los dos idiomas, 4 dejaban la página más apretada que recién abierta, en un móvil tumbado (667 × 375), sin que cambiara nada de lo que se lee. Ahora, ninguno.
+- **El viaje cuenta como algo en marcha.** Mientras se viaja por las ramas la interfaz solo se aprieta, y se mide al llegar.
+
 ### Cambios respecto al plan
 
 Decididos al construir, sin confirmar por el autor:

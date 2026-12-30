@@ -125,9 +125,10 @@ const L = { t: false, yo: { x: 0, y: 0, k: 1 }, bi: null };                     
    y en filas, si además es ancha, con la lista de las partes a un lado. Si aun así el dibujo se queda sin alto, la interfaz se
    aprieta por pasos: cada clase de APRIETO retira algo más (cuerpo-styles.css dice qué) y se aplica cuando al dibujo le quedan
    menos píxeles de los que la acompañan en la lista de su sala. Al cambiar de tamaño, de sala o de parada se empieza de cero,
-   y también al soltar un control o al parar el tiempo (medirDeCero); si solo ha cambiado el alto del pie, que es la lectura
-   (apretar === true), no se afloja, para que la interfaz no baile mientras pasa el tiempo. El aprieto se decide con la lectura entera y después se le quitan las frases que no quepan. En la
-   disposición baja la cartela del recorrido va al lado del dibujo, en una columna que llega hasta el pie (--pie). */
+   y también tras cada cambio (medirDeCero); si solo ha cambiado el alto del pie, que es la lectura (apretar === true), no se
+   afloja, para que la interfaz no baile mientras pasa el tiempo. El aprieto se decide con la lectura entera y después se le
+   quitan las frases que no quepan. En la disposición baja la cartela del recorrido va al lado del dibujo, en una columna que
+   llega hasta el pie (--pie). */
 const cv = $('#scene'), stage = $('#stage'), dock = $('#dock'), arriba = $('.arriba'), cartela = $('#cartela'), partesEl = $('#partes');
 let ctx = cv.getContext('2d'), dpr = 1;
 const APRIETO = ['ap1', 'ap2', 'ap3', 'ap4'], MINIMO = { censo: [400, 360, 310, 250], queda: [400, 360, 310, 250] }, ANCHA = 980;
@@ -665,16 +666,8 @@ function pintar() {
   decir(S.corre || arr && arr.lleva ? '' : frases.join(' '));
 }
 /* al cambiar algo: se pone al día la interfaz y se guarda; el dibujo va hacia lo que dice el estado (seguir) */
-/* Mientras se lleva un control (el dedo o el ratón apretados, una tecla que se repite, el tiempo que corre) la interfaz solo se aprieta, para que no
-   baile bajo el dedo. Al soltarlo, y con cada cambio que no es un arrastre (una opción, un interruptor, una pulsación), se mide de
-   cero: así la misma escena se ve igual se llegue a ella como se llegue, y no más apretada por venir de otra con la lectura más
-   larga. */
-let cogido = false, porMedir = false;
-function medirDeCero() { if (!S.listo) return; if (cogido || S.corre) { porMedir = true; return; } porMedir = false; measure(); }
-const soltar = () => { cogido = false; if (porMedir) medirDeCero(); };
-addEventListener('pointerdown', () => { cogido = true; }, true); addEventListener('keydown', e => { if (e.repeat) cogido = true; }, true);
-for (const ev of ['pointerup', 'pointercancel', 'keyup']) addEventListener(ev, soltar, true);
-addEventListener('blur', soltar);      /* el de la ventana, que es el que no burbujea hasta aquí desde un control: al cambiar de pestaña con algo cogido */
+/* lo último es volver a medir de cero; con un mando cogido o el tiempo en marcha, al soltarlo o al pararlo (base-apriete.js) */
+const medirDeCero = BASEAPRIETE(() => { if (S.listo) measure(); }, () => S.corre);
 function recalc() { if (S.listo) quitarPista(); V.ya = false; S.dirty = true; pintar(); guardarLuego(); medirDeCero(); }
 
 function setVista(v, salto) {

@@ -31,7 +31,7 @@ No se dice en ningún sitio que sea la primera página sobre esto: no lo es. Ya 
 - `encuesta-textos.es.js` y `encuesta-textos.en.js`: todo lo que se lee.
 - `encuesta-app.js`: estado, medida, dibujo en un `canvas`, arrastre, controles, lectura, fichas, recorrido, enlace y memoria.
 - `encuesta-styles.css`, `encuesta-template.html`, `encuesta-build.js`, `encuesta-check.js`.
-- `encuesta-pruebas.js`: su ficha para las pruebas en el navegador (README), con nueve propias.
+- `encuesta-pruebas.js`: su ficha para las pruebas en el navegador (README), con once propias.
 
 No hay imágenes ni sonido. Cada página pesa unos 245 KB (90 comprimida); las tablas son 40 de ellos.
 
@@ -201,6 +201,15 @@ Con la revisión publicada, el autor pasó otro informe: todo pasa menos un deta
 - **La lectura decía algo de más.** Detrás de «el margen es cero» seguía «Aquí viven 5 000, así que eso es hablar con el 100 %: solo entonces el tamaño del país se nota algo». Es la frase de cuando se pregunta a una parte, y ahora solo sale entonces.
 - **«75 de cada 100», también en el móvil de pie.** La revisión lo dio por cambiado en todas partes, y allí seguía «75 de 100»: la cifra tenía el mismo sitio que sus renglones, el 30 % del ancho, y la forma larga pide más. Pero a su altura el montón es más estrecho que abajo, y ahora puede llegar hasta 6 px de la última columna que sube tanto (`dibUrnas`). Dónde no llega, en los límites.
 - **Lo que el informe no pudo mirar**, mirado en la página publicada. El 95 va junto al margen también en el móvil, de pie y tumbado, en los dos idiomas. Y el recorrido en inglés da sus trece paradas sin errores ni una palabra en español.
+
+### La misma dirección, lo mismo que en una visita nueva (29 de diciembre de 2026)
+
+Donde al dibujo le falta alto, la interfaz se aprieta por pasos, y nada la aflojaba después: una escena podía verse más apretada que la misma recién abierta. Se vio ese día en Por qué el cielo es azul y en El censo de tu cuerpo, y el autor dijo que sí a llevar el arreglo a las quince que tenían el mismo código. Lo lleva la base (`base/base-apriete.js`): se mide de cero con cada cambio y, con algo en la mano o en marcha, al soltarlo o al pararse. Cómo y por qué, en «Apretar y aflojar», en el README.
+
+- **Qué se quedaba apretado.** De 2 016 cambios al azar, a catorce tamaños y en los dos idiomas, 18 dejaban la página más apretada que recién abierta, en una tableta tumbada, en ordenadores bajos y en móviles (390 × 664 y 412 × 732). A 1 024 × 698, tras elegir «Ciudad», la cabecera se quedaba sin su subtítulo. Ahora, ninguno.
+- **Medir no da por caído lo que está cayendo.** `measure` ponía de golpe cada encuesta en su sitio del montón, y al medir con cada cambio se habrían perdido las caídas. Ahora solo las recoloca si se ha movido el hueco del dibujo (`L.sitio`). Y con las encuestas a medio hacer no se mide de cero hasta que acaban.
+- **La lectura no se queda preguntando.** Mientras se pregunta dice «100 encuestas nuevas al mismo país…», y al acabar, lo que ha salido. Si la página se medía justo al empezar (el móvil gira, la ventana cambia de tamaño), las encuestas quedaban hechas antes de que nadie mirase, y la frase se quedaba así hasta el cambio siguiente. Estaba publicado, y salió al comparar las dos versiones fotograma a fotograma. Ahora la página apunta que le falta decirlo (`S.falta`). Una prueba propia más, «el resultado, aunque se mida nada más preguntar», que falla con la publicada.
+- **La sala 3 no se queda sin lectura en los móviles de 320 px.** En español, y de pie, «Las urnas» no decía nada ahí: hasta 350 px de ancho «De dónde sale» iba al lado de la lectura, y en los 170 px que le dejaba no cabía ni la frase breve en sus dos líneas. A 320 × 568, en blanco en 268 de los 294 pasos de los mandos. Solo hacía falta en la sala 2, donde la primera línea va llena; en la 3 el botón cabe en ella, como en los demás móviles, y la lectura tiene todo el ancho. El dibujo no pierde nada en esos móviles; a 350 × 600, la lectura de «La tortilla» gana una frase y él pierde 18 px. Salió al buscar lecturas en blanco con el mando cogido. Otra prueba propia, «la lectura de la sala 3, en un móvil de 320 px», que falla con la publicada.
 
 ### Cambios respecto al plan
 

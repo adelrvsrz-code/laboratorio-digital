@@ -69,14 +69,16 @@ function hacerMio() {
   if (S.forma !== 'trazo') { S.mio = Float64Array.from(S.y); S.y = S.mio; S.forma = 'trazo'; }
   S.propio = true;
 }
-/* tras cualquier cambio de curva, armónicos o muestras */
+/* tras cualquier cambio de curva, armónicos o muestras. Lo último es volver a medir de cero; con un mando o el lápiz cogidos, al soltarlos
+   (base-apriete.js) */
+const medirDeCero = BASEAPRIETE(() => { if (S.listo) measure(); });
 function recalc() {
   if (S.vista !== 'aspas') S.suma = MAT.sintetizar(S.esp, S.on);      /* en la sala 3 no hay curva que sumar */
   if (S.vista === 'muestras') {
     S.mue = MAT.muestrear(S.esp, S.m, S.filtro);
     for (let i = 0; i < REC.length; i++) REC[i] = MAT.valor(S.mue.rec, null, i / REC.length);
   }
-  S.dirty = true; AU.pend = true; pintar(); if (S.listo) quitarPista(); guardarLuego();
+  S.dirty = true; AU.pend = true; pintar(); if (S.listo) quitarPista(); guardarLuego(); medirDeCero();
 }
 function ponerAmplitud(k, v) {
   hacerMio(); S.esp.A[k] = v; if (v > 0) S.on[k] = 1;
@@ -91,8 +93,8 @@ const conSalto = nAct => (S.forma === 'cuadrada' || S.forma === 'sierra') && nAc
    filas. Si aun así el dibujo se queda sin alto, la interfaz se aprieta por pasos: cada clase de APRIETO retira algo
    más (ondas-styles.css dice qué) y se aplica cuando al dibujo le quedan menos píxeles de los que la acompañan (el
    segundo número, en columna); los primeros pasos cuestan poco y saltan antes. Al cambiar de tamaño, de vista o de
-   parada se empieza de cero; si solo ha cambiado el alto del pie, que es la lectura (apretar === true), no se afloja,
-   para que la interfaz no baile mientras se mueve un control. */
+   parada se empieza de cero, y también tras cada cambio (medirDeCero); si solo ha cambiado el alto del pie, que es la
+   lectura (apretar === true), no se afloja, para que la interfaz no baile mientras se mueve un control. */
 const cv = $('#scene'), ctx = cv.getContext('2d'), stage = $('#stage'), dock = $('#dock'), barras = $('#barras'), arriba = $('.arriba');
 const APRIETO = [['ap1', 170, 200], ['ap2', 150, 150], ['ap3', 125, 125], ['ap4', 125, 125], ['ap5', 120, 125]];
 let dpr = 1;
@@ -564,7 +566,7 @@ function sincronizar() {
 }
 function pintarPlay() {
   const b = $('#b-play'); b.classList.toggle('va', S.play); b.setAttribute('aria-label', S.play ? T.ui['pausa.que'] : T.ui['play.que']); txt($('#t-play'), S.play ? T.ui['pausa'] : T.ui['play']);
-  $('#i-play').style.display = S.play ? 'none' : ''; $('#i-pause').style.display = S.play ? '' : 'none';
+  $('#i-play').style.display = S.play ? 'none' : ''; $('#i-pause').style.display = S.play ? '' : 'none'; medirDeCero();
 }
 
 /* la lectura: [conclusión, detalle] */
@@ -786,7 +788,7 @@ function sonar(q) {
     } catch (e) { q = null; }
   }
   S.sonido = q; if (q) afinar(); else callar();
-  quitarPista(); pintar();
+  quitarPista(); pintar(); medirDeCero();
 }
 function afinar() {
   if (!S.sonido || !AU.osc) return;

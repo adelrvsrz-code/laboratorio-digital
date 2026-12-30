@@ -127,28 +127,21 @@ function afinar() {
   I.fina = true; I.pend = 0; S.dirty = true;
 }
 function derivar() { if (S.vista === 'rayo') derivarRayo(); else derivarCielo(); }
-/* Mientras se lleva un control (el dedo o el ratón apretados, una tecla que se repite) la interfaz solo se aprieta, para que no
-   baile bajo el dedo. Al soltarlo, y con cada cambio que no es un arrastre (una opción, un interruptor, una pulsación), se mide de
-   cero: así la misma escena se ve igual se llegue a ella como se llegue, y no más apretada por venir de otra con la lectura más
-   larga. */
-let cogido = false, porMedir = false;
-function medirDeCero() { if (!S.listo) return; if (cogido) { porMedir = true; return; } porMedir = false; measure(); }
-const soltar = () => { cogido = false; if (porMedir) medirDeCero(); };
-addEventListener('pointerdown', () => { cogido = true; }, true); addEventListener('keydown', e => { if (e.repeat) cogido = true; }, true);
-for (const ev of ['pointerup', 'pointercancel', 'keyup']) addEventListener(ev, soltar, true);
-addEventListener('blur', soltar);      /* el de la ventana, que es el que no burbujea hasta aquí desde un control: al cambiar de pestaña con algo cogido */
+/* lo último de cada cambio es volver a medir de cero; con un mando cogido, al soltarlo (base-apriete.js) */
+const medirDeCero = BASEAPRIETE(() => { if (S.listo) measure(); });
 function recalc() { if (S.listo) quitarPista(); derivar(); S.dirty = true; pintar(); guardarLuego(); medirDeCero(); }
 
 /* ---------- medidas ---------- */
 /* Tres disposiciones, las mismas que en cielo-styles.css: baja (apaisada y con poco alto), en columna (estrecha) y
    en filas. Si aun así el dibujo se queda sin alto, la interfaz se aprieta por pasos: cada clase de APRIETO retira
    algo más (cielo-styles.css dice qué) y se aplica cuando al dibujo le quedan menos píxeles de los que la
-   acompañan en la lista de su sala. Al cambiar de tamaño, de vista o de parada se empieza de cero, y también al soltar
-   un control (medirDeCero); si solo ha cambiado el alto del pie, que es la lectura (apretar === true), no se afloja,
-   para que la interfaz no baile mientras se mueve un control. El aprieto se decide con la lectura entera y después se le quitan las frases que no
-   quepan en las líneas que le deje. En la disposición baja la cartela del recorrido no va encima del dibujo sino a su
-   lado, en una columna que llega hasta el pie (--pie), y el dibujo acaba donde ella empieza. Los márgenes del
-   dibujo salen de los de la cabecera, que ya cuentan con la zona segura de las pantallas con muesca. */
+   acompañan en la lista de su sala. Al cambiar de tamaño, de vista o de parada se empieza de cero, y también tras cada
+   cambio (medirDeCero); si solo ha cambiado el alto del pie, que es la lectura (apretar === true), no se afloja, para
+   que la interfaz no baile mientras se mueve un control. El aprieto se decide con la lectura entera y después se le
+   quitan las frases que no quepan en las líneas que le deje. En la disposición baja la cartela del recorrido no va
+   encima del dibujo sino a su lado, en una columna que llega hasta el pie (--pie), y el dibujo acaba donde ella
+   empieza. Los márgenes del dibujo salen de los de la cabecera, que ya cuentan con la zona segura de las pantallas con
+   muesca. */
 const cv = $('#scene'), ctx = cv.getContext('2d'), stage = $('#stage'), dock = $('#dock'), arriba = $('.arriba'), cartela = $('#cartela');
 const APRIETO = ['ap1', 'ap2', 'ap3', 'ap4'], MINIMO = { rayo: [300, 280, 250, 180], cielo: [250, 250, 215, 160] };
 let dpr = 1;

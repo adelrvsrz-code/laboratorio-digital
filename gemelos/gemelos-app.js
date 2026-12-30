@@ -67,15 +67,18 @@ function derivar() {
   if (!A.on) A.fi = rapidezDe(S.desde);
   if (reduced) { R.T = RELOJ.quieto * RELOJ.tic; R.tau = R.T / Q.st.gamma; }      /* sin movimiento: lo que marcan tras cien tics */
 }
-function recalc() { if (S.listo) quitarPista(); derivar(); S.dirty = true; pintar(); guardarLuego(); }
+/* lo último de cada cambio es volver a medir de cero; con un mando cogido, al soltarlo (base-apriete.js) */
+const medirDeCero = BASEAPRIETE(() => { if (S.listo) measure(); });
+function recalc() { if (S.listo) quitarPista(); derivar(); S.dirty = true; pintar(); guardarLuego(); medirDeCero(); }
 
 /* ---------- medidas ---------- */
 /* Tres disposiciones, las mismas que en gemelos-styles.css: baja (apaisada y con poco alto), en columna (estrecha) y
    en filas. Si aun así el dibujo se queda sin alto, la interfaz se aprieta por pasos: cada clase de APRIETO retira
    algo más (gemelos-styles.css dice qué) y se aplica cuando al dibujo le quedan menos píxeles de los que la
    acompañan en la lista de su sala: la sala 1 necesita alto para dos dibujos y la 2, para un diagrama que no se
-   puede achatar. Al cambiar de tamaño, de vista o de parada se empieza de cero; si solo ha cambiado el alto del pie, que
-   es la lectura (apretar === true), no se afloja, para que la interfaz no baile mientras se mueve un control.
+   puede achatar. Al cambiar de tamaño, de vista o de parada se empieza de cero, y también tras cada cambio
+   (medirDeCero); si solo ha cambiado el alto del pie, que es la lectura (apretar === true), no se afloja, para que la
+   interfaz no baile mientras se mueve un control.
    En la disposición baja la cartela del recorrido no va encima del dibujo sino a su derecha, en una columna que
    llega hasta el pie (--pie), y el dibujo acaba donde ella empieza. Los márgenes del dibujo salen de los de la
    cabecera, que ya cuentan con la zona segura de las pantallas con muesca. */
@@ -498,7 +501,7 @@ function setVista(v) {
 }
 function irSala(v) { cerrarRecorrido(true); setVista(v); }
 function aCero() { if (!reduced) { R.T = 0; R.tau = 0; R.pos = 0; } S.dirty = true; }
-function pausar(on) { S.pausa = !reduced && on; S.dirty = true; pintar(); }
+function pausar(on) { S.pausa = !reduced && on; S.dirty = true; pintar(); medirDeCero(); }
 /* cambia de punto de vista; con `suave`, pasando por todos los intermedios */
 function ponDesde(d, suave) {
   if (d === S.desde && !A.on) return;

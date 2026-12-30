@@ -46,6 +46,7 @@ module.exports = {
     'censo&modo=pesar&nucleo=1': 'Las células con núcleo pesan unos 43 kg',
     'queda&hace=10a&modo=pesar&edad=55': 'De cada 100 kilos de tus células, 42',
   },
+  marcha: ['#b-play', '[aria-pressed="true"]'],
   vuelve: true,
   conRaton: { '.ancha .pz': 26 },      // la lista de las partes: a 44 px, sus diecisiete renglones no cabrían en un portátil sin desplazarla (NOTAS, «Zona de los controles»)
   propias: {

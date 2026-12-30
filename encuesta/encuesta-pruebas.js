@@ -55,6 +55,21 @@ module.exports = {
       for (const v of ['pueblo', 'pais']) { await t.pulsa(p, `[data-v="${v}"]`); await dice('elegir ' + v); }
       await p.eval(() => document.getElementById('r-p').focus()); await p.tecla('ArrowRight', 2); await dice('mover la verdad');
     }),
+    /* Mientras se pregunta, la lectura lo dice, y al acabar da lo que ha salido. Si justo entonces se medía todo otra vez (el móvil gira, la ventana
+       cambia de tamaño), se quedaba preguntando hasta el cambio siguiente */
+    'el resultado, aunque se mida nada más preguntar': t => t.usa(t.MOVIL, { hash: 'encuesta&n=400&k=100' }, async p => {
+      await t.quieto(p, 900, 8000); for (const n of [300, 355]) {
+        const { pregunta, queda } = await p.eval(async n => {
+          const M = window.__mira, e = M.q('#r-n'), lee = () => M.T(M.q('#lectura').textContent); e.value = n; e.dispatchEvent(new Event('input', { bubbles: true })); const pregunta = lee(); dispatchEvent(new Event('resize'));
+          for (const t0 = performance.now(); lee() === pregunta && performance.now() - t0 < 5000;) await new Promise(requestAnimationFrame); return { pregunta, queda: lee() };
+        }, n);
+        t.exige(queda !== pregunta && /^\d/.test(queda), `con el mando de la gente en ${n}, medido en el acto, la lectura se queda en «${queda.slice(0, 120)}»`, p); await t.quieto(p, 900, 8000);
+      }
+    }),
+    /* en los móviles de hasta 350 px «De dónde sale» iba al lado de la lectura, y a la de «Las urnas», en español, no le cabía ni la frase breve */
+    'la lectura de la sala 3, en un móvil de 320 px': t => Promise.all(['dos', 'dos&modo=urnas', 'dos&modo=urnas&r=2.5', 'dos&modo=urnas&desde=10000'].map(hash => t.usa(dedo(320, 568), { hash }, async p => {
+      await t.quieto(p); const { lectura } = await t.estado(p); t.exige(/\d/.test(lectura), `en #${hash} se lee «${lectura}»`, p);
+    }))),
     /* la ayuda nombra las teclas ← y → en ese orden; la inglesa las tuvo al revés */
     'flechas de la moneda': t => t.usa(t.MESA, { hash: 'moneda' }, async p => {
       await t.quieto(p); await p.tecla('ArrowLeft'); await p.tecla('ArrowRight', 2); await t.quieto(p, 650);
