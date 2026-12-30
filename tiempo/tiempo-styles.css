@@ -148,6 +148,12 @@ a.chipb{text-decoration:none}
 .buscar li button{display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:100%;text-align:left;border:0;background:transparent;border-radius:10px;padding:12px 10px;cursor:pointer}
 .buscar li button:hover,.buscar li button:focus-visible{background:rgba(255,255,255,.08)}
 .buscar li small{color:var(--dust);font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* en las pantallas más estrechas, la fecha que no cabe al lado de su nombre baja entera al renglón de abajo, sin dejar el borde
+   derecho: partida, separaría la cifra de su unidad, y al lado se salía de la lista o dejaba el nombre en una tira de cuatro renglones */
+@media (max-width:350px){
+  .buscar li button{flex-wrap:wrap;gap:2px 12px}
+  .buscar li small{margin-left:auto}
+}
 .buscar .nada{color:var(--dust);padding:7px 10px;font-size:14px}
 
 /* varios */
