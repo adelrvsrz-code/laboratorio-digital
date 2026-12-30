@@ -190,6 +190,23 @@ module.exports = {
       await mira('con dos', 'b-viajar', false); await p.eval(() => { location.hash = 'encuentro&a=humano&b=champinon&c=roble'; }); await mira('con tres', 'b-viajar', true); await t.pulsa(p, '#t-trio'); await mira('sin responder', '', false); await t.pulsa(p, '#respuestas button'); await mira('ya respondido', 'b-ficha', false);
       await t.pulsa(p, '#b-tour'); await mira('en la primera parada', 'b-viajar', false); await t.pulsa(p, '#c-next'); await mira('en la segunda', 'b-ficha', false); await t.pulsa(p, '#c-close'); await mira('al cerrar el recorrido', 'b-ficha', false);
     }),
+    /* En los móviles más estrechos, dos nombres largos no caben en los dos renglones de su botón con la figura al lado: se va la de los dos, y
+       vuelve con los siguientes que quepan con ella. Con la figura siempre, a 320 px y en español a alguno le faltaba el tercer renglón en 141 de
+       las 2 415 parejas. Cada nombre se mira con el más largo de los demás, que es el que menos sitio le deja: son setenta direcciones, y a
+       partir de doscientas seguidas el navegador las frena. */
+    'los dos elegidos, con el nombre entero': t => t.usa({ ancho: 320, alto: 568, dedo: true }, { hash: 'encuentro&a=humano&b=champinon', calma: true }, async p => {
+      await t.quieto(p, 300); const r = await p.eval(async () => {
+        const M = window.__mira, ids = SERES.map(s => s.id), largo = id => T.seres[id].n.length, largos = [...ids].sort((a, b) => largo(b) - largo(a)), sale = { n: 0, sin: 0, cortados: [], sueltas: [] };
+        const pon = (a, b) => new Promise(ya => { addEventListener('hashchange', () => ya(), { once: true }); location.hash = `encuentro&a=${a}&b=${b}`; }), figuras = () => M.qq('.ser .fig').filter(M.seVe).length;
+        for (const a of ids) {
+          await pon(a, largos.find(b => b !== a)); const seres = M.qq('.ser'), dos = seres.map(e => M.T(e.textContent)).join(' y '), f = figuras(); sale.n++; if (!f) sale.sin++;
+          if (seres.some(e => { const n = e.querySelector('.nom'); return n.scrollHeight > n.clientHeight + 1; })) sale.cortados.push(dos); if (f === 1) sale.sueltas.push(dos);
+        }
+        await pon('humano', 'champinon'); return { ...sale, son: ids.length, vuelve: figuras() };
+      });
+      t.exige(r.n === r.son && (t.idioma !== 'es' || r.sin), `de ${r.n} parejas, ${r.sin} van sin figura: esta prueba ya no mira lo que dice`, p);
+      t.exige(!r.cortados.length, `a alguno le falta un renglón del nombre en ${r.cortados.length} parejas: ${r.cortados.slice(0, 3).join('; ')}`, p); t.exige(!r.sueltas.length, `solo uno lleva figura en ${r.sueltas.slice(0, 3).join('; ')}`, p); t.exige(r.vuelve === 2, `con el humano y el champiñón se ven ${r.vuelve} figuras`, p);
+    }),
     /* La ficha que se abre desde una fila de «El camino» vuelve a él, por donde iba: Escape y la cruz cierran lo de encima, y nada más */
     'de «El camino» a una ficha y vuelta': t => t.usa(t.MOVIL, { hash: 'encuentro&a=humano&b=roble', calma: true }, async p => {
       const mira = () => p.eval(() => { const M = window.__mira, d = M.q('#d-camino'), f = document.activeElement; return { abiertos: M.qq('dialog[open]').map(e => e.id).join(), foco: f.dataset.v || f.id, sube: d.scrollTop + M.qq('#d-camino *').reduce((s, e) => s + e.scrollTop, 0) }; });

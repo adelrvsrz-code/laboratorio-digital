@@ -650,7 +650,7 @@ Sin red, el navegador sin cabeza cae en la tipografía de respaldo y los rótulo
 
 ## Pruebas en el navegador
 
-Las comprobaciones (`*-check.js`) leen los archivos. Estas abren cada página en un Chrome sin ventana y la usan: pulsan, arrastran, siguen el recorrido y abren enlaces. Se pasan solas en cada *pull request* (`.github/workflows/pruebas.yml`), repartidas entre siete máquinas, tres exposiciones en cada una como mucho: unos ocho minutos. Su página en GitHub dice qué ha fallado, dónde y en qué idioma, y guarda una captura. El despliegue no las espera. En el ordenador es una orden, y no instala nada: hacen falta Node y el Chrome, el Chromium o el Edge que ya haya.
+Las comprobaciones (`*-check.js`) leen los archivos. Estas abren cada página en un Chrome sin ventana y la usan: pulsan, arrastran, siguen el recorrido y abren enlaces. Se pasan solas en cada *pull request* (`.github/workflows/pruebas.yml`), repartidas entre siete máquinas, tres exposiciones en cada una como mucho: unos diez minutos. Su página en GitHub dice qué ha fallado, dónde y en qué idioma, y guarda una captura. El despliegue no las espera. En el ordenador es una orden, y no instala nada: hacen falta Node y el Chrome, el Chromium o el Edge que ya haya.
 
 ```
 node base/base-pruebas.js                    lo mismo que en GitHub: comprueba, ensambla aparte y prueba todas
@@ -669,7 +669,7 @@ Un *pull request* que solo cambia archivos `.md` no las pasa, porque esos archiv
 | `voz` | Lo que cambia al arrastrar, al tocar o con el teclado se anuncia a quien no ve la pantalla, con las mismas cifras. Se borra con cada cambio, se dice una sola vez cuando la escena se asienta y se vacía a los cinco segundos. No queda una copia escondida de la lectura, y al abrir la página no se dice nada |
 | `nombres` | Todo lo que se pulsa tiene nombre, y en él está lo que se ve escrito. La opción elegida se distingue |
 | `tactil` | Todo lo que se pulsa responde en 44 × 44 px, medidos desde el rectángulo del elemento, preguntando punto a punto quién responde: con el dedo a 390 × 664 y con el ratón a 1280 × 800. La cabecera, además, en los móviles más estrechos (320 × 568, 360 × 640 y 384 × 700), con el aviso de idioma y sin él, y sin tomar del dibujo lo que le falte |
-| `cabe` | A 390 × 664 nada se sale, se corta ni se pisa, y al dibujo le queda el alto que pide su ficha. En un móvil pequeño, de pie y tumbado (375 × 548 y 640 × 331), tampoco, ni la lectura se queda en blanco, tras mover los mandos al azar, 120 veces en cada sala, ni al abrir el enlace de donde se ha llegado |
+| `cabe` | En cada sala, ventana y parada, a 390 × 664 y en el móvil más estrecho (320 × 568), nada se sale, se corta ni se pisa, y la lectura no se queda en blanco. Tampoco tras mover los mandos al azar, 120 veces en cada sala, en el más estrecho y en un móvil pequeño, de pie y tumbado (375 × 548 y 640 × 331), ni al abrir el enlace de donde se ha llegado. A 390 × 664, al dibujo le queda además el alto que pide su ficha |
 | `apriete` | En las que aprietan la interfaz para dejar sitio al dibujo, el apriete de una escena no pasa a la siguiente. Un paso puesto a mano se va al pulsar lo que cambie la escena, al soltar un mando y al parar el tiempo, y aguanta con el mando cogido y con el tiempo corriendo. En el paseo al azar de `cabe`, cada veinte cambios, la página se ve igual que recién medida |
 | `propias` | Lo que solo tiene sentido en una: el aviso de volumen donde hay sonido, qué lado de la moneda apunta cada flecha |
 
@@ -679,7 +679,7 @@ Un *pull request* que solo cambia archivos `.md` no las pasa, porque esos archiv
 
 **Si algo falla, se corrige la página.** La ficha se toca cuando el cambio es a propósito, y se dice en el PR. Un enlace de la ficha no se quita: alguien lo tiene guardado.
 
-**Si se corrige algo que no veían**, primero se añade la prueba que lo ve. Y una prueba nueva se prueba: se estropea lo que vigila y tiene que fallar.
+**Si se corrige algo que no veían**, primero se añade la prueba que lo ve. Y una prueba nueva se prueba: se estropea lo que vigila y tiene que fallar. Así entró en `cabe`, el 30 de diciembre de 2026, el móvil de 320 px: en dos días habían salido a ese ancho tres fallos ya publicados (una lectura en blanco, una fecha fuera de su lista y unos nombres cortados), y a los tamaños que se miraban no se veía ninguno. Con aquellas páginas, ahora salen los tres.
 
 **Lo que no ven.** Un móvil de verdad, Safari, Firefox y un lector de pantalla (Orca, el de Linux, se puede pasar aparte, sin pantalla ni altavoz: decisión 62 de `primos/primos-NOTAS.md`). Si lo que se pinta en el `canvas` está bien. Si a una lectura se le ha quitado un aviso por falta de sitio. Lo que una sala nueva les hace a las demás: una pestaña más puede quitarle una fila a otra sala sin que nada se pise ni se salga, y para verlo hay que comparar la página nueva con la publicada, sala a sala y tamaño a tamaño. «Mientras tanto» estuvo fuera hasta el 25 de diciembre de 2026; una exposición que aún no pase lo común se aparta en `APARTE`, que hoy está vacía.
 

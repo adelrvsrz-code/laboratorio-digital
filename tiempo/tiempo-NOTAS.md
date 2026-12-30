@@ -152,6 +152,10 @@ Donde al dibujo le falta alto, la interfaz se aprieta por pasos, y nada la afloj
 
 - **Aquí no se vio fallar**, en 1 296 cambios al azar de la página publicada, a catorce tamaños y en los dos idiomas; en la nueva, tampoco. Se pone igual, para que una frase nueva o un tamaño que nadie ha mirado no lo traigan sin que se note.
 
+### La lista de sucesos en los móviles más estrechos (30 de diciembre de 2026)
+
+54. **La fecha que no cabe al lado de su nombre baja a su propio renglón.** En «Buscar un suceso», cada fila lleva el nombre a la izquierda y la fecha a la derecha, y la fecha no se parte, que separaría la cifra de su unidad. En un móvil de 320 px y en español, la de «Primeras huellas de vida» se salía 6 px de la lista, que se desplazaba de lado, y otras tres se salían de su fila; y al nombre le quedaba una tira («Se forma la Luna», en cuatro renglones). Hasta 350 px de ancho, la fecha que no cabe con su nombre en un renglón baja entera al siguiente, sin dejar el borde derecho, y la que cabe sigue a su lado. La fila más alta pasa de cinco renglones de nombre a dos con la fecha debajo, y la lista entera, de 3 128 px a 2 819. En inglés ninguna se salía, pero baja igual donde no cabe. De 351 px en adelante no cambia nada. Salió al pasar las pruebas de caber de la casa a 320 × 568, que no era uno de sus tamaños y desde ese día lo es; una prueba propia lo mira además a 350 y a 390 px. Con la página de antes fallan las dos.
+
 ## Qué está contrastado y qué no
 
 Contrastado el 15 de diciembre de 2026, leyendo la cifra en la fuente o en su resumen publicado. `tiempo-check.js` vuelve a teclear estas fechas (`FUENTE`, `INTERVALO`, `REDONDA`) y la cifra de la tabla para el final del Cretácico (`TABLA_KPG`).

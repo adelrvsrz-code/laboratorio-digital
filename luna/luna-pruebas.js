@@ -48,6 +48,7 @@ module.exports = {
   },
   abierto: /-paso4$|[ns]\d{4}[ew]\d{5}/,      // la parada de la noche entera vuelve a pasarla; y un punto del mapa va en el enlace con sus coordenadas redondeadas
   sinEnlace: '#t-play',
+  marcha: ['#t-play', '[aria-pressed="true"]'],      // con movimiento reducido el reloj da un salto cada 0,8 s, y entre dos parece parado
   rotulos: '.cap',      // de quién es cada cielo, dónde está la Luna y desde dónde se ve la Tierra
   escena: '.cap.sky b',      // la fase es la misma en todas partes: el lugar se lee en el rótulo de cada cielo
   hoy: true,
