@@ -54,6 +54,11 @@
     "sub": "What you are made of, how many bacteria you carry and how much of you was already there seven years ago.",
     "nombre": "Escalario"
   },
+  "compartir/en-empty-for-whom.jpg": {
+    "titulo": "Empty for whom",
+    "sub": "An atom is almost all gap to a neutrino and a wall to your hand: it depends on who is asking.",
+    "nombre": "Escalario"
+  },
   "compartir/en-how-far-off-a-poll-can-be.jpg": {
     "titulo": "How far off a poll can be",
     "sub": "Why two well-run polls disagree, and when a difference between them means something.",
@@ -162,6 +167,11 @@
   "compartir/en-notes-why-x-ray-telescopes-have-to-be-in-space.jpg": {
     "titulo": "Why X-ray telescopes have to be in space",
     "sub": "X-rays pass through a hand, but not through the atmosphere. Those arriving from the sky fade out tens of kilometres up, far above any mountain.",
+    "nombre": "Escalario"
+  },
+  "compartir/en-notes-why-you-do-not-fall-through-the-table-if-atoms-are-almost-empty.jpg": {
+    "titulo": "Why you do not fall through the table if atoms are almost empty",
+    "sub": "Because “empty” depends on who is asking. To a neutrino a lead wall is almost all gap; your hand does not get through. What takes up the room is not the nucleus: it is the cloud of electrons.",
     "nombre": "Escalario"
   },
   "compartir/en-notes-why-you-dont-have-a-trillion-ancestors.jpg": {
@@ -344,6 +354,11 @@
     "sub": "Los rayos X atraviesan una mano, pero no la atmósfera. Los que llegan del cielo se apagan a decenas de kilómetros de altura, muy por encima de cualquier montaña.",
     "nombre": "Escalario"
   },
+  "compartir/notas-por-que-no-atraviesas-la-mesa-si-los-atomos-estan-casi-vacios.jpg": {
+    "titulo": "Por qué no atraviesas la mesa si los átomos están casi vacíos",
+    "sub": "Porque «vacío» depende de quién pregunte. Para un neutrino, un muro de plomo es casi todo hueco; tu mano no pasa. Lo que ocupa el sitio no es el núcleo: es la nube de electrones.",
+    "nombre": "Escalario"
+  },
   "compartir/notas-por-que-no-tienes-un-billon-de-antepasados.jpg": {
     "titulo": "Por qué no tienes un billón de antepasados",
     "sub": "Dos padres, cuatro abuelos, ocho bisabuelos… Hace 40 generaciones te salen 1,1 billones de antepasados, y en el mundo vivían unos 220 millones de personas. Son puestos, no personas.",
@@ -417,6 +432,11 @@
   "compartir/todos-somos-primos.jpg": {
     "titulo": "Todos somos primos",
     "sub": "Elige dos seres vivos y viaja hasta su antepasado común",
+    "nombre": "Escalario"
+  },
+  "compartir/vacio-para-quien.jpg": {
+    "titulo": "Vacío para quién",
+    "sub": "Un átomo es casi todo hueco para un neutrino y un muro para tu mano: depende de quién pregunte.",
     "nombre": "Escalario"
   }
 }

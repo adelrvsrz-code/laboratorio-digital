@@ -62,6 +62,7 @@ const T = {
     'mientras': 'Mientras tanto',
     'humedad': 'Relativa a qué',
     'mirada': 'Qué verían hoy de nosotros',
+    'atomo': 'Vacío para quién',
   },
 
   cert: {
@@ -73,6 +74,57 @@ const T = {
   },
 
   notas: {
+    'mesa': {
+      titulo: 'Por qué no atraviesas la mesa si los átomos están casi vacíos',
+      descripcion: c => `Un muro de plomo de ${c.grosor} cm deja pasar casi todos los neutrinos y ni un átomo de tu mano. No es cuestión de hueco: lo que ocupa sitio es la nube de electrones.`,
+      entrada: () => 'Porque «vacío» depende de quién pregunte. Para un neutrino, un muro de plomo es casi todo hueco; tu mano no pasa. Lo que ocupa el sitio no es el núcleo: es la nube de electrones.',
+      cuerpo: c => [
+        ['h', 'La cuenta que todo el mundo ha oído'],
+        ['p', `Si el átomo de hidrógeno fuera una bola y su núcleo otra, el núcleo llenaría ${c.lleno} partes de cada 1 000 billones. El resto, el 99,9999999999996 %, sería hueco. La cuenta está bien hecha, pero da por sentado que solo ocupa sitio una bola maciza. Y deja sin contestar lo que importa: hueco, ¿para quién?`],
+        ['h', 'Un muro y varias maneras de cruzarlo'],
+        ['p', `Un muro de plomo de ${c.grosor} cm. [De cada 100 neutrones lentos que le llegan, ${c.neutrones} lo cruzan sin tocar nada](#expo): no tienen carga, y solo los para dar con un núcleo. De media recorren ${c.neutron} cm de plomo antes de tocar algo. Los rayos X de una radiografía, ${c.rayosx} mm: a ellos los paran los electrones, y el plomo tiene muchos.`],
+        ['p', `Los neutrinos que salen del Sol solo sienten la fuerza débil. [De ese muro pasan todos menos 1 de cada ${c.nuUno}](#neutrino). Un muro tan grueso como la Tierra, ${c.tierraKm} km de plomo, pararía a 1 de cada ${c.tierraUno}. Su camino medio en plomo es de unos ${c.nuLy} años luz, y [un muro que llegara hasta la estrella más cercana, a ${c.proxLy} años luz, aún dejaría pasar ${c.proxPasan} de cada 100](#proxima).`],
+        ['fig', 'caminos'],
+        ['p', `Lo de los neutrinos es un cálculo, no una medida. Su choque con un electrón sí está medido, y contando solo esos cruzarían unos ${c.soloE} años luz de plomo. El choque con un núcleo entero, que es el que más pesa, se ha medido a energías mucho mayores, pero no a la de estos neutrinos: aquí va la fórmula.`],
+        ['p', `Lo que tiene carga no encuentra hueco. Un electrón o una partícula alfa pierden energía a tirones con cada electrón del camino, y se paran: un electrón de 1 MeV recorre como mucho ${c.electron} mm de plomo, y una partícula alfa de 5,5 MeV se queda a ${c.alfa} µm.`],
+        ['h', 'La lámina de oro'],
+        ['p', `Que casi toda la masa está en un núcleo diminuto se supo así. En ${c.lamAno} se lanzaron partículas alfa contra [una lámina de oro de unos ${c.lamNm} nm](#lamina), unos ${c.lamAtomos} átomos de grosor. Casi todas la cruzaban, pero más o menos 1 de cada ${c.lamDe} salía desviada unos 90 grados. Con la fórmula que Rutherford dedujo de ahí, y un solo choque, sale 1 de cada ${c.lamFormula} desviada más de 90 grados: no es la misma cuenta, pero sí el mismo orden.`],
+        ['h', 'Y sin embargo, tu mano'],
+        ['p', 'Contra ese mismo muro, [tu mano no pasa: ni un átomo](#mano). No es porque el muro esté lleno, que ya se ha visto el hueco que encuentran los demás. Es porque el electrón no es una bolita que da vueltas alrededor del núcleo y deja el resto libre.'],
+        ['p', `Es una nube. En un átomo de hidrógeno, la nube de su único electrón es más densa junto al núcleo y se va apagando sin acabar en ningún sitio. Por convenio se le pone el borde [a ${c.hPm} pm](#hidrogeno), y aun así un ${c.fuera} de la nube queda fuera. Esa nube llena el átomo entero.`],
+        ['h', 'Los pisos'],
+        ['p', `Y hay una regla: dos electrones no pueden estar en el mismo estado. Es el principio de exclusión. [El sodio tiene ${c.naZ} electrones](#sodio): en el primer piso caben ${c.na1} y en el segundo, ${c.na2}; el que queda tiene que irse al tercero, mucho más lejos. Por eso los átomos son grandes.`],
+        ['p', `Se puede calcular qué pasaría sin esa regla. [Los ${c.feZ} electrones del hierro caerían todos al primer piso](#sin), y su nube pasaría de unos ${c.feCon} pm a unos ${c.feSin} pm: ${c.feVeces} veces más estrecha, con ${c.feSitio} veces menos sitio. Es un modelo, porque no hay manera de probarlo.`],
+        ['p', 'Cuando empujas la mesa, los electrones de tu mano tendrían que meterse en los pisos de los átomos de la mesa, que ya están ocupados. No pueden, y apretarlos cuesta cada vez más. La repulsión entre cargas iguales también cuenta, pero sola no bastaría: Dyson y Lenard demostraron en 1967 que, sin exclusión, la materia hecha de muchísimos átomos no sería estable.'],
+        ['p', 'Hay un matiz. El hidrógeno y el helio no cambian al quitar la exclusión, porque sus electrones ya estaban en el primer piso: a un átomo solo lo sostiene que encerrar un electrón en menos sitio cuesta energía. La exclusión hace falta para que la materia siga ocupando sitio cuando se juntan muchísimos.'],
+        ['p', 'En la exposición se elige de qué es el muro y lo grueso que es, de una décima de micra a cien años luz, y [se ve cuánto pasa de cada cosa](#expo). En la otra sala están los átomos del hidrógeno al hierro, con un interruptor que quita la exclusión.'],
+      ],
+      figs: {
+        'caminos': {
+          alt: c => `Cinco renglones, cada uno con un punto en una escala de longitudes que va de una milésima de milímetro a cien años luz. Las partículas alfa, a ${c.alfa} µm, los rayos X, a ${c.rayosx} mm, los electrones, a ${c.electron} mm, y los neutrones lentos, a ${c.neutron} cm, quedan al principio. Los neutrinos del Sol, a ${c.nuLy} años luz, casi al final.`,
+          pie: () => 'Hasta dónde llega cada cosa en plomo, en escala logarítmica: a pasos iguales, la longitud se multiplica por lo mismo. Para los rayos X, los neutrones y los neutrinos es el camino medio antes de tocar algo; para los electrones, lo más que recorren, y para las partículas alfa, la hondura a la que se paran. Lo de los neutrinos es un cálculo.',
+          r: c => ({ alfa: `partículas alfa: ${c.alfa} µm`, rayosx: `rayos X: ${c.rayosx} mm`, electron: `electrones: ${c.electron} mm`, neutron: `neutrones lentos: ${c.neutron} cm`, neutrino: `neutrinos del Sol: ${c.nuLy} años luz`, mm: '1 mm', tierra: 'la Tierra', al: '1 año luz' }),
+        },
+      },
+      boton: 'Elige el muro y su grosor, y mira cuánto pasa de cada cosa. Luego quítale la exclusión a un átomo.',
+      cifras: c => [
+        [`1 de cada ${c.nuUno}`, `Neutrinos del Sol (los de la fusión de dos protones, de hasta 0,42 MeV) que tocan algo al cruzar ${c.grosor} cm de plomo. Su camino medio en plomo sale de ${c.nuLy} años luz; con ${c.tierraKm} km de plomo toca algo 1 de cada ${c.tierraUno}, y un muro de ${c.proxLy} años luz deja pasar ${c.proxPasan} de cada 100. Es un cálculo con la fórmula del choque con un núcleo entero, que a esta energía nadie ha medido; con solo lo medido, el choque con electrones, serían unos ${c.soloE} años luz.`, 'est'],
+        [`${c.neutrones} de cada 100`, `Neutrones lentos, de 2 200 m/s, que cruzan ${c.grosor} cm de plomo sin tocar nada: su camino medio es de ${c.neutron} cm. Con las secciones eficaces de la tabla de Sears que mantiene el NIST.`, 'ref'],
+        [`${c.rayosx} mm`, `Camino medio en plomo de los rayos X de 60 keV, con el coeficiente de atenuación de las tablas del NIST. Los electrones de 1 MeV recorren como mucho ${c.electron} mm, y las partículas alfa de 5,5 MeV se paran a ${c.alfa} µm, según las tablas ESTAR y ASTAR del NIST.`, 'ref'],
+        [`1 de cada ${c.lamDe}`, `Partículas alfa que una lámina de oro de unos ${c.lamNm} nm, unos ${c.lamAtomos} átomos de grosor, desviaba 90 grados de media: es la medida de ${c.lamAno} como la cita Rutherford. Con su fórmula y un solo choque sale 1 de cada ${c.lamFormula} desviada más de 90 grados.`, 'ref'],
+        ['99,9999999999996 %', `Lo que queda hueco si el átomo de hidrógeno es una bola del radio de Bohr y el protón otra de su radio de carga: el protón llena ${c.lleno} partes de cada 1 000 billones. La cuenta es exacta con esos dos radios de referencia; lo que se discute es qué significa.`, 'mat'],
+        [`${c.hPm} pm`, `Borde de la nube del hidrógeno: donde quedan 0,001 electrones por cada cubo de un radio de Bohr de lado. Es un convenio de la química; fuera queda un ${c.fuera} de la nube.`, 'conv'],
+        [`De ${c.feCon} a ${c.feSin} pm`, `Borde de la nube del hierro, con sus ${c.feZ} electrones, con el principio de exclusión y sin él: ${c.feVeces} veces más estrecha y con ${c.feSitio} veces menos sitio. El sodio tiene ${c.naZ} electrones: ${c.na1} en el primer piso y ${c.na2} en el segundo. Con exclusión es un cálculo de campo medio, cotejado con las energías de referencia del NIST; sin ella, un modelo de algo que no se puede probar.`, 'est'],
+      ],
+      fuentes: [
+        'NIST: tablas de coeficientes de atenuación de rayos X (Hubbell y Seltzer), tablas ESTAR y ASTAR de alcances de electrones y partículas alfa, secciones eficaces de neutrones (Sears, 1992) y constantes CODATA 2022.',
+        'Borexino (2019), para el choque de los neutrinos del Sol con electrones; COHERENT (2017), para su choque con un núcleo entero a energías mayores; Vitagliano, Tamborra y Raffelt (2020), para la energía de esos neutrinos.',
+        'E. Rutherford, _Philosophical Magazine_ 21, 669 (1911): la lámina de oro y la medida de Geiger y Marsden.',
+        'Rahm, Hoffmann y Ashcroft, _Chemistry – A European Journal_ 22, 14625 (2016): el convenio del borde de un átomo. NIST, «Atomic Reference Data for Electronic Structure Calculations»: las energías con que se coteja la cuenta de cada átomo.',
+        'E. H. Lieb, «Quantum mechanics, the stability of matter and quantum electrodynamics» (2004, arXiv:math-ph/0401004), que repasa la demostración de Dyson y Lenard (1967).',
+        'Las cifras son cálculo propio con las funciones de la exposición, y la comprobación del laboratorio las repite con otro programa. El átomo sin exclusión es un modelo de la exposición, no un resultado publicado.',
+      ],
+    },
     'dinosaurios': {
       titulo: '¿Se podrían ver hoy los dinosaurios desde otra galaxia?',
       descripcion: c => `La luz de la Tierra de los dinosaurios pasa hoy por otras galaxias. Para distinguir desde allí un animal de ${c.cosa} m haría falta un espejo de ${c.justo} años luz de ancho.`,

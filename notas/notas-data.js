@@ -219,6 +219,19 @@ const EXPOS = {
       const orden = ['suceso', 'lugar', 'x', 'cosa', 'd'], puesto = Object.keys(o).map(k => orden.indexOf(k));
       return VISTAS.includes(v) && puesto.every((n, i) => !i || n > puesto[i - 1]) && Object.keys(o).every(k => Object.prototype.hasOwnProperty.call(admite, k) && admite[k](o[k]));
     } },
+  atomo: { rutas: { es: 'vacio-para-quien/', en: 'en/empty-for-whom/' }, tinte: '#ffd166',
+    fuentes: ['../atomo/atomo-fis.js', '../atomo/atomo-nube.js', '../atomo/atomo-data.js'], da: ['ATOMO', 'NUBE', 'VISTAS', 'MATERIALES', 'NEUTRINO', 'COSAS', 'MURO', 'LAMINA', 'CASOS', 'INICIAL'],
+    modulos: { PARTES: '../atomo/atomo-partes.js' },
+    /* la sala y, tras «&», lo suyo, en el orden en que lo escribe la página: en la 1, m (de qué es el muro), g (su grosor, en metros, escrito
+       como lo escribe la página y en una casilla de su mando: PARTES da las casillas, con los dos hitos que lee de otras exposiciones) y c
+       (la calle que se mira); en la 2, z (los electrones del átomo) y sin=1 (sin exclusión) */
+    vale: ({ ATOMO, NUBE, VISTAS, MATERIALES, COSAS, PARTES }, h) => {
+      const [v, ...resto] = h.split('&'), o = Object.create(null), L = PARTES.todo('es').GR.L;
+      for (const kv of resto) { const i = kv.indexOf('='), k = kv.slice(0, i); if (i < 1 || k in o) return false; o[k] = kv.slice(i + 1); }
+      const admite = v === 'muro' ? { m: x => MATERIALES.some(m => m.id === x), g: x => L.some(l => ATOMO.clave(l) === x), c: x => COSAS.some(c => c.id === x) } : { z: x => /^[1-9]\d?$/.test(x) && +x <= NUBE.hasta, sin: x => x === '1' };
+      const orden = ['m', 'g', 'c', 'z', 'sin'], puesto = Object.keys(o).map(k => orden.indexOf(k));
+      return VISTAS.includes(v) && puesto.every((n, i) => !i || n > puesto[i - 1]) && Object.keys(o).every(k => Object.prototype.hasOwnProperty.call(admite, k) && admite[k](o[k]));
+    } },
 };
 
 /* Rutas públicas de la sección por idioma: el índice, y cada nota en <índice><slug>/. */
@@ -292,6 +305,42 @@ const MEDITERRANEO = {
 const IMPERIO = { antes: 1000, desde: 1500, lejos: 10, corte: 1603 };
 
 const NOTAS = [
+  {
+    id: 'mesa', expo: 'atomo', fecha: '2026-12-30',
+    slug: { es: 'por-que-no-atraviesas-la-mesa-si-los-atomos-estan-casi-vacios', en: 'why-you-do-not-fall-through-the-table-if-atoms-are-almost-empty' },
+    /* el caso: la exposición como se abre (un muro de plomo de 10 cm), con las mismas llamadas que hace ella: lo que dice cada
+       calle (dice), el camino medio o el alcance de cada cosa en plomo (lam), el muro de la Tierra y el de Próxima, la lámina de
+       oro y los átomos de la sala 2. x.PARTES.todo da los datos con los grosores del mando ya hechos (GR) y lo de los neutrinos (NU) */
+    caso: ({ ATOMO, NUBE, MATERIALES, COSAS, LAMINA, INICIAL, PARTES }) => {
+      const { GR, NU, VECINAS } = PARTES.todo('es'), pb = MATERIALES.find(m => m.id === INICIAL.m), oro = MATERIALES.find(m => m.id === LAMINA.m), cosa = id => COSAS.find(c => c.id === id);
+      const lam = id => ATOMO.camino(cosa(id), pb, NU), dice = (id, L) => ATOMO.dice(cosa(id), pb, L, NU), Lt = GR.L[GR.de.tierra], Lp = GR.L[GR.de.proxima], pm = b => Math.round(b * ATOMO.A0 * 1e12), fe = NUBE.atomos[NUBE.hasta], h = NUBE.atomos[1];
+      return { GR, VECINAS, pb, lam, dice, Lt, Lp, pm, fe, h, g: INICIAL.g, soloE: ATOMO.caminoNu(pb, NU).soloE, tocaUno: L => 1 / ATOMO.toca(L, lam('neutrino')), pasaProx: ATOMO.pasa(Lp, lam('neutrino')),
+        atomosLam: LAMINA.g / ATOMO.hueco(oro), formula: 1 / ATOMO.rebota(oro, LAMINA.g, cosa(LAMINA.c).Z, LAMINA.Z, cosa(LAMINA.c).e), lleno: ATOMO.lleno(ATOMO.A0), fuera: 1 - ATOMO.dentro1s(h.con.b), na: NUBE.atomos[11].con.p.map(p => p[1]) };
+    },
+    /* expo: el muro como se abre; neutrino y mano, ese muro mirando otra calle; proxima, el muro de plomo que llega hasta la
+       estrella; lamina, la de oro; hidrogeno, sodio y sin: la sala 2 con un electrón, como se abre y con el hierro sin exclusión */
+    enlaces(x) {
+      const k = this.caso(x);
+      return { expo: 'muro', neutrino: 'muro&c=neutrino', proxima: 'muro&g=' + x.ATOMO.clave(k.Lp) + '&c=neutrino', mano: 'muro&c=mano', lamina: `muro&m=${x.LAMINA.m}&g=${x.ATOMO.clave(x.LAMINA.g)}&c=${x.LAMINA.c}`,
+        hidrogeno: 'pisos&z=1', sodio: 'pisos', sin: 'pisos&z=' + x.NUBE.hasta + '&sin=1' };
+    },
+    figuras: ['caminos'],
+    cifras(x) {
+      const k = this.caso(x), dos = v => Number(v.toPrecision(2)), n0 = v => [v, 'num', 0], al = v => v / x.ATOMO.LY, f = dos(k.pm(k.fe.con.b) / k.pm(k.fe.sin.b));
+      return {
+        grosor: n0(k.g * 100), neutrones: n0(k.dice('neutron', k.g)[1]),                                   /* el muro de la exposición, en centímetros, y los neutrones que lo cruzan de cada 100 */
+        nuUno: [dos(k.tocaUno(k.g)), 'cuenta'], nuLy: [dos(al(k.lam('neutrino'))), 'num', 1], soloE: n0(Number(al(k.soloE).toPrecision(1))),   /* los neutrinos: 1 de cada cuántos toca algo, su camino medio y el que tendrían solo con electrones */
+        tierraKm: n0(k.Lt / 1e3), tierraUno: [dos(k.tocaUno(k.Lt)), 'cuenta'],                             /* una Tierra de plomo */
+        proxLy: [al(k.Lp), 'num', 4], proxPasan: n0(k.dice('neutrino', k.Lp)[1]),                           /* el muro hasta Próxima */
+        alfa: n0(dos(k.lam('alfa') * 1e6)), rayosx: [dos(k.lam('rayosx') * 1e3), 'num', 2], electron: [dos(k.lam('electron') * 1e3), 'num', 2], neutron: [dos(k.lam('neutron') * 100), 'num', 1],   /* hasta dónde llega cada cosa en plomo: µm, mm, mm y cm */
+        lamNm: n0(x.LAMINA.g * 1e9), lamAtomos: n0(dos(k.atomosLam)), lamDe: n0(x.LAMINA.de), lamAno: [x.LAMINA.ano, 'ano'], lamFormula: n0(dos(k.formula)),   /* la lámina de oro */
+        lleno: n0(Number((k.lleno * 1e15).toPrecision(1))),                                                 /* partes de cada 1 000 billones que llena el protón */
+        hPm: n0(k.pm(k.h.con.b)), fuera: [k.fuera, 'pct', 0],                                               /* el borde del hidrógeno y lo que queda fuera */
+        naZ: n0(11), na1: n0(k.na[0]), na2: n0(k.na[1]),                                                    /* el sodio y sus dos primeros pisos */
+        feZ: n0(x.NUBE.hasta), feCon: n0(k.pm(k.fe.con.b)), feSin: n0(k.pm(k.fe.sin.b)), feVeces: [f, 'num', 1], feSitio: n0(dos(f * f * f)),   /* el hierro, con exclusión y sin ella: las veces salen de los dos bordes como se dicen */
+      };
+    },
+  },
   {
     id: 'dinosaurios', expo: 'mirada', fecha: '2026-12-29',
     slug: { es: 'se-podrian-ver-hoy-los-dinosaurios-desde-otra-galaxia', en: 'could-the-dinosaurs-be-seen-today-from-another-galaxy' },

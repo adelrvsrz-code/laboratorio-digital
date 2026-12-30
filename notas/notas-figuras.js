@@ -624,5 +624,24 @@ function espejos(x, r, F, v, nota) {
   return { w: W, h: yb + 42, svg: s };
 }
 
-return { espejos, apagan, rincones, circulo, reparto, muestras, plegado, discos, altitud, distancias, ritmo, cuerpo, viaje, ramas, mapas, gajos, dosvidas, quedan, mitades, parejas, caben, tokugawa, separan, cajas, sube };
+/* Hasta dónde llega en plomo cada cosa de la nota de la mesa, cada una en su renglón: su nombre con su cifra y, debajo, un
+   punto en una escala logarítmica de longitudes que va de una milésima de milímetro a cien años luz. Las partículas alfa,
+   los rayos X, los electrones y los neutrones lentos quedan al principio; los neutrinos del Sol, que van resaltados, casi
+   al final. Al pie, tres longitudes de referencia: un milímetro, el diámetro de la Tierra y un año luz.
+   Rótulos: uno por renglón (alfa, rayosx, electron, neutron, neutrino) y las marcas del pie (mm, tierra, al). */
+function caminos(x, r, F, v, nota) {
+  const k = nota.caso(x), W = 560, x0 = 16, x1 = 544, MIN = -6, MAX = 18, y0 = 30, paso = 54, X = m => x0 + (x1 - x0) * (Math.log10(m) - MIN) / (MAX - MIN);
+  const filas = ['alfa', 'rayosx', 'electron', 'neutron', 'neutrino'], yb = y0 + paso * filas.length + 4;
+  let s = '';
+  filas.forEach((id, i) => {
+    const y = y0 + i * paso, suyo = id === 'neutrino';
+    s += texto(x0, y, r[id], suyo ? 'f-rot f-acento f-fuerte' : 'f-rot');
+    s += `<path d="M${x0} ${y + 20}H${x1}" class="f-guia"/><circle cx="${n(X(k.lam(id)))}" cy="${y + 20}" r="${suyo ? 7 : 6}" class="${suyo ? 'f-lobo' : 'f-punto'}"/>`;
+  });
+  s += `<path d="M${x0} ${yb}H${x1}" class="f-guia"/>`;
+  [[1e-3, r.mm], [k.Lt, r.tierra], [x.ATOMO.LY, r.al]].forEach(([m, rot]) => { s += `<path d="M${n(X(m))} ${yb - 5}v10" class="f-guia"/>` + texto(X(m), yb + 30, rot, 'f-num', 'middle'); });
+  return { w: W, h: yb + 42, svg: s };
+}
+
+return { caminos, espejos, apagan, rincones, circulo, reparto, muestras, plegado, discos, altitud, distancias, ritmo, cuerpo, viaje, ramas, mapas, gajos, dosvidas, quedan, mitades, parejas, caben, tokugawa, separan, cajas, sube };
 })();

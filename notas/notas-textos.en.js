@@ -46,6 +46,7 @@ const T = {
     'mientras': 'Meanwhile',
     'humedad': 'Relative to what',
     'mirada': 'What they would see of us today',
+    'atomo': 'Empty for whom',
   },
 
   cert: {
@@ -57,6 +58,57 @@ const T = {
   },
 
   notas: {
+    'mesa': {
+      titulo: 'Why you do not fall through the table if atoms are almost empty',
+      descripcion: c => `A lead wall ${c.grosor} cm thick lets almost every neutrino through and not one atom of your hand. It is not about gaps: what takes up room is the cloud of electrons.`,
+      entrada: () => 'Because “empty” depends on who is asking. To a neutrino a lead wall is almost all gap; your hand does not get through. What takes up the room is not the nucleus: it is the cloud of electrons.',
+      cuerpo: c => [
+        ['h', 'The sum everyone has heard'],
+        ['p', `If the hydrogen atom were a ball and its nucleus another, the nucleus would fill ${c.lleno} parts in a quadrillion. The rest, 99.9999999999996%, would be gap. The sum is done properly, but it takes for granted that only a solid ball takes up room. And it leaves the real question unanswered: a gap, for whom?`],
+        ['h', 'One wall and several ways through it'],
+        ['p', `A lead wall ${c.grosor} cm thick. [Of every 100 slow neutrons that reach it, ${c.neutrones} cross without touching anything](#expo): they carry no charge, and only meeting a nucleus stops them. On average they travel ${c.neutron} cm of lead before touching something. The X-rays of a radiograph, ${c.rayosx} mm: electrons stop those, and lead has plenty.`],
+        ['p', `The neutrinos that leave the Sun feel only the weak force. [All of them get through that wall but 1 in ${c.nuUno}](#neutrino). A wall as thick as the Earth, ${c.tierraKm} km of lead, would stop 1 in ${c.tierraUno}. Their mean free path in lead is about ${c.nuLy} light-years, and [a wall reaching the nearest star, ${c.proxLy} light-years away, would still let ${c.proxPasan} in every 100 through](#proxima).`],
+        ['fig', 'caminos'],
+        ['p', `The neutrino figures are a calculation, not a measurement. Their collision with an electron has been measured, and counting only those they would cross about ${c.soloE} light-years of lead. The collision with a whole nucleus, which weighs far more in the sum, has been measured at much higher energies but not at the energy of these neutrinos: here it is the formula.`],
+        ['p', `What carries a charge finds no gap. An electron or an alpha particle loses energy tug by tug to every electron on the way, and stops: a 1 MeV electron travels at most ${c.electron} mm of lead, and a 5.5 MeV alpha particle comes to rest at ${c.alfa} µm.`],
+        ['h', 'The gold foil'],
+        ['p', `This is how it became known that almost all the mass sits in a tiny nucleus. In ${c.lamAno} alpha particles were fired at [a gold foil about ${c.lamNm} nm thick](#lamina), about ${c.lamAtomos} atoms across. Almost all went through, but roughly 1 in ${c.lamDe} came out turned by about 90 degrees. With the formula Rutherford drew from that, and a single collision, 1 in ${c.lamFormula} comes out turned by more than 90 degrees: not the same sum, but the same order.`],
+        ['h', 'And yet, your hand'],
+        ['p', 'Against that same wall, [your hand does not get through: not one atom](#mano). It is not because the wall is full, since the gap the others find has already been seen. It is because the electron is not a little ball circling the nucleus and leaving the rest free.'],
+        ['p', `It is a cloud. In a hydrogen atom, the cloud of its single electron is denser near the nucleus and fades away without ending anywhere. By convention its edge is put [at ${c.hPm} pm](#hidrogeno), and even so ${c.fuera} of the cloud lies outside. That cloud fills the whole atom.`],
+        ['h', 'The floors'],
+        ['p', `And there is a rule: two electrons cannot be in the same state. It is the exclusion principle. [Sodium has ${c.naZ} electrons](#sodio): the first floor holds ${c.na1} and the second, ${c.na2}; the one left over has to go to the third, much further out. That is why atoms are large.`],
+        ['p', `What would happen without that rule can be calculated. [The ${c.feZ} electrons of iron would all drop to the first floor](#sin), and its cloud would go from about ${c.feCon} pm to about ${c.feSin} pm: ${c.feVeces} times narrower, with ${c.feSitio} times less room. It is a model, because there is no way to test it.`],
+        ['p', 'When you push on the table, the electrons of your hand would have to squeeze into the floors of the table’s atoms, which are already taken. They cannot, and pressing them costs more and more. The repulsion between like charges counts too, but alone it would not be enough: Dyson and Lenard proved in 1967 that, without exclusion, matter made of a great many atoms would not be stable.'],
+        ['p', 'There is a caveat. Hydrogen and helium do not change when exclusion is removed, because their electrons were already on the first floor: a single atom is held up by the fact that shutting an electron into less room costs energy. Exclusion is needed for matter to keep taking up room when a great many atoms come together.'],
+        ['p', 'In the exhibit you choose what the wall is made of and how thick it is, from a tenth of a micron to a hundred light-years, and [you see how much of each thing gets through](#expo). The other room has the atoms from hydrogen to iron, with a switch that removes exclusion.'],
+      ],
+      figs: {
+        'caminos': {
+          alt: c => `Five rows, each with a dot on a scale of lengths that runs from a thousandth of a millimetre to a hundred light-years. Alpha particles, at ${c.alfa} µm, X-rays, at ${c.rayosx} mm, electrons, at ${c.electron} mm, and slow neutrons, at ${c.neutron} cm, sit near the start. Neutrinos from the Sun, at ${c.nuLy} light-years, almost at the end.`,
+          pie: () => 'How far each thing gets in lead, on a logarithmic scale: equal steps multiply the length by the same amount. For X-rays, neutrons and neutrinos it is the mean free path before touching something; for electrons, the most they travel, and for alpha particles, the depth at which they stop. The neutrino figure is a calculation.',
+          r: c => ({ alfa: `alpha particles: ${c.alfa} µm`, rayosx: `X-rays: ${c.rayosx} mm`, electron: `electrons: ${c.electron} mm`, neutron: `slow neutrons: ${c.neutron} cm`, neutrino: `neutrinos from the Sun: ${c.nuLy} light-years`, mm: '1 mm', tierra: 'the Earth', al: '1 light-year' }),
+        },
+      },
+      boton: 'Choose the wall and its thickness, and see how much of each thing gets through. Then take exclusion away from an atom.',
+      cifras: c => [
+        [`1 in ${c.nuUno}`, `Neutrinos from the Sun (those from the fusion of two protons, of up to 0.42 MeV) that touch something while crossing ${c.grosor} cm of lead. Their mean free path in lead comes to ${c.nuLy} light-years; with ${c.tierraKm} km of lead 1 in ${c.tierraUno} touches something, and a wall ${c.proxLy} light-years thick lets ${c.proxPasan} in every 100 through. It is a calculation with the formula for the collision with a whole nucleus, which nobody has measured at this energy; with only what has been measured, the collision with electrons, it would be about ${c.soloE} light-years.`, 'est'],
+        [`${c.neutrones} in 100`, `Slow neutrons, at 2 200 m/s, that cross ${c.grosor} cm of lead without touching anything: their mean free path is ${c.neutron} cm. With the cross sections in the table by Sears that NIST maintains.`, 'ref'],
+        [`${c.rayosx} mm`, `Mean free path in lead of 60 keV X-rays, with the attenuation coefficient from the NIST tables. 1 MeV electrons travel at most ${c.electron} mm, and 5.5 MeV alpha particles stop at ${c.alfa} µm, according to the NIST ESTAR and ASTAR tables.`, 'ref'],
+        [`1 in ${c.lamDe}`, `Alpha particles that a gold foil about ${c.lamNm} nm thick, about ${c.lamAtomos} atoms across, turned by 90 degrees on average: it is the ${c.lamAno} measurement as Rutherford quotes it. With his formula and a single collision, 1 in ${c.lamFormula} comes out turned by more than 90 degrees.`, 'ref'],
+        ['99.9999999999996%', `What is left as gap if the hydrogen atom is a ball of the Bohr radius and the proton another of its charge radius: the proton fills ${c.lleno} parts in a quadrillion. The sum is exact with those two reference radii; what is open to argument is what it means.`, 'mat'],
+        [`${c.hPm} pm`, `Edge of the hydrogen cloud: where 0.001 electrons are left in each cube one Bohr radius on a side. It is a convention from chemistry; ${c.fuera} of the cloud lies outside.`, 'conv'],
+        [`From ${c.feCon} to ${c.feSin} pm`, `Edge of the cloud of iron, with its ${c.feZ} electrons, with the exclusion principle and without it: ${c.feVeces} times narrower and with ${c.feSitio} times less room. Sodium has ${c.naZ} electrons: ${c.na1} on the first floor and ${c.na2} on the second. With exclusion it is a mean-field calculation, checked against the NIST reference energies; without it, a model of something that cannot be tested.`, 'est'],
+      ],
+      fuentes: [
+        'NIST: X-ray attenuation coefficient tables (Hubbell and Seltzer), the ESTAR and ASTAR tables of electron and alpha-particle ranges, neutron cross sections (Sears, 1992) and the CODATA 2022 constants.',
+        'Borexino (2019), for the collision of neutrinos from the Sun with electrons; COHERENT (2017), for their collision with a whole nucleus at higher energies; Vitagliano, Tamborra and Raffelt (2020), for the energy of those neutrinos.',
+        'E. Rutherford, _Philosophical Magazine_ 21, 669 (1911): the gold foil and the measurement by Geiger and Marsden.',
+        'Rahm, Hoffmann and Ashcroft, _Chemistry – A European Journal_ 22, 14625 (2016): the convention for the edge of an atom. NIST, “Atomic Reference Data for Electronic Structure Calculations”: the energies the calculation of each atom is checked against.',
+        'E. H. Lieb, “Quantum mechanics, the stability of matter and quantum electrodynamics” (2004, arXiv:math-ph/0401004), which reviews the proof by Dyson and Lenard (1967).',
+        'The figures are our own calculation with the exhibit’s functions, and the laboratory’s check repeats them with another program. The atom without exclusion is a model of the exhibit, not a published result.',
+      ],
+    },
     'dinosaurios': {
       titulo: 'Could the dinosaurs be seen today from another galaxy?',
       descripcion: c => `Light from the Earth of the dinosaurs is passing other galaxies today. Making out a ${c.cosa} m animal from there would take a mirror ${c.justo} light-years across.`,

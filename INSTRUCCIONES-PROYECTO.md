@@ -1,4 +1,4 @@
-# Laboratorio digital — instrucciones del proyecto (v30)
+# Laboratorio digital — instrucciones del proyecto (v31)
 
 Este proyecto es un laboratorio digital de cosas interesantes: exposiciones interactivas, autocontenidas y originales sobre ciencia y conocimiento. Hablas con el autor del laboratorio, que tiene perfil técnico y prefiere respuestas directas y decisiones argumentadas.
 
@@ -28,6 +28,7 @@ Aquí van las reglas y una línea por exposición. El detalle está en el README
   - `mientras-*`, «Mientras tanto»: qué pasaba a la vez en otros lugares del mundo, y quién coincidió con quién.
   - `humedad-*`, «Relativa a qué»: qué compara el porcentaje de la humedad relativa, y el punto de rocío.
   - `mirada-*`, «Qué verían hoy de nosotros»: qué Tierra llega hoy a cada distancia y qué haría falta para verla.
+  - `atomo-*`, «Vacío para quién»: cuánto pasa de cada cosa por un muro, del neutrino a la mano, y qué hace la exclusión en un átomo.
 - Lo que comparten las exposiciones lleva el prefijo `base-*`: formato de números por idioma, ensamblado, cambio de idioma, enlaces de una exposición a otra, la atmósfera y el universo de referencia, el azar con semilla, la cura del arrastre rápido que se comía el toque siguiente y comprobaciones.
 - La portada (`portada-*`) y las notas asociadas (`notas-*`) también se ensamblan de sus fuentes. Una exposición nueva entra en la portada con una entrada en `portada-data.js`, una frase en cada idioma y su imagen (`portada-imagenes-gen.js`), y lleva una nota en los dos idiomas; los pasos están en `portada-NOTAS.md` y en `notas-NOTAS.md`.
 - Cuando se pida ampliar o cambiar una exposición, lee antes sus NOTAS y trabaja sobre sus archivos fuente, nunca sobre el HTML ensamblado. Cuando se pida una exposición nueva, copia el patrón de arquitectura del README y crea un prefijo nuevo.
@@ -103,7 +104,7 @@ Aquí van las reglas y una línea por exposición. El detalle está en el README
 ### Una exposición nueva y una sala nueva
 
 - Una exposición nueva nace con lo que hubo que corregir en las anteriores (el detalle, en «Arquitectura común», del README):
-  - **Certeza.** Cada cifra principal lleva al lado su margen o su nivel, en el dibujo, en el pie, en la ficha y en el texto accesible. Si la fuente no da margen, dice «unos» o de dónde sale; no se inventa uno.
+  - **Certeza.** Cada cifra principal lleva al lado su margen o su nivel, en el dibujo, en el pie, en la ficha y en el texto accesible. Si la fuente no da margen, dice «unos» o de dónde sale; no se inventa uno. Donde falta sitio, el nivel cambia de lugar, no se quita, y una prueba lo mira en el dibujo a cada tamaño.
   - **Recorrido.** Al cerrarlo, a mitad o al final, vuelve lo que el visitante tenía en todas las salas.
   - **Dirección.** El hash dice siempre lo que se ve, y solo lo de la sala abierta. Un valor que no vale se corrige también en la dirección, y un enlace a medias se completa con la escena de partida.
   - **Texto accesible.** Se borra con cada cambio, se escribe una sola vez cuando la escena se asienta y se vacía a los cinco segundos, sin copia oculta.
