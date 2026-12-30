@@ -213,7 +213,7 @@ if (GRANOS !== 100) fail('cada calle lleva 100 granos: lo que se dice «de cada 
 if (!same(COSAS.map(c => c.id), ['neutrino', 'neutron', 'rayosx', 'electron', 'alfa', 'mano'])) fail('las calles no son las seis declaradas');
 for (const c of COSAS) {
   if (!['libre', 'frena', 'mano'].includes(c.tipo) || !/^#[0-9a-f]{6}$/.test(c.tinte)) fail('la calle', c.id, 'no tiene tipo o color válidos');
-  if (c.tipo !== 'mano' && (!c.z || MATERIALES.some(m => !CERTEZAS.includes(c.z[m.id])))) fail('la calle', c.id, 'no dice su nivel de certeza en cada material');
+  if (!c.z || MATERIALES.some(m => !CERTEZAS.includes(c.z[m.id]))) fail('la calle', c.id, 'no dice su nivel de certeza en cada material');
   if (c.tipo === 'frena' && MATERIALES.some(m => !(c.alcance[m.id] > 0))) fail('la calle', c.id, 'no tiene alcance en cada material');
 }
 for (const m of MATERIALES) if (!idOk(m.id) || !/^\d+,\d+,\d+$/.test(m.tinte)) fail('el material', m.id, 'no tiene id o color válidos');
@@ -240,7 +240,7 @@ for (const o of NOTAS) {
 }
 /* cada nivel lo usa alguien: una nota, una calle o, en la sala 2, el borde de una nube (exacto, cálculo o modelo) */
 /* el nivel de cada calle en cada material, tecleado: los neutrones lentos están medidos en agua (la medida de 1968) y salen de una tabla de referencia en plomo y en oro; los rayos X, de su tabla */
-{ const NIVELES = { neutron: { agua: 'med', plomo: 'ref', oro: 'ref' }, rayosx: { agua: 'ref', plomo: 'ref', oro: 'ref' } };
+{ const NIVELES = { neutron: { agua: 'med', plomo: 'ref', oro: 'ref' }, rayosx: { agua: 'ref', plomo: 'ref', oro: 'ref' }, mano: { agua: 'mod', plomo: 'mod', oro: 'mod' } };
   for (const id of Object.keys(NIVELES)) { const c = COSAS.find(x => x.id === id); if (!c || JSON.stringify(c.z) !== JSON.stringify(NIVELES[id])) fail('la calle', id, 'no lleva el nivel de certeza de su fuente en cada material:', JSON.stringify(c && c.z)); } }
 for (const z of CERTEZAS) if (!NOTAS.some(o => o.z === z) && !COSAS.some(c => c.z && Object.values(c.z).includes(z)) && !['mat', 'calc', 'mod'].includes(z)) fail('nada usa el nivel de certeza', z);
 const SUYO = { muro: ['m', 'c'], pisos: ['z', 'sin'] };
@@ -446,8 +446,8 @@ const ARGS = (F, T) => {
     frenaMas: [[E, n(99), z]], frenaMasB: [[E, n(99), z]], frenaN: [[E, n(28), z], [E, n(1), z]], frenaNB: [[E, n(28), z], [E, n(1), z]], frenaMenos: [[E, n(1), z]], frenaMenosB: [[E, n(1), z]], frenaCero: [[E, z]], frenaCeroB: [[E, z]],
     frenaCamino: [[Pb, lamTxt, T.nivel.ref]], frenaHondura: [[Pb, lamTxt, u, false], [Ag, lamTxt, um, true]], lamina: [[n(20000), n(90), '1909']],
     uno: [[Na, pm(152), z]], unoB: [[Na, pm(152), z]], dos: [[Na, pm(132), z]], dosB: [[Na, pm(132), z]], varios: [[Na, n(11), n(3), T.f.lista([n(2), n(8), n(1)]), pm(223), z]], variosB: [[Na, pm(223), z]],
-    igual: [[Na, pm(152), z, true], [Na, pm(132), z, false]], igualB: [[Na, pm(152), z, true], [Na, pm(132), z, false]], sin: [[Na, n(11), pm(63), z]], sinB: [[Na, pm(63), z]], sinVeces: [[pm(223), F.auto(3.5), F.auto(43)]],
-    masMuro: [[Pb, g, u, false], [Ag, g, um, true]], masMas: [[n(99)]], masMenos: [[n(1)]], masCalle: [[N, n(2), z], [N, n(0), '']], masCalles: [[[N + ', ' + n(2), E + ', ' + n(0)]]], masPiso: [[n(3), n(1)]], masPisos: [[['a', 'b']]],
+    igual: [[Na, pm(152), z, true], [Na, pm(132), z, false]], igualB: [[Na, pm(152), z, true], [Na, pm(132), z, false]], sin: [[Na, n(11), pm(63), z]], sinB: [[Na, pm(63), z]], sinVeces: [[pm(223), z, F.auto(3.5), F.auto(43)]], mano: [[z]], manoB: [[z]], manoAgua: [[z]], manoAguaB: [[z]],
+    masMuro: [[Pb, g, u, false], [Ag, g, um, true]], masMas: [[n(99)]], masMenos: [[n(1)]], masCalle: [[N, n(2), z]], masCalles: [[[N + ', ' + n(2), E + ', ' + n(0)]]], masPiso: [[n(3), n(1)]], masPisos: [[['a', 'b']]],
     masGrafica: [['He', pm(132), 'Ca', pm(268), 'Fe', pm(37)]],
   };
 };
@@ -583,13 +583,14 @@ for (const lang of langs) {
         let g = 0; for (let j = 0; j < GRANOS; j++) if (j + .5 < GRANOS * p) g++;
         const debe = c.tipo === 'mano' ? 'cero,0' : g >= GRANOS ? 'mas,99' : g > 0 ? 'n,' + g : (c.tipo === 'libre' ? p >= ATOMO.NADA : Lm < 2 * R) ? 'menos,1' : 'cero,0';
         if (d.join() !== debe) err(donde, 'dice', d.join(), 'y la cuenta da', debe);
+        /* el nivel de certeza, en el titular y en la breve: también en la mano, que no lleva otra cifra que su 0 */
+        const z = '(' + T.nivel[c.z[m.id]] + ')';
+        if (!l[0].includes(z) || !b[0].includes(z)) err(donde, 'el titular o su breve no llevan el nivel de certeza', z, ':', l[0]);
         if (c.tipo !== 'mano') {
           cuenta[d[0]]++;
           if (q.g !== g || q.fin.filter(x => x === -1).length !== g || q.fin.some(x => x !== -1 && !(x >= 0 && x <= 1))) err(donde, 'los granos que pasan en el dibujo no son los de la cifra:', q.g, g);
           if (g > gAntes) err(donde, 'con más grosor pasan más granos'); gAntes = g;
-          /* el nivel de certeza, en el titular y en la breve; y la cifra que se enseña, en el titular */
-          const z = '(' + T.nivel[c.z[m.id]] + ')';
-          if (!l[0].includes(z) || !b[0].includes(z)) err(donde, 'el titular o su breve no llevan el nivel de certeza', z, ':', l[0]);
+          /* la cifra que se enseña, en el titular */
           if (d[0] === 'n' && !figures(l[0], lang).includes(d[1])) err(donde, 'el titular no dice la cifra de la calle:', l[0]);
           if (d[0] === 'n' && !figures(l[0], lang).includes(GRANOS)) err(donde, 'el titular no dice de cada cuántos:', l[0]);
           /* «1 de cada tantos»: lo que toca algo, o lo que pasa, con dos cifras */
@@ -602,7 +603,8 @@ for (const lang of langs) {
         l.concat(b).forEach(s => vistos.add(s));
         if (c === COSAS[0]) { const sd = P.soloDibujo(); sd.forEach(s => mira(donde + ' (dibujo)', s)); if (sd.length !== 2 || !sd[0].includes(gros[k]) || !VAGO[lang].test(sd[0])) err(donde, 'el texto del dibujo no dice el grosor, o da los átomos sin «unos»:', sd[0]);
           const figs = figures(sd[1], lang); for (const o of D.calles) if (o.c.tipo !== 'mano' && !figs.includes(o.d[1])) err(donde, 'el texto del dibujo no dice la cifra de', o.c.id, ':', sd[1]);
-          for (const o of D.calles) if (o.c.z && !sd[1].includes('(' + T.nivel[o.c.z[m.id]] + ')')) err(donde, 'el texto del dibujo no dice el nivel de', o.c.id); }
+          /* cada calle con el suyo: tantos niveles escritos como calles, uno por uno (dos calles pueden llevar el mismo) */
+          for (const zn of new Set(D.calles.map(o => T.nivel[o.c.z[m.id]]))) { const hay = sd[1].split('(' + zn + ')').length - 1, toca = D.calles.filter(o => T.nivel[o.c.z[m.id]] === zn).length; if (hay !== toca) err(donde, 'el texto del dibujo dice el nivel', zn, hay, 'veces y lo llevan', toca, 'calles:', sd[1]); } }
       }
     }
     /* Sala 2: los 26 átomos, con exclusión y sin ella */
@@ -620,6 +622,8 @@ for (const lang of langs) {
         /* las veces salen de los dos bordes como se enseñan, y el sitio, de las veces como se enseñan */
         const [f, v] = P.veces(a).map(s => figures(s, lang)[0]), fig = figures(l[1], lang), con = PM(a.con.b), ex = a.con.b / a.sin.b;
         if (f !== pre(con / pmV, 2) || v !== pre(f * f * f, 2) || !same(fig, [con, f, v])) err(donde, 'las veces no salen de los bordes que se enseñan:', l[1]);
+        /* el borde con exclusión, que aquí va de comparación, lleva también su nivel: es un cálculo */
+        if (!l[1].includes(P.pmTxt(a.con.b) + ' (' + T.nivel.calc + ')')) err(donde, 'el borde con exclusión va sin su nivel pegado:', l[1]);
         peorF = Math.max(peorF, Math.abs(f / ex - 1)); peorV = Math.max(peorV, Math.abs(v / (ex * ex * ex) - 1));
         if (!sd[0].includes(F.fixed(z, 0))) err(donde, 'el texto del dibujo no dice que todos están en el primer piso:', sd[0]);
       } else for (const p of a.con.p) if (!figures(sd[0], lang).includes(p[1])) err(donde, 'el texto del dibujo no dice los electrones del piso', p[0]);
