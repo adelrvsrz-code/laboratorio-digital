@@ -698,7 +698,7 @@ let nSal = 0; const sal = (ok, ...a) => { nSal++; if (!ok) fail('salas:', ...a);
     const mundo = { location: { hash }, history: { state: 'suyo', replaceState(s, _, h) { if (s !== 'suyo') throw new Error('pierde el estado'); mundo.location.hash = h; p.veces++; } }, addEventListener(ev, f) { if (ev === 'hashchange') oye.push(f); } };
     vm.runInNewContext(codigo + '\nBASESALAS(' + JSON.stringify(salas) + ');', mundo); return p;
   };
-  const guiones = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean), ARTICULOS = ['el', 'la', 'los', 'las', 'un', 'una', 'the', 'a', 'an'];
+  const guiones = s => s.normalize('NFD').replace(/[\p{M}'\u2019]/gu, '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean), ARTICULOS = ['el', 'la', 'los', 'las', 'un', 'una', 'the', 'a', 'an'];      /* el apóstrofo no separa: «don’t» se escribe dont, como lo lee base-salas.js */
   for (const p of Object.keys(require('../notas/notas-lib.js').datos().EXPOS)) {
     const lee = f => fs.readFileSync(path.join(raiz, p, p + f), 'utf8'), tpl = lee('-template.html'), partes = (/^ +partes: '(\w+)',/m.exec(lee('-build.js')) || [])[1], textos = LANGS.map(l => B.loadTexts(path.join(raiz, p, p + '-textos.' + l + '.js'))), salas = B.nombresDeSalas(tpl, textos, partes);
     sal(!salas === !(tpl.includes('role="tablist"') || partes), p + ': tiene pestañas y no se sabe cómo se llaman, o al revés'); if (!salas) continue;

@@ -204,6 +204,13 @@ jobs:
           node --check atomo/atomo-textos.en.js
           node --check atomo/atomo-app.js
           node atomo/atomo-check.js
+          node --check sofa/sofa-fis.js
+          node --check sofa/sofa-partes.js
+          node --check sofa/sofa-data.js
+          node --check sofa/sofa-textos.es.js
+          node --check sofa/sofa-textos.en.js
+          node --check sofa/sofa-app.js
+          node sofa/sofa-check.js
           node --check notas/notas-data.js
           node --check notas/notas-figuras.js
           node --check notas/notas-textos.es.js
@@ -256,6 +263,7 @@ jobs:
           node humedad/humedad-build.js --sitio _site
           node mirada/mirada-build.js --sitio _site
           node atomo/atomo-build.js --sitio _site
+          node sofa/sofa-build.js --sitio _site
           node notas/notas-build.js --sitio _site
           node portada/portada-build.js --sitio _site
           node base/base-sitio.js --sitio _site

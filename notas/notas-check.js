@@ -616,8 +616,30 @@ const MESA = (() => {
     naZ: 11, na1: 2, na2: 8, feZ: 26, feCon, feSin, feVeces: veces, feSitio: dos(veces * veces * veces),
   };
 })();
+/* quieto: las cifras de la nota, de otro programa: el de las cuentas del plan de la exposición (30-12-2026, con astropy, sus
+   efemérides y sus giros de ejes), escrito antes que sofa-fis.js y sin nada suyo, con las cifras que dio y redondeadas aquí
+   como las dice la nota. El giro: 465,10 m/s en el ecuador y 354,60 en Madrid, con una vuelta cada 86 164,1 s. Las flechas
+   grandes: la de la galaxia, 561,7 km/s, a 149,7 grados del giro del Sol, del que 213,6 van en contra y 124,8 de través. A lo
+   largo de 2027: de 341,09 a 399,53 km/s respecto al fondo y de 234,01 a 263,02 respecto al centro de la galaxia. Lo que se
+   nota: el giro quita 0,03392 m/s² en el ecuador y 0,01969 en Madrid, donde la gravedad es de 9,8021 (9,7803 en el ecuador);
+   el Sol tira 5,930 mm/s², su marea son 5,06·10⁻⁷ m/s², y lo de Gaia, 2,32·10⁻¹⁰. Lo de las fuentes (la hoja de la NASA, Reid,
+   Planck, Gaia y Secrest) va tecleado otra vez */
+const QUIETO = (() => {
+  const dos = v => Number(v.toPrecision(2)), gMad = 9.8021, gEc = 9.7803, qEc = .03392, qMad = .01969, fMax = Math.round(399.53), fMin = Math.round(341.09), gal = Math.round(561.7), sol = 247;
+  const ejeMad = 354.60 * 86164.1 / (2 * Math.PI), sin = 2 * Math.PI * Math.sqrt(6378137 / (gEc + qEc));      /* la distancia de Madrid al eje, en metros, y la vuelta de un satélite a ras de suelo */
+  return {
+    ejeMad: Math.round(354.60 * 3.6), ejeEc: Math.round(465.10 * 3.6), orbMedia: 29.78, orbMax: 30.29, orbMin: 29.29, aberr: [29.78 / 299792.458 * 648000 / Math.PI, 1e-6],
+    sol, solM: 4, regiones: 147, beta: [1.23357e-3, 1e-12], fondoSol: 369.82, fondoM: .11,
+    gal, suma: gal + sol, redondo: Math.round(369.82), angulo: Math.round(149.7), contra: Math.round(213.6), traves: Math.round(124.8),
+    fMax, fMin, baja: fMax - fMin, gMax: Math.round(263.02), gMin: Math.round(234.01), hora: [.46510, 1e-5],
+    pesoEc: [qEc / (gEc + qEc), 2e-6], pesoMad: [qMad / (gMad + qMad), 3e-6], tiraSol: [5.930e-3 / gMad, 1e-6], marea: dos(gMad / 5.06e-7),
+    gaia: 7.33, gaiaM: .51, galUno: dos(gMad / 2.32e-10),
+    dosH: [Math.pow(2 * Math.PI / 7200, 2) * ejeMad * Math.cos(40.4168 * Math.PI / 180) / (gMad + qMad), 2e-4], sinH: Math.floor(sin / 3600), sinMin: Math.round(sin / 60) % 60,
+    cuasares: 1.36, debAno: 2021, sigmas: 4.9,
+  };
+})();
 const SABIDO = {
-  mesa: MESA, dinosaurios: DINOSAURIOS, calefaccion: HUMEDAD, imperio: IMPERIOS, mediterraneo: MEDITERRANEO, honradas: HONRADAS, siete: RENUEVA, cuatro: CARBONO, groenlandia: MAPA, violeta: VIOLETA, billon: BILLON, hongos: HONGOS, fechas: FECHAS, gemelos: GEMELOS, atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
+  quieto: QUIETO, mesa: MESA, dinosaurios: DINOSAURIOS, calefaccion: HUMEDAD, imperio: IMPERIOS, mediterraneo: MEDITERRANEO, honradas: HONRADAS, siete: RENUEVA, cuatro: CARBONO, groenlandia: MAPA, violeta: VIOLETA, billon: BILLON, hongos: HONGOS, fechas: FECHAS, gemelos: GEMELOS, atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
   piano: {
     quintas: 12 * cents(1.5), octavas: 8400, coma, tres: Number(3n ** 12n), dos: Number(2n ** 19n), igual: coma / 12, raiz: Math.pow(2, 1 / 12),
     meso: sintonica / 4, loboMeso: 8400 - 11 * (cents(1.5) - sintonica / 4) - cents(1.5), pura: cents(5 / 4), tercera: 400 - cents(5 / 4), doHz: DO,
@@ -718,6 +740,32 @@ for (const l of langs) {
   const nota = D.NOTAS.find(x => x.id === 'hongos'), { hoy, eje } = T[l].notas.hongos.figs.ramas.r(N.cifras(nota, l)), html = N.paginaNota(nota, l, 'dist');
   const marcas = [...html.matchAll(/class="f-num" text-anchor="middle">([^<]*)</g)].map(m => m[1]).filter(s => s !== hoy && s !== eje);
   ok(JSON.stringify(marcas.map(s => figures(s + ' ' + eje, l)[0])) === JSON.stringify([1, 2, 3, 4, 5].map(i => i * 5e8)), 'nota «hongos», ' + l + ': las marcas de la figura dicen ' + marcas.join(', ') + ' ' + eje);
+}
+/* quieto: adónde llevan sus enlaces y lo que el texto dice sin calcularlo. La exposición se abre respecto al fondo, en Madrid y
+   con la vuelta de verdad; las fechas de los enlaces son los días del año en que se va más deprisa o más despacio, y el texto
+   dice en qué parte de qué mes caen. Lo tecleado (la vuelta de 23 h 56 min 4 s, las dos horas, el año de la órbita) es lo de
+   los datos de la exposición */
+{
+  const x = N.expo('sofa'), nota = D.NOTAS.find(n => n.id === 'quieto'), e = N.enlacesDe(nota), k = nota.caso(x), S = x.SOFA, mes = d => S.fechaDe(d), T0 = S.vuelta(x.TIERRA);
+  ok(x.INICIAL.r === 'fondo' && x.INICIAL.lugar === 'madrid' && x.INICIAL.v === 0, 'quieto: la exposición ya no se abre respecto al fondo, en Madrid y con la vuelta de verdad');
+  ok(e.expo === 'flechas' && e.giro === 'flechas&r=eje' && e.ecuador === 'flechas&r=eje&lugar=ecuador' && e.noto === 'noto' && e.dos === 'noto&v=120' && e.sinpeso === 'noto&v=84&lugar=ecuador', 'quieto: un enlace ya no lleva a la escena que dice el texto');
+  ok(e.sol === 'flechas&r=sol&dia=4' && e.galaxia === 'flechas&r=galaxia&dia=153' && e.diciembre === 'flechas&dia=348' && e.junio === 'flechas&dia=164', 'quieto: los enlaces con fecha ya no llevan a los días de más y de menos velocidad');
+  ok(Object.keys(e).length === 10, 'quieto: hay un enlace que esta comprobación no mira: ' + Object.keys(e));
+  const en = (d, m, a, b) => mes(d)[0] === m && mes(d)[1] >= a && mes(d)[1] <= b;
+  ok(en(k.sol.max[1], 1, 1, 10) && en(k.sol.min[1], 7, 1, 10), 'quieto: la órbita ya no es más rápida a primeros de enero y más lenta a primeros de julio');
+  ok(en(k.fondo.max[1], 12, 11, 20) && en(k.fondo.min[1], 6, 11, 20) && en(k.galaxia.max[1], 6, 1, 10) && en(k.galaxia.min[1], 12, 1, 10), 'quieto: los extremos del año ya no caen a mediados de diciembre y de junio (fondo) y a primeros de junio y de diciembre (galaxia)');
+  ok(Math.round(k.sol.max[0] * 100) / 100 === x.ORBITA.nasa.max && Math.round(k.sol.min[0] * 100) / 100 === x.ORBITA.nasa.min && Math.round(S.orbitaMedia(x.ORBITA) * 100) / 100 === x.ORBITA.nasa.media, 'quieto: la órbita calculada ya no redondea a las cifras de la hoja de la NASA');
+  ok(Math.floor(T0 / 3600) === 23 && Math.floor(T0 / 60) % 60 === 56 && Math.round(T0) % 60 === 4 && x.VUELTAS.includes(120) && x.ORBITA.ano === 2027, 'quieto: la vuelta de 23 h 56 min 4 s, la de dos horas o el año de la órbita que teclea el texto ya no son los de la exposición');
+  ok(k.giro('madrid') > 900 && k.giro('polo') === 0, 'quieto: Madrid ya no va más deprisa que un avión de pasajeros, o un polo gira');
+  ok(k.peso('ecuador', k.sin) > 1 - 1e-12 && x.DEBATE.veces === 2 && S.modulo(k.big.sf) < (S.modulo(k.big.gf) + S.modulo(k.big.sg)) / 2, 'quieto: lo que el texto dice con palabras (sin peso en el ecuador, «más del doble», «menos de la mitad») ya no es así');
+  ok(k.tira > k.marea && k.marea > k.gaia && k.peso('ecuador') > k.tira, 'quieto: el giro ya no es lo que más se nota, o la vuelta a la galaxia lo que menos');
+  for (const l of langs) {
+    const c = N.cifras(nota, l), t = T[l].notas.quieto, filas = t.cifras(c).map(r => figures(r.join(' '), l)), cuerpo = figures(JSON.stringify(t.cuerpo(c)), l);
+    ok(filas[0].includes(23) && filas[0].includes(56) && filas[0].includes(4) && filas[0].includes(84) && filas[5].includes(x.ORBITA.ano) && filas[8].includes(2), 'quieto, ' + l + ': la vuelta, el elipsoide, el año o las dos horas que la tabla teclea ya no están');
+    ok(cuerpo.includes(1729) && cuerpo.includes(23) && cuerpo.includes(56), 'quieto, ' + l + ': el cuerpo ya no dice el año de Bradley o la vuelta de 23 h 56 min');
+    const fig = D.FIGURAS.suma(x, t.figs.suma.r(c), null, null, nota);
+    ok((fig.svg.match(/<path /g) || []).length === 5 && (fig.svg.match(/<text /g) || []).length === 8 && Object.keys(t.figs.suma.r(c)).length === 6, 'quieto, ' + l + ': la figura no lleva sus cinco flechas y sus ocho rótulos');
+  }
 }
 /* mesa: adónde llevan sus enlaces y lo que el texto dice sin calcularlo. El caso de la nota es la exposición como se abre: un muro
    de plomo de 10 cm con la calle de los neutrones, y la sala 2 con el sodio. Lo tecleado en el texto (las energías, la velocidad,

@@ -643,5 +643,24 @@ function caminos(x, r, F, v, nota) {
   return { w: W, h: yb + 42, svg: s };
 }
 
-return { caminos, espejos, apagan, rincones, circulo, reparto, muestras, plegado, discos, altitud, distancias, ritmo, cuerpo, viaje, ramas, mapas, gajos, dosvidas, quedan, mitades, parejas, caben, tokugawa, separan, cajas, sube };
+/* Las dos flechas grandes de la nota del sofá, dos veces y a la misma escala. En el primer renglón, como si las
+   velocidades se sumaran como números: la de la galaxia respecto al fondo y, a continuación, la del Sol en la galaxia,
+   una detrás de otra en línea recta. En el segundo, como son: la del Sol sale de la punta de la de la galaxia y apunta
+   casi al revés, y la que va del principio al final, que es la del Sol respecto al fondo, mide menos de la mitad que la
+   línea de arriba. Rótulos: los dos títulos (numeros, flechas) y las cifras (galaxia, sol, total, suma). */
+function suma(x, r, F, v, nota) {
+  const k = nota.caso(x), W = 560, x0 = 16, x1 = 544, G = x.SOFA.modulo(k.big.gf), S = x.SOFA.modulo(k.big.sg), e = (x1 - x0) / (G + S), y1 = 62, y2 = 262;
+  /* una flecha: su trazo y su punta, abierta */
+  const flecha = (ax, ay, bx, by, cls) => { const d = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / d, uy = (by - ay) / d, p = 13, q = 6;
+    return `<path d="M${n(ax)} ${n(ay)}L${n(bx)} ${n(by)}M${n(bx - ux * p - uy * q)} ${n(by - uy * p + ux * q)}L${n(bx)} ${n(by)}L${n(bx - ux * p + uy * q)} ${n(by - uy * p - ux * q)}" class="${cls}"/>`; };
+  const bx = x0 + G * e, cx = bx - k.contra.contra * e, cy = y2 - k.contra.traves * e;
+  let s = texto(x0, 24, r.numeros, 'f-rot') + flecha(x0, y1, bx, y1, 'f-linea f-gruesa') + flecha(bx, y1, x1, y1, 'f-fina f-gruesa');
+  s += texto(x0, y1 + 28, r.galaxia, 'f-num') + texto(x1, y1 + 28, r.sol, 'f-num', 'end') + texto((x0 + x1) / 2, y1 - 14, r.suma, 'f-num', 'middle');
+  s += texto(x0, cy - 47, r.flechas, 'f-rot');
+  s += flecha(x0, y2, bx, y2, 'f-linea f-gruesa') + flecha(bx, y2, cx, cy, 'f-fina f-gruesa') + flecha(x0, y2, cx, cy, 'f-rama');
+  s += texto(x0, y2 + 28, r.galaxia, 'f-num') + texto(x1, y2 + 28, r.sol, 'f-num', 'end') + texto(cx, cy - 13, r.total, 'f-rot f-fuerte', 'middle');
+  return { w: W, h: y2 + 42, svg: s };
+}
+
+return { suma, caminos, espejos, apagan, rincones, circulo, reparto, muestras, plegado, discos, altitud, distancias, ritmo, cuerpo, viaje, ramas, mapas, gajos, dosvidas, quedan, mitades, parejas, caben, tokugawa, separan, cajas, sube };
 })();

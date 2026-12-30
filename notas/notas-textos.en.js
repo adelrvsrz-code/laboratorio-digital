@@ -47,6 +47,7 @@ const T = {
     'humedad': 'Relative to what',
     'mirada': 'What they would see of us today',
     'atomo': 'Empty for whom',
+    'sofa': 'Without leaving the sofa',
   },
 
   cert: {
@@ -58,6 +59,56 @@ const T = {
   },
 
   notas: {
+    'quieto': {
+      titulo: 'How fast are you moving while sitting on the sofa?',
+      descripcion: c => `On the sofa you are doing 0 km/h relative to the ground and ${c.fMin} to ${c.fMax} km/s relative to the oldest light we can see. And speeds do not add up like numbers.`,
+      entrada: c => `It depends on relative to what: 0 km/h relative to the ground and ${c.fMin} to ${c.fMax} km/s relative to the oldest light we can see, depending on the month. Speeds are arrows: they do not add up like numbers.`,
+      cuerpo: c => [
+        ['h', 'Still, relative to what?'],
+        ['p', 'Sitting on the sofa, your speed relative to the ground is zero. But a speed is always relative to something, and the ground is not the only thing you can compare yourself with. No reference is “really” at rest: all you can do is pick one and say which.'],
+        ['p', `The first is the Earth’s axis. The planet turns once relative to the stars every 23 h 56 min, and each place circles at its own distance from the axis: [in Madrid that is ${c.ejeMad} km/h](#giro), [at the equator, ${c.ejeEc}](#ecuador), and at the poles, nothing. Madrid goes faster than an airliner, and nobody notices.`],
+        ['p', `The second is the Sun. The whole Earth goes round it at ${c.orbMedia} km/s on average: [${c.orbMax} in early January](#sol), when it passes closest, and ${c.orbMin} in early July. That the Earth moves shows in the stars: their light arrives tilted towards where we are heading, like rain to someone running, by about ${c.aberr} arcseconds. James Bradley announced it in 1729.`],
+        ['h', 'Arrows do not add up like numbers'],
+        ['p', `The Sun is not at rest either. [It circles the centre of the galaxy at ${c.sol} km/s, give or take ${c.solM}](#galaxia): the figure comes from measuring the distance and motion of ${c.regiones} regions where stars are born. And the whole galaxy moves relative to the microwave background, the oldest light we can see and the most distant reference there is. That background looks ${c.beta} warmer towards one side of the sky and as much cooler towards the opposite side. If that is due to our motion, the Sun is moving at ${c.fondoSol} km/s relative to it, give or take ${c.fondoM}.`],
+        ['p', `Subtracting one arrow from the other gives the galaxy’s: ${c.gal} km/s, give or take ${c.solM}. And here is the odd part. If speeds added up like numbers, ${c.gal} and ${c.sol} would make ${c.suma}. They make ${c.redondo}, because they are arrows, and the Sun’s circling points almost the opposite way to the galaxy’s motion: the two are ${c.angulo} degrees apart. Of the Sun’s ${c.sol} km/s, about ${c.contra} go against it and about ${c.traves} across.`],
+        ['fig', 'suma'],
+        ['p', `You do not move exactly as the Sun does, because the Earth goes round it: for some months its orbit pushes with the flow, and for others against it. Relative to the background, [in mid-December you are doing about ${c.fMax} km/s](#diciembre) and [in mid-June about ${c.fMin}](#junio): ${c.baja} km/s less without having got up. Relative to the centre of the galaxy it is the other way round: ${c.gMax} in early June and ${c.gMin} in early December, give or take the ${c.solM} of the Sun’s circling.`],
+        ['h', 'Why you do not feel it'],
+        ['p', `Because what you feel is not speed but a change of speed. And all of these change very slowly. [The Earth’s spin, the biggest of them, takes ${c.pesoEc} off your weight at the equator and ${c.pesoMad} in Madrid](#noto). The Sun pulls on you with ${c.tiraSol} of your weight, but it pulls on the Earth just the same: you fall together, and what falls with you does not push you. All that is left is the difference from one side of the planet to the other, the tide: 1 part in ${c.marea} of your weight.`],
+        ['p', `The trip round the galaxy is gentler still, and even so it has been measured. The Gaia satellite has seen that quasars, which are very far away, seem to drift very slowly towards the centre of the galaxy: the Solar System changes speed by ${c.gaia} km/s every million years, give or take ${c.gaiaM}. That is 1 part in ${c.galUno} of your weight.`],
+        ['p', `To feel the spin the day would have to be shorter. [With one turn every 2 h, it would take ${c.dosH} off your weight in Madrid](#dos), and [with one every ${c.sinH} h ${c.sinMin} min, at the equator you would weigh nothing](#sinpeso): that is how long a satellite skimming the ground would take. It is a model, with a rigid Earth: the real one would flatten long before that.`],
+        ['h', 'What is not settled'],
+        ['p', `That the microwave background looks warmer on one side is well explained by our motion, and there is a way to check it: distant galaxies should also look slightly more crowded ahead of us. A count of ${c.cuasares} million quasars, from ${c.debAno}, finds that effect, but more than twice as large as expected, at ${c.sigmas} sigma. Nobody knows yet why.`],
+        ['p', 'In the exhibit you choose relative to what and on which date, and [the arrows are laid tip to tail](#expo), to scale and with a lens for the small ones. In the other room, a scale compares with your weight how hard each motion pulls on you, and a slider shortens the day.'],
+      ],
+      figs: {
+        'suma': {
+          alt: c => `Two drawings with the same two arrows, at the same scale. In the first they lie one after the other in a straight line: the galaxy’s, ${c.gal} km/s, and the Sun’s, ${c.sol}; together they measure ${c.suma}. In the second, the Sun’s starts at the tip of the other and points almost the opposite way; the arrow from start to finish measures ${c.redondo} km/s, less than half.`,
+          pie: () => 'The two arrows, as numbers and as they are, at the same scale and in the plane that contains them. The one that closes the triangle is the Sun’s velocity relative to the microwave background.',
+          r: c => ({ numeros: 'As numbers', flechas: 'As arrows', galaxia: `the galaxy: ${c.gal} km/s`, sol: `the Sun in the galaxy: ${c.sol} km/s`, suma: `${c.gal} + ${c.sol} = ${c.suma} km/s`, total: `the sum: ${c.redondo} km/s` }),
+        },
+      },
+      boton: 'Choose what you are moving relative to and on which date, and see how the arrows add up.',
+      cifras: c => [
+        [`${c.ejeMad} km/h`, `Speed of Madrid round the Earth’s axis, at sea level; at the equator it is ${c.ejeEc} km/h. A calculation with the WGS 84 reference ellipsoid and one turn every 23 h 56 min 4 s.`, 'est'],
+        [`${c.orbMedia} km/s`, `Mean speed of the Earth round the Sun, with a maximum of ${c.orbMax} and a minimum of ${c.orbMin}: the NASA fact sheet. The exhibit works it out day by day from the elements of the orbit, and rounds to the same. Starlight arrives tilted by about ${c.aberr} arcseconds.`, 'ref'],
+        [`${c.sol} km/s, give or take ${c.solM}`, `Speed of the Sun round the centre of the galaxy, measured with ${c.regiones} star-forming regions (Reid and others, 2019).`, 'ref'],
+        [`${c.fondoSol} km/s, give or take ${c.fondoM}`, `Speed of the Sun relative to the microwave background, if the ${c.beta} difference in temperature between one side of the sky and the other is due to our motion alone (Planck, 2018). A count of ${c.cuasares} million quasars (${c.debAno}) gives an effect more than twice as large, at ${c.sigmas} sigma.`, 'deb'],
+        [`${c.gal} km/s, give or take ${c.solM}`, `Speed of the centre of the galaxy relative to the background: the previous two subtracted, as arrows. It is ${c.angulo} degrees from the Sun’s circling, of which about ${c.contra} km/s go against it and about ${c.traves} across. ${c.gal} and ${c.sol} make ${c.suma} as numbers and ${c.redondo} as arrows.`, 'est'],
+        [`From ${c.fMin} to ${c.fMax} km/s`, `Your speed relative to the microwave background over 2027, with the Earth’s orbit: lowest in mid-June and highest in mid-December, ${c.baja} km/s more. Relative to the centre of the galaxy it runs from ${c.gMin} to ${c.gMax}. The Earth’s spin is left out: it adds or takes away at most ${c.hora} km/s, depending on the time of day.`, 'est'],
+        [`${c.pesoEc}`, `Share of your weight that the Earth’s spin takes off at the equator; in Madrid, ${c.pesoMad}. The Sun pulls with ${c.tiraSol} of your weight, and its tide is 1 part in ${c.marea}.`, 'est'],
+        [`${c.gaia} km/s every million years, give or take ${c.gaiaM}`, `How much the speed of the Solar System changes as it goes round the galaxy, measured by Gaia in the quasars (2021): 1 part in ${c.galUno} of your weight.`, 'ref'],
+        [`${c.sinH} h ${c.sinMin} min`, `How long the day would have to last for you to weigh nothing at the equator; with 2 h, the spin would take ${c.dosH} off your weight in Madrid. It is a model: a rigid Earth with today’s shape and gravity.`, 'est'],
+      ],
+      fuentes: [
+        'M. J. Reid and others, _The Astrophysical Journal_ (2019): the Sun’s circling of the centre of the galaxy, from the distances and motions of star-forming regions.',
+        'Planck Collaboration, “Planck 2018 results. I. Overview and the cosmological legacy of Planck”, _Astronomy & Astrophysics_ (2020): the speed of the Sun relative to the microwave background, and its direction.',
+        'Gaia Collaboration, S. A. Klioner and others, _Astronomy & Astrophysics_ (2021): the acceleration of the Solar System, measured in the quasars.',
+        'N. J. Secrest and others, _The Astrophysical Journal Letters_ (2021): the count of quasars that does not fit the speed the microwave background gives.',
+        'NASA, Earth fact sheet: the speed of the orbit. WGS 84 reference ellipsoid: the radius, flattening, spin and gravity of the Earth.',
+        'The figures not found in those sources (the galaxy’s arrow, what changes with the date, what the spin takes off and the shorter day) are our own calculation with the exhibit’s functions, and the laboratory’s check repeats them with another program.',
+      ],
+    },
     'mesa': {
       titulo: 'Why you do not fall through the table if atoms are almost empty',
       descripcion: c => `A lead wall ${c.grosor} cm thick lets almost every neutrino through and not one atom of your hand. It is not about gaps: what takes up room is the cloud of electrons.`,
