@@ -194,6 +194,16 @@ jobs:
           node --check mirada/mirada-textos.en.js
           node --check mirada/mirada-app.js
           node mirada/mirada-check.js
+          node --check atomo/atomo-fis.js
+          node --check atomo/atomo-scf.js
+          node --check atomo/atomo-nube-gen.js
+          node --check atomo/atomo-nube.js
+          node --check atomo/atomo-partes.js
+          node --check atomo/atomo-data.js
+          node --check atomo/atomo-textos.es.js
+          node --check atomo/atomo-textos.en.js
+          node --check atomo/atomo-app.js
+          node atomo/atomo-check.js
           node --check notas/notas-data.js
           node --check notas/notas-figuras.js
           node --check notas/notas-textos.es.js
@@ -245,6 +255,7 @@ jobs:
           node mientras/mientras-build.js --sitio _site
           node humedad/humedad-build.js --sitio _site
           node mirada/mirada-build.js --sitio _site
+          node atomo/atomo-build.js --sitio _site
           node notas/notas-build.js --sitio _site
           node portada/portada-build.js --sitio _site
           node base/base-sitio.js --sitio _site

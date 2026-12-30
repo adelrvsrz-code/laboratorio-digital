@@ -430,6 +430,27 @@ Lo que afirma sin dar cifra: que un asteroide cayó en lo que hoy es Yucatán y 
 
 En la figura, el punto del espejo que separa 10 m y el aro de la distancia a la estrella más cercana caen a menos de un punto de pantalla uno de otro: es lo que la nota quiere enseñar. La escala es logarítmica y el pie lo dice.
 
+### Por qué no atraviesas la mesa si los átomos están casi vacíos (`mesa`, de Vacío para quién)
+
+Todas las cifras salen de las funciones, de los datos y de la tabla de las nubes de la exposición, y cambian con ellos. El caso es la sala 1 como se abre, diez centímetros de plomo, y la sala 2 con el hidrógeno, el sodio y el hierro. El diámetro de la Tierra es el de «Órdenes de magnitud» y la distancia a Próxima, la de «Qué verían hoy de nosotros», que la exposición lee de sus archivos al ensamblar.
+
+| Dato | Nivel | Fuente |
+|---|---|---|
+| A un neutrino del Sol le toca algo 1 vez de cada 610 000 billones en 10 cm de plomo; camino medio, 6,4 años luz; con 12 742 km de plomo, 1 de cada 4 800 millones; un muro de 4,2465 años luz deja pasar 52 de cada 100 | Estimación | Cálculo con la fórmula del choque con un núcleo entero, que a esta energía nadie ha medido, más el choque con electrones, medido por Borexino (2019). Sin margen: la nota dice que es un cálculo y que con solo lo medido serían unos 500 años luz |
+| En 2026, CONUS+ contó 1 565 choques con un núcleo entero, con un margen de 155, donde la fórmula esperaba 1 701, con un margen de 198; con neutrinos del Sol, indicios de 2024; el núcleo de plomo saldría con menos de 2 eV | Referencia | CONUS+ (arXiv:2610.37318), XENONnT y PandaX-4T (2024), leídos sus resúmenes. Los 2 eV son 2E²/M con 0,423 MeV: cuenta de la exposición |
+| 2 de cada 100 neutrones lentos cruzan 10 cm de plomo; camino medio, 2,7 cm | Referencia | Secciones eficaces de la tabla de Sears (1992), en el NIST |
+| Rayos X de 60 keV, 0,18 mm de camino medio en plomo; electrones de 1 MeV, 0,69 mm como mucho; alfas de 5,5 MeV, 16 µm | Referencia | Tablas del NIST: atenuación de rayos X, ESTAR y ASTAR |
+| La lámina de oro de unos 400 nm, unos 1 600 átomos de grosor: 1 de cada 20 000, desviada 90 grados de media (1909); con la fórmula, 1 de cada 31 000 | Referencia | Rutherford (1911), que cita la medida de Geiger y Marsden; la segunda cifra es su fórmula con un solo choque |
+| 99,9999999999996 % hueco; el protón llena 4 partes de cada 1 000 billones | Exacto | Cuenta con el radio de Bohr y el radio de carga del protón (CODATA 2022). Lo que se discute es qué significa |
+| El borde del hidrógeno, 152 pm; fuera queda un 7 % de la nube | Convenio | El de Rahm, Hoffmann y Ashcroft (2016): 0,001 electrones por radio de Bohr al cubo, sobre la solución exacta |
+| El hierro, de 236 a 37 pm sin exclusión: 6,4 veces más estrecho y con 260 veces menos sitio; el sodio, 2 y 8 electrones en sus dos primeros pisos | Estimación | Con exclusión, cuenta de campo medio cotejada con las energías de referencia del NIST; sin ella, un modelo de la exposición. Las veces salen de los dos bordes como se dicen |
+
+Lo que afirma sin dar cifra: que la solidez de la materia necesita el principio de exclusión, como lo cuenta Lieb (2004) de la demostración de Dyson y Lenard (1967); que el hidrógeno y el helio no cambian al quitarlo, porque sus electrones caben en el primer piso; y que la mano no atraviesa la mesa porque las nubes de sus átomos no se dejan meter una en otra.
+
+`notas-check.js` lleva tecleado lo que da un programa independiente para cada cifra (`MESA`), y mira además los enlaces de la nota y que su figura lleve sus cinco puntos y sus rótulos.
+
+La figura, «caminos», pone en una escala logarítmica, de una milésima de milímetro a un año luz y más, lo que recorre cada cosa en plomo antes de tocar algo o de pararse.
+
 ## Cómo escribir una nota nueva
 
 1. En `notas-data.js`, una entrada al principio de `NOTAS` (van de la más reciente a la más antigua): `id`, `expo`, `fecha`, `slug` en cada idioma, `enlaces` (al menos `expo`, el del botón final), `figuras` y `cifras`. Si la exposición no declara aún `fuentes` y `da` en `EXPOS`, se añaden: son sus archivos de matemáticas y datos, y los nombres que definen.
@@ -458,3 +479,4 @@ Al revisar una nota ya publicada se le pone `cambio` con la fecha: va al mapa de
 - La nota del Mediterráneo habla de un día concreto (24 de diciembre de 2026) y de un año (2027): pasados, conviene cambiar el ejemplo. Su segunda figura sale de celdas de un grado, que en el Adriático son 80 km de lado a lado: la marea de Venecia es la de su mareógrafo, no la del mapa.
 - La nota del CO₂ se apoya en un presupuesto de carbono que aún es un manuscrito en discusión, y cita por su resumen el artículo de 2017 que critica. Las dos cosas están en sus fuentes; el texto no las repite.
 - La nota de los imperios cuenta desacuerdos entre las fuentes que se leyeron, que son las que se dejaban leer: con las de un especialista en cada lugar habría otros. Lo que no depende de cuáles sean es lo que afirma, que muchos son de definición y que se estrechan al acercarse a hoy.
+- La nota de la mesa da por cálculo lo de los neutrinos, que no tiene medida ni margen a esa energía, y un átomo sin exclusión que es un modelo de algo que no se puede probar. Las dos cosas van dichas en el texto y en su tabla.

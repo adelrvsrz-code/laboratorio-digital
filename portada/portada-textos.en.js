@@ -10,6 +10,7 @@ const T = {
   },
 
   frases: {
+    'atomo': 'Throw neutrinos, X-rays or your hand at a lead wall and see how much of each gets through.',
     'mirada': 'Step back and see which Earth reaches each place today, and the mirror it takes to see it.',
     'humedad': 'Heat a sealed box and watch the humidity fall though not a drop gets out.',
     'mientras': 'Pick a year and see what was going on, all at once, in fourteen parts of the world.',

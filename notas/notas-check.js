@@ -595,8 +595,29 @@ const DINOSAURIOS = (() => {
     albedo: .294, foton: dos(R.foton), fotonHubble: dos(R.fotonHubble), fotJusto: dos(R.fotJusto),
   };
 })();
+/* mesa: las cifras de la nota, de otro programa: el de las cuentas del plan de la exposición (30-12-2026), escrito antes que
+   atomo-fis.js y sin nada suyo, con las cifras que dio y redondeadas aquí como las dice la nota. En 10 cm de plomo pasa sin tocar
+   nada el 2,41 % de los neutrones lentos; a un neutrino lo para 1 m de plomo 1 vez de cada 6,06·10¹⁶, y la Tierra entera de plomo,
+   1 de cada 4,76·10⁹; su camino medio son 6,41 años luz, y 498 contando solo los electrones; hasta Próxima pasa el 51,5 %. Los
+   caminos medios y los alcances en plomo: rayos X, 0,1755 mm; neutrones, 2,685 cm; electrones, 0,7843 g/cm² (ESTAR), y alfas,
+   0,01791 g/cm² (ASTAR), entre los 11,35 g/cm³ del plomo. La lámina de 0,4 µm son 1 558 átomos de oro, y con la fórmula y una
+   alfa de 5,486 MeV rebota 1 de cada 31 300: con los 5,5 MeV de aquí, (5,5/5,486)² veces menos. El protón llena 4,0105·10⁻¹⁵ de
+   la bola de Bohr. El borde del hidrógeno, ln(1000/π)/2 radios de Bohr, deja fuera e^(−2b)·(1 + 2b + 2b²). Los bordes del hierro
+   son los de la tabla de la exposición, que su comprobación rehace entera: aquí van tecleados, con lo que sale de ellos */
+const MESA = (() => {
+  const dos = v => Number(v.toPrecision(2)), b = Math.log(1000 / Math.PI) / 2, A0 = 52.9177210544, feCon = 236, feSin = 37, veces = dos(feCon / feSin);
+  return {
+    conAno: 2026, conCont: 1565, conContM: 155, conEsp: 1701, conEspM: 198, solAno: 2024, golpe: Math.ceil(2 * .423 * .423 / (207.2 * 931.494) * 1e6),   /* CONUS+ (arXiv:2610.37318), tecleado otra vez; y 2E²/M para el plomo, en eV */
+    grosor: 10, neutrones: Math.round(2.41), nuUno: dos(6.06e16 * 10), nuLy: dos(6.41), soloE: Number((498).toPrecision(1)), tierraKm: 12742, tierraUno: dos(4.76e9),
+    proxLy: [1 / .7680665 * 648000 / Math.PI * 149597870700 / (299792458 * 31557600), 1e-9], proxPasan: Math.round(51.5 + 1e-9),
+    alfa: dos(.01791 / 11.35 * 1e4), rayosx: dos(.1755), electron: dos(.7843 / 11.35 * 10), neutron: dos(2.685),
+    lamNm: 400, lamAtomos: dos(1558), lamDe: 20000, lamAno: 1909, lamFormula: dos(3.13e4 * Math.pow(5.5 / 5.486, 2)),
+    lleno: Number((4.0105).toPrecision(1)), hPm: Math.round(b * A0), fuera: [Math.exp(-2 * b) * (1 + 2 * b + 2 * b * b), 1e-5],   /* la tabla lleva el borde con cinco cifras */
+    naZ: 11, na1: 2, na2: 8, feZ: 26, feCon, feSin, feVeces: veces, feSitio: dos(veces * veces * veces),
+  };
+})();
 const SABIDO = {
-  dinosaurios: DINOSAURIOS, calefaccion: HUMEDAD, imperio: IMPERIOS, mediterraneo: MEDITERRANEO, honradas: HONRADAS, siete: RENUEVA, cuatro: CARBONO, groenlandia: MAPA, violeta: VIOLETA, billon: BILLON, hongos: HONGOS, fechas: FECHAS, gemelos: GEMELOS, atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
+  mesa: MESA, dinosaurios: DINOSAURIOS, calefaccion: HUMEDAD, imperio: IMPERIOS, mediterraneo: MEDITERRANEO, honradas: HONRADAS, siete: RENUEVA, cuatro: CARBONO, groenlandia: MAPA, violeta: VIOLETA, billon: BILLON, hongos: HONGOS, fechas: FECHAS, gemelos: GEMELOS, atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
   piano: {
     quintas: 12 * cents(1.5), octavas: 8400, coma, tres: Number(3n ** 12n), dos: Number(2n ** 19n), igual: coma / 12, raiz: Math.pow(2, 1 / 12),
     meso: sintonica / 4, loboMeso: 8400 - 11 * (cents(1.5) - sintonica / 4) - cents(1.5), pura: cents(5 / 4), tercera: 400 - cents(5 / 4), doHz: DO,
@@ -697,6 +718,28 @@ for (const l of langs) {
   const nota = D.NOTAS.find(x => x.id === 'hongos'), { hoy, eje } = T[l].notas.hongos.figs.ramas.r(N.cifras(nota, l)), html = N.paginaNota(nota, l, 'dist');
   const marcas = [...html.matchAll(/class="f-num" text-anchor="middle">([^<]*)</g)].map(m => m[1]).filter(s => s !== hoy && s !== eje);
   ok(JSON.stringify(marcas.map(s => figures(s + ' ' + eje, l)[0])) === JSON.stringify([1, 2, 3, 4, 5].map(i => i * 5e8)), 'nota «hongos», ' + l + ': las marcas de la figura dicen ' + marcas.join(', ') + ' ' + eje);
+}
+/* mesa: adónde llevan sus enlaces y lo que el texto dice sin calcularlo. El caso de la nota es la exposición como se abre: un muro
+   de plomo de 10 cm con la calle de los neutrones, y la sala 2 con el sodio. Lo tecleado en el texto (las energías, la velocidad,
+   el corte del borde y la cifra famosa) es lo de los datos de la exposición */
+{
+  const x = N.expo('atomo'), nota = D.NOTAS.find(n => n.id === 'mesa'), e = N.enlacesDe(nota), k = nota.caso(x), A = x.ATOMO, cosa = id => x.COSAS.find(c => c.id === id);
+  ok(x.INICIAL.m === 'plomo' && x.INICIAL.g === .1 && x.INICIAL.c === 'neutron' && x.INICIAL.z === 11 && x.INICIAL.sin === false, 'mesa: la exposición ya no se abre con el muro de plomo de 10 cm, los neutrones y el sodio');
+  ok(e.expo === 'muro' && e.sodio === 'pisos' && e.neutrino === 'muro&c=neutrino' && e.mano === 'muro&c=mano' && e.hidrogeno === 'pisos&z=1' && e.sin === 'pisos&z=26&sin=1' && e.lamina === 'muro&m=oro&g=4e-7&c=alfa', 'mesa: un enlace ya no lleva a la escena que dice el texto');
+  ok(/^muro&g=4\.0\d+e16&c=neutrino$/.test(e.proxima) && Math.abs(k.Lp / A.LY - 4.2465) < 5e-5 && k.Lt === 12742e3, 'mesa: el enlace «proxima» ya no lleva al muro de 4,2465 años luz, o la Tierra ya no mide 12 742 km');
+  ok(Object.keys(e).length === 8, 'mesa: hay un enlace que esta comprobación no mira: ' + Object.keys(e));
+  ok(k.dice('neutrino', k.g)[0] === 'mas' && k.dice('neutrino', k.Lt)[0] === 'mas' && k.dice('mano', k.g)[0] === 'cero' && k.dice('alfa', x.LAMINA.g)[0] === 'mas', 'mesa: el texto dice que casi todos los neutrinos pasan y que la mano no, y ya no');
+  ok(x.NUBE.atomos[1].con.b === x.NUBE.atomos[1].sin.b && x.NUBE.atomos[2].con.b === x.NUBE.atomos[2].sin.b && x.NUBE.atomos[11].con.p.length === 3 && x.NUBE.atomos[11].con.p[2][1] === 1, 'mesa: el hidrógeno y el helio ya no son los mismos sin exclusión, o el sodio ya no deja un electrón en el tercer piso');
+  ok(k.lam('alfa') < k.lam('rayosx') && k.lam('rayosx') < k.lam('electron') && k.lam('electron') < k.lam('neutron') && k.lam('neutron') < k.lam('neutrino'), 'mesa: los renglones de la figura ya no van de menos a más');
+  ok(k.formula > x.LAMINA.de && k.formula < 2 * x.LAMINA.de && x.LAMINA.grados === 90, 'mesa: la fórmula de Rutherford ya no da el mismo orden que la medida');
+  const [d] = A.casiTodo(A.lleno(A.A0));
+  for (const l of langs) {
+    const c = N.cifras(nota, l), t = T[l].notas.mesa, F = D.BASEFMT(l), todo = JSON.stringify([t.cuerpo(c), t.cifras(c)]), famosa = '99' + F.num(1.5).charAt(1) + d, filas = t.cifras(c).map(r => figures(r.join(' '), l));
+    ok(todo.split(famosa).length === 3, 'mesa, ' + l + ': la cifra famosa no es ' + famosa + ' en el cuerpo y en la tabla');
+    ok(filas[0].includes(Math.round(x.NEUTRINO.emax * 100) / 100) && filas[1].includes(cosa('neutron').v) && filas[2].includes(cosa('rayosx').kev) && filas[2].includes(cosa('electron').e) && filas[2].includes(cosa('alfa').e) && filas[5].includes(x.NUBE.corte) && filas[3].includes(x.LAMINA.grados), 'mesa, ' + l + ': una energía, una velocidad o el corte del borde que la tabla teclea ya no es el de la exposición');
+    const fig = D.FIGURAS.caminos(x, t.figs.caminos.r(c), null, null, nota);
+    ok((fig.svg.match(/<circle /g) || []).length === 5 && (fig.svg.match(/<text /g) || []).length === Object.keys(t.figs.caminos.r(c)).length, 'mesa, ' + l + ': la figura no lleva sus cinco puntos y sus ocho rótulos');
+  }
 }
 /* el botón de la nota del imperio dice cuántos lugares enseña la exposición al entrar (DEFECTO), como la frase de la portada */
 for (const l of langs) ok(JSON.stringify(figures(T[l].notas.imperio.boton, l)) === JSON.stringify([N.expo('mientras').DEFECTO.length]), 'nota «imperio», ' + l + ': el botón dice ' + JSON.stringify(figures(T[l].notas.imperio.boton, l)) + ' lugares y la exposición enseña ' + N.expo('mientras').DEFECTO.length + ' al entrar');

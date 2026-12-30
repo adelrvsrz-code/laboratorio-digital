@@ -14,6 +14,7 @@ const T = {
   },
 
   frases: {
+    'atomo': 'Lanza neutrinos, rayos X o tu mano contra un muro de plomo y mira cuánto pasa de cada uno.',
     'mirada': 'Aléjate y mira qué Tierra llega hoy a cada sitio, y qué espejo haría falta para verla.',
     'humedad': 'Calienta una caja cerrada y mira bajar la humedad sin que salga ni una gota.',
     'mientras': 'Elige un año y mira qué pasaba, a la vez, en catorce lugares del mundo.',
