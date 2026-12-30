@@ -535,7 +535,7 @@ function seOye() {
   if (D.frecs.length < 2) return di('una');
   if (S.vista === 'teclado' && S.modo === 'acorde') {
     const q = ritmoDe(0, 2), t = ritmoDe(0, 1);
-    return [T.f.seOyeAcorde(T.f.late(...q), T.f.late(...t)), T.f.seOyeAcordeCorto(T.f.lateCorto(...q), T.f.lateCorto(...t))];
+    return [T.f.seOyeAcorde(T.f.late(...q), T.f.late(...t)), T.f.seOyeAcordeCorto(T.f.lateCorto(...q), T.f.lateCorto(...t)), T.f.seOyeAcordeCorto(T.f.lateMinimo(...q), T.f.lateMinimo(...t))];
   }
   const p = D.suenan[0]; if (!p) return di(D.pares.length ? 'aspero' : 'nada');
   const r = Math.abs(p.df), seg = r < 1, x = dos(seg ? 1 / r : r);

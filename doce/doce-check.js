@@ -337,7 +337,7 @@ for (const o of NOTAS) DEBE['notas.' + o.id + '.d'] = o.cifras;
 /* las frases que tienen otra más corta, de más larga a más corta. Caso a caso, la corta no dice cifras que la larga no
    diga, y es más corta */
 const CORTAS = [['cuerdaPura', 'cuerdaPuraCorta'], ['cuerdaTemp', 'cuerdaTempCorta'], ['cuerdaCerca', 'cuerdaCercaCorta'], ['repartidos', 'repartoCorto'], ['iguales', 'repartoCorto'], ['afPura', 'afPuraCorta', 'afPuraMinima'], ['afIgual', 'afIgualCorta'],
-  ['afGeneral', 'afGeneralCorta', 'afGeneralMinima'], ['seOye', 'seOyeCorto'], ['seOyeAcorde', 'seOyeAcordeCorto'], ['cvBate', 'cvBateCorto']];
+  ['afGeneral', 'afGeneralCorta', 'afGeneralMinima'], ['seOye', 'seOyeCorto'], ['seOyeAcorde', 'seOyeAcordeCorto'], ['lateCorto', 'lateMinimo'], ['cvBate', 'cvBateCorto']];
 /* y lo que afirman con palabras varias paradas */
 if (MAT.records(40, MAT.hueco).pop() !== 12) fail('parada cincuenta-y-tres: hasta las 41 quintas el mejor cierre debe ser el de 12');
 if (recP.filter(n => Math.abs(MAT.mejor(n, QUINTA).e) < 5)[0] !== 12) fail('parada treinta-y-una: 12 debe ser la primera división con una quinta casi exacta');
@@ -362,7 +362,7 @@ const ARGS = F => {
     desv: [[null], [c(5.377), false], [c(13.686), true]], selNota: [['x', hz(261.63)]], selQuinta: [['x', 'y', 'z']], selTercera: [['x', 'y', 'z']], selAcorde: [['x', 'y', 'z']],
     ritmo: [['quieto'], ['lento', F.sig(1.13, 2)], ['bate', F.sig(10.4, 2)], ['aspero']], acordeBate: [['x', 'y']],
     ...Object.fromEntries(['seOye', 'seOyeCorto'].map(k => [k, [['quieto'], ['muylento', F.sig(1.342, 2)], ['lento', F.sig(2.38, 2)], ['rapido', F.sig(8.7, 2)], ['aspero'], ['una'], ['nada']]])), seOyeDebil: [[false, F.sig(8.7, 2)], [true, F.sig(2.5, 2)]],
-    ...Object.fromEntries(['late', 'lateCorto'].map(k => [k, [['quieto'], ['lento', F.sig(1.13, 2)], ['bate', F.sig(10.4, 2)], ['aspero']]])), seOyeAcorde: [['x', 'y']], seOyeAcordeCorto: [['x', 'y']],
+    ...Object.fromEntries(['late', 'lateCorto'].map(k => [k, [['lento', F.sig(1.13, 2)], ['quieto'], ['bate', F.sig(10.4, 2)], ['aspero']]])), lateMinimo: [['lento', F.sig(1.13, 2)]], seOyeAcorde: [['x', 'y']], seOyeAcordeCorto: [['x', 'y']],
     ...Object.fromEntries(['cvBate', 'cvBateCorto'].map(k => [k, [[hz(174.61), hz(177), false, F.sig(2.38, 2)], [hz(660), hz(659.26), true, F.sig(1.342, 2)]]])),
   };
 };
@@ -415,6 +415,8 @@ for (const lang of langs) {
   });
   /* la división no se parte entre dos renglones */
   for (const k of ['repartidos', 'repartoCorto', 'iguales']) if (!/\d\u00A0÷\u00A0\d+\u00A0=\u00A0\d/.test(T.todos[`f.${k} (caso 1)`])) err('f.' + k, 'debe escribir la división con espacios que no se partan');
+  /* la versión más corta del acorde abrevia la unidad, pero no la quita */
+  if (!/\d\u00A0s$/.test(T.todos['f.lateMinimo (caso 1)'])) err('f.lateMinimo', 'debe acabar en los segundos, con un espacio que no se parta');
   /* cada texto que cita un dato debe decir su cifra */
   for (const [what, nums] of Object.entries(DEBE)) {
     const s = T.todos[what]; if (typeof s !== 'string') { err('no existe el texto', what); continue; }

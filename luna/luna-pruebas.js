@@ -1,6 +1,6 @@
 /* Lo que las pruebas en el navegador (base/base-pruebas.js) tienen que saber de «La misma Luna». El formato, en su FICHA.
    Uso: node base/base-pruebas.js luna */
-const PEQUENOS = [{ ancho: 390, alto: 664, dedo: true }, { ancho: 375, alto: 548, dedo: true }, { ancho: 320, alto: 568, dedo: true }, { ancho: 640, alto: 331, dedo: true }, { ancho: 844, alto: 390, dedo: true }, { ancho: 800, alto: 600 }];
+const PEQUENOS = [{ ancho: 390, alto: 664, dedo: true }, { ancho: 375, alto: 548, dedo: true }, { ancho: 320, alto: 568, dedo: true }, { ancho: 320, alto: 454, dedo: true }, { ancho: 640, alto: 331, dedo: true }, { ancho: 844, alto: 390, dedo: true }, { ancho: 800, alto: 600 }];
 const ir = async (t, p, hash) => { await p.eval(h => new Promise(ya => { if (location.hash === '#' + h) return ya(); addEventListener('hashchange', () => ya(), { once: true }); location.hash = h; }), hash); await t.quieto(p, 650, 8000); };
 /* lo que se ve: la dirección, los rótulos de los cielos, lo que hay puesto y abierto, y lo guardado para otra visita */
 const ve = p => p.eval(() => {
