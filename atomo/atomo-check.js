@@ -18,7 +18,7 @@ const rel = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(Math.abs(a),
 const pre = (x, n) => Number(x.toPrecision(n)), r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100;
 
 const X = PARTES.todo('es');
-const { ATOMO, NUBE, VECINAS, VISTAS, MATERIALES, NEUTRINO, COSAS, MURO, GRANOS, LAMINA, CASOS, PISOS, ELECTRON, INICIAL, CERTEZAS, NOTAS, RECORRIDO, GR, NU } = X;
+const { ATOMO, NUBE, VECINAS, VISTAS, MATERIALES, MEDIDO, NEUTRINO, COSAS, MURO, GRANOS, LAMINA, CASOS, PISOS, ELECTRON, INICIAL, CERTEZAS, NOTAS, RECORRIDO, GR, NU } = X;
 const mat = id => MATERIALES.find(m => m.id === id) || {}, cosa = id => COSAS.find(c => c.id === id) || {};
 const KMAX = GR.L.length - 1, K0 = ATOMO.casilla(INICIAL.g, GR.L);
 const kDe = o => 'hito' in o ? GR.de[o.hito] : ATOMO.casilla(o.g, GR.L);
@@ -259,7 +259,17 @@ const exige = (id, lista) => { for (const c of lista) if (!cifrasDe(id).some(x =
 const lam = (c, m) => ATOMO.camino(cosa(c), mat(m), NU);
 exige('pasar', [GRANOS, 99, 0, 1, -Math.log10(ATOMO.NADA)]);
 exige('materiales', [...MATERIALES.map(m => m.rho), ...MATERIALES.map(m => r2(ATOMO.hueco(m) * 1e9))]);
-exige('neutrinos', [r2(NEUTRINO.emax), pre(ATOMO.caminoNu(mat('plomo'), NU).soloE / ATOMO.LY, 1), pre(lam('neutrino', 'plomo') / ATOMO.LY, 2)]);
+exige('neutrinos', [r2(NEUTRINO.emax), pre(lam('neutrino', 'plomo') / ATOMO.LY, 2)]);
+exige('medido', [pre(ATOMO.caminoNu(mat('plomo'), NU).soloE / ATOMO.LY, 1), MEDIDO.coherent.ano, MEDIDO.coherent.de, MEDIDO.coherent.a, MEDIDO.conus.ano, ...MEDIDO.conus.contados, ...MEDIDO.conus.esperados, MEDIDO.sol.ano]);
+/* lo que falta por medir: el golpe a un núcleo de plomo, «menos de» los eV que se dicen y más de la mitad; y lo que cambia el
+   camino si el choque con el núcleo cambia un tanto por ciento: casi lo mismo, porque el choque con electrones es una parte pequeña */
+{ const pb = mat('plomo'), golpe = ATOMO.retroceso(NEUTRINO.emax, ATOMO.masa(pb)), q = ATOMO.caminoNu(pb, NU), parteE = q.electron / (q.nucleo + q.electron);
+  exige('falta', [Math.ceil(golpe), MEDIDO.si]);
+  if (!(golpe > 1 && golpe < 2) || !igual(golpe, 1.854, 2e-3)) fail('el retroceso de un núcleo de plomo con un neutrino de', NEUTRINO.emax, 'MeV debería ser de 1,854 eV (2E²/M, hecho a mano) y sale', golpe);
+  if (!igual(ATOMO.UMA, 931.494, 1e-3)) fail('la unidad de masa atómica debería valer 931,494 MeV y sale', ATOMO.UMA);
+  if (!(parteE > .005 && parteE < .03)) fail('la nota dice que el choque con los núcleos es casi toda la cuenta, y el de los electrones es', parteE);
+  for (const s of [1 + MEDIDO.si / 100, 1 - MEDIDO.si / 100]) { const cambia = Math.abs(1 / (q.nucleo * s + q.electron) / (1 / (q.nucleo + q.electron)) - 1) * 100; if (!(cambia > MEDIDO.si * .85 && cambia < MEDIDO.si * 1.15)) fail('con el choque con el núcleo un', MEDIDO.si, '% distinto, el camino debería cambiar casi lo mismo, y cambia un', cambia, '%'); }
+  const c = MEDIDO.conus; if (Math.abs(c.contados[0] - c.esperados[0]) > Math.hypot(c.contados[1], c.esperados[1])) fail('la nota dice que lo contado por CONUS+ y lo esperado coinciden, y se apartan más que sus márgenes'); }
 exige('neutrones', [cosa('neutron').v, r1(ATOMO.sigmaNeutron(cosa('neutron'), mat('agua'))), pre(lam('neutron', 'plomo') * 100, 2), pre(lam('neutron', 'oro') * 1e3, 2), pre(lam('neutron', 'agua') * 1e3, 2)]);
 exige('rayosx', [cosa('rayosx').kev, pre(lam('rayosx', 'agua') * 100, 2), pre(lam('rayosx', 'plomo') * 1e3, 2), pre(lam('rayosx', 'oro') * 1e3, 2)]);
 exige('cargadas', [cosa('electron').e, ...MATERIALES.map(m => pre(lam('electron', m.id) * 1e3, 2)), cosa('alfa').e, ...MATERIALES.map(m => pre(lam('alfa', m.id) * 1e6, 2)), Math.round((cosa('alfa').reparto[1] - 1) * 100), 0, 1]);

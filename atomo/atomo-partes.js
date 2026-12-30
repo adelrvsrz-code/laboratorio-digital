@@ -40,7 +40,7 @@ const hitos = v => require('./atomo-fis.js').hitos(v);
 const _todo = Object.create(null);
 function todo(lang) {
   if (_todo[lang || 'es']) return _todo[lang || 'es'];
-  const c = cargar(['atomo-fis.js', 'atomo-nube.js', 'atomo-data.js'], ['ATOMO', 'NUBE', 'VECINAS', 'VISTAS', 'MATERIALES', 'NEUTRINO', 'COSAS', 'MURO', 'GRANOS', 'LAMINA', 'CASOS', 'PISOS', 'ELECTRON', 'INICIAL', 'CERTEZAS', 'NOTAS', 'RECORRIDO'], partes(lang || 'es') + '\n');
+  const c = cargar(['atomo-fis.js', 'atomo-nube.js', 'atomo-data.js'], ['ATOMO', 'NUBE', 'VECINAS', 'VISTAS', 'MATERIALES', 'MEDIDO', 'NEUTRINO', 'COSAS', 'MURO', 'GRANOS', 'LAMINA', 'CASOS', 'PISOS', 'ELECTRON', 'INICIAL', 'CERTEZAS', 'NOTAS', 'RECORRIDO'], partes(lang || 'es') + '\n');
   c.GR = c.ATOMO.casillas(c.MURO, hitos(c.VECINAS).filter(h => c.MURO.hitos.includes(h.id))); c.NU = c.ATOMO.neutrinos(c.NEUTRINO);
   return _todo[lang || 'es'] = c;
 }

@@ -25,6 +25,15 @@ const MATERIALES = [
    toneladas, 134 ± 10 (+6 −10); electrones, los que hay en esas 100 toneladas; flujo, el de neutrinos de esa clase que
    llega a la Tierra, por cm2 y segundo. Con un núcleo entero nadie lo ha medido a esta energía: COHERENT lo midió entre
    16 y 53 MeV (2017, arXiv:1708.01294); aquí es la fórmula, y por eso todo lo de los neutrinos es cálculo. */
+/* Dónde se ha medido el choque de un neutrino con un núcleo entero, para las notas (leído en sus resúmenes el 30-12-2026):
+     coherent  el primero: COHERENT (2017, arXiv:1708.01294), con neutrinos de entre `de` y `a` MeV
+     conus     CONUS+ (2026, arXiv:2610.37318), con los antineutrinos de la central nuclear de Leibstadt sobre germanio:
+               contados, [choques, margen], frente a los esperados con la fórmula, [choques, margen]
+     sol       con neutrinos del Sol, los del boro 8, que llegan a energías mucho mayores que los de la fusión de dos
+               protones: los primeros indicios, sin llegar a detección, de XENONnT (arXiv:2408.02877, 2,73 σ) y PandaX-4T
+               (arXiv:2407.10892, 2,64 σ), los dos sobre xenón y de `ano`
+     si        el tanto por ciento de cambio en el choque con el núcleo con que la nota dice cuánto cambiaría el camino */
+const MEDIDO = { coherent: { ano: 2017, de: 16, a: 53 }, conus: { ano: 2026, contados: [1565, 155], esperados: [1701, 198] }, sol: { ano: 2024 }, si: 10 };
 const NEUTRINO = { emax: .423, sin2: .23868, porDia: 134, electrones: 3.307e31, flujo: 5.98e10 };
 
 /* Lo que se lanza contra el muro, de arriba abajo en el dibujo. tipo: 'libre', sin carga, cruza sin enterarse hasta que
@@ -111,7 +120,9 @@ const CERTEZAS = ['mat', 'med', 'ref', 'calc', 'mod', 'conv', 'eje'];
 const NOTAS = [
   { id: 'pasar', z: 'conv', cifras: [100, 99, 0, 1, 1, 30] },
   { id: 'materiales', z: 'ref', cifras: [1, 11.35, 19.32, 0.31, 0.26] },
-  { id: 'neutrinos', z: 'calc', cifras: [2, 0.42, 2019, 500, 16, 53, 2017, 6.4] },
+  { id: 'neutrinos', z: 'calc', cifras: [2, 0.42, 2, 6.4, 2] },
+  { id: 'medido', z: 'med', cifras: [2019, 500, 2017, 16, 53, 2026, 1565, 155, 1701, 198, 2024] },
+  { id: 'falta', z: 'calc', cifras: [2, 10] },
   { id: 'neutrones', z: 'ref', cifras: [2200, 1992, 1968, 107.6, 2.7, 1.6, 2.8] },
   { id: 'rayosx', z: 'ref', cifras: [60, 4.9, 0.18, 0.11] },
   { id: 'cargadas', z: 'ref', cifras: [1, 4.4, 0.69, 0.4, 5.5, 43, 16, 9.4, 3, 0, 1] },

@@ -607,6 +607,7 @@ const DINOSAURIOS = (() => {
 const MESA = (() => {
   const dos = v => Number(v.toPrecision(2)), b = Math.log(1000 / Math.PI) / 2, A0 = 52.9177210544, feCon = 236, feSin = 37, veces = dos(feCon / feSin);
   return {
+    conAno: 2026, conCont: 1565, conContM: 155, conEsp: 1701, conEspM: 198, solAno: 2024, golpe: Math.ceil(2 * .423 * .423 / (207.2 * 931.494) * 1e6),   /* CONUS+ (arXiv:2610.37318), tecleado otra vez; y 2E²/M para el plomo, en eV */
     grosor: 10, neutrones: Math.round(2.41), nuUno: dos(6.06e16 * 10), nuLy: dos(6.41), soloE: Number((498).toPrecision(1)), tierraKm: 12742, tierraUno: dos(4.76e9),
     proxLy: [1 / .7680665 * 648000 / Math.PI * 149597870700 / (299792458 * 31557600), 1e-9], proxPasan: Math.round(51.5 + 1e-9),
     alfa: dos(.01791 / 11.35 * 1e4), rayosx: dos(.1755), electron: dos(.7843 / 11.35 * 10), neutron: dos(2.685),

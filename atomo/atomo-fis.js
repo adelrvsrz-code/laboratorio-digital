@@ -70,6 +70,11 @@ const ATOMO = (() => {
 
   /* lo que la cuenta necesita de los neutrinos, de sus datos (NEUTRINO): la energía media y la media de E², sen²θ_W y la
      sección eficaz con un electrón */
+  /* El golpe que se lleva un núcleo: su energía de retroceso cuando un neutrino de energía E (MeV) le da de frente, que es
+     el mayor posible, 2E²/(M + 2E), en eV. M, la masa del núcleo, de su número de unidades de masa atómica; la unidad, de
+     un gramo por mol, que se aparta de la de CODATA en la décima cifra. Es lo que tendría que registrar un detector. */
+  const UMA = 1e-3 / NA * C * C / EV / 1e6;                 /* MeV */
+  const retroceso = (E, A) => 2 * E * E / (A * UMA + 2 * E) * 1e6;
   const neutrinos = d => { const s = espectroPP(d.emax); return { media: s.media, e2: s.e2, sin2: d.sin2, sigmaE: sigmaElectron(d.porDia, d.electrones, d.flujo) }; };
   /* la sección eficaz de un neutrón lento con la unidad de un material, en barns: lo que dispersa más lo que absorbe o, si
      está medida entera, lo que da la recta entre los dos puntos medidos más cercanos a su energía */
@@ -174,7 +179,7 @@ const ATOMO = (() => {
   }
 
   return { NA, H, C, EV, A0, RP, RP_U, MPME, ME, GF, KE2, LY, UA, PC, HBARC, NADA,
-    masa, n, hueco, caminoMu, caminoSigma, pasa, toca, entre, espectroPP, cargaDebil, sigmaNucleo, sigmaElectron, nucleos, caminoNu, neutrinos, sigmaNeutron, alcance, cruza, camino, fraccion,
+    masa, n, hueco, caminoMu, caminoSigma, pasa, toca, entre, espectroPP, UMA, retroceso, cargaDebil, sigmaNucleo, sigmaElectron, nucleos, caminoNu, neutrinos, sigmaNeutron, alcance, cruza, camino, fraccion,
     granosQuePasan, de100, dice, dondeToca, dondePara, casillas, casilla, hitos, clave, acercamiento, rebota,
     dentro1s, radio1s, borde1s, lleno, casiTodo, radioDe, dentroDe };
 })();

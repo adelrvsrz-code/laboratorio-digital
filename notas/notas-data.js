@@ -220,7 +220,7 @@ const EXPOS = {
       return VISTAS.includes(v) && puesto.every((n, i) => !i || n > puesto[i - 1]) && Object.keys(o).every(k => Object.prototype.hasOwnProperty.call(admite, k) && admite[k](o[k]));
     } },
   atomo: { rutas: { es: 'vacio-para-quien/', en: 'en/empty-for-whom/' }, tinte: '#ffd166',
-    fuentes: ['../atomo/atomo-fis.js', '../atomo/atomo-nube.js', '../atomo/atomo-data.js'], da: ['ATOMO', 'NUBE', 'VISTAS', 'MATERIALES', 'NEUTRINO', 'COSAS', 'MURO', 'LAMINA', 'CASOS', 'INICIAL'],
+    fuentes: ['../atomo/atomo-fis.js', '../atomo/atomo-nube.js', '../atomo/atomo-data.js'], da: ['ATOMO', 'NUBE', 'VISTAS', 'MATERIALES', 'MEDIDO', 'NEUTRINO', 'COSAS', 'MURO', 'LAMINA', 'CASOS', 'INICIAL'],
     modulos: { PARTES: '../atomo/atomo-partes.js' },
     /* la sala y, tras «&», lo suyo, en el orden en que lo escribe la página: en la 1, m (de qué es el muro), g (su grosor, en metros, escrito
        como lo escribe la página y en una casilla de su mando: PARTES da las casillas, con los dos hitos que lee de otras exposiciones) y c
@@ -311,11 +311,11 @@ const NOTAS = [
     /* el caso: la exposición como se abre (un muro de plomo de 10 cm), con las mismas llamadas que hace ella: lo que dice cada
        calle (dice), el camino medio o el alcance de cada cosa en plomo (lam), el muro de la Tierra y el de Próxima, la lámina de
        oro y los átomos de la sala 2. x.PARTES.todo da los datos con los grosores del mando ya hechos (GR) y lo de los neutrinos (NU) */
-    caso: ({ ATOMO, NUBE, MATERIALES, COSAS, LAMINA, INICIAL, PARTES }) => {
+    caso: ({ ATOMO, NUBE, MATERIALES, NEUTRINO, COSAS, LAMINA, INICIAL, PARTES }) => {
       const { GR, NU, VECINAS } = PARTES.todo('es'), pb = MATERIALES.find(m => m.id === INICIAL.m), oro = MATERIALES.find(m => m.id === LAMINA.m), cosa = id => COSAS.find(c => c.id === id);
       const lam = id => ATOMO.camino(cosa(id), pb, NU), dice = (id, L) => ATOMO.dice(cosa(id), pb, L, NU), Lt = GR.L[GR.de.tierra], Lp = GR.L[GR.de.proxima], pm = b => Math.round(b * ATOMO.A0 * 1e12), fe = NUBE.atomos[NUBE.hasta], h = NUBE.atomos[1];
       return { GR, VECINAS, pb, lam, dice, Lt, Lp, pm, fe, h, g: INICIAL.g, soloE: ATOMO.caminoNu(pb, NU).soloE, tocaUno: L => 1 / ATOMO.toca(L, lam('neutrino')), pasaProx: ATOMO.pasa(Lp, lam('neutrino')),
-        atomosLam: LAMINA.g / ATOMO.hueco(oro), formula: 1 / ATOMO.rebota(oro, LAMINA.g, cosa(LAMINA.c).Z, LAMINA.Z, cosa(LAMINA.c).e), lleno: ATOMO.lleno(ATOMO.A0), fuera: 1 - ATOMO.dentro1s(h.con.b), na: NUBE.atomos[11].con.p.map(p => p[1]) };
+        atomosLam: LAMINA.g / ATOMO.hueco(oro), formula: 1 / ATOMO.rebota(oro, LAMINA.g, cosa(LAMINA.c).Z, LAMINA.Z, cosa(LAMINA.c).e), lleno: ATOMO.lleno(ATOMO.A0), fuera: 1 - ATOMO.dentro1s(h.con.b), golpe: ATOMO.retroceso(NEUTRINO.emax, ATOMO.masa(pb)), na: NUBE.atomos[11].con.p.map(p => p[1]) };
     },
     /* expo: el muro como se abre; neutrino y mano, ese muro mirando otra calle; proxima, el muro de plomo que llega hasta la
        estrella; lamina, la de oro; hidrogeno, sodio y sin: la sala 2 con un electrón, como se abre y con el hierro sin exclusión */
@@ -330,6 +330,8 @@ const NOTAS = [
       return {
         grosor: n0(k.g * 100), neutrones: n0(k.dice('neutron', k.g)[1]),                                   /* el muro de la exposición, en centímetros, y los neutrones que lo cruzan de cada 100 */
         nuUno: [dos(k.tocaUno(k.g)), 'cuenta'], nuLy: [dos(al(k.lam('neutrino'))), 'num', 1], soloE: n0(Number(al(k.soloE).toPrecision(1))),   /* los neutrinos: 1 de cada cuántos toca algo, su camino medio y el que tendrían solo con electrones */
+        conAno: [x.MEDIDO.conus.ano, 'ano'], conCont: n0(x.MEDIDO.conus.contados[0]), conContM: n0(x.MEDIDO.conus.contados[1]), conEsp: n0(x.MEDIDO.conus.esperados[0]), conEspM: n0(x.MEDIDO.conus.esperados[1]),   /* lo medido con neutrinos de más energía: los choques que contó CONUS+ y los que esperaba la fórmula, cada uno con su margen */
+        solAno: [x.MEDIDO.sol.ano, 'ano'], golpe: n0(Math.ceil(k.golpe)),                                 /* los indicios con neutrinos del Sol, y el golpe a un núcleo de plomo: «menos de» tantos eV */
         tierraKm: n0(k.Lt / 1e3), tierraUno: [dos(k.tocaUno(k.Lt)), 'cuenta'],                             /* una Tierra de plomo */
         proxLy: [al(k.Lp), 'num', 4], proxPasan: n0(k.dice('neutrino', k.Lp)[1]),                           /* el muro hasta Próxima */
         alfa: n0(dos(k.lam('alfa') * 1e6)), rayosx: [dos(k.lam('rayosx') * 1e3), 'num', 2], electron: [dos(k.lam('electron') * 1e3), 'num', 2], neutron: [dos(k.lam('neutron') * 100), 'num', 1],   /* hasta dónde llega cada cosa en plomo: µm, mm, mm y cm */
