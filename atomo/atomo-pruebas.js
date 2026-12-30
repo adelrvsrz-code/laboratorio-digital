@@ -31,7 +31,7 @@ const mando = (p, sel, v) => p.eval((sel, v) => { const e = document.querySelect
 const lee = p => p.eval(() => {
   const M = window.__mira, F = BASEFMT(T.lang), limpia = s => String(s).replace(/\s+/g, ' ').trim(), h = new URLSearchParams(location.hash.replace(/^#\w+&?/, ''));
   const mat = MATERIALES.find(m => m.id === (h.get('m') || INICIAL.m)), k = +M.q('#r-g').value, GR = ATOMO.casillas(MURO, ATOMO.hitos(VECINAS)), NU = ATOMO.neutrinos(NEUTRINO);
-  const dice = COSAS.map(c => { const d = ATOMO.dice(c, mat, GR.L[k], NU), n = F.fixed(d[1], 0); return { id: c.id, tipo: d[0], n: d[1], se: d[0] === 'mas' ? T.f.cvMas(n) : d[0] === 'menos' ? T.f.cvMenos(n) : n, nivel: c.z ? T.nivel[c.z[mat.id]] : '' }; });
+  const dice = COSAS.map(c => { const d = ATOMO.dice(c, mat, GR.L[k], NU), n = F.fixed(d[1], 0); return { id: c.id, tipo: d[0], n: d[1], se: d[0] === 'mas' ? T.f.cvMas(n) : d[0] === 'menos' ? T.f.cvMenos(n) : n, nivel: T.nivel[c.z[mat.id]] }; });
   return { hash: location.hash, k, z: +M.q('#r-z').value, lectura: limpia(M.q('#lectura').innerText), titular: limpia(M.q('#lec-t').innerText), mas: limpia(M.q('#lec-mas').textContent), g: limpia(M.q('#o-g').innerText), oye: limpia(M.q('#r-g').getAttribute('aria-valuetext')),
     calle: limpia(M.q('#o-c').innerText), sin: M.q('#b-sin').getAttribute('aria-pressed') === 'true', dice, niveles: Object.values(T.nivel), techo: Math.round(M.q('#dock').getBoundingClientRect().top), anchoG: Math.round(M.q('#r-g').getBoundingClientRect().width), anchoZ: Math.round(M.q('#r-z').getBoundingClientRect().width) };
 });
@@ -45,11 +45,12 @@ module.exports = {
     'muro&c=neutrino': 'pasan todos menos 1 de cada 610 000 billones (cálculo)',
     'muro&g=1.2742e7&c=neutrino': 'pasan todos menos 1 de cada 4 800 millones (cálculo)',
     'muro&m=oro&g=4e-7&c=alfa': ['cruzan más de 99 de cada 100', '1 de cada 20 000 se desvía unos 90 grados'],
-    'muro&c=mano': 'Tu mano: no pasa ni un átomo',
+    'muro&c=mano': 'Tu mano: no pasa ni un átomo (modelo)',
+    'muro&m=agua&c=mano': 'Tu mano: entra en el agua, pero no la atraviesa (modelo)',
     'muro&g=5e-4&c=electron': 'Electrones: cruzan 28 de cada 100, con menos energía (modelo)',
     'pisos': 'Sodio: 11 electrones en 3 pisos (2, 8 y 1), hasta unos 223 pm (cálculo)',
     'pisos&z=1': 'Hidrógeno: un electrón, y su nube llega hasta 152 pm (exacto)',
-    'pisos&z=26&sin=1': ['la nube se queda en unos 37 pm (modelo)', 'es 6,4 veces más ancha y tiene 260 veces más sitio'],
+    'pisos&z=26&sin=1': ['la nube se queda en unos 37 pm (modelo)', 'Con exclusión llega a unos 236 pm (cálculo): es 6,4 veces más ancha y tiene 260 veces más sitio'],
   },
   vuelve: true,
   propias: {
@@ -84,10 +85,13 @@ module.exports = {
        un modelo en la sala 1, y un resultado exacto, un cálculo y un modelo en la 2. Y en el párrafo escondido, el de las seis calles */
     'la certeza, junto a la cifra del dibujo': t => Promise.all(TAMANOS(t).map(m => t.usa(m, { hash: 'muro&g=1e-2', calma: true }, async p => {
       await apunta(p);
-      for (const [hash, calle, nivel] of [['muro', 'neutron', 'ref'], ['muro&m=agua', 'neutron', 'med'], ['muro&c=neutrino', 'neutrino', 'calc'], ['muro&g=5e-4&c=electron', 'electron', 'mod'], ['muro&m=oro&g=4e-7&c=alfa', 'alfa', 'ref'], ['pisos&z=1', null, 'mat'], ['pisos', null, 'calc'], ['pisos&z=26&sin=1', null, 'mod']]) {
+      for (const [hash, calle, nivel] of [['muro', 'neutron', 'ref'], ['muro&m=agua', 'neutron', 'med'], ['muro&c=neutrino', 'neutrino', 'calc'], ['muro&g=5e-4&c=electron', 'electron', 'mod'], ['muro&m=oro&g=4e-7&c=alfa', 'alfa', 'ref'], ['muro&c=mano', 'mano', 'mod'], ['muro&m=agua&c=mano', 'mano', 'mod'], ['pisos&z=1', null, 'mat'], ['pisos', null, 'calc'], ['pisos&z=26&sin=1', null, 'mod']]) {
         const son = await escrito(t, p, hash), e = await lee(p), donde = `a ${mide(m)}, en #${hash}`, palabra = await p.eval(z => T.nivel[z], nivel);
         t.exige(son.includes(palabra), `el dibujo no escribe el nivel «${palabra}» junto a su cifra ` + donde + ': ' + son.join(' | '), p);
-        if (calle) for (const x of e.dice) { t.exige(son.includes(x.se), `el dibujo no escribe «${x.se}» en la calle ${x.id} ` + donde + ': ' + son.join(' | '), p); if (x.nivel) t.exige(e.mas.includes('(' + x.nivel + ')'), `el párrafo escondido no dice el nivel de la calle ${x.id} ` + donde + ': ' + e.mas, p); }
+        if (calle) for (const x of e.dice) { t.exige(son.includes(x.se), `el dibujo no escribe «${x.se}» en la calle ${x.id} ` + donde + ': ' + son.join(' | '), p); t.exige(e.mas.includes('(' + x.nivel + ')'), `el párrafo escondido no dice el nivel de la calle ${x.id} ` + donde + ': ' + e.mas, p); }
+        /* cada calle lleva el suyo, también la mano: en el dibujo hay tantos niveles escritos como calles, uno por uno */
+        if (calle) for (const z of new Set(e.dice.map(x => x.nivel))) { const hay = son.filter(s => s === z).length, toca = e.dice.filter(x => x.nivel === z).length; t.exige(hay === toca, `el dibujo escribe «${z}» ${hay} veces y lo llevan ${toca} calles ` + donde + ': ' + son.join(' | '), p); }
+        if (calle) t.exige(e.titular.includes('(' + palabra + ')'), `el titular no dice el nivel «${palabra}» ` + donde + ': ' + e.titular, p);
         else t.exige(son.some(s => /\d\s?pm/.test(s) && s !== son.find(x => /^100\s?pm$/.test(x))), 'el dibujo no escribe el borde de la nube ' + donde + ': ' + son.join(' | '), p);
       }
     }))),
@@ -168,12 +172,12 @@ module.exports = {
 
     /* En un móvil pequeño y tumbado la lectura se queda en un renglón y su titular puede no caber: ahí va la versión breve, con
        la misma cifra y su nivel. Si tampoco cupiera, la lectura se quedaría en blanco. Se mira escena a escena; la mano no lleva
-       cifra ni nivel, pero tampoco se queda en blanco */
+       otra cifra que su 0, que va en el dibujo, pero sí su nivel */
     'tumbado y estrecho, la lectura dice la cifra con su nivel': t => Promise.all([{ ancho: 568, alto: 320, dedo: true }, { ancho: 480, alto: 320, dedo: true }].map(m => t.usa(m, { hash: 'muro&g=1e-2', calma: true }, async p => {
       await asentada(t, p);
       for (const hash of ESCENAS) {
-        await ir(p, hash); await t.quieto(p, 200, 4000); const e = await lee(p), mano = /c=mano/.test(hash);
-        t.exige(e.titular.length > 8 && (mano || e.niveles.some(z => e.titular.includes('(' + z + ')'))), `en #${hash}, a ${mide(m)}, la lectura no dice la cifra con su nivel: «${e.titular}»`, p);
+        await ir(p, hash); await t.quieto(p, 200, 4000); const e = await lee(p);
+        t.exige(e.titular.length > 8 && e.niveles.some(z => e.titular.includes('(' + z + ')')), `en #${hash}, a ${mide(m)}, la lectura no dice la cifra con su nivel: «${e.titular}»`, p);
       }
     }))),
   },

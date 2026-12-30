@@ -54,7 +54,9 @@ const NEUTRINO = { emax: .423, sin2: .23868, porDia: 134, electrones: 3.307e31, 
      reparto   de las dos: entre qué partes del alcance se van parando, por igual. Es un SUPUESTO de la exposición, no un
                dato: de los electrones no he leído ninguna curva de transmisión, y por eso su cifra es de modelo ('mod'); de
                las alfas solo cuenta en una franja del 3 % a cada lado del alcance
-     cero      desde cuántas veces el alcance se dice «0» y no «menos de 1» (ATOMO.dice). Véase atomo-NOTAS.md */
+     cero      desde cuántas veces el alcance se dice «0» y no «menos de 1» (ATOMO.dice). Véase atomo-NOTAS.md
+     mano      su 0 no sale de una tabla ni de una cuenta: es un SUPUESTO de la exposición ('mod'), que la mano y el muro
+               siguen enteros. La nota «mano» dice cuál es y qué deja fuera */
 const COSAS = [
   { id: 'neutrino', tipo: 'libre', con: 'nu', tinte: '#b794f6', z: { agua: 'calc', plomo: 'calc', oro: 'calc' } },
   { id: 'neutron', tipo: 'libre', con: 'sigma', v: 2200, ev: .0253, tinte: '#7ee8a2', z: { agua: 'med', plomo: 'ref', oro: 'ref' },
@@ -63,7 +65,7 @@ const COSAS = [
   { id: 'electron', tipo: 'frena', de: 'camino', e: 1, tinte: '#5ee0ff', z: { agua: 'mod', plomo: 'mod', oro: 'mod' }, alcance: { agua: .4367, plomo: .7843, oro: .7762 }, reparto: [0, 1], cero: 2 },
   { id: 'alfa', tipo: 'frena', de: 'hondura', e: 5.5, Z: 2, tinte: '#ffd166', z: { agua: 'ref', plomo: 'ref', oro: 'ref' }, alcance: { agua: 4.318e-3, plomo: 1.791e-2, oro: 1.812e-2 },
     csda: { agua: 4.344e-3, plomo: 1.921e-2, oro: 1.971e-2 }, reparto: [.97, 1.03], cero: 2 },
-  { id: 'mano', tipo: 'mano', tinte: '#ff9a6a' },
+  { id: 'mano', tipo: 'mano', tinte: '#ff9a6a', z: { agua: 'mod', plomo: 'mod', oro: 'mod' } },
 ];
 
 /* El mando del grosor: los de una serie redonda en cada potencia de diez, en metros, de 10^desde a 10^hasta, y después en
@@ -126,6 +128,7 @@ const NOTAS = [
   { id: 'neutrones', z: 'ref', cifras: [2200, 1992, 1968, 107.6, 2.7, 1.6, 2.8] },
   { id: 'rayosx', z: 'ref', cifras: [60, 4.9, 0.18, 0.11] },
   { id: 'cargadas', z: 'ref', cifras: [1, 4.4, 0.69, 0.4, 5.5, 43, 16, 9.4, 3, 0, 1] },
+  { id: 'mano', z: 'mod', cifras: [0, 2] },
   { id: 'lamina', z: 'med', cifras: [1909, 0.4, 1, 20000, 90, 1911, 1, 31000, 90] },
   { id: 'ejemplos', z: 'eje', cifras: [6, 1, 2, 2] },
   { id: 'famosa', z: 'calc', cifras: [4, 1e15, 100, 152, 1, 6e15] },

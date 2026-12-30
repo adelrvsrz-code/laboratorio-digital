@@ -114,7 +114,7 @@ function derivar() {
 }
 /* el nivel de certeza del borde de la nube: exacto en el hidrógeno; un modelo, si se ha quitado la exclusión y eso cambia
    algo; y si no, un cálculo */
-const nivelPisos = () => S.z === 1 ? 'mat' : S.sin && S.z > 2 ? 'mod' : 'calc';
+const nivelCon = () => S.z === 1 ? 'mat' : 'calc', nivelPisos = () => S.sin && S.z > 2 ? 'mod' : nivelCon();
 /* </cuentas> */
 /* lo último de cada cambio es volver a medir de cero; con un mando cogido, al soltarlo (base-apriete.js) */
 const medirDeCero = BASEAPRIETE(() => { if (S.listo) measure(); });
@@ -169,7 +169,7 @@ function disponer() {
     colL = Math.ceil(colL) + (est ? 18 : 26);
     const tn = clamp(fila * .5, 14, est ? 20 : 30); fuente(tn, 800, true);
     const wNum = Math.ceil(Math.max(ancho(T.f.cvMas(entero(GRANOS - 1))), ancho(T.f.cvMenos(entero(1))), ancho(entero(88))));
-    fuente(pxZ); const wNiv = Math.ceil(Math.max(...COSAS.filter(c => c.z).flatMap(c => MATERIALES.map(m => ancho(T.nivel[c.z[m.id]])))));
+    fuente(pxZ); const wNiv = Math.ceil(Math.max(...COSAS.flatMap(c => MATERIALES.map(m => ancho(T.nivel[c.z[m.id]])))));
     const bajo = fila >= 27, alLado = !bajo;      /* el nivel va siempre: bajo la cifra si la calle da para dos renglones, y si no, a su lado */
     const colR = (bajo ? Math.max(wNum, wNiv) : alLado ? wNum + 8 + wNiv : wNum) + (est ? 10 : 16);
     const x0 = G.xL + colL, x1 = G.xR - colR, zona = Math.max(60, x1 - x0), ent = Math.max(16, zona * .09), sal = Math.max(34, zona * .2), wmin = 8, wmax = Math.max(wmin + 20, zona - ent - sal);
@@ -284,7 +284,7 @@ function dibMuro() {
       }
     }
     /* la cifra y su nivel */
-    const nivel = c.z ? T.nivel[c.z[M.id]] : '', yn = yc + o.tn * .36 - (o.bajo && nivel ? o.pxZ * .62 + 2 : 0);
+    const nivel = T.nivel[c.z[M.id]], yn = yc + o.tn * .36 - (o.bajo && nivel ? o.pxZ * .62 + 2 : 0);
     escribe(dicho(q.d), xR - 2, yn, { px: o.tn, peso: 800, display: true, col: c.tinte, al: 'right' });
     if (nivel && o.bajo) escribe(nivel, xR - 2, yn + o.tn * .28 + o.pxZ * .86 + 2, { px: o.pxZ, col: TENUE, al: 'right' });
     else if (nivel && o.alLado) escribe(nivel, xR - 2 - o.wNum - 8, yc + o.pxZ * .36, { px: o.pxZ, col: TENUE, al: 'right' });
@@ -407,8 +407,9 @@ function lectura() {
   if (S.vista === 'muro') {
     const q = D.sel, c = q.c, tx = T.cosas[c.id], M = D.mat, en = T.mats[M.id].en, mol = M.id === 'agua';
     if (c.tipo === 'mano') {
-      if (mol) { breve = [T.ui['lec.mano.agua.b']]; s.push(T.ui['lec.mano.agua'], T.ui['lec.mano.aparta'], T.ui['lec.mano.sala']); }
-      else { breve = [T.ui['lec.mano.b']]; s.push(T.ui['lec.mano'], T.ui['lec.mano.hueco'], T.ui['lec.mano.sala']); }
+      const z = T.nivel[c.z[M.id]];
+      if (mol) { breve = [T.f.manoAguaB(z)]; s.push(T.f.manoAgua(z), T.ui['lec.mano.aparta'], T.ui['lec.mano.sala']); }
+      else { breve = [T.f.manoB(z)]; s.push(T.f.mano(z), T.ui['lec.mano.hueco'], T.ui['lec.mano.sala']); }
       breve = breve.map(prose); return s.map(prose);
     }
     const z = T.nivel[c.z[M.id]], tipo = q.d[0], n = entero(q.d[1]);
@@ -436,7 +437,7 @@ function lectura() {
     else { breve = [T.f.variosB(nom, con, z)]; s.push(T.f.varios(nom, entero(S.z), entero(a.con.p.length), T.f.lista(a.con.p.map(p => entero(p[1]))), con, z), T.ui['lec.lejos'], T.ui['lec.borde']); }
   } else if (S.z === 1) { breve = [T.f.igualB(nom, con, z, true)]; s.push(T.f.igual(nom, con, z, true), T.ui['lec.uno']); }
   else if (S.z === 2) { breve = [T.f.igualB(nom, con, z, false)]; s.push(T.f.igual(nom, con, z, false), T.ui['lec.dos']); }
-  else { const [f, v] = veces(a); breve = [T.f.sinB(nom, sin, z)]; s.push(T.f.sin(nom, entero(S.z), sin, z), T.f.sinVeces(con, f, v), T.ui['lec.sin.modelo']); }
+  else { const [f, v] = veces(a); breve = [T.f.sinB(nom, sin, z)]; s.push(T.f.sin(nom, entero(S.z), sin, z), T.f.sinVeces(con, T.nivel[nivelCon()], f, v), T.ui['lec.sin.modelo']); }
   breve = breve.map(prose); return s.map(prose);
 }
 /* Lo que está en el dibujo y no en la lectura ni en los controles, para quien no lo ve. Sala 1: el muro, con los átomos que
@@ -445,7 +446,7 @@ function lectura() {
 function soloDibujo() {
   if (S.vista === 'muro') {
     const M = D.mat, pasan = d => d[0] === 'mas' ? T.f.masMas(entero(d[1])) : d[0] === 'menos' ? T.f.masMenos(entero(d[1])) : entero(d[1]);
-    return [T.f.masMuro(T.mats[M.id].en, grosorTxt(S.k), unidades(D.L / ATOMO.hueco(M), M), M.id === 'agua'), T.f.masCalles(D.calles.map(q => T.f.masCalle(T.cosas[q.c.id].n, pasan(q.d), q.c.z ? T.nivel[q.c.z[M.id]] : '')))].map(prose);
+    return [T.f.masMuro(T.mats[M.id].en, grosorTxt(S.k), unidades(D.L / ATOMO.hueco(M), M), M.id === 'agua'), T.f.masCalles(D.calles.map(q => T.f.masCalle(T.cosas[q.c.id].n, pasan(q.d), T.nivel[q.c.z[M.id]])))].map(prose);
   }
   const A = NUBE.atomos, zs = A.map((a, z) => z).slice(1), el = z => VECINAS.elementos[z - 1];
   const zMin = zs.reduce((p, z) => A[z].con.b < A[p].con.b ? z : p), zMax = zs.reduce((p, z) => A[z].con.b > A[p].con.b ? z : p);
