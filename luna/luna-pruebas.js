@@ -1,6 +1,6 @@
 /* Lo que las pruebas en el navegador (base/base-pruebas.js) tienen que saber de «La misma Luna». El formato, en su FICHA.
    Uso: node base/base-pruebas.js luna */
-const PEQUENOS = [{ ancho: 390, alto: 664, dedo: true }, { ancho: 375, alto: 548, dedo: true }, { ancho: 320, alto: 568, dedo: true }, { ancho: 640, alto: 331, dedo: true }, { ancho: 844, alto: 390, dedo: true }, { ancho: 800, alto: 600 }];
+const PEQUENOS = [{ ancho: 390, alto: 664, dedo: true }, { ancho: 375, alto: 548, dedo: true }, { ancho: 320, alto: 568, dedo: true }, { ancho: 320, alto: 454, dedo: true }, { ancho: 640, alto: 331, dedo: true }, { ancho: 844, alto: 390, dedo: true }, { ancho: 800, alto: 600 }];
 const ir = async (t, p, hash) => { await p.eval(h => new Promise(ya => { if (location.hash === '#' + h) return ya(); addEventListener('hashchange', () => ya(), { once: true }); location.hash = h; }), hash); await t.quieto(p, 650, 8000); };
 /* lo que se ve: la dirección, los rótulos de los cielos, lo que hay puesto y abierto, y lo guardado para otra visita */
 const ve = p => p.eval(() => {
@@ -48,6 +48,7 @@ module.exports = {
   },
   abierto: /-paso4$|[ns]\d{4}[ew]\d{5}/,      // la parada de la noche entera vuelve a pasarla; y un punto del mapa va en el enlace con sus coordenadas redondeadas
   sinEnlace: '#t-play',
+  marcha: ['#t-play', '[aria-pressed="true"]'],      // con movimiento reducido el reloj da un salto cada 0,8 s, y entre dos parece parado
   rotulos: '.cap',      // de quién es cada cielo, dónde está la Luna y desde dónde se ve la Tierra
   escena: '.cap.sky b',      // la fase es la misma en todas partes: el lugar se lee en el rótulo de cada cielo
   hoy: true,

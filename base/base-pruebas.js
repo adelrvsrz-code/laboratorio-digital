@@ -6,7 +6,7 @@
      --solo enlaces,voz                        solo esas pruebas
      --idioma en                               solo en ese idioma
      --parte 2/7                               la segunda de siete partes: así las reparte GitHub entre siete máquinas
-     --movil 360x640                           otro móvil, en vez del de 390 × 664 y de los dos pequeños
+     --movil 360x640                           otro móvil, en vez del de 390 × 664 y de los tres pequeños
      --sitio <carpeta>                         un sitio ya ensamblado: ni comprueba las fuentes ni lo ensambla
      --fotos <carpeta>                         una captura de cada fallo
    Hace falta tener Chrome, Chromium o Edge (base-navegador.js lo busca). No se instala nada.
@@ -33,12 +33,13 @@
                ratón; y la cabecera, además, en los móviles más estrechos, con el aviso de idioma y sin él
      cabe      nada se sale de la pantalla, nada se corta, nada se pisa, la lectura no se queda en blanco y al dibujo le queda su sitio
      apriete   la interfaz, que retira cosas por pasos donde al dibujo le falta alto, las devuelve en cuanto caben: al elegir una opción, al
-               soltar un mando y al parar el tiempo, y no antes. Y en el móvil pequeño, tras mover los mandos al azar, la escena se ve como en
-               una visita nueva
+               soltar un mando y al parar el tiempo, y no antes. Y en los móviles pequeños, tras mover los mandos al azar, la escena se ve como
+               en una visita nueva
      propias   lo que solo tiene sentido en ella
    Nombres, tactil y cabe se miran a 390 × 664 (un iPhone con las barras de Safari) y con el dedo, en cada sala, en cada
-   ventana, en cada parada del recorrido y tras pulsar cada botón. Y lo de caber, además, en un móvil pequeño, de pie y tumbado,
-   moviendo los mandos al azar y abriendo los enlaces de donde se llega. Cómo se mira cada cosa, en base-mirar.js.
+   ventana, en cada parada del recorrido y tras pulsar cada botón. Lo de caber se mira en los mismos sitios a 320 × 568, el móvil
+   más estrecho; y en él y en otro pequeño, de pie y tumbado, moviendo los mandos al azar y abriendo los enlaces de donde se
+   llega. Cómo se mira cada cosa, en base-mirar.js.
 
    Lo que una exposición tiene de particular lo dice su ficha, <prefijo>/<prefijo>-pruebas.js. */
 'use strict';
@@ -51,8 +52,8 @@ const RAIZ = path.join(__dirname, '..'), EXPOS = require('../notas/notas-lib.js'
 const APARTE = [];
 const PRUEBAS = ['entrada', 'enlaces', 'recorrido', 'pista', 'voz', 'nombres', 'tactil', 'cabe', 'apriete', 'propias'], VISTAS = ['nombres', 'tactil', 'cabe'];
 const MOVIL = { ancho: 390, alto: 664, dedo: true }, MESA = { ancho: 1280, alto: 800, dedo: false };
-const PEQUENOS = [{ ancho: 375, alto: 548, dedo: true }, { ancho: 640, alto: 331, dedo: true }], PASOS = 120;      // de pie, un iPhone SE con las barras de Safari; tumbado, el alto de ese y el ancho de un Android pequeño. Y cuántas veces se mueve algo en cada sala
-const ESTRECHOS = [{ ancho: 320, alto: 568, dedo: true }, { ancho: 360, alto: 640, dedo: true }, { ancho: 384, alto: 700, dedo: true }];      // los móviles más estrechos: en ellos la cabecera tiene el sitio justo
+const ESTRECHOS = [{ ancho: 320, alto: 568, dedo: true }, { ancho: 360, alto: 640, dedo: true }, { ancho: 384, alto: 700, dedo: true }], [ESTRECHO] = ESTRECHOS;      // los móviles más estrechos: en ellos la cabecera tiene el sitio justo; y en el primero, también los textos
+const PEQUENOS = [{ ancho: 375, alto: 548, dedo: true }, { ancho: 640, alto: 331, dedo: true }, ESTRECHO], PASOS = 120;      // de pie, un iPhone SE con las barras de Safari; tumbado, el alto de ese y el ancho de un Android pequeño; y el más estrecho. Y cuántas veces se mueve algo en cada sala
 const TABLETA = { ancho: 768, alto: 1024, dedo: true };      // de pie: la cabecera es ya la del ordenador, y va llena
 const elDeSiempre = () => MOVIL.ancho === 390 && MOVIL.alto === 664;      // las fichas dan el alto del dibujo y los gestos del dedo para este móvil: con otro no se exigen
 /* las pruebas viven siempre en el mismo día, con el reloj en marcha, y con el mismo azar */
@@ -354,7 +355,7 @@ async function pista(t) {
 
 /* El bocadillo no tapa nada escrito ni nada que se pulse, y no se sale. Se mira en todos los idiomas y en más pantallas, porque los rótulos cambian de
    sitio con las dos cosas. De que lo cumpla se ocupa base-pista.js, que donde no cabe sin tapar lo esconde. */
-const pistaTapa = t => Promise.all([MESA, TABLETA, MOVIL, ...PEQUENOS, ...ESTRECHOS.slice(0, 2)].map(m => usa(t, m, { calma: true, fijas: true }, async p => {
+const pistaTapa = t => Promise.all([MESA, TABLETA, MOVIL, ...PEQUENOS, ESTRECHOS[1]].map(m => usa(t, m, { calma: true, fijas: true }, async p => {
   await quieto(p, 700, 6000); const l = await p.eval(() => window.__mira.tapa()); t.exige('pista', !l.length, `al abrirla, a ${m.ancho} × ${m.alto}`, 'el bocadillo ' + l.slice(0, 4).join(', '), p);
 })));
 
@@ -448,17 +449,18 @@ async function vozEnSala(t, p, s) {
   t.sinErrores('voz', p, sala);
 }
 
-/* Todo lo que se puede ver en un móvil: cada sala, cada botón, cada ventana y cada parada. `que`: qué se mira en cada vista. */
-async function paseo(t, que) {
-  const { siguiente } = t.ficha.recorrido, vistas = new Set(), abiertas = new Set(), pide = (ok, donde, dice, p) => t.exige(que[0], ok, donde, dice, p);
+/* Todo lo que se puede ver en un móvil: cada sala, cada botón, cada ventana y cada parada. `que`: qué se mira en cada vista. Si no es en el
+   de siempre, se dice en cuál. */
+async function paseo(t, que, m = MOVIL) {
+  const { siguiente } = t.ficha.recorrido, vistas = new Set(), abiertas = new Set(), aqui = m === MOVIL ? '' : `a ${m.ancho} × ${m.alto}, `, pide = (ok, donde, dice, p) => t.exige(que[0], ok, aqui + donde, dice, p);
   const mira = async (p, donde, minimo = 0) => {
     const vista = await p.eval(() => document.body.innerText + location.hash + document.documentElement.className + (document.querySelector('dialog[open]') || {}).id);
     if (vistas.has(vista)) return; vistas.add(vista);
-    for (const k of que) { const r = await p.eval((k, minimo) => window.__mira[k](minimo), k, minimo); t.cuenta(k, r.n); for (const [quien, dice] of r.mal) t.mal(k, donde, quien + ': ' + dice, p); }
+    for (const k of que) { const r = await p.eval((k, minimo) => window.__mira[k](minimo), k, minimo); t.cuenta(k, r.n); for (const [quien, dice] of r.mal) t.mal(k, aqui + donde, quien + ': ' + dice, p); }
   };
-  const sala = s => usa(t, MOVIL, { calma: true }, async p => {
+  const sala = s => usa(t, m, { calma: true }, async p => {
     await quieto(p, 250, 6000); if (s) pide(await pulsa(p, '#' + s), s, 'la pestaña de la sala no se puede pulsar', p);
-    const donde = s ? 'sala ' + nombre(s) : 'al abrirla', alto = elDeSiempre() && t.ficha.dibujo[nombre(s)] || 0; await mira(p, donde, alto[t.idioma] || +alto || 0);
+    const donde = s ? 'sala ' + nombre(s) : 'al abrirla', alto = !aqui && elDeSiempre() && t.ficha.dibujo[nombre(s)] || 0; await mira(p, donde, alto[t.idioma] || +alto || 0);
     /* de una fila de opciones iguales basta con la primera, la del medio y la última */
     const botones = await p.eval(() => {
       const M = window.__mira, filas = new Map(); let k = 0;
@@ -471,15 +473,15 @@ async function paseo(t, que) {
       if (!abiertas.has(dialogo)) { abiertas.add(dialogo); await mira(p, 'ventana #' + dialogo); }
       await p.tecla('Escape'); await quieto(p); if (!pide(!(await estado(p)).dialogo, `${donde}, ventana #${dialogo}`, 'no se cierra con Escape', p)) await p.eval(() => document.querySelector('dialog[open]').close());
     }
-    t.sinErrores(que[0], p, donde);
+    t.sinErrores(que[0], p, aqui + donde);
   });
-  const recorrido = () => usa(t, MOVIL, { calma: true }, async p => {
+  const recorrido = () => usa(t, m, { calma: true }, async p => {
     await quieto(p, 250, 6000); if (!pide(await pulsa(p, '#b-tour'), 'recorrido', '#b-tour no se puede pulsar', p)) return; let k = 1;
     for (; k < 40; k++) { await quieto(p, 160, 5000); await mira(p, siguiente ? 'recorrido, parada ' + k : 'recorrido'); if (!siguiente || !await pulsa(p, siguiente) || !await punto(p, siguiente)) break; }
     if (siguiente) pide(k > 2, 'recorrido', 'se acaba en la parada ' + k, p); else pide(await p.eval(() => document.getElementById('b-tour').getAttribute('aria-pressed') === 'true'), 'recorrido', 'no arranca', p);
-    t.sinErrores(que[0], p, 'en el recorrido');
+    t.sinErrores(que[0], p, aqui + 'en el recorrido');
   });
-  const salas = await usa(t, MOVIL, { calma: true }, salasDe); await Promise.all([...salas.map(sala), recorrido()]);
+  const salas = await usa(t, m, { calma: true }, salasDe); await Promise.all([...salas.map(sala), recorrido()]);
 }
 
 /* La cabecera, donde tiene menos sitio y donde tiene más: en cada sala y con el recorrido abierto, y también con el aviso de idioma, que
@@ -496,8 +498,8 @@ async function cabecera(t) {
 }
 
 /* Lo que depende de por dónde se ha pasado: una frase puede caber al abrir su enlace y no caber cuando se llega a ella desde otra más
-   corta, con la interfaz ya apretada, o al revés. En un móvil pequeño, de pie y tumbado, se mueven al azar los mandos de cada sala, sin
-   recargar, y tras cada movimiento se mira que quepa todo; y cada cuarenta, en un idioma, también al abrir el enlace de donde se ha
+   corta, con la interfaz ya apretada, o al revés. En un móvil pequeño, de pie y tumbado, y en el más estrecho se mueven al azar los mandos de
+   cada sala, sin recargar, y tras cada movimiento se mira que quepa todo; y cada cuarenta, en un idioma, también al abrir el enlace de donde se ha
    llegado, con las letras ya puestas. El azar lleva semilla: lo que falla una vez falla siempre. */
 async function alAzar(t) {
   const salas = await usa(t, MOVIL, { calma: true }, salasDe), tamanos = elDeSiempre() ? PEQUENOS : [MOVIL];
@@ -629,7 +631,7 @@ async function main(args) {
   const deEnlaces = idiomas.includes('es') ? 'es' : idiomas[0];
   const trabajos = ids.flatMap(id => idiomas.flatMap((idioma, i) => {
     const vistas = VISTAS.filter(k => solo.includes(k)), uno = (k, f) => solo.includes(k) && { id, idioma, que: [k], f, segundo: i > 0 };
-    return [vistas.length && { id, idioma, que: vistas, f: paseo }, uno('tactil', cabecera), uno('cabe', alAzar), uno('voz', voz), uno('pista', pistaTapa), uno('entrada', entrada), uno('propias', propias), ...(idioma === deEnlaces ? [uno('enlaces', enlaces), uno('recorrido', recorrido), uno('pista', pista), uno('apriete', apriete)] : [])].filter(Boolean);
+    return [vistas.length && { id, idioma, que: vistas, f: paseo }, uno('tactil', cabecera), elDeSiempre() && uno('cabe', (t, que) => paseo(t, que, ESTRECHO)), uno('cabe', alAzar), uno('voz', voz), uno('pista', pistaTapa), uno('entrada', entrada), uno('propias', propias), ...(idioma === deEnlaces ? [uno('enlaces', enlaces), uno('recorrido', recorrido), uno('pista', pista), uno('apriete', apriete)] : [])].filter(Boolean);
   }));
   const linea = m => `${m.idioma}, ${m.k}, ${m.donde}: ${m.dice}` + (m.mas ? ` (y en ${m.mas} vista${m.mas > 1 ? 's' : ''} más)` : ''), deUna = id => malos.filter(m => m.id === id).sort((a, b) => idiomas.indexOf(a.idioma) - idiomas.indexOf(b.idioma) || PRUEBAS.indexOf(a.k) - PRUEBAS.indexOf(b.k));
   const saldo = n => n ? 'PROBLEMAS: ' + n : 'sin problemas', quedan = Object.fromEntries(ids.map(id => [id, trabajos.filter(j => j.id === id).length])), repite = [];

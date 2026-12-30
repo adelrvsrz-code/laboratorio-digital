@@ -145,10 +145,12 @@ function measure() {
   S.dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (S.W * S.H)));
   const bot = Math.max($('.bottom').offsetHeight + 4, abajo ? panel.offsetHeight + 18 : 0);
   const aw = S.W - (S.panel && !abajo ? panel.offsetWidth + (tumbado ? 18 : 32) : 0), ah = S.H - top - bot;
-  /* El globo y el cielo van uno al lado del otro donde hay ancho, y uno encima del otro en el móvil de pie; pero con el panel abierto le
-     queda poco alto, y al lado salen enteros y más grandes. Donde falta alto, los rótulos pierden la hora (.tight) y, en los móviles
-     tumbados más bajos, también la altura de la Luna (.minimo), que está en «Datos» */
-  const wide = abajo ? aw > ah : aw / ah > 1.2 && (aw >= 700 || tumbado), junto = aw < 700, tight = S.H < 480 || ah < 200, minimo = ah < 115, L = { mobile, wide, sky: [] };
+  /* El globo y el cielo van uno al lado del otro donde hay ancho, y uno encima del otro en el móvil de pie; pero con el panel abierto, o en
+     una pantalla tan baja que ni con 40 px de radio caben así con sus rótulos (`pila`, el radio que les queda), van al lado: salen enteros y
+     más grandes. Donde falta alto, los rótulos pierden la hora (.tight) y, en los móviles tumbados más bajos, también la altura de la Luna
+     (.minimo), que está en «Datos» */
+  const tight = S.H < 480 || ah < 200, minimo = ah < 115, bajoCielo = tight ? 40 : mobile ? 56 : 61, bajoGlobo = tight ? 24 : mobile ? 26 : 46, pila = (ah - bajoCielo - bajoGlobo - 18) / 4.17;
+  const wide = pila < 40 || (abajo ? aw > ah : aw / ah > 1.2 && (aw >= 700 || tumbado)), junto = aw < 700, L = { mobile, wide, sky: [] };
   cuerpo.toggle('tight', tight); cuerpo.toggle('minimo', minimo);
   let ancho, deGlobo, tope;                                                       /* lo que pueden ocupar el rótulo de un cielo y el del globo, y hasta dónde llega uno del dibujo del globo */
   if (wide) {
@@ -169,13 +171,13 @@ function measure() {
   } else {
     /* bajo cada cielo van sus renglones y, después, lo que sobresale del globo: la cabeza de un observador o la marca de uno que está
        detrás. No se pisan al arrastrar, porque ningún rótulo pasa de un renglón (pies) */
-    const capS = tight ? 40 : mobile ? 56 : 61, capE = tight ? 24 : mobile ? 26 : 46, R = Math.max(40, Math.min((ah - capS - capE - 18) / 4.17, aw * .4)), y1 = top + 4 + R;
+    const R = Math.min(pila, aw * .4), y1 = top + 4 + R;
     if (!S.cmp) { L.sky.push({ x: aw / 2, y: y1, r: R }); ancho = aw - 16; }
     else {
       const r = Math.min(R - 16, (aw - 36) / 4), sep = Math.max(2 * r + 16, Math.min(250, aw / 2)), y = y1 + R - r; ancho = sep - 8;
       L.sky.push({ x: (aw - sep) / 2, y, r }, { x: (aw + sep) / 2, y, r }); L.cmp = { x: aw / 2, y: y - r - 30, w: aw - 16 };
     }
-    L.globe = { x: aw / 2, y: y1 + R + capS + Math.max(.17 * R + 3.5, 12) + R, r: R }; deGlobo = aw - 16; tope = aw - 4;
+    L.globe = { x: aw / 2, y: y1 + R + bajoCielo + Math.max(.17 * R + 3.5, 12) + R, r: R }; deGlobo = aw - 16; tope = aw - 4;
   }
   L.small = L.globe.r < 150; L.globe.tope = tope; L.glyph = L.small ? clamp(L.globe.r * .075, 7, 10) : clamp(L.globe.r * .052, 9, 14);
   buildField(L.small);

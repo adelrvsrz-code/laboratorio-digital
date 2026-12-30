@@ -114,6 +114,10 @@ h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:700;letter-spacing:-.
 #b-anadir.signo{width:36px;padding:0;justify-content:center}
 #b-anadir.signo span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .seres.mide .ser{flex:none}
+/* y si aun con el signo solo a alguno no le cabe su nombre en dos renglones (dos nombres largos en 320 px), van sin figura, como los tres
+   de la sala 2: también lo mide primos-app.js */
+.seres.sinfig .fig{display:none}
+.seres.sinfig .ser{padding-left:8px;padding-right:8px;min-height:36px;justify-content:center;text-align:center}
 #b-azar{flex:none;margin-left:auto}
 #b-azar svg{width:15px;height:15px;flex:none}
 /* el viaje: un botón y un mando que dice cuánto se ha retrocedido */

@@ -184,6 +184,12 @@ Donde al dibujo le falta alto, la interfaz se aprieta por pasos, y nada la afloj
 - **Qué se quedaba apretado.** De 1 344 cambios al azar, a catorce tamaños y en los dos idiomas, 4 dejaban la página más apretada que recién abierta, en un móvil tumbado (667 × 375), sin que cambiara nada de lo que se lee. Ahora, ninguno.
 - **El viaje cuenta como algo en marcha.** Mientras se viaja por las ramas la interfaz solo se aprieta, y se mide al llegar.
 
+### Dos nombres largos en un móvil estrecho (30 de diciembre de 2026)
+
+63. **Cede la figura, no el nombre.** El nombre de cada elegido tiene dos renglones en su botón. En un móvil de 320 px y en español, a dos nombres largos con su figura al lado les faltaba el tercero, y se leía «Hiena man-…» y «Arquea de…»: a alguno le pasaba en 141 de las 2 415 parejas, a 338 px en 17 y desde 340 en ninguna; en inglés, en ninguna. Ahora, si con el botón de añadir ya en su signo (decisión 41) alguno no cabe, se van las dos figuras, y los nombres van centrados, como los tres de la sala 2. La figura sigue en el dibujo, al final de su línea.
+    - **Lo decide una medida, no un ancho.** La hace `ajustarAnadir`, detrás de la del botón, y la figura vuelve con la primera pareja que cabe con ella. Solo cambian las parejas a las que les faltaba un renglón; en ellas, el alto del pie, la lectura y el dibujo se quedan como estaban.
+    - **La prueba** propia mira cada nombre con el más largo de los demás, que es el que menos sitio le deja, y con la página de antes falla. En un móvil tumbado de 480 × 320, que no es uno de los tamaños que se prueban, el nombre se cortaba en 928 parejas y se sigue cortando en 9.
+
 ### Cambios respecto al plan
 
 Decididos al construir, sin confirmar por el autor:

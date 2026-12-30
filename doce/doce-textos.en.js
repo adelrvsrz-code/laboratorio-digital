@@ -185,6 +185,7 @@ const T = {
       : tipo === 'lento' || tipo === 'rapido' ? `It pulses ${T.f.unas(x)}.` : tipo === 'aspero' ? 'It sounds rough.' : tipo === 'una' ? 'A single note sounds.' : 'There is hardly any pulse.',
     late: (tipo, x) => tipo === 'quieto' ? 'does not pulse' : tipo === 'lento' ? `pulses ${T.f.cada(x)}` : tipo === 'bate' ? `pulses ${T.f.veces(x)}` : 'sounds rough',
     lateCorto: (tipo, x) => tipo === 'quieto' ? 'no pulse' : tipo === 'lento' ? T.f.cada(x) : tipo === 'bate' ? `${x} a second` : 'rough',
+    lateMinimo: (tipo, x) => tipo === 'lento' && x !== '1' ? `every ${x}\u00A0s` : T.f.lateCorto(tipo, x),
     seOyeAcorde: (q, t) => `The fifth ${q}; the third ${t}.`,
     seOyeAcordeCorto: (q, t) => `Fifth: ${q}. Third: ${t}.`,
     cvBate: (f1, f2, lento, x) => `${f1} + ${f2} · rises and falls ${lento ? `once ${T.f.cada(x)}` : T.f.veces(x)}`,

@@ -473,14 +473,18 @@ function pintarSeres() {
    que se entiende mejor que el signo solo; y, si tampoco, el signo (.signo). Se prueba con cada elegido a su ancho
    entero (.mide): cabe si así la fila de los elegidos no se sale de su hueco. Se mide con decimales (scrollWidth
    redondea, y a un elegido le basta medio píxel de menos para partir su nombre). Lo que cede es el botón, nunca un
-   nombre; quien no ve la pantalla oye siempre su nombre entero. */
+   nombre; quien no ve la pantalla oye siempre su nombre entero.
+   Con el botón ya en el signo, dos nombres largos pueden no caber en sus dos renglones con la figura al lado, y el
+   tercero no se vería. Entonces cede la figura (.sinfig), que está también en el dibujo: la de los dos, para que la fila
+   vaya igualada. */
 function ajustarAnadir() {
-  const a = seresEl.firstElementChild, z = seresEl.lastElementChild; if (S.vista !== 'encuentro' || !a) return;
+  const a = seresEl.firstElementChild, z = seresEl.lastElementChild; seresEl.classList.remove('sinfig'); if (S.vista !== 'encuentro' || !a) return;
   const e = getComputedStyle(seresEl), relleno = parseFloat(e.paddingLeft) + parseFloat(e.paddingRight);
   const cabe = forma => { anadirEl.classList.remove('palabra', 'signo'); if (forma) anadirEl.classList.add(forma); return z.getBoundingClientRect().right - a.getBoundingClientRect().left <= seresEl.getBoundingClientRect().width - relleno + .005; };
   seresEl.classList.add('mide');
   if (!cabe('') && !cabe('palabra')) cabe('signo');
   seresEl.classList.remove('mide');
+  seresEl.classList.toggle('sinfig', $$('#seres .nom').some(n => n.scrollHeight > n.clientHeight + 1));
 }
 /* la fila de seres vivos se difumina por el lado por el que sigue */
 function bordes() { const c = seresEl; c.classList.toggle('ini', c.scrollLeft > 2); c.classList.toggle('fin', c.scrollLeft + c.clientWidth < c.scrollWidth - 2); }

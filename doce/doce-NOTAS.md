@@ -61,7 +61,7 @@ Mismo mecanismo que Órdenes de magnitud y Suma de ondas. Cada archivo define `T
 
 Ojo al escribir: la comprobación cuenta como cifras los números con letra («dos», «doce», «once», *two*, *twelve*…), así que tienen que aparecer en los dos idiomas o en ninguno. «Ambas» y *both* no cuentan.
 
-Una frase que puede no caber lleva detrás otra más corta que dice lo mismo: `cuerdaPura` y `cuerdaPuraCorta`, `repartidos` y `repartoCorto`, `afPura`, `afPuraCorta` y `afPuraMinima`… `doce-app.js` pone la más larga que cabe entera. La comprobación exige que la corta sea más corta y que no diga ninguna cifra que la larga no diga. Tres trozos comunes, `veces`, `cada` y `unas`, evitan el «1 veces por segundo».
+Una frase que puede no caber lleva detrás otra más corta que dice lo mismo: `cuerdaPura` y `cuerdaPuraCorta`, `repartidos` y `repartoCorto`, `afPura`, `afPuraCorta` y `afPuraMinima`, `lateCorto` y `lateMinimo`… `doce-app.js` pone la más larga que cabe entera. La comprobación exige que la corta sea más corta y que no diga ninguna cifra que la larga no diga. Tres trozos comunes, `veces`, `cada` y `unas`, evitan el «1 veces por segundo».
 
 Los cents llevan dos decimales por debajo de 30 y uno por encima («23,46 cents», «35,7 cents», «702,0 cents»): los huecos pequeños son el asunto de la exposición y los intervalos enteros no necesitan más.
 
@@ -169,6 +169,7 @@ Lo que mide `doce-check.js`:
 - **Sin modo claro real**, como en el resto del laboratorio. Los tokens existen; los colores del `canvas` van en el código (verde en la sala 1, cian en la 2, violeta en la 3 y naranja para lo que bate o se pasa).
 - **Una sola pintada a la vez** (26-12-2026). Las pestañas de las salas y los conmutadores cambiaban de color con un fundido de 0,2 s, y mientras duraba había dos pintadas. Ahora el cambio es inmediato, como en El mapa que miente. La comprobación de la base lo exige (README, «Estilos»).
 - **El nombre de cualquier sala la abre** (26-12-2026). Lo que ya hacía `#reparto` vale para las tres y en los dos idiomas: `#el-reparto` y `#sharing-it-out` llevan a `#teclado`, y la dirección lo dice en el acto. Lo hace la base con el nombre que lleve cada pestaña (README, «Estado y enlaces»). `#reparto` sigue además en los datos, porque está en vídeos publicados y tiene que abrir la sala 3 aunque su pestaña cambie de nombre.
+- **El acorde, con sus dos ritmos enteros a 320 px** (30-12-2026). Con el acorde, el renglón de lo que se oye dice dos ritmos y, en español, la frase corta no cabía en los móviles más estrechos: de las 1 175 que salen con todas las teclas y en todos los pasos del mando, 66 perdían el final («Tercera: cada 2,7», sin decir de qué). Hay una tercera, que escribe los segundos con su símbolo («cada 2,7 s», `lateMinimo`), y se pone solo donde no cabe la otra. Lo mira una prueba propia, «lo que se oye, entero», que las recorre todas.
 
 ### Cierre del barrido (27 de diciembre de 2026)
 
@@ -268,7 +269,7 @@ Donde al dibujo le falta alto, la interfaz se aprieta por pasos, y nada la afloj
 - Sin red se usa la tipografía del sistema.
 - No hay botón para copiar el enlace. «Empezar de nuevo» no se puede deshacer.
 - Las barras de la sala 2 y las teclas del piano no llegan a 44 px (ver «Lo que se pulsa»).
-- En 320 × 480 y 480 × 320, que ya no tiene ningún móvil en venta, sigue habiendo rótulos que se pisan.
+- En 320 × 454, que ya no tiene ningún móvil en venta, los mandos y las lecturas caben, pero al dibujo le falta alto: el pie corta el círculo de la sala 2 y, con el recorrido abierto, el de casi todas las paradas. En 320 × 480 y 480 × 320 se quedan bajo el pie uno o dos rótulos (la quinta de «partes iguales» y, tumbado, do♯ y fa♯ de «El reparto»). Las pruebas de la casa no lo ven, porque no miran lo que pinta el lienzo. A 320 × 568 sale todo entero.
 
 ## Ideas pendientes
 

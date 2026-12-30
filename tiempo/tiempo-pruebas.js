@@ -122,6 +122,17 @@ module.exports = {
       t.exige(alli.sala && alli.lang === t.idioma && alli.hash === '#luz&suceso=luna69', `el enlace de «${de.titulo}» lleva a ${de.va}, que queda en ${alli.hash}, en «${alli.lang}»`, p);
       t.exige(alli.lee.includes(de.titulo), `allí no se nombra «${de.titulo}»: se lee «${alli.lee.slice(0, 200)}»`, p);
     }),
+    /* En la lista de sucesos, la fecha que no cabe al lado de su nombre baja entera al renglón de abajo. Con las dos siempre en el mismo, en un
+       móvil de 320 px y en español la más larga se salía de la lista, que se desplazaba de lado, y otras tres, de su fila. */
+    'en la lista de sucesos, cada fecha entera': async t => { for (const m of [{ ancho: 320, alto: 568, dedo: true }, { ancho: 350, alto: 600, dedo: true }, t.MOVIL]) await t.usa(m, { calma: true }, async p => {
+      await t.quieto(p, 300); await t.pulsa(p, '#b-buscar'); const r = await p.eval(() => {
+        const M = window.__mira, lista = M.q('#res'), caja = e => e.getBoundingClientRect(), renglones = e => { const g = document.createRange(); g.selectNodeContents(e); return new Set([...g.getClientRects()].map(c => Math.round(c.top))).size; };
+        const filas = M.qq('button', lista).map(b => { const [nombre, fecha] = b.children, borde = caja(b).right - parseFloat(getComputedStyle(b).paddingRight); return { dice: M.T(b.innerText), sale: Math.round(caja(fecha).right - borde), partida: renglones(fecha) > 1, debajo: caja(fecha).top >= caja(nombre).bottom }; });
+        return { n: filas.length, lado: lista.scrollWidth - lista.clientWidth, debajo: filas.filter(f => f.debajo).length, mal: filas.filter(f => f.sale > 0 || f.partida).map(f => `«${f.dice}» ` + (f.partida ? 'parte su fecha' : `se sale ${f.sale} px de su fila`)) };
+      });
+      const donde = `a ${m.ancho} × ${m.alto}`; t.exige(r.n > 40 && (m.ancho > 320 || r.debajo), `${donde}, la lista tiene ${r.n} sucesos, y ${r.debajo} con la fecha debajo: esta prueba ya no mira lo que dice`, p);
+      t.exige(!r.mal.length, `${donde}, ${r.mal.join('; ')}`, p); t.exige(r.lado <= 0, `${donde}, la lista se desplaza ${r.lado} px de lado`, p);
+    }); },
     /* Lo que se pulsa al final de la ficha responde en 44 × 44 px: con una ficha-enlace debajo de la fila de botones, con dos seguidas y
        con la fila partida en dos renglones, que es como queda en un móvil estrecho. Las pruebas de la casa no lo ven: no miden un enlace que
        va en un párrafo, y la ficha que abren no lleva ninguno. Se mide como en ellas (base-mirar.js): punto a punto, preguntando quién
