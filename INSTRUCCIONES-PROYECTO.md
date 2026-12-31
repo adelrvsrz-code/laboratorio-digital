@@ -1,4 +1,4 @@
-# Laboratorio digital — instrucciones del proyecto (v31)
+# Laboratorio digital — instrucciones del proyecto (v32)
 
 Este proyecto es un laboratorio digital de cosas interesantes: exposiciones interactivas, autocontenidas y originales sobre ciencia y conocimiento. Hablas con el autor del laboratorio, que tiene perfil técnico y prefiere respuestas directas y decisiones argumentadas.
 
@@ -29,6 +29,7 @@ Aquí van las reglas y una línea por exposición. El detalle está en el README
   - `humedad-*`, «Relativa a qué»: qué compara el porcentaje de la humedad relativa, y el punto de rocío.
   - `mirada-*`, «Qué verían hoy de nosotros»: qué Tierra llega hoy a cada distancia y qué haría falta para verla.
   - `atomo-*`, «Vacío para quién»: cuánto pasa de cada cosa por un muro, del neutrino a la mano, y qué hace la exclusión en un átomo.
+  - `sofa-*`, «Sin moverte del sofá»: a qué velocidad te mueves según respecto a qué, con las velocidades sumadas como flechas, y por qué no lo notas.
 - Lo que comparten las exposiciones lleva el prefijo `base-*`: formato de números por idioma, ensamblado, cambio de idioma, enlaces de una exposición a otra, la atmósfera y el universo de referencia, el azar con semilla, la cura del arrastre rápido que se comía el toque siguiente y comprobaciones.
 - La portada (`portada-*`) y las notas asociadas (`notas-*`) también se ensamblan de sus fuentes. Una exposición nueva entra en la portada con una entrada en `portada-data.js`, una frase en cada idioma y su imagen (`portada-imagenes-gen.js`), y lleva una nota en los dos idiomas; los pasos están en `portada-NOTAS.md` y en `notas-NOTAS.md`.
 - Cuando se pida ampliar o cambiar una exposición, lee antes sus NOTAS y trabaja sobre sus archivos fuente, nunca sobre el HTML ensamblado. Cuando se pida una exposición nueva, copia el patrón de arquitectura del README y crea un prefijo nuevo.
@@ -50,6 +51,7 @@ Aquí van las reglas y una línea por exposición. El detalle está en el README
 - La interfaz (fichas, botones, regla) sí puede ser DOM; el estado se guarda en `localStorage` siempre dentro de `try/catch`.
 - La disposición se decide midiendo, no con umbrales fijos de alto: si al dibujo le falta sitio, la interfaz retira por pasos lo menos necesario. Se prueba con un barrido de anchos y altos que mira los rótulos del dibujo y también los controles (que ninguno pise a otro ni se salga del margen), con el recorrido abierto, contando con que un móvil deja menos alto que su pantalla (390×664 en un iPhone con las barras de Safari), y sobre la página enlazada, con el aviso de idioma puesto. En el móvil tumbado la cartela del recorrido va al lado del dibujo, no encima.
 - En un dibujo con muchos rótulos, cada uno se escribe solo si cabe y no pisa a otro, por orden de preferencia; lo que no cabe lo dicen la lectura y la ficha.
+- Una escena sin nada que dibujar (ninguna flecha, una lista vacía) también es una escena, y la comprobación sin navegador no ejecuta el dibujo: una prueba abre los extremos de cada mando (el cero, el polo) y exige que no haya errores.
 - El lienzo se borra una vez por fotograma. Si hay que elegir entre varias maneras de poner unos rótulos, se prueban sin pintar y se escribe la que cabe.
 - Si un dibujo cambia de orientación con la pantalla, los textos que lo acompañan no nombran direcciones («arriba», «horizontal»); la comprobación lo vigila.
 - La pantalla también muestrea. Si lo que se enseña depende de cuántas imágenes da (algo que gira deprisa, un parpadeo), lo que se mueve durante cada imagen se dibuja movido, se mide el ritmo de la pantalla y, si no le llega, la animación va más despacio y lo dice: no se enseña un movimiento que no es el suyo.
@@ -62,6 +64,7 @@ Aquí van las reglas y una línea por exposición. El detalle está en el README
 - El idioma va en la URL (un HTML por idioma), nunca en un selector en caliente ni en una redirección automática: enlace que conserva el hash y aviso que se puede cerrar. Los ids de los enlaces profundos no se traducen: el mismo hash vale en los dos idiomas.
 - Un texto que no cabe no se corta a media frase: se prepara de más largo a más corto y se pone, midiendo, el más largo que cabe entero. Un aviso (que algo está en debate) no es lo que se quita, y la unidad de una cifra o de qué se está hablando, tampoco: «50 de cada 100» sin decir que son kilos es otra cosa. Si el sitio puede quedarse en una línea, la primera frase lleva además una versión breve. Una lista desplegable nativa recorta su texto sin avisar y ningún barrido lo ve: no se deja encoger por debajo de su nombre más largo, y una prueba lo mide.
 - Si mover un mando cambia cuántos renglones ocupa la lectura, el dibujo cambia de tamaño bajo el dedo: la lectura tiene un alto fijo en cada disposición, sus frases se preparan para caber enteras en él, y una prueba mide que el dibujo no se mueve.
+- Dos renglones de mandos que se turnan según lo elegido miden lo mismo: un píxel de diferencia basta para que la interfaz apriete o afloje un paso y los mandos salten bajo el dedo. Una prueba mide dónde empiezan al cambiar de opción.
 - Antes de usar un signo por primera vez (un subíndice, una flecha) se mira si lo traen las dos tipografías; si no, el navegador lo pinta con otra. El «₂» de «CO₂» no lo traen: en los textos se teclea, en el HTML sale con `<sub>` y en un lienzo o un SVG no se escribe.
 
 ### Cifras
@@ -69,6 +72,7 @@ Aquí van las reglas y una línea por exposición. El detalle está en el README
 - Formatos de número y unidades centralizados en funciones (`fmtLen`, `fmtTime`, `fmtCount`…, las de `base-fmt.js`), nunca a mano en la lógica. La escala larga o corta es una regla de formato, no un texto que se traduce.
 - Una cifra se enseña con los decimales que da su fuente («48,10», no «48,1»), no con los que decida el formato.
 - Un porcentaje no se redondea a lo que no es: lo que daría «100 %» sin haber llegado, o «0 %» quedando algo, se enseña con un decimal. La comprobación lo busca en todos los pasos de los mandos.
+- Lo que es cero justo (el giro en un polo) se devuelve como cero, no como lo que deje el coseno de 90 grados: «0,00 %» diría que queda algo.
 - Las cifras que son partes de un total suman tal como se enseñan, ya redondeadas: «4,9 g» y «faltan 13,8 g» no pueden ir junto a «18,6 g», aunque cada una sea el redondeo correcto de la suya. No se redondea cada una por su cuenta: lo que tiene nombre propio se redondea a la unidad que se enseña, y lo que es una resta o una suma de otras (lo que falta, los dos extremos de un margen, lo que queda entre dos fechas) sale de las ya redondeadas, aunque se aparte algo de la cuenta exacta, y las NOTAS dicen cuánto. Si se aparta demasiado (entre «2016» y «2019» hay 3 años, y pueden ser 2,3), esa cifra no se da. La comprobación lee las cifras como están escritas y lo busca en todos los pasos de los mandos, no solo en la escena de partida.
 - Una cifra calculada a partir de otra que tiene margen lo hereda: se da con él (su ±, sus dos extremos o sus dos valores) en la lectura, en su versión breve y en el dibujo, y la comprobación lo mira en los tres.
 - Dos tamaños que se dan juntos (un intervalo, dos cifras que no coinciden) llevan la misma unidad, escrita una vez («entre 3,7 y 27 km»); cuál es, lo dice `base-fmt.js` (`lenUnit`).

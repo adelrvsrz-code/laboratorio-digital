@@ -63,6 +63,7 @@ const T = {
     'humedad': 'Relativa a qué',
     'mirada': 'Qué verían hoy de nosotros',
     'atomo': 'Vacío para quién',
+    'sofa': 'Sin moverte del sofá',
   },
 
   cert: {
@@ -74,6 +75,56 @@ const T = {
   },
 
   notas: {
+    'quieto': {
+      titulo: '¿A qué velocidad te mueves sentado en el sofá?',
+      descripcion: c => `En el sofá vas a 0 km/h respecto al suelo y a entre ${c.fMin} y ${c.fMax} km/s respecto a la luz más antigua que se ve. Y las velocidades no se suman como números.`,
+      entrada: c => `Depende de respecto a qué: 0 km/h respecto al suelo y entre ${c.fMin} y ${c.fMax} km/s respecto a la luz más antigua que se ve, según el mes. Y esas velocidades son flechas: no se suman como números.`,
+      cuerpo: c => [
+        ['h', 'Quieto, ¿respecto a qué?'],
+        ['p', 'Sentado en el sofá, tu velocidad respecto al suelo es cero. Pero una velocidad siempre lo es respecto a algo, y el suelo no es lo único con lo que te puedes comparar. No hay una referencia que esté quieta «de verdad»: solo cabe elegir una y decir cuál.'],
+        ['p', `La primera es el eje de la Tierra. El planeta da una vuelta respecto a las estrellas cada 23 h 56 min, y cada lugar gira a la distancia que lo separa del eje: [en Madrid son ${c.ejeMad} km/h](#giro), [en el ecuador, ${c.ejeEc}](#ecuador), y en los polos, nada. Madrid va más deprisa que un avión de pasajeros, y nadie se entera.`],
+        ['p', `La segunda es el Sol. La Tierra entera lo rodea a ${c.orbMedia} km/s de media: [${c.orbMax} a primeros de enero](#sol), cuando pasa más cerca de él, y ${c.orbMin} a primeros de julio. Que la Tierra se mueve se ve en las estrellas: su luz llega inclinada hacia donde vamos, como la lluvia a quien corre, unos ${c.aberr} segundos de arco. James Bradley lo anunció en 1729.`],
+        ['h', 'Las flechas no se suman como números'],
+        ['p', `El Sol tampoco está quieto. [Da vueltas al centro de la galaxia a ${c.sol} km/s, con un margen de ${c.solM}](#galaxia): la cifra sale de medir la distancia y el movimiento de ${c.regiones} regiones donde nacen estrellas. Y la galaxia entera se mueve respecto al fondo de microondas, la luz más antigua que se ve y la referencia más lejana que hay. Ese fondo se ve un ${c.beta} más caliente hacia un lado del cielo y otro tanto más frío hacia el opuesto. Si eso se debe a que nos movemos, el Sol va a ${c.fondoSol} km/s respecto a él, con un margen de ${c.fondoM}.`],
+        ['p', `Restando una flecha de la otra sale la de la galaxia: ${c.gal} km/s, con un margen de ${c.solM}. Y aquí está lo curioso. Si las velocidades se sumaran como números, ${c.gal} y ${c.sol} darían ${c.suma}. Dan ${c.redondo}, porque son flechas, y el giro del Sol apunta casi al revés que el movimiento de la galaxia: las dos forman ${c.angulo} grados. De los ${c.sol} km/s del Sol, unos ${c.contra} van en contra y unos ${c.traves}, de través.`],
+        ['fig', 'suma'],
+        ['p', `Tú no vas exactamente como el Sol, porque la Tierra le da vueltas: unos meses su órbita empuja a favor y otros, en contra. Respecto al fondo, [a mediados de diciembre vas a unos ${c.fMax} km/s](#diciembre) y [a mediados de junio, a unos ${c.fMin}](#junio): ${c.baja} km/s menos sin haberte levantado. Respecto al centro de la galaxia pasa al revés: ${c.gMax} a primeros de junio y ${c.gMin} a primeros de diciembre, con el margen de ${c.solM} del giro del Sol.`],
+        ['h', 'Por qué no lo notas'],
+        ['p', `Porque lo que se nota no es la velocidad, sino que cambie. Y todas estas cambian muy despacio. [El giro de la Tierra, que es lo que más, te quita el ${c.pesoEc} del peso en el ecuador y el ${c.pesoMad} en Madrid](#noto). El Sol tira de ti con el ${c.tiraSol} de tu peso, pero tira igual de la Tierra: caéis juntos, y lo que cae contigo no te empuja. Solo queda la diferencia de un lado a otro del planeta, la marea: 1 parte de cada ${c.marea} de tu peso.`],
+        ['p', `La vuelta a la galaxia es aún más suave, y aun así se ha medido. El satélite Gaia ha visto que los cuásares, que están lejísimos, parecen deslizarse muy despacio hacia el centro de la galaxia: el Sistema Solar cambia de velocidad ${c.gaia} km/s cada millón de años, con un margen de ${c.gaiaM}. Es 1 parte de cada ${c.galUno} de tu peso.`],
+        ['p', `Para notar el giro habría que acortar el día. [Con una vuelta cada 2 h, te quitaría el ${c.dosH} del peso en Madrid](#dos), y [con una cada ${c.sinH} h ${c.sinMin} min, en el ecuador no pesarías nada](#sinpeso): es lo que tardaría un satélite a ras de suelo. Es un modelo, con una Tierra rígida: la de verdad se achataría mucho antes.`],
+        ['h', 'Lo que no está cerrado'],
+        ['p', `Que el fondo de microondas se vea más caliente por un lado se explica bien con nuestro movimiento, y hay una manera de comprobarlo: las galaxias lejanas también deberían verse algo más juntas hacia delante. Un recuento de ${c.cuasares} millones de cuásares, de ${c.debAno}, encuentra ese efecto, pero más del doble de grande de lo esperado, con ${c.sigmas} sigmas. No se sabe aún a qué se debe.`],
+        ['p', 'En la exposición se elige respecto a qué y en qué fecha, y [las flechas se ponen una detrás de otra](#expo), a escala y con una lupa para las pequeñas. En la otra sala, una regla compara con tu peso lo que tira de ti cada movimiento, y un mando acorta el día.'],
+      ],
+      figs: {
+        'suma': {
+          alt: c => `Dos dibujos con las mismas dos flechas, a la misma escala. En el primero van una detrás de otra en línea recta: la de la galaxia, de ${c.gal} km/s, y la del Sol, de ${c.sol}; juntas miden ${c.suma}. En el segundo, la del Sol sale de la punta de la otra y apunta casi al revés; la flecha que va del principio al final mide ${c.redondo} km/s, menos de la mitad.`,
+          pie: () => 'Las dos flechas, como números y como son, a la misma escala y en el plano que las contiene. La que cierra el triángulo es la velocidad del Sol respecto al fondo de microondas.',
+          r: c => ({ numeros: 'Como números', flechas: 'Como flechas', galaxia: `la galaxia: ${c.gal} km/s`, sol: `el Sol en la galaxia: ${c.sol} km/s`, suma: `${c.gal} + ${c.sol} = ${c.suma} km/s`, total: `la suma: ${c.redondo} km/s` }),
+        },
+      },
+      boton: 'Elige respecto a qué te mueves y en qué fecha, y mira cómo se suman las flechas.',
+      cifras: c => [
+        [`${c.ejeMad} km/h`, `Velocidad de Madrid alrededor del eje de la Tierra, al nivel del mar; en el ecuador son ${c.ejeEc} km/h. Cálculo con el elipsoide de referencia WGS 84 y una vuelta cada 23 h 56 min 4 s.`, 'est'],
+        [`${c.orbMedia} km/s`, `Velocidad media de la Tierra alrededor del Sol, con ${c.orbMax} de máxima y ${c.orbMin} de mínima: la hoja de datos de la NASA. La exposición la calcula día a día con los elementos de la órbita, y redondea a lo mismo. La luz de las estrellas llega inclinada unos ${c.aberr} segundos de arco.`, 'ref'],
+        [`${c.sol} km/s, con un margen de ${c.solM}`, `Velocidad del Sol alrededor del centro de la galaxia, medida con ${c.regiones} regiones de formación de estrellas (Reid y otros, 2019).`, 'ref'],
+        [`${c.fondoSol} km/s, con un margen de ${c.fondoM}`, `Velocidad del Sol respecto al fondo de microondas, si el ${c.beta} de diferencia de temperatura entre un lado y otro del cielo se debe solo a nuestro movimiento (Planck, 2018). Un recuento de ${c.cuasares} millones de cuásares (${c.debAno}) da un efecto más del doble de grande, con ${c.sigmas} sigmas.`, 'deb'],
+        [`${c.gal} km/s, con un margen de ${c.solM}`, `Velocidad del centro de la galaxia respecto al fondo: la resta de las dos anteriores, como flechas. Forma ${c.angulo} grados con el giro del Sol, del que unos ${c.contra} km/s van en contra y unos ${c.traves}, de través. ${c.gal} y ${c.sol} suman ${c.suma} como números y ${c.redondo} como flechas.`, 'est'],
+        [`De ${c.fMin} a ${c.fMax} km/s`, `Tu velocidad respecto al fondo de microondas a lo largo de 2027, con la órbita de la Tierra: la menor a mediados de junio y la mayor a mediados de diciembre, ${c.baja} km/s más. Respecto al centro de la galaxia va de ${c.gMin} a ${c.gMax}. No cuenta el giro de la Tierra, que pone o quita como mucho ${c.hora} km/s según la hora.`, 'est'],
+        [`${c.pesoEc}`, `Parte del peso que quita el giro de la Tierra en el ecuador; en Madrid, el ${c.pesoMad}. El Sol tira con el ${c.tiraSol} del peso, y su marea es 1 parte de cada ${c.marea}.`, 'est'],
+        [`${c.gaia} km/s cada millón de años, con un margen de ${c.gaiaM}`, `Lo que cambia la velocidad del Sistema Solar al dar la vuelta a la galaxia, medido por Gaia en los cuásares (2021): 1 parte de cada ${c.galUno} de tu peso.`, 'ref'],
+        [`${c.sinH} h ${c.sinMin} min`, `Lo que tendría que durar el día para no pesar nada en el ecuador; con 2 h, el giro quitaría el ${c.dosH} del peso en Madrid. Es un modelo: una Tierra rígida, con la forma y la gravedad de hoy.`, 'est'],
+      ],
+      fuentes: [
+        'M. J. Reid y otros, _The Astrophysical Journal_ (2019): el giro del Sol alrededor del centro de la galaxia, con las distancias y los movimientos de regiones de formación de estrellas.',
+        'Planck Collaboration, «Planck 2018 results. I. Overview and the cosmological legacy of Planck», _Astronomy & Astrophysics_ (2020): la velocidad del Sol respecto al fondo de microondas y su dirección.',
+        'Gaia Collaboration, S. A. Klioner y otros, _Astronomy & Astrophysics_ (2021): la aceleración del Sistema Solar, medida en los cuásares.',
+        'N. J. Secrest y otros, _The Astrophysical Journal Letters_ (2021): el recuento de cuásares que no encaja con la velocidad que da el fondo de microondas.',
+        'NASA, hoja de datos de la Tierra: la velocidad de la órbita. Elipsoide de referencia WGS 84: el radio, el achatamiento, el giro y la gravedad de la Tierra.',
+        'Las cifras que no están en esas fuentes (la flecha de la galaxia, lo que cambia con la fecha, lo que quita el giro y el día más corto) son cálculo propio con las funciones de la exposición, y la comprobación del laboratorio las repite con otro programa.',
+      ],
+    },
     'mesa': {
       titulo: 'Por qué no atraviesas la mesa si los átomos están casi vacíos',
       descripcion: c => `Un muro de plomo de ${c.grosor} cm deja pasar casi todos los neutrinos y ni un átomo de tu mano. No es cuestión de hueco: lo que ocupa sitio es la nube de electrones.`,

@@ -84,6 +84,11 @@
     "sub": "Its light is reaching other galaxies today. But making out a 12 m animal from there would take a mirror about 4 light-years across: as far as it is from here to the nearest star.",
     "nombre": "Escalario"
   },
+  "compartir/en-notes-how-fast-you-are-moving-while-sitting-on-the-sofa.jpg": {
+    "titulo": "How fast are you moving while sitting on the sofa?",
+    "sub": "It depends on relative to what: 0 km/h relative to the ground and 341 to 400 km/s relative to the oldest light we can see, depending on the month. Speeds are arrows: they do not add up like numbers.",
+    "nombre": "Escalario"
+  },
   "compartir/en-notes-how-the-universe-can-be-93-billion-light-years-across.jpg": {
     "titulo": "Why the universe is 93 billion light-years across",
     "sub": "The oldest light has been travelling for 13.8 billion years, but whatever emitted it is now much further away: while the light was on its way, the space behind it kept growing.",
@@ -269,6 +274,11 @@
     "sub": "Intervals come from the harmonics of a string, pure fifths never get back to where they started, and every tuning hides the gap in its own way.",
     "nombre": "Escalario"
   },
+  "compartir/en-without-leaving-the-sofa.jpg": {
+    "titulo": "Without leaving the sofa",
+    "sub": "You are sitting still, but relative to what? Each answer adds an arrow, and arrows do not add up like numbers.",
+    "nombre": "Escalario"
+  },
   "compartir/hace-cuanto.jpg": {
     "titulo": "Hace cuánto",
     "sub": "Del Big Bang a hoy en una sola línea, donde cada suceso ocupa el ancho de su duda. Y todo ello comprimido en un año, desde el principio que elijas.",
@@ -282,6 +292,11 @@
   "compartir/mientras-tanto.jpg": {
     "titulo": "Mientras tanto",
     "sub": "Catorce lugares en paralelo. Pon un año bajo el corte y mira quién coincidía.",
+    "nombre": "Escalario"
+  },
+  "compartir/notas-a-que-velocidad-te-mueves-sentado-en-el-sofa.jpg": {
+    "titulo": "¿A qué velocidad te mueves sentado en el sofá?",
+    "sub": "Depende de respecto a qué: 0 km/h respecto al suelo y entre 341 y 400 km/s respecto a la luz más antigua que se ve, según el mes. Y esas velocidades son flechas: no se suman como números.",
     "nombre": "Escalario"
   },
   "compartir/notas-como-puede-medir-93000-millones-de-anos-luz-el-universo.jpg": {
@@ -422,6 +437,11 @@
   "compartir/relativa-a-que.jpg": {
     "titulo": "Relativa a qué",
     "sub": "La humedad relativa compara el agua que hay en el aire con la que habría si sobrase agua. Por eso baja al calentar una caja cerrada, aunque no salga ni una gota.",
+    "nombre": "Escalario"
+  },
+  "compartir/sin-moverte-del-sofa.jpg": {
+    "titulo": "Sin moverte del sofá",
+    "sub": "Estás quieto, pero ¿respecto a qué? Cada respuesta añade una flecha, y las flechas no se suman como números.",
     "nombre": "Escalario"
   },
   "compartir/suma-de-ondas.jpg": {

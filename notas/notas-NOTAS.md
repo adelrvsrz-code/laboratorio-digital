@@ -451,6 +451,28 @@ Lo que afirma sin dar cifra: que la solidez de la materia necesita el principio 
 
 La figura, «caminos», pone en una escala logarítmica, de una milésima de milímetro a un año luz y más, lo que recorre cada cosa en plomo antes de tocar algo o de pararse.
 
+### ¿A qué velocidad te mueves sentado en el sofá? (`quieto`, de Sin moverte del sofá)
+
+Todas las cifras salen de las funciones y de los datos de la exposición, y cambian con ellos. El caso es Madrid, los días de 2027 en que se va más deprisa y más despacio respecto a cada referencia, y la segunda sala como se abre, con una vuelta de dos horas y con la que deja sin peso en el ecuador.
+
+| Dato | Nivel | Fuente |
+|---|---|---|
+| Madrid gira a 1 277 km/h alrededor del eje de la Tierra; el ecuador, a 1 674 | Estimación | Cálculo con el elipsoide WGS 84 (radio, achatamiento y giro leídos en su hoja de parámetros) y una vuelta sidérea |
+| La Tierra va a 29,78 km/s de media alrededor del Sol, con 30,29 de máxima y 29,29 de mínima; la luz de las estrellas llega inclinada unos 20,5 segundos de arco | Referencia | Hoja de datos de la Tierra de la NASA; la exposición lo calcula día a día y redondea a lo mismo. La inclinación es v/c con la media. Que Bradley lo anunció en 1729 viene de una fuente secundaria (MacTutor) |
+| El Sol gira en la galaxia a 247 km/s, con un margen de 4, medido con 147 regiones | Referencia | Reid y otros (2019), leído |
+| El Sol va a 369,82 km/s respecto al fondo, con un margen de 0,11; el cielo se ve un 0,12 % más caliente hacia delante; 1,36 millones de cuásares dan más del doble, con 4,9 sigmas | En debate | Planck 2018 I, tabla 3, leído; Secrest y otros (2021), leído su resumen. La nota dice «si eso se debe a que nos movemos» |
+| La galaxia va a 562 km/s respecto al fondo, con un margen de 4; 150 grados con el giro del Sol; unos 214 en contra y unos 125 de través; 562 y 247 suman 809 como números y 370 como flechas | Estimación | La resta de las dos anteriores, como vectores. La tabla de Planck da 565 ± 5 con otro giro del Sol; con sus datos, la misma cuenta da 565,5. El margen es el del giro del Sol, por arriba |
+| De 341 a 400 km/s respecto al fondo a lo largo de 2027, 59 más; de 234 a 263 respecto a la galaxia | Estimación | Cálculo con la órbita de la Tierra, cotejada con astropy. Sin la hora: el giro pone o quita hasta 0,47 km/s |
+| El giro quita el 0,35 % del peso en el ecuador y el 0,20 % en Madrid; el Sol tira con el 0,06 %, y su marea es 1 parte de cada 19 millones | Estimación | Cálculo con el WGS 84 y la constante del Sol |
+| El Sistema Solar cambia de velocidad 7,33 km/s cada millón de años, con un margen de 0,51: 1 parte de cada 42 000 millones del peso | Referencia | Klioner y otros (Gaia EDR3, 2021), leído. El margen es el del azar |
+| Con una vuelta cada 1 h 24 min no se pesaría en el ecuador; con 2 h, el giro quitaría el 29 % del peso en Madrid | Estimación | Un modelo de la exposición: una Tierra rígida, con la forma y la gravedad de hoy. La nota lo dice |
+
+Lo que afirma sin dar cifra: que no hay una referencia quieta «de verdad»; que Madrid gira más deprisa que un avión de pasajeros; que lo que cae contigo no te empuja; y que 1 h 24 min es lo que tardaría un satélite a ras de suelo.
+
+`notas-check.js` lleva tecleado lo que da un programa independiente para cada cifra (`QUIETO`), y mira además los enlaces de la nota, los meses en que cae cada extremo y que su figura lleve sus cinco flechas y sus rótulos.
+
+La figura, «suma», pone las dos flechas grandes a la misma escala dos veces: una detrás de otra en línea recta, como si fueran números, y de punta a cola en el plano que las contiene, con la flecha que cierra el triángulo. Las fuentes se citan por su revista y su año, que van de memoria de los listados de arXiv donde se leyeron.
+
 ## Cómo escribir una nota nueva
 
 1. En `notas-data.js`, una entrada al principio de `NOTAS` (van de la más reciente a la más antigua): `id`, `expo`, `fecha`, `slug` en cada idioma, `enlaces` (al menos `expo`, el del botón final), `figuras` y `cifras`. Si la exposición no declara aún `fuentes` y `da` en `EXPOS`, se añaden: son sus archivos de matemáticas y datos, y los nombres que definen.
@@ -480,3 +502,4 @@ Al revisar una nota ya publicada se le pone `cambio` con la fecha: va al mapa de
 - La nota del CO₂ se apoya en un presupuesto de carbono que aún es un manuscrito en discusión, y cita por su resumen el artículo de 2017 que critica. Las dos cosas están en sus fuentes; el texto no las repite.
 - La nota de los imperios cuenta desacuerdos entre las fuentes que se leyeron, que son las que se dejaban leer: con las de un especialista en cada lugar habría otros. Lo que no depende de cuáles sean es lo que afirma, que muchos son de definición y que se estrechan al acercarse a hoy.
 - La nota de la mesa da por cálculo lo de los neutrinos, que no tiene medida ni margen a esa energía, y un átomo sin exclusión que es un modelo de algo que no se puede probar. Las dos cosas van dichas en el texto y en su tabla.
+- La nota del sofá da cifras de 2027 (los días de cada extremo) y no cuenta la hora; si todo el dipolo del fondo es movimiento está en debate, y lo dice. Su fecha, 31 de diciembre de 2026.

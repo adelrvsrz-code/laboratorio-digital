@@ -232,6 +232,21 @@ const EXPOS = {
       const orden = ['m', 'g', 'c', 'z', 'sin'], puesto = Object.keys(o).map(k => orden.indexOf(k));
       return VISTAS.includes(v) && puesto.every((n, i) => !i || n > puesto[i - 1]) && Object.keys(o).every(k => Object.prototype.hasOwnProperty.call(admite, k) && admite[k](o[k]));
     } },
+  sofa: { rutas: { es: 'sin-moverte-del-sofa/', en: 'en/without-leaving-the-sofa/' }, tinte: '#ff9a6a',
+    fuentes: ['../sofa/sofa-fis.js', '../sofa/sofa-data.js'], da: ['SOFA', 'VISTAS', 'TIERRA', 'ORBITA', 'C', 'ANO', 'GALACTICA', 'GRANDES', 'CENTRO', 'DEBATE', 'GRUPO', 'GAIA', 'VUELTAS', 'REFS', 'LUGARES_MAS', 'INICIAL'],
+    modulos: { PARTES: '../sofa/sofa-partes.js' },
+    /* la sala y, tras «&», lo suyo, en el orden en que lo escribe la página: en la 1, r (respecto a qué) y dia (el día del año, de 1 a 365;
+       sin él, la fecha es la de hoy); en la 2, v (los minutos que tarda la Tierra en dar una vuelta, en una casilla de su mando); y en las
+       dos, lugar: uno de «La misma Luna» (PARTES los da) o uno de los dos de aquí */
+    vale: ({ SOFA, VISTAS, TIERRA, VUELTAS, REFS, LUGARES_MAS, INICIAL, PARTES }, h) => {
+      const [v, ...resto] = h.split('&'), o = Object.create(null), lugares = PARTES.vecinas('es').lugares.concat(LUGARES_MAS).map(l => l.id);
+      for (const kv of resto) { const i = kv.indexOf('='), k = kv.slice(0, i); if (i < 1 || k in o) return false; o[k] = kv.slice(i + 1); }
+      const minutos = VUELTAS.map((m, i) => String(m === null ? Math.round((i ? SOFA.vueltaSinPeso(TIERRA) : SOFA.vuelta(TIERRA)) / 60) : m)).slice(1);
+      const admite = { lugar: x => x !== INICIAL.lugar && lugares.includes(x) };
+      if (v === 'flechas') Object.assign(admite, { r: x => x !== INICIAL.r && REFS.some(r => r.id === x), dia: x => /^[1-9]\d{0,2}$/.test(x) && +x <= 365 }); else admite.v = x => minutos.includes(x);
+      const orden = ['r', 'dia', 'v', 'lugar'], puesto = Object.keys(o).map(k => orden.indexOf(k));
+      return VISTAS.includes(v) && puesto.every((n, i) => !i || n > puesto[i - 1]) && Object.keys(o).every(k => Object.prototype.hasOwnProperty.call(admite, k) && admite[k](o[k]));
+    } },
 };
 
 /* Rutas públicas de la sección por idioma: el índice, y cada nota en <índice><slug>/. */
@@ -305,6 +320,46 @@ const MEDITERRANEO = {
 const IMPERIO = { antes: 1000, desde: 1500, lejos: 10, corte: 1603 };
 
 const NOTAS = [
+  {
+    id: 'quieto', expo: 'sofa', fecha: '2026-12-31',
+    slug: { es: 'a-que-velocidad-te-mueves-sentado-en-el-sofa', en: 'how-fast-you-are-moving-while-sitting-on-the-sofa' },
+    /* el caso: las escenas de la exposición, con las mismas llamadas que hace ella. giro, la velocidad de un lugar alrededor
+       del eje, en km/h; ano, lo más despacio y lo más deprisa que se va en el año respecto a cada referencia, con su día;
+       big, las flechas grandes (sf, el Sol respecto al fondo; sg, el Sol en la galaxia; gf, la galaxia respecto al fondo) y
+       contra, las dos partes del giro del Sol respecto a la flecha de la galaxia; peso, la parte del peso que quita el giro
+       en un lugar, con la vuelta de verdad o con otra; g, la gravedad en Madrid, con la que se comparan los demás tirones.
+       Las paradas son las del recorrido de la exposición */
+    caso: ({ SOFA, TIERRA, ORBITA, C, ANO, GALACTICA, GRANDES, GAIA, LUGARES_MAS, PARTES }) => {
+      const lat = id => PARTES.vecinas('es').lugares.concat(LUGARES_MAS).find(l => l.id === id).lat, ano = r => SOFA.alAno(r, GRANDES, ORBITA, GALACTICA), g = SOFA.gravedad(lat('madrid'), TIERRA);
+      return { lat, g, giro: id => SOFA.giro(lat(id), TIERRA) * 3.6, sol: ano('sol'), galaxia: ano('galaxia'), fondo: ano('fondo'), big: SOFA.grandes(GRANDES), contra: SOFA.contra(GRANDES),
+        peso: (id, T) => SOFA.partePeso(lat(id), TIERRA, T), sin: SOFA.vueltaSinPeso(TIERRA), tira: SOFA.tiraSol(ORBITA) / g, marea: SOFA.mareaSol(ORBITA, TIERRA) / g, gaia: SOFA.porMillon(GAIA.a, ANO) / g,
+        aberr: SOFA.aberracion(ORBITA.nasa.media, C), hora: SOFA.giro(0, TIERRA) / 1e3 };
+    },
+    /* expo: la exposición como se abre, respecto al fondo y en la fecha de hoy; giro y ecuador, respecto al eje; sol,
+       galaxia, diciembre y junio, los días del año en que se va más deprisa o más despacio respecto a cada referencia;
+       noto, dos y sinpeso, la sala 2 con la vuelta de verdad, con la de dos horas y con la que deja sin peso en el ecuador */
+    enlaces(x) {
+      const k = this.caso(x), min = Math.round(k.sin / 60);
+      return { expo: 'flechas', giro: 'flechas&r=eje', ecuador: 'flechas&r=eje&lugar=ecuador', sol: 'flechas&r=sol&dia=' + k.sol.max[1], galaxia: 'flechas&r=galaxia&dia=' + k.galaxia.max[1],
+        diciembre: 'flechas&dia=' + k.fondo.max[1], junio: 'flechas&dia=' + k.fondo.min[1], noto: 'noto', dos: 'noto&v=120', sinpeso: 'noto&v=' + min + '&lugar=ecuador' };
+    },
+    figuras: ['suma'],
+    cifras(x) {
+      const k = this.caso(x), dos = v => Number(v.toPrecision(2)), n0 = v => [Math.round(v), 'num', 0], G = x.GRANDES, gal = Math.round(x.SOFA.modulo(k.big.gf)), fMax = Math.round(k.fondo.max[0]), fMin = Math.round(k.fondo.min[0]);
+      return {
+        ejeMad: n0(k.giro('madrid')), ejeEc: n0(k.giro('ecuador')),                                          /* el giro, en km/h */
+        orbMedia: [x.ORBITA.nasa.media, 'num', 2], orbMax: [x.ORBITA.nasa.max, 'num', 2], orbMin: [x.ORBITA.nasa.min, 'num', 2], aberr: [k.aberr, 'num', 1],   /* la órbita, como la da la hoja de la NASA, y la luz inclinada */
+        sol: n0(G.sol[1]), solM: n0(G.margen), regiones: n0(x.CENTRO.regiones),                             /* el giro del Sol */
+        beta: [G.beta[0], 'pct', 2], fondoSol: [G.fondo[0], 'num', 2], fondoM: [G.fondoMargen[0], 'num', 2],   /* el Sol respecto al fondo */
+        gal: n0(gal), suma: n0(gal + G.sol[1]), redondo: n0(G.fondo[0]), angulo: n0(k.contra.angulo), contra: n0(k.contra.contra), traves: n0(k.contra.traves),   /* la galaxia: la suma de los módulos sale de las dos cifras como se dicen */
+        fMax: n0(fMax), fMin: n0(fMin), baja: n0(fMax - fMin), gMax: n0(k.galaxia.max[0]), gMin: n0(k.galaxia.min[0]), hora: [k.hora, 'num', 2],   /* a lo largo del año: lo que baja sale de los dos extremos como se dicen */
+        pesoEc: [k.peso('ecuador'), 'pct', 2], pesoMad: [k.peso('madrid'), 'pct', 2], tiraSol: [k.tira, 'pct', 2], marea: [dos(1 / k.marea), 'cuenta'],   /* lo que se nota */
+        gaia: [x.GAIA.a, 'num', 2], gaiaM: [x.GAIA.margen, 'num', 2], galUno: [dos(1 / k.gaia), 'cuenta'],
+        dosH: [k.peso('madrid', 7200), 'pct', 0], sinH: n0(Math.floor(k.sin / 3600)), sinMin: n0(Math.round(k.sin / 60) % 60),      /* el día más corto */
+        cuasares: [x.DEBATE.cuasares / 1e6, 'num', 2], debAno: [x.DEBATE.ano, 'ano'], sigmas: [x.DEBATE.sigmas, 'num', 1],          /* lo que está en debate */
+      };
+    },
+  },
   {
     id: 'mesa', expo: 'atomo', fecha: '2026-12-30',
     slug: { es: 'por-que-no-atraviesas-la-mesa-si-los-atomos-estan-casi-vacios', en: 'why-you-do-not-fall-through-the-table-if-atoms-are-almost-empty' },

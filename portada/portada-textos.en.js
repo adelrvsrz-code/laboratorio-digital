@@ -10,6 +10,7 @@ const T = {
   },
 
   frases: {
+    'sofa': 'Choose what you move relative to, from the ground to the oldest light, and add the arrows.',
     'atomo': 'Throw neutrinos, X-rays or your hand at a lead wall and see how much of each gets through.',
     'mirada': 'Step back and see which Earth reaches each place today, and the mirror it takes to see it.',
     'humedad': 'Heat a sealed box and watch the humidity fall though not a drop gets out.',

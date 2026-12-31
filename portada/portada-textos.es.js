@@ -14,6 +14,7 @@ const T = {
   },
 
   frases: {
+    'sofa': 'Elige respecto a qué te mueves, del suelo al fondo de microondas, y suma las flechas.',
     'atomo': 'Lanza neutrinos, rayos X o tu mano contra un muro de plomo y mira cuánto pasa de cada uno.',
     'mirada': 'Aléjate y mira qué Tierra llega hoy a cada sitio, y qué espejo haría falta para verla.',
     'humedad': 'Calienta una caja cerrada y mira bajar la humedad sin que salga ni una gota.',
