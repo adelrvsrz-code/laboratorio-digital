@@ -247,6 +247,28 @@ const EXPOS = {
       const orden = ['r', 'dia', 'v', 'lugar'], puesto = Object.keys(o).map(k => orden.indexOf(k));
       return VISTAS.includes(v) && puesto.every((n, i) => !i || n > puesto[i - 1]) && Object.keys(o).every(k => Object.prototype.hasOwnProperty.call(admite, k) && admite[k](o[k]));
     } },
+  gravedad: { rutas: { es: 'cuanto-hay-que-apretar/', en: 'en/how-hard-to-squeeze/' }, tinte: '#ffd166',
+    fuentes: ['../gravedad/gravedad-fis.js'], da: ['GRAV'],
+    modulos: { PARTES: '../gravedad/gravedad-partes.js' },
+    /* la sala y, tras «&», lo suyo, en el orden en que lo escribe la página: en la 2, o (el objeto elegido); y en las dos, la bola: m (su
+       masa: el id de un objeto, o los soles que tiene, escritos como los escribe la página y en una casilla de su mando) y su tamaño, que es t
+       (dentro, 1.5 o 1.125) o a (su ancho en metros, con seis cifras como mucho). Los datos, que leen los de otras tres exposiciones, los da
+       PARTES */
+    vale: ({ PARTES }, h) => {
+      const { VISTAS, OBJETOS, MANDOS, PARADAS, INICIAL, K } = PARTES.todo('es'), [v, ...resto] = h.split('&'), o = Object.create(null);
+      for (const kv of resto) { const i = kv.indexOf('='), k = kv.slice(0, i); if (i < 1 || k in o) return false; o[k] = kv.slice(i + 1); }
+      const obj = id => OBJETOS.find(x => x.id === id), casillas = [];
+      for (let i = 0; i <= Math.round((MANDOS.lm1 - MANDOS.lm0) / MANDOS.dm); i++) { const lm = MANDOS.lm0 + i * MANDOS.dm; if (!OBJETOS.some(x => Math.abs(Math.log10(x.gm / K.gmSol) - lm) < MANDOS.dm / 2)) casillas.push(String(Number((10 ** lm).toPrecision(4)))); }
+      const de = 'm' in o ? obj(o.m) : obj(INICIAL.m), num = x => /^\d+(\.\d+)?(e[+-]?\d+)?$/.test(x) && String(Number(x)) === x;
+      const admite = {
+        m: x => x !== INICIAL.m && (!!obj(x) || casillas.includes(x)),
+        t: x => !('a' in o) && (x === 'dentro' ? !(de && !de.R) : x === String(PARADAS.foton) || x === String(PARADAS.limite)),
+        a: x => num(x) && +x >= 1e-6 && +x <= 1e27 && Number((+x).toPrecision(6)) === +x && (!!de || +x !== Number((2 * obj(INICIAL.m).R).toPrecision(6))),
+      };
+      if (v === 'existe') admite.o = x => x !== INICIAL.o && !!obj(x);
+      const orden = ['o', 'm', 't', 'a'], puesto = Object.keys(o).map(k => orden.indexOf(k));
+      return VISTAS.includes(v) && puesto.every((n, i) => !i || n > puesto[i - 1]) && Object.keys(o).every(k => Object.prototype.hasOwnProperty.call(admite, k) && admite[k](o[k]));
+    } },
 };
 
 /* Rutas públicas de la sección por idioma: el índice, y cada nota en <índice><slug>/. */

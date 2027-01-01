@@ -49,7 +49,7 @@ const T = {
     'm.obj': 'Masa de',
     'm.obj.otra': 'otra',
     'm.atajos': 'Atajos',
-    'm.real': 'Su tamaño de verdad',
+    'm.real': 'A su tamaño',
     'm.real.no': 'Esta masa no es la de ningún objeto de la lista: no tiene un tamaño de verdad.',
     'm.real.ya': 'Ya está a su tamaño de verdad.',
     'm.lect': 'Lecturas',

@@ -612,14 +612,14 @@ function montarControles() {
   $('#notas').innerHTML = NOTAS.map(o => { const t = T.notas[o.id], z = T.cert[o.z]; return `<article class="nota"><h3>${esc(prose(t.n))}</h3><span class="cz"><b>${esc(z[0])}</b>${esc(z[1])}</span><p>${esc(prose(t.d))}</p></article>`; }).join('');
   for (const el of $$('#d-help p:not(.errores):not(.lee), #d-help dd')) el.textContent = prose(el.textContent);   /* el aviso de errores y los enlaces a otras exposiciones llevan un enlace */
 }
-/* Los rótulos que cambian junto a un mando (el ancho, la masa y los dos nombres) ocupan siempre el ancho del más largo: si
-   no, el mando cambiaría de tamaño bajo el dedo. Se miden con la letra de cada uno, y otra vez cuando llega la tipografía.
-   Del ancho se mide una muestra: tres cifras distintas en cada potencia de diez, que dan todas las formas en que se
-   escribe. */
+/* Los dos nombres que cambian junto a un mando (el del objeto cuya masa se ha puesto y el del elegido en la sala 2) ocupan
+   siempre el ancho del más largo: si no, los botones de al lado cambiarían de sitio bajo el dedo. Se miden con la letra de
+   cada uno, y otra vez cuando llega la tipografía. Lo que marcan los dos deslizadores no hace falta medirlo: va en su propio
+   renglón, encima del suyo. */
 let medidas = '';
 function salidas() {
   const letra = el => { const c = getComputedStyle(el); return `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; };
-  const cual = [letra(oTam), letra(oMas), letra(nObj), letra(nSel), document.fonts ? document.fonts.status : ''].join(); if (cual === medidas) return; medidas = cual;
+  const cual = [letra(nObj), letra(nSel), document.fonts ? document.fonts.status : ''].join(); if (cual === medidas) return; medidas = cual;
   /* se mide en la página y no en el lienzo, que no sabe de cifras de ancho fijo: un renglón por rótulo en una caja que no se ve y se quita enseguida, colgada del cuerpo de la página porque la sala del rótulo puede estar cerrada */
   const mide = (el, l) => {
     const c = getComputedStyle(el), caja = document.createElement('span');
@@ -628,9 +628,8 @@ function salidas() {
     for (const s of l) { const r = document.createElement('span'); r.style.display = 'block'; r.textContent = s; caja.appendChild(r); }
     document.body.appendChild(caja); const w = caja.getBoundingClientRect().width; caja.remove(); el.style.minWidth = Math.ceil(w + 1) + 'px';
   };
-  const anchos = [T.ui['tam.dentro']]; for (let e = -4; e <= 24; e++) for (const k of [1.88, 28.8, 888]) anchos.push(prose(largo(k * 10 ** e)));
   const nombres = OBJETOS.map(o => T.obj[o.id].n);
-  mide(oTam, anchos); mide(oMas, MASAS.map(s => prose(s.id ? masaObj(OBJ[s.id]) : masa(s.gm)))); mide(nObj, nombres.concat(T.ui['m.obj.otra'])); mide(nSel, nombres);
+  mide(nObj, nombres.concat(T.ui['m.obj.otra'])); mide(nSel, nombres);
 }
 /* pone en los controles lo que dice el estado */
 function sincronizar() { const E = D.E; rTam.value = D.pos; rMas.value = S.im; sObj.value = E.pre ? E.pre.id : ''; sSel.value = S.o; }
@@ -641,6 +640,8 @@ function sincronizar() { const E = D.E; rTam.value = D.pos; rMas.value = S.im; s
    el titular, con la misma cifra y el mismo nivel. */
 /* <cuentas> */
 let breve = [];
+/* un texto, frase a frase: así la lectura pone las que caben enteras, y no se queda sin ninguna porque no quepan todas */
+const frasesDe = l => l.flatMap(x => prose(x).replace(/([.!?])\s+/g, '$1\n').split('\n'));
 function lectura() {
   const s = [], E = D.E, z = N.calc;
   if (S.vista === 'aprieta') {
@@ -649,7 +650,7 @@ function lectura() {
       const t = cifra(Q.tiempo, v(VAL.centro)); breve = [T.f.titDentroB(t, z)];
       if (E.nat) { s.push(T.f.titAgujero(suj, t, z), T.f.lecAgujero(cifra(Q.largo, v(VAL.horizonte))), T.ui['lec.singularidad']); if (E.ext) s.push(T.ui['lec.medida']); }
       else s.push(T.f.titDentro(suj, t, z), T.f.lecDentro(largo(2 * E.rs)), T.ui['lec.singularidad']);
-      breve = breve.map(prose); return s.map(prose);
+      breve = breve.map(prose); return frasesDe(s);
     }
     const L = E.b.L, peso = razon(T.f.pesas, v(VAL.peso)), hor = () => T.f.lecHor(largo(2 * E.rs), veces(E.q));
     if (L.x > 2 / 3) { const c = cifra(Q.cien, v(VAL.luz)); breve = [T.f.titLuzB(c, z)]; s.push(T.f.titLuz(suj, c, z)); }
@@ -677,7 +678,7 @@ function lectura() {
       else if (g >= 1 / 60) s.push(T.f.lecNota(angulo(L.desvio), peso));
       else s.push(T.f.lecNewton(peso, angulo(L.desvio), cnt(2 * E.q)));
     }
-    breve = breve.map(prose); return s.map(prose);
+    breve = breve.map(prose); return frasesDe(s);
   }
   const o = OBJ[S.o], t = T.obj[o.id], F2 = { b: bola(o.gm, o.R), ext: extremos(o) }, v = f => tres(F2, f), m = masaObj(o, true), zo = N[o.z];
   if (o.R) {
@@ -689,7 +690,7 @@ function lectura() {
     breve = [T.f.titFichaB(t.n, m, a, zo)];
     s.push(T.f.titFichaAgujero(t.n, t.que, m, a, zo), T.f.fichaDens(parecida(VAL.densidad(F2.b) * DENSIDADES.agua)), t.ficha);
   }
-  breve = breve.map(prose); return s.map(prose);
+  breve = breve.map(prose); return frasesDe(s);
 }
 /* Lo que está en el dibujo y no en la lectura ni en los controles, para quien no lo ve. Sala 1: la bola, sus rayos, el
    objeto de al lado y la lista de lecturas, entera y con el nivel de cada una. Sala 2: qué hay en el plano, y dónde está la
@@ -710,7 +711,8 @@ function soloDibujo() {
 }
 /* </cuentas> */
 /* La lectura tiene el alto fijo y no se corta a media frase: detrás del titular van, por orden, las frases que caben
-   enteras; si no cabe ni el titular, la breve, y si tampoco, nada: lo que diría está en el dibujo. Para quien usa un lector
+   enteras, hasta la primera que no quepa (cada una cuenta con la anterior, y saltarse una dejaría a la siguiente sin
+   sentido); si no cabe ni el titular, la breve, y si tampoco, nada: lo que diría está en el dibujo. Para quien usa un lector
    de pantalla no se pierde nada: lo que no está en la lectura, porque no cabe o porque solo lo dice el dibujo, va detrás de
    ella en un párrafo que no se ve (#lec-mas), sin repetir nada; y si el recorrido la retira, va ahí entera. */
 let frases = [''], dibujadas = [];
@@ -719,7 +721,7 @@ function ajustarLectura() {
   let l = frases; escribir(l);
   if (sobra()) {
     l = [frases[0]];
-    for (const f of frases.slice(1)) { escribir(l.concat(f)); if (!sobra()) l = l.concat(f); }
+    for (const f of frases.slice(1)) { escribir(l.concat(f)); if (sobra()) break; l = l.concat(f); }
     escribir(l);
     if (sobra()) { l = []; for (const b of breve.concat('')) { escribir([b]); if (!sobra()) break; } }
   }
