@@ -208,6 +208,10 @@ for (const m of tpl.matchAll(/<dialog\b([^>]*)>/g)) if (!/\saria-label="\{\{t:[^
 if (!/<div class="[^"]*" id="atajos" role="group" aria-label="\{\{t:[^{}]+\}\}">/.test(tpl)) fail('la plantilla debe dar nombre al grupo de los atajos');
 for (const k of ['no', 'ya']) if (!new RegExp('<p class="sr" id="n-real-' + k + '" hidden>\\{\\{t:m\\.real\\.' + k + '\\}\\}</p>').test(tpl)) fail('lo apagado debe decir por qué lo está: falta el texto', 'm.real.' + k);
 if (!/setAttribute\('aria-describedby', 'n-real-' \+ por\)/.test(app)) fail('lo apagado debe decir por qué lo está: el botón del tamaño de verdad no enlaza su texto');
+/* Los números se escriben con las funciones de base-fmt.js. En la lógica, toFixed y toPrecision solo redondean (dentro de
+   Number(…)) o hacen la clave de una caché: ninguno sale a la vista */
+{ const resto = app.replace(/Number\([^()]*\.to(?:Fixed|Precision)\([^()]*\)\)/g, '').replace(/const clave = [^;\n]*;/g, ''), m = /[^\n]*(?:\.to(?:Fixed|Precision|Exponential|LocaleString)\(|\bIntl\.)[^\n]*/.exec(resto);
+  if (m) fail('gravedad-app.js escribe un número a mano, sin las funciones de base-fmt.js:', m[0].trim().slice(0, 120)); }
 { const cadenas = [...app.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\]|\\.)*)`/g)].map(m => m[1] ?? m[2] ?? m[3]);
   if (cadenas.length < 200) fail('la comprobación ya no encuentra las cadenas de gravedad-app.js:', cadenas.length);
   for (const c of cadenas) {

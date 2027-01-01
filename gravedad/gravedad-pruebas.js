@@ -110,11 +110,12 @@ module.exports = {
     /* Los once objetos a su tamaño, los dos extremos del mando del tamaño con la masa menor, con la mayor y con dos de en
        medio, y la sala 2 con cada objeto: nada da error, no se escribe ninguna cuenta a medias (ni una potencia de diez, que
        la letra del dibujo no trae), la dirección es la que se pidió, y el dibujo dice lo mismo que el texto accesible: el
-       ancho de la bola, con su nivel si es el de un objeto, y cuántos de los veinte rayos escapan y cuántos vuelven */
+       ancho de la bola, con su nivel si es el de un objeto, cuántos de los veinte rayos escapan y cuántos vuelven, y el
+       nombre y la medida del objeto de al lado */
     'ninguna escena da error, y el dibujo dice lo que el texto accesible': t => Promise.all([t.MOVIL, BAJO, t.MESA].map(m => t.usa(m, { hash: 'existe', calma: true }, async p => {
       await apunta(p); const donde = ' a ' + mide(m), ids = await p.eval(() => [...document.querySelectorAll('#s-sel option')].map(o => o.value));
       t.exige(ids.length === 11 && ids[0] === 'luna' && ids[10] === 'm87', 'la lista no trae los once objetos, de la Luna a M87*' + donde + ': ' + ids.join(), p);
-      const x = await p.eval(() => { const P = BASEFMT(T.lang).prose; return { todos: P(T.ui['mas.todos']), ninguno: P(T.ui['mas.ninguno']), disco: P(T.f.masDisco('§')).split('§')[0], cruz: T.ui['cv.tubola'], nombres: Object.fromEntries(Object.keys(T.obj).map(k => [k, T.obj[k].n])) }; });
+      const x = await p.eval(() => { const P = BASEFMT(T.lang).prose; return { todos: P(T.ui['mas.todos']), ninguno: P(T.ui['mas.ninguno']), disco: P(T.f.masDisco('§')).split('§')[0], cruz: T.ui['cv.tubola'], vecino: P(T.f.masVecino('§', '¶')).split('§')[0], nombres: Object.fromEntries(Object.keys(T.obj).map(k => [k, T.obj[k].n])) }; });
       const mira = async (aqui, hash) => {
         const son = await pintado(t, p, hash), e = await lee(p);
         t.exige(!p.errores.length, 'da un error' + aqui + ': ' + p.errores.slice(0, 2).join(' | '), p);
@@ -134,6 +135,8 @@ module.exports = {
         const dice = await p.eval((sale, cae) => BASEFMT(T.lang).prose(T.f.masRayos(sale + cae, sale, cae)), sale, cae);
         if (dentro) t.exige(sale + cae === 0 && e.resto.includes(limpia(x.disco)), `dentro del horizonte se pintan ${sale + cae} rayos, o no se dice que es un disco negro` + aqui, p);
         else t.exige(sale + cae === 20 && e.resto.includes(limpia(cae === 0 ? x.todos : sale === 0 ? x.ninguno : dice)), `el dibujo pinta ${sale} rayos que escapan y ${cae} que vuelven, y el texto accesible dice otra cosa` + aqui + ': ' + e.resto.slice(0, 260), p);
+        /* el objeto de al lado: si el texto accesible lo nombra es que está dibujado, y el dibujo escribe su nombre y su medida */
+        if (e.resto.includes(limpia(x.vecino))) t.exige(son.some(s => s.length > 5 && e.resto.includes(limpia(x.vecino) + ' ' + limpia(s))), 'el dibujo no escribe el nombre del objeto de al lado, que el texto accesible sí dice' + aqui + ': ' + son.join(' | '), p);
         return e;
       };
       for (const id of ids) { const e = await bola(` con ${id} a su tamaño` + donde, 'aprieta' + (id === 'tierra' ? '' : '&m=' + id)); t.exige(e.obj === id && e.real.apagado, `con ${id} a su tamaño, la lista no lo dice o el botón de su tamaño no se apaga` + donde, p); }
@@ -155,8 +158,9 @@ module.exports = {
        (el de una bola que se ha elegido con el mando no lo lleva: es lo que se ha puesto), y con sus dos extremos si el
        objeto está medido. Cada lectura de la lista, que se escribe con su nombre y su nivel o no se escribe: son las primeras
        de la ventana de las lecturas, por su orden, y en la ventana están todas con el suyo. Y el titular, que lleva el suyo
-       también cuando queda en su versión breve. En la sala 2, el titular de la ficha */
-    'la certeza, junto a la cifra del dibujo y en la ventana de las lecturas': t => Promise.all(TAMANOS(t).map(m => t.usa(m, { hash: 'existe', calma: true }, async p => {
+       también cuando queda en su versión breve. En la sala 2, el titular de la ficha, también en el móvil más bajo que hay
+       (320 × 454), donde la de Sagitario A* solo cabe en su versión más breve */
+    'la certeza, junto a la cifra del dibujo y en la ventana de las lecturas': t => Promise.all([...TAMANOS(t), { ancho: 320, alto: 454, dedo: true }].map(m => t.usa(m, { hash: 'existe', calma: true }, async p => {
       await apunta(p); const N = await p.eval(() => T.nivel), irse = await p.eval(() => T.lect.irse.n);
       for (const [hash, nivel, dos, cuantas] of [['aprieta', 'ref', false, 9], ['aprieta&m=sol', 'ref', false, 9], ['aprieta&m=j0740', 'med', true, 9], ['aprieta&m=siriob', 'med', true, 9], ['aprieta&t=1.125', '', false, 9], ['aprieta&m=sol&a=30000', '', false, 9], ['aprieta&t=dentro', '', false, 6], ['aprieta&m=cygx1', 'med', true, 6]]) {
         const son = await escrito(t, p, hash), e = await lee(p), donde = `a ${mide(m)}, en #${hash}`, ancho = await rotuloAncho(p, son), filas = await ventana(t, p);
@@ -255,8 +259,9 @@ module.exports = {
 
     /* La lupa va en lo oscuro, por debajo de la recta del horizonte: no tapa ningún objeto del plano ni el cerco del elegido
        (11 px desde su centro). En las pantallas bajas se hace más baja o más pequeña, o no se pone; donde hay sitio de
-       sobra, está. Ningún barrido de rótulos lo ve: un punto no es un rótulo */
-    'la lupa no tapa ningún objeto del plano': t => Promise.all([...TAMANOS(t), { ancho: 844, alto: 390, dedo: true }, { ancho: 488, alto: 600, dedo: true }, { ancho: 600, alto: 480, dedo: false }, { ancho: 1024, alto: 560, dedo: false }].map(m => t.usa(m, { hash: 'existe&o=sgra', calma: true }, async p => {
+       sobra, está, y también en un móvil estrecho y alto (360 × 700), donde ocupa algo más de la mitad del ancho del plano.
+       Ningún barrido de rótulos lo ve: un punto no es un rótulo */
+    'la lupa no tapa ningún objeto del plano': t => Promise.all([...TAMANOS(t), { ancho: 844, alto: 390, dedo: true }, { ancho: 360, alto: 700, dedo: true }, { ancho: 488, alto: 600, dedo: true }, { ancho: 600, alto: 480, dedo: false }, { ancho: 1024, alto: 560, dedo: false }].map(m => t.usa(m, { hash: 'existe&o=sgra', calma: true }, async p => {
       await apunta(p); await asentada(t, p); await fotograma(p); const donde = ' a ' + mide(m), { son } = await puntos(p), caja = await lupaDe(p);
       t.exige(son.length === 11, 'en el plano no están los once objetos' + donde + ': ' + son.length, p);
       if (caja) {
@@ -264,7 +269,7 @@ module.exports = {
         t.exige(!tapa.length, `la lupa tapa ${tapa.length} de los objetos del plano, o su cerco,` + donde + ': ' + JSON.stringify(caja.map(Math.round)), p);
         t.exige(w >= 170 && h >= 104, 'la lupa es más pequeña de lo que se lee' + donde + ': ' + JSON.stringify(caja.map(Math.round)), p);
       }
-      if (m === t.MOVIL || m === t.MESA || m.ancho === 768) t.exige(!!caja, 'con sitio de sobra, no hay lupa' + donde, p);
+      if (m === t.MOVIL || m === t.MESA || m.ancho === 768 || m.ancho === 360) t.exige(!!caja, 'con sitio de sobra, no hay lupa' + donde, p);
     }))),
 
     /* El dibujo entero es un mando. En la sala 1, arrastrar de lado cambia el tamaño, y un toque sin arrastrar, nada. En la

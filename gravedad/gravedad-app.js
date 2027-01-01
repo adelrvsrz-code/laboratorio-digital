@@ -599,12 +599,13 @@ function dibExiste() {
    rectas del horizonte, de 9/8 y de 1,5 veces. Solo si hay sitio: lo que enseña está también en la ficha de cada una.
    Va entera en lo oscuro, por debajo de la recta del horizonte: sobre la recta están los agujeros negros, con su cerco
    cuando se eligen, y por encima todo lo demás, y la lupa no tapa nada de eso. Si con su forma no cabe ahí, se hace más
-   baja, y después más pequeña; por debajo de 170 × 104, o de lo que ocupa su título, no se pone. */
+   baja, y después más pequeña; por debajo de 170 × 104, o de lo que ocupa su título, no se pone. Ocupa algo menos de la
+   mitad del ancho del plano; en un móvil estrecho, donde eso no llega a su ancho mínimo, hasta seis décimas. */
 function lupa(l, t, r, b, X, Y) {
-  const w = r - l, h = b - t; if (w < 300 || h < 210) return;
+  const w = r - l, h = b - t; if (h < 210) return;
   fuente(11, 600); const min = Math.max(170, Math.ceil(ancho(T.ui['cv.lupa'])) + 16), bajo = lw => Math.max(104, Math.round(lw * .5));
   const holgura = 13 * Math.hypot(1, (Y(LHOR + 1) - Y(LHOR)) / (X(1) - X(0))), recta = x => Y(LHOR + MAPA.x0 + (x - l) / w * (MAPA.x1 - MAPA.x0));
-  let lw = Math.round(Math.min(250, w * .47, (h - 20) * 1.1)), lh = Math.round(lw * .74);
+  let lw = Math.round(Math.min(250, Math.max(w * .47, Math.min(min, w * .6)), (h - 20) * 1.1)), lh = Math.round(lw * .74);
   const libre = () => recta(r - 4 - lw) + holgura <= b - 6 - lh;
   while (!libre() && lh > bajo(lw)) lh--;
   while (!libre() && lw >= min) { lw -= 2; lh = bajo(lw); }
