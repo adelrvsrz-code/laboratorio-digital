@@ -248,14 +248,14 @@ function lecturasDe(E) {
     else if (c.id === 'irse') { val = cifra(Q.vel, v(VAL.irse)); d = E.ext ? T.ui['d.irse'] : T.f.dIrse(pct(L.beta)); }
     else if (c.id === 'centro') val = cifra(Q.tiempo, v(VAL.centro));
     else if (c.id === 'reloj') {
-      if (L.lento < 2) { val = cifra(Q.tiempo, v(VAL.atraso)); d = T.ui['d.reloj']; } else { val = T.f.vLento(cifra(Q.veces, v(VAL.lento))); d = T.ui['d.reloj.lento']; }
+      if (L.lento < 2) { val = T.f.vAtraso(cifra(Q.tiempo, v(VAL.atraso))); d = T.ui['d.reloj']; } else { val = T.f.vLento(cifra(Q.veces, v(VAL.lento))); d = T.ui['d.reloj.lento']; }
     } else if (c.id === 'roza') {
       if (L.desvio === null) { const gira = L.x === 2 / 3; val = T.ui[gira ? 'v.gira' : 'v.cae']; d = T.ui[gira ? 'd.roza.gira' : 'd.roza.cae']; } else { val = cifra(Q.angulo, v(VAL.roza)); d = T.ui['d.roza']; }
     } else if (c.id === 'marea') { val = razon(T.f.vMarea, v(VAL.marea)); if (E.dentro) n = t.nd; }
     else if (c.id === 'densidad') { val = razon(T.f.vDens, v(VAL.densidad)); d = T.f.dDens(parecida(VAL.densidad(E.b) * DENSIDADES.agua)); }
     else if (c.id === 'horizonte') val = cifra(Q.largo, v(VAL.horizonte));
-    else if (c.id === 'lejos') { val = razon(T.f.vMarea, v(b => GRAV.tiron(b.gm, lj[2]) / G0)); d = T.f.dLejos(T.lejos[lj[1]]); }
-    l.push({ id: c.id, n, z: c.z, v: val, d });
+    else if (c.id === 'lejos') { val = razon(T.f.vMarea, v(b => GRAV.tiron(b.gm, lj[2]) / G0)); n = T.f.nLejos(T.lejos[lj[1]]); }
+    l.push({ id: c.id, n, z: c.z, v: val, d, largo: c.id === 'lejos' });
   }
   return l;
 }
@@ -369,14 +369,18 @@ function centrado(s, x, y, o) {
   return escribe(s, clamp(x, z[0] + w / 2 + 3, Math.max(z[0] + w / 2 + 3, z[2] - w / 2 - 3)), y, { ...o, al: 'center' });
 }
 const disco = (x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); };
-/* Los iconos de «Órdenes de magnitud» llegan como SVG: cada uno se pasa a imagen la primera vez que hace falta */
+/* Los iconos de «Órdenes de magnitud» llegan como SVG, en un cuadro de 100 unidades: cada uno se pasa a imagen la primera
+   vez que hace falta, con MARCO unidades más por cada lado, para que el resplandor de una estrella o el disco de un agujero
+   negro, que se salen del cuadro, no queden cortados en línea recta. */
+const MARCO = 40;
 const ICONOS = Object.create(null);
 function icono(o) {
   let i = ICONOS[o.id];
   if (!i) {
     i = ICONOS[o.id] = { img: new Image(), ok: false };
     i.img.onload = () => { i.ok = true; S.dirty = true; };
-    i.img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(o.svg.replace('<svg ', '<svg width="200" height="200" '));
+    const lado = 100 + 2 * MARCO;
+    i.img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(o.svg.replace('<svg viewBox="0 0 100 100" ', `<svg width="${2 * lado}" height="${2 * lado}" viewBox="${-MARCO} ${-MARCO} ${lado} ${lado}" `));
   }
   return i;
 }
@@ -402,8 +406,9 @@ function dibAprieta() {
   ctx.save(); ctx.beginPath(); ctx.rect(zona[0] - 2, zona[1], zona[2] - zona[0] + 4, zona[3] - zona[1]); ctx.clip();
   /* el de al lado */
   if (par) {
-    const lado = 2 * Rp * par.s / E.ancho, y0 = cy + Rp - lado, i = icono(par);
-    if (i.ok && lado >= 7) { ctx.globalAlpha = .92; ctx.drawImage(i.img, x0, y0, lado, lado); ctx.globalAlpha = 1; }
+    /* a la escala de la bola y apoyado donde ella: lado es lo que mide el objeto; caja, el cuadro de su icono */
+    const lado = 2 * Rp * par.s / E.ancho, caja = lado * 100 / par.u, k = caja / 100, i = icono(par);
+    if (i.ok && lado >= 7) { ctx.globalAlpha = .92; ctx.drawImage(i.img, x0 + lado / 2 - (50 + MARCO) * k, cy + Rp - lado / 2 - (50 + MARCO) * k, (100 + 2 * MARCO) * k, (100 + 2 * MARCO) * k); ctx.globalAlpha = 1; }
     else { const r = Math.max(2, lado / 2); ctx.fillStyle = TENUE; disco(x0 + r, cy + Rp - r, r); ctx.fill(); }
   }
   /* la bola, o el horizonte si ya está dentro */
@@ -462,22 +467,23 @@ function dibAprieta() {
   }
 }
 /* La lista de lecturas. A un lado, con los nombres en una columna y lo que valen en otra; si una no cabe en un renglón, en
-   dos. Por encima del dibujo, los renglones que se le han dado, con las primeras que quepan. Una lectura sin su nivel no
-   se escribe. */
+   dos (y siempre en dos la de nombre largo, que dice a qué distancia se mide: no ensancha la columna de las demás). Por
+   encima del dibujo, los renglones que se le han dado, con las primeras que quepan. Una lectura sin su nivel no se
+   escribe. */
 function lista() {
-  const o = L1, [x0, y0, x1, y1] = o.lista, px = o.px, zona = [x0 - 3, y0 - 3, x1 + 3, y1 + 3], filas = D.lect.map(r => ({ n: r.n, v: prose(r.v), z: T.f.cvNivel(N[r.z]) }));
-  fuente(px); const col = o.lado ? Math.max(...filas.map(r => ancho(r.n))) + 12 : 0;
+  const o = L1, [x0, y0, x1, y1] = o.lista, px = o.px, zona = [x0 - 3, y0 - 3, x1 + 3, y1 + 3], filas = D.lect.map(r => ({ n: prose(r.n), v: prose(r.v), z: T.f.cvNivel(N[r.z]), largo: r.largo }));
+  fuente(px); const col = o.lado ? Math.max(...filas.filter(r => !r.largo).map(r => ancho(r.n))) + 12 : 0;
   let y = y0 + px + 2, n = 0;
   for (const r of filas) {
     if (y > y1 - 2) break;
     fuente(px); const wN = ancho(r.n); fuente(px, 600); const wV = ancho(r.v); fuente(px - 1); const wZ = ancho(r.z), xV = x0 + (o.lado ? col : wN + 8);
-    if (xV + wV + 7 + wZ <= x1) {
+    if (!(o.lado && r.largo) && xV + wV + 7 + wZ <= x1) {
       escribe(r.n, x0, y, { px, col: TENUE, zona }); escribe(r.v, xV, y, { px, peso: 600, zona }); escribe(r.z, xV + wV + 7, y, { px: px - 1, col: TENUE, zona });
       y += o.fila; n++;
     } else if (o.lado && y + px + 4 <= y1 - 2 && wV <= x1 - x0 && wN + 7 + wZ <= x1 - x0) {
       escribe(r.n, x0, y, { px, col: TENUE, zona }); escribe(r.z, x0 + wN + 7, y, { px: px - 1, col: TENUE, zona }); escribe(r.v, x0, y + px + 4, { px, peso: 600, zona });
       y += o.fila + px + 4; n++;
-    } else if (o.lado) break;
+    }
   }
   if (o.lado && n < filas.length && y <= y1 - 2) escribe(T.ui['cv.mas'], x0, y, { px: px - 1, col: TENUE, zona });
 }

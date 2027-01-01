@@ -3,7 +3,7 @@
    en el HTML. La exposición no copia nada de otras: lo lee de sus archivos al ensamblar.
      vecinas(lang)   lo que toma de otras tres:
                        esc      el catálogo de «Órdenes de magnitud» que se puede poner al lado de una bola, de menor a mayor:
-                                [{ id, n, s, svg }], con su nombre en ese idioma, su tamaño en metros y su icono, hecho con
+                                [{ id, n, s, u, svg }], con su nombre en ese idioma, su tamaño en metros y su icono, hecho con
                                 el generador de aquella exposición
                        tam      el tamaño, allí, de lo que aquí es un objeto o una medida: { luna, marte, tierra, jupiter, sol, humano }
                        tierra   gm, su constante de gravitación, y lg, lo que atrasa un reloj al nivel del mar frente a uno
@@ -28,6 +28,23 @@ const idioma = (prefijo, lang) => fs.existsSync(aqui(`../${prefijo}/${prefijo}-t
    o más que el de la mayor no sale nunca. */
 const FUERA = ['tierra-luna', 'ua', 'dia-luz', 'pixel', 'marianas', 'barrera'], DESDE = 2.5e-5, HASTA = 1e14;
 const TAM = ['luna', 'marte', 'tierra', 'jupiter', 'sol', 'humano'];
+/* Un icono se dibuja en un cuadro de 100 unidades, y el tamaño del objeto es el del cuadro. Los redondos no lo llenan: un
+   planeta, una estrella y un agujero negro son un disco algo menor, con sitio alrededor para su resplandor o su anillo.
+   Aquí el icono va al lado de una bola, a su misma escala, así que hace falta saber cuánto mide ese disco: se lee del
+   propio icono, y si «Órdenes de magnitud» cambia cómo los dibuja, el ensamblado se para. */
+const CUADRO = '<svg viewBox="0 0 100 100" ';
+const DISCO = {
+  planet: /<clipPath id="[^"]+"><circle cx="50" cy="50" r="([\d.]+)"\/><\/clipPath>/,
+  star: /<circle cx="50" cy="50" r="([\d.]+)" fill="url\(#[^)]+\)"\/><\/svg>$/,
+  blackhole: /<circle cx="50" cy="50" r="([\d.]+)" fill="#000"\/>/,
+};
+function unidades(tipo, svg) {
+  if (!svg.startsWith(CUADRO)) throw new Error('un icono de «Órdenes de magnitud» ya no se dibuja en un cuadro de 100 unidades');
+  if (!DISCO[tipo]) return 100;
+  const m = DISCO[tipo].exec(svg), u = m ? 2 * +m[1] : 0;
+  if (!(u >= 80 && u <= 100)) throw new Error('el icono «' + tipo + '» de «Órdenes de magnitud» ya no trae el disco del objeto donde se esperaba');
+  return u;
+}
 
 const _vecinas = Object.create(null);
 function vecinas(lang) {
@@ -35,7 +52,7 @@ function vecinas(lang) {
   const e = cargar(['../base/base-azar.js', '../escalas/escalas-icons.js', '../escalas/escalas-data.js', '../escalas/escalas-textos.' + idioma('escalas', lang) + '.js'], ['ICON', 'OBJECTS', 'T']);
   const objetos = [...e.OBJECTS], de = id => objetos.find(o => o.id === id);
   const esc = objetos.filter(o => o.s >= DESDE && o.s <= HASTA && o.c !== 'fis' && !FUERA.includes(o.id)).sort((a, b) => a.s - b.s)
-    .map(o => ({ id: o.id, n: e.T.obj[o.id].n, s: o.s, svg: e.ICON.make(o.i) }));
+    .map(o => { const svg = e.ICON.make(o.i); return { id: o.id, n: e.T.obj[o.id].n, s: o.s, u: unidades(o.i[0], svg), svg }; });
   if (esc.length < 40 || esc.some(o => !/^[a-z0-9-]+$/.test(o.id) || typeof o.n !== 'string' || !o.n || !(o.s > 0) || !/^<svg /.test(o.svg))) throw new Error('«Órdenes de magnitud» ya no da su catálogo, con el nombre, el tamaño y el icono de cada objeto');
   const tam = {}; for (const id of TAM) { const o = de(id); if (!o || !(o.s > 0)) throw new Error('«Órdenes de magnitud» ya no tiene «' + id + '»'); tam[id] = o.s; }
   const r = cargar(['../reloj/reloj-fis.js'], ['FIS']).FIS, m = cargar(['../luna/luna-astro.js', '../mareas/mareas-mat.js'], ['MAREA']).MAREA;
