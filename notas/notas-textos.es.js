@@ -64,6 +64,7 @@ const T = {
     'mirada': 'Qué verían hoy de nosotros',
     'atomo': 'Vacío para quién',
     'sofa': 'Sin moverte del sofá',
+    'gravedad': 'Cuánto hay que apretar',
   },
 
   cert: {

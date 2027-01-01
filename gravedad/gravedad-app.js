@@ -369,7 +369,7 @@ function escribe(s, x, y, o) {
   if (!s || c[0] < z[0] - .5 || c[2] > z[2] + .5 || c[1] < z[1] - .5 || c[3] > z[3] + .5) return false;
   if (pisa(c)) return false;
   if (o.prueba) return true;
-  if (o.fondo) { ctx.globalAlpha = .82; ctx.fillStyle = FONDO; ctx.fillRect(x0 - 3, y - px + 1, w + 6, px + 4); ctx.globalAlpha = 1; }
+  if (o.fondo) { ctx.globalAlpha = .82; ctx.fillStyle = FONDO; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x0 - 3, y - px + 1, w + 6, px + 4, 3); else ctx.rect(x0 - 3, y - px + 1, w + 6, px + 4); ctx.fill(); ctx.globalAlpha = 1; }
   ctx.fillStyle = o.col || TINTA; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(s, x0, y);
   puestos.push(c); return true;
 }

@@ -48,6 +48,7 @@ const T = {
     'mirada': 'What they would see of us today',
     'atomo': 'Empty for whom',
     'sofa': 'Without leaving the sofa',
+    'gravedad': 'How hard to squeeze',
   },
 
   cert: {

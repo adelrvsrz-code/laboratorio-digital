@@ -14,6 +14,7 @@ const T = {
   },
 
   frases: {
+    'gravedad': 'Aprieta la Tierra hasta que la luz de una linterna ya no pueda salir de ella.',
     'sofa': 'Elige respecto a qué te mueves, del suelo al fondo de microondas, y suma las flechas.',
     'atomo': 'Lanza neutrinos, rayos X o tu mano contra un muro de plomo y mira cuánto pasa de cada uno.',
     'mirada': 'Aléjate y mira qué Tierra llega hoy a cada sitio, y qué espejo haría falta para verla.',
