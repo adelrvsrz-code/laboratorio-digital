@@ -21,13 +21,13 @@ const K = { G: 6.6743e-11, gmSol: 1.3271244e20, gmJup: 1.2668653e17, rSol: 6.957
      dM y dR: el margen de la masa, en soles, y el del radio, en metros: [hacia abajo, hacia arriba].
      otro: lo que da otro análisis de los mismos datos.
    Sirio B: Bond y otros 2017 (arXiv:1703.10625): 1,018 ± 0,011 soles, por su órbita; 0,008098 ± 0,000046 radios solares.
-   PSR J0030+0451: rayos X de su superficie, con NICER. Riley y otros 2019 (arXiv:1912.05702): 1,34 soles y 12,71 km
-     (+1,14 y −1,19); Miller y otros 2019 (arXiv:1912.05705): 1,44 soles y 13,02 km (+1,24 y −1,06). La masa sale del mismo
-     ajuste que el radio y tiene su propio margen, que aquí no se ha leído: no se da.
+   PSR J0030+0451: rayos X de su superficie, con NICER. Riley y otros 2019 (arXiv:1912.05702): 1,34 soles (+0,15 y −0,16)
+     y 12,71 km (+1,14 y −1,19); Miller y otros 2019 (arXiv:1912.05705): 1,44 soles (+0,15 y −0,14) y 13,02 km (+1,24 y
+     −1,06). La masa y el radio salen del mismo ajuste: sus márgenes (del 16 % al 84 % de lo que da) no son independientes.
    PSR J0437−4715: Choudhury y otros 2024 (arXiv:2407.06789): 1,418 ± 0,037 soles (por radio) y 11,36 km (+0,95 y −0,63).
-   PSR J0740+6620: Riley y otros 2021 (arXiv:2105.06980): 2,072 soles y 12,39 km (+1,30 y −0,98); Miller y otros 2021
-     (arXiv:2105.06979): 13,7 km (+2,6 y −1,5). La masa sale del retraso de sus pulsos: 2,08 ± 0,07 soles (Fonseca y otros
-     2021, arXiv:2104.00880).
+   PSR J0740+6620: Riley y otros 2021 (arXiv:2105.06980): 2,072 soles (+0,067 y −0,066) y 12,39 km (+1,30 y −0,98); Miller
+     y otros 2021 (arXiv:2105.06979): 13,7 km (+2,6 y −1,5), con 2,08 soles. La masa sale sobre todo del retraso de sus
+     pulsos: 2,08 ± 0,07 soles (Fonseca y otros 2021, arXiv:2104.00880).
    Cygnus X-1: Miller-Jones y otros 2021 (arXiv:2102.09091): 21,2 ± 2,2 soles.
    Sagitario A*: GRAVITY 2022 (arXiv:2112.07478): 4,297 millones de soles, con un margen de 0,012 millones (el resumen dice
      4,30 millones con un 0,25 %). «Órdenes de magnitud» usa otra medida, 4,0 millones, y su ficha lo dice.
@@ -39,9 +39,9 @@ const OBJETOS = [
   { id: 'jupiter', clase: 'cuerpo', gm: K.gmJup, R: VECINAS.tam.jupiter / 2, z: 'ref' },
   { id: 'sol', clase: 'estrella', gm: K.gmSol, R: VECINAS.tam.sol / 2, z: 'ref' },
   { id: 'siriob', clase: 'enana', ms: 1.018, dec: 3, en: 1, dM: [0.011, 0.011], R: 0.008098 * K.rSol, dR: [0.000046 * K.rSol, 0.000046 * K.rSol], z: 'med' },
-  { id: 'j0030', clase: 'neutrones', ms: 1.34, dec: 2, en: 1, R: 12710, dR: [1190, 1140], otro: { ms: 1.44, R: 13020, dR: [1060, 1240] }, z: 'med' },
+  { id: 'j0030', clase: 'neutrones', ms: 1.34, dec: 2, en: 1, dM: [0.16, 0.15], R: 12710, dR: [1190, 1140], otro: { ms: 1.44, R: 13020, dR: [1060, 1240] }, z: 'med' },
   { id: 'j0437', clase: 'neutrones', ms: 1.418, dec: 3, en: 1, dM: [0.037, 0.037], R: 11360, dR: [630, 950], z: 'med' },
-  { id: 'j0740', clase: 'neutrones', ms: 2.072, dec: 3, en: 1, R: 12390, dR: [980, 1300], otro: { ms: 2.08, R: 13700, dR: [1500, 2600] }, z: 'med' },
+  { id: 'j0740', clase: 'neutrones', ms: 2.072, dec: 3, en: 1, dM: [0.066, 0.067], R: 12390, dR: [980, 1300], otro: { ms: 2.08, R: 13700, dR: [1500, 2600] }, z: 'med' },
   { id: 'cygx1', clase: 'agujero', ms: 21.2, dec: 1, en: 1, dM: [2.2, 2.2], R: null, z: 'med' },
   { id: 'sgra', clase: 'agujero', ms: 4.297e6, dec: 3, en: 1e6, dM: [0.012e6, 0.012e6], R: null, z: 'med' },
   { id: 'm87', clase: 'agujero', ms: 6.5e9, dec: 1, en: 1e9, dM: [0.7e9, 0.7e9], R: null, z: 'med' },
