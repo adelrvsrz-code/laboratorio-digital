@@ -60,6 +60,49 @@ const T = {
   },
 
   notas: {
+    'moneda': {
+      titulo: 'How big would the Earth be if it were a black hole?',
+      descripcion: c => `With all its mass packed into a width of ${c.horCm} cm, not even light could leave the Earth. And before it got that small, a torch would already be losing some of its light.`,
+      entrada: c => `It would be ${c.horCm} cm wide: it would fit inside a one-euro coin. And before it got that small, a torch lit on its ground would already be losing some of its light.`,
+      cuerpo: c => [
+        ['h', 'A coin with the whole Earth inside'],
+        ['p', `Every mass has a size below which not even light can get away from it: its horizon. It depends on the mass and on nothing else. For the Earth’s mass it is [a ball ${c.horCm} cm wide](#dentro): it would fit inside a one-euro coin, which measures ${c.moneda}. The 9 mm often quoted is its radius, ${c.radMm} mm: half the width.`],
+        ['p', `The real Earth is ${c.tierraKm} km wide: [it would have to shrink by a factor of ${c.veces}](#expo). The horizon grows in step with the mass: [the Sun’s would be ${c.solKm} km wide](#sol), and the Moon’s, ${c.lunaMm} mm. And from afar nothing would change, because outside a round ball gravity is the same as if all the mass were at the centre. With the Earth the size of a coin, the Moon would carry on in its orbit. A black hole does not suck things in.`],
+        ['h', 'Before it gets there, some of the light stops leaving'],
+        ['p', `To show it, the exhibit puts a torch on the ball’s ground and squeezes. With the Earth at its own size the rays leave in straight lines, and getting away takes ${c.vesc} km/s. As the ball shrinks they bend, more and more, and [at ${c.fotonCm} cm, 1.5 times the horizon](#foton), something new happens: a ray sent out sideways neither leaves nor falls, it goes round and round. It is the last size at which all the light escapes.`],
+        ['p', `Below that, the only light that gets out is what points within a cone around the vertical, and the cone narrows as the ball shrinks. [At ${c.ejCm} cm, ${c.ejDe100} of every 100 parts of the light escape](#ejemplo); [at ${c.limCm} cm, ${c.limDe100}](#limite), and at the horizon, none. The rest bends round and returns to the ground: anyone standing there would see the whole sky inside a circle overhead and, around it, their own ground.`],
+        ['fig', 'escapa'],
+        ['p', `Everything else changes too. [At those ${c.limCm} cm](#limite), the speed needed to get away is ${c.limPct} of the speed of light, a set of scales would read ${c.limPeso} times what it reads on Earth and a clock would run ${c.lento} times slower than a distant one. On a round Earth with no spin, at its usual size, that clock loses ${c.relojUs} microseconds a day.`],
+        ['h', 'Why it cannot be done, and what does exist'],
+        ['p', `All of this is a calculation, not a recipe: that of a round ball that does not spin, with empty space around it, which general relativity solves with no approximations. Matter cannot take that much. No ball of fluid can hold itself up below 9/8 of its horizon, as Hans Buchdahl proved in 1959, and the ${c.limCm} cm above is that size. From there down, the figures are those of someone held in place by a rocket at that distance from the centre.`],
+        ['p', `The most tightly squeezed things ever measured that still have a ground are neutron stars. [PSR J0740+6620](#j0740) has between ${c.jMa} and ${c.jMb} times the Sun’s mass in a ball between ${c.jA} and ${c.jB} km wide: between ${c.jQa} and ${c.jQb} times its horizon. And real black holes do not come from planets, but from large stars or from the centres of galaxies. [The one in the galaxy M87](#m87) has ${c.m87M} suns, give or take ${c.m87Mm}, and its horizon is between ${c.m87A} and ${c.m87B} times as wide as the distance from the Earth to the Sun. At that size, its mean density is lower than that of air. A black hole does not have to be dense.`],
+        ['p', `In the exhibit, two controls set the ball’s mass and width, and a list says what you would read on its ground. [The first position of the control](#dentro) is “Inside”: there is no ground left there, and whatever falls in reaches the centre in ${c.centroPs} picoseconds at most. What happens at the centre the theory does not say: it stops working there, and that is why the singularity is told and not drawn. In the other room, [a chart puts what really exists in its place](#existe), from the Moon to M87*.`],
+      ],
+      figs: {
+        'escapa': {
+          alt: c => `A curve: the part of the torch’s light that escapes, depending on the width of the ball. None gets out at ${c.horCm} cm, which is the horizon; ${c.limDe100} of every 100 parts get out at ${c.limCm} cm and ${c.ejDe100} at ${c.ejCm}, and all of it gets out from ${c.fotonCm} cm up.`,
+          pie: () => 'The part of a torch’s light that escapes from the ground of a ball with the Earth’s mass, depending on its width. The torch spreads its light evenly over every direction of the sky.',
+          r: c => ({ luz: 'Light that escapes', eje: 'width of the ball, in cm', hor: c.horCm, lim: c.limCm, ej: c.ejCm, fot: c.fotonCm, nada: 'none', limV: `${c.limDe100} of every 100`, ejV: `${c.ejDe100} of every 100`, toda: 'all of it' }),
+        },
+      },
+      boton: 'Choose a mass and a size, squeeze, and watch what happens to the torch’s light.',
+      cifras: c => [
+        [`${c.horCm} cm`, `Width of the horizon of a ball with the Earth’s mass that does not spin; its radius is ${c.radMm} mm. A calculation with the Earth’s gravitational constant, the one in “The clock that runs fast”. The Earth is ${c.tierraKm} km wide, ${c.veces} times more; the one-euro coin, ${c.moneda} cm. The Sun’s horizon would be ${c.solKm} km wide and the Moon’s, ${c.lunaMm} mm.`, 'ref'],
+        [`${c.limDe100} of every 100`, `Part of a torch’s light that escapes from the ground of a ball measuring 9/8 of its horizon: ${c.limCm} cm with the Earth’s mass. At ${c.ejCm} cm it is ${c.ejDe100}, and from 1.5 times the horizon, ${c.fotonCm} cm, all of it. It is the exact solution for a ball that does not spin with empty space outside; the torch spreads its light evenly over every direction of the sky.`, 'mat'],
+        [`${c.limPct}`, `Speed needed to get away from that ground, at 9/8 of the horizon, as a share of the speed of light. There a set of scales would read ${c.limPeso} times what it reads on Earth and a clock would run ${c.lento} times slower than a distant one. No ball of fluid can hold itself up below that size (Buchdahl, 1959): these are the figures of someone held in place by a rocket.`, 'mat'],
+        [`${c.vesc} km/s`, `Speed needed to get away from a round Earth with no spin, at its own size. A clock on its ground loses ${c.relojUs} microseconds a day against a very distant one; with its real shape and spin it is ${c.relojReal}, the figure in “The clock that runs fast”.`, 'ref'],
+        [`Between ${c.jQa} and ${c.jQb} times its horizon`, `The size of PSR J0740+6620, a neutron star of between ${c.jMa} and ${c.jMb} suns and between ${c.jA} and ${c.jB} km wide (Riley and others, 2021). The ends come from taking the mass and the radius, each on its own, to the edges of its margin; since the two come out of the same fit, the true interval is somewhat narrower.`, 'est'],
+        [`Between ${c.m87A} and ${c.m87B} times the distance from the Earth to the Sun`, `Width of the horizon of M87*, if it did not spin, with its mass of ${c.m87M} suns, give or take ${c.m87Mm} (Event Horizon Telescope, 2019). Real ones spin, and their horizon is somewhat smaller. Its mean density is lower than that of air, and it is a convention: the mass divided by the volume of an ordinary ball of that width, which cannot be measured inside a horizon.`, 'est'],
+        [`${c.centroPs} picoseconds`, 'The longest that whatever crosses a horizon with the Earth’s mass can take to reach the centre, by its own clock. A picosecond is a millionth of a millionth of a second.', 'ref'],
+      ],
+      fuentes: [
+        'T. E. Riley and others, _The Astrophysical Journal Letters_ (2021): the mass and radius of PSR J0740+6620, with the NICER telescope.',
+        'Event Horizon Telescope Collaboration, _The Astrophysical Journal Letters_ (2019): the mass of M87*, from the size of its shadow.',
+        'H. A. Buchdahl, _Physical Review_ (1959): the size below which a ball of fluid cannot hold itself up. J. L. Synge, _Monthly Notices of the Royal Astronomical Society_ (1966): the cone through which light escapes.',
+        'International Astronomical Union, resolution B3 of 2015: the Sun’s gravitational constant. The Earth’s is the one in “The clock that runs fast”; the Moon’s, the one in “Two tides a day”, and the sizes of the Earth and of the coin, those in “Orders of magnitude”.',
+        'The remaining figures are our own calculation with the exhibit’s functions, for a round ball that does not spin with empty space outside, and the laboratory’s check repeats them with another program.',
+      ],
+    },
     'quieto': {
       titulo: 'How fast are you moving while sitting on the sofa?',
       descripcion: c => `On the sofa you are doing 0 km/h relative to the ground and ${c.fMin} to ${c.fMax} km/s relative to the oldest light we can see. And speeds do not add up like numbers.`,

@@ -638,8 +638,31 @@ const QUIETO = (() => {
     cuasares: 1.36, debAno: 2021, sigmas: 4.9,
   };
 })();
+/* moneda: las cifras de la nota, de otro programa: el de las cuentas del plan de la exposición (1-1-2027, en Python, con mpmath y
+   las constantes de astropy), escrito antes que gravedad-fis.js y sin nada suyo, con las cifras que dio y redondeadas aquí como
+   las dice la nota. El radio del horizonte: 0,008870056 m el de la Tierra, 2 953,25 m el del Sol y 0,000109102 m el de la Luna;
+   la Tierra mide 7,1826·10⁸ veces el suyo. En su suelo, sin giro: 11,1861 km/s para irse y 60,145 microsegundos de atraso al
+   día (60,215 con la constante de la Unión Astronómica Internacional, que cuenta su forma y su giro). A 9/8 del horizonte
+   escapan 36,17 de cada 100 partes de la luz y se pesa 1,223·10¹⁸ veces más. La casilla del ejemplo no estaba en aquella
+   tabla: su parte de luz sale aquí de la fórmula del cono, escrita otra vez, y ha de caer entre las dos filas vecinas (53,23 a
+   1,2 veces el horizonte y 72,02 a 1,3). Lo de las fuentes (la moneda, la Tierra, la estrella de neutrones y M87*) va tecleado
+   otra vez */
+const MONEDA = (() => {
+  const tres = v => Number(v.toPrecision(3)), rsT = .008870056, rsSol = 2953.25, rsLuna = .000109102, UA = 149597870700, cLuz = 299792458;
+  const ej = 1 + Math.pow(10, -.65), cono = q => Math.asin(1.5 * Math.sqrt(3) / q * Math.sqrt(1 - 1 / q)), sale = 100 * (1 - Math.cos(cono(ej)));
+  const jM = [2.072 - .066, 2.072 + .067], jR = [12.39 - .98, 12.39 + 1.30], m = [6.5e9 - .7e9, 6.5e9 + .7e9];
+  return {
+    horCm: [200 * rsT, 1e-6], radMm: [1e3 * rsT, 1e-6], moneda: 2.325, tierraKm: 12742, veces: tres(7.1826e8), solKm: [2 * rsSol / 1e3, 1e-6], lunaMm: [2e3 * rsLuna, 1e-6],
+    vesc: [11.1861, 1e-4], relojUs: [60.145, 1e-3], relojReal: [60.215, 1e-3],
+    fotonCm: [300 * rsT, 1e-6], ejCm: [200 * rsT * ej, 1e-6], ejDe100: v => v === Math.round(sale) && sale > 53.23 && sale < 72.02, limCm: [225 * rsT, 1e-6], limDe100: Math.round(36.17),
+    limPct: [Math.sqrt(8 / 9), 1e-12], limPeso: tres(1.223e18), lento: 3,
+    jMa: [jM[0], 1e-9], jMb: [jM[1], 1e-9], jA: [2 * jR[0], 1e-9], jB: [2 * jR[1], 1e-9], jQa: [jR[0] * 1e3 / (rsSol * jM[1]), 1e-5], jQb: [jR[1] * 1e3 / (rsSol * jM[0]), 1e-5],
+    m87M: 6.5e9, m87Mm: .7e9, m87A: [2 * rsSol * m[0] / UA, 1e-3], m87B: [2 * rsSol * m[1] / UA, 1e-3],
+    centroPs: [Math.PI * rsT / (2 * cLuz) * 1e12, 1e-4],
+  };
+})();
 const SABIDO = {
-  quieto: QUIETO, mesa: MESA, dinosaurios: DINOSAURIOS, calefaccion: HUMEDAD, imperio: IMPERIOS, mediterraneo: MEDITERRANEO, honradas: HONRADAS, siete: RENUEVA, cuatro: CARBONO, groenlandia: MAPA, violeta: VIOLETA, billon: BILLON, hongos: HONGOS, fechas: FECHAS, gemelos: GEMELOS, atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
+  moneda: MONEDA, quieto: QUIETO, mesa: MESA, dinosaurios: DINOSAURIOS, calefaccion: HUMEDAD, imperio: IMPERIOS, mediterraneo: MEDITERRANEO, honradas: HONRADAS, siete: RENUEVA, cuatro: CARBONO, groenlandia: MAPA, violeta: VIOLETA, billon: BILLON, hongos: HONGOS, fechas: FECHAS, gemelos: GEMELOS, atomos: CUERPO, gps: GPS, universo: COSMOS, 'luna-sur': LUNA, 'rayos-x': AIRE, ruedas: RUEDAS,
   piano: {
     quintas: 12 * cents(1.5), octavas: 8400, coma, tres: Number(3n ** 12n), dos: Number(2n ** 19n), igual: coma / 12, raiz: Math.pow(2, 1 / 12),
     meso: sintonica / 4, loboMeso: 8400 - 11 * (cents(1.5) - sintonica / 4) - cents(1.5), pura: cents(5 / 4), tercera: 400 - cents(5 / 4), doHz: DO,
@@ -765,6 +788,32 @@ for (const l of langs) {
     ok(cuerpo.includes(1729) && cuerpo.includes(23) && cuerpo.includes(56), 'quieto, ' + l + ': el cuerpo ya no dice el año de Bradley o la vuelta de 23 h 56 min');
     const fig = D.FIGURAS.suma(x, t.figs.suma.r(c), null, null, nota);
     ok((fig.svg.match(/<path /g) || []).length === 5 && (fig.svg.match(/<text /g) || []).length === 8 && Object.keys(t.figs.suma.r(c)).length === 6, 'quieto, ' + l + ': la figura no lleva sus cinco flechas y sus ocho rótulos');
+  }
+}
+/* moneda: adónde llevan sus enlaces y lo que el texto dice sin calcularlo. El caso de la nota es la exposición como se abre, con
+   la Tierra a su tamaño: «expo» la abre así y «existe», en la sala 2; «dentro», «foton» y «limite» llevan a las tres casillas con
+   nombre del mando del tamaño; «ejemplo», a una casilla corriente, con su ancho como lo escribe la página; «sol», «j0740» y
+   «m87», a tres objetos de verdad a su tamaño. Lo tecleado en el texto (los 9 mm, las 1,5 veces, los 9/8 y los años) es lo de
+   los datos y los textos de la exposición, y lo que dice con palabras, lo que sale de su cuenta */
+{
+  const x = N.expo('gravedad'), nota = D.NOTAS.find(n => n.id === 'moneda'), e = N.enlacesDe(nota), k = nota.caso(x), G = k.GRAV, M = k.MANDOS, casilla = q => (Math.log10(q - 1) - M.u0) / M.du, paso = casilla(k.ej);
+  ok(k.INICIAL.m === 'tierra' && k.INICIAL.t === 'real' && k.INICIAL.o === 'tierra' && k.T.id === 'tierra', 'moneda: la exposición ya no se abre con la Tierra a su tamaño, que es el caso de la nota');
+  ok(e.expo === 'aprieta' && e.existe === 'existe' && e.dentro === 'aprieta&t=dentro' && e.foton === 'aprieta&t=1.5' && e.limite === 'aprieta&t=1.125' && e.sol === 'aprieta&m=sol' && e.j0740 === 'aprieta&m=j0740' && e.m87 === 'aprieta&m=m87', 'moneda: un enlace ya no lleva a la escena que dice el texto');
+  ok(e.ejemplo === 'aprieta&a=0.0217116' && Math.abs(paso - Math.round(paso)) < 1e-9 && paso > 0 && k.ej > k.PARADAS.limite && k.ej < k.PARADAS.foton && [k.PARADAS.limite, k.PARADAS.foton].every(q => Math.round(casilla(q)) !== Math.round(paso)),
+    'moneda: el enlace «ejemplo» ya no lleva a una casilla corriente del mando del tamaño, entre 9/8 y 1,5 veces el horizonte: ' + e.ejemplo);
+  ok(Object.keys(e).length === 9, 'moneda: hay un enlace que esta comprobación no mira: ' + Object.keys(e));
+  ok(k.hor < k.VECINAS.esc.find(o => o.id === 'moneda').s && Math.round(k.hor * 500) === 9 && k.PARADAS.foton === 1.5 && k.PARADAS.limite === 9 / 8 && k.hasta > k.PARADAS.foton, 'moneda: el horizonte de la Tierra ya no cabe en la moneda, su radio ya no redondea a 9 mm, o las casillas de 1,5 veces y de 9/8 ya no son esas');
+  ok(G.escapa(1 / k.PARADAS.foton) === 1 && G.escapa(1 / (k.PARADAS.foton - 1e-6)) < 1 && G.escapa(1) === 0 && k.real.escapa === 1, 'moneda: la luz ya no escapa toda hasta 1,5 veces el horizonte y ninguna en él');
+  ok(k.OBJETOS.filter(o => o.R).every(o => o.R / G.rs(o.gm) >= k.j.R / G.rs(k.j.gm)) && k.jQ[0] > k.PARADAS.foton && k.mDens.every(d => d < k.DENSIDADES.aire) && !k.m.R,
+    'moneda: PSR J0740+6620 ya no es lo más apretado con suelo de la exposición, o M87* ya no es, de media, menos denso que el aire');
+  const cita = (f, t) => fs.readFileSync(path.join(here, f), 'utf8').includes(t), es = '../gravedad/gravedad-textos.es.js', datos = '../gravedad/gravedad-data.js';
+  ok(cita(es, 'Hans Buchdahl en 1959') && cita(es, 'John Synge (1966)') && cita(es, 'Event Horizon Telescope, 2019') && cita(datos, 'Riley y otros 2021 (arXiv:2105.06980): 2,072 soles') && cita(datos, 'resolución B3 de 2015'),
+    'moneda: la exposición ya no cita sus fuentes con los años que teclea la nota');
+  for (const l of langs) {
+    const c = N.cifras(nota, l), t = T[l].notas.moneda, filas = t.cifras(c).map(r => figures(r.join(' '), l)), cuerpo = figures(JSON.stringify(t.cuerpo(c)), l), r = t.figs.escapa.r(c), fig = D.FIGURAS.escapa(x, r, null, null, nota);
+    ok(cuerpo.includes(9) && cuerpo.includes(8) && cuerpo.includes(1.5) && cuerpo.includes(1959) && cuerpo.includes(100), 'moneda, ' + l + ': el cuerpo ya no dice los 9 mm, las 1,5 veces, los 9/8 o el año de Buchdahl');
+    ok(filas[1].includes(1.5) && filas[1].includes(9) && filas[2].includes(1959) && filas[4].includes(2021) && filas[5].includes(2019), 'moneda, ' + l + ': las 1,5 veces, los 9/8 o un año que la tabla teclea ya no están');
+    ok((fig.svg.match(/<circle /g) || []).length === 4 && (fig.svg.match(/<text /g) || []).length === Object.keys(r).length && Object.keys(r).length === 10, 'moneda, ' + l + ': la figura no lleva sus cuatro puntos y sus diez rótulos');
   }
 }
 /* mesa: adónde llevan sus enlaces y lo que el texto dice sin calcularlo. El caso de la nota es la exposición como se abre: un muro
