@@ -671,8 +671,8 @@ function lectura() {
       else if (id === 'sol') s.push(T.f.lecSol(angulo(L.desvio)), T.ui['lec.sol'], hor());
       else {
         s.push(T.f.lecMedida(masaObj(E.nat, true), cifra(Q.largo, v(VAL.ancho)), cifra(Q.hor, v(VAL.q))));
-        if (T.obj[id].mas) s.push(T.obj[id].mas);
         if (MEDIDAS[id] && MEDIDAS[id].rojo) s.push(T.f.lecSirio(cifra(Q.vel, v(VAL.rojo)), F.withUnit(F.fixed(MEDIDAS[id].rojo, 2), 'km/s'), F.fixed(MEDIDAS[id].margen, 2)));
+        if (T.obj[id].mas) s.push(T.obj[id].mas);
         s.push(T.ui['lec.medida']);
       }
     } else if (E.que === 'foton') s.push(T.ui['lec.foton']);
@@ -812,7 +812,7 @@ const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irP
    id de un objeto (m=sol) o los soles que tiene (m=0.5, que va a la casilla más cercana del mando); y su tamaño, que es t,
    una casilla con nombre (t=dentro, t=1.5, t=1.125, y t=real, que no se escribe: es lo de siempre con la masa de un
    objeto), o a, su ancho en metros (a=0.0355). Sin tamaño y con una masa que no es de ningún objeto, el ancho es el de la
-   escena de partida. En la sala 2, además: o, el objeto elegido.
+   escena de partida. En la sala 2, además: o, el objeto elegido; y la bola, solo si lleva su marca en el plano.
    Este bloque no toca el documento: gravedad-check.js lo ejecuta tal cual para comprobar que un enlace va y vuelve. */
 /* <enlace> */
 const TAM = { real: 'real', dentro: 'dentro', foton: String(PARADAS.foton), limite: String(PARADAS.limite) }, TAM_DE = Object.create(null);
@@ -824,11 +824,14 @@ function normalizar() {
   if (S.t === 'real' && !o) { S.t = null; S.a = A0; }
   if (S.t === null) S.a = ancho6(S.a);
 }
+/* En la sala 2 la bola se ve como una cruz en el plano, salvo que sea uno de sus objetos a su tamaño de verdad: entonces es
+   ese punto, sin marca propia, y la dirección de la sala 2 no la lleva (dice solo lo que se ve). */
+const sinMarca = () => !!escena(S.im, S.t, S.a).nat;
 function estado(todo) {
-  const p = [S.vista], id = MASAS[S.im].id;
+  const p = [S.vista], id = MASAS[S.im].id, bola = todo === true || S.vista !== 'existe' || !sinMarca();
   if ((todo === true || S.vista === 'existe') && S.o !== INICIAL.o) p.push('o=' + S.o);
-  if (S.im !== IM0) p.push('m=' + claveM(S.im));
-  if (S.t !== null) { if (S.t !== 'real') p.push('t=' + TAM[S.t]); } else if (id || S.a !== A0) p.push('a=' + S.a);
+  if (bola && S.im !== IM0) p.push('m=' + claveM(S.im));
+  if (bola) { if (S.t !== null) { if (S.t !== 'real') p.push('t=' + TAM[S.t]); } else if (id || S.a !== A0) p.push('a=' + S.a); }
   return p.join('&');
 }
 function leer(str) {
@@ -852,6 +855,8 @@ function aplicar(o, todo) {
   else if (a !== null && a > 0) { S.t = null; S.a = a; }
   else if (id) S.t = 'real'; else { S.t = null; S.a = A0; }
   normalizar();
+  /* un enlace a la sala 2 no cambia la bola sin que se vea: la que no llevaría marca se queda en la de partida */
+  if (todo !== true && S.vista === 'existe' && sinMarca()) { S.im = IM0; S.t = INICIAL.t; S.a = A0; }
 }
 /* </enlace> */
 function guardarLuego() { if (S.listo) S.guardar = performance.now() + 500; }
@@ -885,26 +890,30 @@ function frame(t) {
 
 /* ---------- entrada ---------- */
 const cambio = () => { quitarPista(); recalc(); };
-/* El tamaño: la casilla 0 es «Dentro»; una con nombre lo da justo, y las demás, el ancho de tantas veces el horizonte */
-function ponTam(i) {
-  i = clamp(Math.round(i), 0, NU + 1); if (i === D.pos) { sincronizar(); return; }
+/* Lo que cada mando le hace a la bola, sin tocar el documento (gravedad-check.js lo ejecuta con todas las casillas).
+   El tamaño: la casilla 0 es «Dentro»; una con nombre lo da justo, y las demás, el ancho de tantas veces el horizonte.
+   La masa: al cambiarla, la bola conserva su ancho (una casilla con nombre pasa a ser ese ancho), y lo que estaba dentro
+   sigue dentro. Un objeto: su masa, a su tamaño de verdad. */
+/* <cuentas> */
+function alTam(i) {
   if (i === 0) S.t = 'dentro'; else { const p = D.ps[i - 1]; if (p.que) S.t = p.que; else { S.t = null; S.a = ancho6(2 * p.q * D.E.rs); } }
-  normalizar(); cambio();
+  normalizar();
 }
-/* La masa: al cambiarla, la bola conserva su ancho (una casilla con nombre pasa a ser ese ancho), y lo que estaba dentro
-   sigue dentro */
-function ponMasa(i) {
-  i = clamp(Math.round(i), 0, MMAX); if (i === S.im) { sincronizar(); return; }
+function aMasa(i) {
   const E = D.E;
   if (E.dentro) { if (S.t !== null) S.t = 'dentro'; } else if (S.t !== null) { S.a = ancho6(E.ancho); S.t = null; }
-  S.im = i; normalizar(); cambio();
+  S.im = i; normalizar();
 }
-function ponObjeto(id) { if (!(id in IM) || S.im === IM[id] && D.E.nat) { sincronizar(); return; } S.im = IM[id]; S.t = 'real'; normalizar(); cambio(); }
-function ponReal() { const E = D.E; if (!E.pre || E.nat) return; S.t = 'real'; normalizar(); cambio(); }
+function aObjeto(id) { S.im = IM[id]; S.t = 'real'; normalizar(); }
+/* </cuentas> */
+function ponTam(i) { i = clamp(Math.round(i), 0, NU + 1); if (i === D.pos) { sincronizar(); return; } alTam(i); cambio(); }
+function ponMasa(i) { i = clamp(Math.round(i), 0, MMAX); if (i === S.im) { sincronizar(); return; } aMasa(i); cambio(); }
+function ponObjeto(id) { if (!(id in IM) || S.im === IM[id] && D.E.nat) { sincronizar(); return; } aObjeto(id); cambio(); }
+function ponReal() { const E = D.E; if (!E.pre || E.nat) return; aObjeto(E.pre.id); cambio(); }
 function ponSel(id) { if (!(id in OBJ) || id === S.o) { sincronizar(); return; } S.o = id; cambio(); }
 const otroSel = d => { const i = OBJETOS.findIndex(o => o.id === S.o); ponSel(OBJETOS[clamp(i + d, 0, OBJETOS.length - 1)].id); };
 /* de la sala 2 a la 1, con el objeto elegido a su tamaño */
-function llevar() { S.im = IM[S.o]; S.t = 'real'; normalizar(); quitarPista(); irSala('aprieta'); $('#t-aprieta').focus({ preventScroll: true }); }
+function llevar() { aObjeto(S.o); quitarPista(); irSala('aprieta'); $('#t-aprieta').focus({ preventScroll: true }); }
 /* El dibujo entero es un mando. Sala 1: arrastrar de lado cambia el tamaño (el ancho del dibujo son todas sus casillas).
    Sala 2: un toque en un objeto lo elige, al levantar el dedo. Un dedo que tiembla menos de 4 px no arrastra. */
 let arr = null;

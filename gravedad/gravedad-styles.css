@@ -151,7 +151,7 @@ dialog .de{color:var(--ink);font-weight:600}
   /* en el móvil de pie, el nombre del objeto y los botones comparten un renglón: la lista se queda con lo que dejan ellos */
   .fila .chips{flex:0 0 auto;flex-wrap:nowrap}
   .lugar{flex:1 1 0;min-width:0}
-  .lugar .n{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis}
+  .lugar .n{flex:1 1 auto}
   .campo{margin-bottom:-4px}
   .lectura{font-size:13px;height:76px}
   #hint{white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 48px);border-radius:16px}
