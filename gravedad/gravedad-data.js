@@ -103,8 +103,8 @@ const LECTURAS = [
 const MAPA = { x0: -10.6, x1: 10.6, y0: -4.6, y1: 15.4, densidades: ['agua', 'nucleo'] };
 const LUPA = { m0: .9, m1: 2.5, r0: 2, r1: 17 };
 /* El dibujo de la sala 1: n, los rayos de la linterna por cada lado; bola, lo que mide el radio de la bola respecto al lado
-   menor del hueco; junto, cuántas veces menor que la bola puede ser lo que se pone a su lado */
-const DIBUJO = { n: 10, bola: .16, junto: 40 };
+   menor del hueco; junto y tope, cuántas veces menor y cuántas veces mayor que la bola puede ser lo que se pone a su lado */
+const DIBUJO = { n: 10, bola: .16, junto: 40, tope: 2 };
 
 /* ---------- la escena de partida ---------- */
 /* La bola, que vale en las dos salas: m, de qué es su masa, y t, su tamaño: «real», el de verdad. En la sala 2: o, el objeto
