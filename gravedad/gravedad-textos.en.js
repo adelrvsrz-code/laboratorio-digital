@@ -184,6 +184,7 @@ const T = {
     /* the note on an object, in room 2 */
     titFicha: (n, que, m, a, z) => `${n}, ${que}: mass, ${m}; width, ${a} (${z}).`,
     titFichaB: (n, m, a, z) => `${n}: ${m}; ${a} wide (${z}).`,
+    titFichaC: (n, a, z) => `${n}: ${a} wide (${z}).`,
     titFichaAgujero: (n, que, m, a, z) => `${n}, ${que}: mass, ${m}; width of its horizon, ${a} (${z}).`,
     fichaQ: (q, a) => `It measures ${q} its horizon, which would be ${a} wide.`,
     fichaDens: como => `Its mean density, by convention: ${como}.`,

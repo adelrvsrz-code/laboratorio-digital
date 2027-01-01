@@ -148,11 +148,15 @@ dialog .de{color:var(--ink);font-weight:600}
   .campo{flex:1 1 100%}
   .lugar .k{display:none}
   .chips{flex:1 1 100%;flex-wrap:nowrap;min-width:0}
-  /* en el móvil de pie, el nombre del objeto y los botones comparten un renglón: la lista se queda con lo que dejan ellos */
+  /* en el móvil de pie, el nombre del objeto y los botones comparten un renglón: la lista se queda con lo que dejan ellos,
+     pero no encoge por debajo de su nombre más largo (gravedad-app.js lo mide): si no cupieran, los botones bajarían de
+     renglón antes que cortar un nombre */
   .fila .chips{flex:0 0 auto;flex-wrap:nowrap}
-  .lugar{flex:1 1 0;min-width:0}
+  .lugar{flex:1 0 auto}
   .lugar .n{flex:1 1 auto}
-  .campo{margin-bottom:-4px}
+  /* los dos mandos, algo más juntos; y bajo el segundo, lo que hace falta para que su zona de 44 px no pise la del renglón de abajo */
+  #c-tam{margin-bottom:-4px}
+  #c-mas{margin-bottom:2px}
   .lectura{font-size:13px;height:76px}
   #hint{white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 48px);border-radius:16px}
 }
@@ -160,12 +164,22 @@ dialog .de{color:var(--ink);font-weight:600}
   .brand h1{font-size:14px}
   .salas button{padding:6px 8px 6px 6px;font-size:12.5px;gap:5px}
   .chips .chipb{padding:5px 9px;font-size:12.5px}
+  .fila{gap:14px 8px}
+  .lugar{padding:5px 8px 5px 10px}
 }
 /* y en las más estrechas (320 px) las salas van sin número, que si no no caben */
 @media (max-width:350px){
   .salas b{display:none}
   .salas button{padding:6px 10px}
   .campo{gap:7px}
+  /* y el nombre del objeto más largo cabe en un renglón con los dos botones: todo algo más prieto */
+  .dock{padding-left:calc(8px + env(safe-area-inset-left,0px));padding-right:calc(8px + env(safe-area-inset-right,0px))}
+  .fila{gap:14px 6px}
+  .fila .chips{gap:14px 4px}
+  .chips .chipb{padding:5px 7px;font-size:12px}
+  .lugar{gap:5px}
+  .lugar .n{font-size:12.5px}
+  .lugar svg{width:12px;height:12px}
 }
 /* Cuando el dibujo se queda sin alto, gravedad-app.js aprieta la interfaz por pasos hasta que quepa (APRIETO dice con
    cuántos píxeles salta cada uno); cada clase se suma a las anteriores. Con el recorrido abierto se retira antes lo

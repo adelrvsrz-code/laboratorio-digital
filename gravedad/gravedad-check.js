@@ -407,7 +407,7 @@ const ARGS = (F, T) => {
     titDentroB: [[t, N.calc]], titNat: [[T.obj.tierra.nat, kms, N.calc], [T.obj.j0030.nat, dos, N.calc]],
     lecDentro: [[a]], lecAgujero: [[a]], lecCohete: [[peso, T.f.vLento(veces)]], lecRoza: [[T.f.rozaTuerce(ang)], [T.ui['roza.vuelta']]], rozaTuerce: [[ang]], lecTuerce: [[ang, peso]], lecNota: [[ang, peso]], lecNewton: [[peso, ang, F.fmtCount(1.44e9)]], lecHor: [[a, veces]],
     lecPesarias: [[peso]], pesas: [['mas', veces], ['menos', veces], ['igual']], lecNubes: [[peso]], lecSol: [[ang]], lecMedida: [[m, a, veces]], lecSirio: [[kms, F.withUnit(F.fixed(80.42, 2), 'km/s'), F.fixed(4.83, 2)]],
-    titFicha: [[T.obj.tierra.n, T.obj.tierra.que, m, a, N.ref], [T.obj.j0030.n, T.obj.j0030.que, dos, dos, N.med]], titFichaB: [[T.obj.tierra.n, m, a, N.ref], [T.obj.j0030.n, dos, dos, N.med]], titFichaAgujero: [[T.obj.m87.n, T.obj.m87.que, m, a, N.med]], fichaQ: [[veces, a]], fichaDens: [[T.f.densMenos(T.dens.aire)]],
+    titFicha: [[T.obj.tierra.n, T.obj.tierra.que, m, a, N.ref], [T.obj.j0030.n, T.obj.j0030.que, dos, dos, N.med]], titFichaB: [[T.obj.tierra.n, m, a, N.ref], [T.obj.j0030.n, dos, dos, N.med]], titFichaC: [[T.obj.tierra.n, a, N.ref], [T.obj.j0030.n, dos, N.med]], titFichaAgujero: [[T.obj.m87.n, T.obj.m87.que, m, a, N.med]], fichaQ: [[veces, a]], fichaDens: [[T.f.densMenos(T.dens.aire)]],
     masBola: [[a, veces]], masRayos: [[20, 8, 12]], masDisco: [[a]], masVecino: [[T.obj.tierra.n, a]], masLectura: [[T.lect.peso.n, veces, T.lect.marea.d, N.calc]], masLecturas: [[['a', 'b']]], masTuBola: [[T.obj.tierra.masa, a]], masTuBolaDentro: [[T.obj.tierra.masa]],
   };
 };
@@ -470,6 +470,12 @@ for (const lang of langs) {
     const larga = (frases[k] || [])[i] || (frases[k] || [])[0] || '', fl = figures(larga, lang), fb = figures(b, lang);
     if (fb.some(x => !fl.includes(x))) err('f.' + k + 'B', 'dice cifras que no dice su titular:', b);
     if (!(b.length < larga.length)) err('f.' + k + 'B', 'no es más breve que su titular');
+  });
+  /* la ficha lleva otra breve, más corta aún, solo con el ancho */
+  (frases.titFichaC || [err('falta la frase', 'titFichaC')].slice(1)).forEach((c, i) => {
+    const b = frases.titFichaB[i] || '';
+    if (!/\((\p{L}| )+\)\.$/u.test(c)) err('f.titFichaC', 'no acaba con el nivel de certeza de su cifra:', c);
+    if (figures(c, lang).some(x => !figures(b, lang).includes(x)) || !(c.length < b.length)) err('f.titFichaC', 'no es más breve que la breve de la ficha, o dice cifras que ella no dice:', c);
   });
   /* dos extremos se dicen con «entre» y la unidad una sola vez; el margen de una medida, con palabras */
   if (!ENTRE[lang] || !ENTRE[lang].test(frases.entre[0]) || (frases.entre[0].match(/km/g) || []).length !== 1) err('f.entre', 'dice los dos extremos con la unidad una sola vez:', frases.entre[0]);
@@ -637,9 +643,10 @@ for (const lang of langs) {
       S.o = o.id; S.im = P.IM[m]; S.t = t; S.a = a || P.A0; P.normalizar(); P.derivar(); cuenta.existe++;
       const l = P.lectura(), b = P.breve(), sd = P.soloDibujo(), donde = `${lang}, ficha de ${o.id}`, z = '(' + N[o.z] + ')', t0 = T.obj[o.id];
       [...l, ...b, ...sd].forEach(s => mira(donde, s)); l.concat(b).forEach(s => { if (!/[.]$/.test(s)) err(donde, 'una frase de la ficha no acaba en punto:', s); vistos.add(s); });
-      if (b.length !== 1 || !(b[0].length < l[0].length) || figs(b[0]).some(v => !figs(l[0]).includes(v))) err(donde, 'la breve no es la de su titular:', b[0]);
-      for (const s of [l[0], b[0]]) { if (!s.endsWith(z + '.')) err(donde, 'el titular de la ficha o su breve no llevan el nivel de certeza:', s); if (!s.startsWith(t0.n)) err(donde, 'la ficha no empieza por su nombre'); }
-      if (o.z === 'med') { for (const s of [l[0], b[0]]) if ((s.match(new RegExp(ENTRE[lang].source, 'g')) || []).length !== (o.R ? 2 : 2)) err(donde, 'la ficha de un objeto medido da su masa y su ancho entre dos extremos:', s); }
+      /* dos breves, de más larga a más corta: la primera, con la masa y el ancho; la segunda, solo con el ancho */
+      if (b.length !== 2 || !(b[0].length < l[0].length) || !(b[1].length < b[0].length) || b.some(s => figs(s).some(v => !figs(l[0]).includes(v)))) err(donde, 'las breves no son las de su titular:', b.join(' | '));
+      for (const s of [l[0], ...b]) { if (!s.endsWith(z + '.')) err(donde, 'el titular de la ficha o su breve no llevan el nivel de certeza:', s); if (!s.startsWith(t0.n)) err(donde, 'la ficha no empieza por su nombre'); }
+      if (o.z === 'med') { for (const [s, n] of [[l[0], 2], [b[0], 2], [b[1], 1]]) if ((s.match(new RegExp(ENTRE[lang].source, 'g')) || []).length !== n) err(donde, 'la ficha de un objeto medido da su masa y su ancho entre dos extremos:', s); }
       else if (ENTRE[lang].test(l[0])) err(donde, 'la ficha de un objeto de referencia no lleva extremos:', l[0]);
       { const f = figs(l[0]), ancho = 2 * (o.R || GRAV.rs(o.gm)), mas = o.z !== 'med' ? 1 : o.R ? (o.R + o.dR[1]) / o.R : (o.ms + o.dM[1]) / o.ms, menos = o.z !== 'med' ? 1 : o.R ? (o.R - o.dR[0]) / o.R : (o.ms - o.dM[0]) / o.ms, [k] = P.uLargo(ancho * mas);
         for (const e of [mas, menos]) if (!f.some(v => rel(v, ancho * e / k, 6e-3))) err(donde, 'la ficha no dice el ancho del objeto, con sus dos extremos si es una medida:', l[0], ancho * e / k); }

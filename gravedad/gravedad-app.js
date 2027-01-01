@@ -349,7 +349,7 @@ function disponer() {
   if (o.lado) { const lw = clamp(Math.round(w * .38), 250, 430); o.lista = [G.xR - lw, G.top, G.xR, G.bot]; o.zona = [G.xL, G.top, G.xR - lw - 16, G.bot]; }
   else { const n = h >= 330 ? 4 : h >= 262 ? 3 : h >= 200 ? 2 : h >= 150 ? 1 : 0; o.lista = [G.xL, G.top, G.xR, G.top + n * fila]; o.zona = [G.xL, G.top + n * fila + (n ? 2 : 0), G.xR, G.bot]; }
   const zw = o.zona[2] - o.zona[0], zh = o.zona[3] - o.zona[1];
-  o.pie = 13 + 3 * (px + 5);
+  o.pie = Math.ceil(29 + 3.28 * px);      /* hasta el pie del tercer renglón, con lo que baja su letra */
   o.Rp = Math.max(8, Math.min(Math.min(zw, zh) * DIBUJO.bola, (zw - 28) / (3.2 + 2 * DIBUJO.tope), (zh - o.pie - 26) / 2.6, 84));
   o.cy = Math.round(Math.min(o.zona[1] + zh * .58, o.zona[3] - o.Rp - o.pie));
   o.cx = Math.round(clamp(o.zona[0] + zw * .36, o.zona[0] + o.Rp + 8, Math.max(o.zona[0] + o.Rp + 8, o.zona[2] - 8 - (1.2 + 2 * DIBUJO.tope) * o.Rp - 12)));
@@ -470,18 +470,26 @@ function dibAprieta() {
     let x = zona[0] + 3; const y = zona[1] + px + 3;
     for (const [col, k, si] of [[LUZ, 'cv.sale', true], [CAE, 'cv.cae', vuelven], [ROZA, 'cv.roza', true]]) {
       if (!si) continue; const s = T.ui[k];
-      if (!escribe(s, x + 18, y, { px: px - .5, col: TENUE, zona })) break;
+      if (!escribe(s, x + 18, y, { px: px - .5, col: TENUE, zona, fondo: true })) break;      /* con su placa: los rayos pasan por detrás */
       ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(x + 13, y - 4); ctx.stroke();
       fuente(px - .5); x += 18 + ancho(s) + 14;
     }
   }
 }
 /* La lista de lecturas. A un lado, con los nombres en una columna y lo que valen en otra; si una no cabe en un renglón, en
-   dos (y siempre en dos la de nombre largo, que dice a qué distancia se mide: no ensancha la columna de las demás). Por
-   encima del dibujo, los renglones que se le han dado, con las primeras que quepan. Una lectura sin su nivel no se
-   escribe. */
+   dos (y siempre en dos la de nombre largo, que dice a qué distancia se mide: no ensancha la columna de las demás), y si lo
+   que vale tampoco cabe en el suyo, partido en dos por un espacio; el nivel va junto al nombre o, si ahí no cabe, detrás
+   de lo que vale. Por encima del dibujo, los renglones que se le han dado, con las primeras que quepan. Una lectura sin su
+   nivel no se escribe. */
+/* un texto en un renglón de ancho w o, si no cabe, en dos, partido por un espacio; si tampoco, nada */
+function parte(t, peso, px, w) {
+  fuente(px, peso); if (ancho(t) <= w) return [t];
+  const pal = t.split(' '); let k = pal.length - 1;
+  while (k > 0 && ancho(pal.slice(0, k).join(' ')) > w) k--;
+  return k > 0 && ancho(pal.slice(k).join(' ')) <= w ? [pal.slice(0, k).join(' '), pal.slice(k).join(' ')] : null;
+}
 function lista() {
-  const o = L1, [x0, y0, x1, y1] = o.lista, px = o.px, zona = [x0 - 3, y0 - 3, x1 + 3, y1 + 3], filas = D.lect.map(r => ({ n: prose(r.n), v: prose(r.v), z: T.f.cvNivel(N[r.z]), largo: r.largo }));
+  const o = L1, [x0, y0, x1, y1] = o.lista, px = o.px, zona = [x0 - 3, y0 - 3, x1 + 3, y1 + 3], w = x1 - x0, filas = D.lect.map(r => ({ n: prose(r.n), v: prose(r.v), z: T.f.cvNivel(N[r.z]), largo: r.largo }));
   fuente(px); const col = o.lado ? Math.max(...filas.filter(r => !r.largo).map(r => ancho(r.n))) + 12 : 0;
   let y = y0 + px + 2, n = 0;
   for (const r of filas) {
@@ -489,11 +497,21 @@ function lista() {
     fuente(px); const wN = ancho(r.n); fuente(px, 600); const wV = ancho(r.v); fuente(px - 1); const wZ = ancho(r.z), xV = x0 + (o.lado ? col : wN + 8);
     if (!(o.lado && r.largo) && xV + wV + 7 + wZ <= x1) {
       escribe(r.n, x0, y, { px, col: TENUE, zona }); escribe(r.v, xV, y, { px, peso: 600, zona }); escribe(r.z, xV + wV + 7, y, { px: px - 1, col: TENUE, zona });
-      y += o.fila; n++;
-    } else if (o.lado && y + px + 4 <= y1 - 2 && wV <= x1 - x0 && wN + 7 + wZ <= x1 - x0) {
-      escribe(r.n, x0, y, { px, col: TENUE, zona }); escribe(r.z, x0 + wN + 7, y, { px: px - 1, col: TENUE, zona }); escribe(r.v, x0, y + px + 4, { px, peso: 600, zona });
-      y += o.fila + px + 4; n++;
+      y += o.fila; n++; continue;
     }
+    if (!o.lado) continue;
+    /* en varios renglones: el nombre, con su nivel al lado si cabe; debajo, lo que vale; y el nivel, si no cupo arriba,
+       detrás de lo que vale o, si tampoco, en un renglón suyo. El nombre y lo que vale, cada uno en un renglón o, si no
+       cabe, partido en dos por un espacio. El nivel no se quita: si la fila no cabe entera, no se escribe */
+    const nom = parte(r.n, 500, px, w), val = parte(r.v, 600, px, w); if (!nom || !val) continue;
+    fuente(px); const wF = ancho(nom[nom.length - 1]); fuente(px, 600); const wU = ancho(val[val.length - 1]);
+    const arriba = wF + 7 + wZ <= w, detras = !arriba && wU + 7 + wZ <= w, salto = px + 4, yN = y + (nom.length - 1) * salto, yV = yN + val.length * salto;
+    const alto = yV - y + (arriba || detras ? 0 : salto);
+    if (wZ > w || y + alto > y1 - 2) continue;
+    nom.forEach((t, i) => escribe(t, x0, y + i * salto, { px, col: TENUE, zona })); if (arriba) escribe(r.z, x0 + wF + 7, yN, { px: px - 1, col: TENUE, zona });
+    val.forEach((t, i) => escribe(t, x0, yN + (i + 1) * salto, { px, peso: 600, zona }));
+    if (!arriba) escribe(r.z, detras ? x0 + wU + 7 : x0, detras ? yV : yV + salto, { px: px - 1, col: TENUE, zona });
+    y += o.fila + alto; n++;
   }
   if (o.lado && n < filas.length && y <= y1 - 2) escribe(T.ui['cv.mas'], x0, y, { px: px - 1, col: TENUE, zona });
 }
@@ -553,7 +571,7 @@ function dibExiste() {
     const ex = X(Math.log10(E.gm / MS)), ey = Y(Math.log10(E.ancho)), s = T.ui[E.dentro ? 'cv.tubola.dentro' : 'cv.tubola'], ops = { px: px - .5, col: LUZ, zona, fondo: true };
     if (ex >= l && ex <= r && ey >= t && ey <= b) {
       ctx.strokeStyle = LUZ; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(ex - 7, ey); ctx.lineTo(ex + 7, ey); ctx.moveTo(ex, ey - 7); ctx.lineTo(ex, ey + 7); ctx.stroke();
-      escribe(s, ex + 10, ey - 9, ops) || escribe(s, ex + 10, ey + 20, ops) || escribe(s, ex - 10, ey - 9, { ...ops, al: 'right' }) || escribe(s, ex - 10, ey + 20, { ...ops, al: 'right' });
+      escribe(s, ex + 10, ey - 9, ops) || escribe(s, ex + 10, ey + 20, ops) || escribe(s, ex - 10, ey - 9, { ...ops, al: 'right' }) || escribe(s, ex - 10, ey + 20, { ...ops, al: 'right' }) || centrado(s, ex, ey - 13, ops) || centrado(s, ex, ey + 24, ops);
     }
   }
   /* los nombres de las rectas, a lo largo de ellas, donde quepan */
@@ -655,7 +673,8 @@ function sincronizar() { const E = D.E; rTam.max = D.ps.length; rTam.value = D.p
 /* La lectura, frase a frase y de más a menos necesaria. La primera es el titular, con la cifra de la escena y su nivel de
    certeza: en la sala 1, la velocidad para irse; la luz que escapa, si ya no escapa toda, y dentro, lo que se tarda en
    llegar al centro. En la sala 2, la masa y el ancho del objeto elegido. En `breve` queda lo que se dice donde no cabe ni
-   el titular, con la misma cifra y el mismo nivel. */
+   el titular, con la misma cifra y el mismo nivel, de más largo a más corto: en la sala 2 son dos, y el segundo da solo el
+   ancho, que con un objeto medido el primero no cabe en el renglón de un móvil tumbado. */
 /* <cuentas> */
 let breve = [];
 /* un texto, frase a frase: así la lectura pone las que caben enteras, y no se queda sin ninguna porque no quepan todas */
@@ -701,11 +720,11 @@ function lectura() {
   const o = OBJ[S.o], t = T.obj[o.id], F2 = { b: bola(o.gm, o.R), ext: extremos(o) }, v = f => tres(F2, f), m = masaObj(o, true), zo = N[o.z];
   if (o.R) {
     const a = cifra(Q.largo, v(VAL.ancho));
-    breve = [T.f.titFichaB(t.n, m, a, zo)];
+    breve = [T.f.titFichaB(t.n, m, a, zo), T.f.titFichaC(t.n, a, zo)];
     s.push(T.f.titFicha(t.n, t.que, m, a, zo), T.f.fichaQ(cifra(Q.hor, v(VAL.q)), cifra(Q.largo, v(VAL.horizonte))), t.ficha);
   } else {
     const a = cifra(Q.largo, v(VAL.horizonte));
-    breve = [T.f.titFichaB(t.n, m, a, zo)];
+    breve = [T.f.titFichaB(t.n, m, a, zo), T.f.titFichaC(t.n, a, zo)];
     s.push(T.f.titFichaAgujero(t.n, t.que, m, a, zo), T.f.fichaDens(parecida(VAL.densidad(F2.b) * DENSIDADES.agua)), t.ficha);
   }
   breve = breve.map(prose); return frasesDe(s);

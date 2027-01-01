@@ -194,6 +194,7 @@ const T = {
     /* la ficha de la sala 2 */
     titFicha: (n, que, m, a, z) => `${n}, ${que}: masa, ${m}; ancho, ${a} (${z}).`,
     titFichaB: (n, m, a, z) => `${n}: ${m}; ${a} de ancho (${z}).`,
+    titFichaC: (n, a, z) => `${n}: ${a} de ancho (${z}).`,
     titFichaAgujero: (n, que, m, a, z) => `${n}, ${que}: masa, ${m}; ancho de su horizonte, ${a} (${z}).`,
     fichaQ: (q, a) => `Mide ${q} su horizonte, que tendría ${a} de ancho.`,
     fichaDens: como => `Su densidad media, por convenio: ${como}.`,

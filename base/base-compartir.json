@@ -1,4 +1,9 @@
 {
+  "compartir/cuanto-hay-que-apretar.jpg": {
+    "titulo": "Cuánto hay que apretar",
+    "sub": "Una bola, su masa y su tamaño. Apriétala y mira qué le pasa a la luz de una linterna, hasta que deja de salir.",
+    "nombre": "Escalario"
+  },
   "compartir/cuanto-margen-tiene-una-encuesta.jpg": {
     "titulo": "Cuánto margen tiene una encuesta",
     "sub": "Por qué dos encuestas bien hechas no coinciden, y cuándo una diferencia quiere decir algo.",
@@ -62,6 +67,11 @@
   "compartir/en-how-far-off-a-poll-can-be.jpg": {
     "titulo": "How far off a poll can be",
     "sub": "Why two well-run polls disagree, and when a difference between them means something.",
+    "nombre": "Escalario"
+  },
+  "compartir/en-how-hard-to-squeeze.jpg": {
+    "titulo": "How hard to squeeze",
+    "sub": "A ball, its mass and its size. Squeeze it and watch what happens to the light of a torch, until it stops getting out.",
     "nombre": "Escalario"
   },
   "compartir/en-how-long-ago.jpg": {
