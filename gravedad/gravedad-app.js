@@ -596,10 +596,20 @@ function dibExiste() {
   for (const lm of [0, -6, 6, -3, 3, 9]) { const s = prose(solesDe(lm)), an = ancho(s) / 2; escribe(s, clamp(X(lm), l + an + 2, r - an - 2), b + px + 4, { px: px - 1, col: TENUE, al: 'center', zona: [G.xL, t, G.xR, G.bot + 2] }); }
 }
 /* La lupa: las tres estrellas de neutrones con el margen de su masa y de su radio, en ejes sin potencias de diez, y las
-   rectas del horizonte, de 9/8 y de 1,5 veces. Solo si hay sitio: lo que enseña está también en la ficha de cada una. */
+   rectas del horizonte, de 9/8 y de 1,5 veces. Solo si hay sitio: lo que enseña está también en la ficha de cada una.
+   Va entera en lo oscuro, por debajo de la recta del horizonte: sobre la recta están los agujeros negros, con su cerco
+   cuando se eligen, y por encima todo lo demás, y la lupa no tapa nada de eso. Si con su forma no cabe ahí, se hace más
+   baja, y después más pequeña; por debajo de 170 × 104, o de lo que ocupa su título, no se pone. */
 function lupa(l, t, r, b, X, Y) {
   const w = r - l, h = b - t; if (w < 300 || h < 210) return;
-  const lw = Math.round(Math.min(250, w * .47, (h - 20) * 1.1)), lh = Math.round(lw * .74), x0 = r - 4 - lw, y0 = b - 6 - lh, px = 10.5;
+  fuente(11, 600); const min = Math.max(170, Math.ceil(ancho(T.ui['cv.lupa'])) + 16), bajo = lw => Math.max(104, Math.round(lw * .5));
+  const holgura = 13 * Math.hypot(1, (Y(LHOR + 1) - Y(LHOR)) / (X(1) - X(0))), recta = x => Y(LHOR + MAPA.x0 + (x - l) / w * (MAPA.x1 - MAPA.x0));
+  let lw = Math.round(Math.min(250, w * .47, (h - 20) * 1.1)), lh = Math.round(lw * .74);
+  const libre = () => recta(r - 4 - lw) + holgura <= b - 6 - lh;
+  while (!libre() && lh > bajo(lw)) lh--;
+  while (!libre() && lw >= min) { lw -= 2; lh = bajo(lw); }
+  if (lw < min || !libre()) return;
+  const x0 = r - 4 - lw, y0 = b - 6 - lh, px = 10.5;
   const pxm = m => x0 + 30 + (m - LUPA.m0) / (LUPA.m1 - LUPA.m0) * (lw - 38), pyr = km => y0 + lh - 22 - (km - LUPA.r0) / (LUPA.r1 - LUPA.r0) * (lh - 44);
   const ns = OBJ.j0437;
   ctx.strokeStyle = TENUE; ctx.lineWidth = 1; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(X(lmDe(ns)) + 5, Y(laDe(ns)) + 5); ctx.lineTo(x0, y0); ctx.stroke(); ctx.setLineDash([]);

@@ -11,15 +11,16 @@ const limpia = s => String(s).replace(/\s+/g, ' ').trim();
 const cifras = s => limpia(s).match(/\d+(?:[.,]\d+)?(?: \d{3})*/g) || [];
 /* lo que no es una cifra con sus palabras: una cuenta que no ha salido, o una potencia de diez, que la letra del dibujo no trae */
 const RARO = /NaN|undefined|Infinity|·\s?10|\de[+-]?\d|[⁰¹²³⁴⁵⁶⁷⁸⁹]/;
-/* Apunta lo que el dibujo pinta: lo que escribe, los círculos que traza y cada trazo, con su color, su grosor, cuántos
-   tramos lleva y, si es uno solo, lo que avanza de lado y de alto. Cada vez que el lienzo se borra, las listas empiezan de
+/* Apunta lo que el dibujo pinta: lo que escribe, los círculos y los rectángulos que traza y cada trazo, con su color, su
+   grosor, cuántos tramos lleva y, si es uno solo, lo que avanza de lado y de alto. Cada vez que el lienzo se borra, las listas empiezan de
    nuevo, así que al leerlas tienen lo del último fotograma. */
 const apunta = p => p.eval(() => {
-  if (window.__escrito) return; const c = CanvasRenderingContext2D.prototype, { fillText, clearRect, arc, stroke, lineTo, moveTo, beginPath } = c, suyo = x => x.canvas.id === 'scene'; let tramos = 0, de = [0, 0], a = [0, 0];
-  window.__escrito = []; window.__discos = []; window.__trazos = [];
-  c.clearRect = function (...a) { if (suyo(this)) { window.__escrito = []; window.__discos = []; window.__trazos = []; } return clearRect.apply(this, a); };
+  if (window.__escrito) return; const c = CanvasRenderingContext2D.prototype, { fillText, clearRect, arc, rect, stroke, lineTo, moveTo, beginPath } = c, suyo = x => x.canvas.id === 'scene'; let tramos = 0, de = [0, 0], a = [0, 0];
+  window.__escrito = []; window.__discos = []; window.__cajas = []; window.__trazos = [];
+  c.clearRect = function (...a) { if (suyo(this)) { window.__escrito = []; window.__discos = []; window.__cajas = []; window.__trazos = []; } return clearRect.apply(this, a); };
   c.fillText = function (s, ...a) { if (suyo(this) && String(s).trim() && this.globalAlpha > .05) window.__escrito.push(String(s)); return fillText.call(this, s, ...a); };
   c.arc = function (x, y, r, ...a) { if (suyo(this)) window.__discos.push([x, y, r]); return arc.call(this, x, y, r, ...a); };
+  c.rect = function (x, y, w, h) { if (suyo(this)) window.__cajas.push([x, y, w, h]); return rect.call(this, x, y, w, h); };
   c.beginPath = function () { if (suyo(this)) tramos = 0; return beginPath.call(this); };
   c.moveTo = function (x, y) { if (suyo(this)) de = [x, y]; return moveTo.call(this, x, y); };
   c.lineTo = function (x, y) { if (suyo(this)) { tramos++; a = [x, y]; } return lineTo.call(this, x, y); };
@@ -40,6 +41,8 @@ const rayos = p => p.eval(() => {
 });
 /* los puntos de la sala 2, por el orden de su lista: un disco de 4 px, o de 5 si es un agujero negro; y los aros de lo elegido */
 const puntos = p => p.eval(() => ({ son: window.__discos.filter(d => d[2] === 4 || d[2] === 5).map(d => [d[0], d[1]]), aros: window.__discos.filter(d => d[2] === 10).map(d => [d[0], d[1]]) }));
+/* la caja de la lupa de la sala 2, si está: el rectángulo que lleva otro dentro, el de su dibujo, a 30 y 22 px de su esquina */
+const lupaDe = p => p.eval(() => { const c = window.__cajas; return c.find(b => c.some(q => Math.abs(q[0] - b[0] - 30) < .01 && Math.abs(q[1] - b[1] - 22) < .01 && Math.abs(q[2] - b[2] + 38) < .01)) || null; });
 /* un mando deslizante a un valor, como lo deja el dedo, y una lista a una opción: con su aviso de cambio */
 const mando = (p, sel, v) => p.eval((sel, v) => { const e = document.querySelector(sel); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, sel, v);
 const elige = (p, sel, id) => p.eval((sel, id) => { const e = document.querySelector(sel); e.value = id; e.dispatchEvent(new Event('change', { bubbles: true })); }, sel, id);
@@ -248,6 +251,20 @@ module.exports = {
       await mando(p, '#r-mas', 0); await t.quieto(p, 120, 3000); await nombre('#s-obj', '#n-obj', '#masa-de', 'de una masa que no es de ningún objeto'); const e = await lee(p); t.exige(e.obj === '', 'con la masa menor, la lista sigue en un objeto' + donde + ': ' + e.obj, p);
       await ir(p, 'existe'); await asentada(t, p);
       for (const id of ids) { await elige(p, '#s-sel', id); await t.quieto(p, 120, 3000); await nombre('#s-sel', '#n-sel', '#objeto', `de ${id} en la sala 2`); }
+    }))),
+
+    /* La lupa va en lo oscuro, por debajo de la recta del horizonte: no tapa ningún objeto del plano ni el cerco del elegido
+       (11 px desde su centro). En las pantallas bajas se hace más baja o más pequeña, o no se pone; donde hay sitio de
+       sobra, está. Ningún barrido de rótulos lo ve: un punto no es un rótulo */
+    'la lupa no tapa ningún objeto del plano': t => Promise.all([...TAMANOS(t), { ancho: 844, alto: 390, dedo: true }, { ancho: 488, alto: 600, dedo: true }, { ancho: 600, alto: 480, dedo: false }, { ancho: 1024, alto: 560, dedo: false }].map(m => t.usa(m, { hash: 'existe&o=sgra', calma: true }, async p => {
+      await apunta(p); await asentada(t, p); await fotograma(p); const donde = ' a ' + mide(m), { son } = await puntos(p), caja = await lupaDe(p);
+      t.exige(son.length === 11, 'en el plano no están los once objetos' + donde + ': ' + son.length, p);
+      if (caja) {
+        const [x, y, w, h] = caja, lejos = q => Math.hypot(Math.max(x - q[0], 0, q[0] - x - w), Math.max(y - q[1], 0, q[1] - y - h)), tapa = son.filter(q => lejos(q) < 12);
+        t.exige(!tapa.length, `la lupa tapa ${tapa.length} de los objetos del plano, o su cerco,` + donde + ': ' + JSON.stringify(caja.map(Math.round)), p);
+        t.exige(w >= 170 && h >= 104, 'la lupa es más pequeña de lo que se lee' + donde + ': ' + JSON.stringify(caja.map(Math.round)), p);
+      }
+      if (m === t.MOVIL || m === t.MESA || m.ancho === 768) t.exige(!!caja, 'con sitio de sobra, no hay lupa' + donde, p);
     }))),
 
     /* El dibujo entero es un mando. En la sala 1, arrastrar de lado cambia el tamaño, y un toque sin arrastrar, nada. En la
