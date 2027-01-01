@@ -52,8 +52,11 @@ for (const o of OBJETOS) { if (o.ms) o.gm = o.ms * K.gmSol; if (o.otro) o.otro.g
 /* La masa: de lm0 a lm1 (el logaritmo de la masa en soles), de dm en dm; cada objeto de verdad tiene su casilla, con su
    valor justo, en el sitio de la más cercana. El tamaño: su primera casilla es «Dentro»; las demás dicen cuántas veces el
    horizonte mide la bola, q, repartidas por igual en el logaritmo de q − 1, de u0 a u1 y de du en du: así el mando llega al
-   horizonte con cualquier masa y tiene el mismo detalle lejos que al lado de él. */
-const MANDOS = { lm0: -7.5, lm1: 10, dm: .05, u0: -3, u1: 10.5, du: .05 };
+   horizonte con cualquier masa y tiene el mismo detalle lejos que al lado de él; y con la masa más pequeña aún cabe en él
+   el ancho de la escena de partida. tope: el ancho mayor que da, en metros,
+   un año luz: con las masas mayores se queda sin las últimas casillas, que llegarían a cientos de millones de años luz,
+   donde ya no hay bola que valga ni palabra para lo poco que estira allí la marea. */
+const MANDOS = { lm0: -7.5, lm1: 10, dm: .05, u0: -3, u1: 11, du: .05, tope: K.al };
 /* Las casillas del tamaño que dan un valor justo en el sitio de la más cercana: 1,5 veces el horizonte, donde la luz puede
    dar vueltas, y 9/8, por debajo del cual no se sostiene ninguna bola de fluido (Buchdahl, 1959). La tercera es el tamaño de
    verdad del objeto, si la masa es la de uno. */
@@ -100,7 +103,7 @@ const LECTURAS = [
 /* El plano de la sala 2: de qué masa a qué masa (el logaritmo de la masa en soles) y de qué ancho a qué ancho (el del ancho
    en metros); las dos densidades que se dibujan, y la lupa de las estrellas de neutrones: de cuántos soles a cuántos y de
    cuántos kilómetros de radio a cuántos */
-const MAPA = { x0: -10.6, x1: 10.6, y0: -4.6, y1: 15.4, densidades: ['agua', 'nucleo'] };
+const MAPA = { x0: -10.6, x1: 10.6, y0: -4.6, y1: 16.4, densidades: ['agua', 'nucleo'] };
 const LUPA = { m0: .9, m1: 2.7, r0: 2, r1: 17 };
 /* El dibujo de la sala 1: n, los rayos de la linterna por cada lado; bola, lo que mide el radio de la bola respecto al lado
    menor del hueco; junto y tope, cuántas veces menor y cuántas veces mayor que la bola puede ser lo que se pone a su lado */
@@ -117,22 +120,23 @@ const INICIAL = { m: 'tierra', t: 'real', o: 'tierra' };
      mod   modelo: un supuesto de esta página              conv  convenio */
 const CERTEZAS = ['mat', 'med', 'ref', 'calc', 'mod', 'conv'];
 
-/* «Fuera de la pantalla». cifras: las que dice el texto de cada nota, en cualquier idioma; gravedad-check.js recalcula las
-   que salen de la cuenta y exige que el texto diga estas y solo estas. */
+/* «Fuera de la pantalla». cifras: las que dice el texto de cada nota, en cualquier idioma, por su orden y contando las que
+   van con letra («las dos cuentas», «Dos mareas al día»); gravedad-check.js recalcula las que salen de la cuenta y exige
+   que el texto diga estas y solo estas. */
 const NOTAS = [
   { id: 'modelo', z: 'mod', cifras: [] },
-  { id: 'ancho', z: 'conv', cifras: [2] },
+  { id: 'ancho', z: 'conv', cifras: [] },
   { id: 'peso', z: 'calc', cifras: [9.82, 36] },
-  { id: 'newton', z: 'calc', cifras: [1, 1400e6, 2, 41] },
-  { id: 'linterna', z: 'calc', cifras: [20, 1.5, 1966] },
-  { id: 'roza', z: 'med', cifras: [1.75, 0.9998, 0.0003, 2009] },
+  { id: 'newton', z: 'calc', cifras: [1400e6, 2, 41, 2] },
+  { id: 'linterna', z: 'calc', cifras: [10, 10, 100, 1.5, 1966] },
+  { id: 'roza', z: 'med', cifras: [1.75, 1919, 1, 0.9998, 0.0003, 2009, 1959] },
   { id: 'reloj', z: 'calc', cifras: [60.1, 60.2] },
-  { id: 'sirio', z: 'med', cifras: [80.5, 80.42, 4.83] },
-  { id: 'marea', z: 'calc', cifras: [1.7] },
+  { id: 'sirio', z: 'med', cifras: [80, 80.42, 4.83, 2005] },
+  { id: 'marea', z: 'calc', cifras: [1.7, 2] },
   { id: 'densidad', z: 'conv', cifras: [] },
   { id: 'limite', z: 'mat', cifras: [9, 8, 1959, 7, 6, 49, 48, 1.02, 1.5] },
-  { id: 'neutrones', z: 'med', cifras: [1, 2019, 2024] },
-  { id: 'agujeros', z: 'med', cifras: [4.297e6, 4e6] },
+  { id: 'neutrones', z: 'med', cifras: [1, 2, 2, 1, 2, 2] },
+  { id: 'agujeros', z: 'med', cifras: [2] },
   { id: 'dentro', z: 'calc', cifras: [] },
   { id: 'lejos', z: 'calc', cifras: [] },
   { id: 'vecinos', z: 'ref', cifras: [] },

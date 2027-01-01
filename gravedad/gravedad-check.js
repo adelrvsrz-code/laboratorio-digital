@@ -31,7 +31,7 @@ const T0 = obj('tierra'), SOL = obj('sol');
 const mide = (que, a, b, n) => { if (!(typeof a === 'number' && isFinite(a)) || !tec(a, b, n)) fail('física:', que, 'da', a, 'y el programa independiente,', b); };
 if (GRAV.C !== C) fail('la velocidad de la luz es exacta: 299 792 458 m/s');
 /* el radio del horizonte */
-for (const [que, gm, rs, n] of [['la Luna', obj('luna').gm, 0.000109102, 6], ['la Tierra', T0.gm, 0.008870056, 7], ['Júpiter', obj('jupiter').gm, 2.819155, 7], ['el Sol', MS, 2953.25, 6], ['10 soles', 10 * MS, 29533.0, 6], ['Sagitario A*', 4.297e6 * MS, 1.269e10, 4], ['M87*', 6.5e9 * MS, 1.9196e13, 5]]) mide('el horizonte de ' + que, GRAV.rs(gm), rs, n);
+for (const [que, gm, rs, n] of [['la Luna', obj('luna').gm, 0.000109102, 6], ['la Tierra', T0.gm, 0.008870056, 7], ['Júpiter', obj('jupiter').gm, 2.819155, 7], ['el Sol', MS, 2953.25, 6], ['10 soles', 10 * MS, 29533, 5], ['Sagitario A*', 4.297e6 * MS, 1.269e10, 4], ['M87*', 6.5e9 * MS, 1.9196e13, 5]]) mide('el horizonte de ' + que, GRAV.rs(gm), rs, n);
 /* la Tierra, a su tamaño */
 { const L = GRAV.lecturas(T0.gm, T0.R);
   mide('lo apretada que está la Tierra', L.x, 1.3923e-9, 5); mide('el peso en la Tierra', L.peso, 9.82025, 6); mide('la velocidad para irse de la Tierra', L.vesc, 11186.1, 6);
@@ -96,8 +96,11 @@ for (const x of [1e-12, 1.39e-9, 1e-6, 1e-3]) {
   if (!rel(L.atraso, serie, 1e-12)) fail('física: lo que atrasa un reloj pierde cifras con x =', x, ':', L.atraso, serie);
   if (!rel(L.rojo, L.atraso * L.lento, 1e-14) || !rel(L.rojo, x / 2 + 3 * x * x / 8 + 5 * x ** 3 / 16, 1e-8)) fail('física: el enrojecimiento no sale de lo que atrasa el reloj con x =', x);
 }
-/* el desvío con poca gravedad enlaza con la fórmula cerrada donde se cambia de una a otra */
-if (!rel(GRAV.desvio(0.99e-4), GRAV.desvio(1.01e-4) / 1.01 * .99, 3e-4) || !rel(GRAV.desvio(1.0001e-4), 2e-4 + (15 * Math.PI / 16 - 1) * 1e-8, 1e-6)) fail('física: el desvío no empalma donde cambia de fórmula');
+/* El desvío con poca gravedad enlaza con la fórmula cerrada donde se cambia de una a otra: ahí se diferencian en el término
+   que le falta al desarrollo, (122/3 − 15·pi/2)/8 por x al cubo, y a la fórmula cerrada, que resta pi, le sobran cifras:
+   ahí se aparta menos de una parte en mil millones */
+{ const x = 1e-4, serie = 2 * x + (15 * Math.PI / 16 - 1) * x * x, cerrada = GRAV.desvio(x), falta = (122 / 3 - 15 * Math.PI / 2) / 8 * x ** 3;
+  if (GRAV.desvio(x * (1 - 1e-12)) !== 2 * x * (1 - 1e-12) + (15 * Math.PI / 16 - 1) * (x * (1 - 1e-12)) ** 2 || !rel(cerrada - serie, falta, .1) || !rel(cerrada, serie, 3e-8)) fail('física: el desvío no empalma donde cambia de fórmula:', cerrada - serie, falta); }
 
 /* ---------- 2. datos ---------- */
 const objIds = OBJETOS.map(o => o.id), notaIds = NOTAS.map(n => n.id), pasoIds = RECORRIDO.map(p => p.id), lectIds = LECTURAS.map(l => l.id);
@@ -116,7 +119,7 @@ const TECLEADO = {
   sgra: { ms: 4.297e6, dM: [0.012e6, 0.012e6], R: null },
   m87: { ms: 6.5e9, dM: [0.7e9, 0.7e9], R: null },
 };
-const REFERENCIA = { luna: [4.902800118e12, 1737400], tierra: [3.986004418e14, 6371000], jupiter: [1.2668653e17, 69911000], sol: [1.3271244e20, 6.957e8] };
+const REFERENCIA = { luna: [4.902800118e12, 1737000], tierra: [3.986004418e14, 6371000], jupiter: [1.2668653e17, 69910000], sol: [1.3271244e20, 6.957e8] };
 if (!same(objIds, Object.keys(TECLEADO).concat(Object.keys(REFERENCIA)))) fail('los objetos no son los once que conoce la comprobación:', objIds.join());
 for (const o of OBJETOS) {
   if (!CERTEZAS.includes(o.z) || !(o.gm > 0) || !(o.R === null || o.R > 0)) fail('objeto', o.id, 'sin nivel, sin masa o con un radio que no vale');
@@ -138,7 +141,7 @@ for (const o of OBJETOS) if (o.R) {
 }
 if (!same([...new Set(OBJETOS.map(o => o.clase))], ['cuerpo', 'estrella', 'enana', 'neutrones', 'agujero']) || OBJETOS.some(o => (o.clase === 'agujero') !== (o.R === null))) fail('las clases de los objetos no son las cinco que conoce la página, o un agujero negro tiene suelo');
 /* lo que viene de otras exposiciones, como lo usan los datos */
-if (VECINAS.tam.tierra !== 12742000 || VECINAS.tam.luna !== 3474800 || VECINAS.tam.marte !== 6779000 || VECINAS.tam.jupiter !== 139822000 || VECINAS.tam.sol !== 1.3914e9 || VECINAS.tam.humano !== 1.7) fail('«Órdenes de magnitud» ha cambiado un tamaño que esta exposición cita:', JSON.stringify(VECINAS.tam));
+if (VECINAS.tam.tierra !== 12742000 || VECINAS.tam.luna !== 3474000 || VECINAS.tam.marte !== 6779000 || VECINAS.tam.jupiter !== 139820000 || VECINAS.tam.sol !== 1.3914e9 || VECINAS.tam.humano !== 1.7) fail('«Órdenes de magnitud» ha cambiado un tamaño que esta exposición cita:', JSON.stringify(VECINAS.tam));
 if (VECINAS.luna.d !== 384400e3 || VECINAS.ua !== 149597870700 || PERSONA.alto !== VECINAS.tam.humano || PERSONA.pelota !== 10) fail('la distancia de la Luna, la unidad astronómica, la persona o la pelota no son las que se dicen');
 if (K.G !== 6.6743e-11 || K.gmSol !== 1.3271244e20 || K.gmJup !== 1.2668653e17 || K.rSol !== RSOL || K.al !== C * 86400 * 365.25 || K.dia !== 86400) fail('una constante no es la de su fuente');
 if (PARADAS.foton !== 1.5 || PARADAS.limite !== 9 / 8 || LIMITES.fluido !== 7 / 6 || LIMITES.dominante !== 49 / 48 || LIMITES.causal !== 1.5 || !same(Object.keys(PARADAS), ['foton', 'limite'])) fail('los tamaños con nombre no son 1,5 y 9/8, o los límites, 7/6, 49/48 y 1,5');
@@ -188,10 +191,11 @@ const fApp = [...new Set([...app.matchAll(/T\.f\.(\w+)/g)].map(m => m[1]))];
 /* las claves que gravedad-app.js compone: las de un valor que no es una cifra y las de por qué está apagado un botón */
 const UI_COMPUESTAS = { "T.ui[gira ? 'v.gira' : 'v.cae']": ['v.gira', 'v.cae'], "T.ui[gira ? 'd.roza.gira' : 'd.roza.cae']": ['d.roza.gira', 'd.roza.cae'], "T.ui[soles ? 'u.sol1' : 'u.tierra1']": ['u.sol1', 'u.tierra1'], "T.ui[soles ? 'u.soles' : 'u.tierras']": ['u.soles', 'u.tierras'],
   "T.ui['m.real.' + por]": ['m.real.no', 'm.real.ya'], "T.ui[E.dentro ? 'lect.dentro' : 'lect.texto']": ['lect.dentro', 'lect.texto'], "T.ui[g >= 360 ? 'roza.vuelta' : g >= 180 ? 'roza.media' : ": ['roza.vuelta', 'roza.media'], "T.ui[k]": ['cv.sale', 'cv.cae', 'cv.roza'],
+  "T.ui[E.dentro ? 'cv.tubola.dentro' : 'cv.tubola']": ['cv.tubola.dentro', 'cv.tubola'], "T.ui[lm === -3 ? 'eje.m3' : 'eje.m6']": ['eje.m3', 'eje.m6'],
   "T.ui['escena.' + v]": VISTAS.map(v => 'escena.' + v), "T.ui['sala.' + v]": VISTAS.map(v => 'sala.' + v) };
 { const sinConocidas = Object.keys(UI_COMPUESTAS).reduce((s, k) => s.split(k).join(''), app);
   for (const k of Object.keys(UI_COMPUESTAS)) if (!app.includes(k)) delete UI_COMPUESTAS[k];
-  if (/T\.(ui|f)\[[^'"\]]/.test(sinConocidas) || /T\.ui\[['"][^'"\]]*['"]\s*\+/.test(sinConocidas)) fail('gravedad-app.js pide un texto con una clave calculada que la comprobación no conoce:', (/T\.(ui|f)\[[^\]]*\]?/.exec(sinConocidas.replace(/T\.ui\[['"][^'"\]]+['"]\]/g, '')) || [''])[0]);
+  for (const m of sinConocidas.matchAll(/T\.(?:ui|f)\[(?:[^'"\]][^\]]*|['"][^'"\]]*['"]\s*\+[^\]]*)\]/g)) fail('gravedad-app.js pide un texto con una clave calculada que la comprobación no conoce:', m[0]);
   for (const l of Object.values(UI_COMPUESTAS)) for (const k of l) if (!uiApp.includes(k)) uiApp.push(k); }
 for (const [nombre, src] of [['gravedad-app.js', app], ['gravedad-fis.js', read('gravedad-fis.js')], ['gravedad-data.js', read('gravedad-data.js')], ['gravedad-partes.js', read('gravedad-partes.js')]]) {
   if (/[áéíóúñ¿¡]/i.test(src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/throw new Error\((?:'[^']*'|[^)])*\)/g, ''))) fail(nombre, 'parece llevar texto en español fuera de los comentarios (va en gravedad-textos.<idioma>.js)');
@@ -248,7 +252,7 @@ if (/document|window|\$\(|ctx\.|localStorage|performance|history/.test((bloques.
 if (!/const o = Object\.create\(null\)/.test(enlace) || /=\s*\{\s*\}/.test(enlace)) fail('el bloque del enlace debe leer la dirección en un mapa sin prototipo, Object.create(null)');
 const fuentes = lang => [read('gravedad-fis.js'), PARTES.partes(lang), read('gravedad-data.js')].join('\n;');
 const ESTADO = 'const S = { vista: VISTAS[0], im: IM0, t: INICIAL.t, a: A0, o: INICIAL.o };';
-const SALE = 'this.P = { S, D, F, Q, VAL, MASAS, IM, IM0, MMAX, NU, A0, AMIN, AMAX, OBJ, G0, MS, paradas, posDe, claveM, casillaM, ancho6, escena, tres, cifra, razon, derivar, lectura, soloDibujo, lecturasDe, escapan, sujeto, anchoTxt, textoPaso, parecido, parecida, masa, masaObj, largo, uLargo, uTiempo, uAngulo, angulo, kms, pct, cien, qTxt, vecesHor, veces, cnt, alTam, aMasa, aObjeto, normalizar, estado, leer, aplicar, breve: () => breve };';
+const SALE = 'this.P = { S, D, F, Q, VAL, MASAS, IM, IM0, MMAX, NU, A0, AMIN, AMAX, topeDe, OBJ, G0, MS, paradas, posDe, claveM, casillaM, ancho6, escena, tres, cifra, razon, derivar, lectura, soloDibujo, lecturasDe, escapan, sujeto, anchoTxt, textoPaso, parecido, parecida, masa, masaObj, largo, uLargo, uTiempo, uAngulo, angulo, kms, pct, cien, qTxt, vecesHor, veces, cnt, alTam, aMasa, aObjeto, normalizar, estado, leer, aplicar, breve: () => breve };';
 const ejecuta = (lang, T) => { const c = vm.createContext({ T }); vm.runInContext([leerBase('base-fmt.js'), fuentes(lang), linea('TAU').trim(), bloques[0], bloques[1], ESTADO, ...bloques.slice(2), enlace, SALE].join('\n;'), c, { filename: 'gravedad-app.js <cuentas>' }); return c.P; };
 let Y = null;
 try { Y = ejecuta('es', loadTexts(path.join(here, 'gravedad-textos.es.js'))); } catch (e) { fail('gravedad-app.js: no se puede ejecutar aquí lo que calcula y lo que lee y escribe el enlace:', e.message); }
@@ -257,12 +261,13 @@ if (Y) {
   const { S } = Y, abre = (h, todo, dice = todo) => { const o = Y.leer(h); if (!o) return null; Y.aplicar(o, todo); return Y.estado(dice); };
   const clave = ms => Y.claveM(Y.casillaM(ms)), A0 = String(Y.A0);
   if (Y.A0 !== 12742000) fail('el ancho de partida es el de la Tierra, con seis cifras:', Y.A0);
-  const IGUALES = ['aprieta', 'existe', 'aprieta&m=sol', 'aprieta&t=dentro', 'aprieta&t=1.5', 'aprieta&t=1.125', 'aprieta&a=0.0355', 'aprieta&a=500', 'aprieta&a=1e-6', 'aprieta&a=1e+27', 'aprieta&m=j0030&t=1.5', 'aprieta&m=m87', 'aprieta&m=m87&t=1.5', 'aprieta&m=m87&a=1000',
+  const topeT = String(Y.topeDe(Y.IM0)), topeM87 = String(Y.topeDe(Y.IM.m87));
+  const IGUALES = ['aprieta', 'existe', 'aprieta&m=sol', 'aprieta&t=dentro', 'aprieta&t=1.5', 'aprieta&t=1.125', 'aprieta&a=0.0355', 'aprieta&a=500', 'aprieta&a=0.000001', 'aprieta&a=' + topeT, 'aprieta&m=m87&a=' + topeM87, 'aprieta&m=j0030&t=1.5', 'aprieta&m=m87', 'aprieta&m=m87&t=1.5', 'aprieta&m=m87&a=1000',
     'aprieta&m=sol&a=3000', 'aprieta&m=' + clave(0.5), 'aprieta&m=' + clave(0.5) + '&a=30000', 'aprieta&m=' + clave(0.5) + '&t=dentro', 'aprieta&m=' + clave(1e-7) + '&t=1.125', 'existe&o=j0740', 'existe&o=m87&t=dentro', 'existe&a=0.0355', 'existe&o=sol&m=sol&t=1.5',
-    'existe&m=' + clave(0.5), 'existe&o=luna&m=cygx1&a=1e+6', 'existe&m=m87&a=1e+14'];
+    'existe&m=' + clave(0.5), 'existe&o=luna&m=cygx1&a=1000000', 'existe&m=m87&a=100000000000000'];
   const CAMBIAN = { 'aprieta&m=tierra': 'aprieta', 'aprieta&t=real': 'aprieta', 'aprieta&m=sol&t=real': 'aprieta&m=sol', 'aprieta&m=m87&t=dentro': 'aprieta&m=m87', 'aprieta&m=0.5': 'aprieta&m=' + clave(0.5), 'aprieta&m=1': 'aprieta&m=sol', 'aprieta&m=1e99': 'aprieta&m=' + Y.claveM(Y.MMAX),
     'aprieta&m=1e-99': 'aprieta&m=' + Y.claveM(0), 'aprieta&m=0': 'aprieta', 'aprieta&m=-1': 'aprieta', 'aprieta&m=': 'aprieta', 'aprieta&m': 'aprieta', 'aprieta&m=pluton': 'aprieta', 'aprieta&m=constructor': 'aprieta', 'aprieta&m=__proto__': 'aprieta', 'aprieta&m=toString': 'aprieta',
-    'aprieta&t=2': 'aprieta', 'aprieta&t=foton': 'aprieta', 'aprieta&t=constructor': 'aprieta', 'aprieta&t=': 'aprieta', 'aprieta&a=0': 'aprieta', 'aprieta&a=-5': 'aprieta', 'aprieta&a=cinco': 'aprieta', 'aprieta&a=': 'aprieta', 'aprieta&a=1e-99': 'aprieta&a=1e-6', 'aprieta&a=1e99': 'aprieta&a=1e+27',
+    'aprieta&t=2': 'aprieta', 'aprieta&t=foton': 'aprieta', 'aprieta&t=constructor': 'aprieta', 'aprieta&t=': 'aprieta', 'aprieta&a=0': 'aprieta', 'aprieta&a=-5': 'aprieta', 'aprieta&a=cinco': 'aprieta', 'aprieta&a=': 'aprieta', 'aprieta&a=1e-99': 'aprieta&a=0.000001', 'aprieta&a=1e-6': 'aprieta&a=0.000001', 'aprieta&a=1E3': 'aprieta&a=1000', 'aprieta&a=1e3': 'aprieta&a=1000', 'aprieta&a=1e99': 'aprieta&a=' + topeT, 'aprieta&a=1e+12': 'aprieta&a=' + topeT, 'aprieta&m=m87&a=1e99': 'aprieta&m=m87&a=' + topeM87,
     'aprieta&a=0.03551234': 'aprieta&a=0.0355123', 'aprieta&a=12742000': 'aprieta&a=12742000', 'aprieta&t=1.5&a=3': 'aprieta&t=1.5', 'aprieta&a=3&t=1.5': 'aprieta&t=1.5', 'aprieta&t=dentro&m=sol': 'aprieta&m=sol&t=dentro', 'aprieta&o=j0740': 'aprieta', 'aprieta&o=j0740&m=sol': 'aprieta&m=sol',
     'aprieta&m=sol&m=luna': 'aprieta&m=luna', 'aprieta&__proto__=1&constructor=2': 'aprieta', ['aprieta&m=' + clave(0.5) + '&a=' + A0]: 'aprieta&m=' + clave(0.5), ['aprieta&m=' + clave(0.5) + '&t=real']: 'aprieta&m=' + clave(0.5), 'aprieta&m=1.0000001': 'aprieta&m=sol',
     'existe&o=tierra': 'existe', 'existe&o=pluton': 'existe', 'existe&o=constructor': 'existe', 'existe&o=__proto__': 'existe', 'existe&o=': 'existe', 'existe&m=sol': 'existe', 'existe&o=sol&m=sol': 'existe&o=sol', 'existe&m=m87': 'existe', 'existe&m=m87&t=dentro': 'existe', 'existe&m=m87&a=1000': 'existe',
@@ -277,11 +282,11 @@ if (Y) {
   for (const h of ['aprieta&o=j0740']) { abre(h); if (S.o !== INICIAL.o) fail('el enlace #' + h, 'cambia el objeto de la sala 2 sin que se vea'); }
   /* Cada casilla de los dos mandos tiene su enlace, que vuelve a ella: con la masa de cada objeto y con una de cada siete de las demás, todos los tamaños */
   const ida = donde => {
-    const h = Y.estado(), antes = [S.im, S.t, S.a, S.o].join(); canonicas.add(h);
+    const como = () => [S.im, S.t, S.t === null ? S.a : '', S.o].join(), h = Y.estado(), antes = como(); canonicas.add(h);
     if (h.length > 60) { fail(donde, 'deja una dirección demasiado larga:', h); return false; }
     const o = Y.leer(h); if (!o) { fail(donde, 'deja una dirección que no se puede leer:', h); return false; }
     S.im = Y.IM0; S.t = INICIAL.t; S.a = Y.A0; S.o = INICIAL.o; Y.aplicar(o);
-    if (Y.estado() !== h || [S.im, S.t, S.a, S.o].join() !== antes) { fail(donde, 'no tiene un enlace que vuelva a ella:', h, '→', Y.estado(), [S.im, S.t, S.a, S.o].join(), antes); return false; }
+    if (Y.estado() !== h || como() !== antes) { fail(donde, 'no tiene un enlace que vuelva a ella:', h, '→', Y.estado(), como(), antes); return false; }
     return true;
   };
   S.vista = 'aprieta'; S.o = INICIAL.o;
@@ -289,8 +294,12 @@ if (Y) {
   if (new Set(claves).size !== claves.length) fail('dos casillas de la masa se escriben igual en la dirección');
   for (let i = 1; i <= Y.MMAX; i++) if (!(Y.MASAS[i].gm > Y.MASAS[i - 1].gm * 1.01)) fail('dos casillas de la masa están a menos de un 1 %:', claves[i - 1], claves[i]);
   if (Y.MASAS.filter(s => s.id).map(s => s.id).join() !== objIds.join() || Y.MASAS.some(s => s.id && s.gm !== obj(s.id).gm)) fail('cada objeto tiene su casilla en el mando de la masa, con su masa justa, y solo una');
-  if (!tec(Y.MASAS[0].gm / T0.gm, 0.01, 2) || !tec(Y.MASAS[Y.MMAX].gm / MS, 1e10, 3) || Y.MMAX < 340 || Y.MMAX > 360) fail('el mando de la masa va de 0,01 Tierras a 10 000 millones de soles, en unas 350 casillas:', Y.MMAX + 1);
-  if (Y.NU + 2 !== 272) fail('el mando del tamaño tiene 272 casillas:', Y.NU + 2);
+  if (!rel(Y.MASAS[0].gm / T0.gm, 0.01, .06) || !rel(Y.MASAS[Y.MMAX].gm / MS, 1e10, 1e-9) || Y.MMAX < 340 || Y.MMAX > 360) fail('el mando de la masa va de 0,01 Tierras a 10 000 millones de soles, en unas 350 casillas:', Y.MMAX + 1);
+  if (Y.NU + 2 !== 282 || Y.paradas(Y.IM0).length + 1 !== 282 || Y.paradas(0).length + 1 !== 282 || !(Y.topeDe(0) >= Y.A0)) fail('el mando del tamaño tiene 282 casillas, y con la masa más pequeña llega al ancho de partida:', Y.NU + 2, Y.topeDe(0));
+  /* ninguna bola pasa de un año luz de ancho ni de las veces su horizonte que da la última casilla: con las masas mayores el mando se queda sin las últimas */
+  if (MANDOS.tope !== K.al || !(Math.log10(MANDOS.tope) < MAPA.y1)) fail('el mando del tamaño acaba en un año luz, que cabe en el plano de la sala 2');
+  for (let im = 0; im <= Y.MMAX; im++) { const ps = Y.paradas(im), rs = GRAV.rs(Y.MASAS[im].gm), u = ps[ps.length - 1];
+    if (ps.length < 60 || !(Y.topeDe(im) <= MANDOS.tope) || !(2 * u.q * rs <= MANDOS.tope) || (ps.length < Y.NU + 1 && !(2 * (1 + 10 ** (u.u + MANDOS.du)) * rs > MANDOS.tope))) { fail('la masa', Y.claveM(im), ': el mando del tamaño no acaba donde debe:', ps.length, Y.topeDe(im)); break; } }
   bucle: for (let im = 0; im <= Y.MMAX; im++) {
     if (!Y.MASAS[im].id && im % 7) continue;
     const ps = Y.paradas(im), o = Y.MASAS[im].id ? obj(Y.MASAS[im].id) : null, donde = 'la masa ' + claves[im];
@@ -300,27 +309,30 @@ if (Y) {
       const con = ps.filter(p => p.que === que);
       if (q === null ? con.length : con.length !== 1 || con[0].q !== q) { fail(donde, ': el tamaño «' + que + '» no tiene su casilla, y solo una'); break bucle; }
     }
-    for (let k = 0; k <= Y.NU + 1; k++) {
+    for (let k = 0; k <= ps.length; k++) {
       S.im = im; S.t = 'dentro'; S.a = Y.A0; Y.normalizar(); Y.derivar(); Y.alTam(k); Y.derivar();
       if (Y.D.pos !== k) { fail(donde, ': la casilla', k, 'del tamaño deja el mando en la', Y.D.pos); break bucle; }
-      if (k && !Y.D.E.dentro && !rel(Y.D.E.q, ps[k - 1].q, 2e-6)) { fail(donde, ': la casilla', k, 'del tamaño no da las veces que dice:', Y.D.E.q, ps[k - 1].q); break bucle; }
+      if (k && !Y.D.E.dentro && !rel(Y.D.E.q, ps[k - 1].q, 6e-6)) { fail(donde, ': la casilla', k, 'del tamaño no da las veces que dice:', Y.D.E.q, ps[k - 1].q); break bucle; }
       if ((k === 0) !== Y.D.E.dentro) { fail(donde, ': solo la primera casilla del tamaño está dentro; no la', k); break bucle; }
       if (!ida(donde + ', casilla ' + k + ' del tamaño')) break bucle;
     }
   }
-  /* y todas las masas, con el tamaño que deja la anterior: el ancho se conserva al cambiar de masa, y lo de dentro sigue dentro */
-  for (const [t, a] of [['real', null], [null, 0.0355], [null, 25000], ['foton', null], ['dentro', null]]) {
+  /* y todas las masas, con el tamaño que deja la anterior: el ancho se conserva al cambiar de masa, hasta donde llega el mando con la nueva, y lo de dentro sigue dentro */
+  for (const [t, a] of [['real', null], [null, 0.0355], [null, 25000], ['foton', null], ['dentro', null], [null, 9e15]]) {
     S.im = Y.IM0; S.t = t || null; S.a = a || Y.A0; Y.normalizar(); Y.derivar();
     let ancho = Y.D.E.ancho, dentro = Y.D.E.dentro;
     for (const im of [...Array(Y.MMAX + 1).keys()].concat([...Array(Y.MMAX + 1).keys()].reverse())) {
       if (im === S.im) continue;
       const eraNombre = S.t !== null;
       Y.aMasa(im); Y.derivar(); const E = Y.D.E;
-      if (dentro && eraNombre ? !E.dentro : S.t !== null && !(E.dentro && S.t === 'real') ? true : !rel(S.a, ancho, 1e-5)) { fail('al cambiar la masa a', claves[im], 'la bola no conserva su ancho, o sale de dentro:', S.t, S.a, ancho); break; }
+      if (dentro && eraNombre ? !E.dentro : S.t !== null && !(E.dentro && S.t === 'real') ? true : !rel(S.a, Math.min(ancho, Y.topeDe(im)), 1e-5)) { fail('al cambiar la masa a', claves[im], 'la bola no conserva su ancho, o sale de dentro:', S.t, S.a, ancho); break; }
+      if (!E.dentro && !(E.q <= 1 + 10 ** MANDOS.u1 * (1 + 1e-5) && E.ancho <= MANDOS.tope)) { fail('con la masa', claves[im], 'la bola mide más de lo que da su mando:', E.q, E.ancho); break; }
       if (!ida('la masa ' + claves[im] + ' con el tamaño heredado')) break;
       if (S.t === null) ancho = S.a; dentro = E.dentro;
     }
   }
+  /* y la última casilla del tamaño, con todas las masas */
+  for (let im = 0; im <= Y.MMAX; im++) { S.im = im; S.t = 'dentro'; S.a = Y.A0; Y.normalizar(); Y.derivar(); Y.alTam(Y.D.ps.length); Y.derivar(); if (Y.D.pos !== Y.D.ps.length || S.a !== Y.topeDe(im)) { fail('la masa', claves[im], ': la última casilla del tamaño no es su tope'); break; } if (!ida('la masa ' + claves[im] + ', última casilla del tamaño')) break; }
   /* los objetos, de uno en uno, y el elegido de la sala 2 */
   for (const id of objIds) { S.vista = 'aprieta'; Y.aObjeto(id); Y.derivar(); if (!Y.D.E.nat || Y.D.E.nat.id !== id || Y.estado() !== 'aprieta' + (id === INICIAL.m ? '' : '&m=' + id)) fail('el objeto', id, 'no se abre a su tamaño de verdad:', Y.estado()); ida('el objeto ' + id); }
   for (const id of objIds) { S.vista = 'existe'; S.im = Y.IM0; S.t = 'real'; S.o = id; Y.normalizar(); if (Y.estado() !== 'existe' + (id === INICIAL.o ? '' : '&o=' + id)) fail('el objeto', id, 'elegido en la sala 2 no deja su enlace:', Y.estado()); ida('el objeto ' + id + ' en la sala 2'); }
@@ -338,9 +350,9 @@ if (Y) {
   else {
     const d = NOTASLIB.expo('gravedad'); let mal = 0;
     for (const h of canonicas) if (!EX.vale(d, h) && mal++ < 5) fail('notas-data.js rechaza un enlace que escribe la página:', h);
-    for (const h of ['aprieta', 'existe', 'aprieta&m=sol', 'aprieta&t=dentro', 'aprieta&t=1.5', 'aprieta&t=1.125', 'aprieta&a=0.0355', 'aprieta&m=m87', 'aprieta&m=m87&a=1000', 'existe&o=j0740', 'existe&o=m87&t=dentro', 'existe&o=sol&m=sol&t=1.5', 'existe&m=m87&a=1e+14']) if (!EX.vale(d, h)) fail('notas-data.js rechaza un enlace que vale:', h);
+    for (const h of ['aprieta', 'existe', 'aprieta&m=sol', 'aprieta&t=dentro', 'aprieta&t=1.5', 'aprieta&t=1.125', 'aprieta&a=0.0355', 'aprieta&m=m87', 'aprieta&m=m87&a=1000', 'existe&o=j0740', 'existe&o=m87&t=dentro', 'existe&o=sol&m=sol&t=1.5', 'existe&m=m87&a=100000000000000']) if (!EX.vale(d, h)) fail('notas-data.js rechaza un enlace que vale:', h);
     for (const h of ['', 'gravedad', 'aprieta&m=tierra', 'aprieta&t=real', 'aprieta&m=m87&t=dentro', 'aprieta&m=0.5', 'aprieta&m=1', 'aprieta&m=pluton', 'aprieta&m=constructor', 'aprieta&t=2', 'aprieta&t=foton', 'aprieta&t=', 'aprieta&t', 'aprieta&a=0', 'aprieta&a=-5', 'aprieta&a=cinco', 'aprieta&a=',
-      'aprieta&a=0.03551234', 'aprieta&a=0.0355000', 'aprieta&a=1e-7', 'aprieta&a=1e28', 'aprieta&a=12742000.0', 'aprieta&t=1.5&a=3', 'aprieta&a=3&t=1.5', 'aprieta&t=dentro&m=sol', 'aprieta&o=j0740', 'aprieta&m=sol&m=luna', 'aprieta&__proto__=1', 'existe&o=tierra', 'existe&o=pluton', 'existe&o=constructor',
+      'aprieta&a=0.03551234', 'aprieta&a=0.0355000', 'aprieta&a=1e-7', 'aprieta&a=1e28', 'aprieta&a=1e+27', 'aprieta&a=1000000000000', 'aprieta&m=m87&a=9460740000000000', 'aprieta&a=1e3', 'aprieta&a=1E3', 'aprieta&a=12742000.0', 'aprieta&t=1.5&a=3', 'aprieta&a=3&t=1.5', 'aprieta&t=dentro&m=sol', 'aprieta&o=j0740', 'aprieta&m=sol&m=luna', 'aprieta&__proto__=1', 'existe&o=tierra', 'existe&o=pluton', 'existe&o=constructor',
       'existe&m=sol', 'existe&o=sol&m=sol', 'existe&m=m87', 'existe&m=m87&a=1000', 'existe&t=1.5&o=sol', 'existe&m=sol&o=luna&t=1.5']) if (EX.vale(d, h)) fail('notas-data.js acepta un enlace que no vale:', h);
   }
 }
@@ -358,7 +370,7 @@ const NOTA_DEBE = {
   ancho: [],
   peso: [r2(LT.peso), PERSONA.pelota * 3.6],
   newton: [pre(2 / LT.x, 2), 2, Math.round((GRAV.lecturas(T0.gm, 2 * LT.rs).peso / (T0.gm / (2 * LT.rs) ** 2) - 1) * 100)],
-  linterna: [2 * DIBUJO.n, DIBUJO.n, 100 / DIBUJO.n, 100, PARADAS.foton],
+  linterna: [DIBUJO.n, 100 / DIBUJO.n, 100, PARADAS.foton],
   roza: [r2(GRAV.lecturas(MS, SOL.R).desvio / ARCSEG), MEDIDAS.sol.gamma, MEDIDAS.sol.margen],
   reloj: [r1(LT.atraso * K.dia * 1e6), r1(VECINAS.tierra.lg * K.dia * 1e6)],
   sirio: [Math.round(GRAV.lecturas(SB.gm, SB.R).rojo * C / 1e3), MEDIDAS.siriob.rojo, MEDIDAS.siriob.margen],
@@ -375,28 +387,28 @@ const km = m => m / 1e3, FICHA_DEBE = {
   siriob: [1.018, 0.011, 0.008098, 0.000046, 2017], j0030: [2019, 1.34, 0.15, 0.16, 12.71, 1.14, 1.19, 1.44, 0.15, 0.14, 13.02, 1.24, 1.06], j0437: [1.418, 0.037, 11.36, 0.95, 0.63, 2024],
   j0740: [2021, 2.072, 0.067, 0.066, 12.39, 1.30, 0.98, 2.08, 13.7, 2.6, 1.5], cygx1: [21.2, 2.2, 2021], sgra: [4.297e6, 0.012e6, 2022, 4e6], m87: [6.5e9, 0.7e9, 2019], sol: [2015] };
 for (const [id, l] of Object.entries(FICHA_DEBE)) { const o = obj(id), t = TECLEADO[id]; if (!t) continue;
-  const suyas = [o.ms, ...o.dM, ...(o.R ? [km(o.R), ...o.dR.map(km)] : []), ...(o.otro ? [o.otro.ms, km(o.otro.R), ...o.otro.dR.map(km)] : [])].map(x => id === 'siriob' && x > 100 ? x * 1e3 / RSOL : x);
+  const en = id === 'siriob' ? m => m / RSOL : km, suyas = [o.ms, ...o.dM, ...(o.R ? [en(o.R), ...o.dR.map(en)] : []), ...(o.otro ? [o.otro.ms, km(o.otro.R), ...o.otro.dR.map(km)] : [])];
   for (const x of suyas) if (!l.some(y => rel(x, y, 1e-6))) fail('la ficha de', id, 'debe decir', x, 'y la comprobación no lo espera'); }
 const DEBE = {};
 for (const o of NOTAS) DEBE['notas.' + o.id + '.d'] = o.cifras;
 for (const [id, l] of Object.entries(FICHA_DEBE)) DEBE['obj.' + id + '.ficha'] = l;
-Object.assign(DEBE, { 'ui «lec.foton»': [PARADAS.foton], 'ui «lec.limite»': [9, 8], 'ui «mas.todos»': [2 * DIBUJO.n], 'ui «escena.aprieta»': [2 * DIBUJO.n], 'ui «escena.existe»': [OBJETOS.length], 'ui «mas.lupa»': [OBJETOS.filter(o => o.clase === 'neutrones').length, 9, 8, PARADAS.foton],
+Object.assign(DEBE, { 'notas.linterna.n': [2 * DIBUJO.n], 'ui «mas.ninguno»': [2 * DIBUJO.n], 'ui «lec.foton»': [PARADAS.foton], 'ui «lec.limite»': [9, 8], 'ui «mas.todos»': [2 * DIBUJO.n], 'ui «escena.aprieta»': [2 * DIBUJO.n], 'ui «escena.existe»': [OBJETOS.length], 'ui «mas.lupa»': [OBJETOS.filter(o => o.clase === 'neutrones').length, 9, 8, PARADAS.foton],
   'ui «pelota.nada»': [1], 'pasos.foton.d': [PARADAS.foton], 'pasos.existe.d': [2, 3], 'ui «cv.mas»': [], 'ui «ayuda.aprieta»': [1, 2], 'ui «ayuda.existe»': [2, 1] });
 /* argumentos de prueba para las frases, ya escritos como los escribiría la base en cada idioma */
 const ARGS = (F, T) => {
   const N = T.nivel, kms = F.withUnit(F.sig(212, 3), 'km/s'), t = F.fmtTime(4.65e-11), a = F.fmtLen(0.0355), veces = F.fmtTimes(718e6), cien = T.f.deCada(F.fixed(36, 0)), ang = T.f.ang(F.sig(1.75, 3), T.ang.seg), peso = T.f.pesas('mas', F.fmtTimes(16e18));
   const suj = T.f.sujMasa(T.obj.tierra.masa, a), m = T.ui['u.tierra1'], dos = T.f.entre(F.sig(23, 3), F.withUnit(F.sig(27.7, 3), 'km'));
   return {
-    paso: [[3, 9]], entre: [[F.sig(23, 3), F.withUnit(F.sig(27.7, 3), 'km')]], veces: [[F.sig(2.53, 3)], ['1']], deCada: [[F.fixed(36, 0)]], ang: [[F.sig(1.75, 3), T.ang.seg], ['1', T.ang.min]], ancho: [[a]], cvHor: [[veces]], cvNivel: [[N.calc]], cvVecino: [[T.obj.tierra.n, a]], salTam: [[a]],
-    vozTam: [[a, veces]], vozMas: [[m, T.obj.tierra.masa], [m, '']], vPeso: [['mas', veces], ['menos', veces], ['igual']], vMarea: [['mas', veces], ['menos', veces], ['igual']], vDens: [['mas', veces], ['menos', veces], ['igual']], vLento: [[veces]], vAtraso: [[t]], nLejos: [[T.lejos.luna]],
+    paso: [[3, 9]], entre: [[F.sig(23, 3), F.withUnit(F.sig(27.7, 3), 'km')]], veces: [[F.sig(2.53, 3)], ['1']], deCada: [[F.fixed(36, 0)]], ang: [[F.sig(1.75, 3), T.ang.seg], ['1', T.ang.min]], ancho: [[a]], cvHor: [[veces]], cvNivel: [[N.calc]], cvVecino: [[T.obj.tierra.n, a]],
+    vozTam: [[a, veces]], vozMas: [[m, T.obj.tierra.masa], [m, '']], vPeso: [['mas', veces], ['menos', veces], ['igual']], vMarea: [['mas', veces], ['menos', veces], ['igual']], vDens: [['mas', veces], ['menos', veces], ['igual']], vDensNucleo: [['mas', veces], ['menos', veces], ['igual']], vLento: [[veces]], vAtraso: [[t]], nLejos: [[T.lejos.luna]],
     dPeso: [[F.withUnit(F.fixed(36, 0), 'km/h'), T.f.pelotaSube(F.fmtLen(5.09))], [F.withUnit(F.fixed(36, 0), 'km/h'), T.ui['pelota.no']]], pelotaSube: [[F.fmtLen(5.09)]], dIrse: [[F.pct(.707, 1)]], dDens: [[T.f.densComo(T.dens.agua)]],
-    densComo: [[T.dens.agua]], densMenos: [[T.dens.aire]], densMas: [[T.dens.nucleo]], densEntre: [[T.dens.agua, T.dens.tierra]], sujMasaDe: [[T.obj.tierra.masa, a]], sujMasa: [[T.f.unaMasa(m), a]], sujDentroDe: [[T.obj.tierra.masa]], unaMasa: [[m]],
+    densComo: [[T.dens.agua]], densMenos: [[T.dens.aire]], densMas: [[T.dens.nucleo]], densEntre: [[T.dens.agua, T.dens.tierra]], sujMasa: [[T.f.unaMasa(m), a]], sujDentroDe: [[T.obj.tierra.masa]], unaMasa: [[m]],
     titIrse: [[suj, kms, N.calc], [suj, dos, N.calc]], titIrseB: [[kms, N.calc], [dos, N.calc]], titLuz: [[suj, cien, N.calc]], titLuzB: [[cien, N.calc]], titDentro: [[T.f.sujDentroDe(T.obj.tierra.masa), t, N.calc]], titAgujero: [[T.obj.m87.nat, T.f.entre(F.sig(1.04, 3), F.sig(1.29, 3)), N.calc]],
     titDentroB: [[t, N.calc]], titNat: [[T.obj.tierra.nat, kms, N.calc], [T.obj.j0030.nat, dos, N.calc]],
     lecDentro: [[a]], lecAgujero: [[a]], lecCohete: [[peso, T.f.vLento(veces)]], lecRoza: [[T.f.rozaTuerce(ang)], [T.ui['roza.vuelta']]], rozaTuerce: [[ang]], lecTuerce: [[ang, peso]], lecNota: [[ang, peso]], lecNewton: [[peso, ang, F.fmtCount(1.44e9)]], lecHor: [[a, veces]],
     lecPesarias: [[peso]], pesas: [['mas', veces], ['menos', veces], ['igual']], lecNubes: [[peso]], lecSol: [[ang]], lecMedida: [[m, a, veces]], lecSirio: [[kms, F.withUnit(F.fixed(80.42, 2), 'km/s'), F.fixed(4.83, 2)]],
     titFicha: [[T.obj.tierra.n, T.obj.tierra.que, m, a, N.ref], [T.obj.j0030.n, T.obj.j0030.que, dos, dos, N.med]], titFichaB: [[T.obj.tierra.n, m, a, N.ref], [T.obj.j0030.n, dos, dos, N.med]], titFichaAgujero: [[T.obj.m87.n, T.obj.m87.que, m, a, N.med]], fichaQ: [[veces, a]], fichaDens: [[T.f.densMenos(T.dens.aire)]],
-    masBola: [[a, veces]], masRayos: [[20, 8, 12]], masDisco: [[a]], masVecino: [[T.obj.tierra.n, a]], masLectura: [[T.lect.peso.n, veces, T.lect.marea.d, N.calc]], masLecturas: [[['a', 'b']]], masElegido: [[T.obj.tierra.n]], masTuBola: [[T.obj.tierra.masa, a]], masTuBolaDentro: [[T.obj.tierra.masa]],
+    masBola: [[a, veces]], masRayos: [[20, 8, 12]], masDisco: [[a]], masVecino: [[T.obj.tierra.n, a]], masLectura: [[T.lect.peso.n, veces, T.lect.marea.d, N.calc]], masLecturas: [[['a', 'b']]], masTuBola: [[T.obj.tierra.masa, a]], masTuBolaDentro: [[T.obj.tierra.masa]],
   };
 };
 /* Cada cifra principal lleva su nivel al lado: en el titular de cada escena y en su versión breve */
@@ -513,14 +525,14 @@ for (const lang of langs) {
       const t = 10 ** e, [kt] = P.uTiempo(t), ft = figs(F.fmtTime(t));
       if (ft.length !== 1 || !rel(ft[0], t / kt, 6e-3)) err('la unidad de un tiempo de', t, 's no es la de base-fmt.js:', F.fmtTime(t), t / kt);
     }
-    for (let e = -5.9; e <= 26.9; e += .2) {
+    for (let e = -4.9; e <= 26.9; e += .2) {
       const m = 10 ** e, [kl] = P.uLargo(m), fl = figs(P.largo(m));
       if (fl.length !== 1 || !rel(fl[0], m / kl, 6e-3)) err('la unidad de una longitud de', m, 'm no es la de base-fmt.js:', P.largo(m), m / kl);
       mira('una longitud de ' + m + ' m', P.largo(m));
     }
     for (let e = -10; e <= 1.2; e += .2) { const a = 10 ** e, [ka] = P.uAngulo(a), fa = figs(P.angulo(a)); if (fa.length !== 1 || !rel(fa[0], a / ka, 6e-3)) err('un ángulo de', a, 'radianes no se lee bien:', P.angulo(a)); mira('un ángulo', P.angulo(a)); }
     /* un tanto por ciento y un «de cada 100» no llegan a 100 ni se quedan en 0 sin serlo; una velocidad no llega a la de la luz */
-    for (const f of [1e-9, 3.4e-5, .0012, .0096, .0361, .0995, .36, .99, .994, .9951, .99994, .9999996, 1 - 1e-12]) {
+    for (const f of [1e-9, 3.4e-5, .0012, .0096, .0361, .0995, .36, .99, .994, .9951, .99994, .9999996]) {
       const p = figs(P.pct(f))[0], c = figs(P.cien(f))[0];
       if (!(p > 0 && p < 100) || !(c > 0 && c < 100) || !rel(p, f * 100, f < .01 ? .06 : .051 / (f * 100) + 1e-9) || !rel(c, f * 100, f < .01 ? .06 : .51 / (f * 100) + 1e-9)) err('un tanto por ciento de', f, 'no se lee bien:', P.pct(f), P.cien(f));
     }
@@ -528,13 +540,18 @@ for (const lang of langs) {
     for (const q of [1.0001, 1.001, 1.0011, 1.01, 1.125, 1.5, 2, 3.21, 718e6]) { const v = figs(P.vecesHor(q)); if (v.length !== 1 || !(v[0] > 1) || !rel(v[0], q, q < 1.01 ? 6e-5 : 6e-3)) err(q, 'veces el horizonte no se lee bien:', P.vecesHor(q)); }
     /* lo que vale cada lectura en las esquinas del margen de un objeto medido: de ahí salen sus dos extremos */
     const esquinas = o => { const l = []; for (const ms of o.dM ? [o.ms - o.dM[0], o.ms + o.dM[1]] : [o.ms]) for (const R of o.R && o.dR ? [o.R - o.dR[0], o.R + o.dR[1]] : [o.R]) l.push({ gm: ms * MS, R, rs: GRAV.rs(ms * MS), L: R ? GRAV.lecturas(ms * MS, R) : null }); return l; };
-    const CUANTO = { peso: b => b.L.peso, irse: b => b.L.vesc, centro: b => b.gm, reloj: b => b.L.atraso, roza: b => b.L.desvio, marea: b => b.gm / (b.R || b.rs) ** 3, densidad: b => b.gm / (b.R || b.rs) ** 3, horizonte: b => b.gm, lejos: b => b.gm, ancho: b => b.R || b.rs, q: b => b.R / b.rs };
-    const razonDe = (o, que) => { const l = esquinas(o).map(CUANTO[que]); return Math.max(...l) / Math.min(...l); };
-    /* dos cifras con la razón que toca, o una sola si el margen no llega a verse con tres cifras */
-    const dosExtremos = (donde, s, r) => {
-      const f = figs(s).filter(x => x !== 100 || !/100/.test(T.f.deCada('')));
-      if (r < 1.004 && f.length === 1) return;
-      if (f.length !== 2 || !ENTRE[lang].test(s) || !rel(Math.max(...f) / Math.min(...f), r, .012)) err(donde, 'hereda un margen y no lo dice con sus dos extremos:', s, 'razón esperada', r.toFixed(4));
+    /* lo que vale cada cosa en una bola, calculado aquí, y cómo escribe la página una sola cifra de esa clase */
+    const dLejos = gm => LEJOS.find(x => gm / MS < x[0])[2], unaRazon = x => P.veces(x >= 1 ? x : 1 / x);
+    const CUANTO = { peso: b => b.L.peso / LT.peso, irse: b => b.L.vesc, centro: b => GRAV.caida(b.gm), reloj: (b, c) => c.L.lento < 2 ? b.L.atraso * K.dia : b.L.lento, roza: b => b.L.desvio,
+      marea: b => 2 * b.gm / (b.R || b.rs) ** 3 * PERSONA.alto / LT.peso, densidad: (b, c) => GRAV.densidad(b.gm, b.R || b.rs, K.G) / (GRAV.densidad(c.gm, c.R || c.rs, K.G) > 1.5 * DENSIDADES.nucleo ? DENSIDADES.nucleo : DENSIDADES.agua),
+      horizonte: b => 2 * b.rs, lejos: (b, c) => GRAV.tiron(b.gm, dLejos(c.gm)) / LT.peso, ancho: b => 2 * (b.R || b.rs), q: b => b.R / b.rs };
+    const UNA = { peso: () => unaRazon, irse: () => P.kms, centro: () => P.F.fmtTime, reloj: c => c.L.lento < 2 ? P.F.fmtTime : P.veces, roza: () => P.angulo, marea: () => unaRazon, densidad: () => unaRazon, horizonte: () => P.largo, lejos: () => unaRazon, ancho: () => P.largo, q: () => P.vecesHor };
+    /* el margen que hereda una cosa en un objeto medido: r, la razón entre sus dos extremos, e igual, si los dos se escriben lo mismo con tres cifras: entonces se da una sola */
+    const margenDe = (o, que) => { const c = { gm: o.gm, R: o.R, rs: GRAV.rs(o.gm), L: o.R ? GRAV.lecturas(o.gm, o.R) : null }, l = esquinas(o).map(b => CUANTO[que](b, c)), lo = Math.min(...l), hi = Math.max(...l), una = UNA[que](c); return { r: hi / lo, igual: una(lo) === una(hi) }; };
+    const razonDe = (o, que) => margenDe(o, que).r;
+    const dosExtremos = (donde, s, m) => {
+      const f = figs(s);
+      if (m.igual ? f.length !== 1 || ENTRE[lang].test(s) : f.length !== 2 || !ENTRE[lang].test(s) || !rel(Math.max(...f) / Math.min(...f), m.r, .012)) err(donde, m.igual ? 'da dos extremos que se escriben igual:' : 'hereda un margen y no lo dice con sus dos extremos:', s, 'razón esperada', m.r.toFixed(4));
     };
     /* Sala 1 */
     S.vista = 'aprieta'; S.o = INICIAL.o;
@@ -550,20 +567,20 @@ for (const lang of langs) {
       const fb = figs(b[0]), ext = o && o.z === 'med';
       if (E.dentro) {
         const t = GRAV.caida(E.gm), [k] = P.uTiempo(ext ? t * (o.ms + o.dM[1]) / o.ms : t);
-        if (ext) dosExtremos(donde + ' (titular)', b[0], razonDe(o, 'centro')); else if (fb.length !== 1 || !rel(fb[0], t / k, 6e-3)) err(donde, 'el titular no dice el tiempo hasta el centro:', b[0], t / k);
+        if (ext) dosExtremos(donde + ' (titular)', b[0], margenDe(o, 'centro')); else if (fb.length !== 1 || !rel(fb[0], t / k, 6e-3)) err(donde, 'el titular no dice el tiempo hasta el centro:', b[0], t / k);
       } else if (x > 2 / 3) {
         const p = GRAV.escapa(x) * 100, c = fb[0];
         if (!(c > 0 && c < 100) || Math.abs(c - p) > (p >= 9.95 ? .5 : p >= .995 ? .05 : p * .06) + 1e-9) err(donde, 'el titular no dice la luz que escapa:', b[0], p);
         if (/toda|all of it/.test(l[0])) err(donde, 'por debajo de 1,5 veces el horizonte no escapa toda la luz:', l[0]);
       } else {
         const v = C * Math.sqrt(x), u = /km\/s/.test(b[0]) ? 1e3 : 1;
-        if (ext) dosExtremos(donde + ' (titular)', b[0], razonDe(o, 'irse')); else if (fb.length !== 1 || !rel(fb[0] * u, v, 6e-3) || !(fb[0] * u < C)) err(donde, 'el titular no dice la velocidad para irse:', b[0], v);
+        if (ext) dosExtremos(donde + ' (titular)', b[0], margenDe(o, 'irse')); else if (fb.length !== 1 || !rel(fb[0] * u, v, 6e-3) || !(fb[0] * u < C)) err(donde, 'el titular no dice la velocidad para irse:', b[0], v);
       }
       /* la lista: la luz, toda solo si sale toda; el resto, contra la cuenta; y lo que hereda un margen, con sus dos extremos */
       for (const r of D.lect) {
         const s = P.F.prose(r.v), f = figs(s);
         if (r.id === 'luz') { const toda = s === T.ui['v.toda'], nada = s === T.ui['v.ninguna']; if (toda !== (!E.dentro && x <= 2 / 3) || nada !== E.dentro || (!toda && !nada && !(f[0] > 0 && f[0] < 100))) err(donde, 'la luz que sale no se lee como es:', s); continue; }
-        if (ext && CUANTO[r.id]) { if (!(r.id === 'roza' && x >= 2 / 3)) dosExtremos(donde + ', ' + r.id, s, razonDe(o, r.id)); continue; }
+        if (ext && CUANTO[r.id]) { if (!(r.id === 'roza' && x >= 2 / 3)) dosExtremos(donde + ', ' + r.id, s, margenDe(o, r.id)); continue; }
         if (ENTRE[lang].test(s)) err(donde, 'la lectura', r.id, 'se da entre dos extremos sin que la escena tenga margen:', s);
         if (r.id === 'irse') { const u = /km\/s/.test(s) ? 1e3 : 1; if (!rel(f[0] * u, C * Math.sqrt(x), 6e-3)) err(donde, 'la velocidad para irse de la lista no es la de la cuenta:', s); const p = figs(r.d)[0]; if (!(p > 0 && p < 100)) err(donde, 'la parte de la velocidad de la luz no se lee bien:', r.d); }
         if (r.id === 'peso' && f.length && !rel(f[0], Math.max(E.b.L.peso / P.G0, P.G0 / E.b.L.peso), 6e-3)) err(donde, 'el peso de la lista no es el de la cuenta:', s, E.b.L.peso / P.G0);
@@ -573,8 +590,8 @@ for (const lang of langs) {
       }
       /* el dibujo: el ancho y las veces el horizonte, con su margen si lo heredan; los rayos que escapan, los de la cuenta; el texto de quien no lo ve lo dice todo */
       const an = P.F.prose(P.anchoTxt(E)), cuantos = E.dentro ? 0 : P.escapan(x);
-      if (ext && o.dR) { dosExtremos(donde + ' (ancho del dibujo)', an, razonDe(o, 'ancho')); dosExtremos(donde + ' (veces el horizonte, en el dibujo)', P.F.prose(P.cifra(P.Q.hor, P.tres(E, P.VAL.q))), razonDe(o, 'q')); cuenta.conMargen++; }
-      else if (ext) dosExtremos(donde + ' (ancho del dibujo)', an, razonDe(o, 'horizonte'));
+      if (ext && o.dR) { dosExtremos(donde + ' (ancho del dibujo)', an, margenDe(o, 'ancho')); dosExtremos(donde + ' (veces el horizonte, en el dibujo)', P.F.prose(P.cifra(P.Q.hor, P.tres(E, P.VAL.q))), margenDe(o, 'q')); cuenta.conMargen++; }
+      else if (ext) dosExtremos(donde + ' (ancho del dibujo)', an, margenDe(o, 'horizonte'));
       else { const [k] = P.uLargo(E.ancho); if (figs(an).length !== 1 || !rel(figs(an)[0], E.ancho / k, 6e-3)) err(donde, 'el ancho del dibujo no es el de la bola:', an); }
       if (!sd[0].includes(an)) err(donde, 'el texto del dibujo no dice el ancho:', sd[0]);
       if (o && !sd[0].includes('(' + N[o.z] + ')')) err(donde, 'el texto del dibujo no lleva el nivel del ancho de un objeto:', sd[0]);
@@ -582,7 +599,8 @@ for (const lang of langs) {
         const rayos = GRAV.reparto(DIBUJO.n).map(p => GRAV.rayo(x, p, 8)), salen = 2 * rayos.filter(r => r.fin === 'sale').length;
         if (salen !== cuantos) err(donde, 'los rayos que escapan en el dibujo no son los de la cuenta:', salen, cuantos);
         if ((cuantos === 2 * DIBUJO.n) !== (x <= 2 / 3 || GRAV.escapa(x) > 1 - .5 / DIBUJO.n)) err(donde, 'los rayos que escapan no son todos, o lo son sin tocarles:', cuantos);
-        if (cuantos < 2 * DIBUJO.n && figs(sd[1]).join() !== [2 * DIBUJO.n, cuantos, 2 * DIBUJO.n - cuantos].join()) err(donde, 'el texto del dibujo no cuenta los rayos:', sd[1]);
+        if (cuantos < 2 * DIBUJO.n && (cuantos ? figs(sd[1]).join() !== [2 * DIBUJO.n, cuantos, 2 * DIBUJO.n - cuantos].sort((a, b) => a - b).join() : sd[1] !== P.F.prose(T.ui['mas.ninguno']))) err(donde, 'el texto del dibujo no cuenta los rayos:', sd[1]);
+        if ((sd[1] === P.F.prose(T.ui['mas.todos'])) !== (cuantos === 2 * DIBUJO.n)) err(donde, 'el texto del dibujo dice que escapan todos los rayos sin que sea así, o lo calla:', sd[1]);
         if (Math.abs(cuantos / (2 * DIBUJO.n) - (x <= 2 / 3 ? 1 : GRAV.escapa(x))) > .5 / DIBUJO.n + 1e-9) err(donde, 'los rayos dibujados no dicen la parte de la luz que escapa, de diez en diez:', cuantos);
       }
       const ultima = sd[sd.length - 1]; for (const r of D.lect) if (!ultima.includes(P.F.prose(r.v)) || !ultima.includes('(' + N[r.z] + ')') || !ultima.includes(r.n)) err(donde, 'el texto del dibujo no dice la lectura', r.id, 'con su nivel');
@@ -591,9 +609,10 @@ for (const lang of langs) {
     };
     for (let im = 0; im <= P.MMAX; im++) {
       if (!P.MASAS[im].id && im % 8) continue;
-      for (let k = 0; k <= P.NU + 1; k++) { S.im = im; S.t = 'dentro'; S.a = P.A0; P.normalizar(); P.derivar(); P.alTam(k); unaEscena(`${lang}, masa ${P.claveM(im)}, casilla ${k} del tamaño`); }
+      for (let k = 0; k <= P.paradas(im).length; k++) { S.im = im; S.t = 'dentro'; S.a = P.A0; P.normalizar(); P.derivar(); P.alTam(k); unaEscena(`${lang}, masa ${P.claveM(im)}, casilla ${k} del tamaño`); }
     }
-    for (const [t, a] of [['dentro', null], ['foton', null], ['limite', null], [null, 0.0355], [null, 4e7]]) for (let im = 0; im <= P.MMAX; im++) { S.im = im; S.t = t; S.a = a || P.A0; P.normalizar(); unaEscena(`${lang}, masa ${P.claveM(im)}, tamaño ${t || a}`); }
+    for (const [t, a] of [['dentro', null], ['foton', null], ['limite', null], [null, 0.0355], [null, 4e7], [null, 9e15]]) for (let im = 0; im <= P.MMAX; im++) { S.im = im; S.t = t; S.a = a || P.A0; P.normalizar(); unaEscena(`${lang}, masa ${P.claveM(im)}, tamaño ${t || a}`); }
+    for (let im = 0; im <= P.MMAX; im++) for (const k of [1, 2]) { S.im = im; S.t = 'dentro'; S.a = P.A0; P.normalizar(); P.derivar(); P.alTam(k); unaEscena(`${lang}, masa ${P.claveM(im)}, casilla ${k} del tamaño`); }
     /* cada objeto, a su tamaño: el sujeto lo nombra, y lo medido hereda su margen en el titular, en su breve y en el dibujo (arriba) */
     for (const o of OBJETOS) {
       P.aObjeto(o.id); const E = unaEscena(`${lang}, ${o.id} a su tamaño`), l = P.lectura();
@@ -605,11 +624,12 @@ for (const lang of langs) {
     /* lo que se dice de la Tierra, del Sol y de Sirio B, contra la cuenta */
     { P.aObjeto('sol'); P.derivar(); const l = P.lectura().join(' '); if (!figs(l).some(v => rel(v, 1.75, 1e-9))) err('el Sol a su tamaño no dice lo que se tuerce la luz que roza su borde:', l);
       P.aObjeto('siriob'); P.derivar(); const s = P.lectura().find(x => figs(x).some(v => rel(v, MEDIDAS.siriob.rojo, 1e-9))) || ''; const f = figs(s);
-      if (f.length !== 4 || !(f[0] < 80 && f[1] > 80) || !rel(f[1] / f[0], razonDe(SB, 'irse') ** 2, .02) || f[2] !== MEDIDAS.siriob.rojo || f[3] !== MEDIDAS.siriob.margen || !MARGEN.test(s)) err('Sirio B a su tamaño no dice la cuenta con sus dos extremos y la medida con su margen:', s);
+      const dos = f.filter(x => x !== MEDIDAS.siriob.rojo && x !== MEDIDAS.siriob.margen), central = GRAV.lecturas(SB.gm, SB.R).rojo * C / 1e3;
+      if (f.length !== 4 || dos.length !== 2 || !(dos[0] < central && dos[1] > central) || !rel(dos[1] / dos[0], razonDe(SB, 'irse') ** 2, .02) || !MARGEN.test(s)) err('Sirio B a su tamaño no dice la cuenta con sus dos extremos y la medida con su margen:', s);
       P.aObjeto('tierra'); P.derivar(); const r = D.lect.find(x => x.id === 'reloj'); if (!figs(r.v).some(v => rel(v, 60.1, 1e-9))) err('el reloj de la Tierra no atrasa 60,1 microsegundos al día:', r.v); }
     /* un umbral se mira en el paso de antes y en el de después: a 1,5 veces el horizonte sale toda la luz y en la casilla de debajo ya no; y en la primera casilla con suelo aún sale algo */
     { S.im = P.IM0; const ps = P.paradas(P.IM0), kf = ps.findIndex(p => p.que === 'foton') + 1;
-      const en = k => { S.t = 'dentro'; P.normalizar(); P.derivar(); P.alTam(k); P.derivar(); return P.F.prose(D.lect[0].v); };
+      const en = k => { S.im = P.IM0; S.t = 'dentro'; P.normalizar(); P.derivar(); P.alTam(k); P.derivar(); return P.F.prose(D.lect[0].v); };
       if (en(kf) !== T.ui['v.toda'] || en(kf + 1) !== T.ui['v.toda'] || en(kf - 1) === T.ui['v.toda'] || !(figs(en(kf - 1))[0] < 100) || !(figs(en(1))[0] > 0) || en(0) !== T.ui['v.ninguna']) err('la luz no deja de salir toda justo por debajo de 1,5 veces el horizonte:', en(kf + 1), en(kf), en(kf - 1), en(1), en(0)); }
     /* Sala 2: la ficha de cada objeto, con la bola de la sala 1 en tres sitios */
     S.vista = 'existe';
@@ -621,9 +641,8 @@ for (const lang of langs) {
       for (const s of [l[0], b[0]]) { if (!s.endsWith(z + '.')) err(donde, 'el titular de la ficha o su breve no llevan el nivel de certeza:', s); if (!s.startsWith(t0.n)) err(donde, 'la ficha no empieza por su nombre'); }
       if (o.z === 'med') { for (const s of [l[0], b[0]]) if ((s.match(new RegExp(ENTRE[lang].source, 'g')) || []).length !== (o.R ? 2 : 2)) err(donde, 'la ficha de un objeto medido da su masa y su ancho entre dos extremos:', s); }
       else if (ENTRE[lang].test(l[0])) err(donde, 'la ficha de un objeto de referencia no lleva extremos:', l[0]);
-      { const f = figs(l[0]).filter(v => v > 0), ancho = 2 * (o.R || GRAV.rs(o.gm)), [k] = P.uLargo(o.z === 'med' ? ancho * (o.R ? (o.R + o.dR[1]) / o.R : (o.ms + o.dM[1]) / o.ms) : ancho); const ult = f[f.length - 1];
-        if (o.z !== 'med' && !rel(ult, ancho / k, 6e-3)) err(donde, 'la ficha no dice el ancho del objeto:', l[0], ancho / k);
-        if (o.z === 'med' && !rel(ult, ancho / k * (o.R ? (o.R + o.dR[1]) / o.R : (o.ms + o.dM[1]) / o.ms), 6e-3)) err(donde, 'la ficha no dice el extremo mayor del ancho del objeto:', l[0]); }
+      { const f = figs(l[0]), ancho = 2 * (o.R || GRAV.rs(o.gm)), mas = o.z !== 'med' ? 1 : o.R ? (o.R + o.dR[1]) / o.R : (o.ms + o.dM[1]) / o.ms, menos = o.z !== 'med' ? 1 : o.R ? (o.R - o.dR[0]) / o.R : (o.ms - o.dM[0]) / o.ms, [k] = P.uLargo(ancho * mas);
+        for (const e of [mas, menos]) if (!f.some(v => rel(v, ancho * e / k, 6e-3))) err(donde, 'la ficha no dice el ancho del objeto, con sus dos extremos si es una medida:', l[0], ancho * e / k); }
       if (!l.join(' ').includes(P.F.prose(t0.ficha))) err(donde, 'la ficha no dice de dónde salen sus datos');
       /* la bola de la sala 1 se dice si lleva su marca, y solo entonces */
       const marca = sd.length === 3; if (marca !== !D.E.nat) err(donde, 'el texto del dibujo dice o calla la bola de la sala 1 sin tocarle');

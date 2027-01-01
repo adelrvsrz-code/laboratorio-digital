@@ -65,6 +65,7 @@ const T = {
     'd.reloj': 'compared with a very distant clock',
     'd.reloj.lento': 'than a distant clock',
     'd.irse': 'the escape velocity',
+    'd.dens': 'by convention: the mass divided by the volume of an ordinary ball of that width',
     'pelota.no': 'does not come back',
     'pelota.nada': 'does not rise even 1 mm',
     /* the reading */
@@ -97,6 +98,7 @@ const T = {
     'eje.m3': 'a thousandth of a Sun',
     /* what the drawing says without letters */
     'mas.todos': 'All twenty rays of the torch escape.',
+    'mas.ninguno': 'None of its twenty rays manages to escape: they all curve and come back to the ground. The light that gets out is less than a single ray carries.',
     'mas.mapa': 'On the chart, a straight line, the horizon, separates what can have a surface from what lies inside. The planets and the Sun are far above it; the neutron stars, a few times their horizon, and the black holes, on the line. Two dotted lines mark the density of water and that of an atomic nucleus: the two cross the horizon.',
     'mas.lupa': 'A magnifier shows the three neutron stars with the margin of their radius, and the lines for the horizon, 9/8 and 1.5 times.',
     /* help */
@@ -131,13 +133,13 @@ const T = {
     cvHor: q => `${q} its horizon`,
     cvNivel: z => `(${z})`,
     cvVecino: (n, tam) => `${n}, ${tam}`,
-    salTam: a => a,
     vozTam: (a, q) => `${a} wide, ${q} its horizon`,
     vozMas: (m, de) => de ? `${m}: ${de}` : m,
     /* what a reading that compares is worth */
     vPeso: (como, c) => como === 'mas' ? `${c} that on Earth` : como === 'menos' ? `${c} less than on Earth` : 'the same as on Earth',
     vMarea: (como, c) => como === 'menos' ? `${c} less than your weight on Earth` : como === 'mas' ? `${c} your weight on Earth` : 'the same as your weight on Earth',
     vDens: (como, c) => como === 'menos' ? `${c} less than that of water` : como === 'mas' ? `${c} that of water` : 'that of water',
+    vDensNucleo: (como, c) => como === 'menos' ? `${c} less than that of an atomic nucleus` : como === 'mas' ? `${c} that of an atomic nucleus` : 'that of an atomic nucleus',
     vLento: c => `${c} slower`,
     vAtraso: t => `loses ${t} a day`,
     nLejos: donde => `From afar, ${donde}`,
@@ -151,7 +153,6 @@ const T = {
     densMas: n => `more than ${n}`,
     densEntre: (a, b) => `between ${a} and ${b}`,
     /* what is being talked about */
-    sujMasaDe: (masa, ancho) => `With ${masa} in a ball ${ancho} wide`,
     sujMasa: (masa, ancho) => `With ${masa} in a ball ${ancho} wide`,
     sujDentroDe: masa => `With ${masa} inside its horizon`,
     unaMasa: m => `a mass of ${m}`,
@@ -193,7 +194,6 @@ const T = {
     masVecino: (n, tam) => `Beside it, at the same scale: ${n}, ${tam}.`,
     masLectura: (n, v, d, z) => `${n}: ${v} (${z}); ${d}`,
     masLecturas: l => `Readings. ${l.join('. ')}.`,
-    masElegido: n => `Selected: ${n}.`,
     masTuBola: (m, a) => `Your ball from room 1 is marked too: ${m}, ${a} wide.`,
     masTuBolaDentro: m => `Your ball from room 1 is marked too: ${m}, inside its horizon.`,
   },
@@ -245,7 +245,7 @@ const T = {
     linterna: { n: 'The torch and its twenty rays', d: 'The torch spreads its light evenly over every direction of the sky. Each ray drawn carries the same share of that light, and there are ten on each side: counting those that escape is reading the figure, in steps of 10 of every 100. Below 1.5 times the horizon only the light aimed inside a cone around the vertical gets out; the formula for that cone is John Synge’s (1966), and the path of each ray is calculated step by step.' },
     roza: { n: 'Light grazing the Sun', d: 'A ray that passes the edge of the Sun bends by 1.75 arcseconds. It was first measured during the eclipse of 1919, and today it is measured with radio telescopes: the number that general relativity fixes at 1 comes out at 0.9998, give or take 0.0003 (Fomalont and others, 2009). For any ball the calculation is exact, with a formula that Charles Galton Darwin published in 1959.' },
     reloj: { n: 'The Earth’s clock', d: 'Here, a clock on the ground of a round Earth that does not spin loses 60.1 microseconds a day against a very distant one. The real Earth, with its spin and its shape, gives 60.2: that is the figure in “The clock that runs fast”.' },
-    sirio: { n: 'Sirius B: the calculation and the measurement', d: 'The light of Sirius B comes out reddened, as if the star were receding. With its mass and its radius, the calculation gives about 80.5 km/s; what is measured in its spectrum is 80.42, give or take 4.83 (Barstow and others, 2005). The mass comes from its orbit around Sirius A and not from its light, so the calculation and the measurement are independent.' },
+    sirio: { n: 'Sirius B: the calculation and the measurement', d: 'The light of Sirius B comes out reddened, as if the star were receding. With its mass and its radius, the calculation gives about 80 km/s; what is measured in its spectrum is 80.42, give or take 4.83 (Barstow and others, 2005). The mass comes from its orbit around Sirius A and not from its light, so the calculation and the measurement are independent.' },
     marea: { n: 'The tide in your body', d: 'Gravity pulls harder on your feet than on your head. The difference, for someone 1.70 m tall standing on the ground, is compared with their weight on Earth. It is the same calculation that moves the sea in “Two tides a day”. On crossing the horizon of a black hole, the bigger the hole, the gentler it is.' },
     densidad: { n: 'Mean density is a convention', d: 'The mass is divided by the volume of an ordinary ball of that width. In a tightly squeezed ball the volume inside is not that, and in a black hole there is nowhere to measure it: the figure only serves for comparison. And it teaches something: the mean density of a black hole falls with the square of its mass, so the biggest are, on average, less dense than air.' },
     limite: { n: 'How far it can be squeezed', d: 'A ball of fluid cannot hold itself up below 9/8 of its horizon: Hans Buchdahl proved it in 1959. If, in addition, the pressure cannot exceed the energy density, the limit rises to 7/6. With matter that is not a fluid it is possible to go a little lower, down to 49/48, about 1.02 times. And neutron stars have a higher limit, close to 1.5 times, if sound cannot travel in them faster than light. Below all that the control carries on: the figures are then those of someone held in place by a rocket.' },

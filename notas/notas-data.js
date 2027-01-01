@@ -252,18 +252,21 @@ const EXPOS = {
     modulos: { PARTES: '../gravedad/gravedad-partes.js' },
     /* la sala y, tras «&», lo suyo, en el orden en que lo escribe la página: en la 2, o (el objeto elegido); y en las dos, la bola: m (su
        masa: el id de un objeto, o los soles que tiene, escritos como los escribe la página y en una casilla de su mando) y su tamaño, que es t
-       (dentro, 1.5 o 1.125) o a (su ancho en metros, con seis cifras como mucho). En la sala 2 la bola solo va si lleva su marca en el plano:
-       no, si es uno de los objetos a su tamaño de verdad. Los datos, que leen los de otras tres exposiciones, los da PARTES */
+       (dentro, 1.5 o 1.125) o a (su ancho en metros, con seis cifras como mucho y sin pasar del de la última casilla del mando con esa
+       masa). En la sala 2 la bola solo va si lleva su marca en el plano: no, si es uno de los objetos a su tamaño de verdad. Los datos,
+       que leen los de otras tres exposiciones, los da PARTES */
     vale: ({ PARTES }, h) => {
       const { GRAV, VISTAS, OBJETOS, MANDOS, PARADAS, INICIAL, K } = PARTES.todo('es'), [v, ...resto] = h.split('&'), o = Object.create(null);
       for (const kv of resto) { const i = kv.indexOf('='), k = kv.slice(0, i); if (i < 1 || k in o) return false; o[k] = kv.slice(i + 1); }
-      const obj = id => OBJETOS.find(x => x.id === id), casillas = [];
-      for (let i = 0; i <= Math.round((MANDOS.lm1 - MANDOS.lm0) / MANDOS.dm); i++) { const lm = MANDOS.lm0 + i * MANDOS.dm; if (!OBJETOS.some(x => Math.abs(Math.log10(x.gm / K.gmSol) - lm) < MANDOS.dm / 2)) casillas.push(String(Number((10 ** lm).toPrecision(4)))); }
-      const de = 'm' in o ? obj(o.m) : obj(INICIAL.m), num = x => /^\d+(\.\d+)?(e[+-]?\d+)?$/.test(x) && String(Number(x)) === x;
+      const obj = id => OBJETOS.find(x => x.id === id), casillas = Object.create(null), seis = x => Number(x.toPrecision(6));
+      for (let i = 0; i <= Math.round((MANDOS.lm1 - MANDOS.lm0) / MANDOS.dm); i++) { const lm = MANDOS.lm0 + i * MANDOS.dm; if (!OBJETOS.some(x => Math.abs(Math.log10(x.gm / K.gmSol) - lm) < MANDOS.dm / 2)) casillas[String(Number((10 ** lm).toPrecision(4)))] = K.gmSol * 10 ** lm; }
+      const de = 'm' in o ? obj(o.m) : obj(INICIAL.m), gm = de ? de.gm : casillas[o.m], num = x => /^\d+(\.\d+)?(e[+-]?\d+)?$/.test(x) && String(Number(x)) === x;
+      /* el ancho de la última casilla del mando del tamaño con esa masa: la mayor que no pasa del tope */
+      const tope = () => { let q = 1; for (let i = 0; i <= Math.round((MANDOS.u1 - MANDOS.u0) / MANDOS.du); i++) { const x = 1 + 10 ** (MANDOS.u0 + i * MANDOS.du); if (2 * x * GRAV.rs(gm) <= MANDOS.tope) q = x; } return seis(2 * q * GRAV.rs(gm)); };
       const admite = {
-        m: x => x !== INICIAL.m && (!!obj(x) || casillas.includes(x)),
+        m: x => x !== INICIAL.m && (!!obj(x) || x in casillas),
         t: x => !('a' in o) && (x === 'dentro' ? !(de && !de.R) : x === String(PARADAS.foton) || x === String(PARADAS.limite)),
-        a: x => num(x) && +x >= 1e-6 && +x <= 1e27 && Number((+x).toPrecision(6)) === +x && (!!de || +x !== Number((2 * obj(INICIAL.m).R).toPrecision(6))),
+        a: x => num(x) && +x >= 1e-6 && gm > 0 && +x <= tope() && seis(+x) === +x && (!!de || +x !== seis(2 * obj(INICIAL.m).R)),
       };
       if (v === 'existe') admite.o = x => x !== INICIAL.o && !!obj(x);
       /* un objeto a su tamaño: sin t ni a, o un agujero negro con un ancho que cabe en su horizonte */

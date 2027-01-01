@@ -126,7 +126,8 @@ const IM0 = IM[INICIAL.m], MMAX = MASAS.length - 1;
 function casillaM(ms) { let k = 0, d = Infinity; MASAS.forEach((s, i) => { const e = Math.abs(Math.log(s.gm / MS / ms)); if (e < d) { d = e; k = i; } }); return k; }
 const claveM = i => MASAS[i].id || String(pre(MASAS[i].gm / MS, 4));
 /* Las casillas del mando del tamaño para una masa: u, el logaritmo de q − 1; q, cuántas veces el horizonte; que, si es una
-   de las que dan un valor justo (foton, limite o real). La casilla 0 del mando, que no está aquí, es «Dentro». */
+   de las que dan un valor justo (foton, limite o real). La casilla 0 del mando, que no está aquí, es «Dentro». Las que
+   darían una bola más ancha que MANDOS.tope no están: con las masas mayores el mando tiene menos casillas. */
 const NU = Math.round((MANDOS.u1 - MANDOS.u0) / MANDOS.du);
 const _paradas = Object.create(null);
 function paradas(im) {
@@ -136,7 +137,8 @@ function paradas(im) {
   const pon = (q, que) => { const u = Math.log10(q - 1); if (u >= MANDOS.u0 - MANDOS.du / 2 && u <= MANDOS.u1 + MANDOS.du / 2) l[clamp(Math.round((u - MANDOS.u0) / MANDOS.du), 0, NU)] = { u, q, que }; };
   for (const que in PARADAS) pon(PARADAS[que], que);
   if (o && o.R) pon(o.R / GRAV.rs(o.gm), 'real');
-  return _paradas[im] = l;
+  const rs = GRAV.rs(s.gm);
+  return _paradas[im] = l.filter(p => p.que || 2 * p.q * rs <= MANDOS.tope);
 }
 /* dónde está el mando del tamaño con una bola de q veces su horizonte: la casilla más cercana */
 function posDe(q, ps) {
@@ -145,13 +147,16 @@ function posDe(q, ps) {
   ps.forEach((p, i) => { const e = Math.abs(p.u - u); if (e < d) { d = e; m = i; } });
   return m + 1;
 }
-/* un ancho, en metros, como se guarda: con seis cifras, que bastan para distinguir dos casillas vecinas junto al horizonte */
-const AMIN = 1e-6, AMAX = 1e27, A0 = pre(2 * OBJ[INICIAL.m].R, 6);
+/* un ancho, en metros, como se guarda: con seis cifras, que bastan para distinguir dos casillas vecinas junto al horizonte.
+   topeDe: el de la última casilla del mando con una masa, que es el mayor que se le deja tener a su bola */
+const AMIN = 1e-6, AMAX = MANDOS.tope, A0 = pre(2 * OBJ[INICIAL.m].R, 6);
 const ancho6 = a => pre(clamp(a, AMIN, AMAX), 6);
+const topeDe = im => { const ps = paradas(im); return ancho6(2 * ps[ps.length - 1].q * GRAV.rs(MASAS[im].gm)); };
 const DENS = [['aire', DENSIDADES.aire], ['agua', DENSIDADES.agua], ['tierra', GRAV.densidad(GT, OBJ.tierra.R, K.G)], ['enana', GRAV.densidad(OBJ.siriob.gm, OBJ.siriob.R, K.G)], ['nucleo', DENSIDADES.nucleo]];
-/* a qué se parece una densidad, en kg/m³ */
+/* a qué se parece una densidad, en kg/m³: «como» otra, si no llega a vez y media de ella ni baja de ella entre eso */
+const PARECE = 1.5;
 function parecida(d) {
-  for (const [id, v] of DENS) if (d > v / 1.5 && d < v * 1.5) return T.f.densComo(T.dens[id]);
+  for (const [id, v] of DENS) if (d > v / PARECE && d < v * PARECE) return T.f.densComo(T.dens[id]);
   if (d < DENS[0][1]) return T.f.densMenos(T.dens[DENS[0][0]]);
   for (let i = 1; i < DENS.length; i++) if (d < DENS[i][1]) return T.f.densEntre(T.dens[DENS[i - 1][0]], T.dens[DENS[i][0]]);
   return T.f.densMas(T.dens[DENS[DENS.length - 1][0]]);
@@ -252,7 +257,12 @@ function lecturasDe(E) {
     } else if (c.id === 'roza') {
       if (L.desvio === null) { const gira = L.x === 2 / 3; val = T.ui[gira ? 'v.gira' : 'v.cae']; d = T.ui[gira ? 'd.roza.gira' : 'd.roza.cae']; } else { val = cifra(Q.angulo, v(VAL.roza)); d = T.ui['d.roza']; }
     } else if (c.id === 'marea') { val = razon(T.f.vMarea, v(VAL.marea)); if (E.dentro) n = t.nd; }
-    else if (c.id === 'densidad') { val = razon(T.f.vDens, v(VAL.densidad)); d = T.f.dDens(parecida(VAL.densidad(E.b) * DENSIDADES.agua)); }
+    else if (c.id === 'densidad') {
+      /* con la del agua; pasada la de un núcleo atómico, con esa, que las veces del agua ya no tienen palabra */
+      const ro = VAL.densidad(E.b) * DENSIDADES.agua;
+      if (ro > PARECE * DENSIDADES.nucleo) { val = razon(T.f.vDensNucleo, v(b => VAL.densidad(b) * DENSIDADES.agua / DENSIDADES.nucleo)); d = T.ui['d.dens']; }
+      else { val = razon(T.f.vDens, v(VAL.densidad)); d = T.f.dDens(parecida(ro)); }
+    }
     else if (c.id === 'horizonte') val = cifra(Q.largo, v(VAL.horizonte));
     else if (c.id === 'lejos') { val = razon(T.f.vMarea, v(b => GRAV.tiron(b.gm, lj[2]) / G0)); n = T.f.nLejos(T.lejos[lj[1]]); }
     l.push({ id: c.id, n, z: c.z, v: val, d, largo: c.id === 'lejos' });
@@ -264,7 +274,7 @@ const PSI = GRAV.reparto(DIBUJO.n);
 const escapan = x => 2 * PSI.filter(p => p < GRAV.cono(x)).length;
 function derivar() {
   const E = D.E = escena(S.im, S.t, S.a);
-  D.ps = paradas(S.im); D.pos = E.dentro ? 0 : Math.min(NU + 1, posDe(E.q, D.ps));
+  D.ps = paradas(S.im); D.pos = E.dentro ? 0 : posDe(E.q, D.ps);
   D.lect = lecturasDe(E);
 }
 /* de qué se habla: el objeto a su tamaño, o una masa en un ancho */
@@ -640,7 +650,7 @@ function salidas() {
   mide(nObj, nombres.concat(T.ui['m.obj.otra'])); mide(nSel, nombres);
 }
 /* pone en los controles lo que dice el estado */
-function sincronizar() { const E = D.E; rTam.value = D.pos; rMas.value = S.im; sObj.value = E.pre ? E.pre.id : ''; sSel.value = S.o; }
+function sincronizar() { const E = D.E; rTam.max = D.ps.length; rTam.value = D.pos; rMas.value = S.im; sObj.value = E.pre ? E.pre.id : ''; sSel.value = S.o; }
 
 /* La lectura, frase a frase y de más a menos necesaria. La primera es el titular, con la cifra de la escena y su nivel de
    certeza: en la sala 1, la velocidad para irse; la luz que escapa, si ya no escapa toda, y dentro, lo que se tarda en
@@ -708,7 +718,7 @@ function soloDibujo() {
   if (S.vista === 'aprieta') {
     const par = parecido(E.ancho), a = anchoTxt(E) + (E.nat ? ' ' + T.f.cvNivel(N[E.nat.z]) : '');
     if (E.dentro) l.push(T.f.masDisco(a));
-    else { const n = 2 * DIBUJO.n, sale = escapan(E.b.L.x); l.push(T.f.masBola(a, cifra(Q.hor, tres(E, VAL.q))), sale === n ? T.ui['mas.todos'] : T.f.masRayos(n, sale, n - sale)); }
+    else { const n = 2 * DIBUJO.n, sale = escapan(E.b.L.x); l.push(T.f.masBola(a, cifra(Q.hor, tres(E, VAL.q))), sale === n ? T.ui['mas.todos'] : sale ? T.f.masRayos(n, sale, n - sale) : T.ui['mas.ninguno']); }
     if (par) l.push(T.f.masVecino(par.n, largo(par.s)));
     l.push(T.f.masLecturas(D.lect.map(r => T.f.masLectura(r.n, r.v, r.d, N[r.z]))));
     return l.map(prose);
@@ -817,12 +827,13 @@ const siguiente = () => S.paso >= RECORRIDO.length - 1 ? cerrarRecorrido() : irP
 /* <enlace> */
 const TAM = { real: 'real', dentro: 'dentro', foton: String(PARADAS.foton), limite: String(PARADAS.limite) }, TAM_DE = Object.create(null);
 for (const k in TAM) TAM_DE[TAM[k]] = k;
-/* en un agujero negro, estar dentro es estar a su tamaño de verdad; y sin objeto no hay tamaño de verdad */
+/* en un agujero negro, estar dentro es estar a su tamaño de verdad; sin objeto no hay tamaño de verdad, y un ancho no pasa
+   del de la última casilla del mando con esa masa */
 function normalizar() {
   const id = MASAS[S.im].id, o = id ? OBJ[id] : null;
   if (S.t === 'dentro' && o && !o.R) S.t = 'real';
   if (S.t === 'real' && !o) { S.t = null; S.a = A0; }
-  if (S.t === null) S.a = ancho6(S.a);
+  if (S.t === null) S.a = Math.min(ancho6(S.a), topeDe(S.im));
 }
 /* En la sala 2 la bola se ve como una cruz en el plano, salvo que sea uno de sus objetos a su tamaño de verdad: entonces es
    ese punto, sin marca propia, y la dirección de la sala 2 no la lleva (dice solo lo que se ve). */
@@ -892,8 +903,8 @@ function frame(t) {
 const cambio = () => { quitarPista(); recalc(); };
 /* Lo que cada mando le hace a la bola, sin tocar el documento (gravedad-check.js lo ejecuta con todas las casillas).
    El tamaño: la casilla 0 es «Dentro»; una con nombre lo da justo, y las demás, el ancho de tantas veces el horizonte.
-   La masa: al cambiarla, la bola conserva su ancho (una casilla con nombre pasa a ser ese ancho), y lo que estaba dentro
-   sigue dentro. Un objeto: su masa, a su tamaño de verdad. */
+   La masa: al cambiarla, la bola conserva su ancho (una casilla con nombre pasa a ser ese ancho), hasta donde llega el
+   mando con la masa nueva, y lo que estaba dentro sigue dentro. Un objeto: su masa, a su tamaño de verdad. */
 /* <cuentas> */
 function alTam(i) {
   if (i === 0) S.t = 'dentro'; else { const p = D.ps[i - 1]; if (p.que) S.t = p.que; else { S.t = null; S.a = ancho6(2 * p.q * D.E.rs); } }
@@ -906,7 +917,7 @@ function aMasa(i) {
 }
 function aObjeto(id) { S.im = IM[id]; S.t = 'real'; normalizar(); }
 /* </cuentas> */
-function ponTam(i) { i = clamp(Math.round(i), 0, NU + 1); if (i === D.pos) { sincronizar(); return; } alTam(i); cambio(); }
+function ponTam(i) { i = clamp(Math.round(i), 0, D.ps.length); if (i === D.pos) { sincronizar(); return; } alTam(i); cambio(); }
 function ponMasa(i) { i = clamp(Math.round(i), 0, MMAX); if (i === S.im) { sincronizar(); return; } aMasa(i); cambio(); }
 function ponObjeto(id) { if (!(id in IM) || S.im === IM[id] && D.E.nat) { sincronizar(); return; } aObjeto(id); cambio(); }
 function ponReal() { const E = D.E; if (!E.pre || E.nat) return; aObjeto(E.pre.id); cambio(); }
@@ -919,7 +930,7 @@ function llevar() { aObjeto(S.o); quitarPista(); irSala('aprieta'); $('#t-apriet
 let arr = null;
 stage.addEventListener('pointerdown', e => {
   if (e.button > 0) return;
-  arr = { id: e.pointerId, x: e.clientX, y: e.clientY, movido: false, v: D.pos, porPx: (NU + 1) / Math.max(160, G.xR - G.xL) };
+  arr = { id: e.pointerId, x: e.clientX, y: e.clientY, movido: false, v: D.pos, porPx: D.ps.length / Math.max(160, G.xR - G.xL) };
   try { stage.setPointerCapture(e.pointerId); } catch (err) {}
 });
 stage.addEventListener('pointermove', e => {

@@ -75,6 +75,7 @@ const T = {
     'd.reloj': 'frente a un reloj muy lejano',
     'd.reloj.lento': 'que un reloj lejano',
     'd.irse': 'la velocidad de escape',
+    'd.dens': 'por convenio: la masa entre el volumen de una bola corriente de ese ancho',
     'pelota.no': 'no vuelve',
     'pelota.nada': 'no se despega ni 1 mm',
     /* la lectura */
@@ -107,6 +108,7 @@ const T = {
     'eje.m3': 'una milésima de Sol',
     /* lo que el dibujo dice sin letras */
     'mas.todos': 'Los veinte rayos de la linterna escapan.',
+    'mas.ninguno': 'Ninguno de sus veinte rayos llega a escapar: todos se curvan y vuelven al suelo. La luz que sale es menos de la que lleva un solo rayo.',
     'mas.mapa': 'En el plano, una recta, el horizonte, separa lo que puede tener suelo de lo que queda dentro. Los planetas y el Sol quedan muy por encima de ella; las estrellas de neutrones, a pocas veces su horizonte, y los agujeros negros, en la recta. Dos líneas de puntos marcan la densidad del agua y la de un núcleo atómico: las dos cortan el horizonte.',
     'mas.lupa': 'Una lupa enseña las tres estrellas de neutrones con el margen de su radio, y las rectas del horizonte, de 9/8 y de 1,5 veces.',
     /* ayuda */
@@ -141,13 +143,13 @@ const T = {
     cvHor: q => `${q} su horizonte`,
     cvNivel: z => `(${z})`,
     cvVecino: (n, tam) => `${n}, ${tam}`,
-    salTam: a => a,
     vozTam: (a, q) => `${a} de ancho, ${q} su horizonte`,
     vozMas: (m, de) => de ? `${m}: ${de}` : m,
     /* lo que vale una lectura que compara */
     vPeso: (como, c) => como === 'mas' ? `${c} el de la Tierra` : como === 'menos' ? `${c} menos que en la Tierra` : 'el mismo que en la Tierra',
     vMarea: (como, c) => como === 'menos' ? `${c} menos que tu peso en la Tierra` : como === 'mas' ? `${c} tu peso en la Tierra` : 'lo mismo que tu peso en la Tierra',
     vDens: (como, c) => como === 'menos' ? `${c} menos que la del agua` : como === 'mas' ? `${c} la del agua` : 'la del agua',
+    vDensNucleo: (como, c) => como === 'menos' ? `${c} menos que la de un núcleo atómico` : como === 'mas' ? `${c} la de un núcleo atómico` : 'la de un núcleo atómico',
     vLento: c => `${c} más lento`,
     vAtraso: t => `atrasa ${t} al día`,
     nLejos: donde => `De lejos, ${donde}`,
@@ -161,7 +163,6 @@ const T = {
     densMas: n => `más que ${n}`,
     densEntre: (a, b) => `entre ${a} y ${b}`,
     /* de qué se habla */
-    sujMasaDe: (masa, ancho) => `Con ${masa} en ${ancho} de ancho`,
     sujMasa: (masa, ancho) => `Con ${masa} en ${ancho} de ancho`,
     sujDentroDe: masa => `Con ${masa} dentro de su horizonte`,
     unaMasa: m => `una masa de ${m}`,
@@ -203,7 +204,6 @@ const T = {
     masVecino: (n, tam) => `Al lado, a la misma escala: ${n}, ${tam}.`,
     masLectura: (n, v, d, z) => `${n}: ${v} (${z}); ${d}`,
     masLecturas: l => `Lecturas. ${l.join('. ')}.`,
-    masElegido: n => `Elegido: ${n}.`,
     masTuBola: (m, a) => `Tu bola de la sala 1 también está marcada: ${m}, ${a} de ancho.`,
     masTuBolaDentro: m => `Tu bola de la sala 1 también está marcada: ${m}, dentro de su horizonte.`,
   },
@@ -255,7 +255,7 @@ const T = {
     linterna: { n: 'La linterna y sus veinte rayos', d: 'La linterna reparte su luz por igual en todas las direcciones del cielo. Cada rayo dibujado lleva la misma parte de esa luz, y hay diez por cada lado: contar los que escapan es leer la cifra, con saltos de 10 de cada 100. Por debajo de 1,5 veces el horizonte solo sale la luz que apunta dentro de un cono alrededor de la vertical; la fórmula de ese cono es de John Synge (1966), y el camino de cada rayo se calcula paso a paso.' },
     roza: { n: 'La luz que roza el Sol', d: 'Un rayo que pasa junto al borde del Sol se tuerce 1,75 segundos de arco. Se midió por primera vez en el eclipse de 1919, y hoy se mide con radiotelescopios: el número que la relatividad general fija en 1 sale 0,9998, con un margen de 0,0003 (Fomalont y otros, 2009). Para una bola cualquiera la cuenta es exacta, con una fórmula que publicó Charles Galton Darwin en 1959.' },
     reloj: { n: 'El reloj de la Tierra', d: 'Aquí, un reloj en el suelo de una Tierra redonda y sin giro atrasa 60,1 microsegundos al día frente a uno muy lejano. La Tierra de verdad, con su giro y su forma, da 60,2: es la cifra de «El reloj que adelanta».' },
-    sirio: { n: 'Sirio B: la cuenta y la medida', d: 'La luz de Sirio B sale enrojecida, como si la estrella se alejara. Con su masa y su radio, la cuenta da unos 80,5 km/s; lo medido en su espectro son 80,42, con un margen de 4,83 (Barstow y otros, 2005). La masa sale de su órbita alrededor de Sirio A y no de su luz, así que la cuenta y la medida son independientes.' },
+    sirio: { n: 'Sirio B: la cuenta y la medida', d: 'La luz de Sirio B sale enrojecida, como si la estrella se alejara. Con su masa y su radio, la cuenta da unos 80 km/s; lo medido en su espectro son 80,42, con un margen de 4,83 (Barstow y otros, 2005). La masa sale de su órbita alrededor de Sirio A y no de su luz, así que la cuenta y la medida son independientes.' },
     marea: { n: 'La marea en tu cuerpo', d: 'La gravedad tira más de tus pies que de tu cabeza. La diferencia, para alguien de 1,70 m de pie en el suelo, se compara con su peso en la Tierra. Es la misma cuenta que mueve el mar en «Dos mareas al día». Al cruzar el horizonte de un agujero negro, cuanto mayor es el agujero, más suave es.' },
     densidad: { n: 'La densidad media es un convenio', d: 'Se divide la masa entre el volumen de una bola corriente con ese ancho. En una bola muy apretada el volumen de dentro no es ese, y en un agujero negro no hay dónde medirlo: la cifra solo sirve para comparar. Y enseña algo: la densidad media de un agujero negro baja con el cuadrado de su masa, así que los más grandes son, de media, menos densos que el aire.' },
     limite: { n: 'Hasta dónde se puede apretar', d: 'Una bola de fluido no se sostiene por debajo de 9/8 de su horizonte: lo demostró Hans Buchdahl en 1959. Si además la presión no puede pasar de la densidad de energía, el tope sube a 7/6. Con materia que no sea un fluido se puede bajar algo más, hasta 49/48, unas 1,02 veces. Y las estrellas de neutrones tienen un tope más alto, cerca de 1,5 veces, si el sonido no puede ir en ellas más deprisa que la luz. Por debajo de todo eso el mando sigue: las cifras son entonces las de alguien sostenido con un cohete.' },
