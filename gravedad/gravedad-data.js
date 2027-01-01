@@ -101,7 +101,7 @@ const LECTURAS = [
    en metros); las dos densidades que se dibujan, y la lupa de las estrellas de neutrones: de cuántos soles a cuántos y de
    cuántos kilómetros de radio a cuántos */
 const MAPA = { x0: -10.6, x1: 10.6, y0: -4.6, y1: 15.4, densidades: ['agua', 'nucleo'] };
-const LUPA = { m0: .9, m1: 2.5, r0: 2, r1: 17 };
+const LUPA = { m0: .9, m1: 2.7, r0: 2, r1: 17 };
 /* El dibujo de la sala 1: n, los rayos de la linterna por cada lado; bola, lo que mide el radio de la bola respecto al lado
    menor del hueco; junto y tope, cuántas veces menor y cuántas veces mayor que la bola puede ser lo que se pone a su lado */
 const DIBUJO = { n: 10, bola: .16, junto: 40, tope: 2 };
@@ -148,6 +148,6 @@ const RECORRIDO = [
   { id: 'foton', vista: 'aprieta', m: 'tierra', t: 'foton', o: 'tierra' },
   { id: 'limite', vista: 'aprieta', m: 'tierra', t: 'limite', o: 'tierra' },
   { id: 'dentro', vista: 'aprieta', m: 'tierra', t: 'dentro', o: 'tierra' },
-  { id: 'm87', vista: 'aprieta', m: 'm87', t: 'dentro', o: 'tierra' },
+  { id: 'm87', vista: 'aprieta', m: 'm87', t: 'real', o: 'tierra' },
   { id: 'existe', vista: 'existe', m: 'tierra', t: 'real', o: 'j0740' },
 ];

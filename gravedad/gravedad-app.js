@@ -281,7 +281,7 @@ const ARG = {
   marte: E => [veces(VAL.peso(E.b))],
   bennu: E => [veces(VAL.peso(E.b)), F.fmtTime(VAL.atraso(E.b))],
   moneda: E => [largo(E.ancho), vecesHor(E.q), pct(E.b.L.beta)],
-  limite: E => [T.f.deCada(cien(E.b.L.escapa))],
+  limite: E => [T.f.deCada(cien(E.b.L.escapa)), cnt(escapan(E.b.L.x) / 2), cnt(DIBUJO.n)],
   dentro: E => [F.fmtTime(GRAV.caida(E.gm))],
   m87: E => [masaObj(E.pre, true), cifra(Q.largo, tres(E, VAL.horizonte)), razon(T.f.vDens, tres(E, VAL.densidad))],
 };
@@ -583,16 +583,18 @@ function lupa(l, t, r, b, X, Y) {
     ctx.setLineDash(raya); ctx.strokeStyle = col; ctx.lineWidth = k === 1 ? 2 : 1; ctx.beginPath(); ctx.moveTo(pxm(LUPA.m0), pyr(rk * k * LUPA.m0)); ctx.lineTo(pxm(LUPA.m1), pyr(rk * k * LUPA.m1)); ctx.stroke();
   }
   ctx.setLineDash([]);
+  const pts = [];                            /* lo que ocupan los puntos y sus márgenes: ningún rótulo los pisa */
   for (const o of OBJETOS) if (o.clase === 'neutrones') for (const [e, hueco] of [[o, false], [o.otro, true]]) {
     if (!e) continue;
     const ms = e.gm / MS, x = pxm(ms), y = pyr(e.R / 1e3);
+    pts.push([x - 5, pyr((e.R + e.dR[1]) / 1e3), x + 5, pyr((e.R - e.dR[0]) / 1e3)]); if (e.dM) pts.push([pxm(ms - e.dM[0]), y - 5, pxm(ms + e.dM[1]), y + 5]);
     ctx.strokeStyle = hueco ? TENUE : TINTA; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, pyr((e.R + e.dR[1]) / 1e3)); ctx.lineTo(x, pyr((e.R - e.dR[0]) / 1e3));
     if (e.dM) { ctx.moveTo(pxm(ms - e.dM[0]), y); ctx.lineTo(pxm(ms + e.dM[1]), y); }
     ctx.stroke();
     disco(x, y, 3.2); if (hueco) { ctx.fillStyle = '#0a1028'; ctx.fill(); ctx.stroke(); } else { ctx.fillStyle = S.o === o.id ? CIAN : TINTA; ctx.fill(); }
   }
   ctx.restore();
-  const antes = puestos; puestos = [];       /* los rótulos de la lupa solo cuentan entre ellos */
+  const antes = puestos; puestos = pts;      /* los rótulos de la lupa solo cuentan entre ellos y con sus puntos */
   escribe(T.ui['cv.lupa'], x0 + 8, y0 + 15, { px: 11, peso: 600, zona });
   if (lw >= 220) {
     const m = LUPA.m1 - .04;
