@@ -662,5 +662,24 @@ function suma(x, r, F, v, nota) {
   return { w: W, h: y2 + 42, svg: s };
 }
 
-return { suma, caminos, espejos, apagan, rincones, circulo, reparto, muestras, plegado, discos, altitud, distancias, ritmo, cuerpo, viaje, ramas, mapas, gajos, dosvidas, quedan, mitades, parejas, caben, tokugawa, separan, cajas, sube };
+/* La luz de una linterna que escapa desde el suelo de una bola con la masa de la Tierra, según su ancho: del horizonte, donde
+   no sale ninguna, a 1,5 veces, desde donde sale toda. La curva es la cuenta de la exposición (GRAV.escapa) y lleva cuatro
+   puntos: el horizonte, 9/8 de él, la casilla del ejemplo y 1,5 veces. Hacia la derecha, el ancho, en centímetros; hacia arriba,
+   la parte que escapa. Rótulos: los dos ejes (luz, eje), el ancho de cada punto (hor, lim, ej, fot) y lo que escapa en él
+   (nada, limV, ejV, toda). */
+function escapa(x, r, F, v, nota) {
+  const k = nota.caso(x), W = 560, x0 = 96, x1 = 540, y0 = 240, y1 = 64, fot = k.PARADAS.foton, X = q => x0 + (q - 1) / (k.hasta - 1) * (x1 - x0), Y = p => y0 - p * (y0 - y1), parte = q => k.GRAV.escapa(1 / q);
+  const P = []; for (let i = 0; i <= 120; i++) { const q = 1 + i / 120 * (fot - 1); P.push(n(X(q)) + ' ' + n(Y(parte(q)))); }
+  const curva = 'M' + P.join('L') + 'H' + x1;
+  let s = `<path d="${curva}V${y0}H${x0}Z" class="f-area"/><path d="M${x0} ${y0}H${x1}" class="f-guia"/><path d="${curva}" class="f-linea f-gruesa"/>`;
+  s += texto(16, 30, r.luz, 'f-rot') + texto(x1, y0 + 56, r.eje, 'f-num', 'end');
+  [[1, r.hor, r.nada, 'end', -12, -8], [k.PARADAS.limite, r.lim, r.limV, null, 13, 6], [k.ej, r.ej, r.ejV, null, 13, 6], [fot, r.fot, r.toda, 'middle', 0, -16]].forEach(([q, ancho, sale, anchor, dx, dy]) => {
+    const px = X(q), py = Y(parte(q));
+    s += `<path d="M${n(px)} ${y0}v7" class="f-guia"/>` + texto(px, y0 + 28, ancho, 'f-num', 'middle');
+    s += `<circle cx="${n(px)}" cy="${n(py)}" r="5" class="f-punto"/>` + texto(px + dx, py + dy, sale, 'f-rot', anchor);
+  });
+  return { w: W, h: y0 + 70, svg: s };
+}
+
+return { escapa, suma, caminos, espejos, apagan, rincones, circulo, reparto, muestras, plegado, discos, altitud, distancias, ritmo, cuerpo, viaje, ramas, mapas, gajos, dosvidas, quedan, mitades, parejas, caben, tokugawa, separan, cajas, sube };
 })();

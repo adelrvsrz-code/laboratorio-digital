@@ -247,6 +247,33 @@ const EXPOS = {
       const orden = ['r', 'dia', 'v', 'lugar'], puesto = Object.keys(o).map(k => orden.indexOf(k));
       return VISTAS.includes(v) && puesto.every((n, i) => !i || n > puesto[i - 1]) && Object.keys(o).every(k => Object.prototype.hasOwnProperty.call(admite, k) && admite[k](o[k]));
     } },
+  gravedad: { rutas: { es: 'cuanto-hay-que-apretar/', en: 'en/how-hard-to-squeeze/' }, tinte: '#ffd166',
+    fuentes: ['../gravedad/gravedad-fis.js'], da: ['GRAV'],
+    modulos: { PARTES: '../gravedad/gravedad-partes.js' },
+    /* la sala y, tras «&», lo suyo, en el orden en que lo escribe la página: en la 2, o (el objeto elegido); y en las dos, la bola: m (su
+       masa: el id de un objeto, o los soles que tiene, escritos como los escribe la página y en una casilla de su mando) y su tamaño, que es t
+       (dentro, 1.5 o 1.125) o a (su ancho en metros, con seis cifras como mucho y sin pasar del de la última casilla del mando con esa
+       masa). En la sala 2 la bola solo va si lleva su marca en el plano: no, si es uno de los objetos a su tamaño de verdad. Los datos,
+       que leen los de otras tres exposiciones, los da PARTES */
+    vale: ({ PARTES }, h) => {
+      const { GRAV, VISTAS, OBJETOS, MANDOS, PARADAS, INICIAL, K } = PARTES.todo('es'), [v, ...resto] = h.split('&'), o = Object.create(null);
+      for (const kv of resto) { const i = kv.indexOf('='), k = kv.slice(0, i); if (i < 1 || k in o) return false; o[k] = kv.slice(i + 1); }
+      const obj = id => OBJETOS.find(x => x.id === id), casillas = Object.create(null), seis = x => Number(x.toPrecision(6));
+      for (let i = 0; i <= Math.round((MANDOS.lm1 - MANDOS.lm0) / MANDOS.dm); i++) { const lm = MANDOS.lm0 + i * MANDOS.dm; if (!OBJETOS.some(x => Math.abs(Math.log10(x.gm / K.gmSol) - lm) < MANDOS.dm / 2)) casillas[String(Number((10 ** lm).toPrecision(4)))] = K.gmSol * 10 ** lm; }
+      const de = 'm' in o ? obj(o.m) : obj(INICIAL.m), gm = de ? de.gm : casillas[o.m], num = x => /^\d+(\.\d+)?(e[+-]?\d+)?$/.test(x) && String(Number(x)) === x;
+      /* el ancho de la última casilla del mando del tamaño con esa masa: la mayor que no pasa del tope */
+      const tope = () => { let q = 1; for (let i = 0; i <= Math.round((MANDOS.u1 - MANDOS.u0) / MANDOS.du); i++) { const x = 1 + 10 ** (MANDOS.u0 + i * MANDOS.du); if (2 * x * GRAV.rs(gm) <= MANDOS.tope) q = x; } return seis(2 * q * GRAV.rs(gm)); };
+      const admite = {
+        m: x => x !== INICIAL.m && (!!obj(x) || x in casillas),
+        t: x => !('a' in o) && (x === 'dentro' ? !(de && !de.R) : x === String(PARADAS.foton) || x === String(PARADAS.limite)),
+        a: x => num(x) && +x >= 1e-6 && gm > 0 && +x <= tope() && seis(+x) === +x && (!!de || +x !== seis(2 * obj(INICIAL.m).R)),
+      };
+      if (v === 'existe') admite.o = x => x !== INICIAL.o && !!obj(x);
+      /* un objeto a su tamaño: sin t ni a, o un agujero negro con un ancho que cabe en su horizonte */
+      if (v === 'existe' && 'm' in o && de && !('t' in o) && (!('a' in o) || !de.R && +o.a / 2 <= GRAV.rs(de.gm))) return false;
+      const orden = ['o', 'm', 't', 'a'], puesto = Object.keys(o).map(k => orden.indexOf(k));
+      return VISTAS.includes(v) && puesto.every((n, i) => !i || n > puesto[i - 1]) && Object.keys(o).every(k => Object.prototype.hasOwnProperty.call(admite, k) && admite[k](o[k]));
+    } },
 };
 
 /* Rutas públicas de la sección por idioma: el índice, y cada nota en <índice><slug>/. */
@@ -319,7 +346,53 @@ const MEDITERRANEO = {
    los que caen enteros desde otro; lejos: desde cuántos años de separación se cuentan aparte; corte: el año al que manda */
 const IMPERIO = { antes: 1000, desde: 1500, lejos: 10, corte: 1603 };
 
+/* Nota de la Tierra hecha agujero negro. u: la casilla del mando del tamaño que pone de ejemplo entre el horizonte y 1,5 veces
+   (el logaritmo de lo que la bola pasa de su horizonte, como lo lleva el mando de la exposición); hasta: hasta cuántas veces el
+   horizonte llega su figura */
+const MONEDA = { u: -0.65, hasta: 1.7 };
+
 const NOTAS = [
+  {
+    id: 'moneda', expo: 'gravedad', fecha: '2027-01-01',
+    slug: { es: 'de-que-tamano-seria-la-tierra-si-fuera-un-agujero-negro', en: 'how-big-the-earth-would-be-if-it-were-a-black-hole' },
+    /* el caso: la bola de la exposición con la masa de la Tierra, con las mismas llamadas que hace ella. hor, el ancho de su
+       horizonte, en metros; ancho(q), el de la bola que mide q veces su horizonte, como lo escribe la página en una dirección
+       (seis cifras); lee(q), lo que se leería en su suelo, y real, lo que se lee en el de la Tierra a su tamaño; ej, cuántas veces
+       su horizonte mide la bola del ejemplo, que es una casilla del mando. De los objetos de verdad: j, la estrella de neutrones,
+       y m, el agujero negro de M87, con lo que sale de llevar su masa y su radio a los bordes de su margen, como hace la
+       exposición: jQ, cuántas veces su horizonte mide la estrella; mA, el ancho del horizonte del agujero, en unidades
+       astronómicas, y mDens, su densidad media, en kg/m³ */
+    caso: ({ PARTES }) => {
+      const { GRAV, VECINAS, K, OBJETOS, MANDOS, PARADAS, DENSIDADES, INICIAL } = PARTES.todo('es'), obj = id => OBJETOS.find(o => o.id === id), T = obj(INICIAL.m), hor = 2 * GRAV.rs(T.gm);
+      const j = obj('j0740'), m = obj('m87'), gm = (o, s) => K.gmSol * (o.ms + (s < 0 ? -o.dM[0] : s > 0 ? o.dM[1] : 0));
+      return { GRAV, VECINAS, K, OBJETOS, MANDOS, PARADAS, DENSIDADES, INICIAL, T, hor, j, m, sol: obj('sol'), luna: obj('luna'), ej: 1 + 10 ** MONEDA.u, hasta: MONEDA.hasta,
+        ancho: q => Number((q * hor).toPrecision(6)), lee: q => GRAV.lecturas(T.gm, q * hor / 2, q), real: GRAV.lecturas(T.gm, T.R),
+        jQ: [(j.R - j.dR[0]) / GRAV.rs(gm(j, 1)), (j.R + j.dR[1]) / GRAV.rs(gm(j, -1))],
+        mA: [-1, 1].map(s => 2 * GRAV.rs(gm(m, s)) / VECINAS.ua), mDens: [-1, 1].map(s => GRAV.densidad(gm(m, s), GRAV.rs(gm(m, s)), K.G)) };
+    },
+    /* expo: la exposición como se abre, con la Tierra a su tamaño; dentro: la primera casilla del mando, con su horizonte; sol: el
+       Sol a su tamaño; foton, ejemplo y limite: la masa de la Tierra a 1,5 veces su horizonte, en la casilla del ejemplo y a 9/8;
+       j0740 y m87: los dos objetos de verdad, a su tamaño; existe: la sala 2 como se abre */
+    enlaces(x) {
+      const k = this.caso(x);
+      return { expo: 'aprieta', dentro: 'aprieta&t=dentro', sol: 'aprieta&m=sol', foton: 'aprieta&t=' + k.PARADAS.foton, ejemplo: 'aprieta&a=' + k.ancho(k.ej), limite: 'aprieta&t=' + k.PARADAS.limite,
+        j0740: 'aprieta&m=' + k.j.id, m87: 'aprieta&m=' + k.m.id, existe: 'existe' };
+    },
+    figuras: ['escapa'],
+    cifras(x) {
+      const k = this.caso(x), tres = v => Number(v.toPrecision(3)), cm = q => [q * k.hor * 100, 'num', 2], L = k.lee(k.PARADAS.limite), E = k.lee(k.ej), j = k.j, m = k.m;
+      return {
+        horCm: cm(1), radMm: [k.hor * 500, 'num', 2], moneda: [k.VECINAS.esc.find(o => o.id === 'moneda').s * 100, 'num', 3],           /* el horizonte de la Tierra, su radio y la moneda de «Órdenes de magnitud» */
+        tierraKm: [2 * k.T.R / 1e3, 'num', 0], veces: [tres(k.real.q), 'cuenta'], solKm: [2 * k.GRAV.rs(k.sol.gm) / 1e3, 'num', 2], lunaMm: [2 * k.GRAV.rs(k.luna.gm) * 1e3, 'num', 3],   /* la Tierra de verdad, y los horizontes del Sol y de la Luna */
+        vesc: [k.real.vesc / 1e3, 'num', 1], relojUs: [k.real.atraso * k.K.dia * 1e6, 'num', 1], relojReal: [k.VECINAS.tierra.lg * k.K.dia * 1e6, 'num', 1],   /* en el suelo de la Tierra: km/s y microsegundos al día, sin giro y con él */
+        fotonCm: cm(k.PARADAS.foton), ejCm: cm(k.ej), ejDe100: [Math.round(E.escapa * 100), 'num', 0], limCm: cm(k.PARADAS.limite), limDe100: [Math.round(L.escapa * 100), 'num', 0],   /* la luz que escapa */
+        limPct: [L.beta, 'pct', 1], limPeso: [tres(L.peso / k.real.peso), 'cuenta'], lento: [L.lento, 'num', 0],                            /* a 9/8 del horizonte */
+        jMa: [j.ms - j.dM[0], 'num', j.dec], jMb: [j.ms + j.dM[1], 'num', j.dec], jA: [2 * (j.R - j.dR[0]) / 1e3, 'num', 1], jB: [2 * (j.R + j.dR[1]) / 1e3, 'num', 1], jQa: [k.jQ[0], 'num', 2], jQb: [k.jQ[1], 'num', 2],   /* la estrella de neutrones */
+        m87M: [m.ms, 'cuenta'], m87Mm: [m.dM[0], 'cuenta'], m87A: [k.mA[0], 'num', 0], m87B: [k.mA[1], 'num', 0],                            /* el agujero negro de M87 */
+        centroPs: [k.GRAV.caida(k.T.gm) * 1e12, 'num', 1],                                                                                 /* dentro: picosegundos */
+      };
+    },
+  },
   {
     id: 'quieto', expo: 'sofa', fecha: '2026-12-31',
     slug: { es: 'a-que-velocidad-te-mueves-sentado-en-el-sofa', en: 'how-fast-you-are-moving-while-sitting-on-the-sofa' },

@@ -1,4 +1,9 @@
 {
+  "compartir/cuanto-hay-que-apretar.jpg": {
+    "titulo": "Cuánto hay que apretar",
+    "sub": "Una bola, su masa y su tamaño. Apriétala y mira qué le pasa a la luz de una linterna, hasta que deja de salir.",
+    "nombre": "Escalario"
+  },
   "compartir/cuanto-margen-tiene-una-encuesta.jpg": {
     "titulo": "Cuánto margen tiene una encuesta",
     "sub": "Por qué dos encuestas bien hechas no coinciden, y cuándo una diferencia quiere decir algo.",
@@ -64,6 +69,11 @@
     "sub": "Why two well-run polls disagree, and when a difference between them means something.",
     "nombre": "Escalario"
   },
+  "compartir/en-how-hard-to-squeeze.jpg": {
+    "titulo": "How hard to squeeze",
+    "sub": "A ball, its mass and its size. Squeeze it and watch what happens to the light of a torch, until it stops getting out.",
+    "nombre": "Escalario"
+  },
   "compartir/en-how-long-ago.jpg": {
     "titulo": "How long ago",
     "sub": "From the Big Bang to today on a single line, where every event is as wide as its uncertainty. And the whole of it squeezed into a year, starting wherever you choose.",
@@ -82,6 +92,11 @@
   "compartir/en-notes-could-the-dinosaurs-be-seen-today-from-another-galaxy.jpg": {
     "titulo": "Could the dinosaurs be seen today from another galaxy?",
     "sub": "Its light is reaching other galaxies today. But making out a 12 m animal from there would take a mirror about 4 light-years across: as far as it is from here to the nearest star.",
+    "nombre": "Escalario"
+  },
+  "compartir/en-notes-how-big-the-earth-would-be-if-it-were-a-black-hole.jpg": {
+    "titulo": "How big would the Earth be if it were a black hole?",
+    "sub": "It would be 1.77 cm wide: it would fit inside a one-euro coin. And before it got that small, a torch lit on its ground would already be losing some of its light.",
     "nombre": "Escalario"
   },
   "compartir/en-notes-how-fast-you-are-moving-while-sitting-on-the-sofa.jpg": {
@@ -312,6 +327,11 @@
   "compartir/notas-de-donde-vienen-los-atomos-de-tu-cuerpo.jpg": {
     "titulo": "De dónde vienen los átomos de tu cuerpo",
     "sub": "Depende de si se pesan o se cuentan. Por peso, el 76 % de un cuerpo salió de estrellas grandes que estallaron; por número de átomos, el 62 % es hidrógeno del Big Bang.",
+    "nombre": "Escalario"
+  },
+  "compartir/notas-de-que-tamano-seria-la-tierra-si-fuera-un-agujero-negro.jpg": {
+    "titulo": "¿De qué tamaño sería la Tierra si fuera un agujero negro?",
+    "sub": "Mediría 1,77 cm de ancho: cabría dentro de una moneda de un euro. Y antes de llegar a ese tamaño, la luz de una linterna encendida en su suelo ya no saldría toda.",
     "nombre": "Escalario"
   },
   "compartir/notas-por-que-dos-encuestas-honradas-no-coinciden.jpg": {

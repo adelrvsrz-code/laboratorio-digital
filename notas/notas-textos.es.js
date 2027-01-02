@@ -64,6 +64,7 @@ const T = {
     'mirada': 'Qué verían hoy de nosotros',
     'atomo': 'Vacío para quién',
     'sofa': 'Sin moverte del sofá',
+    'gravedad': 'Cuánto hay que apretar',
   },
 
   cert: {
@@ -75,6 +76,49 @@ const T = {
   },
 
   notas: {
+    'moneda': {
+      titulo: '¿De qué tamaño sería la Tierra si fuera un agujero negro?',
+      descripcion: c => `Con toda su masa en ${c.horCm} cm de ancho, de la Tierra no saldría ni la luz. Y antes de llegar a ese tamaño, la luz de una linterna ya no saldría toda.`,
+      entrada: c => `Mediría ${c.horCm} cm de ancho: cabría dentro de una moneda de un euro. Y antes de llegar a ese tamaño, la luz de una linterna encendida en su suelo ya no saldría toda.`,
+      cuerpo: c => [
+        ['h', 'Una moneda con toda la Tierra dentro'],
+        ['p', `Cualquier masa tiene un tamaño por debajo del cual ni la luz puede salir de ella: su horizonte. Depende de la masa y de nada más. Para la de la Tierra es [una bola de ${c.horCm} cm de ancho](#dentro): cabría dentro de una moneda de un euro, que mide ${c.moneda}. Los 9 mm que suelen darse son su radio, ${c.radMm} mm: la mitad del ancho.`],
+        ['p', `La Tierra de verdad mide ${c.tierraKm} km de ancho: [habría que encogerla ${c.veces} de veces](#expo). El horizonte crece a la par que la masa: [el del Sol mediría ${c.solKm} km de ancho](#sol), y el de la Luna, ${c.lunaMm} mm. Y de lejos no cambiaría nada, porque fuera de una bola redonda la gravedad es la misma que si toda la masa estuviera en el centro. Con la Tierra del tamaño de una moneda, la Luna seguiría en su órbita. Un agujero negro no aspira.`],
+        ['h', 'Antes de llegar, la luz ya no sale toda'],
+        ['p', `Para verlo, la exposición pone una linterna en el suelo de la bola y la va apretando. Con la Tierra a su tamaño los rayos salen rectos, y para irse hacen falta ${c.vesc} km/s. Al apretar se curvan, cada vez más, y [en ${c.fotonCm} cm, 1,5 veces el horizonte](#foton), pasa algo nuevo: un rayo lanzado de lado ni sale ni cae, da vueltas alrededor. Es el último tamaño en el que escapa toda la luz.`],
+        ['p', `Por debajo solo sale la que apunta dentro de un cono alrededor de la vertical, y el cono se cierra al apretar. [Con ${c.ejCm} cm escapan ${c.ejDe100} de cada 100 partes de la luz](#ejemplo); [con ${c.limCm} cm, ${c.limDe100}](#limite), y en el horizonte, ninguna. El resto se curva y vuelve al suelo: quien estuviera allí vería el cielo entero dentro de un círculo sobre su cabeza y, alrededor, su propio suelo.`],
+        ['fig', 'escapa'],
+        ['p', `Lo demás también cambia. [En esos ${c.limCm} cm](#limite), la velocidad para irse es el ${c.limPct} de la de la luz, una báscula marcaría ${c.limPeso} de veces lo que marca en la Tierra y un reloj iría ${c.lento} veces más lento que uno lejano. En una Tierra redonda y sin giro, a su tamaño de siempre, ese reloj atrasa ${c.relojUs} microsegundos al día.`],
+        ['h', 'Por qué no se puede, y lo que sí existe'],
+        ['p', `Todo esto es una cuenta, no una receta: la de una bola redonda que no gira, con vacío alrededor, que la relatividad general resuelve sin aproximaciones. La materia no aguanta tanto. Ninguna bola de fluido se sostiene por debajo de 9/8 de su horizonte, como demostró Hans Buchdahl en 1959, y los ${c.limCm} cm de antes son ese tamaño. De ahí para abajo, las cifras son las de alguien sostenido con un cohete a esa distancia del centro.`],
+        ['p', `Lo más apretado que se ha medido con suelo son las estrellas de neutrones. [PSR J0740+6620](#j0740) tiene entre ${c.jMa} y ${c.jMb} veces la masa del Sol en una bola de entre ${c.jA} y ${c.jB} km de ancho: entre ${c.jQa} y ${c.jQb} veces su horizonte. Y los agujeros negros de verdad no salen de planetas, sino de estrellas grandes o del centro de las galaxias. [El de la galaxia M87](#m87) tiene ${c.m87M} de soles, con un margen de ${c.m87Mm}, y su horizonte mide entre ${c.m87A} y ${c.m87B} veces la distancia de la Tierra al Sol. Con ese tamaño, su densidad media es menor que la del aire. Un agujero negro no tiene por qué ser denso.`],
+        ['p', `En la exposición, dos mandos eligen la masa y el ancho de la bola, y una lista dice lo que se leería en su suelo. [La primera casilla del mando](#dentro) es «Dentro»: ahí ya no hay suelo, y lo que entra llega al centro en ${c.centroPs} picosegundos como mucho. Qué pasa en el centro no lo dice la teoría: allí deja de valer, y por eso la singularidad se cuenta y no se dibuja. En la otra sala, [un plano pone en su sitio lo que existe de verdad](#existe), de la Luna a M87*.`],
+      ],
+      figs: {
+        'escapa': {
+          alt: c => `Una curva: la parte de la luz de la linterna que escapa según el ancho de la bola. No sale ninguna con ${c.horCm} cm, que es el horizonte; salen ${c.limDe100} de cada 100 partes con ${c.limCm} cm y ${c.ejDe100} con ${c.ejCm}, y sale toda desde ${c.fotonCm} cm.`,
+          pie: () => 'La parte de la luz de una linterna que escapa desde el suelo de una bola con la masa de la Tierra, según su ancho. La linterna reparte su luz por igual en todas las direcciones del cielo.',
+          r: c => ({ luz: 'Luz que escapa', eje: 'ancho de la bola, en cm', hor: c.horCm, lim: c.limCm, ej: c.ejCm, fot: c.fotonCm, nada: 'ninguna', limV: `${c.limDe100} de cada 100`, ejV: `${c.ejDe100} de cada 100`, toda: 'toda' }),
+        },
+      },
+      boton: 'Elige una masa y un tamaño, aprieta y mira qué le pasa a la luz de la linterna.',
+      cifras: c => [
+        [`${c.horCm} cm`, `Ancho del horizonte de una bola con la masa de la Tierra que no gira; su radio son ${c.radMm} mm. Es un cálculo con la constante de gravitación de la Tierra, la de «El reloj que adelanta». La Tierra mide ${c.tierraKm} km de ancho, ${c.veces} de veces más; la moneda de un euro, ${c.moneda} cm. El horizonte del Sol mediría ${c.solKm} km y el de la Luna, ${c.lunaMm} mm.`, 'ref'],
+        [`${c.limDe100} de cada 100`, `Parte de la luz de una linterna que escapa desde el suelo de una bola que mide 9/8 de su horizonte: ${c.limCm} cm con la masa de la Tierra. Con ${c.ejCm} cm son ${c.ejDe100}, y desde 1,5 veces el horizonte, ${c.fotonCm} cm, toda. Es la solución exacta para una bola que no gira con vacío fuera; la linterna reparte su luz por igual en todas las direcciones del cielo.`, 'mat'],
+        [`${c.limPct}`, `Velocidad para irse desde ese suelo, a 9/8 del horizonte, respecto a la de la luz. Allí una báscula marcaría ${c.limPeso} de veces lo que en la Tierra y un reloj iría ${c.lento} veces más lento que uno lejano. Ninguna bola de fluido se sostiene por debajo de ese tamaño (Buchdahl, 1959): son las cifras de alguien sostenido con un cohete.`, 'mat'],
+        [`${c.vesc} km/s`, `Velocidad para irse de una Tierra redonda y sin giro, a su tamaño. Un reloj en su suelo atrasa ${c.relojUs} microsegundos al día frente a uno muy lejano; con la forma y el giro de verdad son ${c.relojReal}, la cifra de «El reloj que adelanta».`, 'ref'],
+        [`Entre ${c.jQa} y ${c.jQb} veces su horizonte`, `Lo que mide PSR J0740+6620, una estrella de neutrones de entre ${c.jMa} y ${c.jMb} soles y de entre ${c.jA} y ${c.jB} km de ancho (Riley y otros, 2021). Los extremos salen de llevar la masa y el radio, cada uno por su cuenta, a los bordes de su margen; como los dos salen del mismo ajuste, el intervalo de verdad es algo más estrecho.`, 'est'],
+        [`Entre ${c.m87A} y ${c.m87B} veces la distancia de la Tierra al Sol`, `Ancho del horizonte de M87*, si no girase, con su masa de ${c.m87M} de soles y su margen de ${c.m87Mm} (Event Horizon Telescope, 2019). Los de verdad giran, y su horizonte es algo menor. Su densidad media es menor que la del aire, y es un convenio: la masa entre el volumen de una bola corriente de ese ancho, que dentro de un horizonte no se puede medir.`, 'est'],
+        [`${c.centroPs} picosegundos`, 'Lo que tarda como mucho en llegar al centro, por su propio reloj, lo que cruza un horizonte con la masa de la Tierra. Un picosegundo es una millonésima de una millonésima de segundo.', 'ref'],
+      ],
+      fuentes: [
+        'T. E. Riley y otros, _The Astrophysical Journal Letters_ (2021): la masa y el radio de PSR J0740+6620, con el telescopio NICER.',
+        'Event Horizon Telescope Collaboration, _The Astrophysical Journal Letters_ (2019): la masa de M87*, por el tamaño de su sombra.',
+        'H. A. Buchdahl, _Physical Review_ (1959): el tamaño por debajo del cual no se sostiene una bola de fluido. J. L. Synge, _Monthly Notices of the Royal Astronomical Society_ (1966): el cono por el que escapa la luz.',
+        'Unión Astronómica Internacional, resolución B3 de 2015: la constante de gravitación del Sol. La de la Tierra es la de «El reloj que adelanta»; la de la Luna, la de «Dos mareas al día», y los tamaños de la Tierra y de la moneda, los de «Órdenes de magnitud».',
+        'Las demás cifras son cálculo propio con las funciones de la exposición, para una bola redonda que no gira con vacío fuera, y la comprobación del laboratorio las repite con otro programa.',
+      ],
+    },
     'quieto': {
       titulo: '¿A qué velocidad te mueves sentado en el sofá?',
       descripcion: c => `En el sofá vas a 0 km/h respecto al suelo y a entre ${c.fMin} y ${c.fMax} km/s respecto a la luz más antigua que se ve. Y las velocidades no se suman como números.`,
